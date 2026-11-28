@@ -20,6 +20,7 @@
 - 公式：`xlsx_formulas` 读回公式文本与缓存值（不重算）；`--formulas` 检测模式；
 - 批注检测：`--comments` 输出 cell/author/text；
 - 批注导出：`--comment`/`--comment-author` 写单条或多条；
+- 行/列隐藏检测：`--hidden` 输出隐藏行与列；
 - 行/列隐藏：`xlsx_set_hidden_lines` 隐藏指定行与整列；
 - 图表：`xlsx_charts`/`--charts` 读嵌入图表，`xlsx_add_chart` 写基础柱状/折线图；
 - 区域：`--dimension` 检测；`xlsx_sheet_dimension` 读已用区域（dimension 缺失时推导）；

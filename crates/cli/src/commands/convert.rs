@@ -561,6 +561,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut names = false;
     let mut dimension = false;
     let mut charts = false;
+    let mut hidden = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -725,6 +726,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--names" => names = true,
             "--dimension" => dimension = true,
             "--charts" => charts = true,
+            "--hidden" => hidden = true,
             "--link" => match p.value("--link") {
                 Ok(v) => link_specs.push(v),
                 Err(e) => {
@@ -1033,9 +1035,110 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !names
         && !dimension
         && !charts
+        && !hidden
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
+    }
+
+    if hidden {
+        if protection
+            || validations
+            || formulas
+            || conditional_formats
+            || sheet_view
+            || show_formats
+            || show_headers
+            || merged_ranges
+            || column_widths
+            || row_heights
+            || sheet_visibility
+            || properties
+            || page_setup
+            || print_layout
+            || header_footer
+            || outline
+            || tabs
+            || comments
+            || links
+            || names
+            || dimension
+            || charts
+        {
+            eprintln!("error: --hidden cannot be combined with other inspection modes");
+            return 2;
+        }
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --hidden needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --hidden cannot be combined with output flags");
+            return 2;
+        }
+        if sheet.is_some() && all_sheets {
+            eprintln!("error: --hidden --all-sheets cannot be combined with --sheet");
+            return 2;
+        }
+        let names = if all_sheets {
+            match csvx_core::xlsx::xlsx_sheet_names(&input) {
+                Ok(names) => names,
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    return 1;
+                }
+            }
+        } else {
+            vec![sheet.clone().unwrap_or_default()]
+        };
+        let mut entries = Vec::new();
+        for name in &names {
+            let sheet_arg = (!name.is_empty()).then_some(name.as_str());
+            match csvx_core::xlsx::xlsx_hidden_layout(&input, sheet_arg) {
+                Ok(layout) => entries.push((sheet_arg.unwrap_or("").to_string(), layout)),
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    return 1;
+                }
+            }
+        }
+        if formats_json {
+            print!("[");
+            for (index, (sheet_name, layout)) in entries.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                print!(
+                    "{{\"sheet\":{},\"rows\":{:?},\"columns\":{:?}}}",
+                    json_string(sheet_name),
+                    layout.rows,
+                    layout.columns
+                );
+            }
+            println!("]");
+        } else {
+            for (sheet_name, layout) in &entries {
+                if all_sheets {
+                    println!("# {sheet_name}");
+                }
+                println!(
+                    "rows={} columns={}",
+                    layout
+                        .rows
+                        .iter()
+                        .map(|row| row.to_string())
+                        .collect::<Vec<_>>()
+                        .join(","),
+                    layout.columns.join(",")
+                );
+            }
+        }
+        return 0;
     }
 
     if charts {
