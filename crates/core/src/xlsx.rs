@@ -4048,6 +4048,116 @@ pub fn xlsx_set_sheet_tab_colors(path: &Path, colors: &[SheetTabColor]) -> std::
     Ok(())
 }
 
+/// One cell comment read from an xlsx workbook.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CellComment {
+    pub sheet: String,
+    pub cell: String,
+    pub author: Option<String>,
+    pub text: String,
+}
+
+/// Read cell comments for one worksheet.
+pub fn xlsx_comments(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<CellComment>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let directory = normalized
+        .rsplit_once('/')
+        .map(|(dir, _)| dir.to_string())
+        .unwrap_or_default();
+    let file_name = normalized.rsplit('/').next().unwrap_or(&normalized);
+    let sheet_rels_path = format!("{directory}/_rels/{file_name}.rels");
+    let sheet_rels = read_entry(&mut archive, &sheet_rels_path).unwrap_or_default();
+    let mut comments_target = None;
+    let mut rest = sheet_rels.as_str();
+    while let Some(start) = rest.find("<Relationship ") {
+        let tail = &rest[start..];
+        let Some(open) = tail.find('>') else {
+            break;
+        };
+        let tag = &tail[..=open];
+        if tag_attribute(tag, "Type")
+            .map(|kind| kind.ends_with("/comments"))
+            .unwrap_or(false)
+        {
+            comments_target = tag_attribute(tag, "Target");
+            break;
+        }
+        rest = &tail[open + 1..];
+    }
+    let Some(comments_target) = comments_target else {
+        return Ok(Vec::new());
+    };
+    let comments_path = if let Some(stripped) = comments_target.strip_prefix('/') {
+        stripped.to_string()
+    } else if comments_target.starts_with("xl/") {
+        comments_target
+    } else if let Some(rest) = comments_target.strip_prefix("../") {
+        format!("xl/{rest}")
+    } else {
+        format!("{directory}/{comments_target}")
+    };
+    let comments_xml = read_entry(&mut archive, &comments_path)?;
+    let authors: Vec<String> = {
+        let author_re = Regex::new(r"<author>(.*?)</author>").unwrap();
+        author_re
+            .captures_iter(&comments_xml)
+            .map(|capture| xml_unescape(capture.get(1).map(|m| m.as_str()).unwrap_or_default()))
+            .collect()
+    };
+    let comment_re = Regex::new(r#"(?s)<comment\b[^>]*>.*?</comment>"#).unwrap();
+    let text_re = Regex::new(r"<t\b[^>]*>(.*?)</t>").unwrap();
+    let mut out = Vec::new();
+    for capture in comment_re.find_iter(&comments_xml) {
+        let block = capture.as_str();
+        let cell = tag_attribute(block, "ref").unwrap_or_default();
+        if cell.is_empty() {
+            continue;
+        }
+        let author = tag_attribute(block, "authorId")
+            .and_then(|id| id.parse::<usize>().ok())
+            .and_then(|id| authors.get(id).cloned());
+        let text: String = text_re
+            .captures_iter(block)
+            .map(|capture| xml_unescape(capture.get(1).map(|m| m.as_str()).unwrap_or_default()))
+            .collect();
+        out.push(CellComment {
+            sheet: selected.name.clone(),
+            cell,
+            author,
+            text,
+        });
+    }
+    Ok(out)
+}
+
 /// Worksheet tab color read from `<sheetPr><tabColor>`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SheetTabColor {
@@ -7739,6 +7849,51 @@ mod tests {
         .unwrap();
         let cleared = xlsx_sheet_tab_colors(&path).unwrap();
         assert_eq!(cleared[0].color, None);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cell_comments_are_read_back() {
+        let dir = temp_path("comments");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("comments.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetData/><legacyDrawing r:id="rIdV"/></worksheet>"#,
+            ),
+            (
+                "xl/worksheets/_rels/sheet1.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdC" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments" Target="../comments1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/comments1.xml",
+                r#"<?xml version="1.0"?><comments xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><authors><author>Alice</author><author>Bob</author></authors><commentList><comment ref="A1" authorId="0"><text><r><t>hello </t></r><r><t>world</t></r></text></comment><comment ref="B2" authorId="1"><text><t>second</t></text></comment></commentList></comments>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let comments = xlsx_comments(&path, None).unwrap();
+        assert_eq!(comments.len(), 2);
+        assert_eq!(comments[0].cell, "A1");
+        assert_eq!(comments[0].author.as_deref(), Some("Alice"));
+        assert_eq!(comments[0].text, "hello world");
+        assert_eq!(comments[1].author.as_deref(), Some("Bob"));
+        assert_eq!(comments[1].text, "second");
         std::fs::remove_dir_all(dir).ok();
     }
 
