@@ -709,12 +709,14 @@
   测试 `convert_writes_tab_color`。
 - [x] 项632 单元格批注写出 API（新能力）：`xlsx_set_comments` 写 comments/VML/rels/Content_Types；
   测试 `comments_can_be_set_after_export`。
-- [ ] 项633 单元格批注检测 CLI（新能力）：comments 检测输出 cell/author/text；
-  验收：CLI + 单测 + gate。
+- [x] 项633 单元格批注检测 CLI（新能力）：`--comments` 输出 cell/author/text；
+  测试 `convert_reports_cell_comments`。
 - [ ] 项634 单元格批注导出 CLI（新能力）：导出时写入单条批注；
   验收：CLI + 单测 + gate。
 - [ ] 项635 单元格超链接回读 API（新能力）：读 hyperlinks 与关系目标；
   验收：单测 + round-trip + gate。
+- [ ] 项636 单元格超链接检测 CLI（新能力）：links 检测输出 cell/target；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1120,6 +1122,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 645（项633 单元格批注检测 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `e7c16a68…0fa256cf8`；
+轮首 push 成功，本轮不再 push。
 
 Round 644（项632 单元格批注写出 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `666623ac…81a5c5fd`；
