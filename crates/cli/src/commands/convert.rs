@@ -582,6 +582,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut unmerge_ranges: Vec<String> = Vec::new();
     let mut copy_sheet: Option<(String, String)> = None;
     let mut delete_sheet: Option<String> = None;
+    let mut check_rules: Vec<(String, String, String)> = Vec::new();
+    let mut clear_checks: Vec<String> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -811,6 +813,44 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--check-rule" => match p.value("--check-rule") {
+                Ok(v) => match v.split_once('=').and_then(|(range, rest)| {
+                    rest.split_once(':')
+                        .map(|(formula, color)| (range, formula, color))
+                }) {
+                    Some((range, formula, color))
+                        if !range.is_empty()
+                            && !formula.is_empty()
+                            && (color.len() == 6 || color.len() == 8)
+                            && color.chars().all(|ch| ch.is_ascii_hexdigit()) =>
+                    {
+                        check_rules.push((
+                            range.to_string(),
+                            formula.to_string(),
+                            color.to_string(),
+                        ))
+                    }
+                    _ => {
+                        eprintln!("error: --check-rule needs RANGE=FORMULA:RRGGBB");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--clear-checks" => match p.value("--clear-checks") {
+                Ok(v) if v.contains(':') => clear_checks.push(v),
+                Ok(_) => {
+                    eprintln!("error: --clear-checks needs a range like A1:A5");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5416,6 +5456,33 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let check_rule_values = if check_rules.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: --check-rule needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --check-rule applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(check_rules.clone())
+        };
+        let clear_checks_value = if clear_checks.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: --clear-checks needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --clear-checks applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(clear_checks.clone())
+        };
+
         let delete_value = if let Some(name) = delete_sheet.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --delete-sheet needs an xlsx output");
@@ -5674,6 +5741,26 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+                if let Some(rules) = check_rule_values.as_ref() {
+                    for (range, formula, color) in rules {
+                        if let Err(error) = csvx_core::xlsx::xlsx_add_conditional_format(
+                            &out, range, formula, color,
+                        ) {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
+                    }
+                }
+                if let Some(ranges) = clear_checks_value.as_ref() {
+                    for range in ranges {
+                        if let Err(error) =
+                            csvx_core::xlsx::xlsx_clear_conditional_formats(&out, range)
+                        {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
                 if let Some((source, new)) = copy_value.as_ref() {

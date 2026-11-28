@@ -37,6 +37,7 @@
 - 工作表顺序检测：`--sheets` 输出 tab 次序；
 - 工作表重命名 CLI：`--rename-sheet`；
 - 工作表删除 CLI：`--delete-sheet`；
+- 条件格式写清：`xlsx_add_conditional_format`/`xlsx_clear_conditional_formats`、`--check-rule`/`--clear-checks`；
 - 条件格式清除：`xlsx_clear_conditional_formats`；
 - 工作表删除：`xlsx_delete_sheet`；
 - 工作表复制 CLI：`--copy-sheet`；

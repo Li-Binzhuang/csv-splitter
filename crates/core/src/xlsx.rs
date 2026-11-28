@@ -5930,6 +5930,120 @@ pub fn xlsx_rename_sheet(path: &Path, old_name: &str, new_name: &str) -> std::io
     Ok(())
 }
 
+/// Add one cell-value conditional formatting rule over a worksheet range.
+pub fn xlsx_add_conditional_format(
+    path: &Path,
+    range: &str,
+    formula: &str,
+    color: &str,
+) -> std::io::Result<()> {
+    if range.trim().is_empty() || !range.contains(':') {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "conditional range must look like A1:A5",
+        ));
+    }
+    if formula.trim().is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "conditional formula must not be empty",
+        ));
+    }
+    if !((color.len() == 6 || color.len() == 8) && color.chars().all(|ch| ch.is_ascii_hexdigit())) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "conditional color must be 6 or 8 hex digits",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let mut styles_xml = read_entry(&mut archive, "xl/styles.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/styles.xml",
+        )
+    })?;
+    let dxf_count = xml_count(&styles_xml, "dxfs");
+    let dxf = format!(
+        "<dxf><font><color rgb=\"{}\"/></font></dxf>",
+        xml_attribute(color)
+    );
+    styles_xml = if styles_xml.contains("<dxfs") {
+        append_counted(&styles_xml, "dxfs", dxf_count, &dxf)
+    } else {
+        styles_xml.replacen(
+            "</styleSheet>",
+            &format!("<dxfs count=\"1\">{dxf}</dxfs></styleSheet>"),
+            1,
+        )
+    };
+    let rule_re = Regex::new(r#"<cfRule\b[^>]*>"#).unwrap();
+    let priorities: Vec<u32> = rule_re
+        .find_iter(&sheet_xml)
+        .filter_map(|capture| tag_attribute(capture.as_str(), "priority"))
+        .filter_map(|value| value.parse::<u32>().ok())
+        .collect();
+    let priority = priorities.into_iter().max().unwrap_or(0) + 1;
+    let block = format!(
+        "<conditionalFormatting sqref=\"{}\"><cfRule type=\"cellIs\" dxfId=\"{}\" priority=\"{}\" operator=\"greaterThan\" formula=\"{}\"/></conditionalFormatting>",
+        xml_attribute(range),
+        dxf_count,
+        priority,
+        xml_attribute(formula)
+    );
+    if !sheet_xml.contains("xmlns:r=") {
+        sheet_xml = sheet_xml.replacen(
+            "<worksheet ",
+            "<worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" ",
+            1,
+        );
+    }
+    sheet_xml = sheet_xml.replacen("</worksheet>", &format!("{block}</worksheet>"), 1);
+    let temp = path.with_extension("cfadd.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut wrote_styles = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else if name == "xl/styles.xml" {
+            wrote_styles = true;
+            styles_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    if !wrote_styles {
+        let _ = std::fs::remove_file(&temp);
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/styles.xml",
+        ));
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove conditional formatting rules attached to one worksheet range.
 pub fn xlsx_clear_conditional_formats(path: &Path, range: &str) -> std::io::Result<()> {
     let target = range.trim().replace('$', "");
@@ -11810,6 +11924,24 @@ mod tests {
         assert_eq!(images[0].name.as_deref(), Some("Picture 1"));
         assert_eq!(images[0].anchor.as_deref(), Some("A1"));
         assert_eq!(images[0].media, "xl/media/image1.png");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn conditional_format_can_be_added_and_cleared() {
+        let dir = temp_path("cf add");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cf-add.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["v".into()],
+            rows: vec![vec!["1".into()], vec!["2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_conditional_format(&path, "A1:A2", "A1>0", "FF0000").unwrap();
+        assert_eq!(xlsx_conditional_formats(&path, None).unwrap().len(), 1);
+        xlsx_clear_conditional_formats(&path, "A1:A2").unwrap();
+        assert!(xlsx_conditional_formats(&path, None).unwrap().is_empty());
         std::fs::remove_dir_all(dir).ok();
     }
 

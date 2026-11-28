@@ -119,6 +119,8 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --unmerge A1:B1 \
   --copy-sheet data=copy \
   --delete-sheet copy \
+  --check-rule "A1:A2=A1>0:FF0000" \
+  --clear-checks A1:A2 \
   --align A1,B2 \
   --borders A1,B2 \
   --images \
@@ -197,6 +199,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--images` 读取嵌入图片的名称/锚点与 media 路径；
 - `--borders` 读取指定单元格的边框有无、线型与颜色；
 - `--align` 读取指定单元格的水平/垂直对齐与自动换行；
+- `--check-rule`/`--clear-checks` 在单文件 xlsx 导出后写入/清除条件格式规则；
 - `--delete-sheet` 在单文件 xlsx 导出后删除指定工作表（至少保留 1 个）；
 - `--copy-sheet` 在单文件 xlsx 导出后复制工作表 SOURCE 到新名 NEW；
 - `--unmerge` 在单文件 xlsx 导出后按区域拆分合并单元格；

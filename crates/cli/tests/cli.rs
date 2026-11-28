@@ -5421,6 +5421,70 @@ fn convert_writes_cell_border() {
 }
 
 #[test]
+fn convert_writes_and_clears_check_rules() {
+    let dir = TempDir::new("checkrules");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "v\n1\n2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--check-rule",
+            "A1:A2=A1>0:FF0000",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--conditional-formats",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("A1:A2"), "{stdout}");
+
+    let cleared = dir.join("cleared.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            cleared.to_str().unwrap(),
+            "--check-rule",
+            "A1:A2=A1>0:FF0000",
+            "--clear-checks",
+            "A1:A2",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args([
+            "convert",
+            cleared.to_str().unwrap(),
+            "--conditional-formats",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(!stdout.contains("A1:A2"), "{stdout}");
+}
+
+#[test]
 fn convert_deletes_sheet() {
     let dir = TempDir::new("deletesheet");
     let csv = dir.join("data.csv");
