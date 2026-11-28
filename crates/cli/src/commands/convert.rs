@@ -592,6 +592,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut pivot_row: Option<String> = None;
     let mut pivot_data: Option<String> = None;
     let mut active_sheet: Option<String> = None;
+    let mut show_all_sheets = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -824,6 +825,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--show-all-sheets" => {
+                show_all_sheets = true;
+            }
             "--active-sheet" => match p.value("--active-sheet") {
                 Ok(v) if !v.trim().is_empty() => active_sheet = Some(v),
                 Ok(_) => {
@@ -5741,6 +5745,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let show_all = if show_all_sheets {
+            if target != "xlsx" {
+                eprintln!("error: --show-all-sheets needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --show-all-sheets applies to single-file xlsx exports");
+                return 2;
+            }
+            true
+        } else {
+            false
+        };
+
         let active_value = if let Some(name) = active_sheet.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --active-sheet needs an xlsx output");
@@ -6111,6 +6129,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(name) = delete_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_delete_sheet(&out, name) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if show_all {
+                    if let Err(error) = csvx_core::xlsx::xlsx_show_all_sheets(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }

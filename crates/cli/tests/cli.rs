@@ -5834,6 +5834,49 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_shows_all_sheets() {
+    let dir = TempDir::new("showall");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let hidden = dir.join("hidden.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            hidden.to_str().unwrap(),
+            "--hide-sheet",
+            "data",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let hidden_state = csvx_core::xlsx::xlsx_sheet_visibility(&hidden).unwrap();
+    assert_eq!(hidden_state[0].state, "hidden");
+
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--hide-sheet",
+            "data",
+            "--show-all-sheets",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let state = csvx_core::xlsx::xlsx_sheet_visibility(&book).unwrap();
+    assert_eq!(state[0].state, "visible");
+}
+
+#[test]
 fn convert_sets_active_sheet() {
     let dir = TempDir::new("activesheet");
     let csv = dir.join("data.csv");
