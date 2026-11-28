@@ -7789,6 +7789,179 @@ fn parse_cell_values(sheet_xml: &str) -> Vec<CellValue> {
     out
 }
 
+/// Delete one worksheet column, moving later cells left.
+pub fn xlsx_delete_column(path: &Path, column: u32) -> std::io::Result<()> {
+    if column == 0 || column > 16_384 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "column must be 1-16384",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re = Regex::new(r#"(?s)<c\b[^>]*r="[^"]+"[^>]*>.*?</c>"#).unwrap();
+    let cell_re = Regex::new(r#"r="([A-Z]+)(\d+)""#).unwrap();
+    let self_re = Regex::new(r#"(?s)<c\b[^>]*r="[^"]+"[^>]*/>"#).unwrap();
+    let mut removed = 0usize;
+    let mut output = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in block_re.find_iter(&sheet_xml) {
+        output.push_str(&sheet_xml[last..capture.start()]);
+        let block = capture.as_str();
+        let number = cell_re
+            .captures(block)
+            .map(|found| column_letters_to_number(&found[1]))
+            .unwrap_or(0);
+        if number == column {
+            removed += 1;
+        } else if number > column {
+            output.push_str(&shift_cell_block(block, number - 1));
+        } else {
+            output.push_str(block);
+        }
+        last = capture.end();
+    }
+    output.push_str(&sheet_xml[last..]);
+    let mut output2 = String::with_capacity(output.len());
+    let mut last = 0;
+    for capture in self_re.find_iter(&output) {
+        output2.push_str(&output[last..capture.start()]);
+        let tag = capture.as_str();
+        let number = cell_re
+            .captures(tag)
+            .map(|found| column_letters_to_number(&found[1]))
+            .unwrap_or(0);
+        if number == column {
+            removed += 1;
+        } else if number > column {
+            output2.push_str(&shift_cell_tag(tag, number - 1));
+        } else {
+            output2.push_str(tag);
+        }
+        last = capture.end();
+    }
+    output2.push_str(&output[last..]);
+    if removed == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("worksheet has no cells in column {column}"),
+        ));
+    }
+    let merge_re = Regex::new(r#"<mergeCell ref="([A-Z]+[0-9]+):([A-Z]+[0-9]+)""#).unwrap();
+    let mut merges = String::with_capacity(output2.len());
+    let mut last = 0;
+    for capture in merge_re.captures_iter(&output2) {
+        let matched = capture.get(0).unwrap();
+        merges.push_str(&output2[last..matched.start()]);
+        let shifted_start = shift_single_ref_left(&capture[1], column);
+        let shifted_end = shift_single_ref_left(&capture[2], column);
+        merges.push_str(&format!("<mergeCell ref=\"{shifted_start}:{shifted_end}\""));
+        last = matched.end();
+    }
+    merges.push_str(&output2[last..]);
+    let col_re = Regex::new(r#"<col\b[^>]*?/?>"#).unwrap();
+    let mut cols = String::with_capacity(merges.len());
+    let mut last = 0;
+    for capture in col_re.find_iter(&merges) {
+        let tag = capture.as_str();
+        let closing = if tag.ends_with("/>") { "/>" } else { ">" };
+        let body = tag.strip_suffix(closing).unwrap_or(tag);
+        cols.push_str(&merges[last..capture.start()]);
+        let min = tag_attribute(body, "min").and_then(|value| value.parse::<u32>().ok());
+        let max = tag_attribute(body, "max").and_then(|value| value.parse::<u32>().ok());
+        if let (Some(min), Some(max)) = (min, max) {
+            let new_min = if min > column { min - 1 } else { min };
+            let new_max = if max >= column {
+                max.saturating_sub(1)
+            } else {
+                max
+            };
+            if new_max >= new_min && new_max > 0 {
+                let updated = replace_attribute(
+                    &replace_attribute(body, "min", &new_min.to_string()),
+                    "max",
+                    &new_max.to_string(),
+                );
+                cols.push_str(&format!("{updated}{closing}"));
+            }
+        } else {
+            cols.push_str(tag);
+        }
+        last = capture.end();
+    }
+    cols.push_str(&merges[last..]);
+    let temp = path.with_extension("deletecol.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            cols.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
+fn shift_cell_block(block: &str, column: u32) -> String {
+    let cell_re = Regex::new(r#"r="([A-Z]+)(\d+)""#).unwrap();
+    if let Some(found) = cell_re.captures(block) {
+        let matched = found.get(0).unwrap();
+        format!(
+            "{}r=\"{}{}\"{}",
+            &block[..matched.start()],
+            column_number_to_letters(column),
+            &found[2],
+            &block[matched.end()..]
+        )
+    } else {
+        block.to_string()
+    }
+}
+
+fn shift_cell_tag(tag: &str, column: u32) -> String {
+    shift_cell_block(tag, column)
+}
+
+fn shift_single_ref_left(reference: &str, column: u32) -> String {
+    let mut letters = String::new();
+    let mut digits = String::new();
+    for ch in reference.chars() {
+        if ch.is_ascii_alphabetic() {
+            letters.push(ch);
+        } else {
+            digits.push(ch);
+        }
+    }
+    let number = column_letters_to_number(&letters);
+    if number > column {
+        format!("{}{digits}", column_number_to_letters(number - 1))
+    } else {
+        reference.to_string()
+    }
+}
+
 /// Delete one or more worksheet rows, moving later cells up.
 pub fn xlsx_delete_rows(path: &Path, rows: &[u64]) -> std::io::Result<()> {
     if rows.is_empty() {
@@ -16160,6 +16333,27 @@ mod tests {
             .iter()
             .any(|entry| entry.cell == "A2" && entry.value == "1"));
         assert!(xlsx_cell_values(&path, Some("missing")).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn column_can_be_deleted() {
+        let dir = temp_path("delete column");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("deletecol.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_delete_column(&path, 1).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(xml.contains(r#"<c r="A1""#), "{xml}");
+        assert!(xml.contains(">b<"), "{xml}");
+        assert!(!xml.contains(r#"<c r="B1""#), "{xml}");
+        assert!(xlsx_delete_column(&path, 0).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
