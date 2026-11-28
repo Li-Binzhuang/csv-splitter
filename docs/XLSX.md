@@ -102,6 +102,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --print-area "A1:B2" \
   --header-footer \
   --outline \
+  --tabs \
   --outline-row "2:1:hidden" \
   --orientation landscape \
   --paper-size 9 \
@@ -143,6 +144,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--orientation`/`--paper-size`/`--fit-to-width`/`--fit-to-height`/`--scale` 在单文件 xlsx 导出后写 pageSetup；
 - `--header`/`--footer` 在单文件 xlsx 导出后写 oddHeader/oddFooter；
 - `--outline-row` 在单文件 xlsx 导出后写行大纲层级（ROW:LEVEL[:hidden[:collapsed]]）；
+- `--tabs` 输出每个 sheet 的标签颜色（无颜色为 null/空）；
 - `--outline` 读取行/列大纲分组层级（outlineLevel/hidden/collapsed）；
 - `--header-footer` 读取页眉页脚文本（odd/even/first），支持 sheet/all-sheets/json；
 - `--print-area` 在单文件 xlsx 导出后写打印区域 definedName；`--print-layout` 读取打印区域与页边距；
