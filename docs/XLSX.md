@@ -126,6 +126,8 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --images \
   --tables \
   --pivots \
+  --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
+  --pivot-row Name --pivot-data Value \
   --sheets \
   --align-horizontal A1=center \
   --align-vertical A1=top \
@@ -196,6 +198,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--style-font`/`--style-bold`/`--style-fill`/`--style-border` 在单文件 xlsx 导出后设置单元格字体/加粗/填充/边框；
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
+- pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
 - `--pivots` 读取数据透视表名称/cacheId/区域；
 - `--tables` 读取表格对象的名称/区域/列名；
 - `--images` 读取嵌入图片的名称/锚点与 media 路径；

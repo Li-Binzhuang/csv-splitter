@@ -5834,6 +5834,44 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_writes_pivot() {
+    let dir = TempDir::new("pivotwrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "Name,Value\na,1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--pivot",
+            "PivotTable1",
+            "--pivot-range",
+            "A5:B10",
+            "--pivot-source",
+            "A1:B3",
+            "--pivot-row",
+            "Name",
+            "--pivot-data",
+            "Value",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--pivots", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"name\":\"PivotTable1\""), "{stdout}");
+    assert!(stdout.contains("\"range\":\"A5:B10\""), "{stdout}");
+}
+
+#[test]
 fn convert_reports_pivots() {
     let dir = TempDir::new("pivotinspect");
     let book = dir.join("book.xlsx");

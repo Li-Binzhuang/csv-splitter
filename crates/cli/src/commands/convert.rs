@@ -585,6 +585,11 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut delete_sheet: Option<String> = None;
     let mut check_rules: Vec<(String, String, String)> = Vec::new();
     let mut clear_checks: Vec<String> = Vec::new();
+    let mut pivot_name: Option<String> = None;
+    let mut pivot_range: Option<String> = None;
+    let mut pivot_source: Option<String> = None;
+    let mut pivot_row: Option<String> = None;
+    let mut pivot_data: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -814,6 +819,61 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--pivot" => match p.value("--pivot") {
+                Ok(v) if !v.trim().is_empty() => pivot_name = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --pivot needs a pivot name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--pivot-range" => match p.value("--pivot-range") {
+                Ok(v) if v.contains(':') => pivot_range = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --pivot-range must look like A5:B10");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--pivot-source" => match p.value("--pivot-source") {
+                Ok(v) if v.contains(':') => pivot_source = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --pivot-source must look like A1:B3");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--pivot-row" => match p.value("--pivot-row") {
+                Ok(v) if !v.trim().is_empty() => pivot_row = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --pivot-row needs a field name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--pivot-data" => match p.value("--pivot-data") {
+                Ok(v) if !v.trim().is_empty() => pivot_data = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --pivot-data needs a field name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5569,6 +5629,39 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let pivot_value = match (
+            pivot_name.as_ref(),
+            pivot_range.as_ref(),
+            pivot_source.as_ref(),
+            pivot_row.as_ref(),
+            pivot_data.as_ref(),
+        ) {
+            (Some(name), Some(range), Some(source), Some(row), Some(data)) => {
+                if target != "xlsx" {
+                    eprintln!("error: --pivot needs an xlsx output");
+                    return 2;
+                }
+                if input.is_dir() {
+                    eprintln!("error: --pivot applies to single-file xlsx exports");
+                    return 2;
+                }
+                Some((
+                    name.clone(),
+                    range.clone(),
+                    source.clone(),
+                    row.clone(),
+                    data.clone(),
+                ))
+            }
+            (None, None, None, None, None) => None,
+            _ => {
+                eprintln!(
+                    "error: --pivot/--pivot-range/--pivot-source/--pivot-row/--pivot-data must be used together"
+                );
+                return 2;
+            }
+        };
+
         let check_rule_values = if check_rules.is_empty() {
             None
         } else {
@@ -5851,6 +5944,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((rows, columns)) = hidden_values.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_hidden_lines(&out, rows, columns)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some((name, range, source, row, data)) = pivot_value.as_ref() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_add_pivot_table(&out, name, range, source, row, data)
                     {
                         eprintln!("error: {error}");
                         return 1;

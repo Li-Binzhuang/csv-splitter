@@ -825,12 +825,14 @@
   测试 `convert_reports_pivots`。
 - [x] 项690 数据透视表写出 API（新能力）：`xlsx_add_pivot_table` 写 cache/records/definition/关系/Content_Types；
   测试 `pivot_tables_can_be_added_after_export`。
-- [ ] 项691 数据透视表写出 CLI（新能力）：导出后写透视表；
-  验收：CLI + 单测 + gate。
+- [x] 项691 数据透视表写出 CLI（新能力）：pivot 前缀参数（名称/区域/源/行字段/值字段）；
+  测试 `convert_writes_pivot`。
 - [ ] 项692 pivotCache 回读 API（新能力）：读缓存字段与记录数；
   验收：单测 + round-trip + gate。
 - [ ] 项693 pivotCache 检测 CLI（新能力）：caches 输出字段/记录数；
   验收：CLI + 单测 + gate。
+- [ ] 项694 工作表激活 API（新能力）：设置 workbook 活动标签；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1236,6 +1238,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 703（项691 数据透视表写出 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `7b4edbb2…a0952515`；
+轮首 push 成功，本轮不再 push。
 
 Round 702（项690 数据透视表写出 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `98843135…6dcd5ea4`；
