@@ -7711,6 +7711,127 @@ pub fn xlsx_add_table(
     Ok(())
 }
 
+/// Delete one or more worksheet rows, moving later cells up.
+pub fn xlsx_delete_rows(path: &Path, rows: &[u64]) -> std::io::Result<()> {
+    if rows.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "delete rows list is empty",
+        ));
+    }
+    let mut targets: Vec<u64> = rows.to_vec();
+    targets.sort_unstable();
+    targets.dedup();
+    for row in &targets {
+        if *row == 0 || *row > 1_048_576 {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "row number must be 1-1048576",
+            ));
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let row_block_re = Regex::new(r#"(?s)<row\b[^>]*r="[^"]+"[^>]*>.*?</row>"#).unwrap();
+    let row_self_re = Regex::new(r#"<row\b[^>]*r="[^"]+"[^>]*/>"#).unwrap();
+    let mut removed = 0usize;
+    let mut output = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in row_block_re.find_iter(&sheet_xml) {
+        let block = capture.as_str();
+        let row = tag_attribute(block, "r")
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(0);
+        output.push_str(&sheet_xml[last..capture.start()]);
+        if targets.contains(&row) {
+            removed += 1;
+        } else {
+            let shifted = row.saturating_sub(shift_count(&targets, row));
+            output.push_str(&format!(
+                "<row r=\"{shifted}\"{}",
+                &block[block.find('>').unwrap_or(block.len())..]
+            ));
+        }
+        last = capture.end();
+    }
+    output.push_str(&sheet_xml[last..]);
+    let mut output2 = String::with_capacity(output.len());
+    let mut last = 0;
+    for capture in row_self_re.find_iter(&output) {
+        let tag = capture.as_str();
+        let row = tag_attribute(tag, "r")
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(0);
+        output2.push_str(&output[last..capture.start()]);
+        if targets.contains(&row) {
+            removed += 1;
+        } else {
+            let shifted = row.saturating_sub(shift_count(&targets, row));
+            let body = tag.strip_suffix("/>").unwrap_or(tag);
+            output2.push_str(&format!(
+                "{}/>",
+                replace_attribute(body, "r", &shifted.to_string())
+            ));
+        }
+        last = capture.end();
+    }
+    output2.push_str(&output[last..]);
+    let cell_re = Regex::new(r#"r="([A-Z]+)(\d+)""#).unwrap();
+    let mut cells = String::with_capacity(output2.len());
+    let mut last = 0;
+    for capture in cell_re.captures_iter(&output2) {
+        let matched = capture.get(0).unwrap();
+        cells.push_str(&output2[last..matched.start()]);
+        let number = capture[2].parse::<u64>().unwrap_or(0);
+        let shifted = number.saturating_sub(shift_count(&targets, number));
+        cells.push_str(&format!("r=\"{}{}\"", &capture[1], shifted.max(1)));
+        last = matched.end();
+    }
+    cells.push_str(&output2[last..]);
+    if removed == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "worksheet has none of the requested rows",
+        ));
+    }
+    let temp = path.with_extension("deleteRows.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            cells.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
+fn shift_count(targets: &[u64], row: u64) -> u64 {
+    targets.iter().filter(|target| **target < row).count() as u64
+}
+
 /// Replace the value of an existing worksheet cell with an inline string.
 pub fn xlsx_set_cell_value(path: &Path, cell: &str, value: &str) -> std::io::Result<()> {
     let cell = cell.trim().to_ascii_uppercase();
@@ -15939,6 +16060,29 @@ mod tests {
         assert!(xlsx_formulas(&path, None).unwrap().is_empty());
         assert!(xlsx_clear_cell_formula(&path, "A2").is_err());
         assert!(xlsx_clear_cell_formula(&path, "Z1").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn rows_can_be_deleted() {
+        let dir = temp_path("delete rows");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("delete.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()], vec!["2".into()], vec!["3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_delete_rows(&path, &[2]).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(!xml.contains(r#"<row r="4""#), "{xml}");
+        assert!(xml.contains(r#"<c r="A2""#), "{xml}");
+        assert!(xml.contains(r#"<c r="A3""#), "{xml}");
+        assert!(!xml.contains(r#"<c r="A4""#), "{xml}");
+        assert!(xlsx_delete_rows(&path, &[0]).is_err());
+        assert!(xlsx_delete_rows(&path, &[99]).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
