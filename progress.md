@@ -885,12 +885,14 @@
   测试 `hyperlinks_can_be_removed`。
 - [x] 项720 超链接删除 CLI（新能力）：`--remove-link A1`（写链接后应用）；
   测试 `convert_removes_hyperlink`。
-- [ ] 项721 数据验证删除 API（新能力）：按区域移除 dataValidation；
-  验收：单测 + round-trip + gate。
+- [x] 项721 数据验证删除 API（新能力）：`xlsx_remove_data_validation` 按 sqref 移除并更新 count；
+  测试 `data_validations_can_be_removed`。
 - [ ] 项722 数据验证删除 CLI（新能力）：导出后按区域移除验证；
   验收：CLI + 单测 + gate。
 - [ ] 项723 工作表保护移除 API（新能力）：移除 sheetProtection；
   验收：单测 + round-trip + gate。
+- [ ] 项724 工作表保护移除 CLI（新能力）：导出后解除保护；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1296,6 +1298,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 733（项721 数据验证删除 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `14455e9a…e07a0558`；
+轮首 push 成功，本轮不再 push。
 
 Round 732（项720 超链接删除 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `7b269ed9…13ad9c6b`；

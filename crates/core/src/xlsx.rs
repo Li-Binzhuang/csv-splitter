@@ -7914,6 +7914,102 @@ pub fn xlsx_sheet_gridlines(input: &Path) -> std::io::Result<bool> {
         .unwrap_or(true))
 }
 
+/// Remove one worksheet data-validation entry by its sqref range.
+pub fn xlsx_remove_data_validation(path: &Path, range: &str) -> std::io::Result<()> {
+    let target = range.trim().replace('$', "");
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re = Regex::new(r"(?s)<dataValidation\b[^>]*>.*?</dataValidation>").unwrap();
+    let empty_re = Regex::new(r#"<dataValidation\b[^>]*/>"#).unwrap();
+    let mut removed = false;
+    let mut output = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in block_re.find_iter(&sheet_xml) {
+        output.push_str(&sheet_xml[last..capture.start()]);
+        let block = capture.as_str();
+        let tag_end = block.find('>').unwrap_or(0);
+        let sqref = tag_attribute(&block[..=tag_end], "sqref")
+            .unwrap_or_default()
+            .replace('$', "");
+        if sqref.eq_ignore_ascii_case(&target) {
+            removed = true;
+        } else {
+            output.push_str(block);
+        }
+        last = capture.end();
+    }
+    if !removed {
+        for capture in empty_re.find_iter(&sheet_xml) {
+            output.push_str(&sheet_xml[last..capture.start()]);
+            let sqref = tag_attribute(capture.as_str(), "sqref")
+                .unwrap_or_default()
+                .replace('$', "");
+            if sqref.eq_ignore_ascii_case(&target) {
+                removed = true;
+            } else {
+                output.push_str(capture.as_str());
+            }
+            last = capture.end();
+        }
+    }
+    if !removed {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("sheet1 has no data validation for {target:?}"),
+        ));
+    }
+    output.push_str(&sheet_xml[last..]);
+    sheet_xml = output;
+    let remaining = block_re.find_iter(&sheet_xml).count() + empty_re.find_iter(&sheet_xml).count();
+    if let Some(start) = sheet_xml.find("<dataValidations") {
+        if remaining == 0 {
+            let tail = &sheet_xml[start..];
+            if let Some(end) = tail.find("</dataValidations>") {
+                sheet_xml.replace_range(start..start + end + "</dataValidations>".len(), "");
+            }
+        } else {
+            let tail = &sheet_xml[start..];
+            if let Some(end) = tail.find('>') {
+                let tag = &tail[..end];
+                let replacement = replace_attribute(tag, "count", &remaining.to_string());
+                sheet_xml.replace_range(start..start + end + 1, &replacement);
+            }
+        }
+    }
+    let temp = path.with_extension("dvremove.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove one worksheet hyperlink by cell reference.
 pub fn xlsx_remove_hyperlink(path: &Path, cell: &str) -> std::io::Result<()> {
     let target = cell.trim().to_ascii_uppercase();
@@ -13815,6 +13911,40 @@ mod tests {
         assert!(
             xlsx_add_pivot_table(&path, "PivotTable2", "A5:B10", "A1:B3", "Name", "Value").is_err()
         );
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn data_validations_can_be_removed() {
+        let dir = temp_path("dv remove");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("dv.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData><dataValidations count="1"><dataValidation sqref="A1:A3" type="list" allowBlank="1"><formula1>"a,b"</formula1></dataValidation></dataValidations></worksheet>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        assert_eq!(xlsx_data_validations(&path, None).unwrap().len(), 1);
+        xlsx_remove_data_validation(&path, "A1:A3").unwrap();
+        assert!(xlsx_data_validations(&path, None).unwrap().is_empty());
+        assert!(xlsx_remove_data_validation(&path, "A1:A3").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
