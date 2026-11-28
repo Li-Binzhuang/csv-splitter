@@ -581,6 +581,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut table_range: Option<String> = None;
     let mut unmerge_ranges: Vec<String> = Vec::new();
     let mut copy_sheet: Option<(String, String)> = None;
+    let mut delete_sheet: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -810,6 +811,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--delete-sheet" => match p.value("--delete-sheet") {
+                Ok(v) if !v.trim().is_empty() => delete_sheet = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --delete-sheet needs a sheet name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5404,6 +5416,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let delete_value = if let Some(name) = delete_sheet.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --delete-sheet needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --delete-sheet applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(name.clone())
+        } else {
+            None
+        };
+
         let copy_value = if let Some((source, new)) = copy_sheet.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --copy-sheet needs an xlsx output");
@@ -5652,6 +5678,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((source, new)) = copy_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_copy_sheet(&out, source, new) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(name) = delete_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_delete_sheet(&out, name) {
                         eprintln!("error: {error}");
                         return 1;
                     }
