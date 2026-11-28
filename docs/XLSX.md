@@ -112,6 +112,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --theme \
   --styles A1,B2 \
   --align A1,B2 \
+  --sheets \
   --align-horizontal A1=center \
   --align-vertical A1=top \
   --wrap-text A1 \
@@ -180,6 +181,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--theme-accent`/`--theme-font` 在单文件 xlsx 导出后写主题强调色与字体；
 - `--style-font`/`--style-bold`/`--style-fill`/`--style-border` 在单文件 xlsx 导出后设置单元格字体/加粗/填充/边框；
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
+- `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - `--align` 读取指定单元格的水平/垂直对齐与自动换行；
 - `--styles` 读取指定单元格的字体/加粗/斜体/填充/边框（单元格引用逗号分隔）；
 - `--theme` 读取工作簿主题配色（slot/rgb）与 major/minor 字体；

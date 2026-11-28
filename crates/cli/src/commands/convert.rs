@@ -569,6 +569,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut style_specs: Vec<csvx_core::xlsx::CellStyleSpec> = Vec::new();
     let mut align_cells: Option<String> = None;
     let mut align_specs: Vec<csvx_core::xlsx::CellAlignmentSpec> = Vec::new();
+    let mut sheets = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -801,6 +802,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--sheets" => {
+                sheets = true;
+            }
             "--align" => match p.value("--align") {
                 Ok(v) if !v.trim().is_empty() => align_cells = Some(v),
                 Ok(_) => {
@@ -1293,9 +1297,78 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !theme
         && style_cells.is_none()
         && align_cells.is_none()
+        && !sheets
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
+    }
+
+    if sheets {
+        if protection
+            || validations
+            || formulas
+            || conditional_formats
+            || sheet_view
+            || show_formats
+            || show_headers
+            || merged_ranges
+            || column_widths
+            || row_heights
+            || sheet_visibility
+            || properties
+            || page_setup
+            || print_layout
+            || header_footer
+            || outline
+            || tabs
+            || comments
+            || links
+            || names
+            || dimension
+            || charts
+            || hidden
+            || theme
+            || style_cells.is_some()
+            || align_cells.is_some()
+        {
+            eprintln!("error: --sheets cannot be combined with other inspection modes");
+            return 2;
+        }
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --sheets needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --sheets cannot be combined with output flags");
+            return 2;
+        }
+        let names = match csvx_core::xlsx::xlsx_sheet_names(&input) {
+            Ok(names) => names,
+            Err(error) => {
+                eprintln!("error: {error}");
+                return 1;
+            }
+        };
+        if formats_json {
+            print!("{{\"sheets\":[");
+            for (index, name) in names.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                print!("{}", json_string(name));
+            }
+            println!("]}}");
+        } else {
+            for (index, name) in names.iter().enumerate() {
+                println!("{} {}", index + 1, name);
+            }
+        }
+        return 0;
     }
 
     if let Some(cells) = align_cells.as_deref() {

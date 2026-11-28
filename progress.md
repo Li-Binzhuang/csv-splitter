@@ -775,11 +775,13 @@
   测试 `sheets_can_be_renamed`。
 - [x] 项665 字体颜色写出 API（新能力）：`xlsx_set_font_color` 写字色并保留字体/粗斜体；
   测试 `font_color_can_be_set_after_export`。
-- [ ] 项666 工作表顺序检测 CLI（新能力）：sheets 检测输出 tab 次序；
-  验收：CLI + 单测 + gate。
+- [x] 项666 工作表顺序检测 CLI（新能力）：`--sheets` 输出 1-based tab 次序；
+  测试 `convert_reports_sheet_order`。
 - [ ] 项667 边框颜色与线型 API（新能力）：写边框颜色/线型；
   验收：单测 + round-trip + gate。
 - [ ] 项668 字体颜色导出 CLI（新能力）：导出时设置字体颜色；
+  验收：CLI + 单测 + gate。
+- [ ] 项669 工作表重命名 CLI（新能力）：导出后重命名工作表并改写公式；
   验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1186,6 +1188,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 678（项666 工作表顺序检测 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `01aa9b8e…b11d515e`；
+轮首 push 成功（补发 2 提交），本轮不再 push。
 
 Round 677（项665 字体颜色写出 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `164a12dc…e462500`；
