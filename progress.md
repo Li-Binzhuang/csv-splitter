@@ -901,12 +901,14 @@
   测试 `defined_names_can_be_removed`。
 - [x] 项728 定义名称删除 CLI（新能力）：`--remove-name _xlnm.Print_Area`；
   测试 `convert_removes_defined_name`。
-- [ ] 项729 定义名称重命名 API（新能力）：改定义名并保留引用；
-  验收：单测 + round-trip + gate。
+- [x] 项729 定义名称重命名 API（新能力）：`xlsx_rename_defined_name` 保留定义只改名；
+  测试 `defined_names_can_be_renamed`（含重名/缺失/空名错误）。
 - [ ] 项730 定义名称重命名 CLI（新能力）：导出后重命名定义名；
   验收：CLI + 单测 + gate。
 - [ ] 项731 图片尺寸调整 API（新能力）：改图片锚点尺寸；
   验收：单测 + round-trip + gate。
+- [ ] 项732 图片尺寸调整 CLI（新能力）：导出后调整嵌入图片尺寸；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1312,6 +1314,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 741（项729 定义名称重命名 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `e9edd414…28c97086`；
+轮首 push 成功，本轮不再 push。
 
 Round 740（项728 定义名称删除 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `bbcdb011…4ebcde8b`；

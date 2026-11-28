@@ -7914,6 +7914,105 @@ pub fn xlsx_sheet_gridlines(input: &Path) -> std::io::Result<bool> {
         .unwrap_or(true))
 }
 
+/// Rename one defined name while keeping its definition.
+pub fn xlsx_rename_defined_name(path: &Path, from: &str, to: &str) -> std::io::Result<()> {
+    let from = from.trim();
+    let to = to.trim();
+    if to.is_empty() || to.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "defined name must be 1-255 characters",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let name_re = Regex::new(r#"<definedName\b[^>]*name="([^"]+)""#).unwrap();
+    if name_re
+        .captures_iter(&workbook)
+        .any(|capture| capture.get(1).map(|m| m.as_str()) == Some(to))
+    {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("defined name {to:?} already exists"),
+        ));
+    }
+    let block_re = Regex::new(r"(?s)<definedName\b[^>]*>.*?</definedName>").unwrap();
+    let empty_re = Regex::new(r#"<definedName\b[^>]*/>"#).unwrap();
+    let mut renamed = false;
+    let mut output = String::with_capacity(workbook.len());
+    let mut last = 0;
+    for capture in block_re.find_iter(&workbook) {
+        output.push_str(&workbook[last..capture.start()]);
+        let block = capture.as_str();
+        let tag_end = block.find('>').unwrap_or(0);
+        let tag = &block[..=tag_end];
+        let found = tag_attribute(tag, "name").unwrap_or_default();
+        if found == from {
+            let replacement = replace_attribute(tag, "name", to);
+            output.push_str(&replacement);
+            output.push_str(&block[tag_end + 1..]);
+            renamed = true;
+        } else {
+            output.push_str(block);
+        }
+        last = capture.end();
+    }
+    if !renamed {
+        for capture in empty_re.find_iter(&workbook) {
+            output.push_str(&workbook[last..capture.start()]);
+            let tag = capture.as_str();
+            let found = tag_attribute(tag, "name").unwrap_or_default();
+            if found == from {
+                output.push_str(&replace_attribute(tag, "name", to));
+                renamed = true;
+            } else {
+                output.push_str(tag);
+            }
+            last = capture.end();
+        }
+    }
+    if !renamed {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("workbook has no defined name {from:?}"),
+        ));
+    }
+    output.push_str(&workbook[last..]);
+    workbook = output;
+    let temp = path.with_extension("rename.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/workbook.xml" {
+            workbook.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove one defined name from the workbook.
 pub fn xlsx_remove_defined_name(path: &Path, name: &str) -> std::io::Result<()> {
     let target = name.trim();
@@ -14132,6 +14231,29 @@ mod tests {
         assert!(
             xlsx_add_pivot_table(&path, "PivotTable2", "A5:B10", "A1:B3", "Name", "Value").is_err()
         );
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn defined_names_can_be_renamed() {
+        let dir = temp_path("defined name rename");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("rename.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_defined_name(&path, "alpha", "one!$A$1", None).unwrap();
+        xlsx_set_defined_name(&path, "beta", "one!$B$1", None).unwrap();
+        xlsx_rename_defined_name(&path, "alpha", "gamma").unwrap();
+        let names = xlsx_defined_names(&path).unwrap();
+        assert!(names.iter().any(|item| item.name == "gamma"));
+        assert!(!names.iter().any(|item| item.name == "alpha"));
+        assert!(xlsx_rename_defined_name(&path, "gamma", "beta").is_err());
+        assert!(xlsx_rename_defined_name(&path, "missing", "delta").is_err());
+        assert!(xlsx_rename_defined_name(&path, "beta", "  ").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
