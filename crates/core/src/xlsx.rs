@@ -7486,6 +7486,55 @@ pub fn xlsx_pivot_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<V
     Ok(pivots)
 }
 
+/// Remove the worksheet auto-filter block.
+pub fn xlsx_clear_auto_filter(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re = Regex::new(r"(?s)<autoFilter\b[^>]*>.*?</autoFilter>").unwrap();
+    let empty_re = Regex::new(r#"<autoFilter\b[^>]*/>"#).unwrap();
+    sheet_xml = block_re.replace_all(&sheet_xml, "").to_string();
+    let before = sheet_xml.clone();
+    sheet_xml = empty_re.replace_all(&sheet_xml, "").to_string();
+    if sheet_xml == before {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 has no auto-filter",
+        ));
+    }
+    let temp = path.with_extension("filterclear.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove frozen panes from the first worksheet view.
 pub fn xlsx_clear_freeze_panes(path: &Path) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -12835,6 +12884,27 @@ mod tests {
         assert!(
             xlsx_add_pivot_table(&path, "PivotTable2", "A5:B10", "A1:B3", "Name", "Value").is_err()
         );
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn auto_filter_can_be_cleared() {
+        let dir = temp_path("filter clear");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("filter.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert_eq!(
+            xlsx_sheet_view(&path, None).unwrap().auto_filter.as_deref(),
+            Some("A1:B2")
+        );
+        xlsx_clear_auto_filter(&path).unwrap();
+        assert!(xlsx_sheet_view(&path, None).unwrap().auto_filter.is_none());
+        assert!(xlsx_clear_auto_filter(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
