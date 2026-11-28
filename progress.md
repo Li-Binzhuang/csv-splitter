@@ -849,12 +849,14 @@
   测试 `auto_filter_can_be_cleared`。
 - [x] 项702 自动筛选清除 CLI（新能力）：`--clear-filter`；
   测试 `convert_clears_auto_filter`。
-- [ ] 项703 图片删除 API（新能力）：移除 drawing 中的指定图片；
-  验收：单测 + round-trip + gate。
+- [x] 项703 图片删除 API（新能力）：`xlsx_remove_image` 按 cNvPr 名称移除锚点块；
+  测试 `images_can_be_removed`。
 - [ ] 项704 图片删除 CLI（新能力）：导出后按名称移除图片；
   验收：CLI + 单测 + gate。
 - [ ] 项705 图表删除 API（新能力）：移除 drawing 中的图表；
   验收：单测 + round-trip + gate。
+- [ ] 项706 图表删除 CLI（新能力）：导出后按名称移除图表；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1260,6 +1262,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 715（项703 图片删除 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `c1f5c2b9…56f5cb`；
+轮首 push 成功，本轮不再 push。
 
 Round 714（项702 自动筛选清除 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `53dfa66c…b466c5`；

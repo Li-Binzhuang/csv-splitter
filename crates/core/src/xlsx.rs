@@ -7119,6 +7119,82 @@ pub fn xlsx_add_table(
     Ok(())
 }
 
+/// Remove one embedded picture (matched by drawing name) from the first worksheet.
+pub fn xlsx_remove_image(path: &Path, name: &str) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(
+        r"(?s)<xdr:(?:oneCellAnchor|twoCellAnchor)\b.*?</xdr:(?:oneCellAnchor|twoCellAnchor)>",
+    )
+    .unwrap();
+    let mut removed = false;
+    let mut output = String::with_capacity(drawing.len());
+    let mut last = 0;
+    for capture in anchor_re.find_iter(&drawing) {
+        output.push_str(&drawing[last..capture.start()]);
+        let block = capture.as_str();
+        let matches = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .is_some_and(|value| value.eq_ignore_ascii_case(name.trim()));
+        if matches {
+            removed = true;
+        } else {
+            output.push_str(block);
+        }
+        last = capture.end();
+    }
+    output.push_str(&drawing[last..]);
+    if !removed {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no picture named {name:?}"),
+        ));
+    }
+    drawing = output;
+    let temp = path.with_extension("imgremove.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/drawings/drawing1.xml" {
+            drawing.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Add one minimal pivot table over a new output range.
 ///
 /// Writes a pivot cache definition, an empty cache record set, the pivot table definition and
@@ -12814,6 +12890,37 @@ mod tests {
         xlsx_unmerge_cells(&path, "A2:B2").unwrap();
         assert!(xlsx_merged_ranges(&path, None).unwrap().is_empty());
         assert!(xlsx_unmerge_cells(&path, "A2:B2").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn images_can_be_removed() {
+        let dir = temp_path("image remove");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("image-remove.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let png = dir.join("logo.png");
+        std::fs::write(
+            &png,
+            [
+                0x89u8, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49,
+                0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00,
+                0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54,
+                0x78, 0xDA, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4,
+                0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+            ],
+        )
+        .unwrap();
+        xlsx_add_image(&path, &png, "A1", 100, 50).unwrap();
+        assert_eq!(xlsx_images(&path, None).unwrap().len(), 1);
+        xlsx_remove_image(&path, "Picture 1").unwrap();
+        assert!(xlsx_images(&path, None).unwrap().is_empty());
+        assert!(xlsx_remove_image(&path, "Picture 1").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
