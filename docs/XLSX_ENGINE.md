@@ -37,6 +37,7 @@
 - 工作表顺序检测：`--sheets` 输出 tab 次序；
 - 工作表重命名 CLI：`--rename-sheet`；
 - 工作表删除 CLI：`--delete-sheet`；
+- 网格线显示 CLI：`--hide-gridlines`；
 - 网格线显示：`xlsx_sheet_gridlines`/`xlsx_set_sheet_gridlines`；
 - 视图缩放 CLI：`--zoom`；
 - 视图缩放：`xlsx_sheet_zoom`/`xlsx_set_sheet_zoom`；

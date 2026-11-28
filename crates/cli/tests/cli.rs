@@ -5834,6 +5834,28 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_hides_gridlines() {
+    let dir = TempDir::new("gridlines");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--hide-gridlines",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert!(!csvx_core::xlsx::xlsx_sheet_gridlines(&book).unwrap());
+}
+
+#[test]
 fn convert_sets_zoom() {
     let dir = TempDir::new("zoom");
     let csv = dir.join("data.csv");

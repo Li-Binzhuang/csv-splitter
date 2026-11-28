@@ -600,6 +600,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut move_image: Option<(String, String)> = None;
     let mut move_chart: Option<(String, String)> = None;
     let mut zoom: Option<u32> = None;
+    let mut hide_gridlines = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -832,6 +833,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--hide-gridlines" => {
+                hide_gridlines = true;
+            }
             "--zoom" => match p.value("--zoom") {
                 Ok(v) => match v.parse::<u32>() {
                     Ok(percent) if (10..=400).contains(&percent) => zoom = Some(percent),
@@ -5823,6 +5827,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let hide_gridlines_value = if hide_gridlines {
+            if target != "xlsx" {
+                eprintln!("error: --hide-gridlines needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --hide-gridlines applies to single-file xlsx exports");
+                return 2;
+            }
+            true
+        } else {
+            false
+        };
+
         let zoom_value = if let Some(percent) = zoom {
             if target != "xlsx" {
                 eprintln!("error: --zoom needs an xlsx output");
@@ -6435,6 +6453,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(spec) = chart_spec.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_add_chart(&out, spec) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if hide_gridlines_value {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_sheet_gridlines(&out, false) {
                         eprintln!("error: {error}");
                         return 1;
                     }
