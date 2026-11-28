@@ -149,6 +149,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --resize-chart "Chart 1=400x300" \
   --row-breaks "10,20" \
   --print-titles "1:1" \
+  --col-breaks "5,8" \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -222,6 +223,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--col-breaks` 在单文件 xlsx 导出后写列分页符（逗号分隔列号）；
 - `--print-titles` 在单文件 xlsx 导出后写打印标题（可省略 sheet 前缀）；
 - `--row-breaks` 在单文件 xlsx 导出后写行分页符（逗号分隔行号）；
 - `--resize-chart` 在单文件 xlsx 导出后按名称调整图表尺寸（像素 1–10000）；
