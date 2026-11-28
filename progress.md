@@ -879,12 +879,14 @@
   测试 `convert_clears_header_footer`。
 - [x] 项717 打印区域清除 API（新能力）：`xlsx_clear_print_area` 移除 Print_Area 定义名并更新 count；
   测试 `print_area_can_be_cleared`。
-- [ ] 项718 打印区域清除 CLI（新能力）：导出后清除打印区域；
-  验收：CLI + 单测 + gate。
+- [x] 项718 打印区域清除 CLI（新能力）：`--clear-print-area`；
+  测试 `convert_clears_print_area`。
 - [ ] 项719 超链接删除 API（新能力）：按单元格移除 hyperlink；
   验收：单测 + round-trip + gate。
 - [ ] 项720 超链接删除 CLI（新能力）：导出后按单元格移除超链接；
   验收：CLI + 单测 + gate。
+- [ ] 项721 数据验证删除 API（新能力）：按区域移除 dataValidation；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1290,6 +1292,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 730（项718 打印区域清除 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `208b1ae3…5a7df11a`；
+轮首 push 成功，本轮不再 push。
 
 Round 729（项717 打印区域清除 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `c4b94a8d…e453a665`；

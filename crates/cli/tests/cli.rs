@@ -5834,6 +5834,50 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_clears_print_area() {
+    let dir = TempDir::new("clearprint");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--print-area",
+            "A1:B2",
+            "--clear-print-area",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let layout = csvx_core::xlsx::xlsx_print_layout(&book, None).unwrap();
+    assert!(layout.print_area.is_none());
+
+    let kept = dir.join("kept.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            kept.to_str().unwrap(),
+            "--print-area",
+            "A1:B2",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let layout = csvx_core::xlsx::xlsx_print_layout(&kept, None).unwrap();
+    let area = layout.print_area.unwrap_or_default();
+    assert!(area.contains("A1:B2"), "{area}");
+}
+
+#[test]
 fn convert_clears_header_footer() {
     let dir = TempDir::new("clearhf");
     let csv = dir.join("data.csv");

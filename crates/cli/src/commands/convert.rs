@@ -602,6 +602,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut zoom: Option<u32> = None;
     let mut hide_gridlines = false;
     let mut clear_header_footer = false;
+    let mut clear_print_area = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -834,6 +835,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--clear-print-area" => {
+                clear_print_area = true;
+            }
             "--clear-header-footer" => {
                 clear_header_footer = true;
             }
@@ -5831,6 +5835,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let clear_print_area_value = if clear_print_area {
+            if target != "xlsx" {
+                eprintln!("error: --clear-print-area needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --clear-print-area applies to single-file xlsx exports");
+                return 2;
+            }
+            true
+        } else {
+            false
+        };
+
         let clear_header_footer_value = if clear_header_footer {
             if target != "xlsx" {
                 eprintln!("error: --clear-header-footer needs an xlsx output");
@@ -6471,6 +6489,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(spec) = chart_spec.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_add_chart(&out, spec) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if clear_print_area_value {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_print_area(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }

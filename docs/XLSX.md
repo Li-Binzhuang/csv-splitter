@@ -138,6 +138,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --zoom 150 \
   --hide-gridlines \
   --clear-header-footer \
+  --clear-print-area \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -211,6 +212,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--clear-print-area` 在单文件 xlsx 导出后清除打印区域；
 - `--clear-header-footer` 在单文件 xlsx 导出后清除页眉页脚；
 - `--hide-gridlines` 在单文件 xlsx 导出后隐藏网格线；
 - `--zoom` 在单文件 xlsx 导出后设置视图缩放（10–400）；
