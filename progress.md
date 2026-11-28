@@ -857,12 +857,14 @@
   测试 `charts_can_be_removed`。
 - [x] 项706 图表删除 CLI（新能力）：`--remove-chart NAME`（写图后应用）；
   测试 `convert_removes_chart`。
-- [ ] 项707 图片重定位 API（新能力）：移动图片锚点单元格；
-  验收：单测 + round-trip + gate。
+- [x] 项707 图片重定位 API（新能力）：`xlsx_move_image` 改写 from col/row；
+  测试 `images_can_be_moved`。
 - [ ] 项708 图片重定位 CLI（新能力）：导出后移动图片锚点；
   验收：CLI + 单测 + gate。
 - [ ] 项709 图表重定位 API（新能力）：移动图表锚点区域；
   验收：单测 + round-trip + gate。
+- [ ] 项710 图表重定位 CLI（新能力）：导出后移动图表锚点；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1268,6 +1270,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 719（项707 图片重定位 API，feat 级新能力，验收完成）；
+含 clippy regex-creation-in-loops 修复；定向与全量 gate/package 通过；
+发布包 SHA `429097c3…4aa025d`；轮首 push 成功，本轮不再 push。
 
 Round 718（项706 图表删除 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `31b790f7…3db7143`；
