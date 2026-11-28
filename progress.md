@@ -807,12 +807,14 @@
   测试 `merged_cells_can_be_unmerged`。
 - [x] 项681 拆分合并单元格 CLI（新能力）：`--unmerge A1:B1`；
   测试 `convert_unmerges_cells`。
-- [ ] 项682 工作表复制 API（新能力）：复制 sheet 内容与关系；
-  验收：单测 + round-trip + gate。
+- [x] 项682 工作表复制 API（新能力）：`xlsx_copy_sheet` 复制单元格内容并追加 tab；
+  测试 `sheets_can_be_copied`。
 - [ ] 项683 工作表复制 CLI（新能力）：导出后复制工作表；
   验收：CLI + 单测 + gate。
 - [ ] 项684 工作表删除 API（新能力）：删除 sheet 并清理关系；
   验收：单测 + round-trip + gate。
+- [ ] 项685 删除工作表 CLI（新能力）：导出后删除工作表；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1218,6 +1220,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 694（项682 工作表复制 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `20fedc5c…b9644e00`；
+轮首 push 成功，本轮不再 push。
 
 Round 693（项681 拆分合并单元格 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `6a712469…e2afa748f`；

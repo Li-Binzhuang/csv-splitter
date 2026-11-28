@@ -5930,6 +5930,125 @@ pub fn xlsx_rename_sheet(path: &Path, old_name: &str, new_name: &str) -> std::io
     Ok(())
 }
 
+/// Copy one worksheet to a new sheet at the end of the tab order.
+///
+/// Copies worksheet cells only; drawings/tables are dropped from the copy because their parts
+/// are shared with the source sheet.
+pub fn xlsx_copy_sheet(path: &Path, source: &str, new_name: &str) -> std::io::Result<()> {
+    let new_name = new_name.trim();
+    if new_name.is_empty() || new_name.chars().count() > 31 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet name must be 1-31 characters",
+        ));
+    }
+    if new_name
+        .chars()
+        .any(|ch| matches!(ch, '[' | ']' | ':' | '*' | '?' | '/' | '\\'))
+    {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet name must not contain [ ] : * ? / \\",
+        ));
+    }
+    let names = xlsx_sheet_names(path)?;
+    if names.iter().any(|name| name.eq_ignore_ascii_case(new_name)) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "a sheet with that name already exists",
+        ));
+    }
+    let Some(source_name) = names
+        .iter()
+        .find(|name| name.eq_ignore_ascii_case(source))
+        .cloned()
+    else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("xlsx has no sheet named {source:?}"),
+        ));
+    };
+    let sheet_number = names.len() + 1;
+    let copy_rid = format!("rIdCopy{sheet_number}");
+    let copy_part = format!("xl/worksheets/sheet{sheet_number}.xml");
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let workbook_rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels")?;
+    let sheets = workbook_sheets(&workbook);
+    let selected = select_sheet(&sheets, Some(&source_name))?;
+    let target = relationship_target(&workbook_rels, &selected.rid)
+        .ok_or_else(|| invalid("xlsx source sheet has no relationship target"))?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let mut sheet_xml = read_entry(&mut archive, &normalized)?;
+    let drawing_re = Regex::new(r#"<drawing[^>]*/>"#).unwrap();
+    sheet_xml = drawing_re.replace_all(&sheet_xml, "").to_string();
+    let tables_re = Regex::new(r"(?s)<tableParts[^>]*>.*?</tableParts>").unwrap();
+    sheet_xml = tables_re.replace_all(&sheet_xml, "").to_string();
+    let mut new_workbook = workbook.replacen(
+        "</sheets>",
+        &format!(
+            "<sheet name=\"{}\" sheetId=\"{}\" r:id=\"{}\"/></sheets>",
+            xml_attribute(new_name),
+            sheet_number,
+            copy_rid
+        ),
+        1,
+    );
+    let mut new_workbook_rels = workbook_rels.replacen(
+        "</Relationships>",
+        &format!(
+            "<Relationship Id=\"{copy_rid}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet{sheet_number}.xml\"/></Relationships>"
+        ),
+        1,
+    );
+    let _ = &mut new_workbook;
+    let _ = &mut new_workbook_rels;
+    let temp = path.with_extension("copy.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let output = if name == "xl/workbook.xml" {
+            new_workbook.as_bytes().to_vec()
+        } else if name == "xl/_rels/workbook.xml.rels" {
+            new_workbook_rels.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &output)?;
+    }
+    writer
+        .start_file(&copy_part, options)
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::io::Write::write_all(&mut writer, sheet_xml.as_bytes())?;
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Move one worksheet to a 1-based position in the workbook tab order.
 pub fn xlsx_move_sheet(path: &Path, sheet: &str, position: usize) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -11358,6 +11477,35 @@ mod tests {
         let sheet = read_entry(&mut archive, "xl/worksheets/sheet2.xml").unwrap();
         assert!(sheet.contains("'beta'!$A$1"), "{sheet}");
         assert!(xlsx_rename_sheet(&path, "beta", "one").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheets_can_be_copied() {
+        let dir = temp_path("sheet copy");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("copy.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["2".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        xlsx_copy_sheet(&path, "one", "copy").unwrap();
+        assert_eq!(xlsx_sheet_names(&path).unwrap(), vec!["one", "two", "copy"]);
+        let file = std::fs::File::open(&path).unwrap();
+        let mut archive = zip::ZipArchive::new(file).unwrap();
+        let source = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        let copied = read_entry(&mut archive, "xl/worksheets/sheet3.xml").unwrap();
+        assert_eq!(source, copied);
+        assert!(xlsx_copy_sheet(&path, "one", "two").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
