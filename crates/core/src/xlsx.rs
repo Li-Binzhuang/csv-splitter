@@ -7914,6 +7914,88 @@ pub fn xlsx_sheet_gridlines(input: &Path) -> std::io::Result<bool> {
         .unwrap_or(true))
 }
 
+/// Remove the `_xlnm.Print_Area` defined name from the workbook.
+pub fn xlsx_clear_print_area(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let block_re =
+        Regex::new(r#"(?s)<definedName\b[^>]*name="_xlnm\.Print_Area"[^>]*>.*?</definedName>"#)
+            .unwrap();
+    let empty_re = Regex::new(r#"<definedName\b[^>]*name="_xlnm\.Print_Area"[^>]*/>"#).unwrap();
+    let mut removed = false;
+    let mut output = String::with_capacity(workbook.len());
+    let mut last = 0;
+    for capture in block_re.find_iter(&workbook) {
+        output.push_str(&workbook[last..capture.start()]);
+        removed = true;
+        last = capture.end();
+    }
+    if !removed {
+        for capture in empty_re.find_iter(&workbook) {
+            output.push_str(&workbook[last..capture.start()]);
+            removed = true;
+            last = capture.end();
+        }
+    }
+    if !removed {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no print area",
+        ));
+    }
+    output.push_str(&workbook[last..]);
+    workbook = output;
+    let name_re = Regex::new(r#"<definedName\b"#).unwrap();
+    let remaining = name_re.find_iter(&workbook).count();
+    if let Some(start) = workbook.find("<definedNames") {
+        if remaining == 0 {
+            let tail = &workbook[start..];
+            if let Some(end) = tail.find("</definedNames>") {
+                workbook.replace_range(start..start + end + "</definedNames>".len(), "");
+            }
+        } else {
+            let tail = &workbook[start..];
+            if let Some(end) = tail.find('>') {
+                let tag = &tail[..end];
+                let replacement = replace_attribute(tag, "count", &remaining.to_string());
+                workbook.replace_range(start..start + end + 1, &replacement);
+            }
+        }
+    }
+    let temp = path.with_extension("printarea.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/workbook.xml" {
+            workbook.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove the header/footer block from the first worksheet.
 pub fn xlsx_clear_header_footer(path: &Path) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -13666,6 +13748,32 @@ mod tests {
         assert!(
             xlsx_add_pivot_table(&path, "PivotTable2", "A5:B10", "A1:B3", "Name", "Value").is_err()
         );
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn print_area_can_be_cleared() {
+        let dir = temp_path("print area clear");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("print.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_print_layout(&path, None).unwrap().print_area.is_none());
+        xlsx_set_print_area(&path, "A1:B4").unwrap();
+        assert_eq!(
+            xlsx_print_layout(&path, None)
+                .unwrap()
+                .print_area
+                .as_deref(),
+            Some("one!A1:B4")
+        );
+        xlsx_clear_print_area(&path).unwrap();
+        assert!(xlsx_print_layout(&path, None).unwrap().print_area.is_none());
+        assert!(xlsx_clear_print_area(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
