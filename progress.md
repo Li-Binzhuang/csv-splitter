@@ -737,11 +737,13 @@
   测试 `convert_reports_charts`。
 - [x] 项646 图表写出 API（新能力）：`xlsx_add_chart` 写 chart/drawing/rels/Content_Types（bar/line）；
   测试 `charts_can_be_added_after_export`。
-- [ ] 项647 行/列隐藏写出 API（新能力）：显式隐藏指定行与列；
-  验收：单测 + round-trip + gate。
+- [x] 项647 行/列隐藏写出 API（新能力）：`xlsx_set_hidden_lines` 隐藏行与整列（合并已有 cols 宽度项）；
+  测试 `rows_and_columns_can_be_hidden_after_export`。
 - [ ] 项648 行/列隐藏检测 CLI（新能力）：hidden 检测输出隐藏的行与列；
   验收：CLI + 单测 + gate。
 - [ ] 项649 图表导出 CLI（新能力）：导出时添加柱状/折线图；
+  验收：CLI + 单测 + gate。
+- [ ] 项650 行/列隐藏导出 CLI（新能力）：导出时隐藏指定行与列；
   验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1148,6 +1150,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 659（项647 行/列隐藏写出 API，feat 级新能力，验收完成）；
+含 clippy manual-contains/regex-in-loop 修复；定向与全量 gate/package 通过；
+发布包 SHA `5ed97b8c…6b52919b`；轮首 push 成功，本轮不再 push。
 
 Round 658（项646 图表写出 API，feat 级新能力，验收完成）；
 含 clippy useless-format 修复；定向与全量 gate/package 通过；

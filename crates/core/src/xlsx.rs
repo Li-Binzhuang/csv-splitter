@@ -4459,6 +4459,162 @@ pub fn xlsx_set_defined_name(
     Ok(())
 }
 
+/// Hide existing rows and whole columns in the first worksheet of an existing xlsx.
+pub fn xlsx_set_hidden_lines(path: &Path, rows: &[u32], columns: &[String]) -> std::io::Result<()> {
+    let column_numbers: Vec<u32> = columns
+        .iter()
+        .map(|letters| column_letters_to_number(letters.trim().to_ascii_uppercase().as_str()))
+        .collect();
+    if column_numbers.contains(&0) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "hidden columns must be column letters like A, B",
+        ));
+    }
+    if rows.is_empty() && columns.is_empty() {
+        return Ok(());
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let temp = path.with_extension("hidden.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let row_re = Regex::new(r"<row\b[^>]*>").unwrap();
+    let hidden_re = Regex::new(r#"\s+hidden="[^"]*""#).unwrap();
+    let col_re = Regex::new(r"<col\b[^>]*>").unwrap();
+    let mut found_sheet = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        if name != "xl/worksheets/sheet1.xml" {
+            writer
+                .start_file(&name, options)
+                .map_err(|error| std::io::Error::other(error.to_string()))?;
+            std::io::Write::write_all(&mut writer, &buffer)?;
+            continue;
+        }
+        found_sheet = true;
+        let mut xml = String::from_utf8_lossy(&buffer).to_string();
+        let mut applied = 0;
+        let mut last = 0;
+        let mut output = String::with_capacity(xml.len() + 64);
+        for capture in row_re.find_iter(&xml) {
+            output.push_str(&xml[last..capture.start()]);
+            let tag = capture.as_str();
+            let row = tag_attribute(tag, "r").and_then(|value| value.parse::<u32>().ok());
+            if let Some(_row) = row.filter(|row| rows.contains(row)) {
+                applied += 1;
+                let mut replacement = hidden_re.replace_all(tag, "").to_string();
+                replacement = replacement.replacen(">", " hidden=\"1\">", 1);
+                output.push_str(&replacement);
+            } else {
+                output.push_str(tag);
+            }
+            last = capture.end();
+        }
+        output.push_str(&xml[last..]);
+        xml = output;
+        if applied != rows.len() {
+            let _ = std::fs::remove_file(&temp);
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "hidden rows reference rows that do not exist",
+            ));
+        }
+        if !column_numbers.is_empty() {
+            let mut covered = vec![false; column_numbers.len()];
+            let cols_start = xml.find("<cols>");
+            if let Some(cols_start) = cols_start {
+                let cols_end = xml[cols_start..]
+                    .find("</cols>")
+                    .map(|offset| cols_start + offset)
+                    .ok_or_else(|| {
+                        std::io::Error::new(
+                            std::io::ErrorKind::InvalidInput,
+                            "worksheet <cols> block is not closed",
+                        )
+                    })?;
+                let block = &xml[cols_start + "<cols>".len()..cols_end];
+                let mut inner = String::new();
+                let mut last = 0;
+                for capture in col_re.find_iter(block) {
+                    inner.push_str(&block[last..capture.start()]);
+                    let tag = capture.as_str();
+                    let min = tag_attribute(tag, "min").and_then(|v| v.parse::<u32>().ok());
+                    let max_v = tag_attribute(tag, "max").and_then(|v| v.parse::<u32>().ok());
+                    let mut replacement = tag.to_string();
+                    let mut touched = false;
+                    if let (Some(min), Some(max_v)) = (min, max_v) {
+                        for (position, number) in column_numbers.iter().enumerate() {
+                            if number >= &min && number <= &max_v {
+                                covered[position] = true;
+                                touched = true;
+                            }
+                        }
+                    }
+                    if touched {
+                        replacement = hidden_re.replace_all(&replacement, "").to_string();
+                        replacement = replacement.replacen(">", " hidden=\"1\">", 1);
+                    }
+                    inner.push_str(&replacement);
+                    last = capture.end();
+                }
+                inner.push_str(&block[last..]);
+                for (position, number) in column_numbers.iter().enumerate() {
+                    if !covered[position] {
+                        inner.push_str(&format!(
+                            "<col min=\"{number}\" max=\"{number}\" hidden=\"1\"/>"
+                        ));
+                    }
+                }
+                let rebuilt = format!("<cols>{inner}</cols>");
+                xml.replace_range(cols_start..cols_end + "</cols>".len(), &rebuilt);
+            } else {
+                let mut additions = String::new();
+                for number in &column_numbers {
+                    additions.push_str(&format!(
+                        "<col min=\"{number}\" max=\"{number}\" hidden=\"1\"/>"
+                    ));
+                }
+                if xml.contains("<sheetData") {
+                    xml = xml.replace("<sheetData", &format!("<cols>{additions}</cols><sheetData"));
+                } else {
+                    xml = xml.replace(
+                        "</worksheet>",
+                        &format!("<cols>{additions}</cols></worksheet>"),
+                    );
+                }
+            }
+        }
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, xml.as_bytes())?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    if !found_sheet {
+        let _ = std::fs::remove_file(&temp);
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/worksheets/sheet1.xml",
+        ));
+    }
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// One chart to add to a freshly exported single-sheet workbook.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChartSpec {
@@ -9007,6 +9163,24 @@ mod tests {
         let data: Vec<_> = names.iter().filter(|entry| entry.name == "Data").collect();
         assert_eq!(data.len(), 1);
         assert_eq!(data[0].value, "one!$C$1:$D$4");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn rows_and_columns_can_be_hidden_after_export() {
+        let dir = temp_path("hidden lines writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("hidden-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into(), "name".into()],
+            rows: vec![vec!["1".into(), "a".into()], vec!["2".into(), "b".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_hidden_lines(&path, &[2], &["B".to_string()]).unwrap();
+        let hidden = xlsx_hidden_layout(&path, None).unwrap();
+        assert!(hidden.rows.contains(&2));
+        assert!(hidden.columns.iter().any(|column| column == "B"));
         std::fs::remove_dir_all(dir).ok();
     }
 

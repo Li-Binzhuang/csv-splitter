@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "60d219a6e5488e462a11f949ed2c97079063aa1b271e948e62362f4ea114d14f",
+  "batch_id": "3f82871a14c3d1035ee94a6a7f575b7a035eb607f330969c6a630f7294b625a3",
+  "composite_identity": "506ea90a0429c132040d65a380253f8090a46fca901d323eec6be8ceec5ed41d",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b8274490a3f376223870624858d8cc0b73be8a1d7e909a12244d6c6b39fe8c33",
+  "targets": [
+    {
+      "candidate_id": "8845bab543b578b7aef34acbcda2bbe107cd9197edf2322b46321598a76120b9",
+      "object_ref": "code:crates/core/src/xlsx.rs",
+      "path": "crates/core/src/xlsx.rs",
+      "change": "update",
+      "source_sha256": "f19748678d79f8e75f746d05c2780944122129b921efeea1f80956558c1fa4f6",
+      "existing_entry": "xlsx.rs[KG7L]: F:最小 OOXML xlsx 导出与只读导入 | R:code:crates/core/src/encoding.rs,code:crates/core/src/csv_reader.rs | A:ZIP 写 workbook/styles/docProps；dataValidations；mergeCells 与行高写出；sheet state；后处理 set_defined_name/hyperlinks/comments/tab_colors/outlines/margins/page_setup/add_chart；回读 charts/dimension 等 | S:不写公式/图表；列表≤255；四选一验证源；后处理需 sheet1/workbook"
+    },
+    {
+      "candidate_id": "53eec152e8fd82ba6f842cdbd1ffa6f790d3605de4877d8fccc240464019248b",
+      "object_ref": "code:docs/XLSX_ENGINE.md",
+      "path": "docs/XLSX_ENGINE.md",
+      "change": "update",
+      "source_sha256": "58de833981d64092075c3ecce6c2f02f6bf90ed40a6dcb410ce49dc79b7a4f9b",
+      "existing_entry": "XLSX_ENGINE.md[SZ7S]: F:XLSX 引擎决策、迁移方案、覆盖矩阵与实测 | R:code:crates/core/src/xlsx.rs,code:docs/DEPLOY.md | A:无官方 Rust 库；calamine MIT；全 sheet；数字格式导出；条件格式；数据验证全类型；公式回读；冻结/筛选与表头回读；合并与行高读写；隐藏/列宽/可见性/文档属性读写；页面设置读写与打印区域回读；行列出大纲读写；标签颜色读写；批注读写；超链接读写；定义名称读写；已用区域回读；图表读写；保护矩阵；1M 8.04s/53MB | S:迁移未执行待批准；不新增依赖；导入格式取首数据行；性能仅 release"
+    },
+    {
+      "candidate_id": "45b5b9ebf6de8e4716a190f5ae9199e7636add1ad139c0d0e7cd3266100299a4",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ae66b5c0d7e8edbe939555b7717756e3b31e6881ca0896df6be8f15da914b9e6",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；646 验收、647–649 待做；Round658 SHA | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
