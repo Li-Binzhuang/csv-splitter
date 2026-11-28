@@ -6117,6 +6117,111 @@ fn parse_theme(theme_xml: &str) -> ThemeInfo {
     }
 }
 
+/// One embedded picture referenced from a worksheet drawing.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ImageInfo {
+    pub sheet: String,
+    /// Picture name from `cNvPr/@name` when present.
+    pub name: Option<String>,
+    /// Top-left anchor cell such as `A1` when the anchor is parseable.
+    pub anchor: Option<String>,
+    /// Media part path such as `xl/media/image1.png`.
+    pub media: String,
+}
+
+/// Read pictures embedded in one worksheet drawing.
+pub fn xlsx_images(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<ImageInfo>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| invalid("xlsx sheet has no relationship target"))?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let directory = normalized
+        .rsplit_once('/')
+        .map(|(dir, _)| dir.to_string())
+        .unwrap_or_default();
+    let file_name = normalized.rsplit('/').next().unwrap_or(&normalized);
+    let sheet_rels = read_entry(&mut archive, &format!("{directory}/_rels/{file_name}.rels"))
+        .unwrap_or_default();
+    let drawings = relationships_of_type(&sheet_rels, "/drawing");
+    let mut images = Vec::new();
+    let pic_re = Regex::new(r"(?s)<xdr:pic\b.*?</xdr:pic>").unwrap();
+    for drawing_target in drawings {
+        let drawing_path = resolve_part(&directory, &drawing_target);
+        let drawing_xml = read_entry(&mut archive, &drawing_path).unwrap_or_default();
+        let drawing_directory = drawing_path
+            .rsplit_once('/')
+            .map(|(dir, _)| dir.to_string())
+            .unwrap_or_default();
+        let drawing_file = drawing_path.rsplit('/').next().unwrap_or(&drawing_path);
+        let drawing_rels = read_entry(
+            &mut archive,
+            &format!("{drawing_directory}/_rels/{drawing_file}.rels"),
+        )
+        .unwrap_or_default();
+        for capture in pic_re.find_iter(&drawing_xml) {
+            let block = capture.as_str();
+            let name = block.find("<xdr:cNvPr").and_then(|start| {
+                let tail = &block[start..];
+                let open = tail.find('>')?;
+                tag_attribute(&tail[..=open], "name")
+            });
+            let anchor = drawing_xml[..capture.start()]
+                .rfind("<xdr:from")
+                .and_then(|start| {
+                    let tail = &drawing_xml[start..];
+                    let col = tail
+                        .find("<xdr:col>")
+                        .and_then(|pos| tail[pos + 9..].split('<').next())
+                        .and_then(|value| value.parse::<u32>().ok())?;
+                    let row = tail
+                        .find("<xdr:row>")
+                        .and_then(|pos| tail[pos + 9..].split('<').next())
+                        .and_then(|value| value.parse::<u32>().ok())?;
+                    Some(format!("{}{}", column_number_to_letters(col + 1), row + 1))
+                });
+            let rid = block.find("<a:blip").and_then(|start| {
+                let tail = &block[start..];
+                let open = tail.find('>')?;
+                tag_attribute(&tail[..=open], "r:embed")
+            });
+            let media = rid
+                .and_then(|rid| relationship_target(&drawing_rels, &rid))
+                .map(|target| resolve_part(&drawing_directory, &target))
+                .unwrap_or_default();
+            if media.is_empty() {
+                continue;
+            }
+            images.push(ImageInfo {
+                sheet: selected.name.clone(),
+                name,
+                anchor,
+                media,
+            });
+        }
+    }
+    Ok(images)
+}
+
 /// One chart read from a worksheet drawing.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChartInfo {
@@ -10879,6 +10984,54 @@ mod tests {
             .any(|color| color.slot == "accent1" && color.rgb == "4472C4"));
         assert_eq!(theme.major_font.as_deref(), Some("Calibri Light"));
         assert_eq!(theme.minor_font.as_deref(), Some("Calibri"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn images_are_read_back() {
+        let dir = temp_path("images");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("images.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetData/><drawing r:id="rId2"/></worksheet>"#,
+            ),
+            (
+                "xl/worksheets/_rels/sheet1.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/drawings/drawing1.xml",
+                r#"<?xml version="1.0"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:twoCellAnchor><xdr:from><xdr:col>1</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>2</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>3</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>6</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="2" name="Logo"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId1"/></xdr:blipFill><xdr:spPr/></xdr:pic><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>"#,
+            ),
+            (
+                "xl/drawings/_rels/drawing1.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/image1.png"/></Relationships>"#,
+            ),
+            ("xl/media/image1.png", "not-a-real-png"),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let images = xlsx_images(&path, None).unwrap();
+        assert_eq!(images.len(), 1);
+        assert_eq!(images[0].name.as_deref(), Some("Logo"));
+        assert_eq!(images[0].anchor.as_deref(), Some("B3"));
+        assert_eq!(images[0].media, "xl/media/image1.png");
         std::fs::remove_dir_all(dir).ok();
     }
 
