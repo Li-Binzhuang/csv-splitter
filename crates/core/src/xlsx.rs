@@ -6278,6 +6278,89 @@ pub fn xlsx_add_image(
     Ok(())
 }
 
+/// One Excel table object referenced from a worksheet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TableInfo {
+    pub sheet: String,
+    pub name: String,
+    /// Table range such as `A1:C4`.
+    pub range: String,
+    /// Column header names in table order.
+    pub columns: Vec<String>,
+}
+
+/// Read table objects attached to one worksheet.
+pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<TableInfo>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| invalid("xlsx sheet has no relationship target"))?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let directory = normalized
+        .rsplit_once('/')
+        .map(|(dir, _)| dir.to_string())
+        .unwrap_or_default();
+    let file_name = normalized.rsplit('/').next().unwrap_or(&normalized);
+    let sheet_rels = read_entry(&mut archive, &format!("{directory}/_rels/{file_name}.rels"))
+        .unwrap_or_default();
+    let mut tables = Vec::new();
+    for table_target in relationships_of_type(&sheet_rels, "/table") {
+        let table_path = resolve_part(&directory, &table_target);
+        let xml = match read_entry(&mut archive, &table_path) {
+            Ok(xml) => xml,
+            Err(_) => continue,
+        };
+        let Some(open) = xml.find("<table ") else {
+            continue;
+        };
+        let tail = &xml[open..];
+        let Some(tag_end) = tail.find('>') else {
+            continue;
+        };
+        let tag = &tail[..=tag_end];
+        let name = tag_attribute(tag, "name").unwrap_or_default();
+        let range = tag_attribute(tag, "ref").unwrap_or_default();
+        let mut columns = Vec::new();
+        let mut rest = &tail[tag_end..];
+        while let Some(pos) = rest.find("<tableColumn ") {
+            let column_tail = &rest[pos..];
+            let Some(open_end) = column_tail.find('>') else {
+                break;
+            };
+            if let Some(column_name) = tag_attribute(&column_tail[..=open_end], "name") {
+                columns.push(column_name);
+            }
+            rest = &column_tail[open_end + 1..];
+        }
+        tables.push(TableInfo {
+            sheet: selected.name.clone(),
+            name,
+            range,
+            columns,
+        });
+    }
+    Ok(tables)
+}
+
 /// One embedded picture referenced from a worksheet drawing.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ImageInfo {
@@ -11177,6 +11260,49 @@ mod tests {
         assert_eq!(images[0].name.as_deref(), Some("Picture 1"));
         assert_eq!(images[0].anchor.as_deref(), Some("A1"));
         assert_eq!(images[0].media, "xl/media/image1.png");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn tables_are_read_back() {
+        let dir = temp_path("tables");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("tables.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetData/><tableParts count="1"><tablePart r:id="rId2"/></tableParts></worksheet>"#,
+            ),
+            (
+                "xl/worksheets/_rels/sheet1.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/tables/table1.xml",
+                r#"<?xml version="1.0"?><table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="Table1" displayName="Table1" ref="A1:B3" totalsRowShown="0"><tableColumns count="2"><tableColumn id="1" name="Name"/><tableColumn id="2" name="Qty"/></tableColumns></table>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let tables = xlsx_tables(&path, None).unwrap();
+        assert_eq!(tables.len(), 1);
+        assert_eq!(tables[0].name, "Table1");
+        assert_eq!(tables[0].range, "A1:B3");
+        assert_eq!(tables[0].columns, vec!["Name", "Qty"]);
         std::fs::remove_dir_all(dir).ok();
     }
 
