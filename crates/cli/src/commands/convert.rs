@@ -575,6 +575,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut font_colors: Vec<(String, String)> = Vec::new();
     let mut rename_sheet: Option<(String, String)> = None;
     let mut border_specs: Vec<(String, String, String)> = Vec::new();
+    let mut image_specs: Vec<(String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -804,6 +805,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--image" => match p.value("--image") {
+                Ok(v) => match v.rsplit_once('=') {
+                    Some((src, anchor)) if !src.is_empty() && !anchor.is_empty() => {
+                        image_specs.push((src.to_string(), anchor.to_ascii_uppercase()))
+                    }
+                    _ => {
+                        eprintln!("error: --image needs SRC=ANCHOR like logo.png=A1");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5218,6 +5234,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let image_values = if image_specs.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: --image needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --image applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(image_specs.clone())
+        };
+
         let border_values = if border_specs.is_empty() {
             None
         } else {
@@ -5401,6 +5431,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+                if let Some(specs) = image_values.as_ref() {
+                    for (src, anchor) in specs {
+                        if let Err(error) = csvx_core::xlsx::xlsx_add_image(
+                            &out,
+                            std::path::Path::new(src),
+                            anchor,
+                            120,
+                            80,
+                        ) {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
                 if let Some(specs) = border_values.as_ref() {
