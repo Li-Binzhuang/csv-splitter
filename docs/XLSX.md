@@ -157,6 +157,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --set-formula "A2=SUM(A1:A2)" \
   --clear-formula A2 \
   --top-left B20 \
+  --image-alt "Picture 1=Logo" \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -230,6 +231,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--image-alt` 在单文件 xlsx 导出后设图片替代文字；
 - `--top-left` 在单文件 xlsx 导出后设滚动锚点单元格；
 - `--clear-formula` 在单文件 xlsx 导出后清除单元格公式；
 - `--set-formula` 在单文件 xlsx 导出后按单元格写公式串；
