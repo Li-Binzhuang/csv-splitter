@@ -3930,6 +3930,124 @@ pub struct OutlineGroup {
     pub collapsed: bool,
 }
 
+/// Set the `<sheetPr><tabColor>` of named worksheets in an existing xlsx.
+pub fn xlsx_set_sheet_tab_colors(path: &Path, colors: &[SheetTabColor]) -> std::io::Result<()> {
+    if colors.is_empty() {
+        return Ok(());
+    }
+    for entry in colors {
+        if let Some(color) = entry.color.as_deref() {
+            let valid = (color.len() == 6 || color.len() == 8)
+                && color.chars().all(|ch| ch.is_ascii_hexdigit());
+            if !valid {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    format!("tab color {color:?} must be 6 or 8 hex digits"),
+                ));
+            }
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    let mut targets: Vec<(String, String)> = Vec::new();
+    for sheet in &sheets {
+        if !colors.iter().any(|entry| entry.sheet == sheet.name) {
+            continue;
+        }
+        let Some(target) = relationship_target(&rels, &sheet.rid) else {
+            continue;
+        };
+        let normalized = if let Some(stripped) = target.strip_prefix('/') {
+            stripped.to_string()
+        } else if target.starts_with("xl/") {
+            target
+        } else {
+            format!("xl/{}", target.trim_start_matches("./"))
+        };
+        targets.push((sheet.name.clone(), normalized));
+    }
+    if targets.is_empty() && !sheets.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "none of the requested sheets exist in the workbook",
+        ));
+    }
+    let mut pending = targets;
+    let tab_re = Regex::new(r"(?s)<tabColor\b.*?</tabColor>|<tabColor\b[^>]*/>").unwrap();
+    let temp = path.with_extension("tabs.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        if !pending.iter().any(|(_, target)| *target == name) {
+            writer
+                .start_file(&name, options)
+                .map_err(|error| std::io::Error::other(error.to_string()))?;
+            std::io::Write::write_all(&mut writer, &buffer)?;
+            continue;
+        }
+        let sheet_name = pending
+            .iter()
+            .find(|(_, target)| *target == name)
+            .map(|(sheet, _)| sheet.clone())
+            .unwrap_or_default();
+        pending.retain(|(_, target)| *target != name);
+        let entry_color = colors
+            .iter()
+            .find(|entry| entry.sheet == sheet_name)
+            .and_then(|entry| entry.color.clone());
+        let mut xml = String::from_utf8_lossy(&buffer).to_string();
+        xml = tab_re.replace_all(&xml, "").to_string();
+        if let Some(color) = entry_color {
+            let tag = format!("<tabColor rgb=\"{}\"/>", xml_attribute(&color));
+            if xml.contains("<sheetPr") {
+                xml = xml.replace("</sheetPr>", &format!("{tag}</sheetPr>"));
+            } else {
+                let open = xml
+                    .find("<worksheet")
+                    .and_then(|start| xml[start..].find('>').map(|offset| start + offset + 1))
+                    .ok_or_else(|| {
+                        std::io::Error::new(
+                            std::io::ErrorKind::InvalidInput,
+                            "worksheet root element missing",
+                        )
+                    })?;
+                xml.insert_str(open, &format!("<sheetPr>{tag}</sheetPr>"));
+            }
+        }
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, xml.as_bytes())?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    if !pending.is_empty() {
+        let _ = std::fs::remove_file(&temp);
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "worksheet parts for requested sheets are missing",
+        ));
+    }
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Worksheet tab color read from `<sheetPr><tabColor>`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SheetTabColor {
@@ -7573,6 +7691,54 @@ mod tests {
         assert!(outline.rows[0].hidden);
         assert_eq!(outline.rows[1].index, "3");
         assert_eq!(outline.rows[1].level, 2);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_tab_colors_can_be_set_after_export() {
+        let dir = temp_path("tab colors writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("tabs-set.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["id".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["id".into()],
+                rows: vec![vec!["2".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        xlsx_set_sheet_tab_colors(
+            &path,
+            &[
+                SheetTabColor {
+                    sheet: "one".to_string(),
+                    color: Some("FF00FF00".to_string()),
+                },
+                SheetTabColor {
+                    sheet: "two".to_string(),
+                    color: Some("FFFF0000".to_string()),
+                },
+            ],
+        )
+        .unwrap();
+        let colors = xlsx_sheet_tab_colors(&path).unwrap();
+        assert_eq!(colors[0].color.as_deref(), Some("FF00FF00"));
+        assert_eq!(colors[1].color.as_deref(), Some("FFFF0000"));
+        xlsx_set_sheet_tab_colors(
+            &path,
+            &[SheetTabColor {
+                sheet: "one".to_string(),
+                color: None,
+            }],
+        )
+        .unwrap();
+        let cleared = xlsx_sheet_tab_colors(&path).unwrap();
+        assert_eq!(cleared[0].color, None);
         std::fs::remove_dir_all(dir).ok();
     }
 

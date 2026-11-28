@@ -18,7 +18,7 @@
   合并左上值、空行跳过、16384 列 / 1,048,576 总行（1,048,575 数据行）上限；
 - 错误：无缓存公式值、坏共享索引、超行/列均显式报错，不静默造值；
 - 公式：`xlsx_formulas` 读回公式文本与缓存值（不重算）；`--formulas` 检测模式；
-- 标签：`xlsx_sheet_tab_colors` 读工作表标签颜色；
+- 标签：`xlsx_sheet_tab_colors` 读、`xlsx_set_sheet_tab_colors` 写工作表标签颜色；
 - 分组：`xlsx_outline` 读、`xlsx_set_row_outlines`/`--outline-row` 写行 outlineLevel，`--outline` 检测；
 - 打印：`xlsx_page_setup` 读（`--page-setup`）/`xlsx_set_page_setup` 写页面方向/纸张/缩放，`xlsx_print_layout` 读打印区域与页边距；
 - 表头：`xlsx_header_names` 读回首行列字母与名称，`--headers` 直接检测，`--validations`/`--checks` 复用；
