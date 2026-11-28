@@ -3178,6 +3178,130 @@ pub fn xlsx_set_merge_cells(path: &Path, ranges: &[String]) -> std::io::Result<(
     Ok(())
 }
 
+/// Read custom document properties from `docProps/custom.xml`.
+pub fn xlsx_custom_properties(input: &Path) -> std::io::Result<Vec<(String, String)>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let xml = match read_entry(&mut archive, "docProps/custom.xml") {
+        Ok(value) => value,
+        Err(_) => return Ok(Vec::new()),
+    };
+    let property_re = Regex::new(r#"(?s)<property\b([^>]*)>(.*?)</property>"#).unwrap();
+    let tag_re = Regex::new(r"<[^>]*>").unwrap();
+    Ok(property_re
+        .captures_iter(&xml)
+        .filter_map(|capture| {
+            let name = tag_attribute(&format!("<property{}>", &capture[1]), "name")?;
+            let value = xml_unescape(tag_re.replace_all(&capture[2], "").trim());
+            Some((name, value))
+        })
+        .collect())
+}
+
+/// Add or replace one custom document property.
+pub fn xlsx_set_custom_property(path: &Path, name: &str, value: &str) -> std::io::Result<()> {
+    let name = name.trim();
+    let value = value.trim();
+    if name.is_empty() || name.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "custom property name must be 1-255 characters",
+        ));
+    }
+    if value.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "custom property value must be at most 255 characters",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let existing = xlsx_custom_properties(path)?;
+    let mut entries: Vec<(String, String)> = existing
+        .into_iter()
+        .filter(|(old, _)| !old.eq_ignore_ascii_case(name))
+        .collect();
+    entries.push((name.to_string(), value.to_string()));
+    let mut properties = String::new();
+    for (index, (key, text)) in entries.iter().enumerate() {
+        properties.push_str(&format!(
+            "<property fmtid=\"{{D5CDD505-2E9C-101B-9397-08002B2CF9AE}}\" pid=\"{}\" name=\"{}\"><vt:lpwstr>{}</vt:lpwstr></property>",
+            index + 2,
+            xml_attribute(key),
+            xml_attribute(text)
+        ));
+    }
+    let xml = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/custom-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\">{properties}</Properties>"
+    );
+    let temp = path.with_extension("customprops.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut types = None;
+    let mut rels = None;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        if name == "docProps/custom.xml" {
+            continue;
+        }
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        match name.as_str() {
+            "[Content_Types].xml" => types = Some(buffer),
+            "_rels/.rels" => rels = Some(buffer),
+            _ => {
+                writer
+                    .start_file(&name, options)
+                    .map_err(|error| std::io::Error::other(error.to_string()))?;
+                std::io::Write::write_all(&mut writer, &buffer)?;
+            }
+        }
+    }
+    let mut types = String::from_utf8_lossy(&types.unwrap_or_default()).to_string();
+    if !types.contains("/docProps/custom.xml") {
+        types = types.replace(
+            "</Types>",
+            "<Override PartName=\"/docProps/custom.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.custom-properties+xml\"/></Types>",
+        );
+    }
+    let mut rels = String::from_utf8_lossy(&rels.unwrap_or_default()).to_string();
+    if !rels.contains("docProps/custom.xml") {
+        rels = rels.replace(
+            "</Relationships>",
+            "<Relationship Id=\"rIdCustomProps\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties\" Target=\"docProps/custom.xml\"/></Relationships>",
+        );
+    }
+    for (part, body) in [("[Content_Types].xml", types), ("_rels/.rels", rels)] {
+        writer
+            .start_file(part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, body.as_bytes())?;
+    }
+    writer
+        .start_file("docProps/custom.xml", options)
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::io::Write::write_all(&mut writer, xml.as_bytes())?;
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Add or replace `docProps/core.xml` in an existing xlsx by rewriting its parts.
 pub fn xlsx_set_core_properties(path: &Path, properties: &CoreProperties) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -16282,6 +16406,37 @@ mod tests {
         let read = xlsx_core_properties(&path).unwrap();
         assert!(read.title.is_none() && read.creator.is_none());
         xlsx_clear_core_properties(&path).unwrap();
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn custom_properties_can_be_set() {
+        let dir = temp_path("custom props");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("custom.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_custom_properties(&path).unwrap().is_empty());
+        xlsx_set_custom_property(&path, "Department", "R&D").unwrap();
+        let properties = xlsx_custom_properties(&path).unwrap();
+        assert!(properties
+            .iter()
+            .any(|(key, value)| key == "Department" && value == "R&D"));
+        xlsx_set_custom_property(&path, "department", "Sales").unwrap();
+        let properties = xlsx_custom_properties(&path).unwrap();
+        assert_eq!(
+            properties
+                .iter()
+                .filter(|(key, _)| key.eq_ignore_ascii_case("department"))
+                .count(),
+            1
+        );
+        assert!(properties.iter().any(|(_, value)| value == "Sales"));
+        assert!(xlsx_set_custom_property(&path, " ", "x").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
