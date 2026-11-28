@@ -608,6 +608,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut unprotect_sheet = false;
     let mut remove_comment: Option<String> = None;
     let mut remove_name: Option<String> = None;
+    let mut rename_name: Option<(String, String)> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -837,6 +838,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--rename-name" => match p.value("--rename-name") {
+                Ok(v) => match v.split_once('=') {
+                    Some((from, to)) if !from.trim().is_empty() && !to.trim().is_empty() => {
+                        rename_name = Some((from.trim().to_string(), to.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --rename-name needs OLD=NEW");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5887,6 +5903,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let rename_name_value = if let Some((from, to)) = rename_name.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --rename-name needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --rename-name applies to single-file xlsx exports");
+                return 2;
+            }
+            Some((from.clone(), to.clone()))
+        } else {
+            None
+        };
+
         let remove_name_value = if let Some(name) = remove_name.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --remove-name needs an xlsx output");
@@ -6711,6 +6741,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         })
                         .collect();
                     if let Err(error) = csvx_core::xlsx::xlsx_set_comments(&out, &comments) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some((from, to)) = rename_name_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_rename_defined_name(&out, from, to) {
                         eprintln!("error: {error}");
                         return 1;
                     }

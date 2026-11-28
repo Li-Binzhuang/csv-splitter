@@ -5834,6 +5834,38 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_renames_defined_name() {
+    let dir = TempDir::new("renamename");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--print-area",
+            "A1:B2",
+            "--rename-name",
+            "_xlnm.Print_Area=MyArea",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--names", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("MyArea"), "{stdout}");
+    assert!(!stdout.contains("Print_Area"), "{stdout}");
+}
+
+#[test]
 fn convert_removes_defined_name() {
     let dir = TempDir::new("removename");
     let csv = dir.join("data.csv");

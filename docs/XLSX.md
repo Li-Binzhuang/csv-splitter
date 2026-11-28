@@ -144,6 +144,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --unprotect \
   --remove-comment A1 \
   --remove-name _xlnm.Print_Area \
+  --rename-name _xlnm.Print_Area=MyArea \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -217,6 +218,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--rename-name` 在单文件 xlsx 导出后重命名定义名称；
 - `--remove-name` 在单文件 xlsx 导出后按名称移除定义名称；
 - `--remove-comment` 在单文件 xlsx 导出后按单元格移除批注；
 - `--unprotect` 在单文件 xlsx 导出后移除工作表保护；
