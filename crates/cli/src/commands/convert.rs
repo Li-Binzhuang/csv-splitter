@@ -612,6 +612,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut resize_image: Option<(String, u32, u32)> = None;
     let mut resize_chart: Option<(String, u32, u32)> = None;
     let mut row_breaks: Vec<u32> = Vec::new();
+    let mut print_titles: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -841,6 +842,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--print-titles" => match p.value("--print-titles") {
+                Ok(v) if !v.trim().is_empty() => print_titles = Some(v.trim().to_string()),
+                Ok(_) => {
+                    eprintln!("error: --print-titles needs a range like \"1:1\"");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5983,6 +5995,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if print_titles.is_some() && target != "xlsx" {
+            eprintln!("error: --print-titles needs an xlsx output");
+            return 2;
+        }
+        if print_titles.is_some() && input.is_dir() {
+            eprintln!("error: --print-titles applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !row_breaks.is_empty() && target != "xlsx" {
             eprintln!("error: --row-breaks needs an xlsx output");
             return 2;
@@ -6858,6 +6879,24 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         })
                         .collect();
                     if let Err(error) = csvx_core::xlsx::xlsx_set_comments(&out, &comments) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(spec) = print_titles.as_ref() {
+                    let sheet = match csvx_core::xlsx::xlsx_sheet_names(&out) {
+                        Ok(names) => names.into_iter().next().unwrap_or_default(),
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
+                    };
+                    let value = if spec.contains('!') {
+                        spec.clone()
+                    } else {
+                        format!("{sheet}!${spec}")
+                    };
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_print_titles(&out, &value) {
                         eprintln!("error: {error}");
                         return 1;
                     }
