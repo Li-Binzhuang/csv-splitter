@@ -5349,6 +5349,63 @@ fn convert_writes_hidden_rows_and_columns() {
 }
 
 #[test]
+fn convert_reports_theme() {
+    let dir = TempDir::new("thema");
+    let book = dir.join("book.xlsx");
+    let file = std::fs::File::create(&book).unwrap();
+    let mut zip = zip::ZipWriter::new(file);
+    use std::io::Write as _;
+    for (name, body) in [
+        (
+            "xl/workbook.xml",
+            r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+        ),
+        (
+            "xl/_rels/workbook.xml.rels",
+            r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rIdTheme" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/></Relationships>"#,
+        ),
+        (
+            "xl/worksheets/sheet1.xml",
+            r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>"#,
+        ),
+        (
+            "xl/theme/theme1.xml",
+            r#"<?xml version="1.0"?><a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office"><a:themeElements><a:clrScheme name="Office"><a:dk1><a:srgbClr val="000000"/></a:dk1><a:accent1><a:srgbClr val="4472C4"/></a:accent1></a:clrScheme><a:fontScheme name="Office"><a:majorFont><a:latin typeface="Calibri Light"/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"#,
+        ),
+    ] {
+        zip.start_file(name, zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.write_all(body.as_bytes()).unwrap();
+    }
+    zip.finish().unwrap();
+
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--theme", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"name\":\"Office\""), "{stdout}");
+    assert!(
+        stdout.contains("\"slot\":\"accent1\",\"rgb\":\"4472C4\""),
+        "{stdout}"
+    );
+    assert!(
+        stdout.contains("\"major_font\":\"Calibri Light\""),
+        "{stdout}"
+    );
+
+    let text = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--theme"])
+        .output()
+        .unwrap();
+    assert!(text.status.success());
+    let stdout = String::from_utf8_lossy(&text.stdout);
+    assert!(stdout.contains("name=Office"), "{stdout}");
+    assert!(stdout.contains("minor_font=Calibri"), "{stdout}");
+}
+
+#[test]
 fn convert_reports_hidden_rows_and_columns() {
     let dir = TempDir::new("hiddeninspect");
     let book = dir.join("book.xlsx");

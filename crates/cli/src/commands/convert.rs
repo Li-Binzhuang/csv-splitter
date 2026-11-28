@@ -562,6 +562,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut dimension = false;
     let mut charts = false;
     let mut hidden = false;
+    let mut theme = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -733,6 +734,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--dimension" => dimension = true,
             "--charts" => charts = true,
             "--hidden" => hidden = true,
+            "--theme" => theme = true,
             "--hide-row" => match p
                 .value("--hide-row")
                 .and_then(|v| v.parse::<u32>().map_err(|_| "bad --hide-row".to_string()))
@@ -1097,9 +1099,93 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !dimension
         && !charts
         && !hidden
+        && !theme
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
+    }
+
+    if theme {
+        if protection
+            || validations
+            || formulas
+            || conditional_formats
+            || sheet_view
+            || show_formats
+            || show_headers
+            || merged_ranges
+            || column_widths
+            || row_heights
+            || sheet_visibility
+            || properties
+            || page_setup
+            || print_layout
+            || header_footer
+            || outline
+            || tabs
+            || comments
+            || links
+            || names
+            || dimension
+            || charts
+            || hidden
+        {
+            eprintln!("error: --theme cannot be combined with other inspection modes");
+            return 2;
+        }
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --theme needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --theme cannot be combined with output flags");
+            return 2;
+        }
+        if sheet.is_some() || all_sheets {
+            eprintln!(
+                "error: --theme reports the workbook theme and takes no --sheet/--all-sheets"
+            );
+            return 2;
+        }
+        let info = match csvx_core::xlsx::xlsx_theme(&input) {
+            Ok(info) => info,
+            Err(error) => {
+                eprintln!("error: {error}");
+                return 1;
+            }
+        };
+        if formats_json {
+            print!(
+                "{{\"name\":{},\"major_font\":{},\"minor_font\":{},\"colors\":[",
+                json_string(&info.name),
+                json_optional(&info.major_font),
+                json_optional(&info.minor_font)
+            );
+            for (index, color) in info.colors.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                print!(
+                    "{{\"slot\":{},\"rgb\":{}}}",
+                    json_string(&color.slot),
+                    json_string(&color.rgb)
+                );
+            }
+            println!("]}}");
+        } else {
+            println!("name={}", info.name);
+            println!("major_font={}", info.major_font.as_deref().unwrap_or(""));
+            println!("minor_font={}", info.minor_font.as_deref().unwrap_or(""));
+            for color in &info.colors {
+                println!("{}={}", color.slot, color.rgb);
+            }
+        }
+        return 0;
     }
 
     if hidden {
