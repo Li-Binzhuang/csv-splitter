@@ -4341,6 +4341,124 @@ pub fn xlsx_set_hyperlinks(path: &Path, links: &[CellHyperlink]) -> std::io::Res
     Ok(())
 }
 
+/// Add or replace one workbook defined name in an existing xlsx.
+pub fn xlsx_set_defined_name(
+    path: &Path,
+    name: &str,
+    value: &str,
+    scope: Option<&str>,
+) -> std::io::Result<()> {
+    let name = name.trim();
+    let value = value.trim();
+    if name.is_empty() || name.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "defined name must be 1-255 characters",
+        ));
+    }
+    if value.is_empty() || value.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "defined name value must be 1-255 characters",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let sheets = workbook_sheets(&workbook);
+    let local_id = scope.map(|sheet| {
+        sheets
+            .iter()
+            .position(|entry| entry.name == sheet)
+            .ok_or_else(|| {
+                std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    format!("sheet {sheet:?} does not exist in the workbook"),
+                )
+            })
+    });
+    let local_id = match local_id {
+        Some(Ok(id)) => Some(id),
+        Some(Err(error)) => return Err(error),
+        None => None,
+    };
+    let mut xml = workbook.clone();
+    let tag_re = Regex::new(r"<definedName\b[^>]*>.*?</definedName>").unwrap();
+    let mut matches = Vec::new();
+    for capture in tag_re.find_iter(&xml) {
+        let block = capture.as_str();
+        let open = block.find('>').unwrap_or(block.len());
+        let tag = &block[..=open.min(block.len() - 1)];
+        let existing_name = tag_attribute(tag, "name").unwrap_or_default();
+        let existing_local =
+            tag_attribute(tag, "localSheetId").and_then(|id| id.parse::<usize>().ok());
+        if existing_name == name && existing_local == local_id {
+            matches.push(capture.range());
+        }
+    }
+    let entry = match local_id {
+        Some(id) => format!(
+            "<definedName name=\"{}\" localSheetId=\"{}\">{}</definedName>",
+            xml_attribute(name),
+            id,
+            xml_text(value)
+        ),
+        None => format!(
+            "<definedName name=\"{}\">{}</definedName>",
+            xml_attribute(name),
+            xml_text(value)
+        ),
+    };
+    if let Some(range) = matches.first() {
+        xml.replace_range(range.clone(), &entry);
+    } else if xml.contains("<definedNames>") {
+        xml = xml.replace("<definedNames>", &format!("<definedNames>{entry}"));
+    } else if xml.contains("<definedNames") {
+        let start = xml.find("<definedNames").unwrap();
+        let end = xml[start..]
+            .find('>')
+            .map(|offset| start + offset + 1)
+            .unwrap();
+        xml.insert_str(end, &entry);
+    } else {
+        xml = xml.replace(
+            "</workbook>",
+            &format!("<definedNames>{entry}</definedNames></workbook>"),
+        );
+    }
+    let temp = path.with_extension("names.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut part = archive.by_index(index)?;
+        let part_name = part.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut part, &mut buffer)?;
+        let body = if part_name == "xl/workbook.xml" {
+            xml.as_bytes()
+        } else {
+            &buffer[..]
+        };
+        writer
+            .start_file(&part_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, body)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// One workbook-level defined name read from `workbook.xml`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DefinedName {
@@ -8362,6 +8480,33 @@ mod tests {
         assert_eq!(read_back[0].display.as_deref(), Some("docs"));
         assert_eq!(read_back[1].target, "one!A1");
         assert!(read_back[1].internal);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn defined_names_can_be_set_after_export() {
+        let dir = temp_path("defined names writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("names-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_defined_name(&path, "Data", "one!$A$1:$B$2", None).unwrap();
+        xlsx_set_defined_name(&path, "Local", "one!$A$2", Some("one")).unwrap();
+        let names = xlsx_defined_names(&path).unwrap();
+        assert_eq!(names.len(), 2);
+        assert_eq!(names[0].name, "Local");
+        assert_eq!(names[0].scope.as_deref(), Some("one"));
+        assert_eq!(names[1].name, "Data");
+        assert_eq!(names[1].value, "one!$A$1:$B$2");
+        xlsx_set_defined_name(&path, "Data", "one!$C$1:$D$4", None).unwrap();
+        let names = xlsx_defined_names(&path).unwrap();
+        let data: Vec<_> = names.iter().filter(|entry| entry.name == "Data").collect();
+        assert_eq!(data.len(), 1);
+        assert_eq!(data[0].value, "one!$C$1:$D$4");
         std::fs::remove_dir_all(dir).ok();
     }
 
