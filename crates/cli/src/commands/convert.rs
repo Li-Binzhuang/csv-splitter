@@ -555,6 +555,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut print_layout = false;
     let mut header_footer = false;
     let mut outline = false;
+    let mut break_lines = false;
     let mut tabs = false;
     let mut comments = false;
     let mut links = false;
@@ -777,6 +778,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--page-setup" => page_setup = true,
             "--print-layout" => print_layout = true,
             "--header-footer" => header_footer = true,
+            "--break-lines" => break_lines = true,
             "--outline" => outline = true,
             "--tabs" => tabs = true,
             "--comments" => comments = true,
@@ -1869,6 +1871,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !tables
         && !pivots
         && !caches
+        && !break_lines
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
@@ -3399,6 +3402,81 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         } else {
             for entry in &colors {
                 println!("{}={}", entry.sheet, entry.color.as_deref().unwrap_or(""));
+            }
+        }
+        return 0;
+    }
+
+    if break_lines {
+        if protection
+            || validations
+            || formulas
+            || conditional_formats
+            || sheet_view
+            || show_formats
+            || show_headers
+            || merged_ranges
+            || column_widths
+            || row_heights
+            || sheet_visibility
+            || properties
+            || page_setup
+            || print_layout
+            || header_footer
+            || outline
+        {
+            eprintln!("error: --break-lines cannot be combined with other inspection modes");
+            return 2;
+        }
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --break-lines needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --break-lines cannot be combined with output flags");
+            return 2;
+        }
+        let rows = match csvx_core::xlsx::xlsx_row_breaks(&input) {
+            Ok(rows) => rows,
+            Err(error) => {
+                eprintln!("error: {error}");
+                return 1;
+            }
+        };
+        let cols = match csvx_core::xlsx::xlsx_col_breaks(&input) {
+            Ok(cols) => cols,
+            Err(error) => {
+                eprintln!("error: {error}");
+                return 1;
+            }
+        };
+        if formats_json {
+            print!("{{\"rowBreaks\":[");
+            for (index, row) in rows.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                print!("{row}");
+            }
+            print!("],\"colBreaks\":[");
+            for (index, col) in cols.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                print!("{col}");
+            }
+            println!("]}}");
+        } else {
+            for row in &rows {
+                println!("row break: {row}");
+            }
+            for col in &cols {
+                println!("col break: {col}");
             }
         }
         return 0;

@@ -5834,6 +5834,38 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_reports_break_lines() {
+    let dir = TempDir::new("breaklines");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--row-breaks",
+            "10",
+            "--col-breaks",
+            "5",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--break-lines", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"rowBreaks\":[10]"), "{stdout}");
+    assert!(stdout.contains("\"colBreaks\":[5]"), "{stdout}");
+}
+
+#[test]
 fn convert_sets_col_breaks() {
     let dir = TempDir::new("colbreaks");
     let csv = dir.join("data.csv");
