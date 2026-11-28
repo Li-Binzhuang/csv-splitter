@@ -767,11 +767,13 @@
   测试 `cell_alignment_can_be_set_after_export`。
 - [x] 项661 对齐检测 CLI（新能力）：`--align A1,B2` 输出水平/垂直对齐与换行；
   测试 `convert_reports_cell_alignment`。
-- [ ] 项662 对齐导出 CLI（新能力）：导出时设置水平/垂直对齐与换行；
-  验收：CLI + 单测 + gate。
+- [x] 项662 对齐导出 CLI（新能力）：`--align-horizontal/--align-vertical/--wrap-text` 单文件导出后写对齐；
+  测试 `convert_writes_cell_alignment`。
 - [ ] 项663 工作表顺序调整 API（新能力）：调整多 sheet 工作簿的 sheet 次序；
   验收：单测 + round-trip + gate。
 - [ ] 项664 工作表重命名 API（新能力）：改名并同步 workbook 与 formula 引用；
+  验收：单测 + round-trip + gate。
+- [ ] 项665 字体颜色写出 API（新能力）：写单元格字体颜色；
   验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1178,6 +1180,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 674（项662 对齐导出 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `093ebcf7…d3589651`；
+轮首 push 成功，本轮不再 push。
 
 Round 673（项661 对齐检测 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `f7352e47…9422c2d3`；

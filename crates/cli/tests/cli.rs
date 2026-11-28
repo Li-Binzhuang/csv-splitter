@@ -5428,6 +5428,41 @@ fn convert_writes_cell_styles() {
 }
 
 #[test]
+fn convert_writes_cell_alignment() {
+    let dir = TempDir::new("alignwrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--align-horizontal",
+            "A1=center",
+            "--align-vertical",
+            "A1=top",
+            "--wrap-text",
+            "A1",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--align", "A1", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"horizontal\":\"center\""), "{stdout}");
+    assert!(stdout.contains("\"vertical\":\"top\""), "{stdout}");
+    assert!(stdout.contains("\"wrap\":true"), "{stdout}");
+}
+
+#[test]
 fn convert_reports_cell_alignment() {
     let dir = TempDir::new("aligninspect");
     let book = dir.join("book.xlsx");

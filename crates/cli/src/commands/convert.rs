@@ -568,6 +568,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut style_cells: Option<String> = None;
     let mut style_specs: Vec<csvx_core::xlsx::CellStyleSpec> = Vec::new();
     let mut align_cells: Option<String> = None;
+    let mut align_specs: Vec<csvx_core::xlsx::CellAlignmentSpec> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -740,6 +741,66 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--charts" => charts = true,
             "--hidden" => hidden = true,
             "--theme" => theme = true,
+            "--align-horizontal" => match p.value("--align-horizontal") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cell, value))
+                        if !cell.is_empty()
+                            && ["left", "center", "right", "general", "justify", "fill"]
+                                .contains(&value) =>
+                    {
+                        align_specs.push(csvx_core::xlsx::CellAlignmentSpec {
+                            cell: cell.to_ascii_uppercase(),
+                            horizontal: Some(value.to_string()),
+                            vertical: None,
+                            wrap: false,
+                        })
+                    }
+                    _ => {
+                        eprintln!("error: --align-horizontal needs CELL=left|center|right|general|justify|fill");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--align-vertical" => match p.value("--align-vertical") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cell, value))
+                        if !cell.is_empty()
+                            && ["top", "center", "bottom", "justify", "distributed"]
+                                .contains(&value) =>
+                    {
+                        align_specs.push(csvx_core::xlsx::CellAlignmentSpec {
+                            cell: cell.to_ascii_uppercase(),
+                            horizontal: None,
+                            vertical: Some(value.to_string()),
+                            wrap: false,
+                        })
+                    }
+                    _ => {
+                        eprintln!("error: --align-vertical needs CELL=top|center|bottom|justify|distributed");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--wrap-text" => match p.value("--wrap-text") {
+                Ok(v) if !v.is_empty() => align_specs.push(csvx_core::xlsx::CellAlignmentSpec {
+                    cell: v.to_ascii_uppercase(),
+                    horizontal: None,
+                    vertical: None,
+                    wrap: true,
+                }),
+                _ => {
+                    eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
             "--align" => match p.value("--align") {
                 Ok(v) if !v.trim().is_empty() => align_cells = Some(v),
                 Ok(_) => {
@@ -4785,6 +4846,34 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let align_value = if align_specs.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: alignment flags need an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: alignment flags apply to single-file xlsx exports");
+                return 2;
+            }
+            let mut merged: std::collections::BTreeMap<String, csvx_core::xlsx::CellAlignmentSpec> =
+                std::collections::BTreeMap::new();
+            for spec in &align_specs {
+                let entry = merged
+                    .entry(spec.cell.clone())
+                    .or_insert_with(|| spec.clone());
+                if spec.horizontal.is_some() {
+                    entry.horizontal = spec.horizontal.clone();
+                }
+                if spec.vertical.is_some() {
+                    entry.vertical = spec.vertical.clone();
+                }
+                entry.wrap |= spec.wrap;
+            }
+            Some(merged.into_values().collect::<Vec<_>>())
+        };
+
         let cell_styles_value = if style_specs.is_empty() {
             None
         } else {
@@ -4891,6 +4980,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((rows, columns)) = hidden_values.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_hidden_lines(&out, rows, columns)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(alignments) = align_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_cell_alignment(&out, alignments) {
                         eprintln!("error: {error}");
                         return 1;
                     }
