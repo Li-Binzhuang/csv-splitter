@@ -7711,6 +7711,84 @@ pub fn xlsx_add_table(
     Ok(())
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CellValue {
+    pub cell: String,
+    pub kind: String,
+    pub value: String,
+}
+
+/// Read cell values (inline strings and cached numbers) from one worksheet.
+pub fn xlsx_cell_values(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<CellValue>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &normalized)?;
+    Ok(parse_cell_values(&sheet_xml))
+}
+
+fn parse_cell_values(sheet_xml: &str) -> Vec<CellValue> {
+    let block_re = Regex::new(r#"(?s)<c\b[^>]*r="[^"]+"[^>]*>.*?</c>"#).unwrap();
+    let t_re = Regex::new(r"(?s)<t\b[^>]*>(.*?)</t>").unwrap();
+    let v_re = Regex::new(r"(?s)<v\b[^>]*>(.*?)</v>").unwrap();
+    let mut out = Vec::new();
+    for capture in block_re.find_iter(sheet_xml) {
+        let block = capture.as_str();
+        let cell = tag_attribute(block, "r").unwrap_or_default();
+        if cell.is_empty() {
+            continue;
+        }
+        if tag_attribute(block, "t").as_deref() == Some("inlineStr") {
+            if let Some(found) = t_re.captures(block) {
+                out.push(CellValue {
+                    cell,
+                    kind: "inlineStr".to_string(),
+                    value: xml_unescape(&found[1]),
+                });
+            }
+            continue;
+        }
+        if let Some(found) = v_re.captures(block) {
+            out.push(CellValue {
+                cell,
+                kind: if block.contains("<f") {
+                    "cached".to_string()
+                } else {
+                    "number".to_string()
+                },
+                value: xml_unescape(&found[1]),
+            });
+        }
+    }
+    out
+}
+
 /// Delete one or more worksheet rows, moving later cells up.
 pub fn xlsx_delete_rows(path: &Path, rows: &[u64]) -> std::io::Result<()> {
     if rows.is_empty() {
@@ -16060,6 +16138,28 @@ mod tests {
         assert!(xlsx_formulas(&path, None).unwrap().is_empty());
         assert!(xlsx_clear_cell_formula(&path, "A2").is_err());
         assert!(xlsx_clear_cell_formula(&path, "Z1").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cell_values_can_be_read() {
+        let dir = temp_path("read values");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("values.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let values = xlsx_cell_values(&path, None).unwrap();
+        assert!(values
+            .iter()
+            .any(|entry| entry.cell == "A1" && entry.value == "a"));
+        assert!(values
+            .iter()
+            .any(|entry| entry.cell == "A2" && entry.value == "1"));
+        assert!(xlsx_cell_values(&path, Some("missing")).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
