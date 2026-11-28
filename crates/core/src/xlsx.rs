@@ -3410,6 +3410,139 @@ pub struct SheetVisibilityEntry {
     pub state: String,
 }
 
+/// Append one empty worksheet to an existing workbook.
+pub fn xlsx_add_empty_sheet(path: &Path, name: &str) -> std::io::Result<()> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 31 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet name must be 1-31 characters",
+        ));
+    }
+    if name.chars().any(|ch| "[]:*?/\\".contains(ch)) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet name contains invalid characters",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels")?;
+    let sheets = workbook_sheets(&workbook);
+    if sheets
+        .iter()
+        .any(|sheet| sheet.name.eq_ignore_ascii_case(name))
+    {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("sheet {name:?} already exists"),
+        ));
+    }
+    let mut max_sheet_id = 0u32;
+    for sheet in &sheets {
+        if let Ok(value) = sheet_xml_attribute_sheet_id(&workbook, &sheet.rid)
+            .unwrap_or_default()
+            .parse::<u32>()
+        {
+            max_sheet_id = max_sheet_id.max(value);
+        }
+    }
+    let sheet_id = max_sheet_id + 1;
+    let mut next_number = sheets.len() + 1;
+    while archive
+        .by_name(&format!("xl/worksheets/sheet{next_number}.xml"))
+        .is_ok()
+    {
+        next_number += 1;
+    }
+    let used_ids: Vec<String> = Regex::new(r#"Id="([^"]+)""#)
+        .unwrap()
+        .captures_iter(&rels)
+        .map(|capture| capture[1].to_string())
+        .collect();
+    let mut rid_number = 1u32;
+    while used_ids.contains(&format!("rId{rid_number}")) {
+        rid_number += 1;
+    }
+    let rid = format!("rId{rid_number}");
+    let part = format!("worksheets/sheet{next_number}.xml");
+    let updated_workbook = workbook.replacen(
+        "</sheets>",
+        &format!(
+            "<sheet name=\"{}\" sheetId=\"{sheet_id}\" r:id=\"{rid}\"/></sheets>",
+            xml_attribute(name)
+        ),
+        1,
+    );
+    let updated_rels = rels.replacen(
+        "</Relationships>",
+        &format!(
+            "<Relationship Id=\"{rid}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"{part}\"/></Relationships>"
+        ),
+        1,
+    );
+    let mut types = read_entry(&mut archive, "[Content_Types].xml").unwrap_or_default();
+    let part_path = format!("/xl/{part}");
+    if !types.contains(&part_path) {
+        types = types.replacen(
+            "</Types>",
+            &format!(
+                "<Override PartName=\"{part_path}\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/></Types>"
+            ),
+            1,
+        );
+    }
+    let sheet_xml = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData/></worksheet>";
+    let temp = path.with_extension("addsheet.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let data: Vec<u8> = match entry_name.as_str() {
+            "xl/workbook.xml" => updated_workbook.as_bytes().to_vec(),
+            "xl/_rels/workbook.xml.rels" => updated_rels.as_bytes().to_vec(),
+            "[Content_Types].xml" => types.as_bytes().to_vec(),
+            _ => buffer,
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &data)?;
+    }
+    writer
+        .start_file(format!("xl/{part}"), options)
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::io::Write::write_all(&mut writer, sheet_xml.as_bytes())?;
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
+fn sheet_xml_attribute_sheet_id(workbook: &str, rid: &str) -> Option<String> {
+    let sheet_re = Regex::new(r#"<sheet([^>]*?)(?:/>|>)"#).unwrap();
+    for captures in sheet_re.captures_iter(workbook) {
+        let attrs = &captures[1];
+        if attr(attrs, "r:id").as_deref() == Some(rid) {
+            return attr(attrs, "sheetId");
+        }
+    }
+    None
+}
+
 /// Read each sheet's `state` attribute from workbook.xml.
 pub fn xlsx_sheet_visibility(input: &Path) -> std::io::Result<Vec<SheetVisibilityEntry>> {
     let file = std::fs::File::open(input)?;
@@ -16406,6 +16539,26 @@ mod tests {
         let read = xlsx_core_properties(&path).unwrap();
         assert!(read.title.is_none() && read.creator.is_none());
         xlsx_clear_core_properties(&path).unwrap();
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn empty_sheet_can_be_added() {
+        let dir = temp_path("add sheet");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("add.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_empty_sheet(&path, "Extra").unwrap();
+        let visibility = xlsx_sheet_visibility(&path).unwrap();
+        assert_eq!(visibility.len(), 2);
+        assert!(visibility.iter().any(|sheet| sheet.name == "Extra"));
+        assert!(xlsx_add_empty_sheet(&path, "extra").is_err());
+        assert!(xlsx_add_empty_sheet(&path, "bad/name").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
