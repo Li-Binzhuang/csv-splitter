@@ -6278,6 +6278,135 @@ pub fn xlsx_add_image(
     Ok(())
 }
 
+/// Add one Excel table object over an existing rectangular range.
+///
+/// Intended for single-file exports: refuses workbooks that already have a table on sheet1.
+pub fn xlsx_add_table(
+    path: &Path,
+    name: &str,
+    range: &str,
+    columns: &[String],
+) -> std::io::Result<()> {
+    if name.trim().is_empty() || name.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "table name must be 1-255 characters",
+        ));
+    }
+    if columns.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "table needs at least one column",
+        ));
+    }
+    if !range.contains(':') {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "table range must look like A1:C4",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let mut sheet_rels = read_entry(&mut archive, "xl/worksheets/_rels/sheet1.xml.rels")
+        .unwrap_or_else(|_| "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"></Relationships>".to_string());
+    let mut content_types = read_entry(&mut archive, "[Content_Types].xml")?;
+    if sheet_xml.contains("<tableParts") {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 already has a table object",
+        ));
+    }
+    let mut columns_xml = String::new();
+    for (index, column) in columns.iter().enumerate() {
+        columns_xml.push_str(&format!(
+            "<tableColumn id=\"{}\" name=\"{}\"/>",
+            index + 1,
+            xml_attribute(column)
+        ));
+    }
+    let table_xml = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<table xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" id=\"1\" name=\"{}\" displayName=\"{}\" ref=\"{}\" totalsRowShown=\"0\"><autoFilter ref=\"{}\"/><tableColumns count=\"{}\">{}</tableColumns><tableStyleInfo name=\"TableStyleMedium2\" showFirstColumn=\"0\" showLastColumn=\"0\" showRowStripes=\"1\" showColumnStripes=\"0\"/></table>",
+        xml_attribute(name),
+        xml_attribute(name),
+        xml_attribute(range),
+        xml_attribute(range),
+        columns.len(),
+        columns_xml
+    );
+    sheet_rels = sheet_rels.replace(
+        "</Relationships>",
+        "<Relationship Id=\"rIdTable\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/table\" Target=\"../tables/table1.xml\"/></Relationships>",
+    );
+    if !sheet_xml.contains("xmlns:r=") {
+        sheet_xml = sheet_xml.replacen(
+            "<worksheet ",
+            "<worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" ",
+            1,
+        );
+    }
+    let parts = "<tableParts count=\"1\"><tablePart r:id=\"rIdTable\"/></tableParts>";
+    sheet_xml = if sheet_xml.contains("</worksheet>") {
+        sheet_xml.replace(&format!("{parts}</worksheet>"), "</worksheet>")
+    } else {
+        sheet_xml
+    };
+    sheet_xml = sheet_xml.replacen("</worksheet>", &format!("{parts}</worksheet>"), 1);
+    if !content_types.contains("table+xml") {
+        content_types = content_types.replace(
+            "</Types>",
+            "<Override PartName=\"/xl/tables/table1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml\"/></Types>",
+        );
+    }
+    let temp = path.with_extension("table.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut had_sheet_rels = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let output = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else if name == "xl/worksheets/_rels/sheet1.xml.rels" {
+            had_sheet_rels = true;
+            sheet_rels.as_bytes().to_vec()
+        } else if name == "[Content_Types].xml" {
+            content_types.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &output)?;
+    }
+    writer
+        .start_file("xl/tables/table1.xml", options)
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::io::Write::write_all(&mut writer, table_xml.as_bytes())?;
+    if !had_sheet_rels {
+        writer
+            .start_file("xl/worksheets/_rels/sheet1.xml.rels", options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, sheet_rels.as_bytes())?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// One Excel table object referenced from a worksheet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TableInfo {
@@ -11260,6 +11389,32 @@ mod tests {
         assert_eq!(images[0].name.as_deref(), Some("Picture 1"));
         assert_eq!(images[0].anchor.as_deref(), Some("A1"));
         assert_eq!(images[0].media, "xl/media/image1.png");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn tables_can_be_added_after_export() {
+        let dir = temp_path("table writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("table-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["Name".into(), "Qty".into()],
+            rows: vec![vec!["a".into(), "1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_table(
+            &path,
+            "Table1",
+            "A1:B2",
+            &["Name".to_string(), "Qty".to_string()],
+        )
+        .unwrap();
+        let tables = xlsx_tables(&path, None).unwrap();
+        assert_eq!(tables.len(), 1);
+        assert_eq!(tables[0].range, "A1:B2");
+        assert_eq!(tables[0].columns, vec!["Name", "Qty"]);
+        assert!(xlsx_add_table(&path, "Table2", "A1:B2", &["x".to_string()]).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
