@@ -595,6 +595,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut show_all_sheets = false;
     let mut clear_freeze = false;
     let mut clear_filter = false;
+    let mut remove_image: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -824,6 +825,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--remove-image" => match p.value("--remove-image") {
+                Ok(v) if !v.trim().is_empty() => remove_image = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --remove-image needs a picture name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5753,6 +5765,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let remove_image_value = if let Some(name) = remove_image.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --remove-image needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --remove-image applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(name.clone())
+        } else {
+            None
+        };
+
         let clear_filter_value = if clear_filter {
             if target != "xlsx" {
                 eprintln!("error: --clear-filter needs an xlsx output");
@@ -6230,6 +6256,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                             eprintln!("error: {error}");
                             return 1;
                         }
+                    }
+                }
+                if let Some(name) = remove_image_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_remove_image(&out, name) {
+                        eprintln!("error: {error}");
+                        return 1;
                     }
                 }
                 if let Some(specs) = border_values.as_ref() {
