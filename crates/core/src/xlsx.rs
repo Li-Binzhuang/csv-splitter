@@ -6111,6 +6111,68 @@ pub fn xlsx_clear_conditional_formats(path: &Path, range: &str) -> std::io::Resu
     Ok(())
 }
 
+/// Make every hidden worksheet visible again.
+pub fn xlsx_show_all_sheets(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let sheet_re = Regex::new(r#"<sheet\b[^>]*/>"#).unwrap();
+    let state_re = Regex::new(r#"\s+state="[^"]*""#).unwrap();
+    let mut changed = 0usize;
+    let mut output = String::with_capacity(workbook.len());
+    let mut last = 0;
+    for capture in sheet_re.find_iter(&workbook) {
+        output.push_str(&workbook[last..capture.start()]);
+        let tag = capture.as_str();
+        if tag.contains("state=") {
+            output.push_str(state_re.replace_all(tag, "").as_ref());
+            changed += 1;
+        } else {
+            output.push_str(tag);
+        }
+        last = capture.end();
+    }
+    output.push_str(&workbook[last..]);
+    if changed == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no hidden worksheets",
+        ));
+    }
+    workbook = output;
+    let temp = path.with_extension("showall.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/workbook.xml" {
+            workbook.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read the active worksheet name from the workbook view.
 pub fn xlsx_active_sheet(input: &Path) -> std::io::Result<Option<String>> {
     let file = std::fs::File::open(input)?;
@@ -12318,6 +12380,38 @@ mod tests {
         let sheet = read_entry(&mut archive, "xl/worksheets/sheet2.xml").unwrap();
         assert!(sheet.contains("'beta'!$A$1"), "{sheet}");
         assert!(xlsx_rename_sheet(&path, "beta", "one").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn hidden_sheets_can_all_be_shown() {
+        let dir = temp_path("show all");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("show.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["2".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        xlsx_hide_sheets(&path, &["one".to_string(), "two".to_string()]).unwrap();
+        assert!(xlsx_sheet_visibility(&path)
+            .unwrap()
+            .iter()
+            .all(|entry| entry.state != "visible"));
+        xlsx_show_all_sheets(&path).unwrap();
+        assert!(xlsx_sheet_visibility(&path)
+            .unwrap()
+            .iter()
+            .all(|entry| entry.state == "visible"));
+        assert!(xlsx_show_all_sheets(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

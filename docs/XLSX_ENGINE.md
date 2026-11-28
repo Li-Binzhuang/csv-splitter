@@ -37,6 +37,7 @@
 - 工作表顺序检测：`--sheets` 输出 tab 次序；
 - 工作表重命名 CLI：`--rename-sheet`；
 - 工作表删除 CLI：`--delete-sheet`；
+- 取消隐藏全部：`xlsx_show_all_sheets`；
 - 标签颜色清除：`xlsx_clear_sheet_tab_colors`；
 - 活动工作表 CLI：`--active-sheet`；
 - 活动工作表：`xlsx_active_sheet`/`xlsx_set_active_sheet`；

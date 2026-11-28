@@ -837,12 +837,14 @@
   测试 `convert_sets_active_sheet`（首跑因先设后复制失败，调整顺序后通过）。
 - [x] 项696 标签颜色清除 API（新能力）：`xlsx_clear_sheet_tab_colors` 移除所有 tabColor；
   测试 `tab_colors_can_be_cleared`。
-- [ ] 项697 取消隐藏全部工作表 API（新能力）：恢复所有隐藏 sheet；
-  验收：单测 + round-trip + gate。
+- [x] 项697 取消隐藏全部工作表 API（新能力）：`xlsx_show_all_sheets` 移除全部 state 属性；
+  测试 `hidden_sheets_can_all_be_shown`。
 - [ ] 项698 取消隐藏全部 CLI（新能力）：导出后恢复所有工作表；
   验收：CLI + 单测 + gate。
 - [ ] 项699 冻结窗格清除 API（新能力）：移除 sheetView pane 冻结；
   验收：单测 + round-trip + gate。
+- [ ] 项700 冻结窗格清除 CLI（新能力）：导出后取消冻结；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1248,6 +1250,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 709（项697 取消隐藏全部工作表 API，feat 级新能力，验收完成）；
+含 clippy unnecessary_to_owned 修复；定向与全量 gate/package 通过；
+发布包 SHA `9610e81d…c948a99`；轮首 push 成功，本轮不再 push。
 
 Round 708（项696 标签颜色清除 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `9d6da249…05d2b7c0`；
