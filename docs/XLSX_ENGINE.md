@@ -37,6 +37,7 @@
 - 工作表顺序检测：`--sheets` 输出 tab 次序；
 - 工作表重命名 CLI：`--rename-sheet`；
 - 工作表删除 CLI：`--delete-sheet`；
+- 数据透视表检测：`--pivots`；
 - 数据透视表回读：`xlsx_pivot_tables`；
 - 条件格式写清：`xlsx_add_conditional_format`/`xlsx_clear_conditional_formats`、`--check-rule`/`--clear-checks`；
 - 条件格式清除：`xlsx_clear_conditional_formats`；

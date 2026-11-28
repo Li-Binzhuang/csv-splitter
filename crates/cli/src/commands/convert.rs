@@ -573,6 +573,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sheets = false;
     let mut images = false;
     let mut tables = false;
+    let mut pivots = false;
     let mut font_colors: Vec<(String, String)> = Vec::new();
     let mut rename_sheet: Option<(String, String)> = None;
     let mut border_specs: Vec<(String, String, String)> = Vec::new();
@@ -993,6 +994,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--pivots" => {
+                pivots = true;
+            }
             "--tables" => {
                 tables = true;
             }
@@ -1509,9 +1513,118 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !sheets
         && !images
         && !tables
+        && !pivots
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
+    }
+
+    if pivots {
+        if protection
+            || validations
+            || formulas
+            || conditional_formats
+            || sheet_view
+            || show_formats
+            || show_headers
+            || merged_ranges
+            || column_widths
+            || row_heights
+            || sheet_visibility
+            || properties
+            || page_setup
+            || print_layout
+            || header_footer
+            || outline
+            || tabs
+            || comments
+            || links
+            || names
+            || dimension
+            || charts
+            || hidden
+            || theme
+            || style_cells.is_some()
+            || align_cells.is_some()
+            || border_cells.is_some()
+            || sheets
+            || images
+            || tables
+        {
+            eprintln!("error: --pivots cannot be combined with other inspection modes");
+            return 2;
+        }
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --pivots needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --pivots cannot be combined with output flags");
+            return 2;
+        }
+        if sheet.is_some() && all_sheets {
+            eprintln!("error: --pivots --all-sheets cannot be combined with --sheet");
+            return 2;
+        }
+        let names = if all_sheets {
+            match csvx_core::xlsx::xlsx_sheet_names(&input) {
+                Ok(names) => names,
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    return 1;
+                }
+            }
+        } else {
+            vec![sheet.clone().unwrap_or_default()]
+        };
+        let mut entries = Vec::new();
+        for name in &names {
+            let sheet_arg = (!name.is_empty()).then_some(name.as_str());
+            match csvx_core::xlsx::xlsx_pivot_tables(&input, sheet_arg) {
+                Ok(list) => entries.push((name.clone(), list)),
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    return 1;
+                }
+            }
+        }
+        if formats_json {
+            print!("[");
+            for (index, (sheet_name, list)) in entries.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                print!("{{\"sheet\":{},\"pivots\":[", json_string(sheet_name));
+                for (position, pivot) in list.iter().enumerate() {
+                    if position > 0 {
+                        print!(",");
+                    }
+                    print!(
+                        "{{\"name\":{},\"cacheId\":{},\"range\":{}}}",
+                        json_string(&pivot.name),
+                        pivot.cache_id,
+                        json_string(&pivot.range)
+                    );
+                }
+                print!("]}}");
+            }
+            println!("]");
+        } else {
+            for (sheet_name, list) in &entries {
+                if all_sheets {
+                    println!("# {sheet_name}");
+                }
+                for pivot in list {
+                    println!("{} cache{} {}", pivot.name, pivot.cache_id, pivot.range);
+                }
+            }
+        }
+        return 0;
     }
 
     if tables {

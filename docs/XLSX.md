@@ -125,6 +125,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --borders A1,B2 \
   --images \
   --tables \
+  --pivots \
   --sheets \
   --align-horizontal A1=center \
   --align-vertical A1=top \
@@ -195,6 +196,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--style-font`/`--style-bold`/`--style-fill`/`--style-border` 在单文件 xlsx 导出后设置单元格字体/加粗/填充/边框；
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
+- `--pivots` 读取数据透视表名称/cacheId/区域；
 - `--tables` 读取表格对象的名称/区域/列名；
 - `--images` 读取嵌入图片的名称/锚点与 media 路径；
 - `--borders` 读取指定单元格的边框有无、线型与颜色；
