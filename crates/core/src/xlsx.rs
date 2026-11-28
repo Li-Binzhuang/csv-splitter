@@ -8143,6 +8143,102 @@ pub fn xlsx_pivot_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<V
     Ok(pivots)
 }
 
+/// Read the worksheet right-to-left view flag (false when unset).
+pub fn xlsx_sheet_right_to_left(input: &Path) -> std::io::Result<bool> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    Ok(sheet_xml
+        .find("<sheetView ")
+        .and_then(|pos| {
+            let tail = &sheet_xml[pos..];
+            let end = tail.find('>')?;
+            tag_attribute(&tail[..=end], "rightToLeft")
+        })
+        .map(|value| value == "1")
+        .unwrap_or(false))
+}
+
+/// Set the worksheet right-to-left view flag.
+pub fn xlsx_set_sheet_right_to_left(path: &Path, right_to_left: bool) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let value = if right_to_left { "1" } else { "0" };
+    if let Some(start) = sheet_xml.find("<sheetView ") {
+        let tail = &sheet_xml[start..];
+        let end = tail
+            .find('>')
+            .ok_or_else(|| invalid("malformed sheetView tag"))?;
+        let tag = &tail[..end];
+        let replacement = if tag.contains("rightToLeft=\"") {
+            replace_attribute(tag, "rightToLeft", value)
+        } else {
+            tag.replacen(
+                "<sheetView",
+                &format!("<sheetView rightToLeft=\"{value}\""),
+                1,
+            )
+        };
+        sheet_xml.replace_range(start..start + end + 1, &replacement);
+    } else if sheet_xml.contains("<sheetView>") {
+        sheet_xml = sheet_xml.replacen(
+            "<sheetView>",
+            &format!("<sheetView rightToLeft=\"{value}\">"),
+            1,
+        );
+    } else if sheet_xml.contains("<sheetViews>") {
+        sheet_xml = sheet_xml.replacen(
+            "<sheetViews>",
+            &format!("<sheetViews><sheetView rightToLeft=\"{value}\"/>"),
+            1,
+        );
+        sheet_xml = sheet_xml.replacen("<sheetViews><sheetViews>", "<sheetViews>", 1);
+    } else {
+        sheet_xml = sheet_xml.replacen(
+            "</worksheet>",
+            &format!("<sheetViews><sheetView rightToLeft=\"{value}\"/></sheetViews></worksheet>"),
+            1,
+        );
+    }
+    let temp = path.with_extension("rtl.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read whether worksheet grid lines are shown (true when unset).
 pub fn xlsx_sheet_gridlines(input: &Path) -> std::io::Result<bool> {
     let file = std::fs::File::open(input)?;
@@ -15067,6 +15163,26 @@ mod tests {
         let info = xlsx_header_footer(&path, None).unwrap();
         assert!(info.odd_header.is_none() && info.odd_footer.is_none());
         assert!(xlsx_clear_header_footer(&path).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_right_to_left_can_be_set() {
+        let dir = temp_path("rtl");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("rtl.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(!xlsx_sheet_right_to_left(&path).unwrap());
+        xlsx_set_sheet_right_to_left(&path, true).unwrap();
+        assert!(xlsx_sheet_right_to_left(&path).unwrap());
+        assert_eq!(xlsx_sheet_zoom(&path).unwrap(), 100);
+        xlsx_set_sheet_right_to_left(&path, false).unwrap();
+        assert!(!xlsx_sheet_right_to_left(&path).unwrap());
         std::fs::remove_dir_all(dir).ok();
     }
 

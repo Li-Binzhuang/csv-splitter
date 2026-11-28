@@ -927,12 +927,14 @@
   测试 `convert_sets_col_breaks`（含越界退出 2）。
 - [x] 项741 分页符回读 CLI（新能力）：`--break-lines` 输出 rowBreaks/colBreaks（支持 json）；
   测试 `convert_reports_break_lines`。
-- [ ] 项742 工作表阅读顺序 API（新能力）：读写 sheetView rightToLeft；
-  验收：单测 + round-trip + gate。
+- [x] 项742 工作表阅读顺序 API（新能力）：`xlsx_sheet_right_to_left`/`xlsx_set_sheet_right_to_left`；
+  测试 `sheet_right_to_left_can_be_set`（缩放仍 100）。
 - [ ] 项743 工作表阅读顺序 CLI（新能力）：导出后设右到左视图；
   验收：CLI + 单测 + gate。
 - [ ] 项744 文档属性清除 API（新能力）：移除 docProps 的 title/author 等；
   验收：单测 + round-trip + gate。
+- [ ] 项745 文档属性清除 CLI（新能力）：导出后清除文档标题/作者；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1338,6 +1340,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 754（项742 工作表阅读顺序 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `ea0c6c7c…736cf205`；
+轮首 push 成功，本轮不再 push。
 
 Round 753（项741 分页符回读 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `54f6768f…20037967`；
