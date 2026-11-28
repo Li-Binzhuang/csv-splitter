@@ -5834,6 +5834,49 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_clears_header_footer() {
+    let dir = TempDir::new("clearhf");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--header",
+            "&Cpage",
+            "--clear-header-footer",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let info = csvx_core::xlsx::xlsx_header_footer(&book, None).unwrap();
+    assert!(info.odd_header.is_none());
+
+    let kept = dir.join("kept.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            kept.to_str().unwrap(),
+            "--header",
+            "&Cpage",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let info = csvx_core::xlsx::xlsx_header_footer(&kept, None).unwrap();
+    assert_eq!(info.odd_header.as_deref(), Some("&Cpage"));
+}
+
+#[test]
 fn convert_hides_gridlines() {
     let dir = TempDir::new("gridlines");
     let csv = dir.join("data.csv");

@@ -601,6 +601,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut move_chart: Option<(String, String)> = None;
     let mut zoom: Option<u32> = None;
     let mut hide_gridlines = false;
+    let mut clear_header_footer = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -833,6 +834,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--clear-header-footer" => {
+                clear_header_footer = true;
+            }
             "--hide-gridlines" => {
                 hide_gridlines = true;
             }
@@ -5827,6 +5831,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let clear_header_footer_value = if clear_header_footer {
+            if target != "xlsx" {
+                eprintln!("error: --clear-header-footer needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --clear-header-footer applies to single-file xlsx exports");
+                return 2;
+            }
+            true
+        } else {
+            false
+        };
+
         let hide_gridlines_value = if hide_gridlines {
             if target != "xlsx" {
                 eprintln!("error: --hide-gridlines needs an xlsx output");
@@ -6453,6 +6471,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(spec) = chart_spec.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_add_chart(&out, spec) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if clear_header_footer_value {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_header_footer(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }
