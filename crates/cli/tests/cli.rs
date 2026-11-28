@@ -5834,6 +5834,37 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_removes_hyperlink() {
+    let dir = TempDir::new("removelink");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--link",
+            "A1=https://example.com",
+            "--remove-link",
+            "A1",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--links", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(!stdout.contains("example.com"), "{stdout}");
+}
+
+#[test]
 fn convert_clears_print_area() {
     let dir = TempDir::new("clearprint");
     let csv = dir.join("data.csv");
