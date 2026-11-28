@@ -5834,6 +5834,43 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_sets_zoom() {
+    let dir = TempDir::new("zoom");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--zoom",
+            "150",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert_eq!(csvx_core::xlsx::xlsx_sheet_zoom(&book).unwrap(), 150);
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--zoom",
+            "999",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(2));
+}
+
+#[test]
 fn convert_moves_chart() {
     let dir = TempDir::new("movechart");
     let csv = dir.join("data.csv");
