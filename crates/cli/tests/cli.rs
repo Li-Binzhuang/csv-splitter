@@ -5884,6 +5884,34 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_top_left_cell() {
+    let dir = TempDir::new("topleft");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--top-left",
+            "B20",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert_eq!(
+        csvx_core::xlsx::xlsx_sheet_top_left_cell(&book)
+            .unwrap()
+            .as_deref(),
+        Some("B20")
+    );
+}
+
+#[test]
 fn convert_clears_cell_formula() {
     let dir = TempDir::new("clearformula");
     let csv = dir.join("data.csv");
