@@ -37,6 +37,7 @@
 - 工作表顺序检测：`--sheets` 输出 tab 次序；
 - 工作表重命名 CLI：`--rename-sheet`；
 - 工作表删除 CLI：`--delete-sheet`；
+- 定义名称删除：`xlsx_remove_defined_name`；
 - 批注删除 CLI：`--remove-comment`；
 - 批注删除：`xlsx_remove_comment`；
 - 工作表保护移除 CLI：`--unprotect`；
