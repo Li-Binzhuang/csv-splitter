@@ -5421,6 +5421,39 @@ fn convert_writes_cell_border() {
 }
 
 #[test]
+fn convert_writes_table() {
+    let dir = TempDir::new("tablewrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id,name\n1,a\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--table",
+            "Sales",
+            "--table-range",
+            "A1:B2",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--tables", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"name\":\"Sales\""), "{stdout}");
+    assert!(stdout.contains("\"range\":\"A1:B2\""), "{stdout}");
+    assert!(stdout.contains("\"columns\":[\"id\",\"name\"]"), "{stdout}");
+}
+
+#[test]
 fn convert_embeds_image() {
     let dir = TempDir::new("imagewrite");
     let csv = dir.join("data.csv");

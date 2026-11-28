@@ -577,6 +577,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut rename_sheet: Option<(String, String)> = None;
     let mut border_specs: Vec<(String, String, String)> = Vec::new();
     let mut image_specs: Vec<(String, String)> = Vec::new();
+    let mut table_name: Option<String> = None;
+    let mut table_range: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -806,6 +808,28 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--table" => match p.value("--table") {
+                Ok(v) if !v.trim().is_empty() => table_name = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --table needs a table name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--table-range" => match p.value("--table-range") {
+                Ok(v) if v.contains(':') => table_range = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --table-range must look like A1:C4");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5352,6 +5376,25 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let table_value = match (table_name.as_ref(), table_range.as_ref()) {
+            (Some(name), Some(range)) => {
+                if target != "xlsx" {
+                    eprintln!("error: --table/--table-range need an xlsx output");
+                    return 2;
+                }
+                if input.is_dir() {
+                    eprintln!("error: --table applies to single-file xlsx exports");
+                    return 2;
+                }
+                Some((name.clone(), range.clone()))
+            }
+            (None, None) => None,
+            _ => {
+                eprintln!("error: --table and --table-range must be used together");
+                return 2;
+            }
+        };
+
         let image_values = if image_specs.is_empty() {
             None
         } else {
@@ -5546,6 +5589,23 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((rows, columns)) = hidden_values.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_hidden_lines(&out, rows, columns)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some((name, range)) = table_value.as_ref() {
+                    let columns = match csvx_core::xlsx::xlsx_header_names(&out, None) {
+                        Ok(headers) => headers
+                            .into_iter()
+                            .map(|(_, header)| header)
+                            .collect::<Vec<_>>(),
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
+                    };
+                    if let Err(error) = csvx_core::xlsx::xlsx_add_table(&out, name, range, &columns)
                     {
                         eprintln!("error: {error}");
                         return 1;

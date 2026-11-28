@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "229cac7c5dbfccd91703b18809269d80ee8335f062237526f170601f72e7837d",
+  "batch_id": "e7dcbf046e3b8eabba4d755ba081667a0eb8a79acfa3a85e84db8386d1ce720f",
+  "composite_identity": "69e73988a12139d94645594abd0cf359f544160d94873a08c997a4eac60c5d03",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "9dc2f10ea63b29c958050af068ef4b58a6fe2f193abf57352b3ef3b202a20a7c",
+  "targets": [
+    {
+      "candidate_id": "a1f39a939467c9a20ef7b1c0b427ace0e1b497b1508cffb006e92897f4af208a",
+      "object_ref": "code:crates/cli/src/commands/convert.rs",
+      "path": "crates/cli/src/commands/convert.rs",
+      "change": "update",
+      "source_sha256": "35ae70ef7c5d877a90a6a8f3eda0da85a12cccd5e5e1f1c688e75edfcb4cb33a",
+      "existing_entry": "convert.rs[SD7L]: F:CLI convert：转码、xlsx/csv/tsv/ndjson/parquet、highlight、number-format、formats、protection 检测、验证、no-freeze、protect-sheet、col-width、密码与粒度 | R:code:crates/cli/src/commands/mod.rs,code:crates/core/src/xlsx.rs,code:crates/cli/src/commands/preview.rs | A:Parser；--formats/--protection/--validations/--checks/--formulas/--conditional-formats/--highlight-text/--sheet-view/--headers/--merged/--widths/--heights/--visibility/--properties/--page-setup/--print-layout/--header-footer/--outline/--tabs/--comments/--links/--names/--styles/--align/--font-color/--rename-sheet；chart 前缀参数写图表；--hide-row/--hide-column 隐藏行/列；style 前缀参数写字体/加粗/填充/边框；--border 写边框 | S:不覆盖输入；检测仅 xlsx；后处理仅单文件；重复列/宽度越界退出 2"
+    },
+    {
+      "candidate_id": "8249ad86f9abf7979ae5eee52ed9fe03da769eab29815bcecc99d1e57d90f856",
+      "object_ref": "code:docs/XLSX.md",
+      "path": "docs/XLSX.md",
+      "change": "update",
+      "source_sha256": "2d350c57e517cf6598d1991f9bea094fb2822aab58bac87d6f3eb863399fc33d",
+      "existing_entry": "XLSX.md[SD7M]: F:xlsx 互操作现状与边界：导出、多 sheet、导入、report xlsx、日期/条件格式 | R:code:crates/core/src/xlsx.rs,code:crates/cli/src/main.rs,code:docs/CAPABILITIES.md | A:convert 流式导出；目录多 sheet；导入；ISO 日期；--highlight；--data-validation；--validations/--checks；--formulas；--conditional-formats；--highlight-text；--sheet-view；--headers；--merged；--widths；--heights；--visibility；--properties；--page-setup；--print-layout；--header-footer；--outline；--tabs；--comments；--links；--names；--styles；--align；--hidden；--title/--author；--merge；--hide-sheet；--protection；--col-width | S:只写值不写公式；验证非 xlsx 退出 2；密码 1–15 ASCII"
+    },
+    {
+      "candidate_id": "5c0ed82263ce794a064c8877b72d346db3e4cd7886095708872e75b4eeac93f5",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "403a138b094609c69162b048119cb135f14015ac2850acc012d5f865bc9368e8",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；678 验收、679–681 待做；Round690 SHA | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}

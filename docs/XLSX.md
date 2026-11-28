@@ -115,6 +115,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --rename-sheet data=report \
   --border A1=thin:FF0000 \
   --image logo.png=A1 \
+  --table Sales --table-range A1:B2 \
   --align A1,B2 \
   --borders A1,B2 \
   --images \
@@ -193,6 +194,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--images` 读取嵌入图片的名称/锚点与 media 路径；
 - `--borders` 读取指定单元格的边框有无、线型与颜色；
 - `--align` 读取指定单元格的水平/垂直对齐与自动换行；
+- `--table`/`--table-range` 在单文件 xlsx 导出后写入表格对象（列名取首行）；
 - `--image` 在单文件 xlsx 导出后嵌入本地 PNG/JPEG/GIF 图片到指定锚点；
 - `--border` 在单文件 xlsx 导出后设置单元格四边框 `CELL=STYLE:RRGGBB`；
 - `--rename-sheet` 在单文件 xlsx 导出后把 OLD 工作表改名为 NEW 并改写公式引用；
