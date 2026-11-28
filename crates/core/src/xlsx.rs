@@ -4785,6 +4785,116 @@ pub fn xlsx_add_chart(path: &Path, spec: &ChartSpec) -> std::io::Result<()> {
     Ok(())
 }
 
+/// One theme color slot such as `dk1` or `accent1`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ThemeColor {
+    pub slot: String,
+    pub rgb: String,
+}
+
+/// Workbook theme colors and font scheme read from `theme1.xml`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ThemeInfo {
+    pub name: String,
+    pub colors: Vec<ThemeColor>,
+    pub major_font: Option<String>,
+    pub minor_font: Option<String>,
+}
+
+/// Read the workbook theme palette and font scheme.
+pub fn xlsx_theme(input: &Path) -> std::io::Result<ThemeInfo> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let mut theme_path = relationship_target(&rels, "rIdTheme");
+    if theme_path.is_none() {
+        let mut rest = rels.as_str();
+        while let Some(start) = rest.find("<Relationship ") {
+            let tail = &rest[start..];
+            let Some(open) = tail.find('>') else {
+                break;
+            };
+            let tag = &tail[..=open];
+            if tag_attribute(tag, "Type")
+                .map(|kind| kind.ends_with("/theme"))
+                .unwrap_or(false)
+            {
+                theme_path = tag_attribute(tag, "Target");
+                break;
+            }
+            rest = &tail[open + 1..];
+        }
+    }
+    let theme_path = theme_path
+        .map(|target| {
+            if let Some(stripped) = target.strip_prefix('/') {
+                stripped.to_string()
+            } else if target.starts_with("xl/") {
+                target
+            } else {
+                format!("xl/{}", target.trim_start_matches("./"))
+            }
+        })
+        .unwrap_or_else(|| "xl/theme/theme1.xml".to_string());
+    let theme_xml = read_entry(&mut archive, &theme_path).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no theme part",
+        )
+    })?;
+    let _ = workbook;
+    Ok(parse_theme(&theme_xml))
+}
+
+fn parse_theme(theme_xml: &str) -> ThemeInfo {
+    let name = theme_xml
+        .find("<a:clrScheme name=\"")
+        .and_then(|start| {
+            let tail = &theme_xml[start..];
+            let open = tail.find('>')?;
+            tag_attribute(&tail[..=open], "name")
+        })
+        .unwrap_or_default();
+    let mut colors = Vec::new();
+    for slot in [
+        "dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5",
+        "accent6", "hlink", "folHlink",
+    ] {
+        let marker = format!("<a:{slot}>");
+        if let Some(start) = theme_xml.find(&marker) {
+            let tail = &theme_xml[start..];
+            if let Some(offset) = tail.find("val=\"") {
+                let value = &tail[offset + 5..];
+                if let Some(end) = value.find('"') {
+                    colors.push(ThemeColor {
+                        slot: slot.to_string(),
+                        rgb: value[..end].to_string(),
+                    });
+                }
+            }
+        }
+    }
+    let font = |marker: &str| -> Option<String> {
+        let start = theme_xml.find(marker)?;
+        let tail = &theme_xml[start..];
+        let latin = tail.find("<a:latin ")?;
+        let end = tail[latin..].find('>')?;
+        tag_attribute(&tail[latin..latin + end + 1], "typeface")
+    };
+    ThemeInfo {
+        name,
+        colors,
+        major_font: font("<a:majorFont>"),
+        minor_font: font("<a:minorFont>"),
+    }
+}
+
 /// One chart read from a worksheet drawing.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ChartInfo {
@@ -9211,6 +9321,52 @@ mod tests {
         assert_eq!(charts[0].title.as_deref(), Some("Sales"));
         assert_eq!(charts[0].series.len(), 1);
         assert_eq!(charts[0].series[0], "one!$B$2:$B$3");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn theme_palette_is_read_back() {
+        let dir = temp_path("theme");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("theme.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rIdTheme" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>"#,
+            ),
+            (
+                "xl/theme/theme1.xml",
+                r#"<?xml version="1.0"?><a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Office"><a:themeElements><a:clrScheme name="Office"><a:dk1><a:srgbClr val="000000"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="44546A"/></a:dk2><a:lt2><a:srgbClr val="E7E6E6"/></a:lt2><a:accent1><a:srgbClr val="4472C4"/></a:accent1></a:clrScheme><a:fontScheme name="Office"><a:majorFont><a:latin typeface="Calibri Light"/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/></a:minorFont></a:fontScheme></a:themeElements></a:theme>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let theme = xlsx_theme(&path).unwrap();
+        assert_eq!(theme.name, "Office");
+        assert!(theme
+            .colors
+            .iter()
+            .any(|color| color.slot == "dk1" && color.rgb == "000000"));
+        assert!(theme
+            .colors
+            .iter()
+            .any(|color| color.slot == "accent1" && color.rgb == "4472C4"));
+        assert_eq!(theme.major_font.as_deref(), Some("Calibri Light"));
+        assert_eq!(theme.minor_font.as_deref(), Some("Calibri"));
         std::fs::remove_dir_all(dir).ok();
     }
 

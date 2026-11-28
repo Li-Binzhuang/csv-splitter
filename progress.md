@@ -745,9 +745,13 @@
   测试 `convert_writes_chart`。
 - [x] 项650 行/列隐藏导出 CLI（新能力）：`--hide-row/--hide-column` 单文件导出后隐藏；
   测试 `convert_writes_hidden_rows_and_columns`。
-- [ ] 项651 工作簿主题回读 API（新能力）：读 theme 配色与字体方案；
-  验收：单测 + round-trip + gate。
+- [x] 项651 工作簿主题回读 API（新能力）：`xlsx_theme` 读 clrScheme 配色与 major/minor 字体；
+  测试 `theme_palette_is_read_back`。
 - [ ] 项652 工作簿主题检测 CLI（新能力）：theme 检测输出配色与字体；
+  验收：CLI + 单测 + gate。
+- [ ] 项653 工作簿主题写出 API（新能力）：写 theme1.xml 与 workbook 关系；
+  验收：单测 + round-trip + gate。
+- [ ] 项654 主题导出 CLI（新能力）：导出时套用主题配色；
   验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1154,6 +1158,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 663（项651 工作簿主题回读 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `5bd5ae93…085bed43`；
+轮首 push 成功（补发 2 提交），本轮不再 push。
 
 Round 662（项650 行/列隐藏导出 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `7df9ec27…f21cb18`；
