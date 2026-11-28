@@ -629,6 +629,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut add_sheets: Vec<String> = Vec::new();
     let mut insert_columns: Vec<u32> = Vec::new();
     let mut set_cells: Vec<(String, String)> = Vec::new();
+    let mut delete_rows: Vec<u64> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -859,6 +860,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--delete-rows" => match p.value("--delete-rows") {
+                Ok(v) => {
+                    for part in v.split(',') {
+                        let Ok(row) = part.trim().parse::<u64>() else {
+                            eprintln!("error: --delete-rows needs comma-separated row numbers");
+                            return 2;
+                        };
+                        delete_rows.push(row);
+                    }
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6294,6 +6310,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !delete_rows.is_empty() && target != "xlsx" {
+            eprintln!("error: --delete-rows needs an xlsx output");
+            return 2;
+        }
+        if !delete_rows.is_empty() && input.is_dir() {
+            eprintln!("error: --delete-rows applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !set_cells.is_empty() && target != "xlsx" {
             eprintln!("error: --set-cell needs an xlsx output");
             return 2;
@@ -7341,6 +7366,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if !delete_rows.is_empty() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_delete_rows(&out, &delete_rows) {
                         eprintln!("error: {error}");
                         return 1;
                     }

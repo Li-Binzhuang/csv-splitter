@@ -39,6 +39,7 @@
 - 工作表删除 CLI：`--delete-sheet`；
 - 公式写入：`xlsx_set_cell_formula`；
 - 图片替代文字：`xlsx_image_alt_text`/`xlsx_set_image_alt_text`；
+- 删除行 CLI：`--delete-rows`；
 - 删除行 API：`xlsx_delete_rows`（不调整公式引用）；
 - 单元格值更新 CLI：`--set-cell`；
 - 单元格值更新：`xlsx_set_cell_value`；

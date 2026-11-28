@@ -985,12 +985,14 @@
   测试 `convert_sets_cell_value`（inlineStr 断言）。
 - [x] 项770 删除行 API（新能力）：`xlsx_delete_rows` 删 row 块并上移单元格/行号；
   测试 `rows_can_be_deleted`（含 0 行/不存在行错误）。
-- [ ] 项771 删除行 CLI（新能力）：导出后删除指定行；
-  验收：CLI + 单测 + gate。
+- [x] 项771 删除行 CLI（新能力）：`--delete-rows "2"`；
+  测试 `convert_deletes_rows`。
 - [ ] 项772 单元格值回读 API（新能力）：按 sheet 回读单元格文本/数值；
   验收：单测 + round-trip + gate。
 - [ ] 项773 单元格值回读 CLI（新能力）：导出后回读单元格值；
   验收：CLI + 单测 + gate。
+- [ ] 项774 删除列 API（新能力）：删除指定列并左移后续单元格；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1396,6 +1398,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 783（项771 删除行 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `4b2a40ba…a0486ac`；
+轮首 push 重试成功（2 提交已推），本轮不再 push。
 
 Round 782（项770 删除行 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `c5ee6fcd…b1997a9d`；
