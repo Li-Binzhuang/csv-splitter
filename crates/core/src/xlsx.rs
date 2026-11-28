@@ -8495,6 +8495,101 @@ pub fn xlsx_clear_core_properties(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Read the worksheet scroll anchor cell (`sheetView/@topLeftCell`).
+pub fn xlsx_sheet_top_left_cell(input: &Path) -> std::io::Result<Option<String>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    Ok(sheet_xml
+        .find("<sheetView ")
+        .and_then(|pos| {
+            let tail = &sheet_xml[pos..];
+            let end = tail.find('>')?;
+            tag_attribute(&tail[..=end], "topLeftCell")
+        })
+        .map(|value| value.to_string()))
+}
+
+/// Set the worksheet scroll anchor cell (`sheetView/@topLeftCell`).
+pub fn xlsx_set_sheet_top_left_cell(path: &Path, cell: &str) -> std::io::Result<()> {
+    let cell = cell.trim().to_ascii_uppercase();
+    let valid = !cell.is_empty()
+        && cell
+            .chars()
+            .next()
+            .is_some_and(|ch| ch.is_ascii_alphabetic())
+        && cell
+            .chars()
+            .all(|ch| ch.is_ascii_digit() || ch.is_ascii_uppercase());
+    if !valid {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "top-left cell must be a cell reference like A1",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    if let Some(start) = sheet_xml.find("<sheetView ") {
+        let tail = &sheet_xml[start..];
+        let end = tail
+            .find('>')
+            .ok_or_else(|| invalid("malformed sheetView tag"))?;
+        let tag = &tail[..end];
+        let replacement = if tag.contains("topLeftCell=\"") {
+            replace_attribute(tag, "topLeftCell", &cell)
+        } else {
+            tag.replacen(
+                "<sheetView",
+                &format!("<sheetView topLeftCell=\"{cell}\""),
+                1,
+            )
+        };
+        sheet_xml.replace_range(start..start + end + 1, &replacement);
+    } else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 has no sheetView block",
+        ));
+    }
+    let temp = path.with_extension("topleft.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read the worksheet right-to-left view flag (false when unset).
 pub fn xlsx_sheet_right_to_left(input: &Path) -> std::io::Result<bool> {
     let file = std::fs::File::open(input)?;
@@ -15612,6 +15707,27 @@ mod tests {
         let read = xlsx_core_properties(&path).unwrap();
         assert!(read.title.is_none() && read.creator.is_none());
         xlsx_clear_core_properties(&path).unwrap();
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_top_left_cell_can_be_set() {
+        let dir = temp_path("topleft");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("topleft.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_sheet_top_left_cell(&path).unwrap().is_none());
+        xlsx_set_sheet_top_left_cell(&path, "B20").unwrap();
+        assert_eq!(
+            xlsx_sheet_top_left_cell(&path).unwrap().as_deref(),
+            Some("B20")
+        );
+        assert!(xlsx_set_sheet_top_left_cell(&path, "20").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

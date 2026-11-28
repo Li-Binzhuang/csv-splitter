@@ -38,6 +38,7 @@
 - 工作表重命名 CLI：`--rename-sheet`；
 - 工作表删除 CLI：`--delete-sheet`；
 - 公式写入：`xlsx_set_cell_formula`；
+- 视图锚点：`xlsx_sheet_top_left_cell`/`xlsx_set_sheet_top_left_cell`；
 - 公式清除 CLI：`--clear-formula`；
 - 公式清除：`xlsx_clear_cell_formula`；
 - 公式写入 CLI：`--set-formula`；
