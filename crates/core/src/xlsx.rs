@@ -8164,6 +8164,40 @@ pub fn xlsx_sheet_gridlines(input: &Path) -> std::io::Result<bool> {
         .unwrap_or(true))
 }
 
+/// Read the `_xlnm.Print_Titles` defined name, when present.
+pub fn xlsx_print_titles(input: &Path) -> std::io::Result<Option<String>> {
+    let names = xlsx_defined_names(input)?;
+    Ok(names
+        .into_iter()
+        .find(|entry| entry.name == "_xlnm.Print_Titles")
+        .map(|entry| entry.value))
+}
+
+/// Write the `_xlnm.Print_Titles` defined name scoped to the first sheet.
+pub fn xlsx_set_print_titles(path: &Path, titles: &str) -> std::io::Result<()> {
+    let titles = titles.trim();
+    if titles.is_empty() || titles.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "print titles must be 1-255 characters",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let sheet = workbook_sheets(&workbook)
+        .into_iter()
+        .next()
+        .map(|entry| entry.name)
+        .ok_or_else(|| invalid("workbook has no sheets"))?;
+    xlsx_set_defined_name(path, "_xlnm.Print_Titles", titles, Some(&sheet))
+}
+
 /// Rename one defined name while keeping its definition.
 pub fn xlsx_rename_defined_name(path: &Path, from: &str, to: &str) -> std::io::Result<()> {
     let from = from.trim();
@@ -14636,6 +14670,27 @@ mod tests {
         assert!(
             xlsx_add_pivot_table(&path, "PivotTable2", "A5:B10", "A1:B3", "Name", "Value").is_err()
         );
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn print_titles_can_be_set() {
+        let dir = temp_path("print titles");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("titles.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_print_titles(&path).unwrap().is_none());
+        xlsx_set_print_titles(&path, "one!$1:$1").unwrap();
+        assert_eq!(
+            xlsx_print_titles(&path).unwrap().as_deref(),
+            Some("one!$1:$1")
+        );
+        assert!(xlsx_set_print_titles(&path, "  ").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

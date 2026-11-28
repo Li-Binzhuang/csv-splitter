@@ -37,6 +37,7 @@
 - 工作表顺序检测：`--sheets` 输出 tab 次序；
 - 工作表重命名 CLI：`--rename-sheet`；
 - 工作表删除 CLI：`--delete-sheet`；
+- 打印标题读写：`xlsx_print_titles`/`xlsx_set_print_titles`；
 - 分页符 CLI：`--row-breaks`；
 - 分页符读写：`xlsx_row_breaks`/`xlsx_set_row_breaks`；
 - 图表尺寸调整 CLI：`--resize-chart`；
