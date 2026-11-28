@@ -37,6 +37,7 @@
 - 工作表顺序检测：`--sheets` 输出 tab 次序；
 - 工作表重命名 CLI：`--rename-sheet`；
 - 工作表删除 CLI：`--delete-sheet`；
+- 文档属性清除：`xlsx_clear_core_properties`；
 - 阅读顺序 CLI：`--right-to-left`；
 - 阅读顺序：`xlsx_sheet_right_to_left`/`xlsx_set_sheet_right_to_left`；
 - 分页符回读 CLI：`--break-lines`；

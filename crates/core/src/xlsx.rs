@@ -8143,6 +8143,60 @@ pub fn xlsx_pivot_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<V
     Ok(pivots)
 }
 
+/// Clear every value in `docProps/core.xml`, keeping the part itself.
+pub fn xlsx_clear_core_properties(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut core = read_entry(&mut archive, "docProps/core.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no docProps/core.xml",
+        )
+    })?;
+    let start = core.find("<cp:coreProperties").ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "docProps/core.xml has no coreProperties root",
+        )
+    })?;
+    let open_end = core[start..]
+        .find('>')
+        .map(|offset| start + offset + 1)
+        .ok_or_else(|| invalid("malformed coreProperties tag"))?;
+    core = format!("{}</cp:coreProperties>", &core[..open_end]);
+    let temp = path.with_extension("coreclear.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "docProps/core.xml" {
+            core.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read the worksheet right-to-left view flag (false when unset).
 pub fn xlsx_sheet_right_to_left(input: &Path) -> std::io::Result<bool> {
     let file = std::fs::File::open(input)?;
@@ -15163,6 +15217,33 @@ mod tests {
         let info = xlsx_header_footer(&path, None).unwrap();
         assert!(info.odd_header.is_none() && info.odd_footer.is_none());
         assert!(xlsx_clear_header_footer(&path).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn core_properties_can_be_cleared() {
+        let dir = temp_path("core clear");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("core.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let info = CoreProperties {
+            title: Some("Title".to_string()),
+            creator: Some("Author".to_string()),
+            created: None,
+            modified: None,
+        };
+        xlsx_set_core_properties(&path, &info).unwrap();
+        let read = xlsx_core_properties(&path).unwrap();
+        assert_eq!(read.title.as_deref(), Some("Title"));
+        xlsx_clear_core_properties(&path).unwrap();
+        let read = xlsx_core_properties(&path).unwrap();
+        assert!(read.title.is_none() && read.creator.is_none());
+        xlsx_clear_core_properties(&path).unwrap();
         std::fs::remove_dir_all(dir).ok();
     }
 
