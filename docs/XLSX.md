@@ -151,6 +151,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --print-titles "1:1" \
   --col-breaks "5,8" \
   --break-lines \
+  --right-to-left \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -224,6 +225,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--right-to-left` 在单文件 xlsx 导出后设右到左阅读顺序；
 - `--break-lines` 读取行/列分页符（rowBreaks/colBreaks），支持 json；
 - `--col-breaks` 在单文件 xlsx 导出后写列分页符（逗号分隔列号）；
 - `--print-titles` 在单文件 xlsx 导出后写打印标题（可省略 sheet 前缀）；

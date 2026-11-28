@@ -615,6 +615,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut row_breaks: Vec<u32> = Vec::new();
     let mut print_titles: Option<String> = None;
     let mut col_breaks: Vec<u32> = Vec::new();
+    let mut right_to_left = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -848,6 +849,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--right-to-left" => {
+                right_to_left = true;
+            }
             "--col-breaks" => {
                 match p.value("--col-breaks") {
                     Ok(v) => {
@@ -6097,6 +6101,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if right_to_left && target != "xlsx" {
+            eprintln!("error: --right-to-left needs an xlsx output");
+            return 2;
+        }
+        if right_to_left && input.is_dir() {
+            eprintln!("error: --right-to-left applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !col_breaks.is_empty() && target != "xlsx" {
             eprintln!("error: --col-breaks needs an xlsx output");
             return 2;
@@ -6990,6 +7003,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         })
                         .collect();
                     if let Err(error) = csvx_core::xlsx::xlsx_set_comments(&out, &comments) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if right_to_left {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_sheet_right_to_left(&out, true) {
                         eprintln!("error: {error}");
                         return 1;
                     }

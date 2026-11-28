@@ -5834,6 +5834,28 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_sets_right_to_left() {
+    let dir = TempDir::new("rtl");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--right-to-left",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert!(csvx_core::xlsx::xlsx_sheet_right_to_left(&book).unwrap());
+}
+
+#[test]
 fn convert_reports_break_lines() {
     let dir = TempDir::new("breaklines");
     let csv = dir.join("data.csv");
