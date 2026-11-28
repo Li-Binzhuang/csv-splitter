@@ -2622,6 +2622,123 @@ pub struct RowHeight {
     pub custom_height: bool,
 }
 
+/// Set explicit point heights for one or more rows (1-409).
+pub fn xlsx_set_row_heights(path: &Path, heights: &[(u64, f64)]) -> std::io::Result<()> {
+    if heights.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "row heights list is empty",
+        ));
+    }
+    let mut requested: Vec<(u64, f64)> = heights.to_vec();
+    requested.sort_by_key(|(row, _)| *row);
+    for (row, height) in &requested {
+        if *row == 0 || *row > 1_048_576 {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "row number must be 1-1048576",
+            ));
+        }
+        if !height.is_finite() || *height <= 0.0 || *height > 409.0 {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "row height must be between 0 and 409 points",
+            ));
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let row_re = Regex::new(r"<row\b[^>]*?/?>").unwrap();
+    let mut handled: Vec<u64> = Vec::new();
+    let mut output = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in row_re.find_iter(&sheet_xml) {
+        let tag = capture.as_str();
+        let row = tag_attribute(tag, "r")
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(0);
+        let target = requested
+            .iter()
+            .find(|(number, _)| *number == row)
+            .map(|(_, height)| *height);
+        output.push_str(&sheet_xml[last..capture.start()]);
+        if let Some(height) = target {
+            let closing = if tag.ends_with("/>") { "/>" } else { ">" };
+            let body = tag.strip_suffix(closing).unwrap_or(tag);
+            let replacement = format!(
+                "{} ht=\"{}\" customHeight=\"1\"{}",
+                body,
+                trim_float(height),
+                closing
+            );
+            output.push_str(&replacement);
+            handled.push(row);
+        } else {
+            output.push_str(tag);
+        }
+        last = capture.end();
+    }
+    let mut missing: Vec<(u64, f64)> = requested
+        .iter()
+        .filter(|(row, _)| !handled.contains(row))
+        .copied()
+        .collect();
+    if !missing.is_empty() {
+        output.push_str(&sheet_xml[last..]);
+        let insert_at = output
+            .find("</sheetData>")
+            .ok_or_else(|| invalid("sheet1 has no sheetData block"))?;
+        let mut extra = String::new();
+        for (row, height) in missing.drain(..) {
+            extra.push_str(&format!(
+                "<row r=\"{row}\" ht=\"{}\" customHeight=\"1\"/>",
+                trim_float(height)
+            ));
+        }
+        output.insert_str(insert_at, &extra);
+    } else {
+        output.push_str(&sheet_xml[last..]);
+    }
+    sheet_xml = output;
+    let temp = path.with_extension("rowheights.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
+fn trim_float(value: f64) -> String {
+    let text = format!("{value:.2}");
+    text.trim_end_matches('0').trim_end_matches('.').to_string()
+}
+
 /// Read explicit row heights declared on `<row ht>`.
 pub fn xlsx_row_heights(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<RowHeight>> {
     let file = std::fs::File::open(input)?;
@@ -16073,6 +16190,30 @@ mod tests {
         let read = xlsx_core_properties(&path).unwrap();
         assert!(read.title.is_none() && read.creator.is_none());
         xlsx_clear_core_properties(&path).unwrap();
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn row_heights_can_be_set() {
+        let dir = temp_path("row heights");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("heights.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_row_heights(&path, &[(2, 30.0), (3, 25.5)]).unwrap();
+        let heights = xlsx_row_heights(&path, None).unwrap();
+        assert!(heights
+            .iter()
+            .any(|entry| entry.row == 2 && (entry.height - 30.0).abs() < 0.01));
+        assert!(heights
+            .iter()
+            .any(|entry| entry.row == 3 && (entry.height - 25.5).abs() < 0.01));
+        assert!(xlsx_set_row_heights(&path, &[(0, 20.0)]).is_err());
+        assert!(xlsx_set_row_heights(&path, &[(2, 500.0)]).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

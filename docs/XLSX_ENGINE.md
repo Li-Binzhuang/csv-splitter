@@ -39,6 +39,7 @@
 - 工作表删除 CLI：`--delete-sheet`；
 - 公式写入：`xlsx_set_cell_formula`；
 - 图片替代文字：`xlsx_image_alt_text`/`xlsx_set_image_alt_text`；
+- 批量行高：`xlsx_set_row_heights`；
 - 图片替换 CLI：`--replace-image`；
 - 图片替换：`xlsx_replace_image`；
 - 图片替代文字 CLI：`--image-alt`；
