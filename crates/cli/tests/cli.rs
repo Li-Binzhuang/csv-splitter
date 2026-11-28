@@ -5251,6 +5251,39 @@ fn convert_writes_row_outlines() {
 }
 
 #[test]
+fn convert_writes_cell_comment() {
+    let dir = TempDir::new("commentwrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--comment",
+            "A1=first note",
+            "--comment-author",
+            "Alice",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--comments", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"cell\":\"A1\""), "{stdout}");
+    assert!(stdout.contains("\"author\":\"Alice\""), "{stdout}");
+    assert!(stdout.contains("\"text\":\"first note\""), "{stdout}");
+}
+
+#[test]
 fn convert_reports_cell_comments() {
     let dir = TempDir::new("commentsinspect");
     let book = dir.join("book.xlsx");

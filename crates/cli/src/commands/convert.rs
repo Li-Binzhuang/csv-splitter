@@ -573,6 +573,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut footer_text: Option<String> = None;
     let mut outline_rows: Vec<String> = Vec::new();
     let mut tab_color: Option<String> = None;
+    let mut comment_specs: Vec<String> = Vec::new();
+    let mut comment_author: Option<String> = None;
     let mut title: Option<String> = None;
     let mut author: Option<String> = None;
     let mut merges: Vec<String> = Vec::new();
@@ -714,6 +716,24 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--outline" => outline = true,
             "--tabs" => tabs = true,
             "--comments" => comments = true,
+            "--comment" => match p.value("--comment") {
+                Ok(v) => comment_specs.push(v),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--comment-author" => match p.value("--comment-author") {
+                Ok(v) if v.chars().count() <= 54 => comment_author = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --comment-author must be 54 characters or fewer");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--tab-color" => match p.value("--tab-color") {
                 Ok(v)
                     if (v.len() == 6 || v.len() == 8)
@@ -3637,6 +3657,41 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let comment_values = if comment_specs.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: --comment needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --comment applies to single-file xlsx exports");
+                return 2;
+            }
+            let mut pairs = Vec::new();
+            for spec in &comment_specs {
+                let Some((cell, text)) = spec.split_once('=') else {
+                    eprintln!("error: --comment wants CELL=TEXT");
+                    return 2;
+                };
+                let valid = !cell.is_empty()
+                    && cell
+                        .chars()
+                        .next()
+                        .map(|ch| ch.is_ascii_uppercase())
+                        .unwrap_or(false)
+                    && cell
+                        .chars()
+                        .all(|ch| ch.is_ascii_digit() || ch.is_ascii_uppercase());
+                if !valid {
+                    eprintln!("error: --comment cell must look like A1");
+                    return 2;
+                }
+                pairs.push((cell.to_string(), text.to_string()));
+            }
+            Some(pairs)
+        };
+
         let result = if xlsx_options {
             csvx_core::xlsx::csv_to_xlsx_with_all(
                 &input,
@@ -3706,6 +3761,29 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(groups) = outline_groups_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_outlines(&out, groups) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(pairs) = comment_values.as_ref() {
+                    let sheet = match csvx_core::xlsx::xlsx_sheet_names(&out) {
+                        Ok(names) => names.into_iter().next().unwrap_or_default(),
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
+                    };
+                    let author = comment_author.clone().unwrap_or_else(|| "csvx".to_string());
+                    let comments: Vec<csvx_core::xlsx::CellComment> = pairs
+                        .iter()
+                        .map(|(cell, text)| csvx_core::xlsx::CellComment {
+                            sheet: sheet.clone(),
+                            cell: cell.clone(),
+                            author: Some(author.clone()),
+                            text: text.clone(),
+                        })
+                        .collect();
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_comments(&out, &comments) {
                         eprintln!("error: {error}");
                         return 1;
                     }

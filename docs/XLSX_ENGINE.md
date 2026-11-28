@@ -19,6 +19,7 @@
 - 错误：无缓存公式值、坏共享索引、超行/列均显式报错，不静默造值；
 - 公式：`xlsx_formulas` 读回公式文本与缓存值（不重算）；`--formulas` 检测模式；
 - 批注检测：`--comments` 输出 cell/author/text；
+- 批注导出：`--comment`/`--comment-author` 写单条或多条；
 - 批注：`xlsx_comments` 读、`xlsx_set_comments` 写 comments/VML/rels；
 - 标签：`xlsx_sheet_tab_colors` 读、`--tabs` 检测、`--tab-color`/`xlsx_set_sheet_tab_colors` 写工作表标签颜色；
 - 分组：`xlsx_outline` 读、`xlsx_set_row_outlines`/`--outline-row` 写行 outlineLevel，`--outline` 检测；
