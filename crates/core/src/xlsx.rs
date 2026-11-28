@@ -4891,6 +4891,148 @@ pub fn xlsx_set_theme(path: &Path, theme: &ThemeInfo) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Apply a font color (RRGGBB or AARRGGBB) to existing cells.
+pub fn xlsx_set_font_color(path: &Path, cells: &[String], rgb: &str) -> std::io::Result<()> {
+    if !((rgb.len() == 6 || rgb.len() == 8) && rgb.chars().all(|ch| ch.is_ascii_hexdigit())) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "font color must be 6 or 8 hex digits",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let mut styles_xml = read_entry(&mut archive, "xl/styles.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/styles.xml",
+        )
+    })?;
+    let xf_tags = style_xf_tags(&styles_xml);
+    for cell in cells {
+        let cell = cell.trim().to_ascii_uppercase();
+        let marker = format!("<c r=\"{cell}\"");
+        let Some(start) = sheet_xml.find(&marker) else {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("cell {cell:?} does not exist"),
+            ));
+        };
+        let tail = &sheet_xml[start..];
+        let Some(open) = tail.find('>') else {
+            return Err(invalid("malformed cell tag"));
+        };
+        let cell_tag = &tail[..open];
+        let style_index = tag_attribute(cell_tag, "s")
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let base_xf = xf_tags.get(style_index).cloned().unwrap_or_default();
+        let font_id = tag_attribute(&base_xf, "fontId")
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let current = style_fonts(&styles_xml)
+            .get(font_id)
+            .cloned()
+            .unwrap_or_default();
+        let font_count = xml_count(&styles_xml, "fonts");
+        let mut font_xml = String::from("<font><sz val=\"11\"/>");
+        if current.bold {
+            font_xml.push_str("<b/>");
+        }
+        if current.italic {
+            font_xml.push_str("<i/>");
+        }
+        font_xml.push_str(&format!(
+            "<color rgb=\"{}\"/><name val=\"{}\"/></font>",
+            xml_attribute(rgb),
+            xml_attribute(current.name.as_deref().unwrap_or("Calibri"))
+        ));
+        styles_xml = append_counted(&styles_xml, "fonts", font_count, &font_xml);
+        let fill_id = tag_attribute(&base_xf, "fillId")
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let border_id = tag_attribute(&base_xf, "borderId")
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let xf_count = xml_count(&styles_xml, "cellXfs");
+        let base_attributes = base_xf
+            .get(..base_xf.find('>').unwrap_or(base_xf.len()))
+            .unwrap_or("<xf")
+            .trim_end_matches("/>")
+            .to_string();
+        let mut xf_attributes = replace_attribute(
+            &format!("{base_attributes}>"),
+            "fontId",
+            &font_count.to_string(),
+        );
+        if tag_attribute(&xf_attributes, "fillId").is_none() {
+            xf_attributes = xf_attributes.replacen(
+                ">",
+                &format!(" fillId=\"{fill_id}\" borderId=\"{border_id}\" applyFont=\"1\">"),
+                1,
+            );
+        } else {
+            xf_attributes = xf_attributes.replacen(">", " applyFont=\"1\">", 1);
+        }
+        styles_xml = append_counted(
+            &styles_xml,
+            "cellXfs",
+            xf_count,
+            &format!("{xf_attributes}</xf>"),
+        );
+        let mut replacement = cell_tag.to_string();
+        if tag_attribute(cell_tag, "s").is_some() {
+            replacement = replace_attribute(&replacement, "s", &xf_count.to_string());
+        } else {
+            replacement = format!("{cell_tag} s=\"{xf_count}\"");
+        }
+        let suffix = &sheet_xml[start + open..];
+        sheet_xml = format!("{}{replacement}{suffix}", &sheet_xml[..start]);
+    }
+    let temp = path.with_extension("color.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut wrote_styles = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let output = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else if name == "xl/styles.xml" {
+            wrote_styles = true;
+            styles_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &output)?;
+    }
+    if !wrote_styles {
+        let _ = std::fs::remove_file(&temp);
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/styles.xml",
+        ));
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Alignment to apply to one existing cell.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CellAlignmentSpec {
@@ -5309,6 +5451,7 @@ pub struct CellStyle {
     pub font: Option<String>,
     pub bold: bool,
     pub italic: bool,
+    pub color: Option<String>,
     pub fill: Option<String>,
     pub border: bool,
 }
@@ -5374,6 +5517,7 @@ pub fn xlsx_cell_styles(
             font: font.name,
             bold: font.bold,
             italic: font.italic,
+            color: font.color,
             fill: fills.get(fill_id).cloned().unwrap_or_default(),
             border: borders.get(border_id).copied().unwrap_or(false),
         });
@@ -5386,6 +5530,7 @@ struct FontStyle {
     name: Option<String>,
     bold: bool,
     italic: bool,
+    color: Option<String>,
 }
 
 fn style_fonts(xml: &str) -> Vec<FontStyle> {
@@ -5419,6 +5564,11 @@ fn style_fonts(xml: &str) -> Vec<FontStyle> {
             }),
             bold: body.contains("<b/>") || body.contains("<b "),
             italic: body.contains("<i/>") || body.contains("<i "),
+            color: body.find("<color").and_then(|color_start| {
+                let color_tail = &body[color_start..];
+                let open = color_tail.find('>')?;
+                tag_attribute(&color_tail[..=open], "rgb")
+            }),
         });
         rest = &tail[close + 7..];
     }
@@ -10265,6 +10415,24 @@ mod tests {
             .any(|color| color.slot == "accent1" && color.rgb == "FF0000"));
         assert_eq!(read_back.major_font.as_deref(), Some("Arial"));
         assert_eq!(read_back.minor_font.as_deref(), Some("Verdana"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn font_color_can_be_set_after_export() {
+        let dir = temp_path("font color writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("font-color.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_font_color(&path, &["A1".to_string()], "FF0000").unwrap();
+        let styles = xlsx_cell_styles(&path, None, &["A1".to_string()]).unwrap();
+        assert_eq!(styles[0].color.as_deref(), Some("FF0000"));
+        assert_eq!(styles[0].font.as_deref(), Some("Calibri"));
         std::fs::remove_dir_all(dir).ok();
     }
 

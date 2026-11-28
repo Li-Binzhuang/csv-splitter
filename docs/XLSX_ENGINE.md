@@ -28,6 +28,7 @@
 - 对齐导出：`--align-horizontal/--align-vertical/--wrap-text`；
 - 对齐检测：`--align` 输出水平/垂直对齐与换行；
 - 单元格对齐：`xlsx_cell_alignment` 读、`xlsx_set_cell_alignment` 写对齐与自动换行；
+- 字体颜色：`xlsx_set_font_color` 写字色（CellStyle 同步回读 color）；
 - 单元格样式：`xlsx_cell_styles` 读、`xlsx_set_cell_styles` 写字体/填充/边框；
 - 工作表重命名：`xlsx_rename_sheet` 改名并改写公式引用；
 - 工作表顺序：`xlsx_move_sheet` 调整 tab 次序；
