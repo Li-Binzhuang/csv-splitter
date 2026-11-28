@@ -5834,6 +5834,46 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_sets_active_sheet() {
+    let dir = TempDir::new("activesheet");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--copy-sheet",
+            "data=tmp",
+            "--active-sheet",
+            "tmp",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let active = csvx_core::xlsx::xlsx_active_sheet(&book).unwrap();
+    assert_eq!(active.as_deref(), Some("tmp"));
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--active-sheet",
+            "missing",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(1));
+}
+
+#[test]
 fn convert_reports_pivot_caches() {
     let dir = TempDir::new("cacheinspect");
     let csv = dir.join("data.csv");

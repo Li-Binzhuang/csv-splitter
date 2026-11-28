@@ -127,6 +127,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --tables \
   --pivots \
   --caches \
+  --active-sheet tmp \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -200,6 +201,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--active-sheet` 在单文件 xlsx 导出后设置活动工作表；
 - `--caches` 读取 pivot 缓存 cacheId/源区域/字段/记录数；
 - `--pivots` 读取数据透视表名称/cacheId/区域；
 - `--tables` 读取表格对象的名称/区域/列名；

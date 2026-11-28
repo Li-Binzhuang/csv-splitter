@@ -833,12 +833,14 @@
   测试 `convert_reports_pivot_caches`。
 - [x] 项694 工作表激活 API（新能力）：`xlsx_set_active_sheet`/`xlsx_active_sheet` 读写 activeTab；
   测试 `active_sheet_can_be_set`。
-- [ ] 项695 活动工作表 CLI（新能力）：导出后设置活动标签；
-  验收：CLI + 单测 + gate。
+- [x] 项695 活动工作表 CLI（新能力）：`--active-sheet NAME`（复制/删除后应用）；
+  测试 `convert_sets_active_sheet`（首跑因先设后复制失败，调整顺序后通过）。
 - [ ] 项696 标签颜色清除 API（新能力）：移除 sheet tabColor；
   验收：单测 + round-trip + gate。
 - [ ] 项697 取消隐藏全部工作表 API（新能力）：恢复所有隐藏 sheet；
   验收：单测 + round-trip + gate。
+- [ ] 项698 取消隐藏全部 CLI（新能力）：导出后恢复所有工作表；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1244,6 +1246,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 707（项695 活动工作表 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `f7849d36…67b55496`；
+轮首 push 成功，本轮不再 push。
 
 Round 706（项694 工作表激活 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `f30b0327…c828fb1`；

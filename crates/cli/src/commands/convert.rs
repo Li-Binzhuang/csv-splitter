@@ -591,6 +591,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut pivot_source: Option<String> = None;
     let mut pivot_row: Option<String> = None;
     let mut pivot_data: Option<String> = None;
+    let mut active_sheet: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -820,6 +821,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--active-sheet" => match p.value("--active-sheet") {
+                Ok(v) if !v.trim().is_empty() => active_sheet = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --active-sheet needs a sheet name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5729,6 +5741,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let active_value = if let Some(name) = active_sheet.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --active-sheet needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --active-sheet applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(name.clone())
+        } else {
+            None
+        };
+
         let pivot_value = match (
             pivot_name.as_ref(),
             pivot_range.as_ref(),
@@ -6085,6 +6111,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(name) = delete_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_delete_sheet(&out, name) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(name) = active_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_active_sheet(&out, name) {
                         eprintln!("error: {error}");
                         return 1;
                     }

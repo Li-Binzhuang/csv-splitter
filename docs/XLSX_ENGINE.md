@@ -37,6 +37,7 @@
 - 工作表顺序检测：`--sheets` 输出 tab 次序；
 - 工作表重命名 CLI：`--rename-sheet`；
 - 工作表删除 CLI：`--delete-sheet`；
+- 活动工作表 CLI：`--active-sheet`；
 - 活动工作表：`xlsx_active_sheet`/`xlsx_set_active_sheet`；
 - pivotCache 检测：`--caches`；
 - pivotCache 回读：`xlsx_pivot_caches`；
