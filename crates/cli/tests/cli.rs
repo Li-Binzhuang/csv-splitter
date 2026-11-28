@@ -5834,6 +5834,69 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_reports_pivot_caches() {
+    let dir = TempDir::new("cacheinspect");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "Name,Value\na,1\n").unwrap();
+    let plain = dir.join("plain.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            plain.to_str().unwrap(),
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", plain.to_str().unwrap(), "--caches", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    assert_eq!(String::from_utf8_lossy(&json.stdout).trim(), "[]");
+
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--pivot",
+            "PivotTable1",
+            "--pivot-range",
+            "A5:B10",
+            "--pivot-source",
+            "A1:B3",
+            "--pivot-row",
+            "Name",
+            "--pivot-data",
+            "Value",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--caches", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"cacheId\":1"), "{stdout}");
+    assert!(stdout.contains("\"source\":\"A1:B3\""), "{stdout}");
+    assert!(
+        stdout.contains("\"fields\":[\"Name\",\"Value\"]"),
+        "{stdout}"
+    );
+    assert!(stdout.contains("\"records\":0"), "{stdout}");
+}
+
+#[test]
 fn convert_writes_pivot() {
     let dir = TempDir::new("pivotwrite");
     let csv = dir.join("data.csv");

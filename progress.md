@@ -829,12 +829,14 @@
   测试 `convert_writes_pivot`。
 - [x] 项692 pivotCache 回读 API（新能力）：`xlsx_pivot_caches` 读 cacheId/源区域/字段/记录数；
   测试 `pivot_caches_are_read_back`。
-- [ ] 项693 pivotCache 检测 CLI（新能力）：caches 输出字段/记录数；
-  验收：CLI + 单测 + gate。
+- [x] 项693 pivotCache 检测 CLI（新能力）：`--caches` 输出 cacheId/源区域/字段/记录数；
+  测试 `convert_reports_pivot_caches`。
 - [ ] 项694 工作表激活 API（新能力）：设置 workbook 活动标签；
   验收：单测 + round-trip + gate。
 - [ ] 项695 活动工作表 CLI（新能力）：导出后设置活动标签；
   验收：CLI + 单测 + gate。
+- [ ] 项696 标签颜色清除 API（新能力）：移除 sheet tabColor；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1240,6 +1242,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 705（项693 pivotCache 检测 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `35aeec12…c4c116a58`；
+轮首 push 成功，本轮不再 push。
 
 Round 704（项692 pivotCache 回读 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `8b2f4d27…2e2b86b1`；

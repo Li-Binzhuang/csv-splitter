@@ -574,6 +574,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut images = false;
     let mut tables = false;
     let mut pivots = false;
+    let mut caches = false;
     let mut font_colors: Vec<(String, String)> = Vec::new();
     let mut rename_sheet: Option<(String, String)> = None;
     let mut border_specs: Vec<(String, String, String)> = Vec::new();
@@ -1054,6 +1055,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--caches" => {
+                caches = true;
+            }
             "--pivots" => {
                 pivots = true;
             }
@@ -1574,9 +1578,105 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !images
         && !tables
         && !pivots
+        && !caches
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
+    }
+
+    if caches {
+        if protection
+            || validations
+            || formulas
+            || conditional_formats
+            || sheet_view
+            || show_formats
+            || show_headers
+            || merged_ranges
+            || column_widths
+            || row_heights
+            || sheet_visibility
+            || properties
+            || page_setup
+            || print_layout
+            || header_footer
+            || outline
+            || tabs
+            || comments
+            || links
+            || names
+            || dimension
+            || charts
+            || hidden
+            || theme
+            || style_cells.is_some()
+            || align_cells.is_some()
+            || border_cells.is_some()
+            || sheets
+            || images
+            || tables
+            || pivots
+        {
+            eprintln!("error: --caches cannot be combined with other inspection modes");
+            return 2;
+        }
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --caches needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --caches cannot be combined with output flags");
+            return 2;
+        }
+        if sheet.is_some() && all_sheets {
+            eprintln!("error: --caches --all-sheets cannot be combined with --sheet");
+            return 2;
+        }
+        let list = match csvx_core::xlsx::xlsx_pivot_caches(&input) {
+            Ok(list) => list,
+            Err(error) => {
+                eprintln!("error: {error}");
+                return 1;
+            }
+        };
+        if formats_json {
+            print!("[");
+            for (index, cache) in list.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                let fields = cache
+                    .fields
+                    .iter()
+                    .map(|field| json_string(field))
+                    .collect::<Vec<_>>()
+                    .join(",");
+                print!(
+                    "{{\"cacheId\":{},\"source\":{},\"fields\":[{}],\"records\":{}}}",
+                    cache.cache_id,
+                    json_string(&cache.source_range),
+                    fields,
+                    cache.record_count
+                );
+            }
+            println!("]");
+        } else {
+            for cache in &list {
+                println!(
+                    "cache{} {} {} records={}",
+                    cache.cache_id,
+                    cache.source_range,
+                    cache.fields.join(","),
+                    cache.record_count
+                );
+            }
+        }
+        return 0;
     }
 
     if pivots {
