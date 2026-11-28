@@ -585,6 +585,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_title: Option<String> = None;
     let mut chart_categories: Option<String> = None;
     let mut chart_series: Vec<String> = Vec::new();
+    let mut hide_rows: Vec<u32> = Vec::new();
+    let mut hide_columns: Vec<String> = Vec::new();
     let mut title: Option<String> = None;
     let mut author: Option<String> = None;
     let mut merges: Vec<String> = Vec::new();
@@ -731,6 +733,25 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--dimension" => dimension = true,
             "--charts" => charts = true,
             "--hidden" => hidden = true,
+            "--hide-row" => match p
+                .value("--hide-row")
+                .and_then(|v| v.parse::<u32>().map_err(|_| "bad --hide-row".to_string()))
+            {
+                Ok(v) if v > 0 => hide_rows.push(v),
+                _ => {
+                    eprintln!("error: --hide-row must be a positive row number");
+                    return 2;
+                }
+            },
+            "--hide-column" => match p.value("--hide-column") {
+                Ok(v) if !v.is_empty() && v.chars().all(|ch| ch.is_ascii_alphabetic()) => {
+                    hide_columns.push(v.to_ascii_uppercase())
+                }
+                _ => {
+                    eprintln!("error: --hide-column must be column letters like A or B");
+                    return 2;
+                }
+            },
             "--chart-kind" => match p.value("--chart-kind") {
                 Ok(v) if v == "bar" || v == "line" => chart_kind = Some(v),
                 Ok(_) => {
@@ -4312,6 +4333,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let hidden_values = if hide_rows.is_empty() && hide_columns.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: --hide-row/--hide-column need an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --hide-row/--hide-column apply to single-file xlsx exports");
+                return 2;
+            }
+            Some((hide_rows.clone(), hide_columns.clone()))
+        };
+
         let result = if xlsx_options {
             csvx_core::xlsx::csv_to_xlsx_with_all(
                 &input,
@@ -4381,6 +4416,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(groups) = outline_groups_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_outlines(&out, groups) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some((rows, columns)) = hidden_values.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_hidden_lines(&out, rows, columns)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }

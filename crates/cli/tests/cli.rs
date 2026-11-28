@@ -5317,6 +5317,38 @@ fn convert_writes_hyperlink() {
 }
 
 #[test]
+fn convert_writes_hidden_rows_and_columns() {
+    let dir = TempDir::new("hiddenwrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id,name\n1,a\n2,b\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--hide-row",
+            "2",
+            "--hide-column",
+            "B",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--hidden", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"rows\":[2]"), "{stdout}");
+    assert!(stdout.contains("\"columns\":[\"B\"]"), "{stdout}");
+}
+
+#[test]
 fn convert_reports_hidden_rows_and_columns() {
     let dir = TempDir::new("hiddeninspect");
     let book = dir.join("book.xlsx");
