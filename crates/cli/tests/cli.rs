@@ -5834,6 +5834,49 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_moves_chart() {
+    let dir = TempDir::new("movechart");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "month,sales\nJan,10\nFeb,20\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--chart-kind",
+            "line",
+            "--chart-title",
+            "Monthly",
+            "--chart-categories",
+            "data!$A$2:$A$3",
+            "--chart-series",
+            "data!$B$2:$B$3",
+            "--move-chart",
+            "Chart 1=F3",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let file = std::fs::File::open(&book).unwrap();
+    let mut archive = zip::ZipArchive::new(file).unwrap();
+    let mut drawing = String::new();
+    use std::io::Read as _;
+    archive
+        .by_name("xl/drawings/drawing1.xml")
+        .unwrap()
+        .read_to_string(&mut drawing)
+        .unwrap();
+    assert!(
+        drawing.contains("<xdr:from><xdr:col>5</xdr:col>"),
+        "{drawing}"
+    );
+}
+
+#[test]
 fn convert_moves_image() {
     let dir = TempDir::new("moveimage");
     let csv = dir.join("data.csv");

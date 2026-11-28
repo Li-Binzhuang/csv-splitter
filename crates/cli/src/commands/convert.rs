@@ -598,6 +598,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut remove_image: Option<String> = None;
     let mut remove_chart: Option<String> = None;
     let mut move_image: Option<(String, String)> = None;
+    let mut move_chart: Option<(String, String)> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -827,6 +828,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--move-chart" => match p.value("--move-chart") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, anchor)) if !name.is_empty() && !anchor.is_empty() => {
+                        move_chart = Some((name.to_string(), anchor.to_ascii_uppercase()))
+                    }
+                    _ => {
+                        eprintln!("error: --move-chart needs NAME=ANCHOR like \"Chart 1=F3\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5793,6 +5809,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let move_chart_value = if let Some((name, anchor)) = move_chart.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --move-chart needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --move-chart applies to single-file xlsx exports");
+                return 2;
+            }
+            Some((name.clone(), anchor.clone()))
+        } else {
+            None
+        };
+
         let move_image_value = if let Some((name, anchor)) = move_image.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --move-image needs an xlsx output");
@@ -6377,6 +6407,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(spec) = chart_spec.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_add_chart(&out, spec) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some((name, anchor)) = move_chart_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_move_chart(&out, name, anchor) {
                         eprintln!("error: {error}");
                         return 1;
                     }
