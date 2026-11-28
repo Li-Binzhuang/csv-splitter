@@ -7067,6 +7067,106 @@ pub fn xlsx_add_pivot_table(
     Ok(())
 }
 
+/// One pivot cache referenced from the workbook.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PivotCacheInfo {
+    pub cache_id: u32,
+    /// Source worksheet range such as `A1:B3`.
+    pub source_range: String,
+    /// Cache field names in declaration order.
+    pub fields: Vec<String>,
+    /// Record count declared by the cache record part.
+    pub record_count: u32,
+}
+
+/// Read pivot cache definitions attached to the workbook.
+pub fn xlsx_pivot_caches(input: &Path) -> std::io::Result<Vec<PivotCacheInfo>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let Some(start) = workbook.find("<pivotCaches") else {
+        return Ok(Vec::new());
+    };
+    let tail = &workbook[start..];
+    let cache_re = Regex::new(r#"<pivotCache\b[^>]*/>"#).unwrap();
+    let mut caches = Vec::new();
+    for capture in cache_re.find_iter(tail) {
+        let tag = capture.as_str();
+        let cache_id = tag_attribute(tag, "cacheId")
+            .and_then(|value| value.parse::<u32>().ok())
+            .unwrap_or(0);
+        let Some(rid) = tag_attribute(tag, "r:id") else {
+            continue;
+        };
+        let Some(definition_target) = relationship_target(&rels, &rid) else {
+            continue;
+        };
+        let definition_path = definition_target
+            .strip_prefix('/')
+            .map(str::to_string)
+            .unwrap_or_else(|| format!("xl/{}", definition_target.trim_start_matches("./")));
+        let definition = match read_entry(&mut archive, &definition_path) {
+            Ok(xml) => xml,
+            Err(_) => continue,
+        };
+        let source_range = definition
+            .find("<worksheetSource ")
+            .map(|pos| &definition[pos..])
+            .and_then(|tail| {
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "ref")
+            })
+            .unwrap_or_default();
+        let mut fields = Vec::new();
+        let mut rest = &definition[..];
+        while let Some(pos) = rest.find("<cacheField ") {
+            let field_tail = &rest[pos..];
+            let Some(close) = field_tail.find('>') else {
+                break;
+            };
+            if let Some(name) = tag_attribute(&field_tail[..=close], "name") {
+                fields.push(name);
+            }
+            rest = &field_tail[close + 1..];
+        }
+        let directory = definition_path
+            .rsplit_once('/')
+            .map(|(dir, _)| dir.to_string())
+            .unwrap_or_default();
+        let file_name = definition_path.rsplit('/').next().unwrap_or("");
+        let definition_rels =
+            read_entry(&mut archive, &format!("{directory}/_rels/{file_name}.rels"))
+                .unwrap_or_default();
+        let mut record_count = 0;
+        if let Some(records_target) = relationships_of_type(&definition_rels, "/pivotCacheRecords")
+            .into_iter()
+            .next()
+        {
+            let records_path = resolve_part(&directory, &records_target);
+            if let Ok(records) = read_entry(&mut archive, &records_path) {
+                let open = records.find("<pivotCacheRecords").unwrap_or(0);
+                let end = records[open..].find('>').unwrap_or(0);
+                record_count = tag_attribute(&records[open..=open + end], "count")
+                    .and_then(|value| value.parse::<u32>().ok())
+                    .unwrap_or(0);
+            }
+        }
+        caches.push(PivotCacheInfo {
+            cache_id,
+            source_range,
+            fields,
+            record_count,
+        });
+    }
+    Ok(caches)
+}
+
 /// One pivot table referenced from a worksheet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PivotInfo {
@@ -12299,6 +12399,28 @@ mod tests {
         assert_eq!(tables[0].range, "A1:B2");
         assert_eq!(tables[0].columns, vec!["Name", "Qty"]);
         assert!(xlsx_add_table(&path, "Table2", "A1:B2", &["x".to_string()]).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn pivot_caches_are_read_back() {
+        let dir = temp_path("pivot cache read");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cache.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["Name".into(), "Value".into()],
+            rows: vec![vec!["a".into(), "1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_pivot_caches(&path).unwrap().is_empty());
+        xlsx_add_pivot_table(&path, "PivotTable1", "A5:B10", "A1:B3", "Name", "Value").unwrap();
+        let caches = xlsx_pivot_caches(&path).unwrap();
+        assert_eq!(caches.len(), 1);
+        assert_eq!(caches[0].cache_id, 1);
+        assert_eq!(caches[0].source_range, "A1:B3");
+        assert_eq!(caches[0].fields, vec!["Name", "Value"]);
+        assert_eq!(caches[0].record_count, 0);
         std::fs::remove_dir_all(dir).ok();
     }
 
