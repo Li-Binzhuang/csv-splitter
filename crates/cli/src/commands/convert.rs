@@ -617,6 +617,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut col_breaks: Vec<u32> = Vec::new();
     let mut right_to_left = false;
     let mut clear_properties = false;
+    let mut set_chart_title: Option<(String, String)> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -847,6 +848,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--set-chart-title" => match p.value("--set-chart-title") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, title)) if !name.trim().is_empty() && !title.trim().is_empty() => {
+                        set_chart_title = Some((name.trim().to_string(), title.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --set-chart-title needs NAME=TITLE");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6105,6 +6121,18 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if let Some((_, title)) = set_chart_title.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --set-chart-title needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --set-chart-title applies to single-file xlsx exports");
+                return 2;
+            }
+            let _ = title;
+        }
+
         if clear_properties && target != "xlsx" {
             eprintln!("error: --clear-properties needs an xlsx output");
             return 2;
@@ -7016,6 +7044,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         })
                         .collect();
                     if let Err(error) = csvx_core::xlsx::xlsx_set_comments(&out, &comments) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some((name, title)) = set_chart_title.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_chart_title(&out, name, title) {
                         eprintln!("error: {error}");
                         return 1;
                     }
