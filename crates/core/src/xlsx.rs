@@ -3930,6 +3930,58 @@ pub struct OutlineGroup {
     pub collapsed: bool,
 }
 
+/// Worksheet tab color read from `<sheetPr><tabColor>`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SheetTabColor {
+    pub sheet: String,
+    /// ARGB hex color such as `FFFF0000`, when the tab is colored.
+    pub color: Option<String>,
+}
+
+/// Read the tab color of every worksheet in an xlsx workbook.
+pub fn xlsx_sheet_tab_colors(input: &Path) -> std::io::Result<Vec<SheetTabColor>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let mut out = Vec::new();
+    for sheet in &sheets {
+        let target = relationship_target(&rels, &sheet.rid)
+            .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()));
+        let color = if let Some(target) = target {
+            let normalized = if let Some(stripped) = target.strip_prefix('/') {
+                stripped.to_string()
+            } else if target.starts_with("xl/") {
+                target
+            } else {
+                format!("xl/{}", target.trim_start_matches("./"))
+            };
+            read_entry(&mut archive, &normalized).ok().and_then(|xml| {
+                let start = xml.find("<tabColor ")?;
+                let tail = &xml[start..];
+                let open = tail.find('>')?;
+                tag_attribute(&tail[..=open], "rgb")
+            })
+        } else {
+            None
+        };
+        out.push(SheetTabColor {
+            sheet: sheet.name.clone(),
+            color,
+        });
+    }
+    Ok(out)
+}
+
 /// Row and column outline groups read from an xlsx worksheet.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct OutlineInfo {
@@ -7521,6 +7573,46 @@ mod tests {
         assert!(outline.rows[0].hidden);
         assert_eq!(outline.rows[1].index, "3");
         assert_eq!(outline.rows[1].level, 2);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_tab_colors_are_read_back() {
+        let dir = temp_path("tab colors");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("tabs.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/><sheet name="two" sheetId="2" r:id="rId2"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetPr><tabColor rgb="FFFF0000"/></sheetPr><sheetData/></worksheet>"#,
+            ),
+            (
+                "xl/worksheets/sheet2.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let colors = xlsx_sheet_tab_colors(&path).unwrap();
+        assert_eq!(colors.len(), 2);
+        assert_eq!(colors[0].sheet, "one");
+        assert_eq!(colors[0].color.as_deref(), Some("FFFF0000"));
+        assert_eq!(colors[1].sheet, "two");
+        assert_eq!(colors[1].color, None);
         std::fs::remove_dir_all(dir).ok();
     }
 
