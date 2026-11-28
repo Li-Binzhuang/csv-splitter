@@ -781,12 +781,14 @@
   测试 `cell_border_can_be_set_after_export`。
 - [x] 项668 字体颜色导出 CLI（新能力）：`--font-color CELL=RRGGBB`，styles 输出同步 color/border_style/border_color；
   测试 `convert_writes_font_color`。
-- [ ] 项669 工作表重命名 CLI（新能力）：导出后重命名工作表并改写公式；
-  验收：CLI + 单测 + gate。
+- [x] 项669 工作表重命名 CLI（新能力）：`--rename-sheet OLD=NEW`；
+  测试 `convert_renames_sheet`。
 - [ ] 项670 边框检测 CLI（新能力）：borders 检测输出线型与颜色；
   验收：CLI + 单测 + gate。
 - [ ] 项671 边框导出 CLI（新能力）：导出时设置边框线型与颜色；
   验收：CLI + 单测 + gate。
+- [ ] 项672 图片回读 API（新能力）：读 drawing 中的图片与锚点；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1192,6 +1194,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 681（项669 工作表重命名 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `cd864c32…4c454a06`；
+轮首 push 成功，本轮不再 push。
 
 Round 680（项668 字体颜色导出 CLI，feat 级新能力，验收完成）；
 含 styles 输出字段扩展与 clippy from_ref 修复；定向与全量 gate/package 通过；

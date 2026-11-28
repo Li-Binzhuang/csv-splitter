@@ -112,6 +112,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --theme \
   --styles A1,B2 \
   --font-color A1=FF0000 \
+  --rename-sheet data=report \
   --align A1,B2 \
   --sheets \
   --align-horizontal A1=center \
@@ -184,6 +185,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - `--align` 读取指定单元格的水平/垂直对齐与自动换行；
+- `--rename-sheet` 在单文件 xlsx 导出后把 OLD 工作表改名为 NEW 并改写公式引用；
 - `--font-color` 在单文件 xlsx 导出后设置单元格字体颜色；
 - `--styles` 读取指定单元格的字体/加粗/斜体/填充/边框（单元格引用逗号分隔）；
 - `--theme` 读取工作簿主题配色（slot/rgb）与 major/minor 字体；

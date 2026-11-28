@@ -33,6 +33,7 @@
 - 字体颜色：`xlsx_set_font_color` 写字色（CellStyle 同步回读 color）；
 - 单元格样式：`xlsx_cell_styles` 读、`xlsx_set_cell_styles` 写字体/填充/边框；
 - 工作表顺序检测：`--sheets` 输出 tab 次序；
+- 工作表重命名 CLI：`--rename-sheet`；
 - 工作表重命名：`xlsx_rename_sheet` 改名并改写公式引用；
 - 工作表顺序：`xlsx_move_sheet` 调整 tab 次序；
 - 主题：`xlsx_theme` 读、`xlsx_set_theme` 写 clrScheme 配色与字体方案；

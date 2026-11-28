@@ -571,6 +571,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut align_specs: Vec<csvx_core::xlsx::CellAlignmentSpec> = Vec::new();
     let mut sheets = false;
     let mut font_colors: Vec<(String, String)> = Vec::new();
+    let mut rename_sheet: Option<(String, String)> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -800,6 +801,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--rename-sheet" => match p.value("--rename-sheet") {
+                Ok(v) => match v.split_once('=') {
+                    Some((old, new)) if !old.is_empty() && !new.is_empty() => {
+                        rename_sheet = Some((old.to_string(), new.to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --rename-sheet needs OLD=NEW");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -4945,6 +4961,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let rename_value = if let Some((old, new)) = rename_sheet.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --rename-sheet needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --rename-sheet applies to single-file xlsx exports");
+                return 2;
+            }
+            Some((old.clone(), new.clone()))
+        } else {
+            None
+        };
+
         let font_color_values = if font_colors.is_empty() {
             None
         } else {
@@ -5098,6 +5128,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((rows, columns)) = hidden_values.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_hidden_lines(&out, rows, columns)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some((old, new)) = rename_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_rename_sheet(&out, old, new) {
                         eprintln!("error: {error}");
                         return 1;
                     }

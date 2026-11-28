@@ -5384,6 +5384,35 @@ fn convert_writes_theme() {
 }
 
 #[test]
+fn convert_renames_sheet() {
+    let dir = TempDir::new("renamesheet");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--rename-sheet",
+            "data=report",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--sheets", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"report\""), "{stdout}");
+}
+
+#[test]
 fn convert_writes_font_color() {
     let dir = TempDir::new("fontcolorwrite");
     let csv = dir.join("data.csv");
