@@ -4048,6 +4048,167 @@ pub fn xlsx_set_sheet_tab_colors(path: &Path, colors: &[SheetTabColor]) -> std::
     Ok(())
 }
 
+/// Add cell comments to the first worksheet of an existing xlsx.
+///
+/// Writes `xl/comments1.xml`, a minimal VML drawing, the sheet relationships and
+/// the `legacyDrawing` reference so Excel shows the notes.
+pub fn xlsx_set_comments(path: &Path, comments: &[CellComment]) -> std::io::Result<()> {
+    if comments.is_empty() {
+        return Ok(());
+    }
+    for comment in comments {
+        if comment.cell.is_empty() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "comment cell reference must not be empty",
+            ));
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let names: Vec<String> = (0..archive.len())
+        .filter_map(|index| {
+            archive
+                .by_index(index)
+                .ok()
+                .map(|entry| entry.name().to_string())
+        })
+        .collect();
+    let temp = path.with_extension("comments.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut authors: Vec<String> = Vec::new();
+    let mut author_ids: Vec<usize> = Vec::new();
+    for comment in comments {
+        let author = comment.author.clone().unwrap_or_default();
+        let id = if let Some(existing) = authors.iter().position(|name| *name == author) {
+            existing
+        } else {
+            authors.push(author);
+            authors.len() - 1
+        };
+        author_ids.push(id);
+    }
+    let mut comments_xml = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<comments xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><authors>",
+    );
+    for author in &authors {
+        comments_xml.push_str(&format!("<author>{}</author>", xml_text(author)));
+    }
+    comments_xml.push_str("</authors><commentList>");
+    for (comment, author_id) in comments.iter().zip(author_ids.iter()) {
+        comments_xml.push_str(&format!(
+            "<comment ref=\"{}\" authorId=\"{}\"><text><r><t>{}</t></r></text></comment>",
+            xml_attribute(&comment.cell),
+            author_id,
+            xml_text(&comment.text)
+        ));
+    }
+    comments_xml.push_str("</commentList></comments>");
+    let mut vml = String::from(
+        "<xml xmlns:v=\"urn:schemas-microsoft-com:vml\" xmlns:o=\"urn:schemas-microsoft-com:office:office\" xmlns:x=\"urn:schemas-microsoft-com:office:excel\">",
+    );
+    for (index, comment) in comments.iter().enumerate() {
+        vml.push_str(&format!(
+            "<v:shape id=\"_x0000_s{}\" type=\"#_x0000_t202\" style=\"position:absolute;visibility:hidden\"><v:txBody><x:txBody><div>{}</div></x:txBody></v:txBody></v:shape>",
+            1025 + index,
+            xml_text(&comment.text)
+        ));
+    }
+    vml.push_str("</xml>");
+    let mut found_sheet = false;
+    for name in &names {
+        if name == "xl/comments1.xml" || name == "xl/drawings/vmlDrawing1.vml" {
+            continue;
+        }
+        let mut entry = archive
+            .by_name(name)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        drop(entry);
+        let mut body = buffer;
+        let mut inject = false;
+        if name == "xl/worksheets/sheet1.xml" {
+            found_sheet = true;
+            let mut xml = String::from_utf8_lossy(&body).to_string();
+            if !xml.contains("legacyDrawing") {
+                xml = xml.replace(
+                    "</worksheet>",
+                    "<legacyDrawing r:id=\"rIdVmlComments\"/></worksheet>",
+                );
+            }
+            body = xml.into_bytes();
+        } else if name == "xl/worksheets/_rels/sheet1.xml.rels" {
+            let mut xml = String::from_utf8_lossy(&body).to_string();
+            let addition = "<Relationship Id=\"rIdComments\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments\" Target=\"../comments1.xml\"/><Relationship Id=\"rIdVmlComments\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing\" Target=\"../drawings/vmlDrawing1.vml\"/>";
+            xml = xml.replace("</Relationships>", &format!("{addition}</Relationships>"));
+            body = xml.into_bytes();
+            inject = true;
+        } else if name == "[Content_Types].xml" {
+            let mut xml = String::from_utf8_lossy(&body).to_string();
+            if !xml.contains("comments+xml") {
+                xml = xml.replace(
+                    "</Types>",
+                    "<Override PartName=\"/xl/comments1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.comments+xml\"/></Types>",
+                );
+            }
+            if !xml.contains("Extension=\"vml\"") {
+                xml = xml.replace(
+                    "</Types>",
+                    "<Default Extension=\"vml\" ContentType=\"application/vnd.openxmlformats-officedocument.vmlDrawing\"/></Types>",
+                );
+            }
+            body = xml.into_bytes();
+            inject = true;
+        }
+        let _ = inject;
+        writer
+            .start_file(name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &body)?;
+    }
+    if !found_sheet {
+        let _ = std::fs::remove_file(&temp);
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/worksheets/sheet1.xml",
+        ));
+    }
+    if !names
+        .iter()
+        .any(|name| name == "xl/worksheets/_rels/sheet1.xml.rels")
+    {
+        let rels_xml = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rIdComments\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments\" Target=\"../comments1.xml\"/><Relationship Id=\"rIdVmlComments\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/vmlDrawing\" Target=\"../drawings/vmlDrawing1.vml\"/></Relationships>";
+        writer
+            .start_file("xl/worksheets/_rels/sheet1.xml.rels", options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, rels_xml.as_bytes())?;
+    }
+    for (name, body) in [
+        ("xl/comments1.xml", comments_xml),
+        ("xl/drawings/vmlDrawing1.vml", vml),
+    ] {
+        writer
+            .start_file(name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, body.as_bytes())?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// One cell comment read from an xlsx workbook.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CellComment {
@@ -7849,6 +8010,40 @@ mod tests {
         .unwrap();
         let cleared = xlsx_sheet_tab_colors(&path).unwrap();
         assert_eq!(cleared[0].color, None);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn comments_can_be_set_after_export() {
+        let dir = temp_path("comments writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("comments-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let comments = vec![
+            CellComment {
+                sheet: "one".to_string(),
+                cell: "A1".to_string(),
+                author: Some("Alice".to_string()),
+                text: "first note".to_string(),
+            },
+            CellComment {
+                sheet: "one".to_string(),
+                cell: "A2".to_string(),
+                author: Some("Alice".to_string()),
+                text: "second note".to_string(),
+            },
+        ];
+        xlsx_set_comments(&path, &comments).unwrap();
+        let read_back = xlsx_comments(&path, None).unwrap();
+        assert_eq!(read_back.len(), 2);
+        assert_eq!(read_back[0].author.as_deref(), Some("Alice"));
+        assert_eq!(read_back[0].text, "first note");
+        assert_eq!(read_back[1].cell, "A2");
         std::fs::remove_dir_all(dir).ok();
     }
 
