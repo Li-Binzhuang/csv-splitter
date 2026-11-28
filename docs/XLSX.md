@@ -107,6 +107,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --links \
   --names \
   --dimension \
+  --charts \
   --link "A1=https://example.com" \
   --comment "A1=first note" \
   --comment-author Alice \
@@ -155,6 +156,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--tab-color` 在单文件 xlsx 导出后给该 sheet 标签着色（6/8 位十六进制）；
 - `--comment`/`--comment-author` 在单文件 xlsx 导出后写单条或多条批注（CELL=TEXT）；
 - `--link` 在单文件 xlsx 导出后写单元格 URL 超链接（CELL=URL）；
+- `--charts` 读取嵌入图表（kind/title/series），支持 sheet/all-sheets/json；
 - `--dimension` 读取每个 sheet 的已用区域（range/rows/cols）；
 - `--names` 读取工作簿定义名称（name/value/scope/hidden）；
 - `--links` 读取单元格超链接（cell/target/display/internal），支持 sheet/all-sheets/json；

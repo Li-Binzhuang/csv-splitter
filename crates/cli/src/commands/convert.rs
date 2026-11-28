@@ -560,6 +560,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut links = false;
     let mut names = false;
     let mut dimension = false;
+    let mut charts = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -723,6 +724,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--links" => links = true,
             "--names" => names = true,
             "--dimension" => dimension = true,
+            "--charts" => charts = true,
             "--link" => match p.value("--link") {
                 Ok(v) => link_specs.push(v),
                 Err(e) => {
@@ -1030,9 +1032,124 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !links
         && !names
         && !dimension
+        && !charts
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
+    }
+
+    if charts {
+        if protection
+            || validations
+            || formulas
+            || conditional_formats
+            || sheet_view
+            || show_formats
+            || show_headers
+            || merged_ranges
+            || column_widths
+            || row_heights
+            || sheet_visibility
+            || properties
+            || page_setup
+            || print_layout
+            || header_footer
+            || outline
+            || tabs
+            || comments
+            || links
+            || names
+            || dimension
+        {
+            eprintln!("error: --charts cannot be combined with other inspection modes");
+            return 2;
+        }
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --charts needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --charts cannot be combined with output flags");
+            return 2;
+        }
+        if sheet.is_some() && all_sheets {
+            eprintln!("error: --charts --all-sheets cannot be combined with --sheet");
+            return 2;
+        }
+        let names = if all_sheets {
+            match csvx_core::xlsx::xlsx_sheet_names(&input) {
+                Ok(names) => names,
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    return 1;
+                }
+            }
+        } else {
+            vec![sheet.clone().unwrap_or_default()]
+        };
+        let mut entries = Vec::new();
+        for name in &names {
+            let sheet_arg = (!name.is_empty()).then_some(name.as_str());
+            match csvx_core::xlsx::xlsx_charts(&input, sheet_arg) {
+                Ok(list) => entries.push((sheet_arg.unwrap_or("").to_string(), list)),
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    return 1;
+                }
+            }
+        }
+        if formats_json {
+            print!("[");
+            for (index, (sheet_name, list)) in entries.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                print!("{{\"sheet\":{},\"charts\":[", json_string(sheet_name));
+                for (position, chart) in list.iter().enumerate() {
+                    if position > 0 {
+                        print!(",");
+                    }
+                    print!(
+                        "{{\"kind\":{},\"title\":{},\"series\":{}}}",
+                        json_string(&chart.kind),
+                        json_optional(&chart.title),
+                        {
+                            let mut out = String::from("[");
+                            for (series_index, series) in chart.series.iter().enumerate() {
+                                if series_index > 0 {
+                                    out.push(',');
+                                }
+                                out.push_str(&json_string(series));
+                            }
+                            out.push(']');
+                            out
+                        }
+                    );
+                }
+                print!("]}}");
+            }
+            println!("]");
+        } else {
+            for (sheet_name, list) in &entries {
+                if all_sheets {
+                    println!("# {sheet_name}");
+                }
+                for chart in list {
+                    println!(
+                        "{} [{}] series={}",
+                        chart.kind,
+                        chart.title.as_deref().unwrap_or(""),
+                        chart.series.join(",")
+                    );
+                }
+            }
+        }
+        return 0;
     }
 
     if dimension {
