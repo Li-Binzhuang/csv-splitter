@@ -3819,6 +3819,108 @@ pub struct PageMargins {
     pub footer: f64,
 }
 
+/// Set outline level/hidden/collapsed on existing rows of the first worksheet.
+pub fn xlsx_set_row_outlines(path: &Path, groups: &[OutlineGroup]) -> std::io::Result<()> {
+    for group in groups {
+        if group.index.parse::<u32>().is_err() || !(1..=7).contains(&group.level) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "outline row index must be numeric and level must be 1-7",
+            ));
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let temp = path.with_extension("outline.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut found_sheet = false;
+    let row_re = Regex::new(r"<row\b[^>]*>").unwrap();
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        if name != "xl/worksheets/sheet1.xml" {
+            writer
+                .start_file(&name, options)
+                .map_err(|error| std::io::Error::other(error.to_string()))?;
+            std::io::Write::write_all(&mut writer, &buffer)?;
+            continue;
+        }
+        found_sheet = true;
+        let mut xml = String::from_utf8_lossy(&buffer).to_string();
+        let mut applied = 0;
+        let mut last = 0;
+        let mut output = String::with_capacity(xml.len() + 64);
+        for capture in row_re.find_iter(&xml) {
+            output.push_str(&xml[last..capture.start()]);
+            let tag = capture.as_str();
+            let row_index = tag_attribute(tag, "r").unwrap_or_default();
+            if let Some(group) = groups.iter().find(|group| group.index == row_index) {
+                applied += 1;
+                let mut replacement = tag.to_string();
+                for attribute in ["outlineLevel", "hidden", "collapsed"] {
+                    let pattern = format!(r#"\s+{attribute}="[^"]*""#);
+                    let re = Regex::new(&pattern).unwrap();
+                    replacement = re.replace_all(&replacement, "").to_string();
+                }
+                replacement = replacement.replacen(
+                    ">",
+                    &format!(
+                        " outlineLevel=\"{}\"{} {}>",
+                        group.level,
+                        if group.hidden { " hidden=\"1\"" } else { "" },
+                        if group.collapsed {
+                            " collapsed=\"1\""
+                        } else {
+                            ""
+                        }
+                    ),
+                    1,
+                );
+                output.push_str(&replacement);
+            } else {
+                output.push_str(tag);
+            }
+            last = capture.end();
+        }
+        output.push_str(&xml[last..]);
+        xml = output;
+        if applied != groups.len() {
+            let _ = std::fs::remove_file(&temp);
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "outline groups reference rows that do not exist",
+            ));
+        }
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, xml.as_bytes())?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    if !found_sheet {
+        let _ = std::fs::remove_file(&temp);
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/worksheets/sheet1.xml",
+        ));
+    }
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// One row or column group level read from an xlsx worksheet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OutlineGroup {
@@ -7384,6 +7486,41 @@ mod tests {
         assert_eq!(read_back.odd_header.as_deref(), Some("&C report"));
         assert_eq!(read_back.odd_footer.as_deref(), Some("&L csvx"));
         assert_eq!(read_back.even_header.as_deref(), Some("even"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn row_outlines_can_be_set_after_export() {
+        let dir = temp_path("outline writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("outline-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into()],
+            rows: vec![vec!["1".into()], vec!["2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let groups = vec![
+            OutlineGroup {
+                index: "2".to_string(),
+                level: 1,
+                hidden: true,
+                collapsed: false,
+            },
+            OutlineGroup {
+                index: "3".to_string(),
+                level: 2,
+                hidden: false,
+                collapsed: false,
+            },
+        ];
+        xlsx_set_row_outlines(&path, &groups).unwrap();
+        let outline = xlsx_outline(&path, None).unwrap();
+        assert_eq!(outline.rows.len(), 2);
+        assert_eq!(outline.rows[0].index, "2");
+        assert!(outline.rows[0].hidden);
+        assert_eq!(outline.rows[1].index, "3");
+        assert_eq!(outline.rows[1].level, 2);
         std::fs::remove_dir_all(dir).ok();
     }
 

@@ -690,11 +690,13 @@
   测试 `outline_groups_are_read_back`。
 - [x] 项624 大纲分组检测 CLI（新能力）：`--outline` 输出行/列分组层级与 hidden/collapsed；
   测试 `convert_reports_outline_groups`。
-- [ ] 项625 大纲分组写出 API（新能力）：写行 outlineLevel/hidden 与折叠；
-  验收：单测 + round-trip + gate。
+- [x] 项625 大纲分组写出 API（新能力）：`xlsx_set_row_outlines` 写行 outlineLevel/hidden/collapsed；
+  测试 `row_outlines_can_be_set_after_export`。
 - [ ] 项626 大纲分组导出 CLI（新能力）：导出时设置行分组层级；
   验收：CLI + 单测 + gate。
 - [ ] 项627 验证提示文本回读 API（新能力）：读取 promptTitle/prompt/error 文本；
+  验收：单测 + round-trip + gate。
+- [ ] 项628 验证提示文本写出 API（新能力）：写 promptTitle/prompt/errorTitle/error；
   验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1101,6 +1103,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 637（项625 大纲分组写出 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `648da1d9…fc3a9d2a`；
+轮首 push 成功，本轮不再 push。
 
 Round 636（项624 大纲分组检测 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `db8e0a5b…b0eb9d3c`；
