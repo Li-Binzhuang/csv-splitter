@@ -777,11 +777,13 @@
   测试 `font_color_can_be_set_after_export`。
 - [x] 项666 工作表顺序检测 CLI（新能力）：`--sheets` 输出 1-based tab 次序；
   测试 `convert_reports_sheet_order`。
-- [ ] 项667 边框颜色与线型 API（新能力）：写边框颜色/线型；
-  验收：单测 + round-trip + gate。
+- [x] 项667 边框颜色与线型 API（新能力）：`xlsx_set_cell_border` 写四边线型/颜色，CellStyle 回读 border_style/color；
+  测试 `cell_border_can_be_set_after_export`。
 - [ ] 项668 字体颜色导出 CLI（新能力）：导出时设置字体颜色；
   验收：CLI + 单测 + gate。
 - [ ] 项669 工作表重命名 CLI（新能力）：导出后重命名工作表并改写公式；
+  验收：CLI + 单测 + gate。
+- [ ] 项670 边框检测 CLI（新能力）：borders 检测输出线型与颜色；
   验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1188,6 +1190,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 679（项667 边框颜色与线型 API，feat 级新能力，验收完成）；
+含 struct 字段错配修复；定向与全量 gate/package 通过；
+发布包 SHA `84c56044…bdcc6cf`；轮首 push 失败（积压 1 提交，本轮不再重试）。
 
 Round 678（项666 工作表顺序检测 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `01aa9b8e…b11d515e`；

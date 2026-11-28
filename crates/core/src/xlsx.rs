@@ -4891,6 +4891,128 @@ pub fn xlsx_set_theme(path: &Path, theme: &ThemeInfo) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Apply one border style and color to all four sides of existing cells.
+pub fn xlsx_set_cell_border(
+    path: &Path,
+    cells: &[String],
+    style: &str,
+    rgb: &str,
+) -> std::io::Result<()> {
+    if !["thin", "medium", "thick", "dashed", "dotted", "double"].contains(&style) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "border style must be thin/medium/thick/dashed/dotted/double",
+        ));
+    }
+    if !((rgb.len() == 6 || rgb.len() == 8) && rgb.chars().all(|ch| ch.is_ascii_hexdigit())) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "border color must be 6 or 8 hex digits",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let mut styles_xml = read_entry(&mut archive, "xl/styles.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/styles.xml",
+        )
+    })?;
+    let xf_tags = style_xf_tags(&styles_xml);
+    for cell in cells {
+        let cell = cell.trim().to_ascii_uppercase();
+        let marker = format!("<c r=\"{cell}\"");
+        let Some(start) = sheet_xml.find(&marker) else {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("cell {cell:?} does not exist"),
+            ));
+        };
+        let tail = &sheet_xml[start..];
+        let Some(open) = tail.find('>') else {
+            return Err(invalid("malformed cell tag"));
+        };
+        let cell_tag = &tail[..open];
+        let style_index = tag_attribute(cell_tag, "s")
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let base_xf = xf_tags.get(style_index).cloned().unwrap_or_default();
+        let border_count = xml_count(&styles_xml, "borders");
+        let color = format!("<color rgb=\"{}\"/>", xml_attribute(rgb));
+        let side = |name: &str| format!("<{name} style=\"{style}\">{color}</{name}>");
+        let border_xml = format!(
+            "<border diagonalUp=\"0\" diagonalDown=\"0\">{}{}{}{}<diagonal/></border>",
+            side("left"),
+            side("right"),
+            side("top"),
+            side("bottom")
+        );
+        styles_xml = append_counted(&styles_xml, "borders", border_count, &border_xml);
+        let font_id = tag_attribute(&base_xf, "fontId")
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let fill_id = tag_attribute(&base_xf, "fillId")
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let xf_count = xml_count(&styles_xml, "cellXfs");
+        let xf = format!(
+            "<xf numFmtId=\"0\" fontId=\"{font_id}\" fillId=\"{fill_id}\" borderId=\"{border_count}\" applyFont=\"1\" applyBorder=\"1\"/>"
+        );
+        styles_xml = append_counted(&styles_xml, "cellXfs", xf_count, &xf);
+        let mut replacement = cell_tag.to_string();
+        if tag_attribute(cell_tag, "s").is_some() {
+            replacement = replace_attribute(&replacement, "s", &xf_count.to_string());
+        } else {
+            replacement = format!("{cell_tag} s=\"{xf_count}\"");
+        }
+        let suffix = &sheet_xml[start + open..];
+        sheet_xml = format!("{}{replacement}{suffix}", &sheet_xml[..start]);
+    }
+    let temp = path.with_extension("border.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut wrote_styles = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let output = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else if name == "xl/styles.xml" {
+            wrote_styles = true;
+            styles_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &output)?;
+    }
+    if !wrote_styles {
+        let _ = std::fs::remove_file(&temp);
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/styles.xml",
+        ));
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Apply a font color (RRGGBB or AARRGGBB) to existing cells.
 pub fn xlsx_set_font_color(path: &Path, cells: &[String], rgb: &str) -> std::io::Result<()> {
     if !((rgb.len() == 6 || rgb.len() == 8) && rgb.chars().all(|ch| ch.is_ascii_hexdigit())) {
@@ -5454,6 +5576,8 @@ pub struct CellStyle {
     pub color: Option<String>,
     pub fill: Option<String>,
     pub border: bool,
+    pub border_style: Option<String>,
+    pub border_color: Option<String>,
 }
 
 /// Read cell styles (font/fill/border) for requested cell references.
@@ -5519,7 +5643,16 @@ pub fn xlsx_cell_styles(
             italic: font.italic,
             color: font.color,
             fill: fills.get(fill_id).cloned().unwrap_or_default(),
-            border: borders.get(border_id).copied().unwrap_or(false),
+            border: borders
+                .get(border_id)
+                .map(|border| border.drawn)
+                .unwrap_or(false),
+            border_style: borders
+                .get(border_id)
+                .and_then(|border| border.style.clone()),
+            border_color: borders
+                .get(border_id)
+                .and_then(|border| border.color.clone()),
         });
     }
     Ok(out)
@@ -5603,7 +5736,14 @@ fn style_fills(xml: &str) -> Vec<Option<String>> {
     out
 }
 
-fn style_borders(xml: &str) -> Vec<bool> {
+#[derive(Default, Clone)]
+struct BorderStyle {
+    drawn: bool,
+    style: Option<String>,
+    color: Option<String>,
+}
+
+fn style_borders(xml: &str) -> Vec<BorderStyle> {
     let Some(start) = xml.find("<borders") else {
         return Vec::new();
     };
@@ -5624,14 +5764,35 @@ fn style_borders(xml: &str) -> Vec<bool> {
             break;
         };
         let body = &tail[..close];
-        let drawn = ["left", "right", "top", "bottom", "diagonal"]
-            .iter()
-            .any(|side| {
-                body.contains(&format!("<{side} style=\"thin\""))
-                    || body.contains(&format!("<{side} style=\"medium\""))
-                    || body.contains(&format!("<{side} style=\"thick\""))
-            });
-        out.push(drawn);
+        let sides = ["left", "right", "top", "bottom", "diagonal"];
+        let mut drawn = false;
+        let mut style = None;
+        let mut color = None;
+        for side in sides {
+            let marker = format!("<{side} style=\"");
+            if let Some(start) = body.find(&marker) {
+                let tail = &body[start..];
+                let open = tail.find('>').unwrap_or(tail.len());
+                let tag = &tail[..open];
+                drawn = true;
+                style = tag_attribute(tag, "style");
+                if !tag.ends_with("/>") {
+                    let end = tail.find(&format!("</{side}>")).unwrap_or(tail.len());
+                    let inner = &tail[open..end];
+                    if let Some(color_start) = inner.find("<color") {
+                        let color_tail = &inner[color_start..];
+                        let color_open = color_tail.find('>').unwrap_or(color_tail.len());
+                        color = tag_attribute(&color_tail[..=color_open], "rgb");
+                    }
+                }
+                break;
+            }
+        }
+        out.push(BorderStyle {
+            drawn,
+            style,
+            color,
+        });
         rest = &tail[close + 9..];
     }
     out
@@ -10415,6 +10576,25 @@ mod tests {
             .any(|color| color.slot == "accent1" && color.rgb == "FF0000"));
         assert_eq!(read_back.major_font.as_deref(), Some("Arial"));
         assert_eq!(read_back.minor_font.as_deref(), Some("Verdana"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cell_border_can_be_set_after_export() {
+        let dir = temp_path("border writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("border-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_cell_border(&path, &["A1".to_string()], "thin", "FF0000").unwrap();
+        let styles = xlsx_cell_styles(&path, None, &["A1".to_string()]).unwrap();
+        assert!(styles[0].border);
+        assert_eq!(styles[0].border_style.as_deref(), Some("thin"));
+        assert_eq!(styles[0].border_color.as_deref(), Some("FF0000"));
         std::fs::remove_dir_all(dir).ok();
     }
 
