@@ -5930,6 +5930,104 @@ pub fn xlsx_rename_sheet(path: &Path, old_name: &str, new_name: &str) -> std::io
     Ok(())
 }
 
+/// Delete one worksheet, its workbook relationship and worksheet part.
+pub fn xlsx_delete_sheet(path: &Path, sheet: &str) -> std::io::Result<()> {
+    let names = xlsx_sheet_names(path)?;
+    if names.len() <= 1 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook must keep at least one worksheet",
+        ));
+    }
+    let Some(target_name) = names
+        .iter()
+        .find(|name| name.eq_ignore_ascii_case(sheet))
+        .cloned()
+    else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("xlsx has no sheet named {sheet:?}"),
+        ));
+    };
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let workbook_rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels")?;
+    let sheets = workbook_sheets(&workbook);
+    let selected = select_sheet(&sheets, Some(&target_name))?;
+    let rid = selected.rid.clone();
+    let Some(target) = relationship_target(&workbook_rels, &rid) else {
+        return Err(invalid("xlsx sheet has no relationship target"));
+    };
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let sheet_tag = format!("<sheet name=\"{}\"", xml_attribute(&target_name));
+    let Some(tag_start) = workbook.find(&sheet_tag) else {
+        return Err(invalid("workbook sheet tag could not be found"));
+    };
+    let tail = &workbook[tag_start..];
+    let Some(tag_end) = tail.find("/>") else {
+        return Err(invalid("workbook sheet tag is malformed"));
+    };
+    let mut new_workbook = workbook.clone();
+    new_workbook.replace_range(tag_start..tag_start + tag_end + 2, "");
+    let rel_tag = format!("<Relationship Id=\"{rid}\"");
+    let Some(rel_start) = workbook_rels.find(&rel_tag) else {
+        return Err(invalid("workbook relationship for the sheet was not found"));
+    };
+    let rel_tail = &workbook_rels[rel_start..];
+    let Some(rel_end) = rel_tail.find("/>") else {
+        return Err(invalid("workbook relationship tag is malformed"));
+    };
+    let mut new_rels = workbook_rels.clone();
+    new_rels.replace_range(rel_start..rel_start + rel_end + 2, "");
+    let rels_part = normalized
+        .rsplit_once('/')
+        .map(|(dir, file)| format!("{dir}/_rels/{file}.rels"))
+        .unwrap_or_default();
+    let temp = path.with_extension("delete.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        if name == normalized || name == rels_part {
+            continue;
+        }
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let output = if name == "xl/workbook.xml" {
+            new_workbook.as_bytes().to_vec()
+        } else if name == "xl/_rels/workbook.xml.rels" {
+            new_rels.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &output)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Copy one worksheet to a new sheet at the end of the tab order.
 ///
 /// Copies worksheet cells only; drawings/tables are dropped from the copy because their parts
@@ -11436,6 +11534,31 @@ mod tests {
         assert!(styles[0].border);
         assert_eq!(styles[1].font.as_deref(), Some("Calibri"));
         assert!(!styles[1].bold);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheets_can_be_deleted() {
+        let dir = temp_path("sheet delete");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("delete.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["2".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        xlsx_delete_sheet(&path, "two").unwrap();
+        assert_eq!(xlsx_sheet_names(&path).unwrap(), vec!["one"]);
+        assert!(xlsx_delete_sheet(&path, "one").is_err());
+        assert!(xlsx_delete_sheet(&path, "missing").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
