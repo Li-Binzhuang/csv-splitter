@@ -594,6 +594,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut active_sheet: Option<String> = None;
     let mut show_all_sheets = false;
     let mut clear_freeze = false;
+    let mut clear_filter = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -826,6 +827,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--clear-filter" => {
+                clear_filter = true;
+            }
             "--clear-freeze" => {
                 clear_freeze = true;
             }
@@ -5749,6 +5753,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let clear_filter_value = if clear_filter {
+            if target != "xlsx" {
+                eprintln!("error: --clear-filter needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --clear-filter applies to single-file xlsx exports");
+                return 2;
+            }
+            true
+        } else {
+            false
+        };
+
         let clear_freeze_value = if clear_freeze {
             if target != "xlsx" {
                 eprintln!("error: --clear-freeze needs an xlsx output");
@@ -6147,6 +6165,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(name) = delete_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_delete_sheet(&out, name) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if clear_filter_value {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_auto_filter(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }

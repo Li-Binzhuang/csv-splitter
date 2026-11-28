@@ -5834,6 +5834,45 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_clears_auto_filter() {
+    let dir = TempDir::new("clearfilter");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let clear = dir.join("clear.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            clear.to_str().unwrap(),
+            "--clear-filter",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let view = csvx_core::xlsx::xlsx_sheet_view(&clear, None).unwrap();
+    assert!(view.auto_filter.is_none());
+
+    let plain = dir.join("plain.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            plain.to_str().unwrap(),
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let view = csvx_core::xlsx::xlsx_sheet_view(&plain, None).unwrap();
+    assert_eq!(view.auto_filter.as_deref(), Some("A1:B2"));
+}
+
+#[test]
 fn convert_clears_frozen_panes() {
     let dir = TempDir::new("clearfreeze");
     let csv = dir.join("data.csv");
