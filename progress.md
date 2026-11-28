@@ -961,12 +961,14 @@
   测试 `convert_replaces_image`（比对 media 字节）。
 - [x] 项758 批量行高设置 API（新能力）：`xlsx_set_row_heights` 写 ht/customHeight；
   测试 `row_heights_can_be_set`（含 0 行/500pt 错误）。
-- [ ] 项759 批量行高设置 CLI（新能力）：导出后设多行行高；
-  验收：CLI + 单测 + gate。
+- [x] 项759 批量行高设置 CLI（新能力）：`--row-heights "2=30,3=25"`；
+  测试 `convert_sets_row_heights`。
 - [ ] 项760 行隐藏设置 API（新能力）：批量置 hidden 行标记；
   验收：单测 + round-trip + gate。
 - [ ] 项761 行隐藏设置 CLI（新能力）：导出后批量隐藏行；
   验收：CLI + 单测 + gate。
+- [ ] 项762 自定义文档属性 API（新能力）：读写 docProps/custom.xml；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1372,6 +1374,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 771（项759 批量行高设置 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `6a75bb9b…69bb7a3`；
+轮首 push 成功，本轮不再 push。
 
 Round 770（项758 批量行高设置 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `f85b0c3b…30b90c51`；

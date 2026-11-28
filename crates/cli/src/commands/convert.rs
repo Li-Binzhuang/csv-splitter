@@ -623,6 +623,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut top_left: Option<String> = None;
     let mut image_alt: Option<(String, String)> = None;
     let mut replace_image: Option<(String, String)> = None;
+    let mut set_row_heights: Vec<(u64, f64)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -853,6 +854,27 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--row-heights" => match p.value("--row-heights") {
+                Ok(v) => {
+                    for part in v.split(',') {
+                        let Some((row, height)) = part.split_once('=') else {
+                            eprintln!("error: --row-heights needs ROW=HEIGHT pairs like \"2=30\"");
+                            return 2;
+                        };
+                        let (Ok(row), Ok(height)) =
+                            (row.trim().parse::<u64>(), height.trim().parse::<f64>())
+                        else {
+                            eprintln!("error: --row-heights needs numeric ROW=HEIGHT pairs");
+                            return 2;
+                        };
+                        set_row_heights.push((row, height));
+                    }
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6198,6 +6220,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !set_row_heights.is_empty() && target != "xlsx" {
+            eprintln!("error: --row-heights needs an xlsx output");
+            return 2;
+        }
+        if !set_row_heights.is_empty() && input.is_dir() {
+            eprintln!("error: --row-heights applies to single-file xlsx exports");
+            return 2;
+        }
+
         if let Some((_, src)) = replace_image.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --replace-image needs an xlsx output");
@@ -7190,6 +7221,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if !set_row_heights.is_empty() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_row_heights(&out, &set_row_heights)
                     {
                         eprintln!("error: {error}");
                         return 1;

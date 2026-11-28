@@ -5884,6 +5884,35 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_row_heights() {
+    let dir = TempDir::new("rowheights");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--row-heights",
+            "2=30,3=25",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let heights = csvx_core::xlsx::xlsx_row_heights(&book, None).unwrap();
+    assert!(heights
+        .iter()
+        .any(|entry| entry.row == 2 && (entry.height - 30.0).abs() < 0.01));
+    assert!(heights
+        .iter()
+        .any(|entry| entry.row == 3 && (entry.height - 25.0).abs() < 0.01));
+}
+
+#[test]
 fn convert_replaces_image() {
     let dir = TempDir::new("imagereplace");
     let csv = dir.join("data.csv");
