@@ -571,6 +571,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut header_text: Option<String> = None;
     let mut footer_text: Option<String> = None;
     let mut outline_rows: Vec<String> = Vec::new();
+    let mut tab_color: Option<String> = None;
     let mut title: Option<String> = None;
     let mut author: Option<String> = None;
     let mut merges: Vec<String> = Vec::new();
@@ -711,6 +712,22 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--header-footer" => header_footer = true,
             "--outline" => outline = true,
             "--tabs" => tabs = true,
+            "--tab-color" => match p.value("--tab-color") {
+                Ok(v)
+                    if (v.len() == 6 || v.len() == 8)
+                        && v.chars().all(|ch| ch.is_ascii_hexdigit()) =>
+                {
+                    tab_color = Some(v)
+                }
+                Ok(_) => {
+                    eprintln!("error: --tab-color must be 6 or 8 hex digits");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--outline-row" => match p.value("--outline-row") {
                 Ok(v) => outline_rows.push(v),
                 Err(e) => {
@@ -3503,6 +3520,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             Some(groups)
         };
 
+        let tab_color_value = if tab_color.is_some() {
+            if target != "xlsx" {
+                eprintln!("error: --tab-color needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --tab-color applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(tab_color.clone().unwrap_or_default())
+        } else {
+            None
+        };
+
         let result = if xlsx_options {
             csvx_core::xlsx::csv_to_xlsx_with_all(
                 &input,
@@ -3572,6 +3603,25 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(groups) = outline_groups_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_outlines(&out, groups) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(color) = tab_color_value.as_ref() {
+                    let sheet = match csvx_core::xlsx::xlsx_sheet_names(&out) {
+                        Ok(names) => names.into_iter().next().unwrap_or_default(),
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
+                    };
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_sheet_tab_colors(
+                        &out,
+                        &[csvx_core::xlsx::SheetTabColor {
+                            sheet,
+                            color: Some(color.clone()),
+                        }],
+                    ) {
                         eprintln!("error: {error}");
                         return 1;
                     }

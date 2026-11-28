@@ -5190,6 +5190,35 @@ fn convert_reports_row_heights() {
 }
 
 #[test]
+fn convert_writes_tab_color() {
+    let dir = TempDir::new("tabcolorwrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--tab-color",
+            "FFFF0000",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--tabs", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"color\":\"FFFF0000\""), "{stdout}");
+}
+
+#[test]
 fn convert_writes_row_outlines() {
     let dir = TempDir::new("outlinewrite");
     let csv = dir.join("data.csv");

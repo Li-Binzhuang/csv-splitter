@@ -705,11 +705,13 @@
   测试 `convert_reports_sheet_tab_colors`。
 - [x] 项630 单元格批注回读 API（新能力）：`xlsx_comments` 读 authors 与多 run 文本；
   测试 `cell_comments_are_read_back`。
-- [ ] 项631 标签颜色导出 CLI（新能力）：导出时设置 sheet 标签颜色；
-  验收：CLI + 单测 + gate。
+- [x] 项631 标签颜色导出 CLI（新能力）：`--tab-color` 单文件导出后给 sheet 标签着色；
+  测试 `convert_writes_tab_color`。
 - [ ] 项632 单元格批注写出 API（新能力）：写 comments XML 与 VML；
   验收：单测 + round-trip + gate。
 - [ ] 项633 单元格批注检测 CLI（新能力）：comments 检测输出 cell/author/text；
+  验收：CLI + 单测 + gate。
+- [ ] 项634 单元格批注导出 CLI（新能力）：导出时写入单条批注；
   验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1116,6 +1118,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 643（项631 标签颜色导出 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `c6e5c96a…279122e8b`；
+轮首 push 成功，本轮不再 push。
 
 Round 642（项630 单元格批注回读 API，feat 级新能力，验收完成）；
 含 clippy regex-in-loop/needless-borrow 修复；全量 gate/package 通过；
