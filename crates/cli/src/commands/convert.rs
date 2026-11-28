@@ -576,6 +576,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut tab_color: Option<String> = None;
     let mut comment_specs: Vec<String> = Vec::new();
     let mut comment_author: Option<String> = None;
+    let mut link_specs: Vec<String> = Vec::new();
     let mut title: Option<String> = None;
     let mut author: Option<String> = None;
     let mut merges: Vec<String> = Vec::new();
@@ -718,6 +719,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--tabs" => tabs = true,
             "--comments" => comments = true,
             "--links" => links = true,
+            "--link" => match p.value("--link") {
+                Ok(v) => link_specs.push(v),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--comment" => match p.value("--comment") {
                 Ok(v) => comment_specs.push(v),
                 Err(e) => {
@@ -3800,6 +3808,41 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             Some(pairs)
         };
 
+        let link_values = if link_specs.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: --link needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --link applies to single-file xlsx exports");
+                return 2;
+            }
+            let mut pairs = Vec::new();
+            for spec in &link_specs {
+                let Some((cell, target)) = spec.split_once('=') else {
+                    eprintln!("error: --link wants CELL=URL");
+                    return 2;
+                };
+                let valid = !cell.is_empty()
+                    && cell
+                        .chars()
+                        .next()
+                        .map(|ch| ch.is_ascii_uppercase())
+                        .unwrap_or(false)
+                    && cell
+                        .chars()
+                        .all(|ch| ch.is_ascii_digit() || ch.is_ascii_uppercase());
+                if !valid || target.is_empty() {
+                    eprintln!("error: --link cell must look like A1 and URL must not be empty");
+                    return 2;
+                }
+                pairs.push((cell.to_string(), target.to_string()));
+            }
+            Some(pairs)
+        };
+
         let result = if xlsx_options {
             csvx_core::xlsx::csv_to_xlsx_with_all(
                 &input,
@@ -3869,6 +3912,29 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(groups) = outline_groups_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_outlines(&out, groups) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(pairs) = link_values.as_ref() {
+                    let sheet = match csvx_core::xlsx::xlsx_sheet_names(&out) {
+                        Ok(names) => names.into_iter().next().unwrap_or_default(),
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
+                    };
+                    let links: Vec<csvx_core::xlsx::CellHyperlink> = pairs
+                        .iter()
+                        .map(|(cell, target)| csvx_core::xlsx::CellHyperlink {
+                            cell: cell.clone(),
+                            target: target.clone(),
+                            display: None,
+                            internal: false,
+                        })
+                        .collect();
+                    let _ = sheet;
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_hyperlinks(&out, &links) {
                         eprintln!("error: {error}");
                         return 1;
                     }

@@ -719,12 +719,14 @@
   测试 `convert_reports_hyperlinks`。
 - [x] 项637 单元格超链接写出 API（新能力）：`xlsx_set_hyperlinks` 写外部关系与内部 location；
   测试 `cell_hyperlinks_can_be_set_after_export`。
-- [ ] 项638 单元格超链接导出 CLI（新能力）：导出时写 URL 链接；
-  验收：CLI + 单测 + gate。
+- [x] 项638 单元格超链接导出 CLI（新能力）：`--link` 单文件导出后写 URL 链接；
+  测试 `convert_writes_hyperlink`。
 - [ ] 项639 工作簿定义名称回读 API（新能力）：读 definedNames（名称/范围/局部表）；
   验收：单测 + round-trip + gate。
 - [ ] 项640 工作簿定义名称检测 CLI（新能力）：names 检测输出名称/范围/局部表；
   验收：CLI + 单测 + gate。
+- [ ] 项641 工作簿定义名称写出 API（新能力）：写/替换 definedName；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1130,6 +1132,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 650（项638 单元格超链接导出 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `f1e709e9…994b5cad`；
+轮首 push 成功，本轮不再 push。
 
 Round 649（项637 单元格超链接写出 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `8bbf3f6f…077c86abc7`；

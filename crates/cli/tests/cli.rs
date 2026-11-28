@@ -5284,6 +5284,39 @@ fn convert_writes_cell_comment() {
 }
 
 #[test]
+fn convert_writes_hyperlink() {
+    let dir = TempDir::new("linkwrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--link",
+            "A1=https://example.com/docs",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--links", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(
+        stdout.contains("\"target\":\"https://example.com/docs\""),
+        "{stdout}"
+    );
+    assert!(stdout.contains("\"internal\":false"), "{stdout}");
+}
+
+#[test]
 fn convert_reports_hyperlinks() {
     let dir = TempDir::new("linksinspect");
     let book = dir.join("book.xlsx");
