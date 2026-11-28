@@ -6111,6 +6111,104 @@ pub fn xlsx_clear_conditional_formats(path: &Path, range: &str) -> std::io::Resu
     Ok(())
 }
 
+/// Read the active worksheet name from the workbook view.
+pub fn xlsx_active_sheet(input: &Path) -> std::io::Result<Option<String>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let sheets = workbook_sheets(&workbook);
+    let index = workbook
+        .find("<workbookView ")
+        .and_then(|pos| {
+            let tail = &workbook[pos..];
+            let end = tail.find('>')?;
+            tag_attribute(&tail[..=end], "activeTab")
+        })
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(0);
+    Ok(sheets.get(index).map(|sheet| sheet.name.clone()))
+}
+
+/// Set the active worksheet tab by name.
+pub fn xlsx_set_active_sheet(path: &Path, name: &str) -> std::io::Result<()> {
+    let file = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let sheets = workbook_sheets(&workbook);
+    let Some(index) = sheets
+        .iter()
+        .position(|sheet| sheet.name.eq_ignore_ascii_case(name.trim()))
+    else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("xlsx has no sheet named {name:?}"),
+        ));
+    };
+    let mut view = String::new();
+    if workbook.contains("<bookViews>") {
+        workbook = if workbook.contains("<workbookView ") {
+            let start = workbook.find("<workbookView ").unwrap();
+            let tail = &workbook[start..];
+            let end = tail.find('>').unwrap();
+            let tag = &tail[..end];
+            let replacement =
+                replace_attribute(tag, "activeTab", &format!(" activeTab=\"{index}\""));
+            let full_end = start + end + 1;
+            workbook.replace_range(start..full_end, &replacement);
+            workbook
+        } else {
+            workbook.replacen(
+                "<bookViews>",
+                &format!("<bookViews><workbookView activeTab=\"{index}\"/>"),
+                1,
+            )
+        };
+        if workbook.contains("<bookViews><bookViews>") {
+            workbook = workbook.replacen("<bookViews><bookViews>", "<bookViews>", 1);
+        }
+    } else {
+        view = format!("<bookViews><workbookView activeTab=\"{index}\"/></bookViews>");
+        workbook = workbook.replacen("<sheets>", &format!("{view}<sheets>"), 1);
+    }
+    let _ = view;
+    let temp = path.with_extension("active.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for zip_index in 0..archive.len() {
+        let mut entry = archive.by_index(zip_index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/workbook.xml" {
+            workbook.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Delete one worksheet, its workbook relationship and worksheet part.
 pub fn xlsx_delete_sheet(path: &Path, sheet: &str) -> std::io::Result<()> {
     let names = xlsx_sheet_names(path)?;
@@ -12149,6 +12247,33 @@ mod tests {
         let sheet = read_entry(&mut archive, "xl/worksheets/sheet2.xml").unwrap();
         assert!(sheet.contains("'beta'!$A$1"), "{sheet}");
         assert!(xlsx_rename_sheet(&path, "beta", "one").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn active_sheet_can_be_set() {
+        let dir = temp_path("active sheet");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("active.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["2".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        assert_eq!(xlsx_active_sheet(&path).unwrap().as_deref(), Some("one"));
+        xlsx_set_active_sheet(&path, "two").unwrap();
+        assert_eq!(xlsx_active_sheet(&path).unwrap().as_deref(), Some("two"));
+        xlsx_set_active_sheet(&path, "one").unwrap();
+        assert_eq!(xlsx_active_sheet(&path).unwrap().as_deref(), Some("one"));
+        assert!(xlsx_set_active_sheet(&path, "missing").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
