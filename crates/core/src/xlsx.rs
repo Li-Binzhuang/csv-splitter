@@ -5930,6 +5930,73 @@ pub fn xlsx_rename_sheet(path: &Path, old_name: &str, new_name: &str) -> std::io
     Ok(())
 }
 
+/// Remove conditional formatting rules attached to one worksheet range.
+pub fn xlsx_clear_conditional_formats(path: &Path, range: &str) -> std::io::Result<()> {
+    let target = range.trim().replace('$', "");
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re =
+        Regex::new(r#"(?s)<conditionalFormatting\b[^>]*>.*?</conditionalFormatting>"#).unwrap();
+    let mut removed = false;
+    let mut output = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in block_re.find_iter(&sheet_xml) {
+        output.push_str(&sheet_xml[last..capture.start()]);
+        let block = capture.as_str();
+        let open_end = block.find('>').unwrap_or(block.len());
+        let tag = &block[..open_end];
+        let sqref = tag_attribute(tag, "sqref")
+            .unwrap_or_default()
+            .replace('$', "");
+        if sqref.eq_ignore_ascii_case(&target) {
+            removed = true;
+        } else {
+            output.push_str(block);
+        }
+        last = capture.end();
+    }
+    output.push_str(&sheet_xml[last..]);
+    if !removed {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("no conditional formatting matches {target:?}"),
+        ));
+    }
+    sheet_xml = output;
+    let temp = path.with_extension("cfclear.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Delete one worksheet, its workbook relationship and worksheet part.
 pub fn xlsx_delete_sheet(path: &Path, sheet: &str) -> std::io::Result<()> {
     let names = xlsx_sheet_names(path)?;
@@ -11743,6 +11810,45 @@ mod tests {
         assert_eq!(images[0].name.as_deref(), Some("Picture 1"));
         assert_eq!(images[0].anchor.as_deref(), Some("A1"));
         assert_eq!(images[0].media, "xl/media/image1.png");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn conditional_formats_can_be_cleared() {
+        let dir = temp_path("cf clear");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cf.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData><conditionalFormatting sqref="A1:A5"><cfRule type="cellIs" dxfId="0" priority="1" operator="greaterThan" formula="A1&gt;0"/></conditionalFormatting></worksheet>"#,
+            ),
+            (
+                "xl/styles.xml",
+                r#"<?xml version="1.0"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dxfs count="1"><dxf><font><color rgb="FFFF0000"/></font></dxf></dxfs></styleSheet>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let before = xlsx_conditional_formats(&path, None).unwrap();
+        assert_eq!(before.len(), 1);
+        xlsx_clear_conditional_formats(&path, "A1:A5").unwrap();
+        assert!(xlsx_conditional_formats(&path, None).unwrap().is_empty());
+        assert!(xlsx_clear_conditional_formats(&path, "A1:A5").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

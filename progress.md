@@ -815,12 +815,14 @@
   测试 `sheets_can_be_deleted`。
 - [x] 项685 删除工作表 CLI（新能力）：`--delete-sheet NAME`；
   测试 `convert_deletes_sheet`（首跑因重复 copy 块把删除结果覆盖，修正后通过）。
-- [ ] 项686 条件格式清除 API（新能力）：按区域移除条件格式规则；
-  验收：单测 + round-trip + gate。
+- [x] 项686 条件格式清除 API（新能力）：`xlsx_clear_conditional_formats` 按 sqref 移除规则块；
+  测试 `conditional_formats_can_be_cleared`。
 - [ ] 项687 条件格式清除 CLI（新能力）：导出后按区域清除规则；
   验收：CLI + 单测 + gate。
 - [ ] 项688 条件格式规则新增 API（新能力）：按区域写入规则；
   验收：单测 + round-trip + gate。
+- [ ] 项689 条件格式新增 CLI（新能力）：导出后按区域写入规则；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1226,6 +1228,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 698（项686 条件格式清除 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `71478d0a…ad4e2845`；
+轮首 push 成功，本轮不再 push。
 
 Round 697（项685 删除工作表 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `8bf99c99…835d68f81`；
