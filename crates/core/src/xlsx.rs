@@ -8495,6 +8495,150 @@ pub fn xlsx_clear_core_properties(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Read the alternative text (`descr`) of one embedded picture.
+pub fn xlsx_image_alt_text(input: &Path, name: &str) -> std::io::Result<Option<String>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let block_re = Regex::new(
+        r"(?s)<xdr:(?:oneCellAnchor|twoCellAnchor)\b.*?</xdr:(?:oneCellAnchor|twoCellAnchor)>",
+    )
+    .unwrap();
+    let mut alt = None;
+    for capture in block_re.find_iter(&drawing) {
+        let block = capture.as_str();
+        if !block.contains("<xdr:pic") {
+            continue;
+        }
+        let Some(pos) = block.find("<xdr:cNvPr ") else {
+            continue;
+        };
+        let tail = &block[pos..];
+        let Some(end) = tail.find('>') else {
+            continue;
+        };
+        let tag = &tail[..=end];
+        let found = tag_attribute(tag, "name").unwrap_or_default();
+        if found.eq_ignore_ascii_case(name.trim()) {
+            alt = tag_attribute(tag, "descr");
+        }
+    }
+    Ok(alt)
+}
+
+/// Set the alternative text (`descr`) of one embedded picture.
+pub fn xlsx_set_image_alt_text(path: &Path, name: &str, text: &str) -> std::io::Result<()> {
+    let text = text.trim();
+    if text.is_empty() || text.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "image alt text must be 1-255 characters",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let block_re = Regex::new(
+        r"(?s)<xdr:(?:oneCellAnchor|twoCellAnchor)\b.*?</xdr:(?:oneCellAnchor|twoCellAnchor)>",
+    )
+    .unwrap();
+    let mut updated = false;
+    let mut output = String::with_capacity(drawing.len());
+    let mut last = 0;
+    for capture in block_re.find_iter(&drawing) {
+        output.push_str(&drawing[last..capture.start()]);
+        let block = capture.as_str();
+        let matches = block.contains("<xdr:pic")
+            && block
+                .find("<xdr:cNvPr ")
+                .and_then(|pos| {
+                    let tail = &block[pos..];
+                    let end = tail.find('>')?;
+                    tag_attribute(&tail[..=end], "name")
+                })
+                .is_some_and(|value| value.eq_ignore_ascii_case(name.trim()));
+        if matches {
+            if let Some(pos) = block.find("<xdr:cNvPr ") {
+                let tail = &block[pos..];
+                if let Some(end) = tail.find('>') {
+                    let tag = &tail[..end];
+                    let replacement = if tag.contains("descr=\"") {
+                        replace_attribute(tag, "descr", text)
+                    } else {
+                        tag.replacen(
+                            "<xdr:cNvPr",
+                            &format!("<xdr:cNvPr descr=\"{}\"", xml_attribute(text)),
+                            1,
+                        )
+                    };
+                    output.push_str(&block[..pos]);
+                    output.push_str(&replacement);
+                    output.push_str(&block[pos + end..]);
+                    updated = true;
+                    last = capture.end();
+                    continue;
+                }
+            }
+        }
+        output.push_str(block);
+        last = capture.end();
+    }
+    output.push_str(&drawing[last..]);
+    if !updated {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no picture named {name:?}"),
+        ));
+    }
+    drawing = output;
+    let temp = path.with_extension("alttext.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/drawings/drawing1.xml" {
+            drawing.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read the worksheet scroll anchor cell (`sheetView/@topLeftCell`).
 pub fn xlsx_sheet_top_left_cell(input: &Path) -> std::io::Result<Option<String>> {
     let file = std::fs::File::open(input)?;
@@ -15026,6 +15170,44 @@ mod tests {
         assert!(drawing.contains("cy=\"2857500\""), "{drawing}");
         assert_eq!(xlsx_charts(&path, None).unwrap().len(), 1);
         assert!(xlsx_resize_chart(&path, "Chart 1", 0, 10).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn image_alt_text_can_be_set() {
+        let dir = temp_path("image alt");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("alt.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let png = dir.join("logo.png");
+        std::fs::write(
+            &png,
+            [
+                0x89u8, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49,
+                0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00,
+                0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54,
+                0x78, 0xDA, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4,
+                0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+            ],
+        )
+        .unwrap();
+        xlsx_add_image(&path, &png, "A1", 1, 1).unwrap();
+        let name = xlsx_images(&path, None).unwrap()[0]
+            .name
+            .clone()
+            .unwrap_or_default();
+        xlsx_set_image_alt_text(&path, &name, "Company logo").unwrap();
+        assert_eq!(
+            xlsx_image_alt_text(&path, &name).unwrap().as_deref(),
+            Some("Company logo")
+        );
+        assert_eq!(xlsx_images(&path, None).unwrap().len(), 1);
+        assert!(xlsx_set_image_alt_text(&path, &name, "  ").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
