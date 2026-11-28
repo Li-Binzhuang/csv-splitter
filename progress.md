@@ -945,12 +945,14 @@
   测试 `convert_sets_cell_formula`。
 - [x] 项750 单元格公式清除 API（新能力）：`xlsx_clear_cell_formula` 移除 f/v；
   测试 `cell_formula_can_be_cleared`（含无公式/缺单元格错误）。
-- [ ] 项751 单元格公式清除 CLI（新能力）：导出后清除公式；
-  验收：CLI + 单测 + gate。
+- [x] 项751 单元格公式清除 CLI（新能力）：`--set-formula ... --clear-formula A2`；
+  测试 `convert_clears_cell_formula`（首跑顺序错误，调整后通过）。
 - [ ] 项752 视图锚点单元格 API（新能力）：读写 sheetView topLeftCell；
   验收：单测 + round-trip + gate。
 - [ ] 项753 视图锚点单元格 CLI（新能力）：导出后设滚动锚点；
   验收：CLI + 单测 + gate。
+- [ ] 项754 图片替代文字 API（新能力）：设置 drawing 的 descr；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1356,6 +1358,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 763（项751 单元格公式清除 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `370a82a5…c995ed5f`；
+轮首 push 成功，本轮不再 push。
 
 Round 762（项750 单元格公式清除 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `01e801ac…86d34935`；

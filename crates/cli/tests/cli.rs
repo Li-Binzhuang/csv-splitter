@@ -5884,6 +5884,37 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_clears_cell_formula() {
+    let dir = TempDir::new("clearformula");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--set-formula",
+            "A2=1+1",
+            "--clear-formula",
+            "A2",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--formulas", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(!stdout.contains("1+1"), "{stdout}");
+}
+
+#[test]
 fn convert_sets_cell_formula() {
     let dir = TempDir::new("setformula");
     let csv = dir.join("data.csv");

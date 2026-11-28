@@ -619,6 +619,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_properties = false;
     let mut set_chart_title: Option<(String, String)> = None;
     let mut set_formula: Option<(String, String)> = None;
+    let mut clear_formula: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -849,6 +850,19 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--clear-formula" => match p.value("--clear-formula") {
+                Ok(v) if !v.trim().is_empty() => {
+                    clear_formula = Some(v.trim().to_ascii_uppercase())
+                }
+                Ok(_) => {
+                    eprintln!("error: --clear-formula needs a cell reference");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6140,6 +6154,18 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if let Some(cell) = clear_formula.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --clear-formula needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --clear-formula applies to single-file xlsx exports");
+                return 2;
+            }
+            let _ = cell;
+        }
+
         if let Some((cell, _)) = set_formula.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --set-formula needs an xlsx output");
@@ -7082,6 +7108,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(cell) = clear_formula.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_cell_formula(&out, cell) {
                         eprintln!("error: {error}");
                         return 1;
                     }
