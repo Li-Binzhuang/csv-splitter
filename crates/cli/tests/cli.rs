@@ -5362,6 +5362,46 @@ fn convert_reports_hidden_rows_and_columns() {
 }
 
 #[test]
+fn convert_writes_chart() {
+    let dir = TempDir::new("chartwrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "month,sales\nJan,10\nFeb,20\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--chart-kind",
+            "line",
+            "--chart-title",
+            "Monthly",
+            "--chart-categories",
+            "data!$A$2:$A$3",
+            "--chart-series",
+            "data!$B$2:$B$3",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--charts", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"kind\":\"line\""), "{stdout}");
+    assert!(stdout.contains("\"title\":\"Monthly\""), "{stdout}");
+    assert!(
+        stdout.contains("\"series\":[\"data!$B$2:$B$3\"]"),
+        "{stdout}"
+    );
+}
+
+#[test]
 fn convert_reports_charts() {
     let dir = TempDir::new("chartsinspect");
     let book = dir.join("book.xlsx");

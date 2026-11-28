@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7f96c171e0da6f90e4d53352669292e9ef6509936abd4ec14372a6ce0b4c5742",
+  "batch_id": "5ddfdeaf423ca8a6078a9d026326918ac4311ab28752fb4e9614e6e38c80f5c3",
+  "composite_identity": "d341d240b0668732a1198a1d5a94d35e2fe4e7526f34c539900cee867ffc472e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "05b3d85ec2709cbeff3e5b455d397ae7c7e5ca1d4e11fe1704e81bf0d366c315",
+  "targets": [
+    {
+      "candidate_id": "0329f6da045b3131c08b261a9e8be3572f555de9655c33faf4dac6a694a957cd",
+      "object_ref": "code:crates/cli/src/commands/convert.rs",
+      "path": "crates/cli/src/commands/convert.rs",
+      "change": "update",
+      "source_sha256": "7509bd779e9e6b5d7bd4d19f014d8864b6f709753b86a2ea2f659adfdc824f02",
+      "existing_entry": "convert.rs[SD7L]: F:CLI convert：转码、xlsx/csv/tsv/ndjson/parquet、highlight、number-format、formats、protection 检测、验证、no-freeze、protect-sheet、col-width、密码与粒度 | R:code:crates/cli/src/commands/mod.rs,code:crates/core/src/xlsx.rs,code:crates/cli/src/commands/preview.rs | A:Parser；--formats/--protection/--validations/--checks/--formulas/--conditional-formats/--highlight-text/--sheet-view/--headers/--merged/--widths/--heights/--visibility/--properties/--page-setup/--print-layout/--header-footer/--outline/--tabs/--comments/--links/--names/--dimension/--charts/--hidden | S:不覆盖输入；检测仅 xlsx；后处理仅单文件；重复列/宽度越界退出 2"
+    },
+    {
+      "candidate_id": "d8c59e777ab259dd93a18c2d9e299d6b5b68b80e479ad312cf08bdde6689f573",
+      "object_ref": "code:docs/XLSX.md",
+      "path": "docs/XLSX.md",
+      "change": "update",
+      "source_sha256": "8e8a4593e86dcaaf7a6b7c6ad980aa417a4d43cd613cc2a899573178d73b2418",
+      "existing_entry": "XLSX.md[SD7M]: F:xlsx 互操作现状与边界：导出、多 sheet、导入、report xlsx、日期/条件格式 | R:code:crates/core/src/xlsx.rs,code:crates/cli/src/main.rs,code:docs/CAPABILITIES.md | A:convert 流式导出；目录多 sheet；导入；ISO 日期；--highlight；--data-validation；--validations/--checks；--formulas；--conditional-formats；--highlight-text；--sheet-view；--headers；--merged；--widths；--heights；--visibility；--properties；--page-setup；--print-layout；--header-footer；--outline；--tabs；--comments；--links；--names；--dimension；--charts；--hidden；--title/--author；--merge；--hide-sheet；--protection；--col-width | S:只写值不写公式；验证非 xlsx 退出 2；密码 1–15 ASCII"
+    },
+    {
+      "candidate_id": "ff5ec14f2416fcb856c4f428f7d1c537022a019a805b615f6eed972b83274bb6",
+      "object_ref": "code:docs/XLSX_ENGINE.md",
+      "path": "docs/XLSX_ENGINE.md",
+      "change": "update",
+      "source_sha256": "fd185a2ce4d6420c99957e99b347acbb1eebc292a4409fbd7102ada7af6f99d5",
+      "existing_entry": "XLSX_ENGINE.md[SZ7S]: F:XLSX 引擎决策、迁移方案、覆盖矩阵与实测 | R:code:crates/core/src/xlsx.rs,code:docs/DEPLOY.md | A:无官方 Rust 库；calamine MIT；全 sheet；数字格式导出；条件格式；数据验证全类型；公式回读；冻结/筛选与表头回读；合并与行高读写；行/列隐藏读写；隐藏/列宽/可见性/文档属性读写；页面设置读写与打印区域回读；行列出大纲读写；标签颜色读写；批注读写；超链接读写；定义名称读写；已用区域回读；图表读写；保护矩阵；1M 8.04s/53MB | S:迁移未执行待批准；不新增依赖；导入格式取首数据行；性能仅 release"
+    },
+    {
+      "candidate_id": "f5b4bbca3e5be48e46aa99cc26c12134e989bc2dbceed9c93ce011d4e9b016a9",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ca1ebaeb3b840963d4fde6e6fc561b9ec6fdc62060a3e493340e64332fb9e091",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；648 验收、649–651 待做；Round660 SHA | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}

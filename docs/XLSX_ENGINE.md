@@ -22,6 +22,7 @@
 - 批注导出：`--comment`/`--comment-author` 写单条或多条；
 - 行/列隐藏检测：`--hidden` 输出隐藏行与列；
 - 行/列隐藏：`xlsx_set_hidden_lines` 隐藏指定行与整列；
+- 图表导出：chart 前缀参数添加柱状/折线图；
 - 图表：`xlsx_charts`/`--charts` 读嵌入图表，`xlsx_add_chart` 写基础柱状/折线图；
 - 区域：`--dimension` 检测；`xlsx_sheet_dimension` 读已用区域（dimension 缺失时推导）；
 - 名称写入：`xlsx_set_defined_name` 写/替换（支持局部表）；

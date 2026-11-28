@@ -741,12 +741,14 @@
   测试 `rows_and_columns_can_be_hidden_after_export`。
 - [x] 项648 行/列隐藏检测 CLI（新能力）：`--hidden` 输出隐藏行号与列字母；
   测试 `convert_reports_hidden_rows_and_columns`。
-- [ ] 项649 图表导出 CLI（新能力）：导出时添加柱状/折线图；
-  验收：CLI + 单测 + gate。
+- [x] 项649 图表导出 CLI（新能力）：chart 前缀参数在单文件导出后添加柱状/折线图；
+  测试 `convert_writes_chart`。
 - [ ] 项650 行/列隐藏导出 CLI（新能力）：导出时隐藏指定行与列；
   验收：CLI + 单测 + gate。
 - [ ] 项651 工作簿主题回读 API（新能力）：读 theme 配色与字体方案；
   验收：单测 + round-trip + gate。
+- [ ] 项652 工作簿主题检测 CLI（新能力）：theme 检测输出配色与字体；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1152,6 +1154,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 661（项649 图表导出 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过（docs 因 --chart-* 表述首跑失败，改为 chart 前缀后通过）；
+发布包 SHA `b8655418…9a5c6f`；轮首 push 成功，本轮不再 push。
 
 Round 660（项648 行/列隐藏检测 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `aef487c4…8b4da01`；

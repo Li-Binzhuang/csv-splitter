@@ -109,6 +109,10 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --dimension \
   --charts \
   --hidden \
+  --chart-kind line \
+  --chart-title Monthly \
+  --chart-categories "data!$A$2:$A$3" \
+  --chart-series "data!$B$2:$B$3" \
   --link "A1=https://example.com" \
   --comment "A1=first note" \
   --comment-author Alice \
@@ -157,6 +161,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--tab-color` 在单文件 xlsx 导出后给该 sheet 标签着色（6/8 位十六进制）；
 - `--comment`/`--comment-author` 在单文件 xlsx 导出后写单条或多条批注（CELL=TEXT）；
 - `--link` 在单文件 xlsx 导出后写单元格 URL 超链接（CELL=URL）；
+- `--chart-kind`/`--chart-title`/`--chart-categories`/`--chart-series` 在单文件 xlsx 导出后添加柱状/折线图；
 - `--hidden` 读取隐藏的行号与列字母，支持 sheet/all-sheets/json；
 - `--charts` 读取嵌入图表（kind/title/series），支持 sheet/all-sheets/json；
 - `--dimension` 读取每个 sheet 的已用区域（range/rows/cols）；

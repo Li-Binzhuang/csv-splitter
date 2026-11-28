@@ -581,6 +581,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut comment_specs: Vec<String> = Vec::new();
     let mut comment_author: Option<String> = None;
     let mut link_specs: Vec<String> = Vec::new();
+    let mut chart_kind: Option<String> = None;
+    let mut chart_title: Option<String> = None;
+    let mut chart_categories: Option<String> = None;
+    let mut chart_series: Vec<String> = Vec::new();
     let mut title: Option<String> = None;
     let mut author: Option<String> = None;
     let mut merges: Vec<String> = Vec::new();
@@ -727,6 +731,42 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--dimension" => dimension = true,
             "--charts" => charts = true,
             "--hidden" => hidden = true,
+            "--chart-kind" => match p.value("--chart-kind") {
+                Ok(v) if v == "bar" || v == "line" => chart_kind = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --chart-kind must be bar or line");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-title" => match p.value("--chart-title") {
+                Ok(v) if !v.trim().is_empty() => chart_title = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --chart-title must not be empty");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-categories" => match p.value("--chart-categories") {
+                Ok(v) => chart_categories = Some(v),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-series" => match p.value("--chart-series") {
+                Ok(v) => chart_series.push(v),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--link" => match p.value("--link") {
                 Ok(v) => link_specs.push(v),
                 Err(e) => {
@@ -4241,6 +4281,37 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             Some(pairs)
         };
 
+        let chart_spec = if chart_kind.is_some()
+            || chart_title.is_some()
+            || chart_categories.is_some()
+            || !chart_series.is_empty()
+        {
+            if target != "xlsx" {
+                eprintln!("error: chart flags need an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: chart flags apply to single-file xlsx exports");
+                return 2;
+            }
+            let Some(categories) = chart_categories.clone() else {
+                eprintln!("error: chart flags need --chart-categories");
+                return 2;
+            };
+            if chart_series.is_empty() {
+                eprintln!("error: chart flags need at least one --chart-series");
+                return 2;
+            }
+            Some(csvx_core::xlsx::ChartSpec {
+                title: chart_title.clone().unwrap_or_else(|| "Chart".to_string()),
+                kind: chart_kind.clone().unwrap_or_else(|| "bar".to_string()),
+                categories,
+                series: chart_series.clone(),
+            })
+        } else {
+            None
+        };
+
         let result = if xlsx_options {
             csvx_core::xlsx::csv_to_xlsx_with_all(
                 &input,
@@ -4310,6 +4381,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(groups) = outline_groups_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_outlines(&out, groups) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(spec) = chart_spec.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_add_chart(&out, spec) {
                         eprintln!("error: {error}");
                         return 1;
                     }
