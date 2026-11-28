@@ -142,6 +142,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --remove-link A1 \
   --clear-validation "A2:A3" \
   --unprotect \
+  --remove-comment A1 \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -215,6 +216,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--remove-comment` 在单文件 xlsx 导出后按单元格移除批注；
 - `--unprotect` 在单文件 xlsx 导出后移除工作表保护；
 - `--clear-validation` 在单文件 xlsx 导出后按 sqref 移除数据验证；
 - `--remove-link` 在单文件 xlsx 导出后按单元格移除超链接；

@@ -5834,6 +5834,37 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_removes_comment() {
+    let dir = TempDir::new("removecomment");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--comment",
+            "A1=note",
+            "--remove-comment",
+            "A1",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--comments", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(!stdout.contains("note"), "{stdout}");
+}
+
+#[test]
 fn convert_unprotects_sheet() {
     let dir = TempDir::new("unprotect");
     let csv = dir.join("data.csv");

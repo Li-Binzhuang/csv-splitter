@@ -606,6 +606,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut remove_link: Option<String> = None;
     let mut clear_validation: Option<String> = None;
     let mut unprotect_sheet = false;
+    let mut remove_comment: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -835,6 +836,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--remove-comment" => match p.value("--remove-comment") {
+                Ok(v) if !v.trim().is_empty() => remove_comment = Some(v.to_ascii_uppercase()),
+                Ok(_) => {
+                    eprintln!("error: --remove-comment needs a cell reference");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5863,6 +5875,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let remove_comment_value = if let Some(cell) = remove_comment.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --remove-comment needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --remove-comment applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(cell.clone())
+        } else {
+            None
+        };
+
         let unprotect_value = if unprotect_sheet {
             if target != "xlsx" {
                 eprintln!("error: --unprotect needs an xlsx output");
@@ -6659,6 +6685,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         })
                         .collect();
                     if let Err(error) = csvx_core::xlsx::xlsx_set_comments(&out, &comments) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(cell) = remove_comment_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_remove_comment(&out, cell) {
                         eprintln!("error: {error}");
                         return 1;
                     }
