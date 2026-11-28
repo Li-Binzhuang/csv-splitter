@@ -977,12 +977,14 @@
   测试 `convert_adds_empty_sheet`。
 - [x] 项766 插入空白列 API（新能力）：`xlsx_insert_column` 右移单元格/合并区/col 区间；
   测试 `column_can_be_inserted`（含 0 列错误；公式引用不随插列调整）。
-- [ ] 项767 插入空白列 CLI（新能力）：导出后插入空列；
-  验收：CLI + 单测 + gate。
+- [x] 项767 插入空白列 CLI（新能力）：`--insert-column 2`；
+  测试 `convert_inserts_column`。
 - [ ] 项768 单元格值更新 API（新能力）：改写既有单元格文本值；
   验收：单测 + round-trip + gate。
 - [ ] 项769 单元格值更新 CLI（新能力）：导出后改写单元格值；
   验收：CLI + 单测 + gate。
+- [ ] 项770 删除行 API（新能力）：删除指定行并上移后续单元格；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1388,6 +1390,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 779（项767 插入空白列 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `33cb395d…3bf308e4`；
+轮首 push 重试成功（2 提交已推），本轮不再 push。
 
 Round 778（项766 插入空白列 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `9a0618b0…ae992f3a`；
