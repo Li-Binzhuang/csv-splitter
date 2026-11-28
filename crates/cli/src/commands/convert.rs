@@ -618,6 +618,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut right_to_left = false;
     let mut clear_properties = false;
     let mut set_chart_title: Option<(String, String)> = None;
+    let mut set_formula: Option<(String, String)> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -848,6 +849,24 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--set-formula" => match p.value("--set-formula") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cell, formula))
+                        if !cell.trim().is_empty() && !formula.trim().is_empty() =>
+                    {
+                        set_formula =
+                            Some((cell.trim().to_ascii_uppercase(), formula.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6121,6 +6140,18 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if let Some((cell, _)) = set_formula.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --set-formula needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --set-formula applies to single-file xlsx exports");
+                return 2;
+            }
+            let _ = cell;
+        }
+
         if let Some((_, title)) = set_chart_title.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --set-chart-title needs an xlsx output");
@@ -7044,6 +7075,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         })
                         .collect();
                     if let Err(error) = csvx_core::xlsx::xlsx_set_comments(&out, &comments) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some((cell, formula)) = set_formula.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }
