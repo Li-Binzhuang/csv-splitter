@@ -4891,6 +4891,224 @@ pub fn xlsx_set_theme(path: &Path, theme: &ThemeInfo) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Effective font, fill and border of one cell.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CellStyle {
+    pub cell: String,
+    pub font: Option<String>,
+    pub bold: bool,
+    pub italic: bool,
+    pub fill: Option<String>,
+    pub border: bool,
+}
+
+/// Read cell styles (font/fill/border) for requested cell references.
+pub fn xlsx_cell_styles(
+    input: &Path,
+    sheet: Option<&str>,
+    cells: &[String],
+) -> std::io::Result<Vec<CellStyle>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| invalid("xlsx sheet has no relationship target"))?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &normalized)?;
+    let styles_xml = read_entry(&mut archive, "xl/styles.xml").unwrap_or_default();
+    let fonts = style_fonts(&styles_xml);
+    let fills = style_fills(&styles_xml);
+    let borders = style_borders(&styles_xml);
+    let xfs = style_xfs(&styles_xml);
+    let mut out = Vec::new();
+    for cell in cells {
+        let cell = cell.trim().to_ascii_uppercase();
+        if cell.is_empty() {
+            continue;
+        }
+        let marker = format!("<c r=\"{cell}\"");
+        let style = if let Some(start) = sheet_xml.find(&marker) {
+            let tail = &sheet_xml[start..];
+            let open = tail.find('>').unwrap_or(tail.len());
+            let tag = &tail[..open];
+            let index = tag_attribute(tag, "s")
+                .and_then(|value| value.parse::<usize>().ok())
+                .unwrap_or(0);
+            xfs.get(index).copied().unwrap_or_default()
+        } else {
+            (0, 0, 0)
+        };
+        let (font_id, fill_id, border_id) = style;
+        let font = fonts.get(font_id).cloned().unwrap_or_default();
+        out.push(CellStyle {
+            cell,
+            font: font.name,
+            bold: font.bold,
+            italic: font.italic,
+            fill: fills.get(fill_id).cloned().unwrap_or_default(),
+            border: borders.get(border_id).copied().unwrap_or(false),
+        });
+    }
+    Ok(out)
+}
+
+#[derive(Default, Clone)]
+struct FontStyle {
+    name: Option<String>,
+    bold: bool,
+    italic: bool,
+}
+
+fn style_fonts(xml: &str) -> Vec<FontStyle> {
+    let Some(start) = xml.find("<fonts") else {
+        return Vec::new();
+    };
+    let end = xml[start..]
+        .find("</fonts>")
+        .map(|end| start + end)
+        .unwrap_or(xml.len());
+    let block = &xml[start..end];
+    let mut out = Vec::new();
+    let mut rest = block;
+    while let Some(pos) = rest.find("<font") {
+        let tail = &rest[pos..];
+        if let Some(rest_tail) = tail.strip_prefix("<fonts") {
+            rest = rest_tail;
+            continue;
+        }
+        let Some(close) = tail.find("</font>") else {
+            break;
+        };
+        let body = &tail[..close];
+        out.push(FontStyle {
+            name: tag_attribute(body, "name").or_else(|| {
+                body.find("<name").and_then(|name_start| {
+                    let name_tail = &body[name_start..];
+                    let open = name_tail.find('>')?;
+                    tag_attribute(&name_tail[..=open], "val")
+                })
+            }),
+            bold: body.contains("<b/>") || body.contains("<b "),
+            italic: body.contains("<i/>") || body.contains("<i "),
+        });
+        rest = &tail[close + 7..];
+    }
+    out
+}
+
+fn style_fills(xml: &str) -> Vec<Option<String>> {
+    let Some(start) = xml.find("<fills") else {
+        return Vec::new();
+    };
+    let end = xml[start..]
+        .find("</fills>")
+        .map(|end| start + end)
+        .unwrap_or(xml.len());
+    let block = &xml[start..end];
+    let mut out = Vec::new();
+    let mut rest = block;
+    while let Some(pos) = rest.find("<fill>") {
+        let tail = &rest[pos..];
+        let Some(close) = tail.find("</fill>") else {
+            break;
+        };
+        let body = &tail[..close];
+        let rgb = body.find("<fgColor").and_then(|color_start| {
+            let color_tail = &body[color_start..];
+            let open = color_tail.find('>')?;
+            tag_attribute(&color_tail[..=open], "rgb")
+        });
+        out.push(rgb);
+        rest = &tail[close + 7..];
+    }
+    out
+}
+
+fn style_borders(xml: &str) -> Vec<bool> {
+    let Some(start) = xml.find("<borders") else {
+        return Vec::new();
+    };
+    let end = xml[start..]
+        .find("</borders>")
+        .map(|end| start + end)
+        .unwrap_or(xml.len());
+    let block = &xml[start..end];
+    let mut out = Vec::new();
+    let mut rest = block;
+    while let Some(pos) = rest.find("<border") {
+        let tail = &rest[pos..];
+        if let Some(rest_tail) = tail.strip_prefix("<borders") {
+            rest = rest_tail;
+            continue;
+        }
+        let Some(close) = tail.find("</border>") else {
+            break;
+        };
+        let body = &tail[..close];
+        let drawn = ["left", "right", "top", "bottom", "diagonal"]
+            .iter()
+            .any(|side| {
+                body.contains(&format!("<{side} style=\"thin\""))
+                    || body.contains(&format!("<{side} style=\"medium\""))
+                    || body.contains(&format!("<{side} style=\"thick\""))
+            });
+        out.push(drawn);
+        rest = &tail[close + 9..];
+    }
+    out
+}
+
+fn style_xfs(xml: &str) -> Vec<(usize, usize, usize)> {
+    let Some(start) = xml.find("<cellXfs") else {
+        return Vec::new();
+    };
+    let end = xml[start..]
+        .find("</cellXfs>")
+        .map(|end| start + end)
+        .unwrap_or(xml.len());
+    let block = &xml[start..end];
+    let mut out = Vec::new();
+    let mut rest = block;
+    while let Some(pos) = rest.find("<xf ") {
+        let tail = &rest[pos..];
+        let Some(open) = tail.find('>') else {
+            break;
+        };
+        let tag = &tail[..=open];
+        out.push((
+            tag_attribute(tag, "fontId")
+                .and_then(|value| value.parse::<usize>().ok())
+                .unwrap_or(0),
+            tag_attribute(tag, "fillId")
+                .and_then(|value| value.parse::<usize>().ok())
+                .unwrap_or(0),
+            tag_attribute(tag, "borderId")
+                .and_then(|value| value.parse::<usize>().ok())
+                .unwrap_or(0),
+        ));
+        rest = &tail[open + 1..];
+    }
+    out
+}
+
 /// One theme color slot such as `dk1` or `accent1`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ThemeColor {
@@ -9460,6 +9678,49 @@ mod tests {
             .any(|color| color.slot == "accent1" && color.rgb == "FF0000"));
         assert_eq!(read_back.major_font.as_deref(), Some("Arial"));
         assert_eq!(read_back.minor_font.as_deref(), Some("Verdana"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cell_styles_are_read_back() {
+        let dir = temp_path("cell styles");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("styles.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" s="1"><v>1</v></c><c r="B1"><v>2</v></c></row></sheetData></worksheet>"#,
+            ),
+            (
+                "xl/styles.xml",
+                r#"<?xml version="1.0"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><i/><sz val="12"/><color rgb="FFFF0000"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFFF00"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/></border><border><left style="thin"><color rgb="FF000000"/></left><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="1" borderId="1"/></cellXfs></styleSheet>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let styles = xlsx_cell_styles(&path, None, &["A1".to_string(), "B1".to_string()]).unwrap();
+        assert_eq!(styles.len(), 2);
+        assert_eq!(styles[0].font.as_deref(), Some("Arial"));
+        assert!(styles[0].bold);
+        assert!(styles[0].italic);
+        assert_eq!(styles[0].fill.as_deref(), Some("FFFFFF00"));
+        assert!(styles[0].border);
+        assert_eq!(styles[1].font.as_deref(), Some("Calibri"));
+        assert!(!styles[1].bold);
         std::fs::remove_dir_all(dir).ok();
     }
 
