@@ -5834,6 +5834,32 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_removes_defined_name() {
+    let dir = TempDir::new("removename");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--print-area",
+            "A1:B2",
+            "--remove-name",
+            "_xlnm.Print_Area",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let layout = csvx_core::xlsx::xlsx_print_layout(&book, None).unwrap();
+    assert!(layout.print_area.is_none());
+}
+
+#[test]
 fn convert_removes_comment() {
     let dir = TempDir::new("removecomment");
     let csv = dir.join("data.csv");
