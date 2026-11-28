@@ -20,6 +20,7 @@
 - 公式：`xlsx_formulas` 读回公式文本与缓存值（不重算）；`--formulas` 检测模式；
 - 批注检测：`--comments` 输出 cell/author/text；
 - 批注导出：`--comment`/`--comment-author` 写单条或多条；
+- 名称：`xlsx_defined_names` 读工作簿定义名称；
 - 超链接导出：`--link` 写单元格 URL；
 - 超链接：`xlsx_hyperlinks`/`--links` 读、`xlsx_set_hyperlinks` 写外部 URL 与内部 location；
 - 批注：`xlsx_comments` 读、`xlsx_set_comments` 写 comments/VML/rels；

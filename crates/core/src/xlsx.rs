@@ -4341,6 +4341,54 @@ pub fn xlsx_set_hyperlinks(path: &Path, links: &[CellHyperlink]) -> std::io::Res
     Ok(())
 }
 
+/// One workbook-level defined name read from `workbook.xml`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DefinedName {
+    pub name: String,
+    /// Referred range or constant text, e.g. `one!$A$1:$C$9`.
+    pub value: String,
+    /// Owning sheet name when `localSheetId` is present.
+    pub scope: Option<String>,
+    pub hidden: bool,
+}
+
+/// Read all workbook defined names.
+pub fn xlsx_defined_names(input: &Path) -> std::io::Result<Vec<DefinedName>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let sheets = workbook_sheets(&workbook);
+    let tag_re = Regex::new(r"<definedName\b[^>]*>.*?</definedName>").unwrap();
+    let mut out = Vec::new();
+    for capture in tag_re.find_iter(&workbook) {
+        let block = capture.as_str();
+        let open = block.find('>').unwrap_or(block.len());
+        let tag = &block[..=open.min(block.len() - 1)];
+        let name = tag_attribute(tag, "name").unwrap_or_default();
+        if name.is_empty() {
+            continue;
+        }
+        let value = xml_unescape(&block[open + 1..])
+            .trim_end_matches("</definedName>")
+            .to_string();
+        let scope = tag_attribute(tag, "localSheetId")
+            .and_then(|id| id.parse::<usize>().ok())
+            .and_then(|id| sheets.get(id).map(|sheet| sheet.name.clone()));
+        out.push(DefinedName {
+            name,
+            value,
+            scope,
+            hidden: tag_attribute(tag, "hidden").as_deref() == Some("1"),
+        });
+    }
+    Ok(out)
+}
+
 /// One hyperlink read from an xlsx worksheet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CellHyperlink {
@@ -8314,6 +8362,44 @@ mod tests {
         assert_eq!(read_back[0].display.as_deref(), Some("docs"));
         assert_eq!(read_back[1].target, "one!A1");
         assert!(read_back[1].internal);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn defined_names_are_read_back() {
+        let dir = temp_path("defined names");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("names.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="Data">one!$A$1:$C$9</definedName><definedName name="_xlnm.Print_Area" localSheetId="0">one!$A$1:$B$2</definedName><definedName name="Hidden" hidden="1">one!$Z$1</definedName></definedNames></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let names = xlsx_defined_names(&path).unwrap();
+        assert_eq!(names.len(), 3);
+        assert_eq!(names[0].name, "Data");
+        assert_eq!(names[0].value, "one!$A$1:$C$9");
+        assert_eq!(names[0].scope, None);
+        assert_eq!(names[1].scope.as_deref(), Some("one"));
+        assert!(!names[1].hidden);
+        assert!(names[2].hidden);
         std::fs::remove_dir_all(dir).ok();
     }
 
