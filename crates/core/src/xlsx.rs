@@ -4785,6 +4785,112 @@ pub fn xlsx_add_chart(path: &Path, spec: &ChartSpec) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Write a workbook theme palette and font scheme, replacing the existing theme.
+pub fn xlsx_set_theme(path: &Path, theme: &ThemeInfo) -> std::io::Result<()> {
+    const SLOTS: [&str; 12] = [
+        "dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5",
+        "accent6", "hlink", "folHlink",
+    ];
+    const DEFAULTS: [&str; 12] = [
+        "000000", "FFFFFF", "44546A", "E7E6E6", "4472C4", "ED7D31", "A5A5A5", "FFC000", "5B9BD5",
+        "70AD47", "0563C1", "954F72",
+    ];
+    for color in &theme.colors {
+        let valid = (color.rgb.len() == 6 || color.rgb.len() == 8)
+            && color.rgb.chars().all(|ch| ch.is_ascii_hexdigit());
+        if !valid {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("theme color {:?} must be 6 or 8 hex digits", color.rgb),
+            ));
+        }
+    }
+    let mut xml = String::from(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"csvx\"><a:themeElements><a:clrScheme name=\"csvx\">",
+    );
+    for (slot, fallback) in SLOTS.iter().zip(DEFAULTS.iter()) {
+        let rgb = theme
+            .colors
+            .iter()
+            .find(|color| color.slot == *slot)
+            .map(|color| color.rgb.as_str())
+            .unwrap_or(fallback);
+        xml.push_str(&format!(
+            "<a:{slot}><a:srgbClr val=\"{}\"/></a:{slot}>",
+            xml_attribute(rgb)
+        ));
+    }
+    xml.push_str("</a:clrScheme><a:fontScheme name=\"csvx\"><a:majorFont><a:latin typeface=\"");
+    xml.push_str(&xml_attribute(
+        theme.major_font.as_deref().unwrap_or("Calibri Light"),
+    ));
+    xml.push_str("\"/></a:majorFont><a:minorFont><a:latin typeface=\"");
+    xml.push_str(&xml_attribute(
+        theme.minor_font.as_deref().unwrap_or("Calibri"),
+    ));
+    xml.push_str("\"/></a:minorFont></a:fontScheme></a:themeElements></a:theme>");
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut workbook_rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels")
+        .unwrap_or_else(|_| "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"></Relationships>".to_string());
+    let mut content_types = read_entry(&mut archive, "[Content_Types].xml")?;
+    if !workbook_rels.contains("relationships/theme") {
+        workbook_rels = workbook_rels.replace(
+            "</Relationships>",
+            "<Relationship Id=\"rIdTheme\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme\" Target=\"theme/theme1.xml\"/></Relationships>",
+        );
+    }
+    if !content_types.contains("theme+xml") {
+        content_types = content_types.replace(
+            "</Types>",
+            "<Override PartName=\"/xl/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\"/></Types>",
+        );
+    }
+    let temp = path.with_extension("theme.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut wrote_theme = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let body = if name == "xl/_rels/workbook.xml.rels" {
+            workbook_rels.as_bytes()
+        } else if name == "[Content_Types].xml" {
+            content_types.as_bytes()
+        } else if name == "xl/theme/theme1.xml" {
+            wrote_theme = true;
+            xml.as_bytes()
+        } else {
+            &buffer[..]
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, body)?;
+    }
+    if !wrote_theme {
+        writer
+            .start_file("xl/theme/theme1.xml", options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, xml.as_bytes())?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// One theme color slot such as `dk1` or `accent1`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ThemeColor {
@@ -9321,6 +9427,39 @@ mod tests {
         assert_eq!(charts[0].title.as_deref(), Some("Sales"));
         assert_eq!(charts[0].series.len(), 1);
         assert_eq!(charts[0].series[0], "one!$B$2:$B$3");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn theme_can_be_set_after_export() {
+        let dir = temp_path("theme writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("theme-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_theme(&path).is_err());
+        let theme = ThemeInfo {
+            name: "csvx".to_string(),
+            colors: vec![ThemeColor {
+                slot: "accent1".to_string(),
+                rgb: "FF0000".to_string(),
+            }],
+            major_font: Some("Arial".to_string()),
+            minor_font: Some("Verdana".to_string()),
+        };
+        xlsx_set_theme(&path, &theme).unwrap();
+        let read_back = xlsx_theme(&path).unwrap();
+        assert_eq!(read_back.name, "csvx");
+        assert!(read_back
+            .colors
+            .iter()
+            .any(|color| color.slot == "accent1" && color.rgb == "FF0000"));
+        assert_eq!(read_back.major_font.as_deref(), Some("Arial"));
+        assert_eq!(read_back.minor_font.as_deref(), Some("Verdana"));
         std::fs::remove_dir_all(dir).ok();
     }
 

@@ -749,12 +749,14 @@
   测试 `theme_palette_is_read_back`。
 - [x] 项652 工作簿主题检测 CLI（新能力）：`--theme` 输出配色/字体方案；
   测试 `convert_reports_theme`。
-- [ ] 项653 工作簿主题写出 API（新能力）：写 theme1.xml 与 workbook 关系；
-  验收：单测 + round-trip + gate。
+- [x] 项653 工作簿主题写出 API（新能力）：`xlsx_set_theme` 写 theme1.xml、workbook 关系与 Content_Types；
+  测试 `theme_can_be_set_after_export`。
 - [ ] 项654 主题导出 CLI（新能力）：导出时套用主题配色；
   验收：CLI + 单测 + gate。
 - [ ] 项655 单元格样式回读 API（新能力）：读字体/填充/边框；
   验收：单测 + round-trip + gate。
+- [ ] 项656 单元格样式检测 CLI（新能力）：styles 检测输出字体/填充/边框；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1160,6 +1162,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 665（项653 工作簿主题写出 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `71340e83…65fcf6e7`；
+轮首 push 成功，本轮不再 push。
 
 Round 664（项652 工作簿主题检测 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `226df91f…ca11459`；

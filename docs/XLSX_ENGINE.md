@@ -22,7 +22,7 @@
 - 批注导出：`--comment`/`--comment-author` 写单条或多条；
 - 行/列隐藏检测：`--hidden` 输出隐藏行与列；
 - 主题检测：`--theme` 输出配色与字体；
-- 主题：`xlsx_theme` 读 clrScheme 配色与字体方案；
+- 主题：`xlsx_theme` 读、`xlsx_set_theme` 写 clrScheme 配色与字体方案；
 - 行/列隐藏：`xlsx_set_hidden_lines`/`--hide-row`/`--hide-column` 隐藏指定行与整列；
 - 图表导出：chart 前缀参数添加柱状/折线图；
 - 图表：`xlsx_charts`/`--charts` 读嵌入图表，`xlsx_add_chart` 写基础柱状/折线图；
