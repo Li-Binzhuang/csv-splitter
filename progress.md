@@ -783,12 +783,14 @@
   测试 `convert_writes_font_color`。
 - [x] 项669 工作表重命名 CLI（新能力）：`--rename-sheet OLD=NEW`；
   测试 `convert_renames_sheet`。
-- [ ] 项670 边框检测 CLI（新能力）：borders 检测输出线型与颜色；
-  验收：CLI + 单测 + gate。
+- [x] 项670 边框检测 CLI（新能力）：`--borders` 输出有无/线型/颜色；
+  测试 `convert_reports_cell_borders`。
 - [ ] 项671 边框导出 CLI（新能力）：导出时设置边框线型与颜色；
   验收：CLI + 单测 + gate。
 - [ ] 项672 图片回读 API（新能力）：读 drawing 中的图片与锚点；
   验收：单测 + round-trip + gate。
+- [ ] 项673 图片检测 CLI（新能力）：images 检测输出图片锚点与关系；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1194,6 +1196,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 682（项670 边框检测 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `132222f6…cdfc8a25`；
+轮首 push 成功，本轮不再 push。
 
 Round 681（项669 工作表重命名 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `cd864c32…4c454a06`；
