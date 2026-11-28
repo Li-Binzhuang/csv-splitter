@@ -723,12 +723,14 @@
   测试 `convert_writes_hyperlink`。
 - [x] 项639 工作簿定义名称回读 API（新能力）：`xlsx_defined_names` 读名称/值/局部表/hidden；
   测试 `defined_names_are_read_back`。
-- [ ] 项640 工作簿定义名称检测 CLI（新能力）：names 检测输出名称/范围/局部表；
-  验收：CLI + 单测 + gate。
+- [x] 项640 工作簿定义名称检测 CLI（新能力）：`--names` 输出名称/值/局部表/hidden；
+  测试 `convert_reports_defined_names`。
 - [ ] 项641 工作簿定义名称写出 API（新能力）：写/替换 definedName；
   验收：单测 + round-trip + gate。
 - [ ] 项642 工作表已用区域回读 API（新能力）：读 dimension 与行列上界；
   验收：单测 + round-trip + gate。
+- [ ] 项643 工作表已用区域检测 CLI（新能力）：dimension 检测输出区域与行列数；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1134,6 +1136,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 652（项640 工作簿定义名称检测 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `488c92e8…6231998e`；
+轮首 push 成功，本轮不再 push。
 
 Round 651（项639 工作簿定义名称回读 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `9e55345c…233235357f`；

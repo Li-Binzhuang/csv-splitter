@@ -558,6 +558,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut tabs = false;
     let mut comments = false;
     let mut links = false;
+    let mut names = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -719,6 +720,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--tabs" => tabs = true,
             "--comments" => comments = true,
             "--links" => links = true,
+            "--names" => names = true,
             "--link" => match p.value("--link") {
                 Ok(v) => link_specs.push(v),
                 Err(e) => {
@@ -1024,9 +1026,92 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !tabs
         && !comments
         && !links
+        && !names
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
+    }
+
+    if names {
+        if protection
+            || validations
+            || formulas
+            || conditional_formats
+            || sheet_view
+            || show_formats
+            || show_headers
+            || merged_ranges
+            || column_widths
+            || row_heights
+            || sheet_visibility
+            || properties
+            || page_setup
+            || print_layout
+            || header_footer
+            || outline
+            || tabs
+            || comments
+            || links
+        {
+            eprintln!("error: --names cannot be combined with other inspection modes");
+            return 2;
+        }
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --names needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --names cannot be combined with output flags");
+            return 2;
+        }
+        if sheet.is_some() || all_sheets {
+            eprintln!("error: --names reports workbook names and takes no --sheet/--all-sheets");
+            return 2;
+        }
+        let entries = match csvx_core::xlsx::xlsx_defined_names(&input) {
+            Ok(entries) => entries,
+            Err(error) => {
+                eprintln!("error: {error}");
+                return 1;
+            }
+        };
+        if formats_json {
+            print!("[");
+            for (index, entry) in entries.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                print!(
+                    "{{\"name\":{},\"value\":{},\"scope\":{},\"hidden\":{}}}",
+                    json_string(&entry.name),
+                    json_string(&entry.value),
+                    json_optional(&entry.scope),
+                    entry.hidden
+                );
+            }
+            println!("]");
+        } else {
+            for entry in &entries {
+                let scope = entry
+                    .scope
+                    .as_deref()
+                    .map(|scope| format!(" (scope={scope})"))
+                    .unwrap_or_default();
+                println!(
+                    "{} = {}{}{}",
+                    entry.name,
+                    entry.value,
+                    scope,
+                    if entry.hidden { " (hidden)" } else { "" }
+                );
+            }
+        }
+        return 0;
     }
 
     if links {
