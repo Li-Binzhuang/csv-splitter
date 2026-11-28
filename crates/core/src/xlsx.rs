@@ -3410,6 +3410,132 @@ pub struct SheetVisibilityEntry {
     pub state: String,
 }
 
+/// Insert a blank column before `column` (1-based), shifting later cells right.
+pub fn xlsx_insert_column(path: &Path, column: u32) -> std::io::Result<()> {
+    if column == 0 || column > 16_384 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "column must be 1-16384",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let cell_re = Regex::new(r#"<c\b[^>]*r="([A-Z]+)(\d+)""#).unwrap();
+    let mut shifted = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in cell_re.find_iter(&sheet_xml) {
+        let whole = capture.as_str();
+        let letters_start = whole.rfind("r=\"").map(|pos| pos + 3).unwrap_or(0);
+        let letters_end = whole[letters_start..]
+            .find(|ch: char| !ch.is_ascii_alphabetic())
+            .map(|offset| letters_start + offset)
+            .unwrap_or(whole.len());
+        let letters = &whole[letters_start..letters_end];
+        let number = column_letters_to_number(letters);
+        shifted.push_str(&sheet_xml[last..capture.start()]);
+        if number >= column {
+            let replaced = format!(
+                "{}r=\"{}{}\"",
+                &whole[..letters_start - 3],
+                column_number_to_letters(number + 1),
+                &whole[letters_end..whole.len() - 1]
+            );
+            shifted.push_str(&replaced);
+        } else {
+            shifted.push_str(whole);
+        }
+        last = capture.end();
+    }
+    shifted.push_str(&sheet_xml[last..]);
+    sheet_xml = shifted;
+    let merge_re = Regex::new(r#"<mergeCell ref="([A-Z]+[0-9]+):([A-Z]+[0-9]+)""#).unwrap();
+    let mut merges = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in merge_re.captures_iter(&sheet_xml) {
+        let matched = capture.get(0).unwrap();
+        merges.push_str(&sheet_xml[last..matched.start()]);
+        let shifted_start = shift_single_ref(&capture[1], column);
+        let shifted_end = shift_single_ref(&capture[2], column);
+        merges.push_str(&format!("<mergeCell ref=\"{shifted_start}:{shifted_end}\""));
+        last = matched.end();
+    }
+    merges.push_str(&sheet_xml[last..]);
+    let col_re = Regex::new(r#"<col\b[^>]*?/?>"#).unwrap();
+    let mut cols = String::with_capacity(merges.len());
+    let mut last = 0;
+    for capture in col_re.find_iter(&merges) {
+        let tag = capture.as_str();
+        let closing = if tag.ends_with("/>") { "/>" } else { ">" };
+        let body = tag.strip_suffix(closing).unwrap_or(tag);
+        cols.push_str(&merges[last..capture.start()]);
+        let mut updated = body.to_string();
+        if let Some(min) = tag_attribute(body, "min").and_then(|v| v.parse::<u32>().ok()) {
+            if min >= column {
+                updated = replace_attribute(&updated, "min", &(min + 1).to_string());
+            }
+        }
+        if let Some(max) = tag_attribute(body, "max").and_then(|v| v.parse::<u32>().ok()) {
+            if max >= column {
+                updated = replace_attribute(&updated, "max", &(max + 1).to_string());
+            }
+        }
+        cols.push_str(&format!("{updated}{closing}"));
+        last = capture.end();
+    }
+    cols.push_str(&merges[last..]);
+    sheet_xml = cols;
+    let temp = path.with_extension("insertcol.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
+fn shift_single_ref(reference: &str, column: u32) -> String {
+    let mut letters = String::new();
+    let mut digits = String::new();
+    for ch in reference.chars() {
+        if ch.is_ascii_alphabetic() {
+            letters.push(ch);
+        } else {
+            digits.push(ch);
+        }
+    }
+    let number = column_letters_to_number(&letters);
+    if number >= column {
+        format!("{}{digits}", column_number_to_letters(number + 1))
+    } else {
+        reference.to_string()
+    }
+}
+
 /// Append one empty worksheet to an existing workbook.
 pub fn xlsx_add_empty_sheet(path: &Path, name: &str) -> std::io::Result<()> {
     let name = name.trim();
@@ -16539,6 +16665,28 @@ mod tests {
         let read = xlsx_core_properties(&path).unwrap();
         assert!(read.title.is_none() && read.creator.is_none());
         xlsx_clear_core_properties(&path).unwrap();
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn column_can_be_inserted() {
+        let dir = temp_path("insert column");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("insert.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_insert_column(&path, 2).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(xml.contains(r#"<c r="C1""#), "{xml}");
+        assert!(xml.contains(r#"<c r="C2""#), "{xml}");
+        assert!(!xml.contains(r#"<c r="B1""#), "{xml}");
+        assert!(xml.contains(r#"<c r="A1""#), "{xml}");
+        assert!(xlsx_insert_column(&path, 0).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
