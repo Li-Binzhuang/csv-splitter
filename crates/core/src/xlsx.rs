@@ -4209,6 +4209,138 @@ pub fn xlsx_set_comments(path: &Path, comments: &[CellComment]) -> std::io::Resu
     Ok(())
 }
 
+/// Add or replace cell hyperlinks on the first worksheet of an existing xlsx.
+pub fn xlsx_set_hyperlinks(path: &Path, links: &[CellHyperlink]) -> std::io::Result<()> {
+    if links.is_empty() {
+        return Ok(());
+    }
+    for link in links {
+        if link.cell.is_empty() || link.target.is_empty() {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "hyperlink cell and target must not be empty",
+            ));
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let names: Vec<String> = (0..archive.len())
+        .filter_map(|index| {
+            archive
+                .by_index(index)
+                .ok()
+                .map(|entry| entry.name().to_string())
+        })
+        .collect();
+    let mut sheet_xml = String::new();
+    let mut rels_xml = String::new();
+    let has_rels = names
+        .iter()
+        .any(|name| name == "xl/worksheets/_rels/sheet1.xml.rels");
+    if has_rels {
+        let mut entry = archive
+            .by_name("xl/worksheets/_rels/sheet1.xml.rels")
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Read::read_to_string(&mut entry, &mut rels_xml)?;
+    } else {
+        rels_xml = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"></Relationships>".to_string();
+    }
+    {
+        let mut entry = archive
+            .by_name("xl/worksheets/sheet1.xml")
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Read::read_to_string(&mut entry, &mut sheet_xml)?;
+    }
+    let hyperlinks_re =
+        Regex::new(r"(?s)<hyperlinks\b.*?</hyperlinks>|<hyperlinks\b[^>]*/>").unwrap();
+    sheet_xml = hyperlinks_re.replace_all(&sheet_xml, "").to_string();
+    let mut block = String::from("<hyperlinks>");
+    let mut additions = String::new();
+    for (index, link) in links.iter().enumerate() {
+        if link.internal {
+            block.push_str(&format!(
+                "<hyperlink ref=\"{}\" location=\"{}\"{} />",
+                xml_attribute(&link.cell),
+                xml_attribute(&link.target),
+                link.display
+                    .as_deref()
+                    .map(|display| format!(" display=\"{}\"", xml_attribute(display)))
+                    .unwrap_or_default()
+            ));
+        } else {
+            let rel_id = format!("rIdHyperlink{index}");
+            block.push_str(&format!(
+                "<hyperlink ref=\"{}\" r:id=\"{}\"{} />",
+                xml_attribute(&link.cell),
+                rel_id,
+                link.display
+                    .as_deref()
+                    .map(|display| format!(" display=\"{}\"", xml_attribute(display)))
+                    .unwrap_or_default()
+            ));
+            additions.push_str(&format!(
+                "<Relationship Id=\"{}\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink\" Target=\"{}\" TargetMode=\"External\"/>",
+                rel_id,
+                xml_attribute(&link.target)
+            ));
+        }
+    }
+    block.push_str("</hyperlinks>");
+    if !sheet_xml.contains("xmlns:r=") {
+        sheet_xml = sheet_xml.replacen(
+            "<worksheet ",
+            "<worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" ",
+            1,
+        );
+    }
+    sheet_xml = sheet_xml.replace("</worksheet>", &format!("{block}</worksheet>"));
+    if !additions.is_empty() {
+        rels_xml = rels_xml.replace("</Relationships>", &format!("{additions}</Relationships>"));
+    }
+    let temp = path.with_extension("links.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let body = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes()
+        } else if name == "xl/worksheets/_rels/sheet1.xml.rels" {
+            rels_xml.as_bytes()
+        } else {
+            &buffer[..]
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, body)?;
+    }
+    if !names
+        .iter()
+        .any(|name| name == "xl/worksheets/_rels/sheet1.xml.rels")
+    {
+        writer
+            .start_file("xl/worksheets/_rels/sheet1.xml.rels", options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, rels_xml.as_bytes())?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// One hyperlink read from an xlsx worksheet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CellHyperlink {
@@ -8146,6 +8278,42 @@ mod tests {
         assert_eq!(read_back[0].author.as_deref(), Some("Alice"));
         assert_eq!(read_back[0].text, "first note");
         assert_eq!(read_back[1].cell, "A2");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cell_hyperlinks_can_be_set_after_export() {
+        let dir = temp_path("hyperlinks writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("links-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let links = vec![
+            CellHyperlink {
+                cell: "A1".to_string(),
+                target: "https://example.com/docs".to_string(),
+                display: Some("docs".to_string()),
+                internal: false,
+            },
+            CellHyperlink {
+                cell: "A2".to_string(),
+                target: "one!A1".to_string(),
+                display: None,
+                internal: true,
+            },
+        ];
+        xlsx_set_hyperlinks(&path, &links).unwrap();
+        let read_back = xlsx_hyperlinks(&path, None).unwrap();
+        assert_eq!(read_back.len(), 2);
+        assert_eq!(read_back[0].target, "https://example.com/docs");
+        assert!(!read_back[0].internal);
+        assert_eq!(read_back[0].display.as_deref(), Some("docs"));
+        assert_eq!(read_back[1].target, "one!A1");
+        assert!(read_back[1].internal);
         std::fs::remove_dir_all(dir).ok();
     }
 
