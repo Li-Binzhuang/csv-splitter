@@ -5884,6 +5884,31 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_adds_empty_sheet() {
+    let dir = TempDir::new("addsheet");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--add-sheet",
+            "Extra",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let visibility = csvx_core::xlsx::xlsx_sheet_visibility(&book).unwrap();
+    assert_eq!(visibility.len(), 2);
+    assert!(visibility.iter().any(|sheet| sheet.name == "Extra"));
+}
+
+#[test]
 fn convert_sets_custom_property() {
     let dir = TempDir::new("customprop");
     let csv = dir.join("data.csv");

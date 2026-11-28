@@ -39,6 +39,7 @@
 - 工作表删除 CLI：`--delete-sheet`；
 - 公式写入：`xlsx_set_cell_formula`；
 - 图片替代文字：`xlsx_image_alt_text`/`xlsx_set_image_alt_text`；
+- 空白表追加 CLI：`--add-sheet`；
 - 空白表追加：`xlsx_add_empty_sheet`；
 - 自定义文档属性 CLI：`--custom-prop`；
 - 自定义文档属性：`xlsx_custom_properties`/`xlsx_set_custom_property`；
