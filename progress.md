@@ -935,12 +935,14 @@
   测试 `core_properties_can_be_cleared`（含重复清除幂等）。
 - [x] 项745 文档属性清除 CLI（新能力）：`--clear-properties`；
   测试 `convert_clears_properties`。
-- [ ] 项746 图表标题更新 API（新能力）：改写内嵌图表标题；
-  验收：单测 + round-trip + gate。
+- [x] 项746 图表标题更新 API（新能力）：`xlsx_set_chart_title` 改写/插入 c:title；
+  测试 `chart_title_can_be_set`（含空标题错误）。
 - [ ] 项747 图表标题更新 CLI（新能力）：导出后改图表标题；
   验收：CLI + 单测 + gate。
 - [ ] 项748 单元格公式写入 API（新能力）：按单元格写公式串；
   验收：单测 + round-trip + gate。
+- [ ] 项749 单元格公式写入 CLI（新能力）：导出后写公式串；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1346,6 +1348,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 758（项746 图表标题更新 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `b70b7ad0…c48f9cca`；
+gate 首跑 clippy 报 format! 嵌套，修正后通过；轮首 push 成功，本轮不再 push。
 
 Round 757（项745 文档属性清除 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `6f105254…5e647773`；

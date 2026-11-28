@@ -7119,6 +7119,119 @@ pub fn xlsx_add_table(
     Ok(())
 }
 
+/// Replace the title of one embedded chart.
+pub fn xlsx_set_chart_title(path: &Path, name: &str, title: &str) -> std::io::Result<()> {
+    let title = title.trim();
+    if title.is_empty() || title.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "chart title must be 1-255 characters",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(r"(?s)<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>").unwrap();
+    let mut index = 0usize;
+    let mut matched = None;
+    for capture in anchor_re.find_iter(&drawing) {
+        let block = capture.as_str();
+        if !block.contains("<c:chart") {
+            continue;
+        }
+        index += 1;
+        let found = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .unwrap_or_default();
+        if found.eq_ignore_ascii_case(name.trim()) {
+            matched = Some(index);
+            break;
+        }
+    }
+    let index = matched.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no chart named {name:?}"),
+        )
+    })?;
+    let part = format!("xl/charts/chart{index}.xml");
+    let mut chart = read_entry(&mut archive, &part).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("chart part {part} is missing"),
+        )
+    })?;
+    let text = xml_attribute(title);
+    let title_re = Regex::new(r"(?s)<c:title\b.*?</c:title>").unwrap();
+    if let Some(block) = title_re.find(&chart) {
+        let block = block.as_str();
+        let t_re = Regex::new(r"<a:t>[^<]*</a:t>").unwrap();
+        let updated = match t_re.find(block) {
+            Some(found) => format!(
+                "{}<a:t>{text}</a:t>{}",
+                &block[..found.start()],
+                &block[found.end()..]
+            ),
+            None => block.to_string(),
+        };
+        chart = chart.replacen(block, &updated, 1);
+    } else {
+        let chart_open = chart
+            .find("<c:chart>")
+            .or_else(|| chart.find("<c:chart "))
+            .ok_or_else(|| invalid("chart part has no c:chart root"))?;
+        let open_end = chart[chart_open..]
+            .find('>')
+            .map(|offset| chart_open + offset + 1)
+            .ok_or_else(|| invalid("malformed c:chart tag"))?;
+        let block = format!(
+            "<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>{text}</a:t></a:r></a:p></c:rich></c:tx></c:title>"
+        );
+        chart.insert_str(open_end, &block);
+    }
+    let temp = path.with_extension("charttitle.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            chart.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Resize one embedded chart, in pixels (1 px = 9525 EMU).
 pub fn xlsx_resize_chart(
     path: &Path,
@@ -14531,6 +14644,34 @@ mod tests {
             .any(|color| color.slot == "accent1" && color.rgb == "4472C4"));
         assert_eq!(theme.major_font.as_deref(), Some("Calibri Light"));
         assert_eq!(theme.minor_font.as_deref(), Some("Calibri"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn chart_title_can_be_set() {
+        let dir = temp_path("chart title");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("chart-title.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["k".into(), "v".into()],
+            rows: vec![vec!["a".into(), "1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_chart(
+            &path,
+            &ChartSpec {
+                title: "Old".to_string(),
+                kind: "bar".to_string(),
+                categories: "one!$A$2:$A$5".to_string(),
+                series: vec!["one!$B$2:$B$5".to_string()],
+            },
+        )
+        .unwrap();
+        xlsx_set_chart_title(&path, "Chart 1", "New").unwrap();
+        let charts = xlsx_charts(&path, None).unwrap();
+        assert_eq!(charts[0].title.as_deref(), Some("New"));
+        assert!(xlsx_set_chart_title(&path, "Chart 1", "  ").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
