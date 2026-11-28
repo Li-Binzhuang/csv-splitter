@@ -797,12 +797,14 @@
   测试 `convert_embeds_image`。
 - [x] 项676 表格对象回读 API（新能力）：`xlsx_tables` 读表名/区域/列名；
   测试 `tables_are_read_back`。
-- [ ] 项677 表格检测 CLI（新能力）：tables 检测输出表名/区域；
-  验收：CLI + 单测 + gate。
+- [x] 项677 表格检测 CLI（新能力）：`--tables` 输出名称/区域/列名；
+  测试 `convert_reports_tables`。
 - [ ] 项678 表格写出 API（新能力）：写 table 部件与表样式；
   验收：单测 + round-trip + gate。
 - [ ] 项679 表格导出 CLI（新能力）：导出时写入表格对象；
   验收：CLI + 单测 + gate。
+- [ ] 项680 拆分合并单元格 API（新能力）：按区域移除 mergeCells；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1208,6 +1210,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 689（项677 表格检测 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `bbf78917…72e11980`；
+轮首 push 成功，本轮不再 push。
 
 Round 688（项676 表格对象回读 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `300e9f3a…554a41f9`；
