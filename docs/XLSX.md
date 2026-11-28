@@ -140,6 +140,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --clear-header-footer \
   --clear-print-area \
   --remove-link A1 \
+  --clear-validation "A2:A3" \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -213,6 +214,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--clear-validation` 在单文件 xlsx 导出后按 sqref 移除数据验证；
 - `--remove-link` 在单文件 xlsx 导出后按单元格移除超链接；
 - `--clear-print-area` 在单文件 xlsx 导出后清除打印区域；
 - `--clear-header-footer` 在单文件 xlsx 导出后清除页眉页脚；

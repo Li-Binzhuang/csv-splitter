@@ -604,6 +604,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_header_footer = false;
     let mut clear_print_area = false;
     let mut remove_link: Option<String> = None;
+    let mut clear_validation: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -833,6 +834,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--clear-validation" => match p.value("--clear-validation") {
+                Ok(v) if !v.trim().is_empty() => clear_validation = Some(v.to_string()),
+                Ok(_) => {
+                    eprintln!("error: --clear-validation needs a range like B2:B3");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5847,6 +5859,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let clear_validation_value = if let Some(range) = clear_validation.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --clear-validation needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --clear-validation applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(range.clone())
+        } else {
+            None
+        };
+
         let remove_link_value = if let Some(cell) = remove_link.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --remove-link needs an xlsx output");
@@ -6574,6 +6600,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         .collect();
                     let _ = sheet;
                     if let Err(error) = csvx_core::xlsx::xlsx_set_hyperlinks(&out, &links) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(range) = clear_validation_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_remove_data_validation(&out, range) {
                         eprintln!("error: {error}");
                         return 1;
                     }
