@@ -791,12 +791,14 @@
   测试 `images_are_read_back`（首跑锚点取不到，改为从 anchor 块回溯后通过）。
 - [x] 项673 图片检测 CLI（新能力）：`--images` 输出名称/锚点/media；
   测试 `convert_reports_images`。
-- [ ] 项674 图片写出 API（新能力）：向 drawing 添加图片并登记 media；
-  验收：单测 + round-trip + gate。
+- [x] 项674 图片写出 API（新能力）：`xlsx_add_image` 写 drawing/media/rels/Content_Types；
+  测试 `images_can_be_added_after_export`。
 - [ ] 项675 图片导出 CLI（新能力）：导出时嵌入本地图片；
   验收：CLI + 单测 + gate。
 - [ ] 项676 表格对象回读 API（新能力）：读 tableParts 的表结构与引用；
   验收：单测 + round-trip + gate。
+- [ ] 项677 表格检测 CLI（新能力）：tables 检测输出表名/区域；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1202,6 +1204,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 686（项674 图片写出 API，feat 级新能力，验收完成）；
+含 clippy needless-borrow 修复；定向与全量 gate/package 通过；
+发布包 SHA `2681b3f5…384d9ce`；轮首 push 成功，本轮不再 push。
 
 Round 685（项673 图片检测 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `482eccb0…10cb2b497`；

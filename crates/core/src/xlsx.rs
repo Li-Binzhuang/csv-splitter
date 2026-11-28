@@ -6117,6 +6117,167 @@ fn parse_theme(theme_xml: &str) -> ThemeInfo {
     }
 }
 
+/// Embed one PNG/JPEG/GIF picture into the first worksheet at a top-left anchor cell.
+///
+/// Intended for single-file exports: it refuses workbooks that already embed a drawing.
+pub fn xlsx_add_image(
+    path: &Path,
+    image_path: &Path,
+    anchor: &str,
+    width_px: u32,
+    height_px: u32,
+) -> std::io::Result<()> {
+    const EMU_PER_PX: u64 = 9525;
+    let anchor = anchor.trim().to_ascii_uppercase();
+    let letters: String = anchor
+        .chars()
+        .take_while(|ch| ch.is_ascii_alphabetic())
+        .collect();
+    let digits: String = anchor.chars().skip(letters.len()).collect();
+    let column = column_letters_to_number(&letters);
+    let row: u32 = digits.parse().unwrap_or(0);
+    if column == 0 || row == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "image anchor must be a cell reference like A1",
+        ));
+    }
+    if width_px == 0 || height_px == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "image width and height must be positive",
+        ));
+    }
+    let extension = image_path
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let content_type = match extension.as_str() {
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        _ => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "image must be png, jpeg or gif",
+            ))
+        }
+    };
+    let bytes = std::fs::read(image_path)?;
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let names: Vec<String> = (0..archive.len())
+        .filter_map(|index| {
+            archive
+                .by_index(index)
+                .ok()
+                .map(|entry| entry.name().to_string())
+        })
+        .collect();
+    if names.iter().any(|name| name.starts_with("xl/drawings/")) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook already contains drawings; adding images on top is not supported",
+        ));
+    }
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let mut sheet_rels = read_entry(&mut archive, "xl/worksheets/_rels/sheet1.xml.rels")
+        .unwrap_or_else(|_| "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"></Relationships>".to_string());
+    let mut content_types = read_entry(&mut archive, "[Content_Types].xml")?;
+    let media_name = format!("image1.{extension}");
+    let drawing_xml = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<xdr:wsDr xmlns:xdr=\"http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><xdr:oneCellAnchor><xdr:from><xdr:col>{}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>{}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:ext cx=\"{}\" cy=\"{}\"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id=\"2\" name=\"Picture 1\"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed=\"rIdImage\"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"{}\" cy=\"{}\"/></a:xfrm><a:prstGeom prst=\"rect\"/></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor></xdr:wsDr>",
+        column - 1,
+        row - 1,
+        u64::from(width_px) * EMU_PER_PX,
+        u64::from(height_px) * EMU_PER_PX,
+        u64::from(width_px) * EMU_PER_PX,
+        u64::from(height_px) * EMU_PER_PX
+    );
+    let drawing_rels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rIdImage\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"../media/image1.png\"/></Relationships>".replace(".png", &format!(".{extension}"));
+    sheet_rels = sheet_rels.replace(
+        "</Relationships>",
+        "<Relationship Id=\"rIdDrawing\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing\" Target=\"../drawings/drawing1.xml\"/></Relationships>",
+    );
+    if !sheet_xml.contains("xmlns:r=") {
+        sheet_xml = sheet_xml.replacen(
+            "<worksheet ",
+            "<worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" ",
+            1,
+        );
+    }
+    sheet_xml = sheet_xml.replace("</worksheet>", "<drawing r:id=\"rIdDrawing\"/></worksheet>");
+    if !content_types.contains(&format!("Extension=\"{extension}\"")) {
+        content_types = content_types.replace(
+            "</Types>",
+            &format!("<Default Extension=\"{extension}\" ContentType=\"{content_type}\"/></Types>"),
+        );
+    }
+    if !content_types.contains("drawing+xml") {
+        content_types = content_types.replace(
+            "</Types>",
+            "<Override PartName=\"/xl/drawings/drawing1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.drawing+xml\"/></Types>",
+        );
+    }
+    let temp = path.with_extension("image.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut had_sheet_rels = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let output = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else if name == "xl/worksheets/_rels/sheet1.xml.rels" {
+            had_sheet_rels = true;
+            sheet_rels.as_bytes().to_vec()
+        } else if name == "[Content_Types].xml" {
+            content_types.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &output)?;
+    }
+    for (name, body) in [
+        ("xl/drawings/drawing1.xml", drawing_xml.as_bytes().to_vec()),
+        (
+            "xl/drawings/_rels/drawing1.xml.rels",
+            drawing_rels.as_bytes().to_vec(),
+        ),
+        (&format!("xl/media/{media_name}"), bytes),
+    ] {
+        writer
+            .start_file(name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &body)?;
+    }
+    if !had_sheet_rels {
+        writer
+            .start_file("xl/worksheets/_rels/sheet1.xml.rels", options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, sheet_rels.as_bytes())?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// One embedded picture referenced from a worksheet drawing.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ImageInfo {
@@ -10984,6 +11145,38 @@ mod tests {
             .any(|color| color.slot == "accent1" && color.rgb == "4472C4"));
         assert_eq!(theme.major_font.as_deref(), Some("Calibri Light"));
         assert_eq!(theme.minor_font.as_deref(), Some("Calibri"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn images_can_be_added_after_export() {
+        let dir = temp_path("image writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("image-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let png = dir.join("logo.png");
+        std::fs::write(
+            &png,
+            [
+                0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48,
+                0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00,
+                0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54, 0x78,
+                0xDA, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
+                0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+            ],
+        )
+        .unwrap();
+        xlsx_add_image(&path, &png, "A1", 100, 50).unwrap();
+        let images = xlsx_images(&path, None).unwrap();
+        assert_eq!(images.len(), 1);
+        assert_eq!(images[0].name.as_deref(), Some("Picture 1"));
+        assert_eq!(images[0].anchor.as_deref(), Some("A1"));
+        assert_eq!(images[0].media, "xl/media/image1.png");
         std::fs::remove_dir_all(dir).ok();
     }
 
