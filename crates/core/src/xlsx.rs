@@ -4891,6 +4891,107 @@ pub fn xlsx_set_theme(path: &Path, theme: &ThemeInfo) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Alignment of one cell.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CellAlignment {
+    pub cell: String,
+    pub horizontal: Option<String>,
+    pub vertical: Option<String>,
+    pub wrap: bool,
+}
+
+/// Read horizontal/vertical alignment and wrap for requested cells.
+pub fn xlsx_cell_alignment(
+    input: &Path,
+    sheet: Option<&str>,
+    cells: &[String],
+) -> std::io::Result<Vec<CellAlignment>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| invalid("xlsx sheet has no relationship target"))?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &normalized)?;
+    let styles_xml = read_entry(&mut archive, "xl/styles.xml").unwrap_or_default();
+    let xf_tags = style_xf_tags(&styles_xml);
+    let mut out = Vec::new();
+    for cell in cells {
+        let cell = cell.trim().to_ascii_uppercase();
+        if cell.is_empty() {
+            continue;
+        }
+        let marker = format!("<c r=\"{cell}\"");
+        let tag = sheet_xml.find(&marker).map(|start| {
+            let tail = &sheet_xml[start..];
+            let open = tail.find('>').unwrap_or(tail.len());
+            &tail[..open]
+        });
+        let index = tag
+            .and_then(|tag| tag_attribute(tag, "s"))
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let xf = xf_tags.get(index).map(|tag| tag.as_str()).unwrap_or("");
+        out.push(CellAlignment {
+            cell,
+            horizontal: tag_attribute(xf, "horizontal"),
+            vertical: tag_attribute(xf, "vertical"),
+            wrap: tag_attribute(xf, "wrapText").as_deref() == Some("1"),
+        });
+    }
+    Ok(out)
+}
+
+fn style_xf_tags(xml: &str) -> Vec<String> {
+    let Some(start) = xml.find("<cellXfs") else {
+        return Vec::new();
+    };
+    let end = xml[start..]
+        .find("</cellXfs>")
+        .map(|end| start + end)
+        .unwrap_or(xml.len());
+    let block = &xml[start..end];
+    let mut out = Vec::new();
+    let mut rest = block;
+    while let Some(pos) = rest.find("<xf ") {
+        let tail = &rest[pos..];
+        let Some(open) = tail.find('>') else {
+            break;
+        };
+        if tail[..=open].ends_with("/>") {
+            out.push(tail[..=open].to_string());
+            rest = &tail[open + 1..];
+            continue;
+        }
+        let Some(close) = tail.find("</xf>") else {
+            out.push(tail[..=open].to_string());
+            rest = &tail[open + 1..];
+            continue;
+        };
+        out.push(tail[..close + 5].to_string());
+        rest = &tail[close + 5..];
+    }
+    out
+}
+
 /// Style to apply to one existing cell.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CellStyleSpec {
@@ -9878,6 +9979,47 @@ mod tests {
         assert!(styles[0].bold);
         assert_eq!(styles[0].fill.as_deref(), Some("FFFF00"));
         assert!(styles[0].border);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cell_alignment_is_read_back() {
+        let dir = temp_path("cell alignment");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("alignment.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" s="1"><v>1</v></c><c r="B1" s="0"><v>2</v></c></row></sheetData></worksheet>"#,
+            ),
+            (
+                "xl/styles.xml",
+                r#"<?xml version="1.0"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf></cellXfs></styleSheet>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let rows = xlsx_cell_alignment(&path, None, &["A1".to_string(), "B1".to_string()]).unwrap();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0].horizontal.as_deref(), Some("center"));
+        assert_eq!(rows[0].vertical.as_deref(), Some("top"));
+        assert!(rows[0].wrap);
+        assert_eq!(rows[1].horizontal, None);
+        assert!(!rows[1].wrap);
         std::fs::remove_dir_all(dir).ok();
     }
 
