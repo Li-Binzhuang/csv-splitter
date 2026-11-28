@@ -5884,6 +5884,30 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_hides_rows_in_batches() {
+    let dir = TempDir::new("hiderows");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--hide-rows",
+            "2,3",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let layout = csvx_core::xlsx::xlsx_hidden_layout(&book, None).unwrap();
+    assert_eq!(layout.rows, vec![2, 3]);
+}
+
+#[test]
 fn convert_sets_row_heights() {
     let dir = TempDir::new("rowheights");
     let csv = dir.join("data.csv");

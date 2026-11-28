@@ -965,12 +965,14 @@
   测试 `convert_sets_row_heights`。
 - [x] 项760 行隐藏设置 API（新能力）：`xlsx_set_hidden_rows` 批量置 hidden；
   测试 `rows_can_be_hidden`（含 0 行错误）。
-- [ ] 项761 行隐藏设置 CLI（新能力）：导出后批量隐藏行；
-  验收：CLI + 单测 + gate。
+- [x] 项761 行隐藏设置 CLI（新能力）：`--hide-rows "2,3"`；
+  测试 `convert_hides_rows_in_batches`。
 - [ ] 项762 自定义文档属性 API（新能力）：读写 docProps/custom.xml；
   验收：单测 + round-trip + gate。
 - [ ] 项763 自定义文档属性 CLI（新能力）：导出后写自定义属性；
   验收：CLI + 单测 + gate。
+- [ ] 项764 空白工作表追加 API（新能力）：向工作簿追加空 sheet；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1376,6 +1378,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 773（项761 行隐藏设置 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `35536aa3…4d6c26f5`；
+轮首 push 成功，本轮不再 push。
 
 Round 772（项760 行隐藏设置 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `ac276ebe…198678fe`；
