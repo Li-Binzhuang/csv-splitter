@@ -2622,6 +2622,98 @@ pub struct RowHeight {
     pub custom_height: bool,
 }
 
+/// Hide one or more worksheet rows (`<row hidden="1">`).
+pub fn xlsx_set_hidden_rows(path: &Path, rows: &[u64]) -> std::io::Result<()> {
+    if rows.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "hidden rows list is empty",
+        ));
+    }
+    let mut requested: Vec<u64> = rows.to_vec();
+    requested.sort_unstable();
+    requested.dedup();
+    for row in &requested {
+        if *row == 0 || *row > 1_048_576 {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "row number must be 1-1048576",
+            ));
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let row_re = Regex::new(r"<row\b[^>]*?/?>").unwrap();
+    let mut handled: Vec<u64> = Vec::new();
+    let mut output = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in row_re.find_iter(&sheet_xml) {
+        let tag = capture.as_str();
+        let row = tag_attribute(tag, "r")
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(0);
+        output.push_str(&sheet_xml[last..capture.start()]);
+        if requested.contains(&row) {
+            let closing = if tag.ends_with("/>") { "/>" } else { ">" };
+            let body = tag.strip_suffix(closing).unwrap_or(tag);
+            output.push_str(&format!("{body} hidden=\"1\"{closing}"));
+            handled.push(row);
+        } else {
+            output.push_str(tag);
+        }
+        last = capture.end();
+    }
+    let missing: Vec<u64> = requested
+        .iter()
+        .filter(|row| !handled.contains(row))
+        .copied()
+        .collect();
+    output.push_str(&sheet_xml[last..]);
+    if !missing.is_empty() {
+        let insert_at = output
+            .find("</sheetData>")
+            .ok_or_else(|| invalid("sheet1 has no sheetData block"))?;
+        let mut extra = String::new();
+        for row in missing {
+            extra.push_str(&format!("<row r=\"{row}\" hidden=\"1\"/>"));
+        }
+        output.insert_str(insert_at, &extra);
+    }
+    sheet_xml = output;
+    let temp = path.with_extension("hiddenrows.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Set explicit point heights for one or more rows (1-409).
 pub fn xlsx_set_row_heights(path: &Path, heights: &[(u64, f64)]) -> std::io::Result<()> {
     if heights.is_empty() {
@@ -16190,6 +16282,24 @@ mod tests {
         let read = xlsx_core_properties(&path).unwrap();
         assert!(read.title.is_none() && read.creator.is_none());
         xlsx_clear_core_properties(&path).unwrap();
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn rows_can_be_hidden() {
+        let dir = temp_path("hidden rows");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("hidden.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()], vec!["2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_hidden_rows(&path, &[2, 3]).unwrap();
+        let layout = xlsx_hidden_layout(&path, None).unwrap();
+        assert_eq!(layout.rows, vec![2, 3]);
+        assert!(xlsx_set_hidden_rows(&path, &[0]).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
