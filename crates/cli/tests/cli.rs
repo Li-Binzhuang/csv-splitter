@@ -5884,6 +5884,34 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_reports_cell_values() {
+    let dir = TempDir::new("cellvalues");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--cell-values", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"A1\""), "{stdout}");
+    assert!(stdout.contains("\"value\":\"a\""), "{stdout}");
+}
+
+#[test]
 fn convert_deletes_rows() {
     let dir = TempDir::new("deleterows");
     let csv = dir.join("data.csv");

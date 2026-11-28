@@ -151,6 +151,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --print-titles "1:1" \
   --col-breaks "5,8" \
   --break-lines \
+  --cell-values \
   --right-to-left \
   --clear-properties \
   --set-chart-title "Chart 1=New" \
@@ -254,6 +255,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--set-chart-title` 在单文件 xlsx 导出后改图表标题；
 - `--clear-properties` 在单文件 xlsx 导出后清空文档属性；
 - `--right-to-left` 在单文件 xlsx 导出后设右到左阅读顺序；
+- `--cell-values` 读取单元格文本/数值，支持 json；
 - `--break-lines` 读取行/列分页符（rowBreaks/colBreaks），支持 json；
 - `--col-breaks` 在单文件 xlsx 导出后写列分页符（逗号分隔列号）；
 - `--print-titles` 在单文件 xlsx 导出后写打印标题（可省略 sheet 前缀）；

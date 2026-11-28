@@ -556,6 +556,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut header_footer = false;
     let mut outline = false;
     let mut break_lines = false;
+    let mut cell_values = false;
     let mut tabs = false;
     let mut comments = false;
     let mut links = false;
@@ -794,6 +795,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--print-layout" => print_layout = true,
             "--header-footer" => header_footer = true,
             "--break-lines" => break_lines = true,
+            "--cell-values" => cell_values = true,
             "--outline" => outline = true,
             "--tabs" => tabs = true,
             "--comments" => comments = true,
@@ -2085,6 +2087,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !pivots
         && !caches
         && !break_lines
+        && !cell_values
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
@@ -3615,6 +3618,70 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         } else {
             for entry in &colors {
                 println!("{}={}", entry.sheet, entry.color.as_deref().unwrap_or(""));
+            }
+        }
+        return 0;
+    }
+
+    if cell_values {
+        if protection
+            || validations
+            || formulas
+            || conditional_formats
+            || sheet_view
+            || show_formats
+            || show_headers
+            || merged_ranges
+            || column_widths
+            || row_heights
+            || sheet_visibility
+            || properties
+            || page_setup
+            || print_layout
+            || header_footer
+            || outline
+            || break_lines
+        {
+            eprintln!("error: --cell-values cannot be combined with other inspection modes");
+            return 2;
+        }
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --cell-values needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --cell-values cannot be combined with output flags");
+            return 2;
+        }
+        let values = match csvx_core::xlsx::xlsx_cell_values(&input, None) {
+            Ok(values) => values,
+            Err(error) => {
+                eprintln!("error: {error}");
+                return 1;
+            }
+        };
+        if formats_json {
+            print!("{{\"cells\":[");
+            for (index, entry) in values.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                print!(
+                    "{{\"cell\":\"{}\",\"kind\":\"{}\",\"value\":\"{}\"}}",
+                    entry.cell,
+                    entry.kind,
+                    entry.value.replace('\\', "\\\\").replace('"', "\\\"")
+                );
+            }
+            println!("]}}");
+        } else {
+            for entry in &values {
+                println!("{} [{}] {}", entry.cell, entry.kind, entry.value);
             }
         }
         return 0;
