@@ -869,12 +869,14 @@
   测试 `sheet_zoom_can_be_set`。
 - [x] 项712 视图缩放 CLI（新能力）：`--zoom 150`（10–400）；
   测试 `convert_sets_zoom`（含 999 退出 2）。
-- [ ] 项713 网格线显示 API（新能力）：读写 sheetView showGridLines；
-  验收：单测 + round-trip + gate。
+- [x] 项713 网格线显示 API（新能力）：`xlsx_sheet_gridlines`/`xlsx_set_sheet_gridlines`；
+  测试 `sheet_gridlines_can_be_hidden`。
 - [ ] 项714 网格线显示 CLI（新能力）：导出后隐藏网格线；
   验收：CLI + 单测 + gate。
 - [ ] 项715 页眉页脚清除 API（新能力）：移除 headerFooter；
   验收：单测 + round-trip + gate。
+- [ ] 项716 页眉页脚清除 CLI（新能力）：导出后清除页眉页脚；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1280,6 +1282,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 725（项713 网格线显示 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `0b453b9b…478ab20c`；
+轮首 push 成功，本轮不再 push。
 
 Round 724（项712 视图缩放 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `d24a123d…a05baff0`；
