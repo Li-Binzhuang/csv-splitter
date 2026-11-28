@@ -7119,6 +7119,112 @@ pub fn xlsx_add_table(
     Ok(())
 }
 
+/// Resize one embedded picture, in pixels (1 px = 9525 EMU).
+pub fn xlsx_resize_image(
+    path: &Path,
+    name: &str,
+    width_px: u32,
+    height_px: u32,
+) -> std::io::Result<()> {
+    if !(1..=10_000).contains(&width_px) || !(1..=10_000).contains(&height_px) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "image size must be 1-10000 pixels",
+        ));
+    }
+    let width = width_px * 9525;
+    let height = height_px * 9525;
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let block_re = Regex::new(
+        r"(?s)<xdr:(?:oneCellAnchor|twoCellAnchor)\b.*?</xdr:(?:oneCellAnchor|twoCellAnchor)>",
+    )
+    .unwrap();
+    let ext_re = Regex::new(r#"<xdr:ext\b[^>]*/>"#).unwrap();
+    let mut resized = false;
+    let mut output = String::with_capacity(drawing.len());
+    let mut last = 0;
+    for capture in block_re.find_iter(&drawing) {
+        output.push_str(&drawing[last..capture.start()]);
+        let block = capture.as_str();
+        let matches = block.contains("<xdr:pic")
+            && block
+                .find("<xdr:cNvPr ")
+                .and_then(|pos| {
+                    let tail = &block[pos..];
+                    let end = tail.find('>')?;
+                    tag_attribute(&tail[..=end], "name")
+                })
+                .is_some_and(|value| value.eq_ignore_ascii_case(name.trim()));
+        if matches {
+            if let Some(found) = ext_re.find(block) {
+                let tag = found.as_str();
+                let opening = tag.trim_end_matches("/>").trim_end();
+                let with_width = replace_attribute(opening, "cx", &width.to_string());
+                let updated = format!(
+                    "{}/>",
+                    replace_attribute(&with_width, "cy", &height.to_string())
+                );
+                let start = found.start();
+                let end = found.end();
+                output.push_str(&block[..start]);
+                output.push_str(&updated);
+                output.push_str(&block[end..]);
+                resized = true;
+                last = capture.end();
+                continue;
+            }
+        }
+        output.push_str(block);
+        last = capture.end();
+    }
+    output.push_str(&drawing[last..]);
+    if !resized {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no picture named {name:?} with an extent"),
+        ));
+    }
+    drawing = output;
+    let temp = path.with_extension("imageresize.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/drawings/drawing1.xml" {
+            drawing.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Move one embedded chart (with its size) to a new top-left anchor cell.
 pub fn xlsx_move_chart(path: &Path, name: &str, anchor: &str) -> std::io::Result<()> {
     let anchor = anchor.trim().to_ascii_uppercase();
@@ -13919,6 +14025,45 @@ mod tests {
             .any(|color| color.slot == "accent1" && color.rgb == "4472C4"));
         assert_eq!(theme.major_font.as_deref(), Some("Calibri Light"));
         assert_eq!(theme.minor_font.as_deref(), Some("Calibri"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn images_can_be_resized() {
+        let dir = temp_path("image resize");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("resize.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let png = dir.join("logo.png");
+        std::fs::write(
+            &png,
+            [
+                0x89u8, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49,
+                0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00,
+                0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54,
+                0x78, 0xDA, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4,
+                0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+            ],
+        )
+        .unwrap();
+        xlsx_add_image(&path, &png, "A1", 1, 1).unwrap();
+        let name = xlsx_images(&path, None).unwrap()[0]
+            .name
+            .clone()
+            .unwrap_or_default();
+        xlsx_resize_image(&path, &name, 100, 50).unwrap();
+        let file = std::fs::File::open(&path).unwrap();
+        let mut archive = zip::ZipArchive::new(file).unwrap();
+        let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").unwrap();
+        assert!(drawing.contains("cx=\"952500\""), "{drawing}");
+        assert!(drawing.contains("cy=\"476250\""), "{drawing}");
+        assert_eq!(xlsx_images(&path, None).unwrap().len(), 1);
+        assert!(xlsx_resize_image(&path, &name, 0, 10).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
