@@ -731,11 +731,13 @@
   测试 `sheet_dimension_is_read_back`、`sheet_dimension_is_derived_without_tag`。
 - [x] 项643 工作表已用区域检测 CLI（新能力）：`--dimension` 输出 range/rows/cols；
   测试 `convert_reports_used_range`。
-- [ ] 项644 图表回读 API（新能力）：读 chart XML 的类型/标题/系列；
-  验收：单测 + round-trip + gate。
+- [x] 项644 图表回读 API（新能力）：`xlsx_charts` 读 chart 类型/标题/系列名；
+  测试 `charts_are_read_back`。
 - [ ] 项645 图表检测 CLI（新能力）：charts 检测输出类型/标题/系列；
   验收：CLI + 单测 + gate。
 - [ ] 项646 图表写出 API（新能力）：写基础 chart XML（柱状/折线）；
+  验收：单测 + round-trip + gate。
+- [ ] 项647 行/列隐藏写出 API（新能力）：显式隐藏指定行与列；
   验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1142,6 +1144,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 656（项644 图表回读 API，feat 级新能力，验收完成）；
+含 clippy regex-in-loop 修复；定向与全量 gate/package 通过；
+发布包 SHA `7c2a131b…ceb33ad2`；轮首 push 成功（补发 2 提交），本轮不再 push。
 
 Round 655（项643 工作表已用区域检测 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `fc43ddf1…98279b1dad`；

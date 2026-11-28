@@ -4459,6 +4459,207 @@ pub fn xlsx_set_defined_name(
     Ok(())
 }
 
+/// One chart read from a worksheet drawing.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChartInfo {
+    pub sheet: String,
+    /// Chart family such as `bar`, `line`, `pie`, `scatter`.
+    pub kind: String,
+    pub title: Option<String>,
+    /// Series names in chart order.
+    pub series: Vec<String>,
+}
+
+/// Read embedded charts for one worksheet.
+pub fn xlsx_charts(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<ChartInfo>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let directory = normalized
+        .rsplit_once('/')
+        .map(|(dir, _)| dir.to_string())
+        .unwrap_or_default();
+    let file_name = normalized.rsplit('/').next().unwrap_or(&normalized);
+    let sheet_rels_path = format!("{directory}/_rels/{file_name}.rels");
+    let sheet_rels = read_entry(&mut archive, &sheet_rels_path).unwrap_or_default();
+    let drawings = relationships_of_type(&sheet_rels, "/drawing");
+    let mut charts = Vec::new();
+    for drawing_target in drawings {
+        let drawing_path = resolve_part(&directory, &drawing_target);
+        let drawing_xml = match read_entry(&mut archive, &drawing_path) {
+            Ok(xml) => xml,
+            Err(_) => continue,
+        };
+        if !drawing_xml.contains("<c:chart") {
+            continue;
+        }
+        let drawing_directory = drawing_path
+            .rsplit_once('/')
+            .map(|(dir, _)| dir.to_string())
+            .unwrap_or_default();
+        let drawing_file = drawing_path.rsplit('/').next().unwrap_or(&drawing_path);
+        let drawing_rels_path = format!("{drawing_directory}/_rels/{drawing_file}.rels");
+        let drawing_rels = match read_entry(&mut archive, &drawing_rels_path) {
+            Ok(xml) => xml,
+            Err(_) => continue,
+        };
+        let chart_parts = relationships_of_type(&drawing_rels, "/chart");
+        for chart_target in chart_parts {
+            let chart_path = resolve_part(&drawing_directory, &chart_target);
+            let chart_xml = match read_entry(&mut archive, &chart_path) {
+                Ok(xml) => xml,
+                Err(_) => continue,
+            };
+            let kind = chart_kind(&chart_xml).unwrap_or_else(|| "unknown".to_string());
+            let title = chart_title(&chart_xml);
+            let series = chart_series(&chart_xml);
+            charts.push(ChartInfo {
+                sheet: selected.name.clone(),
+                kind,
+                title,
+                series,
+            });
+        }
+    }
+    Ok(charts)
+}
+
+fn resolve_part(directory: &str, target: &str) -> String {
+    if let Some(stripped) = target.strip_prefix('/') {
+        return stripped.to_string();
+    }
+    if target.starts_with("xl/") {
+        return target.to_string();
+    }
+    let mut parts: Vec<&str> = directory
+        .split('/')
+        .filter(|part| !part.is_empty())
+        .collect();
+    for segment in target.split('/') {
+        match segment {
+            "." | "" => {}
+            ".." => {
+                parts.pop();
+            }
+            other => parts.push(other),
+        }
+    }
+    parts.join("/")
+}
+
+fn relationships_of_type(rels: &str, suffix: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = rels;
+    while let Some(start) = rest.find("<Relationship ") {
+        let tail = &rest[start..];
+        let Some(open) = tail.find('>') else {
+            break;
+        };
+        let tag = &tail[..=open];
+        if tag_attribute(tag, "Type")
+            .map(|kind| kind.ends_with(suffix))
+            .unwrap_or(false)
+        {
+            if let Some(target) = tag_attribute(tag, "Target") {
+                out.push(target);
+            }
+        }
+        rest = &tail[open + 1..];
+    }
+    out
+}
+
+fn chart_kind(xml: &str) -> Option<String> {
+    for kind in [
+        "bar",
+        "bar3D",
+        "line",
+        "line3D",
+        "pie",
+        "pie3D",
+        "doughnut",
+        "area",
+        "area3D",
+        "scatter",
+        "radar",
+        "bubble",
+        "stock",
+        "surface",
+        "surface3D",
+    ] {
+        if xml.contains(&format!("<c:{kind}Chart")) {
+            let base = kind.trim_end_matches("3D");
+            return Some(base.to_string());
+        }
+    }
+    None
+}
+
+fn chart_title(xml: &str) -> Option<String> {
+    let start = xml.find("<c:title")?;
+    let tail = &xml[start..];
+    let end = tail.find("</c:title>")?;
+    let block = &tail[..end];
+    let text_re = Regex::new(r"<a:t>(.*?)</a:t>").unwrap();
+    let text: String = text_re
+        .captures_iter(block)
+        .map(|capture| xml_unescape(capture.get(1).map(|m| m.as_str()).unwrap_or_default()))
+        .collect();
+    if text.is_empty() {
+        let formula_re = Regex::new(r"<c:f>(.*?)</c:f>").unwrap();
+        return formula_re
+            .captures(block)
+            .map(|capture| xml_unescape(capture.get(1).map(|m| m.as_str()).unwrap_or_default()));
+    }
+    Some(text)
+}
+
+fn chart_series(xml: &str) -> Vec<String> {
+    let ser_re = Regex::new(r"(?s)<c:ser\b.*?</c:ser>").unwrap();
+    let value_re = Regex::new(r"<c:(?:v|f)>(.*?)</c:(?:v|f)>").unwrap();
+    let mut out = Vec::new();
+    for (index, capture) in ser_re.find_iter(xml).enumerate() {
+        let block = capture.as_str();
+        let start = block.find("<c:tx").unwrap_or(0);
+        let tail = &block[start..];
+        let end = tail.find("</c:tx>").unwrap_or(tail.len());
+        let tx = &tail[..end];
+        let name = value_re
+            .captures(tx)
+            .map(|capture| xml_unescape(capture.get(1).map(|m| m.as_str()).unwrap_or_default()))
+            .filter(|name| !name.is_empty())
+            .unwrap_or_else(|| format!("Series {}", index + 1));
+        out.push(name);
+    }
+    out
+}
+
 /// Used range of one worksheet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SheetDimension {
@@ -8636,6 +8837,58 @@ mod tests {
         let data: Vec<_> = names.iter().filter(|entry| entry.name == "Data").collect();
         assert_eq!(data.len(), 1);
         assert_eq!(data[0].value, "one!$C$1:$D$4");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn charts_are_read_back() {
+        let dir = temp_path("charts");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("chart.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetData/><drawing r:id="rId2"/></worksheet>"#,
+            ),
+            (
+                "xl/worksheets/_rels/sheet1.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/drawings/drawing1.xml",
+                r#"<?xml version="1.0"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><xdr:graphicFrame><c:chart r:id="rId1"/></xdr:graphicFrame></xdr:wsDr>"#,
+            ),
+            (
+                "xl/drawings/_rels/drawing1.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/charts/chart1.xml",
+                r#"<?xml version="1.0"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><c:chart><c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>Sales</a:t></a:r></a:p></c:rich></c:tx></c:title><c:barChart><c:ser><c:tx><c:strRef><c:f>one!$B$1</c:f></c:strRef></c:tx></c:ser><c:ser><c:tx><c:strRef><c:f>one!$C$1</c:f></c:strRef></c:tx></c:ser></c:barChart></c:chart></c:chartSpace>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let charts = xlsx_charts(&path, None).unwrap();
+        assert_eq!(charts.len(), 1);
+        assert_eq!(charts[0].kind, "bar");
+        assert_eq!(charts[0].title.as_deref(), Some("Sales"));
+        assert_eq!(charts[0].series.len(), 2);
+        assert_eq!(charts[0].series[0], "one!$B$1");
         std::fs::remove_dir_all(dir).ok();
     }
 
