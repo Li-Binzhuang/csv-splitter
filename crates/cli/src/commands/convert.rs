@@ -625,6 +625,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut replace_image: Option<(String, String)> = None;
     let mut set_row_heights: Vec<(u64, f64)> = Vec::new();
     let mut batch_hide_rows: Vec<u64> = Vec::new();
+    let mut custom_props: Vec<(String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -855,6 +856,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--custom-prop" => match p.value("--custom-prop") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, value)) if !name.trim().is_empty() => {
+                        custom_props.push((name.trim().to_string(), value.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --custom-prop needs NAME=VALUE");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6236,6 +6252,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !custom_props.is_empty() && target != "xlsx" {
+            eprintln!("error: --custom-prop needs an xlsx output");
+            return 2;
+        }
+        if !custom_props.is_empty() && input.is_dir() {
+            eprintln!("error: --custom-prop applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !batch_hide_rows.is_empty() && target != "xlsx" {
             eprintln!("error: --hide-rows needs an xlsx output");
             return 2;
@@ -7246,6 +7271,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, value) in custom_props.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_custom_property(&out, name, value)
                     {
                         eprintln!("error: {error}");
                         return 1;

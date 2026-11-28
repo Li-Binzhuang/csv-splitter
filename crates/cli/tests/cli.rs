@@ -5884,6 +5884,32 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_custom_property() {
+    let dir = TempDir::new("customprop");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--custom-prop",
+            "Department=R&D",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let properties = csvx_core::xlsx::xlsx_custom_properties(&book).unwrap();
+    assert!(properties
+        .iter()
+        .any(|(key, value)| key == "Department" && value == "R&D"));
+}
+
+#[test]
 fn convert_hides_rows_in_batches() {
     let dir = TempDir::new("hiderows");
     let csv = dir.join("data.csv");

@@ -161,6 +161,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --replace-image "Picture 1=next.png" \
   --row-heights "2=30,3=25" \
   --hide-rows "2,3" \
+  --custom-prop "Department=R&D" \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -234,6 +235,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--custom-prop` 在单文件 xlsx 导出后写自定义文档属性；
 - `--hide-rows` 在单文件 xlsx 导出后批量隐藏行；
 - `--row-heights` 在单文件 xlsx 导出后按行号设行高；
 - `--replace-image` 在单文件 xlsx 导出后替换图片文件；
