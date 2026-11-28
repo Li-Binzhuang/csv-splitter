@@ -6278,6 +6278,89 @@ pub fn xlsx_add_image(
     Ok(())
 }
 
+/// Remove one merged range from the first worksheet.
+pub fn xlsx_unmerge_cells(path: &Path, range: &str) -> std::io::Result<()> {
+    let target = range.trim().replace('$', "");
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let Some(start) = sheet_xml.find("<mergeCells") else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 has no merged cells",
+        ));
+    };
+    let tail = &sheet_xml[start..];
+    let Some(open) = tail.find('>') else {
+        return Err(invalid("malformed mergeCells tag"));
+    };
+    let Some(close_rel) = tail.find("</mergeCells>") else {
+        return Err(invalid("mergeCells block is not closed"));
+    };
+    let block_start = start + open + 1;
+    let block_end = start + close_rel;
+    let cell_re = Regex::new(r#"<mergeCell ref="[^"]*"/>"#).unwrap();
+    let mut kept = Vec::new();
+    let mut removed = false;
+    for capture in cell_re.find_iter(&sheet_xml[block_start..block_end]) {
+        let cell = capture.as_str();
+        let value = tag_attribute(cell, "ref").unwrap_or_default();
+        if value.eq_ignore_ascii_case(&target) {
+            removed = true;
+        } else {
+            kept.push(cell.to_string());
+        }
+    }
+    if !removed {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("no merged range matches {target:?}"),
+        ));
+    }
+    let replacement = if kept.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "<mergeCells count=\"{}\">{}</mergeCells>",
+            kept.len(),
+            kept.join("")
+        )
+    };
+    let end = block_end + "</mergeCells>".len();
+    sheet_xml.replace_range(start..end, &replacement);
+    let temp = path.with_extension("unmerge.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let output = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &output)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Add one Excel table object over an existing rectangular range.
 ///
 /// Intended for single-file exports: refuses workbooks that already have a table on sheet1.
@@ -11389,6 +11472,30 @@ mod tests {
         assert_eq!(images[0].name.as_deref(), Some("Picture 1"));
         assert_eq!(images[0].anchor.as_deref(), Some("A1"));
         assert_eq!(images[0].media, "xl/media/image1.png");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn merged_cells_can_be_unmerged() {
+        let dir = temp_path("unmerge");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("unmerge.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_merge_cells(&path, &["A1:B1".to_string(), "A2:B2".to_string()]).unwrap();
+        assert_eq!(
+            xlsx_merged_ranges(&path, None).unwrap(),
+            vec!["A1:B1", "A2:B2"]
+        );
+        xlsx_unmerge_cells(&path, "A1:B1").unwrap();
+        assert_eq!(xlsx_merged_ranges(&path, None).unwrap(), vec!["A2:B2"]);
+        xlsx_unmerge_cells(&path, "A2:B2").unwrap();
+        assert!(xlsx_merged_ranges(&path, None).unwrap().is_empty());
+        assert!(xlsx_unmerge_cells(&path, "A2:B2").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
