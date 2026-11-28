@@ -8495,6 +8495,147 @@ pub fn xlsx_clear_core_properties(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Replace the binary payload of one embedded picture with `source`.
+pub fn xlsx_replace_image(path: &Path, name: &str, source: &Path) -> std::io::Result<()> {
+    let payload = std::fs::read(source)?;
+    if payload.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "replacement image is empty",
+        ));
+    }
+    let extension = source
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .map(|ext| ext.to_ascii_lowercase())
+        .unwrap_or_default();
+    if !matches!(extension.as_str(), "png" | "jpg" | "jpeg" | "gif") {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "replacement image must be png, jpg, jpeg or gif",
+        ));
+    }
+    let file = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let rels = read_entry(&mut archive, "xl/drawings/_rels/drawing1.xml.rels").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "drawing has no relationships part",
+        )
+    })?;
+    let block_re = Regex::new(
+        r"(?s)<xdr:(?:oneCellAnchor|twoCellAnchor)\b.*?</xdr:(?:oneCellAnchor|twoCellAnchor)>",
+    )
+    .unwrap();
+    let mut rid = None;
+    for capture in block_re.find_iter(&drawing) {
+        let block = capture.as_str();
+        if !block.contains("<xdr:pic") {
+            continue;
+        }
+        let found = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .unwrap_or_default();
+        if found.eq_ignore_ascii_case(name.trim()) {
+            rid = block.find("r:embed=\"").and_then(|pos| {
+                let tail = &block[pos + "r:embed=\"".len()..];
+                let end = tail.find('"')?;
+                Some(tail[..end].to_string())
+            });
+            break;
+        }
+    }
+    let rid = rid.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no picture named {name:?}"),
+        )
+    })?;
+    let target = relationship_target(&rels, &rid).ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("picture relationship {rid:?} has no target"),
+        )
+    })?;
+    let media = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target.clone()
+    } else {
+        format!(
+            "xl/{}",
+            target.trim_start_matches("./").trim_start_matches("../")
+        )
+    };
+    let media_extension = std::path::Path::new(&media)
+        .extension()
+        .and_then(|ext| ext.to_str())
+        .map(|ext| ext.to_ascii_lowercase())
+        .unwrap_or_default();
+    if extension != media_extension && !(extension == "jpg" && media_extension == "jpeg") {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("replacement must use the same format as {media} ({media_extension})"),
+        ));
+    }
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(path)?).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let temp = path.with_extension("image.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut replaced = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let data = if part == media {
+            replaced = true;
+            payload.clone()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &data)?;
+    }
+    if !replaced {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("media part {media} is missing"),
+        ));
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read the alternative text (`descr`) of one embedded picture.
 pub fn xlsx_image_alt_text(input: &Path, name: &str) -> std::io::Result<Option<String>> {
     let file = std::fs::File::open(input)?;
@@ -15170,6 +15311,49 @@ mod tests {
         assert!(drawing.contains("cy=\"2857500\""), "{drawing}");
         assert_eq!(xlsx_charts(&path, None).unwrap().len(), 1);
         assert!(xlsx_resize_chart(&path, "Chart 1", 0, 10).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn image_payload_can_be_replaced() {
+        let dir = temp_path("image replace");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("replace.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let png = dir.join("logo.png");
+        let first = [
+            0x89u8, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48,
+            0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00,
+            0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54, 0x78,
+            0xDA, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
+            0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+        ];
+        std::fs::write(&png, first).unwrap();
+        xlsx_add_image(&path, &png, "A1", 1, 1).unwrap();
+        let name = xlsx_images(&path, None).unwrap()[0]
+            .name
+            .clone()
+            .unwrap_or_default();
+        let mut second = first;
+        second[0x20] = 0xAB;
+        let next = dir.join("next.png");
+        std::fs::write(&next, second).unwrap();
+        xlsx_replace_image(&path, &name, &next).unwrap();
+        let images = xlsx_images(&path, None).unwrap();
+        assert_eq!(images.len(), 1);
+        assert_eq!(images[0].media, "xl/media/image1.png");
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let mut stored = Vec::new();
+        {
+            let mut entry = archive.by_name("xl/media/image1.png").unwrap();
+            std::io::Read::read_to_end(&mut entry, &mut stored).unwrap();
+        }
+        assert_eq!(stored, second);
         std::fs::remove_dir_all(dir).ok();
     }
 
