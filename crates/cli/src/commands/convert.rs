@@ -580,6 +580,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut table_name: Option<String> = None;
     let mut table_range: Option<String> = None;
     let mut unmerge_ranges: Vec<String> = Vec::new();
+    let mut copy_sheet: Option<(String, String)> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -809,6 +810,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--copy-sheet" => match p.value("--copy-sheet") {
+                Ok(v) => match v.split_once('=') {
+                    Some((source, new)) if !source.is_empty() && !new.is_empty() => {
+                        copy_sheet = Some((source.to_string(), new.to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --copy-sheet needs SOURCE=NEW");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5388,6 +5404,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let copy_value = if let Some((source, new)) = copy_sheet.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --copy-sheet needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --copy-sheet applies to single-file xlsx exports");
+                return 2;
+            }
+            Some((source.clone(), new.clone()))
+        } else {
+            None
+        };
+
         let unmerge_value = if unmerge_ranges.is_empty() {
             None
         } else {
@@ -5616,6 +5646,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((rows, columns)) = hidden_values.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_hidden_lines(&out, rows, columns)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some((source, new)) = copy_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_copy_sheet(&out, source, new) {
                         eprintln!("error: {error}");
                         return 1;
                     }

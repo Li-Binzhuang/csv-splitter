@@ -5421,6 +5421,35 @@ fn convert_writes_cell_border() {
 }
 
 #[test]
+fn convert_copies_sheet() {
+    let dir = TempDir::new("copysheet");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--copy-sheet",
+            "data=copy",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--sheets", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"data\",\"copy\""), "{stdout}");
+}
+
+#[test]
 fn convert_unmerges_cells() {
     let dir = TempDir::new("unmergecli");
     let csv = dir.join("data.csv");
