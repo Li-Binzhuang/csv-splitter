@@ -29,6 +29,7 @@
 - 对齐检测：`--align` 输出水平/垂直对齐与换行；
 - 单元格对齐：`xlsx_cell_alignment` 读、`xlsx_set_cell_alignment` 写对齐与自动换行；
 - 单元格样式：`xlsx_cell_styles` 读、`xlsx_set_cell_styles` 写字体/填充/边框；
+- 工作表重命名：`xlsx_rename_sheet` 改名并改写公式引用；
 - 工作表顺序：`xlsx_move_sheet` 调整 tab 次序；
 - 主题：`xlsx_theme` 读、`xlsx_set_theme` 写 clrScheme 配色与字体方案；
 - 行/列隐藏：`xlsx_set_hidden_lines`/`--hide-row`/`--hide-column` 隐藏指定行与整列；

@@ -5520,6 +5520,105 @@ fn style_xfs(xml: &str) -> Vec<(usize, usize, usize)> {
     out
 }
 
+/// Rename one worksheet and rewrite formula references that target it.
+pub fn xlsx_rename_sheet(path: &Path, old_name: &str, new_name: &str) -> std::io::Result<()> {
+    let new_name = new_name.trim();
+    if new_name.is_empty() || new_name.chars().count() > 31 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet name must be 1-31 characters",
+        ));
+    }
+    if new_name
+        .chars()
+        .any(|ch| matches!(ch, '[' | ']' | ':' | '*' | '?' | '/' | '\\'))
+    {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet name must not contain [ ] : * ? / \\",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let names = xlsx_sheet_names(path)?;
+    let Some(old_name) = names
+        .iter()
+        .find(|name| name.eq_ignore_ascii_case(old_name))
+        .cloned()
+    else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no sheet with that name",
+        ));
+    };
+    if names
+        .iter()
+        .any(|name| name.eq_ignore_ascii_case(new_name) && !name.eq_ignore_ascii_case(&old_name))
+    {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "another sheet already uses that name",
+        ));
+    }
+    let marker = format!("name=\"{}\"", xml_attribute(&old_name));
+    let mut new_workbook =
+        workbook.replacen(&marker, &format!("name=\"{}\"", xml_attribute(new_name)), 1);
+    if new_workbook == workbook {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook sheet tag could not be renamed",
+        ));
+    }
+    for candidate in [
+        format!("'{}'!", old_name.replace('\'', "''")),
+        format!("{}!", old_name),
+    ] {
+        let replacement = format!("'{}'!", new_name.replace('\'', "''"));
+        new_workbook = new_workbook.replace(&candidate, &replacement);
+    }
+    let temp = path.with_extension("rename.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let output = if name == "xl/workbook.xml" {
+            new_workbook.as_bytes().to_vec()
+        } else if name.starts_with("xl/worksheets/") {
+            let mut xml = String::from_utf8_lossy(&buffer).to_string();
+            for candidate in [
+                format!("'{}'!", old_name.replace('\'', "''")),
+                format!("{}!", old_name),
+            ] {
+                xml = xml.replace(&candidate, &format!("'{}'!", new_name.replace('\'', "''")));
+            }
+            xml.into_bytes()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &output)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Move one worksheet to a 1-based position in the workbook tab order.
 pub fn xlsx_move_sheet(path: &Path, sheet: &str, position: usize) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -10309,6 +10408,47 @@ mod tests {
         assert!(styles[0].border);
         assert_eq!(styles[1].font.as_deref(), Some("Calibri"));
         assert!(!styles[1].bold);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheets_can_be_renamed() {
+        let dir = temp_path("sheet rename");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("rename.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/><sheet name="two" sheetId="2" r:id="rId2"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/></worksheet>"#,
+            ),
+            (
+                "xl/worksheets/sheet2.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1"><f>two!$A$1</f></c></row></sheetData></worksheet>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        xlsx_rename_sheet(&path, "two", "beta").unwrap();
+        assert_eq!(xlsx_sheet_names(&path).unwrap(), vec!["one", "beta"]);
+        let file = std::fs::File::open(&path).unwrap();
+        let mut archive = zip::ZipArchive::new(file).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet2.xml").unwrap();
+        assert!(sheet.contains("'beta'!$A$1"), "{sheet}");
+        assert!(xlsx_rename_sheet(&path, "beta", "one").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
