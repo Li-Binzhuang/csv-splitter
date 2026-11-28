@@ -907,12 +907,14 @@
   测试 `convert_renames_defined_name`。
 - [x] 项731 图片尺寸调整 API（新能力）：`xlsx_resize_image` 像素→EMU 改 ext；
   测试 `images_can_be_resized`（含 0 尺寸错误）。
-- [ ] 项732 图片尺寸调整 CLI（新能力）：导出后调整嵌入图片尺寸；
-  验收：CLI + 单测 + gate。
+- [x] 项732 图片尺寸调整 CLI（新能力）：`--resize-image "Picture 1=100x50"`；
+  测试 `convert_resizes_image`。
 - [ ] 项733 图表尺寸调整 API（新能力）：改图表锚点尺寸；
   验收：单测 + round-trip + gate。
 - [ ] 项734 图表尺寸调整 CLI（新能力）：导出后调整图表尺寸；
   验收：CLI + 单测 + gate。
+- [ ] 项735 分页符 API（新能力）：读写 rowBreaks 分页位置；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1318,6 +1320,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 744（项732 图片尺寸调整 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `d0e9fa3c…6634bab3`；
+轮首 push 成功，本轮不再 push。
 
 Round 743（项731 图片尺寸调整 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `ca5a099e…9f012359`；

@@ -5834,6 +5834,53 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_resizes_image() {
+    let dir = TempDir::new("resizeimage");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let png = dir.join("logo.png");
+    std::fs::write(
+        &png,
+        [
+            0x89u8, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48,
+            0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00,
+            0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54, 0x78,
+            0xDA, 0x63, 0x00, 0x01, 0x00, 0x00, 0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
+            0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+        ],
+    )
+    .unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--image",
+            &format!("{}=A1", png.to_str().unwrap()),
+            "--resize-image",
+            "Picture 1=100x50",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let file = std::fs::File::open(&book).unwrap();
+    let mut archive = zip::ZipArchive::new(file).unwrap();
+    let mut drawing = String::new();
+    use std::io::Read as _;
+    archive
+        .by_name("xl/drawings/drawing1.xml")
+        .unwrap()
+        .read_to_string(&mut drawing)
+        .unwrap();
+    assert!(drawing.contains("cx=\"952500\""), "{drawing}");
+    assert!(drawing.contains("cy=\"476250\""), "{drawing}");
+}
+
+#[test]
 fn convert_renames_defined_name() {
     let dir = TempDir::new("renamename");
     let csv = dir.join("data.csv");
