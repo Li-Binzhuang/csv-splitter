@@ -5834,6 +5834,43 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_removes_chart() {
+    let dir = TempDir::new("removechart");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "month,sales\nJan,10\nFeb,20\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--chart-kind",
+            "line",
+            "--chart-title",
+            "Monthly",
+            "--chart-categories",
+            "data!$A$2:$A$3",
+            "--chart-series",
+            "data!$B$2:$B$3",
+            "--remove-chart",
+            "Chart 1",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--charts", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"charts\":[]"), "{stdout}");
+}
+
+#[test]
 fn convert_removes_image() {
     let dir = TempDir::new("removeimage");
     let csv = dir.join("data.csv");

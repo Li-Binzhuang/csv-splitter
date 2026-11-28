@@ -596,6 +596,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_freeze = false;
     let mut clear_filter = false;
     let mut remove_image: Option<String> = None;
+    let mut remove_chart: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -825,6 +826,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--remove-chart" => match p.value("--remove-chart") {
+                Ok(v) if !v.trim().is_empty() => remove_chart = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --remove-chart needs a chart name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5765,6 +5777,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let remove_chart_value = if let Some(name) = remove_chart.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --remove-chart needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --remove-chart applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(name.clone())
+        } else {
+            None
+        };
+
         let remove_image_value = if let Some(name) = remove_image.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --remove-image needs an xlsx output");
@@ -6315,6 +6341,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(spec) = chart_spec.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_add_chart(&out, spec) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(name) = remove_chart_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_remove_chart(&out, name) {
                         eprintln!("error: {error}");
                         return 1;
                     }

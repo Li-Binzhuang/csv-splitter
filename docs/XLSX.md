@@ -132,6 +132,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --clear-freeze \
   --clear-filter \
   --remove-image "Picture 1" \
+  --remove-chart "Chart 1" \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -205,6 +206,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--remove-chart` 在单文件 xlsx 导出后按图表名移除嵌入图表；
 - `--remove-image` 在单文件 xlsx 导出后按图片名移除嵌入图片；
 - `--clear-filter` 在单文件 xlsx 导出后取消自动筛选；
 - `--clear-freeze` 在单文件 xlsx 导出后取消表头冻结；
