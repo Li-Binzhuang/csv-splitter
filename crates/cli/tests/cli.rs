@@ -5190,6 +5190,38 @@ fn convert_reports_row_heights() {
 }
 
 #[test]
+fn convert_writes_row_outlines() {
+    let dir = TempDir::new("outlinewrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id\n1\n2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--outline-row",
+            "2:1:hidden",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--outline", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(
+        stdout.contains("\"index\":\"2\",\"level\":1,\"hidden\":true"),
+        "{stdout}"
+    );
+}
+
+#[test]
 fn convert_reports_outline_groups() {
     let dir = TempDir::new("outlineinspect");
     let book = dir.join("book.xlsx");

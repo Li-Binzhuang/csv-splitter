@@ -569,6 +569,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut margin_footer: Option<f64> = None;
     let mut header_text: Option<String> = None;
     let mut footer_text: Option<String> = None;
+    let mut outline_rows: Vec<String> = Vec::new();
     let mut title: Option<String> = None;
     let mut author: Option<String> = None;
     let mut merges: Vec<String> = Vec::new();
@@ -708,6 +709,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--print-layout" => print_layout = true,
             "--header-footer" => header_footer = true,
             "--outline" => outline = true,
+            "--outline-row" => match p.value("--outline-row") {
+                Ok(v) => outline_rows.push(v),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--header" => match p.value("--header") {
                 Ok(v) if v.chars().count() <= 255 => header_text = Some(v),
                 Ok(_) => {
@@ -3389,6 +3397,43 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let outline_groups_value = if outline_rows.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: --outline-row needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --outline-row applies to single-file xlsx exports");
+                return 2;
+            }
+            let mut groups = Vec::new();
+            for spec in &outline_rows {
+                let parts: Vec<&str> = spec.split(':').collect();
+                if parts.len() < 2 || parts.len() > 4 {
+                    eprintln!("error: --outline-row wants ROW:LEVEL[:hidden[:collapsed]]");
+                    return 2;
+                }
+                let level = match parts[1].parse::<u8>() {
+                    Ok(level) if (1..=7).contains(&level) => level,
+                    _ => {
+                        eprintln!("error: --outline-row level must be 1-7");
+                        return 2;
+                    }
+                };
+                let hidden = parts.get(2).map(|v| *v == "hidden").unwrap_or(false);
+                let collapsed = parts.get(3).map(|v| *v == "collapsed").unwrap_or(false);
+                groups.push(csvx_core::xlsx::OutlineGroup {
+                    index: parts[0].to_string(),
+                    level,
+                    hidden,
+                    collapsed,
+                });
+            }
+            Some(groups)
+        };
+
         let result = if xlsx_options {
             csvx_core::xlsx::csv_to_xlsx_with_all(
                 &input,
@@ -3452,6 +3497,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(info) = header_footer_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_header_footer(&out, info) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(groups) = outline_groups_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_row_outlines(&out, groups) {
                         eprintln!("error: {error}");
                         return 1;
                     }
