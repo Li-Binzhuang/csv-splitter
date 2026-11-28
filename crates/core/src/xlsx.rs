@@ -7119,6 +7119,150 @@ pub fn xlsx_add_table(
     Ok(())
 }
 
+/// Resize one embedded chart, in pixels (1 px = 9525 EMU).
+pub fn xlsx_resize_chart(
+    path: &Path,
+    name: &str,
+    width_px: u32,
+    height_px: u32,
+) -> std::io::Result<()> {
+    if !(1..=10_000).contains(&width_px) || !(1..=10_000).contains(&height_px) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "chart size must be 1-10000 pixels",
+        ));
+    }
+    let width = width_px * 9525;
+    let height = height_px * 9525;
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(r"(?s)<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>").unwrap();
+    let ext_re = Regex::new(r#"<a:ext\b[^>]*/>"#).unwrap();
+    let col_re = Regex::new(r"<xdr:col>\d+</xdr:col>").unwrap();
+    let row_re = Regex::new(r"<xdr:row>\d+</xdr:row>").unwrap();
+    let mut resized = false;
+    let mut output = String::with_capacity(drawing.len());
+    let mut last = 0;
+    for capture in anchor_re.find_iter(&drawing) {
+        output.push_str(&drawing[last..capture.start()]);
+        let block = capture.as_str();
+        let matches = block.contains("<c:chart")
+            && block
+                .find("<xdr:cNvPr ")
+                .and_then(|pos| {
+                    let tail = &block[pos..];
+                    let end = tail.find('>')?;
+                    tag_attribute(&tail[..=end], "name")
+                })
+                .is_some_and(|value| value.eq_ignore_ascii_case(name.trim()));
+        if matches {
+            let from_start = block.find("<xdr:from>").unwrap_or(0);
+            let from_end = block
+                .find("</xdr:from>")
+                .map(|pos| pos + "</xdr:from>".len())
+                .unwrap_or(block.len());
+            let to_start = block.find("<xdr:to>").unwrap_or(block.len());
+            let to_end = block
+                .find("</xdr:to>")
+                .map(|pos| pos + "</xdr:to>".len())
+                .unwrap_or(block.len());
+            let from_block = &block[from_start..from_end];
+            let old_col = col_re
+                .find(from_block)
+                .and_then(|m| {
+                    m.as_str()
+                        .replace("<xdr:col>", "")
+                        .replace("</xdr:col>", "")
+                        .parse::<u32>()
+                        .ok()
+                })
+                .unwrap_or(0);
+            let old_row = row_re
+                .find(from_block)
+                .and_then(|m| {
+                    m.as_str()
+                        .replace("<xdr:row>", "")
+                        .replace("</xdr:row>", "")
+                        .parse::<u32>()
+                        .ok()
+                })
+                .unwrap_or(0);
+            let to_col = old_col + width_px.div_ceil(64);
+            let to_row = old_row + height_px.div_ceil(20);
+            let new_to = format!(
+                "<xdr:to><xdr:col>{to_col}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>{to_row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>",
+            );
+            let mut swapped = String::with_capacity(block.len());
+            swapped.push_str(&block[..to_start]);
+            swapped.push_str(&new_to);
+            swapped.push_str(&block[to_end..]);
+            if let Some(found) = ext_re.find(&swapped) {
+                let tag = found.as_str();
+                let opening = tag.trim_end_matches("/>").trim_end();
+                let with_width = replace_attribute(opening, "cx", &width.to_string());
+                let updated = format!(
+                    "{}/>",
+                    replace_attribute(&with_width, "cy", &height.to_string())
+                );
+                let start = found.start();
+                let end = found.end();
+                swapped.replace_range(start..end, &updated);
+                output.push_str(&swapped);
+                resized = true;
+                last = capture.end();
+                continue;
+            }
+        }
+        output.push_str(block);
+        last = capture.end();
+    }
+    output.push_str(&drawing[last..]);
+    if !resized {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no chart named {name:?} with an extent"),
+        ));
+    }
+    drawing = output;
+    let temp = path.with_extension("chartresize.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/drawings/drawing1.xml" {
+            drawing.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Resize one embedded picture, in pixels (1 px = 9525 EMU).
 pub fn xlsx_resize_image(
     path: &Path,
@@ -14025,6 +14169,38 @@ mod tests {
             .any(|color| color.slot == "accent1" && color.rgb == "4472C4"));
         assert_eq!(theme.major_font.as_deref(), Some("Calibri Light"));
         assert_eq!(theme.minor_font.as_deref(), Some("Calibri"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn charts_can_be_resized() {
+        let dir = temp_path("chart resize");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("chart-resize.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["k".into(), "v".into()],
+            rows: vec![vec!["a".into(), "1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_chart(
+            &path,
+            &ChartSpec {
+                title: "T".to_string(),
+                kind: "bar".to_string(),
+                categories: "one!$A$2:$A$5".to_string(),
+                series: vec!["one!$B$2:$B$5".to_string()],
+            },
+        )
+        .unwrap();
+        xlsx_resize_chart(&path, "Chart 1", 400, 300).unwrap();
+        let file = std::fs::File::open(&path).unwrap();
+        let mut archive = zip::ZipArchive::new(file).unwrap();
+        let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").unwrap();
+        assert!(drawing.contains("cx=\"3810000\""), "{drawing}");
+        assert!(drawing.contains("cy=\"2857500\""), "{drawing}");
+        assert_eq!(xlsx_charts(&path, None).unwrap().len(), 1);
+        assert!(xlsx_resize_chart(&path, "Chart 1", 0, 10).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
