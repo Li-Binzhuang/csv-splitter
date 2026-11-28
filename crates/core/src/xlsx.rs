@@ -7893,6 +7893,107 @@ pub fn xlsx_pivot_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<V
     Ok(pivots)
 }
 
+/// Read the worksheet zoom percentage (100 when unset).
+pub fn xlsx_sheet_zoom(input: &Path) -> std::io::Result<u32> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    Ok(sheet_xml
+        .find("<sheetView ")
+        .and_then(|pos| {
+            let tail = &sheet_xml[pos..];
+            let end = tail.find('>')?;
+            tag_attribute(&tail[..=end], "zoomScale")
+        })
+        .and_then(|value| value.parse::<u32>().ok())
+        .unwrap_or(100))
+}
+
+/// Set the worksheet zoom percentage (Excel accepts 10-400).
+pub fn xlsx_set_sheet_zoom(path: &Path, percent: u32) -> std::io::Result<()> {
+    if !(10..=400).contains(&percent) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "zoom scale must be 10-400",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    if let Some(start) = sheet_xml.find("<sheetView ") {
+        let tail = &sheet_xml[start..];
+        let end = tail
+            .find('>')
+            .ok_or_else(|| invalid("malformed sheetView tag"))?;
+        let tag = &tail[..end];
+        let replacement = if tag.contains("zoomScale=\"") {
+            replace_attribute(tag, "zoomScale", &percent.to_string())
+        } else {
+            tag.replacen(
+                "<sheetView",
+                &format!("<sheetView zoomScale=\"{percent}\""),
+                1,
+            )
+        };
+        sheet_xml.replace_range(start..start + end + 1, &replacement);
+    } else if sheet_xml.contains("<sheetView>") {
+        sheet_xml = sheet_xml.replacen(
+            "<sheetView>",
+            &format!("<sheetView zoomScale=\"{percent}\">"),
+            1,
+        );
+    } else if sheet_xml.contains("<sheetViews>") {
+        sheet_xml = sheet_xml.replacen(
+            "<sheetViews>",
+            &format!("<sheetViews><sheetView zoomScale=\"{percent}\"/>"),
+            1,
+        );
+        sheet_xml = sheet_xml.replacen("<sheetViews><sheetViews>", "<sheetViews>", 1);
+    } else {
+        sheet_xml = sheet_xml.replacen(
+            "</worksheet>",
+            &format!("<sheetViews><sheetView zoomScale=\"{percent}\"/></sheetViews></worksheet>"),
+            1,
+        );
+    }
+    let temp = path.with_extension("zoom.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove the worksheet auto-filter block.
 pub fn xlsx_clear_auto_filter(path: &Path) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -13420,6 +13521,26 @@ mod tests {
         assert!(
             xlsx_add_pivot_table(&path, "PivotTable2", "A5:B10", "A1:B3", "Name", "Value").is_err()
         );
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_zoom_can_be_set() {
+        let dir = temp_path("zoom");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("zoom.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert_eq!(xlsx_sheet_zoom(&path).unwrap(), 100);
+        xlsx_set_sheet_zoom(&path, 150).unwrap();
+        assert_eq!(xlsx_sheet_zoom(&path).unwrap(), 150);
+        xlsx_set_sheet_zoom(&path, 10).unwrap();
+        assert_eq!(xlsx_sheet_zoom(&path).unwrap(), 10);
+        assert!(xlsx_set_sheet_zoom(&path, 999).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
