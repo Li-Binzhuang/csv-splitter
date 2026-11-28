@@ -5834,6 +5834,61 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_clears_frozen_panes() {
+    let dir = TempDir::new("clearfreeze");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let frozen = dir.join("frozen.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            frozen.to_str().unwrap(),
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let view = csvx_core::xlsx::xlsx_sheet_view(&frozen, None).unwrap();
+    assert_eq!((view.frozen_rows, view.frozen_columns), (1, 0));
+
+    let cleared = dir.join("cleared.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            cleared.to_str().unwrap(),
+            "--clear-freeze",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let view = csvx_core::xlsx::xlsx_sheet_view(&cleared, None).unwrap();
+    assert_eq!((view.frozen_rows, view.frozen_columns), (0, 0));
+
+    let nofreeze = dir.join("nofreeze.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            nofreeze.to_str().unwrap(),
+            "--no-freeze",
+            "--clear-freeze",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(status.code(), Some(1));
+}
+
+#[test]
 fn convert_shows_all_sheets() {
     let dir = TempDir::new("showall");
     let csv = dir.join("data.csv");

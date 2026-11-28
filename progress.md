@@ -843,12 +843,14 @@
   测试 `convert_shows_all_sheets`。
 - [x] 项699 冻结窗格清除 API（新能力）：`xlsx_clear_freeze_panes` 移除 pane/selection；
   测试 `frozen_panes_can_be_cleared`。
-- [ ] 项700 冻结窗格清除 CLI（新能力）：导出后取消冻结；
-  验收：CLI + 单测 + gate。
+- [x] 项700 冻结窗格清除 CLI（新能力）：`--clear-freeze`；
+  测试 `convert_clears_frozen_panes`（含 --no-freeze 后报错路径）。
 - [ ] 项701 自动筛选清除 API（新能力）：移除 autoFilter；
   验收：单测 + round-trip + gate。
 - [ ] 项702 自动筛选清除 CLI（新能力）：导出后取消筛选；
   验收：CLI + 单测 + gate。
+- [ ] 项703 图片删除 API（新能力）：移除 drawing 中的指定图片；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1254,6 +1256,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 712（项700 冻结窗格清除 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `6f692e47…c6d8bbd6`；
+轮首 push 成功，本轮不再 push。
 
 Round 711（项699 冻结窗格清除 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `5a796b9f…582c32acc`；

@@ -129,6 +129,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --caches \
   --active-sheet tmp \
   --show-all-sheets \
+  --clear-freeze \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -202,6 +203,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--clear-freeze` 在单文件 xlsx 导出后取消表头冻结；
 - `--show-all-sheets` 在单文件 xlsx 导出后恢复所有隐藏工作表；
 - `--active-sheet` 在单文件 xlsx 导出后设置活动工作表；
 - `--caches` 读取 pivot 缓存 cacheId/源区域/字段/记录数；
