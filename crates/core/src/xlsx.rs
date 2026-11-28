@@ -7914,6 +7914,54 @@ pub fn xlsx_sheet_gridlines(input: &Path) -> std::io::Result<bool> {
         .unwrap_or(true))
 }
 
+/// Remove the sheetProtection block from the first worksheet.
+pub fn xlsx_clear_sheet_protection(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let empty_re = Regex::new(r#"<sheetProtection\b[^>]*/>"#).unwrap();
+    let block_re = Regex::new(r"(?s)<sheetProtection\b[^>]*>.*?</sheetProtection>").unwrap();
+    if !sheet_xml.contains("<sheetProtection") {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 is not protected",
+        ));
+    }
+    sheet_xml = block_re.replace_all(&sheet_xml, "").to_string();
+    sheet_xml = empty_re.replace_all(&sheet_xml, "").to_string();
+    let temp = path.with_extension("unprotect.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove one worksheet data-validation entry by its sqref range.
 pub fn xlsx_remove_data_validation(path: &Path, range: &str) -> std::io::Result<()> {
     let target = range.trim().replace('$', "");
@@ -13911,6 +13959,26 @@ mod tests {
         assert!(
             xlsx_add_pivot_table(&path, "PivotTable2", "A5:B10", "A1:B3", "Name", "Value").is_err()
         );
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_protection_can_be_cleared() {
+        let dir = temp_path("unprotect");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("protected.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_protection(&path, &sheets).unwrap();
+        let map = xlsx_protection_map(&path).unwrap();
+        assert!(map[0].protection.protected);
+        xlsx_clear_sheet_protection(&path).unwrap();
+        let map = xlsx_protection_map(&path).unwrap();
+        assert!(!map[0].protection.protected);
+        assert!(xlsx_clear_sheet_protection(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

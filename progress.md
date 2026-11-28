@@ -889,12 +889,14 @@
   测试 `data_validations_can_be_removed`。
 - [x] 项722 数据验证删除 CLI（新能力）：`--clear-validation "A2:A3"`；
   测试 `convert_clears_validation`。
-- [ ] 项723 工作表保护移除 API（新能力）：移除 sheetProtection；
-  验收：单测 + round-trip + gate。
+- [x] 项723 工作表保护移除 API（新能力）：`xlsx_clear_sheet_protection` 移除整块；
+  测试 `sheet_protection_can_be_cleared`。
 - [ ] 项724 工作表保护移除 CLI（新能力）：导出后解除保护；
   验收：CLI + 单测 + gate。
 - [ ] 项725 批注删除 API（新能力）：按单元格移除 comment；
   验收：单测 + round-trip + gate。
+- [ ] 项726 批注删除 CLI（新能力）：导出后按单元格移除批注；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1300,6 +1302,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 735（项723 工作表保护移除 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `d50939b9…735a08ed`；
+轮首 push 成功，本轮不再 push。
 
 Round 734（项722 数据验证删除 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `8d3502b1…c3c8cd78`；
