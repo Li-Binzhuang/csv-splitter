@@ -7914,6 +7914,55 @@ pub fn xlsx_sheet_gridlines(input: &Path) -> std::io::Result<bool> {
         .unwrap_or(true))
 }
 
+/// Remove the header/footer block from the first worksheet.
+pub fn xlsx_clear_header_footer(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re = Regex::new(r"(?s)<headerFooter\b[^>]*>.*?</headerFooter>").unwrap();
+    let empty_re = Regex::new(r#"<headerFooter\b[^>]*/>"#).unwrap();
+    let before = sheet_xml.clone();
+    sheet_xml = block_re.replace_all(&sheet_xml, "").to_string();
+    sheet_xml = empty_re.replace_all(&sheet_xml, "").to_string();
+    if sheet_xml == before {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 has no header/footer",
+        ));
+    }
+    let temp = path.with_extension("hffclear.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Show or hide worksheet grid lines.
 pub fn xlsx_set_sheet_gridlines(path: &Path, show: bool) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -13617,6 +13666,38 @@ mod tests {
         assert!(
             xlsx_add_pivot_table(&path, "PivotTable2", "A5:B10", "A1:B3", "Name", "Value").is_err()
         );
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn header_footer_can_be_cleared() {
+        let dir = temp_path("hf clear");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("hf.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_header_footer(
+            &path,
+            &HeaderFooterInfo {
+                odd_header: Some("&Cpage".to_string()),
+                odd_footer: Some("&Cfooter".to_string()),
+                even_header: None,
+                even_footer: None,
+                first_header: None,
+                first_footer: None,
+            },
+        )
+        .unwrap();
+        let info = xlsx_header_footer(&path, None).unwrap();
+        assert_eq!(info.odd_header.as_deref(), Some("&Cpage"));
+        xlsx_clear_header_footer(&path).unwrap();
+        let info = xlsx_header_footer(&path, None).unwrap();
+        assert!(info.odd_header.is_none() && info.odd_footer.is_none());
+        assert!(xlsx_clear_header_footer(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

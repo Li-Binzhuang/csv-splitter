@@ -873,12 +873,14 @@
   测试 `sheet_gridlines_can_be_hidden`。
 - [x] 项714 网格线显示 CLI（新能力）：`--hide-gridlines`；
   测试 `convert_hides_gridlines`。
-- [ ] 项715 页眉页脚清除 API（新能力）：移除 headerFooter；
-  验收：单测 + round-trip + gate。
+- [x] 项715 页眉页脚清除 API（新能力）：`xlsx_clear_header_footer` 移除整块；
+  测试 `header_footer_can_be_cleared`。
 - [ ] 项716 页眉页脚清除 CLI（新能力）：导出后清除页眉页脚；
   验收：CLI + 单测 + gate。
 - [ ] 项717 打印区域清除 API（新能力）：移除 printArea 定义名；
   验收：单测 + round-trip + gate。
+- [ ] 项718 打印区域清除 CLI（新能力）：导出后清除打印区域；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1284,6 +1286,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 727（项715 页眉页脚清除 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `3f3e72e8…d3315a769`；
+轮首 push 成功，本轮不再 push。
 
 Round 726（项714 网格线显示 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `1857fce0…29773b2c`；
