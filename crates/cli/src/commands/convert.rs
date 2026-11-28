@@ -616,6 +616,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut print_titles: Option<String> = None;
     let mut col_breaks: Vec<u32> = Vec::new();
     let mut right_to_left = false;
+    let mut clear_properties = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -849,6 +850,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--clear-properties" => {
+                clear_properties = true;
+            }
             "--right-to-left" => {
                 right_to_left = true;
             }
@@ -6101,6 +6105,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if clear_properties && target != "xlsx" {
+            eprintln!("error: --clear-properties needs an xlsx output");
+            return 2;
+        }
+        if clear_properties && input.is_dir() {
+            eprintln!("error: --clear-properties applies to single-file xlsx exports");
+            return 2;
+        }
+
         if right_to_left && target != "xlsx" {
             eprintln!("error: --right-to-left needs an xlsx output");
             return 2;
@@ -7003,6 +7016,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         })
                         .collect();
                     if let Err(error) = csvx_core::xlsx::xlsx_set_comments(&out, &comments) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if clear_properties {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_core_properties(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }

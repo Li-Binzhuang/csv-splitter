@@ -5834,6 +5834,56 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_clears_properties() {
+    let dir = TempDir::new("clearprops");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--title",
+            "T",
+            "--author",
+            "A",
+            "--clear-properties",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let props = csvx_core::xlsx::xlsx_core_properties(&book).unwrap();
+    assert!(props.title.is_none() && props.creator.is_none());
+
+    let kept = dir.join("kept.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            kept.to_str().unwrap(),
+            "--title",
+            "T",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert_eq!(
+        csvx_core::xlsx::xlsx_core_properties(&kept)
+            .unwrap()
+            .title
+            .as_deref(),
+        Some("T")
+    );
+}
+
+#[test]
 fn convert_sets_right_to_left() {
     let dir = TempDir::new("rtl");
     let csv = dir.join("data.csv");
