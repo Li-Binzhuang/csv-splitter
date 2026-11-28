@@ -20,6 +20,7 @@
 - 公式：`xlsx_formulas` 读回公式文本与缓存值（不重算）；`--formulas` 检测模式；
 - 批注检测：`--comments` 输出 cell/author/text；
 - 批注导出：`--comment`/`--comment-author` 写单条或多条；
+- 区域：`xlsx_sheet_dimension` 读已用区域（dimension 缺失时推导）；
 - 名称写入：`xlsx_set_defined_name` 写/替换（支持局部表）；
 - 名称：`xlsx_defined_names`/`--names` 读工作簿定义名称；
 - 超链接导出：`--link` 写单元格 URL；

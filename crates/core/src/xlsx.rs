@@ -4459,6 +4459,135 @@ pub fn xlsx_set_defined_name(
     Ok(())
 }
 
+/// Used range of one worksheet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SheetDimension {
+    pub sheet: String,
+    /// Used range such as `A1:C9`, or `A1` for a single cell.
+    pub range: String,
+    pub rows: u32,
+    pub cols: u32,
+}
+
+/// Read the used range of one worksheet, deriving it when `dimension` is absent.
+pub fn xlsx_sheet_dimension(input: &Path, sheet: Option<&str>) -> std::io::Result<SheetDimension> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &normalized)?;
+    if let Some(tag) = sheet_xml.find("<dimension ").map(|start| {
+        let tail = &sheet_xml[start..];
+        let open = tail.find('>').unwrap_or(tail.len() - 1);
+        &tail[..=open]
+    }) {
+        if let Some(reference) = tag_attribute(tag, "ref") {
+            let (rows, cols) = dimension_extent(&reference);
+            return Ok(SheetDimension {
+                sheet: selected.name.clone(),
+                range: reference,
+                rows,
+                cols,
+            });
+        }
+    }
+    let mut max_row = 0u32;
+    let mut max_col = 0u32;
+    let row_tag_re = Regex::new(r"<row\b[^>]*>").unwrap();
+    let cell_re = Regex::new(r#"<c\b[^>]*r=\"([A-Z]+)([0-9]+)\""#).unwrap();
+    for capture in row_tag_re.find_iter(&sheet_xml) {
+        if let Some(row) = tag_attribute(capture.as_str(), "r").and_then(|v| v.parse().ok()) {
+            max_row = max_row.max(row);
+        }
+    }
+    for capture in cell_re.captures_iter(&sheet_xml) {
+        let letters = capture.get(1).map(|m| m.as_str()).unwrap_or_default();
+        let row = capture
+            .get(2)
+            .and_then(|m| m.as_str().parse::<u32>().ok())
+            .unwrap_or(0);
+        max_row = max_row.max(row);
+        max_col = max_col.max(column_letters_to_number(letters));
+    }
+    if max_row == 0 || max_col == 0 {
+        return Ok(SheetDimension {
+            sheet: selected.name.clone(),
+            range: "A1".to_string(),
+            rows: 0,
+            cols: 0,
+        });
+    }
+    let range = format!("A1:{}{max_row}", column_number_to_letters(max_col));
+    Ok(SheetDimension {
+        sheet: selected.name.clone(),
+        range,
+        rows: max_row,
+        cols: max_col,
+    })
+}
+
+fn dimension_extent(reference: &str) -> (u32, u32) {
+    let mut parts = reference.split(':');
+    let start = parts.next().unwrap_or(reference);
+    let end = parts.next().unwrap_or(start);
+    let parse = |cell: &str| -> (u32, u32) {
+        let letters: String = cell
+            .chars()
+            .take_while(|ch| ch.is_ascii_alphabetic())
+            .collect();
+        let row = cell[letters.len()..].parse::<u32>().unwrap_or(0);
+        (row, column_letters_to_number(&letters))
+    };
+    let (start_row, start_col) = parse(start);
+    let (end_row, end_col) = parse(end);
+    let rows = end_row.saturating_sub(start_row) + 1;
+    let cols = end_col.saturating_sub(start_col) + 1;
+    (rows, cols)
+}
+
+fn column_letters_to_number(letters: &str) -> u32 {
+    let mut value = 0u32;
+    for ch in letters.chars() {
+        value = value * 26 + (ch as u32 - 'A' as u32 + 1);
+    }
+    value
+}
+
+fn column_number_to_letters(mut column: u32) -> String {
+    let mut out = String::new();
+    while column > 0 {
+        let remainder = ((column - 1) % 26) as u8;
+        out.insert(0, (b'A' + remainder) as char);
+        column = (column - 1) / 26;
+    }
+    out
+}
+
 /// One workbook-level defined name read from `workbook.xml`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DefinedName {
@@ -8507,6 +8636,74 @@ mod tests {
         let data: Vec<_> = names.iter().filter(|entry| entry.name == "Data").collect();
         assert_eq!(data.len(), 1);
         assert_eq!(data[0].value, "one!$C$1:$D$4");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_dimension_is_read_back() {
+        let dir = temp_path("dimension");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("dim.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:C9"/><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData></worksheet>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let dim = xlsx_sheet_dimension(&path, None).unwrap();
+        assert_eq!(dim.range, "A1:C9");
+        assert_eq!(dim.rows, 9);
+        assert_eq!(dim.cols, 3);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_dimension_is_derived_without_tag() {
+        let dir = temp_path("dimension derived");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("dim2.xlsx");
+        let file = std::fs::File::create(&path).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="3"><c r="B3"><v>2</v></c></row></sheetData></worksheet>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+        let dim = xlsx_sheet_dimension(&path, None).unwrap();
+        assert_eq!(dim.range, "A1:B3");
+        assert_eq!(dim.rows, 3);
+        assert_eq!(dim.cols, 2);
         std::fs::remove_dir_all(dir).ok();
     }
 
