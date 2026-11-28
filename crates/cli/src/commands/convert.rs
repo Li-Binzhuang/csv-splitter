@@ -570,6 +570,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut align_cells: Option<String> = None;
     let mut align_specs: Vec<csvx_core::xlsx::CellAlignmentSpec> = Vec::new();
     let mut sheets = false;
+    let mut font_colors: Vec<(String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -799,6 +800,25 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--font-color" => match p.value("--font-color") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cell, rgb))
+                        if !cell.is_empty()
+                            && (rgb.len() == 6 || rgb.len() == 8)
+                            && rgb.chars().all(|ch| ch.is_ascii_hexdigit()) =>
+                    {
+                        font_colors.push((cell.to_ascii_uppercase(), rgb.to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --font-color needs CELL=RRGGBB");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -1538,26 +1558,32 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     print!(",");
                 }
                 print!(
-                    "{{\"cell\":{},\"font\":{},\"bold\":{},\"italic\":{},\"fill\":{},\"border\":{}}}",
+                    "{{\"cell\":{},\"font\":{},\"bold\":{},\"italic\":{},\"color\":{},\"fill\":{},\"border\":{},\"border_style\":{},\"border_color\":{}}}",
                     json_string(&style.cell),
                     json_optional(&style.font),
                     style.bold,
                     style.italic,
+                    json_optional(&style.color),
                     json_optional(&style.fill),
-                    style.border
+                    style.border,
+                    json_optional(&style.border_style),
+                    json_optional(&style.border_color)
                 );
             }
             println!("]}}");
         } else {
             for style in &styles {
                 println!(
-                    "{} font={} bold={} italic={} fill={} border={}",
+                    "{} font={} bold={} italic={} color={} fill={} border={} border_style={} border_color={}",
                     style.cell,
                     style.font.as_deref().unwrap_or(""),
                     style.bold,
                     style.italic,
+                    style.color.as_deref().unwrap_or(""),
                     style.fill.as_deref().unwrap_or(""),
-                    style.border
+                    style.border,
+                    style.border_style.as_deref().unwrap_or(""),
+                    style.border_color.as_deref().unwrap_or("")
                 );
             }
         }
@@ -4919,6 +4945,25 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let font_color_values = if font_colors.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: --font-color needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --font-color applies to single-file xlsx exports");
+                return 2;
+            }
+            let mut merged: std::collections::BTreeMap<String, String> =
+                std::collections::BTreeMap::new();
+            for (cell, rgb) in &font_colors {
+                merged.insert(cell.clone(), rgb.clone());
+            }
+            Some(merged.into_iter().collect::<Vec<_>>())
+        };
+
         let align_value = if align_specs.is_empty() {
             None
         } else {
@@ -5055,6 +5100,18 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+                if let Some(pairs) = font_color_values.as_ref() {
+                    for (cell, rgb) in pairs {
+                        if let Err(error) = csvx_core::xlsx::xlsx_set_font_color(
+                            &out,
+                            std::slice::from_ref(cell),
+                            rgb,
+                        ) {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
                 if let Some(alignments) = align_value.as_ref() {

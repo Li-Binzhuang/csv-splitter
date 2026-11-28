@@ -5384,6 +5384,41 @@ fn convert_writes_theme() {
 }
 
 #[test]
+fn convert_writes_font_color() {
+    let dir = TempDir::new("fontcolorwrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--font-color",
+            "A1=FF0000",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--styles",
+            "A1",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"color\":\"FF0000\""), "{stdout}");
+}
+
+#[test]
 fn convert_writes_cell_styles() {
     let dir = TempDir::new("styleswrite");
     let csv = dir.join("data.csv");
@@ -5576,7 +5611,9 @@ fn convert_reports_cell_styles() {
     assert!(text.status.success());
     let stdout = String::from_utf8_lossy(&text.stdout);
     assert!(
-        stdout.contains("A1 font=Arial bold=true italic=false fill=FFFFFF00 border=true"),
+        stdout.contains(
+            "A1 font=Arial bold=true italic=false color= fill=FFFFFF00 border=true border_style=thin border_color="
+        ),
         "{stdout}"
     );
 }
