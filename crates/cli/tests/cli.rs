@@ -5384,6 +5384,43 @@ fn convert_writes_theme() {
 }
 
 #[test]
+fn convert_writes_cell_border() {
+    let dir = TempDir::new("borderwrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--border",
+            "A1=thin:FF0000",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--borders",
+            "A1",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"border\":true"), "{stdout}");
+    assert!(stdout.contains("\"style\":\"thin\""), "{stdout}");
+    assert!(stdout.contains("\"color\":\"FF0000\""), "{stdout}");
+}
+
+#[test]
 fn convert_renames_sheet() {
     let dir = TempDir::new("renamesheet");
     let csv = dir.join("data.csv");

@@ -29,6 +29,7 @@
 - 对齐检测：`--align` 输出水平/垂直对齐与换行；
 - 单元格对齐：`xlsx_cell_alignment` 读、`xlsx_set_cell_alignment` 写对齐与自动换行；
 - 边框检测：`--borders` 输出线型与颜色；
+- 边框导出：`--border` 写四边线型与颜色；
 - 边框：`xlsx_set_cell_border` 写线型/颜色，CellStyle 回读 border_style/color；
 - 字体颜色导出：`--font-color` 写单元格字色；
 - 字体颜色：`xlsx_set_font_color` 写字色（CellStyle 同步回读 color）；

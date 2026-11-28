@@ -573,6 +573,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sheets = false;
     let mut font_colors: Vec<(String, String)> = Vec::new();
     let mut rename_sheet: Option<(String, String)> = None;
+    let mut border_specs: Vec<(String, String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -802,6 +803,37 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--border" => match p.value("--border") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cell, rest))
+                        if !cell.is_empty()
+                            && rest
+                                .split_once(':')
+                                .map(|(style, rgb)| {
+                                    ["thin", "medium", "thick", "dashed", "dotted", "double"]
+                                        .contains(&style)
+                                        && (rgb.len() == 6 || rgb.len() == 8)
+                                        && rgb.chars().all(|ch| ch.is_ascii_hexdigit())
+                                })
+                                .unwrap_or(false) =>
+                    {
+                        let (style, rgb) = rest.split_once(':').unwrap();
+                        border_specs.push((
+                            cell.to_ascii_uppercase(),
+                            style.to_string(),
+                            rgb.to_string(),
+                        ))
+                    }
+                    _ => {
+                        eprintln!("error: --border needs CELL=STYLE:RRGGBB (STYLE=thin|medium|thick|dashed|dotted|double)");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5070,6 +5102,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let border_values = if border_specs.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: --border needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --border applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(border_specs.clone())
+        };
+
         let rename_value = if let Some((old, new)) = rename_sheet.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --rename-sheet needs an xlsx output");
@@ -5239,6 +5285,19 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+                if let Some(specs) = border_values.as_ref() {
+                    for (cell, style, rgb) in specs {
+                        if let Err(error) = csvx_core::xlsx::xlsx_set_cell_border(
+                            &out,
+                            std::slice::from_ref(cell),
+                            style,
+                            rgb,
+                        ) {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
                 if let Some((old, new)) = rename_value.as_ref() {
