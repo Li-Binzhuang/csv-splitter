@@ -605,6 +605,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_print_area = false;
     let mut remove_link: Option<String> = None;
     let mut clear_validation: Option<String> = None;
+    let mut unprotect_sheet = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -837,6 +838,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--unprotect" => {
+                unprotect_sheet = true;
+            }
             "--clear-validation" => match p.value("--clear-validation") {
                 Ok(v) if !v.trim().is_empty() => clear_validation = Some(v.to_string()),
                 Ok(_) => {
@@ -5859,6 +5863,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let unprotect_value = if unprotect_sheet {
+            if target != "xlsx" {
+                eprintln!("error: --unprotect needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --unprotect applies to single-file xlsx exports");
+                return 2;
+            }
+            true
+        } else {
+            false
+        };
+
         let clear_validation_value = if let Some(range) = clear_validation.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --clear-validation needs an xlsx output");
@@ -6600,6 +6618,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         .collect();
                     let _ = sheet;
                     if let Err(error) = csvx_core::xlsx::xlsx_set_hyperlinks(&out, &links) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if unprotect_value {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_sheet_protection(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }

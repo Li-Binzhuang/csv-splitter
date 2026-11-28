@@ -5834,6 +5834,47 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_unprotects_sheet() {
+    let dir = TempDir::new("unprotect");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--protect-sheet",
+            "--unprotect",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let map = csvx_core::xlsx::xlsx_protection_map(&book).unwrap();
+    assert!(!map[0].protection.protected);
+
+    let kept = dir.join("kept.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            kept.to_str().unwrap(),
+            "--protect-sheet",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let map = csvx_core::xlsx::xlsx_protection_map(&kept).unwrap();
+    assert!(map[0].protection.protected);
+}
+
+#[test]
 fn convert_clears_validation() {
     let dir = TempDir::new("clearvalidation");
     let csv = dir.join("data.csv");
