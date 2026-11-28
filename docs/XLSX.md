@@ -110,6 +110,8 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --charts \
   --hidden \
   --theme \
+  --theme-accent FF0000 \
+  --theme-font Arial \
   --hide-row 2 \
   --hide-column B \
   --chart-kind line \
@@ -166,6 +168,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--link` 在单文件 xlsx 导出后写单元格 URL 超链接（CELL=URL）；
 - `--chart-kind`/`--chart-title`/`--chart-categories`/`--chart-series` 在单文件 xlsx 导出后添加柱状/折线图；
 - `--hide-row`/`--hide-column` 在单文件 xlsx 导出后隐藏行与整列；
+- `--theme-accent`/`--theme-font` 在单文件 xlsx 导出后写主题强调色与字体；
 - `--theme` 读取工作簿主题配色（slot/rgb）与 major/minor 字体；
 - `--hidden` 读取隐藏的行号与列字母，支持 sheet/all-sheets/json；
 - `--charts` 读取嵌入图表（kind/title/series），支持 sheet/all-sheets/json；

@@ -563,6 +563,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut charts = false;
     let mut hidden = false;
     let mut theme = false;
+    let mut theme_accent: Option<String> = None;
+    let mut theme_font: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -735,6 +737,33 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--charts" => charts = true,
             "--hidden" => hidden = true,
             "--theme" => theme = true,
+            "--theme-accent" => match p.value("--theme-accent") {
+                Ok(v)
+                    if (v.len() == 6 || v.len() == 8)
+                        && v.chars().all(|ch| ch.is_ascii_hexdigit()) =>
+                {
+                    theme_accent = Some(v)
+                }
+                Ok(_) => {
+                    eprintln!("error: --theme-accent must be 6 or 8 hex digits");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--theme-font" => match p.value("--theme-font") {
+                Ok(v) if !v.trim().is_empty() && v.chars().count() <= 100 => theme_font = Some(v),
+                Ok(_) => {
+                    eprintln!("error: --theme-font must be 1-100 characters");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--hide-row" => match p
                 .value("--hide-row")
                 .and_then(|v| v.parse::<u32>().map_err(|_| "bad --hide-row".to_string()))
@@ -4433,6 +4462,33 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             Some((hide_rows.clone(), hide_columns.clone()))
         };
 
+        let theme_value = if theme_accent.is_some() || theme_font.is_some() {
+            if target != "xlsx" {
+                eprintln!("error: --theme-accent/--theme-font need an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: theme export flags apply to single-file xlsx exports");
+                return 2;
+            }
+            Some(csvx_core::xlsx::ThemeInfo {
+                name: "csvx".to_string(),
+                colors: theme_accent
+                    .as_ref()
+                    .map(|rgb| {
+                        vec![csvx_core::xlsx::ThemeColor {
+                            slot: "accent1".to_string(),
+                            rgb: rgb.clone(),
+                        }]
+                    })
+                    .unwrap_or_default(),
+                major_font: theme_font.clone(),
+                minor_font: theme_font.clone(),
+            })
+        } else {
+            None
+        };
+
         let result = if xlsx_options {
             csvx_core::xlsx::csv_to_xlsx_with_all(
                 &input,
@@ -4509,6 +4565,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((rows, columns)) = hidden_values.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_hidden_lines(&out, rows, columns)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(theme) = theme_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_theme(&out, theme) {
                         eprintln!("error: {error}");
                         return 1;
                     }

@@ -5349,6 +5349,41 @@ fn convert_writes_hidden_rows_and_columns() {
 }
 
 #[test]
+fn convert_writes_theme() {
+    let dir = TempDir::new("themewrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--theme-accent",
+            "FF0000",
+            "--theme-font",
+            "Arial",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--theme", "--json"])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(
+        stdout.contains("\"slot\":\"accent1\",\"rgb\":\"FF0000\""),
+        "{stdout}"
+    );
+    assert!(stdout.contains("\"major_font\":\"Arial\""), "{stdout}");
+}
+
+#[test]
 fn convert_reports_theme() {
     let dir = TempDir::new("thema");
     let book = dir.join("book.xlsx");
