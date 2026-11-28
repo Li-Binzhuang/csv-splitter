@@ -5421,6 +5421,73 @@ fn convert_writes_cell_border() {
 }
 
 #[test]
+fn convert_unmerges_cells() {
+    let dir = TempDir::new("unmergecli");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--merge",
+            "A1:B1",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let merged = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--merged", "--json"])
+        .output()
+        .unwrap();
+    assert!(merged.status.success());
+    let stdout = String::from_utf8_lossy(&merged.stdout);
+    assert!(stdout.contains("A1:B1"), "{stdout}");
+
+    let helper = dir.join("helper.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            helper.to_str().unwrap(),
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--merge",
+            "A1:B1",
+            "--unmerge",
+            "A1:B1",
+        ])
+        .status()
+        .unwrap();
+    let _ = helper;
+    assert!(status.success());
+    let merged = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--merged", "--json"])
+        .output()
+        .unwrap();
+    assert!(merged.status.success());
+    let stdout = String::from_utf8_lossy(&merged.stdout);
+    assert!(!stdout.contains("A1:B1"), "{stdout}");
+}
+
+#[test]
 fn convert_writes_table() {
     let dir = TempDir::new("tablewrite");
     let csv = dir.join("data.csv");

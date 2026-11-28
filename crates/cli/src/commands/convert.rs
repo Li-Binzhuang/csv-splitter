@@ -579,6 +579,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut image_specs: Vec<(String, String)> = Vec::new();
     let mut table_name: Option<String> = None;
     let mut table_range: Option<String> = None;
+    let mut unmerge_ranges: Vec<String> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -808,6 +809,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--unmerge" => match p.value("--unmerge") {
+                Ok(v) if v.contains(':') => unmerge_ranges.push(v),
+                Ok(_) => {
+                    eprintln!("error: --unmerge needs a range like A1:B1");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -5376,6 +5388,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let unmerge_value = if unmerge_ranges.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: --unmerge needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --unmerge applies to single-file xlsx exports");
+                return 2;
+            }
+            Some(unmerge_ranges.clone())
+        };
+
         let table_value = match (table_name.as_ref(), table_range.as_ref()) {
             (Some(name), Some(range)) => {
                 if target != "xlsx" {
@@ -5592,6 +5618,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+                if let Some(ranges) = unmerge_value.as_ref() {
+                    for range in ranges {
+                        if let Err(error) = csvx_core::xlsx::xlsx_unmerge_cells(&out, range) {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
                 if let Some((name, range)) = table_value.as_ref() {
