@@ -5834,6 +5834,46 @@ fn convert_writes_cell_alignment() {
 }
 
 #[test]
+fn convert_sets_row_breaks() {
+    let dir = TempDir::new("rowbreaks");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--row-breaks",
+            "20,10,20",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert_eq!(
+        csvx_core::xlsx::xlsx_row_breaks(&book).unwrap(),
+        vec![10, 20]
+    );
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--row-breaks",
+            "0,5",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(2));
+}
+
+#[test]
 fn convert_resizes_chart() {
     let dir = TempDir::new("resizechart");
     let csv = dir.join("data.csv");
