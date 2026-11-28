@@ -759,12 +759,14 @@
   测试 `convert_reports_cell_styles`。
 - [x] 项657 单元格样式写出 API（新能力）：`xlsx_set_cell_styles` 写字体/加粗/斜体/填充/边框；
   测试 `cell_styles_can_be_set_after_export`。
-- [ ] 项658 样式导出 CLI（新能力）：导出时设置字体/加粗/填充；
-  验收：CLI + 单测 + gate。
+- [x] 项658 样式导出 CLI（新能力）：`--style-font/--style-bold/--style-fill/--style-border` 单文件导出后设置样式；
+  测试 `convert_writes_cell_styles`。
 - [ ] 项659 单元格对齐回读 API（新能力）：读水平/垂直对齐与自动换行；
   验收：单测 + round-trip + gate。
 - [ ] 项660 单元格对齐写出 API（新能力）：写水平/垂直对齐与自动换行；
   验收：单测 + round-trip + gate。
+- [ ] 项661 对齐检测 CLI（新能力）：align 检测输出对齐与自动换行；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1170,6 +1172,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 670（项658 样式导出 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `ce8daa54…626dfc`；
+轮首 push 成功（补发 2 提交），本轮不再 push。
 
 Round 669（项657 单元格样式写出 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `6c05b487…bfe04a`；

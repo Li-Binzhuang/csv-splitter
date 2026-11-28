@@ -23,6 +23,7 @@
 - 行/列隐藏检测：`--hidden` 输出隐藏行与列；
 - 主题检测：`--theme` 输出配色与字体；
 - 主题导出：`--theme-accent`/`--theme-font` 写主题强调色与字体；
+- 单元格样式导出：`--style-font/--style-bold/--style-fill/--style-border`；
 - 单元格样式检测：`--styles` 输出字体/填充/边框；
 - 单元格样式：`xlsx_cell_styles` 读、`xlsx_set_cell_styles` 写字体/填充/边框；
 - 主题：`xlsx_theme` 读、`xlsx_set_theme` 写 clrScheme 配色与字体方案；

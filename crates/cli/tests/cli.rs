@@ -5384,6 +5384,50 @@ fn convert_writes_theme() {
 }
 
 #[test]
+fn convert_writes_cell_styles() {
+    let dir = TempDir::new("styleswrite");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--style-font",
+            "A1=Arial",
+            "--style-bold",
+            "A1",
+            "--style-fill",
+            "A1=FFFF00",
+            "--style-border",
+            "A1",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let json = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--styles",
+            "A1",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(json.status.success());
+    let stdout = String::from_utf8_lossy(&json.stdout);
+    assert!(stdout.contains("\"font\":\"Arial\""), "{stdout}");
+    assert!(stdout.contains("\"bold\":true"), "{stdout}");
+    assert!(stdout.contains("\"fill\":\"FFFF00\""), "{stdout}");
+    assert!(stdout.contains("\"border\":true"), "{stdout}");
+}
+
+#[test]
 fn convert_reports_cell_styles() {
     let dir = TempDir::new("stylesinspect");
     let book = dir.join("book.xlsx");

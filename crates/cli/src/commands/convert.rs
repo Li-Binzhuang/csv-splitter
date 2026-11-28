@@ -566,6 +566,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut theme_accent: Option<String> = None;
     let mut theme_font: Option<String> = None;
     let mut style_cells: Option<String> = None;
+    let mut style_specs: Vec<csvx_core::xlsx::CellStyleSpec> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -738,6 +739,82 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--charts" => charts = true,
             "--hidden" => hidden = true,
             "--theme" => theme = true,
+            "--style-font" => match p.value("--style-font") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cell, font)) if !cell.is_empty() && !font.is_empty() => {
+                        style_specs.push(csvx_core::xlsx::CellStyleSpec {
+                            cell: cell.to_ascii_uppercase(),
+                            font: Some(font.to_string()),
+                            bold: false,
+                            italic: false,
+                            fill: None,
+                            border: false,
+                        })
+                    }
+                    _ => {
+                        eprintln!("error: --style-font needs CELL=FONT");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--style-bold" => match p.value("--style-bold") {
+                Ok(v) if !v.is_empty() => style_specs.push(csvx_core::xlsx::CellStyleSpec {
+                    cell: v.to_ascii_uppercase(),
+                    font: None,
+                    bold: true,
+                    italic: false,
+                    fill: None,
+                    border: false,
+                }),
+                _ => {
+                    eprintln!("error: --style-bold needs a cell reference");
+                    return 2;
+                }
+            },
+            "--style-fill" => match p.value("--style-fill") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cell, fill))
+                        if !cell.is_empty()
+                            && (fill.len() == 6 || fill.len() == 8)
+                            && fill.chars().all(|ch| ch.is_ascii_hexdigit()) =>
+                    {
+                        style_specs.push(csvx_core::xlsx::CellStyleSpec {
+                            cell: cell.to_ascii_uppercase(),
+                            font: None,
+                            bold: false,
+                            italic: false,
+                            fill: Some(fill.to_string()),
+                            border: false,
+                        })
+                    }
+                    _ => {
+                        eprintln!("error: --style-fill needs CELL=RRGGBB");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--style-border" => match p.value("--style-border") {
+                Ok(v) if !v.is_empty() => style_specs.push(csvx_core::xlsx::CellStyleSpec {
+                    cell: v.to_ascii_uppercase(),
+                    font: None,
+                    bold: false,
+                    italic: false,
+                    fill: None,
+                    border: true,
+                }),
+                _ => {
+                    eprintln!("error: --style-border needs a cell reference");
+                    return 2;
+                }
+            },
             "--styles" => match p.value("--styles") {
                 Ok(v) if !v.trim().is_empty() => style_cells = Some(v),
                 Ok(_) => {
@@ -4600,6 +4677,36 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        let cell_styles_value = if style_specs.is_empty() {
+            None
+        } else {
+            if target != "xlsx" {
+                eprintln!("error: style flags need an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: style flags apply to single-file xlsx exports");
+                return 2;
+            }
+            let mut merged: std::collections::BTreeMap<String, csvx_core::xlsx::CellStyleSpec> =
+                std::collections::BTreeMap::new();
+            for spec in &style_specs {
+                let entry = merged
+                    .entry(spec.cell.clone())
+                    .or_insert_with(|| spec.clone());
+                if spec.font.is_some() {
+                    entry.font = spec.font.clone();
+                }
+                entry.bold |= spec.bold;
+                entry.italic |= spec.italic;
+                if spec.fill.is_some() {
+                    entry.fill = spec.fill.clone();
+                }
+                entry.border |= spec.border;
+            }
+            Some(merged.into_values().collect::<Vec<_>>())
+        };
+
         let result = if xlsx_options {
             csvx_core::xlsx::csv_to_xlsx_with_all(
                 &input,
@@ -4676,6 +4783,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((rows, columns)) = hidden_values.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_hidden_lines(&out, rows, columns)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(styles) = cell_styles_value.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_cell_styles(&out, styles) {
                         eprintln!("error: {error}");
                         return 1;
                     }

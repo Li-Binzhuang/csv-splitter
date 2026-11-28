@@ -111,6 +111,10 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --hidden \
   --theme \
   --styles A1,B2 \
+  --style-font A1=Arial \
+  --style-bold A1 \
+  --style-fill A1=FFFF00 \
+  --style-border A1 \
   --theme-accent FF0000 \
   --theme-font Arial \
   --hide-row 2 \
@@ -170,6 +174,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-kind`/`--chart-title`/`--chart-categories`/`--chart-series` 在单文件 xlsx 导出后添加柱状/折线图；
 - `--hide-row`/`--hide-column` 在单文件 xlsx 导出后隐藏行与整列；
 - `--theme-accent`/`--theme-font` 在单文件 xlsx 导出后写主题强调色与字体；
+- `--style-font`/`--style-bold`/`--style-fill`/`--style-border` 在单文件 xlsx 导出后设置单元格字体/加粗/填充/边框；
 - `--styles` 读取指定单元格的字体/加粗/斜体/填充/边框（单元格引用逗号分隔）；
 - `--theme` 读取工作簿主题配色（slot/rgb）与 major/minor 字体；
 - `--hidden` 读取隐藏的行号与列字母，支持 sheet/all-sheets/json；
