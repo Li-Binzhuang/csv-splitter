@@ -729,12 +729,14 @@
   测试 `defined_names_can_be_set_after_export`。
 - [x] 项642 工作表已用区域回读 API（新能力）：`xlsx_sheet_dimension` 读 dimension，缺失时按行/单元格推导；
   测试 `sheet_dimension_is_read_back`、`sheet_dimension_is_derived_without_tag`。
-- [ ] 项643 工作表已用区域检测 CLI（新能力）：dimension 检测输出区域与行列数；
-  验收：CLI + 单测 + gate。
+- [x] 项643 工作表已用区域检测 CLI（新能力）：`--dimension` 输出 range/rows/cols；
+  测试 `convert_reports_used_range`。
 - [ ] 项644 图表回读 API（新能力）：读 chart XML 的类型/标题/系列；
   验收：单测 + round-trip + gate。
 - [ ] 项645 图表检测 CLI（新能力）：charts 检测输出类型/标题/系列；
   验收：CLI + 单测 + gate。
+- [ ] 项646 图表写出 API（新能力）：写基础 chart XML（柱状/折线）；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1140,6 +1142,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 655（项643 工作表已用区域检测 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `fc43ddf1…98279b1dad`；
+轮首 push 失败（积压 2 提交，本轮不再重试）。
 
 Round 654（项642 工作表已用区域回读 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `95ba8dec…8a893bf70`；
