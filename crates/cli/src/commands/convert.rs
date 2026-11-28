@@ -628,6 +628,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut custom_props: Vec<(String, String)> = Vec::new();
     let mut add_sheets: Vec<String> = Vec::new();
     let mut insert_columns: Vec<u32> = Vec::new();
+    let mut set_cells: Vec<(String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -858,6 +859,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--set-cell" => match p.value("--set-cell") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cell, value)) if !cell.trim().is_empty() => {
+                        set_cells.push((cell.trim().to_ascii_uppercase(), value.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --set-cell needs CELL=VALUE");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6278,6 +6294,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !set_cells.is_empty() && target != "xlsx" {
+            eprintln!("error: --set-cell needs an xlsx output");
+            return 2;
+        }
+        if !set_cells.is_empty() && input.is_dir() {
+            eprintln!("error: --set-cell applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !insert_columns.is_empty() && target != "xlsx" {
             eprintln!("error: --insert-column needs an xlsx output");
             return 2;
@@ -7316,6 +7341,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (cell, value) in set_cells.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_cell_value(&out, cell, value) {
                         eprintln!("error: {error}");
                         return 1;
                     }
