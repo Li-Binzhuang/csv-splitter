@@ -6134,6 +6134,77 @@ pub fn xlsx_active_sheet(input: &Path) -> std::io::Result<Option<String>> {
     Ok(sheets.get(index).map(|sheet| sheet.name.clone()))
 }
 
+/// Remove tab colors from every worksheet.
+pub fn xlsx_clear_sheet_tab_colors(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels")?;
+    let sheets = workbook_sheets(&workbook);
+    let mut parts = Vec::new();
+    for sheet in &sheets {
+        if let Some(target) = relationship_target(&rels, &sheet.rid) {
+            let normalized = if let Some(stripped) = target.strip_prefix('/') {
+                stripped.to_string()
+            } else if target.starts_with("xl/") {
+                target
+            } else {
+                format!("xl/{}", target.trim_start_matches("./"))
+            };
+            parts.push(normalized);
+        }
+    }
+    let mut updates = Vec::new();
+    let mut removed = 0usize;
+    let tab_re = Regex::new(r#"<tabColor\b[^>]*/>"#).unwrap();
+    for part in &parts {
+        if let Ok(xml) = read_entry(&mut archive, part) {
+            let cleaned = tab_re.replace_all(&xml, "").to_string();
+            if cleaned != xml {
+                removed += tab_re.find_iter(&xml).count();
+                updates.push((part.clone(), cleaned));
+            }
+        }
+    }
+    if removed == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no worksheet tab colors",
+        ));
+    }
+    let temp = path.with_extension("tabclear.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = updates
+            .iter()
+            .find(|(part, _)| *part == name)
+            .map(|(_, xml)| xml.as_bytes().to_vec())
+            .unwrap_or(buffer);
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Set the active worksheet tab by name.
 pub fn xlsx_set_active_sheet(path: &Path, name: &str) -> std::io::Result<()> {
     let file = std::fs::File::open(path)?;
@@ -12247,6 +12318,60 @@ mod tests {
         let sheet = read_entry(&mut archive, "xl/worksheets/sheet2.xml").unwrap();
         assert!(sheet.contains("'beta'!$A$1"), "{sheet}");
         assert!(xlsx_rename_sheet(&path, "beta", "one").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn tab_colors_can_be_cleared() {
+        let dir = temp_path("tab clear");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("tabs.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["2".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        xlsx_set_sheet_tab_colors(
+            &path,
+            &[
+                SheetTabColor {
+                    sheet: "one".to_string(),
+                    color: Some("FFFF0000".to_string()),
+                },
+                SheetTabColor {
+                    sheet: "two".to_string(),
+                    color: Some("FF00FF00".to_string()),
+                },
+            ],
+        )
+        .unwrap();
+        assert_eq!(
+            xlsx_sheet_tab_colors(&path).unwrap(),
+            vec![
+                SheetTabColor {
+                    sheet: "one".to_string(),
+                    color: Some("FFFF0000".to_string()),
+                },
+                SheetTabColor {
+                    sheet: "two".to_string(),
+                    color: Some("FF00FF00".to_string()),
+                },
+            ]
+        );
+        xlsx_clear_sheet_tab_colors(&path).unwrap();
+        assert!(xlsx_sheet_tab_colors(&path)
+            .unwrap()
+            .iter()
+            .all(|entry| entry.color.is_none()));
+        assert!(xlsx_clear_sheet_tab_colors(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
