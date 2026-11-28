@@ -5520,6 +5520,83 @@ fn style_xfs(xml: &str) -> Vec<(usize, usize, usize)> {
     out
 }
 
+/// Move one worksheet to a 1-based position in the workbook tab order.
+pub fn xlsx_move_sheet(path: &Path, sheet: &str, position: usize) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let sheet_re = Regex::new(r#"<sheet\b[^>]*>"#).unwrap();
+    let tags: Vec<&str> = sheet_re
+        .find_iter(&workbook)
+        .map(|capture| capture.as_str())
+        .collect();
+    let names: Vec<String> = tags
+        .iter()
+        .filter_map(|tag| tag_attribute(tag, "name"))
+        .collect();
+    let index = names
+        .iter()
+        .position(|name| name.eq_ignore_ascii_case(sheet))
+        .ok_or_else(|| {
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("xlsx has no sheet named {sheet:?}"),
+            )
+        })?;
+    if position == 0 || position > tags.len() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet position must be between 1 and the sheet count",
+        ));
+    }
+    let mut reordered: Vec<&str> = tags.clone();
+    let moved = reordered.remove(index);
+    reordered.insert(position - 1, moved);
+    let start = workbook
+        .find("<sheets>")
+        .ok_or_else(|| invalid("workbook has no sheets"))?;
+    let end = workbook[start..]
+        .find("</sheets>")
+        .map(|offset| start + offset)
+        .ok_or_else(|| invalid("workbook sheets block is not closed"))?;
+    let close = end + "</sheets>".len();
+    let bodies: Vec<&str> = reordered.iter().map(|tag| tag.trim()).collect();
+    let rebuilt = format!("<sheets>{}</sheets>", bodies.join(""));
+    let mut xml = workbook;
+    xml.replace_range(start..close, &rebuilt);
+    let temp = path.with_extension("order.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let body = if name == "xl/workbook.xml" {
+            xml.as_bytes()
+        } else {
+            &buffer[..]
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, body)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// One theme color slot such as `dk1` or `accent1`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ThemeColor {
@@ -10232,6 +10309,42 @@ mod tests {
         assert!(styles[0].border);
         assert_eq!(styles[1].font.as_deref(), Some("Calibri"));
         assert!(!styles[1].bold);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheets_can_be_reordered() {
+        let dir = temp_path("sheet order");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("order.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["2".into()]],
+            },
+            Sheet {
+                name: "three".to_string(),
+                headers: vec!["v".into()],
+                rows: vec![vec!["3".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new(), Vec::new()]).unwrap();
+        assert_eq!(
+            xlsx_sheet_names(&path).unwrap(),
+            vec!["one", "two", "three"]
+        );
+        xlsx_move_sheet(&path, "three", 1).unwrap();
+        assert_eq!(
+            xlsx_sheet_names(&path).unwrap(),
+            vec!["three", "one", "two"]
+        );
+        assert!(xlsx_move_sheet(&path, "missing", 1).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
