@@ -7119,6 +7119,165 @@ pub fn xlsx_add_table(
     Ok(())
 }
 
+/// Move one embedded chart (with its size) to a new top-left anchor cell.
+pub fn xlsx_move_chart(path: &Path, name: &str, anchor: &str) -> std::io::Result<()> {
+    let anchor = anchor.trim().to_ascii_uppercase();
+    let letters: String = anchor
+        .chars()
+        .take_while(|ch| ch.is_ascii_alphabetic())
+        .collect();
+    let digits: String = anchor.chars().skip(letters.len()).collect();
+    let column = column_letters_to_number(&letters);
+    let row: u32 = digits.parse().unwrap_or(0);
+    if column == 0 || row == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "chart anchor must be a cell reference like A1",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(r"(?s)<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>").unwrap();
+    let col_re = Regex::new(r"<xdr:col>\d+</xdr:col>").unwrap();
+    let row_re = Regex::new(r"<xdr:row>\d+</xdr:row>").unwrap();
+    let mut moved = false;
+    let mut output = String::with_capacity(drawing.len());
+    let mut last = 0;
+    for capture in anchor_re.find_iter(&drawing) {
+        output.push_str(&drawing[last..capture.start()]);
+        let block = capture.as_str();
+        let has_chart = block.contains("<c:chart");
+        let matches = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .is_some_and(|value| value.eq_ignore_ascii_case(name.trim()));
+        if matches && has_chart {
+            let from_start = block.find("<xdr:from>").unwrap_or(0);
+            let from_end = block
+                .find("</xdr:from>")
+                .map(|pos| pos + "</xdr:from>".len())
+                .unwrap_or(block.len());
+            let to_start = block.find("<xdr:to>").unwrap_or(block.len());
+            let to_end = block
+                .find("</xdr:to>")
+                .map(|pos| pos + "</xdr:to>".len())
+                .unwrap_or(block.len());
+            let from_block = &block[from_start..from_end];
+            let to_block = &block[to_start..to_end];
+            let old_col = col_re
+                .find(from_block)
+                .and_then(|m| {
+                    m.as_str()
+                        .replace("<xdr:col>", "")
+                        .replace("</xdr:col>", "")
+                        .parse::<u32>()
+                        .ok()
+                })
+                .unwrap_or(0);
+            let old_row = row_re
+                .find(from_block)
+                .and_then(|m| {
+                    m.as_str()
+                        .replace("<xdr:row>", "")
+                        .replace("</xdr:row>", "")
+                        .parse::<u32>()
+                        .ok()
+                })
+                .unwrap_or(0);
+            let new_col = column - 1;
+            let new_row = row - 1;
+            let d_col = new_col as i64 - old_col as i64;
+            let d_row = new_row as i64 - old_row as i64;
+            let old_to_col = col_re
+                .find(to_block)
+                .and_then(|m| {
+                    m.as_str()
+                        .replace("<xdr:col>", "")
+                        .replace("</xdr:col>", "")
+                        .parse::<u32>()
+                        .ok()
+                })
+                .unwrap_or(new_col);
+            let old_to_row = row_re
+                .find(to_block)
+                .and_then(|m| {
+                    m.as_str()
+                        .replace("<xdr:row>", "")
+                        .replace("</xdr:row>", "")
+                        .parse::<u32>()
+                        .ok()
+                })
+                .unwrap_or(new_row);
+            let to_col = (old_to_col as i64 + d_col).max(new_col as i64) as u32;
+            let to_row = (old_to_row as i64 + d_row).max(new_row as i64) as u32;
+            let new_from = format!(
+                "<xdr:from><xdr:col>{new_col}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>{new_row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from>",
+            );
+            let new_to = format!(
+                "<xdr:to><xdr:col>{to_col}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>{to_row}</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to>",
+            );
+            output.push_str(&block[..from_start]);
+            output.push_str(&new_from);
+            output.push_str(&block[from_end..to_start]);
+            output.push_str(&new_to);
+            output.push_str(&block[to_end..]);
+            moved = true;
+        } else {
+            output.push_str(block);
+        }
+        last = capture.end();
+    }
+    output.push_str(&drawing[last..]);
+    if !moved {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no chart named {name:?}"),
+        ));
+    }
+    drawing = output;
+    let temp = path.with_extension("chartmove.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/drawings/drawing1.xml" {
+            drawing.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Move one embedded picture to a new top-left anchor cell.
 pub fn xlsx_move_image(path: &Path, name: &str, anchor: &str) -> std::io::Result<()> {
     let anchor = anchor.trim().to_ascii_uppercase();
@@ -12949,6 +13108,42 @@ mod tests {
             .any(|color| color.slot == "accent1" && color.rgb == "4472C4"));
         assert_eq!(theme.major_font.as_deref(), Some("Calibri Light"));
         assert_eq!(theme.minor_font.as_deref(), Some("Calibri"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn charts_can_be_moved() {
+        let dir = temp_path("chart move");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("chart-move.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["k".into(), "v".into()],
+            rows: vec![vec!["a".into(), "1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_chart(
+            &path,
+            &ChartSpec {
+                title: "T".to_string(),
+                kind: "bar".to_string(),
+                categories: "one!$A$2:$A$5".to_string(),
+                series: vec!["one!$B$2:$B$5".to_string()],
+            },
+        )
+        .unwrap();
+        xlsx_move_chart(&path, "Chart 1", "F3").unwrap();
+        let file = std::fs::File::open(&path).unwrap();
+        let mut archive = zip::ZipArchive::new(file).unwrap();
+        let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").unwrap();
+        assert!(
+            drawing.contains("<xdr:from><xdr:col>5</xdr:col>"),
+            "{drawing}"
+        );
+        assert!(drawing.contains("<xdr:row>2</xdr:row>"), "{drawing}");
+        assert_eq!(xlsx_charts(&path, None).unwrap().len(), 1);
+        assert!(xlsx_move_chart(&path, "missing", "A1").is_err());
+        assert!(xlsx_move_chart(&path, "Chart 1", "nope").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
