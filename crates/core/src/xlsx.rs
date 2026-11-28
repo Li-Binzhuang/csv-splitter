@@ -4891,6 +4891,147 @@ pub fn xlsx_set_theme(path: &Path, theme: &ThemeInfo) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Alignment to apply to one existing cell.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CellAlignmentSpec {
+    pub cell: String,
+    /// left/center/right/general/justify/fill.
+    pub horizontal: Option<String>,
+    /// top/center/bottom/justify/distributed.
+    pub vertical: Option<String>,
+    pub wrap: bool,
+}
+
+/// Apply alignment and wrap settings to existing cells in the first worksheet.
+pub fn xlsx_set_cell_alignment(
+    path: &Path,
+    alignments: &[CellAlignmentSpec],
+) -> std::io::Result<()> {
+    if alignments.is_empty() {
+        return Ok(());
+    }
+    for spec in alignments {
+        if let Some(value) = spec.horizontal.as_deref() {
+            if !["left", "center", "right", "general", "justify", "fill"].contains(&value) {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "horizontal alignment must be left/center/right/general/justify/fill",
+                ));
+            }
+        }
+        if let Some(value) = spec.vertical.as_deref() {
+            if !["top", "center", "bottom", "justify", "distributed"].contains(&value) {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    "vertical alignment must be top/center/bottom/justify/distributed",
+                ));
+            }
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let mut styles_xml = read_entry(&mut archive, "xl/styles.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/styles.xml",
+        )
+    })?;
+    let xf_tags = style_xf_tags(&styles_xml);
+    for spec in alignments {
+        let cell = spec.cell.to_ascii_uppercase();
+        let marker = format!("<c r=\"{cell}\"");
+        let Some(start) = sheet_xml.find(&marker) else {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("cell {cell:?} does not exist"),
+            ));
+        };
+        let tail = &sheet_xml[start..];
+        let Some(open) = tail.find('>') else {
+            return Err(invalid("malformed cell tag"));
+        };
+        let cell_tag = &tail[..open];
+        let style_index = tag_attribute(cell_tag, "s")
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let base_xf = xf_tags.get(style_index).cloned().unwrap_or_else(|| {
+            "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/>".to_string()
+        });
+        let base_open_end = base_xf.find('>').unwrap_or(base_xf.len());
+        let mut attributes = base_xf[..base_open_end].to_string();
+        attributes = attributes.replace(" applyAlignment=\"1\"", "");
+        if !attributes.ends_with('>') {
+            attributes.push('>');
+        }
+        attributes = attributes.replacen(">", " applyAlignment=\"1\">", 1);
+        let mut alignment = String::from("<alignment");
+        if let Some(horizontal) = spec.horizontal.as_deref() {
+            alignment.push_str(&format!(" horizontal=\"{horizontal}\""));
+        }
+        if let Some(vertical) = spec.vertical.as_deref() {
+            alignment.push_str(&format!(" vertical=\"{vertical}\""));
+        }
+        if spec.wrap {
+            alignment.push_str(" wrapText=\"1\"");
+        }
+        alignment.push_str("/>");
+        let body = format!("{attributes}{alignment}</xf>");
+        let xf_count = xml_count(&styles_xml, "cellXfs");
+        styles_xml = append_counted(&styles_xml, "cellXfs", xf_count, &body);
+        let mut replacement = cell_tag.to_string();
+        if tag_attribute(cell_tag, "s").is_some() {
+            replacement = replace_attribute(&replacement, "s", &xf_count.to_string());
+        } else {
+            replacement = format!("{cell_tag} s=\"{xf_count}\"");
+        }
+        let suffix = &sheet_xml[start + open..];
+        sheet_xml = format!("{}{replacement}{suffix}", &sheet_xml[..start]);
+    }
+    let temp = path.with_extension("align.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut wrote_styles = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let body = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes()
+        } else if name == "xl/styles.xml" {
+            wrote_styles = true;
+            styles_xml.as_bytes()
+        } else {
+            &buffer[..]
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, body)?;
+    }
+    if !wrote_styles {
+        let _ = std::fs::remove_file(&temp);
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/styles.xml",
+        ));
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Alignment of one cell.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CellAlignment {
@@ -9979,6 +10120,34 @@ mod tests {
         assert!(styles[0].bold);
         assert_eq!(styles[0].fill.as_deref(), Some("FFFF00"));
         assert!(styles[0].border);
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cell_alignment_can_be_set_after_export() {
+        let dir = temp_path("cell alignment writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("alignment-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["id".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_cell_alignment(
+            &path,
+            &[CellAlignmentSpec {
+                cell: "A1".to_string(),
+                horizontal: Some("center".to_string()),
+                vertical: Some("top".to_string()),
+                wrap: true,
+            }],
+        )
+        .unwrap();
+        let rows = xlsx_cell_alignment(&path, None, &["A1".to_string()]).unwrap();
+        assert_eq!(rows[0].horizontal.as_deref(), Some("center"));
+        assert_eq!(rows[0].vertical.as_deref(), Some("top"));
+        assert!(rows[0].wrap);
         std::fs::remove_dir_all(dir).ok();
     }
 

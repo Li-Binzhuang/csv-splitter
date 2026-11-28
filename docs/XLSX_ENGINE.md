@@ -25,7 +25,7 @@
 - 主题导出：`--theme-accent`/`--theme-font` 写主题强调色与字体；
 - 单元格样式导出：`--style-font/--style-bold/--style-fill/--style-border`；
 - 单元格样式检测：`--styles` 输出字体/填充/边框；
-- 单元格对齐：`xlsx_cell_alignment` 读水平/垂直对齐与自动换行；
+- 单元格对齐：`xlsx_cell_alignment` 读、`xlsx_set_cell_alignment` 写对齐与自动换行；
 - 单元格样式：`xlsx_cell_styles` 读、`xlsx_set_cell_styles` 写字体/填充/边框；
 - 主题：`xlsx_theme` 读、`xlsx_set_theme` 写 clrScheme 配色与字体方案；
 - 行/列隐藏：`xlsx_set_hidden_lines`/`--hide-row`/`--hide-column` 隐藏指定行与整列；
