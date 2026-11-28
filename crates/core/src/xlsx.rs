@@ -6888,6 +6888,185 @@ pub fn xlsx_add_table(
     Ok(())
 }
 
+/// Add one minimal pivot table over a new output range.
+///
+/// Writes a pivot cache definition, an empty cache record set, the pivot table definition and
+/// the required relationships/content types. Refuses workbooks that already contain pivots.
+pub fn xlsx_add_pivot_table(
+    path: &Path,
+    name: &str,
+    range: &str,
+    source_range: &str,
+    row_field: &str,
+    data_field: &str,
+) -> std::io::Result<()> {
+    if name.trim().is_empty() || row_field.trim().is_empty() || data_field.trim().is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "pivot name, row field and data field must not be empty",
+        ));
+    }
+    if !range.contains(':') || !source_range.contains(':') {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "pivot range and source range must look like A1:C5",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let names: Vec<String> = (0..archive.len())
+        .filter_map(|index| {
+            archive
+                .by_index(index)
+                .ok()
+                .map(|entry| entry.name().to_string())
+        })
+        .collect();
+    if names.iter().any(|name| name.starts_with("xl/pivotCache/"))
+        || names.iter().any(|name| name.starts_with("xl/pivotTables/"))
+    {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook already contains pivot parts",
+        ));
+    }
+    let mut workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let mut workbook_rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels")?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let mut sheet_rels = read_entry(&mut archive, "xl/worksheets/_rels/sheet1.xml.rels")
+        .unwrap_or_else(|_| "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"></Relationships>".to_string());
+    let mut content_types = read_entry(&mut archive, "[Content_Types].xml")?;
+    let cache_definition = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<pivotCacheDefinition xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" r:id=\"rIdPivotRecords\" refreshOnLoad=\"1\"><cacheSource type=\"worksheet\"><worksheetSource ref=\"{}\"/></cacheSource><cacheFields count=\"2\"><cacheField name=\"{}\"><sharedItems/></cacheField><cacheField name=\"{}\"/></cacheFields></pivotCacheDefinition>",
+        xml_attribute(source_range),
+        xml_attribute(row_field),
+        xml_attribute(data_field)
+    );
+    let cache_definition_rels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rIdPivotRecords\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheRecords\" Target=\"pivotCacheRecords1.xml\"/></Relationships>".to_string();
+    let cache_records = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<pivotCacheRecords xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" count=\"0\"/>".to_string();
+    let pivot_definition = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<pivotTableDefinition xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" name=\"{}\" cacheId=\"1\" dataCaption=\"Values\"><location ref=\"{}\" firstHeaderRow=\"1\" firstDataRow=\"1\" firstDataCol=\"1\"/><pivotFields count=\"2\"><pivotField axis=\"axisRow\" showAll=\"0\"><items count=\"0\"/></pivotField><pivotField dataField=\"1\" showAll=\"0\"/></pivotFields><rowFields count=\"1\"><field x=\"0\"/></rowFields><rowItems count=\"0\"/><colFields count=\"0\"/><dataFields count=\"1\"><dataField name=\"{}\" fld=\"1\" subtotal=\"sum\"/></dataFields><pivotTableStyleInfo showRowHeaders=\"1\" showColHeaders=\"1\" showRowStripes=\"0\" showColStripes=\"0\" showLastColumn=\"1\"/></pivotTableDefinition>",
+        xml_attribute(name),
+        xml_attribute(range),
+        xml_attribute(data_field)
+    );
+    if !workbook.contains("xmlns:r=") {
+        workbook = workbook.replacen(
+            "<workbook ",
+            "<workbook xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" ",
+            1,
+        );
+    }
+    workbook = workbook.replacen(
+        "</sheets>",
+        "</sheets><pivotCaches><pivotCache cacheId=\"1\" r:id=\"rIdPivotCache1\"/></pivotCaches>",
+        1,
+    );
+    workbook_rels = workbook_rels.replacen(
+        "</Relationships>",
+        "<Relationship Id=\"rIdPivotCache1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotCacheDefinition\" Target=\"pivotCache/pivotCacheDefinition1.xml\"/></Relationships>",
+        1,
+    );
+    if !sheet_xml.contains("xmlns:r=") {
+        sheet_xml = sheet_xml.replacen(
+            "<worksheet ",
+            "<worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" ",
+            1,
+        );
+    }
+    sheet_xml = sheet_xml.replacen(
+        "</worksheet>",
+        "<pivotTableParts count=\"1\"><pivotTablePart r:id=\"rIdPivotTable1\"/></pivotTableParts></worksheet>",
+        1,
+    );
+    sheet_rels = sheet_rels.replacen(
+        "</Relationships>",
+        "<Relationship Id=\"rIdPivotTable1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/pivotTable\" Target=\"../pivotTables/pivotTable1.xml\"/></Relationships>",
+        1,
+    );
+    for (part, kind) in [
+        (
+            "/xl/pivotTables/pivotTable1.xml",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotTable+xml",
+        ),
+        (
+            "/xl/pivotCache/pivotCacheDefinition1.xml",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheDefinition+xml",
+        ),
+        (
+            "/xl/pivotCache/pivotCacheRecords1.xml",
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.pivotCacheRecords+xml",
+        ),
+    ] {
+        content_types = content_types.replacen(
+            "</Types>",
+            &format!("<Override PartName=\"{part}\" ContentType=\"{kind}\"/></Types>"),
+            1,
+        );
+    }
+    let temp = path.with_extension("pivot.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut had_sheet_rels = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let output = if name == "xl/workbook.xml" {
+            workbook.as_bytes().to_vec()
+        } else if name == "xl/_rels/workbook.xml.rels" {
+            workbook_rels.as_bytes().to_vec()
+        } else if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else if name == "xl/worksheets/_rels/sheet1.xml.rels" {
+            had_sheet_rels = true;
+            sheet_rels.as_bytes().to_vec()
+        } else if name == "[Content_Types].xml" {
+            content_types.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &output)?;
+    }
+    for (part, body) in [
+        ("xl/pivotTables/pivotTable1.xml", pivot_definition),
+        ("xl/pivotCache/pivotCacheDefinition1.xml", cache_definition),
+        (
+            "xl/pivotCache/_rels/pivotCacheDefinition1.xml.rels",
+            cache_definition_rels,
+        ),
+        ("xl/pivotCache/pivotCacheRecords1.xml", cache_records),
+    ] {
+        writer
+            .start_file(part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, body.as_bytes())?;
+    }
+    if !had_sheet_rels {
+        writer
+            .start_file("xl/worksheets/_rels/sheet1.xml.rels", options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, sheet_rels.as_bytes())?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// One pivot table referenced from a worksheet.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PivotInfo {
@@ -12120,6 +12299,28 @@ mod tests {
         assert_eq!(tables[0].range, "A1:B2");
         assert_eq!(tables[0].columns, vec!["Name", "Qty"]);
         assert!(xlsx_add_table(&path, "Table2", "A1:B2", &["x".to_string()]).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn pivot_tables_can_be_added_after_export() {
+        let dir = temp_path("pivot writeback");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("pivot-set.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["Name".into(), "Value".into()],
+            rows: vec![vec!["a".into(), "1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_pivot_table(&path, "PivotTable1", "A5:B10", "A1:B3", "Name", "Value").unwrap();
+        let pivots = xlsx_pivot_tables(&path, None).unwrap();
+        assert_eq!(pivots.len(), 1);
+        assert_eq!(pivots[0].name, "PivotTable1");
+        assert_eq!(pivots[0].range, "A5:B10");
+        assert!(
+            xlsx_add_pivot_table(&path, "PivotTable2", "A5:B10", "A1:B3", "Name", "Value").is_err()
+        );
         std::fs::remove_dir_all(dir).ok();
     }
 
