@@ -622,6 +622,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_formula: Option<String> = None;
     let mut top_left: Option<String> = None;
     let mut image_alt: Option<(String, String)> = None;
+    let mut replace_image: Option<(String, String)> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -852,6 +853,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--replace-image" => match p.value("--replace-image") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, src)) if !name.trim().is_empty() && !src.trim().is_empty() => {
+                        replace_image = Some((name.trim().to_string(), src.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --replace-image needs NAME=PATH");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6182,6 +6198,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if let Some((_, src)) = replace_image.as_ref() {
+            if target != "xlsx" {
+                eprintln!("error: --replace-image needs an xlsx output");
+                return 2;
+            }
+            if input.is_dir() {
+                eprintln!("error: --replace-image applies to single-file xlsx exports");
+                return 2;
+            }
+            if !std::path::Path::new(src).is_file() {
+                eprintln!("error: replacement image not found: {src}");
+                return 2;
+            }
+        }
+
         if let Some((_, text)) = image_alt.as_ref() {
             if target != "xlsx" {
                 eprintln!("error: --image-alt needs an xlsx output");
@@ -7159,6 +7190,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some((name, src)) = replace_image.as_ref() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_replace_image(&out, name, std::path::Path::new(src))
                     {
                         eprintln!("error: {error}");
                         return 1;

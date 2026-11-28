@@ -957,12 +957,14 @@
   测试 `convert_sets_image_alt_text`（默认名确认 Picture 1）。
 - [x] 项756 图片替换 API（新能力）：`xlsx_replace_image` 按 rels 定位 media 并替换字节；
   测试 `image_payload_can_be_replaced`（含格式不一致拒绝/零写入）。
-- [ ] 项757 图片替换 CLI（新能力）：导出后用新 PNG 替换图片；
-  验收：CLI + 单测 + gate。
+- [x] 项757 图片替换 CLI（新能力）：`--replace-image "Picture 1=next.png"`；
+  测试 `convert_replaces_image`（比对 media 字节）。
 - [ ] 项758 批量行高设置 API（新能力）：按 ROW=HEIGHT 多行设置行高；
   验收：单测 + round-trip + gate。
 - [ ] 项759 批量行高设置 CLI（新能力）：导出后设多行行高；
   验收：CLI + 单测 + gate。
+- [ ] 项760 行隐藏设置 API（新能力）：批量置 hidden 行标记；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1368,6 +1370,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 769（项757 图片替换 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `ba89de92…66eb6ae9`；
+轮首 push 成功，本轮不再 push。
 
 Round 768（项756 图片替换 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `547f83d6…8a691ee2`；

@@ -5884,6 +5884,49 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_replaces_image() {
+    let dir = TempDir::new("imagereplace");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let first = [
+        0x89u8, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44,
+        0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1F,
+        0x15, 0xC4, 0x89, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x44, 0x41, 0x54, 0x78, 0xDA, 0x63, 0x00,
+        0x01, 0x00, 0x00, 0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
+        0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+    ];
+    let mut second = first;
+    second[0x20] = 0xAB;
+    let png = dir.join("logo.png");
+    let next = dir.join("next.png");
+    std::fs::write(&png, first).unwrap();
+    std::fs::write(&next, second).unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--image",
+            &format!("{}=A1", png.display()),
+            "--replace-image",
+            &format!("Picture 1={}", next.display()),
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let images = csvx_core::xlsx::xlsx_images(&book, None).unwrap();
+    let media = images[0].media.clone();
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut stored = Vec::new();
+    std::io::Read::read_to_end(&mut archive.by_name(&media).unwrap(), &mut stored).unwrap();
+    assert_eq!(stored, second);
+}
+
+#[test]
 fn convert_sets_image_alt_text() {
     let dir = TempDir::new("imagealt");
     let csv = dir.join("data.csv");
