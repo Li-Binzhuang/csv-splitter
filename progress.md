@@ -921,12 +921,14 @@
   测试 `print_titles_can_be_set`。
 - [x] 项738 打印标题 CLI（新能力）：`--print-titles "1:1"`（自动补 sheet 前缀）；
   测试 `convert_sets_print_titles`。
-- [ ] 项739 列分页符 API（新能力）：读写 colBreaks 分页位置；
-  验收：单测 + round-trip + gate。
+- [x] 项739 列分页符 API（新能力）：`xlsx_col_breaks`/`xlsx_set_col_breaks`（1–16384；行/列互不干扰）；
+  测试 `col_breaks_can_be_set`。
 - [ ] 项740 列分页符 CLI（新能力）：导出后写列分页符；
   验收：CLI + 单测 + gate。
 - [ ] 项741 分页符回读 CLI（新能力）：检查行/列分页的检查模式；
   验收：CLI + 单测 + gate。
+- [ ] 项742 工作表阅读顺序 API（新能力）：读写 sheetView rightToLeft；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1332,6 +1334,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 751（项739 列分页符 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `47844b44…93e36819b`；
+轮首 push 成功，本轮不再 push。
 
 Round 750（项738 打印标题 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `22dbff6f…0052f25`；

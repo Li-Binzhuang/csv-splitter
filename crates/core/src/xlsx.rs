@@ -8481,8 +8481,13 @@ pub fn xlsx_row_breaks(input: &Path) -> std::io::Result<Vec<u32>> {
     })?;
     let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
     let mut rows = Vec::new();
+    let block_re = Regex::new(r"(?s)<rowBreaks\b[^>]*>.*?</rowBreaks>").unwrap();
+    let block = block_re
+        .find(&sheet_xml)
+        .map(|found| found.as_str())
+        .unwrap_or("");
     let break_re = Regex::new(r#"<brk\b[^>]*id="(\d+)""#).unwrap();
-    for capture in break_re.captures_iter(&sheet_xml) {
+    for capture in break_re.captures_iter(block) {
         if let Some(value) = capture.get(1).and_then(|m| m.as_str().parse::<u32>().ok()) {
             if !rows.contains(&value) {
                 rows.push(value);
@@ -8491,6 +8496,95 @@ pub fn xlsx_row_breaks(input: &Path) -> std::io::Result<Vec<u32>> {
     }
     rows.sort_unstable();
     Ok(rows)
+}
+
+/// Read manual column page breaks for the first worksheet.
+pub fn xlsx_col_breaks(input: &Path) -> std::io::Result<Vec<u32>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re = Regex::new(r"(?s)<colBreaks\b[^>]*>.*?</colBreaks>").unwrap();
+    let block = block_re
+        .find(&sheet_xml)
+        .map(|found| found.as_str())
+        .unwrap_or("");
+    let mut cols = Vec::new();
+    let break_re = Regex::new(r#"<brk\b[^>]*id="(\d+)""#).unwrap();
+    for capture in break_re.captures_iter(block) {
+        if let Some(value) = capture.get(1).and_then(|m| m.as_str().parse::<u32>().ok()) {
+            if !cols.contains(&value) {
+                cols.push(value);
+            }
+        }
+    }
+    cols.sort_unstable();
+    Ok(cols)
+}
+
+/// Replace manual column page breaks for the first worksheet.
+pub fn xlsx_set_col_breaks(path: &Path, cols: &[u32]) -> std::io::Result<()> {
+    if cols.iter().any(|col| !(1..=16_384).contains(col)) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "column break must be 1-16384",
+        ));
+    }
+    let mut cols: Vec<u32> = cols.to_vec();
+    cols.sort_unstable();
+    cols.dedup();
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re = Regex::new(r"(?s)<colBreaks\b[^>]*>.*?</colBreaks>").unwrap();
+    sheet_xml = block_re.replace_all(&sheet_xml, "").to_string();
+    if !cols.is_empty() {
+        let mut block = format!(
+            "<colBreaks count=\"{}\" manualBreakCount=\"{}\">",
+            cols.len(),
+            cols.len()
+        );
+        for col in &cols {
+            block.push_str(&format!("<brk id=\"{col}\" max=\"1048575\" man=\"1\"/>"));
+        }
+        block.push_str("</colBreaks>");
+        sheet_xml = sheet_xml.replacen("</worksheet>", &format!("{block}</worksheet>"), 1);
+    }
+    let temp = path.with_extension("colbreaks.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
 }
 
 /// Replace manual row page breaks for the first worksheet.
@@ -14778,6 +14872,29 @@ mod tests {
         xlsx_remove_comment(&path, "A2").unwrap();
         assert!(xlsx_comments(&path, None).unwrap().is_empty());
         assert!(xlsx_remove_comment(&path, "A1").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn col_breaks_can_be_set() {
+        let dir = temp_path("col breaks");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("colbreaks.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_col_breaks(&path).unwrap().is_empty());
+        xlsx_set_col_breaks(&path, &[5, 3, 5]).unwrap();
+        assert_eq!(xlsx_col_breaks(&path).unwrap(), vec![3, 5]);
+        xlsx_set_row_breaks(&path, &[10]).unwrap();
+        assert_eq!(xlsx_col_breaks(&path).unwrap(), vec![3, 5]);
+        assert_eq!(xlsx_row_breaks(&path).unwrap(), vec![10]);
+        xlsx_set_col_breaks(&path, &[]).unwrap();
+        assert!(xlsx_col_breaks(&path).unwrap().is_empty());
+        assert!(xlsx_set_col_breaks(&path, &[0]).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
