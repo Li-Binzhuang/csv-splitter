@@ -7711,6 +7711,124 @@ pub fn xlsx_add_table(
     Ok(())
 }
 
+/// Replace the value of an existing worksheet cell with an inline string.
+pub fn xlsx_set_cell_value(path: &Path, cell: &str, value: &str) -> std::io::Result<()> {
+    let cell = cell.trim().to_ascii_uppercase();
+    if value.chars().count() > 32_767 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "cell value must be at most 32767 characters",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re = Regex::new(r#"(?s)<c\b[^>]*r="[^"]+"[^>]*>.*?</c>"#).unwrap();
+    let self_close_re = Regex::new(r#"<c\b[^>]*r="([^"]+)"[^>]*/>"#).unwrap();
+    let f_re = Regex::new(r"(?s)<f\b[^>]*>.*?</f>").unwrap();
+    let v_re = Regex::new(r"(?s)<v\b[^>]*>.*?</v>").unwrap();
+    let is_re = Regex::new(r"(?s)<is>.*?</is>").unwrap();
+    let mut found = false;
+    let mut output = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in block_re.find_iter(&sheet_xml) {
+        let block = capture.as_str();
+        let cell_name = tag_attribute(block, "r").unwrap_or_default();
+        output.push_str(&sheet_xml[last..capture.start()]);
+        if cell_name.eq_ignore_ascii_case(&cell) {
+            let open_end = block.find('>').map(|offset| offset + 1).unwrap_or(0);
+            let mut prefix = block[..open_end].to_string();
+            prefix = prefix.replace(" t=\"inlineStr\"", "");
+            prefix = prefix.replace(" t=\"str\"", "");
+            prefix = prefix.replace(" t=\"s\"", "");
+            prefix = prefix.replace(" t=\"b\"", "");
+            if !prefix.contains(" t=") {
+                prefix = prefix.replacen("<c ", "<c t=\"inlineStr\" ", 1);
+            }
+            let tail = &block[open_end..];
+            let body = tail.strip_suffix("</c>").unwrap_or(tail);
+            let mut body = f_re.replace_all(body, "").to_string();
+            body = v_re.replace_all(&body, "").to_string();
+            body = is_re.replace_all(&body, "").to_string();
+            let new_block = format!(
+                "{prefix}<is><t xml:space=\"preserve\">{}</t></is>{body}</c>",
+                xml_attribute(value)
+            );
+            output.push_str(&new_block);
+            found = true;
+        } else {
+            output.push_str(block);
+        }
+        last = capture.end();
+        if found {
+            break;
+        }
+    }
+    if !found {
+        let mut rebuilt = String::with_capacity(sheet_xml.len());
+        let mut cursor = 0;
+        for capture in self_close_re.find_iter(&sheet_xml) {
+            let tag = capture.as_str();
+            let cell_name = tag_attribute(tag, "r").unwrap_or_default();
+            if cell_name.eq_ignore_ascii_case(&cell) {
+                let open_end = tag.len().saturating_sub(2);
+                let new_block = format!(
+                    "{} t=\"inlineStr\"><is><t xml:space=\"preserve\">{}</t></is></c>",
+                    &tag[..open_end],
+                    xml_attribute(value)
+                );
+                rebuilt.push_str(&sheet_xml[cursor..capture.start()]);
+                rebuilt.push_str(&new_block);
+                cursor = capture.end();
+                found = true;
+                break;
+            }
+        }
+        if !found {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("sheet1 has no cell {cell:?}"),
+            ));
+        }
+        rebuilt.push_str(&sheet_xml[cursor..]);
+        output = rebuilt;
+    } else {
+        output.push_str(&sheet_xml[last..]);
+    }
+    sheet_xml = output;
+    let temp = path.with_extension("cellvalue.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove a formula from an existing worksheet cell.
 pub fn xlsx_clear_cell_formula(path: &Path, cell: &str) -> std::io::Result<()> {
     let cell = cell.trim().to_ascii_uppercase();
@@ -15821,6 +15939,28 @@ mod tests {
         assert!(xlsx_formulas(&path, None).unwrap().is_empty());
         assert!(xlsx_clear_cell_formula(&path, "A2").is_err());
         assert!(xlsx_clear_cell_formula(&path, "Z1").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cell_value_can_be_set() {
+        let dir = temp_path("set value");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("value.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_cell_formula(&path, "A2", "1+1").unwrap();
+        xlsx_set_cell_value(&path, "A2", "hello & <world>").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(xml.contains("hello &amp; &lt;world&gt;"), "{xml}");
+        assert!(!xml.contains("<f>1+1</f>"), "{xml}");
+        assert!(xlsx_formulas(&path, None).unwrap().is_empty());
+        assert!(xlsx_set_cell_value(&path, "Z9", "x").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
