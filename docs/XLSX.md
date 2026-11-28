@@ -104,6 +104,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --outline \
   --tabs \
   --comments \
+  --links \
   --comment "A1=first note" \
   --comment-author Alice \
   --tab-color FFFF0000 \
@@ -150,6 +151,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--outline-row` 在单文件 xlsx 导出后写行大纲层级（ROW:LEVEL[:hidden[:collapsed]]）；
 - `--tab-color` 在单文件 xlsx 导出后给该 sheet 标签着色（6/8 位十六进制）；
 - `--comment`/`--comment-author` 在单文件 xlsx 导出后写单条或多条批注（CELL=TEXT）；
+- `--links` 读取单元格超链接（cell/target/display/internal），支持 sheet/all-sheets/json；
 - `--comments` 读取单元格批注（cell/author/text），支持 sheet/all-sheets/json；
 - `--tabs` 输出每个 sheet 的标签颜色（无颜色为 null/空）；
 - `--outline` 读取行/列大纲分组层级（outlineLevel/hidden/collapsed）；
