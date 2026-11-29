@@ -740,6 +740,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_defined_names = false;
     let mut list_tab_colors = false;
     let mut list_tables = false;
+    let mut list_tables_json = false;
     let mut list_images = false;
     let mut list_charts = false;
     let mut list_pivots = false;
@@ -2583,6 +2584,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-defined-names" => clear_defined_names = true,
             "--list-tab-colors" => list_tab_colors = true,
             "--list-tables" => list_tables = true,
+            "--list-tables-json" => list_tables_json = true,
             "--list-images" => list_images = true,
             "--list-charts" => list_charts = true,
             "--list-pivots" => list_pivots = true,
@@ -9818,6 +9820,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --list-images applies to single-file xlsx exports");
             return 2;
         }
+        if list_tables_json && target != "xlsx" {
+            eprintln!("error: --list-tables-json needs an xlsx output");
+            return 2;
+        }
+        if list_tables_json && input.is_dir() {
+            eprintln!("error: --list-tables-json applies to single-file xlsx exports");
+            return 2;
+        }
         if list_tables && target != "xlsx" {
             eprintln!("error: --list-tables needs an xlsx output");
             return 2;
@@ -11760,6 +11770,28 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if list_tables_json {
+                    match csvx_core::xlsx::xlsx_tables(&out, None) {
+                        Ok(tables) => {
+                            for table in tables {
+                                println!(
+                                    "{{\"name\":\"{}\",\"range\":\"{}\",\"sheet\":\"{}\",\"style\":\"{}\",\"row_stripes\":{},\"col_stripes\":{}}}",
+                                    table.name,
+                                    table.range,
+                                    table.sheet,
+                                    table.style.unwrap_or_default(),
+                                    table.row_stripes,
+                                    table.col_stripes
+                                );
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 

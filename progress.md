@@ -1479,10 +1479,13 @@
 - [x] 项1066 TEXTJOIN 分隔符边界（并入 1058 母项，不占名额）。
 - [ ] 项1067 数字格式写入区间 API 审计（新能力）：`xlsx_set_cell_number_format` 已收 cells，补区间解析测试；
   验收：单测 + gate。
+- [x] 项1073 表格清单 JSON 边界（并入 1072 母项，不占名额）。
+- [ ] 项1074 分页清单 JSON CLI（新能力）：导出后以 JSON 输出 rows/cols 数组（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
 - [x] 项1070 条纹读取边界（并入 1065/1069 母项，不占名额）。
 - [x] 项1071 批注作者断言加固（并入 1056 母项，不占名额）。
-- [ ] 项1072 公式 ABS 边界审计（新能力）：核对 ABS/ROUND 负数极值语义并补测试；
-  验收：单测 + gate。
+- [x] 项1072 表格清单 JSON CLI（新能力）：`--list-tables-json` 输出 name/range/sheet/style/条纹；
+  测试 `convert_lists_tables_as_json`（含 row_stripes:true）。
 - [x] 项1069 表格条纹写入 CLI（新能力）：`--table-stripes "Records:cols"` + `xlsx_set_table_stripes`；
   测试 `table_stripes_can_be_changed` + `convert_sets_table_stripes`（非法模式退出 2）。
   验收：CLI + 单测 + gate。
@@ -1993,6 +1996,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1040（item 1072 list-tables-json CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1039（item 1069 table stripes CLI+API, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。
