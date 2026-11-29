@@ -660,6 +660,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut check_texts: Vec<(String, String, String)> = Vec::new();
     let mut chart_inverts: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_positions: Vec<(String, u32, String)> = Vec::new();
+    let mut sparklines: Vec<(Option<String>, String, String, String)> = Vec::new();
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2476,6 +2477,41 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             }
             "--clear-breaks" => clear_breaks = true,
+            "--sparkline" => match p.value("--sparkline") {
+                Ok(v) => match v.split_once("=>") {
+                    Some((source, tail)) => {
+                        let parsed = tail
+                            .rsplit_once(':')
+                            .filter(|(target, kind)| {
+                                !target.trim().is_empty()
+                                    && matches!(
+                                        kind.trim().to_ascii_lowercase().as_str(),
+                                        "line" | "column" | "win-loss"
+                                    )
+                            })
+                            .map(|(target, kind)| {
+                                (target.trim().to_string(), kind.trim().to_ascii_lowercase())
+                            });
+                        match parsed {
+                            Some((target, kind)) if source.contains('!') => {
+                                sparklines.push((None, source.trim().to_string(), target, kind))
+                            }
+                            _ => {
+                                eprintln!("error: --sparkline needs SHEET!RANGE=>TARGET:KIND like \"one!B2:D2=>E2:line\"");
+                                return 2;
+                            }
+                        }
+                    }
+                    None => {
+                        eprintln!("error: --sparkline needs SHEET!RANGE=>TARGET:KIND like \"one!B2:D2=>E2:line\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--chart-point-label" => match p.value("--chart-point-label") {
                 Ok(v) => match v.split_once('=') {
                     Some((name, spec)) => {
@@ -8882,6 +8918,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if !sparklines.is_empty() && target != "xlsx" {
+            eprintln!("error: --sparkline needs an xlsx output");
+            return 2;
+        }
+        if !sparklines.is_empty() && input.is_dir() {
+            eprintln!("error: --sparkline applies to single-file xlsx exports");
+            return 2;
+        }
         if !chart_point_labels.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-point-label needs an xlsx output");
             return 2;
@@ -10227,6 +10271,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 1;
                     }
                 }
+
+                for (sheet, source, target_cell, kind) in sparklines.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_add_sparkline(
+                        &out,
+                        sheet.as_deref(),
+                        source,
+                        target_cell,
+                        kind,
+                    ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
                 for (range, text, color) in check_texts.iter() {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_add_contains_text_rule(&out, range, text, color)

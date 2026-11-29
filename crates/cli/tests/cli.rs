@@ -5884,6 +5884,37 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_writes_sparkline() {
+    let dir = TempDir::new("sparkline");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n2,3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(sheet.contains("<x14:sparklineGroup"), "{sheet}");
+    assert!(sheet.contains("<xm:sqref>E2</xm:sqref>"), "{sheet}");
+}
+
+#[test]
 fn convert_toggles_chart_point_label() {
     let dir = TempDir::new("pointlabel");
     let csv = dir.join("data.csv");

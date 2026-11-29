@@ -1301,10 +1301,14 @@
   测试 `convert_toggles_chart_point_label`；坑：点标签循环必须排在 `--chart-label-value` 之后，且 dLbl 须插在 dLbls 起始处（否则 showVal 被甩到 dLbl 外）。
 - [x] 项927 迷你图（sparklines）写入 API（新能力、新区域）：`xlsx_add_sparkline` 写 sheet extLst/x14:sparklineGroups；
   测试 `sparkline_is_written_into_sheet_ext`（line/win-loss、二次追加同组、extLst 唯一、非法 kind/无 sheet 名/复合 target 报错）。
-- [ ] 项928 迷你图（sparklines）CLI（新能力）：导出后写迷你图；
-  验收：CLI + 单测 + gate。
+- [x] 项928 迷你图（sparklines）CLI（新能力）：`--sparkline "data!B2:D2=>E2:line"`；
+  测试 `convert_writes_sparkline`；坑：循环误插进 chart_inverts 体内，无图表时不执行，已外移。
 - [ ] 项929 迷你图样式 API（新能力）：series/negative/marker 颜色与折线宽度；
   验收：单测 + round-trip + gate。
+- [ ] 项930 迷你图清除 API（新能力）：移除 sparklineGroup 或整组；
+  验收：单测 + round-trip + gate。
+- [ ] 项931 迷你图样式 CLI（新能力）：导出后设迷你图系列/负值颜色；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1710,6 +1714,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 937（项928 迷你图 CLI，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `db6d7603…48253bea35`；
+轮首 push 成功；本轮 feat 提交待推送。
 
 Round 936（项927 迷你图写入 API，feat 级新能力，验收完成；新区域首项）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `c8fb18ea…128a64d8`；

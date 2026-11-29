@@ -233,6 +233,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-label-italic "Chart 1=1:on" \
   --chart-label-text-alpha "Chart 1=1:60" \
   --chart-point-label "Chart 1=1:2:on" \
+  --sparkline "data!B2:D2=>E2:line" \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -333,6 +334,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--sparkline` 在单文件 xlsx 导出后写迷你图（SHEET!RANGE=>TARGET:LINE/COLUMN/WIN-LOSS）；
 - `--chart-point-label` 在单文件 xlsx 导出后开/关指定数据点的标签（NAME=SERIES:POINT:ON/OFF）；
 - `--chart-label-text-alpha` 在单文件 xlsx 导出后设标签文字透明度（0–100%）；
 - `--chart-label-italic` 在单文件 xlsx 导出后开/关标签斜体；
