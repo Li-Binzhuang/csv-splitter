@@ -1446,13 +1446,19 @@
   验收：CLI + 单测 + gate。
 - [x] 项1033 大纲清除（与项1046 合并，API 已由 1044 交付，CLI 由 1046 完成）。
   验收：CLI + 单测 + gate。
-- [ ] 项1046 大纲清除 CLI（新能力）：导出后清空 outline（flag 拼写随实现定）；
-- [ ] 项1047 汇报批注作者回写 CLI（新能力；审计依据：清除类已覆盖，转批注写区）：`--comment-author`；
-  验收：CLI + 单测 + gate。
+- [x] 项1046 大纲清除 CLI（`--clear-outlines`，测试 convert_clears_outlines）。
+
+- [x] 项1047 批注作者（审计关闭：`--comment-author` 已实现于写入路径）。
+
   验收：CLI + 单测 + gate。
 - [x] 项1045 删除工作表引用清理（审计关闭：`xlsx_delete_sheet` 已清理 workbook/rels/Content_Types，无缺口）。
-- [ ] 项1048 批注作者回写 CLI（新能力）：`--comment-author "Author"` 改现有批注作者；
+- [x] 项1048 批注作者 CLI（审计关闭：同上，已存在）。
+- [x] 项1049 超链接整表清除 API（新能力）：`xlsx_clear_hyperlinks` 删 hyperlinks 块与外部关系；
+  测试 `hyperlinks_can_be_cleared`（清空后回读为空、无链接时报错）。
+- [ ] 项1050 超链接整表清除 CLI（新能力）：导出后清空 link（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
+- [ ] 项1051 批注作者改写 API（新能力）：`xlsx_set_comment_author` 改已有批注作者；
+  验收：单测 + round-trip + gate。
   验收：单测 + round-trip + gate。
 - [x] 项1041 表格删除 CLI（新能力）：`--remove-table Records`；
   测试 `convert_removes_a_table`（建表后删除、清单不再含 Records）。
@@ -1949,6 +1955,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1027（item 1049 clear hyperlinks API, feat, accepted; items 1046/1047/1048 closed）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1026（item 1046 clear outlines CLI, feat, accepted; items 1033/1045 merged-closed）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

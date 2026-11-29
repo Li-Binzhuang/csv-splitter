@@ -22347,6 +22347,58 @@ pub fn xlsx_remove_data_validation(path: &Path, range: &str) -> std::io::Result<
     Ok(())
 }
 
+/// Remove every hyperlink from the first worksheet.
+pub fn xlsx_clear_hyperlinks(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let links_re =
+        Regex::new(r#"(?s)<hyperlinks[^>]*>.*?</hyperlinks>|<hyperlinks[^>]*/>"#).unwrap();
+    if !links_re.is_match(&sheet_xml) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 has no hyperlinks",
+        ));
+    }
+    let patched = links_re.replace_all(&sheet_xml, "").to_string();
+    let rels_path = "xl/worksheets/_rels/sheet1.xml.rels";
+    let mut rels_xml = read_entry(&mut archive, rels_path).unwrap_or_default();
+    let rel_re = Regex::new(r#"<Relationship\b[^>]*hyperlink[^>]*/>"#).unwrap();
+    rels_xml = rel_re.replace_all(&rels_xml, "").to_string();
+    let temp = path.with_extension("clearlinks.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let mut payload = buffer;
+        if entry_name == "xl/worksheets/sheet1.xml" {
+            payload = patched.as_bytes().to_vec();
+        } else if entry_name == rels_path && !rels_xml.is_empty() {
+            payload = rels_xml.as_bytes().to_vec();
+        }
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove one worksheet hyperlink by cell reference.
 pub fn xlsx_remove_hyperlink(path: &Path, cell: &str) -> std::io::Result<()> {
     let target = cell.trim().to_ascii_uppercase();
@@ -28857,6 +28909,34 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn hyperlinks_can_be_cleared() {
+        let dir = temp_path("clear links");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("clearlinks.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_clear_hyperlinks(&path).is_err());
+        xlsx_set_hyperlinks(
+            &path,
+            &[CellHyperlink {
+                cell: "A1".into(),
+                target: "https://example.com".into(),
+                display: None,
+                internal: false,
+            }],
+        )
+        .unwrap();
+        assert_eq!(xlsx_hyperlinks(&path, None).unwrap().len(), 1);
+        xlsx_clear_hyperlinks(&path).unwrap();
+        assert!(xlsx_hyperlinks(&path, None).unwrap().is_empty());
         std::fs::remove_dir_all(dir).ok();
     }
 
