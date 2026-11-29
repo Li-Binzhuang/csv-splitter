@@ -995,12 +995,14 @@
   测试 `column_can_be_deleted`（含 0 列错误）。
 - [x] 项775 删除列 CLI（新能力）：`--delete-column 1`；
   测试 `convert_deletes_column`。
-- [ ] 项776 插入空白行 API（新能力）：按行位插入行并下移既有单元格；
-  验收：单测 + round-trip + gate。
+- [x] 项776 插入空白行 API（新能力）：`xlsx_insert_rows` 下移单元格并插空 row；
+  测试 `rows_can_be_inserted`（含 0 行错误）。
 - [ ] 项777 插入空白行 CLI（新能力）：导出后插入空行；
   验收：CLI + 单测 + gate。
 - [ ] 项778 单元格数字格式设置 API（新能力）：给单元格挂 numFmt；
   验收：单测 + round-trip + gate。
+- [ ] 项779 单元格数字格式设置 CLI（新能力）：导出后设单元格 numFmt；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1406,6 +1408,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 788（项776 插入空白行 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `9d81c016…43e3f1ef`；
+gate 首跑 clippy 报列测试缺 #[test]，补回后通过；轮首 push 成功。
 
 Round 787（项775 删除列 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `62365414…b7116daf`；

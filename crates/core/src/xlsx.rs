@@ -7789,6 +7789,105 @@ fn parse_cell_values(sheet_xml: &str) -> Vec<CellValue> {
     out
 }
 
+/// Insert a blank row before `row` (1-based), shifting later cells down.
+pub fn xlsx_insert_rows(path: &Path, row: u64) -> std::io::Result<()> {
+    if row == 0 || row > 1_048_576 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "row must be 1-1048576",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let row_block_re = Regex::new(r#"(?s)<row\b[^>]*r="[^"]+"[^>]*>.*?</row>"#).unwrap();
+    let row_self_re = Regex::new(r#"<row\b[^>]*r="[^"]+"[^>]*/>"#).unwrap();
+    let shift_row = |value: u64| if value >= row { value + 1 } else { value };
+    let mut output = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in row_block_re.find_iter(&sheet_xml) {
+        let block = capture.as_str();
+        output.push_str(&sheet_xml[last..capture.start()]);
+        let number = tag_attribute(block, "r")
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(0);
+        let shifted = shift_row(number);
+        output.push_str(&format!(
+            "<row r=\"{shifted}\"{}",
+            &block[block.find('>').unwrap_or(block.len())..]
+        ));
+        last = capture.end();
+    }
+    output.push_str(&sheet_xml[last..]);
+    let mut output2 = String::with_capacity(output.len());
+    let mut last = 0;
+    for capture in row_self_re.find_iter(&output) {
+        let tag = capture.as_str();
+        output2.push_str(&output[last..capture.start()]);
+        let number = tag_attribute(tag, "r")
+            .and_then(|value| value.parse::<u64>().ok())
+            .unwrap_or(0);
+        let shifted = shift_row(number);
+        let body = tag.strip_suffix("/>").unwrap_or(tag);
+        output2.push_str(&format!(
+            "{}/>",
+            replace_attribute(body, "r", &shifted.to_string())
+        ));
+        last = capture.end();
+    }
+    output2.push_str(&output[last..]);
+    let cell_re = Regex::new(r#"r="([A-Z]+)(\d+)""#).unwrap();
+    let mut cells = String::with_capacity(output2.len());
+    let mut last = 0;
+    for capture in cell_re.captures_iter(&output2) {
+        let matched = capture.get(0).unwrap();
+        cells.push_str(&output2[last..matched.start()]);
+        let number = capture[2].parse::<u64>().unwrap_or(0);
+        cells.push_str(&format!("r=\"{}{}\"", &capture[1], shift_row(number)));
+        last = matched.end();
+    }
+    cells.push_str(&output2[last..]);
+    let anchor = format!("<row r=\"{}\"", row + 1);
+    let insertion = match cells.find(&anchor) {
+        Some(pos) => pos,
+        None => cells
+            .find("</sheetData>")
+            .ok_or_else(|| invalid("sheet1 has no sheetData block"))?,
+    };
+    cells.insert_str(insertion, &format!("<row r=\"{row}\"/>"));
+    let temp = path.with_extension("insertrows.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            cells.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Delete one worksheet column, moving later cells left.
 pub fn xlsx_delete_column(path: &Path, column: u32) -> std::io::Result<()> {
     if column == 0 || column > 16_384 {
@@ -16333,6 +16432,28 @@ mod tests {
             .iter()
             .any(|entry| entry.cell == "A2" && entry.value == "1"));
         assert!(xlsx_cell_values(&path, Some("missing")).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn rows_can_be_inserted() {
+        let dir = temp_path("insert rows");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("insertrows.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()], vec!["2".into()], vec!["3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_insert_rows(&path, 2).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(xml.contains(r#"<row r="2"/>"#), "{xml}");
+        assert!(xml.contains(r#"<c r="A3""#), "{xml}");
+        assert!(xml.contains(r#"<c r="A4""#), "{xml}");
+        assert!(!xml.contains(r#"<c r="A2""#), "{xml}");
+        assert!(xlsx_insert_rows(&path, 0).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
