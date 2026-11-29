@@ -5884,6 +5884,47 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_colors_chart_axes() {
+    let dir = TempDir::new("axiscolor");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--chart-kind",
+            "bar",
+            "--chart-title",
+            "Trend",
+            "--chart-categories",
+            "data!$A$2:$A$3",
+            "--chart-series",
+            "data!$B$2:$B$3",
+            "--chart-axis-color",
+            "Chart 1=y:222222",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut chart = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/charts/chart1.xml").unwrap(),
+        &mut chart,
+    )
+    .unwrap();
+    let val = chart.find("<c:valAx").unwrap();
+    let val_end = chart[val..].find("</c:valAx>").unwrap();
+    let block = &chart[val..val + val_end];
+    assert!(block.contains("srgbClr val=\"222222\""), "{block}");
+}
+
+#[test]
 fn convert_colors_chart_title() {
     let dir = TempDir::new("titlecolor");
     let csv = dir.join("data.csv");
