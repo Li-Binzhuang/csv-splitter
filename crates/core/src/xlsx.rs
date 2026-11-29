@@ -9715,6 +9715,114 @@ pub fn xlsx_add_chart_trendline(
     Ok(())
 }
 
+/// Set the legend font size (points) of one chart.
+pub fn xlsx_set_chart_legend_size(path: &Path, name: &str, points: f64) -> std::io::Result<()> {
+    if !points.is_finite() || !(1.0..=400.0).contains(&points) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "legend size must be between 1 and 400 points",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(r"(?s)<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>").unwrap();
+    let mut index = 0usize;
+    let mut matched = None;
+    for capture in anchor_re.find_iter(&drawing) {
+        let block = capture.as_str();
+        if !block.contains("<c:chart") {
+            continue;
+        }
+        index += 1;
+        let found = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .unwrap_or_default();
+        if found.eq_ignore_ascii_case(name.trim()) {
+            matched = Some(index);
+            break;
+        }
+    }
+    let index = matched.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no chart named {name:?}"),
+        )
+    })?;
+    let part = format!("xl/charts/chart{index}.xml");
+    let mut chart = read_entry(&mut archive, &part).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("chart part {part} is missing"),
+        )
+    })?;
+    let legend_re = Regex::new(r"(?s)<c:legend\b.*?</c:legend>").unwrap();
+    let legend_block = legend_re
+        .find(&chart)
+        .map(|found| found.as_str().to_string())
+        .ok_or_else(|| invalid("chart has no legend block"))?;
+    let sz = trim_float(points * 100.0);
+    let txpr_re = Regex::new(r"(?s)<c:txPr\b.*?</c:txPr>").unwrap();
+    let updated = if txpr_re.is_match(&legend_block) {
+        let patched = legend_block.replacen("<a:defRPr", &format!("<a:defRPr sz=\"{sz}\""), 1);
+        if patched == legend_block {
+            return Err(invalid("legend txPr has no defRPr"));
+        }
+        patched
+    } else {
+        let cut = legend_block
+            .rfind("</c:legend>")
+            .ok_or_else(|| invalid("legend is not closed"))?;
+        format!(
+            "{}<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz=\"{sz}\"/></a:pPr><a:endParaRPr lang=\"en-US\"/></a:p></c:txPr>{}",
+            &legend_block[..cut],
+            &legend_block[cut..]
+        )
+    };
+    chart = chart.replacen(&legend_block, &updated, 1);
+    let temp = path.with_extension("legendsize.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            chart.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Set the number format of one chart series' data labels.
 pub fn xlsx_set_chart_data_label_format(
     path: &Path,
@@ -21405,6 +21513,35 @@ mod tests {
         assert!(!chart.contains("<c:trendline>"), "{chart}");
         assert!(xlsx_add_chart_trendline(&path, "Chart 1", 1, "sinusoid").is_err());
         assert!(xlsx_add_chart_trendline(&path, "Chart 1", 2, "linear").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn chart_legend_size_can_be_set() {
+        let dir = temp_path("chart legend size");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("legendsize.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()], vec!["2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let spec = ChartSpec {
+            title: "Trend".to_string(),
+            kind: "bar".to_string(),
+            categories: "one!$A$2:$A$3".to_string(),
+            series: vec!["one!$B$2:$B$3".to_string()],
+        };
+        xlsx_add_chart(&path, &spec).unwrap();
+        xlsx_set_chart_legend(&path, "Chart 1", "bottom").unwrap();
+        xlsx_set_chart_legend_color(&path, "Chart 1", "654321").unwrap();
+        xlsx_set_chart_legend_size(&path, "Chart 1", 11.4).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
+        assert!(chart.contains("<a:defRPr sz=\"1140\""), "{chart}");
+        assert!(chart.contains("srgbClr val=\"654321\""), "{chart}");
+        assert!(xlsx_set_chart_legend_size(&path, "Chart 1", 0.0).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
