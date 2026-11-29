@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "4619c15915de7dac5e01031335e758ce5e7e17ff77812421dfdf6babfa7d57ea",
+  "batch_id": "30a99c752f8a4e68ed32c899f896de100270f2deb29c2ea6a1d570da0e3a5953",
+  "composite_identity": "2077d925482c0de52fa181a3c3c510e93fc7184a90aff1919cd546bcb9782c35",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6b3c20ea6d7f2dcf98c8b45f7a59931740d278abe791d33278f4042cf5ebb214",
+  "targets": [
+    {
+      "candidate_id": "8138018fbec9bb7ffa4b5c9dfd94b83800ceac03da4bd5cbf61246d9fafb4491",
+      "object_ref": "code:crates/cli/src/commands/convert.rs",
+      "path": "crates/cli/src/commands/convert.rs",
+      "change": "update",
+      "source_sha256": "3c20544f6302f9adf6c241db19ed4b8d583c9fa27a2cdb7aa321758e62b2a253",
+      "existing_entry": "convert.rs[SD7L]: F:CLI convert：转码、xlsx/csv/tsv/ndjson/parquet、highlight、number-format、formats、protection 检测、验证、no-freeze、protect-sheet、col-width、密码与粒度 | R:code:crates/cli/src/commands/mod.rs,code:crates/core/src/xlsx.rs,code:crates/cli/src/commands/preview.rs | A:Parser；检测与读取类参数（含 cell-values）；xlsx 写入类参数；后处理清除与移除类参数（含 chart-error-bars/chart-plot-border/chart-label-color）；单文件导出 | S:不覆盖输入；检测仅 xlsx；后处理仅单文件；重复列/宽度越界退出 2"
+    },
+    {
+      "candidate_id": "43715c60ca842e159e89bc4a0d4dfcf69e71e21d5af720105cf569a0205547a3",
+      "object_ref": "code:docs/XLSX.md",
+      "path": "docs/XLSX.md",
+      "change": "update",
+      "source_sha256": "6d02f127a3a279cb507bd52ac61301c0bd6dbb1083e64203e55a1fb03c124ab7",
+      "existing_entry": "XLSX.md[SD7L]: F:xlsx 互操作现状与边界：导出、多 sheet、导入、report xlsx、日期/条件格式 | R:code:crates/core/src/xlsx.rs,code:crates/cli/src/main.rs,code:docs/CAPABILITIES.md | A:convert 流式导出；目录多 sheet；导入；ISO 日期；检测 flags（含 break-lines/cell-values）；写 flags（title/merge/hide-sheet/print/page/header/footer/outline/tab/comment/link/style/align/theme/image/chart/table/pivot）；后处理清除与移除 flags | S:只写值不写公式；验证非 xlsx 退出 2；密码 1–15 ASCII"
+    },
+    {
+      "candidate_id": "6181b547c8551aad606d556a0c3e1823511cbef2c25cad7f28259f445b8b9c2c",
+      "object_ref": "code:docs/XLSX_ENGINE.md",
+      "path": "docs/XLSX_ENGINE.md",
+      "change": "update",
+      "source_sha256": "5f8a00b0f507f99c11215f036bfe7c508ca11570d73154c4f37c4a13d543a1d0",
+      "existing_entry": "XLSX_ENGINE.md[SZ7M]: F:XLSX 引擎决策、迁移方案、覆盖矩阵与实测 | R:code:crates/core/src/xlsx.rs,code:docs/DEPLOY.md | A:无官方 Rust 库；calamine MIT；全 sheet；数字格式导出/设置；字体名设置/CLI；验证类型/删/CLI；公式读写/清/CLI；单元格值/回读/CLI；删除行列/CLI；插入空行/CLI；冻结；冻结清除/CLI；筛选清除/CLI；自动筛选写入/CLI；合并；批量行高/CLI；行隐藏设置/CLI；隐藏/列宽/可见性/文档属性读写/清除；自定义；空白表追加/CLI；插入空列；打印标题读写/CLI；行/列分页符读写/CLI；行列出大纲读写；锚点/CLI；标签色/清除；批注；超链接；定义名；图表读写/移位/类型/条形/平滑/线宽/误差线/CLI/标记/趋势线/负值/图例/轴/交叉/网格/虚线/显示/标签/位置/色/重叠/间隙/绘图区/框/色/名/网格/刻度/CLI；图片读写/替换；透视表读写/CLI；pivotCache 回读；缩放保护/移除；1M 8.04s/53MB | S:迁移未执行待批准；不新增依赖；导入格式取首数据行；性能仅 release"
+    },
+    {
+      "candidate_id": "5f8f41a079b1c091a08676dd7744727f5b460ba1fc7cd05937f31d3aa2a73ff3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a98c76a4ef9a5245a1e8cf5a395a112b65ef9e4d9781931930a1a5f53d0e7fac",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；846 验收、847–849 待做；Round858 push 成功 | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}

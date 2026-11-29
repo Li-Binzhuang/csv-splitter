@@ -45,6 +45,7 @@
 - 网格线色：`xlsx_set_chart_gridline_color`；
 - 轴交叉点 CLI：`--chart-crosses`；
 - 轴交叉点：`xlsx_set_chart_axis_crosses`；
+- 图表区框 CLI：`--chart-area-border`；
 - 图表区框：`xlsx_set_chart_area_border`；
 - 系列误差线 CLI：`--chart-error-bars`；
 - 系列误差线：`xlsx_set_chart_error_bars`；
