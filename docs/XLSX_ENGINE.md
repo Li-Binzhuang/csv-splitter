@@ -51,6 +51,7 @@
 - 迷你图标记 CLI：`--sparkline-markers`；
 - 迷你图空格 CLI：`--sparkline-empty-cells`；
 - 迷你图日期轴 CLI：`--sparkline-date-axis`；
+- 迷你图轴类型：`xlsx_set_sparkline_axis_types`；
 - 迷你图隐藏行 CLI：`--sparkline-hidden`；
 - 迷你图隐藏行：`xlsx_set_sparkline_display_hidden`；
 - 迷你图范围 CLI：`--sparkline-axis-range`；
