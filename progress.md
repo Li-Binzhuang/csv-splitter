@@ -1360,11 +1360,13 @@
   测试 `convert_shows_sparkline_options`。
 - [x] 项956 迷你图组选项清除 API（新能力）：`xlsx_clear_sparkline_options` 移除 14 个选项属性、保留 type；
   测试 `sparkline_options_can_be_cleared`（写入 5 项后清除、读回全回默认、无迷你图报错）。
-- [ ] 项957 迷你图选项回读字段扩展 API（新能力）：补 colorSeries/colorNegative/colorAxis 等颜色回读；
-  验收：单测 + round-trip + gate。
+- [x] 项957 迷你图选项回读颜色扩展 API（新能力）：SparklineOptions 增 series/negative/axis/markers/high/low 六色；
+  测试 `sparkline_option_colors_can_be_read_back`（默认两色 + style 三色回读）。
 - [ ] 项958 迷你图颜色回读 CLI（新能力）：打印 series/negative/axis 颜色；
   验收：CLI + 单测 + gate。
 - [ ] 项959 迷你图选项清除 CLI（新能力）：导出后把组选项恢复到默认（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项960 迷你图颜色 CLI 扩展（新能力）：`--sparkline-color` 支持 axis/markers/high/low/first/last 目标；
   验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1771,6 +1773,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 965（项957 迷你图选项回读颜色扩展 API，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `1e5433d2…570271b0c`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 964（项956 迷你图组选项清除 API，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过（docs 扫描先误读未实现 flag，改写后 25 项全绿）；

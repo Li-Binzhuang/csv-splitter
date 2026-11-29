@@ -11386,6 +11386,12 @@ pub struct SparklineOptions {
     pub manual_max: Option<f64>,
     pub min_axis_type: Option<String>,
     pub max_axis_type: Option<String>,
+    pub series_color: Option<String>,
+    pub negative_color: Option<String>,
+    pub axis_color: Option<String>,
+    pub markers_color: Option<String>,
+    pub high_color: Option<String>,
+    pub low_color: Option<String>,
 }
 
 /// Read the sparkline group options of one worksheet.
@@ -11436,6 +11442,11 @@ pub fn xlsx_read_sparkline_options(
     let number = |name: &str| -> Option<f64> {
         tag_attribute(&tag, name).and_then(|value| value.parse::<f64>().ok())
     };
+    let color_of = |name: &str| -> Option<String> {
+        let re = Regex::new(&format!(r#"(?s)<x14:{name}.*?rgb="([0-9A-Fa-f]{{6,8}})"#)).ok()?;
+        re.captures(sheet_xml.as_str())
+            .and_then(|captures| captures.get(1).map(|m| m.as_str().to_string()))
+    };
     Ok(SparklineOptions {
         kind: tag_attribute(&tag, "type").unwrap_or_else(|| "line".to_string()),
         empty_cells: tag_attribute(&tag, "displayEmptyCellsAs")
@@ -11454,6 +11465,12 @@ pub fn xlsx_read_sparkline_options(
         manual_max: number("manualMax"),
         min_axis_type: tag_attribute(&tag, "minAxisType"),
         max_axis_type: tag_attribute(&tag, "maxAxisType"),
+        series_color: color_of("colorSeries"),
+        negative_color: color_of("colorNegative"),
+        axis_color: color_of("colorAxis"),
+        markers_color: color_of("colorMarkers"),
+        high_color: color_of("colorHigh"),
+        low_color: color_of("colorLow"),
     })
 }
 
@@ -27587,6 +27604,31 @@ mod tests {
         assert!(sheet.contains("negative=\"1\""), "{sheet}");
         assert!(sheet.contains("first=\"0\""), "{sheet}");
         assert!(xlsx_set_sparkline_highlight(&path, Some("one"), "max", true).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sparkline_option_colors_can_be_read_back() {
+        let dir = temp_path("sparkline colors");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sparkcolors.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into(), "c".into()],
+            rows: vec![vec!["1".into(), "2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_sparkline(&path, Some("one"), "one!B2:D2", "E2", "line").unwrap();
+        let fresh = xlsx_read_sparkline_options(&path, Some("one")).unwrap();
+        assert_eq!(fresh.series_color.as_deref(), Some("FF376092"));
+        assert_eq!(fresh.negative_color.as_deref(), Some("FFD00000"));
+        xlsx_set_sparkline_style(&path, Some("one"), "series", "112233").unwrap();
+        xlsx_set_sparkline_style(&path, Some("one"), "negative", "445566").unwrap();
+        xlsx_set_sparkline_style(&path, Some("one"), "marker", "778899").unwrap();
+        let styled = xlsx_read_sparkline_options(&path, Some("one")).unwrap();
+        assert_eq!(styled.series_color.as_deref(), Some("FF112233"));
+        assert_eq!(styled.negative_color.as_deref(), Some("FF445566"));
+        assert_eq!(styled.markers_color.as_deref(), Some("FF778899"));
         std::fs::remove_dir_all(dir).ok();
     }
 
