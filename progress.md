@@ -1071,12 +1071,15 @@
   测试 `chart_line_width_can_be_set`（含越界/重复替换）。
 - [x] 项813 图表线条宽度设置 CLI（新能力）：`--chart-line-width "Chart 1=3"`；
   测试 `convert_sets_chart_line_width`。
-- [ ] 项814 条件格式图标集规则写入 API（新能力，换区自审计）：给区域挂 iconSet 规则；
-  验收：单测 + round-trip + gate；审计依据见 CAPABILITIES 条件格式仅色阶/数据条。
+- [x] 项814 条件格式图标集规则写入 API（新能力，换区自审计）：`xlsx_add_icon_set` 写 cfRule iconSet；
+  测试 `icon_set_can_be_added`（20 种内置图标集/非法名/非法区域）；
+  审计依据：CAPABILITIES 条件格式仅色阶/数据条，图标集为缺口。
 - [ ] 项815 条件格式图标集规则 CLI（新能力）：导出后加 iconSet 规则；
   验收：CLI + 单测 + gate。
 - [ ] 项816 图表数据点标记样式 API（新能力）：给系列设 marker；
   验收：单测 + round-trip + gate。
+- [ ] 项817 图表数据点标记样式 CLI（新能力）：导出后设 marker；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1482,6 +1485,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 826（项814 条件格式图标集规则写入 API，feat 级新能力，换区完成）；
+定向与全量 gate/package 通过；发布包 SHA `5d3a5780…7fd99262`；
+gate 首跑 clippy 报 manual-contains，改 builtin.contains 后通过。
 
 Round 825（项813 图表线条宽度设置 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `4fc9deac…bb923445`；

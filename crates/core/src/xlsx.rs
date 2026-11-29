@@ -6963,6 +6963,99 @@ pub fn xlsx_add_conditional_format(
     Ok(())
 }
 
+/// Add an Excel icon-set conditional formatting rule to one range.
+pub fn xlsx_add_icon_set(path: &Path, range: &str, icon_set: &str) -> std::io::Result<()> {
+    if range.trim().is_empty() || !range.contains(':') {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "conditional range must look like A1:A5",
+        ));
+    }
+    let builtin = [
+        "3Arrows",
+        "3ArrowsGray",
+        "3Flags",
+        "3TrafficLights1",
+        "3TrafficLights2",
+        "3Signs",
+        "3Symbols",
+        "3Symbols2",
+        "3Stars",
+        "3Triangles",
+        "4Arrows",
+        "4ArrowsGray",
+        "4RedToBlack",
+        "4Rating",
+        "4TrafficLights",
+        "5Arrows",
+        "5ArrowsGray",
+        "5Quarters",
+        "5Rating",
+        "5Boxes",
+    ];
+    let icon_set = icon_set.trim();
+    if !builtin.contains(&icon_set) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("unknown icon set {icon_set:?}"),
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let rule_re = Regex::new(r#"<cfRule\b[^>]*>"#).unwrap();
+    let priorities: Vec<u32> = rule_re
+        .find_iter(&sheet_xml)
+        .filter_map(|capture| tag_attribute(capture.as_str(), "priority"))
+        .filter_map(|value| value.parse::<u32>().ok())
+        .collect();
+    let priority = priorities.into_iter().max().unwrap_or(0) + 1;
+    let block = format!(
+        "<conditionalFormatting sqref=\"{}\"><cfRule type=\"iconSet\" priority=\"{priority}\"><iconSet iconSet=\"{}\" showValue=\"1\"><cfvo type=\"percent\" val=\"0\"/><cfvo type=\"percent\" val=\"33\"/><cfvo type=\"percent\" val=\"67\"/></iconSet></cfRule></conditionalFormatting>",
+        xml_attribute(range),
+        icon_set
+    );
+    if !sheet_xml.contains("xmlns:r=") {
+        sheet_xml = sheet_xml.replacen(
+            "<worksheet ",
+            "<worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" ",
+            1,
+        );
+    }
+    sheet_xml = sheet_xml.replacen("</worksheet>", &format!("{block}</worksheet>"), 1);
+    let temp = path.with_extension("iconset.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove conditional formatting rules attached to one worksheet range.
 pub fn xlsx_clear_conditional_formats(path: &Path, range: &str) -> std::io::Result<()> {
     let target = range.trim().replace('$', "");
@@ -19526,6 +19619,28 @@ mod tests {
         assert_eq!(images[0].name.as_deref(), Some("Picture 1"));
         assert_eq!(images[0].anchor.as_deref(), Some("A1"));
         assert_eq!(images[0].media, "xl/media/image1.png");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn icon_set_can_be_added() {
+        let dir = temp_path("icon set");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("icons.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()], vec!["2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_icon_set(&path, "A2:A3", "3TrafficLights1").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(xml.contains("<cfRule type=\"iconSet\""), "{xml}");
+        assert!(xml.contains("iconSet=\"3TrafficLights1\""), "{xml}");
+        assert!(xml.contains("sqref=\"A2:A3\""), "{xml}");
+        assert!(xlsx_add_icon_set(&path, "A2:A3", "9Arrows").is_err());
+        assert!(xlsx_add_icon_set(&path, "A2", "3Arrows").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
