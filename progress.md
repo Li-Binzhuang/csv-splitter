@@ -1435,9 +1435,11 @@
   测试 `convert_shows_print_layout`（print-area A1:B2 后输出 printArea=）。
 - [ ] 项1014 大纲级别回读 CLI（新能力）：列出 outline 行/列级别（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
-- [ ] 项1015 文档属性（core props）清单 CLI（新能力）：列出 title/author/created（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1015 文档属性清单 CLI（新能力）：`--show-core-props` 打印 title/creator/created/modified；
+  测试 `convert_shows_core_properties`（--title Report 后输出 title=Report）。
 - [ ] 项1016 表格样式（table style）回读 CLI（新能力）：列出 table style 名（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项1017 工作表可见性回读 CLI（新能力）：列出 sheet 与 hidden 状态（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
 - [x] 项1004 定义名清除报错语义（按门槛 2 并入 1002 母项：无定义名报错已在 `defined_names_can_be_cleared` 断言，不占名额）。
 - [x] 项993 未知表报错（按门槛 2 并入 992 母项：`select_sheet` 报错即路径，已在该项测试覆盖，不占名额）。
@@ -1874,6 +1876,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1005（item 1015 core properties CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 1ce1f19e…bf41c73f6; round-start push ok.
 
 Round 1004（item 1013 print layout CLI, feat, accepted）；
 targeted tests ok; gate 首跑偶发 gate_accepts_a_directory_of_csv_files 抖动，单跑通过后 gate 复跑全绿；

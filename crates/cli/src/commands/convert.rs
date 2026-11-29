@@ -689,6 +689,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_conditional_range: Option<String> = None;
     let mut list_merges = false;
     let mut show_print_layout = false;
+    let mut show_core_props = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2527,6 +2528,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-pivots" => list_pivots = true,
             "--list-merges" => list_merges = true,
             "--show-print-layout" => show_print_layout = true,
+            "--show-core-props" => show_core_props = true,
             "--clear-conditional-formats" => match p.value("--clear-conditional-formats") {
                 Ok(v) if v.contains(':') => clear_conditional_range = Some(v.trim().to_string()),
                 Ok(_) => {
@@ -9380,6 +9382,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if show_core_props && target != "xlsx" {
+            eprintln!("error: --show-core-props needs an xlsx output");
+            return 2;
+        }
+        if show_core_props && input.is_dir() {
+            eprintln!("error: --show-core-props applies to single-file xlsx exports");
+            return 2;
+        }
         if show_print_layout && target != "xlsx" {
             eprintln!("error: --show-print-layout needs an xlsx output");
             return 2;
@@ -11150,6 +11160,24 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if show_core_props {
+                    match csvx_core::xlsx::xlsx_core_properties(&out) {
+                        Ok(props) => {
+                            println!(
+                                "title={} creator={} created={} modified={}",
+                                props.title.unwrap_or_default(),
+                                props.creator.unwrap_or_default(),
+                                props.created.unwrap_or_default(),
+                                props.modified.unwrap_or_default()
+                            );
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 
