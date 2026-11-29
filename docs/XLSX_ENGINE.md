@@ -47,6 +47,7 @@
 - 轴交叉点：`xlsx_set_chart_axis_crosses`；
 - 标签分隔符 CLI：`--chart-label-separator`；
 - 标签分隔符：`xlsx_set_chart_data_label_separator`；
+- 标签百分比 CLI：`--chart-label-percent`；
 - 标签百分比：`xlsx_set_chart_data_label_percent`；
 - 标签分类名 CLI：`--chart-label-category-name`；
 - 标签分类名：`xlsx_set_chart_data_label_category_name`；
