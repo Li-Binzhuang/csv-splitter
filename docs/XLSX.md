@@ -216,6 +216,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-crosses "Chart 1=x:max" \
   --chart-grid-color "Chart 1=y:FF0000" \
   --chart-grid-dash "Chart 1=y:dash" \
+  --chart-label-color "Chart 1=1:112233" \
   --chart-categories "data!$A$2:$A$3" \
   --chart-series "data!$B$2:$B$3" \
   --link "A1=https://example.com" \
@@ -266,6 +267,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--tab-color` 在单文件 xlsx 导出后给该 sheet 标签着色（6/8 位十六进制）；
 - `--comment`/`--comment-author` 在单文件 xlsx 导出后写单条或多条批注（CELL=TEXT）；
 - `--link` 在单文件 xlsx 导出后写单元格 URL 超链接（CELL=URL）；
+- `--chart-label-color` 在单文件 xlsx 导出后设数据标签字色；
 - `--chart-grid-dash` 在单文件 xlsx 导出后设网格线虚实样式；
 - `--chart-grid-color` 在单文件 xlsx 导出后设网格线颜色；
 - `--chart-crosses` 在单文件 xlsx 导出后设坐标轴交叉点；
