@@ -1202,12 +1202,14 @@
   测试 `chart_data_label_category_name_can_be_toggled`（开/关）。
 - [x] 项877 图表数据标签分类名 CLI（新能力）：`--chart-label-category-name "Chart 1=1:on"`；
   测试 `convert_toggles_chart_label_category_name`。
-- [ ] 项878 图表数据标签百分比 API（新能力）：写 dLbls showPercent；
-  验收：单测 + round-trip + gate。
+- [x] 项878 图表数据标签百分比 API（新能力）：`xlsx_set_chart_data_label_percent` 写 showPercent；
+  测试 `chart_data_label_percent_can_be_toggled`（开/关）。
 - [ ] 项879 图表数据标签百分比 CLI（新能力）：导出后开/关标签百分比；
   验收：CLI + 单测 + gate。
 - [ ] 项880 图表数据标签气泡大小 API（新能力）：写 dLbls showBubbleSize；
   验收：单测 + round-trip + gate。
+- [ ] 项881 图表数据标签气泡大小 CLI（新能力）：导出后开/关标签气泡大小；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1613,6 +1615,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 890（项878 图表数据标签百分比 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `0af44dcf…7fc9404`；
+轮首 push 成功，本轮不再 push。
 
 Round 889（项877 图表数据标签分类名 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `5b62e887…1b8845c`；
