@@ -11308,7 +11308,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     match csvx_core::xlsx::xlsx_tables(&out, None) {
                         Ok(tables) => {
                             for table in tables {
-                                println!("{} {} {}", table.name, table.range, table.sheet);
+                                println!(
+                                    "{} {} {} {}",
+                                    table.name,
+                                    table.range,
+                                    table.sheet,
+                                    table.style.unwrap_or_default()
+                                );
                             }
                         }
                         Err(error) => {

@@ -6131,6 +6131,7 @@ fn convert_lists_tables() {
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(stdout.contains("Records"), "{stdout}");
+    assert!(stdout.contains("TableStyleMedium2"), "{stdout}");
 }
 
 #[test]

@@ -1437,10 +1437,12 @@
   验收：CLI + 单测 + gate。
 - [x] 项1015 文档属性清单 CLI（新能力）：`--show-core-props` 打印 title/creator/created/modified；
   测试 `convert_shows_core_properties`（--title Report 后输出 title=Report）。
-- [ ] 项1016 表格样式（table style）回读 CLI（新能力）：列出 table style 名（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1016 表格样式回读（新能力）：`TableInfo` 增 style 字段，`--list-tables` 输出 style；
+  测试 `convert_lists_tables` 增断言 TableStyleMedium2。
 - [ ] 项1018 打印分页清单回读 CLI（新能力）：列出 page breaks（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
+- [ ] 项1019 表格样式写入 API（新能力）：导出后改 tableStyleInfo name；
+  验收：单测 + round-trip + gate。
 - [x] 项1017 工作表可见性回读 CLI（新能力）：`--list-sheet-visibility` 打印 `sheet state`；
   测试 `convert_lists_sheet_visibility`（默认输出 visible）。
 - [x] 项1004 定义名清除报错语义（按门槛 2 并入 1002 母项：无定义名报错已在 `defined_names_can_be_cleared` 断言，不占名额）。
@@ -1878,6 +1880,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1007（item 1016 table style read, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 6a719eac…461d9bf; round-start push ok.
 
 Round 1006（item 1017 sheet visibility CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok（gate 首跑抖动一次，单跑通过、复跑全绿）；

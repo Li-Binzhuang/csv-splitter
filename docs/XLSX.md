@@ -394,7 +394,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--list-pivots` 列出透视表（`name range sheet`）；
 - `--list-charts` 列出图表（`kind title sheet`）；
 - `--list-images` 列出图片（`sheet anchor name`）；
-- `--list-tables` 列出表格（`name range sheet`）；
+- `--list-tables` 列出表格（`name range sheet style`）；
 - `--list-tab-colors` 列出 sheet 与标签颜色（`sheet ARGB`）；
 - `--clear-defined-names` 在单文件 xlsx 导出后移除全部定义名（无定义名时报错）；
 - `--list-hyperlinks` 列出超链接（`cell target`）；

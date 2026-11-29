@@ -22907,6 +22907,8 @@ pub struct TableInfo {
     pub range: String,
     /// Column header names in table order.
     pub columns: Vec<String>,
+    /// Table style name such as `TableStyleMedium2`.
+    pub style: Option<String>,
 }
 
 /// Read table objects attached to one worksheet.
@@ -22943,6 +22945,7 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
     let sheet_rels = read_entry(&mut archive, &format!("{directory}/_rels/{file_name}.rels"))
         .unwrap_or_default();
     let mut tables = Vec::new();
+    let style_re = Regex::new(r#"<tableStyleInfo[^>]*name="([^"]*)""#).unwrap();
     for table_target in relationships_of_type(&sheet_rels, "/table") {
         let table_path = resolve_part(&directory, &table_target);
         let xml = match read_entry(&mut archive, &table_path) {
@@ -22971,11 +22974,16 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
             }
             rest = &column_tail[open_end + 1..];
         }
+        let style = style_re
+            .captures(&xml)
+            .and_then(|hit| hit.get(1))
+            .map(|value| value.as_str().to_string());
         tables.push(TableInfo {
             sheet: selected.name.clone(),
             name,
             range,
             columns,
+            style,
         });
     }
     Ok(tables)
