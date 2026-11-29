@@ -1069,12 +1069,14 @@
   测试 `convert_toggles_chart_smooth`。
 - [x] 项812 图表线条宽度设置 API（新能力）：`xlsx_set_chart_line_width` 写 a:ln w；
   测试 `chart_line_width_can_be_set`（含越界/重复替换）。
-- [ ] 项813 图表线条宽度设置 CLI（新能力）：导出后设线宽；
-  验收：CLI + 单测 + gate。
+- [x] 项813 图表线条宽度设置 CLI（新能力）：`--chart-line-width "Chart 1=3"`；
+  测试 `convert_sets_chart_line_width`。
 - [ ] 项814 条件格式图标集规则写入 API（新能力，换区自审计）：给区域挂 iconSet 规则；
   验收：单测 + round-trip + gate；审计依据见 CAPABILITIES 条件格式仅色阶/数据条。
 - [ ] 项815 条件格式图标集规则 CLI（新能力）：导出后加 iconSet 规则；
   验收：CLI + 单测 + gate。
+- [ ] 项816 图表数据点标记样式 API（新能力）：给系列设 marker；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1480,6 +1482,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 825（项813 图表线条宽度设置 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `4fc9deac…bb923445`；
+轮首 push 成功，本轮不再 push。
 
 Round 824（项812 图表线条宽度设置 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `47334df5…c442a0f`；
