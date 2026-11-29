@@ -999,12 +999,14 @@
   测试 `rows_can_be_inserted`（含 0 行错误）。
 - [x] 项777 插入空白行 CLI（新能力）：`--insert-row 2`；
   测试 `convert_inserts_row`。
-- [ ] 项778 单元格数字格式设置 API（新能力）：给单元格挂 numFmt；
-  验收：单测 + round-trip + gate。
+- [x] 项778 单元格数字格式设置 API（新能力）：`xlsx_set_cell_number_format` 内置码/自定义 numFmt；
+  测试 `cell_number_format_can_be_set`（0.00 走内置 2，0.000 新建 numFmt）。
 - [ ] 项779 单元格数字格式设置 CLI（新能力）：导出后设单元格 numFmt；
   验收：CLI + 单测 + gate。
 - [ ] 项780 单元格字体名称设置 API（新能力）：给单元格设 font name；
   验收：单测 + round-trip + gate。
+- [ ] 项781 单元格字体名称设置 CLI（新能力）：导出后设字体名；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1410,6 +1412,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 790（项778 单元格数字格式设置 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `05638a92…59859f73`；
+gate 首跑 clippy 报嵌套 format!，拆变量后通过；轮首 push 成功。
 
 Round 789（项777 插入空白行 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `62c06f20…99e25ad`；

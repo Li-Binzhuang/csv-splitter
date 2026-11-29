@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0f605c72fb277694fe1cb1d172d8c87092b4e956c4c20327becb13a328ea6300",
+  "batch_id": "0c8e3a46abf3910da0ecaa2bce7c6c36a3bb13d5a2b66ba53bb2c2b76b669d69",
+  "composite_identity": "9dcf3fae2e80235655e3f6e76ccd1b14787af6a5d3d3ce807ee0f2e6836b0913",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "172a8dfc36083fdde2500c3ad7c6ad62c450c160d9f46a7502e8615919780631",
+  "targets": [
+    {
+      "candidate_id": "c5618d886c1fb35ba058dca79330d77857f2feab9e2487f94557af0fad8a0fc0",
+      "object_ref": "code:crates/core/src/xlsx.rs",
+      "path": "crates/core/src/xlsx.rs",
+      "change": "update",
+      "source_sha256": "226863ad7dc2a26dec95f7a12a48a98030bafd51be92713ca843b4d8bb21adee",
+      "existing_entry": "xlsx.rs[KG7L]: F:最小 OOXML xlsx 导出与只读导入 | R:code:crates/core/src/encoding.rs,code:crates/core/src/csv_reader.rs | A:ZIP 写 workbook/styles/docProps；dataValidations；mergeCells；sheet state；后处理 insert_rows/delete_column；回读 cell_values 等 | S:不写图表；列表≤255；四选一验证源；后处理需 sheet1/workbook"
+    },
+    {
+      "candidate_id": "6e233b9dc235aa87e9a54fcc83f5c213e362ec3a865c751c26f92b6ede4b9bab",
+      "object_ref": "code:docs/XLSX_ENGINE.md",
+      "path": "docs/XLSX_ENGINE.md",
+      "change": "update",
+      "source_sha256": "bb4a47e4ce7048efac7619c2e94add479a94dfe422f318fcb43cecaa3d7a2485",
+      "existing_entry": "XLSX_ENGINE.md[SZ7M]: F:XLSX 引擎决策、迁移方案、覆盖矩阵与实测 | R:code:crates/core/src/xlsx.rs,code:docs/DEPLOY.md | A:无官方 Rust 库；calamine MIT；全 sheet；数字格式导出；条件格式写清；数据验证类型/删/CLI；公式读写/清/CLI；单元格值更新/回读/CLI；删除行列/CLI；插入空行/CLI；冻结/表头；冻结清除/CLI；筛选清除/CLI；合并；批量行高/CLI；行隐藏设置/CLI；隐藏/列宽/可见性/文档属性读写/清除；自定义属性/CLI；空白表追加/CLI；插入空列/CLI；页面/打印；打印标题读写/CLI；行/列分页符读写/CLI；行列出大纲读写；锚点/CLI；标签色/清除；页眉页脚读写/清除/CLI；批注读写/删/CLI；超链接读写/删/CLI；定义名/CLI；区域；主题；图表读写/移位；图片读写/替换；透视表读写/CLI；pivotCache 回读；缩放/网格/样式；保护/移除；表；1M 8.04s/53MB | S:迁移未执行待批准；不新增依赖；导入格式取首数据行；性能仅 release"
+    },
+    {
+      "candidate_id": "bd231c722c663bff42228c5f5aff7b1b61855abb871bb1fbe55f13619457495d",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "1af3f40fce4fa82db7425af56fa5cbd889c3d34facc834687ba9cdf563efcf15",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；777 验收、778–780 待做；Round789 push 成功 | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
