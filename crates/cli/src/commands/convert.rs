@@ -741,6 +741,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_hyperlinks = false;
     let mut list_hyperlinks_json = false;
     let mut clear_defined_names = false;
+    let mut remove_defined_names: Vec<String> = Vec::new();
     let mut list_tab_colors = false;
     let mut list_tables = false;
     let mut list_tables_json = false;
@@ -2588,6 +2589,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-data-validations-json" => list_data_validations_json = true,
             "--list-hyperlinks" => list_hyperlinks = true,
             "--list-hyperlinks-json" => list_hyperlinks_json = true,
+            "--remove-defined-name" => match p.value("--remove-defined-name") {
+                Ok(v) if !v.trim().is_empty() => remove_defined_names.push(v.trim().to_string()),
+                Ok(_) => {
+                    eprintln!("error: --remove-defined-name needs a name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--clear-defined-names" => clear_defined_names = true,
             "--list-tab-colors" => list_tab_colors = true,
             "--list-tables" => list_tables = true,
@@ -9860,6 +9872,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --list-tab-colors applies to single-file xlsx exports");
             return 2;
         }
+        if !remove_defined_names.is_empty() && target != "xlsx" {
+            eprintln!("error: --remove-defined-name needs an xlsx output");
+            return 2;
+        }
+        if !remove_defined_names.is_empty() && input.is_dir() {
+            eprintln!("error: --remove-defined-name applies to single-file xlsx exports");
+            return 2;
+        }
         if clear_defined_names && target != "xlsx" {
             eprintln!("error: --clear-defined-names needs an xlsx output");
             return 2;
@@ -11868,6 +11888,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                             eprintln!("error: {error}");
                             return 1;
                         }
+                    }
+                }
+
+                for name in remove_defined_names.clone() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_remove_defined_name(&out, &name) {
+                        eprintln!("error: {error}");
+                        return 1;
                     }
                 }
 
