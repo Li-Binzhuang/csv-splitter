@@ -5884,6 +5884,39 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_sparkline_empty_cells() {
+    let dir = TempDir::new("sparkempty");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--sparkline-empty-cells",
+            "zero",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(sheet.contains("displayEmptyCellsAs=\"zero\""), "{sheet}");
+    assert!(!sheet.contains("displayEmptyCellsAs=\"gap\""), "{sheet}");
+}
+
+#[test]
 fn convert_toggles_sparkline_date_axis() {
     let dir = TempDir::new("sparkdate");
     let csv = dir.join("data.csv");

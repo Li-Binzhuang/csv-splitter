@@ -668,6 +668,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_width: Option<f64> = None;
     let mut sparkline_highlights: Vec<(String, bool)> = Vec::new();
     let mut sparkline_date_axis: Option<bool> = None;
+    let mut sparkline_empty_cells: Option<String> = None;
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2486,6 +2487,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-breaks" => clear_breaks = true,
             "--clear-sparklines" => clear_sparklines = true,
             "--list-sparklines" => list_sparklines = true,
+            "--sparkline-empty-cells" => match p.value("--sparkline-empty-cells") {
+                Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
+                    "gap" | "zero" | "span" => {
+                        sparkline_empty_cells = Some(v.trim().to_ascii_lowercase())
+                    }
+                    _ => {
+                        eprintln!("error: --sparkline-empty-cells needs GAP/ZERO/SPAN");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--sparkline-date-axis" => match p.value("--sparkline-date-axis") {
                 Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
                     "on" | "true" => sparkline_date_axis = Some(true),
@@ -9046,6 +9062,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if sparkline_empty_cells.is_some() && target != "xlsx" {
+            eprintln!("error: --sparkline-empty-cells needs an xlsx output");
+            return 2;
+        }
+        if sparkline_empty_cells.is_some() && input.is_dir() {
+            eprintln!("error: --sparkline-empty-cells applies to single-file xlsx exports");
+            return 2;
+        }
         if sparkline_date_axis.is_some() && target != "xlsx" {
             eprintln!("error: --sparkline-date-axis needs an xlsx output");
             return 2;
@@ -10535,6 +10559,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some(enabled) = sparkline_date_axis {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_sparkline_date_axis(&out, None, enabled)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if let Some(mode) = sparkline_empty_cells.as_deref() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_sparkline_empty_cells(&out, None, mode)
                     {
                         eprintln!("error: {error}");
                         return 1;
