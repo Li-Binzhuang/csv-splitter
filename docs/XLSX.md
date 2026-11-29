@@ -429,7 +429,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--list-hyperlinks` 列出超链接（`cell target`）；
 - `--list-data-validations` 列出数据验证（column/kind/operator/公式1）；
 - `--list-conditional-formats` 列出条件格式规则（range/type/operator/value）；
-- `--show-cell-format` 打印指定单元格的数字格式码（`A2=0.00%`），可加 sheet 前缀 `SHEET:A2,B2`；
+- `--show-cell-format`（支持 `A1:B3` 区间） 打印指定单元格的数字格式码（`A2=0.00%`），可加 sheet 前缀 `SHEET:A2,B2`；
 - `--show-freeze` 打印冻结窗格（x/y split 与 topLeftCell）；可带 sheet 名指定表；
 - `--list-sparklines-json` 输出 JSON 数组（index/source/target/kind），index 与删除/重定位一致；
 - `--list-sparklines` 在单文件 xlsx 导出后回读并打印带索引的迷你图清单（`0: 源 -> 落点 [类型]`）；

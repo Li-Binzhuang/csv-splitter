@@ -1472,8 +1472,10 @@
 - [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
 - [ ] 项1058 公式函数覆盖盘点（新能力；审计依据：写入区饱和，转 FORMULA_COVERAGE）：`CONCAT/TEXTJOIN` 支持审计并补 1 函数；
   验收：单测 + gate。
-- [ ] 项1059 数字格式回读 CLI 增强（新能力）：`--show-cell-format` 支持区间 `A1:B3`；
+- [ ] 项1060 数字格式回读多表支持（新能力）：`--show-cell-format "data:A1:B2"` 指定表；
   验收：CLI + 单测 + gate。
+- [x] 项1059 数字格式回读区间（新能力）：`--show-cell-format "A1:B3"` 展开矩形并回读；
+  测试 `convert_shows_cell_formats_for_a_range`（含 A2/B3；工作表前缀检测不再误判）。
   验收：单测 + round-trip + gate。
 - [x] 项1041 表格删除 CLI（新能力）：`--remove-table Records`；
   测试 `convert_removes_a_table`（建表后删除、清单不再含 Records）。
@@ -1970,6 +1972,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1033（item 1059 range cell formats CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1032（item 1056 set comment author CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

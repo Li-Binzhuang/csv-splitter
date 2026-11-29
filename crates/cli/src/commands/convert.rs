@@ -355,6 +355,33 @@ fn color_name(argb: &str) -> Option<&'static str> {
     }
 }
 
+fn parse_cell_ref(text: &str) -> Option<(u32, u32)> {
+    let letters: String = text
+        .chars()
+        .take_while(|c| c.is_ascii_alphabetic())
+        .collect();
+    let digits: String = text.chars().skip(letters.len()).collect();
+    if letters.is_empty() || digits.is_empty() {
+        return None;
+    }
+    let mut column = 0u32;
+    for ch in letters.chars() {
+        column = column * 26 + (ch.to_ascii_uppercase() as u32 - 'A' as u32 + 1);
+    }
+    let row: u32 = digits.parse().ok()?;
+    Some((column, row))
+}
+
+fn format_cell_ref(column: u32, row: u32) -> String {
+    let mut name = String::new();
+    let mut value = column;
+    while value > 0 {
+        let digit = ((value - 1) % 26) as u8;
+        name.insert(0, (b'A' + digit) as char);
+        value = (value - 1) / 26;
+    }
+    format!("{name}{row}")
+}
 fn json_optional(value: &Option<String>) -> String {
     match value {
         Some(value) => json_string(value),
@@ -2701,28 +2728,55 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 Ok(v) => {
                     let mut value = v.as_str();
                     if let Some((sheet, rest)) = v.split_once(':') {
-                        if !sheet.trim().is_empty() && rest.chars().any(|c| c.is_ascii_alphabetic())
+                        if !sheet.trim().is_empty()
+                            && parse_cell_ref(sheet.trim()).is_none()
+                            && rest.chars().any(|c| c.is_ascii_alphabetic())
                         {
                             show_cell_format_sheet = Some(sheet.trim().to_string());
                             value = rest;
                         }
                     }
-                    let cells: Vec<String> = value
+                    let mut cells: Vec<String> = Vec::new();
+                    for token in value
                         .split(',')
                         .map(|cell| cell.trim().to_ascii_uppercase())
-                        .filter(|cell| {
-                            let mut chars = cell.chars();
-                            chars.next().is_some_and(|c| c.is_ascii_alphabetic())
-                                && cell.chars().any(|c| c.is_ascii_digit())
-                                && cell
-                                    .chars()
-                                    .all(|c| c.is_ascii_alphabetic() || c.is_ascii_digit())
-                        })
-                        .collect();
+                    {
+                        if token.is_empty() {
+                            continue;
+                        }
+                        match token.split_once(':') {
+                            Some((start, end)) => {
+                                let (Some(a), Some(b)) =
+                                    (parse_cell_ref(start), parse_cell_ref(end))
+                                else {
+                                    eprintln!(
+                                        "error: --show-cell-format needs cells like \"A2\" or \"A1:B3\""
+                                    );
+                                    return 2;
+                                };
+                                for row in a.1.min(b.1)..=a.1.max(b.1) {
+                                    for col in a.0.min(b.0)..=a.0.max(b.0) {
+                                        cells.push(format_cell_ref(col, row));
+                                    }
+                                }
+                            }
+                            None => match parse_cell_ref(&token) {
+                                Some((col, row)) => cells.push(format_cell_ref(col, row)),
+                                None => {
+                                    eprintln!(
+                                        "error: --show-cell-format needs cells like \"A2\" or \"A1:B3\""
+                                    );
+                                    return 2;
+                                }
+                            },
+                        }
+                    }
                     if cells.is_empty() {
                         eprintln!("error: --show-cell-format needs cells like \"A2,B2\"");
                         return 2;
                     }
+                    cells.sort();
+                    cells.dedup();
                     show_cell_format = cells;
                 }
                 Err(e) => {

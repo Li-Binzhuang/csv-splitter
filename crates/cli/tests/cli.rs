@@ -5884,6 +5884,33 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_shows_cell_formats_for_a_range() {
+    let dir = TempDir::new("formatrange");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--number-format",
+            "a:0.00%",
+            "--show-cell-format",
+            "A2:B3",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("A2"), "{stdout}");
+    assert!(stdout.contains("B3"), "{stdout}");
+}
+
+#[test]
 fn convert_rewrites_comment_author() {
     let dir = TempDir::new("commentauthor");
     let csv = dir.join("data.csv");
