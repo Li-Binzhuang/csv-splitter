@@ -5299,6 +5299,7 @@ pub fn xlsx_add_chart(path: &Path, spec: &ChartSpec) -> std::io::Result<()> {
         "<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>{}</a:t></a:r></a:p></c:rich></c:tx></c:title>",
         xml_text(&spec.title)
     ));
+    chart_xml.push_str("<c:plotArea><c:layout/>");
     chart_xml.push_str(&format!("<c:{}Chart>", spec.kind));
     if spec.kind == "bar" {
         chart_xml.push_str("<c:barDir val=\"col\"/><c:grouping val=\"clustered\"/>");
@@ -5312,6 +5313,8 @@ pub fn xlsx_add_chart(path: &Path, spec: &ChartSpec) -> std::io::Result<()> {
         ));
     }
     chart_xml.push_str(&format!("</c:{}Chart>", spec.kind));
+    chart_xml.push_str("<c:catAx><c:axId val=\"1\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"b\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"2\"/><c:crosses val=\"autoZero\"/><c:auto val=\"1\"/><c:lblAlgn val=\"ctr\"/><c:lblOffset val=\"100\"/></c:catAx>");
+    chart_xml.push_str("<c:valAx><c:axId val=\"2\"/><c:scaling><c:orientation val=\"minMax\"/></c:scaling><c:delete val=\"0\"/><c:axPos val=\"l\"/><c:majorGridlines/><c:numFmt formatCode=\"General\" sourceLinked=\"1\"/><c:tickLblPos val=\"nextTo\"/><c:crossAx val=\"1\"/><c:crosses val=\"autoZero\"/><c:crossBetween val=\"between\"/></c:valAx></c:plotArea>");
     chart_xml.push_str("<c:plotVisOnly val=\"1\"/></c:chart></c:chartSpace>");
     let drawing_xml = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<xdr:wsDr xmlns:xdr=\"http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing\" xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:c=\"http://schemas.openxmlformats.org/drawingml/2006/chart\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><xdr:twoCellAnchor><xdr:from><xdr:col>3</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:from><xdr:to><xdr:col>11</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>14</xdr:row><xdr:rowOff>0</xdr:rowOff></xdr:to><xdr:graphicFrame><xdr:nvGraphicFramePr><xdr:cNvPr id=\"2\" name=\"Chart 1\"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/></xdr:xfrm><a:graphic><a:graphicData uri=\"http://schemas.openxmlformats.org/drawingml/2006/chart\"><c:chart r:id=\"rIdChart\"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor></xdr:wsDr>".to_string();
     let drawing_rels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rIdChart\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart\" Target=\"../charts/chart1.xml\"/></Relationships>".to_string();
@@ -8895,6 +8898,145 @@ pub fn xlsx_set_chart_title(path: &Path, name: &str, title: &str) -> std::io::Re
         chart.insert_str(open_end, &block);
     }
     let temp = path.with_extension("charttitle.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            chart.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
+/// Set one embedded chart axis title.
+pub fn xlsx_set_chart_axis_title(
+    path: &Path,
+    name: &str,
+    axis: &str,
+    title: &str,
+) -> std::io::Result<()> {
+    let title = title.trim();
+    if title.is_empty() || title.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "axis title must be 1-255 characters",
+        ));
+    }
+    let tag = match axis.trim().to_ascii_lowercase().as_str() {
+        "x" | "category" | "cat" => "catAx",
+        "y" | "value" | "val" => "valAx",
+        _ => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "axis must be x/category or y/value",
+            ))
+        }
+    };
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(r"(?s)<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>").unwrap();
+    let mut index = 0usize;
+    let mut matched = None;
+    for capture in anchor_re.find_iter(&drawing) {
+        let block = capture.as_str();
+        if !block.contains("<c:chart") {
+            continue;
+        }
+        index += 1;
+        let found = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .unwrap_or_default();
+        if found.eq_ignore_ascii_case(name.trim()) {
+            matched = Some(index);
+            break;
+        }
+    }
+    let index = matched.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no chart named {name:?}"),
+        )
+    })?;
+    let part = format!("xl/charts/chart{index}.xml");
+    let mut chart = read_entry(&mut archive, &part).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("chart part {part} is missing"),
+        )
+    })?;
+    let axis_re = Regex::new(&format!("(?s)<c:{tag}\\b.*?</c:{tag}>")).unwrap();
+    let axis_block = axis_re
+        .find(&chart)
+        .map(|found| found.as_str().to_string())
+        .ok_or_else(|| invalid(&format!("chart has no c:{tag} block")))?;
+    let text = xml_attribute(title);
+    let title_block = format!(
+        "<c:title><c:tx><c:rich><a:bodyPr/><a:p><a:r><a:t>{text}</a:t></a:r></a:p></c:rich></c:tx></c:title>"
+    );
+    let axis_title_re = Regex::new(r"(?s)<c:title\b.*?</c:title>").unwrap();
+    let updated = match axis_title_re.find(&axis_block) {
+        Some(found) => format!(
+            "{}{}{}",
+            &axis_block[..found.start()],
+            title_block,
+            &axis_block[found.end()..]
+        ),
+        None => {
+            let anchor = if let Some(pos) = axis_block.find("<c:axPos") {
+                let tail = &axis_block[pos..];
+                tail.find("/>")
+                    .map(|offset| pos + offset + 2)
+                    .unwrap_or(pos)
+            } else if let Some(pos) = axis_block.find("<c:numFmt") {
+                pos
+            } else {
+                axis_block
+                    .find("</c:")
+                    .ok_or_else(|| invalid("axis block has no insertion point"))?
+            };
+            format!(
+                "{}{}{}",
+                &axis_block[..anchor],
+                title_block,
+                &axis_block[anchor..]
+            )
+        }
+    };
+    chart = chart.replacen(&axis_block, &updated, 1);
+    let temp = path.with_extension("axis title.tmp");
     let target_file = std::fs::File::create(&temp)?;
     let mut writer = zip::ZipWriter::new(target_file);
     let options = zip::write::SimpleFileOptions::default()
@@ -17114,6 +17256,36 @@ mod tests {
         assert_eq!(formulas[0].formula, "SUM(A1:A2)");
         assert!(xlsx_set_cell_formula(&path, "A2", "=BAD").is_err());
         assert!(xlsx_set_cell_formula(&path, "Z99", "1+1").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn chart_axis_titles_can_be_set() {
+        let dir = temp_path("axis title");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("axis.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()], vec!["2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let spec = ChartSpec {
+            title: "Trend".to_string(),
+            kind: "bar".to_string(),
+            categories: "one!$A$2:$A$3".to_string(),
+            series: vec!["one!$B$2:$B$3".to_string()],
+        };
+        xlsx_add_chart(&path, &spec).unwrap();
+        xlsx_set_chart_axis_title(&path, "Chart 1", "x", "Categories").unwrap();
+        xlsx_set_chart_axis_title(&path, "Chart 1", "y", "Values").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
+        let cat = chart.find("<c:catAx").unwrap();
+        let cat_tail = &chart[cat..];
+        assert!(cat_tail.contains("<a:t>Categories</a:t>"), "{chart}");
+        assert!(cat_tail.contains("<a:t>Values</a:t>"), "{chart}");
+        assert!(xlsx_set_chart_axis_title(&path, "Chart 1", "z", "Nope").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
