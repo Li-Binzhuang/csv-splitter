@@ -22510,6 +22510,41 @@ pub fn xlsx_clear_auto_filter(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// A frozen pane read back from a worksheet view.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FreezePane {
+    pub x_split: u32,
+    pub y_split: u32,
+    pub top_left_cell: String,
+}
+
+/// Read the frozen pane of the first worksheet, if any.
+pub fn xlsx_freeze_pane(input: &Path) -> std::io::Result<Option<FreezePane>> {
+    let source = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let pane_re = Regex::new(r#"<pane\b[^>]*/>"#).unwrap();
+    let pane = match pane_re.find(&sheet_xml) {
+        Some(hit) => hit.as_str().to_string(),
+        None => return Ok(None),
+    };
+    let number = |name: &str| -> u32 {
+        tag_attribute(&pane, name)
+            .and_then(|value| value.parse::<u32>().ok())
+            .unwrap_or(0)
+    };
+    Ok(Some(FreezePane {
+        x_split: number("xSplit"),
+        y_split: number("ySplit"),
+        top_left_cell: tag_attribute(&pane, "topLeftCell").unwrap_or_default(),
+    }))
+}
+
 /// Remove frozen panes from the first worksheet view.
 pub fn xlsx_clear_freeze_panes(path: &Path) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -27835,6 +27870,25 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn freeze_pane_can_be_read_back() {
+        let dir = temp_path("freeze read");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("freezeread.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let frozen = xlsx_freeze_pane(&path).unwrap().expect("frozen pane");
+        assert_eq!(frozen.y_split, 1, "{frozen:?}");
+        assert_eq!(frozen.top_left_cell, "A2", "{frozen:?}");
+        xlsx_clear_freeze_panes(&path).unwrap();
+        assert_eq!(xlsx_freeze_pane(&path).unwrap(), None);
         std::fs::remove_dir_all(dir).ok();
     }
 

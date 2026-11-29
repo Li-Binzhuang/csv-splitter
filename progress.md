@@ -1392,9 +1392,12 @@
 - [x] 项977 迷你图 win-loss CLI 别名（审计关闭：`--sparkline` 与 `--sparkline-type` 都已接受 win-loss/winloss/stacked，解析处可见，无需再开工）。
 - [x] 项978 迷你图清单 JSON 输出 CLI（新能力）：`--list-sparklines-json` 输出 `[{source,target,kind}]`；
   测试 `convert_lists_sparklines_as_json`。
-- [ ] 项980 迷你图组颜色填充（noFill）API（新能力）：colorNoFill 目标的设置与清除；
-  验收：单测 + round-trip + gate。
-- [ ] 项981 迷你图 JSON 清单含索引（新能力）：JSON 每项加 index，与删除/重定位索引一致；
+- [x] 项980 冻结窗格回读 API（换区新能力；审计依据：迷你图区只剩边界微项，已饱和，转 BEYOND_EXCEL 缺失清单里的「冻结无回读」）：
+  `xlsx_freeze_pane` 回读 xSplit/ySplit/topLeftCell；
+  测试 `freeze_pane_can_be_read_back`（默认 ySplit=1/A2，清除后 None）。
+- [ ] 项981 冻结窗格回读 CLI（新能力）：打印 x/y split 与 topLeftCell；
+  验收：CLI + 单测 + gate。
+- [ ] 项982 迷你图 JSON 清单含索引（新能力）：JSON 每项加 index，与删除/重定位索引一致；
   验收：CLI + 单测 + gate。
 - [x] 项979 迷你图删除后清理空组（修复级）：删最后一条时一并移除空 group/ext/空 extLst；
   测试 `sparkline_can_be_removed` 增断言（sheet 无 sparklineGroup、回读为空）。
@@ -1811,6 +1814,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 981（项980 冻结窗格回读 API，feat 级新能力，验收完成；迷你图区饱和，转冻结区）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `9c453106…d1a7c3`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 980（项978 迷你图清单 JSON CLI，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `3d688d4d…8dd8e61968`；
