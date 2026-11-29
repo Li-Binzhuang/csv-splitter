@@ -209,6 +209,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-label-leaders "Chart 1=1:on" \
   --chart-label-legend-key "Chart 1=1:on" \
   --chart-label-series-name "Chart 1=1:on" \
+  --chart-label-category-name "Chart 1=1:on" \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -309,6 +310,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--chart-label-category-name` 在单文件 xlsx 导出后开/关标签分类名；
 - `--chart-label-series-name` 在单文件 xlsx 导出后开/关标签系列名；
 - `--chart-label-legend-key` 在单文件 xlsx 导出后开/关标签图例键；
 - `--chart-label-leaders` 在单文件 xlsx 导出后开/关标签引导线；

@@ -682,6 +682,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_label_leaders: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_legend_keys: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_series_names: Vec<(String, u32, bool)> = Vec::new();
+    let mut chart_label_category_names: Vec<(String, u32, bool)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1162,6 +1163,38 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-label-category-name" => match p.value("--chart-label-category-name") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => match spec.split_once(':') {
+                        Some((series, flag))
+                            if !name.trim().is_empty()
+                                && series.trim().parse::<u32>().is_ok()
+                                && matches!(
+                                    flag.trim().to_ascii_lowercase().as_str(),
+                                    "on" | "off" | "true" | "false"
+                                ) =>
+                        {
+                            chart_label_category_names.push((
+                                name.trim().to_string(),
+                                series.trim().parse::<u32>().unwrap_or(1),
+                                matches!(flag.trim().to_ascii_lowercase().as_str(), "on" | "true"),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-label-category-name needs NAME=SERIES:ON/OFF like \"Chart 1=1:on\"");
+                            return 2;
+                        }
+                    },
+                    None => {
+                        eprintln!("error: --chart-label-category-name needs NAME=SERIES:ON/OFF like \"Chart 1=1:on\"");
                         return 2;
                     }
                 },
@@ -7685,6 +7718,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_label_category_names.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-label-category-name needs an xlsx output");
+            return 2;
+        }
+        if !chart_label_category_names.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-label-category-name applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_label_series_names.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-label-series-name needs an xlsx output");
             return 2;
@@ -9539,6 +9581,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if !row_breaks.is_empty() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, enabled) in chart_label_category_names.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_chart_data_label_category_name(
+                        &out, name, *series, *enabled,
+                    ) {
                         eprintln!("error: {error}");
                         return 1;
                     }
