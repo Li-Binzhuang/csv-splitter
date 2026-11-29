@@ -1212,12 +1212,14 @@
   测试 `convert_toggles_chart_label_bubble`。
 - [x] 项882 图表数据标签数值 API（新能力）：`xlsx_set_chart_data_label_value` 写 showVal；
   测试 `chart_data_label_value_can_be_toggled`（开/关）。
-- [ ] 项883 图表数据标签数值 CLI（新能力）：导出后开/关标签数值；
-  验收：CLI + 单测 + gate。
+- [x] 项883 图表数据标签数值 CLI（新能力）：`--chart-label-value "Chart 1=1:off"`；
+  测试 `convert_toggles_chart_label_value`。
 - [ ] 项884 图表数据标签字体名 API（新能力）：写 dLbls txPr typeface；
   验收：单测 + round-trip + gate。
 - [ ] 项885 图表数据标签字体名 CLI（新能力）：导出后设标签字体名；
   验收：CLI + 单测 + gate。
+- [ ] 项886 图表数据标签字体大小 API（新能力）：写 dLbls txPr sz；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1623,6 +1625,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 895（项883 图表数据标签数值 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `078395a2…1ed35c0`；
+轮首 push 成功，本轮不再 push。
 
 Round 894（项882 图表数据标签数值 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `84af3633…2316eaa`；
