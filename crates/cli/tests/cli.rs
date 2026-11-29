@@ -5884,6 +5884,48 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_reports_freeze_panes() {
+    let dir = TempDir::new("freezeshow");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let frozen = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--show-freeze",
+        ])
+        .output()
+        .unwrap();
+    assert!(frozen.status.success());
+    let stdout = String::from_utf8_lossy(&frozen.stdout);
+    assert!(stdout.contains("y=1"), "{stdout}");
+    assert!(stdout.contains("cell=A2"), "{stdout}");
+
+    let book2 = dir.join("plain.xlsx");
+    let plain = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book2.to_str().unwrap(),
+            "--no-freeze",
+            "--show-freeze",
+        ])
+        .output()
+        .unwrap();
+    assert!(plain.status.success());
+    let stdout = String::from_utf8_lossy(&plain.stdout);
+    assert!(stdout.contains("frozen: none"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_sparklines_as_json() {
     let dir = TempDir::new("sparkjson");
     let csv = dir.join("data.csv");

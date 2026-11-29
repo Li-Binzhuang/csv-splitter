@@ -1395,10 +1395,12 @@
 - [x] 项980 冻结窗格回读 API（换区新能力；审计依据：迷你图区只剩边界微项，已饱和，转 BEYOND_EXCEL 缺失清单里的「冻结无回读」）：
   `xlsx_freeze_pane` 回读 xSplit/ySplit/topLeftCell；
   测试 `freeze_pane_can_be_read_back`（默认 ySplit=1/A2，清除后 None）。
-- [ ] 项981 冻结窗格回读 CLI（新能力）：打印 x/y split 与 topLeftCell；
-  验收：CLI + 单测 + gate。
+- [x] 项981 冻结窗格回读 CLI（新能力）：`--show-freeze` 打印 `frozen: x= y= cell=` 或 `frozen: none`；
+  测试 `convert_reports_freeze_panes`（默认 y=1/A2、--no-freeze 后 none）。
 - [ ] 项982 迷你图 JSON 清单含索引（新能力）：JSON 每项加 index，与删除/重定位索引一致；
   验收：CLI + 单测 + gate。
+- [ ] 项983 冻结窗格按 sheet 回读 API（新能力）：回读指定 sheet 而非固定 sheet1；
+  验收：单测 + round-trip + gate。
 - [x] 项979 迷你图删除后清理空组（修复级）：删最后一条时一并移除空 group/ext/空 extLst；
   测试 `sparkline_can_be_removed` 增断言（sheet 无 sparklineGroup、回读为空）。
 - [x] 项975 迷你图类型 CLI 报错矩阵（按门槛 2 并入 973：非法值退出 2、非 xlsx/目录拒绝，已在 973 的解析与守卫中覆盖，不另占名额）。
@@ -1814,6 +1816,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 982（项981 冻结窗格回读 CLI，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `297c3f20…7495a868`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 981（项980 冻结窗格回读 API，feat 级新能力，验收完成；迷你图区饱和，转冻结区）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `9c453106…d1a7c3`；

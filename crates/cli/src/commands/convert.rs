@@ -675,6 +675,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_axis_types: Option<(Option<String>, Option<String>)> = None;
     let mut sparkline_x_axis: Option<bool> = None;
     let mut show_sparkline_options = false;
+    let mut show_freeze = false;
     let mut clear_sparkline_options = false;
     let mut clear_sparkline_colors = false;
     let mut retarget_sparklines: Vec<(usize, String, String)> = Vec::new();
@@ -2500,6 +2501,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-sparklines" => list_sparklines = true,
             "--list-sparklines-json" => list_sparklines_json = true,
             "--show-sparkline-options" => show_sparkline_options = true,
+            "--show-freeze" => show_freeze = true,
             "--clear-sparkline-options" => clear_sparkline_options = true,
             "--clear-sparkline-colors" => clear_sparkline_colors = true,
             "--sparkline-type" => match p.value("--sparkline-type") {
@@ -9259,6 +9261,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --clear-sparkline-options applies to single-file xlsx exports");
             return 2;
         }
+        if show_freeze && target != "xlsx" {
+            eprintln!("error: --show-freeze needs an xlsx output");
+            return 2;
+        }
+        if show_freeze && input.is_dir() {
+            eprintln!("error: --show-freeze applies to single-file xlsx exports");
+            return 2;
+        }
         if show_sparkline_options && target != "xlsx" {
             eprintln!("error: --show-sparkline-options needs an xlsx output");
             return 2;
@@ -10911,6 +10921,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_sparkline_options(&out, None) {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if show_freeze {
+                    match csvx_core::xlsx::xlsx_freeze_pane(&out) {
+                        Ok(Some(pane)) => println!(
+                            "frozen: x={} y={} cell={}",
+                            pane.x_split, pane.y_split, pane.top_left_cell
+                        ),
+                        Ok(None) => println!("frozen: none"),
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 
