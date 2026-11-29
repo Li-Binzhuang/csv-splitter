@@ -648,6 +648,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_overlaps: Vec<(String, i32)> = Vec::new();
     let mut chart_gap_widths: Vec<(String, u32)> = Vec::new();
     let mut chart_plot_colors: Vec<(String, String)> = Vec::new();
+    let mut chart_bar_directions: Vec<(String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1136,6 +1137,30 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--chart-bar-direction" => {
+                match p.value("--chart-bar-direction") {
+                    Ok(v) => match v.split_once('=') {
+                        Some((name, direction))
+                            if !name.trim().is_empty()
+                                && matches!(
+                                    direction.trim().to_ascii_lowercase().as_str(),
+                                    "col" | "column" | "vertical" | "bar" | "horizontal"
+                                ) =>
+                        {
+                            chart_bar_directions
+                                .push((name.trim().to_string(), direction.trim().to_string()))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-bar-direction needs NAME=col|bar like \"Chart 1=bar\"");
+                            return 2;
+                        }
+                    },
+                    Err(e) => {
+                        eprintln!("error: {e}");
+                        return 2;
+                    }
+                }
+            }
             "--chart-plot-color" => match p.value("--chart-plot-color") {
                 Ok(v) => match v.split_once('=') {
                     Some((name, rgb)) if !name.trim().is_empty() && !rgb.trim().is_empty() => {
@@ -6785,6 +6810,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_bar_directions.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-bar-direction needs an xlsx output");
+            return 2;
+        }
+        if !chart_bar_directions.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-bar-direction applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_plot_colors.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-plot-color needs an xlsx output");
             return 2;
@@ -7993,6 +8027,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, direction) in chart_bar_directions.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_bar_direction(&out, name, direction)
                     {
                         eprintln!("error: {error}");
                         return 1;

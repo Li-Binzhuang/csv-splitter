@@ -200,6 +200,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-overlap "Chart 1=50" \
   --chart-gap-width "Chart 1=150" \
   --chart-plot-color "Chart 1=DDEEFF" \
+  --chart-bar-direction "Chart 1=horizontal" \
   --chart-categories "data!$A$2:$A$3" \
   --chart-series "data!$B$2:$B$3" \
   --link "A1=https://example.com" \
@@ -250,6 +251,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--tab-color` 在单文件 xlsx 导出后给该 sheet 标签着色（6/8 位十六进制）；
 - `--comment`/`--comment-author` 在单文件 xlsx 导出后写单条或多条批注（CELL=TEXT）；
 - `--link` 在单文件 xlsx 导出后写单元格 URL 超链接（CELL=URL）；
+- `--chart-bar-direction` 在单文件 xlsx 导出后切横向/纵向柱；
 - `--chart-plot-color` 在单文件 xlsx 导出后设绘图区底色；
 - `--chart-gap-width` 在单文件 xlsx 导出后设柱状图间隙宽度；
 - `--chart-overlap` 在单文件 xlsx 导出后设柱状图重叠百分比；

@@ -39,6 +39,7 @@
 - 工作表删除 CLI：`--delete-sheet`；
 - 公式写入：`xlsx_set_cell_formula`；
 - 图片替代文字：`xlsx_image_alt_text`/`xlsx_set_image_alt_text`；
+- 条形方向 CLI：`--chart-bar-direction`；
 - 条形方向：`xlsx_set_chart_bar_direction`；
 - 绘图区底色 CLI：`--chart-plot-color`；
 - 绘图区底色：`xlsx_set_chart_plot_area_color`；

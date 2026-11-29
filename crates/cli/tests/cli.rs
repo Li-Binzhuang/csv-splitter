@@ -5884,6 +5884,44 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_chart_bar_direction() {
+    let dir = TempDir::new("chartbar");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--chart-kind",
+            "bar",
+            "--chart-title",
+            "Trend",
+            "--chart-categories",
+            "data!$A$2:$A$3",
+            "--chart-series",
+            "data!$B$2:$B$3",
+            "--chart-bar-direction",
+            "Chart 1=horizontal",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut chart = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/charts/chart1.xml").unwrap(),
+        &mut chart,
+    )
+    .unwrap();
+    assert!(chart.contains("<c:barDir val=\"bar\"/>"), "{chart}");
+}
+
+#[test]
 fn convert_sets_chart_plot_color() {
     let dir = TempDir::new("chartplot");
     let csv = dir.join("data.csv");

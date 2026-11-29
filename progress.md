@@ -1061,12 +1061,14 @@
   测试 `convert_sets_chart_plot_color`。
 - [x] 项808 图表条形方向切换 API（新能力）：`xlsx_set_chart_bar_direction` 写 barDir；
   测试 `chart_bar_direction_can_be_set`（含非法方向错误）。
-- [ ] 项809 图表条形方向切换 CLI（新能力）：导出后切横向/纵向柱；
-  验收：CLI + 单测 + gate。
+- [x] 项809 图表条形方向切换 CLI（新能力）：`--chart-bar-direction "Chart 1=horizontal"`；
+  测试 `convert_sets_chart_bar_direction`。
 - [ ] 项810 图表系列平滑线开关 API（新能力）：折线 series 平滑；
   验收：单测 + round-trip + gate。
 - [ ] 项811 图表系列平滑线开关 CLI（新能力）：导出后开/关平滑；
   验收：CLI + 单测 + gate。
+- [ ] 项812 图表线条宽度设置 API（新能力）：写系列 a:ln w；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1472,6 +1474,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 821（项809 图表条形方向切换 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `18349ed0…67295db`；
+轮首 push 成功，本轮不再 push。
 
 Round 820（项808 图表条形方向切换 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `5efe2b0a…c26ed4a`；
