@@ -1448,9 +1448,11 @@
 - [x] 项1041 表格删除 CLI（新能力）：`--remove-table Records`；
   测试 `convert_removes_a_table`（建表后删除、清单不再含 Records）。
 - [ ] 项1040 图片删除 CLI（新能力）：导出后删掉指定图片（flag 拼写随实现定）；
+- [ ] 项1043 透视表删除 CLI（新能力）：导出后删掉指定 pivot（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
-- [ ] 项1042 透视表删除 API（新能力）：`xlsx_remove_pivot_table` 删表与缓存；
-  验收：单测 + round-trip + gate。
+  验收：CLI + 单测 + gate。
+- [x] 项1042 透视表删除 API（新能力）：`xlsx_remove_pivot_table` 删表、sheet 关系、pivotCaches 与缓存部件；
+  测试 `pivot_table_can_be_removed`（回读为空、未知表报错）。
   验收：CLI + 单测 + gate。
 - [x] 项1039 表格删除 API（新能力）：`xlsx_remove_table` 删 table 部件、关系与 tablePart；
   测试 `table_can_be_removed`（回读为空、未知表报错）。
@@ -1936,6 +1938,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1023（item 1042 remove pivot table API, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1022（item 1041 remove table CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

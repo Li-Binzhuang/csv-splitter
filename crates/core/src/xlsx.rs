@@ -20582,6 +20582,136 @@ pub fn xlsx_remove_image(path: &Path, name: &str) -> std::io::Result<()> {
 /// Add one minimal pivot table over a new output range.
 ///
 /// Writes a pivot cache definition, an empty cache record set, the pivot table definition and
+/// Remove one pivot table and its cache parts.
+pub fn xlsx_remove_pivot_table(path: &Path, name: &str) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_rels_path = "xl/worksheets/_rels/sheet1.xml.rels";
+    let sheet_rels = read_entry(&mut archive, sheet_rels_path)?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let rel_re = Regex::new(r#"<Relationship\b[^>]*/>"#).unwrap();
+    let part_re = Regex::new(r#"<pivotTablePart\b[^>]*/>"#).unwrap();
+    let block_re = Regex::new(r#"(?s)<pivotTableParts[^>]*>.*?</pivotTableParts>"#).unwrap();
+    let count_re = Regex::new(r#"count="\d+""#).unwrap();
+    let mut pivot_paths: Vec<String> = Vec::new();
+    let name_re = Regex::new(r#"<pivotTableDefinition\b[^>]*name="([^"]*)""#).unwrap();
+    let mut rels_xml = sheet_rels.clone();
+    for hit in rel_re.find_iter(&sheet_rels) {
+        let tag = hit.as_str();
+        let Some(target) = tag_attribute(tag, "Target") else {
+            continue;
+        };
+        let pivot_path = resolve_part("xl/worksheets", &target);
+        let Ok(xml) = read_entry(&mut archive, &pivot_path) else {
+            continue;
+        };
+        let found = name_re
+            .captures(&xml)
+            .and_then(|hit| hit.get(1))
+            .map(|m| m.as_str().to_string());
+        if found.as_deref() != Some(name) {
+            continue;
+        }
+        let Some(rid) = tag_attribute(tag, "Id") else {
+            continue;
+        };
+        pivot_paths.push(pivot_path.clone());
+        rels_xml = rels_xml.replace(tag, "");
+        let entry_re =
+            Regex::new(&format!(r#"<pivotTablePart\b[^>]*r:id="{rid}"[^>]*/>"#)).unwrap();
+        sheet_xml = entry_re.replace_all(&sheet_xml, "").to_string();
+        if let Some(parts) = block_re.find(&sheet_xml) {
+            let parts_text = parts.as_str().to_string();
+            let remaining = part_re.find_iter(&parts_text).count();
+            let updated = if remaining == 0 {
+                String::new()
+            } else {
+                count_re
+                    .replace(&parts_text, format!("count=\"{remaining}\""))
+                    .to_string()
+            };
+            sheet_xml = sheet_xml.replace(&parts_text, &updated);
+        }
+    }
+    if pivot_paths.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("workbook has no pivot table named {name:?}"),
+        ));
+    }
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let workbook_rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels")?;
+    let cache_block_re = Regex::new(r#"(?s)<pivotCaches[^>]*>.*?</pivotCaches>"#).unwrap();
+    let workbook_xml = cache_block_re.replace_all(&workbook, "").to_string();
+    let cache_rel_re = Regex::new(r#"<Relationship\b[^>]*pivotCacheDefinition[^>]*/>"#).unwrap();
+    let workbook_rels_xml = cache_rel_re.replace_all(&workbook_rels, "").to_string();
+    let mut cache_paths: Vec<String> = Vec::new();
+    for hit in cache_rel_re.find_iter(&workbook_rels) {
+        if let Some(target) = tag_attribute(hit.as_str(), "Target") {
+            cache_paths.push(resolve_part("xl", &target));
+        }
+    }
+    let content_types = read_entry(&mut archive, "[Content_Types].xml")?;
+    let override_re = Regex::new(r#"<Override\b[^>]*/>"#).unwrap();
+    let mut content_types_xml = content_types.clone();
+    for hit in override_re.find_iter(&content_types) {
+        let tag = hit.as_str();
+        if let Some(part) = tag_attribute(tag, "PartName") {
+            let trimmed = part.trim_start_matches('/');
+            let matched = pivot_paths.iter().any(|pivot| pivot == trimmed)
+                || cache_paths.iter().any(|cache| cache == trimmed);
+            if matched {
+                content_types_xml = content_types_xml.replace(tag, "");
+            }
+        }
+    }
+    let temp = path.with_extension("droppivot.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let skip = pivot_paths.iter().any(|part| part == &entry_name)
+            || cache_paths.iter().any(|part| part == &entry_name)
+            || entry_name.starts_with("xl/pivotCache/")
+            || (entry_name.ends_with(".rels") && entry_name.contains("pivotTable"));
+        if skip {
+            continue;
+        }
+        let mut payload = buffer;
+        if entry_name == "xl/worksheets/sheet1.xml" {
+            payload = sheet_xml.as_bytes().to_vec();
+        } else if entry_name == sheet_rels_path {
+            payload = rels_xml.as_bytes().to_vec();
+        } else if entry_name == "xl/workbook.xml" {
+            payload = workbook_xml.as_bytes().to_vec();
+        } else if entry_name == "xl/_rels/workbook.xml.rels" {
+            payload = workbook_rels_xml.as_bytes().to_vec();
+        } else if entry_name == "[Content_Types].xml" {
+            payload = content_types_xml.as_bytes().to_vec();
+        }
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// the required relationships/content types. Refuses workbooks that already contain pivots.
 pub fn xlsx_add_pivot_table(
     path: &Path,
@@ -28681,6 +28811,25 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn pivot_table_can_be_removed() {
+        let dir = temp_path("drop pivot");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("droppivot.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "10".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_pivot_table(&path, "P1", "D1:E2", "A1:B2", "a", "b").unwrap();
+        assert_eq!(xlsx_pivot_tables(&path, None).unwrap().len(), 1);
+        assert!(xlsx_remove_pivot_table(&path, "Missing").is_err());
+        xlsx_remove_pivot_table(&path, "P1").unwrap();
+        assert!(xlsx_pivot_tables(&path, None).unwrap().is_empty());
         std::fs::remove_dir_all(dir).ok();
     }
 
