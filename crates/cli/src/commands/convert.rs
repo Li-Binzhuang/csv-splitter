@@ -659,6 +659,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut check_aboves: Vec<(String, String)> = Vec::new();
     let mut check_texts: Vec<(String, String, String)> = Vec::new();
     let mut chart_inverts: Vec<(String, u32, bool)> = Vec::new();
+    let mut chart_label_positions: Vec<(String, u32, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1139,6 +1140,43 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-label-pos" => match p.value("--chart-label-pos") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => match spec.split_once(':') {
+                        Some((series, position))
+                            if !name.trim().is_empty()
+                                && series.trim().parse::<u32>().is_ok()
+                                && matches!(
+                                    position.trim().to_ascii_lowercase().as_str(),
+                                    "center"
+                                        | "inside-end"
+                                        | "inside-base"
+                                        | "outside-end"
+                                        | "outside-base"
+                                        | "best-fit"
+                                ) =>
+                        {
+                            chart_label_positions.push((
+                                name.trim().to_string(),
+                                series.trim().parse::<u32>().unwrap_or(1),
+                                position.trim().to_string(),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-label-pos needs NAME=SERIES:POSITION like \"Chart 1=1:outside-end\"");
+                            return 2;
+                        }
+                    },
+                    None => {
+                        eprintln!("error: --chart-label-pos needs NAME=SERIES:POSITION like \"Chart 1=1:outside-end\"");
                         return 2;
                     }
                 },
@@ -7074,6 +7112,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_label_positions.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-label-pos needs an xlsx output");
+            return 2;
+        }
+        if !chart_label_positions.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-label-pos applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_inverts.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-invert needs an xlsx output");
             return 2;
@@ -8382,6 +8429,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, position) in chart_label_positions.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_chart_data_label_position(
+                        &out, name, *series, position,
+                    ) {
                         eprintln!("error: {error}");
                         return 1;
                     }

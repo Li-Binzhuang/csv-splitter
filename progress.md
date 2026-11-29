@@ -1108,12 +1108,14 @@
   测试 `convert_inverts_negative_chart_values`。
 - [x] 项830 图表数据标签位置 API（新能力）：`xlsx_set_chart_data_label_position` 写 dLblPos；
   测试 `chart_data_label_position_can_be_set`（6 种位置/非法/越界）。
-- [ ] 项831 图表数据标签位置 CLI（新能力）：导出后设标签位置；
-  验收：CLI + 单测 + gate。
+- [x] 项831 图表数据标签位置 CLI（新能力）：`--chart-label-pos "Chart 1=1:outside-end"`；
+  测试 `convert_positions_chart_data_labels`。
 - [ ] 项832 行列分页符清除 API（新能力，换区自审计）：删 pageBreaks；
   验收：单测 + round-trip + gate；审计依据：行/列分页符只有读写，无清除。
 - [ ] 项833 行列分页符清除 CLI（新能力）：导出后清分页符；
   验收：CLI + 单测 + gate。
+- [ ] 项834 图表坐标轴交叉点设置 API（新能力）：写 c:crosses；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1519,6 +1521,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 843（项831 图表数据标签位置 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `ce7a2db8…a6ec4cb`；
+轮首 push 网络失败（sideband disconnect），本地攒 2 提交，下轮再试。
 
 Round 842（项830 图表数据标签位置 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `4ccffa26…aa469eb`；

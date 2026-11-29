@@ -39,6 +39,7 @@
 - 工作表删除 CLI：`--delete-sheet`；
 - 公式写入：`xlsx_set_cell_formula`；
 - 图片替代文字：`xlsx_image_alt_text`/`xlsx_set_image_alt_text`；
+- 标签位置 CLI：`--chart-label-pos`；
 - 标签位置：`xlsx_set_chart_data_label_position`；
 - 负值反转 CLI：`--chart-invert`；
 - 负值反转：`xlsx_set_chart_invert_negative`；
