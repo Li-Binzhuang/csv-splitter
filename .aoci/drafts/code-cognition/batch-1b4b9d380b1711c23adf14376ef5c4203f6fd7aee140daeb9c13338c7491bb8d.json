@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d8069bb32068ef2698a25bbd14de476b69f2576dcfd75d9815b041ab4a77c21c",
+  "batch_id": "1b4b9d380b1711c23adf14376ef5c4203f6fd7aee140daeb9c13338c7491bb8d",
+  "composite_identity": "c878974cc18f828e33f26bea4b85d94b30ffe367901567ace413dea946eb7ed2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e1b065ce3e1f2a37d251ac85578f820a090a082cc5173191fe4ca9051eea3f0e",
+  "targets": [
+    {
+      "candidate_id": "0b5195b33bed9c4cba62bead4fea36eb8aa1c873ca3b613db719010ac1cd9bbd",
+      "object_ref": "code:crates/cli/src/commands/convert.rs",
+      "path": "crates/cli/src/commands/convert.rs",
+      "change": "update",
+      "source_sha256": "d14b02c63638359dee7495d1d401086681bd7fd1a1ecf82a03ec770be7b99eaf",
+      "existing_entry": "convert.rs[SD7L]: F:CLI convert：转码、xlsx/csv/tsv/ndjson/parquet、highlight、number-format、formats、protection 检测、验证、no-freeze、protect-sheet、col-width、密码与粒度 | R:code:crates/cli/src/commands/mod.rs,code:crates/core/src/xlsx.rs,code:crates/cli/src/commands/preview.rs | A:Parser；检测与读取类参数（含 cell-values、show-freeze 带 sheet、show-cell-format 带 sheet、条件格式/验证/超链接/标签色/表格/图片/图表/透视表清单）；xlsx 写入类参数（含 freeze-panes）；后处理清除/清单/移除类参数 | S:不覆盖输入；检测仅 xlsx；后处理仅单文件；重复列/宽度越界退出 2"
+    },
+    {
+      "candidate_id": "badd8e242bf266119a777930ea5a94978ebf7b350090dc1b59e5ceef48666c1c",
+      "object_ref": "code:docs/XLSX.md",
+      "path": "docs/XLSX.md",
+      "change": "update",
+      "source_sha256": "486d792610e10c78d0508027423597661e868805cebdc42da71d64c62844fd23",
+      "existing_entry": "XLSX.md[SD7L]: F:xlsx 互操作现状与边界：导出、多 sheet、导入、report xlsx、日期/条件格式 | R:code:crates/core/src/xlsx.rs,code:crates/cli/src/main.rs,code:docs/CAPABILITIES.md | A:convert 流式导出；目录多 sheet；导入；ISO 日期；检测 flags（含 break-lines/cell-values/条件格式、验证、超链接、标签色、表格、图片、图表、透视表清单）；写 flags（title/merge/hide-sheet/print/page/header/footer/outline/tab/comment/link/style/align/theme/image/chart/table/pivot/sparkline）；后处理清除与移除 | S:只写值不写公式；验证非 xlsx 退 2；密码 1–15 ASCII"
+    },
+    {
+      "candidate_id": "c444240003b0c83edf18a90ea3f9eae59d3c609ae99470759539490be4de0725",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a31f3d8e0e256bad81f4ddf1d1089954ab5e76b95d7b46ff7e173af3cef595d3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；1009/1010 验收；1011/1012/1013 待做；Round1001 push ok | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
