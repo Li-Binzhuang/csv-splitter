@@ -652,6 +652,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_smooths: Vec<(String, bool)> = Vec::new();
     let mut chart_line_widths: Vec<(String, u32)> = Vec::new();
     let mut check_icons: Vec<(String, String)> = Vec::new();
+    let mut chart_markers: Vec<(String, u32, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1132,6 +1133,38 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-marker" => match p.value("--chart-marker") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => match spec.split_once(':') {
+                        Some((series, symbol))
+                            if !name.trim().is_empty()
+                                && series.trim().parse::<u32>().is_ok()
+                                && matches!(
+                                    symbol.trim().to_ascii_lowercase().as_str(),
+                                    "circle" | "square" | "diamond" | "triangle" | "none"
+                                ) =>
+                        {
+                            chart_markers.push((
+                                name.trim().to_string(),
+                                series.trim().parse::<u32>().unwrap_or(1),
+                                symbol.trim().to_string(),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-marker needs NAME=SERIES:SYMBOL like \"Chart 1=1:circle\"");
+                            return 2;
+                        }
+                    },
+                    None => {
+                        eprintln!("error: --chart-marker needs NAME=SERIES:SYMBOL like \"Chart 1=1:circle\"");
                         return 2;
                     }
                 },
@@ -6869,6 +6902,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_markers.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-marker needs an xlsx output");
+            return 2;
+        }
+        if !chart_markers.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-marker applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !check_icons.is_empty() && target != "xlsx" {
             eprintln!("error: --check-icon needs an xlsx output");
             return 2;
@@ -8113,6 +8155,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, symbol) in chart_markers.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_marker(&out, name, *series, symbol)
                     {
                         eprintln!("error: {error}");
                         return 1;
