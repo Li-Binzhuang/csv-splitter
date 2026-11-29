@@ -666,6 +666,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_sparklines = false;
     let mut sparkline_markers: Option<bool> = None;
     let mut sparkline_width: Option<f64> = None;
+    let mut sparkline_highlights: Vec<(String, bool)> = Vec::new();
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2484,6 +2485,50 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-breaks" => clear_breaks = true,
             "--clear-sparklines" => clear_sparklines = true,
             "--list-sparklines" => list_sparklines = true,
+            "--sparkline-highlight" => match p.value("--sparkline-highlight") {
+                Ok(v) => {
+                    let mut ok = true;
+                    let mut pairs: Vec<(String, bool)> = Vec::new();
+                    for part in v.split(',') {
+                        match part.split_once('=') {
+                            Some((name, state)) => {
+                                let name = name.trim().to_ascii_lowercase();
+                                let enabled = match state.trim().to_ascii_lowercase().as_str() {
+                                    "on" | "true" => true,
+                                    "off" | "false" => false,
+                                    _ => {
+                                        ok = false;
+                                        break;
+                                    }
+                                };
+                                if matches!(
+                                    name.as_str(),
+                                    "high" | "low" | "first" | "last" | "negative"
+                                ) {
+                                    pairs.push((name, enabled));
+                                } else {
+                                    ok = false;
+                                    break;
+                                }
+                            }
+                            None => {
+                                ok = false;
+                                break;
+                            }
+                        }
+                    }
+                    if ok && !pairs.is_empty() {
+                        sparkline_highlights = pairs;
+                    } else {
+                        eprintln!("error: --sparkline-highlight needs NAME=ON/OFF pairs like \"high=on,negative=on\"");
+                        return 2;
+                    }
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--sparkline-width" => match p.value("--sparkline-width") {
                 Ok(v) => match v.trim().parse::<f64>() {
                     Ok(points) if (0.25..=6.0).contains(&points) => sparkline_width = Some(points),
@@ -8986,6 +9031,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if !sparkline_highlights.is_empty() && target != "xlsx" {
+            eprintln!("error: --sparkline-highlight needs an xlsx output");
+            return 2;
+        }
+        if !sparkline_highlights.is_empty() && input.is_dir() {
+            eprintln!("error: --sparkline-highlight applies to single-file xlsx exports");
+            return 2;
+        }
         if sparkline_width.is_some() && target != "xlsx" {
             eprintln!("error: --sparkline-width needs an xlsx output");
             return 2;
@@ -10441,6 +10494,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some(enabled) = sparkline_markers {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_sparkline_markers(&out, None, enabled)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                for (target, enabled) in sparkline_highlights.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_sparkline_highlight(&out, None, target, *enabled)
                     {
                         eprintln!("error: {error}");
                         return 1;

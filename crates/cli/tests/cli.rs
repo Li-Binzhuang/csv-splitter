@@ -5884,6 +5884,40 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_sparkline_highlights() {
+    let dir = TempDir::new("sparkhighlight");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--sparkline-highlight",
+            "high=on,negative=on,first=off",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(sheet.contains("high=\"1\""), "{sheet}");
+    assert!(sheet.contains("negative=\"1\""), "{sheet}");
+    assert!(sheet.contains("first=\"0\""), "{sheet}");
+}
+
+#[test]
 fn convert_sets_sparkline_width() {
     let dir = TempDir::new("sparkwidth");
     let csv = dir.join("data.csv");
