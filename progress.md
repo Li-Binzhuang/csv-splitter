@@ -1439,6 +1439,9 @@
 - [x] 项1034 批注批量清除 API（审计关闭：`xlsx_set_comments` 传入空列表即可清空，无缺口）。
 - [ ] 项1029 超链接删除 CLI（新能力）：按单元移除 link（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
+- [ ] 项1036 数据验证清除 CLI（新能力）：导出后清空 DV（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+  验收：CLI + 单测 + gate。
 - [ ] 项1033 大纲清除 CLI（新能力）：导出后清掉行/列大纲级别（flag 拼写随实现定）；
 - [x] 项1035 数据验证整表清除 API（新能力）：`xlsx_clear_data_validations` 移除整个 dataValidations 块；
   测试 `data_validations_can_be_cleared`（清空后回读为空、再次清除报错）。
