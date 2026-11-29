@@ -23297,6 +23297,10 @@ pub struct TableInfo {
     pub columns: Vec<String>,
     /// Table style name such as `TableStyleMedium2`.
     pub style: Option<String>,
+    /// Whether the style shows row stripes (`showRowStripes="1"`).
+    pub row_stripes: bool,
+    /// Whether the style shows column stripes (`showColStripes="1"`).
+    pub col_stripes: bool,
 }
 
 /// Remove one table definition and its worksheet references.
@@ -23556,6 +23560,7 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
         .unwrap_or_default();
     let mut tables = Vec::new();
     let style_re = Regex::new(r#"<tableStyleInfo[^>]*name="([^"]*)""#).unwrap();
+    let style_info_re = Regex::new(r#"<tableStyleInfo\b([^>]*)/?>"#).unwrap();
     for table_target in relationships_of_type(&sheet_rels, "/table") {
         let table_path = resolve_part(&directory, &table_target);
         let xml = match read_entry(&mut archive, &table_path) {
@@ -23588,12 +23593,26 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
             .captures(&xml)
             .and_then(|hit| hit.get(1))
             .map(|value| value.as_str().to_string());
+        let style_info = style_info_re
+            .captures(&xml)
+            .and_then(|hit| hit.get(1))
+            .map(|value| value.as_str().to_string())
+            .unwrap_or_default();
+        let stripes_on = |name: &str| {
+            style_info
+                .split_whitespace()
+                .any(|attr| attr == format!("{name}=\"1\""))
+        };
+        let row_stripes = stripes_on("showRowStripes");
+        let col_stripes = stripes_on("showColStripes");
         tables.push(TableInfo {
             sheet: selected.name.clone(),
             name,
             range,
             columns,
             style,
+            row_stripes,
+            col_stripes,
         });
     }
     Ok(tables)
@@ -29342,6 +29361,24 @@ mod tests {
         let states = xlsx_sheet_visibility(&path).unwrap();
         let two = states.iter().find(|entry| entry.name == "two").unwrap();
         assert_eq!(two.state, "visible", "{states:?}");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn table_stripes_are_read_back() {
+        let dir = temp_path("table stripes");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("stripes.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_table(&path, "Records", "A1:B2", &["a".into(), "b".into()]).unwrap();
+        let tables = xlsx_tables(&path, None).unwrap();
+        assert!(tables[0].row_stripes, "{tables:?}");
+        assert!(!tables[0].col_stripes, "{tables:?}");
         std::fs::remove_dir_all(dir).ok();
     }
 

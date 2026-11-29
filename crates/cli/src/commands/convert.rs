@@ -11726,11 +11726,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         Ok(tables) => {
                             for table in tables {
                                 println!(
-                                    "{} {} {} {}",
+                                    "{} {} {} {} {} {}",
                                     table.name,
                                     table.range,
                                     table.sheet,
-                                    table.style.unwrap_or_default()
+                                    table.style.unwrap_or_default(),
+                                    if table.row_stripes { "rows" } else { "-" },
+                                    if table.col_stripes { "cols" } else { "-" }
                                 );
                             }
                         }
