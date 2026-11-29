@@ -5884,6 +5884,32 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_lists_sparklines() {
+    let dir = TempDir::new("sparklist");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--list-sparklines",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("data!B2:D2"), "{stdout}");
+    assert!(stdout.contains("E2"), "{stdout}");
+}
+
+#[test]
 fn convert_clears_sparklines() {
     let dir = TempDir::new("sparkclear");
     let csv = dir.join("data.csv");
