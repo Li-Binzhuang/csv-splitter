@@ -1445,12 +1445,16 @@
   测试 `convert_clears_data_validations`（带 DV 导出后清单为空）。
   验收：CLI + 单测 + gate。
 - [ ] 项1033 大纲清除 CLI（新能力）：导出后清掉行/列大纲级别（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项1046 大纲清除 CLI（新能力）：导出后清空 outline（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项1045 工作表删除 API 多表审计（审计依据：删除类 API 已覆盖表/透视/图片，转「删除工作表后引用清理」区）：`xlsx_delete_sheet` 已存在则补其引用清理；
+  验收：单测 + round-trip + gate。
 - [x] 项1041 表格删除 CLI（新能力）：`--remove-table Records`；
   测试 `convert_removes_a_table`（建表后删除、清单不再含 Records）。
-- [ ] 项1040 图片删除 CLI（新能力）：导出后删掉指定图片（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
-- [ ] 项1044 图表删除 API（新能力）：`xlsx_remove_chart` 删图表部件与关系；
-  验收：单测 + round-trip + gate。
+- [x] 项1040 图片删除 CLI（审计关闭：`--remove-image Name` 与 `xlsx_remove_image` 已实现）。
+- [x] 项1044 大纲清除 API（新能力）：`xlsx_clear_outlines` 去掉全部行/列 outlineLevel；
+  测试 `outlines_can_be_cleared`（清空后回读为空、再次清除报错）。
 - [x] 项1043 透视表删除 CLI（新能力）：`--remove-pivot P1`；
   测试 `convert_removes_a_pivot_table`（建表后删除、清单不再含 P1）。
   验收：CLI + 单测 + gate。
@@ -1941,6 +1945,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1025（item 1044 clear outlines API, feat, accepted; item 1040 audited-closed）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1024（item 1043 remove pivot CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

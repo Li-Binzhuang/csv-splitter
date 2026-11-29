@@ -24214,6 +24214,52 @@ pub struct OutlineInfo {
     pub cols: Vec<OutlineGroup>,
 }
 
+/// Remove outline levels from every row and column of the first worksheet.
+pub fn xlsx_clear_outlines(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let outline_re = Regex::new(r#"\s+outlineLevel="[^"]*""#).unwrap();
+    if !outline_re.is_match(&sheet_xml) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 has no outline levels",
+        ));
+    }
+    let patched = outline_re.replace_all(&sheet_xml, "").to_string();
+    let temp = path.with_extension("clearoutline.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == "xl/worksheets/sheet1.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Apply outline levels to columns (1-based) of the first worksheet.
 pub fn xlsx_set_col_outlines(path: &Path, groups: &[OutlineGroup]) -> std::io::Result<()> {
     for group in groups {
@@ -28811,6 +28857,34 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn outlines_can_be_cleared() {
+        let dir = temp_path("clear outline");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("clearoutline.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_row_outlines(
+            &path,
+            &[OutlineGroup {
+                index: "2".into(),
+                level: 2,
+                hidden: false,
+                collapsed: false,
+            }],
+        )
+        .unwrap();
+        assert!(!xlsx_outline(&path, None).unwrap().rows.is_empty());
+        xlsx_clear_outlines(&path).unwrap();
+        assert!(xlsx_outline(&path, None).unwrap().rows.is_empty());
+        assert!(xlsx_clear_outlines(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
