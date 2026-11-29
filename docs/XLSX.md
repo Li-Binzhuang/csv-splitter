@@ -226,6 +226,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-label-align "Chart 1=1:right" \
   --chart-label-spacing "Chart 1=1:150" \
   --chart-label-char-spacing "Chart 1=1:2.5" \
+  --chart-label-underline "Chart 1=1:on" \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -326,6 +327,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--chart-label-underline` 在单文件 xlsx 导出后开/关标签下划线；
 - `--chart-label-char-spacing` 在单文件 xlsx 导出后设标签字符间距（-10..10 磅）；
 - `--chart-label-spacing` 在单文件 xlsx 导出后设标签行距（50–300%）；
 - `--chart-label-align` 在单文件 xlsx 导出后设标签水平对齐（left/center/right/justify）；
