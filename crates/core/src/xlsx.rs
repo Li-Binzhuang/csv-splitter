@@ -8112,6 +8112,77 @@ pub fn xlsx_clear_sheet_tab_colors(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Remove the tab color of one worksheet, leaving the others untouched.
+pub fn xlsx_remove_sheet_tab_color(path: &Path, sheet: &str) -> std::io::Result<()> {
+    let file = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels")?;
+    let sheets = workbook_sheets(&workbook);
+    let Some(selected) = sheets
+        .iter()
+        .find(|entry| entry.name.eq_ignore_ascii_case(sheet.trim()))
+    else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("xlsx has no sheet named {sheet:?}"),
+        ));
+    };
+    let Some(target) = relationship_target(&rels, &selected.rid) else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("sheet {sheet:?} has no part"),
+        ));
+    };
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let xml = read_entry(&mut archive, &normalized)?;
+    let tab_re = Regex::new(r#"<tabColor\b[^>]*/>"#).unwrap();
+    if !tab_re.is_match(&xml) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("sheet {sheet:?} has no tab color"),
+        ));
+    }
+    let cleaned = tab_re.replace_all(&xml, "").to_string();
+    let temp = path.with_extension("tabcolor.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == normalized {
+            cleaned.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Set the active worksheet tab by name.
 pub fn xlsx_set_active_sheet(path: &Path, name: &str) -> std::io::Result<()> {
     let file = std::fs::File::open(path)?;

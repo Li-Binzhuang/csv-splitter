@@ -741,6 +741,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_hyperlinks = false;
     let mut list_hyperlinks_json = false;
     let mut clear_defined_names = false;
+    let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut remove_defined_names: Vec<String> = Vec::new();
     let mut add_defined_names: Vec<(String, String)> = Vec::new();
     let mut retarget_links: Vec<(String, String)> = Vec::new();
@@ -2675,6 +2676,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 Ok(v) if !v.trim().is_empty() => remove_defined_names.push(v.trim().to_string()),
                 Ok(_) => {
                     eprintln!("error: --remove-defined-name needs a name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--remove-tab-color" => match p.value("--remove-tab-color") {
+                Ok(v) if !v.trim().is_empty() => remove_tab_colors.push(v.trim().to_string()),
+                Ok(_) => {
+                    eprintln!("error: --remove-tab-color needs a sheet name");
                     return 2;
                 }
                 Err(e) => {
@@ -9994,6 +10006,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --remove-defined-name applies to single-file xlsx exports");
             return 2;
         }
+        if !remove_tab_colors.is_empty() && target != "xlsx" {
+            eprintln!("error: --remove-tab-color needs an xlsx output");
+            return 2;
+        }
+        if !remove_tab_colors.is_empty() && input.is_dir() {
+            eprintln!("error: --remove-tab-color applies to single-file xlsx exports");
+            return 2;
+        }
         if clear_defined_names && target != "xlsx" {
             eprintln!("error: --clear-defined-names needs an xlsx output");
             return 2;
@@ -13076,6 +13096,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                             color: Some(color.clone()),
                         }],
                     ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for sheet in remove_tab_colors.clone() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_remove_sheet_tab_color(&out, &sheet) {
                         eprintln!("error: {error}");
                         return 1;
                     }

@@ -6757,6 +6757,33 @@ fn convert_lists_tables() {
 }
 
 #[test]
+fn convert_removes_a_sheet_tab_color() {
+    let dir = TempDir::new("rmtabcolor");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--tab-color",
+            "FF0000",
+            "--remove-tab-color",
+            "data",
+            "--list-tab-colors",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("FF0000"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_tab_colors() {
     let dir = TempDir::new("tablist");
     let csv = dir.join("data.csv");

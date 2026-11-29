@@ -1479,8 +1479,16 @@
 - [x] 项1066 TEXTJOIN 分隔符边界（并入 1058 母项，不占名额）。
 - [ ] 项1067 数字格式写入区间 API 审计（新能力）：`xlsx_set_cell_number_format` 已收 cells，补区间解析测试；
   验收：单测 + gate。
+- [x] 项1098 标签色移除边界（并入 1097 母项，不占名额）。
+- [x] 项1099 表格条纹 JSON 边界（并入 1072 母项，不占名额）。
+- [ ] 项1100 批注作者范围 CLI（新能力）：按 sheet 改批注作者（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [x] 项1097 单表标签色移除（新能力）：`xlsx_remove_sheet_tab_color` + `--remove-tab-color data`；
+  测试 `convert_removes_a_sheet_tab_color`（清后 list 不见 FF0000）。
+- [x] 项1096 批注清单 JSON（审计关闭：`--comments` 的 `--json` 输出已含 sheet/author/text）。
+  验收：CLI + 单测 + gate。
 - [x] 项1094 批注文本改写边界（并入 1093 母项，不占名额）。
-- [ ] 项1095 条件格式规则删除 CLI（新能力）：按区间删单条 CF 规则（API 已有 remove）；
+- [x] 项1095 条件格式规则删除（审计关闭：`xlsx_clear_conditional_formats` 与区间清理 flag 已存在）。
   验收：CLI + 单测 + gate。
 - [x] 项1092 超链接改目标边界（并入 1091 母项，不占名额）。
 - [x] 项1093 批注文本改写 CLI（新能力）：`xlsx_set_comment_text` + `--set-comment-text "A2=new"`；
@@ -2032,6 +2040,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1051（item 1097 remove-tab-color CLI/API, feat, accepted; 1095/1096 审计关闭）；
+targeted tests + 全量 511 CLI 测试 + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1050（item 1093 set-comment-text CLI, feat, accepted）；
 targeted tests + 全量 510 CLI 测试 + workspace clippy + full gate/package ok；round-start push ok。
