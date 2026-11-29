@@ -22911,6 +22911,102 @@ pub struct TableInfo {
     pub style: Option<String>,
 }
 
+/// Change the style name of one table in the workbook.
+pub fn xlsx_set_table_style(path: &Path, table: &str, style: &str) -> std::io::Result<()> {
+    let style = style.trim();
+    if style.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "table style must not be empty",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let mut patched_parts: Vec<(String, String)> = Vec::new();
+    let table_re = Regex::new(r#"<table\b([^>]*)>"#).unwrap();
+    let style_re = Regex::new(r#"<tableStyleInfo\b([^>]*)/?>"#).unwrap();
+    for sheet in &sheets {
+        let Some(rel) = relationship_target(&rels, &sheet.rid) else {
+            continue;
+        };
+        let normalized = if let Some(stripped) = rel.strip_prefix('/') {
+            stripped.to_string()
+        } else if rel.starts_with("xl/") {
+            rel
+        } else {
+            format!("xl/{}", rel.trim_start_matches("./"))
+        };
+        let directory = normalized
+            .rsplit_once('/')
+            .map(|(dir, _)| dir.to_string())
+            .unwrap_or_default();
+        let file_name = normalized.rsplit('/').next().unwrap_or(&normalized);
+        let sheet_rels = read_entry(&mut archive, &format!("{directory}/_rels/{file_name}.rels"))
+            .unwrap_or_default();
+        for target in relationships_of_type(&sheet_rels, "/table") {
+            let table_path = resolve_part(&directory, &target);
+            let Ok(xml) = read_entry(&mut archive, &table_path) else {
+                continue;
+            };
+            let name = table_re
+                .captures(&xml)
+                .and_then(|hit| hit.get(1))
+                .and_then(|attrs| tag_attribute(&format!("<table{}>", attrs.as_str()), "name"));
+            if name.as_deref() != Some(table) {
+                continue;
+            }
+            let Some(hit) = style_re.find(&xml) else {
+                return Err(invalid("table has no tableStyleInfo to restyle"));
+            };
+            let tag = hit.as_str().to_string();
+            let updated = replace_attribute(&tag, "name", style);
+            patched_parts.push((table_path.clone(), xml.replace(&tag, &updated)));
+        }
+    }
+    if patched_parts.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("workbook has no table named {table:?}"),
+        ));
+    }
+    let temp = path.with_extension("tablestyle.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = match patched_parts.iter().find(|(part, _)| part == &entry_name) {
+            Some((_, xml)) => xml.as_bytes().to_vec(),
+            None => buffer,
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read table objects attached to one worksheet.
 pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<TableInfo>> {
     let file = std::fs::File::open(input)?;
@@ -28183,6 +28279,28 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn table_style_can_be_changed() {
+        let dir = temp_path("table style");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("tablestyle.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_table(&path, "Records", "A1:B2", &["a".into(), "b".into()]).unwrap();
+        let before = xlsx_tables(&path, None).unwrap();
+        assert_eq!(before[0].style.as_deref(), Some("TableStyleMedium2"));
+        assert!(xlsx_set_table_style(&path, "Records", " ").is_err());
+        assert!(xlsx_set_table_style(&path, "Missing", "TableStyleLight1").is_err());
+        xlsx_set_table_style(&path, "Records", "TableStyleLight9").unwrap();
+        let after = xlsx_tables(&path, None).unwrap();
+        assert_eq!(after[0].style.as_deref(), Some("TableStyleLight9"));
         std::fs::remove_dir_all(dir).ok();
     }
 
