@@ -5884,6 +5884,35 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_lists_charts() {
+    let dir = TempDir::new("chartlist");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--chart-kind",
+            "bar",
+            "--chart-series",
+            "b",
+            "--chart-categories",
+            "a",
+            "--list-charts",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("bar"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_images() {
     let dir = TempDir::new("imagelist");
     let csv = dir.join("data.csv");
