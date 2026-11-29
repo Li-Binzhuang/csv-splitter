@@ -5884,6 +5884,41 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_removes_a_sparkline() {
+    let dir = TempDir::new("sparkremove");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c,d\n1,2,3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--sparkline",
+            "data!C2:D2=>F2:column",
+            "--remove-sparkline",
+            "0",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(sheet.contains("<xm:sqref>E2</xm:sqref>"), "{sheet}");
+    assert!(!sheet.contains("<xm:sqref>F2</xm:sqref>"), "{sheet}");
+}
+
+#[test]
 fn convert_retargets_a_sparkline() {
     let dir = TempDir::new("sparkretarget");
     let csv = dir.join("data.csv");
