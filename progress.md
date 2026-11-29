@@ -1220,12 +1220,14 @@
   测试 `convert_sets_chart_label_font`。
 - [x] 项886 图表数据标签字体大小 API（新能力）：`xlsx_set_chart_data_label_size` 写 dLbls txPr sz；
   测试 `chart_data_label_size_can_be_set`（9.5→950、改 12→1200、越界报错）。
-- [ ] 项887 图表数据标签字体大小 CLI（新能力）：导出后设标签字号；
-  验收：CLI + 单测 + gate。
+- [x] 项887 图表数据标签字体大小 CLI（新能力）：`--chart-label-size "Chart 1=1:9.5"`；
+  测试 `convert_sets_chart_label_size`。
 - [ ] 项888 图表数据标签边框 API（新能力）：写 dLbls spPr a:ln；
   验收：单测 + round-trip + gate。
 - [ ] 项889 图表数据标签边框 CLI（新能力）：导出后设标签边框色；
   验收：CLI + 单测 + gate。
+- [ ] 项890 图表数据标签填充色 API（新能力）：写 dLbls spPr solidFill；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1631,6 +1633,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 899（项887 图表数据标签字体大小 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `4e29c5ab…c8baf7bd`；
+轮首 push 成功，本轮不再 push。
 
 Round 898（项886 图表数据标签字体大小 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `32c50cc2…cb01c895`；
