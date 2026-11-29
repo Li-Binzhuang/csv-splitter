@@ -1082,6 +1082,18 @@ mod tests {
     }
 
     #[test]
+    fn convert_handles_units_and_temperatures() {
+        assert_eq!(eval_str("CONVERT(1,\"km\",\"m\")", &[]), "1000");
+        assert_eq!(eval_str("CONVERT(0,\"c\",\"f\")", &[]), "32");
+        assert_eq!(eval_str("CONVERT(212,\"f\",\"c\")", &[]), "100");
+        // Cross-family and unknown units are argument errors, not silent zeros.
+        assert_eq!(eval_str("CONVERT(1,\"km\",\"kg\")", &[]), "#VALUE!");
+        assert_eq!(eval_str("CONVERT(1,\"parsec\",\"m\")", &[]), "#VALUE!");
+        // The unit arguments must be text.
+        assert_eq!(eval_str("CONVERT(1,2,\"m\")", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn columns_and_rows_report_range_shape() {
         let cells = [("a", "1"), ("b", "2"), ("c", "3")];
         assert_eq!(eval_str("COLUMNS(A2:C2)", &cells), "3");

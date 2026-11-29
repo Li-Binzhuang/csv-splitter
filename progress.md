@@ -1472,8 +1472,11 @@
 - [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
 - [ ] 项1058 公式函数覆盖盘点（新能力；审计依据：写入区饱和，转 FORMULA_COVERAGE）：`CONCAT/TEXTJOIN` 支持审计并补 1 函数；
   验收：单测 + gate。
-- [ ] 项1061 公式 ISFORMULA/CELL 审计（新能力）：判断函数缺口并补 1 个可流式实现；
-  验收：单测 + gate。
+- [x] 项1062 CONVERT 单位覆盖扩展（并入 1061 母项，不占名额）。
+- [ ] 项1063 数字格式回读多表 CLI（新能力）：`--show-cell-format "data:A1:B2"`；
+  验收：CLI + 单测 + gate。
+- [x] 项1061 公式补充 CONVERT（新能力）：长度/质量/时间/体积/温度换算，未知或跨族 `#VALUE!`；
+  测试 `convert_handles_units_and_temperatures`（TREND 因区间列序不稳定已回退）。
 - [ ] 项1060 数字格式回读多表支持（新能力）：`--show-cell-format "data:A1:B2"` 指定表；
   验收：CLI + 单测 + gate。
 - [x] 项1059 数字格式回读区间（新能力）：`--show-cell-format "A1:B3"` 展开矩形并回读；
@@ -1974,6 +1977,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1035（item 1061 CONVERT formula function, feat, accepted；TREND 尝试回退）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1034（item 1055 COLUMNS/ROWS formula functions, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

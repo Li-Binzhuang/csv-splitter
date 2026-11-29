@@ -2322,6 +2322,25 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             };
             Value::Number(if lower == "slope" { slope } else { intercept })
         }
+        // CONVERT(number, from_unit, to_unit): a compact unit table covering the
+        // units people actually put in budget/measurement sheets.
+        "convert" => {
+            if args.len() != 3 {
+                return Value::Error;
+            }
+            let Some(number) = eval(&args[0], ctx).number() else {
+                return Value::Error;
+            };
+            let (Value::Text(from), Value::Text(to)) = (eval(&args[1], ctx), eval(&args[2], ctx))
+            else {
+                return Value::Error;
+            };
+            match convert_unit(number, from.trim(), to.trim()) {
+                Some(value) => Value::Number(value),
+                None => Value::Error,
+            }
+        }
+
         // PEARSON/RSQ: Pearson correlation and its square over paired ranges.
         "pearson" | "rsq" => {
             if args.len() != 2 {
@@ -8414,6 +8433,68 @@ fn aggregate_value(code: i32, k: Option<f64>, cells: &[&str]) -> Value {
 
 /// Numeric cells in `from..=to` of the current row, or `None` when the range is not
 /// resolvable while streaming (another row, unknown column letters, reversed order).
+/// Convert between the measurement units `CONVERT` knows about.
+///
+/// The table is deliberately small: each entry maps a unit to a base unit factor
+/// within one family. Unknown units or cross-family conversions return `None`,
+/// which the caller reports as `#VALUE!` like Excel does.
+fn convert_unit(value: f64, from: &str, to: &str) -> Option<f64> {
+    let (from_family, from_factor) = unit_factor(from)?;
+    let (to_family, to_factor) = unit_factor(to)?;
+    if from_family != to_family {
+        return None;
+    }
+    if from_family == "temperature" {
+        // Temperatures are affine: normalise to Kelvin, then to the target unit.
+        let kelvin = match from.to_ascii_lowercase().as_str() {
+            "c" => value + 273.15,
+            "f" => (value - 32.0) * 5.0 / 9.0 + 273.15,
+            _ => value,
+        };
+        let result = match to.to_ascii_lowercase().as_str() {
+            "c" => kelvin - 273.15,
+            "f" => (kelvin - 273.15) * 9.0 / 5.0 + 32.0,
+            _ => kelvin,
+        };
+        return Some(result);
+    }
+    Some(value * from_factor / to_factor)
+}
+
+fn unit_factor(unit: &str) -> Option<(&'static str, f64)> {
+    let entry = match unit.to_ascii_lowercase().as_str() {
+        // length, base metre
+        "m" => ("length", 1.0),
+        "km" => ("length", 1000.0),
+        "cm" => ("length", 0.01),
+        "mm" => ("length", 0.001),
+        "mi" => ("length", 1609.344),
+        "yd" => ("length", 0.9144),
+        "ft" => ("length", 0.3048),
+        "in" => ("length", 0.0254),
+        // mass, base kilogram
+        "kg" => ("mass", 1.0),
+        "g" => ("mass", 0.001),
+        "lbm" => ("mass", 0.45359237),
+        "ozm" => ("mass", 0.028349523125),
+        // time, base second
+        "sec" => ("time", 1.0),
+        "mn" => ("time", 60.0),
+        "hr" => ("time", 3600.0),
+        "day" => ("time", 86400.0),
+        // volume, base litre
+        "l" => ("volume", 1.0),
+        "ml" => ("volume", 0.001),
+        "gal" => ("volume", 3.785411784),
+        // temperature handled separately because it is affine, not a factor
+        "c" => ("temperature", 1.0),
+        "f" => ("temperature", 1.0),
+        "k" => ("temperature", 1.0),
+        _ => return None,
+    };
+    Some(entry)
+}
+
 fn range_values(from: &(String, u64), to: &(String, u64), ctx: &Ctx<'_>) -> Option<Vec<f64>> {
     if from.1 != super::FIRST_DATA_ROW as u64 || to.1 != super::FIRST_DATA_ROW as u64 {
         return None;
