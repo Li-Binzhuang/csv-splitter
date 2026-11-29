@@ -39,6 +39,7 @@
 - 工作表删除 CLI：`--delete-sheet`；
 - 公式写入：`xlsx_set_cell_formula`；
 - 图片替代文字：`xlsx_image_alt_text`/`xlsx_set_image_alt_text`；
+- 字体名设置 CLI：`--cell-font`；
 - 字体名设置：`xlsx_set_cell_font_name`；
 - 数字格式设置 CLI：`--number-format`；
 - 数字格式设置：`xlsx_set_cell_number_format`；
