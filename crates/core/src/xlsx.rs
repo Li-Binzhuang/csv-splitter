@@ -23788,6 +23788,78 @@ pub struct SheetTabColor {
     pub color: Option<String>,
 }
 
+/// Set the visibility state of one worksheet (`visible`, `hidden`, `veryHidden`).
+pub fn xlsx_set_sheet_visibility(path: &Path, sheet: &str, state: &str) -> std::io::Result<()> {
+    let state = match state.trim() {
+        "visible" | "hidden" | "veryHidden" => state.trim(),
+        _ => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "sheet state must be visible, hidden or veryHidden",
+            ));
+        }
+    };
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, Some(sheet))?;
+    let sheet_re = Regex::new(r#"<sheet\b[^>]*/>"#).unwrap();
+    let mut replacement: Option<(String, String)> = None;
+    for hit in sheet_re.find_iter(&workbook) {
+        let tag = hit.as_str();
+        if tag_attribute(tag, "name").as_deref() != Some(selected.name.as_str()) {
+            continue;
+        }
+        let mut updated = tag.to_string();
+        if updated.contains(" state=\"") {
+            updated = replace_attribute(&updated, "state", state);
+        } else {
+            updated = updated.replacen("<sheet ", &format!("<sheet state=\"{state}\" "), 1);
+        }
+        replacement = Some((tag.to_string(), updated));
+        break;
+    }
+    let Some((before, after)) = replacement else {
+        return Err(invalid("workbook sheet entry not found"));
+    };
+    let patched = workbook.replacen(&before, &after, 1);
+    let temp = path.with_extension("sheetstate.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == "xl/workbook.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read the tab color of every worksheet in an xlsx workbook.
 pub fn xlsx_sheet_tab_colors(input: &Path) -> std::io::Result<Vec<SheetTabColor>> {
     let file = std::fs::File::open(input)?;
@@ -28279,6 +28351,37 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_visibility_can_be_set() {
+        let dir = temp_path("sheet state");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sheetstate.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["a".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["a".into()],
+                rows: vec![vec!["2".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        assert!(xlsx_set_sheet_visibility(&path, "two", "nope").is_err());
+        assert!(xlsx_set_sheet_visibility(&path, "three", "hidden").is_err());
+        xlsx_set_sheet_visibility(&path, "two", "veryHidden").unwrap();
+        let states = xlsx_sheet_visibility(&path).unwrap();
+        let two = states.iter().find(|entry| entry.name == "two").unwrap();
+        assert_eq!(two.state, "veryHidden", "{states:?}");
+        xlsx_set_sheet_visibility(&path, "two", "visible").unwrap();
+        let states = xlsx_sheet_visibility(&path).unwrap();
+        let two = states.iter().find(|entry| entry.name == "two").unwrap();
+        assert_eq!(two.state, "visible", "{states:?}");
         std::fs::remove_dir_all(dir).ok();
     }
 
