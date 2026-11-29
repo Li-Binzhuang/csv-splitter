@@ -1146,12 +1146,14 @@
   测试 `text_edge_rule_can_be_added`（LEFT/RIGHT 公式/非法模式）；审计依据：文本规则仅 containsText。
 - [x] 项849 文本开头/结尾条件格式规则 CLI（新能力）：`--check-text-edge "A2:A3=begins:urg:1122AA"`；
   测试 `convert_adds_text_edge_rule`。
-- [ ] 项850 图表图例字体色 API（新能力）：写 legend txPr；
-  验收：单测 + round-trip + gate。
+- [x] 项850 图表图例字体色 API（新能力）：`xlsx_set_chart_legend_color` 写 legend txPr；
+  测试 `chart_legend_color_can_be_set`（含非法颜色）。
 - [ ] 项851 图表图例字体色 CLI（新能力）：导出后设图例字色；
   验收：CLI + 单测 + gate。
 - [ ] 项852 图表标题字体色 API（新能力）：写 title txPr；
   验收：单测 + round-trip + gate。
+- [ ] 项853 图表标题字体色 CLI（新能力）：导出后设标题字色；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1557,6 +1559,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 862（项850 图表图例字体色 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `16ea4d7d…695d17bd`；
+轮首 push 成功，本轮不再 push。
 
 Round 861（项849 文本开头/结尾条件格式规则 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `783a2e60…80619417`；
