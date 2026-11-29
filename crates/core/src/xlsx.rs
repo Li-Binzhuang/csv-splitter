@@ -11499,6 +11499,72 @@ pub fn xlsx_set_sheet_zoom(path: &Path, percent: u32) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Set (or replace) the worksheet auto-filter range.
+pub fn xlsx_set_auto_filter(path: &Path, range: &str) -> std::io::Result<()> {
+    let range = range.trim().to_ascii_uppercase();
+    let valid = Regex::new(r"^[A-Z]+[0-9]+(:[A-Z]+[0-9]+)?$")
+        .unwrap()
+        .is_match(&range);
+    if !valid {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "auto-filter range must be like A1:B10",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re = Regex::new(r"(?s)<autoFilter\b[^>]*>.*?</autoFilter>").unwrap();
+    let empty_re = Regex::new(r#"<autoFilter\b[^>]*/>"#).unwrap();
+    sheet_xml = block_re.replace_all(&sheet_xml, "").to_string();
+    sheet_xml = empty_re.replace_all(&sheet_xml, "").to_string();
+    let anchor = [
+        "<mergeCells",
+        "<conditionalFormatting",
+        "<dataValidations",
+        "<hyperlinks",
+        "<printOptions",
+    ]
+    .iter()
+    .filter_map(|marker| sheet_xml.find(marker))
+    .min()
+    .or_else(|| sheet_xml.find("</worksheet>"))
+    .ok_or_else(|| invalid("sheet1 has no closing worksheet tag"))?;
+    let tag = format!("<autoFilter ref=\"{range}\"/>");
+    sheet_xml.insert_str(anchor, &tag);
+    let temp = path.with_extension("filterset.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove the worksheet auto-filter block.
 pub fn xlsx_clear_auto_filter(path: &Path) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -16829,6 +16895,30 @@ mod tests {
         assert!(styles.contains("formatCode=\"0.000\""), "{styles}");
         std::fs::remove_dir_all(dir).ok();
         std::fs::remove_dir_all(dir2).ok();
+    }
+
+    #[test]
+    fn auto_filter_can_be_set() {
+        let dir = temp_path("autofilter");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("filter.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_auto_filter(&path, "A1:B2").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert_eq!(xml.matches("<autoFilter").count(), 1, "{xml}");
+        assert!(xml.contains("ref=\"A1:B2\""), "{xml}");
+        assert!(xlsx_set_auto_filter(&path, "A").is_err());
+        xlsx_clear_auto_filter(&path).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let cleared = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(!cleared.contains("<autoFilter"), "{cleared}");
+        std::fs::remove_dir_all(dir).ok();
     }
 
     #[test]
