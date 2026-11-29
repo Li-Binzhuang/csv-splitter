@@ -1472,12 +1472,19 @@
 - [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
 - [ ] 项1058 公式函数覆盖盘点（新能力；审计依据：写入区饱和，转 FORMULA_COVERAGE）：`CONCAT/TEXTJOIN` 支持审计并补 1 函数；
   验收：单测 + gate。
+- [x] 项1064 数字格式写入区间 CLI（新能力）：`--cell-format "A1:B3=0.00%"`（与 `--cell-font` 共用展开器）；
+  测试 `convert_applies_cell_format_to_a_range`（A2/B3 回读 0.00%）。
+- [ ] 项1065 表格条纹属性回读（新能力）：`TableInfo` 增 striping 字段并在 `--list-tables` 输出；
+  验收：单测 + CLI + gate。
+- [x] 项1066 TEXTJOIN 分隔符边界（并入 1058 母项，不占名额）。
+- [ ] 项1067 数字格式写入区间 API 审计（新能力）：`xlsx_set_cell_number_format` 已收 cells，补区间解析测试；
+  验收：单测 + gate。
 - [x] 项1062 CONVERT 单位覆盖扩展（并入 1061 母项，不占名额）。
-- [ ] 项1063 数字格式回读多表 CLI（新能力）：`--show-cell-format "data:A1:B2"`；
+- [x] 项1063 数字格式回读多表（审计关闭：单文件 xlsx 导出只有一个表，`sheet:` 前缀已解析但无可区分对象）。
   验收：CLI + 单测 + gate。
 - [x] 项1061 公式补充 CONVERT（新能力）：长度/质量/时间/体积/温度换算，未知或跨族 `#VALUE!`；
   测试 `convert_handles_units_and_temperatures`（TREND 因区间列序不稳定已回退）。
-- [ ] 项1060 数字格式回读多表支持（新能力）：`--show-cell-format "data:A1:B2"` 指定表；
+- [x] 项1060 多表数字格式回读（同 1063，审计关闭）。
   验收：CLI + 单测 + gate。
 - [x] 项1059 数字格式回读区间（新能力）：`--show-cell-format "A1:B3"` 展开矩形并回读；
   测试 `convert_shows_cell_formats_for_a_range`（含 A2/B3；工作表前缀检测不再误判）。
@@ -1977,6 +1984,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1036（item 1064 range cell-format CLI, feat, accepted; 1060/1063 审计关闭）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1035（item 1061 CONVERT formula function, feat, accepted；TREND 尝试回退）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

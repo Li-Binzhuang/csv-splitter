@@ -5884,6 +5884,33 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_applies_cell_format_to_a_range() {
+    let dir = TempDir::new("cellformatrange");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--cell-format",
+            "A2:B3=0.00%",
+            "--show-cell-format",
+            "A2:B3",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("A2=0.00%"), "{stdout}");
+    assert!(stdout.contains("B3=0.00%"), "{stdout}");
+}
+
+#[test]
 fn convert_shows_cell_formats_for_a_range() {
     let dir = TempDir::new("formatrange");
     let csv = dir.join("data.csv");

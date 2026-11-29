@@ -382,6 +382,36 @@ fn format_cell_ref(column: u32, row: u32) -> String {
     }
     format!("{name}{row}")
 }
+
+/// Expand `A1,C3` / `A1:B4` style tokens into individual cell references.
+fn expand_cell_tokens(cells: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for token in cells
+        .split(',')
+        .map(|cell| cell.trim().to_ascii_uppercase())
+    {
+        if token.is_empty() {
+            continue;
+        }
+        match token.split_once(':') {
+            Some((start, end)) => {
+                let (Some(a), Some(b)) = (parse_cell_ref(start), parse_cell_ref(end)) else {
+                    out.push(token);
+                    continue;
+                };
+                for row in a.1.min(b.1)..=a.1.max(b.1) {
+                    for col in a.0.min(b.0)..=a.0.max(b.0) {
+                        out.push(format_cell_ref(col, row));
+                    }
+                }
+            }
+            None => out.push(token),
+        }
+    }
+    out.sort();
+    out.dedup();
+    out
+}
 fn json_optional(value: &Option<String>) -> String {
     match value {
         Some(value) => json_string(value),
@@ -1030,14 +1060,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--cell-font" => match p.value("--cell-font") {
                 Ok(v) => match v.split_once('=') {
                     Some((cells, name)) if !cells.trim().is_empty() && !name.trim().is_empty() => {
-                        cell_fonts.push((
-                            cells
-                                .split(',')
-                                .map(|cell| cell.trim().to_ascii_uppercase())
-                                .filter(|cell| !cell.is_empty())
-                                .collect(),
-                            name.trim().to_string(),
-                        ))
+                        cell_fonts.push((expand_cell_tokens(cells), name.trim().to_string()))
                     }
                     _ => {
                         eprintln!("error: --cell-font needs CELLS=NAME like \"A2=Arial\"");
@@ -1052,14 +1075,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--cell-format" => match p.value("--cell-format") {
                 Ok(v) => match v.split_once('=') {
                     Some((cells, code)) if !cells.trim().is_empty() && !code.trim().is_empty() => {
-                        number_formats.push((
-                            cells
-                                .split(',')
-                                .map(|cell| cell.trim().to_ascii_uppercase())
-                                .filter(|cell| !cell.is_empty())
-                                .collect(),
-                            code.trim().to_string(),
-                        ))
+                        number_formats.push((expand_cell_tokens(cells), code.trim().to_string()))
                     }
                     _ => {
                         eprintln!("error: --cell-format needs CELLS=CODE like \"A2=0.00\"");
@@ -11833,24 +11849,6 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                 }
 
-                if !show_cell_format.is_empty() {
-                    match csvx_core::xlsx::xlsx_cell_number_formats_for(
-                        &out,
-                        show_cell_format_sheet.as_deref(),
-                        &show_cell_format,
-                    ) {
-                        Ok(entries) => {
-                            for (cell, code) in entries {
-                                println!("{cell}={code}");
-                            }
-                        }
-                        Err(error) => {
-                            eprintln!("error: {error}");
-                            return 1;
-                        }
-                    }
-                }
-
                 if let Some(sheet) = show_freeze.as_ref() {
                     let target_sheet = sheet.as_ref().map(|name| name.as_str());
                     match csvx_core::xlsx::xlsx_freeze_pane_for(&out, target_sheet) {
@@ -12094,6 +12092,23 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+                if !show_cell_format.is_empty() {
+                    match csvx_core::xlsx::xlsx_cell_number_formats_for(
+                        &out,
+                        show_cell_format_sheet.as_deref(),
+                        &show_cell_format,
+                    ) {
+                        Ok(entries) => {
+                            for (cell, code) in entries {
+                                println!("{cell}={code}");
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
                 for row in insert_rows.iter() {
