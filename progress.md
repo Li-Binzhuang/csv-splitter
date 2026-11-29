@@ -1425,11 +1425,13 @@
   测试 `convert_lists_images`（--image 插入后列出）。
 - [x] 项1009 图表清单回读 CLI（新能力）：`--list-charts` 打印 `kind title sheet`；
   测试 `convert_lists_charts`（bar 图表导出后列出）。
-- [ ] 项1010 透视表清单回读 CLI（新能力）：列出 pivot 名称/范围（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1010 透视表清单回读 CLI（新能力）：`--list-pivots` 打印 `name range sheet`；
+  测试 `convert_lists_pivots`（P1 / D1:E3 导出后列出）。
 - [ ] 项1011 条件格式清除 CLI（新能力）：导出后按范围清掉条件格式；
   验收：CLI + 单测 + gate。
 - [ ] 项1012 合并单元格清单回读 CLI（新能力）：列出 merge range（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项1013 页面设置清单回读 CLI（新能力）：列出 orientation/paper/fit（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
 - [x] 项1004 定义名清除报错语义（按门槛 2 并入 1002 母项：无定义名报错已在 `defined_names_can_be_cleared` 断言，不占名额）。
 - [x] 项993 未知表报错（按门槛 2 并入 992 母项：`select_sheet` 报错即路径，已在该项测试覆盖，不占名额）。
@@ -1866,6 +1868,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1001（item 1010 pivots list CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA e87bdaa4…315f3426; round-start push ok.
 
 Round 1000（item 1009 charts list CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 380bfdfa…ce8f37b8; round-start push ok.

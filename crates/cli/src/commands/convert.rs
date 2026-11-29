@@ -685,6 +685,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_tables = false;
     let mut list_images = false;
     let mut list_charts = false;
+    let mut list_pivots = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2520,6 +2521,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-tables" => list_tables = true,
             "--list-images" => list_images = true,
             "--list-charts" => list_charts = true,
+            "--list-pivots" => list_pivots = true,
             "--show-cell-format" => match p.value("--show-cell-format") {
                 Ok(v) => {
                     let mut value = v.as_str();
@@ -9362,6 +9364,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if list_pivots && target != "xlsx" {
+            eprintln!("error: --list-pivots needs an xlsx output");
+            return 2;
+        }
+        if list_pivots && input.is_dir() {
+            eprintln!("error: --list-pivots applies to single-file xlsx exports");
+            return 2;
+        }
         if list_charts && target != "xlsx" {
             eprintln!("error: --list-charts needs an xlsx output");
             return 2;
@@ -11100,6 +11110,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if list_pivots {
+                    match csvx_core::xlsx::xlsx_pivot_tables(&out, None) {
+                        Ok(pivots) => {
+                            for pivot in pivots {
+                                println!("{} {} {}", pivot.name, pivot.range, pivot.sheet);
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 

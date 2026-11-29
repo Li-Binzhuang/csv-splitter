@@ -5884,6 +5884,39 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_lists_pivots() {
+    let dir = TempDir::new("pivotlist");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,10\n2,20\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--pivot",
+            "P1",
+            "--pivot-range",
+            "D1:E3",
+            "--pivot-source",
+            "A1:B3",
+            "--pivot-row",
+            "a",
+            "--pivot-data",
+            "b:sum",
+            "--list-pivots",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("P1"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_charts() {
     let dir = TempDir::new("chartlist");
     let csv = dir.join("data.csv");
