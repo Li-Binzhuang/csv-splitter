@@ -646,6 +646,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_tick_labels: Vec<(String, String, String)> = Vec::new();
     let mut chart_axis_visible: Vec<(String, String, bool)> = Vec::new();
     let mut chart_overlaps: Vec<(String, i32)> = Vec::new();
+    let mut chart_gap_widths: Vec<(String, u32)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1126,6 +1127,26 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-gap-width" => match p.value("--chart-gap-width") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, width))
+                        if !name.trim().is_empty() && width.trim().parse::<u32>().is_ok() =>
+                    {
+                        let width = width.trim().parse::<u32>().unwrap_or(0);
+                        chart_gap_widths.push((name.trim().to_string(), width))
+                    }
+                    _ => {
+                        eprintln!(
+                            "error: --chart-gap-width needs NAME=NUMBER like \"Chart 1=150\""
+                        );
                         return 2;
                     }
                 },
@@ -6746,6 +6767,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_gap_widths.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-gap-width needs an xlsx output");
+            return 2;
+        }
+        if !chart_gap_widths.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-gap-width applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_overlaps.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-overlap needs an xlsx output");
             return 2;
@@ -7936,6 +7966,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, width) in chart_gap_widths.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_gap_width(&out, name, *width)
                     {
                         eprintln!("error: {error}");
                         return 1;

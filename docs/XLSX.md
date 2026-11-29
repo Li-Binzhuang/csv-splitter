@@ -198,6 +198,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-tick-labels "Chart 1=y:high" \
   --chart-axis-visible "Chart 1=y:off" \
   --chart-overlap "Chart 1=50" \
+  --chart-gap-width "Chart 1=150" \
   --chart-categories "data!$A$2:$A$3" \
   --chart-series "data!$B$2:$B$3" \
   --link "A1=https://example.com" \
@@ -248,6 +249,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--tab-color` 在单文件 xlsx 导出后给该 sheet 标签着色（6/8 位十六进制）；
 - `--comment`/`--comment-author` 在单文件 xlsx 导出后写单条或多条批注（CELL=TEXT）；
 - `--link` 在单文件 xlsx 导出后写单元格 URL 超链接（CELL=URL）；
+- `--chart-gap-width` 在单文件 xlsx 导出后设柱状图间隙宽度；
 - `--chart-overlap` 在单文件 xlsx 导出后设柱状图重叠百分比；
 - `--chart-axis-visible` 在单文件 xlsx 导出后隐藏/显示坐标轴；
 - `--chart-tick-labels` 在单文件 xlsx 导出后设刻度标签位置；
