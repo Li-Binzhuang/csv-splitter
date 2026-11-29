@@ -666,6 +666,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_grid_dashes: Vec<(String, String, String)> = Vec::new();
     let mut chart_label_colors: Vec<(String, u32, String)> = Vec::new();
     let mut chart_plot_borders: Vec<(String, String)> = Vec::new();
+    let mut chart_error_bars: Vec<(String, u32, f64)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1146,6 +1147,35 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-error-bars" => match p.value("--chart-error-bars") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => match spec.split_once(':') {
+                        Some((series, amount))
+                            if !name.trim().is_empty()
+                                && series.trim().parse::<u32>().is_ok()
+                                && amount.trim().parse::<f64>().is_ok() =>
+                        {
+                            chart_error_bars.push((
+                                name.trim().to_string(),
+                                series.trim().parse::<u32>().unwrap_or(1),
+                                amount.trim().parse::<f64>().unwrap_or(0.0),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-error-bars needs NAME=SERIES:AMOUNT like \"Chart 1=1:2.5\"");
+                            return 2;
+                        }
+                    },
+                    None => {
+                        eprintln!("error: --chart-error-bars needs NAME=SERIES:AMOUNT like \"Chart 1=1:2.5\"");
                         return 2;
                     }
                 },
@@ -7277,6 +7307,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_error_bars.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-error-bars needs an xlsx output");
+            return 2;
+        }
+        if !chart_error_bars.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-error-bars applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_plot_borders.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-plot-border needs an xlsx output");
             return 2;
@@ -8987,6 +9026,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if !row_breaks.is_empty() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, amount) in chart_error_bars.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_error_bars(&out, name, *series, *amount)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }
