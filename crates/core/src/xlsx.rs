@@ -11845,6 +11845,8 @@ pub struct SparklineOptions {
     pub manual_max: Option<f64>,
     pub min_axis_type: Option<String>,
     pub max_axis_type: Option<String>,
+    /// Whether the stored `stacked` type means a win/loss chart.
+    pub win_loss: bool,
     pub series_color: Option<String>,
     pub negative_color: Option<String>,
     pub axis_color: Option<String>,
@@ -11924,6 +11926,7 @@ pub fn xlsx_read_sparkline_options(
         manual_max: number("manualMax"),
         min_axis_type: tag_attribute(&tag, "minAxisType"),
         max_axis_type: tag_attribute(&tag, "maxAxisType"),
+        win_loss: tag_attribute(&tag, "type").as_deref() == Some("stacked"),
         series_color: color_of("colorSeries"),
         negative_color: color_of("colorNegative"),
         axis_color: color_of("colorAxis"),
@@ -28063,6 +28066,28 @@ mod tests {
         assert!(sheet.contains("negative=\"1\""), "{sheet}");
         assert!(sheet.contains("first=\"0\""), "{sheet}");
         assert!(xlsx_set_sparkline_highlight(&path, Some("one"), "max", true).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sparkline_win_loss_is_reported() {
+        let dir = temp_path("sparkline winloss");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sparkwinloss.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into(), "c".into()],
+            rows: vec![vec!["1".into(), "2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_sparkline(&path, Some("one"), "one!B2:C2", "D2", "win-loss").unwrap();
+        let options = xlsx_read_sparkline_options(&path, Some("one")).unwrap();
+        assert_eq!(options.kind, "stacked", "{options:?}");
+        assert!(options.win_loss, "{options:?}");
+        xlsx_set_sparkline_type(&path, Some("one"), "line").unwrap();
+        let switched = xlsx_read_sparkline_options(&path, Some("one")).unwrap();
+        assert_eq!(switched.kind, "line");
+        assert!(!switched.win_loss, "{switched:?}");
         std::fs::remove_dir_all(dir).ok();
     }
 

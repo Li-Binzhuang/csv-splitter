@@ -1385,9 +1385,11 @@
   测试 `sparkline_type_can_be_switched`（line→column→stacked、scatter 报错）。
 - [x] 项973 迷你图类型切换 CLI（新能力）：`--sparkline-type LINE/COLUMN/WIN-LOSS`；
   测试 `convert_switches_sparkline_type`（type="column"）。
-- [ ] 项974 迷你图组类型读取扩展 API（新能力）：读回 stacked 与原始 win-loss 的映射；
-  验收：单测 + round-trip + gate。
+- [x] 项974 迷你图类型读取扩展 API（新能力）：SparklineOptions 增 win_loss（stacked ⇒ win/loss）；
+  测试 `sparkline_win_loss_is_reported`（win-loss 建表 kind=stacked、win_loss=true，切回 line 后 false）。
 - [ ] 项976 迷你图选项回读 CLI 扩展（新能力）：打印每条的 source/target/kind（列表模式）；
+  验收：CLI + 单测 + gate。
+- [ ] 项977 迷你图 win-loss CLI 别名（新能力）：`--sparkline win-loss` 与 `--sparkline-type win-loss` 语义统一；
   验收：CLI + 单测 + gate。
 - [x] 项975 迷你图类型 CLI 报错矩阵（按门槛 2 并入 973：非法值退出 2、非 xlsx/目录拒绝，已在 973 的解析与守卫中覆盖，不另占名额）。
 
@@ -1802,6 +1804,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 977（项974 迷你图类型读取扩展 API，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `72d4100a…3bdc0644`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 976（项973 迷你图类型切换 CLI，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `ad01c3f0…f479d4f`；
