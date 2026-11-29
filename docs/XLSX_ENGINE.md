@@ -53,7 +53,7 @@
 - 迷你图日期轴 CLI：`--sparkline-date-axis`；
 - 迷你图选项颜色：read_sparkline_options 含六色；CLI 印三色；
 - 迷你图选项清除：`xlsx_clear_sparkline_options`；
-- 迷你图选项 CLI：`--show-sparkline-options`；
+- 迷你图选项 CLI：`--show-sparkline-options`／`--clear-sparkline-options`；
 - 迷你图选项回读：`xlsx_read_sparkline_options`；
 - 迷你图横轴 CLI：`--sparkline-x-axis`；
 - 迷你图横轴：`xlsx_set_sparkline_display_x_axis`；

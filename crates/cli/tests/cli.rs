@@ -5884,6 +5884,43 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_clears_sparkline_options() {
+    let dir = TempDir::new("sparkclearopts");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--sparkline-markers",
+            "on",
+            "--sparkline-width",
+            "2.5",
+            "--clear-sparkline-options",
+            "--list-sparklines",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(!sheet.contains("markers=\"1\""), "{sheet}");
+    assert!(!sheet.contains("lineWeight"), "{sheet}");
+}
+
+#[test]
 fn convert_shows_sparkline_options() {
     let dir = TempDir::new("sparkoptions");
     let csv = dir.join("data.csv");

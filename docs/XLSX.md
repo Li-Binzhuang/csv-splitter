@@ -247,6 +247,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --sparkline-axis-types "min=group,max=individual" \
   --sparkline-x-axis "on" \
   --show-sparkline-options \
+  --clear-sparkline-options \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -347,6 +348,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--clear-sparkline-options` 在单文件 xlsx 导出后把迷你图组选项恢复到默认；
 - `--show-sparkline-options` 在单文件 xlsx 导出后打印迷你图组选项一行（含 series/negative/axis 颜色）；
 - `--sparkline-x-axis` 在单文件 xlsx 导出后开/关迷你图横轴；
 - `--sparkline-axis-types` 在单文件 xlsx 导出后设迷你图轴类型（min=/max= 的 group 或 individual）；
