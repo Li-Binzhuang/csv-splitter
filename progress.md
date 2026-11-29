@@ -1033,12 +1033,14 @@
   测试 `convert_switches_chart_type`。
 - [x] 项794 图表系列名称设置 API（新能力）：`xlsx_set_chart_series_name` 写 c:v；
   测试 `chart_series_name_can_be_set`（含空名/越界错误）。
-- [ ] 项795 图表系列名称设置 CLI（新能力）：导出后改系列名；
-  验收：CLI + 单测 + gate。
+- [x] 项795 图表系列名称设置 CLI（新能力）：`--chart-series-name "Chart 1=1:Sales"`；
+  测试 `convert_renames_chart_series`。
 - [ ] 项796 图表网格线开关 API（新能力）：开关 valAx 主网格线；
   验收：单测 + round-trip + gate。
 - [ ] 项797 图表网格线开关 CLI（新能力）：导出后开关网格线；
   验收：CLI + 单测 + gate。
+- [ ] 项798 图表轴刻度标签位置设置 API（新能力）：写 tickLblPos；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1444,6 +1446,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 807（项795 图表系列名称设置 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `80e07500…486439`；
+轮首 push 失败攒本地；保持 active。
 
 Round 806（项794 图表系列名称设置 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `8f8369d9…f41ee25`；
