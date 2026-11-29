@@ -4802,6 +4802,111 @@ pub fn xlsx_set_comments(path: &Path, comments: &[CellComment]) -> std::io::Resu
 }
 
 /// Add or replace cell hyperlinks on the first worksheet of an existing xlsx.
+/// Change the target of one external hyperlink without touching the others.
+pub fn xlsx_retarget_hyperlink(path: &Path, cell: &str, target: &str) -> std::io::Result<()> {
+    let cell = cell.trim().to_ascii_uppercase();
+    let target = target.trim();
+    if cell.is_empty() || target.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "hyperlink cell and target must not be empty",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let names: Vec<String> = (0..archive.len())
+        .filter_map(|index| {
+            archive
+                .by_index(index)
+                .ok()
+                .map(|entry| entry.name().to_string())
+        })
+        .collect();
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap_or_else(|_| {
+        String::from(
+            "<?xml version=\"1.0\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"></worksheet>",
+        )
+    });
+    let rels_path = "xl/worksheets/_rels/sheet1.xml.rels";
+    let rels_xml = read_entry(&mut archive, rels_path).unwrap_or_default();
+    let hyperlink_re = Regex::new(r#"<hyperlink\b([^>]*)/?>"#).unwrap();
+    let mut rel_id: Option<String> = None;
+    for hit in hyperlink_re.find_iter(&sheet_xml) {
+        let tag = hit.as_str();
+        if tag_attribute(tag, "ref").as_deref() == Some(cell.as_str()) {
+            if let Some(id) = tag_attribute(tag, "r:id") {
+                rel_id = Some(id);
+                break;
+            }
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("hyperlink in {cell} is internal and has no external target"),
+            ));
+        }
+    }
+    let Some(rel_id) = rel_id else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("sheet has no external hyperlink in {cell}"),
+        ));
+    };
+    let rel_re = Regex::new(r#"<Relationship\b([^>]*)/?>"#).unwrap();
+    let mut replaced = false;
+    let mut updated = rels_xml.clone();
+    for hit in rel_re.find_iter(&rels_xml) {
+        let tag = hit.as_str();
+        if tag_attribute(tag, "Id").as_deref() == Some(rel_id.as_str()) {
+            let new_tag = replace_attribute(tag, "Target", target);
+            updated = rels_xml.replace(tag, &new_tag);
+            replaced = true;
+            break;
+        }
+    }
+    if !replaced {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("hyperlink relationship {rel_id} is missing"),
+        ));
+    }
+    let temp = path.with_extension("retarget.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let body = if name == rels_path {
+            updated.as_bytes()
+        } else {
+            &buffer[..]
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, body)?;
+    }
+    if !names.iter().any(|name| name == rels_path) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no hyperlink relationships",
+        ));
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 pub fn xlsx_set_hyperlinks(path: &Path, links: &[CellHyperlink]) -> std::io::Result<()> {
     if links.is_empty() {
         return Ok(());

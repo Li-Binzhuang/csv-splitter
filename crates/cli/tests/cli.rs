@@ -6943,6 +6943,34 @@ fn convert_clears_defined_names() {
 }
 
 #[test]
+fn convert_retargets_a_hyperlink() {
+    let dir = TempDir::new("retarget");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\nhttps://old.example\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--link",
+            "A2=https://old.example",
+            "--retarget-link",
+            "A2=https://new.example",
+            "--list-hyperlinks-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("https://new.example"), "{stdout}");
+    assert!(!stdout.contains("old.example"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_hyperlinks_as_json() {
     let dir = TempDir::new("linksjson");
     let csv = dir.join("data.csv");

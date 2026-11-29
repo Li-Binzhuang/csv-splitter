@@ -743,6 +743,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_defined_names = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
     let mut add_defined_names: Vec<(String, String)> = Vec::new();
+    let mut retarget_links: Vec<(String, String)> = Vec::new();
     let mut rename_defined_names: Vec<(String, String)> = Vec::new();
     let mut defined_name_scope: Option<String> = None;
     let mut list_tab_colors = false;
@@ -2613,6 +2614,24 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     eprintln!("error: --defined-name-scope needs a sheet name");
                     return 2;
                 }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--retarget-link" => match p.value("--retarget-link") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cell, target))
+                        if !cell.trim().is_empty() && !target.trim().is_empty() =>
+                    {
+                        retarget_links
+                            .push((cell.trim().to_ascii_uppercase(), target.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --retarget-link needs CELL=URL");
+                        return 2;
+                    }
+                },
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -9926,6 +9945,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --rename-defined-name applies to single-file xlsx exports");
             return 2;
         }
+        if !retarget_links.is_empty() && target != "xlsx" {
+            eprintln!("error: --retarget-link needs an xlsx output");
+            return 2;
+        }
+        if !retarget_links.is_empty() && input.is_dir() {
+            eprintln!("error: --retarget-link applies to single-file xlsx exports");
+            return 2;
+        }
         if !add_defined_names.is_empty() && target != "xlsx" {
             eprintln!("error: --add-defined-name needs an xlsx output");
             return 2;
@@ -11425,6 +11452,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(cell) = remove_link_value.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_remove_hyperlink(&out, cell) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (cell, target) in retarget_links.clone() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_retarget_hyperlink(&out, &cell, &target)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }

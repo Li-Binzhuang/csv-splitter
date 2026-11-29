@@ -1479,9 +1479,12 @@
 - [x] 项1066 TEXTJOIN 分隔符边界（并入 1058 母项，不占名额）。
 - [ ] 项1067 数字格式写入区间 API 审计（新能力）：`xlsx_set_cell_number_format` 已收 cells，补区间解析测试；
   验收：单测 + gate。
-- [x] 项1090 定义名作用域边界（并入 1089 母项，不占名额）。
-- [ ] 项1091 超链接目标改写 CLI（新能力）：导出后按 `CELL=URL` 改已有链接目标；
+- [x] 项1092 超链接改目标边界（并入 1091 母项，不占名额）。
+- [ ] 项1093 批注文本改写 CLI（新能力）：导出后按 `CELL=TEXT` 改已有批注文字；
   验收：CLI + 单测 + gate。
+- [x] 项1090 定义名作用域边界（并入 1089 母项，不占名额）。
+- [x] 项1091 超链接目标改写 CLI（新能力）：`xlsx_retarget_hyperlink` + `--retarget-link "A2=URL"`；
+  测试 `convert_retargets_a_hyperlink`（旧目标消失、新目标可见）。
 - [x] 项1088 定义名改名边界（并入 1087 母项，不占名额）。
 - [x] 项1089 定义名工作表作用域 CLI（新能力）：`--defined-name-scope SHEET` 让 `--add-defined-name` 写 localSheetId；
   测试 `convert_adds_scoped_defined_name`（`--names --json` 读到 scope=data）。
@@ -2026,6 +2029,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1049（item 1091 retarget hyperlink CLI, feat, accepted；期间修正过一次块嵌套破坏，全量 509 CLI 测试复跑全绿）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1048（item 1089 scoped defined name CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

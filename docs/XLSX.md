@@ -412,6 +412,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--set-sheet-visibility` 按 `SHEET:visible|hidden|veryHidden` 设置表状态（可重复）；
 - `--remove-pivot` 删除同名透视表及其缓存（可重复）；
 - `--list-hyperlinks-json` 以 JSON 行输出超链接（cell/target/display/internal）；
+- `--retarget-link "CELL=URL"` 改写已有外链目标（内部链接或不存在时报错）；
 - `--list-data-validations-json` 以 JSON 行输出 DV 规则（column/kind/operator/formula1/formula2）；
 - `--list-conditional-formats-json` 以 JSON 行输出 CF 规则（range/rule_type/operator/value/color）；
 - `--list-page-breaks-json` 以 JSON 输出分页（`{"rows":[…],"cols":[…]}`）；
