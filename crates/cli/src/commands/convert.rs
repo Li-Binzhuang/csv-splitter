@@ -10755,7 +10755,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if show_sparkline_options {
                     match csvx_core::xlsx::xlsx_read_sparkline_options(&out, None) {
                         Ok(options) => println!(
-                            "kind={} empty={} markers={} high={} low={} first={} last={} negative={} dateAxis={} hidden={} xAxis={} weight={} min={} max={} minType={} maxType={}",
+                            "kind={} empty={} markers={} high={} low={} first={} last={} negative={} dateAxis={} hidden={} xAxis={} weight={} min={} max={} minType={} maxType={} seriesColor={} negativeColor={} axisColor={}",
                             options.kind,
                             options.empty_cells,
                             u8::from(options.markers),
@@ -10781,6 +10781,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                                 .unwrap_or_else(|| "-".to_string()),
                             options.min_axis_type.as_deref().unwrap_or("-"),
                             options.max_axis_type.as_deref().unwrap_or("-"),
+                            options.series_color.as_deref().unwrap_or("-"),
+                            options.negative_color.as_deref().unwrap_or("-"),
+                            options.axis_color.as_deref().unwrap_or("-"),
                         ),
                         Err(error) => {
                             eprintln!("error: {error}");

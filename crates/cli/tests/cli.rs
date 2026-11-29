@@ -5910,6 +5910,8 @@ fn convert_shows_sparkline_options() {
     assert!(stdout.contains("kind=column"), "{stdout}");
     assert!(stdout.contains("markers=1"), "{stdout}");
     assert!(stdout.contains("empty=gap"), "{stdout}");
+    assert!(stdout.contains("seriesColor=FF376092"), "{stdout}");
+    assert!(stdout.contains("negativeColor=FFD00000"), "{stdout}");
 }
 
 #[test]

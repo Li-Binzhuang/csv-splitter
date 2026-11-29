@@ -347,7 +347,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
-- `--show-sparkline-options` 在单文件 xlsx 导出后打印迷你图组选项一行；
+- `--show-sparkline-options` 在单文件 xlsx 导出后打印迷你图组选项一行（含 series/negative/axis 颜色）；
 - `--sparkline-x-axis` 在单文件 xlsx 导出后开/关迷你图横轴；
 - `--sparkline-axis-types` 在单文件 xlsx 导出后设迷你图轴类型（min=/max= 的 group 或 individual）；
 - `--sparkline-hidden` 在单文件 xlsx 导出后开/关隐藏行列数据的绘制；
