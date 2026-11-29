@@ -1311,12 +1311,14 @@
   测试 `convert_recolors_sparkline`（默认 FF376092 被覆盖）。
 - [x] 项932 迷你图读取 API（新能力）：`xlsx_read_sparklines` + `Sparkline{source,target,kind}`；
   测试 `sparklines_can_be_read_back`（空表返空、两条回读、新条目在前）。
-- [ ] 项933 迷你图清除 CLI（新能力）：导出后清空迷你图；
-  验收：CLI + 单测 + gate。
+- [x] 项933 迷你图清除 CLI（新能力）：`--clear-sparklines`；
+  测试 `convert_clears_sparklines`（清后无 x14 且无 extLst）。
 - [ ] 项934 迷你图标记显示 API（新能力）：x14:markers 开关与颜色；
   验收：单测 + round-trip + gate。
 - [ ] 项935 迷你图读取 CLI（新能力）：导出后打印 sparkline 清单；
   验收：CLI + 单测 + gate。
+- [ ] 项936 迷你图折线宽度 API（新能力）：x14:lineWeight；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1722,6 +1724,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 942（项933 迷你图清除 CLI，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `967bd72d…5cd2edd`；
+轮首 push 成功；本轮 feat 提交待推送。
 
 Round 941（项932 迷你图读取 API，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `bc076cd5…15eec0f5`；

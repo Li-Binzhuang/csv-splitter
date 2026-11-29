@@ -662,6 +662,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_label_positions: Vec<(String, u32, String)> = Vec::new();
     let mut sparklines: Vec<(Option<String>, String, String, String)> = Vec::new();
     let mut sparkline_colors: Vec<(String, String, String)> = Vec::new();
+    let mut clear_sparklines = false;
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2478,6 +2479,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             }
             "--clear-breaks" => clear_breaks = true,
+            "--clear-sparklines" => clear_sparklines = true,
             "--sparkline-color" => match p.value("--sparkline-color") {
                 Ok(v) => {
                     let parts: Vec<&str> = v.split(':').collect();
@@ -8953,6 +8955,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if clear_sparklines && target != "xlsx" {
+            eprintln!("error: --clear-sparklines needs an xlsx output");
+            return 2;
+        }
+        if clear_sparklines && input.is_dir() {
+            eprintln!("error: --clear-sparklines applies to single-file xlsx exports");
+            return 2;
+        }
         if !sparkline_colors.is_empty() && target != "xlsx" {
             eprintln!("error: --sparkline-color needs an xlsx output");
             return 2;
@@ -10335,6 +10345,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         target,
                         rgb,
                     ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if clear_sparklines {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_sparklines(&out, None) {
                         eprintln!("error: {error}");
                         return 1;
                     }
