@@ -1381,10 +1381,12 @@
   测试 `sparkline_can_be_removed`（越界/删到空/再删报错）。
 - [x] 项971 迷你图按索引删除 CLI（新能力）：`--remove-sparkline "0"`；
   测试 `convert_removes_a_sparkline`；坑：新加条目在文档序前（index 0 = 最新）。
-- [ ] 项972 迷你图类型切换 API（新能力）：改写组 type = line/column/stacked；
-  验收：单测 + round-trip + gate。
+- [x] 项972 迷你图类型切换 API（新能力）：`xlsx_set_sparkline_type` 改写组属性 type；
+  测试 `sparkline_type_can_be_switched`（line→column→stacked、scatter 报错）。
 - [ ] 项973 迷你图类型切换 CLI（新能力）：导出后改 type；
   验收：CLI + 单测 + gate。
+- [ ] 项974 迷你图组类型读取扩展 API（新能力）：读回 stacked 与原始 win-loss 的映射；
+  验收：单测 + round-trip + gate。
 - [ ] 项969 迷你图组复制 CLI（新能力）：导出后把组从一 sheet 复制到另一 sheet；
   验收：CLI + 单测 + gate。
 - [x] 项964 迷你图颜色清除 CLI（新能力）：`--clear-sparkline-colors`；
@@ -1796,6 +1798,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 975（项972 迷你图类型切换 API，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `92c5de7a…138ff19b`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 974（项971 迷你图按索引删除 CLI，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `fd008bb6…135486a`；
