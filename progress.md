@@ -1479,8 +1479,10 @@
 - [x] 项1066 TEXTJOIN 分隔符边界（并入 1058 母项，不占名额）。
 - [ ] 项1067 数字格式写入区间 API 审计（新能力）：`xlsx_set_cell_number_format` 已收 cells，补区间解析测试；
   验收：单测 + gate。
-- [ ] 项1068 表格样式写入校验（新能力）：`xlsx_set_table_style` 拒绝非法样式名并测回读；
-  验收：单测 + gate。
+- [ ] 项1069 表格条纹写入 CLI（新能力）：导出后按 `表名:rows|cols|both` 写条纹（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [x] 项1068 表格样式写入校验（新能力）：`xlsx_set_table_style` 仅接受内置 `TableStyle*` 名，否则报错；
+  测试 `table_style_can_be_changed` 增 "Fancy" 拒绝用例。
 - [x] 项1062 CONVERT 单位覆盖扩展（并入 1061 母项，不占名额）。
 - [x] 项1063 数字格式回读多表（审计关闭：单文件 xlsx 导出只有一个表，`sheet:` 前缀已解析但无可区分对象）。
   验收：CLI + 单测 + gate。
@@ -1986,6 +1988,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1038（item 1068 table style validation, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1037（item 1065 table stripes read, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

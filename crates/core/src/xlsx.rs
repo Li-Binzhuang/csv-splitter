@@ -23438,6 +23438,14 @@ pub fn xlsx_set_table_style(path: &Path, table: &str, style: &str) -> std::io::R
             "table style must not be empty",
         ));
     }
+    // Excel only resolves the built-in table styles; anything else silently falls
+    // back to "no style" in the app, so reject it here instead of writing junk.
+    if !style.starts_with("TableStyle") {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "table style must be a built-in TableStyle name",
+        ));
+    }
     let source = std::fs::File::open(path)?;
     let mut archive = zip::ZipArchive::new(source).map_err(|error| {
         std::io::Error::new(
@@ -29397,6 +29405,7 @@ mod tests {
         let before = xlsx_tables(&path, None).unwrap();
         assert_eq!(before[0].style.as_deref(), Some("TableStyleMedium2"));
         assert!(xlsx_set_table_style(&path, "Records", " ").is_err());
+        assert!(xlsx_set_table_style(&path, "Records", "Fancy").is_err());
         assert!(xlsx_set_table_style(&path, "Missing", "TableStyleLight1").is_err());
         xlsx_set_table_style(&path, "Records", "TableStyleLight9").unwrap();
         let after = xlsx_tables(&path, None).unwrap();
