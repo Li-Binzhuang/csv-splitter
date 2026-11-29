@@ -54,7 +54,7 @@
 - 迷你图选项颜色：read_sparkline_options 含六色；CLI 印三色；
 - 迷你图类型切换：API+CLI；win_loss 回读；
 - 迷你图类型切换：`xlsx_set_sparkline_type`；
-- 迷你图删除：API+CLI；
+- 迷你图删除：API+CLI；删空后清理 ext；
 - 迷你图删除：`xlsx_remove_sparkline`；
 - 迷你图跨表复制：`xlsx_copy_sparklines`；
 - 迷你图重定位：API+CLI；

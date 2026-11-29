@@ -1389,10 +1389,13 @@
   测试 `sparkline_win_loss_is_reported`（win-loss 建表 kind=stacked、win_loss=true，切回 line 后 false）。
 - [x] 项976 迷你图列表模式 CLI 扩展（新能力）：`--list-sparklines` 改为 `N: 源 -> 落点 [类型]`；
   测试 `convert_lists_sparklines` 断言带索引行。
-- [ ] 项977 迷你图 win-loss CLI 别名（新能力）：`--sparkline win-loss` 与 `--sparkline-type win-loss` 语义统一；
-  验收：CLI + 单测 + gate。
+- [x] 项977 迷你图 win-loss CLI 别名（审计关闭：`--sparkline` 与 `--sparkline-type` 都已接受 win-loss/winloss/stacked，解析处可见，无需再开工）。
 - [ ] 项978 迷你图清单 JSON 输出 CLI（新能力）：清单另出 JSON 形式便于脚本消费（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
+- [ ] 项980 迷你图组颜色填充（noFill）API（新能力）：colorNoFill 目标的设置与清除；
+  验收：单测 + round-trip + gate。
+- [x] 项979 迷你图删除后清理空组（修复级）：删最后一条时一并移除空 group/ext/空 extLst；
+  测试 `sparkline_can_be_removed` 增断言（sheet 无 sparklineGroup、回读为空）。
 - [x] 项975 迷你图类型 CLI 报错矩阵（按门槛 2 并入 973：非法值退出 2、非 xlsx/目录拒绝，已在 973 的解析与守卫中覆盖，不另占名额）。
 
 - [x] 项969 迷你图组复制 CLI（审计关闭：与 967 同义，按门槛 2 合并，不重复占位）。
@@ -1806,6 +1809,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 979（项979 迷你图删除后清理空组，修复级增量，验收完成；项977 审计关闭：别名已全支持）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `c2d7df16…e85fdebd`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 978（项976 迷你图列表模式 CLI 扩展，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过（docs 扫描误读未实现 JSON flag，改写后全绿）；

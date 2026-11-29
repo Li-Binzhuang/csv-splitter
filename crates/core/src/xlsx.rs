@@ -11391,7 +11391,20 @@ pub fn xlsx_remove_sparkline(
         .get(index)
         .cloned()
         .ok_or_else(|| invalid(&format!("sparkline index {index} is out of range")))?;
-    let patched = sheet_xml.replacen(&victim, "", 1);
+    let mut patched = sheet_xml.replacen(&victim, "", 1);
+    if !patched.contains("<x14:sparkline>") {
+        // Last sparkline gone: drop the now-empty group and its ext/extLst.
+        let group_re = Regex::new(r"(?s)<x14:sparklineGroup\b.*?</x14:sparklineGroup>").unwrap();
+        patched = group_re.replace_all(&patched, "").to_string();
+        let groups_re = Regex::new(r"(?s)<x14:sparklineGroups>.*?</x14:sparklineGroups>").unwrap();
+        patched = groups_re.replace_all(&patched, "").to_string();
+        let ext_re =
+            Regex::new(r#"(?s)<ext uri="\{05C60535-1F16-4fd2-B633-F4F36F0B64E0\}"[^>]*>.*?</ext>"#)
+                .unwrap();
+        patched = ext_re.replace_all(&patched, "").to_string();
+        let empty_ext_re = Regex::new(r"<extLst></extLst>").unwrap();
+        patched = empty_ext_re.replace_all(&patched, "").to_string();
+    }
     let temp = path.with_extension("sparkremove.tmp");
     let target_file = std::fs::File::create(&temp)?;
     let mut writer = zip::ZipWriter::new(target_file);
@@ -28150,6 +28163,10 @@ mod tests {
         assert_eq!(after[0].target, "E2", "{after:?}");
         assert!(xlsx_remove_sparkline(&path, Some("one"), 3).is_err());
         xlsx_remove_sparkline(&path, Some("one"), 0).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(!sheet.contains("sparklineGroup"), "{sheet}");
+        drop(archive);
         let empty = xlsx_read_sparklines(&path, Some("one")).unwrap();
         assert!(empty.is_empty(), "{empty:?}");
         assert!(xlsx_remove_sparkline(&path, Some("one"), 0).is_err());
