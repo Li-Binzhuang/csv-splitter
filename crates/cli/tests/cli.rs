@@ -6397,8 +6397,7 @@ fn convert_lists_sparklines() {
         .unwrap();
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("data!B2:D2"), "{stdout}");
-    assert!(stdout.contains("E2"), "{stdout}");
+    assert!(stdout.contains("0: data!B2:D2 -> E2 [line]"), "{stdout}");
 }
 
 #[test]

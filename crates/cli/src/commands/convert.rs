@@ -10750,10 +10750,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if list_sparklines {
                     match csvx_core::xlsx::xlsx_read_sparklines(&out, None) {
                         Ok(entries) => {
-                            for entry in entries {
+                            for (index, entry) in entries.iter().enumerate() {
                                 println!(
-                                    "{}({}) -> {}: {}",
-                                    entry.source, entry.kind, entry.target, entry.kind
+                                    "{index}: {} -> {} [{}]",
+                                    entry.source, entry.target, entry.kind
                                 );
                             }
                         }

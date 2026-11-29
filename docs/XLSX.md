@@ -367,7 +367,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--sparkline-highlight` 在单文件 xlsx 导出后开/关迷你图高亮（high/low/first/last/negative）；
 - `--sparkline-width` 在单文件 xlsx 导出后设迷你图线宽（0.25–6 磅，须在标记之前）；
 - `--sparkline-markers` 在单文件 xlsx 导出后开/关迷你图标记（ON/OFF）；
-- `--list-sparklines` 在单文件 xlsx 导出后回读并打印迷你图清单；
+- `--list-sparklines` 在单文件 xlsx 导出后回读并打印带索引的迷你图清单（`0: 源 -> 落点 [类型]`）；
 - `--clear-sparklines` 在单文件 xlsx 导出后清空迷你图；
 - `--sparkline-color` 在单文件 xlsx 导出后改迷你图配色（SHEET:TARGET:HEX，TARGET 见核心 8 类）；
 - `--sparkline` 在单文件 xlsx 导出后写迷你图（SHEET!RANGE=>TARGET:LINE/COLUMN/WIN-LOSS）；
