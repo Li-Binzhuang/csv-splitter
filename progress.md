@@ -1180,12 +1180,14 @@
   测试 `convert_sets_chart_title_font`。
 - [x] 项866 图表数据标签分隔符 API（新能力）：`xlsx_set_chart_data_label_separator` 写 dLbls separator；
   测试 `chart_data_label_separator_can_be_set`（含空分隔符）。
-- [ ] 项867 图表数据标签分隔符 CLI（新能力）：导出后设标签分隔符；
-  验收：CLI + 单测 + gate。
+- [x] 项867 图表数据标签分隔符 CLI（新能力）：`--chart-label-separator "Chart 1=1:; "`；
+  测试 `convert_sets_chart_label_separator`。
 - [ ] 项868 图表标题边框设置 API（新能力）：写 title spPr a:ln；
   验收：单测 + round-trip + gate。
 - [ ] 项869 图表标题边框设置 CLI（新能力）：导出后设标题边框；
   验收：CLI + 单测 + gate。
+- [ ] 项870 图表数据标签引导线 API（新能力）：写 dLbls showLeaderLines/leaderLines；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1591,6 +1593,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 879（项867 图表数据标签分隔符 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `a7129fea…69cfc04`；
+轮首 push 成功，本轮不再 push。
 
 Round 878（项866 图表数据标签分隔符 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `41915e41…eb8632b9`；
