@@ -1134,12 +1134,14 @@
   测试 `chart_plot_border_can_be_set`（保留底色/非法颜色）。
 - [x] 项843 图表绘图区边框设置 CLI（新能力）：`--chart-plot-border "Chart 1=FF0000"`；
   测试 `convert_borders_chart_plot_area`（与底色共存）。
-- [ ] 项844 图表系列误差线 API（新能力）：写 c:errBars；
-  验收：单测 + round-trip + gate。
+- [x] 项844 图表系列误差线 API（新能力）：`xlsx_set_chart_error_bars` 写 c:errBars；
+  测试 `chart_error_bars_can_be_set`（含非正数/越界序号）。
 - [ ] 项845 图表系列误差线 CLI（新能力）：导出后加误差线；
   验收：CLI + 单测 + gate。
 - [ ] 项846 图表区边框设置 API（新能力）：写 chartSpace spPr a:ln；
   验收：单测 + round-trip + gate。
+- [ ] 项847 图表区边框设置 CLI（新能力）：导出后设图表区边框；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1545,6 +1547,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 856（项844 图表系列误差线 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `34ee9d4a…bff8546`；
+轮首 push 成功，本轮不再 push。
 
 Round 855（项843 图表绘图区边框设置 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `b481a782…8d672cb2`；
