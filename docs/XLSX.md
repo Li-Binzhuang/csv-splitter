@@ -192,6 +192,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
+  --chart-type "Chart 1=line" \
   --chart-categories "data!$A$2:$A$3" \
   --chart-series "data!$B$2:$B$3" \
   --link "A1=https://example.com" \
@@ -242,6 +243,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--tab-color` 在单文件 xlsx 导出后给该 sheet 标签着色（6/8 位十六进制）；
 - `--comment`/`--comment-author` 在单文件 xlsx 导出后写单条或多条批注（CELL=TEXT）；
 - `--link` 在单文件 xlsx 导出后写单元格 URL 超链接（CELL=URL）；
+- `--chart-type` 在单文件 xlsx 导出后切柱/折线；
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
