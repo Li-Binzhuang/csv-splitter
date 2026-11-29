@@ -644,6 +644,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_series_names: Vec<(String, u32, String)> = Vec::new();
     let mut chart_gridlines: Vec<(String, String, bool)> = Vec::new();
     let mut chart_tick_labels: Vec<(String, String, String)> = Vec::new();
+    let mut chart_axis_visible: Vec<(String, String, bool)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1127,6 +1128,38 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 2;
                     }
                 },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-axis-visible" => match p.value("--chart-axis-visible") {
+                Ok(v) => {
+                    let parsed = v
+                        .split_once('=')
+                        .and_then(|(name, rest)| {
+                            rest.split_once(':')
+                                .map(|(axis, state)| (name, axis, state))
+                        })
+                        .and_then(|(name, axis, state)| {
+                            let state = state.trim().to_ascii_lowercase();
+                            let visible = match state.as_str() {
+                                "on" | "true" => true,
+                                "off" | "false" => false,
+                                _ => return None,
+                            };
+                            (!name.trim().is_empty() && !axis.trim().is_empty()).then(|| {
+                                (name.trim().to_string(), axis.trim().to_string(), visible)
+                            })
+                        });
+                    match parsed {
+                        Some(parsed) => chart_axis_visible.push(parsed),
+                        None => {
+                            eprintln!("error: --chart-axis-visible needs NAME=AXIS:on|off like \"Chart 1=y:off\"");
+                            return 2;
+                        }
+                    }
+                }
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -6692,6 +6725,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_axis_visible.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-axis-visible needs an xlsx output");
+            return 2;
+        }
+        if !chart_axis_visible.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-axis-visible applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_tick_labels.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-tick-labels needs an xlsx output");
             return 2;
@@ -7864,6 +7906,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, axis, visible) in chart_axis_visible.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_axis_visible(&out, name, axis, *visible)
                     {
                         eprintln!("error: {error}");
                         return 1;

@@ -1045,12 +1045,14 @@
   测试 `convert_positions_chart_tick_labels`。
 - [x] 项800 图表轴显示开关 API（新能力）：`xlsx_set_chart_axis_visible` 写 c:delete；
   测试 `chart_axis_visibility_can_be_toggled`。
-- [ ] 项801 图表轴显示开关 CLI（新能力）：导出后隐藏/显示轴；
-  验收：CLI + 单测 + gate。
+- [x] 项801 图表轴显示开关 CLI（新能力）：`--chart-axis-visible "Chart 1=y:off"`；
+  测试 `convert_hides_chart_axis`。
 - [ ] 项802 图表重叠百分比设置 API（新能力）：写 c:overlap；
   验收：单测 + round-trip + gate。
 - [ ] 项803 图表重叠百分比设置 CLI（新能力）：导出后设 overlap；
   验收：CLI + 单测 + gate。
+- [ ] 项804 图表间隙宽度设置 API（新能力）：写 c:gapWidth；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1456,6 +1458,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 813（项801 图表轴显示开关 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `0ac4b0fd…f3f079ef`；
+测试插入首跑为 0 例，重写后通过；轮首 push 成功。
 
 Round 812（项800 图表轴显示开关 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `40100b4e…f3619433`；
