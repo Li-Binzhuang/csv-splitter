@@ -49,6 +49,7 @@
 - 标签分隔符：`xlsx_set_chart_data_label_separator`；
 - 标签字色透明度：`xlsx_set_chart_data_label_text_alpha`；
 - 迷你图标记 CLI：`--sparkline-markers`；
+- 迷你图日期轴：`xlsx_set_sparkline_date_axis`；
 - 迷你图标记 CLI：`--sparkline-highlight`；
 - 迷你图高/低标记：`xlsx_set_sparkline_highlight`；
 - 迷你图线宽 CLI：`--sparkline-width`；
