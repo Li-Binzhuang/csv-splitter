@@ -7737,6 +7737,53 @@ pub fn xlsx_add_icon_set(path: &Path, range: &str, icon_set: &str) -> std::io::R
     Ok(())
 }
 
+/// Remove every conditional-formatting block from the first worksheet.
+pub fn xlsx_clear_all_conditional_formats(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re =
+        Regex::new(r#"(?s)<conditionalFormatting[^>]*>.*?</conditionalFormatting>"#).unwrap();
+    if !block_re.is_match(&sheet_xml) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 has no conditional formatting",
+        ));
+    }
+    let patched = block_re.replace_all(&sheet_xml, "").to_string();
+    let temp = path.with_extension("cfclear.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == "xl/worksheets/sheet1.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove conditional formatting rules attached to one worksheet range.
 pub fn xlsx_clear_conditional_formats(path: &Path, range: &str) -> std::io::Result<()> {
     let target = range.trim().replace('$', "");
@@ -28508,6 +28555,28 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn all_conditional_formats_can_be_cleared() {
+        let dir = temp_path("clear cf");
+        std::fs::create_dir_all(&dir).unwrap();
+        let input = dir.join("cf.csv");
+        let path = dir.join("cf.xlsx");
+        std::fs::write(&input, "id,amount\n1,1200\n2,10\n").unwrap();
+        let rules = vec![ConditionalRule {
+            column: "amount".into(),
+            operator: ">".into(),
+            value: "1000".into(),
+            color: "red".into(),
+        }];
+        let (tx, _rx) = std::sync::mpsc::channel();
+        csv_to_xlsx_with_rules(&input, &path, Delimiter::Comma, &tx, &rules).unwrap();
+        assert_eq!(xlsx_conditional_formats(&path, None).unwrap().len(), 1);
+        xlsx_clear_all_conditional_formats(&path).unwrap();
+        assert!(xlsx_conditional_formats(&path, None).unwrap().is_empty());
+        assert!(xlsx_clear_all_conditional_formats(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
