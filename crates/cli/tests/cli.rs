@@ -5884,6 +5884,41 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_removes_a_pivot_table() {
+    let dir = TempDir::new("droppivot");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,10\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--pivot",
+            "P1",
+            "--pivot-range",
+            "D1:E2",
+            "--pivot-source",
+            "A1:B2",
+            "--pivot-row",
+            "a",
+            "--pivot-data",
+            "b:sum",
+            "--remove-pivot",
+            "P1",
+            "--list-pivots",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("P1"), "{stdout}");
+}
+
+#[test]
 fn convert_removes_a_table() {
     let dir = TempDir::new("droptable");
     let csv = dir.join("data.csv");

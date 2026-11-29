@@ -693,6 +693,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_sheet_visibility = false;
     let mut table_styles: Vec<(String, String)> = Vec::new();
     let mut remove_tables: Vec<String> = Vec::new();
+    let mut remove_pivots: Vec<String> = Vec::new();
     let mut list_page_breaks = false;
     let mut list_pivot_caches = false;
     let mut clear_data_validations = false;
@@ -2619,6 +2620,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 2;
                     }
                 },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--remove-pivot" => match p.value("--remove-pivot") {
+                Ok(v) if !v.trim().is_empty() => remove_pivots.push(v.trim().to_string()),
+                Ok(_) => {
+                    eprintln!("error: --remove-pivot needs a pivot table name");
+                    return 2;
+                }
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -9563,6 +9575,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --list-page-breaks applies to single-file xlsx exports");
             return 2;
         }
+        if !remove_pivots.is_empty() && target != "xlsx" {
+            eprintln!("error: --remove-pivot needs an xlsx output");
+            return 2;
+        }
+        if !remove_pivots.is_empty() && input.is_dir() {
+            eprintln!("error: --remove-pivot applies to single-file xlsx exports");
+            return 2;
+        }
         if !remove_tables.is_empty() && target != "xlsx" {
             eprintln!("error: --remove-table needs an xlsx output");
             return 2;
@@ -11363,6 +11383,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_freeze_panes(&out, target_sheet, x, y, &cell)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                for pivot in remove_pivots.clone() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_remove_pivot_table(&out, &pivot) {
                         eprintln!("error: {error}");
                         return 1;
                     }
