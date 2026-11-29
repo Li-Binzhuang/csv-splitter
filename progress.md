@@ -1186,12 +1186,14 @@
   测试 `chart_title_border_can_be_set`（保留字色/非法颜色）。
 - [x] 项869 图表标题边框设置 CLI（新能力）：`--chart-title-border "Chart 1=FF8800"`；
   测试 `convert_borders_chart_title`。
-- [ ] 项870 图表数据标签引导线 API（新能力）：写 dLbls showLeaderLines/leaderLines；
-  验收：单测 + round-trip + gate。
+- [x] 项870 图表数据标签引导线 API（新能力）：`xlsx_set_chart_data_label_leader_lines` 写 showLeaderLines；
+  测试 `chart_data_label_leader_lines_can_be_toggled`（开/关）。
 - [ ] 项871 图表数据标签引导线 CLI（新能力）：导出后开标签引导线；
   验收：CLI + 单测 + gate。
 - [ ] 项872 图表数据标签图例键 API（新能力）：写 dLbls showLegendKey；
   验收：单测 + round-trip + gate。
+- [ ] 项873 图表数据标签图例键 CLI（新能力）：导出后开/关标签图例键；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1597,6 +1599,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 882（项870 图表数据标签引导线 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `ab7288e9…21d378`；
+轮首 push 成功，本轮不再 push。
 
 Round 881（项869 图表标题边框设置 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `cdc11054…26fbab`；
