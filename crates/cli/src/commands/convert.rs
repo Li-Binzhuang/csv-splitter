@@ -647,6 +647,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_axis_visible: Vec<(String, String, bool)> = Vec::new();
     let mut chart_overlaps: Vec<(String, i32)> = Vec::new();
     let mut chart_gap_widths: Vec<(String, u32)> = Vec::new();
+    let mut chart_plot_colors: Vec<(String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1127,6 +1128,23 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-plot-color" => match p.value("--chart-plot-color") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, rgb)) if !name.trim().is_empty() && !rgb.trim().is_empty() => {
+                        chart_plot_colors.push((name.trim().to_string(), rgb.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!(
+                            "error: --chart-plot-color needs NAME=RRGGBB like \"Chart 1=DDEEFF\""
+                        );
                         return 2;
                     }
                 },
@@ -6767,6 +6785,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_plot_colors.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-plot-color needs an xlsx output");
+            return 2;
+        }
+        if !chart_plot_colors.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-plot-color applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_gap_widths.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-gap-width needs an xlsx output");
             return 2;
@@ -7966,6 +7993,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, rgb) in chart_plot_colors.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_plot_area_color(&out, name, rgb)
                     {
                         eprintln!("error: {error}");
                         return 1;
