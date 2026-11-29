@@ -1416,11 +1416,13 @@
   测试 `defined_names_can_be_cleared`（无定义名报错、两条清空、workbook 无 definedNames）。
 - [x] 项1003 清空定义名 CLI（新能力）：`--clear-defined-names`；
   测试 `convert_clears_defined_names`（无定义名 → 退出 1 并报 "no defined names"）。
-- [ ] 项1005 工作表标签颜色回读 CLI（新能力）：列出 tab 颜色（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1005 工作表标签颜色回读 CLI（新能力）：`--list-tab-colors` 打印 `sheet ARGB`；
+  测试 `convert_lists_tab_colors`（tab-color FF0000 后打印 sheet 行）。
 - [ ] 项1006 批注/表格清单回读 CLI（新能力）：列出 tables/pivots 名称与范围；
   验收：CLI + 单测 + gate。
 - [ ] 项1007 打印标题回读 CLI（新能力）：列出打印区域/标题（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项1008 图片清单回读 CLI（新能力）：列出图片锚点与尺寸；
   验收：CLI + 单测 + gate。
 - [x] 项1004 定义名清除报错语义（按门槛 2 并入 1002 母项：无定义名报错已在 `defined_names_can_be_cleared` 断言，不占名额）。
 - [x] 项993 未知表报错（按门槛 2 并入 992 母项：`select_sheet` 报错即路径，已在该项测试覆盖，不占名额）。
@@ -1857,6 +1859,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 997（item 1005 tab color list CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA faf98c13…685170c4; round-start push ok.
 
 Round 996（item 1003 clear defined names CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA ac2f28ba…558cc27ab; round-start push ok.

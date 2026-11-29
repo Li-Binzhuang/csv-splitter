@@ -681,6 +681,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_data_validations = false;
     let mut list_hyperlinks = false;
     let mut clear_defined_names = false;
+    let mut list_tab_colors = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2512,6 +2513,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-data-validations" => list_data_validations = true,
             "--list-hyperlinks" => list_hyperlinks = true,
             "--clear-defined-names" => clear_defined_names = true,
+            "--list-tab-colors" => list_tab_colors = true,
             "--show-cell-format" => match p.value("--show-cell-format") {
                 Ok(v) => {
                     let mut value = v.as_str();
@@ -9354,6 +9356,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if list_tab_colors && target != "xlsx" {
+            eprintln!("error: --list-tab-colors needs an xlsx output");
+            return 2;
+        }
+        if list_tab_colors && input.is_dir() {
+            eprintln!("error: --list-tab-colors applies to single-file xlsx exports");
+            return 2;
+        }
         if clear_defined_names && target != "xlsx" {
             eprintln!("error: --clear-defined-names needs an xlsx output");
             return 2;
@@ -11060,6 +11070,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if list_tab_colors {
+                    match csvx_core::xlsx::xlsx_sheet_tab_colors(&out) {
+                        Ok(colors) => {
+                            for color in colors {
+                                println!("{} {}", color.sheet, color.color.unwrap_or_default());
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 
