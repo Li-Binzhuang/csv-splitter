@@ -672,6 +672,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_axis_range: Option<(Option<f64>, Option<f64>)> = None;
     let mut sparkline_hidden: Option<bool> = None;
     let mut sparkline_axis_types: Option<(Option<String>, Option<String>)> = None;
+    let mut sparkline_x_axis: Option<bool> = None;
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2490,6 +2491,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-breaks" => clear_breaks = true,
             "--clear-sparklines" => clear_sparklines = true,
             "--list-sparklines" => list_sparklines = true,
+            "--sparkline-x-axis" => match p.value("--sparkline-x-axis") {
+                Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
+                    "on" | "true" => sparkline_x_axis = Some(true),
+                    "off" | "false" => sparkline_x_axis = Some(false),
+                    _ => {
+                        eprintln!("error: --sparkline-x-axis needs ON/OFF");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--sparkline-axis-types" => {
                 match p.value("--sparkline-axis-types") {
                     Ok(v) => {
@@ -9144,6 +9159,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if sparkline_x_axis.is_some() && target != "xlsx" {
+            eprintln!("error: --sparkline-x-axis needs an xlsx output");
+            return 2;
+        }
+        if sparkline_x_axis.is_some() && input.is_dir() {
+            eprintln!("error: --sparkline-x-axis applies to single-file xlsx exports");
+            return 2;
+        }
         if sparkline_axis_types.is_some() && target != "xlsx" {
             eprintln!("error: --sparkline-axis-types needs an xlsx output");
             return 2;
@@ -10705,6 +10728,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         min.as_deref(),
                         max.as_deref(),
                     ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if let Some(enabled) = sparkline_x_axis {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_sparkline_display_x_axis(&out, None, enabled)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }
