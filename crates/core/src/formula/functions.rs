@@ -6467,6 +6467,35 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             _ => Value::Error,
         },
         // ---- row position ---------------------------------------------------
+        // COLUMNS/ROWS report the shape of an explicit range. The engine evaluates
+        // one row at a time, so a usable range is single-row: COLUMNS counts the
+        // spanned columns and ROWS is therefore always 1.
+        "columns" => {
+            if args.len() != 1 {
+                return Value::Error;
+            }
+            let Expr::Range { from, to } = &args[0] else {
+                return Value::Error;
+            };
+            match range_cells(from, to, ctx) {
+                Some(cells) => Value::Number(cells.len() as f64),
+                None => Value::Error,
+            }
+        }
+        "rows" => {
+            if args.len() != 1 {
+                return Value::Error;
+            }
+            let Expr::Range { from, to } = &args[0] else {
+                return Value::Error;
+            };
+            if range_cells(from, to, ctx).is_some() {
+                Value::Number(1.0)
+            } else {
+                Value::Error
+            }
+        }
+
         "row" => Value::Number((ctx.row + 1) as f64),
 
         // HLOOKUP/LOOKUP on a single-row table. HLOOKUP's row_index must be 1;

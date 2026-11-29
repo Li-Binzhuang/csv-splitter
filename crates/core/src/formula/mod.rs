@@ -1082,6 +1082,18 @@ mod tests {
     }
 
     #[test]
+    fn columns_and_rows_report_range_shape() {
+        let cells = [("a", "1"), ("b", "2"), ("c", "3")];
+        assert_eq!(eval_str("COLUMNS(A2:C2)", &cells), "3");
+        assert_eq!(eval_str("ROWS(A2:C2)", &cells), "1");
+        // A cross-row range cannot be materialised by the row-local engine.
+        assert_eq!(eval_str("COLUMNS(A2:C3)", &cells), "#VALUE!");
+        assert_eq!(eval_str("ROWS(A2:C3)", &cells), "#VALUE!");
+        // A scalar argument is not a range reference.
+        assert_eq!(eval_str("COLUMNS(1)", &cells), "#VALUE!");
+    }
+
+    #[test]
     fn division_by_zero_is_an_error_not_a_panic() {
         assert_eq!(eval_str("1/0", &[]), "#VALUE!");
         assert_eq!(eval_str("1/(2-2)", &[]), "#VALUE!");
