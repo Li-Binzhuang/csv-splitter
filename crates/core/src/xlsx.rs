@@ -6163,9 +6163,10 @@ pub fn xlsx_set_cell_font_name(path: &Path, cells: &[String], name: &str) -> std
     Ok(())
 }
 
-/// Read the number format code of the given cells (falling back to builtin ids).
-pub fn xlsx_cell_number_formats(
+/// Read the number format code of the given cells on any worksheet.
+pub fn xlsx_cell_number_formats_for(
     input: &Path,
+    sheet: Option<&str>,
     cells: &[String],
 ) -> std::io::Result<Vec<(String, String)>> {
     let source = std::fs::File::open(input)?;
@@ -6176,7 +6177,29 @@ pub fn xlsx_cell_number_formats(
         )
     })?;
     let styles = read_entry(&mut archive, "xl/styles.xml").unwrap_or_default();
-    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let rel = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let part = if let Some(stripped) = rel.strip_prefix('/') {
+        stripped.to_string()
+    } else if rel.starts_with("xl/") {
+        rel
+    } else {
+        format!("xl/{}", rel.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &part)?;
     let mut custom: std::collections::BTreeMap<u32, String> = Default::default();
     let fmt_re = Regex::new(r#"<numFmt numFmtId="([0-9]+)" formatCode="([^"]*)"/>"#).unwrap();
     for hit in fmt_re.captures_iter(&styles) {
@@ -6232,6 +6255,14 @@ pub fn xlsx_cell_number_formats(
         out.push((cell.clone(), code));
     }
     Ok(out)
+}
+
+/// Read the number format code of the given cells on the first worksheet.
+pub fn xlsx_cell_number_formats(
+    input: &Path,
+    cells: &[String],
+) -> std::io::Result<Vec<(String, String)>> {
+    xlsx_cell_number_formats_for(input, None, cells)
 }
 
 /// Apply an Excel number-format code to existing cells in the first worksheet.

@@ -1399,8 +1399,9 @@
   测试 `convert_reports_freeze_panes`（默认 y=1/A2、--no-freeze 后 none）。
 - [ ] 项982 迷你图 JSON 清单含索引（新能力）：JSON 每项加 index，与删除/重定位索引一致；
   验收：CLI + 单测 + gate。
-- [ ] 项992 单元格格式 CLI 多表支持（新能力）：`--show-cell-format` 可指定 sheet；
-  验收：CLI + 单测 + gate。
+- [ ] 项993 数字格式 CLI 未知表报错加固（按门槛 2 并入 992 母项，不另立）。
+- [x] 项992 单元格格式 CLI 多表支持（新能力）：`--show-cell-format "[sheet:]A2,B2"`；核心拆出 `xlsx_cell_number_formats_for`；
+  测试 `convert_shows_cell_number_formats` 用 data: 前缀通过。
 - [x] 项988 冻结窗格清除 CLI（审计关闭：`--clear-freeze` 已实现导出后清除冻结，代码在 clear_freeze_value 分支可见，无需再开工）。
 - [x] 项989 单元格数字格式回读 API（新能力）：`xlsx_cell_number_formats` 按坐标读 code（内置 id 回退 numFmtId:N）；
   测试 `cell_number_formats_can_be_read_back`（General → 设 0.00% 后两格均回读 0.00%）。
@@ -1832,6 +1833,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 990（item 992 cell format by sheet CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 2e97d443…489e971f8; round-start push ok.
 
 Round 989（item 990 cell format CLI, feat, accepted; item 968 audited-closed）；
 targeted tests + workspace clippy + full gate/package ok; package SHA d2eec15d…494163de; round-start push ok.

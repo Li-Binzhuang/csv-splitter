@@ -372,7 +372,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--sparkline-width` 在单文件 xlsx 导出后设迷你图线宽（0.25–6 磅，须在标记之前）；
 - `--sparkline-markers` 在单文件 xlsx 导出后开/关迷你图标记（ON/OFF）；
 - `--freeze-panes` 在单文件 xlsx 导出后设置冻结窗格（X:Y:CELL，可加 sheet 前缀 SHEET:X:Y:CELL）；
-- `--show-cell-format` 打印指定单元格的数字格式码（`A2=0.00%`）；
+- `--show-cell-format` 打印指定单元格的数字格式码（`A2=0.00%`），可加 sheet 前缀 `SHEET:A2,B2`；
 - `--show-freeze` 打印冻结窗格（x/y split 与 topLeftCell）；可带 sheet 名指定表；
 - `--list-sparklines-json` 输出 JSON 数组（source/target/kind），便于脚本消费；
 - `--list-sparklines` 在单文件 xlsx 导出后回读并打印带索引的迷你图清单（`0: 源 -> 落点 [类型]`）；

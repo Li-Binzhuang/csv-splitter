@@ -676,6 +676,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut show_sparkline_options = false;
     let mut show_freeze: Option<Option<String>> = None;
     let mut show_cell_format: Vec<String> = Vec::new();
+    let mut show_cell_format_sheet: Option<String> = None;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2505,7 +2506,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--show-sparkline-options" => show_sparkline_options = true,
             "--show-cell-format" => match p.value("--show-cell-format") {
                 Ok(v) => {
-                    let cells: Vec<String> = v
+                    let mut value = v.as_str();
+                    if let Some((sheet, rest)) = v.split_once(':') {
+                        if !sheet.trim().is_empty() && rest.chars().any(|c| c.is_ascii_alphabetic())
+                        {
+                            show_cell_format_sheet = Some(sheet.trim().to_string());
+                            value = rest;
+                        }
+                    }
+                    let cells: Vec<String> = value
                         .split(',')
                         .map(|cell| cell.trim().to_ascii_uppercase())
                         .filter(|cell| {
@@ -11015,7 +11024,11 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
 
                 if !show_cell_format.is_empty() {
-                    match csvx_core::xlsx::xlsx_cell_number_formats(&out, &show_cell_format) {
+                    match csvx_core::xlsx::xlsx_cell_number_formats_for(
+                        &out,
+                        show_cell_format_sheet.as_deref(),
+                        &show_cell_format,
+                    ) {
                         Ok(entries) => {
                             for (cell, code) in entries {
                                 println!("{cell}={code}");

@@ -5900,7 +5900,7 @@ fn convert_shows_cell_number_formats() {
             "--number-format",
             "a:0.00%;b:0.00%",
             "--show-cell-format",
-            "A2,b2",
+            "data:A2,b2",
         ])
         .output()
         .unwrap();
