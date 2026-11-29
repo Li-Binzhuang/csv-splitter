@@ -676,7 +676,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_x_axis: Option<bool> = None;
     let mut show_sparkline_options = false;
     let mut show_freeze: Option<Option<String>> = None;
-    let mut freeze_panes: Option<(u32, u32, String)> = None;
+    let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_sparkline_options = false;
     let mut clear_sparkline_colors = false;
     let mut retarget_sparklines: Vec<(usize, String, String)> = Vec::new();
@@ -2510,10 +2510,25 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     let parsed = match v.split(':').collect::<Vec<_>>().as_slice() {
                         [x, y, cell] => match (x.trim().parse::<u32>(), y.trim().parse::<u32>()) {
                             (Ok(x), Ok(y)) if !cell.trim().is_empty() => {
-                                Some((x, y, cell.trim().to_string()))
+                                Some((None, x, y, cell.trim().to_string()))
                             }
                             _ => None,
                         },
+                        [sheet, x, y, cell] => {
+                            match (x.trim().parse::<u32>(), y.trim().parse::<u32>()) {
+                                (Ok(x), Ok(y))
+                                    if !cell.trim().is_empty() && !sheet.trim().is_empty() =>
+                                {
+                                    Some((
+                                        Some(sheet.trim().to_string()),
+                                        x,
+                                        y,
+                                        cell.trim().to_string(),
+                                    ))
+                                }
+                                _ => None,
+                            }
+                        }
                         _ => None,
                     };
                     match parsed {
@@ -10955,9 +10970,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                 }
 
-                if let Some((x, y, cell)) = freeze_panes.clone() {
+                if let Some((sheet, x, y, cell)) = freeze_panes.clone() {
+                    let target_sheet = sheet.as_deref();
                     if let Err(error) =
-                        csvx_core::xlsx::xlsx_set_freeze_panes(&out, None, x, y, &cell)
+                        csvx_core::xlsx::xlsx_set_freeze_panes(&out, target_sheet, x, y, &cell)
                     {
                         eprintln!("error: {error}");
                         return 1;

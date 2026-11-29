@@ -1399,12 +1399,16 @@
   测试 `convert_reports_freeze_panes`（默认 y=1/A2、--no-freeze 后 none）。
 - [ ] 项982 迷你图 JSON 清单含索引（新能力）：JSON 每项加 index，与删除/重定位索引一致；
   验收：CLI + 单测 + gate。
+- [ ] 项988 冻结窗格清除 CLI（新能力）：导出后清 frozen（不需重导出）；
+  验收：CLI + 单测 + gate。
+- [ ] 项989 单元格数字格式回读 API（新能力）：按坐标读 numFmt（现有只有列级）；
+  验收：单测 + round-trip + gate。
 - [x] 项984 冻结窗格写入 API（新能力）：`xlsx_set_freeze_panes` 写入/替换 pane（xSplit/ySplit/topLeftCell/activePane）；
   测试 `freeze_panes_can_be_set`（无冻结→设 0/2/A3→改 1/1/B2；双 0、空 cell、未知 sheet 报错）。
 - [x] 项985 冻结按 sheet 回读 CLI（新能力）：`--show-freeze "[sheet]"` 可选 sheet 名；
   测试 `convert_reports_freeze_for_a_sheet`（data→cell=A2、未知表退出 1）；坑：目录导出分支不跑读取循环。
-- [ ] 项987 冻结窗格按 sheet 写入 CLI（新能力）：`--freeze-panes` 指定目标 sheet；
-  验收：CLI + 单测 + gate。
+- [x] 项987 冻结窗格按 sheet 写入 CLI（新能力）：`--freeze-panes "SHEET:X:Y:CELL"`；
+  测试 `convert_sets_freeze_for_a_sheet`（data:0:2:A3 → y=2/A3）。
 - [x] 项986 冻结窗格写入 CLI（新能力）：`--freeze-panes "1:1:B2"`；
   测试 `convert_sets_freeze_panes`（与 --show-freeze 组合断言 x/y/cell）。
 - [x] 项983 冻结窗格按 sheet 回读 API（新能力）：`xlsx_freeze_pane_for` 按 sheet 名解析部件回读；
@@ -1824,6 +1828,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 987（item 987 freeze set by sheet CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA fdd7b160…626a702; round-start push ok.
 
 Round 986（item 985 freeze read by sheet CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 96f6b5b2…833f08de; round-start push ok.
