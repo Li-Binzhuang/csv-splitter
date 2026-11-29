@@ -1266,12 +1266,14 @@
   测试 `chart_data_label_char_spacing_can_be_set`（2.5pt→250、改 1pt、字号保留、越界报错）。
 - [x] 项909 图表数据标签字符间距 CLI（新能力）：`--chart-label-char-spacing "Chart 1=1:2.5"`；
   测试 `convert_sets_chart_label_char_spacing`。
-- [ ] 项910 图表数据标签下划线 API（新能力）：写 txPr a:defRPr u；
-  验收：单测 + round-trip + gate。
+- [x] 项910 图表数据标签下划线 API（新能力）：`xlsx_set_chart_data_label_underline` 写 a:defRPr u；
+  测试 `chart_data_label_underline_can_be_toggled`（sng/none 互切、spc 保留）。
 - [ ] 项911 图表数据标签下划线 CLI（新能力）：导出后设标签下划线；
   验收：CLI + 单测 + gate。
 - [ ] 项912 图表数据标签删除线 API（新能力）：写 txPr a:defRPr strike；
   验收：单测 + round-trip + gate。
+- [ ] 项913 图表数据标签删除线 CLI（新能力）：导出后开/关标签删除线；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1677,6 +1679,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 922（项910 图表数据标签下划线 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `d283ed17…632b2a20`；
+轮首 push 成功，本轮不再 push。
 
 Round 921（项909 图表数据标签字符间距 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `9ade839f…f0701d7a`；
