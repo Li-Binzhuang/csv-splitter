@@ -15240,10 +15240,12 @@ pub fn xlsx_set_chart_point_label(
                 .find(|item| item.contains(&point_marker))
                 .unwrap_or_default();
             let patched = if existing.is_empty() {
+                let open_end = block.find('>').map(|pos| pos + 1).unwrap_or(0);
                 format!(
-                    "{}<c:dLbl><c:idx val=\"{idx}\"/><c:showVal val=\"{}\"/></c:dLbl></c:dLbls>",
-                    &block[..block.len() - "</c:dLbls>".len()],
-                    u8::from(visible)
+                    "{}<c:dLbl><c:idx val=\"{idx}\"/><c:showVal val=\"{}\"/></c:dLbl>{}",
+                    &block[..open_end],
+                    u8::from(visible),
+                    &block[open_end..]
                 )
             } else {
                 block.replacen(&existing, &entry, 1)

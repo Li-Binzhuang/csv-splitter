@@ -1297,8 +1297,8 @@
   审计依据：核对了 HEAD 中全部数据标签写入臂（30 个）与核心 setter 清单，标签样式 CLI 区已饱和，按门槛 4 换区到「单点标签 / 迷你图」。
 - [x] 项925 图表单点标签 API（新能力、换区首项）：`xlsx_set_chart_point_label` 写 `c:dLbl`（idx + showVal / delete）；
   测试 `chart_point_label_can_be_toggled`（开→showVal、关→delete 且不重复、多点并存、0 越界）。
-- [ ] 项926 图表单点标签 CLI（新能力）：导出后开/关某一点标签；
-  验收：CLI + 单测 + gate。
+- [x] 项926 图表单点标签 CLI（新能力）：`--chart-point-label "Chart 1=1:2:on"`；
+  测试 `convert_toggles_chart_point_label`；坑：点标签循环必须排在 `--chart-label-value` 之后，且 dLbl 须插在 dLbls 起始处（否则 showVal 被甩到 dLbl 外）。
 - [ ] 项927 迷你图（sparklines）写入 API（新能力、新区域）：工作表 ext 写 sparklineGroups；
   验收：单测 + round-trip + gate。
 - [ ] 项928 迷你图（sparklines）CLI（新能力）：导出后写迷你图；
@@ -1708,6 +1708,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 935（项926 图表单点标签 CLI，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `90a80a23…7f727c`；
+本轮首次 push（连续两轮改动合并在此次推送）。
 
 Round 934（项925 图表单点标签 API，feat 级新能力，验收完成；项923/924 审计后按门槛 4 关闭并换区）；
 全量 gate/package 通过（docs 扫描先误读审计文本里的通配符，改写后 25 项全绿）；

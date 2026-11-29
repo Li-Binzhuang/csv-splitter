@@ -660,6 +660,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut check_texts: Vec<(String, String, String)> = Vec::new();
     let mut chart_inverts: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_positions: Vec<(String, u32, String)> = Vec::new();
+    let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
     let mut chart_grid_colors: Vec<(String, String, String)> = Vec::new();
@@ -2475,6 +2476,43 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             }
             "--clear-breaks" => clear_breaks = true,
+            "--chart-point-label" => match p.value("--chart-point-label") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => {
+                        let parts: Vec<&str> = spec.split(':').collect();
+                        let ok = parts.len() == 3
+                            && !name.trim().is_empty()
+                            && parts[0].trim().parse::<u32>().is_ok()
+                            && parts[1].trim().parse::<u32>().is_ok()
+                            && matches!(
+                                parts[2].trim().to_ascii_lowercase().as_str(),
+                                "on" | "off" | "true" | "false"
+                            );
+                        if ok {
+                            chart_point_labels.push((
+                                name.trim().to_string(),
+                                parts[0].trim().parse::<u32>().unwrap_or(1),
+                                parts[1].trim().parse::<u32>().unwrap_or(1),
+                                matches!(
+                                    parts[2].trim().to_ascii_lowercase().as_str(),
+                                    "on" | "true"
+                                ),
+                            ));
+                        } else {
+                            eprintln!("error: --chart-point-label needs NAME=SERIES:POINT:ON/OFF like \"Chart 1=1:2:on\"");
+                            return 2;
+                        }
+                    }
+                    None => {
+                        eprintln!("error: --chart-point-label needs NAME=SERIES:POINT:ON/OFF like \"Chart 1=1:2:on\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--chart-label-pos" => match p.value("--chart-label-pos") {
                 Ok(v) => match v.split_once('=') {
                     Some((name, spec)) => match spec.split_once(':') {
@@ -8844,6 +8882,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if !chart_point_labels.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-point-label needs an xlsx output");
+            return 2;
+        }
+        if !chart_point_labels.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-point-label applies to single-file xlsx exports");
+            return 2;
+        }
         if !chart_label_positions.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-label-pos needs an xlsx output");
             return 2;
@@ -10651,6 +10697,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 for (name, series, enabled) in chart_label_values.iter() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_chart_data_label_value(
                         &out, name, *series, *enabled,
+                    ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, point, visible) in chart_point_labels.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_chart_point_label(
+                        &out, name, *series, *point, *visible,
                     ) {
                         eprintln!("error: {error}");
                         return 1;
