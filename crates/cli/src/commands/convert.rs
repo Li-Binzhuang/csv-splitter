@@ -701,6 +701,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_label_char_spacings: Vec<(String, u32, f64)> = Vec::new();
     let mut chart_label_underlines: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_strikes: Vec<(String, u32, bool)> = Vec::new();
+    let mut chart_label_baselines: Vec<(String, u32, i16)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1181,6 +1182,37 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-label-baseline" => match p.value("--chart-label-baseline") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => match spec.split_once(':') {
+                        Some((series, percent))
+                            if !name.trim().is_empty()
+                                && series.trim().parse::<u32>().is_ok()
+                                && percent.trim().parse::<i16>().is_ok()
+                                && (-100..=100)
+                                    .contains(&percent.trim().parse::<i16>().unwrap_or(999)) =>
+                        {
+                            chart_label_baselines.push((
+                                name.trim().to_string(),
+                                series.trim().parse::<u32>().unwrap_or(1),
+                                percent.trim().parse::<i16>().unwrap_or(0),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-label-baseline needs NAME=SERIES:PERCENT(-100..100) like \"Chart 1=1:30\"");
+                            return 2;
+                        }
+                    },
+                    None => {
+                        eprintln!("error: --chart-label-baseline needs NAME=SERIES:PERCENT(-100..100) like \"Chart 1=1:30\"");
                         return 2;
                     }
                 },
@@ -8310,6 +8342,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_label_baselines.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-label-baseline needs an xlsx output");
+            return 2;
+        }
+        if !chart_label_baselines.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-label-baseline applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_label_strikes.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-label-strike needs an xlsx output");
             return 2;
@@ -10438,6 +10479,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 for (name, series, strike) in chart_label_strikes.iter() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_chart_data_label_strike(
                         &out, name, *series, *strike,
+                    ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, percent) in chart_label_baselines.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_chart_data_label_baseline(
+                        &out, name, *series, *percent,
                     ) {
                         eprintln!("error: {error}");
                         return 1;

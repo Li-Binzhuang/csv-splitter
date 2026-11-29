@@ -1276,12 +1276,14 @@
   测试 `convert_toggles_chart_label_strike`（与下划线共存）。
 - [x] 项914 图表数据标签垂直偏移 API（新能力）：`xlsx_set_chart_data_label_baseline` 写 a:defRPr baseline；
   测试 `chart_data_label_baseline_can_be_set`（30%→30000、-25%、删除线保留、越界报错）。
-- [ ] 项915 图表数据标签垂直偏移 CLI（新能力）：导出后设标签垂直偏移；
-  验收：CLI + 单测 + gate。
+- [x] 项915 图表数据标签垂直偏移 CLI（新能力）：`--chart-label-baseline "Chart 1=1:30"`；
+  测试 `convert_sets_chart_label_baseline`。
 - [ ] 项916 图表数据标签粗体 API（新能力）：写 txPr a:defRPr b；
   验收：单测 + round-trip + gate。
 - [ ] 项917 图表数据标签粗体 CLI（新能力）：导出后开/关标签粗体；
   验收：CLI + 单测 + gate。
+- [ ] 项918 图表数据标签斜体 API（新能力）：写 txPr a:defRPr i；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1687,6 +1689,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 927（项915 图表数据标签垂直偏移 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `2278ad93…487d491e`；
+轮首 push 成功，本轮不再 push。
 
 Round 926（项914 图表数据标签垂直偏移 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `2a10de20…1aba1b9f`；
