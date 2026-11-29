@@ -699,6 +699,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_data_validations = false;
     let mut clear_all_conditional_formats = false;
     let mut clear_outlines = false;
+    let mut clear_hyperlinks = false;
     let mut sheet_states: Vec<(String, String)> = Vec::new();
     let mut col_outlines: Vec<(String, u32, bool)> = Vec::new();
     let mut row_outlines: Vec<(String, u32, bool)> = Vec::new();
@@ -2548,6 +2549,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-data-validations" => clear_data_validations = true,
             "--clear-all-conditional-formats" => clear_all_conditional_formats = true,
             "--clear-outlines" => clear_outlines = true,
+            "--clear-hyperlinks" => clear_hyperlinks = true,
             "--row-outline" => match p.value("--row-outline") {
                 Ok(v) => {
                     let parts: Vec<&str> = v.split(':').collect();
@@ -9545,6 +9547,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --set-sheet-visibility applies to single-file xlsx exports");
             return 2;
         }
+        if clear_hyperlinks && target != "xlsx" {
+            eprintln!("error: --clear-hyperlinks needs an xlsx output");
+            return 2;
+        }
+        if clear_hyperlinks && input.is_dir() {
+            eprintln!("error: --clear-hyperlinks applies to single-file xlsx exports");
+            return 2;
+        }
         if clear_outlines && target != "xlsx" {
             eprintln!("error: --clear-outlines needs an xlsx output");
             return 2;
@@ -11645,6 +11655,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
 
                 if clear_defined_names {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_defined_names(&out) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if clear_hyperlinks {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_hyperlinks(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }

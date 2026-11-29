@@ -5884,6 +5884,45 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_clears_hyperlinks() {
+    let dir = TempDir::new("clearlinks");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--link",
+            "A1=https://example.com",
+            "--clear-hyperlinks",
+            "--list-hyperlinks",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("example.com"), "{stdout}");
+    let none = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--clear-hyperlinks",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(none.code(), Some(1));
+}
+
+#[test]
 fn convert_clears_outlines() {
     let dir = TempDir::new("clearoutline");
     let csv = dir.join("data.csv");

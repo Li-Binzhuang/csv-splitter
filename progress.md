@@ -1455,12 +1455,14 @@
 - [x] 项1048 批注作者 CLI（审计关闭：同上，已存在）。
 - [x] 项1049 超链接整表清除 API（新能力）：`xlsx_clear_hyperlinks` 删 hyperlinks 块与外部关系；
   测试 `hyperlinks_can_be_cleared`（清空后回读为空、无链接时报错）。
-- [ ] 项1050 超链接整表清除 CLI（新能力）：导出后清空 link（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1050 超链接整表清除 CLI（新能力）：`--clear-hyperlinks`；
+  测试 `convert_clears_hyperlinks`（清空后清单不再含示例 URL、无链接退出 1）。
 - [ ] 项1051 批注作者改写 API（新能力）：`xlsx_set_comment_author` 改已有批注作者；
   验收：单测 + round-trip + gate。
 - [ ] 项1052 批注删除整表 API（新能力）：`xlsx_clear_comments` 删批注部件与 VML；
   验收：单测 + round-trip + gate。
+- [ ] 项1053 批注整表删除 CLI（新能力）：导出后清空批注（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
   验收：单测 + round-trip + gate。
 - [x] 项1041 表格删除 CLI（新能力）：`--remove-table Records`；
   测试 `convert_removes_a_table`（建表后删除、清单不再含 Records）。
@@ -1957,6 +1959,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1028（item 1050 clear hyperlinks CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1027（item 1049 clear hyperlinks API, feat, accepted; items 1046/1047/1048 closed）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。
