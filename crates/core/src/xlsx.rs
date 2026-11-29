@@ -10163,6 +10163,126 @@ pub fn xlsx_set_chart_legend_size(path: &Path, name: &str, points: f64) -> std::
     Ok(())
 }
 
+/// Set the border color of one chart title.
+pub fn xlsx_set_chart_title_border(path: &Path, name: &str, rgb: &str) -> std::io::Result<()> {
+    let rgb = rgb.trim().trim_start_matches('#').to_ascii_uppercase();
+    if !Regex::new(r"^[0-9A-F]{6}$").unwrap().is_match(&rgb) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "title border color must be 6 hex digits",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(r"(?s)<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>").unwrap();
+    let mut index = 0usize;
+    let mut matched = None;
+    for capture in anchor_re.find_iter(&drawing) {
+        let block = capture.as_str();
+        if !block.contains("<c:chart") {
+            continue;
+        }
+        index += 1;
+        let found = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .unwrap_or_default();
+        if found.eq_ignore_ascii_case(name.trim()) {
+            matched = Some(index);
+            break;
+        }
+    }
+    let index = matched.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no chart named {name:?}"),
+        )
+    })?;
+    let part = format!("xl/charts/chart{index}.xml");
+    let mut chart = read_entry(&mut archive, &part).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("chart part {part} is missing"),
+        )
+    })?;
+    let title_re = Regex::new(r"(?s)<c:title\b.*?</c:title>").unwrap();
+    let title_block = title_re
+        .find(&chart)
+        .map(|found| found.as_str().to_string())
+        .ok_or_else(|| invalid("chart has no title block"))?;
+    let ln_tag = format!("<a:ln><a:solidFill><a:srgbClr val=\"{rgb}\"/></a:solidFill></a:ln>");
+    let sp_re = Regex::new(r"(?s)<c:spPr\b.*?</c:spPr>").unwrap();
+    let updated = match sp_re.find(&title_block) {
+        Some(found) => {
+            let sp = found.as_str();
+            let ln_re = Regex::new(r"(?s)<a:ln\b[^>]*?(?:/>|>.*?</a:ln>)").unwrap();
+            let cleaned = ln_re.replace_all(sp, "").to_string();
+            let cut = cleaned
+                .rfind("</c:spPr>")
+                .ok_or_else(|| invalid("title spPr is not closed"))?;
+            let patched = format!("{}{}{}", &cleaned[..cut], ln_tag, &cleaned[cut..]);
+            format!(
+                "{}{}{}",
+                &title_block[..found.start()],
+                patched,
+                &title_block[found.end()..]
+            )
+        }
+        None => {
+            let cut = title_block
+                .rfind("</c:title>")
+                .ok_or_else(|| invalid("title is not closed"))?;
+            format!(
+                "{}<c:spPr>{ln_tag}</c:spPr>{}",
+                &title_block[..cut],
+                &title_block[cut..]
+            )
+        }
+    };
+    chart = chart.replacen(&title_block, &updated, 1);
+    let temp = path.with_extension("titleborder.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            chart.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Set the separator text between parts of one chart series' data labels.
 pub fn xlsx_set_chart_data_label_separator(
     path: &Path,
@@ -22099,6 +22219,37 @@ mod tests {
         assert!(chart.contains("<a:defRPr sz=\"1140\""), "{chart}");
         assert!(chart.contains("srgbClr val=\"654321\""), "{chart}");
         assert!(xlsx_set_chart_legend_size(&path, "Chart 1", 0.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn chart_title_border_can_be_set() {
+        let dir = temp_path("chart title border");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("titleborder.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()], vec!["2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let spec = ChartSpec {
+            title: "Trend".to_string(),
+            kind: "bar".to_string(),
+            categories: "one!$A$2:$A$3".to_string(),
+            series: vec!["one!$B$2:$B$3".to_string()],
+        };
+        xlsx_add_chart(&path, &spec).unwrap();
+        xlsx_set_chart_title_color(&path, "Chart 1", "102030").unwrap();
+        xlsx_set_chart_title_border(&path, "Chart 1", "FF8800").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
+        let title = chart.find("<c:title").unwrap();
+        let block = &chart[title..];
+        assert!(block.contains("<a:ln>"), "{block}");
+        assert!(block.contains("srgbClr val=\"FF8800\""), "{block}");
+        assert!(block.contains("srgbClr val=\"102030\""), "{block}");
+        assert!(xlsx_set_chart_title_border(&path, "Chart 1", "red").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
