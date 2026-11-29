@@ -1095,12 +1095,14 @@
   测试 `convert_adds_duplicate_rule`。
 - [x] 项824 高于平均条件格式规则 API（新能力）：`xlsx_add_above_average_rule` 写 aboveAverage；
   测试 `above_average_rule_can_be_added`（含非法区域错误）。
-- [ ] 项825 高于平均条件格式规则 CLI（新能力）：导出后加高于平均规则；
-  验收：CLI + 单测 + gate。
+- [x] 项825 高于平均条件格式规则 CLI（新能力）：`--check-above "A2:A4=AB12CD"`；
+  测试 `convert_adds_above_average_rule`。
 - [ ] 项826 文本包含条件格式规则 API（新能力，换区自审计）：写 containsText 规则；
   验收：单测 + round-trip + gate；审计依据：现有条件格式为数值/图标类，无文本规则。
 - [ ] 项827 文本包含条件格式规则 CLI（新能力）：导出后加文本包含规则；
   验收：CLI + 单测 + gate。
+- [ ] 项828 图表系列负值反转 API（新能力）：写 invertIfNegative；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1506,6 +1508,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 837（项825 高于平均条件格式规则 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `ec2359b8…b80b22ad`；
+轮首 push 成功，本轮不再 push。
 
 Round 836（项824 高于平均条件格式规则 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `bdee6c13…7296a78f`；

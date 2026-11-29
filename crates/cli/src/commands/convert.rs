@@ -656,6 +656,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut check_tops: Vec<(String, u32, String)> = Vec::new();
     let mut chart_trendlines: Vec<(String, u32, String)> = Vec::new();
     let mut check_duplicates: Vec<(String, String)> = Vec::new();
+    let mut check_aboves: Vec<(String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1136,6 +1137,23 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--check-above" => match p.value("--check-above") {
+                Ok(v) => match v.split_once('=') {
+                    Some((range, color))
+                        if !range.trim().is_empty() && !color.trim().is_empty() =>
+                    {
+                        check_aboves.push((range.trim().to_string(), color.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --check-above needs RANGE=COLOR like \"A2:A4=AB12CD\"");
                         return 2;
                     }
                 },
@@ -6989,6 +7007,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !check_aboves.is_empty() && target != "xlsx" {
+            eprintln!("error: --check-above needs an xlsx output");
+            return 2;
+        }
+        if !check_aboves.is_empty() && input.is_dir() {
+            eprintln!("error: --check-above applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !check_duplicates.is_empty() && target != "xlsx" {
             eprintln!("error: --check-duplicate needs an xlsx output");
             return 2;
@@ -8269,6 +8296,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (range, color) in check_aboves.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_add_above_average_rule(&out, range, color)
                     {
                         eprintln!("error: {error}");
                         return 1;
