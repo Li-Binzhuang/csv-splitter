@@ -213,6 +213,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-label-percent "Chart 1=1:on" \
   --chart-label-bubble "Chart 1=1:on" \
   --chart-label-value "Chart 1=1:off" \
+  --chart-label-font "Chart 1=1:Arial" \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -313,6 +314,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--chart-label-font` 在单文件 xlsx 导出后设标签字体名；
 - `--chart-label-value` 在单文件 xlsx 导出后开/关标签数值；
 - `--chart-label-bubble` 在单文件 xlsx 导出后开/关标签气泡大小；
 - `--chart-label-percent` 在单文件 xlsx 导出后开/关标签百分比；

@@ -686,6 +686,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_label_percents: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_bubbles: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_values: Vec<(String, u32, bool)> = Vec::new();
+    let mut chart_label_fonts: Vec<(String, u32, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1166,6 +1167,35 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-label-font" => match p.value("--chart-label-font") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => match spec.split_once(':') {
+                        Some((series, font))
+                            if !name.trim().is_empty()
+                                && series.trim().parse::<u32>().is_ok()
+                                && !font.trim().is_empty() =>
+                        {
+                            chart_label_fonts.push((
+                                name.trim().to_string(),
+                                series.trim().parse::<u32>().unwrap_or(1),
+                                font.trim().to_string(),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-label-font needs NAME=SERIES:FONT like \"Chart 1=1:Arial\"");
+                            return 2;
+                        }
+                    },
+                    None => {
+                        eprintln!("error: --chart-label-font needs NAME=SERIES:FONT like \"Chart 1=1:Arial\"");
                         return 2;
                     }
                 },
@@ -7817,6 +7847,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_label_fonts.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-label-font needs an xlsx output");
+            return 2;
+        }
+        if !chart_label_fonts.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-label-font applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_label_values.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-label-value needs an xlsx output");
             return 2;
@@ -9707,6 +9746,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if !row_breaks.is_empty() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, font) in chart_label_fonts.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_data_label_font(&out, name, *series, font)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }
