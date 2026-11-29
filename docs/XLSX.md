@@ -197,6 +197,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-title Monthly \
   --chart-legend "Chart 1=bottom" \
   --chart-legend-color "Chart 1=654321" \
+  --chart-title-color "Chart 1=102030" \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -297,6 +298,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--chart-title-color` 在单文件 xlsx 导出后设标题字体色；
 - `--chart-legend-color` 在单文件 xlsx 导出后设图例字体色；
 - `--chart-legend` 在单文件 xlsx 导出后设图例位置；
 - `--chart-kind`/`--chart-title`/`--chart-categories`/`--chart-series` 在单文件 xlsx 导出后添加柱状/折线图；

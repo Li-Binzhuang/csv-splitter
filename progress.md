@@ -1152,12 +1152,14 @@
   测试 `convert_colors_chart_legend`。
 - [x] 项852 图表标题字体色 API（新能力）：`xlsx_set_chart_title_color` 写 title txPr；
   测试 `chart_title_color_can_be_set`（含无标题时建标题/非法颜色）。
-- [ ] 项853 图表标题字体色 CLI（新能力）：导出后设标题字色；
-  验收：CLI + 单测 + gate。
+- [x] 项853 图表标题字体色 CLI（新能力）：`--chart-title-color "Chart 1=102030"`；
+  测试 `convert_colors_chart_title`。
 - [ ] 项854 图表坐标轴字体色 API（新能力）：写 catAx/valAx txPr；
   验收：单测 + round-trip + gate。
 - [ ] 项855 图表坐标轴字体色 CLI（新能力）：导出后设坐标轴字色；
   验收：CLI + 单测 + gate。
+- [ ] 项856 图表数据标签数字格式 API（新能力）：写 dLbls numFmt；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1563,6 +1565,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 865（项853 图表标题字体色 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `ca6b85c7…c413c0e4`；
+轮首 push 成功，本轮不再 push。
 
 Round 864（项852 图表标题字体色 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `d47b9561…33abf653`；
