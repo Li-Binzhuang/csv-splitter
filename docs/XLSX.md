@@ -259,6 +259,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --list-pivot-caches \
   --clear-data-validations \
   --clear-all-conditional-formats \
+  --clear-outlines \
   --remove-table Records \
   --remove-pivot P1 \
   --set-sheet-visibility "data:veryHidden" \
@@ -402,6 +403,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--set-sheet-visibility` 按 `SHEET:visible|hidden|veryHidden` 设置表状态（可重复）；
 - `--remove-pivot` 删除同名透视表及其缓存（可重复）；
 - `--remove-table` 删除同名表格（连同表格部件与表关系，可重复）；
+- `--clear-outlines` 清空全部行/列大纲级别（无大纲时报错退出 1）；
 - `--clear-all-conditional-formats` 清空整表条件格式（无 CF 时报错退出 1）；
 - `--clear-data-validations` 清空整表数据验证（无 DV 时报错退出 1）；
 - `--list-pivot-caches` 列出透视缓存（`cache_id source_range field_count`）；

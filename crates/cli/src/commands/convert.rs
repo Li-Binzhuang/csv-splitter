@@ -698,6 +698,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_pivot_caches = false;
     let mut clear_data_validations = false;
     let mut clear_all_conditional_formats = false;
+    let mut clear_outlines = false;
     let mut sheet_states: Vec<(String, String)> = Vec::new();
     let mut col_outlines: Vec<(String, u32, bool)> = Vec::new();
     let mut row_outlines: Vec<(String, u32, bool)> = Vec::new();
@@ -2546,6 +2547,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-pivot-caches" => list_pivot_caches = true,
             "--clear-data-validations" => clear_data_validations = true,
             "--clear-all-conditional-formats" => clear_all_conditional_formats = true,
+            "--clear-outlines" => clear_outlines = true,
             "--row-outline" => match p.value("--row-outline") {
                 Ok(v) => {
                     let parts: Vec<&str> = v.split(':').collect();
@@ -9543,6 +9545,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --set-sheet-visibility applies to single-file xlsx exports");
             return 2;
         }
+        if clear_outlines && target != "xlsx" {
+            eprintln!("error: --clear-outlines needs an xlsx output");
+            return 2;
+        }
+        if clear_outlines && input.is_dir() {
+            eprintln!("error: --clear-outlines applies to single-file xlsx exports");
+            return 2;
+        }
         if clear_all_conditional_formats && target != "xlsx" {
             eprintln!("error: --clear-all-conditional-formats needs an xlsx output");
             return 2;
@@ -11435,6 +11445,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 1;
                     }
                 }
+
+                if clear_outlines {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_outlines(&out) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
                 if show_outline {
                     match csvx_core::xlsx::xlsx_outline(&out, None) {
                         Ok(outline) => {

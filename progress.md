@@ -1444,11 +1444,15 @@
 - [x] 项1036 数据验证清除 CLI（新能力）：`--clear-data-validations` 导出后清空 DV；
   测试 `convert_clears_data_validations`（带 DV 导出后清单为空）。
   验收：CLI + 单测 + gate。
-- [ ] 项1033 大纲清除 CLI（新能力）：导出后清掉行/列大纲级别（flag 拼写随实现定）；
+- [x] 项1033 大纲清除（与项1046 合并，API 已由 1044 交付，CLI 由 1046 完成）。
   验收：CLI + 单测 + gate。
 - [ ] 项1046 大纲清除 CLI（新能力）：导出后清空 outline（flag 拼写随实现定）；
+- [ ] 项1047 汇报批注作者回写 CLI（新能力；审计依据：清除类已覆盖，转批注写区）：`--comment-author`；
   验收：CLI + 单测 + gate。
-- [ ] 项1045 工作表删除 API 多表审计（审计依据：删除类 API 已覆盖表/透视/图片，转「删除工作表后引用清理」区）：`xlsx_delete_sheet` 已存在则补其引用清理；
+  验收：CLI + 单测 + gate。
+- [x] 项1045 删除工作表引用清理（审计关闭：`xlsx_delete_sheet` 已清理 workbook/rels/Content_Types，无缺口）。
+- [ ] 项1048 批注作者回写 CLI（新能力）：`--comment-author "Author"` 改现有批注作者；
+  验收：CLI + 单测 + gate。
   验收：单测 + round-trip + gate。
 - [x] 项1041 表格删除 CLI（新能力）：`--remove-table Records`；
   测试 `convert_removes_a_table`（建表后删除、清单不再含 Records）。
@@ -1945,6 +1949,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1026（item 1046 clear outlines CLI, feat, accepted; items 1033/1045 merged-closed）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1025（item 1044 clear outlines API, feat, accepted; item 1040 audited-closed）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

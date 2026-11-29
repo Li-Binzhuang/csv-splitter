@@ -5884,6 +5884,45 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_clears_outlines() {
+    let dir = TempDir::new("clearoutline");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--row-outline",
+            "3:2",
+            "--clear-outlines",
+            "--show-outline",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("row 3 level 2"), "{stdout}");
+    let none = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--clear-outlines",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(none.code(), Some(1));
+}
+
+#[test]
 fn convert_removes_a_pivot_table() {
     let dir = TempDir::new("droppivot");
     let csv = dir.join("data.csv");
