@@ -6832,6 +6832,32 @@ fn convert_lists_hyperlinks() {
 }
 
 #[test]
+fn convert_lists_data_validations_as_json() {
+    let dir = TempDir::new("dvjson");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,x\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--data-validation-range",
+            "b:B2:B3",
+            "--list-data-validations-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"column\":\"B\""), "{stdout}");
+    assert!(stdout.contains("\"kind\":\"list\""), "{stdout}");
+}
+
+#[test]
 fn convert_lists_data_validations() {
     let dir = TempDir::new("dvlist");
     let csv = dir.join("data.csv");

@@ -737,6 +737,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_conditional_formats = false;
     let mut list_conditional_formats_json = false;
     let mut list_data_validations = false;
+    let mut list_data_validations_json = false;
     let mut list_hyperlinks = false;
     let mut clear_defined_names = false;
     let mut list_tab_colors = false;
@@ -2583,6 +2584,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-conditional-formats" => list_conditional_formats = true,
             "--list-conditional-formats-json" => list_conditional_formats_json = true,
             "--list-data-validations" => list_data_validations = true,
+            "--list-data-validations-json" => list_data_validations_json = true,
             "--list-hyperlinks" => list_hyperlinks = true,
             "--clear-defined-names" => clear_defined_names = true,
             "--list-tab-colors" => list_tab_colors = true,
@@ -9872,6 +9874,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --list-hyperlinks applies to single-file xlsx exports");
             return 2;
         }
+        if list_data_validations_json && target != "xlsx" {
+            eprintln!("error: --list-data-validations-json needs an xlsx output");
+            return 2;
+        }
+        if list_data_validations_json && input.is_dir() {
+            eprintln!("error: --list-data-validations-json applies to single-file xlsx exports");
+            return 2;
+        }
         if list_data_validations && target != "xlsx" {
             eprintln!("error: --list-data-validations needs an xlsx output");
             return 2;
@@ -11898,6 +11908,28 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 1;
                     }
                 }
+
+                if list_data_validations_json {
+                    match csvx_core::xlsx::xlsx_data_validations(&out, None) {
+                        Ok(rules) => {
+                            for rule in rules {
+                                println!(
+                                    "{{\"column\":\"{}\",\"kind\":\"{}\",\"operator\":\"{}\",\"formula1\":\"{}\",\"formula2\":\"{}\"}}",
+                                    rule.column,
+                                    rule.kind,
+                                    rule.operator,
+                                    rule.formula1.unwrap_or_default(),
+                                    rule.formula2.unwrap_or_default()
+                                );
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
+                    }
+                }
+
                 if list_data_validations {
                     match csvx_core::xlsx::xlsx_data_validations(&out, None) {
                         Ok(rules) => {
