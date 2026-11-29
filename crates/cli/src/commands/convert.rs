@@ -680,6 +680,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_conditional_formats = false;
     let mut list_data_validations = false;
     let mut list_hyperlinks = false;
+    let mut clear_defined_names = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2510,6 +2511,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-conditional-formats" => list_conditional_formats = true,
             "--list-data-validations" => list_data_validations = true,
             "--list-hyperlinks" => list_hyperlinks = true,
+            "--clear-defined-names" => clear_defined_names = true,
             "--show-cell-format" => match p.value("--show-cell-format") {
                 Ok(v) => {
                     let mut value = v.as_str();
@@ -9352,6 +9354,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if clear_defined_names && target != "xlsx" {
+            eprintln!("error: --clear-defined-names needs an xlsx output");
+            return 2;
+        }
+        if clear_defined_names && input.is_dir() {
+            eprintln!("error: --clear-defined-names applies to single-file xlsx exports");
+            return 2;
+        }
         if list_hyperlinks && target != "xlsx" {
             eprintln!("error: --list-hyperlinks needs an xlsx output");
             return 2;
@@ -11048,6 +11058,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_freeze_panes(&out, target_sheet, x, y, &cell)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if clear_defined_names {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_defined_names(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }

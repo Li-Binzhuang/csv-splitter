@@ -5884,6 +5884,30 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_clears_defined_names() {
+    let dir = TempDir::new("clearnames");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "h1,h2\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    // No exporter path writes defined names, so clearing reports the empty workbook.
+    let cleared = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--clear-defined-names",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(cleared.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&cleared.stderr);
+    assert!(stderr.contains("no defined names"), "{stderr}");
+}
+
+#[test]
 fn convert_lists_hyperlinks() {
     let dir = TempDir::new("linklist");
     let csv = dir.join("data.csv");
