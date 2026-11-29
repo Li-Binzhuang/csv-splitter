@@ -662,6 +662,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_label_positions: Vec<(String, u32, String)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
+    let mut chart_grid_colors: Vec<(String, String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1142,6 +1143,38 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-grid-color" => match p.value("--chart-grid-color") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => match spec.split_once(':') {
+                        Some((axis, rgb))
+                            if !name.trim().is_empty()
+                                && matches!(
+                                    axis.trim().to_ascii_lowercase().as_str(),
+                                    "x" | "y"
+                                )
+                                && !rgb.trim().is_empty() =>
+                        {
+                            chart_grid_colors.push((
+                                name.trim().to_string(),
+                                axis.trim().to_string(),
+                                rgb.trim().to_string(),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-grid-color needs NAME=AXIS:RRGGBB like \"Chart 1=y:FF0000\"");
+                            return 2;
+                        }
+                    },
+                    None => {
+                        eprintln!("error: --chart-grid-color needs NAME=AXIS:RRGGBB like \"Chart 1=y:FF0000\"");
                         return 2;
                     }
                 },
@@ -7152,6 +7185,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_grid_colors.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-grid-color needs an xlsx output");
+            return 2;
+        }
+        if !chart_grid_colors.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-grid-color applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_crosses.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-crosses needs an xlsx output");
             return 2;
@@ -8826,6 +8868,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if !row_breaks.is_empty() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, axis, rgb) in chart_grid_colors.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_gridline_color(&out, name, axis, rgb)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }
