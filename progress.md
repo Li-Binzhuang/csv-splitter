@@ -1435,9 +1435,11 @@
   测试 `convert_shows_print_layout`（print-area A1:B2 后输出 printArea=）。
 - [x] 项1026 工作表可见性写入 API（新能力）：`xlsx_set_sheet_visibility` 改 state；
   测试 `sheet_visibility_can_be_set`（veryHidden → visible、非法 state/未知表报错）。
-- - [ ] 项1014 大纲级别回读 CLI（新能力）：列出 outline 行/列级别（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
 - [ ] 项1029 超链接删除 CLI（新能力）：按单元移除 link（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项1033 大纲清除 CLI（新能力）：`--clear-outline` 清掉行/列大纲级别；
+  验收：CLI + 单测 + gate。
 - [ ] 项1032 行大纲级别 CLI（新能力）：导出后按 `行:level` 设置（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
   验收：CLI + 单测 + gate。
@@ -1453,7 +1455,7 @@
   测试 `convert_sets_sheet_visibility`（设 veryHidden 后清单显示；非法 state 退出 2）。
 - [x] 项1028 列大纲级别写入 API（新能力）：`xlsx_set_col_outlines` 写/补 <col outlineLevel>；
   测试 `column_outlines_can_be_set`（level2 hidden 回读、非法 index 报错）。
-- [ ] 项1014 大纲级别回读 CLI（新能力）：列出 outline 行/列级别（flag 拼写随实现定）；
+- [x] 项1014 大纲级别回读 CLI（随 1030 一并实现：`--show-outline` 打印 row/col 级别）。
 - [x] 项1024 合并单元格清除 CLI（审计关闭：`--unmerge "A1:B1"` 已实现，重复造 API 已回滚）。
   验收：CLI + 单测 + gate。
 - [x] 项1025 批注删除 CLI（审计关闭：`--remove-comment A1` 已实现，无需重做）。
