@@ -1459,6 +1459,8 @@
   验收：CLI + 单测 + gate。
 - [ ] 项1051 批注作者改写 API（新能力）：`xlsx_set_comment_author` 改已有批注作者；
   验收：单测 + round-trip + gate。
+- [ ] 项1052 批注删除整表 API（新能力）：`xlsx_clear_comments` 删批注部件与 VML；
+  验收：单测 + round-trip + gate。
   验收：单测 + round-trip + gate。
 - [x] 项1041 表格删除 CLI（新能力）：`--remove-table Records`；
   测试 `convert_removes_a_table`（建表后删除、清单不再含 Records）。
