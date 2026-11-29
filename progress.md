@@ -1338,12 +1338,14 @@
   测试 `convert_toggles_sparkline_date_axis`（dateAxis="1"）。
 - [x] 项945 迷你图空单元格策略 CLI（新能力）：`--sparkline-empty-cells "zero"`；
   测试 `convert_sets_sparkline_empty_cells`（gap 被 zero 覆盖）。
-- [ ] 项946 迷你图纵轴范围 API（新能力）：组属性 manualMin/manualMax；
-  验收：单测 + round-trip + gate。
+- [x] 项946 迷你图纵轴范围 API（新能力）：`xlsx_set_sparkline_axis_range` 写 manualMin/manualMax；
+  测试 `sparkline_axis_range_can_be_set`（双值/单边、min≥max 与双 None 报错、无迷你图报错）。
 - [ ] 项947 迷你图纵轴范围 CLI（新能力）：导出后设 manualMin/manualMax；
   验收：CLI + 单测 + gate。
 - [ ] 项948 迷你图隐藏行列数据 API（新能力）：组属性 displayHidden；
   验收：单测 + round-trip + gate。
+- [ ] 项949 迷你图隐藏行列数据 CLI（新能力）：导出后开/关 displayHidden；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1749,6 +1751,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 954（项946 迷你图纵轴范围 API，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `ab4a7952…c96d2d39`；
+轮首 push 成功；本轮 feat 提交待推送。
 
 Round 953（项945 迷你图空单元格策略 CLI，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `3264e0dc…f93e6fd3`；
