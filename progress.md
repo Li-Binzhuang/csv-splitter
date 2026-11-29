@@ -1238,12 +1238,14 @@
   测试 `chart_data_label_border_dash_can_be_set`（保留色/线宽、换线型不残留、非法线型报错）。
 - [x] 项895 图表数据标签边框线型 CLI（新能力）：`--chart-label-dash "Chart 1=1:dash"`；
   测试 `convert_sets_chart_label_dash`（边框+线宽+线型共存）。
-- [ ] 项896 图表数据标签边框透明度 API（新能力）：写 dLbls spPr a:ln 透明度；
-  验收：单测 + round-trip + gate。
+- [x] 项896 图表数据标签边框透明度 API（新能力）：`xlsx_set_chart_data_label_border_alpha` 写 a:ln alpha；
+  测试 `chart_data_label_border_alpha_can_be_set`（40%→40000、100% 去 alpha、越界报错）。
 - [ ] 项897 图表数据标签边框透明度 CLI（新能力）：导出后设标签边框透明度；
   验收：CLI + 单测 + gate。
 - [ ] 项898 图表数据标签旋转角度 API（新能力）：写 dLbls txPr bodyPr rot；
   验收：单测 + round-trip + gate。
+- [ ] 项899 图表数据标签旋转角度 CLI（新能力）：导出后设标签旋转角度；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1649,6 +1651,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 908（项896 图表数据标签边框透明度 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `64a4e48d…4244cfa4`；
+轮首 push 成功，本轮不再 push。
 
 Round 907（项895 图表数据标签边框线型 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `4a8f361e…1b4ccb75`；
