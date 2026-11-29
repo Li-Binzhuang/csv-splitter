@@ -266,6 +266,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --remove-table Records \
   --table-stripes "Records:cols" \
   --list-tables-json \
+  --list-page-breaks-json \
   --remove-pivot P1 \
   --set-sheet-visibility "data:veryHidden" \
   --col-outline "2:2:hidden" \
@@ -407,6 +408,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--col-outline` 按 `INDEX:LEVEL[:hidden]` 设置列大纲；`--show-outline` 打印行列大纲；
 - `--set-sheet-visibility` 按 `SHEET:visible|hidden|veryHidden` 设置表状态（可重复）；
 - `--remove-pivot` 删除同名透视表及其缓存（可重复）；
+- `--list-page-breaks-json` 以 JSON 输出分页（`{"rows":[…],"cols":[…]}`）；
 - `--list-tables-json` 以 JSON 行输出表格（name/range/sheet/style/row_stripes/col_stripes）；
 - `--table-stripes` 按 `TABLE:rows|cols|both|none` 写条纹；
 - `--remove-table` 删除同名表格（连同表格部件与表关系，可重复）；

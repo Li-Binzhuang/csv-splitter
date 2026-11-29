@@ -754,6 +754,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut table_stripes: Vec<(String, bool, bool)> = Vec::new();
     let mut remove_pivots: Vec<String> = Vec::new();
     let mut list_page_breaks = false;
+    let mut list_page_breaks_json = false;
     let mut list_pivot_caches = false;
     let mut clear_data_validations = false;
     let mut clear_all_conditional_formats = false;
@@ -2593,6 +2594,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--show-core-props" => show_core_props = true,
             "--list-sheet-visibility" => list_sheet_visibility = true,
             "--list-page-breaks" => list_page_breaks = true,
+            "--list-page-breaks-json" => list_page_breaks_json = true,
             "--list-pivot-caches" => list_pivot_caches = true,
             "--clear-data-validations" => clear_data_validations = true,
             "--clear-all-conditional-formats" => clear_all_conditional_formats = true,
@@ -9716,6 +9718,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --list-pivot-caches applies to single-file xlsx exports");
             return 2;
         }
+        if list_page_breaks_json && target != "xlsx" {
+            eprintln!("error: --list-page-breaks-json needs an xlsx output");
+            return 2;
+        }
+        if list_page_breaks_json && input.is_dir() {
+            eprintln!("error: --list-page-breaks-json applies to single-file xlsx exports");
+            return 2;
+        }
         if list_page_breaks && target != "xlsx" {
             eprintln!("error: --list-page-breaks needs an xlsx output");
             return 2;
@@ -12334,6 +12344,31 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                             }
                         }
                         Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
+                    }
+                }
+
+                if list_page_breaks_json {
+                    match (
+                        csvx_core::xlsx::xlsx_row_breaks(&out),
+                        csvx_core::xlsx::xlsx_col_breaks(&out),
+                    ) {
+                        (Ok(rows), Ok(cols)) => {
+                            let rows_text = rows
+                                .iter()
+                                .map(|row| row.to_string())
+                                .collect::<Vec<_>>()
+                                .join(",");
+                            let cols_text = cols
+                                .iter()
+                                .map(|col| col.to_string())
+                                .collect::<Vec<_>>()
+                                .join(",");
+                            println!("{{\"rows\":[{rows_text}],\"cols\":[{cols_text}]}}");
+                        }
+                        (Err(error), _) | (_, Err(error)) => {
                             eprintln!("error: {error}");
                             return 1;
                         }

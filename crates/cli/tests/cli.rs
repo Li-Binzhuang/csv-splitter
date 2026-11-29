@@ -6605,6 +6605,32 @@ fn convert_lists_images() {
 }
 
 #[test]
+fn convert_lists_page_breaks_as_json() {
+    let dir = TempDir::new("breaksjson");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--row-breaks",
+            "2",
+            "--list-page-breaks-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"rows\":[2]"), "{stdout}");
+    assert!(stdout.contains("\"cols\":[]"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_tables_as_json() {
     let dir = TempDir::new("tablesjson");
     let csv = dir.join("data.csv");
