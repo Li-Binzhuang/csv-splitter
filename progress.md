@@ -1399,10 +1399,12 @@
   测试 `convert_reports_freeze_panes`（默认 y=1/A2、--no-freeze 后 none）。
 - [ ] 项982 迷你图 JSON 清单含索引（新能力）：JSON 每项加 index，与删除/重定位索引一致；
   验收：CLI + 单测 + gate。
-- [ ] 项988 冻结窗格清除 CLI（新能力）：导出后清 frozen（不需重导出）；
+- [x] 项988 冻结窗格清除 CLI（审计关闭：`--clear-freeze` 已实现导出后清除冻结，代码在 clear_freeze_value 分支可见，无需再开工）。
+- [x] 项989 单元格数字格式回读 API（新能力）：`xlsx_cell_number_formats` 按坐标读 code（内置 id 回退 numFmtId:N）；
+  测试 `cell_number_formats_can_be_read_back`（General → 设 0.00% 后两格均回读 0.00%）。
+- [ ] 项990 单元格数字格式回读 CLI（新能力）：打印 A2/B2 的 numFmt；
   验收：CLI + 单测 + gate。
-- [ ] 项989 单元格数字格式回读 API（新能力）：按坐标读 numFmt（现有只有列级）；
-  验收：单测 + round-trip + gate。
+- [ ] 项991 数字格式 CLI 报错矩阵（按门槛 2 并入 990 母项验收，不另立）。
 - [x] 项984 冻结窗格写入 API（新能力）：`xlsx_set_freeze_panes` 写入/替换 pane（xSplit/ySplit/topLeftCell/activePane）；
   测试 `freeze_panes_can_be_set`（无冻结→设 0/2/A3→改 1/1/B2；双 0、空 cell、未知 sheet 报错）。
 - [x] 项985 冻结按 sheet 回读 CLI（新能力）：`--show-freeze "[sheet]"` 可选 sheet 名；
@@ -1828,6 +1830,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 988（item 989 cell number format read API, feat, accepted; item 988 audited-closed: --clear-freeze already exists）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 65221f40…9d2bf37; round-start push ok.
 
 Round 987（item 987 freeze set by sheet CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA fdd7b160…626a702; round-start push ok.

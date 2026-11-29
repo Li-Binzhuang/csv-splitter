@@ -6163,6 +6163,77 @@ pub fn xlsx_set_cell_font_name(path: &Path, cells: &[String], name: &str) -> std
     Ok(())
 }
 
+/// Read the number format code of the given cells (falling back to builtin ids).
+pub fn xlsx_cell_number_formats(
+    input: &Path,
+    cells: &[String],
+) -> std::io::Result<Vec<(String, String)>> {
+    let source = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let styles = read_entry(&mut archive, "xl/styles.xml").unwrap_or_default();
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let mut custom: std::collections::BTreeMap<u32, String> = Default::default();
+    let fmt_re = Regex::new(r#"<numFmt numFmtId="([0-9]+)" formatCode="([^"]*)"/>"#).unwrap();
+    for hit in fmt_re.captures_iter(&styles) {
+        if let (Some(id), Some(code)) = (hit.get(1), hit.get(2)) {
+            if let Ok(id) = id.as_str().parse::<u32>() {
+                custom.insert(id, xml_unescape(code.as_str()));
+            }
+        }
+    }
+    let mut xfs: Vec<u32> = Vec::new();
+    let xf_re = Regex::new(r#"<xf numFmtId="([0-9]+)""#).unwrap();
+    if let Some(cell_xfs) = styles.find("<cellXfs") {
+        let tail = &styles[cell_xfs..];
+        let end = tail.find("</cellXfs>").unwrap_or(tail.len());
+        for hit in xf_re.captures_iter(&tail[..end]) {
+            if let Some(id) = hit.get(1) {
+                xfs.push(id.as_str().parse::<u32>().unwrap_or(0));
+            }
+        }
+    }
+    let builtin = |id: u32| -> &'static str {
+        match id {
+            0 => "General",
+            1 => "0",
+            2 => "0.00",
+            3 => "#,##0",
+            4 => "#,##0.00",
+            9 => "0%",
+            10 => "0.00%",
+            14 => "mm-dd-yy",
+            _ => "",
+        }
+    };
+    let mut out = Vec::new();
+    for cell in cells {
+        let pattern = format!(r#"<c [^>]*r="{cell}"[^>]*>"#);
+        let re = Regex::new(&pattern).unwrap();
+        let style_index = re
+            .find(&sheet_xml)
+            .map(|hit| hit.as_str().to_string())
+            .and_then(|tag| tag_attribute(&tag, "s"))
+            .and_then(|value| value.parse::<usize>().ok())
+            .unwrap_or(0);
+        let fmt_id = xfs.get(style_index).copied().unwrap_or(0);
+        let code = custom.get(&fmt_id).cloned().unwrap_or_else(|| {
+            let text = builtin(fmt_id);
+            if text.is_empty() {
+                format!("numFmtId:{fmt_id}")
+            } else {
+                text.to_string()
+            }
+        });
+        out.push((cell.clone(), code));
+    }
+    Ok(out)
+}
+
 /// Apply an Excel number-format code to existing cells in the first worksheet.
 pub fn xlsx_set_cell_number_format(
     path: &Path,
@@ -28026,6 +28097,28 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cell_number_formats_can_be_read_back() {
+        let dir = temp_path("cell numfmt");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cellnumfmt.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "42".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let cells = vec!["A2".to_string(), "B2".to_string()];
+        let plain = xlsx_cell_number_formats(&path, &cells).unwrap();
+        assert_eq!(plain.len(), 2, "{plain:?}");
+        assert_eq!(plain[0].1, "General", "{plain:?}");
+        xlsx_set_cell_number_format(&path, &cells, "0.00%").unwrap();
+        let formatted = xlsx_cell_number_formats(&path, &cells).unwrap();
+        assert_eq!(formatted[0].1, "0.00%", "{formatted:?}");
+        assert_eq!(formatted[1].1, "0.00%", "{formatted:?}");
         std::fs::remove_dir_all(dir).ok();
     }
 

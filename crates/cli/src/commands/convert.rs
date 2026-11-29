@@ -595,7 +595,6 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut pivot_data: Option<String> = None;
     let mut active_sheet: Option<String> = None;
     let mut show_all_sheets = false;
-    let mut clear_freeze = false;
     let mut clear_filter = false;
     let mut remove_image: Option<String> = None;
     let mut remove_chart: Option<String> = None;
@@ -677,6 +676,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut show_sparkline_options = false;
     let mut show_freeze: Option<Option<String>> = None;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
+    let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
     let mut clear_sparkline_colors = false;
     let mut retarget_sparklines: Vec<(usize, String, String)> = Vec::new();
