@@ -1479,9 +1479,12 @@
 - [x] 项1066 TEXTJOIN 分隔符边界（并入 1058 母项，不占名额）。
 - [ ] 项1067 数字格式写入区间 API 审计（新能力）：`xlsx_set_cell_number_format` 已收 cells，补区间解析测试；
   验收：单测 + gate。
-- [x] 项1092 超链接改目标边界（并入 1091 母项，不占名额）。
-- [ ] 项1093 批注文本改写 CLI（新能力）：导出后按 `CELL=TEXT` 改已有批注文字；
+- [x] 项1094 批注文本改写边界（并入 1093 母项，不占名额）。
+- [ ] 项1095 条件格式规则删除 CLI（新能力）：按区间删单条 CF 规则（API 已有 remove）；
   验收：CLI + 单测 + gate。
+- [x] 项1092 超链接改目标边界（并入 1091 母项，不占名额）。
+- [x] 项1093 批注文本改写 CLI（新能力）：`xlsx_set_comment_text` + `--set-comment-text "A2=new"`；
+  测试 `comment_text_can_be_changed` + `convert_rewrites_comment_text`。
 - [x] 项1090 定义名作用域边界（并入 1089 母项，不占名额）。
 - [x] 项1091 超链接目标改写 CLI（新能力）：`xlsx_retarget_hyperlink` + `--retarget-link "A2=URL"`；
   测试 `convert_retargets_a_hyperlink`（旧目标消失、新目标可见）。
@@ -2029,6 +2032,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1050（item 1093 set-comment-text CLI, feat, accepted）；
+targeted tests + 全量 510 CLI 测试 + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1049（item 1091 retarget hyperlink CLI, feat, accepted；期间修正过一次块嵌套破坏，全量 509 CLI 测试复跑全绿）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

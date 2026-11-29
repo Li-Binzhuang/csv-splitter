@@ -744,6 +744,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut remove_defined_names: Vec<String> = Vec::new();
     let mut add_defined_names: Vec<(String, String)> = Vec::new();
     let mut retarget_links: Vec<(String, String)> = Vec::new();
+    let mut comment_texts: Vec<(String, String)> = Vec::new();
     let mut rename_defined_names: Vec<(String, String)> = Vec::new();
     let mut defined_name_scope: Option<String> = None;
     let mut list_tab_colors = false;
@@ -2614,6 +2615,22 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     eprintln!("error: --defined-name-scope needs a sheet name");
                     return 2;
                 }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--set-comment-text" => match p.value("--set-comment-text") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cell, text)) if !cell.trim().is_empty() && !text.trim().is_empty() => {
+                        comment_texts
+                            .push((cell.trim().to_ascii_uppercase(), text.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --set-comment-text needs CELL=TEXT");
+                        return 2;
+                    }
+                },
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -9945,6 +9962,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --rename-defined-name applies to single-file xlsx exports");
             return 2;
         }
+        if !comment_texts.is_empty() && target != "xlsx" {
+            eprintln!("error: --set-comment-text needs an xlsx output");
+            return 2;
+        }
+        if !comment_texts.is_empty() && input.is_dir() {
+            eprintln!("error: --set-comment-text applies to single-file xlsx exports");
+            return 2;
+        }
         if !retarget_links.is_empty() && target != "xlsx" {
             eprintln!("error: --retarget-link needs an xlsx output");
             return 2;
@@ -11490,6 +11515,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (cell, text) in comment_texts.clone() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_comment_text(&out, &cell, &text) {
                         eprintln!("error: {error}");
                         return 1;
                     }

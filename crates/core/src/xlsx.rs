@@ -22005,6 +22005,85 @@ pub fn xlsx_remove_defined_name(path: &Path, name: &str) -> std::io::Result<()> 
 }
 
 /// Remove one cell comment from the first worksheet.
+/// Replace the text of an existing cell comment, keeping author and shape.
+pub fn xlsx_set_comment_text(path: &Path, cell: &str, text: &str) -> std::io::Result<()> {
+    let target = cell.trim().to_ascii_uppercase();
+    let text = text.trim();
+    if target.is_empty() || text.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "comment cell and text must not be empty",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let comments = read_entry(&mut archive, "xl/comments1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no comments part",
+        )
+    })?;
+    let block_re = Regex::new(r"(?s)<comment\b[^>]*>.*?</comment>").unwrap();
+    let text_re = Regex::new(r"(?s)<t(?:\s+([^>]*))?>(.*?)</t>").unwrap();
+    let mut patched: Option<String> = None;
+    for capture in block_re.find_iter(&comments) {
+        let block = capture.as_str();
+        let tag_end = block.find('>').unwrap_or(0);
+        let reference = tag_attribute(&block[..=tag_end], "ref").unwrap_or_default();
+        if !reference.eq_ignore_ascii_case(&target) {
+            continue;
+        }
+        let Some(caps) = text_re.captures(block) else {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("comment on {target} has no text node"),
+            ));
+        };
+        let whole = caps.get(0).map(|m| m.as_str()).unwrap_or_default();
+        let attrs = caps.get(1).map(|m| m.as_str()).unwrap_or_default();
+        let replaced = format!("<t{attrs}>{}</t>", xml_text(text));
+        patched = Some(comments.replace(block, &block.replace(whole, &replaced)));
+        break;
+    }
+    let Some(patched) = patched else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("sheet1 has no comment on {target:?}"),
+        ));
+    };
+    let temp = path.with_extension("commenttext.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if part == "xl/comments1.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 pub fn xlsx_remove_comment(path: &Path, cell: &str) -> std::io::Result<()> {
     let target = cell.trim().to_ascii_uppercase();
     let source = std::fs::File::open(path)?;
@@ -29329,6 +29408,34 @@ mod tests {
         xlsx_set_comment_author(&path, "New").unwrap();
         let comments = xlsx_comments(&path, None).unwrap();
         assert_eq!(comments[0].author.as_deref(), Some("New"), "{comments:?}");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn comment_text_can_be_changed() {
+        let dir = temp_path("comment text");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("commenttext.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_comments(
+            &path,
+            &[CellComment {
+                sheet: "one".to_string(),
+                cell: "A2".to_string(),
+                author: Some("Ann".to_string()),
+                text: "old".to_string(),
+            }],
+        )
+        .unwrap();
+        xlsx_set_comment_text(&path, "A2", "new").unwrap();
+        let comments = xlsx_comments(&path, None).unwrap();
+        assert_eq!(comments[0].text, "new");
+        assert!(xlsx_set_comment_text(&path, "A3", "x").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

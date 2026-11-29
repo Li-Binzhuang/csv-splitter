@@ -6943,6 +6943,38 @@ fn convert_clears_defined_names() {
 }
 
 #[test]
+fn convert_rewrites_comment_text() {
+    let dir = TempDir::new("commenttext");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--comment",
+            "A2=old",
+            "--set-comment-text",
+            "A2=new",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let comments = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--comments"])
+        .output()
+        .unwrap();
+    assert!(comments.status.success());
+    let stdout = String::from_utf8_lossy(&comments.stdout);
+    assert!(stdout.contains("new"), "{stdout}");
+    assert!(!stdout.contains("old"), "{stdout}");
+}
+
+#[test]
 fn convert_retargets_a_hyperlink() {
     let dir = TempDir::new("retarget");
     let csv = dir.join("data.csv");
