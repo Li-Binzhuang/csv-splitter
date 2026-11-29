@@ -8922,6 +8922,114 @@ pub fn xlsx_set_chart_title(path: &Path, name: &str, title: &str) -> std::io::Re
     Ok(())
 }
 
+/// Set one embedded chart legend position, or remove the legend.
+pub fn xlsx_set_chart_legend(path: &Path, name: &str, position: &str) -> std::io::Result<()> {
+    let position = position.trim().to_ascii_lowercase();
+    let code = match position.as_str() {
+        "right" => Some("r"),
+        "left" => Some("l"),
+        "bottom" => Some("b"),
+        "top" => Some("t"),
+        "top-right" => Some("tr"),
+        "none" => None,
+        _ => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "legend position must be right, left, bottom, top, top-right, or none",
+            ))
+        }
+    };
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(r"(?s)<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>").unwrap();
+    let mut index = 0usize;
+    let mut matched = None;
+    for capture in anchor_re.find_iter(&drawing) {
+        let block = capture.as_str();
+        if !block.contains("<c:chart") {
+            continue;
+        }
+        index += 1;
+        let found = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .unwrap_or_default();
+        if found.eq_ignore_ascii_case(name.trim()) {
+            matched = Some(index);
+            break;
+        }
+    }
+    let index = matched.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no chart named {name:?}"),
+        )
+    })?;
+    let part = format!("xl/charts/chart{index}.xml");
+    let mut chart = read_entry(&mut archive, &part).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("chart part {part} is missing"),
+        )
+    })?;
+    let legend_re = Regex::new(r"(?s)<c:legend\b.*?</c:legend>").unwrap();
+    let legend_self_re = Regex::new(r#"<c:legend\b[^>]*/>"#).unwrap();
+    chart = legend_re.replace_all(&chart, "").to_string();
+    chart = legend_self_re.replace_all(&chart, "").to_string();
+    if let Some(code) = code {
+        let legend =
+            format!("<c:legend><c:legendPos val=\"{code}\"/><c:overlay val=\"0\"/></c:legend>");
+        let anchor = match chart.find("</c:plotArea>") {
+            Some(pos) => pos + "</c:plotArea>".len(),
+            None => chart
+                .find("</c:chart>")
+                .ok_or_else(|| invalid("chart part has no c:chart closing tag"))?,
+        };
+        chart.insert_str(anchor, &legend);
+    }
+    let temp = path.with_extension("chartlegend.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            chart.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Resize one embedded chart, in pixels (1 px = 9525 EMU).
 pub fn xlsx_resize_chart(
     path: &Path,
@@ -17006,6 +17114,36 @@ mod tests {
         assert_eq!(formulas[0].formula, "SUM(A1:A2)");
         assert!(xlsx_set_cell_formula(&path, "A2", "=BAD").is_err());
         assert!(xlsx_set_cell_formula(&path, "Z99", "1+1").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn chart_legend_can_be_set() {
+        let dir = temp_path("chart legend");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("legend.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()], vec!["2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let spec = ChartSpec {
+            title: "Trend".to_string(),
+            kind: "bar".to_string(),
+            categories: "one!$A$2:$A$3".to_string(),
+            series: vec!["one!$B$2:$B$3".to_string()],
+        };
+        xlsx_add_chart(&path, &spec).unwrap();
+        xlsx_set_chart_legend(&path, "Chart 1", "bottom").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
+        assert!(chart.contains("<c:legendPos val=\"b\""), "{chart}");
+        xlsx_set_chart_legend(&path, "Chart 1", "none").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
+        assert!(!chart.contains("<c:legend"), "{chart}");
+        assert!(xlsx_set_chart_legend(&path, "Chart 1", "middle").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
