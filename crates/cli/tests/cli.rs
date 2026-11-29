@@ -5884,6 +5884,29 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_lists_sheet_visibility() {
+    let dir = TempDir::new("vislist");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--list-sheet-visibility",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("visible"), "{stdout}");
+}
+
+#[test]
 fn convert_shows_core_properties() {
     let dir = TempDir::new("coreprops");
     let csv = dir.join("data.csv");

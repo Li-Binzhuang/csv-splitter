@@ -1439,8 +1439,10 @@
   测试 `convert_shows_core_properties`（--title Report 后输出 title=Report）。
 - [ ] 项1016 表格样式（table style）回读 CLI（新能力）：列出 table style 名（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
-- [ ] 项1017 工作表可见性回读 CLI（新能力）：列出 sheet 与 hidden 状态（flag 拼写随实现定）；
+- [ ] 项1018 打印分页清单回读 CLI（新能力）：列出 page breaks（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
+- [x] 项1017 工作表可见性回读 CLI（新能力）：`--list-sheet-visibility` 打印 `sheet state`；
+  测试 `convert_lists_sheet_visibility`（默认输出 visible）。
 - [x] 项1004 定义名清除报错语义（按门槛 2 并入 1002 母项：无定义名报错已在 `defined_names_can_be_cleared` 断言，不占名额）。
 - [x] 项993 未知表报错（按门槛 2 并入 992 母项：`select_sheet` 报错即路径，已在该项测试覆盖，不占名额）。
 - [x] 项992 单元格格式 CLI 多表支持（新能力）：`--show-cell-format "[sheet:]A2,B2"`；核心拆出 `xlsx_cell_number_formats_for`；
@@ -1876,6 +1878,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1006（item 1017 sheet visibility CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok（gate 首跑抖动一次，单跑通过、复跑全绿）；
+package SHA 6aee9ce5…b44f3bb1；round-start push ok.
 
 Round 1005（item 1015 core properties CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 1ce1f19e…bf41c73f6; round-start push ok.

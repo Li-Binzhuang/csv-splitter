@@ -690,6 +690,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_merges = false;
     let mut show_print_layout = false;
     let mut show_core_props = false;
+    let mut list_sheet_visibility = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2529,6 +2530,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-merges" => list_merges = true,
             "--show-print-layout" => show_print_layout = true,
             "--show-core-props" => show_core_props = true,
+            "--list-sheet-visibility" => list_sheet_visibility = true,
             "--clear-conditional-formats" => match p.value("--clear-conditional-formats") {
                 Ok(v) if v.contains(':') => clear_conditional_range = Some(v.trim().to_string()),
                 Ok(_) => {
@@ -9382,6 +9384,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if list_sheet_visibility && target != "xlsx" {
+            eprintln!("error: --list-sheet-visibility needs an xlsx output");
+            return 2;
+        }
+        if list_sheet_visibility && input.is_dir() {
+            eprintln!("error: --list-sheet-visibility applies to single-file xlsx exports");
+            return 2;
+        }
         if show_core_props && target != "xlsx" {
             eprintln!("error: --show-core-props needs an xlsx output");
             return 2;
@@ -11160,6 +11170,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if list_sheet_visibility {
+                    match csvx_core::xlsx::xlsx_sheet_visibility(&out) {
+                        Ok(entries) => {
+                            for entry in entries {
+                                println!("{} {}", entry.name, entry.state);
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 
