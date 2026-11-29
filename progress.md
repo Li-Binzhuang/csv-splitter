@@ -1399,9 +1399,11 @@
   测试 `convert_reports_freeze_panes`（默认 y=1/A2、--no-freeze 后 none）。
 - [ ] 项982 迷你图 JSON 清单含索引（新能力）：JSON 每项加 index，与删除/重定位索引一致；
   验收：CLI + 单测 + gate。
-- [ ] 项984 冻结窗格写入 API（新能力）：导出后设置冻结窗格（xSplit/ySplit/topLeftCell）；
-  验收：单测 + round-trip + gate。
+- [x] 项984 冻结窗格写入 API（新能力）：`xlsx_set_freeze_panes` 写入/替换 pane（xSplit/ySplit/topLeftCell/activePane）；
+  测试 `freeze_panes_can_be_set`（无冻结→设 0/2/A3→改 1/1/B2；双 0、空 cell、未知 sheet 报错）。
 - [ ] 项985 冻结按 sheet 回读 CLI（新能力）：`--show-freeze` 支持指定 sheet；
+  验收：CLI + 单测 + gate。
+- [ ] 项986 冻结窗格写入 CLI（新能力）：导出后设 frozen x/y/cell；
   验收：CLI + 单测 + gate。
 - [x] 项983 冻结窗格按 sheet 回读 API（新能力）：`xlsx_freeze_pane_for` 按 sheet 名解析部件回读；
   测试 `freeze_pane_can_be_read_per_sheet`（one→y=1/A2、two 允许空或冻结、three 报错）。
@@ -1820,6 +1822,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 984（item 984 freeze set API, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA d6c81f38…e6134e98; round-start push ok.
 
 Round 983（item 983 freeze read per-sheet API, feat, accepted）；
 targeted tests ok; gate/package ok; package SHA 0278dbcc…5a42937; round-start push ok.
