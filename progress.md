@@ -1104,12 +1104,14 @@
   测试 `convert_adds_contains_text_rule`。
 - [x] 项828 图表系列负值反转 API（新能力）：`xlsx_set_chart_invert_negative` 写 invertIfNegative；
   测试 `chart_invert_negative_can_be_set`（含越界序号）。
-- [ ] 项829 图表系列负值反转 CLI（新能力）：导出后开/关负值反转；
-  验收：CLI + 单测 + gate。
+- [x] 项829 图表系列负值反转 CLI（新能力）：`--chart-invert "Chart 1=1:on"`；
+  测试 `convert_inverts_negative_chart_values`。
 - [ ] 项830 图表数据标签位置 API（新能力）：写 dLbls dLblPos；
   验收：单测 + round-trip + gate。
 - [ ] 项831 图表数据标签位置 CLI（新能力）：导出后设标签位置；
   验收：CLI + 单测 + gate。
+- [ ] 项832 行列分页符清除 API（新能力，换区自审计）：删 pageBreaks；
+  验收：单测 + round-trip + gate；审计依据：行/列分页符只有读写，无清除。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1515,6 +1517,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 841（项829 图表系列负值反转 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `6d9fe33a…3d1aee79`；
+轮首 push 成功，本轮不再 push。
 
 Round 840（项828 图表系列负值反转 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `13bffd12…d5a80452`；
