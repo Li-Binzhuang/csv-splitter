@@ -678,6 +678,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_sparkline_colors = false;
     let mut retarget_sparklines: Vec<(usize, String, String)> = Vec::new();
     let mut remove_sparklines: Vec<usize> = Vec::new();
+    let mut sparkline_kind: Option<String> = None;
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2499,6 +2500,22 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--show-sparkline-options" => show_sparkline_options = true,
             "--clear-sparkline-options" => clear_sparkline_options = true,
             "--clear-sparkline-colors" => clear_sparkline_colors = true,
+            "--sparkline-type" => match p.value("--sparkline-type") {
+                Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
+                    "line" | "column" => sparkline_kind = Some(v.trim().to_ascii_lowercase()),
+                    "win-loss" | "winloss" | "stacked" => {
+                        sparkline_kind = Some("win-loss".to_string())
+                    }
+                    _ => {
+                        eprintln!("error: --sparkline-type needs LINE/COLUMN/WIN-LOSS");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--remove-sparkline" => match p.value("--remove-sparkline") {
                 Ok(v) => match v.trim().parse::<usize>() {
                     Ok(index) => remove_sparklines.push(index),
@@ -9200,6 +9217,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if sparkline_kind.is_some() && target != "xlsx" {
+            eprintln!("error: --sparkline-type needs an xlsx output");
+            return 2;
+        }
+        if sparkline_kind.is_some() && input.is_dir() {
+            eprintln!("error: --sparkline-type applies to single-file xlsx exports");
+            return 2;
+        }
         if !remove_sparklines.is_empty() && target != "xlsx" {
             eprintln!("error: --remove-sparkline needs an xlsx output");
             return 2;
@@ -10825,6 +10850,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
 
                 if clear_sparkline_colors {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_sparkline_colors(&out, None) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if let Some(kind) = sparkline_kind.as_deref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_sparkline_type(&out, None, kind) {
                         eprintln!("error: {error}");
                         return 1;
                     }

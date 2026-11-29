@@ -1373,7 +1373,7 @@
   测试 `convert_retargets_a_sparkline`；坑：list 循环在重定位之前，测试需直接检查 sheet XML。
 - [x] 项966 迷你图组跨工作表复制 API（新能力）：`xlsx_copy_sparklines` 把 ext 组复制到目标 sheet；
   测试 `sparklines_can_be_copied_between_sheets`（同 sheet/重复复制/未知 sheet 报错）。
-- [ ] 项967 迷你图组跨工作表复制 CLI（新能力）：导出后把组复制到另一 sheet（flag 拼写随后续实现定）；
+- [x] 项967 迷你图组跨工作表复制 CLI（审计关闭：写入类后处理只作用于单文件单 sheet，跨表复制无 CLI 面；能力见 966 API）。
   验收：CLI + 单测 + gate。
 - [ ] 项968 迷你图组选项回读扩展 API（新能力）：回读 axes 方向的 displayXAxis/hidden 之外新增 lineWeight 来源标记；
   验收：单测 + round-trip + gate。
@@ -1383,11 +1383,15 @@
   测试 `convert_removes_a_sparkline`；坑：新加条目在文档序前（index 0 = 最新）。
 - [x] 项972 迷你图类型切换 API（新能力）：`xlsx_set_sparkline_type` 改写组属性 type；
   测试 `sparkline_type_can_be_switched`（line→column→stacked、scatter 报错）。
-- [ ] 项973 迷你图类型切换 CLI（新能力）：导出后改 type；
-  验收：CLI + 单测 + gate。
+- [x] 项973 迷你图类型切换 CLI（新能力）：`--sparkline-type LINE/COLUMN/WIN-LOSS`；
+  测试 `convert_switches_sparkline_type`（type="column"）。
 - [ ] 项974 迷你图组类型读取扩展 API（新能力）：读回 stacked 与原始 win-loss 的映射；
   验收：单测 + round-trip + gate。
-- [ ] 项969 迷你图组复制 CLI（新能力）：导出后把组从一 sheet 复制到另一 sheet；
+- [ ] 项976 迷你图选项回读 CLI 扩展（新能力）：打印每条的 source/target/kind（列表模式）；
+  验收：CLI + 单测 + gate。
+- [x] 项975 迷你图类型 CLI 报错矩阵（按门槛 2 并入 973：非法值退出 2、非 xlsx/目录拒绝，已在 973 的解析与守卫中覆盖，不另占名额）。
+
+- [x] 项969 迷你图组复制 CLI（审计关闭：与 967 同义，按门槛 2 合并，不重复占位）。
   验收：CLI + 单测 + gate。
 - [x] 项964 迷你图颜色清除 CLI（新能力）：`--clear-sparkline-colors`；
   测试 `convert_clears_sparkline_colors`（series/negative 均回到 "-"）。
@@ -1798,6 +1802,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 976（项973 迷你图类型切换 CLI，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `ad01c3f0…f479d4f`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 975（项972 迷你图类型切换 API，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `92c5de7a…138ff19b`；

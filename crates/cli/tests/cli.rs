@@ -5884,6 +5884,38 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_switches_sparkline_type() {
+    let dir = TempDir::new("sparktype");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:C2=>D2:line",
+            "--sparkline-type",
+            "column",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(sheet.contains("type=\"column\""), "{sheet}");
+}
+
+#[test]
 fn convert_removes_a_sparkline() {
     let dir = TempDir::new("sparkremove");
     let csv = dir.join("data.csv");
