@@ -21583,6 +21583,53 @@ pub fn xlsx_rename_defined_name(path: &Path, from: &str, to: &str) -> std::io::R
     Ok(())
 }
 
+/// Remove every workbook defined name.
+pub fn xlsx_clear_defined_names(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let block_re =
+        Regex::new(r#"(?s)<definedNames[^>]*>.*?</definedNames>|<definedNames[^>]*/>"#).unwrap();
+    if !block_re.is_match(&workbook) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no defined names",
+        ));
+    }
+    let patched = block_re.replace_all(&workbook, "").to_string();
+    let temp = path.with_extension("names.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == "xl/workbook.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove one defined name from the workbook.
 pub fn xlsx_remove_defined_name(path: &Path, name: &str) -> std::io::Result<()> {
     let target = name.trim();
@@ -28128,6 +28175,29 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn defined_names_can_be_cleared() {
+        let dir = temp_path("clear names");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("clearnames.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_clear_defined_names(&path).is_err());
+        xlsx_set_defined_name(&path, "Data", "one!$A$1:$A$2", None).unwrap();
+        xlsx_set_defined_name(&path, "Other", "one!$B$1", None).unwrap();
+        assert_eq!(xlsx_defined_names(&path).unwrap().len(), 2);
+        xlsx_clear_defined_names(&path).unwrap();
+        assert!(xlsx_defined_names(&path).unwrap().is_empty());
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let workbook = read_entry(&mut archive, "xl/workbook.xml").unwrap();
+        assert!(!workbook.contains("definedNames"), "{workbook}");
         std::fs::remove_dir_all(dir).ok();
     }
 

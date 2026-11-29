@@ -1408,12 +1408,19 @@
   测试 `convert_lists_data_validations`（a:B2:B3 → list + B2:B3）。
 - [x] 项998 超链接回读 CLI（新能力）：`--list-hyperlinks` 打印 `cell target`；
   测试 `convert_lists_hyperlinks`（A2=https://example.com/x）。
-- [ ] 项999 定义名回读 CLI（新能力）：列出 name/value/scope（flag 拼写随实现定）；
+- [x] 项999 定义名回读 CLI（审计关闭：`--names` 已输出 name/value/scope，含 JSON 形式，无缺口）。
+- [x] 项1000 工作表清单回读 CLI（审计关闭：`--sheets` 已输出 sheet 名/状态/索引，无缺口）。
+- [x] 项1001 评论回读 CLI（审计关闭：`--comments` 已输出 cell/author/text，无缺口）。
+
+- [x] 项1002 清空定义名 API（新能力；审计依据：clear_* 清单缺 defined names 批量清除）：`xlsx_clear_defined_names`；
+  测试 `defined_names_can_be_cleared`（无定义名报错、两条清空、workbook 无 definedNames）。
+- [ ] 项1003 清空定义名 CLI（新能力）：导出后一次清掉全部定义名；
   验收：CLI + 单测 + gate。
-- [ ] 项1000 工作表清单回读 CLI（新能力）：列出 sheet 名/状态/索引（flag 拼写随实现定）；
+- [ ] 项1005 工作表标签颜色回读 CLI（新能力）：列出 tab 颜色（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
-- [ ] 项1001 评论回读 CLI（新能力）：列出 cell/author/text（flag 拼写随实现定）；
+- [ ] 项1006 批注/表格清单回读 CLI（新能力）：列出 tables/pivots 名称与范围；
   验收：CLI + 单测 + gate。
+- [x] 项1004 定义名清除报错语义（按门槛 2 并入 1002 母项：无定义名报错已在 `defined_names_can_be_cleared` 断言，不占名额）。
 - [x] 项993 未知表报错（按门槛 2 并入 992 母项：`select_sheet` 报错即路径，已在该项测试覆盖，不占名额）。
 - [x] 项992 单元格格式 CLI 多表支持（新能力）：`--show-cell-format "[sheet:]A2,B2"`；核心拆出 `xlsx_cell_number_formats_for`；
   测试 `convert_shows_cell_number_formats` 用 data: 前缀通过。
@@ -1848,6 +1855,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 995（item 999/1000/1001 audited-closed; item 1002 clear defined names API implemented, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA a1382558…45937cb; round-start push ok.
 
 Round 994（item 998 hyperlink list CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 6b14b30f…57530cfa; round-start push ok.
