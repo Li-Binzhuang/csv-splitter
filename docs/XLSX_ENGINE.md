@@ -47,6 +47,7 @@
 - 轴交叉点：`xlsx_set_chart_axis_crosses`；
 - 标签分隔符 CLI：`--chart-label-separator`；
 - 标签分隔符：`xlsx_set_chart_data_label_separator`；
+- 标签线型 CLI：`--chart-label-dash`；
 - 标签线型：`xlsx_set_chart_data_label_border_dash`；
 - 标签线宽 CLI：`--chart-label-width`；
 - 标签线宽：`xlsx_set_chart_data_label_border_width`；
