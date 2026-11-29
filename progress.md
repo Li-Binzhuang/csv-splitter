@@ -1319,12 +1319,14 @@
   测试 `convert_lists_sparklines`（stdout 含 data!B2:D2 与 E2）。
 - [x] 项936 迷你图折线宽度 API（新能力）：`xlsx_set_sparkline_line_weight` 写 x14:lineWeight；
   测试 `sparkline_line_weight_can_be_set`（1.5/2.25 替换、无迷你图报错、0.1 越界）。
-- [ ] 项937 迷你图标记 CLI（新能力）：导出后开/关迷你图标记；
-  验收：CLI + 单测 + gate。
+- [x] 项937 迷你图标记 CLI（新能力）：`--sparkline-markers on|off`；
+  测试 `convert_toggles_sparkline_markers`；坑：标记须在 lineWeight 之后插（CLI 层顺序待 938 统一）。
 - [ ] 项938 迷你图折线宽度 CLI（新能力）：导出后设 lineWeight；
   验收：CLI + 单测 + gate。
 - [ ] 项939 迷你图高分/低分标记 API（新能力）：x14:high/low 开关；
   验收：单测 + round-trip + gate。
+- [ ] 项940 迷你图高分/低分标记 CLI（新能力）：导出后开/关 high/low；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1730,6 +1732,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 946（项937 迷你图标记 CLI，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `fea61b7f…eb237d78`；
+轮首 push 成功；本轮 feat 提交待推送。
 
 Round 945（项936 迷你图折线宽度 API，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `a7708cbf…ed1580da`；

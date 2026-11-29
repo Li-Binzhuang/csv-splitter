@@ -664,6 +664,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_colors: Vec<(String, String, String)> = Vec::new();
     let mut clear_sparklines = false;
     let mut list_sparklines = false;
+    let mut sparkline_markers: Option<bool> = None;
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2482,6 +2483,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-breaks" => clear_breaks = true,
             "--clear-sparklines" => clear_sparklines = true,
             "--list-sparklines" => list_sparklines = true,
+            "--sparkline-markers" => match p.value("--sparkline-markers") {
+                Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
+                    "on" | "true" => sparkline_markers = Some(true),
+                    "off" | "false" => sparkline_markers = Some(false),
+                    _ => {
+                        eprintln!("error: --sparkline-markers needs ON/OFF");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--sparkline-color" => match p.value("--sparkline-color") {
                 Ok(v) => {
                     let parts: Vec<&str> = v.split(':').collect();
@@ -8957,6 +8972,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if sparkline_markers.is_some() && target != "xlsx" {
+            eprintln!("error: --sparkline-markers needs an xlsx output");
+            return 2;
+        }
+        if sparkline_markers.is_some() && input.is_dir() {
+            eprintln!("error: --sparkline-markers applies to single-file xlsx exports");
+            return 2;
+        }
         if list_sparklines && target != "xlsx" {
             eprintln!("error: --list-sparklines needs an xlsx output");
             return 2;
@@ -10381,6 +10404,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                             eprintln!("error: {error}");
                             return 1;
                         }
+                    }
+                }
+
+                if let Some(enabled) = sparkline_markers {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_sparkline_markers(&out, None, enabled)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
                     }
                 }
 
