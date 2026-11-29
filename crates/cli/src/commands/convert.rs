@@ -639,6 +639,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_legends: Vec<(String, String)> = Vec::new();
     let mut chart_axis_titles: Vec<(String, String, String)> = Vec::new();
     let mut chart_data_labels: Vec<(String, bool)> = Vec::new();
+    let mut chart_series_colors: Vec<(String, u32, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1122,6 +1123,38 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 2;
                     }
                 },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-series-color" => match p.value("--chart-series-color") {
+                Ok(v) => {
+                    let parsed = v
+                        .split_once('=')
+                        .and_then(|(name, rest)| {
+                            rest.split_once(':')
+                                .map(|(series, rgb)| (name, series, rgb))
+                        })
+                        .and_then(|(name, series, rgb)| {
+                            series
+                                .trim()
+                                .parse::<u32>()
+                                .ok()
+                                .filter(|series| *series > 0)
+                                .filter(|_| !name.trim().is_empty())
+                                .map(|series| {
+                                    (name.trim().to_string(), series, rgb.trim().to_string())
+                                })
+                        });
+                    match parsed {
+                        Some(parsed) => chart_series_colors.push(parsed),
+                        None => {
+                            eprintln!("error: --chart-series-color needs NAME=SERIES:RGB like \"Chart 1=1:FF0000\"");
+                            return 2;
+                        }
+                    }
+                }
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -6535,6 +6568,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_series_colors.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-series-color needs an xlsx output");
+            return 2;
+        }
+        if !chart_series_colors.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-series-color applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_data_labels.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-data-labels needs an xlsx output");
             return 2;
@@ -7662,6 +7704,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, rgb) in chart_series_colors.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_series_color(&out, name, *series, rgb)
                     {
                         eprintln!("error: {error}");
                         return 1;
