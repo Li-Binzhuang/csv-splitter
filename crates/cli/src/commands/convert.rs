@@ -696,6 +696,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_label_rotations: Vec<(String, u32, f64)> = Vec::new();
     let mut chart_label_wraps: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_anchors: Vec<(String, u32, String)> = Vec::new();
+    let mut chart_label_aligns: Vec<(String, u32, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1176,6 +1177,38 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-label-align" => match p.value("--chart-label-align") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => match spec.split_once(':') {
+                        Some((series, align))
+                            if !name.trim().is_empty()
+                                && series.trim().parse::<u32>().is_ok()
+                                && matches!(
+                                    align.trim().to_ascii_lowercase().as_str(),
+                                    "left" | "center" | "right" | "justify"
+                                ) =>
+                        {
+                            chart_label_aligns.push((
+                                name.trim().to_string(),
+                                series.trim().parse::<u32>().unwrap_or(1),
+                                align.trim().to_ascii_lowercase(),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-label-align needs NAME=SERIES:LEFT/CENTER/RIGHT/JUSTIFY like \"Chart 1=1:right\"");
+                            return 2;
+                        }
+                    },
+                    None => {
+                        eprintln!("error: --chart-label-align needs NAME=SERIES:LEFT/CENTER/RIGHT/JUSTIFY like \"Chart 1=1:right\"");
                         return 2;
                     }
                 },
@@ -8147,6 +8180,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_label_aligns.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-label-align needs an xlsx output");
+            return 2;
+        }
+        if !chart_label_aligns.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-label-align applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_label_anchors.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-label-anchor needs an xlsx output");
             return 2;
@@ -10190,6 +10232,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 for (name, series, anchor) in chart_label_anchors.iter() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_chart_data_label_anchor(
                         &out, name, *series, anchor,
+                    ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, align) in chart_label_aligns.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_chart_data_label_alignment(
+                        &out, name, *series, align,
                     ) {
                         eprintln!("error: {error}");
                         return 1;

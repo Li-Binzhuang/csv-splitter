@@ -1256,12 +1256,14 @@
   测试 `convert_sets_chart_label_anchor`。
 - [x] 项904 图表数据标签水平对齐 API（新能力）：`xlsx_set_chart_data_label_alignment` 写 a:pPr algn；
   测试 `chart_data_label_alignment_can_be_set`（右/居中映射、字号保留、非法值报错）。
-- [ ] 项905 图表数据标签水平对齐 CLI（新能力）：导出后设标签水平对齐；
-  验收：CLI + 单测 + gate。
+- [x] 项905 图表数据标签水平对齐 CLI（新能力）：`--chart-label-align "Chart 1=1:right"`；
+  测试 `convert_sets_chart_label_align`。
 - [ ] 项906 图表数据标签行距 API（新能力）：写 dLbls txPr a:pPr lnSpc；
   验收：单测 + round-trip + gate。
 - [ ] 项907 图表数据标签行距 CLI（新能力）：导出后设标签行距；
   验收：CLI + 单测 + gate。
+- [ ] 项908 图表数据标签字符间距 API（新能力）：写 dLbls txPr a:rPr spc；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1667,6 +1669,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 917（项905 图表数据标签水平对齐 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `ad7de3e8…6a4f532d`；
+轮首 push 成功，本轮不再 push。
 
 Round 916（项904 图表数据标签水平对齐 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过（gate 首次 serve 并发抖动，重跑 174 项全绿）；
