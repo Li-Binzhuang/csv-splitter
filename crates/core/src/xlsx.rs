@@ -22518,6 +22518,59 @@ pub struct FreezePane {
     pub top_left_cell: String,
 }
 
+/// Read the frozen pane of one worksheet, if any.
+pub fn xlsx_freeze_pane_for(
+    input: &Path,
+    sheet: Option<&str>,
+) -> std::io::Result<Option<FreezePane>> {
+    let source = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let rel = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let part = if let Some(stripped) = rel.strip_prefix('/') {
+        stripped.to_string()
+    } else if rel.starts_with("xl/") {
+        rel
+    } else {
+        format!("xl/{}", rel.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &part)?;
+    Ok(parse_freeze_pane(&sheet_xml))
+}
+
+fn parse_freeze_pane(sheet_xml: &str) -> Option<FreezePane> {
+    let pane_re = Regex::new(r#"<pane\b[^>]*/>"#).unwrap();
+    let pane = pane_re.find(sheet_xml)?.as_str().to_string();
+    let number = |name: &str| -> u32 {
+        tag_attribute(&pane, name)
+            .and_then(|value| value.parse::<u32>().ok())
+            .unwrap_or(0)
+    };
+    Some(FreezePane {
+        x_split: number("xSplit"),
+        y_split: number("ySplit"),
+        top_left_cell: tag_attribute(&pane, "topLeftCell").unwrap_or_default(),
+    })
+}
+
 /// Read the frozen pane of the first worksheet, if any.
 pub fn xlsx_freeze_pane(input: &Path) -> std::io::Result<Option<FreezePane>> {
     let source = std::fs::File::open(input)?;
@@ -27870,6 +27923,35 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn freeze_pane_can_be_read_per_sheet() {
+        let dir = temp_path("freeze per sheet");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("freezesheet.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["a".into(), "b".into()],
+                rows: vec![vec!["1".into(), "2".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["a".into(), "b".into()],
+                rows: vec![vec!["3".into(), "4".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        let first = xlsx_freeze_pane_for(&path, Some("one"))
+            .unwrap()
+            .expect("one frozen");
+        assert_eq!(first.y_split, 1);
+        assert_eq!(first.top_left_cell, "A2");
+        let second = xlsx_freeze_pane_for(&path, Some("two")).unwrap();
+        assert!(second.is_none() || second.as_ref().map(|p| p.y_split) == Some(1));
+        assert!(xlsx_freeze_pane_for(&path, Some("three")).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
