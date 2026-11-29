@@ -675,6 +675,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_x_axis: Option<bool> = None;
     let mut show_sparkline_options = false;
     let mut clear_sparkline_options = false;
+    let mut clear_sparkline_colors = false;
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2495,6 +2496,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-sparklines" => list_sparklines = true,
             "--show-sparkline-options" => show_sparkline_options = true,
             "--clear-sparkline-options" => clear_sparkline_options = true,
+            "--clear-sparkline-colors" => clear_sparkline_colors = true,
             "--sparkline-x-axis" => match p.value("--sparkline-x-axis") {
                 Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
                     "on" | "true" => sparkline_x_axis = Some(true),
@@ -9163,6 +9165,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if clear_sparkline_colors && target != "xlsx" {
+            eprintln!("error: --clear-sparkline-colors needs an xlsx output");
+            return 2;
+        }
+        if clear_sparkline_colors && input.is_dir() {
+            eprintln!("error: --clear-sparkline-colors applies to single-file xlsx exports");
+            return 2;
+        }
         if clear_sparkline_options && target != "xlsx" {
             eprintln!("error: --clear-sparkline-options needs an xlsx output");
             return 2;
@@ -10757,6 +10767,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_sparkline_display_x_axis(&out, None, enabled)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if clear_sparkline_colors {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_sparkline_colors(&out, None) {
                         eprintln!("error: {error}");
                         return 1;
                     }

@@ -5884,6 +5884,33 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_clears_sparkline_colors() {
+    let dir = TempDir::new("sparkclearcolors");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--clear-sparkline-colors",
+            "--show-sparkline-options",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("seriesColor=-"), "{stdout}");
+    assert!(stdout.contains("negativeColor=-"), "{stdout}");
+}
+
+#[test]
 fn convert_clears_sparkline_options() {
     let dir = TempDir::new("sparkclearopts");
     let csv = dir.join("data.csv");

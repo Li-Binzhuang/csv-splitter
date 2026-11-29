@@ -1372,6 +1372,8 @@
   验收：单测 + round-trip + gate。
 - [ ] 项962 迷你图数据源重定位 CLI（新能力）：导出后改 source/target；
   验收：CLI + 单测 + gate。
+- [x] 项964 迷你图颜色清除 CLI（新能力）：`--clear-sparkline-colors`；
+  测试 `convert_clears_sparkline_colors`（series/negative 均回到 "-"）。
 - [x] 项963 迷你图颜色清除 API（新能力）：`xlsx_clear_sparkline_colors` 移除组内 8 个颜色元素；
   测试 `sparkline_colors_can_be_cleared`（默认两色清除、重复清除报错、重设后再清）。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
@@ -1779,6 +1781,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 969（项964 迷你图颜色清除 CLI，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `cee544ad…36a727ec`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 968（项963 迷你图颜色清除 API，feat 级新能力，验收完成；项960 审计关闭：目标已全支持）；
 定向 + workspace clippy + 全量 gate（agent 套件首跑抖动，重跑 10/10 后 gate 通过）/package 通过；
