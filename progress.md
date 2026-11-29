@@ -1438,8 +1438,14 @@
 - - [ ] 项1014 大纲级别回读 CLI（新能力）：列出 outline 行/列级别（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
 - [ ] 项1029 超链接删除 CLI（新能力）：按单元移除 link（flag 拼写随实现定）；
+- [ ] 项1032 行大纲级别 CLI（新能力）：导出后按 `行:level` 设置（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
-- [ ] 项1030 列大纲级别 CLI（新能力）：导出后按 `列:level` 设置（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [x] 项1031 条件格式多范围删除（按门槛 2 并入 1011 母项，不占名额）。
+  验收：CLI + 单测 + gate。
+- [x] 项1030 列大纲级别 CLI（新能力）：`--col-outline "2:2:hidden"` + `--show-outline` 回读；
+  测试 `convert_sets_column_outlines`（输出 col 2 level 2）。
+
   验收：CLI + 单测 + gate。
   验收：CLI + 单测 + gate。
   验收：CLI + 单测 + gate。
@@ -1906,6 +1912,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1015（item 1030 column outline CLI, feat, accepted; item 1031 folded）；
+targeted tests + workspace clippy + full gate/package ok（docs 扫描误读未实现 flag，改写后全绿）；
+package SHA 2713199e…b30e6d72；round-start push ok.
 
 Round 1014（item 1028 column outline write API, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 654a2239…281ba1b; round-start push ok.
