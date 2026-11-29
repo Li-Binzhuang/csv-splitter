@@ -1208,12 +1208,14 @@
   测试 `convert_toggles_chart_label_percent`。
 - [x] 项880 图表数据标签气泡大小 API（新能力）：`xlsx_set_chart_data_label_bubble_size` 写 showBubbleSize；
   测试 `chart_data_label_bubble_size_can_be_toggled`（开/关）。
-- [ ] 项881 图表数据标签气泡大小 CLI（新能力）：导出后开/关标签气泡大小；
-  验收：CLI + 单测 + gate。
+- [x] 项881 图表数据标签气泡大小 CLI（新能力）：`--chart-label-bubble "Chart 1=1:on"`；
+  测试 `convert_toggles_chart_label_bubble`。
 - [ ] 项882 图表数据标签数值 API（新能力）：写 dLbls showVal；
   验收：单测 + round-trip + gate。
 - [ ] 项883 图表数据标签数值 CLI（新能力）：导出后开/关标签数值；
   验收：CLI + 单测 + gate。
+- [ ] 项884 图表数据标签字体名 API（新能力）：写 dLbls txPr typeface；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1619,6 +1621,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 893（项881 图表数据标签气泡大小 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `fabb10ae…3ffdd03a`；
+本轮 push 失败（access rights/网络），积压本地，下轮再试。
 
 Round 892（项880 图表数据标签气泡大小 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `bcf52b23…f9089671b`；
