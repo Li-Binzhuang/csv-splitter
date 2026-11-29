@@ -8925,6 +8925,150 @@ pub fn xlsx_set_chart_title(path: &Path, name: &str, title: &str) -> std::io::Re
     Ok(())
 }
 
+/// Set tick label position on one chart axis (high, low, nextTo, none).
+pub fn xlsx_set_chart_tick_labels(
+    path: &Path,
+    name: &str,
+    axis: &str,
+    position: &str,
+) -> std::io::Result<()> {
+    let position = match position.trim().to_ascii_lowercase().as_str() {
+        "high" => "high",
+        "low" => "low",
+        "next-to" | "nextto" | "next_to" => "nextTo",
+        "none" => "none",
+        _ => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "tick label position must be high, low, next-to, or none",
+            ))
+        }
+    };
+    let tag = match axis.trim().to_ascii_lowercase().as_str() {
+        "x" | "category" | "cat" => "catAx",
+        "y" | "value" | "val" => "valAx",
+        _ => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "axis must be x/category or y/value",
+            ))
+        }
+    };
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(r"(?s)<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>").unwrap();
+    let mut index = 0usize;
+    let mut matched = None;
+    for capture in anchor_re.find_iter(&drawing) {
+        let block = capture.as_str();
+        if !block.contains("<c:chart") {
+            continue;
+        }
+        index += 1;
+        let found = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .unwrap_or_default();
+        if found.eq_ignore_ascii_case(name.trim()) {
+            matched = Some(index);
+            break;
+        }
+    }
+    let index = matched.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no chart named {name:?}"),
+        )
+    })?;
+    let part = format!("xl/charts/chart{index}.xml");
+    let mut chart = read_entry(&mut archive, &part).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("chart part {part} is missing"),
+        )
+    })?;
+    let axis_re = Regex::new(&format!("(?s)<c:{tag}\\b.*?</c:{tag}>")).unwrap();
+    let axis_block = axis_re
+        .find(&chart)
+        .map(|found| found.as_str().to_string())
+        .ok_or_else(|| invalid(&format!("chart has no c:{tag} block")))?;
+    let tick_re = Regex::new(r#"<c:tickLblPos\b[^>]*/>"#).unwrap();
+    let tag_xml = format!("<c:tickLblPos val=\"{position}\"/>");
+    let updated = match tick_re.find(&axis_block) {
+        Some(found) => format!(
+            "{}{}{}",
+            &axis_block[..found.start()],
+            tag_xml,
+            &axis_block[found.end()..]
+        ),
+        None => {
+            let anchor = if let Some(pos) = axis_block.find("<c:tickMark") {
+                pos
+            } else if let Some(pos) = axis_block.find("<c:numFmt") {
+                let tail = &axis_block[pos..];
+                tail.find("/>")
+                    .map(|offset| pos + offset + 2)
+                    .unwrap_or(pos)
+            } else if let Some(pos) = axis_block.find("<c:axPos") {
+                let tail = &axis_block[pos..];
+                tail.find("/>")
+                    .map(|offset| pos + offset + 2)
+                    .unwrap_or(pos)
+            } else {
+                axis_block.find("</c:").unwrap_or_default()
+            };
+            format!(
+                "{}{}{}",
+                &axis_block[..anchor],
+                tag_xml,
+                &axis_block[anchor..]
+            )
+        }
+    };
+    chart = chart.replacen(&axis_block, &updated, 1);
+    let temp = path.with_extension("ticklabels.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            chart.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Toggle major gridlines on one chart axis.
 pub fn xlsx_set_chart_gridlines(
     path: &Path,
@@ -17829,6 +17973,37 @@ mod tests {
         assert_eq!(formulas[0].formula, "SUM(A1:A2)");
         assert!(xlsx_set_cell_formula(&path, "A2", "=BAD").is_err());
         assert!(xlsx_set_cell_formula(&path, "Z99", "1+1").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn chart_tick_labels_can_be_positioned() {
+        let dir = temp_path("chart ticks");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("ticks.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()], vec!["2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let spec = ChartSpec {
+            title: "Trend".to_string(),
+            kind: "bar".to_string(),
+            categories: "one!$A$2:$A$3".to_string(),
+            series: vec!["one!$B$2:$B$3".to_string()],
+        };
+        xlsx_add_chart(&path, &spec).unwrap();
+        xlsx_set_chart_tick_labels(&path, "Chart 1", "y", "high").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
+        let val = chart.find("<c:valAx").unwrap();
+        assert!(
+            chart[val..].contains("<c:tickLblPos val=\"high\"/>"),
+            "{chart}"
+        );
+        assert!(xlsx_set_chart_tick_labels(&path, "Chart 1", "y", "middle").is_err());
+        assert!(xlsx_set_chart_tick_labels(&path, "Chart 1", "z", "low").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
