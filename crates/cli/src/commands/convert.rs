@@ -750,6 +750,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_sheet_visibility = false;
     let mut table_styles: Vec<(String, String)> = Vec::new();
     let mut remove_tables: Vec<String> = Vec::new();
+    let mut table_stripes: Vec<(String, bool, bool)> = Vec::new();
     let mut remove_pivots: Vec<String> = Vec::new();
     let mut list_page_breaks = false;
     let mut list_pivot_caches = false;
@@ -2694,6 +2695,30 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     eprintln!("error: --remove-pivot needs a pivot table name");
                     return 2;
                 }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--table-stripes" => match p.value("--table-stripes") {
+                Ok(v) => match v.rsplit_once(':') {
+                    Some((table, mode))
+                        if !table.trim().is_empty()
+                            && matches!(mode.trim(), "rows" | "cols" | "both" | "none") =>
+                    {
+                        let (row, col) = match mode.trim() {
+                            "rows" => (true, false),
+                            "cols" => (false, true),
+                            "both" => (true, true),
+                            _ => (false, false),
+                        };
+                        table_stripes.push((table.trim().to_string(), row, col))
+                    }
+                    _ => {
+                        eprintln!("error: --table-stripes needs TABLE:rows|cols|both|none");
+                        return 2;
+                    }
+                },
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -9705,6 +9730,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --remove-pivot applies to single-file xlsx exports");
             return 2;
         }
+        if !table_stripes.is_empty() && target != "xlsx" {
+            eprintln!("error: --table-stripes needs an xlsx output");
+            return 2;
+        }
+        if !table_stripes.is_empty() && input.is_dir() {
+            eprintln!("error: --table-stripes applies to single-file xlsx exports");
+            return 2;
+        }
         if !remove_tables.is_empty() && target != "xlsx" {
             eprintln!("error: --remove-table needs an xlsx output");
             return 2;
@@ -11718,6 +11751,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                             eprintln!("error: {error}");
                             return 1;
                         }
+                    }
+                }
+
+                for (table, row, col) in table_stripes.clone() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_table_stripes(&out, &table, row, col)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
                     }
                 }
 

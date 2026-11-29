@@ -23303,6 +23303,106 @@ pub struct TableInfo {
     pub col_stripes: bool,
 }
 
+/// Enable or disable row/column striping for one table style.
+pub fn xlsx_set_table_stripes(
+    path: &Path,
+    table: &str,
+    row_stripes: bool,
+    col_stripes: bool,
+) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let table_re = Regex::new(r#"<table\b([^>]*)>"#).unwrap();
+    let style_re = Regex::new(r#"<tableStyleInfo\b([^>]*)/?>"#).unwrap();
+    let mut patched_parts: Vec<(String, String)> = Vec::new();
+    for sheet in &sheets {
+        let Some(rel) = relationship_target(&rels, &sheet.rid) else {
+            continue;
+        };
+        let normalized = if let Some(stripped) = rel.strip_prefix('/') {
+            stripped.to_string()
+        } else if rel.starts_with("xl/") {
+            rel
+        } else {
+            format!("xl/{}", rel.trim_start_matches("./"))
+        };
+        let directory = normalized
+            .rsplit_once('/')
+            .map(|(dir, _)| dir.to_string())
+            .unwrap_or_default();
+        let file_name = normalized.rsplit('/').next().unwrap_or(&normalized);
+        let sheet_rels = read_entry(&mut archive, &format!("{directory}/_rels/{file_name}.rels"))
+            .unwrap_or_default();
+        for target in relationships_of_type(&sheet_rels, "/table") {
+            let table_path = resolve_part(&directory, &target);
+            let Ok(xml) = read_entry(&mut archive, &table_path) else {
+                continue;
+            };
+            let name = table_re
+                .captures(&xml)
+                .and_then(|hit| hit.get(1))
+                .and_then(|attrs| tag_attribute(&format!("<table{}>", attrs.as_str()), "name"));
+            if name.as_deref() != Some(table) {
+                continue;
+            }
+            let Some(hit) = style_re.find(&xml) else {
+                return Err(invalid("table has no tableStyleInfo to update"));
+            };
+            let tag = hit.as_str().to_string();
+            let mut updated = tag.clone();
+            for (attribute, on) in [
+                ("showRowStripes", row_stripes),
+                ("showColumnStripes", col_stripes),
+            ] {
+                updated = replace_attribute(&updated, attribute, if on { "1" } else { "0" });
+            }
+            patched_parts.push((table_path.clone(), xml.replace(&tag, &updated)));
+        }
+    }
+    if patched_parts.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("workbook has no table named {table:?}"),
+        ));
+    }
+    let temp = path.with_extension("tablestripes.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = match patched_parts.iter().find(|(part, _)| part == &entry_name) {
+            Some((_, xml)) => xml.as_bytes().to_vec(),
+            None => buffer,
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove one table definition and its worksheet references.
 pub fn xlsx_remove_table(path: &Path, table: &str) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -23568,7 +23668,7 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
         .unwrap_or_default();
     let mut tables = Vec::new();
     let style_re = Regex::new(r#"<tableStyleInfo[^>]*name="([^"]*)""#).unwrap();
-    let style_info_re = Regex::new(r#"<tableStyleInfo\b([^>]*)/?>"#).unwrap();
+    let style_info_re = Regex::new(r#"<tableStyleInfo\b([^>/]*)/?>"#).unwrap();
     for table_target in relationships_of_type(&sheet_rels, "/table") {
         let table_path = resolve_part(&directory, &table_target);
         let xml = match read_entry(&mut archive, &table_path) {
@@ -23606,13 +23706,14 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
             .and_then(|hit| hit.get(1))
             .map(|value| value.as_str().to_string())
             .unwrap_or_default();
-        let stripes_on = |name: &str| {
+        // Excel writes `showColumnStripes`; older files may carry `showColStripes`.
+        let flag_on = |names: &[&str]| {
             style_info
                 .split_whitespace()
-                .any(|attr| attr == format!("{name}=\"1\""))
+                .any(|attr| names.iter().any(|name| attr == format!("{name}=\"1\"")))
         };
-        let row_stripes = stripes_on("showRowStripes");
-        let col_stripes = stripes_on("showColStripes");
+        let row_stripes = flag_on(&["showRowStripes"]);
+        let col_stripes = flag_on(&["showColumnStripes", "showColStripes"]);
         tables.push(TableInfo {
             sheet: selected.name.clone(),
             name,
@@ -29369,6 +29470,26 @@ mod tests {
         let states = xlsx_sheet_visibility(&path).unwrap();
         let two = states.iter().find(|entry| entry.name == "two").unwrap();
         assert_eq!(two.state, "visible", "{states:?}");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn table_stripes_can_be_changed() {
+        let dir = temp_path("set stripes");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("setstripes.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_table(&path, "Records", "A1:B2", &["a".into(), "b".into()]).unwrap();
+        xlsx_set_table_stripes(&path, "Records", false, true).unwrap();
+        let tables = xlsx_tables(&path, None).unwrap();
+        assert!(!tables[0].row_stripes, "{tables:?}");
+        assert!(tables[0].col_stripes, "{tables:?}");
+        assert!(xlsx_set_table_stripes(&path, "Missing", true, true).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

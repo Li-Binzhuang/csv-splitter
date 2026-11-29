@@ -6605,6 +6605,49 @@ fn convert_lists_images() {
 }
 
 #[test]
+fn convert_sets_table_stripes() {
+    let dir = TempDir::new("settstripes");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--table",
+            "Records",
+            "--table-range",
+            "A1:B2",
+            "--table-stripes",
+            "Records:cols",
+            "--list-tables",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("cols"), "{stdout}");
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--table-stripes",
+            "Records:nope",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(2));
+}
+
+#[test]
 fn convert_lists_table_stripes() {
     let dir = TempDir::new("tablestripes");
     let csv = dir.join("data.csv");

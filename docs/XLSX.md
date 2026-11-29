@@ -264,6 +264,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --clear-comments \
   --set-comment-author "Ann" \
   --remove-table Records \
+  --table-stripes "Records:cols" \
   --remove-pivot P1 \
   --set-sheet-visibility "data:veryHidden" \
   --col-outline "2:2:hidden" \
@@ -405,6 +406,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--col-outline` 按 `INDEX:LEVEL[:hidden]` 设置列大纲；`--show-outline` 打印行列大纲；
 - `--set-sheet-visibility` 按 `SHEET:visible|hidden|veryHidden` 设置表状态（可重复）；
 - `--remove-pivot` 删除同名透视表及其缓存（可重复）；
+- `--table-stripes` 按 `TABLE:rows|cols|both|none` 写条纹；
 - `--remove-table` 删除同名表格（连同表格部件与表关系，可重复）；
 - `--set-comment-author` 改写现有批注作者（`--comment-author` 仍用于写入新批注）；
 - `--clear-comments` 清空全部批注（无批注时报错退出 1）；
