@@ -219,6 +219,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-label-fill "Chart 1=1:AABBCC" \
   --chart-label-width "Chart 1=1:2.25" \
   --chart-label-dash "Chart 1=1:dash" \
+  --chart-label-alpha "Chart 1=1:40" \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -319,6 +320,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--chart-label-alpha` 在单文件 xlsx 导出后设标签边框透明度（1–100%）；
 - `--chart-label-dash` 在单文件 xlsx 导出后设标签边框线型（solid/dash/dot/dashdot/longdash/longdashdot/sysdash/sysdot）；
 - `--chart-label-width` 在单文件 xlsx 导出后设标签边框线宽（磅，0.25–6）；
 - `--chart-label-fill` 在单文件 xlsx 导出后设标签填充色；
