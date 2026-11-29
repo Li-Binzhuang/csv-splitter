@@ -1439,10 +1439,12 @@
 - [x] 项1034 批注批量清除 API（审计关闭：`xlsx_set_comments` 传入空列表即可清空，无缺口）。
 - [ ] 项1029 超链接删除 CLI（新能力）：按单元移除 link（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
-- [ ] 项1036 数据验证清除 CLI（新能力）：导出后清空 DV（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1036 数据验证清除 CLI（新能力）：`--clear-data-validations` 导出后清空 DV；
+  测试 `convert_clears_data_validations`（带 DV 导出后清单为空）。
   验收：CLI + 单测 + gate。
 - [ ] 项1033 大纲清除 CLI（新能力）：导出后清掉行/列大纲级别（flag 拼写随实现定）；
+- [ ] 项1037 条件格式清除整表 API（新能力；审计依据：DV 区已补 2 项后转条件格式区，仅按 range 清除）：`xlsx_clear_all_conditional_formats`；
+  验收：单测 + round-trip + gate。
 - [x] 项1035 数据验证整表清除 API（新能力）：`xlsx_clear_data_validations` 移除整个 dataValidations 块；
   测试 `data_validations_can_be_cleared`（清空后回读为空、再次清除报错）。
   验收：单测 + round-trip + gate。
@@ -1923,6 +1925,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1018（item 1036 clear DV CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA see dist; round-start push ok.
 
 Round 1017（item 1035 clear data validations API, feat, accepted; item 1034 audited-closed）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 0a101ce7…5f5a4f02；round-start push ok。

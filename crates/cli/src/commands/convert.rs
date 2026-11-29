@@ -694,6 +694,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut table_styles: Vec<(String, String)> = Vec::new();
     let mut list_page_breaks = false;
     let mut list_pivot_caches = false;
+    let mut clear_data_validations = false;
     let mut sheet_states: Vec<(String, String)> = Vec::new();
     let mut col_outlines: Vec<(String, u32, bool)> = Vec::new();
     let mut row_outlines: Vec<(String, u32, bool)> = Vec::new();
@@ -2540,6 +2541,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-sheet-visibility" => list_sheet_visibility = true,
             "--list-page-breaks" => list_page_breaks = true,
             "--list-pivot-caches" => list_pivot_caches = true,
+            "--clear-data-validations" => clear_data_validations = true,
             "--row-outline" => match p.value("--row-outline") {
                 Ok(v) => {
                     let parts: Vec<&str> = v.split(':').collect();
@@ -9515,6 +9517,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --set-sheet-visibility applies to single-file xlsx exports");
             return 2;
         }
+        if clear_data_validations && target != "xlsx" {
+            eprintln!("error: --clear-data-validations needs an xlsx output");
+            return 2;
+        }
+        if clear_data_validations && input.is_dir() {
+            eprintln!("error: --clear-data-validations applies to single-file xlsx exports");
+            return 2;
+        }
         if list_pivot_caches && target != "xlsx" {
             eprintln!("error: --list-pivot-caches needs an xlsx output");
             return 2;
@@ -11572,6 +11582,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                 }
 
+                if clear_data_validations {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_data_validations(&out) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
                 if list_data_validations {
                     match csvx_core::xlsx::xlsx_data_validations(&out, None) {
                         Ok(rules) => {

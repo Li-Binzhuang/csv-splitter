@@ -5884,6 +5884,32 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_clears_data_validations() {
+    let dir = TempDir::new("cleardv");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,x\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--data-validation-range",
+            "b:B2:B3",
+            "--clear-data-validations",
+            "--list-data-validations",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("B2:B3"), "{stdout}");
+}
+
+#[test]
 fn convert_sets_row_outlines() {
     let dir = TempDir::new("rowoutline");
     let csv = dir.join("data.csv");
