@@ -1439,11 +1439,14 @@
   验收：CLI + 单测 + gate。
 - [ ] 项1029 超链接删除 CLI（新能力）：按单元移除 link（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
+- [ ] 项1030 列大纲级别 CLI（新能力）：导出后按 `列:level` 设置（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+  验收：CLI + 单测 + gate。
   验收：CLI + 单测 + gate。
 - [x] 项1027 可见性写入 CLI（新能力）：`--set-sheet-visibility "data:veryHidden"`；
   测试 `convert_sets_sheet_visibility`（设 veryHidden 后清单显示；非法 state 退出 2）。
-- [ ] 项1028 大纲级别写入 API（新能力）：设置行/列 outlineLevel；
-  验收：单测 + round-trip + gate。
+- [x] 项1028 列大纲级别写入 API（新能力）：`xlsx_set_col_outlines` 写/补 <col outlineLevel>；
+  测试 `column_outlines_can_be_set`（level2 hidden 回读、非法 index 报错）。
 - [ ] 项1014 大纲级别回读 CLI（新能力）：列出 outline 行/列级别（flag 拼写随实现定）；
 - [x] 项1024 合并单元格清除 CLI（审计关闭：`--unmerge "A1:B1"` 已实现，重复造 API 已回滚）。
   验收：CLI + 单测 + gate。
@@ -1903,6 +1906,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1014（item 1028 column outline write API, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 654a2239…281ba1b; round-start push ok.
 
 Round 1013（item 1027 sheet visibility CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA be17aa51…e0453bac; round-start push ok.

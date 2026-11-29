@@ -23911,6 +23911,115 @@ pub struct OutlineInfo {
     pub cols: Vec<OutlineGroup>,
 }
 
+/// Apply outline levels to columns (1-based) of the first worksheet.
+pub fn xlsx_set_col_outlines(path: &Path, groups: &[OutlineGroup]) -> std::io::Result<()> {
+    for group in groups {
+        if group.index.parse::<u32>().is_err() || !(1..=7).contains(&group.level) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "outline column index must be numeric and level must be 1-7",
+            ));
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let col_re = Regex::new(r"<col\b[^>]*/>").unwrap();
+    let mut patched = sheet_xml.clone();
+    let mut remaining: Vec<&OutlineGroup> = groups.iter().collect();
+    for hit in col_re.find_iter(&sheet_xml) {
+        let tag = hit.as_str();
+        let min = tag_attribute(tag, "min")
+            .and_then(|value| value.parse::<u32>().ok())
+            .unwrap_or(0);
+        let max = tag_attribute(tag, "max")
+            .and_then(|value| value.parse::<u32>().ok())
+            .unwrap_or(0);
+        let Some(group) = remaining.iter().copied().find(|group| {
+            group
+                .index
+                .parse::<u32>()
+                .map(|index| index >= min && index <= max)
+                .unwrap_or(false)
+        }) else {
+            continue;
+        };
+        let mut replacement = tag.to_string();
+        for attribute in ["outlineLevel", "hidden", "collapsed"] {
+            let pattern = format!(r#"\s+{attribute}="[^"]*""#);
+            let re = Regex::new(&pattern).unwrap();
+            replacement = re.replace_all(&replacement, "").to_string();
+        }
+        replacement = replacement.replacen(
+            "/>",
+            &format!(
+                " outlineLevel=\"{}\"{}{}/>",
+                group.level,
+                if group.hidden { " hidden=\"1\"" } else { "" },
+                if group.collapsed {
+                    " collapsed=\"1\""
+                } else {
+                    ""
+                }
+            ),
+            1,
+        );
+        patched = patched.replace(tag, &replacement);
+        remaining.retain(|entry| entry.index != group.index);
+    }
+    for group in remaining {
+        let min: u32 = group.index.parse().unwrap_or(1);
+        let tag = format!(
+            "<col min=\"{min}\" max=\"{min}\" outlineLevel=\"{}\"{}{}/>",
+            group.level,
+            if group.hidden { " hidden=\"1\"" } else { "" },
+            if group.collapsed {
+                " collapsed=\"1\""
+            } else {
+                ""
+            }
+        );
+        if patched.contains("</cols>") {
+            patched = patched.replacen("</cols>", &format!("{tag}</cols>"), 1);
+        } else if patched.contains("<cols>") {
+            patched = patched.replacen("<cols>", &format!("<cols>{tag}"), 1);
+        } else {
+            patched = patched.replacen("<sheetData", &format!("<cols>{tag}</cols><sheetData"), 1);
+        }
+    }
+    let temp = path.with_extension("coloutline.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == "xl/worksheets/sheet1.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read row/column outline levels for one worksheet.
 pub fn xlsx_outline(input: &Path, sheet: Option<&str>) -> std::io::Result<OutlineInfo> {
     let file = std::fs::File::open(input)?;
@@ -28351,6 +28460,48 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn column_outlines_can_be_set() {
+        let dir = temp_path("col outline");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("coloutline.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_set_col_outlines(
+            &path,
+            &[OutlineGroup {
+                index: "x".into(),
+                level: 2,
+                hidden: false,
+                collapsed: false
+            }]
+        )
+        .is_err());
+        xlsx_set_col_outlines(
+            &path,
+            &[OutlineGroup {
+                index: "2".into(),
+                level: 2,
+                hidden: true,
+                collapsed: false,
+            }],
+        )
+        .unwrap();
+        let outline = xlsx_outline(&path, None).unwrap();
+        assert!(
+            outline
+                .cols
+                .iter()
+                .any(|group| group.index == "2" && group.level == 2 && group.hidden),
+            "{outline:?}"
+        );
         std::fs::remove_dir_all(dir).ok();
     }
 
