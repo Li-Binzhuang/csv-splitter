@@ -675,6 +675,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_label_formats: Vec<(String, u32, String)> = Vec::new();
     let mut chart_legend_sizes: Vec<(String, f64)> = Vec::new();
     let mut chart_legend_fonts: Vec<(String, String)> = Vec::new();
+    let mut chart_title_sizes: Vec<(String, f64)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1155,6 +1156,28 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-title-size" => match p.value("--chart-title-size") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, points))
+                        if !name.trim().is_empty() && points.trim().parse::<f64>().is_ok() =>
+                    {
+                        chart_title_sizes.push((
+                            name.trim().to_string(),
+                            points.trim().parse::<f64>().unwrap_or(0.0),
+                        ))
+                    }
+                    _ => {
+                        eprintln!(
+                            "error: --chart-title-size needs NAME=POINTS like \"Chart 1=14\""
+                        );
                         return 2;
                     }
                 },
@@ -7497,6 +7520,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_title_sizes.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-title-size needs an xlsx output");
+            return 2;
+        }
+        if !chart_title_sizes.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-title-size applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_legend_fonts.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-legend-font needs an xlsx output");
             return 2;
@@ -9288,6 +9320,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if !row_breaks.is_empty() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, points) in chart_title_sizes.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_title_size(&out, name, *points)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }
