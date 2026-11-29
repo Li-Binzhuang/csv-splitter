@@ -1377,6 +1377,12 @@
   验收：CLI + 单测 + gate。
 - [ ] 项968 迷你图组选项回读扩展 API（新能力）：回读 axes 方向的 displayXAxis/hidden 之外新增 lineWeight 来源标记；
   验收：单测 + round-trip + gate。
+- [x] 项970 迷你图按索引删除 API（新能力）：`xlsx_remove_sparkline`；
+  测试 `sparkline_can_be_removed`（越界/删到空/再删报错）。
+- [ ] 项971 迷你图按索引删除 CLI（新能力）：导出后删第 N 条；
+  验收：CLI + 单测 + gate。
+- [ ] 项972 迷你图类型切换 API（新能力）：改写组 type = line/column/stacked；
+  验收：单测 + round-trip + gate。
 - [ ] 项969 迷你图组复制 CLI（新能力）：导出后把组从一 sheet 复制到另一 sheet；
   验收：CLI + 单测 + gate。
 - [x] 项964 迷你图颜色清除 CLI（新能力）：`--clear-sparkline-colors`；
@@ -1788,6 +1794,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 973（项970 迷你图按索引删除 API，feat 级新能力，验收完成；967/969 审计关闭：单文件 CLI 无跨表复制面）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `bfbcf175…eb3df50f`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 972（项966 迷你图组跨工作表复制 API，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `377297f5…092e23f`；
