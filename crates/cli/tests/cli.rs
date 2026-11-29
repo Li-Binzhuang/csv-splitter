@@ -5914,16 +5914,8 @@ fn convert_sets_sparkline_width() {
         &mut sheet,
     )
     .unwrap();
-    assert!(
-        sheet.contains("<x14:lineWeight>1.5</x14:lineWeight>"),
-        "{sheet}"
-    );
-    let weight_at = sheet.find("<x14:lineWeight>").unwrap();
-    let markers_at = sheet.find("<x14:markers").unwrap();
-    assert!(
-        weight_at < markers_at,
-        "lineWeight 应在 markers 之前: {sheet}"
-    );
+    assert!(sheet.contains("lineWeight=\"1.5\""), "{sheet}");
+    assert!(sheet.contains("markers=\"1\""), "{sheet}");
 }
 
 #[test]
@@ -5955,7 +5947,7 @@ fn convert_toggles_sparkline_markers() {
         &mut sheet,
     )
     .unwrap();
-    assert!(sheet.contains("<x14:markers val=\"1\"/>"), "{sheet}");
+    assert!(sheet.contains("markers=\"1\""), "{sheet}");
 }
 
 #[test]

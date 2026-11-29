@@ -1323,11 +1323,15 @@
   测试 `convert_toggles_sparkline_markers`；坑：标记须在 lineWeight 之后插（CLI 层顺序待 938 统一）。
 - [x] 项938 迷你图折线宽度 CLI（新能力）：`--sparkline-width "1.5"`（排在 markers 之前）；
   测试 `convert_sets_sparkline_width`（含 lineWeight 位于 markers 之前的断言）。
-- [ ] 项939 迷你图高分/低分标记 API（新能力）：x14:high/low 开关；
-  验收：单测 + round-trip + gate。
-- [ ] 项940 迷你图高分/低分标记 CLI（新能力）：导出后开/关 high/low；
+- [x] 项939 迷你图高/低/首/末/负值标记 API（新能力）：`xlsx_set_sparkline_highlight`；
+  同轮纠正：markers/lineWeight 由子元素改为组属性（符合 CT_SparklineGroup），旧单测/CLI 断言同步改；
+  测试 `sparkline_highlight_can_be_toggled`（无迷你图报错、high/low/negative 并存、first=0、非法 target）。
+- [ ] 项940 迷你图标记 CLI（新能力）：把 939 的 high/low/first/last/negative 五种 target 接到 CLI（flag 拼写随实现落定）；
   验收：CLI + 单测 + gate。
-- [ ] 项941 迷你图负值标记 API（新能力）：x14:negative 开关；
+- [x] 项941 迷你图负值标记 API（审计后关闭：已被 939 覆盖，negative 即 939 的 target 之一；按门槛 2 作为变体并入母项）。
+- [ ] 项942 迷你图日期轴 API（新能力）：x14:dateAxis 开关；
+  验收：单测 + round-trip + gate。
+- [ ] 项943 迷你图空单元格策略 API（新能力）：displayEmptyCellsAs = gap/zero/span；
   验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1734,6 +1738,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 948（项939 迷你图高/低标记 API + 组属性化修正，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过（docs 扫描先误读未实现 flag，改写后 25 项全绿）；
+发布包 SHA `c968a1c5…cf97d61d`；轮首 push 成功；本轮 feat 提交待推送。
 
 Round 947（项938 迷你图折线宽度 CLI，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `d1395f58…28b518a1`；

@@ -11143,27 +11143,106 @@ pub fn xlsx_set_sparkline_line_weight(
         format!("xl/{}", rel.trim_start_matches("./"))
     };
     let sheet_xml = read_entry(&mut archive, &part)?;
-    let weight_re = Regex::new(r#"(?s)<x14:lineWeight>.*?</x14:lineWeight>"#).unwrap();
-    let weight_tag = format!("<x14:lineWeight>{value}</x14:lineWeight>");
-    let patched = if weight_re.is_match(&sheet_xml) {
-        weight_re
-            .replace_all(&sheet_xml, weight_tag.as_str())
-            .to_string()
+    let patched = sparkline_group_attribute(&sheet_xml, "lineWeight", &value)?;
+    let temp = path.with_extension("sparkweight.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
+fn sparkline_group_attribute(sheet_xml: &str, name: &str, value: &str) -> std::io::Result<String> {
+    let group_re = Regex::new(r"<x14:sparklineGroup\b[^>]*>").unwrap();
+    let tag = group_re
+        .find(sheet_xml)
+        .map(|found| found.as_str().to_string())
+        .ok_or_else(|| invalid("worksheet has no sparkline group; add a sparkline first"))?;
+    let patched = if tag_attribute(&tag, name).is_some() {
+        replace_attribute(&tag, name, value)
     } else {
-        match sheet_xml.find("<x14:sparklines>") {
-            Some(pos) => {
-                let mut text = sheet_xml.clone();
-                text.insert_str(pos, &weight_tag);
-                text
-            }
-            None => {
-                return Err(invalid(
-                    "worksheet has no sparkline group; add a sparkline first",
-                ))
-            }
+        tag.replacen(
+            "<x14:sparklineGroup",
+            &format!("<x14:sparklineGroup {name}=\"{value}\""),
+            1,
+        )
+    };
+    Ok(sheet_xml.replacen(&tag, &patched, 1))
+}
+
+/// Toggle a highlight (first/last/high/low/negative) on one worksheet's sparkline groups.
+pub fn xlsx_set_sparkline_highlight(
+    path: &Path,
+    sheet: Option<&str>,
+    target: &str,
+    enabled: bool,
+) -> std::io::Result<()> {
+    let name = match target.trim().to_ascii_lowercase().as_str() {
+        "first" => "first",
+        "last" => "last",
+        "high" => "high",
+        "low" => "low",
+        "negative" => "negative",
+        _ => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "sparkline highlight must be first/last/high/low/negative",
+            ))
         }
     };
-    let temp = path.with_extension("sparkweight.tmp");
+    let value = u8::from(enabled).to_string();
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let rel = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let part = if let Some(stripped) = rel.strip_prefix('/') {
+        stripped.to_string()
+    } else if rel.starts_with("xl/") {
+        rel
+    } else {
+        format!("xl/{}", rel.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &part)?;
+    let patched = sparkline_group_attribute(&sheet_xml, name, &value)?;
+    let temp = path.with_extension("sparkhighlight.tmp");
     let target_file = std::fs::File::create(&temp)?;
     let mut writer = zip::ZipWriter::new(target_file);
     let options = zip::write::SimpleFileOptions::default()
@@ -11228,26 +11307,7 @@ pub fn xlsx_set_sparkline_markers(
         format!("xl/{}", rel.trim_start_matches("./"))
     };
     let sheet_xml = read_entry(&mut archive, &part)?;
-    let markers_re = Regex::new(r#"<x14:markers\b[^>]*/>"#).unwrap();
-    let marker_tag = format!("<x14:markers val=\"{value}\"/>");
-    let patched = if markers_re.is_match(&sheet_xml) {
-        markers_re
-            .replace_all(&sheet_xml, marker_tag.as_str())
-            .to_string()
-    } else {
-        match sheet_xml.find("<x14:sparklines>") {
-            Some(pos) => {
-                let mut text = sheet_xml.clone();
-                text.insert_str(pos, &marker_tag);
-                text
-            }
-            None => {
-                return Err(invalid(
-                    "worksheet has no sparkline group; add a sparkline first",
-                ))
-            }
-        }
-    };
+    let patched = sparkline_group_attribute(&sheet_xml, "markers", &value.to_string())?;
     let temp = path.with_extension("sparkmarkers.tmp");
     let target_file = std::fs::File::create(&temp)?;
     let mut writer = zip::ZipWriter::new(target_file);
@@ -26852,6 +26912,35 @@ mod tests {
     }
 
     #[test]
+    fn sparkline_highlight_can_be_toggled() {
+        let dir = temp_path("sparkline highlight");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sparkhighlight.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into(), "c".into()],
+            rows: vec![vec!["1".into(), "2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_set_sparkline_highlight(&path, Some("one"), "high", true).is_err());
+        xlsx_add_sparkline(&path, Some("one"), "one!B2:D2", "E2", "line").unwrap();
+        xlsx_set_sparkline_highlight(&path, Some("one"), "high", true).unwrap();
+        xlsx_set_sparkline_highlight(&path, Some("one"), "low", true).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(sheet.contains("high=\"1\""), "{sheet}");
+        assert!(sheet.contains("low=\"1\""), "{sheet}");
+        xlsx_set_sparkline_highlight(&path, Some("one"), "negative", true).unwrap();
+        xlsx_set_sparkline_highlight(&path, Some("one"), "first", false).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(sheet.contains("negative=\"1\""), "{sheet}");
+        assert!(sheet.contains("first=\"0\""), "{sheet}");
+        assert!(xlsx_set_sparkline_highlight(&path, Some("one"), "max", true).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
     fn sparkline_line_weight_can_be_set() {
         let dir = temp_path("sparkline weight");
         std::fs::create_dir_all(&dir).unwrap();
@@ -26867,18 +26956,12 @@ mod tests {
         xlsx_set_sparkline_line_weight(&path, Some("one"), 1.5).unwrap();
         let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
         let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
-        assert!(
-            sheet.contains("<x14:lineWeight>1.5</x14:lineWeight>"),
-            "{sheet}"
-        );
+        assert!(sheet.contains("lineWeight=\"1.5\""), "{sheet}");
         xlsx_set_sparkline_line_weight(&path, Some("one"), 2.25).unwrap();
         let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
         let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
-        assert!(
-            sheet.contains("<x14:lineWeight>2.25</x14:lineWeight>"),
-            "{sheet}"
-        );
-        assert!(!sheet.contains("1.5</x14:lineWeight>"), "{sheet}");
+        assert!(sheet.contains("lineWeight=\"2.25\""), "{sheet}");
+        assert!(!sheet.contains("lineWeight=\"1.5\""), "{sheet}");
         assert!(xlsx_set_sparkline_line_weight(&path, Some("one"), 0.1).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
@@ -26899,12 +26982,12 @@ mod tests {
         xlsx_set_sparkline_markers(&path, Some("one"), true).unwrap();
         let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
         let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
-        assert!(sheet.contains("<x14:markers val=\"1\"/>"), "{sheet}");
+        assert!(sheet.contains("markers=\"1\""), "{sheet}");
         xlsx_set_sparkline_markers(&path, Some("one"), false).unwrap();
         let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
         let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
-        assert!(sheet.contains("<x14:markers val=\"0\"/>"), "{sheet}");
-        assert!(!sheet.contains("val=\"1\"/></x14:sparklineGroup") || true);
+        assert!(sheet.contains("markers=\"0\""), "{sheet}");
+        assert!(!sheet.contains("markers=\"1\""), "{sheet}");
         std::fs::remove_dir_all(dir).ok();
     }
 
