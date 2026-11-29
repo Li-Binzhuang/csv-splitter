@@ -5884,6 +5884,39 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_sparkline_axis_range() {
+    let dir = TempDir::new("sparkaxis");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--sparkline-axis-range",
+            "0:10",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(sheet.contains("manualMin=\"0\""), "{sheet}");
+    assert!(sheet.contains("manualMax=\"10\""), "{sheet}");
+}
+
+#[test]
 fn convert_sets_sparkline_empty_cells() {
     let dir = TempDir::new("sparkempty");
     let csv = dir.join("data.csv");
