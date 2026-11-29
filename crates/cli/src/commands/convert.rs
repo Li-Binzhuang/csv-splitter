@@ -671,6 +671,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_empty_cells: Option<String> = None;
     let mut sparkline_axis_range: Option<(Option<f64>, Option<f64>)> = None;
     let mut sparkline_hidden: Option<bool> = None;
+    let mut sparkline_axis_types: Option<(Option<String>, Option<String>)> = None;
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2489,6 +2490,44 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-breaks" => clear_breaks = true,
             "--clear-sparklines" => clear_sparklines = true,
             "--list-sparklines" => list_sparklines = true,
+            "--sparkline-axis-types" => {
+                match p.value("--sparkline-axis-types") {
+                    Ok(v) => {
+                        let mut min: Option<String> = None;
+                        let mut max: Option<String> = None;
+                        let mut ok = true;
+                        for part in v.split(',') {
+                            let Some((name, kind)) = part.split_once('=') else {
+                                ok = false;
+                                break;
+                            };
+                            let kind = kind.trim().to_ascii_lowercase();
+                            if kind != "group" && kind != "individual" {
+                                ok = false;
+                                break;
+                            }
+                            match name.trim().to_ascii_lowercase().as_str() {
+                                "min" => min = Some(kind),
+                                "max" => max = Some(kind),
+                                _ => {
+                                    ok = false;
+                                    break;
+                                }
+                            }
+                        }
+                        if ok && (min.is_some() || max.is_some()) {
+                            sparkline_axis_types = Some((min, max));
+                        } else {
+                            eprintln!("error: --sparkline-axis-types needs min=/max= with GROUP/INDIVIDUAL");
+                            return 2;
+                        }
+                    }
+                    Err(e) => {
+                        eprintln!("error: {e}");
+                        return 2;
+                    }
+                }
+            }
             "--sparkline-hidden" => match p.value("--sparkline-hidden") {
                 Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
                     "on" | "true" => sparkline_hidden = Some(true),
@@ -9105,6 +9144,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if sparkline_axis_types.is_some() && target != "xlsx" {
+            eprintln!("error: --sparkline-axis-types needs an xlsx output");
+            return 2;
+        }
+        if sparkline_axis_types.is_some() && input.is_dir() {
+            eprintln!("error: --sparkline-axis-types applies to single-file xlsx exports");
+            return 2;
+        }
         if sparkline_hidden.is_some() && target != "xlsx" {
             eprintln!("error: --sparkline-hidden needs an xlsx output");
             return 2;
@@ -10646,6 +10693,18 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_sparkline_display_hidden(&out, None, enabled)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if let Some((min, max)) = sparkline_axis_types.clone() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_sparkline_axis_types(
+                        &out,
+                        None,
+                        min.as_deref(),
+                        max.as_deref(),
+                    ) {
                         eprintln!("error: {error}");
                         return 1;
                     }

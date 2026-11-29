@@ -1348,11 +1348,13 @@
   测试 `convert_shows_hidden_cells_in_sparklines`；坑：测试块插到函数体内不生效，须以平级 #[test] 为锚插入。
 - [x] 项950 迷你图纵轴类型 API（新能力）：`xlsx_set_sparkline_axis_types` 写 minAxisType/maxAxisType；
   测试 `sparkline_axis_types_can_be_set`（group/individual 组合、仅改一侧、非法值/双 None）。
-- [ ] 项951 迷你图纵轴类型 CLI（新能力）：导出后设 minAxisType/maxAxisType；
-  验收：CLI + 单测 + gate。
+- [x] 项951 迷你图纵轴类型 CLI（新能力）：`--sparkline-axis-types "min=group,max=individual"`；
+  测试 `convert_sets_sparkline_axis_types`；坑：marker 插桩把 #[test] 粘到上一函数头，需去重。
 - [ ] 项952 迷你图横轴显示 API（新能力）：组属性 displayXAxis；
   验收：单测 + round-trip + gate。
 - [ ] 项953 迷你图横轴显示 CLI（新能力）：导出后开/关 displayXAxis；
+  验收：CLI + 单测 + gate。
+- [ ] 项954 迷你图负值颜色 CLI（新能力）：`--sparkline-color negative=…` 的负值专用色；
   验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1759,6 +1761,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 959（项951 迷你图纵轴类型 CLI，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `2f286690…c00bd865`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 958（项950 迷你图纵轴类型 API，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `722de8fa…385d4f`；

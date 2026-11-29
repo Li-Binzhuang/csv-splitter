@@ -5884,6 +5884,39 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_sparkline_axis_types() {
+    let dir = TempDir::new("sparkaxistypes");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--sparkline-axis-types",
+            "min=group,max=individual",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(sheet.contains("minAxisType=\"group\""), "{sheet}");
+    assert!(sheet.contains("maxAxisType=\"individual\""), "{sheet}");
+}
+
+#[test]
 fn convert_shows_hidden_cells_in_sparklines() {
     let dir = TempDir::new("sparkhidden");
     let csv = dir.join("data.csv");
