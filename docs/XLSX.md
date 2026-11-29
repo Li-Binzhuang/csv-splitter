@@ -205,6 +205,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-title-size "Chart 1=14" \
   --chart-title-font "Chart 1=Calibri" \
   --chart-label-separator "Chart 1=1:; " \
+  --chart-title-border "Chart 1=FF8800" \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -305,6 +306,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--chart-title-border` 在单文件 xlsx 导出后设标题边框色；
 - `--chart-label-separator` 在单文件 xlsx 导出后设标签分隔符；
 - `--chart-title-font` 在单文件 xlsx 导出后设标题字体名；
 - `--chart-title-size` 在单文件 xlsx 导出后设标题字号（磅）；
