@@ -47,6 +47,7 @@
 - 轴交叉点：`xlsx_set_chart_axis_crosses`；
 - 标签分隔符 CLI：`--chart-label-separator`；
 - 标签分隔符：`xlsx_set_chart_data_label_separator`；
+- 标签字体名：`xlsx_set_chart_data_label_font`；
 - 标签数值 CLI：`--chart-label-value`；
 - 标签数值：`xlsx_set_chart_data_label_value`；
 - 标签气泡大小 CLI：`--chart-label-bubble`；
