@@ -744,6 +744,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut remove_defined_names: Vec<String> = Vec::new();
     let mut add_defined_names: Vec<(String, String)> = Vec::new();
     let mut rename_defined_names: Vec<(String, String)> = Vec::new();
+    let mut defined_name_scope: Option<String> = None;
     let mut list_tab_colors = false;
     let mut list_tables = false;
     let mut list_tables_json = false;
@@ -2601,6 +2602,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 2;
                     }
                 },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--defined-name-scope" => match p.value("--defined-name-scope") {
+                Ok(v) if !v.trim().is_empty() => defined_name_scope = Some(v.trim().to_string()),
+                Ok(_) => {
+                    eprintln!("error: --defined-name-scope needs a sheet name");
+                    return 2;
+                }
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -11942,9 +11954,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
 
                 for (name, value) in add_defined_names.clone() {
-                    if let Err(error) =
-                        csvx_core::xlsx::xlsx_set_defined_name(&out, &name, &value, None)
-                    {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_defined_name(
+                        &out,
+                        &name,
+                        &value,
+                        defined_name_scope.as_deref(),
+                    ) {
                         eprintln!("error: {error}");
                         return 1;
                     }

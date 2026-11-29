@@ -6782,6 +6782,37 @@ fn convert_lists_tab_colors() {
 }
 
 #[test]
+fn convert_adds_scoped_defined_name() {
+    let dir = TempDir::new("scopedname");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--add-defined-name",
+            "local=data!A2",
+            "--defined-name-scope",
+            "data",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let names = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--names", "--json"])
+        .output()
+        .unwrap();
+    assert!(names.status.success());
+    let stdout = String::from_utf8_lossy(&names.stdout);
+    assert!(stdout.contains("\"scope\":\"data\""), "{stdout}");
+}
+
+#[test]
 fn convert_renames_one_defined_name() {
     let dir = TempDir::new("renamename");
     let csv = dir.join("data.csv");

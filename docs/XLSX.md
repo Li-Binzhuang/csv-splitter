@@ -441,6 +441,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--remove-defined-name NAME` 只移除指定定义名（可重复；名字不存在时报错）；
 - `--add-defined-name "NAME=VALUE"` 写入/覆盖一条定义名（可重复）；
 - `--rename-defined-name "OLD=NEW"` 重命名定义名（可重复）；
+- `--defined-name-scope SHEET` 让同批 `--add-defined-name` 写入该表作用域（表不存在时报错）；
 - `--list-hyperlinks` 列出超链接（`cell target`）；
 - `--list-data-validations` 列出数据验证（column/kind/operator/公式1）；
 - `--list-conditional-formats` 列出条件格式规则（range/type/operator/value）；
