@@ -1164,12 +1164,14 @@
   测试 `convert_formats_chart_data_labels`。
 - [x] 项858 图表图例字体大小 API（新能力）：`xlsx_set_chart_legend_size` 写 legend txPr sz；
   测试 `chart_legend_size_can_be_set`（保留字色/非法字号）。
-- [ ] 项859 图表图例字体大小 CLI（新能力）：导出后设图例字号；
-  验收：CLI + 单测 + gate。
+- [x] 项859 图表图例字体大小 CLI（新能力）：`--chart-legend-size "Chart 1=11.4"`；
+  测试 `convert_sizes_chart_legend`。
 - [ ] 项860 图表图例字体名 API（新能力）：写 legend txPr typeface；
   验收：单测 + round-trip + gate。
 - [ ] 项861 图表图例字体名 CLI（新能力）：导出后设图例字体名；
   验收：CLI + 单测 + gate。
+- [ ] 项862 图表标题字体大小 API（新能力）：写 title txPr sz；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1575,6 +1577,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 871（项859 图表图例字体大小 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `f59f5927…7a9e760`；
+轮首 push 成功，本轮不再 push。
 
 Round 870（项858 图表图例字体大小 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `407947cd…335e0173`；

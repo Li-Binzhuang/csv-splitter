@@ -673,6 +673,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_title_colors: Vec<(String, String)> = Vec::new();
     let mut chart_axis_colors: Vec<(String, String, String)> = Vec::new();
     let mut chart_label_formats: Vec<(String, u32, String)> = Vec::new();
+    let mut chart_legend_sizes: Vec<(String, f64)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1161,6 +1162,28 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--chart-legend-size" => {
+                match p.value("--chart-legend-size") {
+                    Ok(v) => match v.split_once('=') {
+                        Some((name, points))
+                            if !name.trim().is_empty() && points.trim().parse::<f64>().is_ok() =>
+                        {
+                            chart_legend_sizes.push((
+                                name.trim().to_string(),
+                                points.trim().parse::<f64>().unwrap_or(0.0),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-legend-size needs NAME=POINTS like \"Chart 1=11.4\"");
+                            return 2;
+                        }
+                    },
+                    Err(e) => {
+                        eprintln!("error: {e}");
+                        return 2;
+                    }
+                }
+            }
             "--chart-label-format" => match p.value("--chart-label-format") {
                 Ok(v) => match v.split_once('=') {
                     Some((name, spec)) => match spec.split_once(':') {
@@ -7456,6 +7479,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_legend_sizes.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-legend-size needs an xlsx output");
+            return 2;
+        }
+        if !chart_legend_sizes.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-legend-size applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_label_formats.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-label-format needs an xlsx output");
             return 2;
@@ -9229,6 +9261,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if !row_breaks.is_empty() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, points) in chart_legend_sizes.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_legend_size(&out, name, *points)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }
