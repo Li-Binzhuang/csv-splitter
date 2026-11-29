@@ -5884,6 +5884,36 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_adds_duplicate_rule() {
+    let dir = TempDir::new("duptarget");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n1\n2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--check-duplicate",
+            "A2:A4=00AA00",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut xml = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut xml,
+    )
+    .unwrap();
+    assert!(xml.contains("<cfRule type=\"duplicateValues\""), "{xml}");
+}
+
+#[test]
 fn convert_adds_chart_trendline() {
     let dir = TempDir::new("charttrend");
     let csv = dir.join("data.csv");

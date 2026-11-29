@@ -655,6 +655,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_markers: Vec<(String, u32, String)> = Vec::new();
     let mut check_tops: Vec<(String, u32, String)> = Vec::new();
     let mut chart_trendlines: Vec<(String, u32, String)> = Vec::new();
+    let mut check_duplicates: Vec<(String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1135,6 +1136,25 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--check-duplicate" => match p.value("--check-duplicate") {
+                Ok(v) => match v.split_once('=') {
+                    Some((range, color))
+                        if !range.trim().is_empty() && !color.trim().is_empty() =>
+                    {
+                        check_duplicates.push((range.trim().to_string(), color.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!(
+                            "error: --check-duplicate needs RANGE=COLOR like \"A2:A4=00AA00\""
+                        );
                         return 2;
                     }
                 },
@@ -6969,6 +6989,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !check_duplicates.is_empty() && target != "xlsx" {
+            eprintln!("error: --check-duplicate needs an xlsx output");
+            return 2;
+        }
+        if !check_duplicates.is_empty() && input.is_dir() {
+            eprintln!("error: --check-duplicate applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_trendlines.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-trendline needs an xlsx output");
             return 2;
@@ -8240,6 +8269,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (range, color) in check_duplicates.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_add_duplicate_rule(&out, range, color)
                     {
                         eprintln!("error: {error}");
                         return 1;

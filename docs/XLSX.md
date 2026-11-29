@@ -122,6 +122,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --check-rule "A1:A2=A1>0:FF0000" \
   --check-icon "A2:A3=3TrafficLights1" \
   --check-top "A2:A4=3:FF0000" \
+  --check-duplicate "A2:A4=00AA00" \
   --clear-checks A1:A2 \
   --align A1,B2 \
   --borders A1,B2 \
@@ -332,6 +333,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--images` 读取嵌入图片的名称/锚点与 media 路径；
 - `--borders` 读取指定单元格的边框有无、线型与颜色；
 - `--align` 读取指定单元格的水平/垂直对齐与自动换行；
+- `--check-duplicate` 在单文件 xlsx 导出后加重复值条件格式规则；
 - `--check-top` 在单文件 xlsx 导出后加前 N 项条件格式规则；
 - `--check-icon` 在单文件 xlsx 导出后给区域加条件格式图标集；
 - `--check-rule`/`--clear-checks` 在单文件 xlsx 导出后写入/清除条件格式规则；
