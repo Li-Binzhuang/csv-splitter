@@ -1122,12 +1122,14 @@
   测试 `chart_gridline_color_can_be_set`（x/y 轴/非法轴/颜色）。
 - [x] 项837 图表网格线颜色设置 CLI（新能力）：`--chart-grid-color "Chart 1=y:FF0000"`；
   测试 `convert_colors_chart_gridlines`。
-- [ ] 项838 图表网格线虚线样式 API（新能力）：写 a:ln prstDash；
-  验收：单测 + round-trip + gate。
+- [x] 项838 图表网格线虚线样式 API（新能力）：`xlsx_set_chart_gridline_dash` 写 prstDash；
+  测试 `chart_gridline_dash_can_be_set`（保留颜色/替换样式/非法值）。
 - [ ] 项839 图表网格线虚线样式 CLI（新能力）：导出后设网格虚线；
   验收：CLI + 单测 + gate。
 - [ ] 项840 图表数据标签字体色 API（新能力）：写 dLbls txPr；
   验收：单测 + round-trip + gate。
+- [ ] 项841 图表数据标签字体色 CLI（新能力）：导出后设标签字色；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1533,6 +1535,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 850（项838 图表网格线虚线样式 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `1b300c3c…8f1c99d2`；
+轮首 push 成功，本轮不再 push。
 
 Round 849（项837 图表网格线颜色设置 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `a643f89e…29d87c3c`；
