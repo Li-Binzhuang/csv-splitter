@@ -1434,6 +1434,10 @@
 - [x] 项1013 打印布局回读 CLI（新能力）：`--show-print-layout` 打印 printArea 与页边距；
   测试 `convert_shows_print_layout`（print-area A1:B2 后输出 printArea=）。
 - [ ] 项1014 大纲级别回读 CLI（新能力）：列出 outline 行/列级别（flag 拼写随实现定）；
+- [ ] 项1024 合并单元格清除 CLI（新能力）：按范围拆掉 merge（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项1025 批注删除 CLI（新能力）：按单元清除 comment（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
   验收：CLI + 单测 + gate。
 - [x] 项1015 文档属性清单 CLI（新能力）：`--show-core-props` 打印 title/creator/created/modified；
   测试 `convert_shows_core_properties`（--title Report 后输出 title=Report）。
@@ -1441,8 +1445,9 @@
   测试 `convert_lists_tables` 增断言 TableStyleMedium2。
 - [x] 项1018 分页清单回读 CLI（新能力）：`--list-page-breaks` 打印 `rows=… cols=…`；
   测试 `convert_lists_page_breaks`（--row-breaks 2 后输出 rows=2）；坑：清单须排在分页应用之后。
-- [ ] 项1021 透视缓存清单回读 CLI（新能力）：列出 cache_id/源范围/字段数（flag 拼写随实现定）；
-- [ ] 项1023 透视缓存清单 CLI（新能力）：打印 cache_id/source/fields（flag 拼写随实现定）；
+- [x] 项1021 透视缓存回读（审计关闭：`xlsx_pivot_caches` 已回读 cache_id/source/fields/records，无缺口）。
+- [x] 项1023 透视缓存清单 CLI（新能力）：`--list-pivot-caches` 打印 `cache_id source_range field_count`；
+  测试 `convert_lists_pivot_caches`（P1 导出后输出 A1:B3）。
   验收：CLI + 单测 + gate。
 - [x] 项1022 冻结报错矩阵（按门槛 2 并入 985/987 母项，不占名额）。
   验收：CLI + 单测 + gate。
@@ -1887,6 +1892,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1011（item 1023 pivot caches CLI, feat, accepted; item 1021 audited-closed）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 744b282b…ab82b5d; round-start push ok.
 
 Round 1010（item 1018 page breaks list CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 4358df1c…dd892246; round-start push ok.

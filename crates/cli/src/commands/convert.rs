@@ -693,6 +693,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_sheet_visibility = false;
     let mut table_styles: Vec<(String, String)> = Vec::new();
     let mut list_page_breaks = false;
+    let mut list_pivot_caches = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2534,6 +2535,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--show-core-props" => show_core_props = true,
             "--list-sheet-visibility" => list_sheet_visibility = true,
             "--list-page-breaks" => list_page_breaks = true,
+            "--list-pivot-caches" => list_pivot_caches = true,
             "--table-style" => {
                 match p.value("--table-style") {
                     Ok(v) => match v.rsplit_once(':') {
@@ -9406,6 +9408,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if list_pivot_caches && target != "xlsx" {
+            eprintln!("error: --list-pivot-caches needs an xlsx output");
+            return 2;
+        }
+        if list_pivot_caches && input.is_dir() {
+            eprintln!("error: --list-pivot-caches applies to single-file xlsx exports");
+            return 2;
+        }
         if list_page_breaks && target != "xlsx" {
             eprintln!("error: --list-page-breaks needs an xlsx output");
             return 2;
@@ -11841,6 +11851,26 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 1;
                     }
                 }
+
+                if list_pivot_caches {
+                    match csvx_core::xlsx::xlsx_pivot_caches(&out) {
+                        Ok(caches) => {
+                            for cache in caches {
+                                println!(
+                                    "{} {} {}",
+                                    cache.cache_id,
+                                    cache.source_range,
+                                    cache.fields.len()
+                                );
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
+                    }
+                }
+
                 if list_page_breaks {
                     match (
                         csvx_core::xlsx::xlsx_row_breaks(&out),
