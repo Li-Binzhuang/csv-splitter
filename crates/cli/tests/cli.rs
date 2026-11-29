@@ -5884,6 +5884,31 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_row_outlines() {
+    let dir = TempDir::new("rowoutline");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--row-outline",
+            "3:2",
+            "--show-outline",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("row 3 level 2"), "{stdout}");
+}
+
+#[test]
 fn convert_sets_column_outlines() {
     let dir = TempDir::new("coloutline");
     let csv = dir.join("data.csv");

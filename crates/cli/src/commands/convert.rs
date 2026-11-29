@@ -696,6 +696,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_pivot_caches = false;
     let mut sheet_states: Vec<(String, String)> = Vec::new();
     let mut col_outlines: Vec<(String, u32, bool)> = Vec::new();
+    let mut row_outlines: Vec<(String, u32, bool)> = Vec::new();
     let mut show_outline = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
@@ -2539,6 +2540,35 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-sheet-visibility" => list_sheet_visibility = true,
             "--list-page-breaks" => list_page_breaks = true,
             "--list-pivot-caches" => list_pivot_caches = true,
+            "--row-outline" => match p.value("--row-outline") {
+                Ok(v) => {
+                    let parts: Vec<&str> = v.split(':').collect();
+                    let parsed = match parts.as_slice() {
+                        [index, level] => Some((index.trim().to_string(), level.trim(), false)),
+                        [index, level, flag] => Some((
+                            index.trim().to_string(),
+                            level.trim(),
+                            flag.trim() == "hidden",
+                        )),
+                        _ => None,
+                    };
+                    match parsed.and_then(|(index, level, hidden)| {
+                        Some((index, level.parse::<u32>().ok()?, hidden))
+                    }) {
+                        Some((index, level, hidden)) if (1..=7).contains(&level) => {
+                            row_outlines.push((index, level, hidden))
+                        }
+                        _ => {
+                            eprintln!("error: --row-outline needs INDEX:LEVEL[:hidden]");
+                            return 2;
+                        }
+                    }
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--col-outline" => match p.value("--col-outline") {
                 Ok(v) => {
                     let parts: Vec<&str> = v.split(':').collect();
@@ -9461,6 +9491,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if !row_outlines.is_empty() && target != "xlsx" {
+            eprintln!("error: --row-outline needs an xlsx output");
+            return 2;
+        }
+        if !row_outlines.is_empty() && input.is_dir() {
+            eprintln!("error: --row-outline applies to single-file xlsx exports");
+            return 2;
+        }
         if (!col_outlines.is_empty() || show_outline) && target != "xlsx" {
             eprintln!("error: --col-outline/--show-outline need an xlsx output");
             return 2;
@@ -11293,6 +11331,19 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 for (table, style) in table_styles.clone() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_table_style(&out, &table, &style)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                for (index, level, hidden) in row_outlines.clone() {
+                    let group = csvx_core::xlsx::OutlineGroup {
+                        index,
+                        level: level as u8,
+                        hidden,
+                        collapsed: false,
+                    };
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_row_outlines(&out, &[group]) {
                         eprintln!("error: {error}");
                         return 1;
                     }
