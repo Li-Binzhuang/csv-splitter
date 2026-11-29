@@ -15155,7 +15155,7 @@ pub fn xlsx_set_chart_data_label_color(
 }
 
 /// Set the text opacity of one chart series' data labels, as a percentage.
-pub fn xlsx_set_chart_data_label_alpha(
+pub fn xlsx_set_chart_data_label_text_alpha(
     path: &Path,
     name: &str,
     series: u32,
@@ -26150,7 +26150,7 @@ mod tests {
     }
 
     #[test]
-    fn chart_data_label_alpha_can_be_set() {
+    fn chart_data_label_text_alpha_can_be_set() {
         let dir = temp_path("chart label alpha");
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("labelalpha.xlsx");
@@ -26168,20 +26168,20 @@ mod tests {
         };
         xlsx_add_chart(&path, &spec).unwrap();
         xlsx_set_chart_data_label_color(&path, "Chart 1", 1, "FF0000").unwrap();
-        xlsx_set_chart_data_label_alpha(&path, "Chart 1", 1, 60).unwrap();
+        xlsx_set_chart_data_label_text_alpha(&path, "Chart 1", 1, 60).unwrap();
         let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
         let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
         assert!(
             chart.contains("<a:srgbClr val=\"FF0000\"><a:alpha val=\"60000\"/></a:srgbClr>"),
             "{chart}"
         );
-        xlsx_set_chart_data_label_alpha(&path, "Chart 1", 1, 100).unwrap();
+        xlsx_set_chart_data_label_text_alpha(&path, "Chart 1", 1, 100).unwrap();
         let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
         let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
         assert!(chart.contains("val=\"100000\""), "{chart}");
         assert!(!chart.contains("val=\"60000\""), "{chart}");
         assert!(chart.contains("FF0000"), "{chart}");
-        assert!(xlsx_set_chart_data_label_alpha(&path, "Chart 1", 1, 150).is_err());
+        assert!(xlsx_set_chart_data_label_text_alpha(&path, "Chart 1", 1, 150).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

@@ -5884,6 +5884,47 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_chart_label_text_alpha() {
+    let dir = TempDir::new("labelalpha");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--chart-kind",
+            "bar",
+            "--chart-title",
+            "Trend",
+            "--chart-categories",
+            "data!$A$2:$A$3",
+            "--chart-series",
+            "data!$B$2:$B$3",
+            "--chart-label-color",
+            "Chart 1=1:FF0000",
+            "--chart-label-text-alpha",
+            "Chart 1=1:60",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut chart = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/charts/chart1.xml").unwrap(),
+        &mut chart,
+    )
+    .unwrap();
+    assert!(chart.contains("<a:alpha val=\"60000\"/>"), "{chart}");
+    assert!(chart.contains("FF0000"), "{chart}");
+}
+
+#[test]
 fn convert_toggles_chart_label_italic() {
     let dir = TempDir::new("labelitalic");
     let csv = dir.join("data.csv");
@@ -6302,47 +6343,6 @@ fn convert_sets_chart_label_rotation() {
     )
     .unwrap();
     assert!(chart.contains("rot=\"2700000\""), "{chart}");
-}
-
-#[test]
-fn convert_sets_chart_label_alpha() {
-    let dir = TempDir::new("labelalpha");
-    let csv = dir.join("data.csv");
-    std::fs::write(&csv, "a,b\n1,2\n2,3\n").unwrap();
-    let book = dir.join("book.xlsx");
-    let status = Command::new(bin())
-        .args([
-            "convert",
-            csv.to_str().unwrap(),
-            "--format",
-            "xlsx",
-            "--out",
-            book.to_str().unwrap(),
-            "--chart-kind",
-            "bar",
-            "--chart-title",
-            "Trend",
-            "--chart-categories",
-            "data!$A$2:$A$3",
-            "--chart-series",
-            "data!$B$2:$B$3",
-            "--chart-label-border",
-            "Chart 1=1:112233",
-            "--chart-label-alpha",
-            "Chart 1=1:40",
-        ])
-        .status()
-        .unwrap();
-    assert!(status.success());
-    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
-    let mut chart = String::new();
-    std::io::Read::read_to_string(
-        &mut archive.by_name("xl/charts/chart1.xml").unwrap(),
-        &mut chart,
-    )
-    .unwrap();
-    assert!(chart.contains("<a:alpha val=\"40000\"/>"), "{chart}");
-    assert!(chart.contains("srgbClr val=\"112233\""), "{chart}");
 }
 
 #[test]

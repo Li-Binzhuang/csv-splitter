@@ -1288,12 +1288,12 @@
   测试 `convert_toggles_chart_label_italic`。
 - [x] 项920 图表数据标签字色透明度 API（新能力）：`xlsx_set_chart_data_label_alpha` 写 srgbClr 内 a:alpha；
   测试 `chart_data_label_alpha_can_be_set`（60%→60000、改 100%、原色保留、越界报错）。
-- [ ] 项921 图表数据标签字色透明度 CLI（新能力）：导出后设标签字色透明度；
-  验收：CLI + 单测 + gate。
+- [x] 项921 图表数据标签文字透明度 CLI（新能力）：`--chart-label-text-alpha "Chart 1=1:60"`；
+  测试 `convert_sets_chart_label_text_alpha`（原 `--chart-label-alpha` 已是边框透明度，故另立名）。
 - [ ] 项922 图表数据标签字号上限/下限校验补齐（真实用户可见修复）：CLI 与核心一致 1–99 磅；
   验收：边界单测 + CLI 退出 2。
-- [ ] 项923 图表数据标签透明度 CLI（新能力）：导出后设标签字色透明度；
-  验收：CLI + 单测 + gate。
+- [ ] 项923 图表数据标签位置 CLI（新能力）：接核心已有 `xlsx_set_chart_data_label_position` 给单文件导出；
+  验收：CLI + 单测 + gate（flag 拼写随实现落定）。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1699,6 +1699,13 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 933（项921 图表数据标签文字透明度 CLI，feat 级新能力，验收完成）；
+闭环中发现三坑：① `--chart-label-alpha` 已是边框透明度 CLI，文字透明度须另名；
+② 我的首次插入与既有 arm 重复且被旧 arm 遮蔽，clippy unused 才暴露；
+③ 文字透明度依赖标签字色，必须排在 --chart-label-color 之后。
+定向 + docs + workspace clippy + 全量 gate/package 通过；发布包 SHA `c29c245c…48145bd9`；
+轮首 push 成功，本轮不再 push。
 
 Round 932（项920 图表数据标签字色透明度 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过（clippy 先报 format! 嵌套，修复后重跑全绿）；
