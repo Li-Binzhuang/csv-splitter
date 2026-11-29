@@ -1166,12 +1166,14 @@
   测试 `chart_legend_size_can_be_set`（保留字色/非法字号）。
 - [x] 项859 图表图例字体大小 CLI（新能力）：`--chart-legend-size "Chart 1=11.4"`；
   测试 `convert_sizes_chart_legend`。
-- [ ] 项860 图表图例字体名 API（新能力）：写 legend txPr typeface；
-  验收：单测 + round-trip + gate。
+- [x] 项860 图表图例字体名 API（新能力）：`xlsx_set_chart_legend_font` 写 legend txPr typeface；
+  测试 `chart_legend_font_can_be_set`（保留字号/空字体名）。
 - [ ] 项861 图表图例字体名 CLI（新能力）：导出后设图例字体名；
   验收：CLI + 单测 + gate。
 - [ ] 项862 图表标题字体大小 API（新能力）：写 title txPr sz；
   验收：单测 + round-trip + gate。
+- [ ] 项863 图表标题字体大小 CLI（新能力）：导出后设标题字号；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1578,7 +1580,12 @@
 
 ## 当前进度
 
+Round 872（项860 图表图例字体名 API，feat 级新能力，验收完成）；
+全量 gate/package 通过（gate 首跑 agent 集成测试抖动，单跑全绿后重跑通过）；发布包 SHA `e980dfd2…c361d75`；
+本轮 push 失败（网络/access rights），积压本地，下轮再试。
+
 Round 871（项859 图表图例字体大小 CLI，feat 级新能力，验收完成）；
+待轮首 push：d624adec。
 定向与全量 gate/package 通过；发布包 SHA `f59f5927…7a9e760`；
 轮首 push 成功，本轮不再 push。
 
