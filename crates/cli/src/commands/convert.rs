@@ -694,6 +694,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut table_styles: Vec<(String, String)> = Vec::new();
     let mut list_page_breaks = false;
     let mut list_pivot_caches = false;
+    let mut sheet_states: Vec<(String, String)> = Vec::new();
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2536,6 +2537,26 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-sheet-visibility" => list_sheet_visibility = true,
             "--list-page-breaks" => list_page_breaks = true,
             "--list-pivot-caches" => list_pivot_caches = true,
+            "--set-sheet-visibility" => match p.value("--set-sheet-visibility") {
+                Ok(v) => match v.rsplit_once(':') {
+                    Some((sheet, state))
+                        if !sheet.trim().is_empty()
+                            && matches!(state.trim(), "visible" | "hidden" | "veryHidden") =>
+                    {
+                        sheet_states.push((sheet.trim().to_string(), state.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!(
+                            "error: --set-sheet-visibility needs SHEET:visible|hidden|veryHidden"
+                        );
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--table-style" => {
                 match p.value("--table-style") {
                     Ok(v) => match v.rsplit_once(':') {
@@ -9408,6 +9429,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if !sheet_states.is_empty() && target != "xlsx" {
+            eprintln!("error: --set-sheet-visibility needs an xlsx output");
+            return 2;
+        }
+        if !sheet_states.is_empty() && input.is_dir() {
+            eprintln!("error: --set-sheet-visibility applies to single-file xlsx exports");
+            return 2;
+        }
         if list_pivot_caches && target != "xlsx" {
             eprintln!("error: --list-pivot-caches needs an xlsx output");
             return 2;
@@ -11229,6 +11258,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                 }
 
+                for (sheet, state) in sheet_states.clone() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_sheet_visibility(&out, &sheet, &state)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
                 if list_sheet_visibility {
                     match csvx_core::xlsx::xlsx_sheet_visibility(&out) {
                         Ok(entries) => {

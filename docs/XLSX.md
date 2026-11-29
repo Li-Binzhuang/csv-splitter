@@ -257,6 +257,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --table-style "Records:TableStyleLight9" \
   --list-page-breaks \
   --list-pivot-caches \
+  --set-sheet-visibility "data:veryHidden" \
   --freeze-panes "1:1:B2" \
   --sparkline-markers "on" \
   --sparkline-width "1.5" \
@@ -389,6 +390,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--sparkline-width` 在单文件 xlsx 导出后设迷你图线宽（0.25–6 磅，须在标记之前）；
 - `--sparkline-markers` 在单文件 xlsx 导出后开/关迷你图标记（ON/OFF）；
 - `--freeze-panes` 在单文件 xlsx 导出后设置冻结窗格（X:Y:CELL，可加 sheet 前缀 SHEET:X:Y:CELL）；
+- `--set-sheet-visibility` 按 `SHEET:visible|hidden|veryHidden` 设置表状态（可重复）；
 - `--list-pivot-caches` 列出透视缓存（`cache_id source_range field_count`）；
 - `--list-page-breaks` 打印手动分页（`rows=… cols=…`）；
 - `--table-style` 按 `TABLE:STYLE` 改写表格样式（可重复）；

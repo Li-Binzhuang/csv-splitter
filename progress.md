@@ -1437,8 +1437,11 @@
   测试 `sheet_visibility_can_be_set`（veryHidden → visible、非法 state/未知表报错）。
 - - [ ] 项1014 大纲级别回读 CLI（新能力）：列出 outline 行/列级别（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
-- [ ] 项1027 可见性写入 CLI（新能力）：导出后按 `SHEET:state` 设置可见性；
+- [ ] 项1029 超链接删除 CLI（新能力）：按单元移除 link（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
+  验收：CLI + 单测 + gate。
+- [x] 项1027 可见性写入 CLI（新能力）：`--set-sheet-visibility "data:veryHidden"`；
+  测试 `convert_sets_sheet_visibility`（设 veryHidden 后清单显示；非法 state 退出 2）。
 - [ ] 项1028 大纲级别写入 API（新能力）：设置行/列 outlineLevel；
   验收：单测 + round-trip + gate。
 - [ ] 项1014 大纲级别回读 CLI（新能力）：列出 outline 行/列级别（flag 拼写随实现定）；
@@ -1900,6 +1903,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1013（item 1027 sheet visibility CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA be17aa51…e0453bac; round-start push ok.
 
 Round 1012（item 1026 sheet visibility set API, feat, accepted; items 1024/1025 audited-closed）；
 targeted tests + workspace clippy + full gate ok（首跑暴露 1024 回滚残留的重复 unmerge 循环，已修复）；

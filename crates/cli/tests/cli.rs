@@ -5884,6 +5884,45 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_sheet_visibility() {
+    let dir = TempDir::new("sethidden");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--set-sheet-visibility",
+            "data:veryHidden",
+            "--list-sheet-visibility",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("veryHidden"), "{stdout}");
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--set-sheet-visibility",
+            "data:nope",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(2));
+}
+
+#[test]
 fn convert_lists_pivot_caches() {
     let dir = TempDir::new("pivotcache");
     let csv = dir.join("data.csv");
