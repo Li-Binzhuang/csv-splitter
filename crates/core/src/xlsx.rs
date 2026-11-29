@@ -22347,6 +22347,98 @@ pub fn xlsx_remove_data_validation(path: &Path, range: &str) -> std::io::Result<
     Ok(())
 }
 
+/// Remove every cell comment (and their VML drawings) from the workbook.
+pub fn xlsx_clear_comments(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let rels_path = "xl/worksheets/_rels/sheet1.xml.rels";
+    let mut rels_xml = read_entry(&mut archive, rels_path).unwrap_or_default();
+    let rel_re = Regex::new(r#"<Relationship\b[^>]*/>"#).unwrap();
+    let mut removed_parts: Vec<String> = Vec::new();
+    let mut removed_ids: Vec<String> = Vec::new();
+    for hit in rel_re.find_iter(&rels_xml) {
+        let tag = hit.as_str();
+        let Some(kind) = tag_attribute(tag, "Type") else {
+            continue;
+        };
+        if !kind.ends_with("/comments") && !kind.ends_with("/vmlDrawing") {
+            continue;
+        }
+        if let Some(target) = tag_attribute(tag, "Target") {
+            removed_parts.push(resolve_part("xl/worksheets", &target));
+        }
+        if let Some(id) = tag_attribute(tag, "Id") {
+            removed_ids.push(id);
+        }
+    }
+    if removed_ids.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no comments",
+        ));
+    }
+    for hit in rel_re.find_iter(&rels_xml.clone()) {
+        if let Some(id) = tag_attribute(hit.as_str(), "Id") {
+            if removed_ids.iter().any(|entry| entry == &id) {
+                rels_xml = rels_xml.replace(hit.as_str(), "");
+            }
+        }
+    }
+    for id in &removed_ids {
+        let tag_re = Regex::new(&format!(r#"<legacyDrawing\b[^>]*r:id="{}"[^>]*/>"#, id)).unwrap();
+        sheet_xml = tag_re.replace_all(&sheet_xml, "").to_string();
+    }
+    let content_types = read_entry(&mut archive, "[Content_Types].xml")?;
+    let override_re = Regex::new(r#"<Override\b[^>]*/>"#).unwrap();
+    let mut content_types_xml = content_types.clone();
+    for hit in override_re.find_iter(&content_types) {
+        if let Some(part) = tag_attribute(hit.as_str(), "PartName") {
+            let trimmed = part.trim_start_matches('/');
+            if removed_parts.iter().any(|entry| entry == trimmed) {
+                content_types_xml = content_types_xml.replace(hit.as_str(), "");
+            }
+        }
+    }
+    let temp = path.with_extension("clearcomments.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        if removed_parts.iter().any(|part| part == &entry_name) {
+            continue;
+        }
+        let mut payload = buffer;
+        if entry_name == "xl/worksheets/sheet1.xml" {
+            payload = sheet_xml.as_bytes().to_vec();
+        } else if entry_name == rels_path && !rels_xml.is_empty() {
+            payload = rels_xml.as_bytes().to_vec();
+        } else if entry_name == "[Content_Types].xml" {
+            payload = content_types_xml.as_bytes().to_vec();
+        }
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove every hyperlink from the first worksheet.
 pub fn xlsx_clear_hyperlinks(path: &Path) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -28909,6 +29001,34 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn comments_can_be_cleared() {
+        let dir = temp_path("clear comments");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("clearcomments.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_clear_comments(&path).is_err());
+        xlsx_set_comments(
+            &path,
+            &[CellComment {
+                sheet: "one".into(),
+                cell: "A1".into(),
+                author: Some("Ann".into()),
+                text: "note".into(),
+            }],
+        )
+        .unwrap();
+        assert_eq!(xlsx_comments(&path, None).unwrap().len(), 1);
+        xlsx_clear_comments(&path).unwrap();
+        assert!(xlsx_comments(&path, None).unwrap().is_empty());
         std::fs::remove_dir_all(dir).ok();
     }
 
