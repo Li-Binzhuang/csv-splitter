@@ -62,7 +62,7 @@
 - 迷你图颜色清除：API+CLI；
 - 迷你图颜色清除：`xlsx_clear_sparkline_colors`；
 - 迷你图选项清除：`xlsx_clear_sparkline_options`；
-- 迷你图选项 CLI：`show/clear`；清单带索引；
+- 迷你图选项 CLI：`show/clear`；清单带索引与 JSON；
 - 迷你图选项回读：`xlsx_read_sparkline_options`；
 - 迷你图横轴 CLI：`--sparkline-x-axis`；
 - 迷你图横轴：`xlsx_set_sparkline_display_x_axis`；

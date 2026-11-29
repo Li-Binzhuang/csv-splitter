@@ -5884,6 +5884,35 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_lists_sparklines_as_json() {
+    let dir = TempDir::new("sparkjson");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--list-sparklines-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        stdout.contains(r#"{"source":"data!B2:D2","target":"E2","kind":"line"}"#),
+        "{stdout}"
+    );
+    assert!(stdout.trim_start().starts_with('['), "{stdout}");
+}
+
+#[test]
 fn convert_switches_sparkline_type() {
     let dir = TempDir::new("sparktype");
     let csv = dir.join("data.csv");

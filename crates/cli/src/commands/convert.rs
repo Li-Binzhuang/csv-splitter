@@ -664,6 +664,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_colors: Vec<(String, String, String)> = Vec::new();
     let mut clear_sparklines = false;
     let mut list_sparklines = false;
+    let mut list_sparklines_json = false;
     let mut sparkline_markers: Option<bool> = None;
     let mut sparkline_width: Option<f64> = None;
     let mut sparkline_highlights: Vec<(String, bool)> = Vec::new();
@@ -2497,6 +2498,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-breaks" => clear_breaks = true,
             "--clear-sparklines" => clear_sparklines = true,
             "--list-sparklines" => list_sparklines = true,
+            "--list-sparklines-json" => list_sparklines_json = true,
             "--show-sparkline-options" => show_sparkline_options = true,
             "--clear-sparkline-options" => clear_sparkline_options = true,
             "--clear-sparkline-colors" => clear_sparkline_colors = true,
@@ -9337,6 +9339,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --sparkline-markers applies to single-file xlsx exports");
             return 2;
         }
+        if list_sparklines_json && target != "xlsx" {
+            eprintln!("error: --list-sparklines-json needs an xlsx output");
+            return 2;
+        }
+        if list_sparklines_json && input.is_dir() {
+            eprintln!("error: --list-sparklines-json applies to single-file xlsx exports");
+            return 2;
+        }
         if list_sparklines && target != "xlsx" {
             eprintln!("error: --list-sparklines needs an xlsx output");
             return 2;
@@ -10756,6 +10766,25 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                                     entry.source, entry.target, entry.kind
                                 );
                             }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
+                    }
+                }
+
+                if list_sparklines_json {
+                    match csvx_core::xlsx::xlsx_read_sparklines(&out, None) {
+                        Ok(entries) => {
+                            let mut parts: Vec<String> = Vec::new();
+                            for entry in entries.iter() {
+                                parts.push(format!(
+                                    "{{\"source\":\"{}\",\"target\":\"{}\",\"kind\":\"{}\"}}",
+                                    entry.source, entry.target, entry.kind
+                                ));
+                            }
+                            println!("[{}]", parts.join(","));
                         }
                         Err(error) => {
                             eprintln!("error: {error}");
