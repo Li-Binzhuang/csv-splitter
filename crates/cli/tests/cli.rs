@@ -5884,6 +5884,33 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_lists_tables() {
+    let dir = TempDir::new("tablelist");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--table",
+            "Records",
+            "--table-range",
+            "A1:B2",
+            "--list-tables",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("Records"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_tab_colors() {
     let dir = TempDir::new("tablist");
     let csv = dir.join("data.csv");

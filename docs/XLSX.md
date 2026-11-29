@@ -245,6 +245,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --list-hyperlinks \
   --clear-defined-names \
   --list-tab-colors \
+  --list-tables \
   --freeze-panes "1:1:B2" \
   --sparkline-markers "on" \
   --sparkline-width "1.5" \
@@ -377,6 +378,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--sparkline-width` 在单文件 xlsx 导出后设迷你图线宽（0.25–6 磅，须在标记之前）；
 - `--sparkline-markers` 在单文件 xlsx 导出后开/关迷你图标记（ON/OFF）；
 - `--freeze-panes` 在单文件 xlsx 导出后设置冻结窗格（X:Y:CELL，可加 sheet 前缀 SHEET:X:Y:CELL）；
+- `--list-tables` 列出表格（`name range sheet`）；
 - `--list-tab-colors` 列出 sheet 与标签颜色（`sheet ARGB`）；
 - `--clear-defined-names` 在单文件 xlsx 导出后移除全部定义名（无定义名时报错）；
 - `--list-hyperlinks` 列出超链接（`cell target`）；
