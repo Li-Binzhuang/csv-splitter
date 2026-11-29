@@ -5884,6 +5884,46 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_chart_legend_font() {
+    let dir = TempDir::new("legendfont");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--chart-kind",
+            "bar",
+            "--chart-title",
+            "Trend",
+            "--chart-categories",
+            "data!$A$2:$A$3",
+            "--chart-series",
+            "data!$B$2:$B$3",
+            "--chart-legend",
+            "Chart 1=bottom",
+            "--chart-legend-font",
+            "Chart 1=Arial",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut chart = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/charts/chart1.xml").unwrap(),
+        &mut chart,
+    )
+    .unwrap();
+    assert!(chart.contains("typeface=\"Arial\""), "{chart}");
+}
+
+#[test]
 fn convert_sizes_chart_legend() {
     let dir = TempDir::new("legendsize");
     let csv = dir.join("data.csv");
