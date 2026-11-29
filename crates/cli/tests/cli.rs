@@ -6858,6 +6858,31 @@ fn convert_lists_data_validations() {
 }
 
 #[test]
+fn convert_lists_conditional_formats_as_json() {
+    let dir = TempDir::new("cfjson");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,1200\n2,10\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--highlight",
+            "b>1000:red",
+            "--list-conditional-formats-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"rule_type\":\"cellIs\""), "{stdout}");
+}
+
+#[test]
 fn convert_lists_conditional_formats() {
     let dir = TempDir::new("cflist");
     let csv = dir.join("data.csv");

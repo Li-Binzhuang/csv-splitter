@@ -735,6 +735,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut show_cell_format: Vec<String> = Vec::new();
     let mut show_cell_format_sheet: Option<String> = None;
     let mut list_conditional_formats = false;
+    let mut list_conditional_formats_json = false;
     let mut list_data_validations = false;
     let mut list_hyperlinks = false;
     let mut clear_defined_names = false;
@@ -2580,6 +2581,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-sparklines-json" => list_sparklines_json = true,
             "--show-sparkline-options" => show_sparkline_options = true,
             "--list-conditional-formats" => list_conditional_formats = true,
+            "--list-conditional-formats-json" => list_conditional_formats_json = true,
             "--list-data-validations" => list_data_validations = true,
             "--list-hyperlinks" => list_hyperlinks = true,
             "--clear-defined-names" => clear_defined_names = true,
@@ -9878,6 +9880,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --list-data-validations applies to single-file xlsx exports");
             return 2;
         }
+        if list_conditional_formats_json && target != "xlsx" {
+            eprintln!("error: --list-conditional-formats-json needs an xlsx output");
+            return 2;
+        }
+        if list_conditional_formats_json && input.is_dir() {
+            eprintln!("error: --list-conditional-formats-json applies to single-file xlsx exports");
+            return 2;
+        }
         if list_conditional_formats && target != "xlsx" {
             eprintln!("error: --list-conditional-formats needs an xlsx output");
             return 2;
@@ -11912,6 +11922,27 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_all_conditional_formats(&out) {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if list_conditional_formats_json {
+                    match csvx_core::xlsx::xlsx_conditional_formats(&out, None) {
+                        Ok(rules) => {
+                            for rule in rules {
+                                println!(
+                                    "{{\"range\":\"{}\",\"rule_type\":\"{}\",\"operator\":\"{}\",\"value\":\"{}\",\"color\":\"{}\"}}",
+                                    rule.range,
+                                    rule.rule_type,
+                                    rule.operator.unwrap_or_default(),
+                                    rule.value.unwrap_or_default(),
+                                    rule.color.unwrap_or_default()
+                                );
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 

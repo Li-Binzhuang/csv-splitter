@@ -1479,8 +1479,12 @@
 - [x] 项1066 TEXTJOIN 分隔符边界（并入 1058 母项，不占名额）。
 - [ ] 项1067 数字格式写入区间 API 审计（新能力）：`xlsx_set_cell_number_format` 已收 cells，补区间解析测试；
   验收：单测 + gate。
+- [x] 项1077 条件格式 JSON 边界（并入 1076 母项，不占名额）。
+- [ ] 项1078 数据验证清单 JSON CLI（新能力）：导出后以 JSON 输出 DV 字段；
+  验收：CLI + 单测 + gate。
 - [x] 项1075 分页 JSON 边界（并入 1074 母项，不占名额）。
-- [ ] 项1076 条件格式清单 JSON CLI（新能力）：导出后以 JSON 输出 CF 规则（flag 拼写随实现定）；
+- [x] 项1076 条件格式清单 JSON CLI（新能力）：`--list-conditional-formats-json` 输出规则字段；
+  测试 `convert_lists_conditional_formats_as_json`（rule_type=cellIs）。
   验收：CLI + 单测 + gate。
 - [x] 项1073 表格清单 JSON 边界（并入 1072 母项，不占名额）。
 - [x] 项1074 分页清单 JSON CLI（新能力）：`--list-page-breaks-json` 输出 `{"rows":[…],"cols":[…]}`；
@@ -2000,6 +2004,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1042（item 1076 conditional formats JSON CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1041（item 1074 page breaks JSON CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok（gate 两次抖动：agent/docs 单独过、重跑过）；round-start push ok。
