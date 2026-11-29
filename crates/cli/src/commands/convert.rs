@@ -691,6 +691,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut show_print_layout = false;
     let mut show_core_props = false;
     let mut list_sheet_visibility = false;
+    let mut table_styles: Vec<(String, String)> = Vec::new();
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2531,6 +2532,25 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--show-print-layout" => show_print_layout = true,
             "--show-core-props" => show_core_props = true,
             "--list-sheet-visibility" => list_sheet_visibility = true,
+            "--table-style" => {
+                match p.value("--table-style") {
+                    Ok(v) => match v.rsplit_once(':') {
+                        Some((table, style))
+                            if !table.trim().is_empty() && !style.trim().is_empty() =>
+                        {
+                            table_styles.push((table.trim().to_string(), style.trim().to_string()))
+                        }
+                        _ => {
+                            eprintln!("error: --table-style needs TABLE:STYLE like Records:TableStyleLight9");
+                            return 2;
+                        }
+                    },
+                    Err(e) => {
+                        eprintln!("error: {e}");
+                        return 2;
+                    }
+                }
+            }
             "--clear-conditional-formats" => match p.value("--clear-conditional-formats") {
                 Ok(v) if v.contains(':') => clear_conditional_range = Some(v.trim().to_string()),
                 Ok(_) => {
@@ -9384,6 +9404,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if !table_styles.is_empty() && target != "xlsx" {
+            eprintln!("error: --table-style needs an xlsx output");
+            return 2;
+        }
+        if !table_styles.is_empty() && input.is_dir() {
+            eprintln!("error: --table-style applies to single-file xlsx exports");
+            return 2;
+        }
         if list_sheet_visibility && target != "xlsx" {
             eprintln!("error: --list-sheet-visibility needs an xlsx output");
             return 2;
@@ -11167,6 +11195,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     let target_sheet = sheet.as_deref();
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_freeze_panes(&out, target_sheet, x, y, &cell)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                for (table, style) in table_styles.clone() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_table_style(&out, &table, &style)
                     {
                         eprintln!("error: {error}");
                         return 1;

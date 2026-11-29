@@ -5884,6 +5884,35 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_changes_table_style() {
+    let dir = TempDir::new("tablestyle");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--table",
+            "Records",
+            "--table-range",
+            "A1:B2",
+            "--table-style",
+            "Records:TableStyleLight9",
+            "--list-tables",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("TableStyleLight9"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_sheet_visibility() {
     let dir = TempDir::new("vislist");
     let csv = dir.join("data.csv");

@@ -1441,8 +1441,10 @@
   测试 `convert_lists_tables` 增断言 TableStyleMedium2。
 - [ ] 项1018 打印分页清单回读 CLI（新能力）：列出 page breaks（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
-- [ ] 项1020 表格样式 CLI（新能力）：导出后按 `表名:样式名` 改写样式（flag 拼写随实现定）；
+- [ ] 项1021 透视缓存清单回读 CLI（新能力）：列出 cache_id/源范围/字段数（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
+- [x] 项1020 表格样式 CLI（新能力）：`--table-style "Records:TableStyleLight9"`（可重复）；
+  测试 `convert_changes_table_style`（与 --list-tables 组合断言 Light9）。
 - [x] 项1019 表格样式写入 API（新能力）：`xlsx_set_table_style` 改写 tableStyleInfo name；
   测试 `table_style_can_be_changed`（Medium2 → Light9、空样式/未知表报错）。
 - [x] 项1017 工作表可见性回读 CLI（新能力）：`--list-sheet-visibility` 打印 `sheet state`；
@@ -1882,6 +1884,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1009（item 1020 table style CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA d2defb74…362a2a; round-start push ok.
 
 Round 1008（item 1019 table style write API, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 3b37f144…ed0d2cdb; round-start push ok.
