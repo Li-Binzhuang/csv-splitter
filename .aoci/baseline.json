@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-11-29T23:10:07Z",
+  "updated_at": "2026-11-29T23:14:57Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "f8a18acfb1a460c93bede9469ffe75897e944c62d367010ca83aed39a5c023b4",
-      "size": 87522,
-      "normalized_sha256": "f8a18acfb1a460c93bede9469ffe75897e944c62d367010ca83aed39a5c023b4"
+      "sha256": "c041d191738e0796b7381dbe6c274941d3a57a9f499b4352cea67d805cb82ba4",
+      "size": 87523,
+      "normalized_sha256": "c041d191738e0796b7381dbe6c274941d3a57a9f499b4352cea67d805cb82ba4"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -178,9 +178,9 @@
     },
     "crates/cli/src/commands/convert.rs": {
       "role": "index",
-      "sha256": "85bd30c4ca1546f510c306a9e5d09ce0c360583e0a8c6d4a513827d9b9dd91a9",
-      "size": 522286,
-      "normalized_sha256": "85bd30c4ca1546f510c306a9e5d09ce0c360583e0a8c6d4a513827d9b9dd91a9"
+      "sha256": "96e8b2582e972fb122c60e016ec079124cd0644b89da052c1958f8c5c3119dc1",
+      "size": 523789,
+      "normalized_sha256": "96e8b2582e972fb122c60e016ec079124cd0644b89da052c1958f8c5c3119dc1"
     },
     "crates/cli/src/commands/dedupe.rs": {
       "role": "index",
@@ -424,9 +424,9 @@
     },
     "crates/cli/tests/cli.rs": {
       "role": "observe",
-      "sha256": "8ecea35e9744ed73c971773af3b229818e351c1dc44ec921ce81062c7c5ad36c",
-      "size": 698950,
-      "normalized_sha256": "8ecea35e9744ed73c971773af3b229818e351c1dc44ec921ce81062c7c5ad36c"
+      "sha256": "4e55783b29b2e6f85d2ddf3a80bb4640965254ef87142073cfd1c31ebab16eb4",
+      "size": 700163,
+      "normalized_sha256": "4e55783b29b2e6f85d2ddf3a80bb4640965254ef87142073cfd1c31ebab16eb4"
     },
     "crates/cli/tests/contract.rs": {
       "role": "observe",
@@ -1198,9 +1198,9 @@
     },
     "docs/XLSX.md": {
       "role": "index",
-      "sha256": "5d26eb4a3664d3b2c66bc7e77bc9dac473dd37720d8f77a33384397deac5feb0",
-      "size": 33701,
-      "normalized_sha256": "5d26eb4a3664d3b2c66bc7e77bc9dac473dd37720d8f77a33384397deac5feb0"
+      "sha256": "7129f6aec2c64f2c93990523039d03d44daa9218f859e9ad6d7bce09421b85e4",
+      "size": 33784,
+      "normalized_sha256": "7129f6aec2c64f2c93990523039d03d44daa9218f859e9ad6d7bce09421b85e4"
     },
     "docs/XLSX_ENGINE.md": {
       "role": "index",
@@ -1260,9 +1260,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "eca288bdefee89da2ae41ccf83fc8df61b58b0b6b56bbd12084d1d3ef1d15f3c",
-      "size": 382357,
-      "normalized_sha256": "eca288bdefee89da2ae41ccf83fc8df61b58b0b6b56bbd12084d1d3ef1d15f3c"
+      "sha256": "0240638c412ee4f3cd1ba07bdeb83d63a292cb28ba3f0d8bda5d151e3948d49c",
+      "size": 382796,
+      "normalized_sha256": "0240638c412ee4f3cd1ba07bdeb83d63a292cb28ba3f0d8bda5d151e3948d49c"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",
