@@ -1,4 +1,5 @@
 # csvx 迭代进度
+<!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
 ## 当前目标
 
@@ -1461,11 +1462,13 @@
   验收：单测 + round-trip + gate。
 - [x] 项1052 批注整表删除 API（新能力）：`xlsx_clear_comments` 删 comments/VML 部件、关系与 Content_Types；
   测试 `comments_can_be_cleared`（清空后回读为空、无批注报错）。
-- [ ] 项1053 批注整表删除 CLI（新能力）：导出后清空批注（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1053 批注整表删除 CLI（新能力）：`--clear-comments`；
+  测试 `convert_clears_comments`（清空后 xlsx 回读无 note、无批注退出 1）。
 - [x] 项1054 批注 CLI 报错路径（按门槛 2 并入 1053 母项，不占名额）。
 - [ ] 项1055 公式覆盖矩阵复核（新能力；审计依据：写入区已覆盖批注/超链接/大纲，转 FORMULA_COVERAGE 缺口）：补 1 个高频缺失函数 + 单测；
   验收：单测 + gate。
+- [ ] 项1056 批注作者改写 CLI（新能力）：导出后改现有批注作者（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
   验收：单测 + round-trip + gate。
 - [x] 项1041 表格删除 CLI（新能力）：`--remove-table Records`；
   测试 `convert_removes_a_table`（建表后删除、清单不再含 Records）。
@@ -1962,6 +1965,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1030（goal resumed，maxGoalRounds 1024→8192；item 1053 clear comments CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok（backlog 2 笔已清）。
 
 Round 1029（item 1052 clear comments API, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

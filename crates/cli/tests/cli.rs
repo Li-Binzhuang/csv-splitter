@@ -5884,6 +5884,49 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_clears_comments() {
+    let dir = TempDir::new("clearcomments");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--comment",
+            "A1=note",
+            "--clear-comments",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let read = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--comments"])
+        .output()
+        .unwrap();
+    assert!(read.status.success(), "{read:?}");
+    let stdout = String::from_utf8_lossy(&read.stdout);
+    assert!(!stdout.contains("note"), "{stdout}");
+    let none = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--clear-comments",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(none.code(), Some(1));
+}
+
+#[test]
 fn convert_clears_hyperlinks() {
     let dir = TempDir::new("clearlinks");
     let csv = dir.join("data.csv");

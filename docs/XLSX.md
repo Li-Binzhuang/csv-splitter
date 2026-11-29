@@ -261,6 +261,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --clear-all-conditional-formats \
   --clear-outlines \
   --clear-hyperlinks \
+  --clear-comments \
   --remove-table Records \
   --remove-pivot P1 \
   --set-sheet-visibility "data:veryHidden" \
@@ -404,6 +405,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--set-sheet-visibility` 按 `SHEET:visible|hidden|veryHidden` 设置表状态（可重复）；
 - `--remove-pivot` 删除同名透视表及其缓存（可重复）；
 - `--remove-table` 删除同名表格（连同表格部件与表关系，可重复）；
+- `--clear-comments` 清空全部批注（无批注时报错退出 1）；
 - `--clear-hyperlinks` 清空全部超链接（无链接时报错退出 1）；
 - `--clear-outlines` 清空全部行/列大纲级别（无大纲时报错退出 1）；
 - `--clear-all-conditional-formats` 清空整表条件格式（无 CF 时报错退出 1）；
