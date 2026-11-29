@@ -1439,9 +1439,12 @@
   测试 `convert_shows_core_properties`（--title Report 后输出 title=Report）。
 - [x] 项1016 表格样式回读（新能力）：`TableInfo` 增 style 字段，`--list-tables` 输出 style；
   测试 `convert_lists_tables` 增断言 TableStyleMedium2。
-- [ ] 项1018 打印分页清单回读 CLI（新能力）：列出 page breaks（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1018 分页清单回读 CLI（新能力）：`--list-page-breaks` 打印 `rows=… cols=…`；
+  测试 `convert_lists_page_breaks`（--row-breaks 2 后输出 rows=2）；坑：清单须排在分页应用之后。
 - [ ] 项1021 透视缓存清单回读 CLI（新能力）：列出 cache_id/源范围/字段数（flag 拼写随实现定）；
+- [ ] 项1023 透视缓存清单 CLI（新能力）：打印 cache_id/source/fields（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [x] 项1022 冻结报错矩阵（按门槛 2 并入 985/987 母项，不占名额）。
   验收：CLI + 单测 + gate。
 - [x] 项1020 表格样式 CLI（新能力）：`--table-style "Records:TableStyleLight9"`（可重复）；
   测试 `convert_changes_table_style`（与 --list-tables 组合断言 Light9）。
@@ -1884,6 +1887,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1010（item 1018 page breaks list CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 4358df1c…dd892246; round-start push ok.
 
 Round 1009（item 1020 table style CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA d2defb74…362a2a; round-start push ok.

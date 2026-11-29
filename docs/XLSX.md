@@ -255,6 +255,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --show-core-props \
   --list-sheet-visibility \
   --table-style "Records:TableStyleLight9" \
+  --list-page-breaks \
   --freeze-panes "1:1:B2" \
   --sparkline-markers "on" \
   --sparkline-width "1.5" \
@@ -387,6 +388,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--sparkline-width` 在单文件 xlsx 导出后设迷你图线宽（0.25–6 磅，须在标记之前）；
 - `--sparkline-markers` 在单文件 xlsx 导出后开/关迷你图标记（ON/OFF）；
 - `--freeze-panes` 在单文件 xlsx 导出后设置冻结窗格（X:Y:CELL，可加 sheet 前缀 SHEET:X:Y:CELL）；
+- `--list-page-breaks` 打印手动分页（`rows=… cols=…`）；
 - `--table-style` 按 `TABLE:STYLE` 改写表格样式（可重复）；
 - `--list-sheet-visibility` 列出 sheet 与状态（visible/hidden/veryHidden）；
 - `--show-core-props` 打印 title/creator/created/modified；

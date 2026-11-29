@@ -692,6 +692,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut show_core_props = false;
     let mut list_sheet_visibility = false;
     let mut table_styles: Vec<(String, String)> = Vec::new();
+    let mut list_page_breaks = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2532,6 +2533,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--show-print-layout" => show_print_layout = true,
             "--show-core-props" => show_core_props = true,
             "--list-sheet-visibility" => list_sheet_visibility = true,
+            "--list-page-breaks" => list_page_breaks = true,
             "--table-style" => {
                 match p.value("--table-style") {
                     Ok(v) => match v.rsplit_once(':') {
@@ -9404,6 +9406,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if list_page_breaks && target != "xlsx" {
+            eprintln!("error: --list-page-breaks needs an xlsx output");
+            return 2;
+        }
+        if list_page_breaks && input.is_dir() {
+            eprintln!("error: --list-page-breaks applies to single-file xlsx exports");
+            return 2;
+        }
         if !table_styles.is_empty() && target != "xlsx" {
             eprintln!("error: --table-style needs an xlsx output");
             return 2;
@@ -11829,6 +11839,30 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+                if list_page_breaks {
+                    match (
+                        csvx_core::xlsx::xlsx_row_breaks(&out),
+                        csvx_core::xlsx::xlsx_col_breaks(&out),
+                    ) {
+                        (Ok(rows), Ok(cols)) => {
+                            let rows_text = rows
+                                .iter()
+                                .map(|row| row.to_string())
+                                .collect::<Vec<_>>()
+                                .join(",");
+                            let cols_text = cols
+                                .iter()
+                                .map(|col| col.to_string())
+                                .collect::<Vec<_>>()
+                                .join(",");
+                            println!("rows={rows_text} cols={cols_text}");
+                        }
+                        (Err(error), _) | (_, Err(error)) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
                 for (name, series, rgb) in chart_label_fills.iter() {
