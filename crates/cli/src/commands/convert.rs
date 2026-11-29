@@ -686,6 +686,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_images = false;
     let mut list_charts = false;
     let mut list_pivots = false;
+    let mut clear_conditional_range: Option<String> = None;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2522,6 +2523,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-images" => list_images = true,
             "--list-charts" => list_charts = true,
             "--list-pivots" => list_pivots = true,
+            "--clear-conditional-formats" => match p.value("--clear-conditional-formats") {
+                Ok(v) if v.contains(':') => clear_conditional_range = Some(v.trim().to_string()),
+                Ok(_) => {
+                    eprintln!("error: --clear-conditional-formats needs a range like A2:A3");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--show-cell-format" => match p.value("--show-cell-format") {
                 Ok(v) => {
                     let mut value = v.as_str();
@@ -9364,6 +9376,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if clear_conditional_range.is_some() && target != "xlsx" {
+            eprintln!("error: --clear-conditional-formats needs an xlsx output");
+            return 2;
+        }
+        if clear_conditional_range.is_some() && input.is_dir() {
+            eprintln!("error: --clear-conditional-formats applies to single-file xlsx exports");
+            return 2;
+        }
         if list_pivots && target != "xlsx" {
             eprintln!("error: --list-pivots needs an xlsx output");
             return 2;
@@ -11107,6 +11127,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     let target_sheet = sheet.as_deref();
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_freeze_panes(&out, target_sheet, x, y, &cell)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if let Some(range) = clear_conditional_range.clone() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_clear_conditional_formats(&out, &range)
                     {
                         eprintln!("error: {error}");
                         return 1;
