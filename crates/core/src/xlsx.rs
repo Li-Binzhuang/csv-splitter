@@ -10912,6 +10912,118 @@ pub fn xlsx_add_sparkline(
     Ok(())
 }
 
+/// Recolor one sparkline group of a worksheet.
+///
+/// `target` is `series`, `negative`, `axis`, `marker`, `first`, `last`,
+/// `high` or `low`; `rgb` is six hex digits.
+pub fn xlsx_set_sparkline_style(
+    path: &Path,
+    sheet: Option<&str>,
+    target: &str,
+    rgb: &str,
+) -> std::io::Result<()> {
+    let element =
+        match target.trim().to_ascii_lowercase().as_str() {
+            "series" => "colorSeries",
+            "negative" => "colorNegative",
+            "axis" => "colorAxis",
+            "marker" => "colorMarkers",
+            "first" => "colorFirst",
+            "last" => "colorLast",
+            "high" => "colorHigh",
+            "low" => "colorLow",
+            _ => return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "sparkline color target must be series/negative/axis/marker/first/last/high/low",
+            )),
+        };
+    let rgb = rgb.trim().trim_start_matches('#').to_ascii_uppercase();
+    if !Regex::new(r"^[0-9A-F]{6}$").unwrap().is_match(&rgb) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sparkline color must be 6 hex digits",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let rel = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let part = if let Some(stripped) = rel.strip_prefix('/') {
+        stripped.to_string()
+    } else if rel.starts_with("xl/") {
+        rel
+    } else {
+        format!("xl/{}", rel.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &part)?;
+    let group_re = Regex::new(r"(?s)<x14:sparklineGroup\b[^>]*>.*?</x14:sparklineGroup>").unwrap();
+    let group = group_re
+        .find(&sheet_xml)
+        .map(|found| found.as_str().to_string())
+        .ok_or_else(|| invalid("worksheet has no sparkline group; add a sparkline first"))?;
+    let color_re = Regex::new(&format!(
+        r"(?s)<x14:{element}\b[^>]*?(?:/>|>.*?</x14:{element}>)"
+    ))
+    .map_err(|error| invalid(&format!("sparkline color pattern failed: {error}")))?;
+    let replacement = format!("<x14:{element} rgb=\"FF{rgb}\"/>");
+    let patched = if color_re.is_match(&group) {
+        color_re.replace(&group, replacement.as_str()).to_string()
+    } else {
+        let open_end = group.find('>').map(|pos| pos + 1).unwrap_or(group.len());
+        format!(
+            "{}{}{}",
+            &group[..open_end],
+            replacement,
+            &group[open_end..]
+        )
+    };
+    let updated = sheet_xml.replacen(&group, &patched, 1);
+    let temp = path.with_extension("sparklinecolor.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            updated.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Toggle underline on one chart series' data labels.
 pub fn xlsx_set_chart_data_label_underline(
     path: &Path,
@@ -26413,6 +26525,44 @@ mod tests {
         assert!(chart.contains("<a:defRPr sz=\"1140\""), "{chart}");
         assert!(chart.contains("srgbClr val=\"654321\""), "{chart}");
         assert!(xlsx_set_chart_legend_size(&path, "Chart 1", 0.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sparkline_style_can_be_set() {
+        let dir = temp_path("sparkline style");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sparkstyle.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into(), "c".into()],
+            rows: vec![vec!["1".into(), "2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_sparkline(&path, Some("one"), "one!B2:D2", "E2", "line").unwrap();
+        xlsx_set_sparkline_style(&path, Some("one"), "series", "112233").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(
+            sheet.contains("<x14:colorSeries rgb=\"FF112233\"/>"),
+            "{sheet}"
+        );
+        assert!(!sheet.contains("FF376092"), "{sheet}");
+        xlsx_set_sparkline_style(&path, Some("one"), "negative", "00FF00").unwrap();
+        xlsx_set_sparkline_style(&path, Some("one"), "marker", "#abcdef").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(
+            sheet.contains("<x14:colorNegative rgb=\"FF00FF00\"/>"),
+            "{sheet}"
+        );
+        assert!(
+            sheet.contains("<x14:colorMarkers rgb=\"FFABCDEF\"/>"),
+            "{sheet}"
+        );
+        assert!(sheet.contains("FF112233"), "{sheet}");
+        assert!(xlsx_set_sparkline_style(&path, Some("one"), "pie", "112233").is_err());
+        assert!(xlsx_set_sparkline_style(&path, Some("one"), "series", "12345").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
