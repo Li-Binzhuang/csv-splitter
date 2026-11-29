@@ -1055,12 +1055,14 @@
   测试 `chart_gap_width_can_be_set`（含越界错误）。
 - [x] 项805 图表间隙宽度设置 CLI（新能力）：`--chart-gap-width "Chart 1=150"`；
   测试 `convert_sets_chart_gap_width`。
-- [ ] 项806 图表绘图区背景色设置 API（新能力）：写 plotArea spPr；
-  验收：单测 + round-trip + gate。
+- [x] 项806 图表绘图区背景色设置 API（新能力）：`xlsx_set_chart_plot_area_color` 写 plotArea spPr；
+  测试 `chart_plot_area_color_can_be_set`（含非法色错误）。
 - [ ] 项807 图表绘图区背景色设置 CLI（新能力）：导出后设绘图区底色；
   验收：CLI + 单测 + gate。
 - [ ] 项808 图表条形方向切换 API（新能力）：写 barDir 横向/纵向；
   验收：单测 + round-trip + gate。
+- [ ] 项809 图表条形方向切换 CLI（新能力）：导出后切横向/纵向柱；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1466,6 +1468,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 818（项806 图表绘图区背景色设置 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `24c235d8…96d29fd6`；
+轮首 push 成功，本轮不再 push。
 
 Round 817（项805 图表间隙宽度设置 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `61eca695…ec0e3143`；
