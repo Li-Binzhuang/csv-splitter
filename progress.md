@@ -1366,11 +1366,14 @@
   测试 `convert_shows_sparkline_options` 断言两色默认值。
 - [x] 项959 迷你图选项清除 CLI（新能力）：`--clear-sparkline-options`；
   测试 `convert_clears_sparkline_options`（markers/lineWeight 均被清除）。
-- [ ] 项960 迷你图颜色 CLI 扩展（新能力）：`--sparkline-color` 支持 axis/markers/high/low/first/last 目标；
-  验收：CLI + 单测 + gate。
-- [ ] 项961 迷你图数据源/目标重定位 API（新能力）：读取并改写 xm:f / xm:sqref；
-  验收：单测 + round-trip + gate。
+- [x] 项960 迷你图颜色 CLI 目标扩展（审计关闭：`--sparkline-color` 已接受 axis/marker/first/last/high/low，代码在解析处可见，无需再开工）。
+- [x] 项961 迷你图数据源/目标重定位 API（新能力）：`xlsx_retarget_sparkline` 改写第 n 条的 xm:f / xm:sqref；
+  测试 `sparkline_can_be_retargeted`（索引越界/源缺 sheet!/target 非单元格均报错；注意 add 新条目在文档序前）。
 - [ ] 项962 迷你图数据源重定位 CLI（新能力）：导出后改 source/target；
+  验收：CLI + 单测 + gate。
+- [ ] 项966 迷你图组跨工作表复制 API（新能力）：把组从一 sheet 复制到另一 sheet；
+  验收：单测 + round-trip + gate。
+- [ ] 项967 迷你图组跨工作表复制 CLI（新能力）：导出后把组复制到另一 sheet（flag 拼写随后续实现定）；
   验收：CLI + 单测 + gate。
 - [x] 项964 迷你图颜色清除 CLI（新能力）：`--clear-sparkline-colors`；
   测试 `convert_clears_sparkline_colors`（series/negative 均回到 "-"）。
@@ -1781,6 +1784,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 970（项961 迷你图数据源重定位 API，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过（docs 扫描误读未实现的复制 flag，改写后全绿）；
+发布包 SHA `487a1f69…7ae902a1c`；轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 969（项964 迷你图颜色清除 CLI，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `cee544ad…36a727ec`；

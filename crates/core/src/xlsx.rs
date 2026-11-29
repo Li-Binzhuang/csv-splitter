@@ -11270,6 +11270,116 @@ pub fn xlsx_set_sparkline_highlight(
     Ok(())
 }
 
+/// Point the n-th sparkline of one worksheet at another source range and cell.
+pub fn xlsx_retarget_sparkline(
+    path: &Path,
+    sheet: Option<&str>,
+    index: usize,
+    source: &str,
+    target: &str,
+) -> std::io::Result<()> {
+    let source = source.trim();
+    let target = target.trim();
+    if source.is_empty() || !source.contains('!') {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sparkline source must look like sheet!A1:A5",
+        ));
+    }
+    if !target.is_empty()
+        && !Regex::new(r"^\$?[A-Za-z]+\$?[0-9]+$")
+            .unwrap()
+            .is_match(target)
+    {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sparkline target must be a cell reference like E2",
+        ));
+    }
+    let file = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let rel = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let part = if let Some(stripped) = rel.strip_prefix('/') {
+        stripped.to_string()
+    } else if rel.starts_with("xl/") {
+        rel
+    } else {
+        format!("xl/{}", rel.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &part)?;
+    let item_re = Regex::new(r"(?s)<x14:sparkline>.*?</x14:sparkline>").unwrap();
+    let items: Vec<String> = item_re
+        .find_iter(&sheet_xml)
+        .map(|found| found.as_str().to_string())
+        .collect();
+    if items.is_empty() {
+        return Err(invalid("worksheet has no sparklines; add one first"));
+    }
+    let old = items
+        .get(index)
+        .cloned()
+        .ok_or_else(|| invalid(&format!("sparkline index {index} is out of range")))?;
+    let mut replaced = old.clone();
+    if let Some(start) = replaced.find("<xm:f>") {
+        if let Some(end) = replaced[start..].find("</xm:f>") {
+            let end = start + end + "</xm:f>".len();
+            replaced.replace_range(start..end, &format!("<xm:f>{source}</xm:f>"));
+        }
+    }
+    if let Some(start) = replaced.find("<xm:sqref>") {
+        if let Some(end) = replaced[start..].find("</xm:sqref>") {
+            let end = start + end + "</xm:sqref>".len();
+            replaced.replace_range(start..end, &format!("<xm:sqref>{target}</xm:sqref>"));
+        }
+    }
+    let patched = sheet_xml.replacen(&old, &replaced, 1);
+    let temp = path.with_extension("sparkretarget.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove the colour overrides of one worksheet's sparkline group.
 pub fn xlsx_clear_sparkline_colors(path: &Path, sheet: Option<&str>) -> std::io::Result<()> {
     const COLORS: [&str; 10] = [
@@ -27698,6 +27808,39 @@ mod tests {
         assert!(sheet.contains("negative=\"1\""), "{sheet}");
         assert!(sheet.contains("first=\"0\""), "{sheet}");
         assert!(xlsx_set_sparkline_highlight(&path, Some("one"), "max", true).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sparkline_can_be_retargeted() {
+        let dir = temp_path("sparkline retarget");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sparkretarget.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into(), "c".into(), "d".into()],
+            rows: vec![vec!["1".into(), "2".into(), "3".into(), "4".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_retarget_sparkline(&path, Some("one"), 0, "one!B2:D2", "F2").is_err());
+        xlsx_add_sparkline(&path, Some("one"), "one!B2:D2", "F2", "line").unwrap();
+        xlsx_add_sparkline(&path, Some("one"), "one!C2:D2", "G2", "column").unwrap();
+        let before = xlsx_read_sparklines(&path, Some("one")).unwrap();
+        assert_eq!(before.len(), 2);
+        xlsx_retarget_sparkline(&path, Some("one"), 0, "one!B2:C2", "H2").unwrap();
+        let after = xlsx_read_sparklines(&path, Some("one")).unwrap();
+        eprintln!("AFTER={after:?} BEFORE={before:?}");
+        let moved = after
+            .iter()
+            .find(|entry| entry.source == "one!B2:C2")
+            .expect("retargeted entry");
+        assert_eq!(moved.target, "H2");
+        assert!(after
+            .iter()
+            .any(|entry| entry.source == "one!B2:D2" && entry.target == "F2"));
+        assert!(xlsx_retarget_sparkline(&path, Some("one"), 5, "one!A2:A9", "A9").is_err());
+        assert!(xlsx_retarget_sparkline(&path, Some("one"), 0, "A2:A9", "A9").is_err());
+        assert!(xlsx_retarget_sparkline(&path, Some("one"), 0, "one!A2:A9", "9").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
