@@ -636,6 +636,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut number_formats: Vec<(Vec<String>, String)> = Vec::new();
     let mut cell_fonts: Vec<(Vec<String>, String)> = Vec::new();
     let mut auto_filter: Option<String> = None;
+    let mut chart_legends: Vec<(String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1116,6 +1117,25 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-legend" => match p.value("--chart-legend") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, position))
+                        if !name.trim().is_empty() && !position.trim().is_empty() =>
+                    {
+                        chart_legends.push((name.trim().to_string(), position.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!(
+                            "error: --chart-legend needs NAME=POSITION like \"Chart 1=bottom\""
+                        );
                         return 2;
                     }
                 },
@@ -6459,6 +6479,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_legends.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-legend needs an xlsx output");
+            return 2;
+        }
+        if !chart_legends.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-legend applies to single-file xlsx exports");
+            return 2;
+        }
+
         if auto_filter.is_some() && target != "xlsx" {
             eprintln!("error: --auto-filter needs an xlsx output");
             return 2;
@@ -7559,6 +7588,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, position) in chart_legends.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_chart_legend(&out, name, position)
                     {
                         eprintln!("error: {error}");
                         return 1;
