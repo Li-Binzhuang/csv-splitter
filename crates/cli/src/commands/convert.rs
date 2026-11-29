@@ -687,6 +687,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_charts = false;
     let mut list_pivots = false;
     let mut clear_conditional_range: Option<String> = None;
+    let mut list_merges = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2523,6 +2524,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-images" => list_images = true,
             "--list-charts" => list_charts = true,
             "--list-pivots" => list_pivots = true,
+            "--list-merges" => list_merges = true,
             "--clear-conditional-formats" => match p.value("--clear-conditional-formats") {
                 Ok(v) if v.contains(':') => clear_conditional_range = Some(v.trim().to_string()),
                 Ok(_) => {
@@ -9376,6 +9378,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if list_merges && target != "xlsx" {
+            eprintln!("error: --list-merges needs an xlsx output");
+            return 2;
+        }
+        if list_merges && input.is_dir() {
+            eprintln!("error: --list-merges applies to single-file xlsx exports");
+            return 2;
+        }
         if clear_conditional_range.is_some() && target != "xlsx" {
             eprintln!("error: --clear-conditional-formats needs an xlsx output");
             return 2;
@@ -11130,6 +11140,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if list_merges {
+                    match csvx_core::xlsx::xlsx_merged_ranges(&out, None) {
+                        Ok(ranges) => {
+                            for range in ranges {
+                                println!("{range}");
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 

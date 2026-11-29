@@ -5884,6 +5884,31 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_lists_merges() {
+    let dir = TempDir::new("mergelist");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--merge",
+            "A1:B1",
+            "--list-merges",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("A1:B1"), "{stdout}");
+}
+
+#[test]
 fn convert_clears_conditional_formats() {
     let dir = TempDir::new("cfclear");
     let csv = dir.join("data.csv");
