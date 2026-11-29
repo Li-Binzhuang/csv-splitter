@@ -259,6 +259,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --list-pivot-caches \
   --clear-data-validations \
   --clear-all-conditional-formats \
+  --remove-table Records \
   --set-sheet-visibility "data:veryHidden" \
   --col-outline "2:2:hidden" \
   --row-outline "3:2" \
@@ -398,6 +399,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--row-outline` 按 `INDEX:LEVEL[:hidden]` 设置行大纲；
 - `--col-outline` 按 `INDEX:LEVEL[:hidden]` 设置列大纲；`--show-outline` 打印行列大纲；
 - `--set-sheet-visibility` 按 `SHEET:visible|hidden|veryHidden` 设置表状态（可重复）；
+- `--remove-table` 删除同名表格（连同表格部件与表关系，可重复）；
 - `--clear-all-conditional-formats` 清空整表条件格式（无 CF 时报错退出 1）；
 - `--clear-data-validations` 清空整表数据验证（无 DV 时报错退出 1）；
 - `--list-pivot-caches` 列出透视缓存（`cache_id source_range field_count`）；

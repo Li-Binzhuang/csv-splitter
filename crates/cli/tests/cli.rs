@@ -5884,6 +5884,35 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_removes_a_table() {
+    let dir = TempDir::new("droptable");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--table",
+            "Records",
+            "--table-range",
+            "A1:B2",
+            "--remove-table",
+            "Records",
+            "--list-tables",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("Records"), "{stdout}");
+}
+
+#[test]
 fn convert_clears_all_conditional_formats() {
     let dir = TempDir::new("clearallcf");
     let csv = dir.join("data.csv");
