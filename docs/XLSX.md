@@ -171,6 +171,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --insert-row 2 \
   --cell-format "A2=0.00" \
   --cell-font "A2=Arial" \
+  --auto-filter "A1:B2" \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -244,6 +245,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--auto-filter` 在单文件 xlsx 导出后设筛选区域；
 - `--cell-font` 在单文件 xlsx 导出后给单元格设字体名；
 - `--cell-format` 在单文件 xlsx 导出后给单元格设数字格式；
 - `--insert-row` 在单文件 xlsx 导出后插入空白行并下移；

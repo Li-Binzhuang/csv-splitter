@@ -1009,12 +1009,14 @@
   测试 `convert_sets_cell_font`。
 - [x] 项782 自动筛选写入 API（新能力）：`xlsx_set_auto_filter` 替换/插入 autoFilter；
   测试 `auto_filter_can_be_set`（清后为空/非法区域错误）。
-- [ ] 项783 自动筛选写入 CLI（新能力）：导出后设 autoFilter 区域；
-  验收：CLI + 单测 + gate。
+- [x] 项783 自动筛选写入 CLI（新能力）：`--auto-filter "A1:B2"`；
+  测试 `convert_sets_auto_filter`。
 - [ ] 项784 图表图例位置设置 API（新能力）：改写 chart legend 位置；
   验收：单测 + round-trip + gate。
 - [ ] 项785 图表图例位置设置 CLI（新能力）：导出后设图例位置；
   验收：CLI + 单测 + gate。
+- [ ] 项786 图表坐标轴标题设置 API（新能力）：写 chart 轴标题；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1420,6 +1422,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 795（项783 自动筛选写入 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `8bb92989…83907801`；
+轮首 push 成功，本轮不再 push。
 
 Round 794（项782 自动筛选写入 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `29584d30…103484b`；

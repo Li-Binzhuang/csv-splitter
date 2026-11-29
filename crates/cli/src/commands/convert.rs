@@ -635,6 +635,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut insert_rows: Vec<u64> = Vec::new();
     let mut number_formats: Vec<(Vec<String>, String)> = Vec::new();
     let mut cell_fonts: Vec<(Vec<String>, String)> = Vec::new();
+    let mut auto_filter: Option<String> = None;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -866,6 +867,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--auto-filter" => match p.value("--auto-filter") {
+                Ok(v) => auto_filter = Some(v),
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6451,6 +6459,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if auto_filter.is_some() && target != "xlsx" {
+            eprintln!("error: --auto-filter needs an xlsx output");
+            return 2;
+        }
+        if auto_filter.is_some() && input.is_dir() {
+            eprintln!("error: --auto-filter applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !cell_fonts.is_empty() && target != "xlsx" {
             eprintln!("error: --cell-font needs an xlsx output");
             return 2;
@@ -7543,6 +7560,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(range) = auto_filter.as_deref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_auto_filter(&out, range) {
                         eprintln!("error: {error}");
                         return 1;
                     }
