@@ -15154,6 +15154,153 @@ pub fn xlsx_set_chart_data_label_color(
     Ok(())
 }
 
+/// Set the text opacity of one chart series' data labels, as a percentage.
+pub fn xlsx_set_chart_data_label_alpha(
+    path: &Path,
+    name: &str,
+    series: u32,
+    percent: u8,
+) -> std::io::Result<()> {
+    if percent > 100 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "label alpha must be between 0 and 100 percent",
+        ));
+    }
+    if series == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "series index starts at 1",
+        ));
+    }
+    let value = (u32::from(percent) * 1000).to_string();
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(r"(?s)<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>").unwrap();
+    let mut index = 0usize;
+    let mut matched = None;
+    for capture in anchor_re.find_iter(&drawing) {
+        let block = capture.as_str();
+        if !block.contains("<c:chart") {
+            continue;
+        }
+        index += 1;
+        let found = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .unwrap_or_default();
+        if found.eq_ignore_ascii_case(name.trim()) {
+            matched = Some(index);
+            break;
+        }
+    }
+    let index = matched.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no chart named {name:?}"),
+        )
+    })?;
+    let part = format!("xl/charts/chart{index}.xml");
+    let mut chart = read_entry(&mut archive, &part).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("chart part {part} is missing"),
+        )
+    })?;
+    let ser_re = Regex::new(r"(?s)<c:ser\b.*?</c:ser>").unwrap();
+    let target = ser_re
+        .find_iter(&chart)
+        .nth(series as usize - 1)
+        .map(|found| found.as_str().to_string())
+        .ok_or_else(|| invalid(&format!("chart has no series {series}")))?;
+    let dlbls_re = Regex::new(r"(?s)<c:dLbls\b.*?</c:dLbls>").unwrap();
+    let txpr_re = Regex::new(r"(?s)<c:txPr\b.*?</c:txPr>").unwrap();
+    let color_re = Regex::new(r"(?s)<a:srgbClr\b[^>]*?(?:/>|>.*?</a:srgbClr>)").unwrap();
+    let alpha_re = Regex::new(r"(?:<a:alpha\b[^>]*/>|(?s)<a:alpha\b[^>]*>.*?</a:alpha>)").unwrap();
+    let updated = match dlbls_re.find(&target) {
+        Some(found) => {
+            let block = found.as_str();
+            let patched = if txpr_re.is_match(block) {
+                let txpr = txpr_re
+                    .find(block)
+                    .map(|value| value.as_str())
+                    .unwrap_or("");
+                let patched_txpr = match color_re.find(txpr) {
+                    Some(color) => {
+                        let props = color.as_str();
+                        let cleaned = alpha_re.replace_all(props, "").to_string();
+                        let patched_props = if cleaned.ends_with("/>") {
+                            format!(
+                                "{}><a:alpha val=\"{value}\"/></a:srgbClr>",
+                                &cleaned[..cleaned.len() - 2]
+                            )
+                        } else if let Some(cut) = cleaned.rfind("</a:srgbClr>") {
+                            let alpha = format!("<a:alpha val=\"{value}\"/>");
+                            format!("{}{}{}", &cleaned[..cut], alpha, &cleaned[cut..])
+                        } else {
+                            return Err(invalid("a:srgbClr is not closed"));
+                        };
+                        txpr.replacen(props, &patched_props, 1)
+                    }
+                    None => return Err(invalid("dLbls txPr has no label color")),
+                };
+                block.replacen(txpr, &patched_txpr, 1)
+            } else {
+                return Err(invalid("dLbls has no text properties"));
+            };
+            format!(
+                "{}{}{}",
+                &target[..found.start()],
+                patched,
+                &target[found.end()..]
+            )
+        }
+        None => return Err(invalid("series has no data labels")),
+    };
+    chart = chart.replacen(&target, &updated, 1);
+    let temp = path.with_extension("labelalpha.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            chart.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Set the data-label position for one chart series.
 pub fn xlsx_set_chart_data_label_position(
     path: &Path,
@@ -25999,6 +26146,42 @@ mod tests {
         assert!(chart.contains("<a:defRPr sz=\"1140\""), "{chart}");
         assert!(chart.contains("srgbClr val=\"654321\""), "{chart}");
         assert!(xlsx_set_chart_legend_size(&path, "Chart 1", 0.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn chart_data_label_alpha_can_be_set() {
+        let dir = temp_path("chart label alpha");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("labelalpha.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()], vec!["2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let spec = ChartSpec {
+            title: "Trend".to_string(),
+            kind: "bar".to_string(),
+            categories: "one!$A$2:$A$3".to_string(),
+            series: vec!["one!$B$2:$B$3".to_string()],
+        };
+        xlsx_add_chart(&path, &spec).unwrap();
+        xlsx_set_chart_data_label_color(&path, "Chart 1", 1, "FF0000").unwrap();
+        xlsx_set_chart_data_label_alpha(&path, "Chart 1", 1, 60).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
+        assert!(
+            chart.contains("<a:srgbClr val=\"FF0000\"><a:alpha val=\"60000\"/></a:srgbClr>"),
+            "{chart}"
+        );
+        xlsx_set_chart_data_label_alpha(&path, "Chart 1", 1, 100).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
+        assert!(chart.contains("val=\"100000\""), "{chart}");
+        assert!(!chart.contains("val=\"60000\""), "{chart}");
+        assert!(chart.contains("FF0000"), "{chart}");
+        assert!(xlsx_set_chart_data_label_alpha(&path, "Chart 1", 1, 150).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
