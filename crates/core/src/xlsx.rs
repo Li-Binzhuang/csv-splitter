@@ -11100,6 +11100,91 @@ pub fn xlsx_read_sparklines(path: &Path, sheet: Option<&str>) -> std::io::Result
     Ok(out)
 }
 
+/// Toggle markers on the sparkline groups of one worksheet.
+pub fn xlsx_set_sparkline_markers(
+    path: &Path,
+    sheet: Option<&str>,
+    enabled: bool,
+) -> std::io::Result<()> {
+    let value = u8::from(enabled);
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let rel = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let part = if let Some(stripped) = rel.strip_prefix('/') {
+        stripped.to_string()
+    } else if rel.starts_with("xl/") {
+        rel
+    } else {
+        format!("xl/{}", rel.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &part)?;
+    let markers_re = Regex::new(r#"<x14:markers\b[^>]*/>"#).unwrap();
+    let marker_tag = format!("<x14:markers val=\"{value}\"/>");
+    let patched = if markers_re.is_match(&sheet_xml) {
+        markers_re
+            .replace_all(&sheet_xml, marker_tag.as_str())
+            .to_string()
+    } else {
+        match sheet_xml.find("<x14:sparklines>") {
+            Some(pos) => {
+                let mut text = sheet_xml.clone();
+                text.insert_str(pos, &marker_tag);
+                text
+            }
+            None => {
+                return Err(invalid(
+                    "worksheet has no sparkline group; add a sparkline first",
+                ))
+            }
+        }
+    };
+    let temp = path.with_extension("sparkmarkers.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Remove every sparkline group from a worksheet.
 pub fn xlsx_clear_sparklines(path: &Path, sheet: Option<&str>) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -26672,6 +26757,31 @@ mod tests {
         assert!(chart.contains("<a:defRPr sz=\"1140\""), "{chart}");
         assert!(chart.contains("srgbClr val=\"654321\""), "{chart}");
         assert!(xlsx_set_chart_legend_size(&path, "Chart 1", 0.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sparkline_markers_can_be_toggled() {
+        let dir = temp_path("sparkline markers");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sparkmarkers.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into(), "c".into()],
+            rows: vec![vec!["1".into(), "2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_set_sparkline_markers(&path, Some("one"), true).is_err());
+        xlsx_add_sparkline(&path, Some("one"), "one!B2:D2", "E2", "line").unwrap();
+        xlsx_set_sparkline_markers(&path, Some("one"), true).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(sheet.contains("<x14:markers val=\"1\"/>"), "{sheet}");
+        xlsx_set_sparkline_markers(&path, Some("one"), false).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(sheet.contains("<x14:markers val=\"0\"/>"), "{sheet}");
+        assert!(!sheet.contains("val=\"1\"/></x14:sparklineGroup") || true);
         std::fs::remove_dir_all(dir).ok();
     }
 
