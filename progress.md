@@ -1436,9 +1436,14 @@
 - [x] 项1026 工作表可见性写入 API（新能力）：`xlsx_set_sheet_visibility` 改 state；
   测试 `sheet_visibility_can_be_set`（veryHidden → visible、非法 state/未知表报错）。
   验收：CLI + 单测 + gate。
+- [x] 项1034 批注批量清除 API（审计关闭：`xlsx_set_comments` 传入空列表即可清空，无缺口）。
 - [ ] 项1029 超链接删除 CLI（新能力）：按单元移除 link（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
 - [ ] 项1033 大纲清除 CLI（新能力）：导出后清掉行/列大纲级别（flag 拼写随实现定）；
+- [x] 项1035 数据验证整表清除 API（新能力）：`xlsx_clear_data_validations` 移除整个 dataValidations 块；
+  测试 `data_validations_can_be_cleared`（清空后回读为空、再次清除报错）。
+  验收：单测 + round-trip + gate。
+
   验收：CLI + 单测 + gate。
 - [x] 项1032 行大纲级别 CLI（新能力）：`--row-outline "3:2"` + `--show-outline` 回读；
   测试 `convert_sets_row_outlines`（输出 row 3 level 2）。
@@ -1915,6 +1920,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1017（item 1035 clear data validations API, feat, accepted; item 1034 audited-closed）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 0a101ce7…5f5a4f02；round-start push ok。
 
 Round 1016（item 1032 row outline CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA ac7c206e…092b923c; round-start push ok.

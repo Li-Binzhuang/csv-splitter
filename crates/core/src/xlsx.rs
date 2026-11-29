@@ -24328,6 +24328,54 @@ pub struct DataValidationInfo {
     pub error_style: Option<String>,
 }
 
+/// Remove every data validation from the first worksheet.
+pub fn xlsx_clear_data_validations(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re =
+        Regex::new(r#"(?s)<dataValidations[^>]*>.*?</dataValidations>|<dataValidations[^>]*/>"#)
+            .unwrap();
+    if !block_re.is_match(&sheet_xml) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 has no data validations",
+        ));
+    }
+    let patched = block_re.replace_all(&sheet_xml, "").to_string();
+    let temp = path.with_extension("validations.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == "xl/worksheets/sheet1.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read data validations for one worksheet, defaulting to the first sheet.
 pub fn xlsx_data_validations(
     input: &Path,
@@ -28460,6 +28508,35 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn data_validations_can_be_cleared() {
+        let dir = temp_path("clear dv");
+        std::fs::create_dir_all(&dir).unwrap();
+        let input = dir.join("cleardv.csv");
+        let path = dir.join("cleardv.xlsx");
+        std::fs::write(&input, "id,status\n1,good\n2,ok\n").unwrap();
+        let (tx, _rx) = std::sync::mpsc::channel();
+        let validations = vec![DataValidation {
+            column: "status".to_string(),
+            values: vec!["good".into(), "ok".into()],
+            formula: None,
+            prompt_title: None,
+            prompt_message: None,
+            error_title: None,
+            error_message: None,
+            allow_blank: true,
+            numeric: None,
+            error_style: None,
+            list_range: None,
+        }];
+        csv_to_xlsx_with_validations(&input, &path, Delimiter::Comma, &tx, &validations).unwrap();
+        assert_eq!(xlsx_data_validations(&path, None).unwrap().len(), 1);
+        xlsx_clear_data_validations(&path).unwrap();
+        assert!(xlsx_data_validations(&path, None).unwrap().is_empty());
+        assert!(xlsx_clear_data_validations(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
