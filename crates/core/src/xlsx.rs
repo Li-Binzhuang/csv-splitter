@@ -10163,6 +10163,166 @@ pub fn xlsx_set_chart_legend_size(path: &Path, name: &str, points: f64) -> std::
     Ok(())
 }
 
+/// Set the character spacing of one chart series' data labels, in points.
+pub fn xlsx_set_chart_data_label_char_spacing(
+    path: &Path,
+    name: &str,
+    series: u32,
+    points: f64,
+) -> std::io::Result<()> {
+    if !(-10.0..=10.0).contains(&points) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "label character spacing must be between -10 and 10 points",
+        ));
+    }
+    if series == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "series index starts at 1",
+        ));
+    }
+    let spc = trim_float(points * 100.0);
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let drawing = read_entry(&mut archive, "xl/drawings/drawing1.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no drawing part",
+        )
+    })?;
+    let anchor_re = Regex::new(r"(?s)<xdr:twoCellAnchor\b.*?</xdr:twoCellAnchor>").unwrap();
+    let mut index = 0usize;
+    let mut matched = None;
+    for capture in anchor_re.find_iter(&drawing) {
+        let block = capture.as_str();
+        if !block.contains("<c:chart") {
+            continue;
+        }
+        index += 1;
+        let found = block
+            .find("<xdr:cNvPr ")
+            .and_then(|pos| {
+                let tail = &block[pos..];
+                let end = tail.find('>')?;
+                tag_attribute(&tail[..=end], "name")
+            })
+            .unwrap_or_default();
+        if found.eq_ignore_ascii_case(name.trim()) {
+            matched = Some(index);
+            break;
+        }
+    }
+    let index = matched.ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("drawing has no chart named {name:?}"),
+        )
+    })?;
+    let part = format!("xl/charts/chart{index}.xml");
+    let mut chart = read_entry(&mut archive, &part).map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("chart part {part} is missing"),
+        )
+    })?;
+    let ser_re = Regex::new(r"(?s)<c:ser\b.*?</c:ser>").unwrap();
+    let target = ser_re
+        .find_iter(&chart)
+        .nth(series as usize - 1)
+        .map(|found| found.as_str().to_string())
+        .ok_or_else(|| invalid(&format!("chart has no series {series}")))?;
+    let dlbls_re = Regex::new(r"(?s)<c:dLbls\b.*?</c:dLbls>").unwrap();
+    let txpr_re = Regex::new(r"(?s)<c:txPr\b.*?</c:txPr>").unwrap();
+    let run_re = Regex::new(r"(?s)<a:defRPr\b[^>]*?(?:/>|>.*?</a:defRPr>)").unwrap();
+    let updated = match dlbls_re.find(&target) {
+        Some(found) => {
+            let block = found.as_str();
+            let patched = if txpr_re.is_match(block) {
+                let txpr = txpr_re
+                    .find(block)
+                    .map(|value| value.as_str())
+                    .unwrap_or("");
+                let patched_txpr = match run_re.find(txpr) {
+                    Some(run) => {
+                        let props = run.as_str();
+                        let patched_props = if tag_attribute(props, "spc").is_some() {
+                            replace_attribute(props, "spc", &spc)
+                        } else if props.starts_with("<a:defRPr/>") {
+                            format!("<a:defRPr spc=\"{spc}\"/>")
+                        } else {
+                            props.replacen("<a:defRPr", &format!("<a:defRPr spc=\"{spc}\""), 1)
+                        };
+                        txpr.replacen(props, &patched_props, 1)
+                    }
+                    None => {
+                        return Err(invalid("dLbls txPr has no run properties"));
+                    }
+                };
+                block.replacen(txpr, &patched_txpr, 1)
+            } else {
+                let cut = block
+                    .rfind("</c:dLbls>")
+                    .ok_or_else(|| invalid("dLbls is not closed"))?;
+                format!(
+                    "{}<c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr spc=\"{spc}\"/></a:pPr><a:endParaRPr lang=\"en-US\"/></a:p></c:txPr>{}",
+                    &block[..cut],
+                    &block[cut..]
+                )
+            };
+            format!(
+                "{}{}{}",
+                &target[..found.start()],
+                patched,
+                &target[found.end()..]
+            )
+        }
+        None => {
+            let pos = target
+                .find("<c:cat")
+                .or_else(|| target.find("</c:ser>"))
+                .ok_or_else(|| invalid("series has no insertion point"))?;
+            format!(
+                "{}<c:dLbls><c:showVal val=\"1\"/><c:txPr><a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr spc=\"{spc}\"/></a:pPr><a:endParaRPr lang=\"en-US\"/></a:p></c:txPr></c:dLbls>{}",
+                &target[..pos],
+                &target[pos..]
+            )
+        }
+    };
+    chart = chart.replacen(&target, &updated, 1);
+    let temp = path.with_extension("labelcharspace.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            chart.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Set the line spacing of one chart series' data labels, as a percentage.
 pub fn xlsx_set_chart_data_label_line_spacing(
     path: &Path,
@@ -25059,6 +25219,43 @@ mod tests {
         assert!(chart.contains("<a:defRPr sz=\"1140\""), "{chart}");
         assert!(chart.contains("srgbClr val=\"654321\""), "{chart}");
         assert!(xlsx_set_chart_legend_size(&path, "Chart 1", 0.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn chart_data_label_char_spacing_can_be_set() {
+        let dir = temp_path("chart label char space");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("labelcharspace.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()], vec!["2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let spec = ChartSpec {
+            title: "Trend".to_string(),
+            kind: "bar".to_string(),
+            categories: "one!$A$2:$A$3".to_string(),
+            series: vec!["one!$B$2:$B$3".to_string()],
+        };
+        xlsx_add_chart(&path, &spec).unwrap();
+        xlsx_set_chart_data_label_size(&path, "Chart 1", 1, 9.0).unwrap();
+        xlsx_set_chart_data_label_char_spacing(&path, "Chart 1", 1, 2.5).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
+        assert!(chart.contains("spc=\"250\""), "{chart}");
+        assert!(chart.contains("sz=\"900\""), "{chart}");
+        xlsx_set_chart_data_label_char_spacing(&path, "Chart 1", 1, 1.0).unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let chart = read_entry(&mut archive, "xl/charts/chart1.xml").unwrap();
+        assert!(chart.contains("spc=\"100\""), "{chart}");
+        assert!(!chart.contains("spc=\"250\""), "{chart}");
+        assert!(
+            chart.contains("/c:txPr") || chart.contains("sz=\"900\""),
+            "{chart}"
+        );
+        assert!(xlsx_set_chart_data_label_char_spacing(&path, "Chart 1", 1, 20.0).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
