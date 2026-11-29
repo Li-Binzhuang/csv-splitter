@@ -673,6 +673,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_hidden: Option<bool> = None;
     let mut sparkline_axis_types: Option<(Option<String>, Option<String>)> = None;
     let mut sparkline_x_axis: Option<bool> = None;
+    let mut show_sparkline_options = false;
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2491,6 +2492,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-breaks" => clear_breaks = true,
             "--clear-sparklines" => clear_sparklines = true,
             "--list-sparklines" => list_sparklines = true,
+            "--show-sparkline-options" => show_sparkline_options = true,
             "--sparkline-x-axis" => match p.value("--sparkline-x-axis") {
                 Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
                     "on" | "true" => sparkline_x_axis = Some(true),
@@ -9159,6 +9161,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if show_sparkline_options && target != "xlsx" {
+            eprintln!("error: --show-sparkline-options needs an xlsx output");
+            return 2;
+        }
+        if show_sparkline_options && input.is_dir() {
+            eprintln!("error: --show-sparkline-options applies to single-file xlsx exports");
+            return 2;
+        }
         if sparkline_x_axis.is_some() && target != "xlsx" {
             eprintln!("error: --sparkline-x-axis needs an xlsx output");
             return 2;
@@ -10739,6 +10749,43 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if show_sparkline_options {
+                    match csvx_core::xlsx::xlsx_read_sparkline_options(&out, None) {
+                        Ok(options) => println!(
+                            "kind={} empty={} markers={} high={} low={} first={} last={} negative={} dateAxis={} hidden={} xAxis={} weight={} min={} max={} minType={} maxType={}",
+                            options.kind,
+                            options.empty_cells,
+                            u8::from(options.markers),
+                            u8::from(options.high),
+                            u8::from(options.low),
+                            u8::from(options.first),
+                            u8::from(options.last),
+                            u8::from(options.negative),
+                            u8::from(options.date_axis),
+                            u8::from(options.display_hidden),
+                            u8::from(options.display_x_axis),
+                            options
+                                .line_weight
+                                .map(|value| value.to_string())
+                                .unwrap_or_else(|| "-".to_string()),
+                            options
+                                .manual_min
+                                .map(|value| value.to_string())
+                                .unwrap_or_else(|| "-".to_string()),
+                            options
+                                .manual_max
+                                .map(|value| value.to_string())
+                                .unwrap_or_else(|| "-".to_string()),
+                            options.min_axis_type.as_deref().unwrap_or("-"),
+                            options.max_axis_type.as_deref().unwrap_or("-"),
+                        ),
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 

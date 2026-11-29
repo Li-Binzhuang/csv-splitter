@@ -5884,6 +5884,35 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_shows_sparkline_options() {
+    let dir = TempDir::new("sparkoptions");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:column",
+            "--sparkline-markers",
+            "on",
+            "--show-sparkline-options",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("kind=column"), "{stdout}");
+    assert!(stdout.contains("markers=1"), "{stdout}");
+    assert!(stdout.contains("empty=gap"), "{stdout}");
+}
+
+#[test]
 fn convert_toggles_sparkline_x_axis() {
     let dir = TempDir::new("sparkxaxis");
     let csv = dir.join("data.csv");
