@@ -11270,6 +11270,92 @@ pub fn xlsx_set_sparkline_highlight(
     Ok(())
 }
 
+/// Set how one worksheet's sparklines draw empty cells.
+pub fn xlsx_set_sparkline_empty_cells(
+    path: &Path,
+    sheet: Option<&str>,
+    mode: &str,
+) -> std::io::Result<()> {
+    let mode = match mode.trim().to_ascii_lowercase().as_str() {
+        "gap" => "gap",
+        "zero" => "zero",
+        "span" | "connect" => "span",
+        _ => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "sparkline empty cells mode must be gap, zero or span",
+            ))
+        }
+    };
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let rel = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let part = if let Some(stripped) = rel.strip_prefix('/') {
+        stripped.to_string()
+    } else if rel.starts_with("xl/") {
+        rel
+    } else {
+        format!("xl/{}", rel.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &part)?;
+    let patched = if sheet_xml.contains("displayEmptyCellsAs=") {
+        let group_re = Regex::new(r"<x14:sparklineGroup\b[^>]*>").unwrap();
+        let tag = group_re
+            .find(&sheet_xml)
+            .map(|found| found.as_str().to_string())
+            .ok_or_else(|| invalid("worksheet has no sparkline group; add a sparkline first"))?;
+        let updated = replace_attribute(&tag, "displayEmptyCellsAs", mode);
+        sheet_xml.replacen(&tag, &updated, 1)
+    } else {
+        sparkline_group_attribute(&sheet_xml, "displayEmptyCellsAs", mode)?
+    };
+    let temp = path.with_extension("sparkempty.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Toggle the date axis of one worksheet's sparkline groups.
 pub fn xlsx_set_sparkline_date_axis(
     path: &Path,
@@ -27003,6 +27089,32 @@ mod tests {
         assert!(sheet.contains("negative=\"1\""), "{sheet}");
         assert!(sheet.contains("first=\"0\""), "{sheet}");
         assert!(xlsx_set_sparkline_highlight(&path, Some("one"), "max", true).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sparkline_empty_cells_mode_can_be_set() {
+        let dir = temp_path("sparkline empty");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sparkempty.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into(), "c".into()],
+            rows: vec![vec!["1".into(), "2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_set_sparkline_empty_cells(&path, Some("one"), "zero").is_err());
+        xlsx_add_sparkline(&path, Some("one"), "one!B2:D2", "E2", "line").unwrap();
+        xlsx_set_sparkline_empty_cells(&path, Some("one"), "zero").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(sheet.contains("displayEmptyCellsAs=\"zero\""), "{sheet}");
+        assert!(!sheet.contains("displayEmptyCellsAs=\"gap\""), "{sheet}");
+        xlsx_set_sparkline_empty_cells(&path, Some("one"), "span").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(sheet.contains("displayEmptyCellsAs=\"span\""), "{sheet}");
+        assert!(xlsx_set_sparkline_empty_cells(&path, Some("one"), "drop").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
