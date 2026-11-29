@@ -48,6 +48,7 @@
 - 标签分隔符 CLI：`--chart-label-separator`；
 - 标签分隔符：`xlsx_set_chart_data_label_separator`；
 - 标签字色透明度：`xlsx_set_chart_data_label_text_alpha`；
+- 单点标签：`xlsx_set_chart_point_label`；
 - 标签斜体 CLI：`--chart-label-italic`；
 - 标签斜体：`xlsx_set_chart_data_label_italic`；
 - 标签粗体 CLI：`--chart-label-bold`；

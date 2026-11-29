@@ -1290,10 +1290,19 @@
   测试 `chart_data_label_alpha_can_be_set`（60%→60000、改 100%、原色保留、越界报错）。
 - [x] 项921 图表数据标签文字透明度 CLI（新能力）：`--chart-label-text-alpha "Chart 1=1:60"`；
   测试 `convert_sets_chart_label_text_alpha`（原 `--chart-label-alpha` 已是边框透明度，故另立名）。
-- [ ] 项922 图表数据标签字号上限/下限校验补齐（真实用户可见修复）：CLI 与核心一致 1–99 磅；
-  验收：边界单测 + CLI 退出 2。
-- [ ] 项923 图表数据标签位置 CLI（新能力）：接核心已有 `xlsx_set_chart_data_label_position` 给单文件导出；
-  验收：CLI + 单测 + gate（flag 拼写随实现落定）。
+- [x] 项922 图表数据标签字号边界审计（已无缺口，审计后关闭）：核心与 CLI 均已 1–400 磅；
+  证据：`xlsx_set_chart_data_label_size` 与 `--chart-label-size` 的 `(1.0..=400.0)` 同界，审计不产生代码改动，按门槛 4 换区。
+- [x] 项923 图表数据标签位置 CLI（审计后关闭：已实现）：HEAD 已有 `--chart-label-pos`。
+- [x] 项924 图表数据标签数字格式 CLI（审计后关闭：已实现）：HEAD 已有 `--chart-label-format`。
+  审计依据：核对了 HEAD 中全部数据标签写入臂（30 个）与核心 setter 清单，标签样式 CLI 区已饱和，按门槛 4 换区到「单点标签 / 迷你图」。
+- [x] 项925 图表单点标签 API（新能力、换区首项）：`xlsx_set_chart_point_label` 写 `c:dLbl`（idx + showVal / delete）；
+  测试 `chart_point_label_can_be_toggled`（开→showVal、关→delete 且不重复、多点并存、0 越界）。
+- [ ] 项926 图表单点标签 CLI（新能力）：导出后开/关某一点标签；
+  验收：CLI + 单测 + gate。
+- [ ] 项927 迷你图（sparklines）写入 API（新能力、新区域）：工作表 ext 写 sparklineGroups；
+  验收：单测 + round-trip + gate。
+- [ ] 项928 迷你图（sparklines）CLI（新能力）：导出后写迷你图；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1699,6 +1708,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 934（项925 图表单点标签 API，feat 级新能力，验收完成；项923/924 审计后按门槛 4 关闭并换区）；
+全量 gate/package 通过（docs 扫描先误读审计文本里的通配符，改写后 25 项全绿）；
+发布包 SHA `0085d843…84acf50b`；轮首 push 成功，本轮不再 push。
 
 Round 933（项921 图表数据标签文字透明度 CLI，feat 级新能力，验收完成）；
 闭环中发现三坑：① `--chart-label-alpha` 已是边框透明度 CLI，文字透明度须另名；
