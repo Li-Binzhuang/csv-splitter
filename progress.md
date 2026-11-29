@@ -1479,8 +1479,12 @@
 - [x] 项1066 TEXTJOIN 分隔符边界（并入 1058 母项，不占名额）。
 - [ ] 项1067 数字格式写入区间 API 审计（新能力）：`xlsx_set_cell_number_format` 已收 cells，补区间解析测试；
   验收：单测 + gate。
+- [x] 项1081 超链接 JSON 边界（并入 1080 母项，不占名额）。
+- [ ] 项1082 命名区域清单 JSON CLI（新能力）：导出后以 JSON 输出 definedNames；
+  验收：CLI + 单测 + gate。
 - [x] 项1079 DV JSON 边界（并入 1078 母项，不占名额）。
-- [ ] 项1080 超链接清单 JSON CLI（新能力）：导出后以 JSON 输出 link 字段；
+- [x] 项1080 超链接清单 JSON CLI（新能力）：`--list-hyperlinks-json` 输出 cell/target/display/internal；
+  测试 `convert_lists_hyperlinks_as_json`（cell=A2、internal=false）。
   验收：CLI + 单测 + gate。
 - [x] 项1077 条件格式 JSON 边界（并入 1076 母项，不占名额）。
 - [x] 项1078 数据验证清单 JSON CLI（新能力）：`--list-data-validations-json` 输出 column/kind/operator/formula1/formula2；
@@ -2008,6 +2012,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1044（item 1080 hyperlinks JSON CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1043（item 1078 data validations JSON CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

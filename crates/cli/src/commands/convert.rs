@@ -739,6 +739,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_data_validations = false;
     let mut list_data_validations_json = false;
     let mut list_hyperlinks = false;
+    let mut list_hyperlinks_json = false;
     let mut clear_defined_names = false;
     let mut list_tab_colors = false;
     let mut list_tables = false;
@@ -2586,6 +2587,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-data-validations" => list_data_validations = true,
             "--list-data-validations-json" => list_data_validations_json = true,
             "--list-hyperlinks" => list_hyperlinks = true,
+            "--list-hyperlinks-json" => list_hyperlinks_json = true,
             "--clear-defined-names" => clear_defined_names = true,
             "--list-tab-colors" => list_tab_colors = true,
             "--list-tables" => list_tables = true,
@@ -9866,6 +9868,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --clear-defined-names applies to single-file xlsx exports");
             return 2;
         }
+        if list_hyperlinks_json && target != "xlsx" {
+            eprintln!("error: --list-hyperlinks-json needs an xlsx output");
+            return 2;
+        }
+        if list_hyperlinks_json && input.is_dir() {
+            eprintln!("error: --list-hyperlinks-json applies to single-file xlsx exports");
+            return 2;
+        }
         if list_hyperlinks && target != "xlsx" {
             eprintln!("error: --list-hyperlinks needs an xlsx output");
             return 2;
@@ -11885,6 +11895,26 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_hyperlinks(&out) {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if list_hyperlinks_json {
+                    match csvx_core::xlsx::xlsx_hyperlinks(&out, None) {
+                        Ok(links) => {
+                            for link in links {
+                                println!(
+                                    "{{\"cell\":\"{}\",\"target\":\"{}\",\"display\":\"{}\",\"internal\":{}}}",
+                                    link.cell,
+                                    link.target,
+                                    link.display.unwrap_or_default(),
+                                    link.internal
+                                );
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 

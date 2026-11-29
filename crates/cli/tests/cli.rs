@@ -6806,6 +6806,32 @@ fn convert_clears_defined_names() {
 }
 
 #[test]
+fn convert_lists_hyperlinks_as_json() {
+    let dir = TempDir::new("linksjson");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\nhttps://example.com\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--link",
+            "A2=https://example.com",
+            "--list-hyperlinks-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"cell\":\"A2\""), "{stdout}");
+    assert!(stdout.contains("\"internal\":false"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_hyperlinks() {
     let dir = TempDir::new("linklist");
     let csv = dir.join("data.csv");
