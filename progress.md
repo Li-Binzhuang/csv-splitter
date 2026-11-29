@@ -1037,12 +1037,14 @@
   测试 `convert_renames_chart_series`。
 - [x] 项796 图表网格线开关 API（新能力）：`xlsx_set_chart_gridlines` 开关 majorGridlines；
   测试 `chart_gridlines_can_be_toggled`。
-- [ ] 项797 图表网格线开关 CLI（新能力）：导出后开关网格线；
-  验收：CLI + 单测 + gate。
+- [x] 项797 图表网格线开关 CLI（新能力）：`--chart-gridlines "Chart 1=y:off"`；
+  测试 `convert_toggles_chart_gridlines`。
 - [ ] 项798 图表轴刻度标签位置设置 API（新能力）：写 tickLblPos；
   验收：单测 + round-trip + gate。
 - [ ] 项799 图表轴刻度标签位置 CLI（新能力）：导出后设 tickLblPos；
   验收：CLI + 单测 + gate。
+- [ ] 项800 图表轴显示开关 API（新能力）：写 c:delete 隐藏/显示轴；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1448,6 +1450,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 809（项797 图表网格线开关 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `cca7cceb…18fec1c9`；
+轮首 push 成功，本轮不再 push。
 
 Round 808（项796 图表网格线开关 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `f59ce904…e70515e`；

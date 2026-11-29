@@ -642,6 +642,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_series_colors: Vec<(String, u32, String)> = Vec::new();
     let mut chart_types: Vec<(String, String)> = Vec::new();
     let mut chart_series_names: Vec<(String, u32, String)> = Vec::new();
+    let mut chart_gridlines: Vec<(String, String, bool)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1125,6 +1126,38 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 2;
                     }
                 },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-gridlines" => match p.value("--chart-gridlines") {
+                Ok(v) => {
+                    let parsed = v
+                        .split_once('=')
+                        .and_then(|(name, rest)| {
+                            rest.split_once(':')
+                                .map(|(axis, state)| (name, axis, state))
+                        })
+                        .and_then(|(name, axis, state)| {
+                            let lowered = state.trim().to_ascii_lowercase();
+                            let enabled = match lowered.as_str() {
+                                "on" | "true" => true,
+                                "off" | "false" => false,
+                                _ => return None,
+                            };
+                            (!name.trim().is_empty() && !axis.trim().is_empty()).then(|| {
+                                (name.trim().to_string(), axis.trim().to_string(), enabled)
+                            })
+                        });
+                    match parsed {
+                        Some(parsed) => chart_gridlines.push(parsed),
+                        None => {
+                            eprintln!("error: --chart-gridlines needs NAME=AXIS:on|off like \"Chart 1=y:off\"");
+                            return 2;
+                        }
+                    }
+                }
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -6623,6 +6656,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_gridlines.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-gridlines needs an xlsx output");
+            return 2;
+        }
+        if !chart_gridlines.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-gridlines applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_series_names.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-series-name needs an xlsx output");
             return 2;
@@ -7777,6 +7819,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, axis, enabled) in chart_gridlines.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_gridlines(&out, name, axis, *enabled)
                     {
                         eprintln!("error: {error}");
                         return 1;
