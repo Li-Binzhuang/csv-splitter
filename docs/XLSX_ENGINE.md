@@ -39,6 +39,7 @@
 - 工作表删除 CLI：`--delete-sheet`；
 - 公式写入：`xlsx_set_cell_formula`；
 - 图片替代文字：`xlsx_image_alt_text`/`xlsx_set_image_alt_text`；
+- 轴交叉点 CLI：`--chart-crosses`；
 - 轴交叉点：`xlsx_set_chart_axis_crosses`；
 - 标签位置 CLI：`--chart-label-pos`；
 - 标签位置：`xlsx_set_chart_data_label_position`；

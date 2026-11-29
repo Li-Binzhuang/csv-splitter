@@ -661,6 +661,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_inverts: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_positions: Vec<(String, u32, String)> = Vec::new();
     let mut clear_breaks = false;
+    let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1149,6 +1150,43 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--chart-crosses" => {
+                match p.value("--chart-crosses") {
+                    Ok(v) => match v.split_once('=') {
+                        Some((name, spec)) => match spec.split_once(':') {
+                            Some((axis, value))
+                                if !name.trim().is_empty()
+                                    && matches!(
+                                        axis.trim().to_ascii_lowercase().as_str(),
+                                        "x" | "y"
+                                    )
+                                    && matches!(
+                                        value.trim().to_ascii_lowercase().as_str(),
+                                        "auto" | "autozero" | "min" | "max"
+                                    ) =>
+                            {
+                                chart_crosses.push((
+                                    name.trim().to_string(),
+                                    axis.trim().to_string(),
+                                    value.trim().to_string(),
+                                ))
+                            }
+                            _ => {
+                                eprintln!("error: --chart-crosses needs NAME=AXIS:VALUE like \"Chart 1=x:max\"");
+                                return 2;
+                            }
+                        },
+                        None => {
+                            eprintln!("error: --chart-crosses needs NAME=AXIS:VALUE like \"Chart 1=x:max\"");
+                            return 2;
+                        }
+                    },
+                    Err(e) => {
+                        eprintln!("error: {e}");
+                        return 2;
+                    }
+                }
+            }
             "--clear-breaks" => clear_breaks = true,
             "--chart-label-pos" => match p.value("--chart-label-pos") {
                 Ok(v) => match v.split_once('=') {
@@ -7114,6 +7152,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_crosses.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-crosses needs an xlsx output");
+            return 2;
+        }
+        if !chart_crosses.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-crosses applies to single-file xlsx exports");
+            return 2;
+        }
+
         if clear_breaks && target != "xlsx" {
             eprintln!("error: --clear-breaks needs an xlsx output");
             return 2;
@@ -8779,6 +8826,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if !row_breaks.is_empty() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, axis, value) in chart_crosses.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_axis_crosses(&out, name, axis, value)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }
