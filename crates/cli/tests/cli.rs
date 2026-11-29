@@ -5884,6 +5884,32 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_lists_hyperlinks() {
+    let dir = TempDir::new("linklist");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--link",
+            "A2=https://example.com/x",
+            "--list-hyperlinks",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("A2"), "{stdout}");
+    assert!(stdout.contains("https://example.com/x"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_data_validations() {
     let dir = TempDir::new("dvlist");
     let csv = dir.join("data.csv");

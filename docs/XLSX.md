@@ -242,6 +242,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --show-cell-format "A2,B2" \
   --list-conditional-formats \
   --list-data-validations \
+  --list-hyperlinks \
   --freeze-panes "1:1:B2" \
   --sparkline-markers "on" \
   --sparkline-width "1.5" \
@@ -374,6 +375,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--sparkline-width` 在单文件 xlsx 导出后设迷你图线宽（0.25–6 磅，须在标记之前）；
 - `--sparkline-markers` 在单文件 xlsx 导出后开/关迷你图标记（ON/OFF）；
 - `--freeze-panes` 在单文件 xlsx 导出后设置冻结窗格（X:Y:CELL，可加 sheet 前缀 SHEET:X:Y:CELL）；
+- `--list-hyperlinks` 列出超链接（`cell target`）；
 - `--list-data-validations` 列出数据验证（column/kind/operator/公式1）；
 - `--list-conditional-formats` 列出条件格式规则（range/type/operator/value）；
 - `--show-cell-format` 打印指定单元格的数字格式码（`A2=0.00%`），可加 sheet 前缀 `SHEET:A2,B2`；
