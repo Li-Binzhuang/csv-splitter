@@ -5884,6 +5884,33 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_lists_conditional_formats() {
+    let dir = TempDir::new("cflist");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--highlight",
+            "a>1:red",
+            "--list-conditional-formats",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("cellIs"), "{stdout}");
+    assert!(stdout.contains("greaterThan"), "{stdout}");
+    assert!(stdout.contains("A2:A3"), "{stdout}");
+}
+
+#[test]
 fn convert_shows_cell_number_formats() {
     let dir = TempDir::new("cellfmt");
     let csv = dir.join("data.csv");

@@ -1399,11 +1399,16 @@
   测试 `convert_reports_freeze_panes`（默认 y=1/A2、--no-freeze 后 none）。
 - [x] 项982 迷你图 JSON 清单含索引（新能力）：JSON 每项含 index（与 --remove-sparkline 一致）；
   测试 `convert_lists_sparklines_as_json` 断言 index:0。
-- [ ] 项994 条件格式规则阈值回读 API（新能力；审计依据：BEYOND_EXCEL 未接项里「条件格式只写不读」）：读 cellIs 的 operator/formula；
-  验收：单测 + round-trip + gate。
-- [ ] 项995 数据验证下拉来源回读 API（新能力；同审计依据「验证只写不读」）：读 type/公式1；
-  验收：单测 + round-trip + gate。
-- [ ] 项996 条件格式规则回读 CLI（新能力）：列出规则类型/操作符/公式；
+- [x] 项994 条件格式回读 API（审计关闭：`xlsx_conditional_formats` 已回读 range/rule_type/operator/value/color，无缺口）。
+- [x] 项995 数据验证回读 API（审计关闭：`xlsx_data_validations` 已回读 kind/operator/formula1-2/提示文案，无缺口）。
+- [x] 项996 条件格式回读 CLI（新能力）：`--list-conditional-formats` 打印 `range type operator value`；
+  测试 `convert_lists_conditional_formats`（A2:A3 cellIs greaterThan 1）。
+
+- [ ] 项997 数据验证回读 CLI（新能力）：列出 kind/operator/公式1（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项998 超链接回读 CLI（新能力）：列出 cell→target（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项999 定义名回读 CLI（新能力）：列出 name/value/scope（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
 - [x] 项993 未知表报错（按门槛 2 并入 992 母项：`select_sheet` 报错即路径，已在该项测试覆盖，不占名额）。
 - [x] 项992 单元格格式 CLI 多表支持（新能力）：`--show-cell-format "[sheet:]A2,B2"`；核心拆出 `xlsx_cell_number_formats_for`；
@@ -1839,6 +1844,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 992（item 996 conditional format list CLI, feat, accepted; items 994/995 audited-closed as already implemented）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 8a876e8c…816fa333; round-start push ok.
 
 Round 991（item 982 sparkline json index, feat, accepted；roadmap repaired: 991/993 folded, 994/995 added）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 12d084e7…5d2269a; round-start push ok.

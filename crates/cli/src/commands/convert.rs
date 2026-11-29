@@ -677,6 +677,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut show_freeze: Option<Option<String>> = None;
     let mut show_cell_format: Vec<String> = Vec::new();
     let mut show_cell_format_sheet: Option<String> = None;
+    let mut list_conditional_formats = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2504,6 +2505,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-sparklines" => list_sparklines = true,
             "--list-sparklines-json" => list_sparklines_json = true,
             "--show-sparkline-options" => show_sparkline_options = true,
+            "--list-conditional-formats" => list_conditional_formats = true,
             "--show-cell-format" => match p.value("--show-cell-format") {
                 Ok(v) => {
                     let mut value = v.as_str();
@@ -9346,6 +9348,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if list_conditional_formats && target != "xlsx" {
+            eprintln!("error: --list-conditional-formats needs an xlsx output");
+            return 2;
+        }
+        if list_conditional_formats && input.is_dir() {
+            eprintln!("error: --list-conditional-formats applies to single-file xlsx exports");
+            return 2;
+        }
         if !show_cell_format.is_empty() && target != "xlsx" {
             eprintln!("error: --show-cell-format needs an xlsx output");
             return 2;
@@ -11020,6 +11030,26 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if list_conditional_formats {
+                    match csvx_core::xlsx::xlsx_conditional_formats(&out, None) {
+                        Ok(rules) => {
+                            for rule in rules {
+                                println!(
+                                    "{} {} {} {}",
+                                    rule.range,
+                                    rule.rule_type,
+                                    rule.operator.unwrap_or_default(),
+                                    rule.value.unwrap_or_default()
+                                );
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 
