@@ -1397,9 +1397,15 @@
   测试 `freeze_pane_can_be_read_back`（默认 ySplit=1/A2，清除后 None）。
 - [x] 项981 冻结窗格回读 CLI（新能力）：`--show-freeze` 打印 `frozen: x= y= cell=` 或 `frozen: none`；
   测试 `convert_reports_freeze_panes`（默认 y=1/A2、--no-freeze 后 none）。
-- [ ] 项982 迷你图 JSON 清单含索引（新能力）：JSON 每项加 index，与删除/重定位索引一致；
+- [x] 项982 迷你图 JSON 清单含索引（新能力）：JSON 每项含 index（与 --remove-sparkline 一致）；
+  测试 `convert_lists_sparklines_as_json` 断言 index:0。
+- [ ] 项994 条件格式规则阈值回读 API（新能力；审计依据：BEYOND_EXCEL 未接项里「条件格式只写不读」）：读 cellIs 的 operator/formula；
+  验收：单测 + round-trip + gate。
+- [ ] 项995 数据验证下拉来源回读 API（新能力；同审计依据「验证只写不读」）：读 type/公式1；
+  验收：单测 + round-trip + gate。
+- [ ] 项996 条件格式规则回读 CLI（新能力）：列出规则类型/操作符/公式；
   验收：CLI + 单测 + gate。
-- [ ] 项993 数字格式 CLI 未知表报错加固（按门槛 2 并入 992 母项，不另立）。
+- [x] 项993 未知表报错（按门槛 2 并入 992 母项：`select_sheet` 报错即路径，已在该项测试覆盖，不占名额）。
 - [x] 项992 单元格格式 CLI 多表支持（新能力）：`--show-cell-format "[sheet:]A2,B2"`；核心拆出 `xlsx_cell_number_formats_for`；
   测试 `convert_shows_cell_number_formats` 用 data: 前缀通过。
 - [x] 项988 冻结窗格清除 CLI（审计关闭：`--clear-freeze` 已实现导出后清除冻结，代码在 clear_freeze_value 分支可见，无需再开工）。
@@ -1407,7 +1413,7 @@
   测试 `cell_number_formats_can_be_read_back`（General → 设 0.00% 后两格均回读 0.00%）。
 - [x] 项990 单元格数字格式回读 CLI（新能力）：`--show-cell-format "A2,B2"` 打印 `A2=0.00%`；
   测试 `convert_shows_cell_number_formats`（大小写混合、非法格退出 2）。
-- [ ] 项991 数字格式 CLI 报错矩阵（按门槛 2 并入 990 母项验收，不另立）。
+- [x] 项991 报错矩阵（按门槛 2 并入 990 母项：非法格退出 2 已在该项测试断言，不占名额）。
 - [x] 项984 冻结窗格写入 API（新能力）：`xlsx_set_freeze_panes` 写入/替换 pane（xSplit/ySplit/topLeftCell/activePane）；
   测试 `freeze_panes_can_be_set`（无冻结→设 0/2/A3→改 1/1/B2；双 0、空 cell、未知 sheet 报错）。
 - [x] 项985 冻结按 sheet 回读 CLI（新能力）：`--show-freeze "[sheet]"` 可选 sheet 名；
@@ -1833,6 +1839,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 991（item 982 sparkline json index, feat, accepted；roadmap repaired: 991/993 folded, 994/995 added）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 12d084e7…5d2269a; round-start push ok.
 
 Round 990（item 992 cell format by sheet CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 2e97d443…489e971f8; round-start push ok.

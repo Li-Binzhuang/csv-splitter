@@ -10877,9 +10877,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     match csvx_core::xlsx::xlsx_read_sparklines(&out, None) {
                         Ok(entries) => {
                             let mut parts: Vec<String> = Vec::new();
-                            for entry in entries.iter() {
+                            for (index, entry) in entries.iter().enumerate() {
                                 parts.push(format!(
-                                    "{{\"source\":\"{}\",\"target\":\"{}\",\"kind\":\"{}\"}}",
+                                    "{{\"index\":{index},\"source\":\"{}\",\"target\":\"{}\",\"kind\":\"{}\"}}",
                                     entry.source, entry.target, entry.kind
                                 ));
                             }

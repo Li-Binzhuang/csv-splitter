@@ -6081,7 +6081,7 @@ fn convert_lists_sparklines_as_json() {
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
-        stdout.contains(r#"{"source":"data!B2:D2","target":"E2","kind":"line"}"#),
+        stdout.contains(r#"{"index":0,"source":"data!B2:D2","target":"E2","kind":"line"}"#),
         "{stdout}"
     );
     assert!(stdout.trim_start().starts_with('['), "{stdout}");
