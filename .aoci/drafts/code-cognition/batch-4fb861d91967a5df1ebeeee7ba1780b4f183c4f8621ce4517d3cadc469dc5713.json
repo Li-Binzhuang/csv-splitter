@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f59d10a963dafcea9792bc3d9ac226a7d61a4bca3cc5461fd080aa4a3e12aba4",
+  "batch_id": "4fb861d91967a5df1ebeeee7ba1780b4f183c4f8621ce4517d3cadc469dc5713",
+  "composite_identity": "4028e6edc32e30ebfd632b0b0e925ccd1bcdc2ffbf4177ff8e743c45f78498f6",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "bd60430198827849f59f6f09d7a744ef7084ed215b580a6621034d6a280d2895",
+  "targets": [
+    {
+      "candidate_id": "538240b9411fc0e5ceca800039279b756c1b812112eda86844dffbc9999cb680",
+      "object_ref": "code:crates/core/src/formula/functions.rs",
+      "path": "crates/core/src/formula/functions.rs",
+      "change": "update",
+      "source_sha256": "7e1c10c6f46c8307add92e57b689c8de0eabfedb00be3dcdda9a6120d094d78e",
+      "existing_entry": "functions.rs[KA7L]: F:公式内置函数表 | R:code:crates/core/src/formula/mod.rs | A:聚合/区间；TEXT；日期族/INTL（WEEKNUM 11–17）；查找/小计；Unicode；FIXED/DOLLAR；数论/组合；AGGREGATE；位运算；工程舍入；TYPE/ERROR.TYPE；进制；ISEVEN/ISODD；MATH 舍入；FISHER；SERIESSUM；STDEVA/VARA/AVERAGEA/MAXA/MINA；DOLLARDE/DOLLARFR；ENCODEURL；ROMAN/ARABIC；复数；SUMX；STANDARDIZE；GEOMEAN/HARMEAN；RAND/RANDBETWEEN(≤2^53)；PMT/FV/PV/NPER/NPV/RATE/IRR/XIRR/EFFECT/NOMINAL/折旧/XNPV/RRI/IPMT/PPMT/FVSCHEDULE/CUMIPMT/CUMPRINC/PDURATION/MIRR/BESSELY | S:单列按整列；HLOOKUP 仅单行；位运算限 48 位；SUBTOTAL/AGGREGATE 空区间报错；内部错误统一报 #VALUE"
+    },
+    {
+      "candidate_id": "269fa60eae00c5591597e10ab5705542daa5de3b78981835887bb2b071abe105",
+      "object_ref": "code:crates/core/src/formula/mod.rs",
+      "path": "crates/core/src/formula/mod.rs",
+      "change": "update",
+      "source_sha256": "c2556ec60f6aa06118247acc86c808514bac5f7c28ac5eb83d0e47ef4aa06faa",
+      "existing_entry": "mod.rs[KA8L]: F:公式解析与求值：按行在读时计算，不落盘 | R:code:crates/core/src/workbook/rows.rs,code:crates/core/src/formula/functions.rs | A:grammar 含聚合/条件/区间；TEXT（含日期序列号）；日期时间族/INTL；查找/小计/财务/统计/工程；RAND/RANDBETWEEN；复数 | S:公式列只存 journal；跨行区间无随机访问；整列 median 不支持；NOW/RAND 易变"
+    },
+    {
+      "candidate_id": "08f8e60e6e141c402c397641cfa9d979f7614c3a0950640ce2bf60efa06aed16",
+      "object_ref": "code:docs/FORMULA_COVERAGE.md",
+      "path": "docs/FORMULA_COVERAGE.md",
+      "change": "update",
+      "source_sha256": "8e9e67ec3ae932a642f2918b9cd36f31d6f8259db18d1ef0193d7ca283141342",
+      "existing_entry": "FORMULA_COVERAGE.md[MA7M]: F:Excel 公式函数覆盖矩阵与缺口 | R:code:crates/core/src/formula/functions.rs,code:crates/core/src/formula/mod.rs | A:五类矩阵；TEXT/日期时间族/INTL（WEEKNUM 11–17）；查找/小计；UNICHAR/UNICODE；数论/组合；AGGREGATE；位运算；工程舍入；TYPE/ERROR.TYPE；DECIMAL/BASE；SKEW/KURT；SLOPE/INTERCEPT/PEARSON/RSQ；DEVSQ/COVAR；ISEVEN/ISODD；FISHER/FISHERINV；SERIESSUM；SUMX；STANDARDIZE；GEOMEAN/HARMEAN；RAND/RANDBETWEEN（≤2^53，可引用，文本报错）；复数；财务 PMT/FV/PV/NPER/NPV/RATE/IRR/XIRR/EFFECT/NOMINAL/折旧/XNPV/RRI/IPMT/PPMT/FVSCHEDULE/CUMIPMT/CUMPRINC/PDURATION/MIRR；BESSELY | S:矩阵只记当前实现；HLOOKUP 仅单行；分数格式/列格式回退仍列计划"
+    },
+    {
+      "candidate_id": "640b02dfaf328b089a13f1f64a7c051a403a689219233390a856e7e9476558dc",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e2627e827430a1d3df764a24253ca08f8910b52ab87823b7fc755de00c71eb37",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；goal rev23 maxRounds8192；1056/1059 验收；1055/1058/1060 待做；Round1033 push ok | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
