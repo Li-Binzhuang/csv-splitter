@@ -743,6 +743,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_defined_names = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
     let mut add_defined_names: Vec<(String, String)> = Vec::new();
+    let mut rename_defined_names: Vec<(String, String)> = Vec::new();
     let mut list_tab_colors = false;
     let mut list_tables = false;
     let mut list_tables_json = false;
@@ -2590,6 +2591,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-data-validations-json" => list_data_validations_json = true,
             "--list-hyperlinks" => list_hyperlinks = true,
             "--list-hyperlinks-json" => list_hyperlinks_json = true,
+            "--rename-defined-name" => match p.value("--rename-defined-name") {
+                Ok(v) => match v.split_once('=') {
+                    Some((from, to)) if !from.trim().is_empty() && !to.trim().is_empty() => {
+                        rename_defined_names.push((from.trim().to_string(), to.trim().to_string()))
+                    }
+                    _ => {
+                        eprintln!("error: --rename-defined-name needs OLD=NEW");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--add-defined-name" => match p.value("--add-defined-name") {
                 Ok(v) => match v.split_once('=') {
                     Some((name, value)) if !name.trim().is_empty() && !value.trim().is_empty() => {
@@ -9890,6 +9906,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --list-tab-colors applies to single-file xlsx exports");
             return 2;
         }
+        if !rename_defined_names.is_empty() && target != "xlsx" {
+            eprintln!("error: --rename-defined-name needs an xlsx output");
+            return 2;
+        }
+        if !rename_defined_names.is_empty() && input.is_dir() {
+            eprintln!("error: --rename-defined-name applies to single-file xlsx exports");
+            return 2;
+        }
         if !add_defined_names.is_empty() && target != "xlsx" {
             eprintln!("error: --add-defined-name needs an xlsx output");
             return 2;
@@ -11923,6 +11947,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                    for (from, to) in rename_defined_names.clone() {
+                        if let Err(error) =
+                            csvx_core::xlsx::xlsx_rename_defined_name(&out, &from, &to)
+                        {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 

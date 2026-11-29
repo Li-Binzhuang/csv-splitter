@@ -6782,6 +6782,38 @@ fn convert_lists_tab_colors() {
 }
 
 #[test]
+fn convert_renames_one_defined_name() {
+    let dir = TempDir::new("renamename");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--add-defined-name",
+            "rate=data!A2",
+            "--rename-defined-name",
+            "rate=tax",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let names = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--names"])
+        .output()
+        .unwrap();
+    assert!(names.status.success());
+    let stdout = String::from_utf8_lossy(&names.stdout);
+    assert!(stdout.contains("tax"), "{stdout}");
+    assert!(!stdout.contains("rate"), "{stdout}");
+}
+
+#[test]
 fn convert_adds_one_defined_name() {
     let dir = TempDir::new("addname");
     let csv = dir.join("data.csv");

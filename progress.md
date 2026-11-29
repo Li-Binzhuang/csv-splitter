@@ -1479,9 +1479,12 @@
 - [x] 项1066 TEXTJOIN 分隔符边界（并入 1058 母项，不占名额）。
 - [ ] 项1067 数字格式写入区间 API 审计（新能力）：`xlsx_set_cell_number_format` 已收 cells，补区间解析测试；
   验收：单测 + gate。
-- [x] 项1086 定义名新增边界（并入 1085 母项，不占名额）。
-- [ ] 项1087 定义名重命名 CLI（新能力）：导出后按 `OLD=NEW` 改名（API 已有 rename）；
+- [x] 项1088 定义名改名边界（并入 1087 母项，不占名额）。
+- [ ] 项1089 定义名工作表范围 CLI（新能力）：新增/改名时按 sheet 作用域写入（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
+- [x] 项1086 定义名新增边界（并入 1085 母项，不占名额）。
+- [x] 项1087 定义名重命名 CLI（新能力）：`--rename-defined-name "rate=tax"`（复用 `xlsx_rename_defined_name`）；
+  测试 `convert_renames_one_defined_name`（改名后 `--names` 只见 tax）。
 - [x] 项1084 命名区域删除边界（并入 1083 母项，不占名额）。
 - [x] 项1085 命名区域新增 CLI（新能力）：`--add-defined-name "rate=data!A2"`（复用 `xlsx_set_defined_name`）；
   测试 `convert_adds_one_defined_name`（`--names` 读回 rate，缺 `=` 退出 2）。
@@ -2020,6 +2023,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1047（item 1087 rename-defined-name CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1046（item 1085 add-defined-name CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。
