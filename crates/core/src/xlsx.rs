@@ -6000,6 +6000,166 @@ pub struct CellStyleSpec {
     pub border: bool,
 }
 
+/// Apply a font name to existing cells in the first worksheet.
+pub fn xlsx_set_cell_font_name(path: &Path, cells: &[String], name: &str) -> std::io::Result<()> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 64 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "font name must be 1-64 characters",
+        ));
+    }
+    if cells.is_empty() {
+        return Ok(());
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut styles = read_entry(&mut archive, "xl/styles.xml")?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let font_index = {
+        let fonts_start = styles
+            .find("<fonts")
+            .ok_or_else(|| invalid("styles.xml has no fonts block"))?;
+        let open_end = styles[fonts_start..]
+            .find('>')
+            .map(|offset| fonts_start + offset + 1)
+            .ok_or_else(|| invalid("malformed fonts tag"))?;
+        let close = styles[open_end..]
+            .find("</fonts>")
+            .map(|offset| open_end + offset)
+            .ok_or_else(|| invalid("fonts is not closed"))?;
+        let inner = &styles[open_end..close];
+        let name_re = Regex::new(r#"<name val="([^"]+)""#).unwrap();
+        let mut index = None;
+        for (position, font) in inner.split("<font>").enumerate().skip(1) {
+            if let Some(found) = name_re.captures(font) {
+                if found[1].eq_ignore_ascii_case(name) {
+                    index = Some((position - 1) as u32);
+                    break;
+                }
+            }
+        }
+        let count = inner.matches("<font>").count() as u32;
+        let resolved = match index {
+            Some(found) => found,
+            None => {
+                let entry = format!(
+                    "<font><sz val=\"11\"/><name val=\"{}\"/><family val=\"2\"/></font>",
+                    xml_attribute(name)
+                );
+                let open_tag = &styles[fonts_start..open_end];
+                let updated_open = replace_attribute(open_tag, "count", &(count + 1).to_string());
+                let updated_inner = format!("{inner}{entry}");
+                styles = format!(
+                    "{}{}{}{}",
+                    &styles[..fonts_start],
+                    updated_open,
+                    updated_inner,
+                    &styles[close..]
+                );
+                count
+            }
+        };
+        resolved
+    };
+    let xf = format!(
+        "<xf numFmtId=\"0\" fontId=\"{font_index}\" fillId=\"0\" borderId=\"0\" applyFont=\"1\"/>"
+    );
+    let style_index = {
+        let xfs_start = styles
+            .find("<cellXfs")
+            .ok_or_else(|| invalid("styles.xml has no cellXfs block"))?;
+        let open_end = styles[xfs_start..]
+            .find('>')
+            .map(|offset| xfs_start + offset + 1)
+            .ok_or_else(|| invalid("malformed cellXfs tag"))?;
+        let close = styles[open_end..]
+            .find("</cellXfs>")
+            .map(|offset| open_end + offset)
+            .ok_or_else(|| invalid("cellXfs is not closed"))?;
+        let inner = &styles[open_end..close];
+        let count = inner.matches("<xf ").count() as u32;
+        let open_tag = &styles[xfs_start..open_end];
+        let updated_open = replace_attribute(open_tag, "count", &(count + 1).to_string());
+        let updated_inner = format!("{inner}{xf}");
+        styles = format!(
+            "{}{}{}{}",
+            &styles[..xfs_start],
+            updated_open,
+            updated_inner,
+            &styles[close..]
+        );
+        count
+    };
+    let cell_re = Regex::new(r#"r="([A-Z]+[0-9]+)""#).unwrap();
+    let mut found = 0usize;
+    let mut output = String::with_capacity(sheet_xml.len());
+    let mut last = 0;
+    for capture in cell_re.captures_iter(&sheet_xml) {
+        let matched = capture.get(0).unwrap();
+        let cell = &capture[1];
+        if !cells.iter().any(|wanted| wanted.eq_ignore_ascii_case(cell)) {
+            continue;
+        }
+        let tag_start = sheet_xml[..matched.start()]
+            .rfind('<')
+            .ok_or_else(|| invalid("cell tag not found"))?;
+        let tag_end = sheet_xml[matched.start()..]
+            .find('>')
+            .map(|offset| matched.start() + offset)
+            .ok_or_else(|| invalid("cell tag is not closed"))?;
+        output.push_str(&sheet_xml[last..tag_start]);
+        let tag = &sheet_xml[tag_start..=tag_end];
+        let updated = if tag.contains(" s=\"") {
+            replace_attribute(tag, "s", &style_index.to_string())
+        } else {
+            tag.replacen("<c ", &format!("<c s=\"{style_index}\" "), 1)
+        };
+        output.push_str(&updated);
+        last = tag_end + 1;
+        found += 1;
+    }
+    output.push_str(&sheet_xml[last..]);
+    if found == 0 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "worksheet has none of the requested cells",
+        ));
+    }
+    sheet_xml = output;
+    let temp = path.with_extension("fontname.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let part = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = match part.as_str() {
+            "xl/styles.xml" => styles.as_bytes().to_vec(),
+            "xl/worksheets/sheet1.xml" => sheet_xml.as_bytes().to_vec(),
+            _ => buffer,
+        };
+        writer
+            .start_file(&part, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Apply an Excel number-format code to existing cells in the first worksheet.
 pub fn xlsx_set_cell_number_format(
     path: &Path,
@@ -16669,6 +16829,27 @@ mod tests {
         assert!(styles.contains("formatCode=\"0.000\""), "{styles}");
         std::fs::remove_dir_all(dir).ok();
         std::fs::remove_dir_all(dir2).ok();
+    }
+
+    #[test]
+    fn cell_font_name_can_be_set() {
+        let dir = temp_path("font name");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("font.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_cell_font_name(&path, &["A2".to_string()], "Arial").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let styles = read_entry(&mut archive, "xl/styles.xml").unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(styles.contains("name val=\"Arial\""), "{styles}");
+        assert!(sheet.contains(r#"<c s="#), "{sheet}");
+        assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
     }
 
     #[test]

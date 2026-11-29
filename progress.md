@@ -1003,12 +1003,14 @@
   测试 `cell_number_format_can_be_set`（0.00 走内置 2，0.000 新建 numFmt）。
 - [x] 项779 单元格数字格式设置 CLI（新能力）：`--cell-format "A2=0.00"`；
   测试 `convert_sets_number_format`。
-- [ ] 项780 单元格字体名称设置 API（新能力）：给单元格设 font name；
-  验收：单测 + round-trip + gate。
+- [x] 项780 单元格字体名称设置 API（新能力）：`xlsx_set_cell_font_name` 追加 font+xf；
+  测试 `cell_font_name_can_be_set`（含空名错误）。
 - [ ] 项781 单元格字体名称设置 CLI（新能力）：导出后设字体名；
   验收：CLI + 单测 + gate。
 - [ ] 项782 自动筛选写入 API（新能力）：给区域重建 autoFilter；
   验收：单测 + round-trip + gate。
+- [ ] 项783 自动筛选写入 CLI（新能力）：导出后设 autoFilter 区域；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1414,6 +1416,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 792（项780 单元格字体名称设置 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `968968c6…f994d065`；
+轮首 push 成功，本轮不再 push。
 
 Round 791（项779 单元格数字格式设置 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `83f065b3…39570cad`；
