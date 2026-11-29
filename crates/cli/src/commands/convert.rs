@@ -631,6 +631,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut insert_columns: Vec<u32> = Vec::new();
     let mut set_cells: Vec<(String, String)> = Vec::new();
     let mut delete_rows: Vec<u64> = Vec::new();
+    let mut delete_columns: Vec<u32> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -862,6 +863,19 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--delete-column" => match p.value("--delete-column") {
+                Ok(v) => match v.trim().parse::<u32>() {
+                    Ok(column) => delete_columns.push(column),
+                    Err(_) => {
+                        eprintln!("error: --delete-column needs a column number");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6377,6 +6391,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !delete_columns.is_empty() && target != "xlsx" {
+            eprintln!("error: --delete-column needs an xlsx output");
+            return 2;
+        }
+        if !delete_columns.is_empty() && input.is_dir() {
+            eprintln!("error: --delete-column applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !delete_rows.is_empty() && target != "xlsx" {
             eprintln!("error: --delete-rows needs an xlsx output");
             return 2;
@@ -7433,6 +7456,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for column in delete_columns.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_delete_column(&out, *column) {
                         eprintln!("error: {error}");
                         return 1;
                     }
