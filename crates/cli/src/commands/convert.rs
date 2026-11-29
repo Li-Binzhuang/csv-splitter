@@ -661,6 +661,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_inverts: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_positions: Vec<(String, u32, String)> = Vec::new();
     let mut sparklines: Vec<(Option<String>, String, String, String)> = Vec::new();
+    let mut sparkline_colors: Vec<(String, String, String)> = Vec::new();
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2477,6 +2478,40 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             }
             "--clear-breaks" => clear_breaks = true,
+            "--sparkline-color" => match p.value("--sparkline-color") {
+                Ok(v) => {
+                    let parts: Vec<&str> = v.split(':').collect();
+                    let ok = parts.len() == 3
+                        && !parts[0].trim().is_empty()
+                        && matches!(
+                            parts[1].trim().to_ascii_lowercase().as_str(),
+                            "series"
+                                | "negative"
+                                | "axis"
+                                | "marker"
+                                | "first"
+                                | "last"
+                                | "high"
+                                | "low"
+                        )
+                        && parts[2].trim().len() == 6
+                        && parts[2].trim().chars().all(|c| c.is_ascii_hexdigit());
+                    if ok {
+                        sparkline_colors.push((
+                            parts[0].trim().to_string(),
+                            parts[1].trim().to_ascii_lowercase(),
+                            parts[2].trim().to_string(),
+                        ));
+                    } else {
+                        eprintln!("error: --sparkline-color needs SHEET:TARGET:HEX like \"one:series:112233\"");
+                        return 2;
+                    }
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--sparkline" => match p.value("--sparkline") {
                 Ok(v) => match v.split_once("=>") {
                     Some((source, tail)) => {
@@ -8918,6 +8953,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if !sparkline_colors.is_empty() && target != "xlsx" {
+            eprintln!("error: --sparkline-color needs an xlsx output");
+            return 2;
+        }
+        if !sparkline_colors.is_empty() && input.is_dir() {
+            eprintln!("error: --sparkline-color applies to single-file xlsx exports");
+            return 2;
+        }
         if !sparklines.is_empty() && target != "xlsx" {
             eprintln!("error: --sparkline needs an xlsx output");
             return 2;
@@ -10279,6 +10322,18 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         source,
                         target_cell,
                         kind,
+                    ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                for (sheet, target, rgb) in sparkline_colors.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_sparkline_style(
+                        &out,
+                        Some(sheet.as_str()),
+                        target,
+                        rgb,
                     ) {
                         eprintln!("error: {error}");
                         return 1;

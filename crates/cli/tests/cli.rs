@@ -5884,6 +5884,42 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_recolors_sparkline() {
+    let dir = TempDir::new("sparkcolor");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--sparkline-color",
+            "data:series:112233",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(
+        sheet.contains("<x14:colorSeries rgb=\"FF112233\"/>"),
+        "{sheet}"
+    );
+    assert!(!sheet.contains("FF376092"), "{sheet}");
+}
+
+#[test]
 fn convert_writes_sparkline() {
     let dir = TempDir::new("sparkline");
     let csv = dir.join("data.csv");

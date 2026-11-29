@@ -1307,12 +1307,14 @@
   测试 `sparkline_style_can_be_set`（改色覆盖默认、多类并存、非法 target/短色值报错）。
 - [x] 项930 迷你图清除 API（新能力）：`xlsx_clear_sparklines` 移除 sparkline ext（含空 extLst）；
   测试 `sparklines_can_be_cleared`（清后无 x14/extLst、重复清除报错）。
-- [ ] 项931 迷你图样式 CLI（新能力）：导出后设迷你图系列/负值颜色；
-  验收：CLI + 单测 + gate。
+- [x] 项931 迷你图样式 CLI（新能力）：`--sparkline-color "data:series:112233"`；
+  测试 `convert_recolors_sparkline`（默认 FF376092 被覆盖）。
 - [ ] 项932 迷你图读取 API（新能力）：回读 sparkline 组与 sqref 清单；
   验收：单测 + round-trip + gate。
 - [ ] 项933 迷你图清除 CLI（新能力）：导出后清空迷你图；
   验收：CLI + 单测 + gate。
+- [ ] 项934 迷你图标记显示 API（新能力）：x14:markers 开关与颜色；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1718,6 +1720,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 940（项931 迷你图样式 CLI，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `a99846e6…a663da15`；
+轮首 push 成功；本轮 feat 提交待推送。
 
 Round 939（项930 迷你图清除 API，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `148bdd3d…af23acb7`；
