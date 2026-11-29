@@ -653,6 +653,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_line_widths: Vec<(String, u32)> = Vec::new();
     let mut check_icons: Vec<(String, String)> = Vec::new();
     let mut chart_markers: Vec<(String, u32, String)> = Vec::new();
+    let mut check_tops: Vec<(String, u32, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1141,6 +1142,39 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--check-top" => {
+                match p.value("--check-top") {
+                    Ok(v) => {
+                        match v.split_once('=') {
+                            Some((range, spec)) => match spec.split_once(':') {
+                                Some((rank, color))
+                                    if !range.trim().is_empty()
+                                        && rank.trim().parse::<u32>().is_ok()
+                                        && !color.trim().is_empty() =>
+                                {
+                                    check_tops.push((
+                                        range.trim().to_string(),
+                                        rank.trim().parse::<u32>().unwrap_or(0),
+                                        color.trim().to_string(),
+                                    ))
+                                }
+                                _ => {
+                                    eprintln!("error: --check-top needs RANGE=RANK:COLOR like \"A2:A4=3:FF0000\"");
+                                    return 2;
+                                }
+                            },
+                            None => {
+                                eprintln!("error: --check-top needs RANGE=RANK:COLOR like \"A2:A4=3:FF0000\"");
+                                return 2;
+                            }
+                        }
+                    }
+                    Err(e) => {
+                        eprintln!("error: {e}");
+                        return 2;
+                    }
+                }
+            }
             "--chart-marker" => match p.value("--chart-marker") {
                 Ok(v) => match v.split_once('=') {
                     Some((name, spec)) => match spec.split_once(':') {
@@ -6902,6 +6936,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !check_tops.is_empty() && target != "xlsx" {
+            eprintln!("error: --check-top needs an xlsx output");
+            return 2;
+        }
+        if !check_tops.is_empty() && input.is_dir() {
+            eprintln!("error: --check-top applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_markers.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-marker needs an xlsx output");
             return 2;
@@ -8155,6 +8198,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (range, rank, color) in check_tops.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_add_top10_format(&out, range, *rank, color)
                     {
                         eprintln!("error: {error}");
                         return 1;

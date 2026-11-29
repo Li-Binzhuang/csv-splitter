@@ -1083,12 +1083,14 @@
 - [x] 项818 前 N 项条件格式规则 API（新能力，换区自审计）：`xlsx_add_top10_format` 写 cfRule top10；
   测试 `top_n_format_can_be_added`（含 dxf 填充/非法 rank/区域/颜色）；
   审计依据：现有条件格式仅 cellIs/色阶/数据条/图标集。
-- [ ] 项819 前 N 项条件格式规则 CLI（新能力）：导出后加 top10 规则；
-  验收：CLI + 单测 + gate。
+- [x] 项819 前 N 项条件格式规则 CLI（新能力）：`--check-top "A2:A4=3:FF0000"`；
+  测试 `convert_adds_top_n_rule`。
 - [ ] 项820 图表系列趋势线 API（新能力）：给系列加线性趋势线；
   验收：单测 + round-trip + gate。
 - [ ] 项821 图表系列趋势线 CLI（新能力）：导出后加线性趋势线；
   验收：CLI + 单测 + gate。
+- [ ] 项822 重复值条件格式规则 API（新能力，换区自审计）：写 duplicateValues 规则；
+  验收：单测 + round-trip + gate；审计依据：现有条件格式类型无重复值。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1494,6 +1496,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 831（项819 前 N 项条件格式规则 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `73b51a2a…502925e`；
+轮首 push 成功，本轮不再 push。
 
 Round 830（项818 前 N 项条件格式规则 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `cd314562…fa3978d`；
