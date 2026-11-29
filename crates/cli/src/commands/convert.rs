@@ -654,6 +654,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut check_icons: Vec<(String, String)> = Vec::new();
     let mut chart_markers: Vec<(String, u32, String)> = Vec::new();
     let mut check_tops: Vec<(String, u32, String)> = Vec::new();
+    let mut chart_trendlines: Vec<(String, u32, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1134,6 +1135,38 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-trendline" => match p.value("--chart-trendline") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => match spec.split_once(':') {
+                        Some((series, kind))
+                            if !name.trim().is_empty()
+                                && series.trim().parse::<u32>().is_ok()
+                                && matches!(
+                                    kind.trim().to_ascii_lowercase().as_str(),
+                                    "linear" | "exp" | "log" | "poly" | "movingavg" | "none"
+                                ) =>
+                        {
+                            chart_trendlines.push((
+                                name.trim().to_string(),
+                                series.trim().parse::<u32>().unwrap_or(1),
+                                kind.trim().to_string(),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-trendline needs NAME=SERIES:KIND like \"Chart 1=1:linear\"");
+                            return 2;
+                        }
+                    },
+                    None => {
+                        eprintln!("error: --chart-trendline needs NAME=SERIES:KIND like \"Chart 1=1:linear\"");
                         return 2;
                     }
                 },
@@ -6936,6 +6969,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_trendlines.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-trendline needs an xlsx output");
+            return 2;
+        }
+        if !chart_trendlines.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-trendline applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !check_tops.is_empty() && target != "xlsx" {
             eprintln!("error: --check-top needs an xlsx output");
             return 2;
@@ -8198,6 +8240,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, kind) in chart_trendlines.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_add_chart_trendline(&out, name, *series, kind)
                     {
                         eprintln!("error: {error}");
                         return 1;

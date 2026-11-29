@@ -206,6 +206,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-smooth "Chart 1=on" \
   --chart-line-width "Chart 1=3" \
   --chart-marker "Chart 1=1:circle" \
+  --chart-trendline "Chart 1=1:linear" \
   --chart-categories "data!$A$2:$A$3" \
   --chart-series "data!$B$2:$B$3" \
   --link "A1=https://example.com" \
@@ -256,6 +257,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--tab-color` 在单文件 xlsx 导出后给该 sheet 标签着色（6/8 位十六进制）；
 - `--comment`/`--comment-author` 在单文件 xlsx 导出后写单条或多条批注（CELL=TEXT）；
 - `--link` 在单文件 xlsx 导出后写单元格 URL 超链接（CELL=URL）；
+- `--chart-trendline` 在单文件 xlsx 导出后给系列加趋势线；
 - `--chart-marker` 在单文件 xlsx 导出后设系列数据点标记；
 - `--chart-line-width` 在单文件 xlsx 导出后设系列线宽（磅）；
 - `--chart-smooth` 在单文件 xlsx 导出后开/关折线平滑；
