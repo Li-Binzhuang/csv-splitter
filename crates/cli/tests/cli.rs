@@ -5884,6 +5884,31 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_shows_print_layout() {
+    let dir = TempDir::new("printlayout");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--print-area",
+            "A1:B2",
+            "--show-print-layout",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("printArea="), "{stdout}");
+}
+
+#[test]
 fn convert_lists_merges() {
     let dir = TempDir::new("mergelist");
     let csv = dir.join("data.csv");

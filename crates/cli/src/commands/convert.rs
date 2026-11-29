@@ -688,6 +688,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_pivots = false;
     let mut clear_conditional_range: Option<String> = None;
     let mut list_merges = false;
+    let mut show_print_layout = false;
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2525,6 +2526,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-charts" => list_charts = true,
             "--list-pivots" => list_pivots = true,
             "--list-merges" => list_merges = true,
+            "--show-print-layout" => show_print_layout = true,
             "--clear-conditional-formats" => match p.value("--clear-conditional-formats") {
                 Ok(v) if v.contains(':') => clear_conditional_range = Some(v.trim().to_string()),
                 Ok(_) => {
@@ -9378,6 +9380,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if show_print_layout && target != "xlsx" {
+            eprintln!("error: --show-print-layout needs an xlsx output");
+            return 2;
+        }
+        if show_print_layout && input.is_dir() {
+            eprintln!("error: --show-print-layout applies to single-file xlsx exports");
+            return 2;
+        }
         if list_merges && target != "xlsx" {
             eprintln!("error: --list-merges needs an xlsx output");
             return 2;
@@ -11140,6 +11150,30 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if show_print_layout {
+                    match csvx_core::xlsx::xlsx_print_layout(&out, None) {
+                        Ok(layout) => {
+                            let area = layout.print_area.unwrap_or_else(|| "none".to_string());
+                            println!("printArea={area}");
+                            if let Some(margins) = layout.margins {
+                                println!(
+                                    "margins l={} r={} t={} b={} h={} f={}",
+                                    margins.left,
+                                    margins.right,
+                                    margins.top,
+                                    margins.bottom,
+                                    margins.header,
+                                    margins.footer
+                                );
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 
