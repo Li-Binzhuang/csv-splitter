@@ -637,6 +637,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut cell_fonts: Vec<(Vec<String>, String)> = Vec::new();
     let mut auto_filter: Option<String> = None;
     let mut chart_legends: Vec<(String, String)> = Vec::new();
+    let mut chart_axis_titles: Vec<(String, String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1120,6 +1121,35 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 2;
                     }
                 },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-axis-title" => match p.value("--chart-axis-title") {
+                Ok(v) => {
+                    let parts = v.split_once('=').and_then(|(name, rest)| {
+                        rest.split_once(':')
+                            .map(|(axis, title)| (name, axis, title))
+                    });
+                    match parts {
+                        Some((name, axis, title))
+                            if !name.trim().is_empty()
+                                && !axis.trim().is_empty()
+                                && !title.trim().is_empty() =>
+                        {
+                            chart_axis_titles.push((
+                                name.trim().to_string(),
+                                axis.trim().to_string(),
+                                title.trim().to_string(),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-axis-title needs NAME=AXIS:TITLE like \"Chart 1=x:Group\"");
+                            return 2;
+                        }
+                    }
+                }
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -6479,6 +6509,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_axis_titles.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-axis-title needs an xlsx output");
+            return 2;
+        }
+        if !chart_axis_titles.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-axis-title applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_legends.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-legend needs an xlsx output");
             return 2;
@@ -7588,6 +7627,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, axis, title) in chart_axis_titles.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_axis_title(&out, name, axis, title)
                     {
                         eprintln!("error: {error}");
                         return 1;
