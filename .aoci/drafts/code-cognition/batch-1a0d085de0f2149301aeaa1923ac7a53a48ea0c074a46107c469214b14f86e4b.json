@@ -1,0 +1,27 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "bac963747efb1c270d6c30c8a1850b4994ad020ee82cc477c53aeb73998c3fa3",
+  "batch_id": "1a0d085de0f2149301aeaa1923ac7a53a48ea0c074a46107c469214b14f86e4b",
+  "composite_identity": "c15555930954ea0a78e3d8528aa6b11d31523784161b8d362b30fdafc5967157",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "0d358a1b158d1500f370c1cf6397922e81ae514df78544e05bd34dbe79b7588f",
+  "targets": [
+    {
+      "candidate_id": "6b12af645196b73ca82f4d730dd45c3c3bfb6363b425121346fd744d74acfada",
+      "object_ref": "code:crates/core/src/xlsx.rs",
+      "path": "crates/core/src/xlsx.rs",
+      "change": "update",
+      "source_sha256": "4da9832c27c8e1a17e23db7f86afe121e730f5ef20c1346e19481d15e25b70c1",
+      "existing_entry": "xlsx.rs[KG7L]: F:最小 OOXML xlsx 导出与只读导入 | R:code:crates/core/src/encoding.rs,code:crates/core/src/csv_reader.rs | A:ZIP 写 workbook/styles/docProps；dataValidations；mergeCells；sheet state；后处理 add_above_average_rule/add_duplicate_rule；回读 cell_values 等 | S:不写图表；列表≤255；四选一验证源；后处理需 sheet1/workbook"
+    },
+    {
+      "candidate_id": "098d7ef2df0efa64298601f523333ea76166d2e0e1c3e067ec9a87edb0f5b350",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "0f4dbc2cd9d44aa4e440e7e13b44162a5de1ad020aebbe3958109930a3c16793",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；825 验收、826–828 待做；Round837 push 成功 | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}

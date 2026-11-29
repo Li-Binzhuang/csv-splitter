@@ -6963,6 +6963,126 @@ pub fn xlsx_add_conditional_format(
     Ok(())
 }
 
+/// Add an Excel contains-text conditional formatting rule to one range.
+pub fn xlsx_add_contains_text_rule(
+    path: &Path,
+    range: &str,
+    text: &str,
+    color: &str,
+) -> std::io::Result<()> {
+    if range.trim().is_empty() || !range.contains(':') {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "conditional range must look like A1:A5",
+        ));
+    }
+    let text = text.trim();
+    if text.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "contains-text value must not be empty",
+        ));
+    }
+    let color = color.trim().trim_start_matches('#').to_ascii_uppercase();
+    if !((color.len() == 6 || color.len() == 8) && color.chars().all(|ch| ch.is_ascii_hexdigit())) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "contains-text color must be 6 or 8 hex digits",
+        ));
+    }
+    let rgb = if color.len() == 6 {
+        format!("FF{color}")
+    } else {
+        color
+    };
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let mut sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let mut styles_xml = read_entry(&mut archive, "xl/styles.xml").map_err(|_| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/styles.xml",
+        )
+    })?;
+    let dxf_count = xml_count(&styles_xml, "dxfs");
+    let dxf = format!(
+        "<dxf><fill><patternFill patternType=\"solid\"><bgColor rgb=\"{rgb}\"/><fgColor rgb=\"{rgb}\"/></patternFill></fill></dxf>"
+    );
+    styles_xml = if styles_xml.contains("<dxfs") {
+        append_counted(&styles_xml, "dxfs", dxf_count, &dxf)
+    } else {
+        styles_xml.replacen(
+            "</styleSheet>",
+            &format!("<dxfs count=\"1\">{dxf}</dxfs></styleSheet>"),
+            1,
+        )
+    };
+    let rule_re = Regex::new(r#"<cfRule\b[^>]*>"#).unwrap();
+    let priorities: Vec<u32> = rule_re
+        .find_iter(&sheet_xml)
+        .filter_map(|capture| tag_attribute(capture.as_str(), "priority"))
+        .filter_map(|value| value.parse::<u32>().ok())
+        .collect();
+    let priority = priorities.into_iter().max().unwrap_or(0) + 1;
+    let first_cell = range.split(':').next().unwrap_or("A1").trim().to_string();
+    let formula = format!("NOT(ISERROR(SEARCH(\"{text}\",{first_cell})))");
+    let block = format!(
+        "<conditionalFormatting sqref=\"{}\"><cfRule type=\"containsText\" dxfId=\"{dxf_count}\" priority=\"{priority}\" operator=\"containsText\" text=\"{}\" formula=\"{}\"/></conditionalFormatting>",
+        xml_attribute(range),
+        xml_attribute(text),
+        xml_attribute(&formula)
+    );
+    if !sheet_xml.contains("xmlns:r=") {
+        sheet_xml = sheet_xml.replacen(
+            "<worksheet ",
+            "<worksheet xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" ",
+            1,
+        );
+    }
+    sheet_xml = sheet_xml.replacen("</worksheet>", &format!("{block}</worksheet>"), 1);
+    let temp = path.with_extension("contains.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    let mut wrote_styles = false;
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            sheet_xml.as_bytes().to_vec()
+        } else if name == "xl/styles.xml" {
+            wrote_styles = true;
+            styles_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    if !wrote_styles {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "xlsx has no xl/styles.xml",
+        ));
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Add an Excel above-average conditional formatting rule to one range.
 pub fn xlsx_add_above_average_rule(path: &Path, range: &str, color: &str) -> std::io::Result<()> {
     if range.trim().is_empty() || !range.contains(':') {
@@ -20246,6 +20366,28 @@ mod tests {
         assert_eq!(images[0].name.as_deref(), Some("Picture 1"));
         assert_eq!(images[0].anchor.as_deref(), Some("A1"));
         assert_eq!(images[0].media, "xl/media/image1.png");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn contains_text_rule_can_be_added() {
+        let dir = temp_path("contains text");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("text.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["urgent".into()], vec!["later".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_contains_text_rule(&path, "A2:A3", "urgent", "FFAA00").unwrap();
+        let mut archive = zip::ZipArchive::new(std::fs::File::open(&path).unwrap()).unwrap();
+        let sheet = read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap();
+        assert!(sheet.contains("<cfRule type=\"containsText\""), "{sheet}");
+        assert!(sheet.contains("text=\"urgent\""), "{sheet}");
+        assert!(sheet.contains("SEARCH"), "{sheet}");
+        assert!(xlsx_add_contains_text_rule(&path, "A2:A3", "", "FFAA00").is_err());
+        assert!(xlsx_add_contains_text_rule(&path, "A2", "urgent", "FFAA00").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
