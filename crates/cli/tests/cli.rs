@@ -5884,6 +5884,47 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_shows_cell_number_formats() {
+    let dir = TempDir::new("cellfmt");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--number-format",
+            "a:0.00%;b:0.00%",
+            "--show-cell-format",
+            "A2,b2",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("A2=0.00%"), "{stdout}");
+    assert!(stdout.contains("B2=0.00%"), "{stdout}");
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--show-cell-format",
+            "nope",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(2));
+}
+
+#[test]
 fn convert_sets_freeze_for_a_sheet() {
     let dir = TempDir::new("freezesetsheet");
     let csv = dir.join("data.csv");

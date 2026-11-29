@@ -675,6 +675,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_x_axis: Option<bool> = None;
     let mut show_sparkline_options = false;
     let mut show_freeze: Option<Option<String>> = None;
+    let mut show_cell_format: Vec<String> = Vec::new();
     let mut freeze_panes: Option<(Option<String>, u32, u32, String)> = None;
     let mut clear_freeze = false;
     let mut clear_sparkline_options = false;
@@ -2502,6 +2503,31 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-sparklines" => list_sparklines = true,
             "--list-sparklines-json" => list_sparklines_json = true,
             "--show-sparkline-options" => show_sparkline_options = true,
+            "--show-cell-format" => match p.value("--show-cell-format") {
+                Ok(v) => {
+                    let cells: Vec<String> = v
+                        .split(',')
+                        .map(|cell| cell.trim().to_ascii_uppercase())
+                        .filter(|cell| {
+                            let mut chars = cell.chars();
+                            chars.next().is_some_and(|c| c.is_ascii_alphabetic())
+                                && cell.chars().any(|c| c.is_ascii_digit())
+                                && cell
+                                    .chars()
+                                    .all(|c| c.is_ascii_alphabetic() || c.is_ascii_digit())
+                        })
+                        .collect();
+                    if cells.is_empty() {
+                        eprintln!("error: --show-cell-format needs cells like \"A2,B2\"");
+                        return 2;
+                    }
+                    show_cell_format = cells;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--show-freeze" => {
                 show_freeze = Some(p.value("--show-freeze").ok().map(|v| v.trim().to_string()));
             }
@@ -9311,6 +9337,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
+        if !show_cell_format.is_empty() && target != "xlsx" {
+            eprintln!("error: --show-cell-format needs an xlsx output");
+            return 2;
+        }
+        if !show_cell_format.is_empty() && input.is_dir() {
+            eprintln!("error: --show-cell-format applies to single-file xlsx exports");
+            return 2;
+        }
         if show_freeze.is_some() && target != "xlsx" {
             eprintln!("error: --show-freeze needs an xlsx output");
             return 2;
@@ -10977,6 +11011,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     {
                         eprintln!("error: {error}");
                         return 1;
+                    }
+                }
+
+                if !show_cell_format.is_empty() {
+                    match csvx_core::xlsx::xlsx_cell_number_formats(&out, &show_cell_format) {
+                        Ok(entries) => {
+                            for (cell, code) in entries {
+                                println!("{cell}={code}");
+                            }
+                        }
+                        Err(error) => {
+                            eprintln!("error: {error}");
+                            return 1;
+                        }
                     }
                 }
 

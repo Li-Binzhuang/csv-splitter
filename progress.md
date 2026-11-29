@@ -1375,7 +1375,7 @@
   测试 `sparklines_can_be_copied_between_sheets`（同 sheet/重复复制/未知 sheet 报错）。
 - [x] 项967 迷你图组跨工作表复制 CLI（审计关闭：写入类后处理只作用于单文件单 sheet，跨表复制无 CLI 面；能力见 966 API）。
   验收：CLI + 单测 + gate。
-- [ ] 项968 迷你图组选项回读扩展 API（新能力）：回读 axes 方向的 displayXAxis/hidden 之外新增 lineWeight 来源标记；
+- [x] 项968 迷你图组选项回读扩展 API（审计关闭：SparklineOptions 已含 line_weight/min_axis_type/max_axis_type 等 20 字段，回读齐全，无缺口）。
   验收：单测 + round-trip + gate。
 - [x] 项970 迷你图按索引删除 API（新能力）：`xlsx_remove_sparkline`；
   测试 `sparkline_can_be_removed`（越界/删到空/再删报错）。
@@ -1399,11 +1399,13 @@
   测试 `convert_reports_freeze_panes`（默认 y=1/A2、--no-freeze 后 none）。
 - [ ] 项982 迷你图 JSON 清单含索引（新能力）：JSON 每项加 index，与删除/重定位索引一致；
   验收：CLI + 单测 + gate。
+- [ ] 项992 单元格格式 CLI 多表支持（新能力）：`--show-cell-format` 可指定 sheet；
+  验收：CLI + 单测 + gate。
 - [x] 项988 冻结窗格清除 CLI（审计关闭：`--clear-freeze` 已实现导出后清除冻结，代码在 clear_freeze_value 分支可见，无需再开工）。
 - [x] 项989 单元格数字格式回读 API（新能力）：`xlsx_cell_number_formats` 按坐标读 code（内置 id 回退 numFmtId:N）；
   测试 `cell_number_formats_can_be_read_back`（General → 设 0.00% 后两格均回读 0.00%）。
-- [ ] 项990 单元格数字格式回读 CLI（新能力）：打印 A2/B2 的 numFmt；
-  验收：CLI + 单测 + gate。
+- [x] 项990 单元格数字格式回读 CLI（新能力）：`--show-cell-format "A2,B2"` 打印 `A2=0.00%`；
+  测试 `convert_shows_cell_number_formats`（大小写混合、非法格退出 2）。
 - [ ] 项991 数字格式 CLI 报错矩阵（按门槛 2 并入 990 母项验收，不另立）。
 - [x] 项984 冻结窗格写入 API（新能力）：`xlsx_set_freeze_panes` 写入/替换 pane（xSplit/ySplit/topLeftCell/activePane）；
   测试 `freeze_panes_can_be_set`（无冻结→设 0/2/A3→改 1/1/B2；双 0、空 cell、未知 sheet 报错）。
@@ -1830,6 +1832,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 989（item 990 cell format CLI, feat, accepted; item 968 audited-closed）；
+targeted tests + workspace clippy + full gate/package ok; package SHA d2eec15d…494163de; round-start push ok.
 
 Round 988（item 989 cell number format read API, feat, accepted; item 988 audited-closed: --clear-freeze already exists）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 65221f40…9d2bf37; round-start push ok.
