@@ -698,6 +698,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_label_anchors: Vec<(String, u32, String)> = Vec::new();
     let mut chart_label_aligns: Vec<(String, u32, String)> = Vec::new();
     let mut chart_label_spacings: Vec<(String, u32, u16)> = Vec::new();
+    let mut chart_label_char_spacings: Vec<(String, u32, f64)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1178,6 +1179,37 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-label-char-spacing" => match p.value("--chart-label-char-spacing") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, spec)) => match spec.split_once(':') {
+                        Some((series, points))
+                            if !name.trim().is_empty()
+                                && series.trim().parse::<u32>().is_ok()
+                                && points.trim().parse::<f64>().is_ok()
+                                && (-10.0..=10.0)
+                                    .contains(&points.trim().parse::<f64>().unwrap_or(99.0)) =>
+                        {
+                            chart_label_char_spacings.push((
+                                name.trim().to_string(),
+                                series.trim().parse::<u32>().unwrap_or(1),
+                                points.trim().parse::<f64>().unwrap_or(0.0),
+                            ))
+                        }
+                        _ => {
+                            eprintln!("error: --chart-label-char-spacing needs NAME=SERIES:POINTS like \"Chart 1=1:2.5\"");
+                            return 2;
+                        }
+                    },
+                    None => {
+                        eprintln!("error: --chart-label-char-spacing needs NAME=SERIES:POINTS like \"Chart 1=1:2.5\"");
                         return 2;
                     }
                 },
@@ -8212,6 +8244,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_label_char_spacings.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-label-char-spacing needs an xlsx output");
+            return 2;
+        }
+        if !chart_label_char_spacings.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-label-char-spacing applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_label_spacings.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-label-spacing needs an xlsx output");
             return 2;
@@ -10289,6 +10330,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 for (name, series, percent) in chart_label_spacings.iter() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_chart_data_label_line_spacing(
                         &out, name, *series, *percent,
+                    ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, series, points) in chart_label_char_spacings.iter() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_chart_data_label_char_spacing(
+                        &out, name, *series, *points,
                     ) {
                         eprintln!("error: {error}");
                         return 1;
