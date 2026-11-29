@@ -668,6 +668,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_plot_borders: Vec<(String, String)> = Vec::new();
     let mut chart_error_bars: Vec<(String, u32, f64)> = Vec::new();
     let mut chart_area_borders: Vec<(String, String)> = Vec::new();
+    let mut check_text_edges: Vec<(String, String, String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1148,6 +1149,37 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                     _ => {
                         eprintln!("error: --set-formula needs CELL=FORMULA like \"A2=SUM(A1:A2)\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--check-text-edge" => match p.value("--check-text-edge") {
+                Ok(v) => match v.split_once('=') {
+                    Some((range, spec)) => {
+                        let parts: Vec<&str> = spec.split(':').collect();
+                        if !range.trim().is_empty()
+                            && parts.len() == 3
+                            && !parts[0].trim().is_empty()
+                            && !parts[1].trim().is_empty()
+                            && !parts[2].trim().is_empty()
+                        {
+                            check_text_edges.push((
+                                range.trim().to_string(),
+                                parts[0].trim().to_string(),
+                                parts[1].trim().to_string(),
+                                parts[2].trim().to_string(),
+                            ))
+                        } else {
+                            eprintln!("error: --check-text-edge needs RANGE=MODE:TEXT:COLOR like \"A2:A3=begins:urg:1122AA\"");
+                            return 2;
+                        }
+                    }
+                    None => {
+                        eprintln!("error: --check-text-edge needs RANGE=MODE:TEXT:COLOR like \"A2:A3=begins:urg:1122AA\"");
                         return 2;
                     }
                 },
@@ -7325,6 +7357,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !check_text_edges.is_empty() && target != "xlsx" {
+            eprintln!("error: --check-text-edge needs an xlsx output");
+            return 2;
+        }
+        if !check_text_edges.is_empty() && input.is_dir() {
+            eprintln!("error: --check-text-edge applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_area_borders.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-area-border needs an xlsx output");
             return 2;
@@ -9053,6 +9094,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if !row_breaks.is_empty() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (range, mode, text, color) in check_text_edges.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_add_text_edge_rule(&out, range, mode, text, color)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }

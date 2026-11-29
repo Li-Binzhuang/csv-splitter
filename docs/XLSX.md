@@ -125,6 +125,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --check-duplicate "A2:A4=00AA00" \
   --check-above "A2:A4=AB12CD" \
   --check-text "A2:A3=urgent:FFAA00" \
+  --check-text-edge "A2:A3=begins:urg:1122AA" \
   --clear-checks A1:A2 \
   --align A1,B2 \
   --borders A1,B2 \
@@ -355,6 +356,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--images` 读取嵌入图片的名称/锚点与 media 路径；
 - `--borders` 读取指定单元格的边框有无、线型与颜色；
 - `--align` 读取指定单元格的水平/垂直对齐与自动换行；
+- `--check-text-edge` 在单文件 xlsx 导出后加开头/结尾文本规则；
 - `--check-text` 在单文件 xlsx 导出后加文本包含条件格式规则；
 - `--check-above` 在单文件 xlsx 导出后加高于平均条件格式规则；
 - `--check-duplicate` 在单文件 xlsx 导出后加重复值条件格式规则；
