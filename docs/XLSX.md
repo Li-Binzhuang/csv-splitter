@@ -206,6 +206,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-overlap "Chart 1=50" \
   --chart-gap-width "Chart 1=150" \
   --chart-plot-color "Chart 1=DDEEFF" \
+  --chart-plot-border "Chart 1=FF0000" \
   --chart-bar-direction "Chart 1=horizontal" \
   --chart-smooth "Chart 1=on" \
   --chart-line-width "Chart 1=3" \
@@ -278,6 +279,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-line-width` 在单文件 xlsx 导出后设系列线宽（磅）；
 - `--chart-smooth` 在单文件 xlsx 导出后开/关折线平滑；
 - `--chart-bar-direction` 在单文件 xlsx 导出后切横向/纵向柱；
+- `--chart-plot-border` 在单文件 xlsx 导出后设绘图区边框色；
 - `--chart-plot-color` 在单文件 xlsx 导出后设绘图区底色；
 - `--chart-gap-width` 在单文件 xlsx 导出后设柱状图间隙宽度；
 - `--chart-overlap` 在单文件 xlsx 导出后设柱状图重叠百分比；

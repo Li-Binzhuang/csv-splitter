@@ -5884,6 +5884,50 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_borders_chart_plot_area() {
+    let dir = TempDir::new("plotborderchart");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--chart-kind",
+            "bar",
+            "--chart-title",
+            "Trend",
+            "--chart-categories",
+            "data!$A$2:$A$3",
+            "--chart-series",
+            "data!$B$2:$B$3",
+            "--chart-plot-color",
+            "Chart 1=DDEEFF",
+            "--chart-plot-border",
+            "Chart 1=FF0000",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut chart = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/charts/chart1.xml").unwrap(),
+        &mut chart,
+    )
+    .unwrap();
+    let plot = chart.find("<c:plotArea").unwrap();
+    let block = &chart[plot..];
+    assert!(block.contains("DDEEFF"), "{block}");
+    assert!(block.contains("<a:ln>"), "{block}");
+    assert!(block.contains("srgbClr val=\"FF0000\""), "{block}");
+}
+
+#[test]
 fn convert_colors_chart_data_labels() {
     let dir = TempDir::new("labelcolorchart");
     let csv = dir.join("data.csv");
