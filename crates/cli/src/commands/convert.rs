@@ -643,6 +643,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut chart_types: Vec<(String, String)> = Vec::new();
     let mut chart_series_names: Vec<(String, u32, String)> = Vec::new();
     let mut chart_gridlines: Vec<(String, String, bool)> = Vec::new();
+    let mut chart_tick_labels: Vec<(String, String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1126,6 +1127,41 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         return 2;
                     }
                 },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--chart-tick-labels" => match p.value("--chart-tick-labels") {
+                Ok(v) => {
+                    let parsed = v
+                        .split_once('=')
+                        .and_then(|(name, rest)| {
+                            rest.split_once(':')
+                                .map(|(axis, position)| (name, axis, position))
+                        })
+                        .and_then(|(name, axis, position)| {
+                            matches!(
+                                position.trim().to_ascii_lowercase().as_str(),
+                                "high" | "low" | "next-to" | "nextto" | "none"
+                            )
+                            .then(|| {
+                                (
+                                    name.trim().to_string(),
+                                    axis.trim().to_string(),
+                                    position.trim().to_string(),
+                                )
+                            })
+                            .filter(|(name, axis, _)| !name.is_empty() && !axis.is_empty())
+                        });
+                    match parsed {
+                        Some(parsed) => chart_tick_labels.push(parsed),
+                        None => {
+                            eprintln!("error: --chart-tick-labels needs NAME=AXIS:POSITION like \"Chart 1=y:high\"");
+                            return 2;
+                        }
+                    }
+                }
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -6656,6 +6692,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_tick_labels.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-tick-labels needs an xlsx output");
+            return 2;
+        }
+        if !chart_tick_labels.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-tick-labels applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_gridlines.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-gridlines needs an xlsx output");
             return 2;
@@ -7819,6 +7864,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, axis, position) in chart_tick_labels.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_tick_labels(&out, name, axis, position)
                     {
                         eprintln!("error: {error}");
                         return 1;

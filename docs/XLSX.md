@@ -195,6 +195,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-type "Chart 1=line" \
   --chart-series-name "Chart 1=1:Sales" \
   --chart-gridlines "Chart 1=y:off" \
+  --chart-tick-labels "Chart 1=y:high" \
   --chart-categories "data!$A$2:$A$3" \
   --chart-series "data!$B$2:$B$3" \
   --link "A1=https://example.com" \
@@ -245,6 +246,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--tab-color` 在单文件 xlsx 导出后给该 sheet 标签着色（6/8 位十六进制）；
 - `--comment`/`--comment-author` 在单文件 xlsx 导出后写单条或多条批注（CELL=TEXT）；
 - `--link` 在单文件 xlsx 导出后写单元格 URL 超链接（CELL=URL）；
+- `--chart-tick-labels` 在单文件 xlsx 导出后设刻度标签位置；
 - `--chart-gridlines` 在单文件 xlsx 导出后开关坐标轴网格线；
 - `--chart-series-name` 在单文件 xlsx 导出后改系列名；
 - `--chart-type` 在单文件 xlsx 导出后切柱/折线；
