@@ -45,6 +45,7 @@
 - 网格线色：`xlsx_set_chart_gridline_color`；
 - 轴交叉点 CLI：`--chart-crosses`；
 - 轴交叉点：`xlsx_set_chart_axis_crosses`；
+- 绘图区边框：`xlsx_set_chart_plot_border`；
 - 标签字色 CLI：`--chart-label-color`；
 - 标签字色：`xlsx_set_chart_data_label_color`；
 - 标签位置 CLI：`--chart-label-pos`；
