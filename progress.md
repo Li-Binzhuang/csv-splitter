@@ -1404,11 +1404,13 @@
 - [x] 项996 条件格式回读 CLI（新能力）：`--list-conditional-formats` 打印 `range type operator value`；
   测试 `convert_lists_conditional_formats`（A2:A3 cellIs greaterThan 1）。
 
-- [ ] 项997 数据验证回读 CLI（新能力）：列出 kind/operator/公式1（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项997 数据验证回读 CLI（新能力）：`--list-data-validations` 打印 `column kind operator formula1`；
+  测试 `convert_lists_data_validations`（a:B2:B3 → list + B2:B3）。
 - [ ] 项998 超链接回读 CLI（新能力）：列出 cell→target（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
 - [ ] 项999 定义名回读 CLI（新能力）：列出 name/value/scope（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项1000 工作表清单回读 CLI（新能力）：列出 sheet 名/状态/索引（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
 - [x] 项993 未知表报错（按门槛 2 并入 992 母项：`select_sheet` 报错即路径，已在该项测试覆盖，不占名额）。
 - [x] 项992 单元格格式 CLI 多表支持（新能力）：`--show-cell-format "[sheet:]A2,B2"`；核心拆出 `xlsx_cell_number_formats_for`；
@@ -1844,6 +1846,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 993（item 997 data validation list CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 67feb773…cf20e6b0; round-start push ok.
 
 Round 992（item 996 conditional format list CLI, feat, accepted; items 994/995 audited-closed as already implemented）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 8a876e8c…816fa333; round-start push ok.
