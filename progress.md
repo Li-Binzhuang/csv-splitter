@@ -1089,12 +1089,14 @@
   测试 `chart_trendline_can_be_added`（6 种类型/非法/越界）。
 - [x] 项821 图表系列趋势线 CLI（新能力）：`--chart-trendline "Chart 1=1:linear"`；
   测试 `convert_adds_chart_trendline`。
-- [ ] 项822 重复值条件格式规则 API（新能力，换区自审计）：写 duplicateValues 规则；
-  验收：单测 + round-trip + gate；审计依据：现有条件格式类型无重复值。
+- [x] 项822 重复值条件格式规则 API（新能力，换区自审计）：`xlsx_add_duplicate_rule` 写 duplicateValues；
+  测试 `duplicate_rule_can_be_added`（含非法区域/颜色）；审计依据：现有条件格式类型无重复值。
 - [ ] 项823 重复值条件格式规则 CLI（新能力）：导出后加重复值规则；
   验收：CLI + 单测 + gate。
 - [ ] 项824 高于平均条件格式规则 API（新能力）：写 aboveAverage 规则；
   验收：单测 + round-trip + gate。
+- [ ] 项825 高于平均条件格式规则 CLI（新能力）：导出后加高于平均规则；
+  验收：CLI + 单测 + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1500,6 +1502,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 834（项822 重复值条件格式规则 API，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `9801c79e…fab44f419`；
+轮首 push 成功，本轮不再 push。
 
 Round 833（项821 图表系列趋势线 CLI，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `556081b0…637bb03`；
