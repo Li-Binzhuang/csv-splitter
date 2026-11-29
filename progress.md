@@ -1458,8 +1458,8 @@
   测试 `hyperlinks_can_be_cleared`（清空后回读为空、无链接时报错）。
 - [x] 项1050 超链接整表清除 CLI（新能力）：`--clear-hyperlinks`；
   测试 `convert_clears_hyperlinks`（清空后清单不再含示例 URL、无链接退出 1）。
-- [ ] 项1051 批注作者改写 API（新能力）：`xlsx_set_comment_author` 改已有批注作者；
-  验收：单测 + round-trip + gate。
+- [x] 项1051 批注作者改写 API（新能力）：`xlsx_set_comment_author` 重写 authors 并统一 authorId=0；
+  测试 `comment_author_can_be_changed`（Old → New 回读、空作者报错）。
 - [x] 项1052 批注整表删除 API（新能力）：`xlsx_clear_comments` 删 comments/VML 部件、关系与 Content_Types；
   测试 `comments_can_be_cleared`（清空后回读为空、无批注报错）。
 - [x] 项1053 批注整表删除 CLI（新能力）：`--clear-comments`；
@@ -1469,6 +1469,9 @@
   验收：单测 + gate。
 - [ ] 项1056 批注作者改写 CLI（新能力）：导出后改现有批注作者（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
+- [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
+- [ ] 项1058 公式函数覆盖盘点（新能力；审计依据：写入区饱和，转 FORMULA_COVERAGE）：`CONCAT/TEXTJOIN` 支持审计并补 1 函数；
+  验收：单测 + gate。
   验收：单测 + round-trip + gate。
 - [x] 项1041 表格删除 CLI（新能力）：`--remove-table Records`；
   测试 `convert_removes_a_table`（建表后删除、清单不再含 Records）。
@@ -1965,6 +1968,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1031（item 1051 set comment author API, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1030（goal resumed，maxGoalRounds 1024→8192；item 1053 clear comments CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok（backlog 2 笔已清）。
