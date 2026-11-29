@@ -1280,12 +1280,14 @@
   测试 `convert_sets_chart_label_baseline`。
 - [x] 项916 图表数据标签粗体 API（新能力）：`xlsx_set_chart_data_label_bold` 写 a:defRPr b；
   测试 `chart_data_label_bold_can_be_toggled`（b=1/0 互切、下划线保留）。
-- [ ] 项917 图表数据标签粗体 CLI（新能力）：导出后开/关标签粗体；
-  验收：CLI + 单测 + gate。
+- [x] 项917 图表数据标签粗体 CLI（新能力）：`--chart-label-bold "Chart 1=1:on"`；
+  测试 `convert_toggles_chart_label_bold`。
 - [ ] 项918 图表数据标签斜体 API（新能力）：写 txPr a:defRPr i；
   验收：单测 + round-trip + gate。
 - [ ] 项919 图表数据标签斜体 CLI（新能力）：导出后开/关标签斜体；
   验收：CLI + 单测 + gate。
+- [ ] 项920 图表数据标签字色透明度 API（新能力）：写 txPr srgbClr alpha；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1691,6 +1693,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 929（项917 图表数据标签粗体 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过（gate 首次 cli 并发抖动，单跑 440 项全绿）；
+发布包 SHA `06134d26…f01756f`；轮首 push 成功，本轮不再 push。
 
 Round 928（项916 图表数据标签粗体 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `0610f134…db861aac`；
