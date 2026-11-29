@@ -5884,6 +5884,40 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_retargets_a_sparkline() {
+    let dir = TempDir::new("sparkretarget");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c,d\n1,2,3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--retarget-sparkline",
+            "0:data!B2:C2=>H2",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(sheet.contains("data!B2:C2"), "{sheet}");
+    assert!(sheet.contains("<xm:sqref>H2</xm:sqref>"), "{sheet}");
+    assert!(!sheet.contains("data!B2:D2"), "{sheet}");
+}
+
+#[test]
 fn convert_clears_sparkline_colors() {
     let dir = TempDir::new("sparkclearcolors");
     let csv = dir.join("data.csv");

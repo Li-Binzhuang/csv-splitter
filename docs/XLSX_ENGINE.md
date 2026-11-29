@@ -52,6 +52,7 @@
 - 迷你图空格 CLI：`--sparkline-empty-cells`；
 - 迷你图日期轴 CLI：`--sparkline-date-axis`；
 - 迷你图选项颜色：read_sparkline_options 含六色；CLI 印三色；
+- 迷你图重定位：API+CLI；
 - 迷你图重定位：`xlsx_retarget_sparkline`；
 - 迷你图颜色清除：API+CLI；
 - 迷你图颜色清除：`xlsx_clear_sparkline_colors`；

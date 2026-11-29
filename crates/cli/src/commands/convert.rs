@@ -676,6 +676,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut show_sparkline_options = false;
     let mut clear_sparkline_options = false;
     let mut clear_sparkline_colors = false;
+    let mut retarget_sparklines: Vec<(usize, String, String)> = Vec::new();
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2497,6 +2498,26 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--show-sparkline-options" => show_sparkline_options = true,
             "--clear-sparkline-options" => clear_sparkline_options = true,
             "--clear-sparkline-colors" => clear_sparkline_colors = true,
+            "--retarget-sparkline" => match p.value("--retarget-sparkline") {
+                Ok(v) => {
+                    let parsed = v.split_once(':').and_then(|(idx, rest)| {
+                        let index = idx.trim().parse::<usize>().ok()?;
+                        let (source, target) = rest.split_once("=>")?;
+                        Some((index, source.trim().to_string(), target.trim().to_string()))
+                    });
+                    match parsed {
+                        Some(entry) => retarget_sparklines.push(entry),
+                        None => {
+                            eprintln!("error: --retarget-sparkline needs INDEX:SOURCE=>TARGET like \"0:data!B2:C2=>H2\"");
+                            return 2;
+                        }
+                    }
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--sparkline-x-axis" => match p.value("--sparkline-x-axis") {
                 Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
                     "on" | "true" => sparkline_x_axis = Some(true),
@@ -9165,6 +9186,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if !retarget_sparklines.is_empty() && target != "xlsx" {
+            eprintln!("error: --retarget-sparkline needs an xlsx output");
+            return 2;
+        }
+        if !retarget_sparklines.is_empty() && input.is_dir() {
+            eprintln!("error: --retarget-sparkline applies to single-file xlsx exports");
+            return 2;
+        }
         if clear_sparkline_colors && target != "xlsx" {
             eprintln!("error: --clear-sparkline-colors needs an xlsx output");
             return 2;
@@ -10774,6 +10803,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
 
                 if clear_sparkline_colors {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_sparkline_colors(&out, None) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                for (index, source, target) in retarget_sparklines.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_retarget_sparkline(&out, None, *index, source, target)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }

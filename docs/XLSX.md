@@ -249,6 +249,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --show-sparkline-options \
   --clear-sparkline-options \
   --clear-sparkline-colors \
+  --retarget-sparkline "0:data!B2:C2=>H2" \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -349,6 +350,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--retarget-sparkline` 在单文件 xlsx 导出后改写第 N 条迷你图的源区间与落点单元格；
 - `--clear-sparkline-colors` 在单文件 xlsx 导出后移除组内颜色覆盖；
 - `--clear-sparkline-options` 在单文件 xlsx 导出后把迷你图组选项恢复到默认；
 - `--show-sparkline-options` 在单文件 xlsx 导出后打印迷你图组选项一行（含 series/negative/axis 颜色）；
