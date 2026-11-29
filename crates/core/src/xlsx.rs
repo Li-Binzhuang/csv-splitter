@@ -10789,6 +10789,17 @@ pub fn xlsx_set_chart_data_label_strike(
     Ok(())
 }
 
+/// One sparkline read back from a worksheet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Sparkline {
+    /// Data range such as `one!B2:D2`.
+    pub source: String,
+    /// Cell that shows the sparkline.
+    pub target: String,
+    /// Group kind: `line`, `column` or `stacked`.
+    pub kind: String,
+}
+
 /// Add one sparkline to a worksheet.
 ///
 /// `source` is a single-row or single-column range on `sheet` (for example
@@ -11022,6 +11033,71 @@ pub fn xlsx_set_sparkline_style(
         .map_err(|error| std::io::Error::other(error.to_string()))?;
     std::fs::rename(&temp, path)?;
     Ok(())
+}
+
+/// Read every sparkline of one worksheet.
+pub fn xlsx_read_sparklines(path: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Sparkline>> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let rel = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let part = if let Some(stripped) = rel.strip_prefix('/') {
+        stripped.to_string()
+    } else if rel.starts_with("xl/") {
+        rel
+    } else {
+        format!("xl/{}", rel.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &part)?;
+    let group_re =
+        Regex::new(r"(?s)<x14:sparklineGroup\b([^>]*)>(.*?)</x14:sparklineGroup>").unwrap();
+    let entry_re = Regex::new(
+        r"(?s)<x14:sparkline>(?:<xm:f>(.*?)</xm:f>).*?<xm:sqref>(.*?)</xm:sqref>.*?</x14:sparkline>",
+    )
+    .unwrap();
+    let mut out = Vec::new();
+    for group in group_re.captures_iter(&sheet_xml) {
+        let attrs = group.get(1).map(|hit| hit.as_str()).unwrap_or("");
+        let kind = tag_attribute(&format!("<x14:sparklineGroup{attrs}>"), "type")
+            .unwrap_or_else(|| "line".to_string());
+        let body = group.get(2).map(|hit| hit.as_str()).unwrap_or("");
+        for entry in entry_re.captures_iter(body) {
+            let source = entry
+                .get(1)
+                .map(|hit| hit.as_str().to_string())
+                .unwrap_or_default();
+            let target = entry
+                .get(2)
+                .map(|hit| hit.as_str().to_string())
+                .unwrap_or_default();
+            if !source.is_empty() && !target.is_empty() {
+                out.push(Sparkline {
+                    source: xml_unescape(&source),
+                    target: xml_unescape(&target),
+                    kind: kind.clone(),
+                });
+            }
+        }
+    }
+    Ok(out)
 }
 
 /// Remove every sparkline group from a worksheet.
@@ -26596,6 +26672,33 @@ mod tests {
         assert!(chart.contains("<a:defRPr sz=\"1140\""), "{chart}");
         assert!(chart.contains("srgbClr val=\"654321\""), "{chart}");
         assert!(xlsx_set_chart_legend_size(&path, "Chart 1", 0.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sparklines_can_be_read_back() {
+        let dir = temp_path("sparkline read");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sparkread.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into(), "c".into()],
+            rows: vec![
+                vec!["1".into(), "2".into(), "3".into()],
+                vec!["2".into(), "3".into(), "4".into()],
+            ],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_read_sparklines(&path, Some("one")).unwrap().is_empty());
+        xlsx_add_sparkline(&path, Some("one"), "one!B2:D2", "E2", "line").unwrap();
+        xlsx_add_sparkline(&path, Some("one"), "one!B3:D3", "E3", "line").unwrap();
+        let sparklines = xlsx_read_sparklines(&path, Some("one")).unwrap();
+        assert_eq!(sparklines.len(), 2, "{sparklines:?}");
+        assert_eq!(sparklines[0].source, "one!B3:D3");
+        assert_eq!(sparklines[0].target, "E3");
+        assert_eq!(sparklines[0].kind, "line");
+        assert_eq!(sparklines[1].source, "one!B2:D2");
+        assert_eq!(sparklines[1].target, "E2");
         std::fs::remove_dir_all(dir).ok();
     }
 
