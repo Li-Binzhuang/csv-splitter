@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c23f7944f4a27817b8694754f5a81cac31f98800b83cf181acd168e73e2cf79c",
+  "batch_id": "b22d66ee40e4f007962648613de2ae83ea5f53bb4076eca3d43fbf3336b0323c",
+  "composite_identity": "f9f13edce4058e1c813cfedfd0a3a42254fc0ae83fe0e9587dbe481a06f4f6e2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "9ce5ad76780d967a2fd95ee66478a628af12775c96897368cc0fa41020fca185",
+  "targets": [
+    {
+      "candidate_id": "e8677dfa548935832d68edc5c21ed6fc823285d1149b3e19c778514900b1254d",
+      "object_ref": "code:crates/cli/src/commands/convert.rs",
+      "path": "crates/cli/src/commands/convert.rs",
+      "change": "update",
+      "source_sha256": "b90765f81ec2880b7702e96a690e9137f62ba9a6a3b06b25ca292f1557ef68fb",
+      "existing_entry": "convert.rs[SD7L]: F:CLI convert：转码、xlsx/csv/tsv/ndjson/parquet、highlight、number-format、formats、protection 检测、验证、no-freeze、protect-sheet、col-width、密码与粒度 | R:code:crates/cli/src/commands/mod.rs,code:crates/core/src/xlsx.rs,code:crates/cli/src/commands/preview.rs | A:Parser；检测与读取类参数（含 cell-values、show-freeze 带 sheet、show-cell-format 带 sheet）；xlsx 写入类参数（含 freeze-panes 带 sheet）；后处理清除与移除类参数 | S:不覆盖输入；检测仅 xlsx；后处理仅单文件；重复列/宽度越界退出 2"
+    },
+    {
+      "candidate_id": "f1418fbc65d29fd76b3f456328146a9b34d703fb668fd79152477f917d16d86f",
+      "object_ref": "code:docs/XLSX.md",
+      "path": "docs/XLSX.md",
+      "change": "update",
+      "source_sha256": "2132022bb890751fb6b165494c71b87e014d7f7f8c27773d8841f723698015e2",
+      "existing_entry": "XLSX.md[SD7L]: F:xlsx 互操作现状与边界：导出、多 sheet、导入、report xlsx、日期/条件格式 | R:code:crates/core/src/xlsx.rs,code:crates/cli/src/main.rs,code:docs/CAPABILITIES.md | A:convert 流式导出；目录多 sheet；导入；ISO 日期；检测 flags（含 break-lines/cell-values/format 回读）；写 flags（title/merge/hide-sheet/print/page/header/footer/outline/tab/comment/link/style/align/theme/image/chart/table/pivot/sparkline）；后处理清除与移除 flags | S:只写值不写公式；验证非 xlsx 退 2；密码 1–15 ASCII"
+    },
+    {
+      "candidate_id": "059b8cfe4c9bdad91fc10b3a9e88dafc3f468b2a253c7f4028684a36e06b06d6",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "0fc46f81c7525722bd88645fb351f003dca168b84be5baeee9c3c2307ed6b3bf",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；990/992 验收、968/988 审计关闭；982/993 待做；Round990 push ok | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
