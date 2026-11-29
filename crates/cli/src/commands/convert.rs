@@ -776,6 +776,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut tab_color: Option<String> = None;
     let mut comment_specs: Vec<String> = Vec::new();
     let mut comment_author: Option<String> = None;
+    let mut rewrite_comment_author: Option<String> = None;
     let mut link_specs: Vec<String> = Vec::new();
     let mut chart_kind: Option<String> = None;
     let mut chart_title: Option<String> = None;
@@ -2552,6 +2553,19 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-outlines" => clear_outlines = true,
             "--clear-hyperlinks" => clear_hyperlinks = true,
             "--clear-comments" => clear_comments = true,
+            "--set-comment-author" => match p.value("--set-comment-author") {
+                Ok(v) if !v.trim().is_empty() => {
+                    rewrite_comment_author = Some(v.trim().to_string())
+                }
+                Ok(_) => {
+                    eprintln!("error: --set-comment-author needs an author name");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--row-outline" => match p.value("--row-outline") {
                 Ok(v) => {
                     let parts: Vec<&str> = v.split(':').collect();
@@ -9549,6 +9563,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --set-sheet-visibility applies to single-file xlsx exports");
             return 2;
         }
+        if rewrite_comment_author.is_some() && target != "xlsx" {
+            eprintln!("error: --set-comment-author needs an xlsx output");
+            return 2;
+        }
+        if rewrite_comment_author.is_some() && input.is_dir() {
+            eprintln!("error: --set-comment-author applies to single-file xlsx exports");
+            return 2;
+        }
         if clear_comments && target != "xlsx" {
             eprintln!("error: --clear-comments needs an xlsx output");
             return 2;
@@ -11665,6 +11687,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
 
                 if clear_defined_names {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_defined_names(&out) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if let Some(author) = rewrite_comment_author.as_ref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_comment_author(&out, author) {
                         eprintln!("error: {error}");
                         return 1;
                     }

@@ -1467,11 +1467,13 @@
 - [x] 项1054 批注 CLI 报错路径（按门槛 2 并入 1053 母项，不占名额）。
 - [ ] 项1055 公式覆盖矩阵复核（新能力；审计依据：写入区已覆盖批注/超链接/大纲，转 FORMULA_COVERAGE 缺口）：补 1 个高频缺失函数 + 单测；
   验收：单测 + gate。
-- [ ] 项1056 批注作者改写 CLI（新能力）：导出后改现有批注作者（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1056 批注作者改写 CLI（新能力）：`--set-comment-author Ann`；
+  测试 `convert_rewrites_comment_author`（回读含 Ann；与写入用 `--comment-author` 区分）。
 - [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
 - [ ] 项1058 公式函数覆盖盘点（新能力；审计依据：写入区饱和，转 FORMULA_COVERAGE）：`CONCAT/TEXTJOIN` 支持审计并补 1 函数；
   验收：单测 + gate。
+- [ ] 项1059 数字格式回读 CLI 增强（新能力）：`--show-cell-format` 支持区间 `A1:B3`；
+  验收：CLI + 单测 + gate。
   验收：单测 + round-trip + gate。
 - [x] 项1041 表格删除 CLI（新能力）：`--remove-table Records`；
   测试 `convert_removes_a_table`（建表后删除、清单不再含 Records）。
@@ -1968,6 +1970,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1032（item 1056 set comment author CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1031（item 1051 set comment author API, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

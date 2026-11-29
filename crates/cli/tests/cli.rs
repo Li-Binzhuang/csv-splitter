@@ -5884,6 +5884,36 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_rewrites_comment_author() {
+    let dir = TempDir::new("commentauthor");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--comment",
+            "A1=note",
+            "--set-comment-author",
+            "Ann",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let read = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--comments"])
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&read.stdout);
+    assert!(stdout.contains("Ann"), "{stdout}");
+}
+
+#[test]
 fn convert_clears_comments() {
     let dir = TempDir::new("clearcomments");
     let csv = dir.join("data.csv");
