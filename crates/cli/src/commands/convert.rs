@@ -663,6 +663,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
     let mut chart_grid_colors: Vec<(String, String, String)> = Vec::new();
+    let mut chart_grid_dashes: Vec<(String, String, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1151,6 +1152,49 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--chart-grid-dash" => {
+                match p.value("--chart-grid-dash") {
+                    Ok(v) => match v.split_once('=') {
+                        Some((name, spec)) => match spec.split_once(':') {
+                            Some((axis, dash))
+                                if !name.trim().is_empty()
+                                    && matches!(
+                                        axis.trim().to_ascii_lowercase().as_str(),
+                                        "x" | "y"
+                                    )
+                                    && matches!(
+                                        dash.trim().to_ascii_lowercase().as_str(),
+                                        "solid"
+                                            | "dash"
+                                            | "dot"
+                                            | "dashdot"
+                                            | "dash-dot"
+                                            | "longdash"
+                                            | "long-dash"
+                                    ) =>
+                            {
+                                chart_grid_dashes.push((
+                                    name.trim().to_string(),
+                                    axis.trim().to_string(),
+                                    dash.trim().to_string(),
+                                ))
+                            }
+                            _ => {
+                                eprintln!("error: --chart-grid-dash needs NAME=AXIS:DASH like \"Chart 1=y:dash\"");
+                                return 2;
+                            }
+                        },
+                        None => {
+                            eprintln!("error: --chart-grid-dash needs NAME=AXIS:DASH like \"Chart 1=y:dash\"");
+                            return 2;
+                        }
+                    },
+                    Err(e) => {
+                        eprintln!("error: {e}");
+                        return 2;
+                    }
+                }
+            }
             "--chart-grid-color" => match p.value("--chart-grid-color") {
                 Ok(v) => match v.split_once('=') {
                     Some((name, spec)) => match spec.split_once(':') {
@@ -7185,6 +7229,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !chart_grid_dashes.is_empty() && target != "xlsx" {
+            eprintln!("error: --chart-grid-dash needs an xlsx output");
+            return 2;
+        }
+        if !chart_grid_dashes.is_empty() && input.is_dir() {
+            eprintln!("error: --chart-grid-dash applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_grid_colors.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-grid-color needs an xlsx output");
             return 2;
@@ -8868,6 +8921,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if !row_breaks.is_empty() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, axis, dash) in chart_grid_dashes.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_chart_gridline_dash(&out, name, axis, dash)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }
