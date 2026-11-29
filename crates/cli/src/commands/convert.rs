@@ -633,6 +633,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut delete_rows: Vec<u64> = Vec::new();
     let mut delete_columns: Vec<u32> = Vec::new();
     let mut insert_rows: Vec<u64> = Vec::new();
+    let mut number_formats: Vec<(Vec<String>, String)> = Vec::new();
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -864,6 +865,28 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }),
                 _ => {
                     eprintln!("error: --wrap-text needs a cell reference");
+                    return 2;
+                }
+            },
+            "--cell-format" => match p.value("--cell-format") {
+                Ok(v) => match v.split_once('=') {
+                    Some((cells, code)) if !cells.trim().is_empty() && !code.trim().is_empty() => {
+                        number_formats.push((
+                            cells
+                                .split(',')
+                                .map(|cell| cell.trim().to_ascii_uppercase())
+                                .filter(|cell| !cell.is_empty())
+                                .collect(),
+                            code.trim().to_string(),
+                        ))
+                    }
+                    _ => {
+                        eprintln!("error: --cell-format needs CELLS=CODE like \"A2=0.00\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
                     return 2;
                 }
             },
@@ -6405,6 +6428,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if !number_formats.is_empty() && target != "xlsx" {
+            eprintln!("error: --cell-format needs an xlsx output");
+            return 2;
+        }
+        if !number_formats.is_empty() && input.is_dir() {
+            eprintln!("error: --cell-format applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !insert_rows.is_empty() && target != "xlsx" {
             eprintln!("error: --insert-row needs an xlsx output");
             return 2;
@@ -7478,6 +7510,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some((cell, formula)) = set_formula.as_ref() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_cell_formula(&out, cell, formula)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (cells, code) in number_formats.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_cell_number_format(&out, cells, code)
                     {
                         eprintln!("error: {error}");
                         return 1;

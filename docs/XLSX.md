@@ -169,6 +169,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --delete-rows "2" \
   --delete-column 1 \
   --insert-row 2 \
+  --cell-format "A2=0.00" \
   --pivot PivotTable1 --pivot-range A5:B10 --pivot-source A1:B3 \
   --pivot-row Name --pivot-data Value \
   --sheets \
@@ -242,6 +243,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--align-horizontal`/`--align-vertical`/`--wrap-text` 在单文件 xlsx 导出后设置对齐与换行；
 - `--sheets` 读取工作表 tab 次序（按 1-based 序号输出）；
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
+- `--cell-format` 在单文件 xlsx 导出后给单元格设数字格式；
 - `--insert-row` 在单文件 xlsx 导出后插入空白行并下移；
 - `--delete-column` 在单文件 xlsx 导出后删除列并左移；
 - `--delete-rows` 在单文件 xlsx 导出后删除行并上移；
