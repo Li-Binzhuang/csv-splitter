@@ -1344,12 +1344,14 @@
   测试 `convert_sets_sparkline_axis_range`（manualMin/manualMax 双写）。
 - [x] 项948 迷你图隐藏行列数据 API（新能力）：`xlsx_set_sparkline_display_hidden` 写组属性 displayHidden；
   测试 `sparkline_hidden_cells_can_be_shown`（1/0 互切、无迷你图报错）。
-- [ ] 项949 迷你图隐藏行列数据 CLI（新能力）：导出后开/关 displayHidden；
-  验收：CLI + 单测 + gate。
+- [x] 项949 迷你图隐藏行列数据 CLI（新能力）：`--sparkline-hidden ON/OFF`；
+  测试 `convert_shows_hidden_cells_in_sparklines`；坑：测试块插到函数体内不生效，须以平级 #[test] 为锚插入。
 - [ ] 项950 迷你图纵轴类型 API（新能力）：minAxisType/maxAxisType（individual/group）；
   验收：单测 + round-trip + gate。
 - [ ] 项951 迷你图纵轴类型 CLI（新能力）：导出后设 minAxisType/maxAxisType；
   验收：CLI + 单测 + gate。
+- [ ] 项952 迷你图纵轴类型默认值 API（新能力）：axisType 的 group/individual 组合与默认回退；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1755,6 +1757,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 957（项949 迷你图隐藏行列数据 CLI，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `c669e0c3…c3b3b00`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 956（项948 迷你图隐藏行列数据 API，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `70b8186d…f38a389b`；

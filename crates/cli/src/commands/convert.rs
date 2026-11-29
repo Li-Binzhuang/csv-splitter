@@ -670,6 +670,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_date_axis: Option<bool> = None;
     let mut sparkline_empty_cells: Option<String> = None;
     let mut sparkline_axis_range: Option<(Option<f64>, Option<f64>)> = None;
+    let mut sparkline_hidden: Option<bool> = None;
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2488,6 +2489,20 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-breaks" => clear_breaks = true,
             "--clear-sparklines" => clear_sparklines = true,
             "--list-sparklines" => list_sparklines = true,
+            "--sparkline-hidden" => match p.value("--sparkline-hidden") {
+                Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
+                    "on" | "true" => sparkline_hidden = Some(true),
+                    "off" | "false" => sparkline_hidden = Some(false),
+                    _ => {
+                        eprintln!("error: --sparkline-hidden needs ON/OFF");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--sparkline-axis-range" => match p.value("--sparkline-axis-range") {
                 Ok(v) => {
                     let parsed = v.split_once(':').and_then(|(low, high)| {
@@ -9090,6 +9105,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if sparkline_hidden.is_some() && target != "xlsx" {
+            eprintln!("error: --sparkline-hidden needs an xlsx output");
+            return 2;
+        }
+        if sparkline_hidden.is_some() && input.is_dir() {
+            eprintln!("error: --sparkline-hidden applies to single-file xlsx exports");
+            return 2;
+        }
         if sparkline_axis_range.is_some() && target != "xlsx" {
             eprintln!("error: --sparkline-axis-range needs an xlsx output");
             return 2;
@@ -10613,6 +10636,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some((low, high)) = sparkline_axis_range {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_sparkline_axis_range(&out, None, low, high)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if let Some(enabled) = sparkline_hidden {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_sparkline_display_hidden(&out, None, enabled)
                     {
                         eprintln!("error: {error}");
                         return 1;
