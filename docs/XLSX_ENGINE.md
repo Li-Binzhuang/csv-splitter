@@ -39,6 +39,7 @@
 - 工作表删除 CLI：`--delete-sheet`；
 - 公式写入：`xlsx_set_cell_formula`；
 - 图片替代文字：`xlsx_image_alt_text`/`xlsx_set_image_alt_text`；
+- 图表系列颜色：`xlsx_set_chart_series_color`；
 - 图表数据标签 CLI：`--chart-data-labels`；
 - 图表数据标签：`xlsx_set_chart_data_labels`；
 - 图表轴标题 CLI：`--chart-axis-title`；
