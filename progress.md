@@ -1437,14 +1437,18 @@
   测试 `sheet_visibility_can_be_set`（veryHidden → visible、非法 state/未知表报错）。
   验收：CLI + 单测 + gate。
 - [x] 项1034 批注批量清除 API（审计关闭：`xlsx_set_comments` 传入空列表即可清空，无缺口）。
-- [ ] 项1029 超链接删除 CLI（新能力）：按单元移除 link（flag 拼写随实现定）；
-- [ ] 项1038 条件格式整表清除 CLI（新能力）：导出后清空 CF（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1029 超链接删除 CLI（审计关闭：`--remove-link A1` 已实现，无需重做）。
+- [x] 项1038 条件格式整表清除 CLI（新能力）：`--clear-all-conditional-formats`；
+  测试 `convert_clears_all_conditional_formats`（高亮后清空、清单不再含 cellIs）。
   验收：CLI + 单测 + gate。
 - [x] 项1036 数据验证清除 CLI（新能力）：`--clear-data-validations` 导出后清空 DV；
   测试 `convert_clears_data_validations`（带 DV 导出后清单为空）。
   验收：CLI + 单测 + gate。
 - [ ] 项1033 大纲清除 CLI（新能力）：导出后清掉行/列大纲级别（flag 拼写随实现定）；
+- [ ] 项1040 图片删除 CLI（新能力）：导出后删掉指定图片（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
+- [ ] 项1039 表格删除 CLI（新能力）：导出后删掉指定 table（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
 - [x] 项1037 条件格式整表清除 API（新能力）：`xlsx_clear_all_conditional_formats` 移除全部 CF 块；
   测试 `all_conditional_formats_can_be_cleared`（清空后回读为空、再次清除报错）。
 - [x] 项1035 数据验证整表清除 API（新能力）：`xlsx_clear_data_validations` 移除整个 dataValidations 块；
@@ -1927,6 +1931,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1020（item 1038 clear all CF CLI, feat, accepted; item 1029 audited-closed）；
+targeted tests + workspace clippy + full gate/package ok; package SHA see dist; round-start push ok.
 
 Round 1019（item 1037 clear all conditional formats API, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA 5f82ae88…3237ed3a；round-start push ok。

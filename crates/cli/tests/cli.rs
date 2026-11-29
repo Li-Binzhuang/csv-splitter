@@ -5884,6 +5884,33 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_clears_all_conditional_formats() {
+    let dir = TempDir::new("clearallcf");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,1200\n2,10\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--highlight",
+            "b>1000:red",
+            "--clear-all-conditional-formats",
+            "--list-conditional-formats",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("cellIs"), "{stdout}");
+    assert!(!stdout.contains("A2:B3"), "{stdout}");
+}
+
+#[test]
 fn convert_clears_data_validations() {
     let dir = TempDir::new("cleardv");
     let csv = dir.join("data.csv");

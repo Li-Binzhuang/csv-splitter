@@ -695,6 +695,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_page_breaks = false;
     let mut list_pivot_caches = false;
     let mut clear_data_validations = false;
+    let mut clear_all_conditional_formats = false;
     let mut sheet_states: Vec<(String, String)> = Vec::new();
     let mut col_outlines: Vec<(String, u32, bool)> = Vec::new();
     let mut row_outlines: Vec<(String, u32, bool)> = Vec::new();
@@ -2542,6 +2543,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-page-breaks" => list_page_breaks = true,
             "--list-pivot-caches" => list_pivot_caches = true,
             "--clear-data-validations" => clear_data_validations = true,
+            "--clear-all-conditional-formats" => clear_all_conditional_formats = true,
             "--row-outline" => match p.value("--row-outline") {
                 Ok(v) => {
                     let parts: Vec<&str> = v.split(':').collect();
@@ -9517,6 +9519,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --set-sheet-visibility applies to single-file xlsx exports");
             return 2;
         }
+        if clear_all_conditional_formats && target != "xlsx" {
+            eprintln!("error: --clear-all-conditional-formats needs an xlsx output");
+            return 2;
+        }
+        if clear_all_conditional_formats && input.is_dir() {
+            eprintln!("error: --clear-all-conditional-formats applies to single-file xlsx exports");
+            return 2;
+        }
         if clear_data_validations && target != "xlsx" {
             eprintln!("error: --clear-data-validations needs an xlsx output");
             return 2;
@@ -11605,6 +11615,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                             eprintln!("error: {error}");
                             return 1;
                         }
+                    }
+                }
+
+                if clear_all_conditional_formats {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_all_conditional_formats(&out) {
+                        eprintln!("error: {error}");
+                        return 1;
                     }
                 }
 
