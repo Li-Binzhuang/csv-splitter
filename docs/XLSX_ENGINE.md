@@ -39,6 +39,7 @@
 - 工作表删除 CLI：`--delete-sheet`；
 - 公式写入：`xlsx_set_cell_formula`；
 - 图片替代文字：`xlsx_image_alt_text`/`xlsx_set_image_alt_text`；
+- 系列标记：`xlsx_set_chart_marker`；
 - 系列线宽 CLI：`--chart-line-width`；
 - 系列线宽：`xlsx_set_chart_line_width`；
 - 系列平滑线 CLI：`--chart-smooth`；
