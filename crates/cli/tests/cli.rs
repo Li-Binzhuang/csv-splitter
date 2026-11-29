@@ -5884,6 +5884,44 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_reports_freeze_for_a_sheet() {
+    let dir = TempDir::new("freezesheet");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--show-freeze",
+            "data",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("cell=A2"), "{stdout}");
+    let missing = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--show-freeze",
+            "nope",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(missing.code(), Some(1));
+}
+
+#[test]
 fn convert_sets_freeze_panes() {
     let dir = TempDir::new("freezeset");
     let csv = dir.join("data.csv");

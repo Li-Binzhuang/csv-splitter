@@ -675,7 +675,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_axis_types: Option<(Option<String>, Option<String>)> = None;
     let mut sparkline_x_axis: Option<bool> = None;
     let mut show_sparkline_options = false;
-    let mut show_freeze = false;
+    let mut show_freeze: Option<Option<String>> = None;
     let mut freeze_panes: Option<(u32, u32, String)> = None;
     let mut clear_sparkline_options = false;
     let mut clear_sparkline_colors = false;
@@ -2502,7 +2502,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-sparklines" => list_sparklines = true,
             "--list-sparklines-json" => list_sparklines_json = true,
             "--show-sparkline-options" => show_sparkline_options = true,
-            "--show-freeze" => show_freeze = true,
+            "--show-freeze" => {
+                show_freeze = Some(p.value("--show-freeze").ok().map(|v| v.trim().to_string()));
+            }
             "--freeze-panes" => match p.value("--freeze-panes") {
                 Ok(v) => {
                     let parsed = match v.split(':').collect::<Vec<_>>().as_slice() {
@@ -9294,12 +9296,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-panes applies to single-file xlsx exports");
             return 2;
         }
-        if show_freeze && target != "xlsx" {
+        if show_freeze.is_some() && target != "xlsx" {
             eprintln!("error: --show-freeze needs an xlsx output");
-            return 2;
-        }
-        if show_freeze && input.is_dir() {
-            eprintln!("error: --show-freeze applies to single-file xlsx exports");
             return 2;
         }
         if show_sparkline_options && target != "xlsx" {
@@ -10966,8 +10964,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                 }
 
-                if show_freeze {
-                    match csvx_core::xlsx::xlsx_freeze_pane(&out) {
+                if let Some(sheet) = show_freeze.as_ref() {
+                    let target_sheet = sheet.as_ref().map(|name| name.as_str());
+                    match csvx_core::xlsx::xlsx_freeze_pane_for(&out, target_sheet) {
                         Ok(Some(pane)) => println!(
                             "frozen: x={} y={} cell={}",
                             pane.x_split, pane.y_split, pane.top_left_cell

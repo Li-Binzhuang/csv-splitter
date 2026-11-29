@@ -1401,8 +1401,8 @@
   验收：CLI + 单测 + gate。
 - [x] 项984 冻结窗格写入 API（新能力）：`xlsx_set_freeze_panes` 写入/替换 pane（xSplit/ySplit/topLeftCell/activePane）；
   测试 `freeze_panes_can_be_set`（无冻结→设 0/2/A3→改 1/1/B2；双 0、空 cell、未知 sheet 报错）。
-- [ ] 项985 冻结按 sheet 回读 CLI（新能力）：`--show-freeze` 支持指定 sheet；
-  验收：CLI + 单测 + gate。
+- [x] 项985 冻结按 sheet 回读 CLI（新能力）：`--show-freeze "[sheet]"` 可选 sheet 名；
+  测试 `convert_reports_freeze_for_a_sheet`（data→cell=A2、未知表退出 1）；坑：目录导出分支不跑读取循环。
 - [ ] 项987 冻结窗格按 sheet 写入 CLI（新能力）：`--freeze-panes` 指定目标 sheet；
   验收：CLI + 单测 + gate。
 - [x] 项986 冻结窗格写入 CLI（新能力）：`--freeze-panes "1:1:B2"`；
@@ -1824,6 +1824,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 986（item 985 freeze read by sheet CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA 96f6b5b2…833f08de; round-start push ok.
 
 Round 985（item 986 freeze set CLI, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA cb74b582…87db5b9; round-start push ok.
