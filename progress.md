@@ -1021,12 +1021,14 @@
   测试 `convert_sets_chart_axis_title`。
 - [x] 项788 图表数据标签开关 API（新能力）：`xlsx_set_chart_data_labels` 开/关 showVal；
   测试 `chart_data_labels_can_be_toggled`。
-- [ ] 项789 图表数据标签开关 CLI（新能力）：导出后开/关数据标签；
-  验收：CLI + 单测 + gate。
+- [x] 项789 图表数据标签开关 CLI（新能力）：`--chart-data-labels "Chart 1=on"`；
+  测试 `convert_toggles_chart_data_labels`。
 - [ ] 项790 图表系列颜色设置 API（新能力）：给 chart 系列设纯色；
   验收：单测 + round-trip + gate。
 - [ ] 项791 图表系列颜色设置 CLI（新能力）：导出后设系列颜色；
   验收：CLI + 单测 + gate。
+- [ ] 项792 图表类型切换 API（新能力）：柱/折线互转并保留数据引用；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1432,6 +1434,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 801（项789 图表数据标签开关 CLI，feat 级新能力，验收完成）；
+定向与全量 gate/package 通过；发布包 SHA `e8073b25…fa8c6d3a`；
+轮首 push 成功，本轮不再 push。
 
 Round 800（项788 图表数据标签开关 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `8edaca6a…bba344bf`；
