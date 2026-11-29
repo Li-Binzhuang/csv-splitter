@@ -222,6 +222,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --chart-label-alpha "Chart 1=1:40" \
   --chart-label-rotation "Chart 1=1:45" \
   --chart-label-wrap "Chart 1=1:off" \
+  --chart-label-anchor "Chart 1=1:bottom" \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -322,6 +323,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--chart-label-anchor` 在单文件 xlsx 导出后设标签垂直对齐（top/center/bottom）；
 - `--chart-label-wrap` 在单文件 xlsx 导出后开/关标签自动换行（wrap=none/square）；
 - `--chart-label-rotation` 在单文件 xlsx 导出后设标签旋转角度（-180..180）；
 - `--chart-label-alpha` 在单文件 xlsx 导出后设标签边框透明度（1–100%）；
