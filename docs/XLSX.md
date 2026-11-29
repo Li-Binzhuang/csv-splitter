@@ -439,6 +439,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--list-tab-colors` 列出 sheet 与标签颜色（`sheet ARGB`）；
 - `--clear-defined-names` 在单文件 xlsx 导出后移除全部定义名（无定义名时报错）；
 - `--remove-defined-name NAME` 只移除指定定义名（可重复；名字不存在时报错）；
+- `--add-defined-name "NAME=VALUE"` 写入/覆盖一条定义名（可重复）；
 - `--list-hyperlinks` 列出超链接（`cell target`）；
 - `--list-data-validations` 列出数据验证（column/kind/operator/公式1）；
 - `--list-conditional-formats` 列出条件格式规则（range/type/operator/value）；
