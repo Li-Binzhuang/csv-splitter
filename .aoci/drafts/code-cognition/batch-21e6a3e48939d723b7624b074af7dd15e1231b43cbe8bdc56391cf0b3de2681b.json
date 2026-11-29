@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "68ad1ebec372aca8d14ecd9bcf5735391629a656f828f38ecae93d5b2e994b3b",
+  "batch_id": "21e6a3e48939d723b7624b074af7dd15e1231b43cbe8bdc56391cf0b3de2681b",
+  "composite_identity": "56a7ac6b529b5be4c6f0f3dd39f38d3269ddde25bf66d12f20575004915629f1",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "8351b7cba06f429305d7cd85d4aacc466c98a1e176cdd8d914655427e54ea51e",
+  "targets": [
+    {
+      "candidate_id": "06dcc2e37f6381bcd6998135759c32374ae83c6f102698dc4de1f7eb0af8a29c",
+      "object_ref": "code:crates/core/src/xlsx.rs",
+      "path": "crates/core/src/xlsx.rs",
+      "change": "update",
+      "source_sha256": "4cee418058cb44a846fec25cab02fed2b862f0382194f31906553b4f03c5b715",
+      "existing_entry": "xlsx.rs[KG7L]: F:最小 OOXML xlsx 导出与只读导入 | R:code:crates/core/src/encoding.rs,code:crates/core/src/csv_reader.rs | A:ZIP 写 workbook/styles/docProps；dataValidations；mergeCells；sheet state；后处理 set_chart_data_label_bubble_size/set_chart_data_label_percent；回读 cell_values 等 | S:不写图表；列表≤255；四选一验证源；后处理需 sheet1/workbook"
+    },
+    {
+      "candidate_id": "21076aaae91ed15fab0dcbfd7aee68507ba19f39be12abadfa3c05d79aa217aa",
+      "object_ref": "code:docs/XLSX_ENGINE.md",
+      "path": "docs/XLSX_ENGINE.md",
+      "change": "update",
+      "source_sha256": "552afa746f46663ad6bbfc1278b706e19818f3a7cda9fb63e3b32cadc1f78802",
+      "existing_entry": "XLSX_ENGINE.md[SZ7M]: F:XLSX 引擎决策、迁移方案、覆盖矩阵与实测 | R:code:crates/core/src/xlsx.rs,code:docs/DEPLOY.md | A:无官方 Rust 库；calamine MIT；全 sheet；数字格式导出/设置；字体名设置/CLI；验证/删/CLI；公式读写/清/CLI；值/回读/CLI；删除行列/CLI；冻结；冻结清除/CLI；筛选清除/CLI；自动筛选写入/CLI；合并；批量行高/CLI；行隐藏设置/CLI；隐藏/列宽/可见性/文档属性读写/清除；追加表/CLI；打印标题读写/CLI；超链接图表/平滑/线宽/误差线/CLI/标记/趋势线/负值/图例字色/图例字号/CLI/字体/字色/标题字号/框/名/轴字色/标签/系名/类名/百分比/气泡/CLI/轴/交叉/网格/虚线/显示/标签/位置/色/重叠/间隙/绘图区/框/CLI/色/名/网格/刻度/CLI；图片读写/替换；透视表读写/CLI；pivotCache 回读；缩放/移除；1M 8.04s/53MB | S:迁移未执行待批准；不新增依赖；导入格式取首数据行；性能仅 release"
+    },
+    {
+      "candidate_id": "699b2729ef47ed0ab49765cb2b5e058cb674fd6ee1e607c5fb655726ae5ca4ed",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6bde2b51ec7f8f79cdc6711ffb668c3fe85f6bf17245f30c553e8d36d9e69662",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；881 验收、882–884 待做；Round893 push 失败积压 | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
