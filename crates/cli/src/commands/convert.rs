@@ -660,6 +660,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut check_texts: Vec<(String, String, String)> = Vec::new();
     let mut chart_inverts: Vec<(String, u32, bool)> = Vec::new();
     let mut chart_label_positions: Vec<(String, u32, String)> = Vec::new();
+    let mut clear_breaks = false;
     let mut print_area: Option<String> = None;
     let mut orientation: Option<String> = None;
     let mut paper_size: Option<u32> = None;
@@ -1148,6 +1149,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--clear-breaks" => clear_breaks = true,
             "--chart-label-pos" => match p.value("--chart-label-pos") {
                 Ok(v) => match v.split_once('=') {
                     Some((name, spec)) => match spec.split_once(':') {
@@ -7112,6 +7114,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             None
         };
 
+        if clear_breaks && target != "xlsx" {
+            eprintln!("error: --clear-breaks needs an xlsx output");
+            return 2;
+        }
+        if clear_breaks && input.is_dir() {
+            eprintln!("error: --clear-breaks applies to single-file xlsx exports");
+            return 2;
+        }
+
         if !chart_label_positions.is_empty() && target != "xlsx" {
             eprintln!("error: --chart-label-pos needs an xlsx output");
             return 2;
@@ -8771,6 +8782,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         eprintln!("error: {error}");
                         return 1;
                     }
+                }
+                if clear_breaks && csvx_core::xlsx::xlsx_clear_page_breaks(&out).is_err() {
+                    eprintln!("error: failed to clear page breaks");
+                    return 1;
                 }
                 if let Some((name, width, height)) = resize_chart_value.as_ref() {
                     if let Err(error) =

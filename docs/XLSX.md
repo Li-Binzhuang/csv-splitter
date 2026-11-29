@@ -155,6 +155,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --row-breaks "10,20" \
   --print-titles "1:1" \
   --col-breaks "5,8" \
+  --clear-breaks \
   --break-lines \
   --cell-values \
   --right-to-left \
@@ -312,6 +313,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--break-lines` 读取行/列分页符（rowBreaks/colBreaks），支持 json；
 - `--col-breaks` 在单文件 xlsx 导出后写列分页符（逗号分隔列号）；
 - `--print-titles` 在单文件 xlsx 导出后写打印标题（可省略 sheet 前缀）；
+- `--clear-breaks` 在单文件 xlsx 导出后清除行/列分页符；
 - `--row-breaks` 在单文件 xlsx 导出后写行分页符（逗号分隔行号）；
 - `--resize-chart` 在单文件 xlsx 导出后按名称调整图表尺寸（像素 1–10000）；
 - `--resize-image` 在单文件 xlsx 导出后按名称调整图片尺寸（像素 1–10000）；

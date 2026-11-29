@@ -1112,12 +1112,14 @@
   测试 `convert_positions_chart_data_labels`。
 - [x] 项832 行列分页符清除 API（新能力，换区自审计）：`xlsx_clear_page_breaks` 删 row/colBreaks；
   测试 `page_breaks_can_be_cleared`；审计依据：行/列分页符只有读写，无清除。
-- [ ] 项833 行列分页符清除 CLI（新能力）：导出后清分页符；
-  验收：CLI + 单测 + gate。
+- [x] 项833 行列分页符清除 CLI（新能力）：`--clear-breaks`（置于分行符步骤之后）；
+  测试 `convert_clears_page_breaks`。
 - [ ] 项834 图表坐标轴交叉点设置 API（新能力）：写 c:crosses；
   验收：单测 + round-trip + gate。
 - [ ] 项835 图表坐标轴交叉点设置 CLI（新能力）：导出后设轴交叉点；
   验收：CLI + 单测 + gate。
+- [ ] 项836 图表网格线颜色设置 API（新能力）：写轴 majorGridlines spPr；
+  验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
 - [x] 项530 保护检测 CLI（功能级）：xlsx 输入输出保护四标志；
@@ -1523,6 +1525,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 845（项833 行列分页符清除 CLI，feat 级新能力，验收完成）；
+首跑顺序错误（清除先于分行符），移到行分页符步骤后通过；
+定向与全量 gate/package 通过；发布包 SHA `c9692e60…9bea3aa4`；轮首 push 成功。
 
 Round 844（项832 行列分页符清除 API，feat 级新能力，验收完成）；
 定向与全量 gate/package 通过；发布包 SHA `42fa6efe…9bffcefa`；

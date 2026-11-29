@@ -5884,6 +5884,40 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_clears_page_breaks() {
+    let dir = TempDir::new("clearbreaks");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--row-breaks",
+            "10,20",
+            "--col-breaks",
+            "5",
+            "--clear-breaks",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut xml = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut xml,
+    )
+    .unwrap();
+    assert!(!xml.contains("<rowBreaks"), "{xml}");
+    assert!(!xml.contains("<colBreaks"), "{xml}");
+}
+
+#[test]
 fn convert_positions_chart_data_labels() {
     let dir = TempDir::new("labelpos");
     let csv = dir.join("data.csv");
