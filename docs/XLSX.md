@@ -238,6 +238,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --clear-sparklines \
   --list-sparklines \
   --sparkline-markers "on" \
+  --sparkline-width "1.5" \
   --chart-axis-title "Chart 1=x:Group" \
   --chart-data-labels "Chart 1=on" \
   --chart-series-color "Chart 1=1:FF0000" \
@@ -338,6 +339,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--chart-series-color` 在单文件 xlsx 导出后设系列纯色；
 - `--chart-data-labels` 在单文件 xlsx 导出后开/关数据标签；
 - `--chart-axis-title` 在单文件 xlsx 导出后设坐标轴标题；
+- `--sparkline-width` 在单文件 xlsx 导出后设迷你图线宽（0.25–6 磅，须在标记之前）；
 - `--sparkline-markers` 在单文件 xlsx 导出后开/关迷你图标记（ON/OFF）；
 - `--list-sparklines` 在单文件 xlsx 导出后回读并打印迷你图清单；
 - `--clear-sparklines` 在单文件 xlsx 导出后清空迷你图；

@@ -5884,6 +5884,49 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_sparkline_width() {
+    let dir = TempDir::new("sparkwidth");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c\n1,2,3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--sparkline",
+            "data!B2:D2=>E2:line",
+            "--sparkline-width",
+            "1.5",
+            "--sparkline-markers",
+            "on",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let mut archive = zip::ZipArchive::new(std::fs::File::open(&book).unwrap()).unwrap();
+    let mut sheet = String::new();
+    std::io::Read::read_to_string(
+        &mut archive.by_name("xl/worksheets/sheet1.xml").unwrap(),
+        &mut sheet,
+    )
+    .unwrap();
+    assert!(
+        sheet.contains("<x14:lineWeight>1.5</x14:lineWeight>"),
+        "{sheet}"
+    );
+    let weight_at = sheet.find("<x14:lineWeight>").unwrap();
+    let markers_at = sheet.find("<x14:markers").unwrap();
+    assert!(
+        weight_at < markers_at,
+        "lineWeight 应在 markers 之前: {sheet}"
+    );
+}
+
+#[test]
 fn convert_toggles_sparkline_markers() {
     let dir = TempDir::new("sparkmarkers");
     let csv = dir.join("data.csv");

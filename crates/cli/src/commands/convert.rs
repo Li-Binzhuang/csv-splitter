@@ -665,6 +665,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_sparklines = false;
     let mut list_sparklines = false;
     let mut sparkline_markers: Option<bool> = None;
+    let mut sparkline_width: Option<f64> = None;
     let mut chart_point_labels: Vec<(String, u32, u32, bool)> = Vec::new();
     let mut clear_breaks = false;
     let mut chart_crosses: Vec<(String, String, String)> = Vec::new();
@@ -2483,6 +2484,19 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-breaks" => clear_breaks = true,
             "--clear-sparklines" => clear_sparklines = true,
             "--list-sparklines" => list_sparklines = true,
+            "--sparkline-width" => match p.value("--sparkline-width") {
+                Ok(v) => match v.trim().parse::<f64>() {
+                    Ok(points) if (0.25..=6.0).contains(&points) => sparkline_width = Some(points),
+                    _ => {
+                        eprintln!("error: --sparkline-width needs POINTS(0.25-6) like \"1.5\"");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--sparkline-markers" => match p.value("--sparkline-markers") {
                 Ok(v) => match v.trim().to_ascii_lowercase().as_str() {
                     "on" | "true" => sparkline_markers = Some(true),
@@ -8972,6 +8986,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if sparkline_width.is_some() && target != "xlsx" {
+            eprintln!("error: --sparkline-width needs an xlsx output");
+            return 2;
+        }
+        if sparkline_width.is_some() && input.is_dir() {
+            eprintln!("error: --sparkline-width applies to single-file xlsx exports");
+            return 2;
+        }
         if sparkline_markers.is_some() && target != "xlsx" {
             eprintln!("error: --sparkline-markers needs an xlsx output");
             return 2;
@@ -10404,6 +10426,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                             eprintln!("error: {error}");
                             return 1;
                         }
+                    }
+                }
+
+                if let Some(points) = sparkline_width {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_sparkline_line_weight(&out, None, points)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
                     }
                 }
 
