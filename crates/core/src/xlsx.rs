@@ -11270,6 +11270,100 @@ pub fn xlsx_set_sparkline_highlight(
     Ok(())
 }
 
+/// Remove the colour overrides of one worksheet's sparkline group.
+pub fn xlsx_clear_sparkline_colors(path: &Path, sheet: Option<&str>) -> std::io::Result<()> {
+    const COLORS: [&str; 10] = [
+        "colorSeries",
+        "colorNegative",
+        "colorAxis",
+        "colorMarkers",
+        "colorFirst",
+        "colorLast",
+        "colorHigh",
+        "colorLow",
+        "colorNoFill",
+        "colorMarkers",
+    ];
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let rel = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let part = if let Some(stripped) = rel.strip_prefix('/') {
+        stripped.to_string()
+    } else if rel.starts_with("xl/") {
+        rel
+    } else {
+        format!("xl/{}", rel.trim_start_matches("./"))
+    };
+    let mut sheet_xml = read_entry(&mut archive, &part)?;
+    if !sheet_xml.contains("x14:sparklineGroup") {
+        return Err(invalid(
+            "worksheet has no sparkline group; add a sparkline first",
+        ));
+    }
+    let mut removed = 0usize;
+    let mut seen: Vec<&str> = Vec::new();
+    for name in COLORS {
+        if seen.contains(&name) {
+            continue;
+        }
+        seen.push(name);
+        let re = Regex::new(&format!(r#"<x14:{name}\b[^>]*/>"#)).unwrap();
+        let before = sheet_xml.clone();
+        sheet_xml = re.replace_all(&sheet_xml, "").to_string();
+        if sheet_xml.len() != before.len() {
+            removed += 1;
+        }
+    }
+    if removed == 0 {
+        return Err(invalid("sparkline group has no colour overrides to clear"));
+    }
+    let temp = path.with_extension("sparkclearcolors.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == part {
+            sheet_xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Drop the option attributes of one worksheet's sparkline group, back to defaults.
 pub fn xlsx_clear_sparkline_options(path: &Path, sheet: Option<&str>) -> std::io::Result<()> {
     const OPTIONS: [&str; 14] = [
@@ -27604,6 +27698,33 @@ mod tests {
         assert!(sheet.contains("negative=\"1\""), "{sheet}");
         assert!(sheet.contains("first=\"0\""), "{sheet}");
         assert!(xlsx_set_sparkline_highlight(&path, Some("one"), "max", true).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sparkline_colors_can_be_cleared() {
+        let dir = temp_path("sparkline clear colors");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sparkclearcolors.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into(), "c".into()],
+            rows: vec![vec!["1".into(), "2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_clear_sparkline_colors(&path, Some("one")).is_err());
+        xlsx_add_sparkline(&path, Some("one"), "one!B2:D2", "E2", "line").unwrap();
+        xlsx_clear_sparkline_colors(&path, Some("one")).unwrap();
+        let cleared = xlsx_read_sparkline_options(&path, Some("one")).unwrap();
+        assert_eq!(cleared.series_color, None, "{cleared:?}");
+        assert_eq!(cleared.negative_color, None, "{cleared:?}");
+        assert!(xlsx_clear_sparkline_colors(&path, Some("one")).is_err());
+        xlsx_set_sparkline_style(&path, Some("one"), "series", "123456").unwrap();
+        let styled = xlsx_read_sparkline_options(&path, Some("one")).unwrap();
+        assert_eq!(styled.series_color.as_deref(), Some("FF123456"));
+        xlsx_clear_sparkline_colors(&path, Some("one")).unwrap();
+        let regrown = xlsx_read_sparkline_options(&path, Some("one")).unwrap();
+        assert_eq!(regrown.series_color, None, "{regrown:?}");
         std::fs::remove_dir_all(dir).ok();
     }
 
