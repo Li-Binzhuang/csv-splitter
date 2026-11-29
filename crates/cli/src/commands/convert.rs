@@ -676,6 +676,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut sparkline_x_axis: Option<bool> = None;
     let mut show_sparkline_options = false;
     let mut show_freeze = false;
+    let mut freeze_panes: Option<(u32, u32, String)> = None;
     let mut clear_sparkline_options = false;
     let mut clear_sparkline_colors = false;
     let mut retarget_sparklines: Vec<(usize, String, String)> = Vec::new();
@@ -2502,6 +2503,30 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-sparklines-json" => list_sparklines_json = true,
             "--show-sparkline-options" => show_sparkline_options = true,
             "--show-freeze" => show_freeze = true,
+            "--freeze-panes" => match p.value("--freeze-panes") {
+                Ok(v) => {
+                    let parsed = match v.split(':').collect::<Vec<_>>().as_slice() {
+                        [x, y, cell] => match (x.trim().parse::<u32>(), y.trim().parse::<u32>()) {
+                            (Ok(x), Ok(y)) if !cell.trim().is_empty() => {
+                                Some((x, y, cell.trim().to_string()))
+                            }
+                            _ => None,
+                        },
+                        _ => None,
+                    };
+                    match parsed {
+                        Some(pane) => freeze_panes = Some(pane),
+                        None => {
+                            eprintln!("error: --freeze-panes needs X:Y:CELL like \"1:1:B2\"");
+                            return 2;
+                        }
+                    }
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--clear-sparkline-options" => clear_sparkline_options = true,
             "--clear-sparkline-colors" => clear_sparkline_colors = true,
             "--sparkline-type" => match p.value("--sparkline-type") {
@@ -9261,6 +9286,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --clear-sparkline-options applies to single-file xlsx exports");
             return 2;
         }
+        if freeze_panes.is_some() && target != "xlsx" {
+            eprintln!("error: --freeze-panes needs an xlsx output");
+            return 2;
+        }
+        if freeze_panes.is_some() && input.is_dir() {
+            eprintln!("error: --freeze-panes applies to single-file xlsx exports");
+            return 2;
+        }
         if show_freeze && target != "xlsx" {
             eprintln!("error: --show-freeze needs an xlsx output");
             return 2;
@@ -10919,6 +10952,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
 
                 if clear_sparkline_options {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_sparkline_options(&out, None) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if let Some((x, y, cell)) = freeze_panes.clone() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_freeze_panes(&out, None, x, y, &cell)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }

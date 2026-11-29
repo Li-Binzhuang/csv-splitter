@@ -1403,8 +1403,10 @@
   测试 `freeze_panes_can_be_set`（无冻结→设 0/2/A3→改 1/1/B2；双 0、空 cell、未知 sheet 报错）。
 - [ ] 项985 冻结按 sheet 回读 CLI（新能力）：`--show-freeze` 支持指定 sheet；
   验收：CLI + 单测 + gate。
-- [ ] 项986 冻结窗格写入 CLI（新能力）：导出后设 frozen x/y/cell；
+- [ ] 项987 冻结窗格按 sheet 写入 CLI（新能力）：`--freeze-panes` 指定目标 sheet；
   验收：CLI + 单测 + gate。
+- [x] 项986 冻结窗格写入 CLI（新能力）：`--freeze-panes "1:1:B2"`；
+  测试 `convert_sets_freeze_panes`（与 --show-freeze 组合断言 x/y/cell）。
 - [x] 项983 冻结窗格按 sheet 回读 API（新能力）：`xlsx_freeze_pane_for` 按 sheet 名解析部件回读；
   测试 `freeze_pane_can_be_read_per_sheet`（one→y=1/A2、two 允许空或冻结、three 报错）。
 - [x] 项979 迷你图删除后清理空组（修复级）：删最后一条时一并移除空 group/ext/空 extLst；
@@ -1822,6 +1824,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 985（item 986 freeze set CLI, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok; package SHA cb74b582…87db5b9; round-start push ok.
 
 Round 984（item 984 freeze set API, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok; package SHA d6c81f38…e6134e98; round-start push ok.

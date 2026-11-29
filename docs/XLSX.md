@@ -239,6 +239,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
   --list-sparklines \
   --list-sparklines-json \
   --show-freeze \
+  --freeze-panes "1:1:B2" \
   --sparkline-markers "on" \
   --sparkline-width "1.5" \
   --sparkline-highlight "high=on,negative=on" \
@@ -369,6 +370,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--sparkline-highlight` 在单文件 xlsx 导出后开/关迷你图高亮（high/low/first/last/negative）；
 - `--sparkline-width` 在单文件 xlsx 导出后设迷你图线宽（0.25–6 磅，须在标记之前）；
 - `--sparkline-markers` 在单文件 xlsx 导出后开/关迷你图标记（ON/OFF）；
+- `--freeze-panes` 在单文件 xlsx 导出后设置冻结窗格（X:Y:CELL）；
 - `--show-freeze` 在单文件 xlsx 导出后打印冻结窗格（x/y split 与 topLeftCell）；
 - `--list-sparklines-json` 输出 JSON 数组（source/target/kind），便于脚本消费；
 - `--list-sparklines` 在单文件 xlsx 导出后回读并打印带索引的迷你图清单（`0: 源 -> 落点 [类型]`）；

@@ -5884,6 +5884,33 @@ fn convert_clears_properties() {
 }
 
 #[test]
+fn convert_sets_freeze_panes() {
+    let dir = TempDir::new("freezeset");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n3,4\n5,6\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--freeze-panes",
+            "1:1:B2",
+            "--show-freeze",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("x=1"), "{stdout}");
+    assert!(stdout.contains("y=1"), "{stdout}");
+    assert!(stdout.contains("cell=B2"), "{stdout}");
+}
+
+#[test]
 fn convert_reports_freeze_panes() {
     let dir = TempDir::new("freezeshow");
     let csv = dir.join("data.csv");
