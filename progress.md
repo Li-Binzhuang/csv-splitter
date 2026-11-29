@@ -1354,11 +1354,13 @@
   测试 `sparkline_x_axis_can_be_toggled`（1/0 互切、无迷你图报错）。
 - [x] 项953 迷你图横轴显示 CLI（新能力）：`--sparkline-x-axis ON/OFF`；
   测试 `convert_toggles_sparkline_x_axis`；坑：anchor 需用实际 rustfmt 后臂文本，且 marker 重复要先去重。
-- [ ] 项954 迷你图空单元格策略读取 API（新能力）：`xlsx_read_sparkline_options` 回读组属性（kind/empty/axisFlags/width/range）；
-  验收：单测 + round-trip + gate。
+- [x] 项954 迷你图组选项回读 API（新能力）：`xlsx_read_sparkline_options` 回读 kind/空格/标记/高亮/日期轴/线宽/范围/轴类型；
+  测试 `sparkline_options_can_be_read_back`（默认值 + 7 个 setter 写入后逐字段核对）。
 - [ ] 项955 迷你图组选项回读 CLI（新能力）：导出后打印组选项；
   验收：CLI + 单测 + gate。
 - [ ] 项956 迷你图组选项清除 API（新能力）：`xlsx_clear_sparkline_options` 移除组属性 flags、回到默认；
+  验收：单测 + round-trip + gate。
+- [ ] 项957 迷你图选项回读字段扩展 API（新能力）：补 colorSeries/colorNegative/colorAxis 等颜色回读；
   验收：单测 + round-trip + gate。
 - [x] 项564 单表保护未知 sheet 错误（功能级）：API 返回 InvalidInput；
   测试 `single_sheet_protection_rejects_unknown_sheets`。
@@ -1765,6 +1767,10 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 962（项954 迷你图组选项回读 API，feat 级新能力，验收完成）；
+定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `0bf18278…65c75ba`；
+轮首 push 成功；本轮 feat 提交待下轮推送。
 
 Round 961（项953 迷你图横轴显示 CLI，feat 级新能力，验收完成）；
 定向 + workspace clippy + 全量 gate/package 通过；发布包 SHA `e58b50f3…be0dc595b`；

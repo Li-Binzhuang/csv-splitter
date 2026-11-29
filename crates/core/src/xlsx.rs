@@ -11270,6 +11270,96 @@ pub fn xlsx_set_sparkline_highlight(
     Ok(())
 }
 
+/// The sparkline group options read back from a worksheet.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SparklineOptions {
+    pub kind: String,
+    pub empty_cells: String,
+    pub markers: bool,
+    pub high: bool,
+    pub low: bool,
+    pub first: bool,
+    pub last: bool,
+    pub negative: bool,
+    pub date_axis: bool,
+    pub display_hidden: bool,
+    pub display_x_axis: bool,
+    pub line_weight: Option<f64>,
+    pub manual_min: Option<f64>,
+    pub manual_max: Option<f64>,
+    pub min_axis_type: Option<String>,
+    pub max_axis_type: Option<String>,
+}
+
+/// Read the sparkline group options of one worksheet.
+pub fn xlsx_read_sparkline_options(
+    path: &Path,
+    sheet: Option<&str>,
+) -> std::io::Result<SparklineOptions> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let rel = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let part = if let Some(stripped) = rel.strip_prefix('/') {
+        stripped.to_string()
+    } else if rel.starts_with("xl/") {
+        rel
+    } else {
+        format!("xl/{}", rel.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &part)?;
+    let group_re = Regex::new(r"<x14:sparklineGroup\b[^>]*>").unwrap();
+    let tag = group_re
+        .find(&sheet_xml)
+        .map(|found| found.as_str().to_string())
+        .ok_or_else(|| invalid("worksheet has no sparkline group; add a sparkline first"))?;
+    let flag = |name: &str| -> bool {
+        tag_attribute(&tag, name)
+            .map(|value| value == "1" || value.eq_ignore_ascii_case("true"))
+            .unwrap_or(false)
+    };
+    let number = |name: &str| -> Option<f64> {
+        tag_attribute(&tag, name).and_then(|value| value.parse::<f64>().ok())
+    };
+    Ok(SparklineOptions {
+        kind: tag_attribute(&tag, "type").unwrap_or_else(|| "line".to_string()),
+        empty_cells: tag_attribute(&tag, "displayEmptyCellsAs")
+            .unwrap_or_else(|| "gap".to_string()),
+        markers: flag("markers"),
+        high: flag("high"),
+        low: flag("low"),
+        first: flag("first"),
+        last: flag("last"),
+        negative: flag("negative"),
+        date_axis: flag("dateAxis"),
+        display_hidden: flag("displayHidden"),
+        display_x_axis: flag("displayXAxis"),
+        line_weight: number("lineWeight"),
+        manual_min: number("manualMin"),
+        manual_max: number("manualMax"),
+        min_axis_type: tag_attribute(&tag, "minAxisType"),
+        max_axis_type: tag_attribute(&tag, "maxAxisType"),
+    })
+}
+
 /// Toggle the horizontal axis of one worksheet's sparklines.
 pub fn xlsx_set_sparkline_display_x_axis(
     path: &Path,
@@ -27400,6 +27490,47 @@ mod tests {
         assert!(sheet.contains("negative=\"1\""), "{sheet}");
         assert!(sheet.contains("first=\"0\""), "{sheet}");
         assert!(xlsx_set_sparkline_highlight(&path, Some("one"), "max", true).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sparkline_options_can_be_read_back() {
+        let dir = temp_path("sparkline options");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sparkoptions.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into(), "c".into()],
+            rows: vec![vec!["1".into(), "2".into(), "3".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_read_sparkline_options(&path, Some("one")).is_err());
+        xlsx_add_sparkline(&path, Some("one"), "one!B2:D2", "E2", "column").unwrap();
+        let defaults = xlsx_read_sparkline_options(&path, Some("one")).unwrap();
+        assert_eq!(defaults.kind, "column");
+        assert_eq!(defaults.empty_cells, "gap");
+        assert!(!defaults.markers);
+        assert_eq!(defaults.line_weight, None);
+        xlsx_set_sparkline_markers(&path, Some("one"), true).unwrap();
+        xlsx_set_sparkline_highlight(&path, Some("one"), "high", true).unwrap();
+        xlsx_set_sparkline_date_axis(&path, Some("one"), true).unwrap();
+        xlsx_set_sparkline_line_weight(&path, Some("one"), 1.75).unwrap();
+        xlsx_set_sparkline_axis_range(&path, Some("one"), Some(-2.0), Some(8.0)).unwrap();
+        xlsx_set_sparkline_empty_cells(&path, Some("one"), "zero").unwrap();
+        xlsx_set_sparkline_axis_types(&path, Some("one"), Some("group"), None).unwrap();
+        let options = xlsx_read_sparkline_options(&path, Some("one")).unwrap();
+        assert!(options.markers, "{options:?}");
+        assert!(options.high, "{options:?}");
+        assert!(options.date_axis, "{options:?}");
+        assert_eq!(options.line_weight, Some(1.75), "{options:?}");
+        assert_eq!(options.manual_min, Some(-2.0), "{options:?}");
+        assert_eq!(options.manual_max, Some(8.0), "{options:?}");
+        assert_eq!(options.empty_cells, "zero", "{options:?}");
+        assert_eq!(
+            options.min_axis_type.as_deref(),
+            Some("group"),
+            "{options:?}"
+        );
         std::fs::remove_dir_all(dir).ok();
     }
 
