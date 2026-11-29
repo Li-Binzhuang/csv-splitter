@@ -1445,10 +1445,12 @@
   测试 `convert_clears_data_validations`（带 DV 导出后清单为空）。
   验收：CLI + 单测 + gate。
 - [ ] 项1033 大纲清除 CLI（新能力）：导出后清掉行/列大纲级别（flag 拼写随实现定）；
+- [ ] 项1041 表格删除 CLI（新能力）：导出后删掉指定 table（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
 - [ ] 项1040 图片删除 CLI（新能力）：导出后删掉指定图片（flag 拼写随实现定）；
   验收：CLI + 单测 + gate。
-- [ ] 项1039 表格删除 CLI（新能力）：导出后删掉指定 table（flag 拼写随实现定）；
-  验收：CLI + 单测 + gate。
+- [x] 项1039 表格删除 API（新能力）：`xlsx_remove_table` 删 table 部件、关系与 tablePart；
+  测试 `table_can_be_removed`（回读为空、未知表报错）。
 - [x] 项1037 条件格式整表清除 API（新能力）：`xlsx_clear_all_conditional_formats` 移除全部 CF 块；
   测试 `all_conditional_formats_can_be_cleared`（清空后回读为空、再次清除报错）。
 - [x] 项1035 数据验证整表清除 API（新能力）：`xlsx_clear_data_validations` 移除整个 dataValidations 块；
@@ -1931,6 +1933,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1021（item 1039 remove table API, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1020（item 1038 clear all CF CLI, feat, accepted; item 1029 audited-closed）；
 targeted tests + workspace clippy + full gate/package ok; package SHA see dist; round-start push ok.

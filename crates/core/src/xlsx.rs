@@ -22958,6 +22958,132 @@ pub struct TableInfo {
     pub style: Option<String>,
 }
 
+/// Remove one table definition and its worksheet references.
+pub fn xlsx_remove_table(path: &Path, table: &str) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let rel_re = Regex::new(r#"<Relationship\b[^>]*/>"#).unwrap();
+    let part_re = Regex::new(r#"<tablePart\b[^>]*/>"#).unwrap();
+    let block_re = Regex::new(r#"(?s)<tableParts[^>]*>.*?</tableParts>"#).unwrap();
+    let count_re = Regex::new(r#"count="\d+""#).unwrap();
+    let mut removed_parts: Vec<String> = Vec::new();
+    let mut sheet_payloads: Vec<(String, String)> = Vec::new();
+    for sheet in &sheets {
+        let Some(rel) = relationship_target(&rels, &sheet.rid) else {
+            continue;
+        };
+        let normalized = if let Some(stripped) = rel.strip_prefix('/') {
+            stripped.to_string()
+        } else if rel.starts_with("xl/") {
+            rel
+        } else {
+            format!("xl/{}", rel.trim_start_matches("./"))
+        };
+        let directory = normalized
+            .rsplit_once('/')
+            .map(|(dir, _)| dir.to_string())
+            .unwrap_or_default();
+        let file_name = normalized.rsplit('/').next().unwrap_or(&normalized);
+        let sheet_path = format!("{directory}/{file_name}");
+        let sheet_rels_path = format!("{directory}/_rels/{file_name}.rels");
+        let Ok(sheet_rels) = read_entry(&mut archive, &sheet_rels_path) else {
+            continue;
+        };
+        let mut sheet_xml = read_entry(&mut archive, &sheet_path)?;
+        let mut rels_xml = sheet_rels.clone();
+        let mut changed = false;
+        for hit in rel_re.find_iter(&sheet_rels) {
+            let tag = hit.as_str();
+            let Some(target) = tag_attribute(tag, "Target") else {
+                continue;
+            };
+            let table_path = resolve_part(&directory, &target);
+            let Ok(table_xml) = read_entry(&mut archive, &table_path) else {
+                continue;
+            };
+            let Some(open) = table_xml.find("<table ") else {
+                continue;
+            };
+            let tail = &table_xml[open..];
+            let Some(tag_end) = tail.find('>') else {
+                continue;
+            };
+            if tag_attribute(&tail[..=tag_end], "name").as_deref() != Some(table) {
+                continue;
+            }
+            let Some(rid) = tag_attribute(tag, "Id") else {
+                continue;
+            };
+            removed_parts.push(table_path);
+            rels_xml = rels_xml.replace(tag, "");
+            let entry_re = Regex::new(&format!(r#"<tablePart\b[^>]*r:id="{rid}"[^>]*/>"#)).unwrap();
+            sheet_xml = entry_re.replace_all(&sheet_xml, "").to_string();
+            if let Some(parts) = block_re.find(&sheet_xml) {
+                let parts_text = parts.as_str().to_string();
+                let remaining = part_re.find_iter(&parts_text).count();
+                let updated = if remaining == 0 {
+                    String::new()
+                } else {
+                    count_re
+                        .replace(&parts_text, format!("count=\"{remaining}\""))
+                        .to_string()
+                };
+                sheet_xml = sheet_xml.replace(&parts_text, &updated);
+            }
+            changed = true;
+        }
+        if changed {
+            sheet_payloads.push((sheet_path, sheet_xml));
+            sheet_payloads.push((sheet_rels_path, rels_xml));
+        }
+    }
+    if removed_parts.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("workbook has no table named {table:?}"),
+        ));
+    }
+    let temp = path.with_extension("droptable.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for archive_index in 0..archive.len() {
+        let mut entry = archive.by_index(archive_index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        if removed_parts.iter().any(|part| part == &entry_name) {
+            continue;
+        }
+        let payload = match sheet_payloads.iter().find(|(part, _)| part == &entry_name) {
+            Some((_, xml)) => xml.as_bytes().to_vec(),
+            None => buffer,
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Change the style name of one table in the workbook.
 pub fn xlsx_set_table_style(path: &Path, table: &str, style: &str) -> std::io::Result<()> {
     let style = style.trim();
@@ -28555,6 +28681,25 @@ mod tests {
         assert!(styles.contains("name val=\"Arial\""), "{styles}");
         assert!(sheet.contains(r#"<c s="#), "{sheet}");
         assert!(xlsx_set_cell_font_name(&path, &["A2".to_string()], " ").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn table_can_be_removed() {
+        let dir = temp_path("drop table");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("droptable.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_table(&path, "Records", "A1:B2", &["a".into(), "b".into()]).unwrap();
+        assert_eq!(xlsx_tables(&path, None).unwrap().len(), 1);
+        assert!(xlsx_remove_table(&path, "Missing").is_err());
+        xlsx_remove_table(&path, "Records").unwrap();
+        assert!(xlsx_tables(&path, None).unwrap().is_empty());
         std::fs::remove_dir_all(dir).ok();
     }
 
