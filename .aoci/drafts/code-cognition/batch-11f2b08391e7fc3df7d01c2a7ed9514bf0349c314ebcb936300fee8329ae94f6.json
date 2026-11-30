@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "cce9bde7da700e368adfc41386ff1545e456ad2555851a46322f0f18d8715a22",
+  "batch_id": "11f2b08391e7fc3df7d01c2a7ed9514bf0349c314ebcb936300fee8329ae94f6",
+  "composite_identity": "449b47069da75a8469d811812baf107294185faed6bdaf7aed63668b4dd256f9",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5bc1eb187902f092602dc7263e5acf4fa6d9fb4d960785952d9c611784cee243",
+  "targets": [
+    {
+      "candidate_id": "27474f68488fd2389c26a432bbabe0bdd38cfc84dc4d2b5e24bb487d27faa206",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "d694cee96ca2fc2eb5b7d060f1e96c553ea9526c8d486da14fa622901c59b6d5",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M56/M55） | R:code:frontend/src/lib/frozenrows.ts,code:frontend/src/lib/paste.ts,code:frontend/src/lib/statline.ts,code:progress.md | A:M55 已验收：1/2/3/5 行常驻、窗口不重叠 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "1b7661836c792c676bad4c54bf807f0af33b7909cdebd1154b898a32db067698",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "8dad6a807ecddd023534226e49ca23d4703bd53caf2511c207101ed93981b91f",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、冻结行、视图记忆与粘贴 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/frozenrows.ts | A:freeze rows 下拉/菜单循环；粘贴一次事务 | S:前端只渲染后端答案；冻结只影响显示"
+    },
+    {
+      "candidate_id": "1597d1f0a54ef13f6622d325da309002bfc2e7ae3d61b4d6518d07bcb021a24b",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "ba251e9fd2551bc3c2daa56ab6e383b3d5a016e1eeabd20e9122b05772d20b0e",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 56 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 frozenrows 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "a77c65df01ec1185ec3ac3ab0ed41bdc37141c9ca93a9ae28fc10e4d7bce5474",
+      "object_ref": "code:frontend/src/components/CommentDialog.tsx",
+      "path": "frontend/src/components/CommentDialog.tsx",
+      "change": "create",
+      "source_sha256": "52a9beda6fc85c1bc382c28972a84c443cf4f5b38c3cb1437ef0e390f43e0ed6"
+    },
+    {
+      "candidate_id": "3812de16d7f0c738e4c14bb3afcf37f2cae65dc4bcae8f5a356d971628ca19f5",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "640125badd4e0b61624ea4b33cebbfc406b978c17b2782bb08a132982a368224",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/格式/转换/冻结行/列宽/粘贴/打印/报表 | R:code:frontend/src/lib/frozenrows.ts,code:frontend/src/lib/paste.ts,code:frontend/src/lib/statline.ts,code:frontend/src/components/PasteDialog.tsx,code:frontend/src/lib/resize.ts | A:frozen tbody 叠在表头下，窗口从其后开始；表头高度实测 | S:preview 不写；冻结行不重复渲染"
+    },
+    {
+      "candidate_id": "0f6944029ade5562f7c1594d4eadd394c5c135fb2fd6a979e876fb965464393b",
+      "object_ref": "code:frontend/src/lib/comments.ts",
+      "path": "frontend/src/lib/comments.ts",
+      "change": "create",
+      "source_sha256": "6d693f8f6b1dd814e3631c83c179fd2643ba48d568ced3b86600f101c51fade3"
+    },
+    {
+      "candidate_id": "57a4daf90b3f8c5cdd2dc640333f92954079db1a05a00caaaf7b23aff6fb90f6",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "7254d2dcbfb2f94f422fa7a972574a56cd9a6e7eb9d0369f91008f1267e8ae2d",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：编辑七项含粘贴，视图十项含冻结行 | R:- | A:MENUS 五组；view 10 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "5a3c0f3d3615f7470ef600d7c2c8b0fc7c386a782dcff2896debc09c9513d61e",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "bf4e69bb8b24c3810d51f2ed0e4345f0aedf807770f35a2ba9ae773af3a016db",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：表格冻结、冻结行、列宽手柄、粘贴与打印 | R:- | A:.frozen-row sticky + 背景；.paste-box；.stat-line | S:冻结行不透明防止穿透；打印时去壳"
+    },
+    {
+      "candidate_id": "06de76ff7e37511ca9534f7d290498b2f1c41c43df53b5560e6bb853d69a9bb4",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8fff23839f53d17f2a71df558847c6e5f8e92f1d671bcd7ac7a5a7b50c898dd9",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M55 已验收；待做 M57/M58/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
