@@ -2,6 +2,7 @@
 // Run through scripts/frontend_smoke.sh, which starts the backend and a temp file.
 import test from "node:test";
 import assert from "node:assert/strict";
+import { resolveTotal } from "../src/lib/total.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { BLOCK_SIZE, ROW_HEIGHT, visibleRange, blocksFor } from "../src/lib/virtual.ts";
@@ -620,6 +621,16 @@ test("validate and gate answer without any typed expression", async () => {
   const gateReport = await call("/gate", { path: rel, minRows: 100, maxEmpty: 999999 });
   assert.equal(typeof gateReport.passed, "boolean");
   assert.ok(gateReport.rows >= 100);
+});
+
+test("a long filter's real matched count comes from /filter", async () => {
+  const window = await call("/rows", { path: "big.csv", where: "region=north", count: 2 });
+  const counted = await call("/filter", { path: "big.csv", where: "region=north", limit: 1 });
+  assert.equal(counted.matched, 30000, "120,000 padded rows split over four regions");
+  // The window path only promises a lower bound here; the resolver is what the
+  // toolbar uses to replace it with the counted number.
+  const resolved = resolveTotal(window, counted.matched);
+  assert.deepEqual(resolved, { total: 30000, exact: true });
 });
 
 test("column-header shortcuts produce working filters", async () => {

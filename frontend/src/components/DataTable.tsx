@@ -7,6 +7,7 @@ import {
   exportPreview,
   exportUrl,
   fileUrl,
+  filter,
   journal as fetchJournal,
   previewEdit,
   redo,
@@ -37,6 +38,7 @@ import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
 import { summaryLine } from "../lib/summary";
+import { resolveTotal } from "../lib/total";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 import { selectionTsv } from "../lib/tsv";
 import { nextSort, orderFor, sortArrow, sortFromOrder, type SortState } from "../lib/sort";
@@ -239,8 +241,23 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
           order: query.order || undefined,
         });
         size = filtered.total;
-        setTotalExact(filtered.totalExact ?? true);
-        setMatched(filtered.total);
+        let exact = filtered.totalExact ?? true;
+        // The window cache reports a lower bound once a result exceeds its prefix.
+        // `/filter` knows the real matched count, so a pristine sheet asks it and
+        // stops showing "≥" for an ordinary filter.
+        if (!exact && !journalResult.count) {
+          let counted: number | null = null;
+          try {
+            counted = (await filter(path, query.where, 1)).matched;
+          } catch {
+            counted = null;
+          }
+          const resolved = resolveTotal(filtered, counted);
+          size = resolved.total;
+          exact = resolved.exact;
+        }
+        setTotalExact(exact);
+        setMatched(size);
       } else {
         setMatched(null);
         setTotalExact(true);
