@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d667e3137b95df5bf09ea2c48827a63e6b66fc42c53d10b1df6ac944c0d49564",
+  "batch_id": "25b557c671b9ac250a0989ef3cba11c0e75d3bc4f675cc6a19aeb5c6630893eb",
+  "composite_identity": "6e8d65ab95a92a861122e5f2251d6976e9379e533d491717703ebca4d45b2b3f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b001f4cc48b839c138930ddf2e6655e9536d78d52854955aa780e4d858e88fc6",
+  "targets": [
+    {
+      "candidate_id": "66ff51e704e9756f160051c16d80d0c3ecad533dd697a910f4e6f63bcbab8285",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "676ee225c73fd1dfae06434ae8fcc165ef8176795bfae0d7e0f5cfbba9a531df",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M57/M58） | R:code:frontend/src/lib/rowops.ts,code:frontend/src/lib/comments.ts,code:frontend/src/lib/frozenrows.ts,code:progress.md | A:M58 已验收：插/删行 33/14/15ms，undo ×3 恢复 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "bd3461a12d4abc2c3cc65e58ac9e32a15de731d5941ab1f0b23e3c4bcf4dd049",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "2fc7ff81735b3bfeb3fe614716e1547872b8fce5f43ae00e28f5fe29f68ba3a2",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、冻结行、行为与备注 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/rowops.ts | A:右键插/删行 preview→apply；备注本地 | S:前端只渲染后端答案；行操作一次事务"
+    },
+    {
+      "candidate_id": "1c188b1abc9df7f9fa084b247998d7c9ea787a9d11b819c744b1412540e196d5",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "e842a12b371fd5e4f7083c27b965422a4ec460a3eeadd9a451b8b401b0972c48",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 58 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 rowops 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "d9f8e517514c655fe4e004ad6739936fb1d22e22f1b9804c7ea3c0aa898b87e4",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "eabc8da1fdd3259819aef252c3fd9cad1307f028b3c1b2737bcca48d2e08a148",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/格式/转换/冻结行/插删行/备注/粘贴/打印 | R:code:frontend/src/lib/rowops.ts,code:frontend/src/lib/comments.ts,code:frontend/src/components/CommentDialog.tsx,code:frontend/src/lib/frozenrows.ts,code:frontend/src/lib/paste.ts | A:runRowOp preview→apply→afterWrite；右键三键；锁定拒绝 | S:preview 不写；行键不暴露；行操作一次事务"
+    },
+    {
+      "candidate_id": "53dea1aacad986c82343e72da98c49970a4acc6dd73bc1381f557c3d2f7b873c",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "8d0e6a603da79e7257831dcc9bffcb26a433d0dbc496efcc35155b11c152df88",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：右键十项（插/删行与备注），视图十项 | R:- | A:CELL_MENU 10 项；view 10 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "a55f91c1129df940f08e7478f61b5cd76b6bc2e512c554d98be21b8cc10a495b",
+      "object_ref": "code:frontend/src/lib/rowheight.ts",
+      "path": "frontend/src/lib/rowheight.ts",
+      "change": "create",
+      "source_sha256": "f3295342a160d4750c33f1c56ad6d5a7e9a0d49c2bc949b67eff6ddba3bb0948"
+    },
+    {
+      "candidate_id": "3d75aba9ca27ac3e41b02ec30cc6f7ec6858f1caf8f107531177f78d3626ce47",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "e012356a08f133dce8098c239e59bdb8a39ce73f4377e2e3df55140c1b424ae1",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：表格冻结、备注角标、粘贴与打印 | R:- | A:.note-dot；.comment-box；.frozen-row | S:角标不遮文本；打印只留表格"
+    },
+    {
+      "candidate_id": "21bbe8acfaafe338ea1536e78e77ebd2e4ea6a61f77bd484f63391c7b98be42a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2e9ca6f0a330dd85f40c466c8a4675989c560922c45c7fb20c274c2d0e10e853",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M58 已验收；待做 M59/M60/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
