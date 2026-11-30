@@ -535,6 +535,17 @@ test("cell detail answers one cell with its key and total", async () => {
   assert.match(past.body.error, /past the end/);
 });
 
+test("validate and gate answer without any typed expression", async () => {
+  const report = await call("/validate", { path: rel, checks: "name:not-empty;amount>=0" });
+  assert.equal(report.ok, true, "the smoke sheet has no violations");
+  assert.ok(Array.isArray(report.violations));
+  assert.equal(report.checked >= 1, true);
+
+  const gateReport = await call("/gate", { path: rel, minRows: 100, maxEmpty: 999999 });
+  assert.equal(typeof gateReport.passed, "boolean");
+  assert.ok(gateReport.rows >= 100);
+});
+
 test("journal reports operations and undo/redo availability", async () => {
   const journal = await call("/journal", { path: rel });
   assert.ok(Array.isArray(journal.operations));

@@ -1106,3 +1106,28 @@ button.small {
 .context-menu button:hover {
   background: var(--chip);
 }
+
+.check-list {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.check-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  border-bottom: 1px dashed var(--line);
+}
+
+.check-report {
+  max-height: 30vh;
+  overflow: auto;
+  margin-top: 8px;
+}
+
+.matched.ok {
+  color: #15803d;
+}

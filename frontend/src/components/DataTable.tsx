@@ -47,6 +47,8 @@ import { FilterDialog } from "./FilterDialog";
 import { SortDialog } from "./SortDialog";
 import { PivotDialog } from "./PivotDialog";
 import { ContextMenu } from "./ContextMenu";
+import { ValidateFormDialog } from "./ValidateFormDialog";
+import { GateDialog } from "./GateDialog";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
 import { loadDensity, rowHeightFor, saveDensity, type Density } from "../lib/density";
@@ -118,6 +120,8 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [filterDialog, setFilterDialog] = useState<string | null>(null);
   const [sortOpen, setSortOpen] = useState(false);
   const [pivotOpen, setPivotOpen] = useState(false);
+  const [validateOpen, setValidateOpen] = useState(false);
+  const [gateOpen, setGateOpen] = useState(false);
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; row: number; col: number } | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [whereDraft, setWhereDraft] = useState("");
@@ -1406,6 +1410,16 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
           }}
           onClose={() => setFilterDialog(null)}
         />
+      ) : null}
+      {validateOpen ? (
+        <ValidateFormDialog
+          path={path}
+          columns={columns}
+          onClose={() => setValidateOpen(false)}
+        />
+      ) : null}
+      {gateOpen ? (
+        <GateDialog path={path} columns={columns} onClose={() => setGateOpen(false)} />
       ) : null}
       {pivotOpen ? (
         <PivotDialog path={path} columns={columns} onClose={() => setPivotOpen(false)} />

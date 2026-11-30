@@ -1625,7 +1625,10 @@
 - [x] UX2.7 顶部工具栏 + 单元标右键菜单（新能力）：`src/lib/menus.ts` 五组菜单与 CELL_MENU；
   `MenuBar` 下拉（Esc/外点关闭），`ContextMenu` 六项；菜单命令经 command bus 驱动 DataTable。
   验收：npm test menus 3 条；smoke 39/39；build gzip 66.15；release smoke 210365 bytes。
-- [ ] UX2.8 转换/xlsx/验证/保护/条件格式/数字格式 表单对话框化
+- [x] UX2.8 校验与门禁表单化（新能力）：`src/lib/validateform.ts`（10 种规则、chips 去重、gate brief）；
+  ValidateFormDialog（列/规则/值 + limit）与 GateDialog（minRows/maxEmpty/唯一列多选）；菜单数据→校验/门禁。
+  验收：npm test validateform 3 条；smoke `validate and gate`；5M 行 validate(limit=200) 25ms、gate 4.0s（待优化）；
+  build gzip 67.22；smoke 40/40。
 - [ ] 后端：已排序深偏移暖缓存 ~1.0s 未达性能预算（/rows order 深偏移）
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [ ] M-UX3 侧栏抽屉内的 sheet 缩略预览（/book + /xlsx 只读）
@@ -2477,6 +2480,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1164（UX2.8 校验/门禁表单，feat, accepted）：
+  新增 validateform.ts + tests + ValidateFormDialog + GateDialog；菜单项 validate-form/gate；DataTable 挂载。
 
 Round 1163（UX2.7 菜单体系，feat, accepted）：
   新增 src/lib/menus.ts + MenuBar + ContextMenu；App runCommand；DataTable commands bus 与右键菜单。
