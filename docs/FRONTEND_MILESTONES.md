@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M82 | 筛选模式记忆（按文件记住「全部满足/任一满足」，打开文件恢复） | 已验收 | `filterlogic` 新增 load/save（localStorage `csvx.filtermode.v1`）；DataTable 初值 + path 切换 + 变更即存；测试含保存→读取往返（big.csv=any、orders.csv=all）；js gzip 89.23 |
 | M81 | 列样式批量套用（列头菜单一键复制到所有数值列/文本列，日期不算文本） | 已验收 | `stylebatch` 3 条测试（分组/批量写入/文案）；ColumnQuickMenu 两按钮 + DataTable 写入本地样式；big.csv 实测 数值列 id,amount,qty、文本列 cust_no,city,note（ts 为日期被排除）；js gzip 89.11 |
 | M80 | 公式栏历史（求值成功后记住最近 5 条，按文件保存，下拉复用） | 已验收 | `formulahistory` 3 条测试（仅 = / 去重上移 / 归一大写截断）；App 公式栏「最近公式」下拉，求值成功即写 localStorage `csvx.formulahistory.v1`；js gzip 88.77 |
 | M79 | 筛选 OR 模式（全部满足 / 任一满足下拉，where 与 whereAny 同权） | 已验收 | `filterlogic` 3 条测试（参数选择/标签/单条件提示）；DataTable 模式下拉 + filteredExportUrl 跟随 mode；后端修复 /rows 快路径忽略 whereAny（serve 测试 rows_honours_where_any_as_or；big.csv city=Puebla\|amount>=900 → total 200,000、176ms）；js gzip 88.39 |

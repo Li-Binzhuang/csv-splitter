@@ -24,3 +24,41 @@ export function modeHint(where: string, mode: FilterMode): string {
   if (count <= 1) return "单条件：全部满足与任一满足相同";
   return `${count} 个条件 · ${modeLabel(mode)}`;
 }
+
+export const FILTER_MODE_KEY = "csvx.filtermode.v1";
+
+export type FilterModeMap = { [path: string]: FilterMode };
+
+export function isFilterMode(value: unknown): value is FilterMode {
+  return value === "all" || value === "any";
+}
+
+export function loadFilterModes(): FilterModeMap {
+  try {
+    const raw = globalThis.localStorage?.getItem(FILTER_MODE_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const map: FilterModeMap = {};
+    for (const [path, mode] of Object.entries(parsed as Record<string, unknown>)) {
+      if (isFilterMode(mode)) map[path] = mode;
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+export function modeFor(map: FilterModeMap, path: string): FilterMode {
+  return map[path] ?? "all";
+}
+
+export function saveFilterMode(path: string, mode: FilterMode): void {
+  try {
+    const map = loadFilterModes();
+    map[path] = mode;
+    globalThis.localStorage?.setItem(FILTER_MODE_KEY, JSON.stringify(map));
+  } catch {
+    // A blocked store must not break filtering.
+  }
+}

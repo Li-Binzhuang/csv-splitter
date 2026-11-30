@@ -80,7 +80,7 @@ import { NameViewDialog } from "./NameViewDialog";
 import { badgeTitle, typeBadge } from "../lib/coltype";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, removeClause } from "../lib/filterchips";
-import { modeHint, modeLabel, modeParam, type FilterMode } from "../lib/filterlogic";
+import { loadFilterModes, modeFor, modeHint, modeLabel, modeParam, saveFilterMode, type FilterMode } from "../lib/filterlogic";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
 import { rowDetail } from "../lib/rowdetail";
@@ -267,7 +267,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [pasteOpen, setPasteOpen] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
-  const [filterMode, setFilterMode] = useState<FilterMode>("all");
+  const [filterMode, setFilterMode] = useState<FilterMode>(() => modeFor(loadFilterModes(), path));
+
+  useEffect(() => {
+    setFilterMode(modeFor(loadFilterModes(), path));
+  }, [path]);
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
   const [focus, setFocus] = useState<Selection | null>(null);
   const [rangeValue, setRangeValue] = useState("");
@@ -1596,6 +1600,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             onChange={(event) => {
               const next = event.target.value as FilterMode;
               setFilterMode(next);
+              saveFilterMode(path, next);
               setNotice(modeHint(query.where, next));
             }}
           >
