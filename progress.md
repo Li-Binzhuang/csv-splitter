@@ -1475,11 +1475,15 @@
 - [x] 项1120 保护锁定动作读取（新能力）：`xlsx_sheet_protection_locked_actions` + JSON 增 `locked_actions`；
   测试 `protection_locked_actions_are_read_back` + `convert_reports_protection_locked_actions`。
 - [x] 项1127 正则捕获组边界（并入 1126 母项，不占名额）。
-- [ ] 项1128 公式 IFS/SWITCH 覆盖审计（新能力）：核对矩阵与实现，补 1 个真实缺口（名称随审计定）；
-  验收：单测 + gate。
+- [x] 项1128 IFS/SWITCH 审计 + SKEW.P（新能力）：IFS/SWITCH 已支持，补总体偏度 SKEW.P；
+  测试 `population_skewness_matches_excel_semantics`；矩阵同步。
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1152 SKEW.P 零方差边界（并入 1128 母项，不占名额）。
+- [x] 项1153 KURT 边界（并入 1128 母项，不占名额）。
+- [ ] 项1154 xlsx 自定义属性写入 CLI（新能力）：写 docProps/custom.xml 的字符串属性；
+  验收：API/CLI 测试 + gate。
 - [ ] 项1151 公式 ISO 周数复核（并入 1128 母项，不占名额）。
 - [x] 项1148 清除 workbook 保护 CLI（新能力）：`xlsx_clear_workbook_protection` + `--clear-workbook-protection`；
   测试 `workbook_protection_can_be_cleared` + `convert_clears_workbook_protection`。
@@ -2123,6 +2127,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1072（item 1128 SKEW.P（IFS/SWITCH 审计关闭）, feat, accepted）；
+full gate ok；round-start push ok。
 
 Round 1071（item 1148 clear workbook protection, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

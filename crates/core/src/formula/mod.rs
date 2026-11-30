@@ -1928,6 +1928,46 @@ mod tests {
     }
 
     #[test]
+    fn population_skewness_matches_excel_semantics() {
+        let columns = vec![
+            "a".to_string(),
+            "b".to_string(),
+            "c".to_string(),
+            "d".to_string(),
+            "e".to_string(),
+        ];
+        let mut cells = HashMap::new();
+        for (name, value) in [("a", "1"), ("b", "2"), ("c", "3"), ("d", "4"), ("e", "5")] {
+            cells.insert(name.to_string(), value.to_string());
+        }
+        // Symmetric data: population skewness is exactly zero.
+        let formula = Formula::parse("skew.p(A2:E2)").unwrap();
+        assert_eq!(
+            formula
+                .eval_at(&cells, &columns, &Refs::default(), 1)
+                .render(),
+            "0"
+        );
+        // Right-skewed data: m3/m2^1.5 = (1.216)/(1.04^1.5) ≈ 1.147.
+        for (name, value) in [("a", "1"), ("b", "1"), ("c", "1"), ("d", "2"), ("e", "7")] {
+            cells.insert(name.to_string(), value.to_string());
+        }
+        let formula = Formula::parse("skew.p(A2:E2)").unwrap();
+        let rendered = formula
+            .eval_at(&cells, &columns, &Refs::default(), 1)
+            .render();
+        assert!(rendered.parse::<f64>().unwrap() > 1.0, "{rendered}");
+        // Fewer than three values is an argument error.
+        let formula = Formula::parse("skew.p(A2:B2)").unwrap();
+        assert_eq!(
+            formula
+                .eval_at(&cells, &columns, &Refs::default(), 1)
+                .render(),
+            "#VALUE!"
+        );
+    }
+
+    #[test]
     fn skew_and_kurtosis_measure_distribution_shape() {
         let columns = vec![
             "a".to_string(),

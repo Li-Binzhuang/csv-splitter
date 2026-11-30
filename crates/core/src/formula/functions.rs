@@ -2258,7 +2258,7 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             }
         }
         // SKEW/KURT: sample skewness and excess kurtosis over a same-row range.
-        "skew" | "kurt" => {
+        "skew" | "skew.p" | "kurt" => {
             if args.len() != 1 {
                 return Value::Error;
             }
@@ -2268,10 +2268,10 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             let Some(values) = range_values(from, to, ctx) else {
                 return Value::Error;
             };
-            let result = if lower == "skew" {
-                sample_skewness(&values)
-            } else {
-                sample_kurtosis(&values)
+            let result = match lower.as_str() {
+                "skew" => sample_skewness(&values),
+                "skew.p" => population_skewness(&values),
+                _ => sample_kurtosis(&values),
             };
             result.map_or(Value::Error, Value::Number)
         }
@@ -8466,6 +8466,20 @@ fn linear_regression(y: &[f64], x: &[f64]) -> Option<(f64, f64)> {
     }
     let slope = sum_xy / sum_xx;
     Some((slope, mean_y - slope * mean_x))
+}
+
+/// Excel `SKEW.P`: population skewness, requiring at least three values.
+fn population_skewness(values: &[f64]) -> Option<f64> {
+    if values.len() < 3 {
+        return None;
+    }
+    let mean = values.iter().sum::<f64>() / values.len() as f64;
+    let m2 = values.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / values.len() as f64;
+    let m3 = values.iter().map(|v| (v - mean).powi(3)).sum::<f64>() / values.len() as f64;
+    if m2 <= 0.0 {
+        return None;
+    }
+    Some(m3 / m2.powf(1.5))
 }
 
 fn sample_skewness(values: &[f64]) -> Option<f64> {
