@@ -47,6 +47,7 @@ import { CellRulesDialog } from "./CellRulesDialog";
 import { ImportDialog } from "./ImportDialog";
 import { MultiSummaryDialog } from "./MultiSummaryDialog";
 import { ExportBundleDialog } from "./ExportBundleDialog";
+import { LinkColumnDialog } from "./LinkColumnDialog";
 import { CELL_RULES_V1, warningsFor, type CellRuleStore } from "../lib/cellrules";
 import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick } from "../lib/chartlink";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
@@ -395,6 +396,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [importOpen, setImportOpen] = useState(false);
   const [multiSummaryOpen, setMultiSummaryOpen] = useState(false);
   const [bundleOpen, setBundleOpen] = useState(false);
+  const [linksOpen, setLinksOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1452,6 +1454,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       "import-csv": () => setImportOpen(true),
       multisum: () => setMultiSummaryOpen(true),
       "export-bundle": () => setBundleOpen(true),
+      links: () => setLinksOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2538,6 +2541,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
           }}
+        />
+      ) : null}
+      {linksOpen ? (
+        <LinkColumnDialog
+          path={path}
+          columns={columns}
+          onClose={() => setLinksOpen(false)}
         />
       ) : null}
       {bundleOpen ? (

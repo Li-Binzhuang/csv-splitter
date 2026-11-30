@@ -77,6 +77,7 @@ export const MENUS: MenuGroup[] = [
       { id: "import-csv", label: "导入追加…", kind: "dialog" },
       { id: "multisum", label: "多表汇总…", kind: "dialog" },
       { id: "export-bundle", label: "导出视图 ZIP…", kind: "dialog" },
+      { id: "links", label: "链接列…", kind: "dialog" },
       { id: "gate", label: "发布门禁…", kind: "dialog" },
       { id: "report", label: "生成报表", kind: "dialog" },
       { id: "search", label: "查找", kind: "dialog" },

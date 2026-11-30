@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "4ce6a4c347530ac08a6baa617c20524eb8bb675039286c3d0659df6a943a658a",
+  "batch_id": "7074bfce9a44b0ee58bd773d1afe00b3d910937a4fa7e74bbe378857a951b991",
+  "composite_identity": "f293a23ff35aee07469d4b51db33d49cec053652b690829647930393ef11cc73",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "235c7ec21a6f6bbc069185e850c3c8aa83071cb966a8bd42103783b88fd6d418",
+  "targets": [
+    {
+      "candidate_id": "554e962f88844d4fa7db906c3e8cfdd186d4f3265053e4a1377c283e77a806e3",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "95dbacbef1fb39c1f5e07b48ea1f99d95779d131e663638da6fd511041b35ba8",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区X 视图 ZIP、区W 配色、区V 导出） | R:code:frontend/src/lib/zipexport.ts,code:frontend/src/components/ExportBundleDialog.tsx,code:frontend/src/lib/charttheme.ts,code:progress.md | A:区X 已验收：4038 行=matched | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "9a5671b64cb1f0ee767eac91c1a840d76189a2417a9be391354c47e914b56d9d",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "f4fa3a7002d62e8112ec6dce8baf0580eaa42bfbe61c99ef84439cddb83b7537",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 134 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 zipexport 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "15bcdd2e92cfdfd00c8b4d156bce871b812d5d07b66be0cac1e887b8c197752a",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "891c9b7d51715f9a2b7e13a1f613807b2d3b1bf46740e51229a859562aa804b4",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/高亮/校验/导入/汇总/视图 ZIP | R:code:frontend/src/components/ExportBundleDialog.tsx,code:frontend/src/components/MultiSummaryDialog.tsx,code:frontend/src/components/ImportDialog.tsx,code:frontend/src/lib/chartlink.ts | A:export-bundle 命令打开打包对话框 | S:导出字节由后端；前端只打包"
+    },
+    {
+      "candidate_id": "2c2ea4c57393a2c3c2d45eec50b4bb58b89dab7f8b4760c76ca203327cd8f935",
+      "object_ref": "code:frontend/src/components/LinkColumnDialog.tsx",
+      "path": "frontend/src/components/LinkColumnDialog.tsx",
+      "change": "create",
+      "source_sha256": "9bc738ff9a4604f99ed6050e096d931abec2adf0106f333dcdf07334e303860d"
+    },
+    {
+      "candidate_id": "b76e2f1473ba3730cd0faef023449c1eeda15920c86976783f85f5f9281362e2",
+      "object_ref": "code:frontend/src/lib/linkcol.ts",
+      "path": "frontend/src/lib/linkcol.ts",
+      "change": "create",
+      "source_sha256": "952d31eb58b14da6d99031c319b3b05005a174046360f0fe2c151279b021e5f8"
+    },
+    {
+      "candidate_id": "7baccc3d5d2d4bcc5ff7cce6a0bb9fca32c0349afcdccf6f687f8058adbd17b6",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "f591f6cd05a4e36d4472cee80e0f29f0af1a1de7695f81e9377ffacd065c1e9f",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含导出视图 ZIP/汇总/导入/校验 | R:- | A:data 增 export-bundle | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "7717c34e5175efa444778587fadb27ddd1b9d29f4a20a90485454726a67aaeed",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "3ae8ae099b5d1f0dd70b9efab4130e42c8b648967a6ce30bda4ca3922d62447a",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：视图 ZIP、汇总、导入与打印 | R:- | A:.bundle-dialog；打印固定 chrome | S:仅视觉；不遮网格"
+    },
+    {
+      "candidate_id": "e56674c0a14a6583bd3165dfdc2c1c905b12648021a8d9bd99d04668f4e9899b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ac040c4fdae6368a9c673c9fa88f70707d8ba7b7098527f14cbb4a56803c7936",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X 已验收；待做 Y/Z/AA/AB；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

@@ -2152,3 +2152,24 @@ td {
 .bundle-dialog {
   width: min(520px, 92vw);
 }
+
+/* Link column dialog: sampled URLs with open/copy actions. */
+.link-dialog {
+  width: min(640px, 94vw);
+}
+.links-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 240px;
+  overflow: auto;
+  font-size: 12px;
+}
+.link-item {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.link-item a {
+  overflow-wrap: anywhere;
+}
