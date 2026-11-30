@@ -622,6 +622,17 @@ test("validate and gate answer without any typed expression", async () => {
   assert.ok(gateReport.rows >= 100);
 });
 
+test("the sheet preview reads its header from /book and a window from /rows", async () => {
+  const book = await call("/book", { max: 50 });
+  const sheet = book.sheets.find((entry) => entry.name === rel);
+  assert.ok(sheet, `${rel} is in the book index`);
+  assert.equal(typeof sheet.rows, "number");
+  assert.equal(typeof sheet.columns, "number");
+  const window = await call("/rows", { path: rel, start: 0, count: 5 });
+  assert.ok(window.rows.length >= 1 && window.rows.length <= 5);
+  assert.equal(window.rows[0].length, window.columns.length);
+});
+
 test("search returns a hit list the arrows can step through", async () => {
   const result = await call("/search", { path: rel, q: "alpha", limit: 2000 });
   assert.ok(Array.isArray(result.rows));

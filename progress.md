@@ -2503,6 +2503,9 @@
 
 ## 当前进度
 
+Round 1173（M-UX3 sheet 缩略预览，feat, accepted）：
+  SheetPreviewPanel + drawer preview 面板；App sheets 透传；预览样式。
+
 Round 1172（零代码收口：三处语法输入退役，feat, accepted）：
   InsightsPanel 移除 pivot 语法输入（分组只走 PivotDialog），chart 改列/聚合下拉；
   ValidatePanel 改表单规则列表，语法文本仅折叠高级模式；

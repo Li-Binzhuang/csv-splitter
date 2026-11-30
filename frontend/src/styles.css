@@ -1190,3 +1190,41 @@ button.small {
   font-family: inherit;
   font-size: 12px;
 }
+
+.mini-grid-wrap {
+  max-height: 220px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.preview-grid {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.preview-grid th,
+.preview-grid td {
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.preview-grid .empty {
+  color: var(--muted);
+}
+
+.preview-sheets ul {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+
+.preview-sheets li {
+  padding: 2px 0;
+}

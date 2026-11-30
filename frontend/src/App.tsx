@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { XlsxPanel } from "./components/XlsxPanel";
+import { SheetPreviewPanel } from "./components/SheetPreviewPanel";
 import { ReportPanel } from "./components/ReportPanel";
 import { StatsPanel } from "./components/StatsPanel";
 import { ValidatePanel } from "./components/ValidatePanel";
@@ -22,7 +23,7 @@ import {
   type ThemePreference,
 } from "./lib/theme";
 
-type Drawer = "stats" | "insights" | "report" | "validate" | "xlsx" | "catalog" | null;
+type Drawer = "stats" | "insights" | "preview" | "report" | "validate" | "xlsx" | "catalog" | null;
 
 export function App() {
   const [base, setBase] = useState(apiBase());
@@ -153,7 +154,7 @@ export function App() {
       pickTheme(theme === "dark" ? "light" : "dark");
       return;
     }
-    if (["stats", "validate", "report", "xlsx", "api"].includes(id)) {
+    if (["stats", "validate", "report", "xlsx", "preview", "api"].includes(id)) {
       setDrawer(id === "api" ? "catalog" : (id as Drawer));
       return;
     }
@@ -163,6 +164,7 @@ export function App() {
   const panels: { id: Exclude<Drawer, null>; label: string }[] = [
     { id: "stats", label: "profiles" },
     { id: "insights", label: "insights" },
+    { id: "preview", label: "sheet preview" },
     { id: "report", label: "report" },
     { id: "validate", label: "validate" },
     { id: "xlsx", label: "xlsx" },
@@ -294,6 +296,9 @@ export function App() {
             </header>
             {drawer === "stats" && file ? <StatsPanel path={file} /> : null}
             {drawer === "insights" && file ? <InsightsPanel path={file} /> : null}
+            {drawer === "preview" && file ? (
+              <SheetPreviewPanel path={file} sheets={sheets} onOpen={(name) => openFile(name, dir)} />
+            ) : null}
             {drawer === "report" && file ? <ReportPanel path={file} /> : null}
             {drawer === "validate" && file ? <ValidatePanel path={file} /> : null}
             {drawer === "xlsx" && file ? <XlsxPanel path={file} /> : null}
