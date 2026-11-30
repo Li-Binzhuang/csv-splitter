@@ -1914,9 +1914,11 @@
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
+- [ ] 区 AH 筛选收藏夹（结构：筛选组织）：保存常用筛选组合并一键套用；验收：套用后 matched 与保存时一致。
 - [ ] 区 AE 异常值标记（结构：质量分析）：IQR/固定阈值标出离群单元格；验收：标记数=阈值外行数。
 - [ ] 区 AG 数据字典 CSV 导出（结构：文档导出）：列/类型/空值/示例导出；验收：行数=列数。
-- [ ] 区 AD 数据质量评分面板（结构：质量）：空值/重复/类型混杂评分；验收：各项与 /validate 一致。
+- [x] 区 AD 数据质量评分面板（结构：质量）：数据菜单「数据质量…」用 /analyze 展示每列空值/非空/去重/混类型与总分，按需运行 /validate（全部列 unique+not-empty）得到重复值/空值违例，分数由后端数字做展示性加权。
+  验收：quality 1 条纯测试；live q.csv 10 行：空值 2（=validate not-empty 2）、重复值 8（=各列 unique 违例合计）、混类型 1，评分 42；build gzip 118.16。
 - [x] 区 AA 数值列直方图（结构：分析面板）：数据菜单「数值分布…」对 /analyze 识别出的数值列按桶数生成 SQL GROUP BY（后端 /query 执行），前端只画条形与桶标签。
   验收：histogram 1 条纯测试；orders.amount 10 桶实测桶计数合计 20,120 = 非空数值行数 20,120；build gzip 116.21。
 - [x] 区 X 导出当前视图 ZIP（结构：打包导出）：菜单「导出视图 ZIP…」把当前筛选/排序/可见列的 /export CSV + /report 摘要 + manifest.json + README 打包为 store-only ZIP 下载。
@@ -2913,6 +2915,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1284（区 AD 质量面板，feat, accepted）：
+  QualityDialog；q.csv 空值2/重复值8/混类型1/分42；1 条纯测试。
 
 Round 1283（区 AC 时间线，feat, accepted）：
   TimelineDialog；orders 336 日组/20,100 日期行；1 条纯测试。

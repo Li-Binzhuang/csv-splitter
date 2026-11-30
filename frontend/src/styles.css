@@ -2253,3 +2253,29 @@ td {
   color: var(--muted);
   white-space: nowrap;
 }
+
+/* Data-quality panel: backend facts with a presentation score. */
+.quality-dialog {
+  width: min(760px, 94vw);
+}
+.quality-score {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  font-size: 18px;
+}
+.quality-table {
+  max-height: 300px;
+  overflow: auto;
+}
+.quality-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.quality-table th,
+.quality-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 4px 6px;
+  text-align: left;
+}

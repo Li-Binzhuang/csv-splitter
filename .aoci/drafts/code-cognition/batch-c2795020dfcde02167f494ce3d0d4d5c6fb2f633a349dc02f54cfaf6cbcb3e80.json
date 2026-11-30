@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "cd1e31388e347dc5fd8368e8ec91c4443c43064e9de9f1d1d13d4170f966fbe2",
+  "batch_id": "c2795020dfcde02167f494ce3d0d4d5c6fb2f633a349dc02f54cfaf6cbcb3e80",
+  "composite_identity": "95a4e093dee6dfa62bc703d9e8e485e05823903a12c1df9b1b6652812b29b490",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "11e05957c92585dc4158f2ad0ed00df9857b30d379c2d63ad58b2c5e97f54593",
+  "targets": [
+    {
+      "candidate_id": "b319467e1c1290ddb74b515f6c44900de10659139311656f47b39b46b9c362b4",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "4b56e89c06801d5574dd2005e75988225f13d5f8e38af0d9320e89a069f7d812",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AC 时间线、区AB 行内趋势、区AA 直方图） | R:code:frontend/src/lib/timeline.ts,code:frontend/src/components/TimelineDialog.tsx,code:frontend/src/lib/sparkline.ts,code:progress.md | A:区AC 已验收：336 日组/20,100 事件 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "c44965fe4f116bb71ff2c72de45ce46167160a0a73e00240f205d425d38c9584",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "e407d8726c28de4ed769bcee83b6bf3d60e3071086494107eb00cf183036f3fd",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：时间线、行内趋势、数值分布与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/TimelineDialog.tsx | A:日期 groupby 画点；忽略非日期键 | S:计数由后端；仅展示"
+    },
+    {
+      "candidate_id": "608e467ca425ee33ba446bdc152c8c4d935167fc7afb61f9cb8c879db05a5691",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "055fc0da75ba0ec7e56836847a82de8b018dd20d859aa9c8e1ffa52e37299f8f",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 140 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 timeline 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "53361e3b20d99a55bc6cc72ef2aa417044db0476dfd355eb75a7355b93d6429d",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "18d2d8f837615a863005716cf009a75210654e7385e6c5ead585e6431aa0fdb3",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/高亮/校验/直方图/时间线/行内趋势 | R:code:frontend/src/components/TimelineDialog.tsx,code:frontend/src/lib/sparkline.ts,code:frontend/src/components/HistogramDialog.tsx,code:frontend/src/lib/chartlink.ts | A:timeline 命令打开对话框 | S:日期计数由后端；数据不动"
+    },
+    {
+      "candidate_id": "0ee859ac093f95d370867bc223af84e8f3706905143f48dfb0bcd13e340d2868",
+      "object_ref": "code:frontend/src/components/QualityDialog.tsx",
+      "path": "frontend/src/components/QualityDialog.tsx",
+      "change": "create",
+      "source_sha256": "045ec6f0f02797a95d44d207b1f2b95103a8cf68039439b819401b7a05e6eba9"
+    },
+    {
+      "candidate_id": "8decad46c3042747761192ab0fdf7c0727767bc7f0155927ca08d779c05fddf4",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "3f8e633290848b8da0bc9ccc68638078ce6c116e9518583949a5bab7490b5a5f",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含时间线/数值分布/链接列/汇总 | R:- | A:data 增 timeline | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "61743a738471393b00ccf444b97c1b2d166b0279af53f56aa17628d5e42226ba",
+      "object_ref": "code:frontend/src/lib/quality.ts",
+      "path": "frontend/src/lib/quality.ts",
+      "change": "create",
+      "source_sha256": "11be1cdcdfc79ed42c182ca2f2b661ced4016ab1395e5fef47798c6160310177"
+    },
+    {
+      "candidate_id": "8c36bc831a55a6543fe42eaf2aa863c0ed3900e43f4d54bf9d7dc5da531e84f5",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "bf30e27e4a266fdee888c12b17edf6184b338a0b4bee9681d86c502a2fdd8a8d",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：时间线标记、行内趋势、直方图与打印 | R:- | A:.timeline-strip/.timeline-dot；打印 chrome | S:仅视觉；横向可滚动"
+    },
+    {
+      "candidate_id": "c5d95a2b365faf7303b05c5d4d7321b9629c7de56143d25b11b8ba478367514e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "765b22535e09b02483e6b061529c5ba0e3c1935d9dad7517a5f076aba8360bed",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC 已验收；待做 AD/AE/AF/AG；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
