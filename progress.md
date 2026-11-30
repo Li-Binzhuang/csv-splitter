@@ -1766,6 +1766,7 @@
   DataTable 文档级 keydown（输入框内豁免），帮助面板同步为 13 行。
   验收：npm test shortcuts 2 条新断言；实测 Ctrl+Shift+X 不绑定、Ctrl+F 不抢浏览器；build gzip 83.92；smoke 53/53。
 
+- [ ] M69 筛选结果一键导出（新能力）：工具栏按钮把当前 where/order 作为下载链接（/export），并显示将导出的条件；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
