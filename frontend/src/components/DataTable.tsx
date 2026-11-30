@@ -7,6 +7,7 @@ import {
   exportPreview,
   fileUrl,
   filter,
+  groupBy,
   journal as fetchJournal,
   previewEdit,
   redo,
@@ -82,6 +83,7 @@ import { badgeTitle, typeBadge } from "../lib/coltype";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
+import { valuesCopyHint, valuesCopyText, VALUE_COPY_LIMIT } from "../lib/columnvalues";
 import { loadFilterModes, modeFor, modeHint, modeLabel, modeParam, saveFilterMode, type FilterMode } from "../lib/filterlogic";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
@@ -2374,6 +2376,16 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onFocus={() => focusOnColumn(colMenu.column ?? "")}
           onAlias={() => setAliasTarget(colMenu.column ?? "")}
           filterText={columnFilterText(query.where, colMenu.column ?? "")}
+          onCopyValues={() => {
+            const column = colMenu.column ?? "";
+            groupBy({ path, by: column, agg: `${column}:count`, maxGroups: VALUE_COPY_LIMIT })
+              .then((result) => {
+                const text = valuesCopyText(result.rows);
+                void navigator.clipboard?.writeText(text);
+                setNotice(`${column}: ${valuesCopyHint(result.rows.length)}`);
+              })
+              .catch((problem: unknown) => setNotice(formatError(problem)));
+          }}
           onPeek={() => setPeekColumn(colMenu.column ?? "")}
           barsHidden={isColumnBarHidden(barHidden, path, colMenu.column ?? "")}
           onToggleBars={() => {

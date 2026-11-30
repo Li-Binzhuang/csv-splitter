@@ -493,8 +493,14 @@ export function groupBy(options: {
   path: string;
   by: string;
   agg: string;
+  maxGroups?: number;
 }): Promise<PivotResponse> {
-  return request("/groupby", { path: options.path, by: options.by, agg: options.agg });
+  return request("/groupby", {
+    path: options.path,
+    by: options.by,
+    agg: options.agg,
+    maxGroups: options.maxGroups,
+  });
 }
 
 export function pivot(options: {
