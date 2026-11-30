@@ -11548,6 +11548,37 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_reports_selection_ref_in_sheet_view() {
+    let dir = TempDir::new("viewselectionref");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--select-cell",
+            "A1,B5:D9",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let output = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--sheet-view", "--json"])
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(
+        stdout.contains("\"selection_ref\":\"A1 B5:D9\""),
+        "{stdout}"
+    );
+}
+
+#[test]
 fn convert_reports_active_cell_in_sheet_view() {
     let dir = TempDir::new("viewselect");
     let csv = dir.join("data.csv");

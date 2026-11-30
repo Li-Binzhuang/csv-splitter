@@ -7897,12 +7897,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     print!(",");
                 }
                 print!(
-                    "{{\"sheet\":{},\"frozen_rows\":{},\"frozen_columns\":{},\"auto_filter\":{},\"active_cell\":{}}}",
+                    "{{\"sheet\":{},\"frozen_rows\":{},\"frozen_columns\":{},\"auto_filter\":{},\"active_cell\":{},\"selection_ref\":{}}}",
                     json_string(sheet_name),
                     view.frozen_rows,
                     view.frozen_columns,
                     json_optional(&view.auto_filter),
                     json_optional(&view.active_cell),
+                    json_optional(&view.selection_ref),
                 );
             }
             println!("]");
@@ -7912,11 +7913,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     println!("# {sheet_name}");
                 }
                 println!(
-                    "frozen_rows={} frozen_columns={} auto_filter={} active_cell={}",
+                    "frozen_rows={} frozen_columns={} auto_filter={} active_cell={} selection_ref={}",
                     view.frozen_rows,
                     view.frozen_columns,
                     view.auto_filter.as_deref().unwrap_or(""),
-                    view.active_cell.as_deref().unwrap_or("")
+                    view.active_cell.as_deref().unwrap_or(""),
+                    view.selection_ref.as_deref().unwrap_or("")
                 );
             }
         }

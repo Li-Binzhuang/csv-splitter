@@ -4186,6 +4186,8 @@ pub struct SheetViewInfo {
     pub frozen_columns: u64,
     pub auto_filter: Option<String>,
     pub active_cell: Option<String>,
+    /// Raw `sqref` of the first `<selection>`, e.g. `A1 B5:D9`.
+    pub selection_ref: Option<String>,
 }
 
 /// Read the active cell recorded in `<sheetView>` for the first worksheet.
@@ -4370,11 +4372,16 @@ fn parse_sheet_view(sheet_xml: &str) -> SheetViewInfo {
         .unwrap()
         .captures(sheet_xml)
         .map(|capture| capture[1].to_string());
+    let selection_ref = Regex::new(r#"<selection\b[^>]*sqref=\"([^\"]+)\""#)
+        .unwrap()
+        .captures(sheet_xml)
+        .map(|capture| capture[1].to_string());
     SheetViewInfo {
         frozen_rows,
         frozen_columns,
         auto_filter,
         active_cell,
+        selection_ref,
     }
 }
 
