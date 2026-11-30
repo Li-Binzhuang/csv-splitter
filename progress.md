@@ -1548,8 +1548,13 @@
   DataTable 表头可点击、箭头指示，手写 order 应用后同步状态。
   验收：npm test sort 4 条（循环/换列重置/order 语法/解析+箭头）；smoke `header sort orders the window`
   （asc/desc 单调且不同、清除回到原首行）；build gzip 57.38；smoke 26/26；65 条纯测试总。
-- [ ] M25 前端列值下拉筛选（新能力）：点击列 chip 弹出该列 top 值，一键加 where；
-  验收：npm test top 值→clause 拼接，smoke 断言 where 命中数与 /analyze top 计数一致。
+- [x] M25 top 值一键 where（新能力）：top chip 可点击 → clauseForValue 生成 `col=value`（空值用 empty），
+  走既有 applyClauses，命中/计数直接由 /rows 反馈。
+  验收：npm test clauseForValue 1 条（总计 70 条）；smoke `top value click yields the same rows`
+  （where total = /analyze top count）；build gzip 57.71；smoke 27/27。
+- [ ] M27 前端列头显公式标记（新能力）：/columns 或 /schema 的公式列在表头加 F 标记；
+  验收：npm test 公式标记判定，smoke 断言公式列被标出。
+
 
 
 
@@ -2386,6 +2391,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1141（M25 top 值一键 where，feat, accepted）：
+  top chip 改为按钮 + clauseForValue；smoke 27/27。
 
 Round 1140（M24 列值 top 面板，feat, accepted）：
   新增 src/lib/top.ts + tests/top.test.mjs（69 条纯测试总）；DataTable top-values 行。

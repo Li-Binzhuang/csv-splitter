@@ -18,6 +18,14 @@ export function topValues(top: [string, number][], limit = MAX_TOP_VALUES): TopV
   return values;
 }
 
+/** Filter clause for a clicked top value; empty values use the `empty` op. */
+export function clauseForValue(column: string, value: string): string {
+  const name = column.trim();
+  if (!name) return "";
+  if (value === "") return `${name} empty`;
+  return `${name}=${value}`;
+}
+
 /** Share of the sampled rows, so a panel can say "12 of 20 (60%)". */
 export function countShare(count: number, sampled: number): string {
   if (!Number.isFinite(sampled) || sampled <= 0) return "";

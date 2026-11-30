@@ -379,6 +379,16 @@ test("header sort orders the window on the backend", async () => {
   assert.equal(plain.rows[0][0], "alpha", "plain window starts at the file's first row");
 });
 
+test("top value click yields the same rows as the clause", async () => {
+  const profile = await call("/analyze", { path: rel, distinctCap: 50 });
+  const city = profile.columns.find((column) => column.name === "city");
+  assert.ok(city && city.top.length > 0);
+  const [value, count] = city.top[0];
+  const where = `city=${value}`;
+  const window = await call("/rows", { path: rel, start: 0, count: 1, where });
+  assert.equal(window.total, count, "where on a top value matches its count");
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

@@ -36,7 +36,7 @@ import { summaryLine } from "../lib/summary";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 import { selectionTsv } from "../lib/tsv";
 import { nextSort, orderFor, sortArrow, sortFromOrder, type SortState } from "../lib/sort";
-import { countShare, topValues, type TopValue } from "../lib/top";
+import { clauseForValue, countShare, topValues, type TopValue } from "../lib/top";
 import { parseRowNumber } from "../lib/goto";
 import { hitIndexes, isHit } from "../lib/hits";
 import {
@@ -805,12 +805,25 @@ export function DataTable({ path }: Props) {
           <button onClick={() => void loadTop()} disabled={busy || !topColumn}>
             top values
           </button>
-          {topList.map((entry) => (
-            <span key={entry.value} className="chip static">
-              {entry.value || "(empty)"} ×{entry.count}
-              {topSampled > 0 ? ` (${countShare(entry.count, topSampled)})` : ""}
-            </span>
-          ))}
+          {topList.map((entry) => {
+            const clause = clauseForValue(topColumn, entry.value);
+            return (
+              <button
+                key={entry.value}
+                className="chip"
+                disabled={!clause}
+                title={`filter on ${clause}`}
+                onClick={() => {
+                  if (!clause) return;
+                  applyClauses([clause]);
+                  setNotice(`filter: ${clause}`);
+                }}
+              >
+                {entry.value || "(empty)"} ×{entry.count}
+                {topSampled > 0 ? ` (${countShare(entry.count, topSampled)})` : ""}
+              </button>
+            );
+          })}
         </section>
       ) : null}
 
