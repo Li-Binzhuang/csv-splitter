@@ -66,6 +66,12 @@ export function ExportColumnsDialog({ columns, scope, matched, onClose }: Props)
           <a className="button-link" href={filteredExportUrl(scope, "xlsx", param, limit)}>
             xlsx
           </a>
+          <a className="button-link" href={filteredExportUrl(scope, "json", param, limit)}>
+            JSON
+          </a>
+          <a className="button-link" href={filteredExportUrl(scope, "ndjson", param, limit)}>
+            NDJSON
+          </a>
           {picked.length === 0 ? <span className="hint">至少选一列才能导出</span> : null}
         </div>
       </section>

@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9658633669c3e870f8ad1db4d905095c453270e07fa64965afe1fc654642d640",
+  "batch_id": "d344caa060f1b93fa7bb4bcbe87f78763f64037b971eb961606ed16b28a1d4e1",
+  "composite_identity": "4f108815f89fa4e0e643eb55a8e2e931f701f9ce548789c36f5b7a29f4bb9b5a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "12eae2e0e9ce288376cca1cd5a79e28c19e6690599c66c154f291d3d6ae53026",
+  "targets": [
+    {
+      "candidate_id": "034b6164d16909241e58f5ec246ac4a82ab1d88c881318f3ef6f6fea1437f54d",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "e75283371c744368450d704c6e99b426a9b958eb124b5a6bd8f1dcf7a4ebd018",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AH 筛选收藏、区AG 字典导出、区AF 列分组） | R:code:frontend/src/lib/filterfav.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:frontend/src/lib/dictcsv.ts,code:progress.md | A:区AH 已验收：4038 两次一致 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "fddecfac95b0c2fd6aed0cfeb7fcc57fcce988480fe93a82ccc16f0895b61ef7",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "69871f69616ce6a05a4625701122d0f2c341c9911015422d6477700987421444",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：筛选收藏、字典导出、列分组与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/FilterFavouritesDialog.tsx | A:保存/套用筛选组合 | S:不改排序/数据"
+    },
+    {
+      "candidate_id": "18311133407f017f9c95fee3df4d2e240705f743b67b4df48410d7d759babf13",
+      "object_ref": "code:frontend/src/components/ExportColumnsDialog.tsx",
+      "path": "frontend/src/components/ExportColumnsDialog.tsx",
+      "change": "update",
+      "source_sha256": "cb8d2c3043f978480c59e47b848bfc075b0c28c40ce46a6824f2231eac8ce5a2",
+      "existing_entry": "ExportColumnsDialog.tsx[AU7T]: F:导出列对话框：勾选列、行数上限与 CSV/xlsx 链接 | R:code:frontend/src/lib/exportcolumns.ts,code:frontend/src/lib/exportlimit.ts,code:frontend/src/lib/filteredexport.ts | A:1k/10k/100k 下拉；matched 超限警告 | S:至少一列；导出仍由后端"
+    },
+    {
+      "candidate_id": "fc53db2bba015c067df00d547ffc6f436170f640cece25b1dd4561c8911b6cf2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "62239d589b39584d82e26721a63b49292dfaae8ba42e87592df6e782edc4b820",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH 已验收；待做 AI/AJ/AK/AL；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

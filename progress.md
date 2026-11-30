@@ -1919,6 +1919,7 @@
   验收：filterfav 1 条纯测试；live orders where=city=Puebla 两次 /filter matched 均为 4,038；build gzip 120.20。
 - [x] 区 AE 异常值标记（结构：质量分析）：数据菜单「异常值标记…」选数值列，/query 计算 q1/q3 与 IQR 边界，再 COUNT 阈值外行数；「标记到网格」后用红色左边缘标出当前窗口内越界单元格，工具栏可清除。
   验收：outliers 1 条纯测试；live o.csv 10 行（0..8 + 1000）：q1=2.25/q3=6.75，边界 -4.5..13.5，后端 COUNT=1（=阈值外行数）；build gzip 118.93。
+- [ ] 区 AM 筛选条件导出 CSV（结构：筛选导出）：把当前筛选 chips 导出为清单；验收：行数=筛选条数。
 - [ ] 区 AJ 复制为 Markdown 表格（结构：文档复制）：当前窗口复制为 MD 表；验收：行数=可见行。
 - [x] 区 AG 数据字典 CSV 导出（结构：文档导出）：数据字典面板「导出 CSV（N 列）」，列名/类型/空值/去重/采样/常见值，客户端生成 `<sheet>-dictionary.csv`；导出全部列（不受搜索过滤影响）。
   验收：dictcsv 1 条纯测试；big.csv 7 列 → 文件 8 行（表头+7）；build gzip 119.67。
@@ -1951,7 +1952,8 @@
 - [x] 区 V 批注导出 CSV（结构：导出）：批注面板「导出 CSV（N 条）」，列地址/列名/行号/批注，客户端生成（批注本就只在浏览器）；当前搜索过滤后的条目也一并导出。
   验收：commentcsv 1 条纯测试（转义/行数）；3 条批注生成 3 数据行 + 1 表头；build gzip 111.60。
 - [ ] 区 AL 列注释批量编辑（结构：文档维护）：给多列设置说明并随字典显示；验收：说明列数=设置列数。
-- [ ] 区 AI 导出 JSON 视图（结构：导出）：当前查询下载 JSON；验收：对象数=匹配行数。
+- [x] 区 AI 导出 JSON 视图（结构：导出）：导出列对话框在 CSV/XLSX 旁新增 JSON / NDJSON，沿用当前筛选、排序、选中列与行数上限。
+  验收：live orders city=Puebla：/export format=json 解析 4,038 个对象（=matched 4,038）；ndjson 4,038 行；build gzip 120.22。
 - [x] 区 AF 列折叠分组（结构：视图组织）：数据菜单「列分组…」创建命名分组（多选列），折叠把组内列并入 hidden、展开只移除组内列，保留其他隐藏状态；分组按 sheet 存 `csvx.colgroups.v1`。
   验收：colgroups 1 条纯测试（折叠/展开 hidden 集合、按表过滤、摘要）；dist 含「列分组」；build gzip 119.57。
 - [x] 区 AC 时间线视图（结构：时间轴）：数据菜单「时间线…」选日期列，/groupby 按日期计数，前端按日期排序画点（点径=行数），忽略非日期分组键。
@@ -2923,6 +2925,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1289（区 AI JSON 导出，feat, accepted）：
+  ExportColumnsDialog JSON/NDJSON；4,038 对象=matched。
 
 Round 1288（区 AH 筛选收藏，feat, accepted）：
   FilterFavouritesDialog；city=Puebla matched 4,038 两次一致。
