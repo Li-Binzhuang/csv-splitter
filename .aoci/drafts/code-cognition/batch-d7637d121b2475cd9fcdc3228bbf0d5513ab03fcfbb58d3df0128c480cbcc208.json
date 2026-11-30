@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9aff45cdc0e0d729ef503aa324561401558cafd94a3cf2a051fab117d2f917f6",
+  "batch_id": "d7637d121b2475cd9fcdc3228bbf0d5513ab03fcfbb58d3df0128c480cbcc208",
+  "composite_identity": "1321fec0a9a858b783ce70288aebc2e8538529e5d56b2eb4749bd93543de1d6e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d4a158589c1fcccf94759868f6e76dd3915b9fa6c1b5dddd1d679fa26e06686e",
+  "targets": [
+    {
+      "candidate_id": "987bde8f421270ada9e899e0525e287f52c01fe3e0c993f03c33f1d9032d051f",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "3569bcd2bf565abf99b234a6c00362721767740e8223c8a7b9f705094e0d6750",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M99/M100/M101） | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/duplicates.ts,code:progress.md | A:M101 已验收：低唯一 chip | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "f7a002783011c70440a4c1edfd6c751c0fadc4e41dc347f11537e5b58a209d3a",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "7a410bedf2b1d767a9b52efc811da38b6b827e4a4e7173cc2d6bcfd6859d5fe5",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型/规模/低唯一 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/overviewfilter.ts | A:低唯一 chip 可叠加搜索 | S:前端只渲染；筛选纯视图"
+    },
+    {
+      "candidate_id": "0522f01fa6f57c6280d3c14174928f8c08d6df606da272b3a4034d5cbce7da42",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "6af0ef9ed5c66c20c0aefe306181485287218d2ac5d4a7e9789155e30ec9acef",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 95 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 duplicates 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "5c910584cecbb61124b2ad7131f9c4245590c99500f84441dd3d28a133385449",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "ca40cc33af0c85ad020df6700f0847782b6c50afb1a3b20ead50acce22cd2918",
+      "existing_entry": "StatsPanel.tsx[AU7S]: F:列概况表：筛选（有空/数值/低唯一）/排序/重置/复制 | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/samplesize.ts,code:frontend/src/lib/emptycopy.ts,code:frontend/src/lib/overviewreset.ts | A:三枚 chip 叠加；reset 清空 | S:不在前端算统计；只过滤已加载行"
+    },
+    {
+      "candidate_id": "06c58ebedf61a53c7301e3722634663f6fdee2f0e1f4d626662f7b5dbb8a9f3c",
+      "object_ref": "code:frontend/src/lib/typedistribution.ts",
+      "path": "frontend/src/lib/typedistribution.ts",
+      "change": "create",
+      "source_sha256": "28dd9d1aa08e2f3890fa8627c5ee3cdcd0c2414612e67d1c42883c5d59182a6f"
+    },
+    {
+      "candidate_id": "6843f2b306b59ce8c5e6d68863fc2cca9c954e16169945ff00401f1f4ebf68d2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "334050f1a056de059fc10a20b630f85155833c8c689d3bb73abac7155975fa95",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M101 已验收；待做 M102/M103/M104；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
