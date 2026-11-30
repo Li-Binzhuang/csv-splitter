@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f76e0aab06b69b1c093fa2a23bf3eb2491af2a23ce1a779e38ba5d71f9a6309d",
+  "batch_id": "b48db76f7eae7669ed3d093a7f7d94e8f1f324e12a5eb412bbe576fe0ff91c57",
+  "composite_identity": "dee52e2b395083a38ef29a9f8de1f03bbaf377b616b2133ea8d6a6ec327f7828",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "98403b6c7eab01d75e642297860a379b8b4415d05f6f3200d42fb49441eb4024",
+  "targets": [
+    {
+      "candidate_id": "29a5c7406843b4f3ae9ae0cd7200a050fb760f5010f47ab93301d83fad293eee",
+      "object_ref": "code:crates/cli/src/commands/convert.rs",
+      "path": "crates/cli/src/commands/convert.rs",
+      "change": "update",
+      "source_sha256": "7de15749704e9fe635a0b701ba79af001edee5bdc951f32bbdf1c96f95a005e0",
+      "existing_entry": "convert.rs[SD7L]: F:CLI convert：转码、xlsx/csv/tsv/ndjson/parquet、protect、formats 与检测 | R:code:crates/cli/src/commands/mod.rs,code:crates/core/src/xlsx.rs,code:crates/cli/src/commands/preview.rs | A:检测（protection/custom-props/list-images/list-charts JSON/list-tables JSON 含 totals_row_shown/count）；写入（protect/freeze/select-cell） | S:不覆盖输入；检测仅 xlsx；后处理仅单文件；重复列/宽度越界退 2"
+    },
+    {
+      "candidate_id": "33fe4343a6bdc486ab940bc5bac016efb5960a3d109c237338e88934a9a7a071",
+      "object_ref": "code:crates/core/src/xlsx.rs",
+      "path": "crates/core/src/xlsx.rs",
+      "change": "update",
+      "source_sha256": "919b8ca73b36bee6a7c4cf5a8e985f0f778e8aff52cbd71cb2d2c20b82818f3b",
+      "existing_entry": "xlsx.rs[KG7L]: F:最小 OOXML xlsx 导出与只读导入 | R:code:crates/core/src/encoding.rs,code:crates/core/src/csv_reader.rs | A:ZIP 写 workbook/styles/docProps；dataValidations；mergeCells；后处理 protection/workbook_protection/按表 sheetFormatPr/分页符/图片锚点；TableInfo 读 totalsRowShown/totalsRowCount | S:不写图表；autofit 仅首表；列表≤255；后处理需 sheet1/workbook"
+    },
+    {
+      "candidate_id": "3523641b50a83bf1a95e21c91c202207c3121d3074b59f9f4b7c2c6df6507584",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f048227cc14ed4f7c7b88d4d1d7ac644c6f4e18b5ef3ce2f38ba555df9e4a68e",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M31 为权威；goal rev24 maxRounds8192；Round1148 项1250 验收；后端 1150/1248 与 F7/F9 待做 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
