@@ -1828,3 +1828,24 @@ td {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Workbook sheet tabs: one tab per /xlsx worksheet, each with its own cache. */
+.xlsx-tabs {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.xlsx-tab {
+  border: 1px solid var(--line);
+  border-radius: 4px 4px 0 0;
+  background: var(--panel);
+  padding: 4px 10px;
+  font-size: 12px;
+}
+.xlsx-tab.active {
+  background: var(--bg);
+  border-bottom-color: var(--bg);
+  font-weight: 600;
+}

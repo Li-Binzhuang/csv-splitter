@@ -5266,6 +5266,23 @@ fn xlsx_endpoint(
         .and_then(|v| v.parse().ok())
         .unwrap_or(50)
         .min(MAX_ROWS_PER_REQUEST);
+    // Tabs for the workbook UI: names and visibility, read straight from the zip.
+    // A corrupt workbook still previews; the tabs list just stays empty.
+    let sheets_json = csvx_core::xlsx::xlsx_sheet_visibility(&path)
+        .map(|sheets| {
+            sheets
+                .iter()
+                .map(|entry| {
+                    format!(
+                        r#"{{"name":{},"state":{}}}"#,
+                        json_str(&entry.name),
+                        json_str(&entry.state)
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(",")
+        })
+        .unwrap_or_default();
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
@@ -5303,12 +5320,13 @@ fn xlsx_endpoint(
                 stream,
                 200,
                 &format!(
-                    r#"{{"path":{},"sheet":{},"columns":[{}],"rows":[{}],"total":{},"limit":{limit}}}"#,
+                    r#"{{"path":{},"sheet":{},"sheets":[{}],"columns":[{}],"rows":[{}],"total":{},"limit":{limit}}}"#,
                     json_str(&rel),
                     sheet
                         .as_deref()
                         .map(json_str)
                         .unwrap_or_else(|| "null".into()),
+                    sheets_json,
                     cols.join(","),
                     rows.join(","),
                     window.total

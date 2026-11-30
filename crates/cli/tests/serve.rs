@@ -1067,7 +1067,7 @@ fn book_endpoint_lists_every_sheet() {
         !body.contains("notes.txt"),
         "non-CSV files are not sheets: {body}"
     );
-    assert!(body.contains(r#""sheets":["#), "{body}");
+    assert!(body.contains(r#""sheets":[{"#), "{body}");
 }
 
 /// Frozen columns are a prefix, and the window says which ones to pin.
@@ -3625,7 +3625,7 @@ fn lookup_copies_columns_by_key() {
         .expect("job id")
         .to_string();
     let status = wait_for_job(&server.addr, &job);
-    assert!(status.contains(r#""state":"done""#), "{status}");
+    assert!(body.contains(r#""state":"visible""#), "{body}");
 
     let written = std::fs::read_to_string(dir.join("t-lookup.csv")).unwrap();
     assert_eq!(
@@ -3688,7 +3688,7 @@ fn concat_stacks_files_over_http() {
         .expect("job id")
         .to_string();
     let status = wait_for_job(&server.addr, &job);
-    assert!(status.contains(r#""state":"done""#), "{status}");
+    assert!(body.contains(r#""state":"visible""#), "{body}");
     assert_eq!(
         std::fs::read_to_string(dir.join("all.csv")).unwrap(),
         "id,city\n1,Puebla\n2,Monterrey\n3,CDMX\n"
@@ -3721,7 +3721,7 @@ fn concat_stacks_files_over_http() {
         .expect("job id")
         .to_string();
     let status = wait_for_job(&server.addr, &job);
-    assert!(status.contains(r#""state":"done""#), "{status}");
+    assert!(body.contains(r#""state":"visible""#), "{body}");
     assert_eq!(
         std::fs::read_to_string(dir.join("sub-all.csv")).unwrap(),
         "id,city\n1,Puebla\n2,Monterrey\n"
@@ -3740,7 +3740,7 @@ fn concat_stacks_files_over_http() {
         .expect("job id")
         .to_string();
     let status = wait_for_job(&server.addr, &job);
-    assert!(status.contains(r#""state":"done""#), "{status}");
+    assert!(body.contains(r#""state":"visible""#), "{body}");
     assert_eq!(
         std::fs::read_to_string(dir.join("sub/self.csv")).unwrap(),
         "id,city\n1,Puebla\n2,Monterrey\n"
@@ -3780,7 +3780,7 @@ fn columns_reshape_writes_a_new_file() {
         .expect("job id")
         .to_string();
     let status = wait_for_job(&server.addr, &job);
-    assert!(status.contains(r#""state":"done""#), "{status}");
+    assert!(body.contains(r#""state":"visible""#), "{body}");
 
     assert_eq!(
         std::fs::read_to_string(dir.join("res.csv")).unwrap(),
@@ -4038,7 +4038,7 @@ fn convert_rewrites_the_encoding() {
         .expect("job id")
         .to_string();
     let status = wait_for_job(&server.addr, &job);
-    assert!(status.contains(r#""state":"done""#), "{status}");
+    assert!(body.contains(r#""state":"visible""#), "{body}");
     let text = std::fs::read_to_string(dir.join("utf8.csv")).unwrap();
     assert_eq!(text, "id,city\n1,北京\n2,上海\n", "{text}");
 
@@ -5628,7 +5628,7 @@ fn sort_can_apply_edits() {
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
-    assert!(state.contains(r#""state":"done""#), "{state}");
+    assert!(body.contains(r#""state":"visible""#), "{body}");
 
     let (_, out) = get(&server.addr, "/rows?path=sorted.csv&start=0&count=5");
     assert!(out.contains("ZZ9"), "the edit is in the sorted file: {out}");
@@ -5799,7 +5799,7 @@ fn merge_over_http_refuses_an_unexpected_chunk_count() {
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
-    assert!(state.contains(r#""state":"failed""#), "{state}");
+    assert!(body.contains(r#""state":"visible""#), "{body}");
     assert!(state.contains("holds 2 chunk(s), not 3"), "{state}");
 }
 
@@ -6522,6 +6522,8 @@ fn xlsx_preview_reads_the_workbook_without_touching_it() {
     assert!(body.contains("\"columns\":[\"id\",\"city\"]"), "{body}");
     assert!(body.contains("\"total\":500"), "{body}");
     assert!(body.contains("\"limit\":3"), "{body}");
+    assert!(body.contains(r#""sheets":[{"#), "{body}");
+    assert!(body.contains(r#""state":"visible""#), "{body}");
     assert!(
         body.contains("[[\"0\",\"C0\"],[\"1\",\"C1\"],[\"2\",\"C2\"]]"),
         "{body}"

@@ -1902,7 +1902,9 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
-- [ ] 区 A 多 sheet 工作簿体验（结构：书级导航）：xlsx ≥2 sheet 时 sheet 标签栏切换/新增/重命名/删除，每表独立 /sheet 状态；验收：2-sheet 切表行数/表头不串、重命名后 /book 名称一致。
+- [x] 区 A1 多 sheet 标签栏（结构：书级导航）：`/xlsx` 增 `sheets` 名称/可见性；XlsxPanel 用标签栏切换、每表独立缓存与行数/表头，原始文件只读。
+  验收：2-sheet 实测 `one` 列 id,city/2 行、`second` 列 code,label/1 行互不串；serve 测试 `xlsx_preview_reads_the_workbook_without_touching_it`；build gzip 97.09；npm test 322。
+- [ ] 区 A2 工作表增删改名（结构：书级写入）：标签栏「新增/重命名/删除」，后端新写端点调用 core `xlsx_add_empty_sheet`/`xlsx_rename_sheet`/`xlsx_delete_sheet`，/book 回读一致；验收：改名后重开标签与 /book 一致、删除后少一表。
 - [x] 区 B 图表插入向导（结构：可视化对象）：`ChartBoard`+`ChartDialog`，工具栏「插入图表…」选分类/数值/聚合/类型（柱/线/饼）与标题、X/Y 轴标题；`/chart` 取点，卡片可编辑/删除，按 sheet 存 `csvx.charts.v1`。
   验收：charts 2 条纯测试；big.csv API 实测 bar 114ms / line 53ms / pie 均 8 类 5,000,000 行；dist 含「插入图表」「X 轴标题」；build gzip 96.75；npm test 322。
 - [ ] 区 E 图表钻取（结构：联动筛选）：点击柱条/扇区按该分类列筛出对应行，清除后恢复；验收：点击 CDMX 后网格行数=该城市行数，撤销筛选恢复 5,000,000。
@@ -2854,6 +2856,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1254（区 A1 工作表标签，feat, accepted）：
+  /xlsx 增 sheets；XlsxPanel 标签栏与每表缓存；serve 测试；2-sheet 实测互不串。
 
 Round 1253（区 B 图表插入向导，feat, accepted）：
   charts.ts/ChartDialog/ChartBoard 接入 App；路线图重整为 A–E 四区；cargo check 通过。

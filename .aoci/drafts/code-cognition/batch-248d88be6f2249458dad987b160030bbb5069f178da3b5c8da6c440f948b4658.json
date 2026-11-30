@@ -1,0 +1,75 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9d153300e15f8692d08b6562a2095b93b7b4f5fee884e24acb9b459531c42082",
+  "batch_id": "248d88be6f2249458dad987b160030bbb5069f178da3b5c8da6c440f948b4658",
+  "composite_identity": "1a016c624ec32c9d93815d31ed1e1ba7a1d0466f936d639876dd904aa3abf9f5",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "34aced783eab5c9ad658b44a7bb7920b3b28d9a30b8e2ceae187026c779330da",
+  "targets": [
+    {
+      "candidate_id": "3e5558e291276d291cd585a6b37a1583059dbf6a574559f8a5b8cb160113658c",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "276ef77936700bc82564f3b1c0d823af4a39e34c0edc3b16afa463874828e3f4",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、过滤/公式快路径 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/preview.rs,code:crates/core/src/xlsx.rs | A:/rows 的 where/whereAny/order 同权；/formula 只读；/export 应 order/columns | S:公式不写 journal；whereAny 漏判会退回未过滤全表"
+    },
+    {
+      "candidate_id": "16310208862c91c88922d4f67addbeab54b368b5b5d20fd1c066ff65c3b33987",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "6d4fdd3914569600084c63d1d1209c5dc6d2f0e89e4935c0be5dcefc26418a1c",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点、参数与状态码契约（导出、公式、OR 过滤） | R:code:crates/cli/src/serve.rs | A:/rows whereAny 与 where 同权；/formula 数据行 1-based；/export order/columns | S:400 必须带 parameter；公式求值不入库"
+    },
+    {
+      "candidate_id": "469017a4c752732ee13995ef52bd199a2bdbcbd37f1d025aeb675fea48a7fbf1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "51f02efd21f01d087fab87071ef9547ce706b13c1706258fa796f7cca936d10d",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M117/M118/区B 图表向导） | R:code:frontend/src/lib/charts.ts,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/lib/overviewfilter.ts,code:progress.md | A:区B 已验收：图表插入向导 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "ed2f87818f722aa64c0d12debb2aebd937202fa8ee352c7f6f3a6630e36bdb31",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "564330ea42977d727dd2bff800d92652adc71bcc461172e7acaf9ef039b2679d",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型与图表板 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/ChartBoard.tsx | A:图表板柱/线/饼与标题轴标题 | S:点由后端算；前端只画"
+    },
+    {
+      "candidate_id": "2d3af91f1fd4cae49714f528b8efe951cd54486f09fbf2c4d5bd01d6141a22fa",
+      "object_ref": "code:frontend/src/components/XlsxPanel.tsx",
+      "path": "frontend/src/components/XlsxPanel.tsx",
+      "change": "update",
+      "source_sha256": "2ce6d62cd3934f10972dd2b3c02b52f5e5fccacf3e086955671176b7b268ab77",
+      "existing_entry": "XlsxPanel.tsx[AU7T]: F:xlsx 导入预览：/xlsx 窗口 + /download 原文件 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:sheet/limit 50；错误用 formatError | S:不在浏览器解析工作簿；不写原文件"
+    },
+    {
+      "candidate_id": "12428e7bedcfa35b5dbd0071f968bea8bb602979ab80eb3f3bd7e7f650ed67e0",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "cdc8d730d37716e73066d8d9ef175f70c7250bb33f2a03a028104556436bd01e",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的 HTTP 客户端：行、分组（排序）、导出、公式与统计 | R:- | A:groupBy 接 maxGroups/order/desc；rows 接 columns | S:不内嵌引擎；前端不排序数据"
+    },
+    {
+      "candidate_id": "81dfe5768aaad2785aa8167c2ab1208f088a8630bffaa7ef8f5029c3040feb1b",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "2cbb28f066065fcc5e634759b2b0a424d1d419debe21af49614bcd110890fa50",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：骨架屏、公式、图表板、预览与打印 | R:- | A:.chart-board/.chart-card/.chart-dialog；打印只留表格 | S:图表横向滚动；不遮网格"
+    },
+    {
+      "candidate_id": "ef92da531e77c91aa70ab6a7697c27091e1c8e561824bbc4e06e421589b88b73",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "70efa3fa16665fcbbfa2e45d8eb57d911d01399cb5b5b39eda1e8a3a56293a7d",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区B 已验收；待做 区A/C/D/E；goal rev26 | S:每轮更新；DoD 需实测数字；路线图≥4项≥2种"
+    }
+  ]
+}

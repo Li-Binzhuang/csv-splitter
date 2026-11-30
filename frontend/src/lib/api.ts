@@ -187,6 +187,7 @@ export interface SheetMeta {
 export interface XlsxPreview {
   path: string;
   sheet: string | null;
+  sheets: { name: string; state: string }[];
   columns: string[];
   rows: string[][];
   total: number;
