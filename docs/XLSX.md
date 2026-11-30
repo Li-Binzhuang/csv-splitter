@@ -519,19 +519,18 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--default-col-width 12.5`
 - `--default-row-height 18.5`
 - `--add-page-break ROW`
-- `--freeze-rows N`
-- `--freeze-cols N`
-- `--auto-width`
-- `--auto-row-height`
-- `--select-cell B5`
-- `--sheet-view`（可配 `--json`）现在也输出 `active_cell`； 写 sheetView 的 activeCell/sqref（选中单元格）； 按每行最长内容估算行高（10 字符/行 × 15，clamp 15–409）； 按首表内容估算列宽写入 `<cols>`（8–60，配合 --col-width 时显式值优先）； 冻结前 N 列（等价 `--freeze-panes N:0:{列字母}1`；与 --freeze-rows/--freeze-panes 互斥）； 冻结前 N 行（等价 `--freeze-panes 0:N:A{N+1}`；与 --freeze-panes 互斥）；
-- `--add-col-break COL`
-- `--list-page-breaks`（含 `-json`）支持 `--sheet NAME` 指定工作表。 在既有列分页符上追加一个（重复幂等，0/越界退 2）； 在既有行分页符上追加一个（重复追加幂等，0/越界退 2）；
+- `--select-cell B5`（支持区域 `B5:D9`、多区域 `A1,B5:D9`）写 sheetView 的 activeCell/sqref；
+- `--sheet-view`（可配 `--json`）输出 `active_cell`；
+- `--auto-row-height` 按每行最长内容估算行高（10 字符/行 × 15，clamp 15–409）；
+- `--auto-width` 按首表内容估算列宽写入 `<cols>`（8–60，配合 --col-width 时显式值优先）；
+- `--freeze-cols N` 冻结前 N 列（等价 `--freeze-panes N:0:{列字母}1`；与 --freeze-rows/--freeze-panes 互斥）；
+- `--freeze-rows N` 冻结前 N 行（等价 `--freeze-panes 0:N:A{N+1}`；与 --freeze-cols/--freeze-panes 互斥）；
 - `--clear-sheet-format` 移除 sheetFormatPr 的默认列宽/行高，回落 Excel 默认；
-- `--sheet-format`（可配 `--json`）读取默认列宽/行高，不产出文件；支持 `--sheet NAME` 指定工作表（缺省首表），`--all-sheets` 逐表列出（JSON 带 sheet 名）；`--default-col-width`/`--default-row-height` 也按 `--sheet` 写入。 写 `sheetFormatPr defaultRowHeight`（0–409，越界退 2）； 写 `sheetFormatPr defaultColWidth`（0–255，越界退 2）； 写日期型自定义属性（`vt:filetime`，非 ISO 8601 退 1）；
+- `--sheet-format`（可配 `--json`）读取默认列宽/行高，不产出文件；支持 `--sheet NAME` 与 `--all-sheets`；也按 `--sheet` 写入默认值；
 - `--custom-prop-bool NAME=true|false` 写布尔型自定义属性（`vt:bool`，保留既有属性原样）；
 - `--custom-prop-num NAME=42.5` 写数值型自定义属性（`vt:r8`，非数值退 2）；
-- `--custom-props`（可配 `--json`）列出全部自定义属性 name=value，不产出文件； 删除一个自定义属性（属性不存在退 1）；
+- `--custom-props`（可配 `--json`）列出全部自定义属性 name=value，不产出文件；
+- `--remove-custom-prop NAME` 删除一个自定义属性（属性不存在退 1）；
 - `--hide-rows` 在单文件 xlsx 导出后批量隐藏行；
 - `--row-heights` 在单文件 xlsx 导出后按行号设行高；
 - `--replace-image` 在单文件 xlsx 导出后替换图片文件；

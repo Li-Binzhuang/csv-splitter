@@ -4210,25 +4210,35 @@ pub fn xlsx_sheet_selection(input: &Path) -> std::io::Result<Option<String>> {
 pub fn xlsx_set_sheet_selection(path: &Path, cell: &str) -> std::io::Result<()> {
     let reference = cell.trim().to_ascii_uppercase();
     let cell_re = Regex::new(r"^[A-Z]+[1-9][0-9]*$").unwrap();
-    // Accept a single cell or an area like B5:D9; the first cell becomes active.
-    let (active, sqref) = match reference.split_once(':') {
-        Some((start, end)) => (start.trim(), format!("{}:{}", start.trim(), end.trim())),
-        None => (reference.as_str(), reference.clone()),
-    };
-    if !cell_re.is_match(active) {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            format!("cell reference {cell:?} must look like B5 or B5:D9"),
-        ));
-    }
-    if let Some((_, end)) = reference.split_once(':') {
-        if !cell_re.is_match(end.trim()) {
+    // Accept cells/areas separated by commas; sqref joins them with spaces and
+    // the very first cell becomes the active cell.
+    let mut parts = Vec::new();
+    for piece in reference.split(',') {
+        let piece = piece.trim();
+        let (start, end) = match piece.split_once(':') {
+            Some((start, end)) => (start.trim(), Some(end.trim())),
+            None => (piece, None),
+        };
+        let valid = cell_re.is_match(start) && end.is_none_or(|value| cell_re.is_match(value));
+        if !valid {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidInput,
-                format!("cell reference {cell:?} must look like B5 or B5:D9"),
+                format!("cell reference {cell:?} must look like B5, B5:D9 or A1,B5:D9"),
             ));
         }
+        parts.push(match end {
+            Some(end) => format!("{start}:{end}"),
+            None => start.to_string(),
+        });
     }
+    if parts.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "selection needs at least one cell",
+        ));
+    }
+    let active = parts[0].split(':').next().unwrap_or(&parts[0]).to_string();
+    let sqref = parts.join(" ");
     let source = std::fs::File::open(path)?;
     let mut archive = zip::ZipArchive::new(source).map_err(|error| {
         std::io::Error::new(
@@ -35582,6 +35592,29 @@ mod tests {
         xlsx_set_default_row_height(&path, 12.0).unwrap();
         assert_eq!(xlsx_default_row_height(&path).unwrap(), Some(12.0));
         assert!(xlsx_set_default_row_height(&path, 500.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_selection_accepts_multiple_areas() {
+        let dir = temp_path("selection areas");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("selareas.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_sheet_selection(&path, "a1,b5:d9").unwrap();
+        let sheet_xml = {
+            let file = std::fs::File::open(&path).unwrap();
+            let mut archive = zip::ZipArchive::new(file).unwrap();
+            read_entry(&mut archive, "xl/worksheets/sheet1.xml").unwrap()
+        };
+        assert!(sheet_xml.contains("activeCell=\"A1\""), "{sheet_xml}");
+        assert!(sheet_xml.contains("sqref=\"A1 B5:D9\""), "{sheet_xml}");
+        assert_eq!(xlsx_sheet_selection(&path).unwrap(), Some("A1".to_string()));
         std::fs::remove_dir_all(dir).ok();
     }
 

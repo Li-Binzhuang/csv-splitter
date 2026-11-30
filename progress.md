@@ -1480,7 +1480,10 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
-- [ ] 项1225 选区多区域（新能力）：`--select-cell` 支持逗号分隔多个区域写入 sqref；
+- [x] 项1227 多区域选区边界（并入 1225 母项，不占名额）。
+- [ ] 项1228 公式 TEXTJOIN 忽略空值复核（新能力）：核对 ignore_empty 参数行为；
+- [x] 项1225 选区多区域（新能力）：`A1,B5:D9` → activeCell=A1、sqref="A1 B5:D9"；
+  测试 `sheet_selection_accepts_multiple_areas`。
 - [ ] 项1226 xlsx sheet view 读取 sqref 原文（新能力）：`--sheet-view` 增加 selection 范围字段；
 - [x] 项1223 sheet-format 多表边界（并入 1222 母项，不占名额）。
 - [x] 项1224 WEEKNUM 21 复核（审计关闭：矩阵注明 1/2/11–17/21 周起始已支持）。
@@ -2245,6 +2248,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1104（item 1225 multi-area selection, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1103（item 1224 audit closed → selection range, feat, accepted）；round-start push ok。
 
