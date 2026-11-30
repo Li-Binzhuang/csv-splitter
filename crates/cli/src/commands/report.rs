@@ -186,6 +186,9 @@ fn report_profiles(
     Ok(profiles)
 }
 
+type QualityFinding = (String, String, String);
+type QualityFindings = Vec<QualityFinding>;
+
 /// Empty/duplicate findings from one DuckDB aggregate, or `None` when the fast path
 /// cannot be trusted (no cache, journal edits, small sheet).
 fn quality_fast(
@@ -194,7 +197,7 @@ fn quality_fast(
     keys: &[String],
     columns: &[String],
     pristine: bool,
-) -> Result<Option<Vec<(String, String, String)>>, String> {
+) -> Result<Option<QualityFindings>, String> {
     const FAST_MIN_ROWS: u64 = 100_000;
     if columns.is_empty() || !pristine || !csvx_core::sql_cache::is_fresh(input) {
         return Ok(None);
@@ -289,7 +292,7 @@ fn report_quality(
     keys: &[String],
     columns: &[String],
     pristine: bool,
-) -> Result<Vec<(String, String, String)>, String> {
+) -> Result<QualityFindings, String> {
     // Empty counts and key uniqueness are two aggregates, not a reason to profile every
     // column of a 5 M-row sheet. A fresh columnar cache answers them in one pass; the
     // full profile (numeric outliers, mixed types) stays the fallback and the small-file
