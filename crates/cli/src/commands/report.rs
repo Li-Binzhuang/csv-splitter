@@ -186,12 +186,117 @@ fn report_profiles(
     Ok(profiles)
 }
 
+/// Empty/duplicate findings from one DuckDB aggregate, or `None` when the fast path
+/// cannot be trusted (no cache, journal edits, small sheet).
+fn quality_fast(
+    input: &Path,
+    delimiter: csvx_core::types::Delimiter,
+    keys: &[String],
+    columns: &[String],
+    pristine: bool,
+) -> Result<Option<Vec<(String, String, String)>>, String> {
+    const FAST_MIN_ROWS: u64 = 100_000;
+    if columns.is_empty() || !pristine || !csvx_core::sql_cache::is_fresh(input) {
+        return Ok(None);
+    }
+    let quote = |name: &str| format!("\"{}\"", name.replace('"', "\"\""));
+    let nonnull = columns
+        .iter()
+        .map(|column| {
+            format!(
+                "count({}) AS n{}",
+                quote(column),
+                columns.iter().position(|c| c == column).unwrap_or(0)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(", ");
+    let distinct = keys
+        .iter()
+        .enumerate()
+        .map(|(index, key)| format!("count(DISTINCT {}) AS k{index}", quote(key)))
+        .collect::<Vec<_>>();
+    let tail = if distinct.is_empty() {
+        String::new()
+    } else {
+        format!(", {}", distinct.join(", "))
+    };
+    let statement = format!("SELECT count(*) AS rows, {nonnull}{tail} FROM t");
+    let result = match csvx_core::sql::query_with(input, &statement, 1, delimiter) {
+        Ok(result) => result,
+        Err(_) => return Ok(None),
+    };
+    let Some(row) = result.rows.first() else {
+        return Ok(None);
+    };
+    let rows: u64 = row
+        .first()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(0);
+    if rows < FAST_MIN_ROWS {
+        return Ok(None);
+    }
+    let mut findings = Vec::new();
+    for (index, column) in columns.iter().enumerate() {
+        let nonnull: u64 = row
+            .get(index + 1)
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(rows);
+        let empty = rows.saturating_sub(nonnull);
+        if empty > 0 {
+            findings.push((
+                "info".to_string(),
+                column.clone(),
+                format!("{empty} empty value(s)"),
+            ));
+        }
+    }
+    for (index, key) in keys.iter().enumerate() {
+        if !columns.iter().any(|column| column == key) {
+            continue;
+        }
+        let distinct: u64 = row
+            .get(columns.len() + 1 + index)
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(rows);
+        let nonnull: u64 = row
+            .get(columns.iter().position(|column| column == key).unwrap_or(0) + 1)
+            .and_then(|value| value.parse().ok())
+            .unwrap_or(rows);
+        let duplicates = nonnull.saturating_sub(distinct);
+        let empty = rows.saturating_sub(nonnull);
+        let severity = if duplicates > 0 || empty > 0 {
+            "error"
+        } else {
+            "info"
+        };
+        findings.push((
+            severity.to_string(),
+            key.clone(),
+            if duplicates > 0 || empty > 0 {
+                format!("{duplicates} duplicate value(s), {empty} empty key(s)")
+            } else {
+                "unique and non-empty".to_string()
+            },
+        ));
+    }
+    Ok(Some(findings))
+}
+
 fn report_quality(
     input: &Path,
     delimiter: csvx_core::types::Delimiter,
     keys: &[String],
     columns: &[String],
+    pristine: bool,
 ) -> Result<Vec<(String, String, String)>, String> {
+    // Empty counts and key uniqueness are two aggregates, not a reason to profile every
+    // column of a 5 M-row sheet. A fresh columnar cache answers them in one pass; the
+    // full profile (numeric outliers, mixed types) stays the fallback and the small-file
+    // path, because those findings need per-value sampling the aggregate cannot give.
+    if let Some(findings) = quality_fast(input, delimiter, keys, columns, pristine)? {
+        return Ok(findings);
+    }
     let profiles = report_profiles(input, delimiter)?;
     let keys = keys
         .iter()
@@ -648,10 +753,11 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
                         return 2;
                     }
                 }
-                let findings = match report_quality(&input, delimiter, &keys, &columns) {
-                    Ok(findings) => findings,
-                    Err(e) => return report_failure("report", e),
-                };
+                let findings =
+                    match report_quality(&input, delimiter, &keys, &columns, sheet.is_pristine()) {
+                        Ok(findings) => findings,
+                        Err(e) => return report_failure("report", e),
+                    };
                 if format == "md" {
                     body.push_str("## Quality\n\n");
                     body.push_str("| severity | column | finding |\n|---|---|---|\n");

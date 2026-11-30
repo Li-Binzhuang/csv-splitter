@@ -22680,6 +22680,54 @@ fn gate_directory_global_uniqueness_reports_header_mismatch() {
 
 /// A CSV spec drives a deterministic Markdown/HTML report; values are escaped.
 #[test]
+fn report_quality_uses_the_cache_and_agrees_on_empty_and_unique() {
+    let dir = TempDir::new("reportcache");
+    let csv = dir.join("t.csv");
+    let mut text = String::from("id,note\n");
+    for index in 0..120_000 {
+        let note = if index % 1000 == 0 { "" } else { "x" };
+        text.push_str(&format!("{},{note}\n", index % 1000));
+    }
+    std::fs::write(&csv, text).unwrap();
+
+    let quality = || {
+        let output = Command::new(bin())
+            .args([
+                "report",
+                csv.to_str().unwrap(),
+                "--spec-text",
+                "quality,id",
+                "--format",
+                "md",
+            ])
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        String::from_utf8_lossy(&output.stdout).to_string()
+    };
+
+    let scanned = quality();
+    // The native profile caps distinct counts at 64, so it reports a lower bound; the
+    // cached aggregate is exact. Both must still flag the key as duplicated.
+    assert!(scanned.contains("duplicate value(s)"), "{scanned}");
+    assert!(scanned.contains("120 empty value(s)"), "{scanned}");
+
+    let cache = Command::new(bin())
+        .args(["cache", csv.to_str().unwrap(), "--build"])
+        .output()
+        .unwrap();
+    assert!(cache.status.success(), "{cache:?}");
+
+    let cached = quality();
+    assert!(cached.contains("duplicate value(s)"), "{cached}");
+    assert!(
+        cached.contains("119000 duplicate value(s), 0 empty key(s)"),
+        "{cached}"
+    );
+    assert!(cached.contains("120 empty value(s)"), "{cached}");
+}
+
+#[test]
 fn report_renders_a_csv_spec() {
     let dir = TempDir::new("reportspec");
     std::fs::write(

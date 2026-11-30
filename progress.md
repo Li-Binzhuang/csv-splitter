@@ -1644,6 +1644,11 @@
   big.csv 5M 行实测：HTTP /gate minRows=1000 maxEmpty=10 由 4.0s → **53–106 ms**；
   验收：CLI `gate_uses_the_columnar_cache_and_agrees_with_the_scan`（25k 行扫描与缓存两路 rows/empty/passed 一致）；
   gate 既有 6 测试不回归；core lib 916 passed；docs/API gate 行已记实测。
+- [x] report 端到端 3.8s（验收）：`quality` 段加列式缓存快路径（pristine + cache fresh + ≥100k 行）；
+  单次 DuckDB 聚合得出空值与重复（重复数精确，原生 profile 的 distinct 上限 64 只给下界）；
+  big.csv 5M 行：CLI quality 3.96s→0.56s，HTTP /report（summary+columns+quality+rows）90–120ms。
+  验收：CLI `report_quality_uses_the_cache_and_agrees_on_empty_and_unique`（120k 行空值 120、重复 119000）；
+  既有 report 测试不回归；docs/API 已注明快路径与回退差别。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [ ] M-UX3 侧栏抽屉内的 sheet 缩略预览（/book + /xlsx 只读）
 - [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
@@ -2494,6 +2499,10 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1169（report quality 快路径，feat, accepted）：
+  report.rs 增 quality_fast（DuckDB 空值/重复聚合，pristine+缓存门槛）；
+  HTTP /report 全段 90–120ms；新增 CLI 一致性测试。
 
 Round 1168（gate 列式缓存快路径，feat, accepted）：
   gate.rs 增 gate_fast_metrics（DuckDB 聚合、pristine+cache+fresh 门槛、rows 一致校验）；
