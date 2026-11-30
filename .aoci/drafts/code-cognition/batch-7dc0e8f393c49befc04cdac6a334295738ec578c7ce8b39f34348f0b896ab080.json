@@ -1,0 +1,89 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5f98e0957818f95685b93f490e1a48e49a90dfeb973bdad5985483b0d90272a2",
+  "batch_id": "7dc0e8f393c49befc04cdac6a334295738ec578c7ce8b39f34348f0b896ab080",
+  "composite_identity": "09e6145f5ae5cdfdde2e41a4c332b1d350c4a6d783b39971eeb57e53fc4d042e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b72c32cb4a130d8c6cd7fea554158dbbbdab8c3f532f40c40c5f77dda54e4eef",
+  "targets": [
+    {
+      "candidate_id": "f1c0bb4709ce081151630e09b191f509dd8a82103f77622a6b820660f629c564",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "11356d7dd645a183475ab3350a716d9a1fdacf1dab5c4508854a93e2fa42cb74",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区H 透视拖拽、区G 冻结列、区C1 清洗） | R:code:frontend/src/lib/pivotdrop.ts,code:frontend/src/components/PivotDialog.tsx,code:frontend/src/components/FreezeDialog.tsx,code:progress.md | A:区H 已验收：字段拖放 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "a7f499f48cf9c1325df77b374d899f0ad1afa72d4b9b5538bdd9e34ddf72eba4",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "d257d883f7c2f84ef5e1403fa5d66b5c08ee1542283a5fc79c455e8c8b677407",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：拖放透视、冻结列、清洗与钻取 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/PivotDialog.tsx | A:字段 chips 拖入行/列/值 | S:聚合仍由后端算；前端只发字段"
+    },
+    {
+      "candidate_id": "5e1c78665d0b65bc7b1f08eafa0dabb1e8b445058527072d777c392eff8cc88d",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "99bce3cc1c4b3ce80097fd8d380879f9c4497410030256c705d872aafcdde90d",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 107 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 pivotdrop 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "a32287ede1eb0e7eb4b39d8144d5a6e8fb7ebc3f7496dde5c027d7880ee2b495",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "8450cacc2a003d1d82fc8ad6f4a6621d0bd348e52026ab48a432ba7f832d5a13",
+      "existing_entry": "App.tsx[AU7L]: F:grid-first 外壳：自动开表、公式、图表板钻取与派生文件切换 | R:code:frontend/src/components/CleanDialog.tsx,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/startup.ts | A:onOpenFile 打开清洗输出；onDrill 发命令 | S:启动不依赖点击；错误公式不入库"
+    },
+    {
+      "candidate_id": "7893085d2d8ff7c4fffca66ace7b37de1650e8d7ec5f3c4994e2c699aaa70efd",
+      "object_ref": "code:frontend/src/components/MergeSplitDialog.tsx",
+      "path": "frontend/src/components/MergeSplitDialog.tsx",
+      "change": "create",
+      "source_sha256": "4d7da8b5d2ca1016ad7ebda8146cbfa676450ba1908b1c4771d1723bfbce43d8"
+    },
+    {
+      "candidate_id": "7e37ce8f465c8c4767cb04805d54a5ce67470baf7e9c9846faff05821d025204",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "c47081f33822b55b5f7a20a0368411890f1de19c3a02b67e615c9065a921087a",
+      "existing_entry": "api.ts[AI7L]: F:csvx HTTP 客户端：行、分组、导出、公式、xlsx、replace 与清洗 | R:code:docs/API.md | A:splitColumn POST /edit；startDedupe POST /dedupe | S:不内嵌引擎；不在前端拆列/去重"
+    },
+    {
+      "candidate_id": "511ce47fa77674f359a4d09afc737a1eeccec244e0dc5a974e002151e7e06910",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "2525f31bdafca76d47dea9984fb30727b6c7229b86ad2961568fdbe36d83b7ba",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：右键十项、数据含清洗、编辑含替换 | R:- | A:data 增 clean；edit 增 replace；kind action/dialog | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "469664decb0f22b69265d25966476a30d01746c60270488e0d70672220f3bfbd",
+      "object_ref": "code:frontend/src/lib/merge.ts",
+      "path": "frontend/src/lib/merge.ts",
+      "change": "create",
+      "source_sha256": "776cbec61cf936434404a5dce90a129cb309483f4982910d2f7f390bb80210ab"
+    },
+    {
+      "candidate_id": "c24b45cef061f6c054cce94f43131404ecc071ae0dfa93903fc3b858107f0faf",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "3336f1ce9cfb672213c0591b244d64ff6d341a1fa92b3f1c31fc343a1c81102f",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：透视字段 chips/放置区高亮、冻结列与打印 | R:- | A:.pivot-source/.pivot-field/.pivot-drop；打印只留表格 | S:高亮不遮内容"
+    },
+    {
+      "candidate_id": "b45128ed285755d5e9e58cbe03ad9e632d3cc4f7b73de651e0875e11f70fc3e5",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "85a8d39108f8fc7253a7f533039b335400ed4ebb37ea07951adf3838b5ead883",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C1/D/E/G/H 已验收；待做 C2/F/I/J；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

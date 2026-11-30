@@ -469,6 +469,26 @@ export function splitColumn(options: {
   );
 }
 
+export function concatFiles(options: {
+  paths: string[];
+  out: string;
+}): Promise<{ job: string }> {
+  return request("/concat", { paths: options.paths.join(","), out: options.out }, post);
+}
+
+// Partition writes a tar archive of one CSV per key value (format=none).
+export function startPartition(options: {
+  path: string;
+  by: string;
+  out: string;
+}): Promise<{ job: string }> {
+  return request(
+    "/partition",
+    { path: options.path, by: options.by, out: options.out, format: "none" },
+    post,
+  );
+}
+
 export function startDedupe(options: {
   path: string;
   out: string;

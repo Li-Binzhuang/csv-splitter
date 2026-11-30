@@ -1949,3 +1949,16 @@ td {
   outline: 2px dashed var(--accent);
   outline-offset: 2px;
 }
+
+/* Merge / partition dialog: file checkboxes and one archive output. */
+.merge-dialog {
+  width: min(560px, 92vw);
+}
+.merge-files {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  overflow: auto;
+  font-size: 12px;
+}

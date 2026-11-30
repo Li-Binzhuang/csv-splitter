@@ -1,0 +1,167 @@
+import { useEffect, useState } from "react";
+import { concatFiles, job, schema, startPartition } from "../lib/api";
+import {
+  defaultMergeSelection,
+  mergeHint,
+  mergedOutputName,
+  partitionArchiveName,
+} from "../lib/merge";
+import { formatError } from "../lib/errors";
+
+interface Props {
+  path: string;
+  files: string[];
+  onClose: () => void;
+  onOpenFile: (path: string) => void;
+}
+
+async function waitForJob(id: string, onProgress: (text: string) => void): Promise<string> {
+  for (let attempt = 0; attempt < 600; attempt += 1) {
+    const state = await job(id);
+    if (state.state === "done") {
+      return state.messages?.join(" · ") ?? "完成";
+    }
+    if (state.state === "error" || state.error) throw new Error(state.error || "任务失败");
+    onProgress(`处理中… ${Math.round((state.fraction ?? 0) * 100)}%`);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error("任务超时；后台仍在运行");
+}
+
+// Two file-level operations: merge several CSVs into one, or partition the
+// current sheet into one CSV per key value inside a tar archive.
+export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
+  const [tab, setTab] = useState<"merge" | "split">("merge");
+  const [selected, setSelected] = useState<string[]>(() => defaultMergeSelection(files));
+  const [out] = useState(() => mergedOutputName(selected));
+  const [by, setBy] = useState("");
+  const [columns, setColumns] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+    schema(path)
+      .then((sheet) => {
+        if (!alive) return;
+        const names = sheet.columns.map((column) => column.name);
+        setColumns(names);
+        setBy((current) => current || names[0] || "");
+      })
+      .catch((problem) => {
+        if (alive) setError(formatError(problem));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [path]);
+
+  const toggle = (name: string) => {
+    setSelected((current) =>
+      current.includes(name) ? current.filter((entry) => entry !== name) : [...current, name],
+    );
+  };
+
+  const runMerge = async () => {
+    if (selected.length < 2) return;
+    setBusy(true);
+    setError("");
+    try {
+      const started = await concatFiles({ paths: selected, out });
+      const message = await waitForJob(started.job, setStatus);
+      setStatus(`已合并 ${selected.length} 份：${message} · ${out}`);
+      onOpenFile(out);
+    } catch (problem) {
+      setError(formatError(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runSplit = async () => {
+    if (!by) return;
+    setBusy(true);
+    setError("");
+    const archive = partitionArchiveName(path);
+    try {
+      const started = await startPartition({ path, by, out: archive });
+      const message = await waitForJob(started.job, setStatus);
+      setStatus(`已按 ${by} 拆分：${message} · ${archive}`);
+    } catch (problem) {
+      setError(formatError(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="dialog-backdrop" onClick={onClose}>
+      <section className="dialog merge-dialog" onClick={(event) => event.stopPropagation()}>
+        <h2>合并 / 拆分文件</h2>
+        <div className="clean-tabs">
+          <button className={tab === "merge" ? "chip active" : "chip"} onClick={() => setTab("merge")}>
+            合并多份表
+          </button>
+          <button className={tab === "split" ? "chip active" : "chip"} onClick={() => setTab("split")}>
+            按列拆分
+          </button>
+        </div>
+
+        {tab === "merge" ? (
+          <>
+            <label>
+              选择要合并的表（按表头拼接）
+              <div className="merge-files">
+                {files.map((name) => (
+                    <label key={name}>
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(name)}
+                        onChange={() => toggle(name)}
+                      />
+                      {name}
+                    </label>
+                  ))}
+              </div>
+            </label>
+            <p className="hint">
+              {mergeHint(selected.length)} → {out}（原始文件不变）
+            </p>
+            <div className="clean-actions">
+              <button onClick={onClose}>取消</button>
+              <button className="primary" disabled={busy || selected.length < 2} onClick={() => void runMerge()}>
+                合并并打开
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <label>
+              按哪一列拆分成多个表
+              <select value={by} onChange={(event) => setBy(event.target.value)}>
+                {columns.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <p className="hint">
+              输出 {partitionArchiveName(path)}：tar 内每个取值一份 CSV；原表不变。
+            </p>
+            <div className="clean-actions">
+              <button onClick={onClose}>取消</button>
+              <button className="primary" disabled={busy || !by} onClick={() => void runSplit()}>
+                开始拆分
+              </button>
+            </div>
+          </>
+        )}
+
+        {status ? <p className="hint">{status}</p> : null}
+        {error ? <div className="error">{error}</div> : null}
+      </section>
+    </div>
+  );
+}

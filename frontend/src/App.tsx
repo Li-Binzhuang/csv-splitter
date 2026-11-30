@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ChartBoard } from "./components/ChartBoard";
+import { MergeSplitDialog } from "./components/MergeSplitDialog";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { SheetPreviewPanel } from "./components/SheetPreviewPanel";
 import { parseShareHash, type ShareView } from "./lib/shareview";
@@ -48,6 +49,7 @@ export function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [compare, setCompare] = useState("");
+  const [mergeOpen, setMergeOpen] = useState(false);
   const [sheets, setSheets] = useState<BookResponse["sheets"]>([]);
   const [active, setActive] = useState<{ row: number; col: number; value: string } | null>(null);
   const [formula, setFormula] = useState("");
@@ -209,6 +211,10 @@ export function App() {
   };
 
   const runCommand = (id: string) => {
+    if (id === "merge-split") {
+      setMergeOpen(true);
+      return;
+    }
     if (id === "open") {
       setDrawer("catalog");
       return;
@@ -469,6 +475,17 @@ export function App() {
         {sheets.length === 0 ? <span className="hint">no sheets in this folder</span> : null}
       </footer>
 
+      {mergeOpen && file ? (
+        <MergeSplitDialog
+          path={file}
+          files={files}
+          onClose={() => setMergeOpen(false)}
+          onOpenFile={(next) => {
+            setMergeOpen(false);
+            openFile(next, dir);
+          }}
+        />
+      ) : null}
       {helpOpen ? <HelpOverlay onClose={() => setHelpOpen(false)} /> : null}
     </main>
   );
