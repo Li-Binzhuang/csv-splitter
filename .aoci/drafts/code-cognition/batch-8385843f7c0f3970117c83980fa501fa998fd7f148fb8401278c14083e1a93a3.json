@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "78ce918b050eaae1cffef06b3af705cc254fe7b0349578d1357b47391fbd68d5",
+  "batch_id": "8385843f7c0f3970117c83980fa501fa998fd7f148fb8401278c14083e1a93a3",
+  "composite_identity": "c77253a06225c3d06c7216a19016dcc18fd6728838b7cba73937ab50b4159d3e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "25016949e47a6fa370629e2cd79c0705e1912c2904a3448ed1d4b8608283bc27",
+  "targets": [
+    {
+      "candidate_id": "cfaebde0549d86ba8691ffcf73bc85f1eda2f499c68d371580b61a3bf9880c77",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "5e46cd3de9ff3fa738ea8ac0c9cd4d030b12c095761dbf5b156b51047f6dd163",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M42/M44） | R:code:frontend/src/lib/total.ts,code:frontend/src/lib/columnmenu.ts,code:frontend/src/lib/columnview.ts,code:progress.md | A:M44 已验收：/filter matched 625,000；窗口 38ms | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "339a06f9e674fa4ada2d3dc8c3ccb088770c9f8e872f62572a8b7cf8948792dd",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "2a08ccb042d18637981d36d4fd1f641ea88436f1c2c2a342baee2da5c5b21a74",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、抽屉与精确匹配数 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/total.ts | A:过滤越过缓存前缀时补 /filter matched；列头 ▾ 三键 | S:前端只渲染后端答案；只在无编辑时信任 /filter"
+    },
+    {
+      "candidate_id": "409612d25e9062ebabe2204931e2c68e36b9eb46bf1875a50e231e51bdb16946",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "2b3e2bd5826812b94350221beb72b5bcde018dd1b27e646c0b3cbe5f9ba1355a",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 43 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 total 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "3046d85bdc0925f28e9e6d7a5be62f6945e4b35d75839e58959f350e1d610fae",
+      "object_ref": "code:frontend/src/components/ConditionalFormatDialog.tsx",
+      "path": "frontend/src/components/ConditionalFormatDialog.tsx",
+      "change": "create",
+      "source_sha256": "283b96cd5f145f505e7a70ae067d0327d6bb439b813a3d8ee0352fb0bec0e0ba"
+    },
+    {
+      "candidate_id": "b32c4434e45953e7a625ffc360ab1a011bbb79f4516e6812316dbf8e2824b1d3",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "c5ca568d45cee7ffaf81caf297d1407719eb8e7d7eb85176f632ea6952cf1cc1",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找/列头快捷/autofit/跳转/报表/右键 | R:code:frontend/src/lib/total.ts,code:frontend/src/lib/columnmenu.ts,code:frontend/src/components/ColumnQuickMenu.tsx,code:frontend/src/components/GoToDialog.tsx,code:frontend/src/lib/autofit.ts | A:过滤下界时补 /filter matched 并显示真实总数；列头 ▾ | S:preview 不写；内部键不出界面"
+    },
+    {
+      "candidate_id": "2612aad8d21e45469f8883b5eb391514a321313d132516e586222e2725bb7df8",
+      "object_ref": "code:frontend/src/lib/conditional.ts",
+      "path": "frontend/src/lib/conditional.ts",
+      "change": "create",
+      "source_sha256": "1c7517e6e48d3fc7ed28d20b045fb263bc75412f6a5d7afac0aee97e143ea0bf"
+    },
+    {
+      "candidate_id": "53945f14bd125f015200d738269b588ea209308111f50e983ff4fa5b0c1fb382",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "a7fcd6ce28b5e1f0452f38913cb50ab6afab355481e0b983d21b7c55f35054b3",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据组含分组/函数列/跳转到行/校验/门禁/报表 | R:- | A:MENUS 五组；data 8 项；CELL_MENU 六项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "7c9305bc2f8ea3aebc6cda5c8805dd1ea2adb9f1d416216fe07271c64fe345eb",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "2ea7be88e4bbbc86d21027b10b249f4ee2e755199d5e229dff4872d22a42333c",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、抽屉表、列头菜单与概览 | R:- | A:.column-menu 320px 滚动；.menu-note；.column-overview | S:面板不挤压表格；菜单不遮当前行"
+    },
+    {
+      "candidate_id": "b41e35c18119a20c018b320bbfa9bf331f8265fa57f6de3c8549a94f2aa63297",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "342809ebdd882101f8871ac87a57a767df33b66e29faec2cc58d23c58fd72aec",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M44 已验收；待做 M43/M45/M46/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
