@@ -30,6 +30,7 @@ import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell } from "../lib/keys";
 import { frozenLayout, frozenLeft } from "../lib/frozen";
+import { summaryLine } from "../lib/summary";
 
 interface Query {
   where: string;
@@ -808,6 +809,18 @@ export function DataTable({ path }: Props) {
           </tbody>
         </table>
       </div>
+
+      <footer className="table-footer">
+        {summaryLine({
+          total,
+          columns: columns.length,
+          matched,
+          where: query.where,
+          order: query.order,
+          operations: journal?.count ?? 0,
+          edited: (journal?.count ?? 0) > 0,
+        })}
+      </footer>
 
       {preview ? (
         <aside className="preview">

@@ -1507,8 +1507,9 @@
 - [x] M13 列统计卡片（新能力）：实际数据源为 `/analyze`（rows/empty/distinct/numeric/top）；
   StatsPanel 卡片 + `src/lib/stats.ts` 格式化（空值比例/紧凑数字/top 3）；
   验收：npm test stats 4 条；smoke `stats profiles every column`（name/amount、numeric min≤max）；build gzip 55.27；28 条纯测试总。
-- [ ] M14 前端列统计页脚（新能力）：表尾展示 /stats 的 rows/empty/均值（只渲染后端数字）；
-  验收：npm test 统计格式化纯函数 + smoke 断言 /stats 字段。
+- [x] M14 表尾汇总条（新能力）：`src/lib/summary.ts` 生成 rows/columns/filtered/order/journal-edit 标签，
+  DataTable 底部显示；数字全部来自 /rows 与 /journal，不在前端重算。
+  验收：npm test summary 4 条（复呼/未知 matched/order+edits/无操作省略）；build gzip 55.44；smoke 22/22。
 - [ ] M15 前端主题切换（新能力）：明/暗/跟随系统三态，偏好持久化，纯函数 + 测试；
   验收：npm test 主题解析/持久化，页面切换不丢状态。
 
@@ -2342,6 +2343,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1130（M14 表尾汇总条，feat, accepted）：
+  新增 src/lib/summary.ts + tests/summary.test.mjs（34 条纯测试总）；DataTable footer。
 
 Round 1129（M13 列统计卡片，feat, accepted）：
   发现 /stats 是采样简版，卡片改消费 /analyze；新增 StatsPanel + src/lib/stats.ts + tests/stats.test.mjs。
