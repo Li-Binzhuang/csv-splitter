@@ -6074,6 +6074,51 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
                 .collect();
             Value::Text(format!("{prefix}{new_text}{suffix}"))
         }
+        // REPLACEB(old_text, start_num, num_bytes, new_text): byte-counted REPLACE.
+        "replaceb" => {
+            if args.len() != 4 {
+                return Value::Error;
+            }
+            let text = eval(&args[0], ctx).text();
+            let new_text = eval(&args[3], ctx).text();
+            let (Some(start), Some(count)) =
+                (eval(&args[1], ctx).number(), eval(&args[2], ctx).number())
+            else {
+                return Value::Error;
+            };
+            if !start.is_finite()
+                || start.fract() != 0.0
+                || start < 1.0
+                || !count.is_finite()
+                || count.fract() != 0.0
+                || count < 0.0
+            {
+                return Value::Error;
+            }
+            let start = start.trunc() as usize;
+            let count = count.trunc() as usize;
+            // Walk characters tracking byte offsets; a partially covered wide
+            // character is replaced as a whole, matching Excel's DBCS behaviour.
+            let mut prefix = String::new();
+            let mut suffix = String::new();
+            let mut offset = 0usize;
+            let end = start + count;
+            for ch in text.chars() {
+                let width = byte_width(ch);
+                let char_start = offset + 1;
+                let char_end = offset + width;
+                offset = char_end;
+                if char_end < start {
+                    prefix.push(ch);
+                } else if char_start >= end {
+                    suffix.push(ch);
+                }
+            }
+            if start > offset + 1 {
+                return Value::Text(text);
+            }
+            Value::Text(format!("{prefix}{new_text}{suffix}"))
+        }
         // Excel SUBSTITUTE(text, old_text, new_text[, instance_num]): replace all
         // occurrences, or only the 1-based N-th one.
         "substitute" => {

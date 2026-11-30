@@ -1928,6 +1928,20 @@ mod tests {
     }
 
     #[test]
+    fn replaceb_replaces_byte_ranges() {
+        // "abcd": replace bytes 2-3 ("bc") with "X".
+        assert_eq!(eval_str("REPLACEB(\"abcd\", 2, 2, \"X\")", &[]), "aXd");
+        // "中ab": bytes 1-2 are the wide char, so it is replaced as a whole.
+        assert_eq!(eval_str("REPLACEB(\"中ab\", 1, 2, \"X\")", &[]), "Xab");
+        // Zero count inserts without deleting.
+        assert_eq!(eval_str("REPLACEB(\"ab\", 2, 0, \"X\")", &[]), "aXb");
+        // Invalid start/count are errors.
+        assert_eq!(eval_str("REPLACEB(\"ab\", 0, 1, \"X\")", &[]), "#VALUE!");
+        assert_eq!(eval_str("REPLACEB(\"ab\", 1, -1, \"X\")", &[]), "#VALUE!");
+        assert_eq!(eval_str("REPLACEB(\"ab\", 1, 2)", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn findb_counts_full_width_characters_as_two_bytes() {
         // "中a" : 中 is 2 bytes, so searching "a" starts at byte 3.
         assert_eq!(eval_str("FINDB(\"a\", \"中a\")", &[]), "3");

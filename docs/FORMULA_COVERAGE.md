@@ -74,6 +74,7 @@
 | ASC / WIDECHAR | 支持（功能级新增） | 全角 ASCII（FF01–FF5E）与 U+3000 ⇄ 半角；CJK 原样保留 |
 | LENB / LEFTB / RIGHTB / MIDB | 支持（功能级新增） | 全角按 2 字节计；MIDB 按字节偏移、半角落入区间即止；负数/小数 `#VALUE!` |
 | FINDB / SEARCHB | 支持（功能级新增） | 返回字节位置（全角=2）；SEARCHB 忽略大小写；未命中/空串/起始越界 `#VALUE!` |
+| REPLACEB | 支持（功能级新增） | 按字节区间替换；部分覆盖的全角字符整体替换；start<1/负 count/参数不足 `#VALUE!` |
 | ADDRESS | 支持（功能级新增） | `ADDRESS(row,col,[abs],[a1])`：abs 1–4、R1C1 风格；越界/非数值 `#VALUE!` |
 | CONVERT | 支持（功能级新增） | 长度/质量/时间/体积/温度；未知单位或跨族 `#VALUE!`；温度按仿射换算 |
 | COLUMNS / ROWS | 支持（功能级新增） | 显式同行区间；COLUMNS=列数、ROWS 恒为 1；跨行/非区间 `#VALUE!` |
