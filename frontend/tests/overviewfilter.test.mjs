@@ -47,3 +47,15 @@ test("low-distinct keeps columns with few distinct values and stacks with chips"
   assert.equal(activeFilters({ emptyOnly: true, numericOnly: true, lowDistinct: true }), 3);
   assert.equal(filterLabel({ emptyOnly: false, numericOnly: false, lowDistinct: true }), "低唯一");
 });
+
+test("high-distinct is the complement of low-distinct", () => {
+  const kept = applyOverviewFilter(rows, { emptyOnly: false, numericOnly: false, highDistinct: true });
+  assert.deepEqual(kept.map((row) => row.name), ["id", "amount", "note"]);
+  assert.equal(filterLabel({ emptyOnly: false, numericOnly: false, highDistinct: true }), "高唯一");
+  assert.equal(activeFilters({ emptyOnly: false, numericOnly: false, lowDistinct: true, highDistinct: false }), 1);
+  assert.equal(
+    applyOverviewFilter(rows, { emptyOnly: false, numericOnly: false, lowDistinct: true, highDistinct: true }).length,
+    0,
+    "both together match nothing",
+  );
+});

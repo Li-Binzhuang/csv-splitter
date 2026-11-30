@@ -116,9 +116,27 @@ export function StatsPanel({ path, onAction }: Props) {
         </button>
         <button
           className={filter.lowDistinct ? "chip active" : "chip"}
-          onClick={() => setFilter((current) => ({ ...current, lowDistinct: !current.lowDistinct }))}
+          onClick={() =>
+            setFilter((current) => ({
+              ...current,
+              lowDistinct: !current.lowDistinct,
+              highDistinct: false,
+            }))
+          }
         >
           低唯一
+        </button>
+        <button
+          className={filter.highDistinct ? "chip active" : "chip"}
+          onClick={() =>
+            setFilter((current) => ({
+              ...current,
+              highDistinct: !current.highDistinct,
+              lowDistinct: false,
+            }))
+          }
+        >
+          高唯一
         </button>
         <button
           className={filter.numericOnly ? "chip active" : "chip"}
