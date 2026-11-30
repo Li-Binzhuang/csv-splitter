@@ -1,0 +1,72 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ea1ce07cab1df894241fd70774be9a1eddebabb51644183dfbc4691abc8e2f15",
+  "batch_id": "5a1a24afa2252dddc3cd94fa37de9bcf3476f7a8f16713de39ccddcfdc16f897",
+  "composite_identity": "23fda98b81d850e63e9f548f351a0f335e5bf9e34d89e406c8e4ded1129fba02",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f1233e4bb8a59e8f8d7cd73c6c3b6e478ea39b3749fa227099aec79cdfd0d14b",
+  "targets": [
+    {
+      "candidate_id": "b63d0f747f360673fba0e463e0c71302089819062e2eb2d83b5c6d5b704d0fb8",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "d05ceb99c2d08c37485033fd80d1292defd75e9c79bf5cc8016d7ae922845243",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M39 + F9 + M-UX1（表格优先重构）里程碑、铁律与 DoD | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/startup.ts,code:frontend/src/lib/grid.ts | A:M-UX1.1–1.6 已验收；5M 行 stops 10–15ms；表格 flex:1 | S:前端不 import Rust；不回归“面板集合”；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "bb2910bb62daa4a550ceebdac0da220196d15779ac925726bf542e8986aea24b",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "5b7462a5da783a04586cfe8d1086ff986f069b29ec765f918f63d296c3851c58",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 32 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 32 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "d5ff2fee8042d753f447fb9663d6e0a6e7cd2ff19a36fcb0b9679e27a8fd7e20",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "e4cf0de184f08cc43f5843cef51a4b82d1c59bbd9491d69baffde72d3acf1753",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：编辑/筛选/事务/键盘/列宽/排序/四导出/预览/密度/类型/冻结 pin/公式栏钩子 | R:code:frontend/src/lib/virtual.ts,code:frontend/src/lib/density.ts,code:frontend/src/lib/grid.ts,code:frontend/src/lib/frozen.ts,code:frontend/src/lib/kinds.ts,code:frontend/src/lib/exportview.ts,code:frontend/src/lib/errors.ts | A:onActive 报选中与文本；commitCell↔previewEdit；rowHeight 驱动滚动 | S:preview 不写；行号 1-based；`;` 值被拒"
+    },
+    {
+      "candidate_id": "c4b0b4aee64a7ac46a2dd994fb951ce0fccfdf0b08d8d4006f91721acab0d43d",
+      "object_ref": "code:frontend/src/components/FilterDialog.tsx",
+      "path": "frontend/src/components/FilterDialog.tsx",
+      "change": "create",
+      "source_sha256": "c6c527223c70663056c8e9819f45414ba2442dd256849b8112cc0f0737669eeb"
+    },
+    {
+      "candidate_id": "d0fe174981c9d9b211df2f734b619f5d389ca80ac81d4d4aeba5a801a3911e4c",
+      "object_ref": "code:frontend/src/components/SortDialog.tsx",
+      "path": "frontend/src/components/SortDialog.tsx",
+      "change": "create",
+      "source_sha256": "0a7598f76a80d626202119d81bb4546ec6bb9498e17cc858ed7a239fd46baf01"
+    },
+    {
+      "candidate_id": "b07ccebf01f6f9620862c8269d7c13c774d8d89cc91c9ca1dec3c4ab0ba2367f",
+      "object_ref": "code:frontend/src/lib/visual.ts",
+      "path": "frontend/src/lib/visual.ts",
+      "change": "create",
+      "source_sha256": "11c95822ceb280adb4c37cab530123eebdcfe966264a2f334892a5ed7a20d647"
+    },
+    {
+      "candidate_id": "67253b92344ea925845b0f2d42e9765dbc8f9b492923976a5b7af01d2e8e1b5f",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "d7a77c0c2129ec6dbe1f94616ea905c4c4dd3f38c9f6a7bd554a44e8f74f9497",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：grid-first 全高布局、formula-bar、sheet-tabs、side-drawer、compare 叠层 | R:- | A:.app.grid-first flex 列；.grid-wrap flex:1；.tab.active；.chip.pin | S:样式不得改变后端语义；面板不并排争宽"
+    },
+    {
+      "candidate_id": "4f23987fa9aa9860a0f7cb49df89ee40b7d4bedf5f80a16cbe235c38b32417e5",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "1d6b46782444ab85e9454c2b4a3fa0bc0a41bf221e95470581f64648f5202a72",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M-UX1 已验收；路线图含 M-UX2/M-UX3/M40/M41/F7；goal rev24 maxRounds8192 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
