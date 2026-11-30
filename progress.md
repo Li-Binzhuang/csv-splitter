@@ -1914,11 +1914,13 @@
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
+- [ ] 区 AK 行高/列宽模板（结构：视图模板）：保存尺寸组合并按表套用；验收：套用后宽度/行高一致。
 - [ ] 区 AH 筛选收藏夹（结构：筛选组织）：保存常用筛选组合并一键套用；验收：套用后 matched 与保存时一致。
 - [x] 区 AE 异常值标记（结构：质量分析）：数据菜单「异常值标记…」选数值列，/query 计算 q1/q3 与 IQR 边界，再 COUNT 阈值外行数；「标记到网格」后用红色左边缘标出当前窗口内越界单元格，工具栏可清除。
   验收：outliers 1 条纯测试；live o.csv 10 行（0..8 + 1000）：q1=2.25/q3=6.75，边界 -4.5..13.5，后端 COUNT=1（=阈值外行数）；build gzip 118.93。
 - [ ] 区 AJ 复制为 Markdown 表格（结构：文档复制）：当前窗口复制为 MD 表；验收：行数=可见行。
-- [ ] 区 AG 数据字典 CSV 导出（结构：文档导出）：列/类型/空值/示例导出；验收：行数=列数。
+- [x] 区 AG 数据字典 CSV 导出（结构：文档导出）：数据字典面板「导出 CSV（N 列）」，列名/类型/空值/去重/采样/常见值，客户端生成 `<sheet>-dictionary.csv`；导出全部列（不受搜索过滤影响）。
+  验收：dictcsv 1 条纯测试；big.csv 7 列 → 文件 8 行（表头+7）；build gzip 119.67。
 - [x] 区 AD 数据质量评分面板（结构：质量）：数据菜单「数据质量…」用 /analyze 展示每列空值/非空/去重/混类型与总分，按需运行 /validate（全部列 unique+not-empty）得到重复值/空值违例，分数由后端数字做展示性加权。
   验收：quality 1 条纯测试；live q.csv 10 行：空值 2（=validate not-empty 2）、重复值 8（=各列 unique 违例合计）、混类型 1，评分 42；build gzip 118.16。
 - [x] 区 AA 数值列直方图（结构：分析面板）：数据菜单「数值分布…」对 /analyze 识别出的数值列按桶数生成 SQL GROUP BY（后端 /query 执行），前端只画条形与桶标签。
@@ -2919,6 +2921,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1287（区 AG 字典导出，feat, accepted）：
+  dictcsv + 导出按钮；big.csv 7 列=7 行；1 条纯测试。
 
 Round 1286（区 AF 列分组，feat, accepted）：
   ColumnGroupsDialog；折叠/展开 hidden；1 条纯测试。

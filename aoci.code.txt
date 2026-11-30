@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF 已验收；待做 AG/AH/AI/AJ；goal rev26 | S:每轮更新；路线图 4 项 4 结构
+progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG 已验收；待做 AH/AI/AJ/AK；goal rev26 | S:每轮更新；路线图 4 项 4 结构
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -102,7 +102,7 @@ ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、�
 CAPABILITIES.md[SD7L]: F:能力清单：CLI/HTTP/MCP 与边界 | R:code:docs/API.md,code:docs/XLSX.md,code:docs/AGENT_API.md,code:docs/FORMULA_CACHE.md | A:pipeline history/attempt；staleReason；filter；gate；MCP 23 工具；validate --against xlsx 数据验证 | S:history 默认 4MiB 轮转；无 GUI；缓存上限；SSE 轮询
 CI.md[SO6S]: F:CI 结构说明：单 job 流水线、滚动缓存、重试策略与失败注解机制 | R:code:.github/workflows/ci.yml | A:解释为何合并单 job、缓存 key 滚动；新增“偶发失败与一次重试”节：具体案例 reads_stay_consistent_while_edits_land、本地 30 次与两线程全绿、断言未改、两次都红就修测试；本地 gate 的 tests 阶段也重试一次（tests-retry） | S:重试不得用来掩盖真 bug；annotation 保留两次日志；两次都红才是真失败
 DEPLOY.md[SO7M]: F:部署材料：安装、配置、systemd、升级回滚与自检 | R:code:scripts/install_selfcheck.sh,code:scripts/install_offline.sh | A:安装保留 release-manifest；自检比比 sha；升级/演练；无鉴权 | S:必须写明无鉴权/多用户；自检默认审计目录；演练不联网
-FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AF 列分组、区AE 异常值、区AD 质量） | R:code:frontend/src/lib/colgroups.ts,code:frontend/src/components/ColumnGroupsDialog.tsx,code:frontend/src/lib/outliers.ts,code:progress.md | A:区AF 已验收：hidden 折叠/展开 | S:零表达式；DoD 实测数字
+FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AG 字典导出、区AF 列分组、区AE 异常值） | R:code:frontend/src/lib/dictcsv.ts,code:frontend/src/components/DataDictionaryDialog.tsx,code:frontend/src/lib/colgroups.ts,code:progress.md | A:区AG 已验收：7 列=7 行 | S:零表达式；DoD 实测数字
 GETTING_STARTED.md[SU6M]: F:十分钟上手：用故意不干净的示例走完整链路 | R:code:crates/core/src/demo.rs | A:逐步骤贴真实输出；preview --number-format 只改显示；命令以 csvx 开头，示例目录 csvx-demo/ | S:-
 HANDOVER.md[SU5M]: F:交接说明：现状、已知债、下一步，以及本仓两层认知层的用法 | R:code:docs/ROADMAP.md,code:aoci.code.txt | A:开头演示；csvx 4.2.0；阶段 1–5；A Pipeline 含 --dry-run（JSON）、--step-timeout、--retries、--clean、DAG/group staging 提交；B MCP 读写+job+pipeline_run/job_cancel/job_list 与官方 SDK；C 100/81 GB 演练达标；压缩输入顺序读；64 GB 自适应；demo/OUTREACH/试点报告/打包；下一步真实客户 | S:.aoci 运行时产物与 .codegraph 不入库，aoci 三卷、baseline、config、gitattributes 与 AGENTS 必须入库；数字取多轮范围
 INTEGRATION.md[SN6S]: F:前端接入走查：从起服务到翻行、改值、多文件的一页纸 | R:code:docs/API.md | A:按 0–7 步给出真实可跑的调用（起服务、打开文件、画一屏、读写单元格含 expect、行身份、写后、多文件）；每条都对应 crates/cli/tests/serve.rs 的测试 | S:-
@@ -302,9 +302,9 @@ args.rs[XQ7T]: F:MCP 参数助手：布尔类型与整数边界 | R:code:crates/
 concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 | R:code:crates/mcp/src/executor/commands.rs,code:crates/mcp/src/executor/commands/args.rs | A:build；canonicalize；布尔严格；--by-name/--ignore-header | S:paths/dir 互斥；至少两文件；输出限 root
 
 ===/<repository>/frontend/===
-README.md[SG7S]: F:grid-first 工作台：列分组、异常值、质量与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/ColumnGroupsDialog.tsx | A:折叠只隐藏组内列 | S:视图状态；不改数据
+README.md[SG7S]: F:grid-first 工作台：字典导出、列分组、异常值与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/dictcsv.ts | A:字典 CSV 全部列导出 | S:客户端生成；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[AV7T]: F:前端 npm 工程清单，含 143 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 colgroups 测试 | S:不把 React/构建工具加进 cargo workspace
+package.json[AV7T]: F:前端 npm 工程清单，含 144 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 dictcsv 测试 | S:不把 React/构建工具加进 cargo workspace
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
@@ -330,8 +330,8 @@ CommentsDialog.tsx[AU7T]: F:批注列表：搜索/跳转/删除与导出 CSV | R
 ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：规则、命名模板保存与套到当前列 | R:code:frontend/src/lib/conditional.ts,code:frontend/src/lib/ruletemplate.ts | A:模板重映射所有规则到目标列；可删除 | S:不改数据；仅本地规则
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
 ConvertDialog.tsx[AU7T]: F:转换对话框：格式/行数/当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不带筛选即整表
-DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值表格与搜索 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/api.ts | A:仅读已有 schema+stats | S:不发新请求；不改数据
-DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/质量/异常值/列分组/行内趋势 | R:code:frontend/src/components/ColumnGroupsDialog.tsx,code:frontend/src/lib/colgroups.ts,code:frontend/src/components/OutlierDialog.tsx,code:frontend/src/lib/chartlink.ts | A:colgroups 命令；折叠并入 hidden | S:仅视图；数据不动
+DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值表格、搜索与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts | A:导出全部列；保留搜索过滤显示 | S:不发新请求；不改数据
+DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/质量/异常值/列分组/字典/行内趋势 | R:code:frontend/src/components/DataDictionaryDialog.tsx,code:frontend/src/components/ColumnGroupsDialog.tsx,code:frontend/src/components/OutlierDialog.tsx,code:frontend/src/lib/chartlink.ts | A:dictionary 传 path；导出按钮由对话框持有 | S:仅视图；数据不动
 DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts | A:onApply 交 >=/<= 子句 | S:不做前端日期比较
 ExportBundleDialog.tsx[AU7T]: F:视图 ZIP：/export CSV + /report 摘要 + manifest + README 打包 | R:code:frontend/src/lib/zipexport.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:fetch 两个后端结果后 buildZip 下载 | S:不重算数据；原文件不变
 ExportColumnsDialog.tsx[AU7T]: F:导出列对话框：勾选列、行数上限与 CSV/xlsx 链接 | R:code:frontend/src/lib/exportcolumns.ts,code:frontend/src/lib/exportlimit.ts,code:frontend/src/lib/filteredexport.ts | A:1k/10k/100k 下拉；matched 超限警告 | S:至少一列；导出仍由后端
@@ -404,6 +404,7 @@ convert.ts[AU7T]: F:转换表单元数据：格式扩展名、文件名与行数
 databar.ts[AU7T]: F:数据条：采样列 min–max 与 0–100% 条长 | R:- | A:scaleFor/scalesFrom；barPercent 夹取；非数字无条 | S:仅显示；采样非全表最大值
 daterange.ts[AU7T]: F:日期范围：ISO 校验、起止子句、日期列发现与提示 | R:- | A:dateRangeClauses/dateColumns/isIsoDate/rangeHint | S:只生成子句；比较归后端
 density.ts[AU7T]: F:行密度：24/18 两档、持久化与滚动偏移 | R:- | A:DENSITIES；normalizeDensity/rowHeightFor；load/saveDensity（csvx.density.v1） | S:只影响行高；不改数据或后端调用
+dictcsv.ts[AU7T]: F:数据字典 CSV：表头/逐列行/转义与文件命名 | R:code:frontend/src/lib/dictionary.ts | A:buildDictionaryCsv/dictCsvName | S:客户端导出；不代表数据文件
 dictionary.ts[AU7T]: F:数据字典数据：schema+stats 合并、过滤与摘要 | R:code:frontend/src/lib/api.ts | A:dictionaryEntries/filterDictionary/dictionarySummary | S:不改数据；只组合后端统计
 duplicates.ts[AU7T]: F:重复值筛选：count>1 取前 8、OR 子句与文案 | R:- | A:duplicateValues/duplicateClauses/duplicateHint | S:只选后端分组；跳过含分隔符的值
 emptycopy.ts[AU7T]: F:空值复制：占比、非空列与空值列清单 | R:code:frontend/src/lib/columnview.ts | A:emptyShare/emptyCopy；nonEmpty/emptyColumns 与文本 | S:仅按采样 empty 判定；不冒充全量

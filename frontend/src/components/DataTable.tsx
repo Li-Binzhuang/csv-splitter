@@ -2730,6 +2730,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
       {dictionaryOpen ? (
         <DataDictionaryDialog
+          path={path}
           schema={schema?.columns ?? []}
           sampled={sampledColumns}
           onClose={() => setDictionaryOpen(false)}

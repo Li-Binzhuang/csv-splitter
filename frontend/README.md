@@ -150,6 +150,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 视图 → 批注列表 lists every cell note, filters by text/address and jumps to the cell.
 - Print preview sets header/footer, paper, orientation and rows per page; the header repeats on paper.
 - Conditional-format dialog saves named rule templates and reapplies them to another column.
+- 数据字典 exports all columns as CSV (name/type/empty/distinct/sampled/top values).
 - 数据 → 列分组 creates named column groups; collapse hides only its columns, expand restores them.
 - 数据 → 异常值标记 uses backend quartiles to tint cells outside 1.5×IQR.
 - 数据 → 数据质量 scores columns from /analyze facts plus optional /validate duplicate checks.

@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { dictionaryEntries, dictionarySummary, filterDictionary } from "../lib/dictionary";
 import type { SampledColumn, SchemaColumn } from "../lib/api";
+import { buildDictionaryCsv, dictCsvName } from "../lib/dictcsv";
 
 interface Props {
+  path: string;
   schema: readonly SchemaColumn[];
   sampled: readonly SampledColumn[];
   onClose: () => void;
@@ -10,7 +12,7 @@ interface Props {
 
 // One screen per sheet: column, type, sampled counts and frequent values. Uses
 // only /schema and /stats data already in memory; no new request.
-export function DataDictionaryDialog({ schema, sampled, onClose }: Props) {
+export function DataDictionaryDialog({ path, schema, sampled, onClose }: Props) {
   const [query, setQuery] = useState("");
   const entries = filterDictionary(dictionaryEntries(schema, sampled), query);
 
@@ -50,6 +52,20 @@ export function DataDictionaryDialog({ schema, sampled, onClose }: Props) {
           </table>
         </div>
         <div className="clean-actions">
+          <button
+            onClick={() => {
+              const all = dictionaryEntries(schema, sampled);
+              const blob = new Blob([buildDictionaryCsv(all)], { type: "text/csv;charset=utf-8" });
+              const href = URL.createObjectURL(blob);
+              const anchor = document.createElement("a");
+              anchor.href = href;
+              anchor.download = dictCsvName(path);
+              anchor.click();
+              setTimeout(() => URL.revokeObjectURL(href), 1000);
+            }}
+          >
+            导出 CSV（{dictionaryEntries(schema, sampled).length} 列）
+          </button>
           <button onClick={onClose}>关闭</button>
         </div>
       </section>

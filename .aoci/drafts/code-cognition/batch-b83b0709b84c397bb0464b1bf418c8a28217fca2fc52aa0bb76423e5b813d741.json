@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b193097d8f9dc872244dcbfb2e02044aeb2910aa3185ff81fb851d670edc39d9",
+  "batch_id": "b83b0709b84c397bb0464b1bf418c8a28217fca2fc52aa0bb76423e5b813d741",
+  "composite_identity": "4c1663c06d832bd090a4cf33b9a7ee4b1eed65bca404e1b9a060a680943a9fe9",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "2f8a721542a2087588c657bd9ef5728394758d2ca6738ca1346b6cad08376ddf",
+  "targets": [
+    {
+      "candidate_id": "ce132166d02b426b6c004930fa9ae5599a86f388a5f72424dd906534bd85ac15",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "b3b36405d51a1c2ba11d8b51668e38b38c75ff2d99eeddd7713d2d3f078b8364",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AF 列分组、区AE 异常值、区AD 质量） | R:code:frontend/src/lib/colgroups.ts,code:frontend/src/components/ColumnGroupsDialog.tsx,code:frontend/src/lib/outliers.ts,code:progress.md | A:区AF 已验收：hidden 折叠/展开 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "e27a19be2c0b115b4bb8387d2d51a24f2caf2053b65cc1ad4c37f7098aa5146c",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "341a8446de5f0f195e0924b95211de53e5b33b67e8d3d0c5d025e97daa5af2f7",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：列分组、异常值、质量与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/ColumnGroupsDialog.tsx | A:折叠只隐藏组内列 | S:视图状态；不改数据"
+    },
+    {
+      "candidate_id": "7ac85a76f348944ac4fbe3c6e1171a8bb4190240977aef91b9a1697137c52f8d",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "299a435cab2e2dbb31963924f722291a29e66e10bcfac281509ce1172615295e",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 143 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 colgroups 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "ff8e2d77c2fc0c7ef207da7fbb7891e091f9038ab775a3985fc1d48ad7ee7469",
+      "object_ref": "code:frontend/src/components/DataDictionaryDialog.tsx",
+      "path": "frontend/src/components/DataDictionaryDialog.tsx",
+      "change": "update",
+      "source_sha256": "0376bdf4c015d1c34d7d34e1f48967423b3b86a3cfda78f06373dd0880d87138",
+      "existing_entry": "DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值表格与搜索 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/api.ts | A:仅读已有 schema+stats | S:不发新请求；不改数据"
+    },
+    {
+      "candidate_id": "dc23260939cc76e69dd8294f98e4cf65c45b8a242a2eee83eea0762cdddfc076",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "d01575f6b374369e081428756f16933e61523e581aaa530c997ae2d2883f572d",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/质量/异常值/列分组/行内趋势 | R:code:frontend/src/components/ColumnGroupsDialog.tsx,code:frontend/src/lib/colgroups.ts,code:frontend/src/components/OutlierDialog.tsx,code:frontend/src/lib/chartlink.ts | A:colgroups 命令；折叠并入 hidden | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "074b7531471756113c0f8dbdef00b44dc0b2d50fba04d0d8a866412f4e16f197",
+      "object_ref": "code:frontend/src/lib/dictcsv.ts",
+      "path": "frontend/src/lib/dictcsv.ts",
+      "change": "create",
+      "source_sha256": "24efed26dc84cb13c1d3e6028269c87b90d4825e91b162339ffea76b1287bf40"
+    },
+    {
+      "candidate_id": "b8fa0349f8aa747d2f3f82501cec7c7fa48109a604ea083dbda1b079f6e3c922",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7ded5973848bbfa1b1134c0687b89e2cb9adcb26454a5a00103db843525bf870",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF 已验收；待做 AG/AH/AI/AJ；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
