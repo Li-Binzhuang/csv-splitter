@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "706ee0dece2b298d6b310ac7b8eec83c17a121191e368e29066b4920d58c263e",
+  "batch_id": "48598ec5424cfced1dd3fd0fb7f3c0334280f5de933188deb6eecb344a004e16",
+  "composite_identity": "1f05f32db86b2f8a7e3b29396ac541cabc65f2fb26eeffc0024d12ced25765f1",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f1f9a3cfb9faba6770e03eab1d32cf5326cd189ac2d8be9663328ee5c9a74241",
+  "targets": [
+    {
+      "candidate_id": "53a3179c5dc8841644cd92edc76325c865cc0b5639049b37b8b6837004b5e114",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "dcb5d09360e6874d1f1024a2f70cdf91a29fb6129259866630a7777c64d78a98",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区N 批注、区M 打印、区L 格式模板） | R:code:frontend/src/components/CommentsDialog.tsx,code:frontend/src/lib/commentlist.ts,code:frontend/src/lib/printview.ts,code:progress.md | A:区N 已验收：批注列表/跳转 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "e33d167a627e07064e902198e5e3d8e8626ae5dd9e0f207f50be468824f81f24",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "1fcfa2393aeb8c2d164a77b6e5f00490baa04207a49b006c1d869a605c6d5b92",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：批注列表、打印设置、模板与跨表引用 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/CommentsDialog.tsx | A:批注搜索/跳转/删除 | S:批注仅本地；不改数据"
+    },
+    {
+      "candidate_id": "44bc3293298aee081c6f62b17cf3420e80058f8e7879884c7e8da53f37d5e584",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "2fc83810a3474aed01878afd1cbaf079302f53ab65fc78767381c2fb6ce67b75",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 118 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 commentlist 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "ef6c1ef8dbe164a2ab1b6f96673987249ed59476dc0ac6c1d42f9ff342285656",
+      "object_ref": "code:frontend/src/components/DataDictionaryDialog.tsx",
+      "path": "frontend/src/components/DataDictionaryDialog.tsx",
+      "change": "create",
+      "source_sha256": "9ea88ca9cacdb6c8064092a43bcb09e597b7f5b24c4ff74acf48f8e65bb8fe8f"
+    },
+    {
+      "candidate_id": "e448bf530b97780572b6b12f775ffe2e219a6fa859d717bce2bc1ee41baebe1e",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "9bc8b975d4f48827b655fa6a680775de794627e2679f7f59f25ff5bacdadaaaa",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/钻取/工作区/批注/打印 | R:code:frontend/src/components/CommentsDialog.tsx,code:frontend/src/components/PrintDialog.tsx,code:frontend/src/components/WorkspaceDialog.tsx,code:frontend/src/lib/chartdrill.ts | A:comments 命令；跳转设行列并滚动 | S:批注只存浏览器；数据不动"
+    },
+    {
+      "candidate_id": "b8d49ec44a28a0c52c14dea64d12802ccf8941e6a1e229b1e08d493c017eaed6",
+      "object_ref": "code:frontend/src/lib/dictionary.ts",
+      "path": "frontend/src/lib/dictionary.ts",
+      "change": "create",
+      "source_sha256": "5ac453c838715e1061eef1144e24b4473f46dd8447b9776941e584576a09477d"
+    },
+    {
+      "candidate_id": "c906becb063c03e8c7bafd949ff3e12a12e88034b4672a674a317d26e584e89d",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "91266f94be8f278f1f4715aac99085da0ebabce7034d320b3e590162c42cd2e3",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：视图含批注/工作区/冻结；数据含清洗/合并/引用 | R:- | A:view 增 comments/workspace | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "87f9e06fa98e14dbeba603ba9e1ef3f1947a70afc30f58e5670653110b26e68d",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "ce948811156c20a77f539506fc1a3ee377419feac7a7e674a507d463edf1d96f",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：批注列表、打印页眉页脚与模板 | R:- | A:.comments-dialog/.comment-item；打印固定 chrome | S:列表可滚动；打印不遮表头"
+    },
+    {
+      "candidate_id": "aa190b278473dd5f3b7aa2834833f1f40b7028fa6b5ec2860a2dddc98892f1a2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d1cd6eb4201bdcbd6547adeaff82a3c12624e92aeb199cab0e1ce3a8a6703437",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N 已验收；待做 O/P/Q/R；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

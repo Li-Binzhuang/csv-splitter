@@ -2098,3 +2098,24 @@ td {
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+
+/* Data dictionary: compact table of schema + sampled stats. */
+.dictionary-dialog {
+  width: min(760px, 94vw);
+}
+.dictionary-table {
+  overflow: auto;
+  max-height: 360px;
+}
+.dictionary-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.dictionary-table th,
+.dictionary-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 4px 6px;
+  text-align: left;
+  vertical-align: top;
+}

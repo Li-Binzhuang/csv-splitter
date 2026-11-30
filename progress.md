@@ -1913,7 +1913,8 @@
 - [x] 区 K 编辑下拉建议（结构：输入辅助）：双击单元格编辑时，用本列 /stats 的 top 值作为 datalist 候选（≤20，去空/超长）；选择后仍走原有 preview→apply journal。
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [ ] 区 R 图表导出 PNG（结构：图表输出）：图表卡片导出当前图；验收：导出文件非空且尺寸与图表容器一致。
-- [ ] 区 O 数据字典面板（结构：文档）：列含义/示例值/类型/空值率一屏，可从列菜单打开；验收：7 列字典与 /schema /stats 一致。
+- [x] 区 O 数据字典面板（结构：文档）：视图菜单「数据字典…」一屏列出列名/类型/空值/去重/采样/常见值，可搜索列名/类型/示例值；数据来自已加载的 /schema + /stats，不发新请求。
+  验收：dictionary 2 条纯测试；big.csv 实测 7 列（id number、city 8 去重、ts date 等），摘要「7 列 · 0 列有空值」；dist 含「数据字典」；build gzip 106.79。
 - [x] 区 L 条件格式模板（结构：格式化）：条件格式对话框内命名保存规则集（按 sheet）；「套到当前列」把模板规则重映射到当前列并保留其他列规则；可删除。
   验收：ruletemplate 2 条纯测试（往返/按表/重映射颜色与计数）；dist 含「套到当前列」；build gzip 105.12。
 - [x] 区 F 跨表引用列（结构：跨表计算）：数据菜单「跨表引用列…」；选本表键列、源表、源键列、带过来的列（多选），POST /lookup 生成 `<sheet>-lookup.csv` 后自动打开。
@@ -1924,6 +1925,7 @@
   验收：pivotdrop 1 条测试；拖 city+cust_no 到行、amount→值结果 rows=[city,cust_no]/values=[amount:sum]；/pivot orders 实测 5 行城市矩阵；build gzip 100.65。
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
+- [ ] 区 S 数据导入向导（结构：导入）：选 CSV/XLSX 追加或新建派生表；验收：导入行数与源文件一致且原表不变。
 - [ ] 区 P 图表联动高亮（结构：交互）：点图表分类只高亮匹配行而不改筛选；验收：高亮行数=图表值、筛选条件不变。
 - [x] 区 M 打印分页与页眉页脚（结构：输出）：打印预览对话框可设页眉/页脚、纸张 A4/Letter、横向/纵向、每页行数（10–200）；@page 规则与打印页眉页脚按配置输出；按 sheet 存 `csvx.print.v1`。
   验收：printview 新增 2 条纯测试（120 行/40 → 3 页；Letter portrait @page；页眉页脚 trim）；dist 含估算文案；build gzip 105.81。
@@ -2883,6 +2885,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1269（区 O 数据字典，feat, accepted）：
+  DataDictionaryDialog；big.csv 7 列与 /schema+/stats 一致；2 条纯测试。
 
 Round 1268（区 N 批注面板，feat, accepted）：
   CommentsDialog；批注展平/搜索/跳转/删除；1 条纯测试。

@@ -85,6 +85,7 @@ export const MENUS: MenuGroup[] = [
       { id: "pin", label: "冻结列", kind: "dialog" },
       { id: "workspace", label: "工作区快照…", kind: "dialog" },
       { id: "comments", label: "批注列表…", kind: "dialog" },
+      { id: "dictionary", label: "数据字典…", kind: "dialog" },
       { id: "format", label: "条件格式…", kind: "dialog" },
       { id: "number-format", label: "数字格式…", kind: "dialog" },
       { id: "databars", label: "数据条开关", kind: "action" },

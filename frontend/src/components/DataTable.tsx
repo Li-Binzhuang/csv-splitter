@@ -41,6 +41,7 @@ import { FROZEN_STORE_V1, freezePrefix, frozenFor, parseFrozenStore, setFrozenFo
 import { FreezeDialog } from "./FreezeDialog";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 import { CommentsDialog } from "./CommentsDialog";
+import { DataDictionaryDialog } from "./DataDictionaryDialog";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
@@ -361,6 +362,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [freezeOpen, setFreezeOpen] = useState(false);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
+  const [dictionaryOpen, setDictionaryOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1403,6 +1405,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       pin: () => setFreezeOpen(true),
       workspace: () => setWorkspaceOpen(true),
       comments: () => setCommentsOpen(true),
+      dictionary: () => setDictionaryOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2454,6 +2457,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
           }}
+        />
+      ) : null}
+      {dictionaryOpen ? (
+        <DataDictionaryDialog
+          schema={schema?.columns ?? []}
+          sampled={sampledColumns}
+          onClose={() => setDictionaryOpen(false)}
         />
       ) : null}
       {commentsOpen ? (

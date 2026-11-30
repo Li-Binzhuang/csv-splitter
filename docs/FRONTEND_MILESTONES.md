@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| 区 O | 数据字典面板（列/类型/空值/去重/采样/常见值，可搜索） | 已验收 | `dictionary` 2 条测试；big.csv 7 列与 /schema+/stats 一致；摘要 7 列 0 空值；js gzip 106.79 |
 | 区 N | 批注列表面板（列出/搜索/跳转/删除本 sheet 批注） | 已验收 | `commentlist` 测试；A1 展平行优先、大小写过滤；dist 含批注列表；js gzip 106.32 |
 | 区 M | 打印分页与页眉页脚（页眉/页脚/纸张/方向/每页行数，@page 输出） | 已验收 | `printview` 2 条新测试；120 行/40 行=3 页；Letter portrait 规则；js gzip 105.81 |
 | 区 L | 条件格式模板（命名规则集，一键重映射到当前列） | 已验收 | `ruletemplate` 2 条测试；2 条规则套到 qty 后颜色一致、amount 原规则保留；js gzip 105.12 |
