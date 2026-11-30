@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M39 + F9):
+What is wired today (M1–M39 + F9 + M-UX1):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -125,6 +125,12 @@ What is wired today (M1–M39 + F9):
   plus the first rows before any download (`src/lib/exportview.ts`).
 - header badges and a `types:` bar come from `/schema`'s `kind`; clicking a kind
   hides/shows every column of that kind (`src/lib/kinds.ts`).
+- **grid-first shell (M-UX1)**: the table owns the viewport; opening the app loads a
+  file immediately (`big.csv` first, else the remembered file, else any csv/tsv).
+  A formula bar shows the selected cell's A1 address and text and submits edits
+  through preview → apply; sheet tabs come from `/book`; profiles, insights, report,
+  validation, xlsx and the API catalog live in a side drawer (`src/App.tsx`,
+  `src/lib/grid.ts`, `src/lib/startup.ts`).
 - `compact rows` switches between 24px and 18px rows; the virtual window follows the
   new height and the choice is remembered (`src/lib/density.ts`).
 - each column chip has a 📌 pin: clicking pins the leading run up to that column (or

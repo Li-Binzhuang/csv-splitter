@@ -48,6 +48,127 @@ body {
   padding: 20px 24px 40px;
 }
 
+/* Grid-first workspace: the table owns the viewport, panels live in a drawer. */
+.app.grid-first {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 8px 12px 10px;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+.app.grid-first h1 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar select,
+.topbar input {
+  font-size: 12px;
+}
+
+.dir-input,
+.base-input {
+  width: 11ch;
+}
+
+.base-input {
+  width: 20ch;
+}
+
+.status {
+  font-size: 12px;
+}
+
+.drawer-buttons {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.formula-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.name-box {
+  width: 7ch;
+  text-align: center;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.fx {
+  font-style: italic;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.formula-input {
+  flex: 1;
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 8px;
+}
+
+.grid-area {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.side-drawer {
+  width: 380px;
+  max-width: 45vw;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+  padding-left: 10px;
+}
+
+.sheet-tabs {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+  min-height: 26px;
+  overflow-x: auto;
+}
+
+.tab {
+  font-size: 12px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--chip);
+  font-weight: 600;
+}
+
 h1 {
   margin: 0 0 4px;
   font-size: 22px;
@@ -140,6 +261,14 @@ button:disabled {
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
+}
+
+/* In the grid-first shell the grid takes all remaining height. */
+.grid-first .grid-wrap {
+  max-height: none;
+  flex: 1;
+  min-height: 0;
+  border-radius: 6px;
 }
 
 .grid {

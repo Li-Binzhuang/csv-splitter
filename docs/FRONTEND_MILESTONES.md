@@ -1,7 +1,21 @@
-# 前端里程碑（M1–M6）与 DoD
+# 前端里程碑（M1–M6 + M-UX1）与 DoD
 
 PM/架构师 2026-11-30 定稿。前端是 `frontend/` 独立 npm 工程（React 18 + TypeScript +
 Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
+
+## M-UX1 表格优先重构（PM 2026-11-30 20:02 · 最高优先级）
+
+用户验收反馈：前端「就一个统计功能」「离 Excel 差得太远」。结论：前端 = 表格优先的
+Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先把主视区做对。
+
+| # | 目标 | 状态 | 证据 |
+| --- | --- | --- | --- |
+| UX1.1 | 表格占满主视区，启动自动加载文件（big.csv / 最近 / 首个表格），消灭 Pick a file | 已验收 | `pickStartFile` 3 条测试（big.csv 优先/同目录最近优先/无 big 退化）；App 去掉空落地，grid-first 布局 |
+| UX1.2 | 顶部公式栏 + 单元格引用框，可编辑提交（preview→apply） | 已验收（骨架） | `grid.ts` A1 地址 3 条（AA 边界/第 1 数据行=第 2 行/拒绝表头）；DataTable `onActive`+`commitCell` 走 previewEdit |
+| UX1.3 | 底部 sheet 标签栏（/book → /sheet 切换） | 已验收 | 标签由 `/book` sheets 渲染，点击 `openFile(path)`；标题含 rows/columns |
+| UX1.4 | 列头排序/筛选、冻结窗格、选中与内联编辑共享 journal | 已验收（沿用 M2/M7/M39） | 既有测试不回归；chip 📌 前缀冻结 |
+| UX1.5 | Stats/Insights/Report/Validate/Xlsx 收进侧栏抽屉，不与表格争主视区 | 已验收 | 顶栏 buttons → `side-drawer`（380px），表格 `flex:1` |
+| UX1.6 | 5,000,000 行滚动/深偏移实测 | 已验收 | live serve big.csv：/sheet rows=5000000；stops 0/250k/1M/2.5M/4M/4.9998M 每次 10–15ms（冷启 32ms）；/rows 深偏移 curl 0.01s |
 
 ## 架构铁律（任何改动都适用）
 

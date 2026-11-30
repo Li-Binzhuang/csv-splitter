@@ -68,11 +68,22 @@ interface Selection {
 
 type LoadState = "idle" | "loading" | "ready" | "error";
 
-interface Props {
-  path: string;
+export interface CellEditRequest {
+  row: number;
+  col: number;
+  value: string;
+  nonce: number;
 }
 
-export function DataTable({ path }: Props) {
+interface Props {
+  path: string;
+  /** Reports the selected cell so a formula bar can show its address and text. */
+  onActive?: (active: { row: number; col: number; column: string; value: string }) => void;
+  /** A commit typed into the formula bar; applied through preview -> apply. */
+  commitCell?: CellEditRequest | null;
+}
+
+export function DataTable({ path, onActive, commitCell }: Props) {
   const cacheRef = useRef(new WindowCache(64));
   const pendingRef = useRef(new Set<number>());
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -261,6 +272,30 @@ export function DataTable({ path }: Props) {
     saveHidden(setHiddenFor(loadHidden(), path, next));
   };
 
+  useEffect(() => {
+    if (!commitCell) return;
+    const column = columns[commitCell.col];
+    if (!column) return;
+    const ops = setCellOps(commitCell.row, column, commitCell.value);
+    setSelection({ row: commitCell.row, col: commitCell.col });
+    setDraft(null);
+    setBusy(true);
+    setNotice("");
+    previewEdit(path, ops)
+      .then((result) => {
+        setPreview(result);
+        setPendingOps(ops);
+      })
+      .catch((problem: unknown) => {
+        setPreview(null);
+        setPendingOps(null);
+        setNotice(formatError(problem));
+      })
+      .finally(() => setBusy(false));
+    // The nonce changes on every submission, even for the same cell and value.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [commitCell?.nonce]);
+
   const toggleColumnVisibility = (name: string) => {
     const next = toggleVisible(columns, hidden, name);
     if (next === hidden) {
@@ -323,6 +358,21 @@ export function DataTable({ path }: Props) {
     setRenderMs(Math.round(performance.now() - began));
   }, []);
 
+  const cellText = (row: number, col: number): string => {
+    const block = cacheRef.current.get(Math.floor(row / BLOCK_SIZE));
+    const offset = row % BLOCK_SIZE;
+    return block?.[offset]?.[col] ?? "";
+  };
+
+  const reportActive = (row: number, col: number, value?: string) => {
+    onActive?.({
+      row,
+      col,
+      column: columns[col] ?? "",
+      value: value ?? cellText(row, col),
+    });
+  };
+
   const selectCell = (row: number, col: number, extend: boolean) => {
     if (extend && selection) {
       setFocus({ row, col });
@@ -333,10 +383,12 @@ export function DataTable({ path }: Props) {
     }
     setSelection({ row, col });
     setFocus(null);
+    reportActive(row, col);
   };
 
   const beginEdit = (row: number, col: number, current: string) => {
     setSelection({ row, col });
+    reportActive(row, col, current);
     setFocus(null);
     setDraft(current);
     setOriginal(current);
@@ -358,6 +410,7 @@ export function DataTable({ path }: Props) {
     setDraft(null);
     setPreview(null);
     setPendingOps(null);
+    reportActive(target.row, target.col);
     // Keep the target row inside the rendered window.
     const node = scrollRef.current;
     if (node) {

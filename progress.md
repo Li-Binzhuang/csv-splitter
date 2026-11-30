@@ -1617,6 +1617,8 @@
   capabilities reads 含 /rows）。
 - [x] F6 前端行键导航（新能力）：`/rows?keys=` 定位行；删除后提示 b:2「由 row 2 移到 row 1」，
   缺失时提示 gone；smoke 14/14 pass（keys 往返、b:999999 missing、delete 漂移、undo 复原）。
+- [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
+- [ ] M-UX3 侧栏抽屉内的 sheet 缩略预览（/book + /xlsx 只读）
 - [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
   验收：smoke 断言 /analyze 形状，页面不重复计算。
 - [x] M32 快捷键帮助层（新能力）：`src/lib/shortcuts.ts` 封闭清单（点击/Shift 选区/方向键/Tab/Home/End/
@@ -2465,6 +2467,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1160（M-UX1 表格优先重构，feat, accepted）：
+  App.tsx 重写为 grid-first：顶栏/公式栏/全高表格/底部 sheet 标签/侧栏抽屉；
+  新增 src/lib/grid.ts（A1 地址）与 src/lib/startup.ts（启动自动选文件）；
+  DataTable 增 onActive/commitCell（公式栏提交走 previewEdit）；
+  5,000,000 行 live big.csv 实测：stops 0/250k/1M/2.5M/4M/4.9998M = 10–15ms（冷 32ms）。
 
 Round 1159（M39 冻结列快捷开关，feat, accepted）：
   frozen.ts 增 togglePin/pinLabel；DataTable chip 📌；styles .chip.pin。

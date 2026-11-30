@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { DataTable } from "./components/DataTable";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { ReportPanel } from "./components/ReportPanel";
@@ -9,8 +9,10 @@ import { BookPanel } from "./components/BookPanel";
 import { CatalogPanel } from "./components/CatalogPanel";
 import { HelpOverlay } from "./components/HelpOverlay";
 import { isCloseKey, isHelpKey } from "./lib/shortcuts";
-import { apiBase, health, listFiles, setApiBase } from "./lib/api";
+import { apiBase, book, health, listFiles, setApiBase, type BookResponse } from "./lib/api";
+import { cellAddress, parseAddress } from "./lib/grid";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
+import { pickStartFile } from "./lib/startup";
 import {
   applyTheme,
   loadTheme,
@@ -18,6 +20,8 @@ import {
   saveTheme,
   type ThemePreference,
 } from "./lib/theme";
+
+type Drawer = "stats" | "insights" | "report" | "validate" | "xlsx" | "catalog" | null;
 
 export function App() {
   const [base, setBase] = useState(apiBase());
@@ -27,15 +31,19 @@ export function App() {
   const [dir, setDir] = useState(".");
   const [recent, setRecent] = useState<RecentEntry[]>([]);
   const [theme, setTheme] = useState<ThemePreference>("system");
-  const [compare, setCompare] = useState("");
   const [helpOpen, setHelpOpen] = useState(false);
+  const [drawer, setDrawer] = useState<Drawer>(null);
+  const [sheets, setSheets] = useState<BookResponse["sheets"]>([]);
+  const [active, setActive] = useState<{ row: number; col: number; value: string } | null>(null);
+  const [formula, setFormula] = useState("");
+  const [commitCell, setCommitCell] = useState<CellEditRequest | null>(null);
+  const nonce = useRef(0);
 
   useEffect(() => {
     const preference = loadTheme();
     setTheme(preference);
     const query = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
-    const apply = () =>
-      applyTheme(resolveTheme(preference, query?.matches ?? false));
+    const apply = () => applyTheme(resolveTheme(preference, query?.matches ?? false));
     apply();
     query?.addEventListener?.("change", apply);
     return () => query?.removeEventListener?.("change", apply);
@@ -43,7 +51,6 @@ export function App() {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      // Ignore "?" while typing into an input or the inline cell editor.
       const target = event.target as HTMLElement | null;
       const typing =
         target instanceof HTMLInputElement ||
@@ -53,9 +60,7 @@ export function App() {
         event.preventDefault();
         setHelpOpen(true);
       }
-      if (isCloseKey(event.key) && helpOpen) {
-        setHelpOpen(false);
-      }
+      if (isCloseKey(event.key) && helpOpen) setHelpOpen(false);
     };
     globalThis.addEventListener?.("keydown", onKey);
     return () => globalThis.removeEventListener?.("keydown", onKey);
@@ -75,6 +80,7 @@ export function App() {
   const openFile = (path: string, fromDir: string) => {
     setDir(fromDir);
     setFile(path);
+    setActive(null);
     const next = pushRecent(recent, { path, dir: fromDir });
     setRecent(next);
     saveRecent(next);
@@ -98,118 +104,178 @@ export function App() {
     listFiles(dir)
       .then((result) => setFiles(result.files.map((entry) => entry.path)))
       .catch(() => setFiles([]));
+    book(dir)
+      .then((result) => setSheets(result.sheets))
+      .catch(() => setSheets([]));
   }, [dir]);
 
+  // Grid-first: land on a table instead of an empty picker. Prefer the last file,
+  // then a big sheet the serve already mounts, then whatever the folder has.
+  useEffect(() => {
+    if (file || files.length === 0) return;
+    const pick = pickStartFile(files, recent, dir);
+    if (pick) openFile(pick, dir);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [files, file, dir, recent]);
+
+  const address = useMemo(
+    () => (active ? cellAddress(active.row, active.col) : ""),
+    [active],
+  );
+
+  const reportActive = (next: { row: number; col: number; column: string; value: string }) => {
+    setActive({ row: next.row, col: next.col, value: next.value });
+    setFormula(next.value);
+  };
+
+  const submitFormula = () => {
+    if (!active) return;
+    const target = parseAddress(address);
+    if (!target) return;
+    nonce.current += 1;
+    setCommitCell({ row: target.row, col: target.col, value: formula, nonce: nonce.current });
+  };
+
+  const panels: { id: Exclude<Drawer, null>; label: string }[] = [
+    { id: "stats", label: "profiles" },
+    { id: "insights", label: "insights" },
+    { id: "report", label: "report" },
+    { id: "validate", label: "validate" },
+    { id: "xlsx", label: "xlsx" },
+    { id: "catalog", label: "api" },
+  ];
+
   return (
-    <main className="app">
-      <h1>csvx workbench</h1>
-      <p className="subtitle">
-        Separate frontend. Every row, edit and undo below is the Rust backend's answer —
-        this page computes nothing.
-      </p>
-
-      <section className="connection">
-        <label>
-          serve base
-          <input
-            value={base}
-            onChange={(event) => setBase(event.target.value)}
-            onBlur={() => {
-              setApiBase(base);
-              setStatus("reconnecting…");
-              health()
-                .then(() => setStatus("serve ok"))
-                .catch((problem: unknown) => setStatus(String(problem)));
-            }}
-            size={34}
-          />
-        </label>
+    <main className="app grid-first">
+      <header className="topbar">
+        <h1>csvx</h1>
+        <select value={file} onChange={(event) => openFile(event.target.value, dir)}>
+          {files.map((entry) => (
+            <option key={entry} value={entry}>
+              {entry}
+            </option>
+          ))}
+          {file && !files.includes(file) ? <option value={file}>{file}</option> : null}
+        </select>
+        <input
+          className="dir-input"
+          value={dir}
+          onChange={(event) => setDir(event.target.value)}
+          size={12}
+          title="served folder"
+        />
         <span className={status === "serve ok" ? "status ok" : "status"}>{status}</span>
-        <label>
-          theme
-          <select
-            value={theme}
-            onChange={(event) => pickTheme(event.target.value as ThemePreference)}
-          >
-            <option value="system">system</option>
-            <option value="light">light</option>
-            <option value="dark">dark</option>
-          </select>
-        </label>
-      </section>
+        <input
+          className="base-input"
+          value={base}
+          onChange={(event) => setBase(event.target.value)}
+          onBlur={() => {
+            setApiBase(base);
+            setStatus("reconnecting…");
+            health()
+              .then(() => setStatus("serve ok"))
+              .catch((problem: unknown) => setStatus(String(problem)));
+          }}
+          size={22}
+          title="serve base"
+        />
+        <select
+          value={theme}
+          onChange={(event) => pickTheme(event.target.value as ThemePreference)}
+          title="theme"
+        >
+          <option value="system">system</option>
+          <option value="light">light</option>
+          <option value="dark">dark</option>
+        </select>
+        <nav className="drawer-buttons">
+          {panels.map((panel) => (
+            <button
+              key={panel.id}
+              className={drawer === panel.id ? "chip active" : "chip"}
+              onClick={() => setDrawer(drawer === panel.id ? null : panel.id)}
+            >
+              {panel.label}
+            </button>
+          ))}
+        </nav>
+      </header>
 
-      <section className="picker">
-        <label>
-          folder
-          <input value={dir} onChange={(event) => setDir(event.target.value)} size={20} />
-        </label>
-        <label>
-          file
-          <select
-            value={file}
-            onChange={(event) => openFile(event.target.value, dir)}
-          >
-            <option value="">— pick a file —</option>
-            {files.map((entry) => (
-              <option key={entry} value={entry}>
-                {entry}
-              </option>
-            ))}
-          </select>
-        </label>
-        {files.length === 0 ? <span className="hint">no csv/tsv in this folder</span> : null}
-        <label>
-          compare
-          <select value={compare} onChange={(event) => setCompare(event.target.value)}>
-            <option value="">— none —</option>
-            {files.map((candidate) => (
-              <option key={candidate} value={candidate}>
-                {candidate}
-              </option>
-            ))}
-          </select>
-        </label>
-        {recent.length > 0 ? (
-          <div className="recent">
-            <span className="recent-label">recent:</span>
-            {recent.map((entry) => (
-              <button
-                key={entry.path}
-                className="chip"
-                title={`${entry.dir}/${entry.path}`}
-                onClick={() => openFile(entry.path, entry.dir)}
-              >
-                {entry.path}
+      <div className="formula-bar">
+        <input
+          className="name-box"
+          value={address}
+          readOnly
+          title="selected cell"
+        />
+        <span className="fx">fx</span>
+        <input
+          className="formula-input"
+          value={formula}
+          onChange={(event) => setFormula(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              event.preventDefault();
+              submitFormula();
+            }
+          }}
+          placeholder={active ? "edit the cell and press Enter (preview → apply)" : "select a cell"}
+          disabled={!active}
+        />
+        <button onClick={submitFormula} disabled={!active}>
+          preview edit
+        </button>
+      </div>
+
+      <div className={drawer ? "workspace with-drawer" : "workspace"}>
+        <section className="grid-area">
+          {file ? (
+            /\.xlsx$/i.test(file) ? (
+              <XlsxPanel path={file} />
+            ) : (
+              <DataTable path={file} onActive={reportActive} commitCell={commitCell} />
+            )
+          ) : (
+            <p className="hint">loading the served folder…</p>
+          )}
+        </section>
+        {drawer ? (
+          <aside className="side-drawer">
+            <header className="section-head">
+              <h2>{panels.find((panel) => panel.id === drawer)?.label}</h2>
+              <button className="link-button" onClick={() => setDrawer(null)}>
+                close
               </button>
-            ))}
-          </div>
-        ) : null}
-      </section>
-
-      <BookPanel onOpen={(name) => openFile(name, dir)} />
-      <CatalogPanel />
-
-      {file ? (
-        file.toLowerCase().endsWith(".xlsx") ? (
-          <XlsxPanel path={file} />
-        ) : (
-          <>
-            <DataTable path={file} />
-            <ReportPanel path={file} />
-            <InsightsPanel path={file} />
-            <StatsPanel path={file} />
-            <ValidatePanel path={file} />
-            {compare && compare !== file ? (
-              <div className="pane compare">
-                <h2>{compare}</h2>
-                <DataTable path={compare} />
-              </div>
+            </header>
+            {drawer === "stats" && file ? <StatsPanel path={file} /> : null}
+            {drawer === "insights" && file ? <InsightsPanel path={file} /> : null}
+            {drawer === "report" && file ? <ReportPanel path={file} /> : null}
+            {drawer === "validate" && file ? <ValidatePanel path={file} /> : null}
+            {drawer === "xlsx" && file ? <XlsxPanel path={file} /> : null}
+            {drawer === "catalog" ? (
+              <>
+                <CatalogPanel />
+                <BookPanel onOpen={(name) => openFile(name, dir)} />
+              </>
             ) : null}
-          </>
-        )
-      ) : (
-        <p className="hint">Pick a file above to load /schema + /rows.</p>
-      )}
+          </aside>
+        ) : null}
+      </div>
+
+      <footer className="sheet-tabs">
+        {(sheets.length > 0 ? sheets : []).map((sheet) => (
+          <button
+            key={sheet.path}
+            className={sheet.path === file ? "tab active" : "tab"}
+            onClick={() => openFile(sheet.path, dir)}
+            title={`${sheet.rows ?? "?"} rows · ${sheet.columns ?? "?"} columns`}
+          >
+            {sheet.name}
+          </button>
+        ))}
+        {sheets.length === 0 ? <span className="hint">no sheets in this folder</span> : null}
+      </footer>
+
       {helpOpen ? <HelpOverlay onClose={() => setHelpOpen(false)} /> : null}
     </main>
   );
