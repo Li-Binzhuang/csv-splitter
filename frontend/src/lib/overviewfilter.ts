@@ -19,6 +19,7 @@ export interface OverviewFilter {
   highDistinct?: boolean;
   mostlyEmpty?: boolean;
   constant?: boolean;
+  hasDuplicates?: boolean;
 }
 
 /** At or above this share the column is "almost empty". */
@@ -43,6 +44,11 @@ export function applyOverviewFilter<T extends OverviewRow>(rows: readonly T[], f
     if (filter.lowDistinct && (row.distinct ?? 0) > LOW_DISTINCT_MAX) return false;
     if (filter.highDistinct && (row.distinct ?? 0) <= LOW_DISTINCT_MAX) return false;
     if (filter.constant && (row.distinct ?? 0) !== 1) return false;
+    if (filter.hasDuplicates) {
+      const sampled = row.sampled ?? 0;
+      const distinct = row.distinct ?? 0;
+      if (sampled <= 0 || distinct >= sampled) return false;
+    }
     if (filter.mostlyEmpty) {
       const sampled = row.sampled ?? 0;
       if (sampled <= 0 || row.empty / sampled < MOSTLY_EMPTY_SHARE) return false;
@@ -59,6 +65,7 @@ export function filterLabel(filter: OverviewFilter): string {
   if (filter.highDistinct) parts.push("高唯一");
   if (filter.mostlyEmpty) parts.push("几乎为空");
   if (filter.constant) parts.push("常量列");
+  if (filter.hasDuplicates) parts.push("有重复值");
   return parts.length === 0 ? "全部列" : parts.join(" · ");
 }
 
@@ -69,6 +76,7 @@ export function activeFilters(filter: OverviewFilter): number {
     (filter.lowDistinct ? 1 : 0) +
     (filter.highDistinct ? 1 : 0) +
     (filter.mostlyEmpty ? 1 : 0) +
-    (filter.constant ? 1 : 0)
+    (filter.constant ? 1 : 0) +
+    (filter.hasDuplicates ? 1 : 0)
   );
 }

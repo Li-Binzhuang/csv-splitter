@@ -137,6 +137,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - The overview can copy the list of constant columns (exactly one value in the sample).
 - The overview can copy each visible column's empty count and share.
 - The overview can export its visible table as a CSV file (name/kind/counts/ratios).
+- A 有重复值 chip keeps columns where the sample has fewer distinct values than rows.
 - A 常量列 chip keeps columns whose sample has exactly one distinct value.
 - The overview can copy the visible column names in their current order.
 - A 几乎为空 chip keeps columns whose sample is at least half empty.

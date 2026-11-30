@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M120 列概览「只看全唯一列」（新能力）：distinct=sampled 的列；验收：纯函数。
-- [ ] M118 列概览「只看有重复值的列」（新能力）：distinct<sampled 的列；验收：纯函数。
+- [x] M118 有重复值 chip（新能力）：`overviewfilter` 增 hasDuplicates（distinct<sampled）；
+  StatsPanel 第七枚 chip。
+  验收：npm test overviewfilter 8 条；big.csv 5 列命中、id/note 排除；build gzip 94.46；smoke 60/60。
+
 - [x] M116 列头菜单复制空值率（新能力）：`columnstat` 增 emptyRateCopyText/Label；
   菜单按钮用 sample，不新增请求。
   验收：npm test columnstat 3 条；orders.csv note 4.47%、id 0.00%；build gzip 94.34；smoke 60/60。
@@ -1899,6 +1902,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M121 列概览「只看含空值的行占比」排序切到唯一率（新能力）：排序键集合补 name；验收：纯函数。
 - [ ] M119 列头菜单「复制本列唯一率」（新能力）：unique/sampled 占比；验收：纯函数。
 - [x] M117 复制唯一率（新能力）：`overviewrates` 增 uniqueRateLine/Text/Label；
   StatsPanel 按钮用 shown。
@@ -2845,6 +2849,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1252（M118 有重复值 chip，feat, accepted）：
+  overviewfilter 扩展 + tests；StatsPanel。
 
 Round 1251（M117 唯一率复制，feat, accepted）：
   overviewrates 扩展 + tests；StatsPanel 按钮。

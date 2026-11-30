@@ -85,3 +85,16 @@ test("constant keeps columns with exactly one distinct value", () => {
   assert.deepEqual(kept.map((row) => row.name), ["shop"]);
   assert.equal(filterLabel({ emptyOnly: false, numericOnly: false, constant: true }), "常量列");
 });
+
+test("duplicate columns keep distinct below the sample", () => {
+  const kept = applyOverviewFilter(rows, {
+    emptyOnly: false,
+    numericOnly: false,
+    hasDuplicates: true,
+  });
+  assert.deepEqual(kept.map((row) => row.name), ["city", "amount", "note", "shop"]);
+  assert.equal(
+    filterLabel({ emptyOnly: false, numericOnly: false, hasDuplicates: true }),
+    "有重复值",
+  );
+});

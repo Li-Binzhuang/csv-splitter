@@ -150,6 +150,14 @@ export function StatsPanel({ path, onAction }: Props) {
           低唯一
         </button>
         <button
+          className={filter.hasDuplicates ? "chip active" : "chip"}
+          onClick={() =>
+            setFilter((current) => ({ ...current, hasDuplicates: !current.hasDuplicates }))
+          }
+        >
+          有重复值
+        </button>
+        <button
           className={filter.constant ? "chip active" : "chip"}
           onClick={() => setFilter((current) => ({ ...current, constant: !current.constant }))}
         >
