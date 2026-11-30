@@ -747,6 +747,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut protect_unlock_actions: Vec<String> = Vec::new();
     let mut set_protection_hash: Option<String> = None;
     let mut clear_protection_password = false;
+    let mut workbook_protection = false;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -2705,6 +2706,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             },
             "--clear-defined-names" => clear_defined_names = true,
             "--clear-protection-password" => clear_protection_password = true,
+            "--workbook-protection" => workbook_protection = true,
             "--set-protection-hash" => match p.value("--set-protection-hash") {
                 Ok(v) if !v.trim().is_empty() => set_protection_hash = Some(v.trim().to_string()),
                 Ok(_) => {
@@ -5086,6 +5088,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !caches
         && !break_lines
         && !cell_values
+        && !workbook_protection
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
@@ -7940,6 +7943,40 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         return 2;
     }
 
+    if workbook_protection {
+        if formats_json {
+            let detail = match csvx_core::xlsx::xlsx_workbook_protection(&input) {
+                Ok(detail) => detail,
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    return 1;
+                }
+            };
+            println!(
+                "{{\"protected\":{},\"lock_structure\":{},\"lock_windows\":{},\"password_protected\":{}}}",
+                detail.protected,
+                detail.lock_structure,
+                detail.lock_windows,
+                detail.password_protected
+            );
+        } else {
+            let detail = match csvx_core::xlsx::xlsx_workbook_protection(&input) {
+                Ok(detail) => detail,
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    return 1;
+                }
+            };
+            println!(
+                "protected={} lock_structure={} lock_windows={} password_protected={}",
+                detail.protected,
+                detail.lock_structure,
+                detail.lock_windows,
+                detail.password_protected
+            );
+        }
+        return 0;
+    }
     if protection || validations {
         if validations {
             if protection || show_formats {

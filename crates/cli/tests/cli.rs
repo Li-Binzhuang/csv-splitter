@@ -4874,6 +4874,50 @@ fn convert_reports_protection_locked_actions() {
 }
 
 #[test]
+fn convert_reports_workbook_protection() {
+    let dir = TempDir::new("workbookprotection");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--workbook-protection",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"protected\":false"), "{stdout}");
+    let text = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--workbook-protection"])
+        .output()
+        .unwrap();
+    let text_out = String::from_utf8_lossy(&text.stdout);
+    assert!(text_out.contains("lock_structure=false"), "{text_out}");
+    // A csv input is not a workbook, so the read fails with exit 1.
+    let wrong = Command::new(bin())
+        .args(["convert", csv.to_str().unwrap(), "--workbook-protection"])
+        .status()
+        .unwrap();
+    assert_eq!(wrong.code(), Some(1));
+}
+
+#[test]
 fn convert_clears_protection_password() {
     let dir = TempDir::new("clearpw");
     let csv = dir.join("data.csv");
