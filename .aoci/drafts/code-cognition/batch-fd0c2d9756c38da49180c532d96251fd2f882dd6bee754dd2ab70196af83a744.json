@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c9495b9eee246fa070f7611c93b372e4985030996287bbb6c75aaf91e05826f0",
+  "batch_id": "fd0c2d9756c38da49180c532d96251fd2f882dd6bee754dd2ab70196af83a744",
+  "composite_identity": "31892e2d9de840846c5c268363c45390484acee72cefaa270139b9d8d3d777d0",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "bda9de375b6a36fd33d1e1867b9752238e589c1b40a03ca1807d079fe6b49c64",
+  "targets": [
+    {
+      "candidate_id": "e3b2959eee59b96619e99c8db022d9f0fe6038a9fd1467261d7c32d076fcf7c1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "d3f8ffbd5c682a2d9f36e8e17e2ccf8ad8da83c8d754569c7f424c3016a3a4d6",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M97/M98/M99） | R:code:frontend/src/lib/duplicates.ts,code:frontend/src/lib/samplesize.ts,code:frontend/src/lib/typecoverride.ts,code:progress.md | A:M99 已验收：重复值可筛选 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "d525d2df05969db0227c40dcd89c6836b4e56fba2df5dcf88920a14ae4abc96b",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "377997de0a44344b00344eadd28c681592c6f9909e88261ef028a04c6c8083be",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型/规模/重复值 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/duplicates.ts | A:重复值取前 8 作 OR 筛选 | S:前端只渲染后端计数；不猜重复"
+    },
+    {
+      "candidate_id": "395ed2425f05182c47ff746ba7f4d6b075c56235be9035cb159d824eb9cbf7b0",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "update",
+      "source_sha256": "8a5be013d6c19609954e28ed3fbc47bdbad4dc7bca60f8b93415505d550c212a",
+      "existing_entry": "ColumnQuickMenu.tsx[AU7S]: F:列头菜单：排序/筛选/复制/取值频次/重复值/类型标记 | R:code:frontend/src/lib/duplicates.ts,code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/columnvalues.ts,code:frontend/src/lib/resize.ts | A:onDuplicates 触发 groupby 筛选 | S:筛选走后端计数；菜单不拉数据"
+    },
+    {
+      "candidate_id": "e8c9892acdb4ea92f4de82b4aff17fb11ab12bce1d37fb23c14e9b86e29ab06d",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "a0b9b12bccbf4b1a2ebd4b0515d6d691ce78aefe4e8dca317a67426e4b0cb43c",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/数据条/列宽/复制/重复值/类型/公式 | R:code:frontend/src/lib/duplicates.ts,code:frontend/src/lib/typecoverride.ts,code:frontend/src/components/ColumnQuickMenu.tsx,code:frontend/src/lib/api.ts | A:重复值→whereAny 并切 any 模式；无重复提示 | S:筛选交后端；不改数据"
+    },
+    {
+      "candidate_id": "a89e7030671c90ae968635f760122a490ea394623e0ca2f5d87e7ad175b0c731",
+      "object_ref": "code:frontend/src/lib/typecoverride.ts",
+      "path": "frontend/src/lib/typecoverride.ts",
+      "change": "update",
+      "source_sha256": "9c50698a489595a2ddff092071574dcb8ea6817dc0c2e71d5082a9a754b819d6",
+      "existing_entry": "typecoverride.ts[AU7T]: F:列类型覆盖：文本/数字标记、清除、有效类型与标签 | R:- | A:effectiveKind/setTypeOverride/overrideLabel/store v1 | S:只影响显示；不改值"
+    },
+    {
+      "candidate_id": "b4d3d4022577756930d4be88bf69891ac2baf067cde4d1ad9cfa81001e9015b1",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "b66d0faa3b816b0103e7f2e077ea41cb87d76af01b5e829d67a8283c5c587241",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M99 已验收；待做 M100/M101/M102；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
