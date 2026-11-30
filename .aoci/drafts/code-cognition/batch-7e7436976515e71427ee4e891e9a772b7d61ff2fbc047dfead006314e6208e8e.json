@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a713afa443d1fb1483c29576fc98d238f581fc66f5daa7e61946b55e962233b9",
+  "batch_id": "7e7436976515e71427ee4e891e9a772b7d61ff2fbc047dfead006314e6208e8e",
+  "composite_identity": "8f63430aa23e127b0f0c1ae586bab63c2cb653c79f06cb14ab83762461b62c8c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "74ff4b758a206f2ea5cadafd529f054290326338635f5007a5c13fa37f58e13c",
+  "targets": [
+    {
+      "candidate_id": "e329c7418289a4f8c7beab1e8bcf25ecc46361b6ceed6b4fd5a8ef9fe2478b17",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "48bd57704a6295ac31a0c011e415f36f378341bfcce2ab8c72c7b8bd65bfe2bf",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区G 冻结列、区C1 清洗、区E 钻取） | R:code:frontend/src/components/FreezeDialog.tsx,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/clean.ts,code:progress.md | A:区G 已验收：冻结前 N 列持久化 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "2afdeda59e9727c0626d01f0ba6d41b63270add710c19961f68a69590084336e",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "f105c3aec88a1fefb631ae28a6b60c00995a0432bd1fcabe30e6a0ec0c63792e",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：冻结列、清洗、图表钻取与替换 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/FreezeDialog.tsx | A:按 sheet 记住冻结前 N 列 | S:前端只做视图；不改数据"
+    },
+    {
+      "candidate_id": "684f759accbb6c801ddcff82b40af9c46282417e4698b72f4040feda2ce804d7",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "63113590106e7eb9d8082367fbd4afd504e3f512311cd32d6c5dfc4d9de94925",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 106 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 frozenstore 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "8865140e8c0efe61c748b68379b749768db43d13bb6c6f693f4f52a51cb48620",
+      "object_ref": "code:frontend/src/components/PivotDialog.tsx",
+      "path": "frontend/src/components/PivotDialog.tsx",
+      "change": "update",
+      "source_sha256": "72ace98964939ea7915f287fccc5a9a1e894279c83c65084d159c177b02cddb3",
+      "existing_entry": "PivotDialog.tsx[AU7T]: F:透视字段列表：行/列/值、聚合菜单、结果预览与汇总导出 | R:code:frontend/src/lib/pivotbuild.ts,code:frontend/src/lib/pivotcsv.ts,code:frontend/src/lib/api.ts | A:无列轴调 /groupby；有列轴 /pivot；下载汇总 CSV/复制汇总 | S:/pivot 需列轴且基数 ≤512；聚合全由后端计算"
+    },
+    {
+      "candidate_id": "a087bf9a5464276315560db1495a103459eb59e8111ee8392eb2a1a52b41e2b8",
+      "object_ref": "code:frontend/src/lib/pivotdrop.ts",
+      "path": "frontend/src/lib/pivotdrop.ts",
+      "change": "create",
+      "source_sha256": "e604116d5e78c1040e89e253da1a3ab57360462897c79e8a743020fa00ed521f"
+    },
+    {
+      "candidate_id": "edb3441ee0a2d4e6385cb7783d9c492517eb6d7d13c7e7c95fd3b03f8e97296a",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "a1dc4f87e8d6a83d84f1f48c24deb05e9177cbbea23721f8f96f817111b42ba0",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：冻结列对话框、清洗、图表板与打印 | R:- | A:.freeze-dialog/.freeze-actions；sticky .frozen | S:打印只留表格；不遮网格"
+    },
+    {
+      "candidate_id": "da068f90cb320a5e53946192d4867dffc78e678b93da7bdf4719904d4acfd669",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "486846384e1a33e417f910d972dcda426ee0bbd0c4b6e3280b029c1cd6aebb21",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C1/D/E/G 已验收；待做 C2/F/H/I；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

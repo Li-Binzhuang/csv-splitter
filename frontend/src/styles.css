@@ -1925,3 +1925,27 @@ td {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Pivot field list: draggable chips onto rows/columns/values zones. */
+.pivot-source {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  padding: 6px 0;
+}
+.pivot-field {
+  cursor: grab;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  background: var(--panel);
+}
+.pivot-field:active {
+  cursor: grabbing;
+}
+.pivot-drop {
+  outline: 2px dashed var(--accent);
+  outline-offset: 2px;
+}

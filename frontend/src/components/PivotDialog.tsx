@@ -13,6 +13,7 @@ import {
   type ValueField,
 } from "../lib/pivotbuild";
 import { buildCsv, summaryFilename, summaryLabel } from "../lib/pivotcsv";
+import { dropField, type PivotZone } from "../lib/pivotdrop";
 
 interface Props {
   path: string;
@@ -31,6 +32,18 @@ export function PivotDialog({ path, columns, onClose }: Props) {
   const [result, setResult] = useState<PivotResponse | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState("");
+
+  const drop = (zone: PivotZone, event: React.DragEvent) => {
+    event.preventDefault();
+    const field = event.dataTransfer.getData("text/plain") || dragging;
+    setDragging("");
+    if (!field) return;
+    const next = dropField({ rows, cols, values }, zone, field, op);
+    setRows(next.rows);
+    setCols(next.cols);
+    setValues(next.values);
+  };
 
   const run = async () => {
     if (values.length === 0) {
@@ -68,9 +81,32 @@ export function PivotDialog({ path, columns, onClose }: Props) {
           </button>
         </header>
 
+        <div className="pivot-source">
+          <span className="hint">把字段拖到行 / 列 / 值：</span>
+          {columns.map((entry) => (
+            <span
+              key={entry}
+              className="pivot-field"
+              draggable
+              onDragStart={(event) => {
+                setDragging(entry);
+                event.dataTransfer.setData("text/plain", entry);
+                event.dataTransfer.effectAllowed = "copy";
+              }}
+              onDragEnd={() => setDragging("")}
+            >
+              {entry}
+            </span>
+          ))}
+        </div>
+
         <div className="pivot-fields">
-          <section>
-            <h3>rows</h3>
+          <section
+            className={dragging ? "pivot-drop" : undefined}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => drop("rows", event)}
+          >
+            <h3>rows（拖入）</h3>
             <ul>
               {rows.map((entry) => (
                 <li key={entry}>
@@ -83,8 +119,12 @@ export function PivotDialog({ path, columns, onClose }: Props) {
               {rows.length === 0 ? <li className="hint">pick a field below</li> : null}
             </ul>
           </section>
-          <section>
-            <h3>columns</h3>
+          <section
+            className={dragging ? "pivot-drop" : undefined}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => drop("columns", event)}
+          >
+            <h3>columns（拖入）</h3>
             <select value={cols} onChange={(event) => setCols(event.target.value)}>
               <option value="">(none)</option>
               {columns.map((entry) => (
@@ -94,8 +134,12 @@ export function PivotDialog({ path, columns, onClose }: Props) {
               ))}
             </select>
           </section>
-          <section>
-            <h3>values</h3>
+          <section
+            className={dragging ? "pivot-drop" : undefined}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => drop("values", event)}
+          >
+            <h3>values（拖入按当前聚合）</h3>
             <ul>
               {values.map((entry) => (
                 <li key={entry.column}>
