@@ -36,6 +36,7 @@ import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell } from "../lib/keys";
 import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
 import { columnWidths, leftOffsets } from "../lib/widths";
+import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
 import { summaryLine } from "../lib/summary";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 import { selectionTsv } from "../lib/tsv";
@@ -132,6 +133,8 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [reportOpen, setReportOpen] = useState(false);
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [files, setFiles] = useState<string[]>([]);
+  const [widthMemory, setWidthMemory] = useState<WidthMemory>({});
+  const [autofit, setAutofit] = useState(true);
 
   useEffect(() => {
     let alive = true;
@@ -296,6 +299,10 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     setFrozenColumns(togglePin(visible, frozenColumns, name));
   };
 
+  const toggleAutofit = () => {
+    setAutofit((value) => !value);
+  };
+
   const toggleDensity = () => {
     const next: Density = density === "comfortable" ? "compact" : "comfortable";
     setDensity(next);
@@ -344,12 +351,36 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     saveHidden(map);
   };
 
-  const widths = useMemo(() => {
+  const baseWidths = useMemo(() => {
     const sample = cacheRef.current.get(0) ?? [];
     return columnWidths(columns, sample);
   }, [columns, version]);
 
+  const widths = useMemo(() => {
+    if (!autofit) return baseWidths;
+    return columns.map((column, index) =>
+      Math.max(baseWidths[index] ?? 80, widthMemory[column] ?? 0),
+    );
+  }, [columns, baseWidths, widthMemory, autofit]);
+
   const offsets = useMemo(() => leftOffsets(widths, 56), [widths]);
+
+  useEffect(() => {
+    if (!autofit || columns.length === 0) return;
+    const rows: (string | undefined)[][] = [];
+    for (let row = range.from; row < range.to; row += 1) {
+      const block = cacheRef.current.get(Math.floor(row / BLOCK_SIZE));
+      const offset = row % BLOCK_SIZE;
+      const cells = block?.[offset];
+      if (cells) rows.push(cells);
+    }
+    if (rows.length === 0) return;
+    const measured = windowWidths(columns, rows, baseWidths);
+    const next = widen(widthMemory, columns, measured);
+    if (grew(widthMemory, next)) setWidthMemory(next);
+    // Measuring the visible window is the whole point of autofit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autofit, range.from, range.to, columns, baseWidths, version]);
 
   const frozen = useMemo(
     () => frozenLayout(visible, frozenColumns),
@@ -847,6 +878,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       sort: () => setSortOpen(true),
       group: () => setPivotOpen(true),
       density: () => toggleDensity(),
+      autofit: () => toggleAutofit(),
       prewarm: () => void prewarmCache(),
       "validate-form": () => setValidateOpen(true),
       gate: () => setGateOpen(true),
@@ -907,6 +939,9 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
         </button>
         <button onClick={toggleDensity} title="switch row height">
           {density === "comfortable" ? "compact rows" : "comfortable rows"}
+        </button>
+        <button onClick={toggleAutofit} title="widen columns to fit the text on screen">
+          {autofit ? "autofit on" : "autofit off"}
         </button>
       </header>
 

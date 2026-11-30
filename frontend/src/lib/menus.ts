@@ -43,6 +43,7 @@ export const MENUS: MenuGroup[] = [
     label: "视图",
     items: [
       { id: "density", label: "紧凑 / 舒适行高", kind: "action" },
+      { id: "autofit", label: "列宽自适应开关", kind: "action" },
       { id: "filter", label: "筛选条件…", kind: "dialog" },
       { id: "sort", label: "排序…", kind: "dialog" },
       { id: "prewarm", label: "预热列式缓存（排序提速）", kind: "action" },

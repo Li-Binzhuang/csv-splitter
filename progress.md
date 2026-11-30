@@ -1688,8 +1688,9 @@
   DataTable 增 ◀ hit / hit ▶ 按钮与计数，命中高亮沿用 /search。
   验收：npm test searchnav 4 条；smoke `search returns a hit list`（rows[0]=1、matched 数字）；
   build gzip 70.14；smoke 44/44。
-- [ ] M41 列宽自适应优化（新能力）：按样本值宽自动缩放（后端返回文本），双档自适应开关；
-  验收：npm test 宽度计算纯函数，build 通过。
+- [x] M41 列宽自适应（新能力）：`src/lib/autofit.ts`（窗口测量、只增不减、缺省最小宽度）；
+  DataTable autofit 开关（视图菜单同步），可见窗口变化时按实际文本放宽列。
+  验收：npm test autofit 3 条；菜单 6 项；build gzip 70.53；smoke 44/44。
 
 
 
@@ -2501,6 +2502,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1171（M41 列宽自适应，feat, accepted）：
+  新增 autofit.ts + tests；DataTable 宽度记忆与开关；view 菜单项。
 
 Round 1170（M40 查找翻页，feat, accepted）：
   新增 src/lib/searchnav.ts + tests；DataTable goToHit 与翻页按钮。

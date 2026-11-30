@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M41 | 列宽自适应（按可见窗口增长、只增不减、可开关） | 已验收 | `autofit.ts` 3 条测试（窗口/只增/缺省）；DataTable autofit 开关与 menu 项；build gzip 70.53 |
 | M40 | 查找命中翻页（◀ hit / hit ▶ + k / N 计数，两端环绕） | 已验收 | `searchnav` 4 条测试（环绕/就近/空集/k-of-N）；DataTable 工具条按钮；smoke `search returns a hit list` |
 | UX2.6 | 插入函数向导：12 种公式形态 + 列/数值槽，生成公式列由后端逐行求值 | 已验收 | `FormulaColumnDialog`：列名、函数下拉、槽位控件、公式预览；`formulawizard` 4 条测试（列名括号/槽位/未填/列名规则）；smoke `a wizard-built formula column`；5M 行实测加列 25ms、读回 total=1897.09、undo 200 |
 | UX2.9 | 报表改为勾选式构建器（title/format + 8 个 section 与参数控件），结果 iframe 展示 | 已验收 | `ReportBuilderDialog`：summary/columns/quality/rows/groups/datecounts/chart/compare 均勾选 + 参数；`reportspec` 3 条测试；smoke `a visually built report spec`；5M 行实测 md 981 B / 3.8s、html 1932 B / 3.9s |
