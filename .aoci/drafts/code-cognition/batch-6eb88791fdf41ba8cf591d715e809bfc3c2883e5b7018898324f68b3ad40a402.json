@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7de7d32c7d952c2ed60113799660174574815cd82ceabc34b3d8ea65da8beabc",
+  "batch_id": "6eb88791fdf41ba8cf591d715e809bfc3c2883e5b7018898324f68b3ad40a402",
+  "composite_identity": "e5c9675f61940ec4faf4d17f5dc821463050fbdca12bdbef276f83dd8498b93e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e5f01ef8e0d78fb407b1f2801999ba3f7a8fdc396e107fd745ba59e246120f36",
+  "targets": [
+    {
+      "candidate_id": "15f0e802f896fa923ae4ec2f5d5af8ac4b58fc62d5b568ecc4e637f34aa73009",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "44c875f697a996b251f230bbf9695831f615b33b43dca5565fa6f78051b525f7",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M113/M114/M115） | R:code:frontend/src/lib/uniquecolumns.ts,code:frontend/src/lib/overviewrates.ts,code:frontend/src/lib/overviewcsv.ts,code:progress.md | A:M115 已验收：常量列清单可复制 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "8d1eaece3f94f6faff34fdab5e6e4d5f1e90954fbe43c4eb0ec0e1bde8915bf1",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "a185023a735ad75eacdba47083a77ab058c7f314a90b81856f655110039b3a8e",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型/常量列与 CSV 导出 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/uniquecolumns.ts | A:概览复制常量列清单 | S:前端只筛选后端 distinct；不改数据"
+    },
+    {
+      "candidate_id": "0e1ea8b1b9293c56ea56d7684896edf196dca16491865db84d9176e26053d35e",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "update",
+      "source_sha256": "a0b6f7509b4f7c1fefca5bf61c4fd0d335496f4e4cd2c2e5525306fbaab4fbf8",
+      "existing_entry": "ColumnQuickMenu.tsx[AU7S]: F:列头菜单：排序/筛选/复制/频次/唯一值/重复值/类型 | R:code:frontend/src/lib/columnstat.ts,code:frontend/src/lib/duplicates.ts,code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/columnvalues.ts | A:sample 存在时显示唯一值按钮 | S:不拉数据；不重算"
+    },
+    {
+      "candidate_id": "34d8b81a562865ad189f13d5fb1753c623bc80851ca570cd4e53fa548025e8bc",
+      "object_ref": "code:frontend/src/lib/columnstat.ts",
+      "path": "frontend/src/lib/columnstat.ts",
+      "change": "update",
+      "source_sha256": "c0456726b897496f7dea28b1d23032559aca6294b6ddc0f6729497cc5c61f874",
+      "existing_entry": "columnstat.ts[AU7T]: F:列统计：计数行、唯一性提示与唯一值复制 | R:code:frontend/src/lib/statline.ts | A:countLines/uniquenessHint；uniqueCopyText/Label | S:只用 /stats 采样；不重算全列"
+    },
+    {
+      "candidate_id": "57a0483b906dca2c562becb35de02b8be043668f7034d2bf88e77f25a034f1eb",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2da93388b24bd0d69a2ff273c8dffc9189ab582c6b15e5b11bb74a43befe0ae2",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M115 已验收；待做 M116/M117/M118；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
