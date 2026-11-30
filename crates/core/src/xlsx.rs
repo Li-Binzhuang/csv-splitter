@@ -3203,6 +3203,77 @@ pub fn xlsx_custom_properties(input: &Path) -> std::io::Result<Vec<(String, Stri
         .collect())
 }
 
+/// Remove one custom document property, keeping the rest.
+pub fn xlsx_remove_custom_property(path: &Path, name: &str) -> std::io::Result<()> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "custom property name is required",
+        ));
+    }
+    let existing = xlsx_custom_properties(path)?;
+    let Some(_) = existing
+        .iter()
+        .find(|(old, _)| old.eq_ignore_ascii_case(name))
+        .map(|(_, value)| value)
+    else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("workbook has no custom property {name:?}"),
+        ));
+    };
+    let entries: Vec<(String, String)> = existing
+        .into_iter()
+        .filter(|(old, _)| !old.eq_ignore_ascii_case(name))
+        .collect();
+    let mut properties = String::new();
+    for (index, (key, text)) in entries.iter().enumerate() {
+        properties.push_str(&format!(
+            "<property fmtid=\"{{D5CDD505-2E9C-101B-9397-08002B2CF9AE}}\" pid=\"{}\" name=\"{}\"><vt:lpwstr>{}</vt:lpwstr></property>",
+            index + 2,
+            xml_attribute(key),
+            xml_attribute(text)
+        ));
+    }
+    let xml = format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\n<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/custom-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\">{properties}</Properties>"
+    );
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let temp = path.with_extension("customremove.tmp");
+    let target = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let entry_name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if entry_name == "docProps/custom.xml" {
+            xml.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&entry_name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Add or replace one custom document property.
 pub fn xlsx_set_custom_property(path: &Path, name: &str, value: &str) -> std::io::Result<()> {
     let name = name.trim();
@@ -34569,6 +34640,26 @@ mod tests {
         assert!(visibility.iter().any(|sheet| sheet.name == "Extra"));
         assert!(xlsx_add_empty_sheet(&path, "extra").is_err());
         assert!(xlsx_add_empty_sheet(&path, "bad/name").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn custom_property_can_be_removed() {
+        let dir = temp_path("remove custom prop");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("props.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_custom_property(&path, "Dept", "R&D").unwrap();
+        xlsx_set_custom_property(&path, "Owner", "team").unwrap();
+        xlsx_remove_custom_property(&path, "Dept").unwrap();
+        let props = xlsx_custom_properties(&path).unwrap();
+        assert_eq!(props, vec![("Owner".to_string(), "team".to_string())]);
+        assert!(xlsx_remove_custom_property(&path, "Dept").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

@@ -11468,6 +11468,49 @@ fn convert_adds_empty_sheet() {
 }
 
 #[test]
+fn convert_removes_custom_property() {
+    let dir = TempDir::new("removecustomprop");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--custom-prop",
+            "Dept=R&D",
+            "--custom-prop",
+            "Owner=team",
+            "--remove-custom-prop",
+            "Dept",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let properties = csvx_core::xlsx::xlsx_custom_properties(&book).unwrap();
+    assert_eq!(properties, vec![("Owner".to_string(), "team".to_string())]);
+    // Removing a property that does not exist fails.
+    let missing = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--remove-custom-prop",
+            "Dept",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(missing.code(), Some(1));
+}
+
+#[test]
 fn convert_sets_custom_property() {
     let dir = TempDir::new("customprop");
     let csv = dir.join("data.csv");

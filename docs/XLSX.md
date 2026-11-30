@@ -514,6 +514,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--insert-column` 在单文件 xlsx 导出后插入空白列并右移；
 - `--add-sheet` 在单文件 xlsx 导出后追加空白工作表；
 - `--custom-prop` 在单文件 xlsx 导出后写自定义文档属性；
+- `--remove-custom-prop NAME` 删除一个自定义属性（属性不存在退 1）；
 - `--hide-rows` 在单文件 xlsx 导出后批量隐藏行；
 - `--row-heights` 在单文件 xlsx 导出后按行号设行高；
 - `--replace-image` 在单文件 xlsx 导出后替换图片文件；
