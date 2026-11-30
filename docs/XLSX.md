@@ -657,5 +657,5 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - 不做宏/VBA；
 - 不重算 Excel 公式；
 - 不把 xlsx 作为内部存储格式；CSV 仍是源格式。
-- `--list-images`（含 `--list-images-json`：sheet/anchor/name/media/width_emu/height_emu/alt_text）；
+- `--list-images`（含 `--list-images-json`：sheet/anchor/name/media/width_emu/height_emu/anchor_mode/alt_text）；
 - `--list-charts-json`（sheet/kind/title/series_count/series）；

@@ -1480,9 +1480,12 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1244 图片锚点模式边界（并入 1241 母项，不占名额）。
+- [ ] 项1245 xlsx 表格读取列范围（新能力）：`--list-tables` 输出 ref 与列数；
 - [x] 项1243 图表 JSON 边界（并入 1239 母项，不占名额）。
 - [x] 项1240 图片 extent 边界（并入 1238 母项，不占名额）。
-- [ ] 项1241 xlsx 图片锚点两格模式读取（新能力）：oneCellAnchor/twoCellAnchor 区分输出；
+- [x] 项1241 图片锚点模式（新能力）：`ImageInfo.anchor_mode`（oneCell/twoCell/absolute），extent 改为从锚点元素读取；
+  测试 `image_anchor_mode_and_extent_round_trip`（48×32 → 457200×304800 EMU）。
 - [ ] 项1242 xlsx 表格读取样式名（新能力）：`--list-tables` 输出 table style 名；
 - [x] 项1237 图片 JSON 边界（并入 1236 母项，不占名额）。
 - [x] 项1238 图片尺寸读取（新能力）：`ImageInfo.width_emu`/`height_emu` 解析 `<xdr:ext cx/cy>`，JSON 输出；
@@ -2269,6 +2272,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1110（item 1241 anchor mode, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1109（item 1239 charts json, feat, accepted）；全量测试 + clippy + gate/package ok。
 

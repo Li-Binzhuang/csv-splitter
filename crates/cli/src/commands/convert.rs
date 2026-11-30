@@ -12605,7 +12605,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                                             .unwrap_or(None)
                                     });
                                     print!(
-                                        "{{\"sheet\":{},\"anchor\":{},\"name\":{},\"media\":{},\"width_emu\":{},\"height_emu\":{},\"alt_text\":{}}}",
+                                        "{{\"sheet\":{},\"anchor\":{},\"name\":{},\"media\":{},\"width_emu\":{},\"height_emu\":{},\"anchor_mode\":{},\"alt_text\":{}}}",
                                         json_string(&image.sheet),
                                         json_optional(&image.anchor),
                                         json_optional(&image.name),
@@ -12616,6 +12616,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                                         image
                                             .height_emu
                                             .map_or("null".to_string(), |value| value.to_string()),
+                                        json_optional(&image.anchor_mode),
                                         json_optional(&alt),
                                     );
                                 }

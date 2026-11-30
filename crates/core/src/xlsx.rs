@@ -25088,6 +25088,8 @@ pub struct ImageInfo {
     pub width_emu: Option<u64>,
     /// Display height in EMU from `<xdr:ext cy>`, when present.
     pub height_emu: Option<u64>,
+    /// Anchor family: `oneCell`, `twoCell` or `absolute`.
+    pub anchor_mode: Option<String>,
 }
 
 /// Read pictures embedded in one worksheet drawing.
@@ -25172,9 +25174,20 @@ pub fn xlsx_images(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Ima
             if media.is_empty() {
                 continue;
             }
+            let (anchor_at, anchor_mode) = ["oneCell", "twoCell", "absolute"]
+                .iter()
+                .filter_map(|kind| {
+                    drawing_xml[..capture.start()]
+                        .rfind(&format!("<xdr:{kind}Anchor"))
+                        .map(|at| (at, kind.to_string()))
+                })
+                .max_by_key(|(at, _)| *at)
+                .map_or((capture.start(), None), |(at, kind)| (at, Some(kind)));
+            // `<xdr:ext>` belongs to the anchor element wrapping the picture.
+            let anchor_slice = &drawing_xml[anchor_at..capture.end()];
             let extent = |name: &str| -> Option<u64> {
-                let start = block.find("<xdr:ext")?;
-                let tail = &block[start..];
+                let start = anchor_slice.find("<xdr:ext")?;
+                let tail = &anchor_slice[start..];
                 let open = tail.find('>')?;
                 tag_attribute(&tail[..=open], name).and_then(|value| value.parse::<u64>().ok())
             };
@@ -25185,6 +25198,7 @@ pub fn xlsx_images(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Ima
                 media,
                 width_emu: extent("cx"),
                 height_emu: extent("cy"),
+                anchor_mode,
             });
         }
     }
@@ -35589,6 +35603,28 @@ mod tests {
         xlsx_set_default_row_height(&path, 12.0).unwrap();
         assert_eq!(xlsx_default_row_height(&path).unwrap(), Some(12.0));
         assert!(xlsx_set_default_row_height(&path, 500.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn image_anchor_mode_and_extent_round_trip() {
+        let dir = temp_path("image anchor");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("anchor.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        let png = dir.join("dot.png");
+        std::fs::write(&png, [0x89u8, b'P', b'N', b'G']).unwrap();
+        xlsx_add_image(&path, &png, "B3", 48, 32).unwrap();
+        let images = xlsx_images(&path, None).unwrap();
+        let image = images.first().expect("one image");
+        assert_eq!(image.anchor_mode.as_deref(), Some("oneCell"), "{image:?}");
+        assert_eq!(image.width_emu, Some(48 * 9525), "{image:?}");
+        assert_eq!(image.height_emu, Some(32 * 9525), "{image:?}");
         std::fs::remove_dir_all(dir).ok();
     }
 
