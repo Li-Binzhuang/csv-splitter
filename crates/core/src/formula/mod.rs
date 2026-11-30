@@ -1094,6 +1094,21 @@ mod tests {
     }
 
     #[test]
+    fn regex_functions_support_match_extract_and_replace() {
+        assert_eq!(eval_str("REGEXTEST(\"abc123\",\"[0-9]+\")", &[]), "TRUE");
+        assert_eq!(eval_str("REGEXTEST(\"abc\",\"[0-9]+\")", &[]), "FALSE");
+        assert_eq!(eval_str("REGEXEXTRACT(\"abc123\",\"[0-9]+\")", &[]), "123");
+        assert_eq!(
+            eval_str("REGEXREPLACE(\"abc123\",\"[0-9]+\",\"#\")", &[]),
+            "abc#"
+        );
+        // Invalid patterns and broken argument counts are argument errors.
+        assert_eq!(eval_str("REGEXTEST(\"a\",\"[\")", &[]), "#VALUE!");
+        assert_eq!(eval_str("REGEXREPLACE(\"a\",\"a\")", &[]), "#VALUE!");
+        assert_eq!(eval_str("REGEXTEST(1,\"a\")", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn hyperlink_returns_the_visible_label() {
         assert_eq!(
             eval_str("HYPERLINK(\"https://example.com\")", &[]),

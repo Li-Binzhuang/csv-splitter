@@ -1470,10 +1470,13 @@
 - [x] 项1056 批注作者改写 CLI（新能力）：`--set-comment-author Ann`；
   测试 `convert_rewrites_comment_author`（回读含 Ann；与写入用 `--comment-author` 区分）。
 - [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
-- [ ] 项1058 公式函数覆盖盘点（新能力；审计依据：写入区饱和，转 FORMULA_COVERAGE）：`CONCAT/TEXTJOIN` 支持审计并补 1 函数；
-  验收：单测 + gate。
+- [x] 项1058 公式文本族再审计（新能力）：CONCAT/TEXTJOIN 已支持，补 REGEXTEST/REGEXEXTRACT/REGEXREPLACE；
+  测试 `regex_functions_support_match_extract_and_replace`；矩阵记录方言与错误语义。
 - [ ] 项1120 保护检测 JSON 覆盖复核（新能力）：核对 protection 映射与 CLI 输出字段一致性；
   验收：CLI + 单测 + gate。
+- [x] 项1125 正则 RE2 语义边界（并入 1058 母项，不占名额）。
+- [ ] 项1126 公式 REGEXTRACT 捕获组支持（新能力）：`REGEXEXTRACT` 返回第 N 捕获组（可选参数）；
+  验收：单测 + gate。
 - [x] 项1122 页边距边界（并入 1121 母项，不占名额）。
 - [x] 项1123 NUMBERVALUE 边界（并入 1058 母项，不占名额）。
 - [x] 项1124 清空页眉页脚（审计关闭：`--clear-header-footer` 已存在）。
@@ -2077,6 +2080,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1060（item 1058 regex text functions, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1059（item 1121 clear page margins, feat, accepted；1124 审计关闭）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

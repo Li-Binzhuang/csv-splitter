@@ -6510,6 +6510,40 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             Value::Text(url)
         }
 
+        // REGEXTEST/REGEXEXTRACT/REGEXREPLACE use the Rust regex dialect; simple
+        // PCRE patterns people actually put in sheets line up with it.
+        "regextest" | "regexextract" | "regexreplace" => {
+            let expected = if lower == "regexreplace" { 3 } else { 2 };
+            if args.len() != expected {
+                return Value::Error;
+            }
+            let text = match eval(&args[0], ctx) {
+                Value::Text(text) => text,
+                Value::Bool(flag) => Value::Bool(flag).render(),
+                _ => return Value::Error,
+            };
+            let pattern = match eval(&args[1], ctx) {
+                Value::Text(text) => text,
+                _ => return Value::Error,
+            };
+            let Ok(regex) = regex::Regex::new(&pattern) else {
+                return Value::Error;
+            };
+            match lower.as_str() {
+                "regextest" => Value::Bool(regex.is_match(&text)),
+                "regexextract" => match regex.find(&text) {
+                    Some(hit) => Value::Text(hit.as_str().to_string()),
+                    None => Value::Error,
+                },
+                _ => {
+                    let Value::Text(replacement) = eval(&args[2], ctx) else {
+                        return Value::Error;
+                    };
+                    Value::Text(regex.replace_all(&text, replacement.as_str()).into_owned())
+                }
+            }
+        }
+
         // ASC/WIDECHAR swap half-width and full-width ASCII forms (JIS X 0201).
         "asc" | "widechar" => {
             if args.len() != 1 {
