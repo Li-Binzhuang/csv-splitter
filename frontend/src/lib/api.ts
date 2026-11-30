@@ -438,15 +438,25 @@ export function capabilities(): Promise<CapabilitiesResponse> {
   return request("/capabilities");
 }
 
+export function groupBy(options: {
+  path: string;
+  by: string;
+  agg: string;
+}): Promise<PivotResponse> {
+  return request("/groupby", { path: options.path, by: options.by, agg: options.agg });
+}
+
 export function pivot(options: {
   path: string;
   rows: string;
   values: string;
+  cols?: string;
 }): Promise<PivotResponse> {
   return request("/pivot", {
     path: options.path,
     rows: options.rows,
     values: options.values,
+    cols: options.cols,
   });
 }
 

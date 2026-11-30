@@ -980,3 +980,41 @@ button.small {
   gap: 4px;
   flex-wrap: wrap;
 }
+
+.dialog.pivot {
+  min-width: 560px;
+}
+
+.pivot-fields {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.pivot-fields h3 {
+  font-size: 12px;
+  margin: 0 0 4px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+.pivot-fields ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-size: 12px;
+}
+
+.pivot-fields li {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 1px 0;
+}
+
+.pivot-result {
+  max-height: 32vh;
+  overflow: auto;
+  margin-top: 8px;
+}

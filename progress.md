@@ -1617,7 +1617,10 @@
   capabilities reads 含 /rows）。
 - [x] F6 前端行键导航（新能力）：`/rows?keys=` 定位行；删除后提示 b:2「由 row 2 移到 row 1」，
   缺失时提示 gone；smoke 14/14 pass（keys 往返、b:999999 missing、delete 漂移、undo 复原）。
-- [ ] UX2.5 透视字段列表对话框（行/列/值 + 聚合下拉，零代码分组）
+- [x] UX2.5 透视字段列表对话框（新能力）：`src/lib/pivotbuild.ts` + `PivotDialog`；
+  add as row / add as value（sum·count·mean·min·max）/ use as column；无列轴 → /groupby，有列轴 → /pivot。
+  验收：npm test pivotbuild 4 条；smoke `group by and cross-tab`（columns/rows 形状）；
+  5M 行实测 groupby city 216ms、cross-tab city×city 264ms；build gzip 64.58；smoke 39/39。
 - [ ] UX2.6 插入函数向导 + 公式栏补全（公式仍由后端计算）
 - [ ] UX2.7 顶部工具栏（文件/编辑/视图/数据/格式）+ 右键菜单
 - [ ] UX2.8 转换/xlsx/验证/保护/条件格式/数字格式 表单对话框化
@@ -2472,6 +2475,10 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1162（UX2.5 透视字段列表，feat, accepted）：
+  新增 src/lib/pivotbuild.ts + tests + PivotDialog；api groupBy；DataTable group… 按钮；
+  big.csv 5M 行 groupby 216ms / cross-tab 264ms；/pivot 需列轴（低基数）已写入测试。
 
 Round 1161（M-UX2 零代码可视化第一步，feat, accepted）：
   产品铁律：零代码、全可视化。新增 src/lib/visual.ts（排序键/子句预览）+ tests；

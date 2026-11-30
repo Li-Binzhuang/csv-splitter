@@ -492,6 +492,18 @@ test("schema reports a kind the badge can name", async () => {
   assert.ok(schema.columns.some((column) => column.kind === "number"), "smoke.csv has a numeric column");
 });
 
+test("group by and cross-tab answer from the backend", async () => {
+  const grouped = await call("/groupby", { path: rel, by: "city", agg: "amount:sum" });
+  assert.deepEqual(grouped.columns, ["city", "sum_amount"]);
+  assert.ok(grouped.rows.length >= 1);
+  assert.ok(grouped.rows[0][1].length > 0, "the aggregate is a formatted number");
+
+  const cross = await call("/pivot", { path: rel, rows: "city", cols: "city", values: "amount:sum" });
+  assert.equal(cross.columns[0], "city");
+  assert.ok(cross.columns.length >= 2, "one column per distinct column-axis value");
+  assert.ok(cross.rows.length >= 1);
+});
+
 test("export preview is JSON rows capped by limit", async () => {
   const rows = await call("/export", { path: rel, where: "name>=a", format: "json", limit: 5 });
   assert.ok(Array.isArray(rows));

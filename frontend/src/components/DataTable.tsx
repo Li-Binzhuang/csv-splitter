@@ -45,6 +45,7 @@ import { describeCell, displayValue } from "../lib/cell";
 import { locateResult, parseKeyInput } from "../lib/keyloc";
 import { FilterDialog } from "./FilterDialog";
 import { SortDialog } from "./SortDialog";
+import { PivotDialog } from "./PivotDialog";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
 import { loadDensity, rowHeightFor, saveDensity, type Density } from "../lib/density";
@@ -113,6 +114,7 @@ export function DataTable({ path, onActive, commitCell }: Props) {
   const [notice, setNotice] = useState("");
   const [filterDialog, setFilterDialog] = useState<string | null>(null);
   const [sortOpen, setSortOpen] = useState(false);
+  const [pivotOpen, setPivotOpen] = useState(false);
   const [advanced, setAdvanced] = useState(false);
   const [whereDraft, setWhereDraft] = useState("");
   const [orderDraft, setOrderDraft] = useState("");
@@ -995,6 +997,9 @@ export function DataTable({ path, onActive, commitCell }: Props) {
         <button onClick={() => setSortOpen(true)} disabled={busy}>
           sort…
         </button>
+        <button onClick={() => setPivotOpen(true)} disabled={busy || columns.length === 0}>
+          group…
+        </button>
         {clauses.length > 0 ? (
           <span className="clause-chips">
             {clauses.map((clause) => (
@@ -1349,6 +1354,9 @@ export function DataTable({ path, onActive, commitCell }: Props) {
           }}
           onClose={() => setFilterDialog(null)}
         />
+      ) : null}
+      {pivotOpen ? (
+        <PivotDialog path={path} columns={columns} onClose={() => setPivotOpen(false)} />
       ) : null}
       {sortOpen ? (
         <SortDialog

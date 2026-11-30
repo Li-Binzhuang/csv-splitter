@@ -123,6 +123,9 @@ What is wired today (M1–M39 + F9 + M-UX1):
   so when the key is gone from the sheet (`src/lib/keyloc.ts`).
 - `preview export` fetches `/export?format=json&limit=100` first and shows the header
   plus the first rows before any download (`src/lib/exportview.ts`).
+- `group…` opens a field-list pivot builder: pick row fields, an optional column
+  axis, and value fields with an aggregate dropdown; a plain group-by hits
+  `/groupby`, a cross-tab hits `/pivot` (`src/lib/pivotbuild.ts`).
 - header badges and a `types:` bar come from `/schema`'s `kind`; clicking a kind
   hides/shows every column of that kind (`src/lib/kinds.ts`).
 - **grid-first shell (M-UX1)**: the table owns the viewport; opening the app loads a
