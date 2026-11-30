@@ -11511,6 +11511,54 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_reports_sheet_format_defaults() {
+    let dir = TempDir::new("sheetformat");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--default-col-width",
+            "12.5",
+            "--default-row-height",
+            "18.5",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--sheet-format",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"default_col_width\":12.5"), "{stdout}");
+    assert!(stdout.contains("\"default_row_height\":18.5"), "{stdout}");
+    let text = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--sheet-format"])
+        .output()
+        .unwrap();
+    let text_out = String::from_utf8_lossy(&text.stdout);
+    assert!(text_out.contains("default_col_width=12.5"), "{text_out}");
+    let wrong = Command::new(bin())
+        .args(["convert", csv.to_str().unwrap(), "--sheet-format"])
+        .status()
+        .unwrap();
+    assert_eq!(wrong.code(), Some(2));
+}
+
+#[test]
 fn convert_sets_default_row_height() {
     let dir = TempDir::new("defaultrowheight");
     let csv = dir.join("data.csv");

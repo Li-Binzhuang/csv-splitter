@@ -758,6 +758,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut custom_prop_dates: Vec<(String, String)> = Vec::new();
     let mut default_col_width: Option<f64> = None;
     let mut default_row_height: Option<f64> = None;
+    let mut read_sheet_format = false;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -1199,6 +1200,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--sheet-format" => read_sheet_format = true,
             "--default-row-height" => match p.value("--default-row-height") {
                 Ok(v) => match v.trim().parse::<f64>() {
                     Ok(height) if height.is_finite() && (0.0..=409.0).contains(&height) => {
@@ -5234,6 +5236,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !cell_values
         && !workbook_protection
         && !read_custom_props
+        && !read_sheet_format
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
@@ -8122,6 +8125,38 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         }
         return 0;
     }
+    if read_sheet_format {
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --sheet-format needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --sheet-format cannot be combined with output/conversion flags");
+            return 2;
+        }
+        let width = csvx_core::xlsx::xlsx_default_column_width(&input).unwrap_or(None);
+        let height = csvx_core::xlsx::xlsx_default_row_height(&input).unwrap_or(None);
+        if formats_json {
+            println!(
+                "{{\"default_col_width\":{},\"default_row_height\":{}}}",
+                width.map_or("null".to_string(), |value| value.to_string()),
+                height.map_or("null".to_string(), |value| value.to_string())
+            );
+        } else {
+            println!(
+                "default_col_width={} default_row_height={}",
+                width.map_or("-".to_string(), |value| value.to_string()),
+                height.map_or("-".to_string(), |value| value.to_string())
+            );
+        }
+        return 0;
+    }
+
     if read_custom_props {
         let name = input
             .file_name()
