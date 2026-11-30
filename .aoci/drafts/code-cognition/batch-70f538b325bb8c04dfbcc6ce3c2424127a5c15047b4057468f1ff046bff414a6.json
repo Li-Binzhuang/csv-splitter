@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "680774116a9d10615364b40254d3c222de9b9e82e94cb7b7271bf052015c3908",
+  "batch_id": "70f538b325bb8c04dfbcc6ce3c2424127a5c15047b4057468f1ff046bff414a6",
+  "composite_identity": "36329d2c19f5acd2a25037b886a746300a3c43ab71004266a951f3cbccc75ab1",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7e873e48e5b691472c2d908e7cbe4694bfd53f7683d481dac0bcd623bb2048d7",
+  "targets": [
+    {
+      "candidate_id": "e3621c44bf50571a287b8bd5ff5e7c6258cb9f4fdf71fe1bd0b80783503527e1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "0b9fa1f252ef2b5064e929a2b50d76912fd09e08f3ac87a17f8fc8f804355157",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M51/M52） | R:code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/shareview.ts,code:frontend/src/lib/convert.ts,code:progress.md | A:M52 已验收：按文件恢复 where/order | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "198f0c6587b49f9e766860be1e39daa4a9962de7eed5afb4c7087088a8047e75",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "4f6f13e737f3e48d30d7a7fcfbecfc6a47a582719f5d525a960a7f5762aa4205",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、视图记忆、冻结与转换 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/viewstate.ts | A:重开恢复筛选/排序；hash 优先 | S:前端只渲染后端答案；空视图不落库"
+    },
+    {
+      "candidate_id": "282ee15aa76a783a5018ccb4737ed0f03f592fa683e388dd6bde32b7a3e1be29",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "bcc48ac3850af11a5b9e036419a50f094229f1a55983fe3e3b83bedbc171ecd4",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 51 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 viewstate 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "6a242e02d767c87689dfe90524e7d5d8fbd626034f19daa85b8963a3ea616acc",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "de54dbd95d3f618ba8423ebfeba221471eabce9f11c9616a22f082b334602705",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找/格式/数据条/转换/视图记忆/报表 | R:code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/shareview.ts,code:frontend/src/components/ConvertDialog.tsx,code:frontend/src/lib/databar.ts,code:frontend/src/lib/protection.ts | A:切文件恢复记忆视图；query 变化写回；hash 优先 | S:preview 不写；空视图跳过；记忆仅 where/order"
+    },
+    {
+      "candidate_id": "913bb0402455ba6674cc1f0d413335e2a75a4e5892154293076e7b45631d44f6",
+      "object_ref": "code:frontend/src/components/PrintDialog.tsx",
+      "path": "frontend/src/components/PrintDialog.tsx",
+      "change": "create",
+      "source_sha256": "7f60206c244dfe13dddd7a628b4cebac046580d5c733de4c24b335461669aa33"
+    },
+    {
+      "candidate_id": "001baf9033094032919c2bb5322253a2e0cced6d4ec8086c357c052465cfa33d",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "a8d928de36d9b91650b1053ce7a721c1db5f7cc9b4ca6adc78fa0e620238101c",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：视图组七项含复制视图链接 | R:- | A:MENUS 五组；view 7 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "88326be28706ba92a29635b786b6dbe82774898f843801d34b907e1658eba627",
+      "object_ref": "code:frontend/src/lib/printview.ts",
+      "path": "frontend/src/lib/printview.ts",
+      "change": "create",
+      "source_sha256": "0427bf433f1c6442499830101165484d3db7a8815fdf8c111419f5f4887671f2"
+    },
+    {
+      "candidate_id": "83bd0b1bc8f622cf84d9a8d23c87f4a8766728793d21b083fde31713453f4390",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "96213ba9f0a49eec127c59e62006af51d787b3a5e2be569ec296f90aabbed0d6",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、表格 sticky 冻结、格式、数据条与下载按钮 | R:- | A:thead top:0；行号 gutter left:0 z3；表头角 z4；.data-bar/.button-link | S:行号与表头不随滚动消失；条不遮文本"
+    },
+    {
+      "candidate_id": "59bf7ede0286150f79d4f08df4db8856c094ae2102ad9ee426ad62d28eb9b0ec",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4e02090228d1f9617a079ee0a00516b4201a46d2f58f7b22142ef1d34c6254db",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M52 已验收；待做 M43/M53/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
