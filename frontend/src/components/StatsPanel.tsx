@@ -16,6 +16,7 @@ import { nextSort, sortMarker, sortRows, type OverviewSort } from "../lib/overvi
 import { applyOverviewFilter, filterLabel, NO_FILTER, type OverviewFilter } from "../lib/overviewfilter";
 import { isDefaultOverview, resetLabel, resetOverview } from "../lib/overviewreset";
 import { copyTopLabel, topCopyText } from "../lib/statscopy";
+import { emptyCopyLabel, emptyCopyText } from "../lib/emptycopy";
 
 interface Props {
   path: string;
@@ -206,6 +207,15 @@ export function StatsPanel({ path, onAction }: Props) {
                         title="sort this column ascending"
                       >
                         升序
+                      </button>
+                      <button
+                        className="button-link"
+                        onClick={() => {
+                          void navigator.clipboard?.writeText(emptyCopyText(row, totalRows));
+                        }}
+                        title="copy empty count and share"
+                      >
+                        {emptyCopyLabel(row)}
                       </button>
                       <button
                         className="button-link"

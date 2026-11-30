@@ -138,6 +138,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - A column's menu can copy its distinct values with counts (backend group-by, capped at 100 groups).
 - A column's menu can preview its first 100 rows (read-only, one column, copyable as two TSV columns).
 - A column's menu can hide or show its data bars; the choice is remembered per sheet.
+- The overview can copy a column's empty count and sample share (column, count, percent).
 - The column overview can copy a column's sampled top values as two TSV columns (value and count), ready to paste back.
 - A column's menu can clear only that column's filter conditions while keeping the other chips.
 - A column's menu can sort it ascending or descending directly, without cycling the header.
