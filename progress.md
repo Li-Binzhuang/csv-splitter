@@ -1806,7 +1806,10 @@
   StatsPanel 三列表头按钮，采样/精确同用。
   验收：npm test overviewsort 3 条；实测 empty 降序与 name 升序；build gzip 87.10；smoke 55/55。
 
-- [ ] M78 列概况筛选（新能力）：只看「有空值」/「数值列」的列，与名字搜索叠加；验收：纯函数 + 实测。
+- [x] M78 列概况筛选（新能力）：`src/lib/overviewfilter.ts`（有空值/数值族/组合文案）；
+  StatsPanel 两枚 chip，与名字搜索叠加，状态行显示当前筛选。
+  验收：npm test overviewfilter 3 条；big.csv 实测 数值列 id/amount/qty、有空值空集；build gzip 87.30；smoke 55/55。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2666,6 +2669,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1210（M78 列概况筛选，feat, accepted）：
+  新增 overviewfilter.ts + tests；StatsPanel chip 与状态行。
 
 Round 1209（M77 列概况可排序，feat, accepted）：
   新增 overviewsort.ts + tests；StatsPanel 表头排序；样式沿用。

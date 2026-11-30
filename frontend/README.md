@@ -145,6 +145,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 列头菜单 → 只看这一列 hides every other column (presentation only); the dashed chip in the columns strip brings them back.
 - Active filters render as Chinese chips (city 等于 Puebla / amount 不小于 500); clicking × removes just that clause and re-queries.
 - 查找全部 lists the matched rows from the current search in a small panel; clicking a row jumps to it, and a truncated search says "≥" instead of claiming a total.
+- The overview has 有空值 / 数值列 chips that stack with the name search, plus a status line naming the active filters.
 - Column overview headers sort by name/empty/distinct; click again to reverse (▲/▼ shows the direction).
 - The column overview rows carry 筛空值 / 升序 buttons that drive the same filter and sort paths as the header menu.
 - The column header menu styles a column (left/center/right, bold, palette colour); styles are display-only, kept per sheet, and never change cells (`src/lib/columnstyle.ts`).

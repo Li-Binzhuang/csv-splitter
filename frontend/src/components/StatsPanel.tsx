@@ -13,6 +13,7 @@ import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
 import { nextSort, sortMarker, sortRows, type OverviewSort } from "../lib/overviewsort";
+import { applyOverviewFilter, filterLabel, NO_FILTER, type OverviewFilter } from "../lib/overviewfilter";
 
 interface Props {
   path: string;
@@ -30,6 +31,7 @@ export function StatsPanel({ path, onAction }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [sort, setSort] = useState<OverviewSort | null>(null);
+  const [filter, setFilter] = useState<OverviewFilter>(NO_FILTER);
 
   useEffect(() => {
     let alive = true;
@@ -88,7 +90,7 @@ export function StatsPanel({ path, onAction }: Props) {
     }
   };
 
-  const shown = sortRows(filterColumns(rows, query), sort);
+  const shown = sortRows(applyOverviewFilter(filterColumns(rows, query), filter), sort);
 
   return (
     <CollapsibleSection id="stats" title="column overview" className="stats-panel">
@@ -99,12 +101,26 @@ export function StatsPanel({ path, onAction }: Props) {
           onChange={(event) => setQuery(event.target.value)}
           size={14}
         />
+        <button
+          className={filter.emptyOnly ? "chip active" : "chip"}
+          onClick={() => setFilter((current) => ({ ...current, emptyOnly: !current.emptyOnly }))}
+        >
+          有空值
+        </button>
+        <button
+          className={filter.numericOnly ? "chip active" : "chip"}
+          onClick={() => setFilter((current) => ({ ...current, numericOnly: !current.numericOnly }))}
+        >
+          数值列
+        </button>
         <button onClick={() => void loadExact()} disabled={busy || exact !== null}>
           {exact ? "exact profile loaded" : busy ? "profiling…" : "full profile (exact)"}
         </button>
         <span className="matched">
           {shown.length} / {rows.length} column(s)
           {exact ? " · exact" : " · sampled"}
+          {" · "}
+          {filterLabel(filter)}
         </span>
       </div>
       {error ? <div className="error">{error}</div> : null}
