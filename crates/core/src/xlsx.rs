@@ -26041,6 +26041,95 @@ pub fn xlsx_set_sheet_protection_actions(path: &Path, actions: &[String]) -> std
     Ok(())
 }
 
+/// Replace the stored password hash on an existing protected sheet.
+///
+/// Accepts the 4 character uppercase hex value Excel itself stores, which lets
+/// callers migrate a precomputed hash without knowing the plain password.
+pub fn xlsx_set_sheet_protection_password_hash(path: &Path, hash: &str) -> std::io::Result<()> {
+    if !is_valid_sheet_password_hash(hash) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("sheet password hash {hash:?} must be 4 uppercase hex digits"),
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let Some(start) = sheet_xml.find("<sheetProtection") else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 is not protected",
+        ));
+    };
+    let tail = &sheet_xml[start..];
+    let Some(end) = tail.find('>') else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheetProtection tag is not closed",
+        ));
+    };
+    let tag = &tail[..=end];
+    let patched = match tag.find("password=\"") {
+        Some(at) => {
+            let rest = &tag[at..];
+            let after = &rest["password=\"".len()..];
+            match after.find('"') {
+                Some(close) => format!(
+                    "{}{hash}{}",
+                    &tag[..at + "password=\"".len()],
+                    &after[close..]
+                ),
+                None => tag.to_string(),
+            }
+        }
+        None => {
+            let closing = tag.ends_with("/>");
+            let insert_at = if closing {
+                tag.len() - 2
+            } else {
+                tag.len() - 1
+            };
+            format!(
+                "{} password=\"{hash}\"{}",
+                &tag[..insert_at],
+                &tag[insert_at..]
+            )
+        }
+    };
+    let updated = format!("{}{}", &sheet_xml[..start], patched) + &sheet_xml[start + tag.len()..];
+    let temp = path.with_extension("protecthash.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            updated.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Raw password hash stored on `<sheetProtection>`, if any.
 ///
 /// Excel stores a 4 character uppercase hex value derived from the password;
@@ -35218,6 +35307,38 @@ mod tests {
             let single = xlsx_sheet_protection(&path, Some(&entry.name)).unwrap();
             assert_eq!(entry.protection, single, "{}", entry.name);
         }
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn protection_password_hash_can_be_replaced() {
+        let dir = temp_path("set password hash");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sethash.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_options_and_password(
+            &path,
+            &sheets,
+            &[],
+            true,
+            true,
+            Some("pw"),
+            false,
+            true,
+        )
+        .unwrap();
+        xlsx_set_sheet_protection_password_hash(&path, "ABCD").unwrap();
+        let hash = xlsx_sheet_protection_password_hash(&path, None)
+            .unwrap()
+            .expect("hash");
+        assert_eq!(hash, "ABCD");
+        // Lowercase or wrong-length hashes are rejected.
+        assert!(xlsx_set_sheet_protection_password_hash(&path, "abcd").is_err());
+        assert!(xlsx_set_sheet_protection_password_hash(&path, "ABC").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

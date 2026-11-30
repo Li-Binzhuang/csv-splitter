@@ -745,6 +745,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_page_margins = false;
     let mut protect_lock_actions: Vec<String> = Vec::new();
     let mut protect_unlock_actions: Vec<String> = Vec::new();
+    let mut set_protection_hash: Option<String> = None;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -2702,6 +2703,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             },
             "--clear-defined-names" => clear_defined_names = true,
+            "--set-protection-hash" => match p.value("--set-protection-hash") {
+                Ok(v) if !v.trim().is_empty() => set_protection_hash = Some(v.trim().to_string()),
+                Ok(_) => {
+                    eprintln!("error: --set-protection-hash needs a 4 hex digit hash");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--protect-unlock-actions" => match p.value("--protect-unlock-actions") {
                 Ok(v) if !v.trim().is_empty() => {
                     protect_unlock_actions = v
@@ -10112,6 +10124,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --remove-tab-color applies to single-file xlsx exports");
             return 2;
         }
+        if set_protection_hash.is_some() && target != "xlsx" {
+            eprintln!("error: --set-protection-hash needs an xlsx output");
+            return 2;
+        }
         if !protect_unlock_actions.is_empty() && target != "xlsx" {
             eprintln!("error: --protect-unlock-actions needs an xlsx output");
             return 2;
@@ -13267,6 +13283,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                         &out,
                         &protect_unlock_actions,
                     ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(hash) = set_protection_hash.as_ref() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_sheet_protection_password_hash(&out, hash)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }

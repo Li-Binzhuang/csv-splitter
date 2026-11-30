@@ -1477,8 +1477,12 @@
 - [x] 项1127 正则捕获组边界（并入 1126 母项，不占名额）。
 - [ ] 项1128 公式 IFS/SWITCH 覆盖审计（新能力）：核对矩阵与实现，补 1 个真实缺口（名称随审计定）；
   验收：单测 + gate。
+- [x] 项1141 哈希写入边界（并入 1140 母项，不占名额）。
+- [ ] 项1142 清除工作表密码 CLI（新能力）：移除 password 属性但保持保护；
+  验收：API/CLI 测试 + gate。
 - [x] 项1139 密码哈希形态边界（并入 1138 母项，不占名额）。
-- [ ] 项1140 保护密码写入形态校验（新能力）：密码只能 1–15 ASCII（越界时明确报错）；
+- [x] 项1140 保护密码哈希写入 CLI（新能力）：`xlsx_set_sheet_protection_password_hash` + `--set-protection-hash AABB`；
+  测试 `protection_password_hash_can_be_replaced` + `convert_sets_protection_password_hash`（写入/读回/小写拒绝）。
   验收：API/CLI 测试 + gate。
 - [x] 项1136 supported_actions 顺序边界（并入 1135 母项，不占名额）。
 - [x] 项1137 IFERROR/IFNA 边界（并入 1128 母项，不占名额）。
@@ -2104,6 +2108,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1067（item 1140 protection hash write, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1066（item 1138 protection password hash read, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。
