@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7a99d9077b0ffe666bb80965415ad76bf2359012f4aa73d3c3078d7e0d827830",
+  "batch_id": "0d2ef216418b963846c3e9fb74ccd642ae38ab0e785c8bdebb0fbe12899a7458",
+  "composite_identity": "eb573083914665c3975a9d68296636d565352e78b398a0fe01a0a56b7259744c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ff5893ad996bac5f11474d259818a068519447ae82fef71931a0d3606c984f92",
+  "targets": [
+    {
+      "candidate_id": "bac1001ad9efd395a898bb5560f8a852b9464ef2400e546a1592d23564cc9329",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "81d3a350a978e46bf3741d2f596a5d599d1bc8182381f73628efc39e5687be36",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M53/M54） | R:code:frontend/src/lib/statline.ts,code:frontend/src/lib/resize.ts,code:frontend/src/lib/printview.ts,code:progress.md | A:M54 已验收：amount sum 2.50M/mean 500 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "8fc69b439da2e1f07c62523cf87bc94be0625abc73b557cd22659a9ad8587649",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "4e1565836f40c92d11fc7fbcfc1ca1978d0f5268684e3fa13ac9c8a41e4108e4",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、视图记忆、列宽、打印与汇总行 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/statline.ts | A:选中数值列显示采样 sum/mean；拖动改宽 | S:前端只渲染后端答案；统计标注采样"
+    },
+    {
+      "candidate_id": "0c29063d823199207ca6ef315e3f78d62d334c1d6cc6bcab6cb2019694671218",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "8ed3ae4f505ed3b82e764b90041e94dbbf48b7f425802c73ffc3a32b6bb67ef8",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 54 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 statline 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "0936fc6b4be9d04018940f8bc61fdc179e9748c9bf23d584369ad744c9ec775c",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "6955f43d3aa82852e5a26ffa7faea3209c112005ee2a92656dcffb5e39015093",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/格式/转换/视图记忆/列宽/汇总行/打印/报表 | R:code:frontend/src/lib/statline.ts,code:frontend/src/lib/resize.ts,code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/printview.ts,code:frontend/src/components/ConvertDialog.tsx | A:选中列显示 stat-line；/stats 每 path 加载一次；列宽手拖 | S:preview 不写；汇总只采样"
+    },
+    {
+      "candidate_id": "58ba4b1079fbc69105f740699b2ce62c6299cd656748dbf83aa154876b73ba09",
+      "object_ref": "code:frontend/src/components/PasteDialog.tsx",
+      "path": "frontend/src/components/PasteDialog.tsx",
+      "change": "create",
+      "source_sha256": "4e9c0a9a39acb34bff129b42b3b3c1db91dd0215d98c177388d613ff4cf5b6e9"
+    },
+    {
+      "candidate_id": "d29a26498f06c9a9ffb50f354872d6493c1cf7349e4f7bea65989ee249668c0a",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "2ee365b3eac587e54487fc8bb127e96846854d39e7f520329cf101ce1f001e9e",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：视图组九项含列宽复位 | R:- | A:MENUS 五组；view 9 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "3d37a23274134ccc29de7ba3a910bce64daf3c455cc142daff5e6eed10eecfb0",
+      "object_ref": "code:frontend/src/lib/paste.ts",
+      "path": "frontend/src/lib/paste.ts",
+      "change": "create",
+      "source_sha256": "15f31521ccfea485d9956c682f3164a51161c0565d2635e329b39dec505e0c9a"
+    },
+    {
+      "candidate_id": "27c2e8c4c1d7453b3a40e2615b24524c318eb087ea1deb9549eb5fa16b6863dc",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "720704dfecb408db9fb71fd0af923e91704b15db14d0f3ab0b8eb7d5e0d3d119",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：表格冻结、列宽手柄、汇总行、格式与打印 | R:- | A:.stat-line 状态栏；.col-resize；@media print 去壳 | S:状态栏不换行；打印只留表格"
+    },
+    {
+      "candidate_id": "be6092682bcf80047a9d0e55abe30c4c1368a0bdb90063a9cf9718f66f03f4e4",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2df6565259cc9239a383b05c8ea7c13ed5e718f2dfee0eb3a32e867bc600344e",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M54 已验收；待做 M55/M56/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
