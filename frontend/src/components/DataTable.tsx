@@ -98,6 +98,8 @@ import { stats as fetchStats, type SampledColumn } from "../lib/api";
 import {
   clearStoredWidth,
   dragWidth,
+  isWidthLocked,
+  lockWidth,
   loadWidths,
   saveWidths,
   setStoredWidth,
@@ -2355,6 +2357,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           sample={sampledColumns.find((entry) => entry.name === colMenu.column) ?? null}
           onFocus={() => focusOnColumn(colMenu.column ?? "")}
           onAlias={() => setAliasTarget(colMenu.column ?? "")}
+          widthLocked={isWidthLocked(loadWidths(), path, colMenu.column ?? "")}
+          onWidthLock={() => {
+            const column = colMenu.column ?? "";
+            const index = columns.indexOf(column);
+            const current = widths[index] ?? 0;
+            const locked = lockWidth(loadWidths(), path, column, current);
+            saveWidths(locked.store);
+            setManualWidths((values) => ({ ...values, [column]: locked.width }));
+            setNotice(`${column}: width locked at ${locked.width}px`);
+          }}
+          onWidthReset={() => resetColumnWidth(colMenu.column ?? "")}
           onBatchStyle={(target) => {
             const kinds: Record<string, string> = {};
             for (const entry of schema?.columns ?? []) kinds[entry.name] = entry.kind ?? "text";

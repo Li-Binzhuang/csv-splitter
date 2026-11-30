@@ -5,6 +5,8 @@ import {
   clampWidth,
   clearStoredWidth,
   dragWidth,
+  isWidthLocked,
+  lockWidth,
   setStoredWidth,
   storedWidths,
 } from "../src/lib/resize.ts";
@@ -28,4 +30,13 @@ test("widths are stored per sheet and cleared per column", () => {
   assert.deepEqual(storedWidths(store, "orders.csv"), {});
   store = clearStoredWidth(store, "big.csv", "amount");
   assert.deepEqual(storedWidths(store, "big.csv"), {});
+});
+
+test("locking freezes a width and reports that it is locked", () => {
+  const locked = lockWidth({}, "big.csv", "city", 161.4);
+  assert.equal(locked.width, 161);
+  assert.deepEqual(storedWidths(locked.store, "big.csv"), { city: 161 });
+  assert.equal(isWidthLocked(locked.store, "big.csv", "city"), true);
+  assert.equal(isWidthLocked(locked.store, "big.csv", "amount"), false);
+  assert.equal(isWidthLocked(clearStoredWidth(locked.store, "big.csv", "city"), "big.csv", "city"), false);
 });

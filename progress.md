@@ -1757,6 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M88 列头菜单「按本列值排序」快捷（新能力）：等价点击列头排序；验收：纯函数。
 - [ ] M86 筛选 chips 右键「只保留此条件」（新能力）：从多条件中单留一条；验收：纯函数 + 实测。
 - [x] M84 公式栏应用到整列（新能力）：FormulaColumnDialog seedFormula 模式（只填列名）；
   DataTable 命令 formula-column；App 求值成功后「应用到整列…」按钮。
@@ -1835,7 +1836,10 @@
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
 - [ ] M87 列头菜单「复制列名」/「复制本列筛选值」（新能力）；验收：纯函数。
-- [ ] M85 列头菜单「固定/取消固定列宽」记忆（新能力）：双击恢复自动宽度并持久化；验收：纯函数 + 实测。
+- [x] M85 列宽固定/恢复记忆（新能力）：`resize` 增 lockWidth/isWidthLocked；
+  ColumnQuickMenu 固定/恢复按钮与已固定提示，DataTable 持久化/清除。
+  验收：npm test resize 4 条（含 161.4→161 锁定与清除解锁）；build gzip 89.96；smoke 59/59。
+
 - [x] M83 列概览一键恢复默认排序（新能力）：`src/lib/overviewreset.ts`（isDefaultOverview/resetOverview/resetLabel）；
   StatsPanel 条件显示按钮，清排序+筛选+搜索。
   验收：npm test overviewreset 2 条；build gzip 89.36；smoke 58/58。
@@ -2713,6 +2717,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1219（M85 列宽锁定，feat, accepted）：
+  resize lockWidth/isWidthLocked + tests；菜单两按钮与状态提示。
 
 Round 1218（M84 公式应用到整列，feat, accepted）：
   Dialog seed 模式 + 命令 + App 按钮；smoke 端到端。

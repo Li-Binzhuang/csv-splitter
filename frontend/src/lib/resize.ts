@@ -66,3 +66,18 @@ export function saveWidths(store: WidthStore): void {
     // Blocked storage must not break the grid.
   }
 }
+
+/** Freeze one column at its current width; the store keeps it across reloads. */
+export function lockWidth(
+  store: WidthStore,
+  path: string,
+  column: string,
+  width: number,
+): { store: WidthStore; width: number } {
+  const locked = clampWidth(width);
+  return { store: setStoredWidth(store, path, column, locked), width: locked };
+}
+
+export function isWidthLocked(store: WidthStore, path: string, column: string): boolean {
+  return typeof store[path]?.[column] === "number";
+}
