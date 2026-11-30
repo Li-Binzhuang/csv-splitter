@@ -11511,6 +11511,47 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_clears_sheet_format_defaults() {
+    let dir = TempDir::new("clearsheetformat");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--default-col-width",
+            "12.5",
+            "--clear-sheet-format",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert!(csvx_core::xlsx::xlsx_default_column_width(&book)
+        .unwrap()
+        .is_none());
+    // A plain export still has sheetFormatPr (default row height), so a
+    // second clear succeeds and reports no remaining defaults.
+    let again = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--clear-sheet-format",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(again.code(), Some(0));
+}
+
+#[test]
 fn convert_reports_sheet_format_defaults() {
     let dir = TempDir::new("sheetformat");
     let csv = dir.join("data.csv");

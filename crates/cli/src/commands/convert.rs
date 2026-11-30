@@ -759,6 +759,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut default_col_width: Option<f64> = None;
     let mut default_row_height: Option<f64> = None;
     let mut read_sheet_format = false;
+    let mut clear_sheet_format = false;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -1201,6 +1202,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             },
             "--sheet-format" => read_sheet_format = true,
+            "--clear-sheet-format" => clear_sheet_format = true,
             "--default-row-height" => match p.value("--default-row-height") {
                 Ok(v) => match v.trim().parse::<f64>() {
                     Ok(height) if height.is_finite() && (0.0..=409.0).contains(&height) => {
@@ -10912,6 +10914,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if clear_sheet_format && target != "xlsx" {
+            eprintln!("error: --clear-sheet-format needs an xlsx output");
+            return 2;
+        }
         if default_col_width.is_some() && target != "xlsx" {
             eprintln!("error: --default-col-width needs an xlsx output");
             return 2;
@@ -13018,6 +13024,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if let Some(height) = default_row_height {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_default_row_height(&out, height) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if clear_sheet_format {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_sheet_format_defaults(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }

@@ -22925,6 +22925,66 @@ pub fn xlsx_clear_page_breaks(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Remove `defaultColWidth`/`defaultRowHeight` so Excel falls back to its defaults.
+pub fn xlsx_clear_sheet_format_defaults(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let Some(start) = sheet_xml.find("<sheetFormatPr") else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 has no sheetFormatPr",
+        ));
+    };
+    let tail = &sheet_xml[start..];
+    let tag_end = tail
+        .find('>')
+        .map(|offset| offset + 1)
+        .unwrap_or(tail.len());
+    let tag = &tail[..tag_end];
+    let mut patched = tag.to_string();
+    for name in ["defaultColWidth", "defaultRowHeight"] {
+        if let Some(at) = patched.find(&format!(" {name}=\"")) {
+            if let Some(close) = patched[at..].find('"') {
+                let end = at + close + 1;
+                patched.replace_range(at..end, "");
+            }
+        }
+    }
+    let updated = format!("{}{}", &sheet_xml[..start], patched) + &sheet_xml[start + tag.len()..];
+    let temp = path.with_extension("sheetformat.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            updated.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read `<sheetFormatPr defaultRowHeight>` for the first worksheet.
 pub fn xlsx_default_row_height(input: &Path) -> std::io::Result<Option<f64>> {
     let file = std::fs::File::open(input)?;
@@ -35142,6 +35202,26 @@ mod tests {
         let props = xlsx_custom_properties(&path).unwrap();
         assert_eq!(props, vec![("Owner".to_string(), "team".to_string())]);
         assert!(xlsx_remove_custom_property(&path, "Dept").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_format_defaults_can_be_cleared() {
+        let dir = temp_path("clear sheet format");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("fmt.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_default_column_width(&path, 12.5).unwrap();
+        xlsx_set_default_row_height(&path, 18.5).unwrap();
+        assert!(xlsx_default_column_width(&path).unwrap().is_some());
+        xlsx_clear_sheet_format_defaults(&path).unwrap();
+        assert!(xlsx_default_column_width(&path).unwrap().is_none());
+        assert!(xlsx_default_row_height(&path).unwrap().is_none());
         std::fs::remove_dir_all(dir).ok();
     }
 

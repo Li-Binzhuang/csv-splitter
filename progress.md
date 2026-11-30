@@ -1480,7 +1480,12 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
-- [ ] 项1171 公式 ISFORMULA 审计（新能力）：核对实现与矩阵，缺失则补（含错误语义）；
+- [x] 项1172 ISFORMULA 矩阵记录（并入 1171 母项，不占名额）。
+- [ ] 项1173 xlsx 视图缩放写入 CLI（新能力）：写 sheetView zoomScale（与 --zoom 读取成对）；
+  验收：API/CLI 测试 + gate。
+- [x] 项1171 ISFORMULA 审计（明确不做：引擎不存公式，读时求值；矩阵记理由）；
+  改做 `--clear-sheet-format`：`xlsx_clear_sheet_format_defaults` + CLI；
+  测试 `sheet_format_defaults_can_be_cleared` + `convert_clears_sheet_format_defaults`。
   验收：单测 + gate。
 - [x] 项1169 默认行高边界（并入 1168 母项，不占名额）。
 - [x] 项1170 默认列宽/行高读取 CLI（新能力）：`--sheet-format [--json]` 输出 default_col_width/default_row_height；
@@ -2157,6 +2162,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1081（item 1171 ISFORMULA 明确不做 + clear-sheet-format, feat, accepted）；round-start push ok。
 
 Round 1080（item 1170 sheet format read, feat, accepted）；全量测试 + workspace clippy + full gate/package ok。
 
