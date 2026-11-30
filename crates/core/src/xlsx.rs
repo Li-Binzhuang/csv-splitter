@@ -26197,6 +26197,89 @@ pub fn xlsx_set_sheet_protection_password_hash(path: &Path, hash: &str) -> std::
     Ok(())
 }
 
+/// Write (or replace) `<workbookProtection>` in the workbook part.
+///
+/// `locks` may contain `lockStructure` and/or `lockWindows`; `hash` is an
+/// optional 4 character uppercase hex password hash.
+pub fn xlsx_set_workbook_protection(
+    path: &Path,
+    locks: &[String],
+    hash: Option<&str>,
+) -> std::io::Result<()> {
+    for lock in locks {
+        if lock != "lockStructure" && lock != "lockWindows" {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("unknown workbook protection lock {lock:?}; supported: lockStructure, lockWindows"),
+            ));
+        }
+    }
+    if let Some(hash) = hash {
+        if !is_valid_sheet_password_hash(hash) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!("workbook password hash {hash:?} must be 4 uppercase hex digits"),
+            ));
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let mut tag = String::from("<workbookProtection");
+    for lock in locks {
+        tag.push_str(&format!(" {lock}=\"1\""));
+    }
+    if let Some(hash) = hash {
+        tag.push_str(&format!(" workbookPassword=\"{hash}\""));
+    }
+    tag.push_str("/>");
+    let updated = match workbook.find("<workbookProtection") {
+        Some(start) => {
+            let tail = &workbook[start..];
+            let end = tail
+                .find("/>")
+                .map(|o| start + o + 2)
+                .or_else(|| tail.find('>').map(|o| start + o + 1));
+            match end {
+                Some(end) => format!("{}{}", &workbook[..start], tag) + &workbook[end..],
+                None => workbook.clone(),
+            }
+        }
+        None => workbook.replace("</workbook>", &format!("{tag}</workbook>")),
+    };
+    let temp = path.with_extension("wbprot.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/workbook.xml" {
+            updated.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Workbook-level protection flags from `xl/workbook.xml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WorkbookProtection {
@@ -35416,6 +35499,29 @@ mod tests {
             let single = xlsx_sheet_protection(&path, Some(&entry.name)).unwrap();
             assert_eq!(entry.protection, single, "{}", entry.name);
         }
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn workbook_protection_can_be_written() {
+        let dir = temp_path("write workbook protection");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("wbwrite.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_workbook_protection(&path, &["lockStructure".to_string()], Some("ABCD")).unwrap();
+        let detail = xlsx_workbook_protection(&path).unwrap();
+        assert!(detail.protected);
+        assert!(detail.lock_structure);
+        assert!(!detail.lock_windows);
+        assert!(detail.password_protected);
+        // Unknown locks and bad hashes are rejected.
+        assert!(xlsx_set_workbook_protection(&path, &["nope".to_string()], None).is_err());
+        assert!(xlsx_set_workbook_protection(&path, &[], Some("abcd")).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

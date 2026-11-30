@@ -748,6 +748,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut set_protection_hash: Option<String> = None;
     let mut clear_protection_password = false;
     let mut workbook_protection = false;
+    let mut set_workbook_protection: Vec<String> = Vec::new();
+    let mut workbook_password_hash: Option<String> = None;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -2707,6 +2709,36 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-defined-names" => clear_defined_names = true,
             "--clear-protection-password" => clear_protection_password = true,
             "--workbook-protection" => workbook_protection = true,
+            "--set-workbook-protection" => match p.value("--set-workbook-protection") {
+                Ok(v) if !v.trim().is_empty() => {
+                    set_workbook_protection = v
+                        .split(',')
+                        .map(|lock| lock.trim().to_string())
+                        .filter(|lock| !lock.is_empty())
+                        .collect()
+                }
+                Ok(_) => {
+                    eprintln!("error: --set-workbook-protection needs lockStructure,lockWindows");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--workbook-password-hash" => match p.value("--workbook-password-hash") {
+                Ok(v) if !v.trim().is_empty() => {
+                    workbook_password_hash = Some(v.trim().to_string())
+                }
+                Ok(_) => {
+                    eprintln!("error: --workbook-password-hash needs 4 hex digits");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--set-protection-hash" => match p.value("--set-protection-hash") {
                 Ok(v) if !v.trim().is_empty() => set_protection_hash = Some(v.trim().to_string()),
                 Ok(_) => {
@@ -10163,6 +10195,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --remove-tab-color applies to single-file xlsx exports");
             return 2;
         }
+        if (!set_workbook_protection.is_empty() || workbook_password_hash.is_some())
+            && target != "xlsx"
+        {
+            eprintln!("error: --set-workbook-protection needs an xlsx output");
+            return 2;
+        }
         if clear_protection_password && target != "xlsx" {
             eprintln!("error: --clear-protection-password needs an xlsx output");
             return 2;
@@ -13341,6 +13379,16 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if clear_protection_password {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_sheet_protection_password(&out)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if !set_workbook_protection.is_empty() || workbook_password_hash.is_some() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_workbook_protection(
+                        &out,
+                        &set_workbook_protection,
+                        workbook_password_hash.as_deref(),
+                    ) {
                         eprintln!("error: {error}");
                         return 1;
                     }

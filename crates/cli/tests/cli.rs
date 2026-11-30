@@ -4874,6 +4874,54 @@ fn convert_reports_protection_locked_actions() {
 }
 
 #[test]
+fn convert_sets_workbook_protection() {
+    let dir = TempDir::new("setwbprot");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--set-workbook-protection",
+            "lockStructure",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--workbook-protection",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"lock_structure\":true"), "{stdout}");
+    // Unknown lock names fail during the export.
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--set-workbook-protection",
+            "nope",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(1));
+}
+
+#[test]
 fn convert_reports_workbook_protection() {
     let dir = TempDir::new("workbookprotection");
     let csv = dir.join("data.csv");
