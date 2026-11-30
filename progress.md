@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M82 筛选模式记忆（新能力）：每文件记住「全部/任一」选择，重开恢复并显示在工具栏。
-- [ ] M80 公式栏历史（新能力）：最近 5 条求值成功的公式可下拉复用，按文件保存；验收：纯函数 + 实测。
+- [x] M80 公式栏历史（新能力）：`src/lib/formulahistory.ts`（仅 = / 去重上移 / 5 条上限 / 标签截断）；
+  App 公式栏「最近公式」下拉，求值成功写 localStorage（按文件）。
+  验收：npm test formulahistory 3 条；build gzip 88.77；smoke 58/58。
+
 - [x] M66 分组/透视结果导出（新能力）：`src/lib/pivotcsv.ts`（CSV 转义/文件名/摘要）；
   PivotDialog「下载汇总 CSV」「复制汇总」；数据即后端返回的 columns/rows，前端只做文本组装。
   验收：npm test pivotcsv 3 条；big.csv by=city agg=amount:sum 实测 /groupby 78ms、8 行 2 列、CSV 202 字节；build gzip 88.13；smoke 57/57。
@@ -1823,6 +1826,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M83 列概览一键恢复默认排序（新能力）：清空排序/筛选回到列顺序；验收：纯函数 + 实测。
 - [ ] M81 列样式批量套用（新能力）：把当前列样式一键套到所有数值列/文本列；验收：纯函数 + 实测。
 - [x] M79 筛选 OR 模式（新能力）：`src/lib/filterlogic.ts`（modeParam/标签/单条件提示）；
   DataTable 全部满足/任一满足下拉，rows 与导出改用 whereAny；后端修复 /rows 快路径忽略 whereAny（新增 serve 测试）。
@@ -2693,6 +2697,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1214（M80 公式栏历史，feat, accepted）：
+  新增 formulahistory.ts + tests；App 下拉与按文件持久化；样式。
 
 Round 1213（M79 筛选 OR，feat, accepted）：
   新增 filterlogic.ts + tests；DataTable 模式下拉/rows/导出；serve whereAny 快路径修复与测试。

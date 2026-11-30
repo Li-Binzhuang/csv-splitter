@@ -4,6 +4,13 @@ import { InsightsPanel } from "./components/InsightsPanel";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { SheetPreviewPanel } from "./components/SheetPreviewPanel";
 import { parseShareHash, type ShareView } from "./lib/shareview";
+import {
+  historyLabel,
+  loadFormulaHistory,
+  pushFormula,
+  saveFormulaHistory,
+  type FormulaHistoryMap,
+} from "./lib/formulahistory";
 import { ReportPanel } from "./components/ReportPanel";
 import { StatsPanel } from "./components/StatsPanel";
 import { ValidatePanel } from "./components/ValidatePanel";
@@ -44,6 +51,7 @@ export function App() {
   const [active, setActive] = useState<{ row: number; col: number; value: string } | null>(null);
   const [formula, setFormula] = useState("");
   const [formulaStatus, setFormulaStatus] = useState("");
+  const [formulaHistory, setFormulaHistory] = useState<string[]>([]);
   const [filesLoaded, setFilesLoaded] = useState(false);
   const [loadingError, setLoadingError] = useState("");
   const [commitCell, setCommitCell] = useState<CellEditRequest | null>(null);
@@ -87,6 +95,18 @@ export function App() {
   useEffect(() => {
     setRecent(loadRecent());
   }, []);
+
+  useEffect(() => {
+    setFormulaHistory(loadFormulaHistory()[file] ?? []);
+  }, [file]);
+
+  const rememberFormula = (expr: string) => {
+    const map: FormulaHistoryMap = loadFormulaHistory();
+    const next = pushFormula(map[file] ?? [], expr);
+    map[file] = next;
+    saveFormulaHistory(map);
+    setFormulaHistory(next);
+  };
 
   const openFile = (path: string, fromDir: string) => {
     setDir(fromDir);
@@ -164,6 +184,7 @@ export function App() {
       setFormulaStatus("计算中…");
       evaluateFormula(file, text, target.row + 1)
         .then((result) => {
+          rememberFormula(text);
           setFormula(result.value);
           setFormulaStatus(`= ${result.value}（预览；确认后应用）`);
           nonce.current += 1;
@@ -292,6 +313,27 @@ export function App() {
           title="selected cell"
         />
         <span className="fx">fx</span>
+        <select
+          className="formula-history"
+          value=""
+          onChange={(event) => {
+            const index = Number(event.target.value);
+            const entry = formulaHistory[index];
+            if (entry) {
+              setFormula(entry);
+              setFormulaStatus(`已载入：${entry}`);
+            }
+          }}
+          disabled={!active || formulaHistory.length === 0}
+          title="recent formulas for this sheet"
+        >
+          <option value="">{formulaHistory.length === 0 ? "最近公式" : "最近公式…"}</option>
+          {formulaHistory.map((entry, index) => (
+            <option key={`${entry}-${index}`} value={index}>
+              {historyLabel(entry)}
+            </option>
+          ))}
+        </select>
         <input
           className="formula-input"
           value={formula}
