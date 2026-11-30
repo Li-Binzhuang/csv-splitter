@@ -1,7 +1,7 @@
 // Header sort cycles and the order= string it produces.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { nextSort, orderFor, sortArrow, sortFromOrder } from "../src/lib/sort.ts";
+import { nextSort, orderFor, sortArrow, sortFromOrder, sortLabel, sortOrderFor } from "../src/lib/sort.ts";
 
 test("a new column starts ascending, then desc, then clears", () => {
   assert.deepEqual(nextSort(null, "amount"), { column: "amount", direction: "asc" });
@@ -30,4 +30,11 @@ test("parsing and arrows", () => {
   assert.deepEqual(sortFromOrder(""), null);
   assert.equal(sortArrow({ column: "amount", direction: "desc" }, "amount"), " ▼");
   assert.equal(sortArrow(null, "amount"), "");
+});
+
+test("the column menu can sort directly in either direction", () => {
+  assert.equal(sortOrderFor("amount", "desc"), "amount:desc");
+  assert.equal(sortOrderFor("city", "asc"), "city:asc");
+  assert.equal(sortLabel("asc"), "按本列升序");
+  assert.equal(sortLabel("desc"), "按本列降序");
 });

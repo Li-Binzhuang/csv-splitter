@@ -31,3 +31,12 @@ export function sortArrow(sort: SortState | null, column: string): string {
   if (!sort || sort.column !== column) return "";
   return sort.direction === "asc" ? " ▲" : " ▼";
 }
+
+/** Menu labels: sort this column directly, without cycling through the header. */
+export function sortOrderFor(column: string, direction: "asc" | "desc"): string {
+  return orderFor({ column, direction });
+}
+
+export function sortLabel(direction: "asc" | "desc"): string {
+  return direction === "asc" ? "按本列升序" : "按本列降序";
+}

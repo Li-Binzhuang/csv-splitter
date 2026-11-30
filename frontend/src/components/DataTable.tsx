@@ -40,7 +40,7 @@ import { summaryLine } from "../lib/summary";
 import { resolveTotal } from "../lib/total";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 import { selectionTsv } from "../lib/tsv";
-import { nextSort, orderFor, sortArrow, sortFromOrder, type SortState } from "../lib/sort";
+import { nextSort, orderFor, sortArrow, sortFromOrder, sortOrderFor, type SortState } from "../lib/sort";
 import { clauseForValue, countShare, topValues, type TopValue } from "../lib/top";
 import { parseJump } from "../lib/goto";
 import { hitIndexes, isHit } from "../lib/hits";
@@ -2369,6 +2369,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onFocus={() => focusOnColumn(colMenu.column ?? "")}
           onAlias={() => setAliasTarget(colMenu.column ?? "")}
           filterText={columnFilterText(query.where, colMenu.column ?? "")}
+          onSort={(direction) => {
+            const column = colMenu.column ?? "";
+            setQuery({ where: query.where, order: sortOrderFor(column, direction) });
+            setSort({ column, direction });
+            setNotice(`${column}: ${direction === "asc" ? "升序" : "降序"}`);
+          }}
           widthLocked={isWidthLocked(loadWidths(), path, colMenu.column ?? "")}
           onWidthLock={() => {
             const column = colMenu.column ?? "";
