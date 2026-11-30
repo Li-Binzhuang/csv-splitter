@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7d3627452c0e831a4887a8abbdcb64a3fd398b85ea58954d96cf9aab40a846ca",
+  "batch_id": "b8ada5435f19b349a363473ae6153d9023fff4018e802d5746afc9100fa2b6a3",
+  "composite_identity": "ab712a34e9056a7187af7ac7cda9d1c2919b2a62fff889d5f7dd3b984ff7ba18",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "0f14587666d737da3c156e68d570001f41e05c6b29b3a45d1b35cba1eddbe285",
+  "targets": [
+    {
+      "candidate_id": "e70f9d97f8d66574703606369efa857b810754a97640f2c970a63fbe66887860",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "37b8aafbc6dd0e0c096b5589fe09dd8e5fb8d536ac0f2f97e5badaa46de1a11e",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M73/M74） | R:code:frontend/src/lib/namedviews.ts,code:frontend/src/lib/colalias.ts,code:frontend/src/lib/viewhistory.ts,code:progress.md | A:M74 已验收：具名保存/恢复/删除 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "be01cf61c53fad3989d80b03eea153ee455ba8e09f67153886941f5f3483bde5",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "91cbbde2f356a86da3199f582df5506c95ea4f6d39e369605de172e78ceab92f",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、命名视图、列别名与历史 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/namedviews.ts | A:保存视图…存名；视图下拉恢复/删除 | S:前端只渲染后端答案；命名视图仅本地"
+    },
+    {
+      "candidate_id": "3f0a93d1e69e52e533d273d62da3c98a4ca4bbdd92b85f8580dd141e49248ae2",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "3c04f7aa2e03575e6d700177556f29065daf4c5e723f804a1eadd6dddbfaa176",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 74 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 namedviews 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "6102d26ad0e614306a243ba63b091ee928f7d8a91dbfac88f5a3c929f835fdf6",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "update",
+      "source_sha256": "c7e9cfc8a43a0807b0a913ff94be56a146158c1bb60300c930d7add26c48fad7",
+      "existing_entry": "ColumnQuickMenu.tsx[AU7S]: F:列头快捷菜单：筛选、只看一列、列样式与列别名 | R:code:frontend/src/lib/columnmenu.ts,code:frontend/src/lib/focuscols.ts,code:frontend/src/lib/columnstyle.ts,code:frontend/src/lib/colalias.ts | A:别名回调；样式控件；采样值筛选 | S:不另建语法；颜色白名单"
+    },
+    {
+      "candidate_id": "6d8ca79268958731ea89af34754f6a1efd003c86d3ba83071d1b180674bfc491",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "fce2c4058f720a5c46409f14ca12a75b52b275dfb6425a34ec3adc8f62f950d9",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/命名视图/列别名/导出列/行详情/快捷键 | R:code:frontend/src/lib/namedviews.ts,code:frontend/src/components/NameViewDialog.tsx,code:frontend/src/lib/colalias.ts,code:frontend/src/lib/viewhistory.ts,code:frontend/src/lib/exportlimit.ts | A:视图下拉恢复；删除此视图；保存对话框 | S:命名视图仅本地；不改后端口径"
+    },
+    {
+      "candidate_id": "0dab7b2dd36ac8dcc54b912bd4018d022979d9bb12197b54fc0bef2eb8112938",
+      "object_ref": "code:frontend/src/lib/columnstat.ts",
+      "path": "frontend/src/lib/columnstat.ts",
+      "change": "create",
+      "source_sha256": "ac4a68509c197b3ef89ef1f83d56863746b810b427388428aa6ee2eb5445e39d"
+    },
+    {
+      "candidate_id": "38dd75b8414a5aa59c81e5017401b55062574ac97389be449bf1ea069e1973c4",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3023e3fd3c2abf2ceab0df954dbed340e3ee0049b1eb517e15bd86417eeda7a1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M74 已验收；待做 M66/M75/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
