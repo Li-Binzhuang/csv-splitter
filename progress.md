@@ -1478,6 +1478,22 @@
 - [x] 项1128 IFS/SWITCH 审计 + SKEW.P（新能力）：IFS/SWITCH 已支持，补总体偏度 SKEW.P；
   测试 `population_skewness_matches_excel_semantics`；矩阵同步。
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
+### 前端里程碑（M1–M6，权威；详见 docs/FRONTEND_MILESTONES.md）
+
+- [x] M1 表格视图（已具）：`/schema` + `/rows` 窗口分页；smoke `schema and rows serve the same columns`、
+  `windowed paging keeps deep offsets non-blocking` 通过。
+- [x] M2 编辑/撤销重做闭环（本轮补实测验收）：preview→apply、`expect=` 冲突 409、undo/redo 与 CLI 共享 journal；
+  smoke 15/15：`expect= makes the write compare-and-set`、`preview then apply, undo and redo share the journal`，
+  apply 往返 37ms，CLI 读回 HTTP apply 的单元格。
+- [x] M3 报表/门禁面板（本轮补实测验收）：`/report?format=html` 315ms、`/gate` 665ms（含进程启动），
+  通过与失败两态与 `CSV report` 正文断言通过；面板只渲染后端结果。
+- [ ] M4 大文件虚拟滚动（新能力）：十万行级滚动只渲染可见窗口，记录窗口延迟/帧率/内存；
+  验收：120k 表 perf 测试（当前基线 /rows 0:26ms、100000:8ms）+ 滚动帧率实测写入 progress.md。
+- [ ] M5 xlsx 交互（新能力）：导入预览（/sheet、/export 或 xlsx 端点）与导出入口；
+  验收：smoke 覆盖导入预览形状 + 导出文件存在，前端独立 build 通过。
+- [ ] M6 打磨与发布（新能力）：空/慢/错误态、键盘导航、README 快速上手；
+  验收：build + smoke 全绿 + 文档步骤可直接复现（含实测命令）。
+
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
 - [ ] 项1250 xlsx 表格 totalsRow 读取（后端维护，新能力）：`--list-tables-json` 输出 totalsRowShown/汇总行数；
@@ -2293,10 +2309,15 @@
 
 - 每一项必须是功能级变更：新函数/新格式能力/新 CLI/API 能力/真实 bug 修复；
 - 已支持函数的纯测试边界变体不再独立立项，归入「边界加固」并一次性收尾；
-- 每轮最多收 1 个功能级项；未完成项恒 ≥3；前端阶段来源是 F1–F9 里程碑，
+- 每轮最多收 1 个功能级项；未完成项恒 ≥3；前端阶段以 M1–M6 里程碑为准（F1–F9 为历史细项），
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1119（PM/架构师里程碑接手：目标 edit 为 M1–M6 + DoD；M2/M3 实测验收；新增 120k 行性能基线）：
+  新增 docs/FRONTEND_MILESTONES.md（架构铁律/DoD/性能预算）；
+  frontend_smoke 15/15 pass：perf /rows 0:26ms、100000:8ms（120,000 行，100 行窗口）；
+  gate 665ms、report html 315ms、apply 往返 37ms；前端 build js 159.97 kB / gzip 51.20。
 
 Round 1118（F6 前端行键导航，feat, accepted）：
   api.ts 增 rowsByKeys()；DataTable 增 key 输入/locate、选中行键跟踪与漂移提示；

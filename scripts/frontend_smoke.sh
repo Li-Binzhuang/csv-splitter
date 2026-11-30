@@ -25,6 +25,10 @@ with open(path, "a", encoding="utf-8") as handle:
         handle.write(f"row{i},{cities[i % len(cities)]},{i}\n")
 PY
 
+# A second, larger sheet for the M2/M3 performance evidence: window paging at
+# deep offsets must not scan the whole file.
+python3 -c 'import sys; f=open(sys.argv[1],"w",encoding="utf-8"); f.write("id,name,amount,region\n"); [f.write(f"{i},name{i},{i%1000},{["north","south","east","west"][i%4]}\n") for i in range(120000)]; f.close()' "$work/big.csv"
+
 port="${CSVX_SMOKE_PORT:-18765}"
 cargo build -q -p csvx-cli --bin csvx
 "$ROOT_DIR/target/debug/csvx" serve --root "$work" --port "$port" >"$work/serve.log" 2>&1 &
@@ -37,7 +41,7 @@ done
 curl -sf "http://127.0.0.1:$port/health" >/dev/null || { cat "$work/serve.log"; exit 1; }
 
 CSVX_API="http://127.0.0.1:$port" CSVX_ROOT="$work" CSVX_FILE="smoke.csv" \
-  node --test "$FRONTEND/tests/api.test.mjs"
+  CSVX_BIG_FILE="big.csv" node --test "$FRONTEND/tests/api.test.mjs"
 
 # The frontend applies an edit, then the CLI reads the same cell: one journal,
 # two clients. This is the "undo/redo consistent with CLI" half of the acceptance.

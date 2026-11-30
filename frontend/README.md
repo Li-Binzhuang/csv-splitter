@@ -1,5 +1,7 @@
 # csvx workbench (separate frontend)
 
+里程碑与 DoD 见 [`docs/FRONTEND_MILESTONES.md`](../docs/FRONTEND_MILESTONES.md)。
+
 This directory is its own npm project. It builds with Vite and talks to
 `csvx serve` over HTTP only — it never imports Rust code, never runs the
 formula engine locally, and is not part of the cargo workspace.

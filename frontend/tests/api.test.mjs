@@ -8,6 +8,7 @@ import { join } from "node:path";
 const base = process.env.CSVX_API || "http://127.0.0.1:8765";
 const root = process.env.CSVX_ROOT;
 const rel = process.env.CSVX_FILE || "smoke.csv";
+const big = process.env.CSVX_BIG_FILE;
 
 async function call(endpoint, params = {}, init = {}) {
   const query = new URLSearchParams();
@@ -245,4 +246,23 @@ test("preview then apply, undo and redo share the journal", async () => {
   // rewriting the CSV eagerly — that separation is what makes undo cheap.
   const sidecar = readFileSync(join(root, `${rel}.journal`), "utf8");
   assert.ok(sidecar.includes("frontend-smoke"), "edit is recorded in the shared journal");
+});
+
+// M2/M3 performance evidence: a 120k-row sheet must answer the first and a
+// deep window without materialising the file. The numbers are printed so a
+// reviewer can see the actual latency, and the assertions keep it honest.
+test("deep windows stay fast on a 120k-row sheet", async () => {
+  if (!big) return;
+  const timings = [];
+  for (const start of [0, 100_000]) {
+    const began = performance.now();
+    const rows = await call("/rows", { path: big, start, count: 100 });
+    const elapsed = performance.now() - began;
+    timings.push(`${start}:${Math.round(elapsed)}ms`);
+    assert.equal(rows.start, start);
+    assert.equal(rows.rows.length, 100, `window at ${start} must return 100 rows`);
+    assert.equal(rows.total, 120_000, "row count is exact without scanning");
+    assert.ok(elapsed < 1500, `window at ${start} took ${Math.round(elapsed)}ms (>1500)`);
+  }
+  console.log(`perf /rows ${timings.join(" ")}`);
 });
