@@ -25886,6 +25886,89 @@ fn protection_from_xml(sheet_xml: &str) -> SheetProtection {
     }
 }
 
+/// Lock the given actions on an existing sheet protection entry.
+///
+/// Excel expects one attribute per action with `1` meaning "locked while the
+/// sheet is protected"; unknown action names are rejected instead of guessed.
+pub fn xlsx_set_sheet_protection_actions(path: &Path, actions: &[String]) -> std::io::Result<()> {
+    if actions.is_empty() {
+        return Ok(());
+    }
+    for action in actions {
+        if !SHEET_PROTECTION_ACTIONS.contains(&action.as_str()) {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                format!(
+                    "unknown sheet protection action {action:?}; supported: {}",
+                    SHEET_PROTECTION_ACTIONS.join(", ")
+                ),
+            ));
+        }
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let Some(start) = sheet_xml.find("<sheetProtection") else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 is not protected",
+        ));
+    };
+    let tail = &sheet_xml[start..];
+    let Some(end) = tail.find('>') else {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheetProtection tag is not closed",
+        ));
+    };
+    let tag = &tail[..=end];
+    let closing = tag.ends_with("/>");
+    let mut patched = tag.to_string();
+    for action in actions {
+        if patched.contains(&format!("{action}=\"1\"")) {
+            continue;
+        }
+        let insert_at = if closing {
+            patched.len() - 2
+        } else {
+            patched.len() - 1
+        };
+        patched.insert_str(insert_at, &format!(" {action}=\"1\""));
+    }
+    let updated = format!("{}{}", &sheet_xml[..start], patched) + &sheet_xml[start + tag.len()..];
+    let temp = path.with_extension("protectactions.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            updated.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Actions that a `<sheetProtection>` the writer understands can lock.
 ///
 /// Excel emits one attribute per protected action; `1` means the action is locked
@@ -34998,6 +35081,27 @@ mod tests {
             let single = xlsx_sheet_protection(&path, Some(&entry.name)).unwrap();
             assert_eq!(entry.protection, single, "{}", entry.name);
         }
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn protection_actions_can_be_locked() {
+        let dir = temp_path("lock actions");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("lock.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_options_and_password(&path, &sheets, &[], true, true, None, false, true)
+            .unwrap();
+        xlsx_set_sheet_protection_actions(&path, &["formatCells".to_string(), "sort".to_string()])
+            .unwrap();
+        let locked = xlsx_sheet_protection_locked_actions(&path, None).unwrap();
+        assert_eq!(locked, vec!["formatCells".to_string(), "sort".to_string()]);
+        // Unknown action names are rejected instead of guessed.
+        assert!(xlsx_set_sheet_protection_actions(&path, &["nope".to_string()]).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
