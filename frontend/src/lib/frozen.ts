@@ -28,3 +28,22 @@ export function frozenLayout(columns: string[], frozen: string[] | undefined): F
 export function frozenLeft(index: number, rowNumberWidth = ROW_NUMBER_WIDTH): number {
   return rowNumberWidth + index * COLUMN_WIDTH;
 }
+
+/** Pin the leading run up to and including `name`; unpin everything when it is pinned. */
+export function togglePin(columns: string[], frozen: string[] | undefined, name: string): string[] {
+  const current = frozenLayout(columns, frozen).frozen;
+  const index = columns.indexOf(name);
+  if (index < 0) return current;
+  if (current.includes(name)) {
+    // Unpin from `name` onward: the prefix must stay contiguous.
+    return current.filter((column) => columns.indexOf(column) < index);
+  }
+  return columns.slice(0, index + 1);
+}
+
+/** Names that would be pinned after the toggle, for a chip's title text. */
+export function pinLabel(columns: string[], frozen: string[] | undefined, name: string): string {
+  return frozenLayout(columns, frozen).frozen.includes(name)
+    ? `unpin through ${name}`
+    : `pin through ${name}`;
+}

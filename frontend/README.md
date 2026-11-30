@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M38 + F9):
+What is wired today (M1–M39 + F9):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -127,6 +127,8 @@ What is wired today (M1–M38 + F9):
   hides/shows every column of that kind (`src/lib/kinds.ts`).
 - `compact rows` switches between 24px and 18px rows; the virtual window follows the
   new height and the choice is remembered (`src/lib/density.ts`).
+- each column chip has a 📌 pin: clicking pins the leading run up to that column (or
+  unpins from it), starting from `/sheet`'s `frozenColumns`.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

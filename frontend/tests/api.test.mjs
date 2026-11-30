@@ -477,6 +477,12 @@ test("spec and ops describe the contract the panels read", async () => {
   assert.ok(Array.isArray(opsDoc.errorCodes));
 });
 
+test("sheet reports frozen columns the pin chips can honour", async () => {
+  const sheet = await call("/sheet", { path: rel });
+  assert.ok(Array.isArray(sheet.frozenColumns), "frozenColumns is always an array");
+  assert.ok(Array.isArray(sheet.columns) && sheet.columns.length >= 1);
+});
+
 test("schema reports a kind the badge can name", async () => {
   const schema = await call("/schema", { path: rel });
   const allowed = ["number", "date", "text", "empty", "mixed"];

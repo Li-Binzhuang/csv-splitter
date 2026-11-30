@@ -1,7 +1,7 @@
 // Frozen columns: a leading run is pinned, everything else scrolls.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { COLUMN_WIDTH, ROW_NUMBER_WIDTH, frozenLayout, frozenLeft } from "../src/lib/frozen.ts";
+import { COLUMN_WIDTH, ROW_NUMBER_WIDTH, frozenLayout, frozenLeft, pinLabel, togglePin } from "../src/lib/frozen.ts";
 
 test("a leading run is pinned and the rest scrolls", () => {
   const layout = frozenLayout(["id", "city", "amount", "region"], ["id", "city"]);
@@ -23,4 +23,14 @@ test("missing or empty frozen keeps every column scrolling", () => {
 test("offsets start after the row-number column", () => {
   assert.equal(frozenLeft(0), ROW_NUMBER_WIDTH);
   assert.equal(frozenLeft(2), ROW_NUMBER_WIDTH + 2 * COLUMN_WIDTH);
+});
+
+test("pin toggles a contiguous prefix", () => {
+  const columns = ["id", "name", "city", "amount"];
+  assert.deepEqual(togglePin(columns, [], "city"), ["id", "name", "city"]);
+  assert.deepEqual(togglePin(columns, ["id", "name", "city"], "name"), ["id"]);
+  assert.deepEqual(togglePin(columns, ["id"], "city"), ["id", "name", "city"]);
+  assert.deepEqual(togglePin(columns, ["id", "name"], "id"), []);
+  assert.deepEqual(pinLabel(columns, ["id"], "city"), "pin through city");
+  assert.deepEqual(pinLabel(columns, ["id", "name"], "name"), "unpin through name");
 });

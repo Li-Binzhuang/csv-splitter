@@ -1646,8 +1646,10 @@
 - [x] M38 视图密度切换（新能力）：`src/lib/density.ts`（24px/18px、csvx.density.v1）；
   DataTable `compact rows`/`comfortable rows` 按钮，虚拟窗口与跳转全部改用 rowHeight。
   验收：npm test density 3 条（归一化/两种行高/滚动偏移 2400→1800）；smoke 37/37；build gzip 61.26。
-- [ ] M39 冻结列快捷开关（新能力）：每列 chip 可切换冻结，与 /sheet frozenColumns 对齐；
-  验收：npm test 冻结集合切换纯函数，smoke 断言 frozenColumns 与 layout。
+- [x] M39 冻结列快捷开关（新能力）：`togglePin`/`pinLabel`（前缀连续、取消从该列起）；
+  列 chip 旁 📌 按钮，初始值来自 /sheet frozenColumns，只改前端布局不改数据。
+  验收：npm test frozen 增 1 条（pin 到 city/unpin 从 name/取消 id/title 文案）；
+  smoke `sheet reports frozen columns`（frozenColumns 数组、columns ≥1）；build gzip 61.43；smoke 38/38。
 - [ ] M40 表格内查找高亮翻页（新能力）：/search 命中列表 + 上/下一个跳转与高亮计数；
   验收：npm test 命中步进纯函数，smoke 断言 /search rows 与 total。
 
@@ -2460,6 +2462,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1159（M39 冻结列快捷开关，feat, accepted）：
+  frozen.ts 增 togglePin/pinLabel；DataTable chip 📌；styles .chip.pin。
 
 Round 1158（M38 视图密度切换，feat, accepted）：
   新增 src/lib/density.ts + tests/density.test.mjs；DataTable 行高状态化。

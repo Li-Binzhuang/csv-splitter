@@ -31,7 +31,7 @@ import {
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell } from "../lib/keys";
-import { frozenLayout } from "../lib/frozen";
+import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { summaryLine } from "../lib/summary";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
@@ -243,6 +243,10 @@ export function DataTable({ path }: Props) {
   }, [path]);
 
   const visible = useMemo(() => visibleColumns(columns, hidden), [columns, hidden]);
+
+  const togglePinColumn = (name: string) => {
+    setFrozenColumns(togglePin(visible, frozenColumns, name));
+  };
 
   const toggleDensity = () => {
     const next: Density = density === "comfortable" ? "compact" : "comfortable";
@@ -779,14 +783,28 @@ export function DataTable({ path }: Props) {
           {columns.map((column) => {
             const isHidden = hidden.includes(column);
             return (
-              <button
-                key={column}
-                className={isHidden ? "chip hidden" : "chip"}
-                onClick={() => toggleColumnVisibility(column)}
-                title={isHidden ? "show this column" : "hide this column"}
-              >
-                {column}
-              </button>
+              <span key={column} className="chip-group">
+                <button
+                  className={isHidden ? "chip hidden" : "chip"}
+                  onClick={() => toggleColumnVisibility(column)}
+                  title={isHidden ? "show this column" : "hide this column"}
+                >
+                  {column}
+                </button>
+                {isHidden ? null : (
+                  <button
+                    className={
+                      frozenLayout(visible, frozenColumns).frozen.includes(column)
+                        ? "pin chip pinned"
+                        : "pin chip"
+                    }
+                    onClick={() => togglePinColumn(column)}
+                    title={pinLabel(visible, frozenColumns, column)}
+                  >
+                    📌
+                  </button>
+                )}
+              </span>
             );
           })}
         </section>

@@ -742,3 +742,23 @@ button.small {
 .kind-text { color: #6b7280; }
 .kind-empty { color: #b58900; }
 .kind-mixed { color: #c2410c; }
+
+.chip-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.chip.pin {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: transparent;
+  padding: 0 4px;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.chip.pin.pinned {
+  opacity: 1;
+  border-color: var(--accent);
+}
