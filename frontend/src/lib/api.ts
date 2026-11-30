@@ -115,6 +115,24 @@ export interface ChartDataResponse {
   series: ChartSeries[];
 }
 
+export interface BookResponse {
+  root: string;
+  sheets: {
+    name: string;
+    path: string;
+    bytes?: number;
+    rows?: number | null;
+    columns?: number | null;
+    edits?: number;
+    styled?: boolean;
+    indexed?: boolean;
+  }[];
+  hidden: number;
+  total: number;
+  truncated: boolean;
+  unreadable: { path: string; error: string }[];
+}
+
 export interface ValidateResponse {
   rows: number;
   checked: number;
@@ -268,6 +286,10 @@ export function schema(path: string): Promise<SchemaResponse> {
 
 // `/analyze` is the full profile (rows/empty/distinct/numeric/top); `/stats`
 // is the cheaper sampled variant and is not what the cards show.
+export function book(root?: string, max?: number): Promise<BookResponse> {
+  return request("/book", { root, max });
+}
+
 export function validate(
   path: string,
   checks: string,

@@ -45,6 +45,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M27 | 校验面板（/validate，规则文本 + 违规列表） | 已验收 | `npm test` checks 3 条；smoke `validate reports ok and violations`（ok 规则通过、不可满足规则列出 amount 违规）；build gzip 58.11 |
 | M28 | JSON/NDJSON 导出（/export?format=json\|ndjson） | 已验收 | serve `export_can_write_json_and_ndjson`（json 数组/ndjson 逐行、where 生效）；smoke `json and ndjson exports`；build gzip 58.14 |
 | M29 | 错误处理统一（describeError 状态→下一步） | 已验收 | `npm test` errors 4 条（409/400/404/504/500/不可达/未知）；六个面板改用 formatError；build gzip 58.42 |
+| M30 | 工作簿索引面板（/book 只读扫描） | 已验收 | `npm test` book 3 条；smoke `book lists the served sheets`（smoke.csv rows 6003、columns/bytes 数字）；build gzip 58.84 |
 
 ## DoD（每项必达）
 

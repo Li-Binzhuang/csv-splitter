@@ -1548,8 +1548,10 @@
   后端按列名生成 JSON 并带附件头；前端工具栏加 JSON/NDJSON 链接。
   验收：serve `export_can_write_json_and_ndjson`（json 数组含 id/city、where 生效；ndjson 2 行对象）；
   smoke `json and ndjson exports`（30/30）；build gzip 58.14。
-- [ ] M30 前端 NDJSON 快捷导出当前窗口（新能力）：当前可见窗口（非筛选）一键 NDJSON；
-  验收：smoke 断言 start/count 窗口行数。
+- [x] M30 工作簿索引面板（新能力）：`/book` 扫描 root，列表显示每 sheet 的 rows/columns/bytes/编辑与索引状态，
+  点击名称在工区打开；`src/lib/book.ts` 纯格式化。
+  验收：npm test book 3 条（计数/字节单位/摘要）；smoke `book lists the served sheets`
+  （smoke.csv rows=6003、columns/bytes 为数字）；build gzip 58.84；smoke 31/31。
 
 
 
@@ -2410,6 +2412,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1146（M30 工作簿索引面板，feat, accepted）：
+  新增 src/lib/book.ts + tests/book.test.mjs + BookPanel；App 挂载于 picker 下方。
 
 Round 1145（M29 错误处理统一，feat, accepted）：
   新增 src/lib/errors.ts + tests/errors.test.mjs；ApiError 去参数属性（Node strip-only 可读）。

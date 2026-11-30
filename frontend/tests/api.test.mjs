@@ -452,6 +452,17 @@ test("json and ndjson exports carry the filtered rows", async () => {
   }
 });
 
+test("book lists the served sheets with their shape", async () => {
+  const scan = await call("/book", { max: 100 });
+  assert.ok(Array.isArray(scan.sheets) && scan.sheets.length >= 1);
+  assert.equal(typeof scan.total, "number");
+  const smoke = scan.sheets.find((sheet) => sheet.name === rel);
+  assert.ok(smoke, `book should list ${rel}: ${scan.sheets.map((s) => s.name)}`);
+  assert.equal(smoke.rows, 6003, "row count comes from the backend");
+  assert.equal(typeof smoke.columns, "number");
+  assert.equal(typeof smoke.bytes, "number");
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.
