@@ -3373,6 +3373,45 @@ pub fn xlsx_set_custom_property(path: &Path, name: &str, value: &str) -> std::io
     Ok(())
 }
 
+/// Add or replace one date custom document property (`vt:filetime`).
+///
+/// The value must be an ISO 8601 UTC timestamp such as `2026-05-06T00:00:00Z`.
+pub fn xlsx_set_custom_property_date(path: &Path, name: &str, value: &str) -> std::io::Result<()> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > 255 {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "custom property name must be 1-255 characters",
+        ));
+    }
+    let stamp = value.trim();
+    let shaped = stamp.len() == 20
+        && stamp.ends_with('Z')
+        && stamp.as_bytes()[4] == b'-'
+        && stamp.as_bytes()[7] == b'-'
+        && stamp.as_bytes()[10] == b'T'
+        && stamp.as_bytes()[13] == b':'
+        && stamp.as_bytes()[16] == b':'
+        && stamp[..19]
+            .chars()
+            .enumerate()
+            .all(|(index, ch)| match index {
+                4 | 7 => ch == '-',
+                10 => ch == 'T',
+                13 | 16 => ch == ':',
+                _ => ch.is_ascii_digit(),
+            });
+    if !shaped {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!(
+                "custom property date {stamp:?} must be ISO 8601 UTC like 2026-05-06T00:00:00Z"
+            ),
+        ));
+    }
+    upsert_custom_property_xml(path, name, &format!("<vt:filetime>{stamp}</vt:filetime>"))
+}
+
 /// Add or replace one boolean custom document property (`vt:bool`).
 ///
 /// Existing properties are preserved verbatim (including their value types);
@@ -3385,6 +3424,15 @@ pub fn xlsx_set_custom_property_bool(path: &Path, name: &str, value: bool) -> st
             "custom property name must be 1-255 characters",
         ));
     }
+    upsert_custom_property_xml(
+        path,
+        name,
+        &format!("<vt:bool>{}</vt:bool>", u8::from(value)),
+    )
+}
+
+/// Insert or replace one property by name, keeping other property XML verbatim.
+fn upsert_custom_property_xml(path: &Path, name: &str, value_body: &str) -> std::io::Result<()> {
     let file = std::fs::File::open(path)?;
     let mut archive = zip::ZipArchive::new(file).map_err(|error| {
         std::io::Error::new(
@@ -3413,9 +3461,8 @@ pub fn xlsx_set_custom_property_bool(path: &Path, name: &str, value: bool) -> st
     }
     let pid = max_pid + 1;
     let new_block = format!(
-        "<property fmtid=\"{{D5CDD505-2E9C-101B-9397-08002B2CF9AE}}\" pid=\"{pid}\" name=\"{}\"><vt:bool>{}</vt:bool></property>",
+        "<property fmtid=\"{{D5CDD505-2E9C-101B-9397-08002B2CF9AE}}\" pid=\"{pid}\" name=\"{}\">{value_body}</property>",
         xml_attribute(name),
-        u8::from(value)
     );
     let properties = format!("{}{new_block}", blocks.join(""));
     let rebuilt = format!(
@@ -34877,6 +34924,29 @@ mod tests {
         let props = xlsx_custom_properties(&path).unwrap();
         assert_eq!(props, vec![("Owner".to_string(), "team".to_string())]);
         assert!(xlsx_remove_custom_property(&path, "Dept").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn date_custom_property_is_read_back() {
+        let dir = temp_path("date custom prop");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("date.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_custom_property_date(&path, "Reviewed", "2026-05-06T00:00:00Z").unwrap();
+        let props = xlsx_custom_properties(&path).unwrap();
+        assert_eq!(
+            props,
+            vec![("Reviewed".to_string(), "2026-05-06T00:00:00Z".to_string())]
+        );
+        // Non-ISO timestamps are rejected.
+        assert!(xlsx_set_custom_property_date(&path, "Reviewed", "2026/05/06").is_err());
+        assert!(xlsx_set_custom_property_date(&path, "Reviewed", "2026-05-06T00:00:00").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
