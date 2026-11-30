@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "78a37320a883322ef50676ade0785652d6854bb72258c3942423402e908f97de",
+  "batch_id": "ffe1248d1d8a5496adfc776e20db3f084a0ee487ed2d36c0de7bfffb0c662c12",
+  "composite_identity": "518a9d47edc2cc452b6a5ce1bd928e6dd75826b94aa6cf3b8f3dcac1dae731ed",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ee67c038037fd41064d5e6313a160093284811c9401d6e2a58724bb2425bb098",
+  "targets": [
+    {
+      "candidate_id": "7fb7dd324183e4586b053ebf08968597b7e95b26334108973505a80ce01a55c2",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "c99d154200a0959f2eca211797b1103f1383b1cc084658586ae50243efd0fc1e",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M111/M112/M113） | R:code:frontend/src/lib/overviewcsv.ts,code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewcopy.ts,code:progress.md | A:M113 已验收：概览可导出 CSV | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "d78195b557df4d060e6229971eae4b868db7b7c138cdddc686293be7405a3b04",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "0da871eb272717496a40647d6102fc214a5b90c41883dcb5fa53a6984462e54e",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型/列名/常量与 CSV 导出 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/overviewcsv.ts | A:概览导出 CSV 文件 | S:前端只序列化后端统计；不重算"
+    },
+    {
+      "candidate_id": "9845437bf128a4553edfda63beb1fd062fb1632451b028db5417ba49985f1ae0",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "aa5a6aced5245863cbcb1dce195ad2aae46aedc622b7821bd5491413045565de",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 99 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 overviewcsv 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "35523fd029481101facc5681e5febd405d90c386e5dd1c86b265cf64ffd5fc65",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "d6947b6fe0912b634a01d2a92a940933ea767203541a9b8be36c4f8bea923334",
+      "existing_entry": "StatsPanel.tsx[AU7S]: F:列概况表：六 chip/排序/重置/复制与概览 CSV 导出 | R:code:frontend/src/lib/overviewcsv.ts,code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewcopy.ts,code:frontend/src/lib/overviewsort.ts | A:按钮用 shown；Blob 下载带文件名 | S:不在前端算统计；只序列化已加载行"
+    },
+    {
+      "candidate_id": "63a68228a7a09620f5bac167389dd8152778364505b67a9632ab7e861cc94715",
+      "object_ref": "code:frontend/src/lib/overviewrates.ts",
+      "path": "frontend/src/lib/overviewrates.ts",
+      "change": "create",
+      "source_sha256": "77c0cf318554e296aa116deb17d7f2a380d7a3cca00038f3d0c2fc645d5b57cf"
+    },
+    {
+      "candidate_id": "9a366ab26202893f3aaf48adc4a6de6b67cb5d343bc86e0fbb5c07a7f31a84bc",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7a4f851aae5a847a344806d217a0d0a805a9daedf10723656a885e98d1090eaf",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M113 已验收；待做 M114/M115/M116；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
