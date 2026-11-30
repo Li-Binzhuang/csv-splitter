@@ -133,6 +133,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - Selecting a numeric cell shows a sampled sum/mean line in the toolbar (`/stats` sample of 5,000 rows, labelled as a sample).
 - 保存视图… names the current filter+sort; the 视图 dropdown restores it by name and 删除此视图 removes it (`csvx.namedviews.v1`).
 - The overview can copy its type distribution (numeric/text/date/boolean columns with names).
+- The overview can copy the list of columns holding more than one distinct value.
 - The overview can copy the list of columns with empties and their counts.
 - The overview shows an empty % column and sorts by that ratio, not just the raw count.
 - The overview also has a 高唯一 chip; the two cardinality chips are mutually exclusive.

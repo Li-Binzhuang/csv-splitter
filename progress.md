@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M110 列概览「只看几乎为空列」（新能力）：empty 占比 ≥50%；验收：纯函数。
-- [ ] M108 列概览「复制唯一值列清单」（新能力）：unique>1 的列；验收：纯函数。
+- [x] M108 复制唯一值列清单（新能力）：`src/lib/uniquecolumns.ts`（筛选/文本/标签）；
+  StatsPanel 顶部按钮。
+  验收：npm test uniquecolumns 2 条；big.csv 实测 7 列（city:8…ts:84）；build gzip 93.54；smoke 60/60。
+
 - [x] M106 按空值率排序（新能力）：`overviewsort` 增 emptyRate 比例比较；
   StatsPanel 新 empty % 列与排序按钮。
   验收：npm test overviewsort 4 条；orders.csv 实测 note 900/20,120（4.47%）居首；build gzip 93.41；smoke 60/60。
@@ -1879,6 +1882,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M111 列概览「复制列名清单」（新能力）：按当前筛选顺序输出列名；验收：纯函数。
 - [ ] M109 列概览「按唯一率排序」（新能力）：unique/sampled 比例；验收：纯函数。
 - [x] M107 复制空值列清单（新能力）：`emptycopy` 增 emptyColumns/文本/标签；
   StatsPanel 顶部按钮。
@@ -2805,6 +2809,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1242（M108 唯一值列清单，feat, accepted）：
+  uniquecolumns.ts + tests；StatsPanel 按钮。
 
 Round 1241（M107 空值列清单，feat, accepted）：
   emptycopy 扩展 + 按钮。

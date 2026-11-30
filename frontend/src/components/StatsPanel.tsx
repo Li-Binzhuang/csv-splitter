@@ -27,6 +27,7 @@ import {
 } from "../lib/emptycopy";
 import { samplingCopyText, samplingLabel, samplingText } from "../lib/samplesize";
 import { distributionLabel, distributionText, typeDistribution } from "../lib/typedistribution";
+import { uniqueColumnsCopyLabel, uniqueColumnsCopyText } from "../lib/uniquecolumns";
 
 interface Props {
   path: string;
@@ -165,6 +166,15 @@ export function StatsPanel({ path, onAction }: Props) {
             {resetLabel({ sort, filter })}
           </button>
         )}
+        <button
+          className="button-link"
+          onClick={() => {
+            void navigator.clipboard?.writeText(uniqueColumnsCopyText(rows));
+          }}
+          title="copy columns with more than one distinct value"
+        >
+          {uniqueColumnsCopyLabel(rows)}
+        </button>
         <button
           className="button-link"
           onClick={() => {
