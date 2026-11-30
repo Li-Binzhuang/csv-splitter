@@ -53,6 +53,7 @@ import { ColumnQuickMenu } from "./ColumnQuickMenu";
 import { ConditionalFormatDialog } from "./ConditionalFormatDialog";
 import { colorFor, type FormatRule } from "../lib/conditional";
 import { NumberFormatDialog } from "./NumberFormatDialog";
+import { ConvertDialog } from "./ConvertDialog";
 import { barPercent, scalesFrom } from "../lib/databar";
 import {
   blockedNotice,
@@ -179,6 +180,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [numberRules, setNumberRules] = useState<NumberRule[]>([]);
   const [locked, setLocked] = useState(false);
   const [barsOn, setBarsOn] = useState(false);
+  const [convertOpen, setConvertOpen] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
@@ -924,6 +926,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       "number-format": () => setNumberOpen(true),
       "lock-toggle": () => toggleSheetLock(),
       databars: () => setBarsOn((current) => !current),
+      convert: () => setConvertOpen(true),
       autofit: () => toggleAutofit(),
       prewarm: () => void prewarmCache(),
       "go-to": () => setGoOpen(true),
@@ -1601,6 +1604,13 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {convertOpen ? (
+        <ConvertDialog
+          path={path}
+          where={query.where}
+          onClose={() => setConvertOpen(false)}
         />
       ) : null}
       {numberOpen ? (

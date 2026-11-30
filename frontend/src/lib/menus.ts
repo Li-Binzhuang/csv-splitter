@@ -25,6 +25,7 @@ export const MENUS: MenuGroup[] = [
       { id: "export-xlsx", label: "导出 xlsx", kind: "action" },
       { id: "export-json", label: "导出 JSON", kind: "action" },
       { id: "export-ndjson", label: "导出 NDJSON", kind: "action" },
+      { id: "convert", label: "转换…", kind: "dialog" },
     ],
   },
   {

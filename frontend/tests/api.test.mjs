@@ -271,10 +271,13 @@ test("export writes the filtered CSV on the backend", async () => {
   assert.equal(lines.length, 2, "one matching row");
   assert.ok(lines[1].startsWith("alpha,"), `row content: ${lines[1]}`);
 
-  // No sql and no where is a parameter error, not a whole-file dump.
-  const bare = await callRaw("/export", { path: rel });
-  assert.equal(bare.status, 400);
-  assert.match(String(bare.body.hint || bare.body.error), /sql|where/);
+  // No sql and no where exports the whole sheet: a regular user converting a file
+  // never writes an expression.
+  const bare = await fetch(`${base}/export?${new URLSearchParams({ path: rel, limit: "10" })}`);
+  assert.equal(bare.status, 200);
+  assert.match(bare.headers.get("content-type") || "", /text\/csv/);
+  const whole = await bare.text();
+  assert.equal(whole.trim().split("\n")[0], "name,city,amount");
 });
 
 test("joined where clauses AND together like the toolbar chips", async () => {
@@ -621,6 +624,21 @@ test("validate and gate answer without any typed expression", async () => {
   const gateReport = await call("/gate", { path: rel, minRows: 100, maxEmpty: 999999 });
   assert.equal(typeof gateReport.passed, "boolean");
   assert.ok(gateReport.rows >= 100);
+});
+
+test("converting an unfiltered sheet needs no expression", async () => {
+  for (const [format, type] of [
+    ["csv", "text/csv"],
+    ["json", "application/json"],
+    ["ndjson", "application/x-ndjson"],
+  ]) {
+    const query = new URLSearchParams({ path: rel, limit: "10", format });
+    const response = await fetch(`${base}/export?${query}`);
+    assert.equal(response.status, 200, `${format} must not require where=`);
+    const body = await response.text();
+    assert.ok(body.length > 0);
+    assert.match(response.headers.get("content-type") ?? "", new RegExp(type));
+  }
 });
 
 test("a long filter's real matched count comes from /filter", async () => {

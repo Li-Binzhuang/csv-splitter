@@ -6217,14 +6217,9 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
     let statement = match (filter_clause(params), params.get("sql")) {
         (Some(clause), _) => format!("SELECT * FROM t WHERE {clause}"),
         (None, Some(query)) => query.clone(),
-        (None, None) => {
-            return bad_request(
-                stream,
-                "sql or where is required",
-                "sql",
-                "pass sql=<SELECT ...>, or where=<column=value>",
-            )
-        }
+        // No filter and no query means the whole sheet: the export menu's "all rows"
+        // case must not require an expression the user never wrote.
+        (None, None) => "SELECT * FROM t".to_string(),
     };
     match sql::query_with(&source, &statement, limit, delimiter(params)) {
         Ok(result) => {
