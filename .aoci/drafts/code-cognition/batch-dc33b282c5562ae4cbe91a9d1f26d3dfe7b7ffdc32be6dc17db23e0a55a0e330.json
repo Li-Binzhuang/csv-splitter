@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3c04bf2de5c563fc8b51c422c60b89eab686b25137ccd673a746cdf0f95ac998",
+  "batch_id": "dc33b282c5562ae4cbe91a9d1f26d3dfe7b7ffdc32be6dc17db23e0a55a0e330",
+  "composite_identity": "75ad4972f3fff36937b63f0e96b7f91cef4a3d47c9a4d84da05067eb341a7552",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e362ced699b459923c39c4a0984d23d8b8da4256d4b9e132961beb1b01ac014e",
+  "targets": [
+    {
+      "candidate_id": "6984f9fd41997389e56f7c50dd853ab694f238ceb0ed4cc4c2c002000dcc0f0e",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "28a5c609a527ec48369908ca58de95fef64324a639d32c9ab2a5ff9a53a694f5",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M61/M60） | R:code:frontend/src/lib/statsactions.ts,code:frontend/src/lib/columnstyle.ts,code:frontend/src/lib/rowheight.ts,code:progress.md | A:M60 已验收：概况行内筛空值/升序 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "e43ee165c19254eae313976db0c21b43dc1fa240dbfe8204f3dc423260880b6e",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "5f155b81b1df20fcfed28f715786ed763251ac37652f8848eaa847841743d0e3",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、列样式、概况快捷与行高 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/statsactions.ts | A:概况行内筛空值/升序；列头样式 | S:前端只渲染后端答案；动作复用既有筛选/排序"
+    },
+    {
+      "candidate_id": "e621f510d7636e83fd85e16140ba0608efcaca69fbdcc7f5b85f6787da17c8aa",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "850ce74c07b2004284f1672c2f0d92b9b835f6b20b0f34a18de58c01f295d269",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 61 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 statsactions 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "468d156fae26607f1384b80e378dfb9ff70daab66fa0285cf96ceab3fa0427e4",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "042d34191a231d51acc71720e4ebdb60513a8e3af6d8aeb94920fc1389d68c2d",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/转换/冻结行/插删行/行高/列样式/备注/打印 | R:code:frontend/src/lib/statsactions.ts,code:frontend/src/lib/columnstyle.ts,code:frontend/src/lib/rowheight.ts,code:frontend/src/lib/rowops.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:filter-clause/sort-clause 接带参命令；样式与行高按表套用 | S:仅显示属性不写数据；命令复用既有路径"
+    },
+    {
+      "candidate_id": "06b5fa8c743bb445c796455d7fc38683bcf597971bcd883e71e0327070622641",
+      "object_ref": "code:frontend/src/lib/findall.ts",
+      "path": "frontend/src/lib/findall.ts",
+      "change": "create",
+      "source_sha256": "9fdd13cfa8e6316b94990f8b505a70cba2a141ca2fafb635cfa2eda3cfb45918"
+    },
+    {
+      "candidate_id": "5b8ab759aac5776e6563a546cc4b92bccde918e6855785df86610e1e20422e00",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "eb502e22d4633247974649285103b998174e7c8ef9f324a1280f96264ec1b924",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：表格冻结、行高/列宽手柄、列样式与打印 | R:- | A:.col-align-*；.cell-bold；.style-row/.swatch-choice；@media print | S:样式控件不撑破菜单；纸上只留表格"
+    },
+    {
+      "candidate_id": "d099ec82de5db6bea2e907d1b005fee806c6de2e745b9367f1b86fcba37d3bad",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d5fc38a2b8be517b8fb49e7bea48f71d92a3ae67fb164529ed36d08d32b12e93",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M60 已验收；待做 M62/M63/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
