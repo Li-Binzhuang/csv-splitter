@@ -494,12 +494,16 @@ export function groupBy(options: {
   by: string;
   agg: string;
   maxGroups?: number;
+  order?: string;
+  desc?: boolean;
 }): Promise<PivotResponse> {
   return request("/groupby", {
     path: options.path,
     by: options.by,
     agg: options.agg,
     maxGroups: options.maxGroups,
+    order: options.order,
+    desc: options.desc ? "1" : undefined,
   });
 }
 

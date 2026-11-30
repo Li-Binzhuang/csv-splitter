@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M98 列概览「复制采样规模」（新能力）：复制 sampled 行数与精确标记；验收：纯函数。
-- [ ] M96 列头菜单「降序去重频次前 10」（新能力）：groupby 按计数排序复制；验收：实测。
+- [x] M96 复制频次前 10（新能力）：`columnvalues` 增 frequencyCopyText/频次提示；
+  列菜单走 /groupby order=count_<col>&desc=1&maxGroups=10；api.groupBy 接 order/desc。
+  验收：npm test columnvalues 3 条；orders.csv city 实测 5 组（Guadalajara 4,073 居首）；build gzip 92.08；smoke 60/60。
+
 - [x] M94 复制本列数据类型（新能力）：`coltype` 增 typeCopyText/typeCopyLabel；
   列菜单按钮与 title；数据来自 /schema。
   验收：npm test coltype 3 条；big.csv 实测 7 列类型文本（数/文/日）；build gzip 91.77；smoke 60/60。
@@ -1855,6 +1858,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M99 列头菜单「只看重复值行」（新能力）：连续重复高亮/筛选；验收：纯函数。
 - [ ] M97 列头菜单「标记为文本/数字」（新能力）：把推断类型强制为文本/数字并记忆；验收：纯函数。
 - [x] M95 概览复制空值与占比（新能力）：`src/lib/emptycopy.ts`（占比/零样本/文案）；
   StatsPanel 行内按钮。
@@ -2757,6 +2761,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1230（M96 频次前 10，feat, accepted）：
+  frequency helpers + tests；菜单按钮与后端排序。
 
 Round 1229（M95 复制空值占比，feat, accepted）：
   emptycopy.ts + tests；StatsPanel 按钮。

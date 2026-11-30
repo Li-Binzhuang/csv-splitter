@@ -135,6 +135,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - The overview's 恢复默认顺序 button clears its sort, chips and search in one click.
 - A column's menu can 固定此列宽 (persisted per sheet) or 恢复自动宽度; dragging the header edge still works.
 - A column's menu can copy its inferred data type (column, badge and what the type can do).
+- A column's menu can copy its ten most frequent values (the backend groups and orders by count).
 - A column's menu can copy its distinct values with counts (backend group-by, capped at 100 groups).
 - A column's menu can preview its first 100 rows (read-only, one column, copyable as two TSV columns).
 - A column's menu can hide or show its data bars; the choice is remembered per sheet.

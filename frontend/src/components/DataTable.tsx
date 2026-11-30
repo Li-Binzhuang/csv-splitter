@@ -83,7 +83,14 @@ import { badgeTitle, typeBadge, typeCopyLabel, typeCopyText } from "../lib/colty
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
-import { valuesCopyHint, valuesCopyText, VALUE_COPY_LIMIT } from "../lib/columnvalues";
+import {
+  frequencyCopyText,
+  frequencyHint,
+  FREQUENCY_LIMIT,
+  valuesCopyHint,
+  valuesCopyText,
+  VALUE_COPY_LIMIT,
+} from "../lib/columnvalues";
 import { loadFilterModes, modeFor, modeHint, modeLabel, modeParam, saveFilterMode, type FilterMode } from "../lib/filterlogic";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
@@ -2386,6 +2393,22 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             const kind = schema?.columns.find((entry) => entry.name === column)?.kind;
             void navigator.clipboard?.writeText(typeCopyText(column, kind));
             setNotice(`${column}: data type copied`);
+          }}
+          onCopyTop={() => {
+            const column = colMenu.column ?? "";
+            groupBy({
+              path,
+              by: column,
+              agg: `${column}:count`,
+              maxGroups: FREQUENCY_LIMIT,
+              order: `count_${column}`,
+              desc: true,
+            })
+              .then((result) => {
+                void navigator.clipboard?.writeText(frequencyCopyText(result.rows));
+                setNotice(`${column}: ${frequencyHint(result.rows.length)}`);
+              })
+              .catch((problem: unknown) => setNotice(formatError(problem)));
           }}
           onCopyValues={() => {
             const column = colMenu.column ?? "";
