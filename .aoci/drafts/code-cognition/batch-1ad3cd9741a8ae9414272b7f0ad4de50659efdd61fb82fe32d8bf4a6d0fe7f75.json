@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0d01e9ad1ab506bcc66038b6c1dcbe3d0866da843d91020e9e1e7f27c7d1bd95",
+  "batch_id": "1ad3cd9741a8ae9414272b7f0ad4de50659efdd61fb82fe32d8bf4a6d0fe7f75",
+  "composite_identity": "2cd9801a2dba1bd04633bfefc7aa43d0787785cf81d2e63f94006ab4d9e912ca",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3632313abae59c5e9cba173e03136462dcbb3ad72ff1f2c7f81634924eceeca5",
+  "targets": [
+    {
+      "candidate_id": "287ae183037845edcb87b57ac2f21d38e3981bda46d7a1569ebaa91e144039b0",
+      "object_ref": "code:crates/cli/src/commands/convert.rs",
+      "path": "crates/cli/src/commands/convert.rs",
+      "change": "update",
+      "source_sha256": "9a811433fcb32a34d2317a6edd0e50d3074b245a4cea37e3ead8729a5c23f4c8",
+      "existing_entry": "convert.rs[SD7L]: F:CLI convert：转码、xlsx/csv/tsv/ndjson/parquet、highlight、number-format、formats、protection 检测、验证、no-freeze、protect-sheet、col-width、密码与粒度 | R:code:crates/cli/src/commands/mod.rs,code:crates/core/src/xlsx.rs,code:crates/cli/src/commands/preview.rs | A:Parser；检测与读取类参数（含 cell-values、show-cell-format 区间、list-tables、分页/CF/DV/超链接 JSON）；xlsx 写入类参数（含 cell-format 区间、table-stripes、retarget-link、set-comment-text、remove-tab-color、remove-conditional-rule、defined-name 增改删） | S:不覆盖输入；检测仅 xlsx；后处理仅单文件；重复列/宽度越界退 2"
+    },
+    {
+      "candidate_id": "ef02f3b33d91aba0ffa0c64789c3f00e71c7432ef7999ba93546c62348666e13",
+      "object_ref": "code:crates/core/src/formula/functions.rs",
+      "path": "crates/core/src/formula/functions.rs",
+      "change": "update",
+      "source_sha256": "4674f0b304704951a3f841698f281a7a5dc12c09d99ec68b491430e56c4858f5",
+      "existing_entry": "functions.rs[KA7L]: F:公式内置函数表 | R:code:crates/core/src/formula/mod.rs | A:聚合/区间；TEXT；日期族/INTL；查找/小计；Unicode；COLUMNS/ROWS；ADDRESS；LENB 系；ASC/WIDECHAR；CONVERT；进制；财务 | S:单列按整列；HLOOKUP 仅单行；位运算限 48 位；空区间报错；错误统一 #VALUE"
+    },
+    {
+      "candidate_id": "f445f2e3959e7c86d5300667965b4310e46641ec6c8b5723680f5c173f5529a7",
+      "object_ref": "code:crates/core/src/formula/mod.rs",
+      "path": "crates/core/src/formula/mod.rs",
+      "change": "update",
+      "source_sha256": "2472a52cd2c6c501d131858d30f5142f890aa82f24cd59b6cca49268d76bcfb2",
+      "existing_entry": "mod.rs[KA8L]: F:公式解析与求值：按行在读时计算，不落盘 | R:code:crates/core/src/workbook/rows.rs,code:crates/core/src/formula/functions.rs | A:grammar 含聚合/条件/区间；TEXT；COLUMNS/ROWS；ADDRESS；LENB 系；ASC/WIDECHAR；日期族/INTL；查找/财务 | S:公式列只存 journal；跨行区间无随机访问；整列 median 不支持；NOW/RAND 易变"
+    },
+    {
+      "candidate_id": "bd1e4b9ad3590bbf04543d1b15565f1fb50538d3f592507fab7b4ad6d1290334",
+      "object_ref": "code:docs/FORMULA_COVERAGE.md",
+      "path": "docs/FORMULA_COVERAGE.md",
+      "change": "update",
+      "source_sha256": "ac3b4089b8649a124b61480cf6cb44f45d4c8ad14374a8593d8f058de77da50a",
+      "existing_entry": "FORMULA_COVERAGE.md[MA7M]: F:Excel 公式函数覆盖矩阵与缺口 | R:code:crates/core/src/formula/functions.rs,code:crates/core/src/formula/mod.rs | A:五类矩阵；TEXT/日期时间族/INTL；查找/小计；UNICHAR/UNICODE；COLUMNS/ROWS；ADDRESS；LENB 系；ASC/WIDECHAR；进制；财务 | S:矩阵只记当前实现；HLOOKUP 仅单行；分数格式回退仍列计划"
+    },
+    {
+      "candidate_id": "86ce46086ce6b6b861ec681b075c9b2ea988d119845340217729d5054baa55d9",
+      "object_ref": "code:docs/XLSX.md",
+      "path": "docs/XLSX.md",
+      "change": "update",
+      "source_sha256": "f06978aad8a9c58fa88cac5f7e0c4cb7ce505a88160d026cd57773ea67471c18",
+      "existing_entry": "XLSX.md[SD7L]: F:xlsx 互操作现状与边界：导出、多 sheet、导入、report xlsx、日期/条件格式 | R:code:crates/core/src/xlsx.rs,code:crates/cli/src/main.rs,code:docs/CAPABILITIES.md | A:convert 流式导出；目录多 sheet；导入；ISO 日期；检测 flags（含 cell-values/表格/分页/CF/DV/超链接 JSON）；写 flags（title/merge/print/outline/comment/link/retarget-link/style/table-stripes/cell-format 区间含 API 展开/CF 规则删除） | S:只写值不写公式；验证非 xlsx 退 2；密码 1–15 ASCII"
+    },
+    {
+      "candidate_id": "04365823685a2d294d42889bdb602b9dc5af8ebd60b8b8f9f7e509edaa9f0f78",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "72973551aec338a7a8e9427d49687c6b1838237f555bd97f4c8af0835605843a",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；goal rev23 maxRounds8192；1106/1110 验收；1058/1107/1111 待做；Round1056 push ok | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
