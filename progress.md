@@ -1798,6 +1798,7 @@
   ColumnQuickMenu 顶部显示采样统计，复用已加载 /stats 数据，无额外请求。
   验收：npm test columnstat 3 条；big.csv 实测 id/ city/ amount 三列数值；build gzip 86.62；smoke 55/55。
 
+- [ ] M76 列类型徽标（新能力）：列头显示数字/日期/文本小标签（来自 /schema kind），便于一眼识别；验收：纯函数 + build。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
