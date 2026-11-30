@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "df2732ca328f241dd5f1ea27efdc7b45e9e9ba011d74deac8f9f6f3918acadd5",
+  "batch_id": "ad8dfd3d7b28d06fdbff9a004c4fa49c48209d79376f55f10b660e6ce0010f15",
+  "composite_identity": "dc4a171fb9d1b6cbeea632527a7948f03e38fed8bc585aaa6856eb9ca7c9629e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "8c59f0165decda2f19d94b9961271cfadd2f9507a23f97414f0a550e3982dd5f",
+  "targets": [
+    {
+      "candidate_id": "3bf0ee5fdfc0c3537ef5ba9dcf34d04bdf21c110f7715679c617633857b69d79",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "397c837083228564f565362939ad540d989382f97c108b394e339abb75442362",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M37 + F9 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/kinds.ts,code:frontend/src/lib/exportview.ts | A:M1–M37 与 F9 已验收；M37 kind 徽标；M4 painted≤50 | S:前端不 import Rust；改契约三端同步；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "954aad6d4847d5d4fd2a7179f3b67978c43b73ab368d0358af3965c071c34d0d",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "dafd4f3b27eee73a5519ee2ce7cc1b345901aa088f54a54ba40fd13d1a0d5ef3",
+      "existing_entry": "README.md[SG7S]: F:独立前端端点与面板、四导出、索引、catalog、帮助、journal、cell、key、导出预览与类型条 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/kinds.ts | A:types 条按 /schema kind 整组切换；kind 徽标着色 | S:前端只渲染后端答案；文本与实现同源"
+    },
+    {
+      "candidate_id": "6f8d278569959956dd83601a1ae46678a4d2192ee32931d88d5292604eaa1c16",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "3fa8e68ea12ea01c683d942baf3ae162bc91293970bc0c25e8baa5f3bc54a3b1",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 28 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 28 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "36437c41af9f6224b5f1ce5b688edefcdad5cf1e8d4a8cda7941eea9fabc2366",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "74b8a2202f23410bcaffaf6b689fd377180cdea8d39c75e22aed69fc5ff8e087",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：编辑/筛选/事务/键盘/列宽/命中/排序/四导出/预览/journal/cell/key/类型条 | R:code:frontend/src/lib/virtual.ts,code:frontend/src/lib/ranges.ts,code:frontend/src/lib/kinds.ts,code:frontend/src/lib/exportview.ts,code:frontend/src/lib/keyloc.ts,code:frontend/src/lib/cell.ts,code:frontend/src/lib/errors.ts | A:types 条调 toggleKind 改 hidden；kind 徽标随 schema；其余条共存 | S:preview 不写；行号 1-based；`;` 值被拒"
+    },
+    {
+      "candidate_id": "d01d2923488460dc26d8e3034a74109fa4a253964b224bfa91b4d1557a12fd2c",
+      "object_ref": "code:frontend/src/lib/density.ts",
+      "path": "frontend/src/lib/density.ts",
+      "change": "create",
+      "source_sha256": "e974c772828b4bedbca6c6c79050a957db1c0ed3c0689c641b00a1d4741b58ce"
+    },
+    {
+      "candidate_id": "1e368fcb5cdc005e5ddad1a6d37bbdb07bdd7c888be0b472e7413622ad22bf3a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "c7ee7f79a90aa1eb26feb6210a22234d86292a5c5705b81ac45a1aa6a516051f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M39 为权威；goal rev24 maxRounds8192；Round1157 M37 验收；F7/M38/M39 待做 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
