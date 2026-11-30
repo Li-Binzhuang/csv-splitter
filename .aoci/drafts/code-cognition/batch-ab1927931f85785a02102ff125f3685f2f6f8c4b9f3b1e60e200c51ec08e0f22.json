@@ -1,0 +1,42 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ade794a2716e8b378cffc7219c1dba78afc7f9f6f6d6116ebffca5fb885f21b0",
+  "batch_id": "ab1927931f85785a02102ff125f3685f2f6f8c4b9f3b1e60e200c51ec08e0f22",
+  "composite_identity": "656a1ba656addd87149522c8b9ece2003c5a5240e9dceba475c4a4a02d29830f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "616e48d0961a071aaffed8ae04778e9a1293d1acd1a15fdbfa111cf0a94df84d",
+  "targets": [
+    {
+      "candidate_id": "3e7d349d423d3288c208feef30d32db1240180d2c54ac708cf22f87211f41117",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "create",
+      "source_sha256": "5c0a00845eed7f4a0dcb5df325da86a770c0aaba039a3f20d94c47c93dbbe52f"
+    },
+    {
+      "candidate_id": "b32724cae745199dc4b6db7807b9613196dd97dd598fab9be2603ee0e5cb2211",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "e7ff02506b60664f2c647cca3dc1a8742460d319121e67212b7cb1b6e63316c1",
+      "existing_entry": "README.md[SG7T]: F:说明独立前端如何连接 csvx serve，以及 F1–F6/F8 已接的端点与测试命令 | R:- | A:npm install/dev；VITE_CSVX_API 或 serve base；表格/编辑/筛选/报表/gate/insights；expect 比较并置；keys= 行键定位；契约测试 ../scripts/frontend_smoke.sh | S:前端只渲染后端答案；不内嵌公式/xlsx 引擎"
+    },
+    {
+      "candidate_id": "3ef05fa346e061390b36fb71ee261c73b09e9e550d4908e6208f487a56263aa3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "eb6991401a06d65d3207e39ba0c1b10126146001e4dea19ee8b59d629686f8ee",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/行动；滚动路线图 ≥3 项，前端以 F1–F9 为源；goal rev23 maxRounds8192；Round1118 F6 验收；F7/F9 待做，1150/1248/1250 后端维护 | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    },
+    {
+      "candidate_id": "69dfb37d6ebf59dc3b63d2877d7e319640504c3101bf4919b1acbda3310c1c2b",
+      "object_ref": "code:scripts/frontend_smoke.sh",
+      "path": "scripts/frontend_smoke.sh",
+      "change": "update",
+      "source_sha256": "b4fe5c2c587f3a88d942625843f096b67287f132ba997b891c7bf8f2af8a2b78",
+      "existing_entry": "frontend_smoke.sh[TQ7T]: F:前端契约冒烟：起真实 csvx serve，跑 Node API 测试，并用 CLI 读回 HTTP apply 的单元格 | R:code:frontend/tests/api.test.mjs,code:frontend/src/lib/api.ts,code:crates/cli/src/serve.rs | A:mktemp 工作区 6003 行 CSV（城市低基数便于 chart）；端口 CSVX_SMOKE_PORT 默认 18765；12 条测试覆盖 schema/rows/where/order/search/gate/report/capabilities/pivot/chart/edit | S:入口需真后端；CLI 读同一 .journal；/rows start 用 0"
+    }
+  ]
+}
