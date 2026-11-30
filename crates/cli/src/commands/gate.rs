@@ -337,7 +337,14 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
     // A fresh columnar cache answers rows/empty/uniqueness with one DuckDB pass. The
     // native scan stays the fallback (no cache, journal edits, or a small sheet where
     // the scan is already instant), and the two paths must agree on every number.
-    let fast = gate_fast_metrics(&input, &columns, unique.as_deref(), total, delimiter, sheet.is_pristine());
+    let fast = gate_fast_metrics(
+        &input,
+        &columns,
+        unique.as_deref(),
+        total,
+        delimiter,
+        sheet.is_pristine(),
+    );
     // A uniqueness check over 100 GB cannot hold every value in memory. Sort the
     // edited sheet by that column once, then adjacent duplicates are exact and the
     // working set is whatever the external sorter budgets. The other metrics reuse

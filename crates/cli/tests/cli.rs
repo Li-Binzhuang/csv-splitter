@@ -22550,7 +22550,10 @@ fn gate_uses_the_columnar_cache_and_agrees_with_the_scan() {
 
     let cached = gate_json();
     for field in ["\"rows\":25000", "\"empty\":25", "\"passed\":true"] {
-        assert!(cached.contains(field), "cached report lost {field}: {cached}");
+        assert!(
+            cached.contains(field),
+            "cached report lost {field}: {cached}"
+        );
     }
 }
 
