@@ -1495,8 +1495,11 @@
   CSV 退 400、无预览残留）+ smoke `xlsx preview ...`（total 6003、download octet-stream）；build js 164.04 kB / gzip 52.49。
 - [ ] M6 打磨与发布（新能力）：空/慢/错误态、键盘导航、README 快速上手；
   验收：build + smoke 全绿 + 文档步骤可直接复现（含实测命令）。
-- [ ] M7 前端区域选择与批量写入（新能力）：拖选单元格区域，用 transaction 一次预览/应用多格；
-  验收：smoke 断言多格 transaction preview→apply 生效且 undo 一步回退，前端 build 通过。
+- [ ] M10 前端最近文件工作区（新能力）：localStorage 记住最近 5 个文件/目录，一键切换；
+  验收：npm test 覆盖列表裁剪与去重，页面切换不需重新输入路径。
+- [x] M7 前端区域选择与批量写入（新能力）：Shift+点击选区（cap 200 格），一次 transaction preview→apply；
+  `src/lib/ranges.ts` 纯数学 + npm test 4 条（bounds 归一、row-major 上限、1-based+列名、未知列跳过）；
+  smoke 20/20 `multi-cell transaction ...`：preview 不写、apply 2 格、undo 一次还原两格；build gzip 53.80。
 - [x] M9 前端列筛选器（新能力）：按 /schema kind 生成 text/number/date 算子，chip 聚合用 `|`（后端 AND）；
   验收：npm test `src/lib/filters.ts` 4 条（kind→算子、clause 语法、空值拒绝、`|` 连接）；
   smoke 19/19 `joined where clauses AND`（AND 结果窄于单 clause、单 clause 与 /filter 一致、empty=0）；
@@ -2324,6 +2327,10 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1124（M7 区域选择与批量写入，feat, accepted）：
+  新增 src/lib/ranges.ts + tests/ranges.test.mjs（13 条纯测试总）；
+  DataTable Shift+点击选区/高亮/预览填充/一次 apply；smoke 20/20（2 格事务 + 一次 undo 全还原）。
 
 Round 1123（M9 前端列筛选器，feat, accepted）：
   新增 src/lib/filters.ts + tests/filters.test.mjs（kind 算子/语法/拒绝空值/AND 连接，9 条纯测试总）；

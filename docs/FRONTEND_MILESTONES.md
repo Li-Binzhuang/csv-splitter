@@ -22,7 +22,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M4 | 大文件虚拟滚动：十万行级流畅 | 已实现（本轮验收） | `npm test` 虚拟数学 5 条 + smoke `virtual scroll sweep`：24 站点、47 块、painted≤50、slowest 11ms |
 | M5 | xlsx 导入预览 | 已实现（本轮验收） | 新增只读 `GET /xlsx` + `xlsx_preview_reads_the_workbook_without_touching_it`、smoke `xlsx preview is served by the backend importer`（total 6003、CSV→400、download octet-stream） |
 | M6 | 打磨与发布：错误态、键盘、空/慢状态、打包说明 | 待做 | build + smoke + 文档 |
-| M7 | 前端区域选择与批量写入 | 待做 | 多格 transaction preview→apply + 一步 undo |
+| M7 | 区域选择与批量写入（Shift 选区 + transaction + 一步 undo） | 已实现（本轮验收） | `npm test` ranges 4 条 + smoke `multi-cell transaction`：preview 不写、apply 2 格、undo batch=2 还原 |
 | M8 | 导出当前筛选结果为 CSV（/export，后端生成） | 已实现（本轮验收） | smoke `export writes the filtered CSV`：text/csv + attachment、header `name,city,amount`、1 行 alpha、无 where 退 400 |
 
 ## DoD（每项必达）

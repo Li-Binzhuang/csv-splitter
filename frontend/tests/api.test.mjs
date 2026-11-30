@@ -264,6 +264,37 @@ test("joined where clauses AND together like the toolbar chips", async () => {
   assert.equal(empty.rows.length, 0);
 });
 
+test("multi-cell transaction applies at once and one undo restores all", async () => {
+  const before = await call("/journal", { path: rel });
+  const ops = "set:1:name:bulk-a;set:2:name:bulk-b";
+  const preview = await call(
+    "/edit",
+    { path: rel, action: "transaction", ops, preview: 1 },
+    post,
+  );
+  assert.equal(preview.operations, 2);
+  assert.equal(preview.affectedRows, 2);
+  const afterPreview = await call("/journal", { path: rel });
+  assert.equal(afterPreview.count, before.count, "preview writes nothing");
+
+  const applied = await call("/edit", { path: rel, action: "transaction", ops }, post);
+  assert.equal(applied.applied, 2, "both cells land in one request");
+  const window = await call("/rows", { path: rel, start: 0, count: 2 });
+  assert.deepEqual(
+    window.rows.map((row) => row[0]),
+    ["bulk-a", "bulk-b"],
+  );
+
+  const undone = await call("/edit", { path: rel, action: "undo" }, post);
+  assert.equal(undone.batch, 2, "undo reports the whole batch");
+  const restored = await call("/rows", { path: rel, start: 0, count: 2 });
+  assert.deepEqual(
+    restored.rows.map((row) => row[0]),
+    ["alpha", "beta"],
+    "one undo restores every cell in the transaction",
+  );
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

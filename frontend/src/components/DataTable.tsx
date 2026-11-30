@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
+  applyTransaction,
   exportUrl,
   fileUrl,
   journal as fetchJournal,
@@ -25,6 +26,7 @@ import {
   visibleRange,
 } from "../lib/virtual";
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
+import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 
 interface Query {
   where: string;
@@ -61,6 +63,7 @@ export function DataTable({ path }: Props) {
   const [original, setOriginal] = useState("");
   const [preview, setPreview] = useState<EditPreview | null>(null);
   const [pendingOps, setPendingOps] = useState<string | null>(null);
+  const [pendingRange, setPendingRange] = useState<{ ops: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [whereDraft, setWhereDraft] = useState("");
@@ -71,6 +74,8 @@ export function DataTable({ path }: Props) {
   const [searchHit, setSearchHit] = useState<number | null>(null);
   const [keyDraft, setKeyDraft] = useState("");
   const [clauses, setClauses] = useState<string[]>([]);
+  const [focus, setFocus] = useState<Selection | null>(null);
+  const [rangeValue, setRangeValue] = useState("");
   const [filterColumn, setFilterColumn] = useState("");
   const [filterOp, setFilterOp] = useState("=");
   const [filterValue, setFilterValue] = useState("");
@@ -227,8 +232,21 @@ export function DataTable({ path }: Props) {
     setRenderMs(Math.round(performance.now() - began));
   }, []);
 
+  const selectCell = (row: number, col: number, extend: boolean) => {
+    if (extend && selection) {
+      setFocus({ row, col });
+      setDraft(null);
+      setPreview(null);
+      setPendingOps(null);
+      return;
+    }
+    setSelection({ row, col });
+    setFocus(null);
+  };
+
   const beginEdit = (row: number, col: number, current: string) => {
     setSelection({ row, col });
+    setFocus(null);
     setDraft(current);
     setOriginal(current);
     setPreview(null);
@@ -258,8 +276,10 @@ export function DataTable({ path }: Props) {
     pendingRef.current.clear();
     setPreview(null);
     setPendingOps(null);
+    setPendingRange(null);
     setDraft(null);
     setSelection(null);
+    setFocus(null);
     setNotice(message);
     await refreshMeta();
   };
@@ -386,6 +406,55 @@ export function DataTable({ path }: Props) {
     setQuery({ where: "", order: "" });
   };
 
+  const inRange = (row: number, col: number) => {
+    if (!selection || !focus) return false;
+    const top = Math.min(selection.row, focus.row);
+    const bottom = Math.max(selection.row, focus.row);
+    const left = Math.min(selection.col, focus.col);
+    const right = Math.max(selection.col, focus.col);
+    return row >= top && row <= bottom && col >= left && col <= right;
+  };
+
+  const rangeCells =
+    focus && selection ? cellsInRange(selection, focus) : [];
+  const rangeSize = focus && selection ? cellCount(selection, focus) : 0;
+
+  const previewRange = async () => {
+    if (!selection || !focus || rangeCells.length === 0) return;
+    const ops = rangeOps(rangeCells, columns, rangeValue);
+    if (!ops) {
+      setNotice("that selection has no writable cells");
+      return;
+    }
+    setBusy(true);
+    setNotice("");
+    try {
+      setPreview(await previewEdit(path, ops));
+      setPendingRange({ ops });
+    } catch (problem) {
+      setPreview(null);
+      setPendingRange(null);
+      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const applyRange = async () => {
+    if (!pendingRange) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const result = await applyTransaction(path, pendingRange.ops);
+      setPendingRange(null);
+      await afterWrite(`applied ${result.applied ?? 0} cell(s) in one transaction`);
+    } catch (problem) {
+      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const renderedRows = range.to - range.from;
   const cacheSize = cacheRef.current.size;
 
@@ -474,6 +543,33 @@ export function DataTable({ path }: Props) {
               {clause} ✕
             </button>
           ))}
+        </section>
+      ) : null}
+
+      {focus && selection ? (
+        <section className="range-bar">
+          <span>
+            selection {rangeSize} cell(s){rangeSize > rangeCells.length ? " (capped)" : ""}
+          </span>
+          <input
+            value={rangeValue}
+            placeholder="value for every cell"
+            onChange={(event) => setRangeValue(event.target.value)}
+            size={18}
+          />
+          <button onClick={() => void previewRange()} disabled={busy}>
+            preview fill
+          </button>
+          <button
+            onClick={() => {
+              setFocus(null);
+              setPreview(null);
+              setPendingRange(null);
+            }}
+            disabled={busy}
+          >
+            clear selection
+          </button>
         </section>
       ) : null}
 
@@ -597,8 +693,16 @@ export function DataTable({ path }: Props) {
                     return (
                       <td
                         key={colIndex}
-                        onClick={() => beginEdit(rowNumber, colIndex, value ?? "")}
-                        className={editing ? "editing" : value === undefined ? "loading" : ""}
+                        onClick={(event) =>
+                          event.shiftKey
+                            ? selectCell(rowNumber, colIndex, true)
+                            : beginEdit(rowNumber, colIndex, value ?? "")
+                        }
+                        className={
+                          (editing ? "editing " : "") +
+                          (inRange(rowNumber, colIndex) ? "selected " : "") +
+                          (value === undefined ? "loading" : "")
+                        }
                       >
                         {editing ? (
                           <input
@@ -645,7 +749,12 @@ export function DataTable({ path }: Props) {
             <code>{preview.journalHash.slice(0, 12)}</code> · atomic
           </p>
           <div className="preview-actions">
-            <button onClick={() => void confirmEdit()} disabled={busy || !preview.wouldApply}>
+            <button
+              onClick={() =>
+                pendingRange ? void applyRange() : void confirmEdit()
+              }
+              disabled={busy || !preview.wouldApply}
+            >
               apply
             </button>
             <button

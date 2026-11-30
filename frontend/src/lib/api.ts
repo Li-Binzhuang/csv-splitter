@@ -397,6 +397,10 @@ export function previewEdit(path: string, ops: string): Promise<EditPreview> {
   return request("/edit", { path, action: "transaction", ops, preview: 1 }, post);
 }
 
+export function applyTransaction(path: string, ops: string): Promise<EditResult> {
+  return request("/edit", { path, action: "transaction", ops }, post);
+}
+
 export function applyEdit(path: string, ops: string): Promise<EditResult> {
   return request("/edit", { path, action: "transaction", ops }, post);
 }
