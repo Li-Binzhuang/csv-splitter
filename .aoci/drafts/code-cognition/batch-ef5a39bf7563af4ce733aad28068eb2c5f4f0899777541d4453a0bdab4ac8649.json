@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9fd67985ce04bc1c59f6858339eb24965d2fbbf15c6cc87a0eb189344f7498a9",
+  "batch_id": "ef5a39bf7563af4ce733aad28068eb2c5f4f0899777541d4453a0bdab4ac8649",
+  "composite_identity": "33dad8eeee5f8cbbd8790c184b14150aa1d1ac3bd085bc62164bef0da0179a1a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "55e6b898f40676fad2512d09f6a5e62c53724a50de25017aa47f8c40d8276026",
+  "targets": [
+    {
+      "candidate_id": "673a23e0cd8e87036b861ec2e0dd85f674a07a5fa7069594166b7aab8376b789",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "4d12d4728ed65cbf180e436d8353eb964f84ccf0dc17114f909f582572711696",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M17 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:scripts/frontend_release_smoke.sh,code:frontend/src/lib/theme.ts | A:M1–M15 已验收；M16/M17 待做；M4 painted≤50；M15 data-theme | S:前端不 import Rust；改契约三端同步；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "02a89e134ad6279e9504b924078a5a2117e2382066b89f4da9fa74aafdaf60c9",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "98e44c47fb75fe22b811ba2cc42d96b64a570b3ac560629913c916d493d937ab",
+      "existing_entry": "README.md[SG7S]: F:独立前端端点清单、主题、表尾标签、测试与发布 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/theme.ts | A:npm run release 校验 #root/资产/无遥测；主题存 localStorage 并以 data-theme 落根元素 | S:前端只渲染后端答案；不内嵌引擎"
+    },
+    {
+      "candidate_id": "fdaacbb9cae28b665741353d423cebd09220ab6eb90831f530e57c552ce947fb",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "2b79a7b90a195b75082b1b5427c85dfd92af3b9eef55e61a84c643046eae0539",
+      "existing_entry": "App.tsx[AU7S]: F:工作台壳：serve/目录/文件、主题三态、最近 chips；xlsx 分流与面板组装 | R:code:frontend/src/lib/theme.ts,code:frontend/src/lib/recent.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/components/StatsPanel.tsx | A:mount 时 applyTheme 并监听 matchMedia；pickTheme 写 localStorage；openFile 写最近列表 | S:文件后缀分流；数据均由后端返回"
+    },
+    {
+      "candidate_id": "6bccdcc990d1d18a01de39997cb76556a4515efe9a179a099da5175ae6f8a40d",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "55bb8f2cc0e6b61314e20276e6b25815a84010d151bd7d321ec5b61931eaf4e8",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：明暗主题变量、冻结列、卡片、表尾与最近文件 | R:- | A::root[data-theme=dark|light] 覆盖；media query 降为 system 后备；.grid th/td.frozen；.cards；.table-footer | S:样式不得改变后端语义；显式主题必须能覆盖系统偏好"
+    },
+    {
+      "candidate_id": "a7aae9c68df8ba63f0d769191b39b255090beded4c1335a0a933cae6726e63e4",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2747fd59ae4276c77c50f05e919c41766fc6bd6825a2dffcf64ba4c9ce86d231",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M17 为权威；goal rev24 maxRounds8192；Round1131 M15 验收；M16/M17 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
