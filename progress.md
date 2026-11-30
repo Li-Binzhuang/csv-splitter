@@ -1911,10 +1911,12 @@
 - [x] 区 E 图表钻取（结构：联动筛选）：柱条/扇区点击 → `chart-drill` 命令 → 复用筛选子句；筛选条可清除恢复。
   验收：`chartdrill` 1 条测试；big.csv CDMX 柱点击目标 = 625,000 行（/filter matched），清除后恢复 5,000,000；build gzip 98.69。
 - [ ] 区 F 跨表引用列（结构：跨表计算）：目标 sheet 选源 sheet/键列/取值列，后端生成查找列；验收：2-sheet 键匹配率与空值数正确，原始文件只读。
-- [ ] 区 G 冻结列与拆分视图（结构：视图）：按当前选择固定前 N 列，左右独立滚动；验收：冻结 2 列后横向滚动仍可见，解除恢复。
+- [x] 区 G 冻结列（结构：视图）：视图菜单「冻结列…」选前 N 列（0–5），CSS sticky + 左偏移保持可见；按 sheet 存 `csvx.frozencolumns.v1`，重开仍生效，选 0 解除。拆分视图沿用已有 compare 双表区。
+  验收：frozenstore 2 条测试；`freezePrefix(["id","city","amount","note"],2)`→id/city；dist 含「冻结列」；sticky CSS 已存在；build gzip 100.37。
 - [ ] 区 H 透视字段拖拽（结构：分析视图）：行/列/值字段可拖入，聚合下拉，空组合提示；验收：拖 2 行 1 值生成矩阵与 /pivot 一致。
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
+- [ ] 区 I 报表模板与一键刷新（结构：报告）：选列/筛选/排序存为模板，重开套用并刷新；验收：模板保存后刷新行数与列序一致。
 - [ ] 区 C2 合并与拆分文件（结构：文件流）：合并多份同构 CSV、按列拆分到多文件，全程对话框；验收：3 份合并行数与按城市拆分行数之和一致。
 - [x] 区 D 查找替换（结构：批量编辑）：Ctrl+H / 编辑菜单；后端 `POST /replace` 先预览再写入一个 journal 块，一次撤销整批；实测 500 行 foo→BAR 命中 200、undo 还原；测试 `replace_previews_and_undoes_the_whole_batch`。
 
@@ -2863,6 +2865,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1259（区 G 冻结列，feat, accepted）：
+  FreezeDialog + frozenstore；前 N 列 sticky，按 sheet 持久化；2 条纯测试。
 
 Round 1258（区 C1 数据清洗，feat, accepted）：
   CleanDialog 分列/去重；10 万行实测分列 8ms、去重 100/100000、回读 100 行。

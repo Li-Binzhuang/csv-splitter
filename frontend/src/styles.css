@@ -1915,3 +1915,13 @@ td {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Freeze-columns dialog: prefix stays pinned, rest scrolls. */
+.freeze-dialog {
+  width: min(420px, 92vw);
+}
+.freeze-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

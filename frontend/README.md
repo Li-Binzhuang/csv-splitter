@@ -137,6 +137,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - The overview can copy the list of constant columns (exactly one value in the sample).
 - The overview can copy each visible column's empty count and share.
 - Clicking a chart bar or pie slice filters the grid to that category; clearing the filter chip restores the full sheet.
+- 视图 → 冻结列 chooses how many leading columns stay pinned; the choice is remembered per sheet and 不冻结 clears it.
 - 数据 → 数据清洗 opens split/dedupe dialogs; split edits the sheet, dedupe writes a derived CSV and opens it.
 - Ctrl+H opens the find/replace dialog; the backend previews matches and writes one undoable batch.
 - Workbook (.xlsx) files show a sheet tab bar; switching tabs fetches that sheet's own /xlsx window and caches it. Add/rename/delete buttons edit a derived `*.csvx-edit.xlsx` copy, never the original.

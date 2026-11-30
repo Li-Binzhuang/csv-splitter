@@ -36,6 +36,8 @@ import { drillClause, drillMessage } from "../lib/chartdrill";
 import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell } from "../lib/keys";
 import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
+import { FROZEN_STORE_V1, freezePrefix, frozenFor, parseFrozenStore, setFrozenFor } from "../lib/frozenstore";
+import { FreezeDialog } from "./FreezeDialog";
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
 import { summaryLine } from "../lib/summary";
@@ -172,6 +174,24 @@ interface Selection {
   col: number;
 }
 
+function readFrozen(path: string): string[] | null {
+  try {
+    const store = parseFrozenStore(localStorage.getItem(FROZEN_STORE_V1));
+    return frozenFor(store, path);
+  } catch {
+    return null;
+  }
+}
+
+function writeFrozen(path: string, columns: string[]): void {
+  try {
+    const store = parseFrozenStore(localStorage.getItem(FROZEN_STORE_V1));
+    localStorage.setItem(FROZEN_STORE_V1, JSON.stringify(setFrozenFor(store, path, columns)));
+  } catch {
+    // Freezing still works for this session; storage can be unavailable.
+  }
+}
+
 type LoadState = "idle" | "loading" | "ready" | "error";
 
 export interface CellEditRequest {
@@ -299,6 +319,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [pasteOpen, setPasteOpen] = useState(false);
   const [replaceOpen, setReplaceOpen] = useState(false);
   const [cleanOpen, setCleanOpen] = useState(false);
+  const [freezeOpen, setFreezeOpen] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [filterMode, setFilterMode] = useState<FilterMode>(() => modeFor(loadFilterModes(), path));
@@ -377,7 +398,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         fetchSheet(path).catch(() => null),
       ]);
       setSchema(schemaResult);
-      setFrozenColumns(sheetMeta?.frozenColumns ?? []);
+      const stored = readFrozen(path);
+      setFrozenColumns(
+        stored ?? sheetMeta?.frozenColumns ?? [],
+      );
       setJournal(journalResult);
       // A filtered window reports the matched count itself, so a joined
       // `where=a|b` needs no second endpoint (and /filter only takes one clause).
@@ -1334,6 +1358,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       search: () => void runSearch(),
       replace: () => setReplaceOpen(true),
       clean: () => setCleanOpen(true),
+      pin: () => setFreezeOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2362,6 +2387,20 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {freezeOpen ? (
+        <FreezeDialog
+          columns={visible}
+          initial={frozenColumns}
+          onClose={() => setFreezeOpen(false)}
+          onApply={(columns) => {
+            const next = freezePrefix(visible, columns.length);
+            setFrozenColumns(next);
+            writeFrozen(path, next);
+            setFreezeOpen(false);
+            setNotice(next.length === 0 ? "已解除冻结列" : `冻结前 ${next.length} 列：${next.join(" · ")}`);
           }}
         />
       ) : null}

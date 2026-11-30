@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3f6a708dc0d36ae3b4735353487591daa4032075b5791f1d7949857ff1c28f0c",
+  "batch_id": "0c9a75395eaae751d07065800c537b0fcdc6dc9eddfb1757bce8bb09b3cbeb2c",
+  "composite_identity": "e18e8309efdc87e1a2def10f888ec155b750f6f1a265613691fad18fd4b95c47",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d7011e0b8f07fef1fc65e3f7dc5d43927ef71658212c03bb4bdd9dd0c5f43ae0",
+  "targets": [
+    {
+      "candidate_id": "d351d2cc44a8da19d6058a4d428a0be4e09729ed8944563184d94171c641bc7c",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "d0496a100c9764ac047ba110143b052138501063e45346a8845f2cb6c64a0c1b",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区C1 清洗、区D 替换、区E 钻取） | R:code:frontend/src/components/CleanDialog.tsx,code:frontend/src/lib/clean.ts,code:frontend/src/lib/chartdrill.ts,code:progress.md | A:区C1 已验收：分列+去重 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "c86ddad57920715e5149e1a2f710e174fae9e444fc29a685b05dffd6cbc100e8",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "cedb445fb504c73e9ac9f6579224820ae060b05d0a58c63c15b85a68a482ec25",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、图表钻取、清洗与替换 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/CleanDialog.tsx | A:清洗分列/去重，去重开派生表 | S:后端算清洗；前端只发命令"
+    },
+    {
+      "candidate_id": "1d0edf2f162de86fd49b2f432fb3189f74aaa328efbf59cd0ec6a5b389d2b114",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "773643c465e217a6aa869374644342f9b7f5bf9ec179c6079ed37b3c5f3484b8",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 104 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 clean 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "9e9629699181590e11c69caa977f18e60329e7481d51f87f70a7501022096a52",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "d0d8b3d63aef242f18d132d06654d5d2926917bae4b25b3dca590b66797b6ab7",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/替换/钻取/清洗命令 | R:code:frontend/src/components/CleanDialog.tsx,code:frontend/src/components/ReplaceDialog.tsx,code:frontend/src/lib/chartdrill.ts,code:frontend/src/lib/api.ts | A:clean 打开清洗；分列后清缓存刷新 | S:不做本地清洗；后端算"
+    },
+    {
+      "candidate_id": "5bce9b1921d29e7800e281efe86646bf9f8127bdf313fbfc888248ad28041e20",
+      "object_ref": "code:frontend/src/components/FreezeDialog.tsx",
+      "path": "frontend/src/components/FreezeDialog.tsx",
+      "change": "create",
+      "source_sha256": "010efd85445fcc2da4a75eca91bb0a32545fc913081fbb8f8c2de8818c433048"
+    },
+    {
+      "candidate_id": "602f7af31e5ee6aa1173ee07f5e1d301d14a989b4fa268e676941f3eb4687c7b",
+      "object_ref": "code:frontend/src/lib/frozenstore.ts",
+      "path": "frontend/src/lib/frozenstore.ts",
+      "change": "create",
+      "source_sha256": "6ac1ee43a599b93d370c634b87ada566ae6140cc59de22602e1ed50daf8fdd17"
+    },
+    {
+      "candidate_id": "a90e4fa4f50244192dc1fd627b9e3980b031abf5c36eb5248004eae3165bd2bb",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "bc0429e042d0d49699fea281186135515d676098945bd445adb33c01f2d45a94",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：清洗对话框、图表板、替换与打印 | R:- | A:.clean-dialog/.clean-keys；打印只留表格 | S:键列表可滚动；不遮网格"
+    },
+    {
+      "candidate_id": "02aec440ca336e9226a6bfd6c99f081bd33bc3219ad062f2198ca04bcac991e2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d702065150780f6104e78dcc19800f2c3b9fad4cf222793f89203a3e0c041b67",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C1/D/E 已验收；待做 C2/F/G/H；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
