@@ -1472,7 +1472,21 @@
 - [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
 - [ ] 项1058 公式函数覆盖盘点（新能力；审计依据：写入区饱和，转 FORMULA_COVERAGE）：`CONCAT/TEXTJOIN` 支持审计并补 1 函数；
   验收：单测 + gate。
-- [ ] 项1111 公式 PHONETIC/BAHTTEXT 审计（若明确不做则记录理由并换区）。
+- [ ] 项1120 保护检测 JSON 覆盖复核（新能力）：核对 protection 映射与 CLI 输出字段一致性；
+  验收：CLI + 单测 + gate。
+- [x] 项1118 工作表缩放读回（审计关闭：`--sheet-view` 已含 zoomScale）。
+  验收：CLI + 单测 + gate。
+- [x] 项1119 打印标题写入 CLI（审计关闭：`--print-titles` 已存在）。
+- [x] 项1117 清空全部标签色 CLI（新能力）：`--clear-tab-colors`（API 早有，CLI 缺）；
+  测试 `convert_clears_all_tab_colors`（清后无色、重复清空退出 1）。
+  验收：CLI + 单测 + gate。
+- [x] 项1114 CLEAN/TRIM 边界（并入 1113 母项，不占名额）。
+- [x] 项1115 TIMEVALUE 边界（并入 1113 母项，不占名额）。
+- [x] 项1116 网格线重新打开 CLI（新能力）：`--show-gridlines`（API 早有，CLI 原只支持隐藏）；
+  测试 `convert_shows_gridlines_again`（隐藏→显示回读、互斥退出 2）。
+- [x] 项1113 公式 HYPERLINK（新能力）：返回显示文本（缺省 URL），空 URL/参数越界 `#VALUE!`；
+  测试 `hyperlink_returns_the_visible_label`；矩阵记录「不产生真实链接」。
+- [x] 项1111 PHONETIC/BAHTTEXT（审计结论：依赖注音文本/泰语数字格式，矩阵记「明确不做」）。
 - [x] 项1112 DBCS 边界（并入 1106/1110 母项，不占名额）。
 - [x] 项1108 PROPER/UPPER 边界（并入 1106 母项，不占名额）。
 - [x] 项1109 CHAR 控制字符边界（并入 1106 母项，不占名额）。
@@ -1480,7 +1494,7 @@
   测试 `asc_and_widechar_swap_character_width`；矩阵同步。
 - [x] 项1106 公式 LENB/LEFTB/RIGHTB/MIDB（新能力）：DBCS 字节计数文本函数；
   测试 `dbcs_text_functions_count_full_width_as_two_bytes`；矩阵同步。
-- [ ] 项1107 迷你图坐标轴显示 CLI 审计（若已有 flag 则关闭换区）。
+- [x] 项1107 迷你图坐标轴显示（审计关闭：`--sparkline-x-axis` 已存在）。
 - [x] 项1105 公式 ADDRESS 函数（新能力）：abs 1–4、R1C1 风格（R2C3 / R[2]C[3]）、越界 #VALUE!；
   测试 `address_builds_reference_strings`；矩阵同步。
 - [x] 项1104 隐藏行/列 JSON（审计关闭：`--hidden --json` 已输出 rows/columns）。
@@ -2058,6 +2072,12 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1058（item 1116 show-gridlines、item 1113 HYPERLINK、item 1117 clear-tab-colors，三项 feat 验收；1111/1107/1118/1119 审计关闭）；
+targeted tests + 全量 514 CLI 测试 + workspace clippy + full gate/package ok；round-start push ok。
+
+Round 1057（item 1113 HYPERLINK, feat, accepted; 1111/1107 审计关闭）；
+targeted tests ok; gate/package pending; round-start push ok。
 
 Round 1056（item 1110 ASC/WIDECHAR, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

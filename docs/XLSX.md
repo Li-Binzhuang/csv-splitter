@@ -415,6 +415,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--retarget-link "CELL=URL"` 改写已有外链目标（内部链接或不存在时报错）；
 - `--set-comment-text "CELL=TEXT"` 改写已有批注文字（单元格无批注时报错）；
 - `--list-data-validations-json` 以 JSON 行输出 DV 规则（column/kind/operator/formula1/formula2）；
+- `--clear-tab-colors` 清空全部工作表标签色（无标签色时报错）；
 - `--remove-tab-color SHEET` 只清除该工作表标签色（无标签色时报错）；
 - `--remove-conditional-rule "A2:A3:1"` 按区间+优先级删除单条 CF 规则（不匹配时报错）；
 - `--list-conditional-formats-json` 以 JSON 行输出 CF 规则（range/rule_type/operator/value/color）；
@@ -538,6 +539,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--remove-link` 在单文件 xlsx 导出后按单元格移除超链接；
 - `--clear-print-area` 在单文件 xlsx 导出后清除打印区域；
 - `--clear-header-footer` 在单文件 xlsx 导出后清除页眉页脚；
+- `--show-gridlines` 重新打开网格线（与 `--hide-gridlines` 互斥）；
 - `--hide-gridlines` 在单文件 xlsx 导出后隐藏网格线；
 - `--zoom` 在单文件 xlsx 导出后设置视图缩放（10–400）；
 - `--move-chart` 在单文件 xlsx 导出后移动图表锚点；

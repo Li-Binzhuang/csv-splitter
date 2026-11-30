@@ -1094,6 +1094,21 @@ mod tests {
     }
 
     #[test]
+    fn hyperlink_returns_the_visible_label() {
+        assert_eq!(
+            eval_str("HYPERLINK(\"https://example.com\")", &[]),
+            "https://example.com"
+        );
+        assert_eq!(
+            eval_str("HYPERLINK(\"https://example.com\",\"docs\")", &[]),
+            "docs"
+        );
+        // Missing or blank URL is an argument error.
+        assert_eq!(eval_str("HYPERLINK(\"\")", &[]), "#VALUE!");
+        assert_eq!(eval_str("HYPERLINK(\"u\",\"d\",1)", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn asc_and_widechar_swap_character_width() {
         // Ｂ (FF22) and １ (FF11) narrow back to ASCII.
         assert_eq!(eval_str("ASC(\"Ｂ１\")", &[]), "B1");

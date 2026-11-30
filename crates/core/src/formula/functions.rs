@@ -6486,6 +6486,30 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             _ => Value::Error,
         },
         // ---- row position ---------------------------------------------------
+        // HYPERLINK(url[, display]) returns the label a spreadsheet shows; csvx
+        // has no interactive sheet, so only the visible text matters.
+        "hyperlink" => {
+            if !(1..=2).contains(&args.len()) {
+                return Value::Error;
+            }
+            let url = match eval(&args[0], ctx) {
+                Value::Text(text) => text,
+                Value::Number(value) => Value::Number(value).render(),
+                _ => return Value::Error,
+            };
+            if url.trim().is_empty() {
+                return Value::Error;
+            }
+            if let Some(display) = args.get(1) {
+                match eval(display, ctx) {
+                    Value::Text(text) => return Value::Text(text),
+                    Value::Number(value) => return Value::Text(Value::Number(value).render()),
+                    _ => return Value::Error,
+                }
+            }
+            Value::Text(url)
+        }
+
         // ASC/WIDECHAR swap half-width and full-width ASCII forms (JIS X 0201).
         "asc" | "widechar" => {
             if args.len() != 1 {

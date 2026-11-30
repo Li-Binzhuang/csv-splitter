@@ -659,6 +659,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut move_chart: Option<(String, String)> = None;
     let mut zoom: Option<u32> = None;
     let mut hide_gridlines = false;
+    let mut show_gridlines = false;
     let mut clear_header_footer = false;
     let mut clear_print_area = false;
     let mut remove_link: Option<String> = None;
@@ -742,6 +743,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_hyperlinks_json = false;
     let mut clear_defined_names = false;
     let mut remove_tab_colors: Vec<String> = Vec::new();
+    let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
     let mut add_defined_names: Vec<(String, String)> = Vec::new();
     let mut retarget_links: Vec<(String, String)> = Vec::new();
@@ -2684,6 +2686,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--clear-tab-colors" => clear_tab_colors = true,
             "--remove-tab-color" => match p.value("--remove-tab-color") {
                 Ok(v) if !v.trim().is_empty() => remove_tab_colors.push(v.trim().to_string()),
                 Ok(_) => {
@@ -4184,6 +4187,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-header-footer" => {
                 clear_header_footer = true;
             }
+            "--show-gridlines" => show_gridlines = true,
             "--hide-gridlines" => {
                 hide_gridlines = true;
             }
@@ -10032,6 +10036,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --remove-defined-name applies to single-file xlsx exports");
             return 2;
         }
+        if clear_tab_colors && target != "xlsx" {
+            eprintln!("error: --clear-tab-colors needs an xlsx output");
+            return 2;
+        }
         if !remove_tab_colors.is_empty() && target != "xlsx" {
             eprintln!("error: --remove-tab-color needs an xlsx output");
             return 2;
@@ -10820,6 +10828,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             false
         };
 
+        if show_gridlines && hide_gridlines {
+            eprintln!("error: --show-gridlines cannot be combined with --hide-gridlines");
+            return 2;
+        }
+        if show_gridlines && target != "xlsx" {
+            eprintln!("error: --show-gridlines needs an xlsx output");
+            return 2;
+        }
         let hide_gridlines_value = if hide_gridlines {
             if target != "xlsx" {
                 eprintln!("error: --hide-gridlines needs an xlsx output");
@@ -11464,6 +11480,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if hide_gridlines_value {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_sheet_gridlines(&out, false) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if show_gridlines {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_sheet_gridlines(&out, true) {
                         eprintln!("error: {error}");
                         return 1;
                     }
@@ -13137,6 +13160,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 for sheet in remove_tab_colors.clone() {
                     if let Err(error) = csvx_core::xlsx::xlsx_remove_sheet_tab_color(&out, &sheet) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                if clear_tab_colors {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_sheet_tab_colors(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }

@@ -6757,6 +6757,45 @@ fn convert_lists_tables() {
 }
 
 #[test]
+fn convert_clears_all_tab_colors() {
+    let dir = TempDir::new("cleartabcolors");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--tab-color",
+            "FF0000",
+            "--clear-tab-colors",
+            "--list-tab-colors",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("FF0000"), "{stdout}");
+    let empty = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--clear-tab-colors",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(empty.code(), Some(1));
+}
+
+#[test]
 fn convert_removes_a_sheet_tab_color() {
     let dir = TempDir::new("rmtabcolor");
     let csv = dir.join("data.csv");
@@ -11811,6 +11850,56 @@ fn convert_hides_gridlines() {
         .unwrap();
     assert!(status.success());
     assert!(!csvx_core::xlsx::xlsx_sheet_gridlines(&book).unwrap());
+}
+
+#[test]
+fn convert_shows_gridlines_again() {
+    let dir = TempDir::new("showgridlines");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let hide = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--hide-gridlines",
+        ])
+        .status()
+        .unwrap();
+    assert!(hide.success());
+    assert!(!csvx_core::xlsx::xlsx_sheet_gridlines(&book).unwrap());
+    let show = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--show-gridlines",
+        ])
+        .status()
+        .unwrap();
+    assert!(show.success());
+    assert!(csvx_core::xlsx::xlsx_sheet_gridlines(&book).unwrap());
+    let conflict = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--show-gridlines",
+            "--hide-gridlines",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(conflict.code(), Some(2));
 }
 
 #[test]

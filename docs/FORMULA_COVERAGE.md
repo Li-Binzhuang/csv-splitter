@@ -68,6 +68,8 @@
 | IFNA | 首批补齐 | 只捕获 `#N/A`，不吞 `#VALUE!` |
 | NA | 首批补齐 | 显式 `#N/A` 常量 |
 | ISBLANK / ISNUMBER / ISTEXT | 支持 | 空文本按空白处理 |
+| HYPERLINK | 支持（功能级新增） | 返回显示文本（缺省 URL）；空 URL/参数越界 `#VALUE!`；不产生真实链接 |
+| PHONETIC / BAHTTEXT | 明确不做 | PHONETIC 需注音（furigana）文本；BAHTTEXT 需泰语数字读法，均非通用数据场景 |
 | ASC / WIDECHAR | 支持（功能级新增） | 全角 ASCII（FF01–FF5E）与 U+3000 ⇄ 半角；CJK 原样保留 |
 | LENB / LEFTB / RIGHTB / MIDB | 支持（功能级新增） | 全角按 2 字节计；MIDB 按字节偏移、半角落入区间即止；负数/小数 `#VALUE!` |
 | ADDRESS | 支持（功能级新增） | `ADDRESS(row,col,[abs],[a1])`：abs 1–4、R1C1 风格；越界/非数值 `#VALUE!` |
