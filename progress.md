@@ -1477,9 +1477,13 @@
 - [x] 项1127 正则捕获组边界（并入 1126 母项，不占名额）。
 - [ ] 项1128 公式 IFS/SWITCH 覆盖审计（新能力）：核对矩阵与实现，补 1 个真实缺口（名称随审计定）；
   验收：单测 + gate。
+- [x] 项1139 密码哈希形态边界（并入 1138 母项，不占名额）。
+- [ ] 项1140 保护密码写入形态校验（新能力）：密码只能 1–15 ASCII（越界时明确报错）；
+  验收：API/CLI 测试 + gate。
 - [x] 项1136 supported_actions 顺序边界（并入 1135 母项，不占名额）。
 - [x] 项1137 IFERROR/IFNA 边界（并入 1128 母项，不占名额）。
-- [ ] 项1138 保护密码哈希校验读取（新能力）：读出 password 是否 16 进制 4 位并新增 JSON 字段；
+- [x] 项1138 保护密码哈希读取（新能力）：`xlsx_sheet_protection_password_hash` + `is_valid_sheet_password_hash`；
+  JSON 增 `password_hash`/`password_hash_valid`；测试 `protection_password_hash_is_read_back` + `convert_reports_protection_password_hash`。
   验收：单测 + CLI + gate。
 - [x] 项1133 解锁边界（并入 1132 母项，不占名额）。
 - [x] 项1134 IFS/IFERROR 边界（并入 1128 母项，不占名额）。
@@ -2100,6 +2104,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1066（item 1138 protection password hash read, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1065（item 1135 supported protection actions in JSON, feat, accepted；全量 519 CLI 测试复跑全绿）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

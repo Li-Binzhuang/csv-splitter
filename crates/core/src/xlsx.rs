@@ -26041,6 +26041,71 @@ pub fn xlsx_set_sheet_protection_actions(path: &Path, actions: &[String]) -> std
     Ok(())
 }
 
+/// Raw password hash stored on `<sheetProtection>`, if any.
+///
+/// Excel stores a 4 character uppercase hex value derived from the password;
+/// anything else is an invalid or foreign hash and callers should surface it.
+pub fn xlsx_sheet_protection_password_hash(
+    input: &Path,
+    sheet: Option<&str>,
+) -> std::io::Result<Option<String>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &normalized)?;
+    let Some(start) = sheet_xml.find("<sheetProtection") else {
+        return Ok(None);
+    };
+    let tail = &sheet_xml[start..];
+    let tag_end = tail
+        .find('>')
+        .map(|offset| offset + 1)
+        .unwrap_or(tail.len());
+    let tag = &tail[..tag_end];
+    let Some(at) = tag.find("password=\"") else {
+        return Ok(None);
+    };
+    let rest = &tag[at + "password=\"".len()..];
+    let Some(end) = rest.find('"') else {
+        return Ok(None);
+    };
+    Ok(Some(rest[..end].to_string()))
+}
+
+/// Excel password hashes are exactly four uppercase hex digits.
+pub fn is_valid_sheet_password_hash(hash: &str) -> bool {
+    hash.len() == 4
+        && hash
+            .chars()
+            .all(|ch| ch.is_ascii_hexdigit() && !ch.is_ascii_lowercase())
+}
+
 /// Actions that a `<sheetProtection>` the writer understands can lock.
 ///
 /// Excel emits one attribute per protected action; `1` means the action is locked
@@ -35153,6 +35218,36 @@ mod tests {
             let single = xlsx_sheet_protection(&path, Some(&entry.name)).unwrap();
             assert_eq!(entry.protection, single, "{}", entry.name);
         }
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn protection_password_hash_is_read_back() {
+        let dir = temp_path("protect password hash");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("hash.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_options_and_password(
+            &path,
+            &sheets,
+            &[],
+            true,
+            true,
+            Some("pw"),
+            false,
+            true,
+        )
+        .unwrap();
+        let hash = xlsx_sheet_protection_password_hash(&path, None)
+            .unwrap()
+            .expect("password hash");
+        assert!(is_valid_sheet_password_hash(&hash), "{hash}");
+        assert!(!is_valid_sheet_password_hash("abc"));
+        assert!(!is_valid_sheet_password_hash("abcd"));
         std::fs::remove_dir_all(dir).ok();
     }
 

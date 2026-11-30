@@ -8161,13 +8161,26 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 let locked =
                     csvx_core::xlsx::xlsx_sheet_protection_locked_actions(&input, sheet_arg)
                         .unwrap_or_default();
+                let password_hash =
+                    csvx_core::xlsx::xlsx_sheet_protection_password_hash(&input, sheet_arg)
+                        .unwrap_or_default();
+                let hash_field = match password_hash.as_deref() {
+                    Some(hash) => json_string(hash),
+                    None => "null".to_string(),
+                };
+                let hash_valid = password_hash
+                    .as_deref()
+                    .map(csvx_core::xlsx::is_valid_sheet_password_hash)
+                    .unwrap_or(false);
                 print!(
-                    "{{\"sheet\":{},\"protected\":{},\"objects_locked\":{},\"scenarios_locked\":{},\"password_protected\":{},\"locked_actions\":[{}],\"supported_actions\":[{}]}}",
+                    "{{\"sheet\":{},\"protected\":{},\"objects_locked\":{},\"scenarios_locked\":{},\"password_protected\":{},\"password_hash\":{},\"password_hash_valid\":{},\"locked_actions\":[{}],\"supported_actions\":[{}]}}",
                     json_string(sheet_name),
                     detail.protected,
                     detail.objects_locked,
                     detail.scenarios_locked,
                     detail.password_protected,
+                    hash_field,
+                    hash_valid,
                     locked
                         .iter()
                         .map(|action| json_string(action))
