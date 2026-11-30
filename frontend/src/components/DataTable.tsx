@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
+  exportUrl,
+  fileUrl,
   filter as fetchFilter,
   journal as fetchJournal,
   previewEdit,
@@ -448,6 +450,17 @@ export function DataTable({ path }: Props) {
           {matched === null ? "" : `${matched.toLocaleString()} matched`}
           {searchHit !== null ? ` · hit row ${searchHit + 1}` : ""}
         </span>
+        <a className="link-button" href={fileUrl(path)}>
+          download file
+        </a>
+        {query.where ? (
+          <a
+            className="link-button"
+            href={exportUrl(path, { where: query.where, limit: 100_000 })}
+          >
+            export result (CSV)
+          </a>
+        ) : null}
       </section>
 
       {query.where || query.order ? (

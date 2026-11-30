@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M5):
+What is wired today (M1–M5 + M8):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -52,6 +52,9 @@ What is wired today (M1–M5):
 - xlsx stays on the backend: `/xlsx?path=book.xlsx` returns the backend importer's
   window (columns/rows/total) and the panel links to `/download` for the original
   file — the browser never opens a workbook itself.
+- export stays on the backend too: with a `where` active the toolbar links to
+  `/export?where=...` (the backend writes the CSV, attachment) and `download file`
+  serves the original through `/download`.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

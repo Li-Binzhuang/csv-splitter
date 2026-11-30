@@ -226,6 +226,24 @@ test("xlsx preview is served by the backend importer", async () => {
   assert.match(downloaded.headers.get("content-type") || "", /octet-stream/);
 });
 
+test("export writes the filtered CSV on the backend", async () => {
+  const query = new URLSearchParams({ path: rel, where: "name=alpha", limit: "10" });
+  const response = await fetch(`${base}/export?${query}`);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") || "", /text\/csv/);
+  assert.match(response.headers.get("content-disposition") || "", /attachment/);
+  const text = await response.text();
+  const lines = text.trim().split("\n");
+  assert.equal(lines[0], "name,city,amount", "header comes from the backend");
+  assert.equal(lines.length, 2, "one matching row");
+  assert.ok(lines[1].startsWith("alpha,"), `row content: ${lines[1]}`);
+
+  // No sql and no where is a parameter error, not a whole-file dump.
+  const bare = await callRaw("/export", { path: rel });
+  assert.equal(bare.status, 400);
+  assert.match(String(bare.body.hint || bare.body.error), /sql|where/);
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

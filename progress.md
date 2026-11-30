@@ -1497,8 +1497,11 @@
   验收：build + smoke 全绿 + 文档步骤可直接复现（含实测命令）。
 - [ ] M7 前端区域选择与批量写入（新能力）：拖选单元格区域，用 transaction 一次预览/应用多格；
   验收：smoke 断言多格 transaction preview→apply 生效且 undo 一步回退，前端 build 通过。
-- [ ] M8 前端导出当前结果为 CSV（新能力）：把 where/order 结果经 /export 下载，后端生成文本；
-  验收：smoke 断言 /export 返回 CSV 文本与行数，前端只提供下载入口。
+- [ ] M9 前端列筛选器（新能力）：按 /schema 的列与 kind 生成下拉过滤器（text/number/date 不同算子）；
+  验收：smoke 断言生成 filters 至少 1 列可过滤，点选后结果与手写 where 一致。
+- [x] M8 前端导出当前筛选结果为 CSV（新能力）：工具栏链到 /export?where=&limit=，后端写 CSV attachment；
+  另有 download file 走 /download 原文件。验收：smoke `export writes the filtered CSV`（text/csv、attachment、
+  header name,city,amount、1 行 alpha；无 where 返回 400）；smoke 18/18；build gzip 52.56。
 
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
@@ -2319,6 +2322,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1122（M8 前端导出筛选结果，feat, accepted）：
+  api.ts exportUrl/fileUrl；DataTable 工具栏 download/export 链接；smoke 18/18（export text/csv + 400 路径）。
 
 Round 1121（M5 xlsx 导入预览，feat, accepted）：
   后端新增只读 GET /xlsx（READ_ROUTES/PATH_REQUIRED/SPEC 同步，三端契约测试过）；
