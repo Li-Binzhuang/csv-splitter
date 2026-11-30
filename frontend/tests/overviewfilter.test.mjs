@@ -6,14 +6,15 @@ import {
   applyOverviewFilter,
   filterLabel,
   isNumericKind,
+  LOW_DISTINCT_MAX,
   NO_FILTER,
 } from "../src/lib/overviewfilter.ts";
 
 const rows = [
-  { name: "id", kind: "number", empty: 0 },
-  { name: "city", kind: "text", empty: 12 },
-  { name: "amount", kind: "number", empty: 0 },
-  { name: "note", kind: "text", empty: 0 },
+  { name: "id", kind: "number", empty: 0, distinct: 5000 },
+  { name: "city", kind: "text", empty: 12, distinct: 8 },
+  { name: "amount", kind: "number", empty: 0, distinct: 4800 },
+  { name: "note", kind: "text", empty: 0, distinct: 900 },
 ];
 
 test("empty-only keeps columns that actually have gaps", () => {
@@ -37,4 +38,12 @@ test("filters combine and label themselves", () => {
   assert.equal(activeFilters({ emptyOnly: true, numericOnly: true }), 2);
   assert.equal(filterLabel({ emptyOnly: false, numericOnly: false }), "全部列");
   assert.equal(filterLabel({ emptyOnly: true, numericOnly: true }), "有空值 · 数值列");
+});
+
+test("low-distinct keeps columns with few distinct values and stacks with chips", () => {
+  const kept = applyOverviewFilter(rows, { emptyOnly: false, numericOnly: false, lowDistinct: true });
+  assert.deepEqual(kept.map((row) => row.name), ["city"]);
+  assert.equal(LOW_DISTINCT_MAX, 10);
+  assert.equal(activeFilters({ emptyOnly: true, numericOnly: true, lowDistinct: true }), 3);
+  assert.equal(filterLabel({ emptyOnly: false, numericOnly: false, lowDistinct: true }), "低唯一");
 });

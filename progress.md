@@ -1757,6 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M104 列概览「只看高唯一列」反向 chip（新能力）：distinct>10；验收：纯函数。
 - [ ] M102 列概览「复制列类型分布」（新能力）：数/文/日/是 计数；验收：纯函数。
 - [x] M100 恢复推断类型单键（新能力）：`typecoverride` 增 restoreTypeLabel；
   菜单仅在被标记时显示一级「恢复推断类型」，原有组内按钮去掉避免重复。
@@ -1867,7 +1868,10 @@
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
 - [ ] M103 列头菜单「复制本列唯一值数」（新能力）：复制 distinct 与采样规模；验收：纯函数。
-- [ ] M101 列概览「只看低唯一列」筛选（新能力）：distinct/sampled 低于阈值；验收：纯函数。
+- [x] M101 列概览低唯一筛选（新能力）：`overviewfilter` 增 lowDistinct/阈值 10；
+  StatsPanel 第三枚 chip，与有空值/数值列/搜索叠加。
+  验收：npm test overviewfilter 4 条；big.csv 实测仅 city:8 命中；build gzip 92.96；smoke 60/60。
+
 - [x] M99 只看本列重复值（新能力）：`src/lib/duplicates.ts`（count>1 取前 8/子句/文案）；
   列菜单 groupBy(count)→whereAny，过滤模式自动切换并持久化。
   验收：npm test duplicates 2 条；orders.csv city 实测 5 个重复值、筛后行均为重复城市；build gzip 92.87；smoke 60/60。
@@ -2777,6 +2781,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1235（M101 低唯一 chip，feat, accepted）：
+  overviewfilter 扩展 + tests；StatsPanel chip。
 
 Round 1234（M100 恢复推断单键，feat, accepted）：
   restoreTypeLabel + 菜单一级恢复按钮。

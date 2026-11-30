@@ -114,6 +114,12 @@ export function StatsPanel({ path, onAction }: Props) {
           有空值
         </button>
         <button
+          className={filter.lowDistinct ? "chip active" : "chip"}
+          onClick={() => setFilter((current) => ({ ...current, lowDistinct: !current.lowDistinct }))}
+        >
+          低唯一
+        </button>
+        <button
           className={filter.numericOnly ? "chip active" : "chip"}
           onClick={() => setFilter((current) => ({ ...current, numericOnly: !current.numericOnly }))}
         >

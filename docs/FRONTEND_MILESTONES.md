@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M101 | 列概览「低唯一」chip（distinct ≤ 10 的列，与有空值/数值列叠加） | 已验收 | `overviewfilter` 增 lowDistinct/LOW_DISTINCT_MAX + 测试（4 条含叠加/文案 3 count）；StatsPanel 第三枚 chip；big.csv 实测仅 city:8 命中（id 5000/ts 84 等不命中）；js gzip 92.96 |
 | M100 | 列头菜单「恢复推断类型」单键（仅当已标记时出现） | 已验收 | `typecoverride` 增 restoreTypeLabel（测试 3 条）；菜单顶部独立按钮，typeForced=false 时不渲染；js gzip 92.89 |
 | M99 | 列头菜单「只看本列重复值」（后端正交分组计数>1，取前 8 个值做 OR 筛选） | 已验收 | `duplicates` 2 条测试（计数筛选/子句/文案）；DataTable groupBy→whereAny，模式自动切「任一满足」；orders.csv city 实测 5 个重复取值、筛选后行均为重复城市；js gzip 92.87 |
 | M98 | 列概览「复制采样规模」（总行数、采样行数、精确/采样标记） | 已验收 | `samplesize` 2 条测试（文案/机器文本）；StatsPanel 读 /sheet 行数 + /stats 采样并显示/复制；big.csv 实测 5,000,000 行/采样 5,000，orders.csv 20,120/5,000；js gzip 92.60 |
