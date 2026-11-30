@@ -1482,14 +1482,16 @@
   验收：CLI 测试 + gate。
 - [ ] 项1250 xlsx 表格 totalsRow 读取（后端维护，新能力）：`--list-tables-json` 输出 totalsRowShown/汇总行数；
 - [ ] 项1248 xlsx 页面设置 JSON 扩展（后端维护，新能力）：`--page-setup --json` 增加 paper size 名称；
-- [ ] F2 前端单元格编辑闭环（新能力）：preview→apply 两个请求、失败不写；undo/redo 走 journal；
-  验收：`bash scripts/frontend_smoke.sh` 里 4 个 Node API 测试 + CLI 读到 HTTP apply 的单元格。
-- [ ] F3 前端筛选/搜索/排序工作台（新能力）：把 /filter /search 与 /rows where+order 接进表格视图，
-  保留窗口分页；验收：smoke 增加筛选窗口测试，深偏移仍 ≤limit。
+- [x] F2 前端单元格编辑闭环（新能力）：preview→apply 两个请求、preview 不写；undo/redo 走 journal；
+  验收：`scripts/frontend_smoke.sh` 的 preview/apply/undo/redo 测试 + CLI 读到 HTTP apply 的单元格（Round 1113 已通过）。
+- [x] F3 前端筛选/搜索/排序（新能力）：where/order 输入接 /rows where+order，/filter 给 matched 计数，
+  /search 命中后跳到首个 1-based 命中行；测试 where/order/search 三条（smoke 7/7 pass）。
 - [ ] F4 前端报表与门禁页（新能力）：消费 /report?format=html 与 /gate，显示 passed/failures，不重复后端逻辑；
   验收：smoke 断言 /gate JSON 含 passed，页面只渲染不重算。
 - [ ] F5 前端 pivot/chart/capabilities 面板（新能力）：只读消费 /pivot /chart /capabilities；
   验收：smoke 覆盖三个端点的形状断言，页面渲染 JSON。
+- [ ] F6 前端行键导航（新能力）：插入/删除后用 /rows?keys= 找回选中行，展示 "row moved" 提示；
+  验收：smoke 覆盖 keys 往返与行号漂移。
 - [x] 项1249 表格筛选边界（并入 1247 母项，不占名额）。
 - [x] 项1246 表格 JSON 边界（并入 1245 母项，不占名额）。
 - [x] 项1247 表格筛选读取（新能力）：`TableInfo.auto_filter` 解析 `<autoFilter ref>`，JSON 输出；
@@ -2287,6 +2289,11 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1114（F3 前端筛选/搜索/排序，feat, accepted）：
+  api.ts 增 filter()/search()；DataTable 增 where/order 框 + matched 计数 + search 跳转；
+  vite build ok（js 152.04 kB / gzip 49.17）；frontend_smoke 7/7 pass（where=city=berlin→total 1，
+  amount:desc 降序，search gamma→命中行可被 /rows 翻到）。
 
 Round 1113（方向切换：用户裁决做前后端分离前端 → 新建 frontend/ + F1 验收）：
   frontend/ 独立 npm 工程（Vite+React+TS），npm install / npm run build ok（dist 149.93 kB js）；

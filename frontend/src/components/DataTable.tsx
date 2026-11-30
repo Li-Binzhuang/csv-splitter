@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
   applyEdit,
+  filter as fetchFilter,
   journal as fetchJournal,
   previewEdit,
   redo,
   rows as fetchRows,
   schema as fetchSchema,
+  search as fetchSearch,
   setCellOps,
   undo,
   type EditPreview,
@@ -16,6 +18,11 @@ import {
 } from "../lib/api";
 
 const PAGE_SIZE = 100;
+
+interface Query {
+  where: string;
+  order: string;
+}
 
 type LoadState = "idle" | "loading" | "ready" | "error";
 
@@ -41,6 +48,12 @@ export function DataTable({ path }: Props) {
   const [pendingOps, setPendingOps] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [whereDraft, setWhereDraft] = useState("");
+  const [orderDraft, setOrderDraft] = useState("");
+  const [query, setQuery] = useState<Query>({ where: "", order: "" });
+  const [matched, setMatched] = useState<number | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [searchHit, setSearchHit] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const refreshWindow = useCallback(
@@ -48,7 +61,13 @@ export function DataTable({ path }: Props) {
       setState("loading");
       try {
         const [rowsResult, schemaResult, journalResult] = await Promise.all([
-          fetchRows({ path, start: nextStart, count: PAGE_SIZE }),
+          fetchRows({
+            path,
+            start: nextStart,
+            count: PAGE_SIZE,
+            where: query.where || undefined,
+            order: query.order || undefined,
+          }),
           fetchSchema(path),
           fetchJournal(path),
         ]);
@@ -57,12 +76,19 @@ export function DataTable({ path }: Props) {
         setJournal(journalResult);
         setState("ready");
         setError("");
+        if (query.where) {
+          const filtered = await fetchFilter(path, query.where);
+          setMatched(filtered.matched);
+        } else {
+          setMatched(null);
+        }
       } catch (problem) {
         setState("error");
         setError(problem instanceof ApiError ? problem.message : String(problem));
+        setMatched(null);
       }
     },
-    [path],
+    [path, query],
   );
 
   useEffect(() => {
@@ -71,7 +97,45 @@ export function DataTable({ path }: Props) {
     setPreview(null);
     setPendingOps(null);
     void refreshWindow(0);
-  }, [path, refreshWindow]);
+  }, [path, query, refreshWindow]);
+
+  const applyQuery = () => {
+    setQuery({ where: whereDraft.trim(), order: orderDraft.trim() });
+  };
+
+  const clearQuery = () => {
+    setWhereDraft("");
+    setOrderDraft("");
+    setSearchTerm("");
+    setSearchHit(null);
+    setQuery({ where: "", order: "" });
+  };
+
+  const runSearch = async () => {
+    const term = searchTerm.trim();
+    if (!term) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const result = await fetchSearch({ path, q: term, limit: 5_000 });
+      if (result.matched === 0) {
+        setSearchHit(null);
+        setNotice(`search "${term}": no matches (${result.scanned} scanned)`);
+      } else {
+        // Search row numbers are 1-based; /rows windows are zero-based.
+        const first = result.rows[0] - 1;
+        setSearchHit(first);
+        setNotice(
+          `search "${term}": ${result.matched} match(es)${result.truncated ? " (truncated)" : ""}`,
+        );
+        go(first);
+      }
+    } catch (problem) {
+      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const columns = useMemo(() => {
     if (window?.columns?.length) return window.columns;
@@ -199,6 +263,66 @@ export function DataTable({ path }: Props) {
           ↷ redo
         </button>
       </header>
+
+      <section className="filters">
+        <label>
+          where
+          <input
+            value={whereDraft}
+            placeholder="city=paris, amount>30, name~bet"
+            onChange={(event) => setWhereDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") applyQuery();
+            }}
+            size={30}
+          />
+        </label>
+        <label>
+          order
+          <input
+            value={orderDraft}
+            placeholder="amount:desc or city,amount:desc"
+            onChange={(event) => setOrderDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") applyQuery();
+            }}
+            size={22}
+          />
+        </label>
+        <button onClick={applyQuery} disabled={busy}>
+          apply
+        </button>
+        <button onClick={clearQuery} disabled={busy}>
+          clear
+        </button>
+        <span className="spacer" />
+        <label>
+          search
+          <input
+            value={searchTerm}
+            placeholder="find text in any column"
+            onChange={(event) => setSearchTerm(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") void runSearch();
+            }}
+            size={24}
+          />
+        </label>
+        <button onClick={() => void runSearch()} disabled={busy || !searchTerm.trim()}>
+          find
+        </button>
+        <span className="matched">
+          {matched === null ? "" : `${matched.toLocaleString()} matched`}
+          {searchHit !== null ? ` · hit at row ${searchHit + 1}` : ""}
+        </span>
+      </section>
+
+      {query.where || query.order ? (
+        <div className="query-pill">
+          {query.where ? <span>where: {query.where}</span> : null}
+          {query.order ? <span>order: {query.order}</span> : null}
+        </div>
+      ) : null}
 
       {notice ? <div className="notice">{notice}</div> : null}
       {state === "error" ? <div className="error">{error}</div> : null}

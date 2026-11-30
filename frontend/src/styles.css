@@ -197,3 +197,28 @@ button:disabled {
   color: var(--accent);
   margin-right: 6px;
 }
+
+.filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.filters .spacer {
+  flex: 1;
+}
+
+.matched {
+  color: var(--muted);
+}
+
+.query-pill {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--accent);
+  margin-bottom: 8px;
+}

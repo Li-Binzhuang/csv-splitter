@@ -53,6 +53,39 @@ test("windowed paging keeps deep offsets non-blocking", async () => {
   assert.ok(rows.rows.length <= rows.limit, "never exceeds the backend window limit");
 });
 
+test("where narrows the window and filter agrees on the count", async () => {
+  const rows = await call("/rows", { path: rel, start: 0, count: 10, where: "city=berlin" });
+  assert.equal(rows.total, 1, `expected one berlin row, got ${rows.total}`);
+  assert.equal(rows.rows[0][1], "berlin");
+  const filtered = await call("/filter", { path: rel, where: "city=berlin", limit: 10 });
+  assert.equal(filtered.matched, 1);
+});
+
+test("order sorts the window from the backend", async () => {
+  const rows = await call("/rows", {
+    path: rel,
+    start: 0,
+    count: 10,
+    order: "amount:desc",
+  });
+  const amounts = rows.rows.map((row) => Number(row[2]));
+  for (let index = 1; index < amounts.length; index += 1) {
+    assert.ok(amounts[index] <= amounts[index - 1], `not descending: ${amounts}`);
+  }
+  assert.ok(rows.total >= rows.rows.length, "ordered window still reports its size");
+  assert.equal(rows.start, 0);
+});
+
+test("search reports 1-based hit rows that /rows can page to", async () => {
+  const found = await call("/search", { path: rel, q: "gamma", limit: 10 });
+  assert.equal(found.matched, 1, `expected one gamma hit, got ${found.matched}`);
+  assert.equal(typeof found.rows[0], "number");
+  const hitRow = found.rows[0] - 1; // /rows windows are zero-based
+  const window = await call("/rows", { path: rel, start: hitRow, count: 1 });
+  assert.equal(window.start, hitRow);
+  assert.ok(window.rows[0].join(",").includes("gamma"), "hit row shows the searched text");
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

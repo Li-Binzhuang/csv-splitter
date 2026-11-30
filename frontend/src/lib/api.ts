@@ -54,6 +54,27 @@ export interface JournalOp {
   description: string;
 }
 
+export interface FilterResponse {
+  matched: number;
+  scanned?: number;
+  truncated?: boolean;
+  source?: string;
+  columns?: string[];
+  rows?: string[][];
+}
+
+export interface SearchResponse {
+  scanned: number;
+  matched: number;
+  truncated: boolean;
+  source: string;
+  columns: string[];
+  /** Matched row numbers, 1-based like the CLI's row numbers. */
+  rows: number[];
+  next: number | null;
+  partial: boolean;
+}
+
 export interface JournalResponse {
   path: string;
   stamp: string;
@@ -162,6 +183,28 @@ export function rows(options: {
     count: options.count,
     where: options.where,
     order: options.order,
+  });
+}
+
+export function filter(
+  path: string,
+  where: string,
+  limit = 10_000,
+): Promise<FilterResponse> {
+  return request("/filter", { path, where, limit });
+}
+
+export function search(options: {
+  path: string;
+  q: string;
+  columns?: string;
+  limit?: number;
+}): Promise<SearchResponse> {
+  return request("/search", {
+    path: options.path,
+    q: options.q,
+    columns: options.columns,
+    limit: options.limit ?? 5_000,
   });
 }
 

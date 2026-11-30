@@ -18,7 +18,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (F1 + F2):
+What is wired today (F1 + F2 + F3):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -27,7 +27,11 @@ What is wired today (F1 + F2):
   `preview` — preview shows operations/affected rows/journal hash and writes
   nothing until you press apply;
 - `/undo`, `/redo` (via `POST /edit?action=undo|redo`) and `GET /journal` —
-  the same journal the CLI reads (`<file>.journal`).
+  the same journal the CLI reads (`<file>.journal`);
+- `where` / `order` boxes feed `/rows?where=&order=` (the backend does the
+  filtering and SQL ordering, so deep offsets stay cheap); `/filter` supplies
+  the matched-row count;
+- `search` box calls `/search` and jumps the window to the first 1-based hit.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.
