@@ -766,6 +766,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut freeze_cols: Option<u32> = None;
     let mut auto_width = false;
     let mut auto_row_height = false;
+    let mut select_cell: Option<String> = None;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -3179,6 +3180,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             }
             "--auto-width" => auto_width = true,
             "--auto-row-height" => auto_row_height = true,
+            "--select-cell" => match p.value("--select-cell") {
+                Ok(v) if !v.trim().is_empty() => select_cell = Some(v.trim().to_ascii_uppercase()),
+                Ok(_) => {
+                    eprintln!("error: --select-cell needs a cell reference like B5");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--freeze-cols" => match p.value("--freeze-cols") {
                 Ok(v) => match v.trim().parse::<u32>() {
                     Ok(cols) if (1..=16_383).contains(&cols) => freeze_cols = Some(cols),
@@ -10992,6 +11004,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --freeze-rows needs an xlsx output");
             return 2;
         }
+        if select_cell.is_some() && target != "xlsx" {
+            eprintln!("error: --select-cell needs an xlsx output");
+            return 2;
+        }
         if !add_col_breaks.is_empty() && target != "xlsx" {
             eprintln!("error: --add-col-break needs an xlsx output");
             return 2;
@@ -13230,6 +13246,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if auto_row_height {
                     if let Err(error) = csvx_core::xlsx::xlsx_autofit_row_heights(&out) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(cell) = select_cell.as_deref() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_sheet_selection(&out, cell) {
                         eprintln!("error: {error}");
                         return 1;
                     }

@@ -1480,7 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
-- [ ] 项1209 xlsx 工作表标签重命名 CLI（新能力）：改 sheet name 并同步 workbook/rels；
+- [x] 项1211 选中单元格边界（并入 1209 母项，不占名额）。
+- [x] 项1212 SHEET 边界记录（并入 1194）。
+- [x] 项1209 重命名（审计关闭：`xlsx_rename_sheet` + `--rename-sheet` 已存在）。
+- [x] 项1210 NETWORKDAYS.INTL 自定义周末（审计关闭：7 位 0/1 字符串已支持）。
+  改做视图区缺口：选中单元格写入 `xlsx_set_sheet_selection` + `--select-cell`；测试 `sheet_selection_round_trips` + `convert_selects_a_cell`。
 - [ ] 项1210 公式 NETWORKDAYS.INTL 自定义周末复核（新能力）：核对 7 位 0/1 周末字符串语义；
 - [x] 项1207 lockRevision 边界（并入 1205 母项，不占名额）。
 - [x] 项1208 WEEKDAY 边界记录（并入 1202）。
@@ -2217,6 +2221,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1097（items 1209/1210 audit closed → select-cell, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1096（items 1205/1206 audit closed → lockRevision, feat, accepted）；全量测试 + clippy + gate/package ok。
 

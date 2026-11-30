@@ -4187,6 +4187,107 @@ pub struct SheetViewInfo {
     pub auto_filter: Option<String>,
 }
 
+/// Read the active cell recorded in `<sheetView>` for the first worksheet.
+pub fn xlsx_sheet_selection(input: &Path) -> std::io::Result<Option<String>> {
+    let source = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let selection_re = Regex::new(r#"<selection\b[^>]*activeCell=\"([^\"]+)\""#).unwrap();
+    Ok(selection_re
+        .captures(&sheet_xml)
+        .map(|capture| capture[1].to_string()))
+}
+
+/// Set `<selection activeCell="CELL" sqref="CELL"/>` for the first worksheet.
+///
+/// Any existing selection is replaced; the sheetView is created when missing.
+pub fn xlsx_set_sheet_selection(path: &Path, cell: &str) -> std::io::Result<()> {
+    let reference = cell.trim().to_ascii_uppercase();
+    let cell_re = Regex::new(r"^[A-Z]+[1-9][0-9]*$").unwrap();
+    if !cell_re.is_match(&reference) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("cell reference {cell:?} must look like B5"),
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let selection = format!("<selection activeCell=\"{reference}\" sqref=\"{reference}\"/>");
+    let patched = if let Some(start) = sheet_xml.find("<selection") {
+        let tail = &sheet_xml[start..];
+        let end = tail
+            .find("/>")
+            .map(|offset| offset + 2)
+            .unwrap_or(tail.len());
+        format!("{}{}", &sheet_xml[..start], selection) + &sheet_xml[start + end..]
+    } else if let Some(view_start) = sheet_xml.find("<sheetView") {
+        let tail = &sheet_xml[view_start..];
+        let close = tail.find("</sheetView>");
+        if let Some(offset) = tail.find("/>") {
+            if close.map(|value| offset < value).unwrap_or(true) {
+                // Self-closing sheetView: expand it so it can hold a selection.
+                let tag = &tail[..offset + 2];
+                let expanded = format!("{}>{selection}</sheetView>", tag.trim_end_matches("/>"));
+                format!("{}{}", &sheet_xml[..view_start], expanded)
+                    + &sheet_xml[view_start + offset + 2..]
+            } else if let Some(close) = close {
+                format!(
+                    "{}{selection}{}",
+                    &sheet_xml[..view_start + close],
+                    &sheet_xml[view_start + close..]
+                )
+            } else {
+                sheet_xml.clone()
+            }
+        } else {
+            sheet_xml.clone()
+        }
+    } else {
+        sheet_xml.replacen(
+            "<sheetData",
+            &format!("<sheetViews><sheetView workbookViewId=\"0\">{selection}</sheetView></sheetViews><sheetData"),
+            1,
+        )
+    };
+    let temp = path.with_extension("selection.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read frozen panes and auto-filter settings for one worksheet.
 pub fn xlsx_sheet_view(input: &Path, sheet: Option<&str>) -> std::io::Result<SheetViewInfo> {
     let file = std::fs::File::open(input)?;
@@ -35450,6 +35551,26 @@ mod tests {
         xlsx_set_default_row_height(&path, 12.0).unwrap();
         assert_eq!(xlsx_default_row_height(&path).unwrap(), Some(12.0));
         assert!(xlsx_set_default_row_height(&path, 500.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_selection_round_trips() {
+        let dir = temp_path("selection");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sel.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_sheet_selection(&path).unwrap().is_none());
+        xlsx_set_sheet_selection(&path, "b5").unwrap();
+        assert_eq!(xlsx_sheet_selection(&path).unwrap(), Some("B5".to_string()));
+        xlsx_set_sheet_selection(&path, "C7").unwrap();
+        assert_eq!(xlsx_sheet_selection(&path).unwrap(), Some("C7".to_string()));
+        assert!(xlsx_set_sheet_selection(&path, "5B").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

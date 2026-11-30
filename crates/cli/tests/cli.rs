@@ -11548,6 +11548,46 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_selects_a_cell() {
+    let dir = TempDir::new("selectcell");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--select-cell",
+            "b5",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert_eq!(
+        csvx_core::xlsx::xlsx_sheet_selection(&book).unwrap(),
+        Some("B5".to_string())
+    );
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--select-cell",
+            "5B",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(1));
+}
+
+#[test]
 fn convert_auto_heights_rows() {
     let dir = TempDir::new("autorowheight");
     let csv = dir.join("data.csv");
