@@ -70,6 +70,7 @@ export const MENUS: MenuGroup[] = [
     items: [
       { id: "pin", label: "冻结列", kind: "dialog" },
       { id: "format", label: "条件格式…", kind: "dialog" },
+      { id: "number-format", label: "数字格式…", kind: "dialog" },
       { id: "export-preview", label: "导出预览", kind: "dialog" },
       { id: "xlsx", label: "xlsx 页面设置 / 工作簿", kind: "dialog" },
       { id: "api", label: "API 契约", kind: "dialog" },

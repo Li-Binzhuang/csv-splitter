@@ -52,6 +52,8 @@ import { GoToDialog } from "./GoToDialog";
 import { ColumnQuickMenu } from "./ColumnQuickMenu";
 import { ConditionalFormatDialog } from "./ConditionalFormatDialog";
 import { colorFor, type FormatRule } from "../lib/conditional";
+import { NumberFormatDialog } from "./NumberFormatDialog";
+import { formatValue, ruleFor, type NumberRule } from "../lib/numberformat";
 import { FilterDialog } from "./FilterDialog";
 import { SortDialog } from "./SortDialog";
 import { PivotDialog } from "./PivotDialog";
@@ -163,6 +165,8 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [goOpen, setGoOpen] = useState(false);
   const [colMenu, setColMenu] = useState<{ column: string; x: number; y: number } | null>(null);
   const [formatOpen, setFormatOpen] = useState(false);
+  const [numberOpen, setNumberOpen] = useState(false);
+  const [numberRules, setNumberRules] = useState<NumberRule[]>([]);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
@@ -322,6 +326,11 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     setFrozenColumns(togglePin(visible, frozenColumns, name));
   };
 
+  const changeNumbers = (next: NumberRule[]) => {
+    setNumberRules(next);
+    saveNumbers(path, next);
+  };
+
   const changeRules = (next: FormatRule[]) => {
     setRules(next);
     saveRules(path, next);
@@ -386,6 +395,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
 
   useEffect(() => {
     setRules(loadRules(path));
+    setNumberRules(loadNumbers(path));
   }, [path]);
 
   const widths = useMemo(() => {
@@ -865,6 +875,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       group: () => setPivotOpen(true),
       density: () => toggleDensity(),
       format: () => setFormatOpen(true),
+      "number-format": () => setNumberOpen(true),
       autofit: () => toggleAutofit(),
       prewarm: () => void prewarmCache(),
       "go-to": () => setGoOpen(true),
@@ -1422,7 +1433,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
                             }}
                           />
                         ) : (
-                          (value ?? "…")
+                          formatValue(value ?? "…", ruleFor(numberRules, columnName))
                         )}
                       </td>
                     );
@@ -1524,6 +1535,15 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {numberOpen ? (
+        <NumberFormatDialog
+          columns={columns}
+          kinds={kinds}
+          rules={numberRules}
+          onChange={changeNumbers}
+          onClose={() => setNumberOpen(false)}
         />
       ) : null}
       {formatOpen ? (
@@ -1691,6 +1711,33 @@ function saveRules(path: string, rules: FormatRule[]): void {
       raw ? ((JSON.parse(raw) as Record<string, FormatRule[]>) ?? {}) : {};
     parsed[path] = rules;
     globalThis.localStorage?.setItem(RULES_KEY, JSON.stringify(parsed));
+  } catch {
+    // Blocked storage must not break the grid.
+  }
+}
+
+const NUMBERS_KEY = "csvx.numberformat.v1";
+
+function loadNumbers(path: string): NumberRule[] {
+  try {
+    const raw = globalThis.localStorage?.getItem(NUMBERS_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return [];
+    const entry = (parsed as Record<string, unknown>)[path];
+    return Array.isArray(entry) ? (entry as NumberRule[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveNumbers(path: string, rules: NumberRule[]): void {
+  try {
+    const raw = globalThis.localStorage?.getItem(NUMBERS_KEY);
+    const parsed: Record<string, NumberRule[]> =
+      raw ? ((JSON.parse(raw) as Record<string, NumberRule[]>) ?? {}) : {};
+    parsed[path] = rules;
+    globalThis.localStorage?.setItem(NUMBERS_KEY, JSON.stringify(parsed));
   } catch {
     // Blocked storage must not break the grid.
   }

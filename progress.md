@@ -1667,7 +1667,11 @@
   验收：npm test conditional 4 条；big.csv 20 行实测 amount>300 命中 12、city=Puebla 3；
   build gzip 74.12；smoke 47/47。
 
-- [ ] M46 数字格式（新能力）：列级小数位/千分位显示，仅渲染不改值；验收：纯函数 + build。
+- [x] M46 数字格式（新能力）：`src/lib/numberformat.ts`（千分位/固定小数/百分比，非数字原样）；
+  NumberFormatDialog（列+格式+小数位）+ 格式菜单；显示层持久化（按 path）。
+  验收：npm test numberformat 5 条；big.csv 8 行实测 145.93→千分位 146、固定 2 位不变、
+  qty 百分比 1300%；build gzip 74.95；smoke 47/47。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2527,6 +2531,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1178（M46 数字格式，feat, accepted）：
+  新增 numberformat.ts + tests + NumberFormatDialog；DataTable 显示格式化。
 
 Round 1177（M45 条件格式，feat, accepted）：
   新增 conditional.ts + tests + ConditionalFormatDialog；DataTable 规则上色与持久化。
