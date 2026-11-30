@@ -60,6 +60,13 @@ import { CommentDialog } from "./CommentDialog";
 import { getComment, loadComments, saveComments, setComment, type CommentStore } from "../lib/comments";
 import { cellAddress } from "../lib/grid";
 import { deleteRowOp, insertAboveOp, insertBelowOp, rowOpsLabel } from "../lib/rowops";
+import {
+  clearStoredHeight,
+  dragRowHeight,
+  loadHeights,
+  saveHeights,
+  setStoredHeight,
+} from "../lib/rowheight";
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
@@ -161,7 +168,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [scrollTop, setScrollTop] = useState(0);
   const [viewport, setViewport] = useState(640);
   const [density, setDensity] = useState<Density>(() => loadDensity());
-  const rowHeight = rowHeightFor(density);
+  const [manualHeight, setManualHeight] = useState<number | null>(
+    () => loadHeights()[path] ?? null,
+  );
+  const rowHeight = manualHeight ?? rowHeightFor(density);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [original, setOriginal] = useState("");
@@ -486,6 +496,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
 
   useEffect(() => {
     setManualWidths(storedWidths(loadWidths(), path));
+    setManualHeight(loadHeights()[path] ?? null);
   }, [path]);
 
   useEffect(() => {
@@ -529,6 +540,30 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
     });
     saveWidths(clearStoredWidth(loadWidths(), path, column));
     setNotice(`${column}: back to autofit width`);
+  };
+
+  const beginRowResize = (startY: number) => {
+    const start = rowHeight;
+    const onMove = (event: MouseEvent) => {
+      setManualHeight(dragRowHeight(start, event.clientY - startY));
+    };
+    const onUp = () => {
+      document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseup", onUp);
+      setManualHeight((current) => {
+        if (current === null) return current;
+        saveHeights(setStoredHeight(loadHeights(), path, current));
+        return current;
+      });
+    };
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onUp);
+  };
+
+  const resetRowHeight = () => {
+    setManualHeight(null);
+    saveHeights(clearStoredHeight(loadHeights(), path));
+    setNotice("row height back to the density default");
   };
 
   useEffect(() => {
@@ -1107,6 +1142,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         setFrozenRows(next);
         setNotice(next === 0 ? "frozen rows off" : `frozen rows: ${next}`);
       },
+      "reset-row-height": () => resetRowHeight(),
       "reset-widths": () => {
         setManualWidths({});
         saveWidths({ ...loadWidths(), [path]: {} });
@@ -1583,7 +1619,21 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         <table className="grid">
           <thead ref={headRef}>
             <tr>
-              <th className="row-number">#</th>
+              <th className="row-number">
+                #
+                <span
+                  className="row-resize"
+                  title="drag to change row height; double-click to reset"
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    beginRowResize(event.clientY);
+                  }}
+                  onDoubleClick={(event) => {
+                    event.stopPropagation();
+                    resetRowHeight();
+                  }}
+                />
+              </th>
               {visible.map((column) => {
                 const pinned = frozen.frozen.includes(column);
                 return (

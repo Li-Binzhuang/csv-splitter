@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M59 | 行高拖拽（行号表头下缘拖动 18–80px、双击复位、按文件记忆） | 已验收 | `rowheight` 3 条测试（夹取 null/NaN、拖拽两端、按表存取）；工具栏行号表头手柄 + 视图菜单「行高复位」；虚滚动随 rowHeight 重算；js gzip 80.80 |
 | M58 | 插入/删除行（右键：上/下插空行、删本行，preview→apply 一次撤销） | 已验收 | `rowops` 3 条测试（1-based/标签/夹取）；CELL_MENU 三键 + runRowOp；big.csv 第 40 行实测：insert above/below rows 5,000,000→5,000,001、delete →4,999,999、undo ×3 恢复 5,000,000（33/14/15ms） |
 | M57 | 单元格备注（右键添加/编辑、角标提示、仅浏览器本地） | 已验收 | `comments` 3 条测试（地址/按表存取/空即删除）；CommentDialog + CELL_MENU「添加/编辑备注」；note-dot 角标；big.csv A43 地址与值实测一致 |
 | M55 | 冻结行（1/2/3/5 行常驻，滚动时压住窗口行） | 已验收 | `frozenrows` 3 条测试（夹取/窗口切分/叠放偏移）；工具栏下拉 + 视图菜单循环；sticky tbody 与跳过去重；js gzip 79.68 |

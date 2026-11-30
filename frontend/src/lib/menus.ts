@@ -54,6 +54,7 @@ export const MENUS: MenuGroup[] = [
       { id: "print", label: "打印预览…", kind: "dialog" },
       { id: "freeze-rows", label: "冻结行（循环 1/2/3/5）", kind: "action" },
       { id: "reset-widths", label: "列宽复位（自适应）", kind: "action" },
+      { id: "reset-row-height", label: "行高复位（随密度）", kind: "action" },
       { id: "prewarm", label: "预热列式缓存（排序提速）", kind: "action" },
       { id: "theme", label: "主题切换", kind: "action" },
     ],

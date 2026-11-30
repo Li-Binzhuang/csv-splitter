@@ -1488,3 +1488,22 @@ td {
   border: 1px solid var(--line);
   border-radius: 4px;
 }
+
+/* Drag the row-number header's bottom edge to change every row's height. */
+.grid th.row-number {
+  position: sticky;
+}
+
+.row-resize {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 7px;
+  cursor: row-resize;
+  z-index: 5;
+}
+
+.row-resize:hover {
+  background: var(--accent-soft, #cfe3ff);
+}

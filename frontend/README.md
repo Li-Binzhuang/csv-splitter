@@ -131,6 +131,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - `freeze rows` keeps the first 1/2/3/5 rows on screen while the rest scrolls (toolbar select or 视图 → 冻结行); the grid renders those rows once and starts the window after them.
 - 编辑 → 粘贴（TSV） anchors multi-row clipboard text at the selected cell, previews the affected cells and applies one transaction (one undo restores all of it).
 - Selecting a numeric cell shows a sampled sum/mean line in the toolbar (`/stats` sample of 5,000 rows, labelled as a sample).
+- Drag the row-number header's bottom edge to change row height (18–80px); double-click, or 视图 → 行高复位, returns to the density default (`src/lib/rowheight.ts`).
 - Drag a header's right edge to resize a column; double-click it (or 视图 → 列宽复位) to return to autofit widths (`src/lib/resize.ts`).
 - 视图 → 打印预览… prints the window on screen through the browser; `@media print` drops the chrome and unsticks the header so the sheet alone reaches paper (`src/lib/printview.ts`).
 - Reopening a sheet restores its last filter and sort from `csvx.view.v1`; a shared-link hash takes priority over the saved view.

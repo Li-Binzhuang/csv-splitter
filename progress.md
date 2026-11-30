@@ -1729,7 +1729,10 @@
   验收：npm test rowops 3 条；smoke `insert and delete row operations preview, apply and undo`；
   big.csv 5M 行实测 rows 5,000,000→5,000,001→4,999,999→undo ×3 恢复；33/14/15ms。
 
-- [ ] M59 行高拖拽调整（新能力）：行号 gutter 下缘拖动改高、双击复位，按文件记忆；验收：纯函数 + 手工。
+- [x] M59 行高拖拽（新能力）：`src/lib/rowheight.ts`（18–80 夹取、拖拽、按 path 存高）；
+  行号表头下缘手柄 + 双击复位 + 视图菜单行高复位；虚拟滚动 rowHeight 跟随。
+  验收：npm test rowheight 3 条；实测 24+12→36、下限 18、上限 80、复位清空；build gzip 80.80；smoke 52/52。
+
 - [ ] M60 列概况一键动作（新能力）：概况表每行加「筛选空值/按此列排序」按钮，复用 FilterDialog 与排序引擎；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
@@ -2590,6 +2593,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1192（M59 行高拖拽，feat, accepted）：
+  新增 rowheight.ts + tests；DataTable 手柄/复位/持久化；样式与菜单。
 
 Round 1191（M58 插入/删除行，feat, accepted）：
   新增 rowops.ts + tests；DataTable runRowOp 与右键菜单；smoke。
