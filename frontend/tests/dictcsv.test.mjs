@@ -11,8 +11,8 @@ test("dictionary csv has a header plus one row per column", () => {
   const csv = buildDictionaryCsv(entries);
   const lines = csv.split("\r\n");
   assert.equal(lines.length, 3);
-  assert.equal(lines[0], "列,类型,空值,去重,采样,常见值");
-  assert.equal(lines[1], "city,text,0,8,10,A / B");
-  assert.match(lines[2], /note,text,2,2,10,"x, ""y"""/);
+  assert.equal(lines[0], "列,类型,空值,去重,采样,常见值,说明");
+  assert.equal(lines[1], "city,text,0,8,10,A / B,");
+  assert.match(lines[2], /note,text,2,2,10,"x, ""y""",/);
   assert.equal(dictCsvName("data/orders.csv"), "orders-dictionary.csv");
 });

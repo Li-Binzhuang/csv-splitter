@@ -1921,6 +1921,7 @@
   验收：filterfav 1 条纯测试；live orders where=city=Puebla 两次 /filter matched 均为 4,038；build gzip 120.20。
 - [x] 区 AE 异常值标记（结构：质量分析）：数据菜单「异常值标记…」选数值列，/query 计算 q1/q3 与 IQR 边界，再 COUNT 阈值外行数；「标记到网格」后用红色左边缘标出当前窗口内越界单元格，工具栏可清除。
   验收：outliers 1 条纯测试；live o.csv 10 行（0..8 + 1000）：q1=2.25/q3=6.75，边界 -4.5..13.5，后端 COUNT=1（=阈值外行数）；build gzip 118.93。
+- [ ] 区 AP 图表点击历史（结构：交互历史）：记录最近图表选择并可回退；验收：历史条数=点击数。
 - [ ] 区 AM 筛选条件导出 CSV（结构：筛选导出）：把当前筛选 chips 导出为清单；验收：行数=筛选条数。
 - [x] 区 AJ 复制为 Markdown 表格（结构：文档复制）：工具栏「复制 MD」按当前筛选/排序/可见列从 /rows 取当前窗口，客户端转成 Markdown 表写入剪贴板；转义 `|`/换行，提示行数列数。
   验收：markdown 1 条纯测试；live orders 当前窗口取 10 行 3 列 → MD 12 行（表头+分隔+10），提示「10 行 · 3 列」；build gzip 120.49。
@@ -1955,7 +1956,8 @@
 - [x] 区 V 批注导出 CSV（结构：导出）：批注面板「导出 CSV（N 条）」，列地址/列名/行号/批注，客户端生成（批注本就只在浏览器）；当前搜索过滤后的条目也一并导出。
   验收：commentcsv 1 条纯测试（转义/行数）；3 条批注生成 3 数据行 + 1 表头；build gzip 111.60。
 - [ ] 区 AO 选中行导出 CSV（结构：导出）：按行选择生成文件；验收：行数=选中数。
-- [ ] 区 AL 列注释批量编辑（结构：文档维护）：给多列设置说明并随字典显示；验收：说明列数=设置列数。
+- [x] 区 AL 列注释批量编辑（结构：文档维护）：数据菜单「列说明…」为每列批量输入说明，按 sheet 存 `csvx.colnotes.v1`；数据字典显示「说明」列，字典 CSV 导出新增说明列。
+  验收：colnotes 1 条纯测试；实测设置 2 列说明 → 字典说明列 2 项；dictcsv 测试更新表头/行格式；build gzip 121.40。
 - [x] 区 AI 导出 JSON 视图（结构：导出）：导出列对话框在 CSV/XLSX 旁新增 JSON / NDJSON，沿用当前筛选、排序、选中列与行数上限。
   验收：live orders city=Puebla：/export format=json 解析 4,038 个对象（=matched 4,038）；ndjson 4,038 行；build gzip 120.22。
 - [x] 区 AF 列折叠分组（结构：视图组织）：数据菜单「列分组…」创建命名分组（多选列），折叠把组内列并入 hidden、展开只移除组内列，保留其他隐藏状态；分组按 sheet 存 `csvx.colgroups.v1`。
@@ -2929,6 +2931,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1292（区 AL 列说明，feat, accepted）：
+  ColumnNotesDialog + 字典说明列；2 列说明；1 条纯测试。
 
 Round 1291（区 AK 尺寸模板，feat, accepted）：
   SizeTemplatesDialog；宽度/行高往返；1 条纯测试。

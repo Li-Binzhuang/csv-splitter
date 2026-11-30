@@ -2317,3 +2317,29 @@ td {
 .size-dialog {
   width: min(560px, 94vw);
 }
+
+/* Column notes: one input per column, documentation only. */
+.notes-dialog {
+  width: min(640px, 94vw);
+}
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  overflow: auto;
+}
+.note-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.note-row span {
+  width: 120px;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.note-row input {
+  flex: 1;
+}

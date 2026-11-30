@@ -150,6 +150,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 视图 → 批注列表 lists every cell note, filters by text/address and jumps to the cell.
 - Print preview sets header/footer, paper, orientation and rows per page; the header repeats on paper.
 - Conditional-format dialog saves named rule templates and reapplies them to another column.
+- 数据 → 列说明 edits one description per column; the dictionary shows and exports them.
 - 数据 → 尺寸模板 saves column widths and row height and reapplies them per sheet.
 - 工具栏 复制 MD copies the current window as a Markdown table.
 - 导出列 dialog offers CSV/XLSX/JSON/NDJSON with the same filter, order, column pick and row cap.

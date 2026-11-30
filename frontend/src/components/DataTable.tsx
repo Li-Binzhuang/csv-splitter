@@ -55,6 +55,8 @@ import { OutlierDialog } from "./OutlierDialog";
 import { ColumnGroupsDialog } from "./ColumnGroupsDialog";
 import { FilterFavouritesDialog } from "./FilterFavouritesDialog";
 import { SizeTemplatesDialog } from "./SizeTemplatesDialog";
+import { ColumnNotesDialog } from "./ColumnNotesDialog";
+import { COL_NOTES_V1, columnNotesFor, parseColumnNotes, type ColumnNoteStore } from "../lib/colnotes";
 import { SIZE_TEMPLATES_V1, parseSizeTemplates, removeSizeTemplate, saveSizeTemplate, sizeTemplatesFor, type SizeTemplateMap } from "../lib/sizetemplate";
 import { FILTER_FAV_V1, favLabel, filterFavsFor, parseFilterFavs, removeFilterFav, saveFilterFav, type FilterFavMap } from "../lib/filterfav";
 import { COL_GROUPS_V1, groupHidden, groupsFor, parseGroups, removeGroup, saveGroup, type ColumnGroupMap } from "../lib/colgroups";
@@ -199,6 +201,22 @@ interface Query {
 interface Selection {
   row: number;
   col: number;
+}
+
+function loadColumnNotes(): ColumnNoteStore {
+  try {
+    return parseColumnNotes(localStorage.getItem(COL_NOTES_V1));
+  } catch {
+    return {};
+  }
+}
+
+function persistColumnNotes(store: ColumnNoteStore): void {
+  try {
+    localStorage.setItem(COL_NOTES_V1, JSON.stringify(store));
+  } catch {
+    // Notes remain usable for this session.
+  }
 }
 
 function loadSizeTemplates(): SizeTemplateMap {
@@ -470,6 +488,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [favsOpen, setFavsOpen] = useState(false);
   const [sizes, setSizes] = useState<SizeTemplateMap>(() => loadSizeTemplates());
   const [sizesOpen, setSizesOpen] = useState(false);
+  const [colNotes, setColNotes] = useState<ColumnNoteStore>(() => loadColumnNotes());
+  const [notesOpen, setNotesOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1556,6 +1576,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       colgroups: () => setGroupsOpen(true),
       filterfav: () => setFavsOpen(true),
       sizetemplates: () => setSizesOpen(true),
+      colnotes: () => setNotesOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2689,6 +2710,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           }}
         />
       ) : null}
+      {notesOpen ? (
+        <ColumnNotesDialog
+          columns={columns}
+          notes={columnNotesFor(colNotes, path)}
+          onSave={(next) => {
+            const store = { ...colNotes, [path]: next };
+            setColNotes(store);
+            persistColumnNotes(store);
+            setNotice(`已保存 ${Object.keys(next).length} 列说明`);
+          }}
+          onClose={() => setNotesOpen(false)}
+        />
+      ) : null}
       {sizesOpen ? (
         <SizeTemplatesDialog
           templates={sizeTemplatesFor(sizes, path)}
@@ -2860,6 +2894,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           path={path}
           schema={schema?.columns ?? []}
           sampled={sampledColumns}
+          notes={columnNotesFor(colNotes, path)}
           onClose={() => setDictionaryOpen(false)}
         />
       ) : null}

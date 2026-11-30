@@ -1,0 +1,97 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "2f11a0c4f69b0f7ee1365201f744ffda46c89bf468ec60c27a9188cc2e61183e",
+  "batch_id": "cc0ed202be99b3cb519f4c1c5d5808af89d244f5428607bf2dac1855a6a28d6b",
+  "composite_identity": "ecdbb9c870528b524921138ab0d7c80fe21cd07e3dcab80c68fe0aaa3517e82a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c5bdba2f18b15f7a91a1c9ffb590a435b1173a774aaad88b256106c61b056aab",
+  "targets": [
+    {
+      "candidate_id": "2895a7bd29c1bce9db36793d8c3f29c48f9168018e5ddd6d25e44c9f0eb69d6c",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "aeebc97fe3d0e15e4d5dce05dd729bbdb2196fd0e83c37d750d4057c90c71da1",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AK 尺寸模板、区AJ MD 复制、区AI JSON） | R:code:frontend/src/lib/sizetemplate.ts,code:frontend/src/components/SizeTemplatesDialog.tsx,code:frontend/src/lib/markdown.ts,code:progress.md | A:区AK 已验收：宽度+行高往返 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "01ac494e7c026001a5c30b5d33e888abcc5fd5a29249a50a89c137590e89c569",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "af73ef161cb306899d44a9f91c14003910e7f624875a8f4b7e9151a26b5f53bd",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：尺寸模板、Markdown 复制、JSON 导出 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/SizeTemplatesDialog.tsx | A:按 sheet 保存/套用尺寸 | S:视图状态；不改数据"
+    },
+    {
+      "candidate_id": "3de40ab9a5c4000607b2f67ff680fc354c6540eab8cddf6bb86c72b229d9d7a3",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "0b61b10af454a9d31776247138d6a6d5713220f862e837ce3b6ca91a7ccf6741",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 147 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 sizetemplate 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "e9eb64dc72b54cc73cc9ced1616127b8605917f374eb27b66952e2ef01b42715",
+      "object_ref": "code:frontend/src/components/ColumnNotesDialog.tsx",
+      "path": "frontend/src/components/ColumnNotesDialog.tsx",
+      "change": "create",
+      "source_sha256": "076639f62d5202999da340e17ef882fe3e9fd75e4df43a48a352bb7190aa15d7"
+    },
+    {
+      "candidate_id": "fecf821497c2b6afafde1d0dfed945fcf44d716bf17507f24118fcf6ff1c23a4",
+      "object_ref": "code:frontend/src/components/DataDictionaryDialog.tsx",
+      "path": "frontend/src/components/DataDictionaryDialog.tsx",
+      "change": "update",
+      "source_sha256": "876eda0cd26b4254b5bd068f8b2458f05896e9f8249d07f7394333f87c327298",
+      "existing_entry": "DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值表格、搜索与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts | A:导出全部列；保留搜索过滤显示 | S:不发新请求；不改数据"
+    },
+    {
+      "candidate_id": "ced8702c2eaefc254922910354df313db973ee9ad8c5a8797538c4b6e5b7e37f",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "a43844038ba2d68e65648e0092f9f264b189a7e5c133c0acdb9eeb0ce39d0920",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/质量/异常值/收藏/尺寸模板/MD 复制 | R:code:frontend/src/components/SizeTemplatesDialog.tsx,code:frontend/src/lib/sizetemplate.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:frontend/src/lib/markdown.ts | A:sizetemplates 命令；套用写回宽度/行高 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "286c142e796682b8bda53f2fc25111c60422d3a83f4fec1742835eaf6c3ba7a0",
+      "object_ref": "code:frontend/src/lib/colnotes.ts",
+      "path": "frontend/src/lib/colnotes.ts",
+      "change": "create",
+      "source_sha256": "a76cbec9cfef07141dcfa2eca6c64e1ddeb3ab084c4987ec7e7eadaf25d50be3"
+    },
+    {
+      "candidate_id": "5a1f784ca830dbd2d275958c6ff01e2c3e4f8ddb338daf1911ec40236ab8bfb5",
+      "object_ref": "code:frontend/src/lib/dictcsv.ts",
+      "path": "frontend/src/lib/dictcsv.ts",
+      "change": "update",
+      "source_sha256": "c795c22e59bfb4b68eff98d34045f709444beb2daa79c2784ef84da35a6bdc53",
+      "existing_entry": "dictcsv.ts[AU7T]: F:数据字典 CSV：表头/逐列行/转义与文件命名 | R:code:frontend/src/lib/dictionary.ts | A:buildDictionaryCsv/dictCsvName | S:客户端导出；不代表数据文件"
+    },
+    {
+      "candidate_id": "4055e3cae6649d0cba861cbe581073444978d8a553441903220b74ba966cc05d",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "ceac8bd05d2440da62c6672ffc3cd88e46538e211626408cec63cdc1cbe40edb",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含尺寸模板/保存筛选/列分组/质量 | R:- | A:data 增 sizetemplates | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "c09700fc58ea317a909b5ba26ab0a682b387ed11e9294ee43689af77e5a4036f",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "5bba62896a182eaa24e9235f333342b6c2bf60fbe4597d7eff78f522d64b5977",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：尺寸模板/筛选收藏/列分组与打印 | R:- | A:.size-dialog；打印 chrome | S:仅视觉；可滚动"
+    },
+    {
+      "candidate_id": "da9acef72ebe70c3672bd521e0e6b17c3079feff0954b85efb6c36eaefaae574",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "9929c20be97a2b6cd6f3a9de03e75d1e8c7b24fc1486841c70be70dc55e5aa4d",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK 已验收；待做 AL/AM/AN/AO；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
