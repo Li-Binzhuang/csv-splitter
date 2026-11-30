@@ -1628,6 +1628,8 @@
   （tag/description 非空、canUndo/canRedo 布尔）；build gzip 60.10；91 条纯测试总。
 - [ ] M34 单元格详情抽屉（新能力）：GET /cell 取后端权威值/key/total，选中格可查看；
   验收：npm test 详情格式化纯函数，smoke 断言 /cell 行号 1-based 与 key 形状。
+- [ ] M35 前端行键定位面板（新能力）：输入 b:N 键 → /rows?keys= 定位并显示漂移提示；
+  验收：npm test 键解析纯函数，smoke 断言 missing 与 rowNumbers 形状。
 
 - [x] F9 /ops 与 /spec 只读面板（看板 api catalog）：`src/lib/catalog.ts` 计数与按 effect 分组；
   CatalogPanel 一次读 /spec + /ops，显示 reads/writes/params/limit 与效果分组；不维护本地副本。
