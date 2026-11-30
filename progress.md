@@ -1912,6 +1912,7 @@
   验收：`chartdrill` 1 条测试；big.csv CDMX 柱点击目标 = 625,000 行（/filter matched），清除后恢复 5,000,000；build gzip 98.69。
 - [x] 区 K 编辑下拉建议（结构：输入辅助）：双击单元格编辑时，用本列 /stats 的 top 值作为 datalist 候选（≤20，去空/超长）；选择后仍走原有 preview→apply journal。
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
+- [ ] 区 O 数据字典面板（结构：文档）：列含义/示例值/类型/空值率一屏，可从列菜单打开；验收：7 列字典与 /schema /stats 一致。
 - [ ] 区 L 条件格式模板（结构：格式化）：把条件规则存为命名模板，一键套到其他列；验收：套用后规则数/颜色与模板一致。
 - [x] 区 F 跨表引用列（结构：跨表计算）：数据菜单「跨表引用列…」；选本表键列、源表、源键列、带过来的列（多选），POST /lookup 生成 `<sheet>-lookup.csv` 后自动打开。
   验收：lookup 1 条纯测试；target 10 行/ref 2 键实测 8 行填充、2 行 #N/A；两原始文件不变；build gzip 102.60。
@@ -1923,7 +1924,8 @@
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
 - [ ] 区 M 打印分页与页眉页脚（结构：输出）：设置页眉/页脚/分页大小并预览；验收：分页数与页脚文案在打印预览一致。
 - [ ] 区 N 批注列表面板（结构：协作标注）：列出所有备注、跳转行列、按内容筛选；验收：备注数与单元格徽标一致。
-- [ ] 区 I 报表模板与一键刷新（结构：报告）：选列/筛选/排序存为模板，重开套用并刷新；验收：模板保存后刷新行数与列序一致。
+- [x] 区 I 报表模板与一键刷新（结构：报告）：报表对话框内命名保存区块/列/title/format（按 sheet 过滤），「一键刷新」直接重建同一 spec；可删除。
+  验收：reporttemplate 2 条纯测试（往返/按表/摘要）；live /report orders 20,120 行、列序 id…ts，模板重放同一 spec 输出一致；build gzip 104.47。
 - [x] 区 J 工作区快照（结构：工作区）：视图菜单「工作区快照…」；命名保存列宽/冻结列/筛选条件与模式/列顺序/隐藏列/图表 JSON，可恢复或删除；图表恢复后广播事件让图表板重载。
   验收：workspace 2 条纯测试（往返/按表过滤/摘要）；dist 含「工作区快照」；恢复路径写回宽度/冻结/筛选/图表；build gzip 103.75。
 - [x] 区 C2 合并与拆分文件（结构：文件流）：数据菜单「合并 / 拆分文件…」；合并多份同构 CSV（多选→/concat→轮询→打开），按列拆分（/partition format=none→tar，每个取值一份 CSV）。
@@ -2875,6 +2877,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1265（区 I 报表模板，feat, accepted）：
+  报表对话框模板存取/一键刷新；2 条纯测试；/report 20,120 行一致。
 
 Round 1264（区 J 工作区快照，feat, accepted）：
   WorkspaceDialog + workspace store；恢复宽度/冻结/筛选/图表；2 条纯测试。

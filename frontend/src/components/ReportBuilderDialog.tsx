@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseTemplates, removeTemplate, saveTemplate, templateSummary, templatesFor, type ReportTemplate, type TemplateMap, REPORT_TEMPLATES_V1 } from "../lib/reporttemplate";
 import { reportUrl } from "../lib/api";
 import { formatError } from "../lib/errors";
 import {
@@ -8,6 +9,14 @@ import {
   specBrief,
   toggleSection,
 } from "../lib/reportspec";
+
+function loadTemplates(): TemplateMap {
+  try {
+    return parseTemplates(localStorage.getItem(REPORT_TEMPLATES_V1));
+  } catch {
+    return {};
+  }
+}
 
 interface Props {
   path: string;
@@ -25,19 +34,29 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [templates, setTemplates] = useState<TemplateMap>(() => loadTemplates());
+  const [templateName, setTemplateName] = useState("");
 
   const selected = selectedSections(choices);
   const specText = buildSpecText(title, selected);
 
-  const run = async () => {
-    if (selected.length === 0) {
+  const run = async (
+    specOverride?: string,
+    formatOverride?: "md" | "html",
+    titleOverride?: string,
+  ) => {
+    const spec = specOverride ?? specText;
+    const output = formatOverride ?? format;
+    if (spec === "") {
       setError("tick at least one section");
       return;
     }
     setBusy(true);
     setError("");
     try {
-      const response = await fetch(reportUrl(path, { specText, format, title: title || undefined }));
+      const response = await fetch(
+        reportUrl(path, { specText: spec, format: output, title: (titleOverride ?? title) || undefined }),
+      );
       const text = await response.text();
       if (!response.ok) throw new Error(text.slice(0, 200) || `report -> ${response.status}`);
       setBody(text);
@@ -50,6 +69,31 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
   };
 
   const setArg = (id: string, value: string) => setChoices({ ...choices, [id]: value });
+
+  const persistTemplates = (next: TemplateMap) => {
+    setTemplates(next);
+    try {
+      localStorage.setItem(REPORT_TEMPLATES_V1, JSON.stringify(next));
+    } catch {
+      setError("模板已保存在本次会话，但浏览器存储不可用");
+    }
+  };
+
+  const saveCurrentTemplate = () => {
+    const name = templateName.trim();
+    if (!name) return;
+    const template: ReportTemplate = { name, path, title, format, choices };
+    persistTemplates(saveTemplate(templates, template));
+    setTemplateName("");
+  };
+
+  const applyTemplate = (template: ReportTemplate) => {
+    setTitle(template.title);
+    setChoices(template.choices);
+    setFormat(template.format);
+    const selected = selectedSections(template.choices);
+    void run(buildSpecText(template.title, selected), template.format, template.title);
+  };
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -147,6 +191,41 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
             <pre className="report-markdown">{body}</pre>
           )
         ) : null}
+
+        <section className="report-templates">
+          <div className="report-template-save">
+            <input
+              value={templateName}
+              placeholder="模板名，如：周报"
+              onChange={(event) => setTemplateName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") saveCurrentTemplate();
+              }}
+            />
+            <button className="button-link" onClick={saveCurrentTemplate} disabled={!templateName.trim()}>
+              保存模板
+            </button>
+          </div>
+          {templatesFor(templates, path).length === 0 ? (
+            <p className="hint">还没有报表模板。</p>
+          ) : (
+            templatesFor(templates, path).map((template) => (
+              <div className="report-template-item" key={template.name}>
+                <strong>{template.name}</strong>
+                <span className="hint">{templateSummary(template)}</span>
+                <button className="button-link" onClick={() => applyTemplate(template)} disabled={busy}>
+                  一键刷新
+                </button>
+                <button
+                  className="button-link"
+                  onClick={() => persistTemplates(removeTemplate(templates, template.name))}
+                >
+                  删除
+                </button>
+              </div>
+            ))
+          )}
+        </section>
 
         <footer className="dialog-actions">
           <button onClick={() => void run()} disabled={busy || selected.length === 0}>

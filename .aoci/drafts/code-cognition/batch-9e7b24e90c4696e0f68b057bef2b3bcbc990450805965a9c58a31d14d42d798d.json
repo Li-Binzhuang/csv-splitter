@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e09bfe024c2302f6639afbfb978e762f6f84f3eccced27fc9d22430981b43794",
+  "batch_id": "9e7b24e90c4696e0f68b057bef2b3bcbc990450805965a9c58a31d14d42d798d",
+  "composite_identity": "032eb777e24abe6eb64db6fac1896d02b12be5768cf4664703de4d78d3d0b2f9",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "021a8bf217f8b3a23df562e21a6f46e6fefaedd665260b7bbfeb59bf525282e7",
+  "targets": [
+    {
+      "candidate_id": "edf1d93a1f316a9c8a82f6d14b5acddad1ef4305cab1fd40442a1b223bd4567c",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "02de3f4fab79265e7da1e2de74e99f88409fb481c539669268131082329e5083",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区J 快照、区F 引用、区K 建议） | R:code:frontend/src/components/WorkspaceDialog.tsx,code:frontend/src/lib/workspace.ts,code:frontend/src/components/LookupDialog.tsx,code:progress.md | A:区J 已验收：命名视图快照 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "8f7675360ab51fb6d2f19c468dcf2ee8e67e4ac9118c233534a4007556bddb28",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "7a18aed8ffff6790d4e81385e28d1420c60033c2a8b4b6692c0d3048fe22310f",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：工作区快照、跨表引用、编辑建议 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/WorkspaceDialog.tsx | A:命名保存/恢复视图状态 | S:快照只存视图；数据不变"
+    },
+    {
+      "candidate_id": "825d1406d9e0f5eb0c36903c237bb75568c3954d772b01d6659d17ab164465d3",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "b3cb8e4b7dc90c7a37b63f8935790193f861c966b079aa25c00567df33913964",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 112 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 workspace 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "075296be0d4ca3e24b5d45dd6b3f4a624ed4fcce5ff5c8bfb22ee2e691ee6351",
+      "object_ref": "code:frontend/src/components/ReportBuilderDialog.tsx",
+      "path": "frontend/src/components/ReportBuilderDialog.tsx",
+      "change": "update",
+      "source_sha256": "ec18b5c8b3f256a2f4bab02f46f265e213f5d6ce0346c0c55a6f5eec378f0755",
+      "existing_entry": "ReportBuilderDialog.tsx[AU7T]: F:报表构建器：8 个 section 勾选 + 参数控件 + title/format | R:code:frontend/src/lib/reportspec.ts,code:frontend/src/lib/api.ts | A:specText 由 buildSpecText 生成；html 用 iframe sandbox；md 用 pre | S:不手写 spec；内容全由 /report 渲染"
+    },
+    {
+      "candidate_id": "d81507cf90cc19da9c07089323433a9c41bf40370f86bca983ea22d1edda61dc",
+      "object_ref": "code:frontend/src/lib/reporttemplate.ts",
+      "path": "frontend/src/lib/reporttemplate.ts",
+      "change": "create",
+      "source_sha256": "2b1c86806cf514fac2b35f6a3b29f965b3a452655f240a3afc9479aa105b6c3f"
+    },
+    {
+      "candidate_id": "7f15b1aec4b27c0d62ba3e12493a4a5f990d0a9efb0c4058ff8dc94ee40a42ff",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "3272473ef8ba21e8609a2a970b585b8100dd56a792572e9f32c08610246170e5",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：工作区列表、跨表引用、合并与打印 | R:- | A:.workspace-dialog/.workspace-list；打印只留表格 | S:列表可滚动；不遮网格"
+    },
+    {
+      "candidate_id": "b398e9502424d66a842f9792cb00937d40ad4a872c8283300cb0d505433f5b0f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "137542e5822e77b07370c137ea4b5897225d06312fdbaabd7cc37b53ea3aebaf",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/J/K 已验收；待做 I/L/M/N；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

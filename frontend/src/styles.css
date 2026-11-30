@@ -2000,3 +2000,27 @@ td {
   flex-direction: column;
   margin-right: auto;
 }
+
+/* Report templates: named section sets with one-click rebuild. */
+.report-templates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.report-template-save {
+  display: flex;
+  gap: 8px;
+}
+.report-template-save input {
+  flex: 1;
+}
+.report-template-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.report-template-item span {
+  margin-right: auto;
+}
