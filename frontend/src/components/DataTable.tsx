@@ -80,6 +80,7 @@ import { NameViewDialog } from "./NameViewDialog";
 import { badgeTitle, typeBadge } from "../lib/coltype";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
+import { columnFilterText } from "../lib/columncopy";
 import { loadFilterModes, modeFor, modeHint, modeLabel, modeParam, saveFilterMode, type FilterMode } from "../lib/filterlogic";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
@@ -2367,6 +2368,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           sample={sampledColumns.find((entry) => entry.name === colMenu.column) ?? null}
           onFocus={() => focusOnColumn(colMenu.column ?? "")}
           onAlias={() => setAliasTarget(colMenu.column ?? "")}
+          filterText={columnFilterText(query.where, colMenu.column ?? "")}
           widthLocked={isWidthLocked(loadWidths(), path, colMenu.column ?? "")}
           onWidthLock={() => {
             const column = colMenu.column ?? "";

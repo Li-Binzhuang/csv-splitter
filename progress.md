@@ -1757,6 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M90 列概览右键「复制本列 top 值」（新能力）：把采样 top 值复制成一行；验收：纯函数。
 - [ ] M88 列头菜单「按本列值排序」快捷（新能力）：等价点击列头排序；验收：纯函数。
 - [x] M86 筛选 chips 只留此条（新能力）：`filterchips` 增 keepOnly（越界空数组）；
   DataTable 多条件时每条 chip 旁「只留此条」，点击收窄为单条并重载。
@@ -1839,7 +1840,10 @@
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
 - [ ] M89 列头菜单「清空本列筛选」（新能力）：只移除该列条件保留其余；验收：纯函数。
-- [ ] M87 列头菜单「复制列名」/「复制本列筛选值」（新能力）；验收：纯函数。
+- [x] M87 复制列名/本列筛选（新能力）：`src/lib/columncopy.ts`（按列收集 clause/拼接/提示）；
+  ColumnQuickMenu 两按钮，无筛选时禁用。
+  验收：npm test columncopy 3 条；build gzip 90.21；smoke 59/59。
+
 - [x] M85 列宽固定/恢复记忆（新能力）：`resize` 增 lockWidth/isWidthLocked；
   ColumnQuickMenu 固定/恢复按钮与已固定提示，DataTable 持久化/清除。
   验收：npm test resize 4 条（含 161.4→161 锁定与清除解锁）；build gzip 89.96；smoke 59/59。
@@ -2721,6 +2725,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1221（M87 列复制，feat, accepted）：
+  columncopy.ts + tests；菜单两按钮。
 
 Round 1220（M86 只留此条，feat, accepted；gate 首跑 tests-retry 抖动，单测+重跑均通过）：
   filterchips keepOnly + tests；chips 快捷按钮与样式。

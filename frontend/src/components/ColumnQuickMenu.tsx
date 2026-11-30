@@ -23,6 +23,7 @@ interface Props {
   onStyle: (patch: Partial<ColumnStyle>) => void;
   onBatchStyle?: (target: "numeric" | "text") => void;
   widthLocked?: boolean;
+  filterText?: string;
   onWidthLock?: () => void;
   onWidthReset?: () => void;
   sample: SampledColumn | null;
@@ -34,7 +35,7 @@ interface Props {
 // The header shortcut menu: filter empty, keep only non-empty, or pick one of the
 // sampled values. Every item produces the same clause the filter dialog would,
 // so nothing here is a second grammar.
-export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, widthLocked, onWidthLock, onWidthReset, sample, onFocus, onAlias, onClose }: Props) {
+export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, filterText, widthLocked, onWidthLock, onWidthReset, sample, onFocus, onAlias, onClose }: Props) {
   const [values, setValues] = useState<QuickValue[]>([]);
   const [error, setError] = useState("");
 
@@ -130,6 +131,25 @@ export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onSt
           }}
         >
           设置列别名…
+        </button>
+      </li>
+      <li className="style-row">
+        <button
+          className="style-choice"
+          onClick={() => {
+            void navigator.clipboard?.writeText(column);
+          }}
+        >
+          复制列名
+        </button>
+        <button
+          className="style-choice"
+          disabled={(filterText ?? "").trim() === ""}
+          onClick={() => {
+            if ((filterText ?? "").trim() !== "") void navigator.clipboard?.writeText(filterText ?? "");
+          }}
+        >
+          复制本列筛选条件
         </button>
       </li>
       <li className="menu-note">样式（仅显示，不改数据）</li>
