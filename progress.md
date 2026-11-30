@@ -1645,6 +1645,9 @@
   （kind ∈ 五种、含 number）；build gzip 61.11；smoke 37/37。
 - [ ] M38 视图密度切换（新能力）：紧凑/舒适两档行高，纯 CSS 变量 + 持久化；
   验收：npm test 密度切换纯函数，build 通过。
+- [ ] M39 冻结列快捷开关（新能力）：每列 chip 可切换冻结，与 /sheet frozenColumns 对齐；
+  验收：npm test 冻结集合切换纯函数，smoke 断言 frozenColumns 与 layout。
+
 
 
   验收：npm test 预览行格式化，smoke 断言 limit 生效与 format=json 形状。
