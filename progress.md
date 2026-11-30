@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M104 列概览「只看高唯一列」反向 chip（新能力）：distinct>10；验收：纯函数。
-- [ ] M102 列概览「复制列类型分布」（新能力）：数/文/日/是 计数；验收：纯函数。
+- [x] M102 复制类型分布（新能力）：`src/lib/typedistribution.ts`（分组/文本/标签）；
+  StatsPanel 顶部按钮，数据来自已加载 kinds。
+  验收：npm test typedistribution 2 条；big.csv 实测 数3/文3/日1；build gzip 93.15；smoke 60/60。
+
 - [x] M100 恢复推断类型单键（新能力）：`typecoverride` 增 restoreTypeLabel；
   菜单仅在被标记时显示一级「恢复推断类型」，原有组内按钮去掉避免重复。
   验收：npm test typecoverride 3 条；build gzip 92.89；smoke 60/60。
@@ -1867,6 +1870,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M105 列概览「复制非空列清单」（新能力）：empty=0 的列名列表；验收：纯函数。
 - [ ] M103 列头菜单「复制本列唯一值数」（新能力）：复制 distinct 与采样规模；验收：纯函数。
 - [x] M101 列概览低唯一筛选（新能力）：`overviewfilter` 增 lowDistinct/阈值 10；
   StatsPanel 第三枚 chip，与有空值/数值列/搜索叠加。
@@ -2781,6 +2785,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1236（M102 类型分布，feat, accepted）：
+  typedistribution.ts + tests；StatsPanel 按钮。
 
 Round 1235（M101 低唯一 chip，feat, accepted）：
   overviewfilter 扩展 + tests；StatsPanel chip。

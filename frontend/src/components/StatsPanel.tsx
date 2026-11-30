@@ -18,6 +18,7 @@ import { isDefaultOverview, resetLabel, resetOverview } from "../lib/overviewres
 import { copyTopLabel, topCopyText } from "../lib/statscopy";
 import { emptyCopyLabel, emptyCopyText } from "../lib/emptycopy";
 import { samplingCopyText, samplingLabel, samplingText } from "../lib/samplesize";
+import { distributionLabel, distributionText, typeDistribution } from "../lib/typedistribution";
 
 interface Props {
   path: string;
@@ -138,6 +139,16 @@ export function StatsPanel({ path, onAction }: Props) {
             {resetLabel({ sort, filter })}
           </button>
         )}
+        <button
+          className="button-link"
+          onClick={() => {
+            const groups = typeDistribution(rows);
+            void navigator.clipboard?.writeText(distributionText(groups));
+          }}
+          title="copy the numeric/text/date column counts"
+        >
+          {distributionLabel(rows.length)}
+        </button>
         <button
           className="button-link"
           onClick={() => {

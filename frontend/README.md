@@ -132,6 +132,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 编辑 → 粘贴（TSV） anchors multi-row clipboard text at the selected cell, previews the affected cells and applies one transaction (one undo restores all of it).
 - Selecting a numeric cell shows a sampled sum/mean line in the toolbar (`/stats` sample of 5,000 rows, labelled as a sample).
 - 保存视图… names the current filter+sort; the 视图 dropdown restores it by name and 删除此视图 removes it (`csvx.namedviews.v1`).
+- The overview can copy its type distribution (numeric/text/date/boolean columns with names).
 - The overview has a 低唯一 chip (distinct ≤ 10), stackable with the other chips.
 - The overview's 恢复默认顺序 button clears its sort, chips and search in one click.
 - A column's menu can 固定此列宽 (persisted per sheet) or 恢复自动宽度; dragging the header edge still works.
