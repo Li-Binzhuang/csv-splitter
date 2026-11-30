@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-11-30T06:44:48Z",
+  "updated_at": "2026-11-30T06:51:41Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "c3d042ee1cf7d2dab664e30bd45636820e2e5be01d4f82756042420b67c8a17a",
-      "size": 87378,
-      "normalized_sha256": "c3d042ee1cf7d2dab664e30bd45636820e2e5be01d4f82756042420b67c8a17a"
+      "sha256": "c97e7c07e2e948789100001e8b31eeb054e401477cf3a7b64380f43f1fa8c349",
+      "size": 87397,
+      "normalized_sha256": "c97e7c07e2e948789100001e8b31eeb054e401477cf3a7b64380f43f1fa8c349"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -178,9 +178,9 @@
     },
     "crates/cli/src/commands/convert.rs": {
       "role": "index",
-      "sha256": "ad654fbcb85953ababae11a3a0eddd55992f3610152b78d9eaac826182de6832",
-      "size": 566455,
-      "normalized_sha256": "ad654fbcb85953ababae11a3a0eddd55992f3610152b78d9eaac826182de6832"
+      "sha256": "f6d3173a48ffe2296d23bfdfa73e8c81efc4f27e27029785037c5ffa2ccdda06",
+      "size": 567104,
+      "normalized_sha256": "f6d3173a48ffe2296d23bfdfa73e8c81efc4f27e27029785037c5ffa2ccdda06"
     },
     "crates/cli/src/commands/dedupe.rs": {
       "role": "index",
@@ -424,9 +424,9 @@
     },
     "crates/cli/tests/cli.rs": {
       "role": "observe",
-      "sha256": "105cd40a93d4c1d5687bfb0aba3e7811d34c522b646a1186b9c4bb1fc071d275",
-      "size": 746217,
-      "normalized_sha256": "105cd40a93d4c1d5687bfb0aba3e7811d34c522b646a1186b9c4bb1fc071d275"
+      "sha256": "f4d47ca4f95eb96eb1afb9fd02ca21092989085015518c777f1189bd396a2036",
+      "size": 747188,
+      "normalized_sha256": "f4d47ca4f95eb96eb1afb9fd02ca21092989085015518c777f1189bd396a2036"
     },
     "crates/cli/tests/contract.rs": {
       "role": "observe",
@@ -1260,9 +1260,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "e0e7eced038dd1c84dd5a5e6f03751958e06505eba8b87ff2f0c0cb343a78c8d",
-      "size": 414129,
-      "normalized_sha256": "e0e7eced038dd1c84dd5a5e6f03751958e06505eba8b87ff2f0c0cb343a78c8d"
+      "sha256": "9d73c0654a10383174102c61bb3478ed636980056ac497a445853cea854158d1",
+      "size": 414642,
+      "normalized_sha256": "9d73c0654a10383174102c61bb3478ed636980056ac497a445853cea854158d1"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",

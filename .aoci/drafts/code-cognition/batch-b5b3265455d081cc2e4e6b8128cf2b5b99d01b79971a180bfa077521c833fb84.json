@@ -1,0 +1,27 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c2b2c34e6f4acd97bede495aebbc5989c6e58a8e8d61a648c35119479864c0f0",
+  "batch_id": "b5b3265455d081cc2e4e6b8128cf2b5b99d01b79971a180bfa077521c833fb84",
+  "composite_identity": "5e9304cd6ea27385e690a502819af6ffb1110d47ad485e15f89e23f27f4f6b9f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c3d042ee1cf7d2dab664e30bd45636820e2e5be01d4f82756042420b67c8a17a",
+  "targets": [
+    {
+      "candidate_id": "951a032a3de2557a13fafe56670c19124628818beb83eff304992781ec7af8be",
+      "object_ref": "code:crates/cli/src/commands/convert.rs",
+      "path": "crates/cli/src/commands/convert.rs",
+      "change": "update",
+      "source_sha256": "f6d3173a48ffe2296d23bfdfa73e8c81efc4f27e27029785037c5ffa2ccdda06",
+      "existing_entry": "convert.rs[SD7L]: F:CLI convert：转码、xlsx/csv/tsv/ndjson/parquet、highlight、number-format、formats、protection 检测、验证、no-freeze、protect-sheet、col-width、密码与粒度 | R:code:crates/cli/src/commands/mod.rs,code:crates/core/src/xlsx.rs,code:crates/cli/src/commands/preview.rs | A:Parser；检测（protection/custom-props/sheet-format/sheet-view/list-images（extent/anchor_mode/alt）/list-charts JSON）；写入（protect/workbook lockRevision/freeze/select-cell 按表/按表尺寸） | S:不覆盖输入；检测仅 xlsx；后处理仅单文件；重复列/宽度越界退 2"
+    },
+    {
+      "candidate_id": "0dfae7c81037fc289269439857d778a89a3a3be845160dc596159442900208c3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "9d73c0654a10383174102c61bb3478ed636980056ac497a445853cea854158d1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；goal rev23 maxRounds8192；1239/1241 验收；1150/1242/1245 待做；Round1110 push ok | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
