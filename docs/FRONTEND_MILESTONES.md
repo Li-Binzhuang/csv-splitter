@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M112 | 列概览「常量列」chip（采样 distinct = 1 的整列同值列） | 已验收 | `overviewfilter` 增 constant + 测试（常量/标签/低唯一叠加）；StatsPanel 第六枚 chip；orders.csv 实测无 distinct=1 列（空集），测试 shop distinct=1 命中；js gzip 93.80 |
 | M111 | 列概览「复制列名清单」（按当前筛选与排序后的可见顺序，逗号分隔） | 已验收 | `overviewcopy` 测试 1 条（顺序/标签）；StatsPanel 按钮取 `shown`；orders.csv 实测 id,cust_no,city,amount,note,ts（6 列）；js gzip 93.76 |
 | M110 | 列概览「几乎为空」chip（empty/sampled ≥ 50%） | 已验收 | `overviewfilter` 增 mostlyEmpty/MOSTLY_EMPTY_SHARE + 测试（比例/标签）；StatsPanel 第五枚 chip；orders.csv 实测 note 仅 900/20,120（4.47%）不命中，测试 4000/5000 命中；js gzip 93.70 |
 | M109 | 列概览「按唯一率排序」（distinct/sampled 比例，新增 unique % 列） | 已验收 | `overviewsort` 增 uniqueRate 键、uniqueRate/uniqueRateText（测试 5 条）；StatsPanel unique % 列与表头按钮；big.csv 实测降序 id/note 100% → city 0.16%；js gzip 93.61 |
