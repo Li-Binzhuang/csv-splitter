@@ -753,6 +753,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_workbook_protection = false;
     let mut remove_custom_prop: Option<String> = None;
     let mut read_custom_props = false;
+    let mut custom_prop_numbers: Vec<(String, f64)> = Vec::new();
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -1189,6 +1190,29 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     eprintln!("error: --add-sheet needs a sheet name");
                     return 2;
                 }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--custom-prop-num" => match p.value("--custom-prop-num") {
+                Ok(v) => match v.split_once('=') {
+                    Some((name, value)) if !name.trim().is_empty() => {
+                        match value.trim().parse::<f64>() {
+                            Ok(number) if number.is_finite() => {
+                                custom_prop_numbers.push((name.trim().to_string(), number))
+                            }
+                            _ => {
+                                eprintln!("error: --custom-prop-num needs NAME=NUMBER");
+                                return 2;
+                            }
+                        }
+                    }
+                    _ => {
+                        eprintln!("error: --custom-prop-num needs NAME=NUMBER");
+                        return 2;
+                    }
+                },
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -10781,8 +10805,16 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if !custom_prop_numbers.is_empty() && target != "xlsx" {
+            eprintln!("error: --custom-prop-num needs an xlsx output");
+            return 2;
+        }
         if !custom_props.is_empty() && target != "xlsx" {
             eprintln!("error: --custom-prop needs an xlsx output");
+            return 2;
+        }
+        if !custom_prop_numbers.is_empty() && input.is_dir() {
+            eprintln!("error: --custom-prop-num applies to single-file xlsx exports");
             return 2;
         }
         if !custom_props.is_empty() && input.is_dir() {
@@ -12821,6 +12853,14 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 for (name, value) in custom_props.iter() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_custom_property(&out, name, value)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for (name, number) in custom_prop_numbers.iter() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_custom_property_number(&out, name, *number)
                     {
                         eprintln!("error: {error}");
                         return 1;

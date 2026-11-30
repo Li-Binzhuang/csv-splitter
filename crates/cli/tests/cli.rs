@@ -11511,6 +11511,44 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_sets_numeric_custom_property() {
+    let dir = TempDir::new("numericcustomprop");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--custom-prop-num",
+            "Budget=42.5",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let properties = csvx_core::xlsx::xlsx_custom_properties(&book).unwrap();
+    assert_eq!(properties, vec![("Budget".to_string(), "42.5".to_string())]);
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--custom-prop-num",
+            "Budget=abc",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(2));
+}
+
+#[test]
 fn convert_lists_custom_properties() {
     let dir = TempDir::new("listcustomprops");
     let csv = dir.join("data.csv");

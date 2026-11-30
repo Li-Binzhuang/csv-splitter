@@ -1480,8 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1160 数值属性边界（并入 1159 母项，不占名额）。
+- [ ] 项1161 xlsx 布尔自定义属性（新能力）：写 vt:bool 属性（flag 拼写随实现定）；
 - [x] 项1158 WORKDAY.INTL 边界（并入 1151 母项，不占名额）。
-- [ ] 项1159 数值型自定义属性写入 CLI（新能力）：写入 vt:r8 数值属性（flag 拼写随实现定）；
+- [x] 项1159 数值型自定义属性写入（新能力）：`xlsx_set_custom_property_number`（vt:r8）+ `--custom-prop-num NAME=NUMBER`；
+  测试 `numeric_custom_property_is_read_back_as_number` + `convert_sets_numeric_custom_property`。
   验收：API/CLI 测试 + gate。
 - [x] 项1157 自定义属性读取 CLI（新能力）：`--custom-props [--json]` 输出 name/value 列表（检查模式，不产出文件）；
   测试 `convert_lists_custom_properties`（JSON 字段、文本形态、csv 输入退 2）。
@@ -2134,6 +2137,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1075（item 1159 numeric custom property, feat, accepted）；全量测试 + workspace clippy + full gate/package ok。
 
 Round 1074（item 1157 custom props read, feat, accepted）；全量测试 + workspace clippy + full gate/package ok。
 
