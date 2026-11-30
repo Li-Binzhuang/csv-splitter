@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "179c7b2b7a5e517cb97ac8fe98aa614e83a6fcb913fc640a3e1da47ad16cb5af",
+  "batch_id": "346f11eaee95fcaf2bc7d69423478204c7c95234773afa111f77f1092dbd4c3b",
+  "composite_identity": "c403a164695d17601d6f6214f55bd2a63d663edc01721343c0de6ce81afc783e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e5c07819b6de856601ac7abbb690ef4e7f6ee9895dd3fb0602deb7fb53338c93",
+  "targets": [
+    {
+      "candidate_id": "160cdb29b5d0c32517840995dd5bb0f11b463d6a5621d6e7c38ad41d9bfcfa49",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "be1d2b9a4f5088ee54b16393c6b82405c6bd5090d84228487e0ff35de6f33367",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M42/M44/M45） | R:code:frontend/src/lib/conditional.ts,code:frontend/src/lib/total.ts,code:frontend/src/lib/columnmenu.ts,code:progress.md | A:M45 已验收：amount\u003e300 命中 12/20 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "fc30b6d6136ba9b702f5a6ec63e587899c2e0aae593a89d013792f8d6b71e2d3",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "2401e095d1678788ed413039299c054d84c834f27d2fda3cf0c247cd6ef9b95a",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、抽屉、条件格式与精确匹配数 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/conditional.ts | A:格式→条件格式…；列头 ▾；/filter matched | S:前端只渲染后端答案与颜色；值不变"
+    },
+    {
+      "candidate_id": "09c17e3ed99661684eab86827afcb97968202b88a204ceb7036d113d84a634cf",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "44dd5c5d44cc8d03e44f1cafeb4b15a219242a3b809d7df42c29b504361f9948",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 44 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 conditional 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "a78cbd07b8cc116b07aaab4d256ce248b612ada9579babf16a4045a739641882",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "7c69d2363677c6179dd7000fb2653ee9dd61c2c36469a2d61f2b39dfb36a17a3",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找/列头快捷/条件格式/autofit/跳转/报表 | R:code:frontend/src/lib/conditional.ts,code:frontend/src/lib/total.ts,code:frontend/src/lib/columnmenu.ts,code:frontend/src/components/ColumnQuickMenu.tsx,code:frontend/src/components/GoToDialog.tsx | A:格式规则上色并持久化（按 path）；过滤下界补 /filter visited | S:preview 不写；颜色仅渲染"
+    },
+    {
+      "candidate_id": "56ab0f1760986c4042229ce5b39119b784c1c9f797e07b6f6736144c8e09d5b7",
+      "object_ref": "code:frontend/src/components/NumberFormatDialog.tsx",
+      "path": "frontend/src/components/NumberFormatDialog.tsx",
+      "change": "create",
+      "source_sha256": "1c3ad182c8bea9e3d32504260954df6bdfcd521396350b6bcd14c742bd9b328e"
+    },
+    {
+      "candidate_id": "e4b679ce6f24be39f97aa4abf6ad323e0b7a11958871b36c8f226b8a8c8972d4",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "c6ec73ca0d13bb0baea47d7f0064631bfe4b356eefa264f7f45abe69289c551e",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：格式组含冻结列/条件格式/导出预览/xlsx/契约 | R:- | A:MENUS 五组；format 5 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "0ae32e62df81d8b265570aeacb7cd15bc2f94c2bd0f9952c08f1a636e41a3403",
+      "object_ref": "code:frontend/src/lib/numberformat.ts",
+      "path": "frontend/src/lib/numberformat.ts",
+      "change": "create",
+      "source_sha256": "3c2f93c95afc8d5ea6507ec62b3f7449f25d86b53daf3614b6156102ec079e8c"
+    },
+    {
+      "candidate_id": "0053a7f884b7f0890a663ed1998ba006ebfe5c95b41eae845e2d40aaffeba5c8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4ecc25e4841fadee17a0eb5032e4a235dad68819dc6e877e4409ac8c821f4da0",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M45 已验收；待做 M43/M46/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
