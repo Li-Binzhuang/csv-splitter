@@ -1,6 +1,5 @@
 import { useState } from "react";
 import {
-  ApiError,
   capabilities,
   chartData,
   pivot,
@@ -8,6 +7,7 @@ import {
   type ChartDataResponse,
   type PivotResponse,
 } from "../lib/api";
+import { formatError } from "../lib/errors";
 
 interface Props {
   path: string;
@@ -35,7 +35,7 @@ export function InsightsPanel({ path }: Props) {
       setPivotResult(await pivot({ path, rows: pivotRows, values: pivotValues }));
     } catch (problem) {
       setPivotResult(null);
-      setError(problem instanceof ApiError ? problem.message : String(problem));
+      setError(formatError(problem));
     } finally {
       setBusy(false);
     }
@@ -48,7 +48,7 @@ export function InsightsPanel({ path }: Props) {
       setChart(await chartData({ path, x: chartX, y: chartY, type: chartType }));
     } catch (problem) {
       setChart(null);
-      setError(problem instanceof ApiError ? problem.message : String(problem));
+      setError(formatError(problem));
     } finally {
       setBusy(false);
     }
@@ -61,7 +61,7 @@ export function InsightsPanel({ path }: Props) {
       setCaps(await capabilities());
     } catch (problem) {
       setCaps(null);
-      setError(problem instanceof ApiError ? problem.message : String(problem));
+      setError(formatError(problem));
     } finally {
       setBusy(false);
     }

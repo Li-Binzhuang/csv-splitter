@@ -189,12 +189,17 @@ export interface FilesResponse {
 }
 
 export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly endpoint: string,
-  ) {
+  // Plain assignments rather than parameter properties: the pure tests import this
+  // module directly with Node's type stripping, which rejects TS-only syntax.
+  readonly status: number;
+
+  readonly endpoint: string;
+
+  constructor(message: string, status: number, endpoint: string) {
     super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.endpoint = endpoint;
   }
 }
 

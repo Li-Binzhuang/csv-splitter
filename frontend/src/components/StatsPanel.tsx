@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ApiError, analyze, type StatsResponse } from "../lib/api";
+import { analyze, type StatsResponse } from "../lib/api";
 import { emptyShare, formatNumber, formatShare, topValues } from "../lib/stats";
+import { formatError } from "../lib/errors";
 
 interface Props {
   path: string;
@@ -19,7 +20,7 @@ export function StatsPanel({ path }: Props) {
       setData(await analyze(path, 200));
     } catch (problem) {
       setData(null);
-      setError(problem instanceof ApiError ? problem.message : String(problem));
+      setError(formatError(problem));
     } finally {
       setBusy(false);
     }

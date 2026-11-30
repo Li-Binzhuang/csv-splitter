@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ApiError, gate, reportUrl, type GateResponse } from "../lib/api";
+import { gate, reportUrl, type GateResponse } from "../lib/api";
+import { formatError } from "../lib/errors";
 
 interface Props {
   path: string;
@@ -37,7 +38,7 @@ export function ReportPanel({ path }: Props) {
       setGateResult(result);
     } catch (problem) {
       setGateResult(null);
-      setError(problem instanceof ApiError ? problem.message : String(problem));
+      setError(formatError(problem));
     } finally {
       setBusy(false);
     }

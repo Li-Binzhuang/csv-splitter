@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ApiError, validate, type ValidateResponse } from "../lib/api";
+import { validate, type ValidateResponse } from "../lib/api";
 import { parseChecks, summarize } from "../lib/checks";
+import { formatError } from "../lib/errors";
 
 interface Props {
   path: string;
@@ -26,7 +27,7 @@ export function ValidatePanel({ path }: Props) {
       setReport(await validate(path, rules.join(";")));
     } catch (problem) {
       setReport(null);
-      setError(problem instanceof ApiError ? problem.message : String(problem));
+      setError(formatError(problem));
     } finally {
       setBusy(false);
     }

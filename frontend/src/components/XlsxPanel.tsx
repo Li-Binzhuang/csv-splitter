@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ApiError, fileUrl, xlsxPreview, type XlsxPreview } from "../lib/api";
+import { fileUrl, xlsxPreview, type XlsxPreview } from "../lib/api";
+import { formatError } from "../lib/errors";
 
 interface Props {
   path: string;
@@ -22,7 +23,7 @@ export function XlsxPanel({ path }: Props) {
       );
     } catch (problem) {
       setPreview(null);
-      setError(problem instanceof ApiError ? problem.message : String(problem));
+      setError(formatError(problem));
     } finally {
       setBusy(false);
     }

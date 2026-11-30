@@ -1566,8 +1566,12 @@
   `src/lib/checks.ts` 纯函数拆分与摘要；ValidatePanel 显示 checked/违规数/前 20 条。
   验收：npm test checks 3 条；smoke `validate reports ok and violations`
   （name:not-empty 通过、amount>=999999 列出 amount 违规）；build gzip 58.11；smoke 29/29。
-- [ ] M29 前端错误边界与提示统一（新能力）：面板级错误捕获与统一文案，避免白屏；
-  验收：npm test 错误文案映射，组件在异常响应下显示提示而非崩溃。
+- [x] M29 错误处理统一（新能力）：`src/lib/errors.ts` 把 ApiError 状态映射为「后端原文 + 下一步」，
+  不可达 fetch 识别为 serve not reachable；六个面板（DataTable/Report/Insights/Stats/Validate/Xlsx）统一使用。
+  验收：npm test errors 4 条（409/400/404/504/500、不可达、未知、formatError 拼接）；build gzip 58.42；smoke 30/30。
+- [ ] M31 前端面板折叠（新能力）：各面板可折叠并记忆状态，长页面更易用；
+  验收：npm test 折叠持久化纯函数，刷新后状态保留。
+
 
 
 
@@ -2406,6 +2410,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1145（M29 错误处理统一，feat, accepted）：
+  新增 src/lib/errors.ts + tests/errors.test.mjs；ApiError 去参数属性（Node strip-only 可读）。
 
 Round 1144（M28 JSON/NDJSON 导出，feat, accepted）：
   serve.rs JSON 分支 + serve 测试；api.exportUrl 支持四种格式；DataTable 新链接。

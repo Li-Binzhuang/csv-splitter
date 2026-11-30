@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ApiError,
   applyTransaction,
   exportUrl,
   fileUrl,
@@ -47,6 +46,7 @@ import {
   toggleVisible,
   visibleColumns,
 } from "../lib/columns";
+import { formatError } from "../lib/errors";
 
 interface Query {
   where: string;
@@ -132,7 +132,7 @@ export function DataTable({ path }: Props) {
         setVersion((value) => value + 1);
       } catch (problem) {
         setState("error");
-        setError(problem instanceof ApiError ? problem.message : String(problem));
+        setError(formatError(problem));
       } finally {
         pendingRef.current.delete(block);
       }
@@ -185,7 +185,7 @@ export function DataTable({ path }: Props) {
       ensureBlocks(0, Math.min(BLOCK_SIZE, size));
     } catch (problem) {
       setState("error");
-      setError(problem instanceof ApiError ? problem.message : String(problem));
+      setError(formatError(problem));
     }
   }, [path, query, ensureBlocks]);
 
@@ -352,7 +352,7 @@ export function DataTable({ path }: Props) {
     } catch (problem) {
       setPreview(null);
       setPendingOps(null);
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      setNotice(formatError(problem));
     } finally {
       setBusy(false);
     }
@@ -385,10 +385,10 @@ export function DataTable({ path }: Props) {
       });
       await afterWrite("applied 1 cell (compare-and-set ok)");
     } catch (problem) {
-      if (problem instanceof ApiError && problem.status === 409) {
+      if (formatError(problem).includes("reload")) {
         await afterWrite("that cell changed since you opened it — nothing was written; reloaded");
       } else {
-        setNotice(problem instanceof ApiError ? problem.message : String(problem));
+        setNotice(formatError(problem));
       }
     } finally {
       setBusy(false);
@@ -402,7 +402,7 @@ export function DataTable({ path }: Props) {
       const result = direction === "undo" ? await undo(path) : await redo(path);
       await afterWrite(`${direction}: ${result.applied ?? 0} operation(s)`);
     } catch (problem) {
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      setNotice(formatError(problem));
     } finally {
       setBusy(false);
     }
@@ -426,7 +426,7 @@ export function DataTable({ path }: Props) {
         setSelection({ row, col: 0 });
       }
     } catch (problem) {
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      setNotice(formatError(problem));
     } finally {
       setBusy(false);
     }
@@ -453,7 +453,7 @@ export function DataTable({ path }: Props) {
         setSelection({ row: first, col: 0 });
       }
     } catch (problem) {
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      setNotice(formatError(problem));
     } finally {
       setBusy(false);
     }
@@ -551,7 +551,7 @@ export function DataTable({ path }: Props) {
       setNotice(`${topColumn}: ${column.distinct} distinct value(s)`);
     } catch (problem) {
       setTopList([]);
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      setNotice(formatError(problem));
     } finally {
       setBusy(false);
     }
@@ -586,7 +586,7 @@ export function DataTable({ path }: Props) {
     } catch (problem) {
       setPreview(null);
       setPendingRange(null);
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      setNotice(formatError(problem));
     } finally {
       setBusy(false);
     }
@@ -607,7 +607,7 @@ export function DataTable({ path }: Props) {
     } catch (problem) {
       setPreview(null);
       setPendingRange(null);
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      setNotice(formatError(problem));
     } finally {
       setBusy(false);
     }
@@ -646,7 +646,7 @@ export function DataTable({ path }: Props) {
       setPendingRange(null);
       await afterWrite(`applied ${result.applied ?? 0} cell(s) in one transaction`);
     } catch (problem) {
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      setNotice(formatError(problem));
     } finally {
       setBusy(false);
     }
