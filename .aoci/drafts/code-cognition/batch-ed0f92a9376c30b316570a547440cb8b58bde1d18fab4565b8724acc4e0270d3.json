@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "58dbf21db1594876f4bdcbeb1a005799b869e15bef1578571a80f854eead3057",
+  "batch_id": "ed0f92a9376c30b316570a547440cb8b58bde1d18fab4565b8724acc4e0270d3",
+  "composite_identity": "6c23a5851461da0583766aeedbcf434145de186fbc258d9af98111b2e95f478f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "0e8e55ad6f73361acd7bf43da77ea719f464cee9250ce6f4fe187dbc3bf94947",
+  "targets": [
+    {
+      "candidate_id": "2138fd878c438178e6ad4b267e5913995b3619f68a1cafb7affc04f2a4681bc2",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "044eebedd108326319bd9b3ee2136e75060bd6fede2e8b9fbbe7af0dcc6dafb7",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端 M-UX1/M-UX2 零代码可视化里程碑与 DoD | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/reportspec.ts,code:frontend/src/components/ReportBuilderDialog.tsx,code:progress.md | A:UX2.1–2.9 已验收；报表 md 981B/3.8s | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "37d43846fa124c10dfe229d60b1c9523c9161d66cdc3cec8d112586621785d1b",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "c02d9a4f9dd851291a328a49c38e31b0d4bc9c7e9c921ca5eb23c4960b94d98f",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：菜单、可视化筛选/排序/分组/校验/门禁/报表与右键菜单 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/reportspec.ts | A:生成报表为勾选式构建器，iframe 展示 md/html | S:前端只渲染后端答案；菜单里无语法输入"
+    },
+    {
+      "candidate_id": "9aa309b8dfd848e9c8b85ab1e0d343935f237a8f38012720fd536ecfa716ac57",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "228c83e3d35fca98f5cca843bd296faeacd158a21c05cf45c5635e21c59ec0d7",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 37 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 37 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "589b4429a5549057ed6d176158d6610474c1cd9ffe9ea121fe816b688cf706c4",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "78046598de7aaeee105b77f5962bf9a7cf1d1608c15a3c7f3eb833809180554c",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：可视化筛选/排序/分组/校验/门禁/报表/导出/密度/右键菜单 | R:code:frontend/src/components/ReportBuilderDialog.tsx,code:frontend/src/components/ValidateFormDialog.tsx,code:frontend/src/components/GateDialog.tsx,code:frontend/src/components/PivotDialog.tsx,code:frontend/src/lib/reportspec.ts,code:frontend/src/lib/errors.ts | A:commands 增 report；listFiles 供报表 compare 下拉 | S:preview 不写；行号 1-based；筛选 total 受 count 限制"
+    },
+    {
+      "candidate_id": "ba5587eed90d8e21aede782f48c5a0b1c3d566d1ef9a9d3a699d0c02201f4b48",
+      "object_ref": "code:frontend/src/components/FormulaColumnDialog.tsx",
+      "path": "frontend/src/components/FormulaColumnDialog.tsx",
+      "change": "create",
+      "source_sha256": "9af824392203532894cc6b393c8415a991d4b287ab3c54d8add0a6309c517fe3"
+    },
+    {
+      "candidate_id": "38e5be0cc865eff594ea7cabc8150459087463fa15978a5d94f2f476459a1be2",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "f73881f4816fd530863692c06641a9dac7cb1c4bd6f290090149d7ba928266bf",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:groupBy(by,agg)；pivot(rows,cols,values)；exportPreview；cell/spec/ops | S:不内嵌引擎；ApiError 带 status"
+    },
+    {
+      "candidate_id": "663561129f8d588812d940c6ab0409d38000340a94f69abebdaaf672787af4f6",
+      "object_ref": "code:frontend/src/lib/formulawizard.ts",
+      "path": "frontend/src/lib/formulawizard.ts",
+      "change": "create",
+      "source_sha256": "cc47f39c4e2a35b8b0ff63ee208c9643b03d93fb47e3b2d69031e51127f07981"
+    },
+    {
+      "candidate_id": "c54b4214fc0466ae20f0e7a1aac1aead560908fcc9ed85085bd1907b7592a938",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "6c6c10cc52e02d73e3abd2745cf93ae4023c03d99343056c2d2f54373b385334",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：文件/编辑/视图/数据/格式；数据含校验与门禁 | R:- | A:MENUS 五组；data 含 validate-form/gate；CELL_MENU 六项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "adf32b4577133d9540f27b084c2da85683dc0a81924d9453851b587f6b5ca5ca",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e025992da514a14f66604eff01971b9597e3755f77b0c16c5658ae949f8e86ba",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:UX2.9 已验收；待做 UX2.6、M40/M41/F7、排序与 gate 深扫优化；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
