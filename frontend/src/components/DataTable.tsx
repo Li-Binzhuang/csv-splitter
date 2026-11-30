@@ -74,6 +74,8 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { loadHistory, pushView, saveHistory, viewLabel, type HistoryMap, type ViewEntry } from "../lib/viewhistory";
+import { aliasFor, displayName, loadAliases, saveAliases, setAlias, type AliasMap } from "../lib/colalias";
+import { AliasDialog } from "./AliasDialog";
 import { describeClause, removeClause } from "../lib/filterchips";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
@@ -248,6 +250,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [frozenRows, setFrozenRows] = useState(0);
   const [comments, setComments] = useState<CommentStore>(loadComments());
   const [history, setHistory] = useState<ViewEntry[]>(() => loadHistory()[path] ?? []);
+  const [aliases, setAliases] = useState<AliasMap>(loadAliases());
+  const [aliasTarget, setAliasTarget] = useState<string | null>(null);
   const [colStyles, setColStyles] = useState<StyleStore>(loadStyles());
   const [noteTarget, setNoteTarget] = useState<{ row: number; col: number } | null>(null);
   const [headerHeight, setHeaderHeight] = useState(28);
@@ -547,6 +551,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
     setManualWidths(storedWidths(loadWidths(), path));
     setManualHeight(loadHeights()[path] ?? null);
     setHistory(loadHistory()[path] ?? []);
+    setAliases(loadAliases());
   }, [path]);
 
   useEffect(() => {
@@ -1819,7 +1824,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
                       left: pinned ? offsets[columns.indexOf(column)] : undefined,
                     }}
                   >
-                    {column}
+                    {displayName(aliases, path, column)}
                     <button
                       className="funnel"
                       title={`filter ${column}`}
@@ -2124,6 +2129,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onClose={() => setFilterDialog(null)}
         />
       ) : null}
+      {aliasTarget ? (
+        <AliasDialog
+          column={aliasTarget}
+          value={aliasFor(aliases, path, aliasTarget)}
+          onClose={() => setAliasTarget(null)}
+          onSave={(alias) => {
+            const next = setAlias(aliases, path, aliasTarget, alias);
+            setAliases(next);
+            saveAliases(next);
+            setNotice(alias === "" ? `${aliasTarget}: alias cleared` : `${aliasTarget} → ${alias}`);
+          }}
+        />
+      ) : null}
       {exportOpen ? (
         <ExportColumnsDialog
           columns={ordered}
@@ -2228,6 +2246,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onMore={() => setFilterDialog(colMenu.column)}
           style={styleFor(colStyles, path, colMenu.column)}
           onFocus={() => focusOnColumn(colMenu.column)}
+          onAlias={() => setAliasTarget(colMenu.column)}
           onStyle={(patch) => {
             const next = setStyle(
               colStyles,
