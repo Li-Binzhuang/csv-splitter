@@ -1480,7 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
-- [ ] 项1205 公式 WORKDAY 复核与补缺（新能力）：核对节假日参数语义，缺则补；
+- [x] 项1207 lockRevision 边界（并入 1205 母项，不占名额）。
+- [x] 项1208 WEEKDAY 边界记录（并入 1202）。
+- [x] 项1205 WORKDAY 审计（关闭：节假日已支持单值或同行区间，`holiday_days` 已实现）。
+- [x] 项1206 NETWORKDAYS 审计（关闭：同上，节假日解析共用）。
+  改做保护区缺口：workbook 保护新增 `lockRevision`（读写 + CLI JSON）；测试 `convert_sets_workbook_revision_lock`。
 - [ ] 项1206 公式 NETWORKDAYS 复核与补缺（新能力）：核对节假日参数语义，缺则补；
 - [x] 项1203 WEEKDAY 边界（并入 1202 母项，不占名额）。
 - [ ] 项1204 公式 ISOWEEKNUM 复核（并入 1151 母项），与 1200 合并。
@@ -2211,6 +2215,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1096（items 1205/1206 audit closed → lockRevision, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1095（items 1201/1202 audit closed → WEEKDAY return types, feat, accepted）；全量测试 + clippy + gate/package ok。
 

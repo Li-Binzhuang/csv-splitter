@@ -4922,6 +4922,43 @@ fn convert_clears_workbook_protection() {
 }
 
 #[test]
+fn convert_sets_workbook_revision_lock() {
+    let dir = TempDir::new("wbrevision");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--set-workbook-protection",
+            "lockRevision",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let detail = csvx_core::xlsx::xlsx_workbook_protection(&book).unwrap();
+    assert!(detail.protected);
+    assert!(detail.lock_revision);
+    assert!(!detail.lock_structure);
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--workbook-protection",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"lock_revision\":true"), "{stdout}");
+}
+
+#[test]
 fn convert_sets_workbook_protection() {
     let dir = TempDir::new("setwbprot");
     let csv = dir.join("data.csv");

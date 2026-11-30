@@ -8163,10 +8163,11 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             };
             println!(
-                "{{\"protected\":{},\"lock_structure\":{},\"lock_windows\":{},\"password_protected\":{}}}",
+                "{{\"protected\":{},\"lock_structure\":{},\"lock_windows\":{},\"lock_revision\":{},\"password_protected\":{}}}",
                 detail.protected,
                 detail.lock_structure,
                 detail.lock_windows,
+                detail.lock_revision,
                 detail.password_protected
             );
         } else {
@@ -8178,10 +8179,11 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             };
             println!(
-                "protected={} lock_structure={} lock_windows={} password_protected={}",
+                "protected={} lock_structure={} lock_windows={} lock_revision={} password_protected={}",
                 detail.protected,
                 detail.lock_structure,
                 detail.lock_windows,
+                detail.lock_revision,
                 detail.password_protected
             );
         }

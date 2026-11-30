@@ -26971,18 +26971,23 @@ pub fn xlsx_set_sheet_protection_password_hash(path: &Path, hash: &str) -> std::
 
 /// Write (or replace) `<workbookProtection>` in the workbook part.
 ///
-/// `locks` may contain `lockStructure` and/or `lockWindows`; `hash` is an
-/// optional 4 character uppercase hex password hash.
+/// `locks` may contain `lockStructure`, `lockWindows` and/or `lockRevision`;
+/// `hash` is an optional 4 character uppercase hex password hash.
 pub fn xlsx_set_workbook_protection(
     path: &Path,
     locks: &[String],
     hash: Option<&str>,
 ) -> std::io::Result<()> {
     for lock in locks {
-        if lock != "lockStructure" && lock != "lockWindows" {
+        if !matches!(
+            lock.as_str(),
+            "lockStructure" | "lockWindows" | "lockRevision"
+        ) {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::InvalidInput,
-                format!("unknown workbook protection lock {lock:?}; supported: lockStructure, lockWindows"),
+                format!(
+                    "unknown workbook protection lock {lock:?}; supported: lockStructure, lockWindows, lockRevision"
+                ),
             ));
         }
     }
@@ -27104,6 +27109,7 @@ pub struct WorkbookProtection {
     pub protected: bool,
     pub lock_structure: bool,
     pub lock_windows: bool,
+    pub lock_revision: bool,
     pub password_protected: bool,
 }
 
@@ -27122,6 +27128,7 @@ pub fn xlsx_workbook_protection(input: &Path) -> std::io::Result<WorkbookProtect
             protected: false,
             lock_structure: false,
             lock_windows: false,
+            lock_revision: false,
             password_protected: false,
         });
     };
@@ -27136,6 +27143,7 @@ pub fn xlsx_workbook_protection(input: &Path) -> std::io::Result<WorkbookProtect
         lock_structure: tag.contains("lockStructure=\"1\"")
             || tag.contains("lockStructure=\"true\""),
         lock_windows: tag.contains("lockWindows=\"1\"") || tag.contains("lockWindows=\"true\""),
+        lock_revision: tag.contains("lockRevision=\"1\"") || tag.contains("lockRevision=\"true\""),
         password_protected: tag.contains("workbookPassword=\""),
     })
 }
