@@ -36,6 +36,7 @@ import { distributionLabel, distributionText, typeDistribution } from "../lib/ty
 import { uniqueColumnsCopyLabel, uniqueColumnsCopyText } from "../lib/uniquecolumns";
 import { columnNamesCopyLabel, columnNamesText } from "../lib/overviewcopy";
 import { overviewCsv, overviewCsvName } from "../lib/overviewcsv";
+import { emptyRatesLabel, emptyRatesText } from "../lib/overviewrates";
 
 interface Props {
   path: string;
@@ -186,6 +187,15 @@ export function StatsPanel({ path, onAction }: Props) {
             {resetLabel({ sort, filter })}
           </button>
         )}
+        <button
+          className="button-link"
+          onClick={() => {
+            void navigator.clipboard?.writeText(emptyRatesText(shown));
+          }}
+          title="copy empty counts and shares for every visible column"
+        >
+          {emptyRatesLabel(shown.length)}
+        </button>
         <button
           className="button-link"
           onClick={() => {

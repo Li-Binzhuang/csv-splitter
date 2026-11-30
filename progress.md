@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M116 列头菜单「复制本列空值率」（新能力）：name/empty/sampled/占比；验收：纯函数。
-- [ ] M114 列概览「复制各列空值率」（新能力）：表格多行占比文本；验收：纯函数。
+- [x] M114 复制各列空值率（新能力）：`src/lib/overviewrates.ts`（行文本/多条/标签）；
+  StatsPanel 按钮用 shown。
+  验收：npm test overviewrates 1 条；orders.csv note 4.47% 其余 0.00%；build gzip 94.22；smoke 60/60。
+
 - [x] M112 常量列 chip（新能力）：`overviewfilter` 增 constant（distinct=1）；
   StatsPanel 第六枚 chip。
   验收：npm test overviewfilter 7 条；orders.csv 无常量列（诚实空集）；build gzip 93.80；smoke 60/60。
@@ -1891,6 +1894,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M117 列概览「复制唯一率」（新能力）：name<TAB>distinct<TAB>sampled<TAB>占比；验收：纯函数。
 - [ ] M115 列概览「复制常量列清单」（新能力）：distinct=1 列名；验收：纯函数。
 - [x] M113 导出概览 CSV（新能力，原「只看空值列」与有空值 chip 重复，重定路线）：
   `src/lib/overviewcsv.ts`（7 列、转义、文件名）；StatsPanel 用 Blob 下载。
@@ -2829,6 +2833,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1248（M114 空值率复制，feat, accepted）：
+  overviewrates.ts + tests；StatsPanel 按钮。
 
 Round 1247（M113 概览 CSV 导出，feat, accepted）：
   overviewcsv.ts + tests；StatsPanel 导出；路线去重说明。
