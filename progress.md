@@ -1633,6 +1633,9 @@
   build gzip 60.37；smoke 34/34。
 - [ ] M35 前端行键定位面板（新能力）：输入 b:N 键 → /rows?keys= 定位并显示漂移提示；
   验收：npm test 键解析纯函数，smoke 断言 missing 与 rowNumbers 形状。
+- [ ] M36 导出预览（新能力）：选中范围先以 /export?format=json&limit=100 预览再下载；
+  验收：npm test 预览行格式化，smoke 断言 limit 生效与 format=json 形状。
+
 
 - [x] F9 /ops 与 /spec 只读面板（看板 api catalog）：`src/lib/catalog.ts` 计数与按 effect 分组；
   CatalogPanel 一次读 /spec + /ops，显示 reads/writes/params/limit 与效果分组；不维护本地副本。
