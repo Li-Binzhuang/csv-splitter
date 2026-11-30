@@ -1,0 +1,67 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "539c4fd430f98567edc0b799fa4f347f698f1d4d20d52f5e39d1bfdfa6aca4be",
+  "batch_id": "9613ac2e7fdc8936083e916a88ae3216f5775405fbd6e270cf5965b1046dd7c3",
+  "composite_identity": "a642b1186fe2e8269f29c22da12a4fcaa7ba7aa1fa86c939bcd3476059af9e72",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "9d7c8dff96b65d3c0a342b4ca0fc78ffac4db8c8290140866c12facd3ce12731",
+  "targets": [
+    {
+      "candidate_id": "9f9da415403b85103f203af05b5ee9e5192610124db9334f8921317cabc45c25",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "e4551b625e921541094d47075cbbb23efe116129e1736d96110d41a52323bbc2",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M81/M82/M83） | R:code:frontend/src/lib/overviewreset.ts,code:frontend/src/lib/filterlogic.ts,code:frontend/src/lib/stylebatch.ts,code:progress.md | A:M83 已验收：概况一键回到列顺序 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "34fb604725ef271ee67e80ce217d3e5638e240caa6fffe53c93baf4d00c63706",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "243a0ab6f88fe84b154284bf1527da37c3766ab707b1b94af6efd14664cbc4cc",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式历史、样式批量与概况重置 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/overviewreset.ts | A:恢复默认清排序/筛选/搜索；AND/OR 按文件记 | S:前端只渲染后端答案；重置仅视图"
+    },
+    {
+      "candidate_id": "cf1eb8f1fa8a1501b15cbdf5b29fafc92ce3c42ee77515e9aa83e8eff5802976",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "602fc04ce04ff6488c731dfbe9dad360f2dc123c7c2387f436b8b5bbd07c5e72",
+      "existing_entry": "App.tsx[AU7M]: F:grid-first 外壳：自动开表、骨架屏、公式求值与历史下拉 | R:code:frontend/src/lib/formulahistory.ts,code:frontend/src/lib/startup.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/DataTable.tsx | A:求值成功 rememberFormula 并写 localStorage；下拉回填公式 | S:启动不依赖点击；历史仅 = 开头"
+    },
+    {
+      "candidate_id": "ed1505c9387a14ac944c0b57064cb61d3187cf2f6fd40a1222756087cdf269fe",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "da10b14861cb56d3bab8bcfb18fbb281aad85b556f59f37c7ab78a88d31eeb1f",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选模式记忆/排序/视图/样式批量与导出 | R:code:frontend/src/lib/filterlogic.ts,code:frontend/src/lib/stylebatch.ts,code:frontend/src/lib/coltype.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:path 切换恢复 mode；变更即 saveFilterMode | S:样式不入 journal；OR 计数不走 /filter"
+    },
+    {
+      "candidate_id": "95819b59103a060df988de8cd42e2445e5311f64085763a337cb5c9845fa7081",
+      "object_ref": "code:frontend/src/components/FormulaColumnDialog.tsx",
+      "path": "frontend/src/components/FormulaColumnDialog.tsx",
+      "change": "update",
+      "source_sha256": "01487a9000b0e81ff38441a9770f3dd99ccaf113678660c4c6333e62c4993aee",
+      "existing_entry": "FormulaColumnDialog.tsx[AU7T]: F:插入函数列向导：列名＋12 种形态＋槽位，预览后提交 | R:code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/api.ts | A:addFormulaColumn 走 /edit action=formula；成功后回报 | S:列名须字母开头；公式文本无 `=`；求值全在后端"
+    },
+    {
+      "candidate_id": "103a610491d74c17d41409e6ce6809fb6c80c945dd7ba13c43d7a8cf46b061e1",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "45179195068570988e4d0c04a9c6545090d718edcebec7df9cfea6d402e2f29a",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：骨架屏、公式状态/历史、类型徽标与打印 | R:- | A:.skeleton-grid；.formula-history 160px；@media print | S:骨架占主视区；纸上只留表格"
+    },
+    {
+      "candidate_id": "f30e129c15bca9a69e1bc69e1a163302123adebe30ffc22feaf19d38da9c3f58",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "eb398b0468a0d8b91c2698f4276a746d1dd17b07e0cb7a6371f6751a7c9a376f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M83 已验收；待做 M84/M85/M86；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
