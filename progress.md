@@ -1624,6 +1624,9 @@
   验收：npm test shortcuts 2 条（每条都有键与动作、?/Esc 判定）；build gzip 59.96；smoke 32/32。
 - [ ] M33 前端变更日志视图（新能力）：/journal operations 列表 + 集中 undo/redo；
   验收：npm test 操作行格式化，smoke 断言 operations 与 canUndo 状态。
+- [ ] M34 单元格详情抽屉（新能力）：GET /cell 取后端权威值/key/total，选中格可查看；
+  验收：npm test 详情格式化纯函数，smoke 断言 /cell 行号 1-based 与 key 形状。
+
 - [x] F9 /ops 与 /spec 只读面板（看板 api catalog）：`src/lib/catalog.ts` 计数与按 effect 分组；
   CatalogPanel 一次读 /spec + /ops，显示 reads/writes/params/limit 与效果分组；不维护本地副本。
   验收：npm test catalog 2 条（计数/分组）；smoke `spec and ops describe the contract`
