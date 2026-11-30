@@ -12,7 +12,7 @@ import { CatalogPanel } from "./components/CatalogPanel";
 import { HelpOverlay } from "./components/HelpOverlay";
 import { MenuBar } from "./components/MenuBar";
 import { isCloseKey, isHelpKey } from "./lib/shortcuts";
-import { apiBase, book, exportUrl, health, listFiles, setApiBase, type BookResponse } from "./lib/api";
+import { apiBase, book, evaluateFormula, exportUrl, health, listFiles, setApiBase, type BookResponse } from "./lib/api";
 import { cellAddress, parseAddress } from "./lib/grid";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
 import { pickStartFile } from "./lib/startup";
@@ -43,6 +43,9 @@ export function App() {
   const [sheets, setSheets] = useState<BookResponse["sheets"]>([]);
   const [active, setActive] = useState<{ row: number; col: number; value: string } | null>(null);
   const [formula, setFormula] = useState("");
+  const [formulaStatus, setFormulaStatus] = useState("");
+  const [filesLoaded, setFilesLoaded] = useState(false);
+  const [loadingError, setLoadingError] = useState("");
   const [commitCell, setCommitCell] = useState<CellEditRequest | null>(null);
   const nonce = useRef(0);
   const commands = useRef<Record<string, (arg?: string) => void> | null>(null);
@@ -109,9 +112,18 @@ export function App() {
   }, [base]);
 
   useEffect(() => {
+    setFilesLoaded(false);
+    setLoadingError("");
     listFiles(dir)
-      .then((result) => setFiles(result.files.map((entry) => entry.path)))
-      .catch(() => setFiles([]));
+      .then((result) => {
+        setFiles(result.files.map((entry) => entry.path));
+        setFilesLoaded(true);
+      })
+      .catch((problem: unknown) => {
+        setFiles([]);
+        setFilesLoaded(true);
+        setLoadingError(String(problem));
+      });
     book(dir)
       .then((result) => setSheets(result.sheets))
       .catch(() => setSheets([]));
@@ -147,6 +159,27 @@ export function App() {
     if (!active) return;
     const target = parseAddress(address);
     if (!target) return;
+    const text = formula.trim();
+    if (text.startsWith("=") && text.length > 1) {
+      setFormulaStatus("计算中…");
+      evaluateFormula(file, text, target.row + 1)
+        .then((result) => {
+          setFormula(result.value);
+          setFormulaStatus(`= ${result.value}（预览；确认后应用）`);
+          nonce.current += 1;
+          setCommitCell({
+            row: target.row,
+            col: target.col,
+            value: result.value,
+            nonce: nonce.current,
+          });
+        })
+        .catch((problem: unknown) => {
+          setFormulaStatus(`公式错误：${String(problem)}`);
+        });
+      return;
+    }
+    setFormulaStatus("");
     nonce.current += 1;
     setCommitCell({ row: target.row, col: target.col, value: formula, nonce: nonce.current });
   };
@@ -273,9 +306,10 @@ export function App() {
           disabled={!active}
         />
         <button onClick={submitFormula} disabled={!active}>
-          preview edit
+          {formula.trim().startsWith("=") ? "计算并预览" : "preview edit"}
         </button>
       </div>
+      {formulaStatus ? <div className="formula-status">{formulaStatus}</div> : null}
 
       <div className={drawer ? "workspace with-drawer" : "workspace"}>
         <section className="grid-area">
@@ -303,8 +337,31 @@ export function App() {
                 ) : null}
               </>
             )
+          ) : filesLoaded ? (
+            <div className="empty-landing">
+              <p className="hint">
+                {loadingError
+                  ? `无法读取目录：${loadingError}`
+                  : files.length === 0
+                    ? "这个文件夹里没有 csv/tsv 文件——请在右上角换一个目录。"
+                    : "正在自动打开文件…"}
+              </p>
+              {files.length > 0 ? (
+                <button
+                  className="button-link"
+                  onClick={() => openFile(pickStartFile(files, recent, dir) ?? files[0], dir)}
+                >
+                  打开第一个文件
+                </button>
+              ) : null}
+            </div>
           ) : (
-            <p className="hint">loading the served folder…</p>
+            <div className="skeleton-grid" aria-label="loading the table">
+              <div className="skeleton-header" />
+              {Array.from({ length: 14 }, (_, index) => (
+                <div key={index} className="skeleton-row" />
+              ))}
+            </div>
           )}
         </section>
         {drawer ? (

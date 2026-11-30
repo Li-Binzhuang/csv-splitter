@@ -476,6 +476,7 @@ fn handle(
         "/meta" => meta(&mut stream, root, &params),
         "/rows" => rows(&mut stream, root, &params, cache),
         "/stats" => stats(&mut stream, root, &params),
+        "/formula" => formula_endpoint(&mut stream, root, &params),
         "/filter" => filter(&mut stream, root, &params),
         "/search" => search(&mut stream, root, &params),
         "/validate" => validate_endpoint(&mut stream, root, &params),
@@ -557,6 +558,7 @@ fn write_only_param(route: &str) -> &'static [&'static str] {
 const SPEC_PARAMS: &[(&str, &[&str])] = &[
     ("/warm", &["path", "delim", "sql"]),
     ("/stats", &["path", "sample", "apply-edits", "delim"]),
+    ("/formula", &["path", "expr", "row", "delim"]),
     ("/jobs", &["path", "delim"]),
     ("/job", &["id", "action"]),
     ("/index", &["path", "interval", "delim"]),
@@ -901,6 +903,7 @@ const READ_ROUTES: &[&str] = &[
     "/chart",
     "/layout",
     "/stats",
+    "/formula",
     "/analyze",
     "/groupby",
     "/filter",
@@ -931,6 +934,7 @@ const PATH_REQUIRED: &[&str] = &[
     "/chart",
     "/layout",
     "/stats",
+    "/formula",
     "/analyze",
     "/groupby",
     "/filter",
@@ -7171,6 +7175,357 @@ fn filter(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
             422,
             &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
         ),
+    }
+}
+
+/// `GET /formula` evaluates one expression for a row, read-only. A1-style
+/// `=SUM(B2:B10)` ranges keep Excel meaning (literal 1-based rows); anything else
+/// goes to the workbook formula engine, whose column names are the sheet's own.
+fn formula_endpoint(
+    stream: &mut TcpStream,
+    root: &Path,
+    params: &HashMap<String, String>,
+) -> io::Result<()> {
+    let (path, _rel) = match resolve_reason(root, params) {
+        Ok(v) => v,
+        Err(reason) => return bad_path_reason(stream, reason),
+    };
+    let Some(raw) = params.get("expr") else {
+        return bad_request(
+            stream,
+            "expr is required",
+            "expr",
+            "expr==SUM(B2:B10) or =[amount]*2",
+        );
+    };
+    let expr = raw.trim();
+    let expr = expr.strip_prefix('=').unwrap_or(expr).trim();
+    if expr.is_empty() {
+        return bad_request(stream, "expr is empty", "expr", "expr==SUM(B2:B10)");
+    }
+    let row: u64 = params
+        .get("row")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(1)
+        .max(1);
+    let sheet = match csvx_core::sheet::Sheet::open(
+        &path,
+        csvx_core::sheet::ReadOptions {
+            delimiter: delimiter(params),
+        },
+    ) {
+        Ok(sheet) => sheet,
+        Err(e) => {
+            return respond_json(
+                stream,
+                422,
+                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            )
+        }
+    };
+    let columns = match sheet.columns() {
+        Ok(columns) => columns,
+        Err(e) => {
+            return respond_json(
+                stream,
+                422,
+                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            )
+        }
+    };
+    let total = sheet.rows().unwrap_or(0);
+    if total == 0 {
+        return respond_json(
+            stream,
+            400,
+            r#"{"error":"this sheet has no rows to evaluate against"}"#,
+        );
+    }
+    let answer = if let Some((function, column)) = parse_whole_column(expr, &columns) {
+        match eval_whole_column(&path, params, &function, &column) {
+            Ok(value) => value,
+            Err(message) => {
+                return respond_json(stream, 400, &format!(r#"{{"error":{}}}"#, json_str(&message)))
+            }
+        }
+    } else if let Some(range) = parse_a1_range(expr) {
+        match eval_a1_range(&sheet, &columns, total, &range) {
+            Ok(value) => value,
+            Err(message) => {
+                return respond_json(stream, 400, &format!(r#"{{"error":{}}}"#, json_str(&message)))
+            }
+        }
+    } else if let Some(cell) = parse_a1_cell(expr) {
+        match eval_a1_cell(&sheet, &columns, total, &cell) {
+            Ok(value) => value,
+            Err(message) => {
+                return respond_json(stream, 400, &format!(r#"{{"error":{}}}"#, json_str(&message)))
+            }
+        }
+    } else {
+        let row_number = row.min(total) - 1;
+        let row_cells = match sheet.window(row_number, 1) {
+            Ok(window) => window.rows.into_iter().next().unwrap_or_default(),
+            Err(e) => {
+                return respond_json(
+                    stream,
+                    422,
+                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                )
+            }
+        };
+        let map: std::collections::HashMap<String, String> =
+            columns.iter().cloned().zip(row_cells.iter().cloned()).collect();
+        match csvx_core::formula::Formula::parse(expr) {
+            Ok(formula) => match formula.eval_at(&map, &columns, &Default::default(), row_number) {
+                csvx_core::formula::Value::Error => {
+                    return respond_json(
+                        stream,
+                        422,
+                        &format!(
+                            r#"{{"error":{}}}"#,
+                            json_str(&format!("{expr} could not be computed for this row"))
+                        ),
+                    )
+                }
+                value => value.render(),
+            },
+            Err(message) => {
+                return respond_json(stream, 400, &format!(r#"{{"error":{}}}"#, json_str(&message)))
+            }
+        }
+    };
+    respond_json(
+        stream,
+        200,
+        &format!(
+            r#"{{"expression":{},"row":{},"value":{},"readonly":true}}"#,
+            json_str(raw),
+            row.min(total),
+            json_str(&answer)
+        ),
+    )
+}
+
+/// `sum(amount)` — a whole-column aggregate, which the engine computes from the
+/// cached aggregate sidecar instead of a per-row state pass.
+fn parse_whole_column(expr: &str, columns: &[String]) -> Option<(String, String)> {
+    let open = expr.find('(')?;
+    let function = expr[..open].trim().to_ascii_lowercase();
+    if !matches!(
+        function.as_str(),
+        "sum" | "average" | "avg" | "min" | "max" | "count"
+    ) {
+        return None;
+    }
+    let inner = expr[open + 1..].trim().strip_suffix(')')?.trim();
+    if inner.contains(':') {
+        return None;
+    }
+    let column = columns
+        .iter()
+        .find(|candidate| candidate.eq_ignore_ascii_case(inner))?;
+    Some((function, column.clone()))
+}
+
+fn eval_whole_column(
+    path: &std::path::Path,
+    params: &HashMap<String, String>,
+    function: &str,
+    column: &str,
+) -> Result<String, String> {
+    let formula = csvx_core::formula::Formula::parse(&format!("{function}([{column}])"))
+        .map_err(|e| e)?;
+    let needs = formula.row_needs();
+    let totals = csvx_core::formula::column_totals(
+        path,
+        delimiter(params),
+        csvx_core::csv_reader::QuoteStyle::Rfc4180,
+        &needs,
+    )
+    .map_err(|e| e.to_string())?;
+    let value = match function {
+        "sum" => totals.plain.get(column).map(|(sum, _)| *sum).unwrap_or(0.0),
+        "count" => totals.plain.get(column).map(|(_, count)| *count as f64).unwrap_or(0.0),
+        "min" | "max" => {
+            return Err(format!(
+                "whole-column {function}({column}) is not available; write a range like ={}(B2:B1001)",
+                function.to_ascii_uppercase()
+            ))
+        }
+        _ => {
+            let (sum, count) = totals.plain.get(column).copied().unwrap_or((0.0, 0));
+            if count == 0 {
+                return Err(format!("{column} has no numeric values"));
+            }
+            sum / count as f64
+        }
+    };
+    Ok(render_number(value))
+}
+
+struct A1Cell {
+    column: usize,
+    row: u64,
+}
+
+struct A1Range {
+    function: String,
+    first: A1Cell,
+    last: A1Cell,
+}
+
+/// `B2` — column letters then 1-based row digits.
+fn parse_a1_cell(text: &str) -> Option<A1Cell> {
+    let letters: String = text.chars().take_while(|c| c.is_ascii_alphabetic()).collect();
+    if letters.is_empty() || letters.len() != text.len() - text.chars().filter(|c| c.is_ascii_digit()).count() {
+        return None;
+    }
+    let digits = &text[letters.len()..];
+    if digits.is_empty() || !digits.chars().all(|c| c.is_ascii_digit()) {
+        return None;
+    }
+    let mut column = 0usize;
+    for ch in letters.to_ascii_uppercase().chars() {
+        column = column.checked_mul(26)? + (ch as usize - 'A' as usize + 1);
+    }
+    Some(A1Cell {
+        column,
+        row: digits.parse().ok()?,
+    })
+}
+
+fn parse_a1_range(expr: &str) -> Option<A1Range> {
+    let open = expr.find('(')?;
+    let function = expr[..open].trim().to_ascii_lowercase();
+    if !matches!(
+        function.as_str(),
+        "sum" | "average" | "avg" | "min" | "max" | "count" | "counta"
+    ) {
+        return None;
+    }
+    let inner = expr[open + 1..].trim().strip_suffix(')')?.trim();
+    let (a, b) = inner.split_once(':')?;
+    let first = parse_a1_cell(a.trim())?;
+    let last = parse_a1_cell(b.trim())?;
+    Some(A1Range {
+        function,
+        first,
+        last,
+    })
+}
+
+fn eval_a1_range(
+    sheet: &csvx_core::sheet::Sheet,
+    columns: &[String],
+    total: u64,
+    range: &A1Range,
+) -> Result<String, String> {
+    let col_start = range.first.column.min(range.last.column);
+    let col_end = range.first.column.max(range.last.column);
+    if col_start == 0 || col_end > columns.len() {
+        return Err(format!(
+            "column {} is outside A..{} ({} columns)",
+            col_end,
+            column_letters(columns.len()),
+            columns.len()
+        ));
+    }
+    let row_start = range.first.row.min(range.last.row);
+    let row_end = range.first.row.max(range.last.row);
+    if row_start > total {
+        return Err(format!("row {row_start} is outside 1..={total}"));
+    }
+    let count = row_end.min(total) - row_start + 1;
+    let window = sheet
+        .window(row_start - 1, count)
+        .map_err(|e| e.to_string())?;
+    let mut numbers: Vec<f64> = Vec::new();
+    let mut non_empty = 0u64;
+    for row in &window.rows {
+        for column in col_start..=col_end {
+            let value = row.get(column - 1).map(String::as_str).unwrap_or("");
+            if !value.trim().is_empty() {
+                non_empty += 1;
+            }
+            if let Ok(number) = value.trim().replace(',', "").parse::<f64>() {
+                if number.is_finite() {
+                    numbers.push(number);
+                }
+            }
+        }
+    }
+    let value = match range.function.as_str() {
+        "sum" => numbers.iter().sum::<f64>(),
+        "count" => numbers.len() as f64,
+        "counta" => non_empty as f64,
+        "min" => numbers
+            .iter()
+            .copied()
+            .reduce(f64::min)
+            .ok_or_else(|| format!("{} has no numeric values in that range", range.function))?,
+        "max" => numbers
+            .iter()
+            .copied()
+            .reduce(f64::max)
+            .ok_or_else(|| format!("{} has no numeric values in that range", range.function))?,
+        _ => {
+            if numbers.is_empty() {
+                return Err("average needs at least one numeric value".to_string());
+            }
+            numbers.iter().sum::<f64>() / numbers.len() as f64
+        }
+    };
+    Ok(render_number(value))
+}
+
+fn eval_a1_cell(
+    sheet: &csvx_core::sheet::Sheet,
+    columns: &[String],
+    total: u64,
+    cell: &A1Cell,
+) -> Result<String, String> {
+    if cell.column == 0 || cell.column > columns.len() {
+        return Err(format!(
+            "column {} is outside A..{} ({} columns)",
+            cell.column,
+            column_letters(columns.len()),
+            columns.len()
+        ));
+    }
+    if cell.row > total {
+        return Err(format!("row {} is outside 1..={total}", cell.row));
+    }
+    let window = sheet
+        .window(cell.row - 1, 1)
+        .map_err(|e| e.to_string())?;
+    Ok(window
+        .rows
+        .first()
+        .and_then(|row| row.get(cell.column - 1))
+        .cloned()
+        .unwrap_or_default())
+}
+
+fn column_letters(count: usize) -> String {
+    if count == 0 {
+        return String::new();
+    }
+    let mut value = count;
+    let mut out = String::new();
+    while value > 0 {
+        let rem = ((value - 1) % 26) as u8;
+        out.insert(0, (b'A' + rem) as char);
+        value = (value - 1) / 26;
+    }
+    out
+}
+
+fn render_number(value: f64) -> String {
+    if value.fract() == 0.0 && value.abs() < 9e15 {
+        format!("{}", value as i64)
+    } else {
+        format!("{value}")
     }
 }
 

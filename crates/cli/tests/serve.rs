@@ -1254,6 +1254,41 @@ fn the_api_can_redo_what_it_undid() {
 }
 
 #[test]
+fn formula_endpoint_evaluates_excel_ranges_and_expressions() {
+    let dir = TempDir::new("formula");
+    std::fs::write(dir.join("data.csv"), "city,amount\nCDMX,10\nPuebla,500\nTijuana,20\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    // A1 ranges keep Excel meaning: B2:B4 is the amount column on rows 2..4.
+    let (status, body) = get_raw(&server.addr, "/formula?path=data.csv&expr=%3DSUM(B2%3AB4)");
+    assert_eq!(status, 200, "{}", String::from_utf8_lossy(&body));
+    assert!(
+        String::from_utf8_lossy(&body).contains("\"value\":\"520\""),
+        "sum of rows 2..4 (500+20): {}",
+        String::from_utf8_lossy(&body)
+    );
+
+    // A single cell returns its text; rows are data rows, like the grid's gutter.
+    let (status, body) = get_raw(&server.addr, "/formula?path=data.csv&expr=%3DB1");
+    assert_eq!(status, 200);
+    assert!(String::from_utf8_lossy(&body).contains("\"value\":\"10\""));
+
+    // Column expressions use the workbook engine, evaluated at the requested row.
+    let (status, body) = get_raw(&server.addr, "/formula?path=data.csv&expr=amount*2&row=2");
+    assert_eq!(status, 200);
+    assert!(String::from_utf8_lossy(&body).contains("\"value\":\"1000\""));
+
+    // Whole-column aggregates run through the cached totals sidecar.
+    let (status, body) = get_raw(&server.addr, "/formula?path=data.csv&expr=%3DSUM(amount)");
+    assert_eq!(status, 200, "{}", String::from_utf8_lossy(&body));
+    assert!(String::from_utf8_lossy(&body).contains("\"value\":\"530\""));
+
+    // A broken formula is a readable 400, never a stored edit.
+    let (status, _) = get_raw(&server.addr, "/formula?path=data.csv&expr=%3DSUM(B");
+    assert_eq!(status, 400);
+}
+
+#[test]
 fn export_honours_the_columns_param() {
     let dir = TempDir::new("expcols");
     std::fs::write(

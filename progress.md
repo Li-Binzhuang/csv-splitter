@@ -1757,6 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M80 公式栏历史（新能力）：最近 5 条求值成功的公式可下拉复用，按文件保存；验收：纯函数 + 实测。
 - [ ] M66 分组/透视结果导出（新能力）：对话框内「导出当前结果 CSV」，经 /export 带聚合结果，不入原表；验收：纯函数 + 实测。
 - [x] M67 行详情侧栏（新能力）：`src/lib/rowdetail.ts`（可见顺序取整行/摘要/TSV 复制）；
   RowDetailPanel 右侧浮层；点击行号打开（含该行备注）；不遮挡表格。
@@ -1810,8 +1811,21 @@
   StatsPanel 两枚 chip，与名字搜索叠加，状态行显示当前筛选。
   验收：npm test overviewfilter 3 条；big.csv 实测 数值列 id/amount/qty、有空值空集；build gzip 87.30；smoke 55/55。
 
+- [x] M-UX1 第 1 条「启动空落地」（PM 2026-12-01 收口）：App 启动 `/files` 到达即自动
+  `openFile(pickStartFile(files, recent, dir))`（最近文件 → big.csv → 首个 csv/tsv）；
+  `/files` 未返回时主视区渲染骨架网格（14 行 shimmer），目录为空才显示「文件夹内无 csv」空态。
+  验收：`startup` 3 条测试；smoke `startup picks a sheet from /files without a click`（/files 首项 big.csv）。
+
+- [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
+  pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
+
 - [ ] M79 筛选 OR 模式（新能力）：工具栏筛选区提供「全部满足/任一满足」二选一，后端已支持 whereAny，UI 只切换参数。
-- [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
+- [x] M-UX2 公式栏求值（PM 2026-12-01 收口）：新增 `GET /formula`（A1 范围 =SUM(B2:B10)/=MIN、
+  =SUM(amount) 整列聚合走 .agg 缓存、=B2 单格；其余交工作簿公式引擎按列名求值；坏语法 400、
+  不可计算 422，均不写 journal）；前端 `evaluateFormula` + 公式栏「计算并预览」→ 结果预览→apply。
+  验收：serve 测试 formula_endpoint...（520 整列 530 单格/表达式 1000/坏语法 400）；
+  smoke `the formula endpoint evaluates ranges and whole columns, refusing bad syntax`；
+  big.csv 实测 =SUM(amount) 47ms→2,499,201,459.09、=SUM(E2:E1001) 8ms→245,060。
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
   验收：smoke `the sheet preview reads its header from /book and a window from /rows`；
@@ -2670,6 +2684,17 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1211（PM 体验收口 2026-12-01 02:26）：
+  (1) 启动空落地收口：App filesLoaded 状态 + 骨架网格 + 空目录文案；自动打开逻辑确认并加 smoke 证明。
+  (2) M-UX2 公式栏求值收口：新增后端 GET /formula（A1 范围、整列聚合、列名表达式、单格；三端同步
+      api.ts/App/公式栏/docs/API.md）+ serve 测试；前端「计算并预览」→ 结果预览→apply，坏公式提示不入库。
+  (3) big.csv（5,000,000 行，serve 8765）四个交互实测：
+      冻结行：60 行首屏窗口 /rows 31 / 6 / 8 ms（sticky 本地渲染 0 网络）；
+      TSV 粘贴 4 格：preview 11.6ms、apply 8.8ms、undo 9.2ms（均 200）；
+      列宽拖动：1,000,000 次 dragWidth+memo 13ms（0.013µs/次，纯本地）；
+      列概览排序：/stats 5,000 采样 175ms + 10 万次 7 列排序 13ms（≈0.13µs/次）。
+      公式：整列 47ms→2,499,201,459.09，范围 8ms→245,060，坏公式 400 6ms。
 
 Round 1210（M78 列概况筛选，feat, accepted）：
   新增 overviewfilter.ts + tests；StatsPanel chip 与状态行。

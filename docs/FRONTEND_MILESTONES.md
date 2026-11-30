@@ -10,7 +10,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 
 | # | 目标 | 状态 | 证据 |
 | --- | --- | --- | --- |
-| UX1.1 | 表格占满主视区，启动自动加载文件（big.csv / 最近 / 首个表格），消灭 Pick a file | 已验收 | `pickStartFile` 3 条测试（big.csv 优先/同目录最近优先/无 big 退化）；App 去掉空落地，grid-first 布局 |
+| UX1.1 | 表格占满主视区，启动自动加载文件（big.csv / 最近 / 首个表格），消灭 Pick a file | 已验收（2026-12-01 收口） | `pickStartFile` 3 条测试；App 启动：`/files` 到达即 `openFile(pickStartFile(...))`（无需点击）；加载期显示骨架网格，目录空时显示「文件夹内无 csv」空态；smoke `startup picks a sheet from /files without a click` 实测 /files 首项 big.csv |
 | UX1.2 | 顶部公式栏 + 单元格引用框，可编辑提交（preview→apply） | 已验收（骨架） | `grid.ts` A1 地址 3 条（AA 边界/第 1 数据行=第 2 行/拒绝表头）；DataTable `onActive`+`commitCell` 走 previewEdit |
 | UX1.3 | 底部 sheet 标签栏（/book → /sheet 切换） | 已验收 | 标签由 `/book` sheets 渲染，点击 `openFile(path)`；标题含 rows/columns |
 | UX1.4 | 列头排序/筛选、冻结窗格、选中与内联编辑共享 journal | 已验收（沿用 M2/M7/M39） | 既有测试不回归；chip 📌 前缀冻结 |
@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| UX2.11 | 公式栏求值：`=` 开头走后端 `/formula`，结果预览后应用，错误可读且不入库 | 已验收（2026-12-01 收口） | `formula` 新增 core+serve 端点（A1 范围/整列聚合/列名表达式）；serve 测试 `formula_endpoint_evaluates_excel_ranges_and_expressions`；frontend `evaluateFormula` + 公式栏「计算并预览」；big.csv 实测 `=SUM(amount)` 47ms → 2,499,201,459.09、`=SUM(E2:E1001)` 8ms → 245,060、坏公式 400 `missing ')' after function arguments` |
 | M78 | 列概况筛选（有空值 / 数值列 chip，与名字搜索叠加） | 已验收 | `overviewfilter` 3 条测试（有空值/数值族/叠加文案）；StatsPanel 两枚 chip + 状态行显示当前筛选；big.csv 实测 数值列=id,amount,qty、有空值=空（全列无空）；js gzip 87.30 |
 | M77 | 列概况可排序（列名/空值/唯一数表头点击，再点反向） | 已验收 | `overviewsort` 3 条测试（切换/比较器/标记）；StatsPanel 三列表头按钮 + ▲▼；实测 empty 降序 city:12 在前、name 升序 amount→city→id；js gzip 87.10 |
 | M76 | 列类型徽标（列头显示 数/日/文/是 小标签，title 说明用途） | 已验收 | `coltype` 3 条测试（数字族/日期布尔文本/标题）；DataTable 表头徽标 + 三色样式；big.csv 实测 id/amount/qty=数、city/cust_no/note=文、ts=日；js gzip 86.90 |

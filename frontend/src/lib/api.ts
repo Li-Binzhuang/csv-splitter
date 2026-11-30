@@ -217,6 +217,19 @@ export interface CellResponse {
   total: number;
 }
 
+export interface FormulaResult {
+  expression: string;
+  row: number;
+  value: string;
+  readonly: boolean;
+}
+
+/** Ask the engine to evaluate one expression for a row; the browser never computes. */
+export async function evaluateFormula(path: string, expr: string, row: number): Promise<FormulaResult> {
+  const query = new URLSearchParams({ path, expr, row: String(row) });
+  return request(`/formula?${query.toString()}`);
+}
+
 export interface JournalResponse {
   path: string;
   stamp: string;

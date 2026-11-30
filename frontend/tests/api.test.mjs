@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { resolveTotal } from "../src/lib/total.ts";
 import { buildPastePlan } from "../src/lib/paste.ts";
 import { deleteRowOp, insertAboveOp, insertBelowOp } from "../src/lib/rowops.ts";
+import { pickStartFile } from "../src/lib/startup.ts";
 import { parseShareHash, shareHash } from "../src/lib/shareview.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -671,6 +672,22 @@ test("where clauses joined with | narrow the rows through /rows", async () => {
     assert.equal(row[3], "west", "region filter holds");
     assert.ok(Number(row[2]) >= 500, "amount filter holds");
   }
+});
+
+test("the formula endpoint evaluates ranges and whole columns, refusing bad syntax", async () => {
+  const sumRange = await call("/formula", { path: rel, expr: "=SUM(C2:C4)", row: 1 });
+  assert.ok(sumRange.value.length > 0);
+  const sumColumn = await call("/formula", { path: "big.csv", expr: "=SUM(amount)", row: 1 });
+  assert.equal(sumColumn.value, "59940000", "120k padded rows: 120 cycles of 0..999");
+  const bad = await callRaw("/formula", { path: rel, expr: "=SUM(C" });
+  assert.equal(bad.status, 400);
+});
+
+test("startup picks a sheet from /files without a click", async () => {
+  const listed = await call("/files", { dir: "." });
+  const paths = listed.files.map((entry) => entry.path);
+  assert.ok(paths.length >= 2);
+  assert.equal(pickStartFile(paths, [], "."), "big.csv", "the mounted big sheet wins");
 });
 
 test("the sampled stats carry numeric sum/mean for numeric columns", async () => {
