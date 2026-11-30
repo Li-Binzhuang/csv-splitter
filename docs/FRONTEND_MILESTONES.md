@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M116 | 列头菜单「复制本列空值率」（name<TAB>empty<TAB>sampled<TAB>占比，标签含百分比） | 已验收 | `columnstat` 增 emptyRateCopyText/Label（测试 3 条）；菜单用已加载 sample；orders.csv 实测 note 4.47%、id 0.00%；js gzip 94.34 |
 | M115 | 列概览「复制常量列清单」（distinct=1 的列名，逗号分隔） | 已验收 | `uniquecolumns` 增 constantColumns/文本/标签（测试 2 条）；StatsPanel 按钮；orders.csv 实测无常量列（标签 0 列、空文本）；js gzip 94.27 |
 | M114 | 列概览「复制空值率」（每列 name<TAB>empty<TAB>sampled<TAB>占比，按当前可见顺序） | 已验收 | `overviewrates` 1 条测试（行文本/多条/标签）；StatsPanel 按钮用 shown；orders.csv 实测 note 4.47%，其余 0.00%，共 6 行；js gzip 94.22 |
 | M113 | 列概览「导出概览 CSV」（当前筛选/排序后的列名、类型、空值/唯一值/占比，7 列） | 已验收 | 原路线「只看空值列」与既有「有空值」chip 重复，改为新切片；`overviewcsv` 测试（转义/占比/文件名）；StatsPanel Blob 下载；orders.csv 实测 7 行/278 B、orders-overview.csv；js gzip 94.13 |

@@ -1,7 +1,15 @@
 // Column stat lines: counts, numeric aggregates and uniqueness hints.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { countLines, uniqueCopyLabel, uniqueCopyText, uniquenessHint, uniqueShare } from "../src/lib/columnstat.ts";
+import {
+  countLines,
+  emptyRateCopyLabel,
+  emptyRateCopyText,
+  uniqueCopyLabel,
+  uniqueCopyText,
+  uniquenessHint,
+  uniqueShare,
+} from "../src/lib/columnstat.ts";
 
 test("counts are formatted and numeric columns add a second line", () => {
   const rows = countLines({
@@ -33,4 +41,10 @@ test("the unique count copies as column<TAB>distinct<TAB>sampled", () => {
   assert.equal(uniqueCopyText(fact), "city\t8\t5000");
   assert.equal(uniqueCopyLabel(fact), "复制唯一值数（8）");
   assert.equal(uniqueCopyLabel(null), "复制唯一值数");
+});
+
+test("empty-rate copy carries counts and share", () => {
+  const fact = { name: "note", unique: 900, empty: 2, sampled: 5000 };
+  assert.equal(emptyRateCopyText(fact), "note\t2\t5000\t0.04%");
+  assert.equal(emptyRateCopyLabel(fact), "复制空值率（0.04%）");
 });

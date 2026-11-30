@@ -9,7 +9,14 @@ import {
 } from "../lib/columnmenu";
 import { formatError } from "../lib/errors";
 import { STYLE_COLORS, type ColumnStyle, type ColumnAlign } from "../lib/columnstyle";
-import { countLines, uniqueCopyLabel, uniqueCopyText, uniquenessHint } from "../lib/columnstat";
+import {
+  countLines,
+  emptyRateCopyLabel,
+  emptyRateCopyText,
+  uniqueCopyLabel,
+  uniqueCopyText,
+  uniquenessHint,
+} from "../lib/columnstat";
 import type { SampledColumn } from "../lib/api";
 
 interface Props {
@@ -242,6 +249,18 @@ export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onSt
             }}
           >
             {typeLabel ?? "复制数据类型"}
+          </button>
+        </li>
+      ) : null}
+      {sample ? (
+        <li className="style-row">
+          <button
+            className="style-choice"
+            onClick={() => {
+              void navigator.clipboard?.writeText(emptyRateCopyText(sample));
+            }}
+          >
+            {emptyRateCopyLabel(sample)}
           </button>
         </li>
       ) : null}

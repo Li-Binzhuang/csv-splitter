@@ -47,3 +47,13 @@ export function uniqueCopyLabel(fact: SampledFact | null): string {
   return fact ? `复制唯一值数（${fact.unique}）` : "复制唯一值数";
 }
 
+/** Empty share for one column: name, empties, sample and percentage. */
+export function emptyRateCopyText(fact: SampledFact): string {
+  const share = fact.sampled > 0 ? `${((fact.empty / fact.sampled) * 100).toFixed(2)}%` : "—";
+  return `${fact.name}\t${fact.empty}\t${fact.sampled}\t${share}`;
+}
+
+export function emptyRateCopyLabel(fact: SampledFact): string {
+  const share = fact.sampled > 0 ? `${((fact.empty / fact.sampled) * 100).toFixed(2)}%` : "—";
+  return `复制空值率（${share}）`;
+}
