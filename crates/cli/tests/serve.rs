@@ -6309,10 +6309,17 @@ fn a_transaction_is_undone_in_one_step_over_http() {
 #[test]
 fn export_can_write_an_xlsx_of_the_filtered_view() {
     let dir = TempDir::new("export-xlsx");
-    std::fs::write(dir.0.join("data.csv"), "id,city\n1,berlin\n2,paris\n3,lisbon\n").unwrap();
+    std::fs::write(
+        dir.0.join("data.csv"),
+        "id,city\n1,berlin\n2,paris\n3,lisbon\n",
+    )
+    .unwrap();
     let server = start(&dir.0.clone());
 
-    let (status, headers, body) = get_bytes(&server.addr, "/export?path=data.csv&where=city%3Dberlin&format=xlsx");
+    let (status, headers, body) = get_bytes(
+        &server.addr,
+        "/export?path=data.csv&where=city%3Dberlin&format=xlsx",
+    );
     assert_eq!(status, 200);
     assert!(
         headers
