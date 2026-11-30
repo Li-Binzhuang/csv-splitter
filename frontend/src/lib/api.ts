@@ -545,6 +545,25 @@ export function applyEdit(path: string, ops: string): Promise<EditResult> {
   return request("/edit", { path, action: "transaction", ops }, post);
 }
 
+export interface JobResponse {
+  id: string;
+  kind: string;
+  state: string;
+  phase: string;
+  fraction: number;
+  elapsed: number;
+  output?: string | null;
+  error?: string | null;
+}
+
+export function startParquet(path: string): Promise<{ job: string }> {
+  return request("/parquet", { path }, post);
+}
+
+export function job(id: string): Promise<JobResponse> {
+  return request("/job", { id });
+}
+
 export function addFormulaColumn(
   path: string,
   name: string,

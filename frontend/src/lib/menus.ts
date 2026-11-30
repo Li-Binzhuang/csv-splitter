@@ -45,6 +45,7 @@ export const MENUS: MenuGroup[] = [
       { id: "density", label: "紧凑 / 舒适行高", kind: "action" },
       { id: "filter", label: "筛选条件…", kind: "dialog" },
       { id: "sort", label: "排序…", kind: "dialog" },
+      { id: "prewarm", label: "预热列式缓存（排序提速）", kind: "action" },
       { id: "theme", label: "主题切换", kind: "action" },
     ],
   },

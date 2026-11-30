@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   cell,
+  job as fetchJob,
+  startParquet,
   applyTransaction,
   exportPreview,
   exportUrl,
@@ -52,6 +54,7 @@ import { ValidateFormDialog } from "./ValidateFormDialog";
 import { GateDialog } from "./GateDialog";
 import { ReportBuilderDialog } from "./ReportBuilderDialog";
 import { FormulaColumnDialog } from "./FormulaColumnDialog";
+import { isFinished, jobLine, warmed } from "../lib/jobs";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
 import { loadDensity, rowHeightFor, saveDensity, type Density } from "../lib/density";
@@ -510,6 +513,26 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     }
   };
 
+  const prewarmCache = async () => {
+    setBusy(true);
+    setNotice("warming the columnar cache…");
+    try {
+      const started = await startParquet(path);
+      let status = await fetchJob(started.job);
+      while (!isFinished(status)) {
+        setNotice(jobLine(status));
+        await new Promise((resolve) => setTimeout(resolve, 600));
+        status = await fetchJob(started.job);
+      }
+      setNotice(jobLine(status));
+      if (warmed(status)) setNotice("cache warm — sorted and filtered deep pages now seek the index");
+    } catch (problem) {
+      setNotice(formatError(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const PREVIEW_LIMIT = 100;
 
   const showExportPreview = async () => {
@@ -798,6 +821,37 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       setBusy(false);
     }
   };
+
+  useEffect(() => {
+    if (!commands) return;
+    commands.current = {
+      undo: () => void runHistory("undo"),
+      redo: () => void runHistory("redo"),
+      "edit-cell": () => {
+        if (selection) beginEdit(selection.row, selection.col, cellText(selection.row, selection.col));
+      },
+      "inspect-cell": () => {
+        if (selection) void inspectCell(selection.row, selection.col);
+      },
+      copy: () => void copySelection(),
+      filter: () => setFilterDialog(columns[0] ?? ""),
+      sort: () => setSortOpen(true),
+      group: () => setPivotOpen(true),
+      density: () => toggleDensity(),
+      prewarm: () => void prewarmCache(),
+      "validate-form": () => setValidateOpen(true),
+      gate: () => setGateOpen(true),
+      report: () => setReportOpen(true),
+      "insert-formula": () => setFormulaOpen(true),
+      "export-preview": () => void showExportPreview(),
+      search: () => void runSearch(),
+    };
+    return () => {
+      commands.current = null;
+    };
+    // Handlers close over the latest state through the component render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [commands, busy, selection, columns.length, visible.length, query.where, query.order]);
 
   const renderedRows = range.to - range.from;
   const cacheSize = cacheRef.current.size;

@@ -1636,7 +1636,9 @@
   ValidateFormDialog（列/规则/值 + limit）与 GateDialog（minRows/maxEmpty/唯一列多选）；菜单数据→校验/门禁。
   验收：npm test validateform 3 条；smoke `validate and gate`；5M 行 validate(limit=200) 25ms、gate 4.0s（待优化）；
   build gzip 67.22；smoke 40/40。
-- [ ] 后端：已排序深偏移暖缓存 ~1.0s 未达性能预算（/rows order 深偏移）
+- [x] 后端：已排序深偏移暖缓存（验收）：视图→预热列式缓存（POST /parquet + GET /job 轮询）；
+  big.csv 5M 行实测：冷 0.88s → 暖 **17–28ms**（cost tier=warm, indexed=true）。
+  验收：npm test jobs 3 条 + smoke `warming the columnar cache is a pollable job`；build gzip 69.91；smoke 43/43。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [ ] M-UX3 侧栏抽屉内的 sheet 缩略预览（/book + /xlsx 只读）
 - [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
@@ -2487,6 +2489,10 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1167（性能：列式缓存一键预热，feat, accepted）：
+  新增 jobs.ts + tests；api startParquet/job；DataTable prewarm 命令与视图菜单项；
+  同时修复上一轮遗漏的 command bus 注册（菜单 edit/undo/filter 等恢复可用）。
 
 Round 1166（UX2.6 插入函数向导，feat, accepted）：
   新增 formulawizard.ts + tests + FormulaColumnDialog；api addFormulaColumn；菜单插入函数列…。

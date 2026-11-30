@@ -31,6 +31,18 @@ async function call(endpoint, params = {}, init = {}) {
 
 const post = { method: "POST" };
 
+async function postJson(endpoint, params = {}) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    query.set(key, String(value));
+  }
+  const response = await fetch(`${base}${endpoint}?${query}`, { method: "POST" });
+  const text = await response.text();
+  assert.equal(response.ok, true, `${endpoint} -> ${response.status}: ${text.slice(0, 120)}`);
+  return text ? JSON.parse(text) : null;
+}
+
 async function postRaw(endpoint, params = {}) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -553,6 +565,20 @@ test("cell detail answers one cell with its key and total", async () => {
   const past = await callRaw("/cell", { path: rel, row: one.total + 1, col: "city" });
   assert.equal(past.status, 404, "a row past the end is a 404");
   assert.match(past.body.error, /past the end/);
+});
+
+test("warming the columnar cache is a pollable job", async () => {
+  const started = await postJson("/parquet", { path: rel });
+  assert.match(started.job, /^job/);
+  let status = await call("/job", { id: started.job });
+  for (let attempt = 0; attempt < 40 && status.state !== "done" && status.state !== "failed"; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    status = await call("/job", { id: started.job });
+  }
+  assert.equal(status.state, "done", JSON.stringify(status));
+  assert.equal(status.kind, "parquet");
+  const sheet = await call("/sheet", { path: rel });
+  assert.ok(sheet.indexed, "the sparse index exists for deep offsets");
 });
 
 test("a wizard-built formula column is computed by the backend", async () => {

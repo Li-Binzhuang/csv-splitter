@@ -27,6 +27,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.1 | 筛选改为列头漏斗 + 条件构建器对话框（列/条件/值下拉，前端拼 where） | 已验收 | `FilterDialog`（kind 驱动运算符、实时预览 "amount ≥ 1000"）；`filters.ts` 原语法复用；`visual.ts` 3 条测试；列头 ▼ 打开 |
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
+| UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
 | UX2.6 | 插入函数向导：12 种公式形态 + 列/数值槽，生成公式列由后端逐行求值 | 已验收 | `FormulaColumnDialog`：列名、函数下拉、槽位控件、公式预览；`formulawizard` 4 条测试（列名括号/槽位/未填/列名规则）；smoke `a wizard-built formula column`；5M 行实测加列 25ms、读回 total=1897.09、undo 200 |
 | UX2.9 | 报表改为勾选式构建器（title/format + 8 个 section 与参数控件），结果 iframe 展示 | 已验收 | `ReportBuilderDialog`：summary/columns/quality/rows/groups/datecounts/chart/compare 均勾选 + 参数；`reportspec` 3 条测试；smoke `a visually built report spec`；5M 行实测 md 981 B / 3.8s、html 1932 B / 3.9s |
 | UX2.8 | 校验与门禁改为表单：列+规则下拉构建 checks、minRows/maxEmpty/唯一列表单 | 已验收 | `ValidateFormDialog`（规则 10 项、chips 去重、limit 可选）；`GateDialog`（唯一列多选、brief 预览）；`validateform` 3 条测试；smoke `validate and gate`；5M 行实测 validate(limit=200) 25ms、gate 4.0s（全表扫描，记待优化） |
