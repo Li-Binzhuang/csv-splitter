@@ -1757,6 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M94 列头菜单「复制本列数据类型」（新能力）：复制 kind 徽标文本；验收：纯函数。
 - [ ] M92 列头菜单「只看本列前 100 行」采样预览（新能力）；验收：smoke。
 - [x] M90 列概览复制 top 值（新能力）：`src/lib/statscopy.ts`（TSV/空值跳过/上限 8/文案）；
   StatsPanel 行内按钮。
@@ -1847,7 +1848,10 @@
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
 - [ ] M93 列头菜单「复制本列全部取值」（新能力）：采样 distinct 值复制；验收：纯函数。
-- [ ] M91 列头菜单「本列条件格式开关」（新能力）：直接给该列加数据条/色阶；验收：纯函数。
+- [x] M91 本列数据条开关（新能力）：`src/lib/barbatch.ts`（按 sheet 隐藏集合/切换/文案）；
+  ColumnQuickMenu 按钮；DataTable 过滤 barScales 并持久化 csvx.barshidden.v1。
+  验收：npm test barbatch 2 条；big.csv 实测 id 0..199/amount 2.83..998.72/qty 2..497，隐藏 amount 后仅剩 id/qty；build gzip 90.82；smoke 59/59。
+
 - [x] M89 清空本列筛选（新能力）：`columncopy` 增 withoutColumn/clausesWithoutColumn；
   列菜单按钮禁用态 + applyClauses 保留其余条件。
   验收：npm test columncopy 4 条（含只删本列）；build gzip 90.39；smoke 59/59。
@@ -2737,6 +2741,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1225（M91 本列数据条开关，feat, accepted）：
+  barbatch.ts + tests；菜单按钮与 barScales 过滤。
 
 Round 1224（M90 复制 top 值，feat, accepted）：
   statscopy.ts + tests；StatsPanel 按钮。

@@ -68,6 +68,7 @@ import {
   setStoredHeight,
 } from "../lib/rowheight";
 import { barPercent, scalesFrom } from "../lib/databar";
+import { isColumnBarHidden, loadBarHidden, saveBarHidden, toggleColumnBar } from "../lib/barbatch";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
@@ -253,6 +254,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [numberRules, setNumberRules] = useState<NumberRule[]>([]);
   const [locked, setLocked] = useState(false);
   const [barsOn, setBarsOn] = useState(false);
+  const [barHidden, setBarHidden] = useState(() => loadBarHidden());
   const [convertOpen, setConvertOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -556,8 +558,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const barScales = useMemo(() => {
     if (!barsOn) return [];
     const sample = cacheRef.current.get(0) ?? [];
-    return scalesFrom(columns, sample);
-  }, [barsOn, columns, version]);
+    const hidden = new Set(barHidden[path] ?? []);
+    return scalesFrom(columns, sample).filter((scale) => !hidden.has(scale.column));
+  }, [barsOn, columns, version, path, barHidden]);
 
   const baseWidths = useMemo(() => {
     const sample = cacheRef.current.get(0) ?? [];
@@ -2369,6 +2372,18 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onFocus={() => focusOnColumn(colMenu.column ?? "")}
           onAlias={() => setAliasTarget(colMenu.column ?? "")}
           filterText={columnFilterText(query.where, colMenu.column ?? "")}
+          barsHidden={isColumnBarHidden(barHidden, path, colMenu.column ?? "")}
+          onToggleBars={() => {
+            const column = colMenu.column ?? "";
+            const next = toggleColumnBar(barHidden, path, column);
+            setBarHidden(next);
+            saveBarHidden(next);
+            setNotice(
+              isColumnBarHidden(next, path, column)
+                ? `${column}: bars hidden`
+                : `${column}: bars shown`,
+            );
+          }}
           onClearFilter={() => {
             const column = colMenu.column ?? "";
             const next = clausesWithoutColumn(clauses, column);

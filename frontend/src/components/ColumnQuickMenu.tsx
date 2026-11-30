@@ -26,6 +26,8 @@ interface Props {
   filterText?: string;
   onSort?: (direction: "asc" | "desc") => void;
   onClearFilter?: () => void;
+  barsHidden?: boolean;
+  onToggleBars?: () => void;
   onWidthLock?: () => void;
   onWidthReset?: () => void;
   sample: SampledColumn | null;
@@ -37,7 +39,7 @@ interface Props {
 // The header shortcut menu: filter empty, keep only non-empty, or pick one of the
 // sampled values. Every item produces the same clause the filter dialog would,
 // so nothing here is a second grammar.
-export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, filterText, onSort, onClearFilter, widthLocked, onWidthLock, onWidthReset, sample, onFocus, onAlias, onClose }: Props) {
+export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, filterText, onSort, onClearFilter, barsHidden, onToggleBars, widthLocked, onWidthLock, onWidthReset, sample, onFocus, onAlias, onClose }: Props) {
   const [values, setValues] = useState<QuickValue[]>([]);
   const [error, setError] = useState("");
 
@@ -219,6 +221,19 @@ export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onSt
           </button>
         ))}
       </li>
+      {onToggleBars ? (
+        <li className="style-row">
+          <button
+            className="style-choice"
+            onClick={() => {
+              onToggleBars();
+              onClose();
+            }}
+          >
+            {barsHidden ? "显示本列数据条" : "隐藏本列数据条"}
+          </button>
+        </li>
+      ) : null}
       {onWidthLock || onWidthReset ? (
         <li className="style-row">
           {onWidthLock ? (
