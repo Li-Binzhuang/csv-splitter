@@ -12662,7 +12662,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                                 }
                                 columns.push(']');
                                 println!(
-                                    "{{\"name\":{},\"range\":{},\"sheet\":{},\"style\":{},\"row_stripes\":{},\"col_stripes\":{},\"column_count\":{},\"columns\":{}}}",
+                                    "{{\"name\":{},\"range\":{},\"sheet\":{},\"style\":{},\"row_stripes\":{},\"col_stripes\":{},\"column_count\":{},\"columns\":{},\"auto_filter\":{}}}",
                                     json_string(&table.name),
                                     json_string(&table.range),
                                     json_string(&table.sheet),
@@ -12670,7 +12670,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                                     table.row_stripes,
                                     table.col_stripes,
                                     table.columns.len(),
-                                    columns
+                                    columns,
+                                    json_optional(&table.auto_filter)
                                 );
                             }
                         }

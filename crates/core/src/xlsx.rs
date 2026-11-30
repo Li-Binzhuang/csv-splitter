@@ -24648,6 +24648,8 @@ pub struct TableInfo {
     pub row_stripes: bool,
     /// Whether the style shows column stripes (`showColStripes="1"`).
     pub col_stripes: bool,
+    /// `autoFilter/@ref` when the table carries a filter.
+    pub auto_filter: Option<String>,
 }
 
 /// Enable or disable row/column striping for one table style.
@@ -25015,6 +25017,7 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
         .unwrap_or_default();
     let mut tables = Vec::new();
     let style_re = Regex::new(r#"<tableStyleInfo[^>]*name="([^"]*)""#).unwrap();
+    let auto_filter_re = Regex::new(r#"<autoFilter\b[^>]*ref="([^"]+)"/?>"#).unwrap();
     let style_info_re = Regex::new(r#"<tableStyleInfo\b([^>/]*)/?>"#).unwrap();
     for table_target in relationships_of_type(&sheet_rels, "/table") {
         let table_path = resolve_part(&directory, &table_target);
@@ -25061,6 +25064,11 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
         };
         let row_stripes = flag_on(&["showRowStripes"]);
         let col_stripes = flag_on(&["showColumnStripes", "showColStripes"]);
+        // Table-level `<autoFilter ref="..."/>` is a child of the table part.
+        let auto_filter = auto_filter_re
+            .captures(&xml)
+            .and_then(|hit| hit.get(1))
+            .map(|value| value.as_str().to_string());
         tables.push(TableInfo {
             sheet: selected.name.clone(),
             name,
@@ -25069,6 +25077,7 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
             style,
             row_stripes,
             col_stripes,
+            auto_filter,
         });
     }
     Ok(tables)

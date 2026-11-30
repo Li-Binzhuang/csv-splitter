@@ -1480,8 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1249 表格筛选边界（并入 1247 母项，不占名额）。
+- [ ] 项1250 xlsx 表格 totalsRow 读取（新能力）：`--list-tables-json` 输出 totalsRowShown/汇总行数；
 - [x] 项1246 表格 JSON 边界（并入 1245 母项，不占名额）。
-- [ ] 项1247 xlsx 表格筛选读取（新能力）：`--list-tables-json` 输出 autoFilter ref；
+- [x] 项1247 表格筛选读取（新能力）：`TableInfo.auto_filter` 解析 `<autoFilter ref>`，JSON 输出；
+  测试 `convert_reports_table_auto_filter`（A1:B3）。
 - [ ] 项1248 xlsx 页面设置 JSON 扩展（新能力）：`--page-setup --json` 增加 paper size 名称；
 - [x] 项1244 图片锚点模式边界（并入 1241 母项，不占名额）。
 - [x] 项1245 表格列清单（新能力）：`--list-tables-json` 增加 `column_count` 与 `columns` 数组；
@@ -2276,6 +2279,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1112（item 1247 table auto filter, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1111（item 1242 audit closed + tables columns json, feat, accepted）；全量测试 + clippy + gate/package ok。
 

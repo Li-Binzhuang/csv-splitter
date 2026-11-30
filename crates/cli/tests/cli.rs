@@ -11548,6 +11548,37 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_reports_table_auto_filter() {
+    let dir = TempDir::new("tablefilter");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--table",
+            "tbl",
+            "--table-range",
+            "A1:B3",
+            "--list-tables-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let json_line = stdout
+        .lines()
+        .find(|line| line.trim_start().starts_with('{'))
+        .unwrap_or("");
+    assert!(json_line.contains("\"auto_filter\":\"A1:B3\""), "{stdout}");
+}
+
+#[test]
 fn convert_lists_tables_with_columns() {
     let dir = TempDir::new("listtablesjson");
     let csv = dir.join("data.csv");
