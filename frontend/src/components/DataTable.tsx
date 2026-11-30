@@ -51,6 +51,7 @@ import { ContextMenu } from "./ContextMenu";
 import { ValidateFormDialog } from "./ValidateFormDialog";
 import { GateDialog } from "./GateDialog";
 import { ReportBuilderDialog } from "./ReportBuilderDialog";
+import { FormulaColumnDialog } from "./FormulaColumnDialog";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
 import { loadDensity, rowHeightFor, saveDensity, type Density } from "../lib/density";
@@ -125,6 +126,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [validateOpen, setValidateOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  const [formulaOpen, setFormulaOpen] = useState(false);
   const [files, setFiles] = useState<string[]>([]);
 
   useEffect(() => {
@@ -1425,6 +1427,19 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {formulaOpen ? (
+        <FormulaColumnDialog
+          path={path}
+          columns={columns}
+          onClose={() => setFormulaOpen(false)}
+          onApplied={(message) => {
+            setNotice(`added formula column: ${message}`);
+            cacheRef.current.clear();
+            pendingRef.current.clear();
+            setVersion((value) => value + 1);
+          }}
         />
       ) : null}
       {reportOpen ? (

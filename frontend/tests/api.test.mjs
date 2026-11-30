@@ -31,6 +31,16 @@ async function call(endpoint, params = {}, init = {}) {
 
 const post = { method: "POST" };
 
+async function postRaw(endpoint, params = {}) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    query.set(key, String(value));
+  }
+  const response = await fetch(`${base}${endpoint}?${query}`, { method: "POST" });
+  return { status: response.status, body: await response.text() };
+}
+
 async function rawGet(endpoint, params = {}) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -543,6 +553,25 @@ test("cell detail answers one cell with its key and total", async () => {
   const past = await callRaw("/cell", { path: rel, row: one.total + 1, col: "city" });
   assert.equal(past.status, 404, "a row past the end is a 404");
   assert.match(past.body.error, /past the end/);
+});
+
+test("a wizard-built formula column is computed by the backend", async () => {
+  const before = await call("/sheet", { path: rel });
+  const name = "total_check";
+  const response = await postRaw("/edit", {
+    path: rel,
+    action: "formula",
+    name,
+    value: "amount * amount",
+  });
+  assert.equal(response.status, 200, response.body);
+  const after = await call("/sheet", { path: rel });
+  assert.equal(after.columns.length, before.columns.length + 1);
+  const rows = await call("/rows", { path: rel, count: 2 });
+  assert.ok(rows.columns.includes(name));
+  const index = rows.columns.indexOf(name);
+  assert.match(rows.rows[0][index], /^-?\d+(\.[0-9]+)?$/, "the formula evaluates to a number");
+  await postRaw("/edit", { path: rel, action: "undo" });
 });
 
 test("a visually built report spec renders from the backend", async () => {

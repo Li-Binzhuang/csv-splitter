@@ -545,6 +545,14 @@ export function applyEdit(path: string, ops: string): Promise<EditResult> {
   return request("/edit", { path, action: "transaction", ops }, post);
 }
 
+export function addFormulaColumn(
+  path: string,
+  name: string,
+  expression: string,
+): Promise<EditResult> {
+  return request("/edit", { path, action: "formula", name, value: expression }, post);
+}
+
 export function undo(path: string): Promise<EditResult> {
   return request("/edit", { path, action: "undo" }, post);
 }

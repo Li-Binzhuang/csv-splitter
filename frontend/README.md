@@ -123,6 +123,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
   so when the key is gone from the sheet (`src/lib/keyloc.ts`).
 - `preview export` fetches `/export?format=json&limit=100` first and shows the header
   plus the first rows before any download (`src/lib/exportview.ts`).
+- 数据 → 插入函数列 opens a wizard (12 formula shapes, column/number slots, live preview); the backend evaluates the new column per row and one undo removes it (`src/lib/formulawizard.ts`).
 - 数据 → 生成报表 opens a checkbox builder (8 sections, title, md/html) and renders the backend's report in an iframe; the `specText` it sends is never typed by hand (`src/lib/reportspec.ts`).
 - 数据 → 数据校验… opens a rule form (column + rule dropdown + optional value); 发布门禁… opens minRows / maxEmpty / unique-columns and shows pass/fail (`src/lib/validateform.ts`).
 - the top bar is 文件/编辑/视图/数据/格式 (`src/lib/menus.ts`): every entry runs an

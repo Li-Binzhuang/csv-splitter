@@ -1625,7 +1625,10 @@
   ReportBuilderDialog 复选框/列多选/文件下拉，md 或 html 结果 iframe 展示。
   验收：npm test reportspec 3 条；smoke `a visually built report spec`（md 有表格、html doctype）；
   5M 行实测 md 981 B / 3.8s、html 1932 B / 3.9s；build gzip 68.20；smoke 41/41。
-- [ ] UX2.6 插入函数向导 + 公式栏补全（公式仍由后端计算）
+- [x] UX2.6 插入函数向导（新能力）：`src/lib/formulawizard.ts` 12 种形态 + 列名括号规则；
+  FormulaColumnDialog 列名/函数下拉/槽位控件/公式预览，经 POST /edit action=formula 生成公式列。
+  验收：npm test formulawizard 4 条；smoke `a wizard-built formula column`（加列→读回数字→undo）；
+  5M 行实测加列 25ms、total=1897.09；build gzip 69.46；smoke 42/42。
 - [x] UX2.7 顶部工具栏 + 单元标右键菜单（新能力）：`src/lib/menus.ts` 五组菜单与 CELL_MENU；
   `MenuBar` 下拉（Esc/外点关闭），`ContextMenu` 六项；菜单命令经 command bus 驱动 DataTable。
   验收：npm test menus 3 条；smoke 39/39；build gzip 66.15；release smoke 210365 bytes。
@@ -2484,6 +2487,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1166（UX2.6 插入函数向导，feat, accepted）：
+  新增 formulawizard.ts + tests + FormulaColumnDialog；api addFormulaColumn；菜单插入函数列…。
 
 Round 1165（UX2.9 报表构建器，feat, accepted）：
   新增 reportspec.ts + tests + ReportBuilderDialog；DataTable report 命令与文件列表。
