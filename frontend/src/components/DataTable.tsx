@@ -90,6 +90,7 @@ import {
 } from "../lib/typecoverride";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
+import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
   frequencyCopyText,
@@ -2420,6 +2421,26 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             );
             void navigator.clipboard?.writeText(typeCopyText(column, kind));
             setNotice(`${column}: data type copied`);
+          }}
+          onDuplicates={() => {
+            const column = colMenu.column ?? "";
+            groupBy({ path, by: column, agg: `${column}:count`, maxGroups: 100 })
+              .then((result) => {
+                const dupes = duplicateValues(result.rows);
+                if (dupes.length === 0) {
+                  setNotice(`${column}: 本列没有重复值`);
+                  return;
+                }
+                const next = duplicateClauses(
+                  column,
+                  dupes.map((entry) => entry.value),
+                );
+                setFilterMode("any");
+                saveFilterMode(path, "any");
+                applyClauses(next);
+                setNotice(`${column}: ${duplicateHint(dupes.length)}`);
+              })
+              .catch((problem: unknown) => setNotice(formatError(problem)));
           }}
           onCopyTop={() => {
             const column = colMenu.column ?? "";

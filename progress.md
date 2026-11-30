@@ -1757,6 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M102 列概览「复制列类型分布」（新能力）：数/文/日/是 计数；验收：纯函数。
 - [ ] M100 列头菜单「恢复推断类型」单键（新能力）：一键清本列覆盖；验收：纯函数。
 - [x] M98 概览复制采样规模（新能力）：`src/lib/samplesize.ts`（读数/机器文本/标签）；
   StatsPanel 读 /sheet 总行数并在状态行显示、按钮复制。
@@ -1863,7 +1864,10 @@
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
 - [ ] M101 列概览「只看低唯一列」筛选（新能力）：distinct/sampled 低于阈值；验收：纯函数。
-- [ ] M99 列头菜单「只看重复值行」（新能力）：连续重复高亮/筛选；验收：纯函数。
+- [x] M99 只看本列重复值（新能力）：`src/lib/duplicates.ts`（count>1 取前 8/子句/文案）；
+  列菜单 groupBy(count)→whereAny，过滤模式自动切换并持久化。
+  验收：npm test duplicates 2 条；orders.csv city 实测 5 个重复值、筛后行均为重复城市；build gzip 92.87；smoke 60/60。
+
 - [x] M97 标记为文本/数字（新能力）：`src/lib/typecoverride.ts`（effectiveKind/设置/清除/标签/storage）；
   菜单三按钮，表头徽标与类型复制改用覆盖类型。
   验收：npm test typecoverride 2 条；build gzip 92.45；smoke 60/60。
@@ -2769,6 +2773,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1233（M99 重复值筛选，feat, accepted）：
+  duplicates.ts + tests；菜单 groupBy/whereAny。
 
 Round 1232（M98 采样规模，feat, accepted）：
   samplesize.ts + tests；StatsPanel /sheet 行数与显示/复制。
