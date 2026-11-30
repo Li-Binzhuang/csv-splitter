@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7a58da360df10cbc622b00c2616df1727d5b77913d3700aaa43261d990bf7039",
+  "batch_id": "880ea4950df64625b7eacc8fcf87b4cbbe8a28f7f1c4a1d603bcf69ff347b904",
+  "composite_identity": "ce8861d3bbb4aa017731f24ff3fbdd7dffb928cc0e65824dd93b1c7011d42417",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "022995dcde6f767b0310fb43dd54145539596ef9a0d66c75d0da508d36b1cee8",
+  "targets": [
+    {
+      "candidate_id": "220cbc7f419e54591fae77b385cc1923f9046046d8a0a947a7b9bd21dd720062",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "f8b51fc531fe5a18fb0796bf36d78de60edde51ebe119f2178d790b4e80c7559",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M90/M91/M92） | R:code:frontend/src/lib/columnpeek.ts,code:frontend/src/lib/barbatch.ts,code:frontend/src/lib/statscopy.ts,code:progress.md | A:M92 已验收：单列前 100 行预览 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "f0a05f7cf41523ff7f0fce876f5c54d15b1277eea2b72dc4d3d574671098e8f6",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "0f94a2bc3a59cc6050f5177706d09b3843cbe4c63e80a2d824c5b548cf598ac5",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/数据条与单列预览 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/columnpeek.ts | A:菜单打开只读前 100 行；可复制两列 | S:前端只渲染后端行；不重算"
+    },
+    {
+      "candidate_id": "d9bbbac891a690dae39f698b498aa36ea83bdea0a1f0d0922244bd83ad47ea34",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "8397abbe019b4c81c93ac99463104cc0d23b566be638bedfa739537474c9274d",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 89 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 columnpeek/barbatch 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "00f37ec7b5e7408be5e3c6691f0d3262855363ceea14607a20fc27cbc5593840",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "update",
+      "source_sha256": "ae5a58ca347e9e6844ba13da9f046b3048b9417f4b42cc75039394353994bb42",
+      "existing_entry": "ColumnQuickMenu.tsx[AU7S]: F:列头菜单：排序/筛选/复制/预览/样式/列宽/数据条 | R:code:frontend/src/lib/columnpeek.ts,code:frontend/src/lib/columncopy.ts,code:frontend/src/lib/stylebatch.ts,code:frontend/src/lib/resize.ts | A:onPeek 只传列名；关菜单 | S:不拉数据；预览走对话框"
+    },
+    {
+      "candidate_id": "7b653737361133eb25293ebff21dbc622870fb8148f67d4e73686729580ff478",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "8ff092bc48ed4b5e83020e405922e291678bca56650cbb6342ff5ce89dce63fb",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/数据条/列宽/单列预览/公式/导出 | R:code:frontend/src/components/ColumnPeekDialog.tsx,code:frontend/src/lib/barbatch.ts,code:frontend/src/lib/columncopy.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:peekColumn 状态；关闭清空 | S:预览仅后端读；不写 journal"
+    },
+    {
+      "candidate_id": "6f377a2cf8f8d5a16515187b08d1eff05337641d6ea0554328c9811a6f726422",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "dd1c9fd1a93082c39c331908e1c3df2ca5bbc09ac3edddacb9c8f14e502a12c9",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的 HTTP 客户端：行（含单列）、导出、公式与统计 | R:- | A:rows 接 columns；evaluateFormula；exportUrl 接 order/columns | S:不内嵌引擎；前端不算公式"
+    },
+    {
+      "candidate_id": "8923dc77f346700ec41e5ba5bbe1f5482e81a13bb9e3b5c5770f57275eec80f5",
+      "object_ref": "code:frontend/src/lib/columnvalues.ts",
+      "path": "frontend/src/lib/columnvalues.ts",
+      "change": "create",
+      "source_sha256": "cf645ae7c0c5688c7d8bddae393a3c8682cb79b2c8509237416d874368996fb1"
+    },
+    {
+      "candidate_id": "dcb0cf71d59f88fb5ca69c635ecbe270d562b70f0742e26c9ca4e207c3de8a23",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "152f2963f190401c030ad1c65a6f922c49f64c74ba9e9558e21d9aaab627efe1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M92 已验收；待做 M93/M94/M95；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
