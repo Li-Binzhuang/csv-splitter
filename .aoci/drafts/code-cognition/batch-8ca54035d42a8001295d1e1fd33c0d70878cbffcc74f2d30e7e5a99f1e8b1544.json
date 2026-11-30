@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "bef0f0e526dd1984423793483d7231551404d5e6d94b5af12dd1adf6e5f6d39d",
+  "batch_id": "8ca54035d42a8001295d1e1fd33c0d70878cbffcc74f2d30e7e5a99f1e8b1544",
+  "composite_identity": "e93e6df80b7100efb20022a6a54a5d2cdd5e17b6e0c445fa6f4d8c2a0ac99d04",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "26c6a15502b3b9db0e0976cb28562a1d160225c224c3b40cccc994ec1a6f8612",
+  "targets": [
+    {
+      "candidate_id": "1d6dd8c75add2d5a5a1ebdac4c4ecb51ac3d63b7ac8f3240f83b51e957a877f1",
+      "object_ref": "code:crates/core/src/xlsx.rs",
+      "path": "crates/core/src/xlsx.rs",
+      "change": "update",
+      "source_sha256": "670b7ddc9365722a7cb2487cc16bbe70b841cb711a9810413e2dbb0503a2205f",
+      "existing_entry": "xlsx.rs[KG7L]: F:最小 OOXML xlsx 导出与只读导入 | R:code:crates/core/src/encoding.rs,code:crates/core/src/csv_reader.rs | A:ZIP 写 workbook/styles/docProps；dataValidations；mergeCells；后处理 set_table_stripes/set_table_style/retarget_hyperlink/set_comment_text/remove_sheet_tab_color/remove_conditional_rule；回读 TableInfo 含条纹 | S:不写图表；列表≤255；四选一验证源；后处理需 sheet1/workbook"
+    },
+    {
+      "candidate_id": "fc2b89df76ce3a30f54f92ecb498875826a80399568acf9b6c677fff2d25cebe",
+      "object_ref": "code:docs/XLSX.md",
+      "path": "docs/XLSX.md",
+      "change": "update",
+      "source_sha256": "87a576315271970f5a7ecfe27a3167faea8fb61a34c0accdd0afe723d2e95616",
+      "existing_entry": "XLSX.md[SD7L]: F:xlsx 互操作现状与边界：导出、多 sheet、导入、report xlsx、日期/条件格式 | R:code:crates/core/src/xlsx.rs,code:crates/cli/src/main.rs,code:docs/CAPABILITIES.md | A:convert 流式导出；目录多 sheet；导入；ISO 日期；检测 flags（含 cell-values/表格/分页/CF/DV/超链接 JSON）；写 flags（title/merge/print/outline/comment/link/retarget-link/tab-color/table-stripes/pivot/cell-format 区间/CF 规则删除/defined-name） | S:只写值不写公式；验证非 xlsx 退 2；密码 1–15 ASCII"
+    },
+    {
+      "candidate_id": "1c19a0055507c529ff1394bbcac43b61a9944c10d123cf8c58698f24df77f89f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "1a0d66e503cc880fb1c2d8f348e008571ccc3c050588109973bf0a77cb7cc18c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；goal rev23 maxRounds8192；1097/1100 验收；1058/1067/1102 待做；Round1052 push ok | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
