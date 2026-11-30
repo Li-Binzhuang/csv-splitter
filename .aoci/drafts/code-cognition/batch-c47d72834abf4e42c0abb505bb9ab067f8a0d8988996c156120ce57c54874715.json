@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a0ef16e601f4393dd9a965b9ae488a46e9df01ce03f2c0323b37f75f53f9f34d",
+  "batch_id": "c47d72834abf4e42c0abb505bb9ab067f8a0d8988996c156120ce57c54874715",
+  "composite_identity": "377b55989e2e86bfc0310a0492be4c8a2941866772ace2e1de6dd61f516a847c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "be17a6cb730c7686d62b72fd81fdadc1269b51c34df8f05923326586ac13ef81",
+  "targets": [
+    {
+      "candidate_id": "707f4871cbb057914f8e0f126b1001fcb73c2ab61bf9983bf44c711aff6d6529",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "a937699a1403ca69a10840167272d376bd323f40d6a39c4d8dd6a61fded6b272",
+      "existing_entry": "README.md[SG7T]: F:独立前端如何连接、已接端点、虚拟滚动、列筛选、区域写入、键盘与最近文件 | R:code:docs/FRONTEND_MILESTONES.md | A:npm install/dev；VITE_CSVX_API；xlsx 走 /xlsx+download；筛选链 /export；最近 5 个文件存 localStorage | S:前端只渲染后端答案；不内嵌引擎"
+    },
+    {
+      "candidate_id": "3788927b9695b469eaba730e920af95d1c7bfa7943fe57290ac1786cb1321c4e",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "7fdf1603c0a12b7bf9b690fa3baa8ae8d983973850ec5e7571154b90ddd4e9ca",
+      "existing_entry": "package.json[AG7T]: F:前端独立 npm 工程，含 virtual/filters/ranges/keys/recent 纯测试入口 | R:- | A:test 跑 5 个 .ts 测试文件（Node 直读 TS）；dev/build/preview | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "f20b25f112c4a1a439f2375a7519d4d327fa2103cc84c2bf6e7f71625c2c3fdf",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "854601d779a6bae9577b96a3209bfd4a6323439cfb26aaffccdd4737dc9e5a0d",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格：编辑/筛选/区域事务/键盘导航/空态与重试 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/virtual.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/ranges.ts,code:frontend/src/lib/keys.ts | A:键盘移动时自动滚动到目标行；空表/无结果/loading/retry 分支；apply 单格 expect、多格 transaction | S:preview 不写；行号 1-based、列用列名；导出/事务均由后端执行"
+    },
+    {
+      "candidate_id": "2869d8ccaca538f1932d54584b3b41a6251c5bc073e91693b6ac8bcca98cb157",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "a5d0d093718b867972e0bc62d7a04b1a94c9b84709e884567047230be03172b5",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:新增 applyTransaction(ops)；已有 schema/rows/rowsByKeys/listFiles/filter/search/gate/reportUrl/capabilities/pivot/chartData/xlsxPreview/fileUrl/exportUrl/setCellWithExpect | S:preview 与 apply 共用 ops；ApiError 带 status；不内嵌引擎"
+    },
+    {
+      "candidate_id": "f21712ac52e072702a096d86be48ed3a41470352222992a7a8472048659c1e04",
+      "object_ref": "code:frontend/src/lib/frozen.ts",
+      "path": "frontend/src/lib/frozen.ts",
+      "change": "create",
+      "source_sha256": "6926db60774c8ae27fdc1f8d3b5efc1c8fd3bdc4be66b1286bf16f963af10228"
+    },
+    {
+      "candidate_id": "c0c2860447bb1012f904041b3b5dfa3b000be3cba783d14c03697b71ece95a7f",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "5bfff3bee110d3b3bf687de3bd42acaf4c8ecfa931f3a39ac1517fb473a6b66e",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：主题、chip/最近文件、选区高亮、空态、报表与 insights、xlsx 面板 | R:- | A:.recent/.chip；.empty 虚线框；.range-bar；.grid td.selected；.grid-wrap.virtual 62vh | S:样式不得改变后端语义"
+    },
+    {
+      "candidate_id": "bf74735caa8d5d42c487639890ab6c25d214054cb0b2d4f98bbe2045e89f3342",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2be402f5650c446bb322d32910f05ebd9e50b51790c4e4f79529a8fdb76602b2",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M11 为权威；goal rev24 maxRounds8192；Round1126 M10 验收；M11 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
