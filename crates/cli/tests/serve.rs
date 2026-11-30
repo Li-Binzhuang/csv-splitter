@@ -1254,6 +1254,28 @@ fn the_api_can_redo_what_it_undid() {
 }
 
 #[test]
+fn rows_honours_where_any_as_or() {
+    let dir = TempDir::new("rowor");
+    std::fs::write(
+        dir.join("data.csv"),
+        "city,amount\nCDMX,10\nPuebla,500\nTijuana,20\n",
+    )
+    .unwrap();
+    let server = start(&dir.0.clone());
+    let (status, body) = get_raw(
+        &server.addr,
+        "/rows?path=data.csv&start=0&count=5&whereAny=city%3DTijuana%7Camount%3E400",
+    );
+    assert_eq!(status, 200, "{}", String::from_utf8_lossy(&body));
+    let text = String::from_utf8_lossy(&body);
+    assert!(
+        text.contains("\"total\":2"),
+        "two rows match either: {text}"
+    );
+    assert!(text.contains("Puebla") && text.contains("Tijuana"));
+}
+
+#[test]
 fn formula_endpoint_evaluates_excel_ranges_and_expressions() {
     let dir = TempDir::new("formula");
     std::fs::write(

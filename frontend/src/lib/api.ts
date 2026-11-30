@@ -389,6 +389,7 @@ export function rows(options: {
   start: number;
   count: number;
   where?: string;
+  whereAny?: string;
   order?: string;
 }): Promise<RowsResponse> {
   return request("/rows", {
@@ -396,6 +397,7 @@ export function rows(options: {
     start: options.start,
     count: options.count,
     where: options.where,
+    whereAny: options.whereAny,
     order: options.order,
   });
 }
@@ -450,6 +452,7 @@ export function exportUrl(
   path: string,
   options: {
     where?: string;
+    whereAny?: string;
     order?: string;
     columns?: string;
     limit?: number;
@@ -458,6 +461,7 @@ export function exportUrl(
 ): string {
   const query = new URLSearchParams({ path });
   if (options.where) query.set("where", options.where);
+  if (options.whereAny) query.set("whereAny", options.whereAny);
   if (options.order) query.set("order", options.order);
   if (options.columns) query.set("columns", options.columns);
   if (options.limit) query.set("limit", String(options.limit));

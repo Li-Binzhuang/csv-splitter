@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M79 | 筛选 OR 模式（全部满足 / 任一满足下拉，where 与 whereAny 同权） | 已验收 | `filterlogic` 3 条测试（参数选择/标签/单条件提示）；DataTable 模式下拉 + filteredExportUrl 跟随 mode；后端修复 /rows 快路径忽略 whereAny（serve 测试 rows_honours_where_any_as_or；big.csv city=Puebla\|amount>=900 → total 200,000、176ms）；js gzip 88.39 |
 | M66 | 分组/透视结果导出（对话框内下载汇总 CSV / 复制汇总） | 已验收 | `pivotcsv` 3 条测试（转义/表头/文件名）；PivotDialog「下载汇总 CSV/复制汇总」；big.csv 按 city 分组 8 行 2 列，/groupby 78ms，CSV 202 字节（city,sum_amount，CDMX 312,476,724.9）；js gzip 88.13 |
 | UX2.11 | 公式栏求值：`=` 开头走后端 `/formula`，结果预览后应用，错误可读且不入库 | 已验收（2026-12-01 收口） | `formula` 新增 core+serve 端点（A1 范围/整列聚合/列名表达式）；serve 测试 `formula_endpoint_evaluates_excel_ranges_and_expressions`；frontend `evaluateFormula` + 公式栏「计算并预览」；big.csv 实测 `=SUM(amount)` 47ms → 2,499,201,459.09、`=SUM(E2:E1001)` 8ms → 245,060、坏公式 400 `missing ')' after function arguments` |
 | M78 | 列概况筛选（有空值 / 数值列 chip，与名字搜索叠加） | 已验收 | `overviewfilter` 3 条测试（有空值/数值族/叠加文案）；StatsPanel 两枚 chip + 状态行显示当前筛选；big.csv 实测 数值列=id,amount,qty、有空值=空（全列无空）；js gzip 87.30 |

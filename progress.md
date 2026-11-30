@@ -1823,7 +1823,11 @@
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
 - [ ] M81 列样式批量套用（新能力）：把当前列样式一键套到所有数值列/文本列；验收：纯函数 + 实测。
-- [ ] M79 筛选 OR 模式（新能力）：工具栏筛选区提供「全部满足/任一满足」二选一，后端已支持 whereAny，UI 只切换参数。
+- [x] M79 筛选 OR 模式（新能力）：`src/lib/filterlogic.ts`（modeParam/标签/单条件提示）；
+  DataTable 全部满足/任一满足下拉，rows 与导出改用 whereAny；后端修复 /rows 快路径忽略 whereAny（新增 serve 测试）。
+  验收：npm test filterlogic 3 条；cargo test rows_honours_where_any_as_or；
+  big.csv whereAny=city=Puebla|amount>=900 实测 total 200,000、176ms；build gzip 88.39；smoke 58/58。
+
 - [x] M-UX2 公式栏求值（PM 2026-12-01 收口）：新增 `GET /formula`（A1 范围 =SUM(B2:B10)/=MIN、
   =SUM(amount) 整列聚合走 .agg 缓存、=B2 单格；其余交工作簿公式引擎按列名求值；坏语法 400、
   不可计算 422，均不写 journal）；前端 `evaluateFormula` + 公式栏「计算并预览」→ 结果预览→apply。
@@ -2688,6 +2692,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1213（M79 筛选 OR，feat, accepted）：
+  新增 filterlogic.ts + tests；DataTable 模式下拉/rows/导出；serve whereAny 快路径修复与测试。
 
 Round 1212（M66 分组结果导出，feat, accepted）：
   新增 pivotcsv.ts + tests；PivotDialog 导出/复制按钮。

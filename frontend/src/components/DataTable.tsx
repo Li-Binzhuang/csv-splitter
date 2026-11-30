@@ -80,6 +80,7 @@ import { NameViewDialog } from "./NameViewDialog";
 import { badgeTitle, typeBadge } from "../lib/coltype";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, removeClause } from "../lib/filterchips";
+import { modeHint, modeLabel, modeParam, type FilterMode } from "../lib/filterlogic";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
 import { rowDetail } from "../lib/rowdetail";
@@ -265,6 +266,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [pasteOpen, setPasteOpen] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
+  const [filterMode, setFilterMode] = useState<FilterMode>("all");
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
   const [focus, setFocus] = useState<Selection | null>(null);
   const [rangeValue, setRangeValue] = useState("");
@@ -297,7 +299,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           path,
           start: block * BLOCK_SIZE,
           count: BLOCK_SIZE,
-          where: query.where || undefined,
+          ...modeParam(query.where, filterMode),
           order: query.order || undefined,
         });
         // The first block tells us how tall the virtual sheet is.
@@ -346,7 +348,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           path,
           start: 0,
           count: 1,
-          where: query.where,
+          ...modeParam(query.where, filterMode),
           order: query.order || undefined,
         });
         size = filtered.total;
@@ -354,7 +356,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         // The window cache reports a lower bound once a result exceeds its prefix.
         // `/filter` knows the real matched count, so a pristine sheet asks it and
         // stops showing "≥" for an ordinary filter.
-        if (!exact && !journalResult.count) {
+        if (!exact && !journalResult.count && filterMode === "all") {
           let counted: number | null = null;
           try {
             counted = (await filter(path, query.where, 1)).matched;
@@ -677,7 +679,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       return next;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, query.where, query.order]);
+  }, [path, query.where, query.order, filterMode]);
 
   useEffect(() => {
     const view =
@@ -908,7 +910,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
     setBusy(true);
     setNotice("");
     try {
-      const rows = await exportPreview(path, { where: query.where, limit: PREVIEW_LIMIT });
+      const rows = await exportPreview(path, {
+        ...modeParam(query.where, filterMode),
+        limit: PREVIEW_LIMIT,
+      });
       setExportRows(rows);
     } catch (problem) {
       setExportRows(null);
@@ -1293,7 +1298,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const cacheSize = cacheRef.current.size;
   const activeColumn = selection ? columns[selection.col] : undefined;
   const activeLine = lineFor(sampledColumns, activeColumn);
-  const exportScope = { path, where: query.where, order: query.order };
+  const exportScope = { path, where: query.where, order: query.order, mode: filterMode };
 
   return (
     <section className="workbench">
@@ -1583,6 +1588,20 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         <button onClick={() => setPivotOpen(true)} disabled={busy || columns.length === 0}>
           group…
         </button>
+        <label className="filter-mode" title="how the chips combine">
+          {modeLabel(filterMode)}
+          <select
+            value={filterMode}
+            onChange={(event) => {
+              const next = event.target.value as FilterMode;
+              setFilterMode(next);
+              setNotice(modeHint(query.where, next));
+            }}
+          >
+            <option value="all">全部满足（AND）</option>
+            <option value="any">任一满足（OR）</option>
+          </select>
+        </label>
         {clauses.length > 0 ? (
           <span className="clause-chips">
             {clauses.map((clause, index) => (

@@ -5608,7 +5608,9 @@ fn rows(
     // whether there is another). On a 2.5 GB file this is the difference between a
     // 15-second first page and a two-second one for a selective filter.
     if !csvx_core::sheet::has_edits(&path)
-        && (params.contains_key("where") || params.contains_key("order"))
+        && (params.contains_key("where")
+            || params.contains_key("whereAny")
+            || params.contains_key("order"))
     {
         let filter = filter_clause(params);
         let mut where_sql = String::new();
@@ -5671,7 +5673,9 @@ fn rows(
     // would answer with pre-edit values. The edited sheet is materialised to a temp
     // file first (and refused above a size ceiling rather than quietly filling the
     // disk), so filtering and sorting agree with what /rows shows.
-    if (params.contains_key("where") || params.contains_key("order"))
+    if (params.contains_key("where")
+        || params.contains_key("whereAny")
+        || params.contains_key("order"))
         && csvx_core::sheet::has_edits(&path)
     {
         let options = csvx_core::sheet::ReadOptions {
@@ -5773,7 +5777,10 @@ fn rows(
             params,
         );
     }
-    if params.contains_key("where") || params.contains_key("order") {
+    if params.contains_key("where")
+        || params.contains_key("whereAny")
+        || params.contains_key("order")
+    {
         let mut query = String::from("SELECT * FROM t");
         if let Some(clause) = filter_clause(params) {
             query.push_str(" WHERE ");

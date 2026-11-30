@@ -664,6 +664,15 @@ test("a pasted block previews and applies as one transaction", async () => {
   assert.equal(undone.status, 200, undone.body);
 });
 
+test("whereAny keeps rows matching any clause", async () => {
+  const whereAny = "region=west|amount>=500";
+  const page = await call("/rows", { path: "big.csv", start: 0, count: 5, whereAny });
+  assert.ok(page.total > 0);
+  for (const row of page.rows) {
+    assert.ok(row[3] === "west" || Number(row[2]) >= 500, "either clause holds");
+  }
+});
+
 test("where clauses joined with | narrow the rows through /rows", async () => {
   const where = "region=west|amount>=500";
   const page = await call("/rows", { path: "big.csv", start: 0, count: 5, where });

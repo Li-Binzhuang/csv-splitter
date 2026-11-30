@@ -2,12 +2,14 @@
 // on screen, plus a sentence describing what the file will contain.
 
 import { exportUrl } from "./api.ts";
+import { modeParam } from "./filterlogic.ts";
 import { describeClause } from "./filterchips.ts";
 
 export interface ExportScope {
   path: string;
   where: string;
   order: string;
+  mode?: "all" | "any";
 }
 
 import { DEFAULT_EXPORT_LIMIT, normalizeExportLimit } from "./exportlimit.ts";
@@ -20,8 +22,9 @@ export function filteredExportUrl(
   columns?: string,
   limit: number = EXPORT_LIMIT,
 ): string {
+  const clause = modeParam(scope.where, scope.mode ?? "all");
   return exportUrl(scope.path, {
-    where: scope.where || undefined,
+    ...clause,
     order: scope.order || undefined,
     columns: columns || undefined,
     limit: normalizeExportLimit(limit),
