@@ -1,0 +1,97 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "4973ee590d621bb5a4c0099b2fa8d20bf43d2f6f3eef09ca8f23c60bd5992433",
+  "batch_id": "0c9bbc68660cac8c6ae11efcf5c7a5843a8ea7cecb3bbb86e8adad8b2556241c",
+  "composite_identity": "457022054da5fa27a41b40574bb18b4a78fede6201aa058e12f840b9317eee0b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "2a43c2983b8a83d413139bada86673f6c7d76645e74190ee6688e332158fb2ce",
+  "targets": [
+    {
+      "candidate_id": "72589f3b3bc11962123e76a4f80929d6da19927eaa976e1fac5063e5ddb9279c",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "d1dbd027b169b1a039b8356e3f56e39dfbb051d580b405a41d2333fd851ff3b3",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、job、编辑、导出与过滤分页 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/cache.rs,code:crates/core/src/xlsx.rs | A:缓存前缀外 /rows 回退 SQL LIMIT/OFFSET；响应 totalExact；/export 四格式 | S:超出缓存的 total 是下界（totalExact=false）；导出不动原文件；json 重名列后者覆盖"
+    },
+    {
+      "candidate_id": "66e2a8a1c36636167ed62886a23381995ef035e316bd4d0ab784dda3c4e854ad",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "a0741a7a0df05fd8e42f7d0a5059424e105ec55fd0fd988eaee2844855153e94",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点、参数与状态码契约（含导出四格式、门禁与报表快路径） | R:code:crates/cli/src/serve.rs | A:/report quality 快路径 90–120ms；/gate 53–106ms；/export 四格式 | S:文档测试要求路由存在；快路径仅无 journal 且缓存新鲜"
+    },
+    {
+      "candidate_id": "0beefddf460776308c5f36b5e6fe30b264062fab96406a66a04dd95db656938e",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "a13d24e3d0f27e34974c8d01e13d67c9a39055b4a970eee8f3ec43ad6ee1383c",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M47/M48） | R:code:frontend/src/lib/databar.ts,code:frontend/src/lib/protection.ts,code:frontend/src/lib/numberformat.ts,code:progress.md | A:M48 已验收：amount 采样 2.83–998.72，前 10 条 14–92% | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "c8d01c31c905aeb618976c5fd353d38a70ed00b927b63e0f2c1b137f086fb929",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "4b96f26ca6e1eb4fdf7f8295c02d9fa97f12280f6072e14f476b7f1c73fd6e3d",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、抽屉、格式、保护锁与数据条 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/databar.ts | A:bars 开关；编辑→锁定；格式→数字/条件格式 | S:前端只渲染后端值；条与色仅显示"
+    },
+    {
+      "candidate_id": "09e64a8074dd4f208eaebd37d1ff2321878670f4464afe675e88b4efda4920cc",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "15d13dba487d409db87a8e3f2192485d4106779756ad247f72c0a32ae53be786",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 47 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 databar 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "e7743a14f2dde1fea396860ec03732b55914c1e0d0d1c083512059bd02026078",
+      "object_ref": "code:frontend/src/components/ConvertDialog.tsx",
+      "path": "frontend/src/components/ConvertDialog.tsx",
+      "change": "create",
+      "source_sha256": "cb1e2ad95deeb48ac8826160d186ba2d934c4e21d11b5123d3802b0586ff5ced"
+    },
+    {
+      "candidate_id": "584b43cc55c0f5b7271e279864768dc8ff8223f4c11e3994234ff38aa683d8cd",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "4df59d9dea7fd9c02767fd37c2ecf1a346fe711f52f02faac01a7b31e1ed18c6",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找/列头快捷/格式/保护锁/数据条/autofit/报表 | R:code:frontend/src/lib/databar.ts,code:frontend/src/lib/protection.ts,code:frontend/src/lib/numberformat.ts,code:frontend/src/lib/conditional.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:bars 开关与单元格背景条；锁定五处写入口拒绝 | S:preview 不写；显示层可关；锁仅前端"
+    },
+    {
+      "candidate_id": "33e5f02fcdbd9785d3cc3955f590a5135d1d6e33865ca2b1b336b458a431803e",
+      "object_ref": "code:frontend/src/lib/convert.ts",
+      "path": "frontend/src/lib/convert.ts",
+      "change": "create",
+      "source_sha256": "0f425755abe5774f9493b9b5e79774442da64363740f4bb40658db7a66529a24"
+    },
+    {
+      "candidate_id": "58559da2dd28da29e986bdaff342e7dad9f3c568cbd840c330946c60e389efe1",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "80be14ba4df6013a7b9c4a4f314120dc7fe85816e3e943a11ec561436b78f6fe",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：格式组七项（含数据条），编辑组含锁 | R:- | A:MENUS 五组；edit 6 项；format 7 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "6bb6ca388ad63446380efefd79133a159427d224f542d5680c0c8183b8461ea5",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "9abae3ba8e3d5eb0accc80897b9060a7ee75bb37304c0a6138cdb2691a8f72b2",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、抽屉、格式与数据条 | R:- | A:td position:relative；.data-bar/.cell-text；.swatch/.rule-list | S:条不低于文字；面板不挤压表格"
+    },
+    {
+      "candidate_id": "986dae59c2c6fbf5573d9b8e7709563906aea0bc07b313a88494e6be93e8e12e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d7fc2d763731c8bb506909698491881b562fa7c517a9d87a7037c95233cad932",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M48 已验收；待做 M43/M49/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
