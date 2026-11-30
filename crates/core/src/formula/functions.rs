@@ -6486,6 +6486,27 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             _ => Value::Error,
         },
         // ---- row position ---------------------------------------------------
+        // LENB/LEFTB/RIGHTB/MIDB treat full-width characters as two bytes, like
+        // Excel's legacy DBCS text functions.
+        "lenb" | "leftb" | "rightb" | "midb" => {
+            let expected = if lower == "leftb" || lower == "rightb" {
+                (1..=2).contains(&args.len())
+            } else if lower == "midb" {
+                args.len() == 3
+            } else {
+                args.len() == 1
+            };
+            if !expected {
+                return Value::Error;
+            }
+            let rendered = match eval(&args[0], ctx) {
+                Value::Text(text) => text,
+                Value::Number(value) => Value::Number(value).render(),
+                _ => return Value::Error,
+            };
+            byte_text(&lower, rendered.as_str(), args.get(1), args.get(2), ctx)
+        }
+
         // ADDRESS(row, column[, abs_num[, a1]]) builds a reference string.
         "address" => {
             if !(2..=4).contains(&args.len()) {
@@ -8559,6 +8580,100 @@ fn unit_factor(unit: &str) -> Option<(&'static str, f64)> {
         _ => return None,
     };
     Some(entry)
+}
+
+/// Width of one character in Excel's "byte" counting for DBCS text functions.
+fn byte_width(ch: char) -> usize {
+    if ch.is_ascii() {
+        1
+    } else {
+        2
+    }
+}
+
+/// Shared implementation for LENB/LEFTB/RIGHTB/MIDB.
+fn byte_text(
+    lower: &str,
+    text: &str,
+    first: Option<&Expr>,
+    second: Option<&Expr>,
+    ctx: &Ctx<'_>,
+) -> Value {
+    if lower == "lenb" {
+        return Value::Number(text.chars().map(byte_width).sum::<usize>() as f64);
+    }
+    let Some(first) = first else {
+        return Value::Error;
+    };
+    let Some(first_value) = eval(first, ctx).number() else {
+        return Value::Error;
+    };
+    if first_value < 0.0 || first_value.fract() != 0.0 {
+        return Value::Error;
+    }
+    let first_value = first_value as usize;
+    match lower {
+        "leftb" => {
+            let mut budget = first_value;
+            let mut out = String::new();
+            for ch in text.chars() {
+                let width = byte_width(ch);
+                if width > budget {
+                    break;
+                }
+                budget -= width;
+                out.push(ch);
+            }
+            Value::Text(out)
+        }
+        "rightb" => {
+            let mut budget = first_value;
+            let mut out: Vec<char> = Vec::new();
+            for ch in text.chars().rev() {
+                let width = byte_width(ch);
+                if width > budget {
+                    break;
+                }
+                budget -= width;
+                out.push(ch);
+            }
+            out.reverse();
+            Value::Text(out.into_iter().collect())
+        }
+        "midb" => {
+            let Some(second) = second else {
+                return Value::Error;
+            };
+            let Some(count) = eval(second, ctx).number() else {
+                return Value::Error;
+            };
+            if count < 0.0 || count.fract() != 0.0 {
+                return Value::Error;
+            }
+            let count = count as usize;
+            // `first_value` is a 1-based byte offset; consume bytes until reached.
+            let mut offset = first_value.saturating_sub(1);
+            let mut out = String::new();
+            let mut budget = count;
+            for ch in text.chars() {
+                let width = byte_width(ch);
+                if offset > 0 {
+                    if width > offset {
+                        return Value::Error;
+                    }
+                    offset -= width;
+                    continue;
+                }
+                if width > budget {
+                    break;
+                }
+                budget -= width;
+                out.push(ch);
+            }
+            Value::Text(out)
+        }
+        _ => Value::Error,
+    }
 }
 
 fn range_values(from: &(String, u64), to: &(String, u64), ctx: &Ctx<'_>) -> Option<Vec<f64>> {

@@ -1094,6 +1094,23 @@ mod tests {
     }
 
     #[test]
+    fn dbcs_text_functions_count_full_width_as_two_bytes() {
+        // "中a": 中 is two bytes, a is one.
+        assert_eq!(eval_str("LENB(\"中a\")", &[]), "3");
+        assert_eq!(eval_str("LENB(\"abc\")", &[]), "3");
+        assert_eq!(eval_str("LEFTB(\"中a\",2)", &[]), "中");
+        assert_eq!(eval_str("LEFTB(\"中a\",3)", &[]), "中a");
+        assert_eq!(eval_str("RIGHTB(\"a中\",2)", &[]), "中");
+        assert_eq!(eval_str("MIDB(\"中a中\",1,2)", &[]), "中");
+        // Byte offset 3 lands inside the ASCII "a", so only that fits the budget.
+        assert_eq!(eval_str("MIDB(\"中a中\",3,2)", &[]), "a");
+        // Negative or fractional byte counts are argument errors.
+        assert_eq!(eval_str("LEFTB(\"abc\",-1)", &[]), "#VALUE!");
+        assert_eq!(eval_str("MIDB(\"abc\",1,-1)", &[]), "#VALUE!");
+        assert_eq!(eval_str("LEFTB(1)", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn address_builds_reference_strings() {
         assert_eq!(eval_str("ADDRESS(2,3)", &[]), "$C$2");
         assert_eq!(eval_str("ADDRESS(2,3,2)", &[]), "C$2");
