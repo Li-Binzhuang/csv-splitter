@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DataTable } from "./components/DataTable";
+import { ReportPanel } from "./components/ReportPanel";
 import { apiBase, health, listFiles, setApiBase } from "./lib/api";
 
 export function App() {
@@ -76,7 +77,10 @@ export function App() {
       </section>
 
       {file ? (
-        <DataTable path={file} />
+        <>
+          <DataTable path={file} />
+          <ReportPanel path={file} />
+        </>
       ) : (
         <p className="hint">Pick a file above to load /schema + /rows.</p>
       )}

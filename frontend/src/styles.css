@@ -222,3 +222,45 @@ button:disabled {
   color: var(--accent);
   margin-bottom: 8px;
 }
+
+.report-panel {
+  margin-top: 22px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.report-panel h2 {
+  font-size: 16px;
+  margin: 0 0 10px;
+}
+
+.report-controls {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.report-frame {
+  width: 100%;
+  height: 46vh;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.gate-pass {
+  color: #15803d;
+}
+
+.gate-fail {
+  color: #b91c1c;
+}
+
+.gate-failures {
+  font-size: 13px;
+  color: #b91c1c;
+  margin: 6px 0 0 18px;
+}

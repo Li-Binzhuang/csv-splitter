@@ -86,6 +86,27 @@ test("search reports 1-based hit rows that /rows can page to", async () => {
   assert.ok(window.rows[0].join(",").includes("gamma"), "hit row shows the searched text");
 });
 
+test("gate returns the backend verdict and failures", async () => {
+  const ok = await call("/gate", { path: rel, minRows: 1, unique: "name" });
+  assert.equal(ok.passed, true, `unexpected failures: ${JSON.stringify(ok.failures)}`);
+  assert.ok(Array.isArray(ok.failures), "failures is always an array");
+  assert.equal(typeof ok.rows, "number");
+
+  const strict = await call("/gate", { path: rel, minRows: 999_999 });
+  assert.equal(strict.passed, false, "an impossible minRows must fail");
+  assert.ok(strict.failures.length > 0, "a failure carries a reason");
+});
+
+test("report is rendered by the backend as html", async () => {
+  const query = new URLSearchParams({ path: rel, specText: "summary", format: "html" });
+  const response = await fetch(`${base}/report?${query}`);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") || "", /text\/html/);
+  const body = await response.text();
+  assert.ok(body.includes("CSV report"), "backend report shell is returned");
+  assert.ok(body.includes("<table") || body.includes("<ul"), "report has rendered content");
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

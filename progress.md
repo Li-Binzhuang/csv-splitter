@@ -1486,12 +1486,15 @@
   验收：`scripts/frontend_smoke.sh` 的 preview/apply/undo/redo 测试 + CLI 读到 HTTP apply 的单元格（Round 1113 已通过）。
 - [x] F3 前端筛选/搜索/排序（新能力）：where/order 输入接 /rows where+order，/filter 给 matched 计数，
   /search 命中后跳到首个 1-based 命中行；测试 where/order/search 三条（smoke 7/7 pass）。
-- [ ] F4 前端报表与门禁页（新能力）：消费 /report?format=html 与 /gate，显示 passed/failures，不重复后端逻辑；
-  验收：smoke 断言 /gate JSON 含 passed，页面只渲染不重算。
+- [x] F4 前端报表与门禁页（新能力）：ReportPanel 用 iframe 消费后端 /report?specText=&format=html；
+  gate 调 /gate?minRows=&maxEmpty=&unique= 并渲染 passed/failures；smoke 9/9 pass
+  （gate minRows=1 passed、minRows=999999 failed 且有 failures、report 返回 text/html 且含 CSV report）。
 - [ ] F5 前端 pivot/chart/capabilities 面板（新能力）：只读消费 /pivot /chart /capabilities；
   验收：smoke 覆盖三个端点的形状断言，页面渲染 JSON。
 - [ ] F6 前端行键导航（新能力）：插入/删除后用 /rows?keys= 找回选中行，展示 "row moved" 提示；
   验收：smoke 覆盖 keys 往返与行号漂移。
+- [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
+  验收：smoke 断言 /analyze 形状，页面不重复计算。
 - [x] 项1249 表格筛选边界（并入 1247 母项，不占名额）。
 - [x] 项1246 表格 JSON 边界（并入 1245 母项，不占名额）。
 - [x] 项1247 表格筛选读取（新能力）：`TableInfo.auto_filter` 解析 `<autoFilter ref>`，JSON 输出；
@@ -2285,10 +2288,14 @@
 
 - 每一项必须是功能级变更：新函数/新格式能力/新 CLI/API 能力/真实 bug 修复；
 - 已支持函数的纯测试边界变体不再独立立项，归入「边界加固」并一次性收尾；
-- 每轮最多收 1 个功能级项；未完成项恒 ≥3；前端阶段来源是 F1–F5 里程碑，
+- 每轮最多收 1 个功能级项；未完成项恒 ≥3；前端阶段来源是 F1–F7 里程碑，
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1115（F4 前端报表与门禁页，feat, accepted）：
+  api.ts 增 gate()/reportUrl()；ReportPanel 组件；vite build ok（js 154.51 kB / gzip 49.80）；
+  frontend_smoke 9/9 pass（gate 通过与失败两态、report text/html）+ CLI 一致性仍 ok。
 
 Round 1114（F3 前端筛选/搜索/排序，feat, accepted）：
   api.ts 增 filter()/search()；DataTable 增 where/order 框 + matched 计数 + search 跳转；

@@ -18,7 +18,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (F1 + F2 + F3):
+What is wired today (F1 + F2 + F3 + F4):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -31,7 +31,11 @@ What is wired today (F1 + F2 + F3):
 - `where` / `order` boxes feed `/rows?where=&order=` (the backend does the
   filtering and SQL ordering, so deep offsets stay cheap); `/filter` supplies
   the matched-row count;
-- `search` box calls `/search` and jumps the window to the first 1-based hit.
+- `search` box calls `/search` and jumps the window to the first 1-based hit;
+- report panel embeds `${base}/report?specText=&format=html` in an iframe — the
+  backend's own `csvx report` HTML, never a local copy;
+- gate panel calls `/gate?minRows=&maxEmpty=&unique=` and renders the backend's
+  `passed` / `failures`, without recomputing any verdict.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

@@ -75,6 +75,22 @@ export interface SearchResponse {
   partial: boolean;
 }
 
+export interface GateResponse {
+  passed: boolean;
+  rows: number;
+  empty: number;
+  uniqueValues: number;
+  uniqueDuplicates: boolean;
+  failures: string[];
+}
+
+export interface ReportSpec {
+  /** Inline report spec such as `summary`, `columns,b` or `quality;summary`. */
+  specText: string;
+  format?: "md" | "html";
+  title?: string;
+}
+
 export interface JournalResponse {
   path: string;
   stamp: string;
@@ -206,6 +222,32 @@ export function search(options: {
     columns: options.columns,
     limit: options.limit ?? 5_000,
   });
+}
+
+export function gate(options: {
+  path: string;
+  minRows?: number;
+  maxEmpty?: number;
+  unique?: string;
+}): Promise<GateResponse> {
+  return request("/gate", {
+    path: options.path,
+    minRows: options.minRows,
+    maxEmpty: options.maxEmpty,
+    unique: options.unique,
+  });
+}
+
+// Reports are rendered by the backend (the same `csvx report` writer). The page
+// hands the browser a URL instead of reimplementing the layout locally.
+export function reportUrl(path: string, spec: ReportSpec): string {
+  const query = new URLSearchParams({
+    path,
+    specText: spec.specText,
+    format: spec.format ?? "html",
+  });
+  if (spec.title) query.set("title", spec.title);
+  return `${apiBase()}/report?${query.toString()}`;
 }
 
 export function listFiles(dir: string, limit = 200): Promise<FilesResponse> {
