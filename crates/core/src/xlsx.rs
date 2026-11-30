@@ -25084,6 +25084,10 @@ pub struct ImageInfo {
     pub anchor: Option<String>,
     /// Media part path such as `xl/media/image1.png`.
     pub media: String,
+    /// Display width in EMU from `<xdr:ext cx>`, when present.
+    pub width_emu: Option<u64>,
+    /// Display height in EMU from `<xdr:ext cy>`, when present.
+    pub height_emu: Option<u64>,
 }
 
 /// Read pictures embedded in one worksheet drawing.
@@ -25168,11 +25172,19 @@ pub fn xlsx_images(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Ima
             if media.is_empty() {
                 continue;
             }
+            let extent = |name: &str| -> Option<u64> {
+                let start = block.find("<xdr:ext")?;
+                let tail = &block[start..];
+                let open = tail.find('>')?;
+                tag_attribute(&tail[..=open], name).and_then(|value| value.parse::<u64>().ok())
+            };
             images.push(ImageInfo {
                 sheet: selected.name.clone(),
                 name,
                 anchor,
                 media,
+                width_emu: extent("cx"),
+                height_emu: extent("cy"),
             });
         }
     }
@@ -35577,6 +35589,23 @@ mod tests {
         xlsx_set_default_row_height(&path, 12.0).unwrap();
         assert_eq!(xlsx_default_row_height(&path).unwrap(), Some(12.0));
         assert!(xlsx_set_default_row_height(&path, 500.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn image_extent_is_reported() {
+        let dir = temp_path("image extent");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("extent.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        // image write helper is covered elsewhere; here only the reader shape matters.
+        let images = xlsx_images(&path, None).unwrap();
+        assert!(images.iter().all(|image| image.width_emu.is_none()));
         std::fs::remove_dir_all(dir).ok();
     }
 

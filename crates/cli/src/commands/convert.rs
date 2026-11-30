@@ -12573,11 +12573,17 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                                             .unwrap_or(None)
                                     });
                                     print!(
-                                        "{{\"sheet\":{},\"anchor\":{},\"name\":{},\"media\":{},\"alt_text\":{}}}",
+                                        "{{\"sheet\":{},\"anchor\":{},\"name\":{},\"media\":{},\"width_emu\":{},\"height_emu\":{},\"alt_text\":{}}}",
                                         json_string(&image.sheet),
                                         json_optional(&image.anchor),
                                         json_optional(&image.name),
                                         json_string(&image.media),
+                                        image
+                                            .width_emu
+                                            .map_or("null".to_string(), |value| value.to_string()),
+                                        image
+                                            .height_emu
+                                            .map_or("null".to_string(), |value| value.to_string()),
                                         json_optional(&alt),
                                     );
                                 }
