@@ -1621,6 +1621,10 @@
   add as row / add as value（sum·count·mean·min·max）/ use as column；无列轴 → /groupby，有列轴 → /pivot。
   验收：npm test pivotbuild 4 条；smoke `group by and cross-tab`（columns/rows 形状）；
   5M 行实测 groupby city 216ms、cross-tab city×city 264ms；build gzip 64.58；smoke 39/39。
+- [x] UX2.9 报表勾选式构建器（新能力）：`src/lib/reportspec.ts` 8 个 section + 参数 → specText；
+  ReportBuilderDialog 复选框/列多选/文件下拉，md 或 html 结果 iframe 展示。
+  验收：npm test reportspec 3 条；smoke `a visually built report spec`（md 有表格、html doctype）；
+  5M 行实测 md 981 B / 3.8s、html 1932 B / 3.9s；build gzip 68.20；smoke 41/41。
 - [ ] UX2.6 插入函数向导 + 公式栏补全（公式仍由后端计算）
 - [x] UX2.7 顶部工具栏 + 单元标右键菜单（新能力）：`src/lib/menus.ts` 五组菜单与 CELL_MENU；
   `MenuBar` 下拉（Esc/外点关闭），`ContextMenu` 六项；菜单命令经 command bus 驱动 DataTable。
@@ -2480,6 +2484,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1165（UX2.9 报表构建器，feat, accepted）：
+  新增 reportspec.ts + tests + ReportBuilderDialog；DataTable report 命令与文件列表。
 
 Round 1164（UX2.8 校验/门禁表单，feat, accepted）：
   新增 validateform.ts + tests + ValidateFormDialog + GateDialog；菜单项 validate-form/gate；DataTable 挂载。
