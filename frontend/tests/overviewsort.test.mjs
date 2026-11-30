@@ -1,0 +1,27 @@
+// Overview sorting: toggle, comparators and header markers.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { nextSort, sortMarker, sortRows } from "../src/lib/overviewsort.ts";
+
+const rows = [
+  { name: "city", empty: 12, distinct: 4, sampled: 5000 },
+  { name: "amount", empty: 0, distinct: 4800, sampled: 5000 },
+  { name: "id", empty: 0, distinct: 5000, sampled: 5000 },
+];
+
+test("clicking the same key flips direction, a new key starts ascending", () => {
+  assert.deepEqual(nextSort(null, "empty"), { key: "empty", direction: "asc" });
+  assert.deepEqual(nextSort({ key: "empty", direction: "asc" }, "empty"), { key: "empty", direction: "desc" });
+  assert.deepEqual(nextSort({ key: "empty", direction: "desc" }, "distinct"), { key: "distinct", direction: "asc" });
+});
+
+test("numeric keys sort by value and names alphabetically", () => {
+  assert.deepEqual(sortRows(rows, { key: "empty", direction: "desc" }).map((r) => r.name), ["city", "amount", "id"]);
+  assert.deepEqual(sortRows(rows, { key: "name", direction: "asc" }).map((r) => r.name), ["amount", "city", "id"]);
+  assert.deepEqual(sortRows(rows, null).map((r) => r.name), ["city", "amount", "id"]);
+});
+
+test("only the active key shows a marker", () => {
+  assert.equal(sortMarker({ key: "distinct", direction: "desc" }, "distinct"), " ▼");
+  assert.equal(sortMarker({ key: "distinct", direction: "asc" }, "empty"), "");
+});

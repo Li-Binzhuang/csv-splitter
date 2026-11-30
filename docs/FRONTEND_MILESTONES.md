@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M77 | 列概况可排序（列名/空值/唯一数表头点击，再点反向） | 已验收 | `overviewsort` 3 条测试（切换/比较器/标记）；StatsPanel 三列表头按钮 + ▲▼；实测 empty 降序 city:12 在前、name 升序 amount→city→id；js gzip 87.10 |
 | M76 | 列类型徽标（列头显示 数/日/文/是 小标签，title 说明用途） | 已验收 | `coltype` 3 条测试（数字族/日期布尔文本/标题）；DataTable 表头徽标 + 三色样式；big.csv 实测 id/amount/qty=数、city/cust_no/note=文、ts=日；js gzip 86.90 |
 | M75 | 列头统计徽标（菜单内显示采样空值/唯一/数值和，唯一性提示） | 已验收 | `columnstat` 3 条测试（两行/单行/提示）；ColumnQuickMenu 显示 2 行统计与「适合当分组键」提示；big.csv 实测 id 唯一 5,000/求和 12.53B、city 取值 8、amount 均值 502；js gzip 86.62 |
 | M74 | 命名视图（保存当前筛选/排序为具名视图，下拉恢复/删除） | 已验收 | `namedviews` 3 条测试（上浮/覆盖/删除/清洗）；NameViewDialog + 工具栏视图下拉与删除；实测两条视图保存、查找与删除；js gzip 86.34 |

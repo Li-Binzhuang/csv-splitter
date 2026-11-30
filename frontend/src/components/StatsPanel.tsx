@@ -12,6 +12,7 @@ import { formatNumber } from "../lib/stats";
 import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
+import { nextSort, sortMarker, sortRows, type OverviewSort } from "../lib/overviewsort";
 
 interface Props {
   path: string;
@@ -28,6 +29,7 @@ export function StatsPanel({ path, onAction }: Props) {
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [sort, setSort] = useState<OverviewSort | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -86,7 +88,7 @@ export function StatsPanel({ path, onAction }: Props) {
     }
   };
 
-  const shown = filterColumns(rows, query);
+  const shown = sortRows(filterColumns(rows, query), sort);
 
   return (
     <CollapsibleSection id="stats" title="column overview" className="stats-panel">
@@ -112,10 +114,22 @@ export function StatsPanel({ path, onAction }: Props) {
           <table className="mini-grid column-overview">
             <thead>
               <tr>
-                <th>column</th>
+                <th>
+                  <button className="button-link" onClick={() => setSort((current) => nextSort(current, "name"))}>
+                    column{sortMarker(sort, "name")}
+                  </button>
+                </th>
                 <th>kind</th>
-                <th>empty</th>
-                <th>distinct</th>
+                <th>
+                  <button className="button-link" onClick={() => setSort((current) => nextSort(current, "empty"))}>
+                    empty{sortMarker(sort, "empty")}
+                  </button>
+                </th>
+                <th>
+                  <button className="button-link" onClick={() => setSort((current) => nextSort(current, "distinct"))}>
+                    distinct{sortMarker(sort, "distinct")}
+                  </button>
+                </th>
                 <th>top values</th>
                 <th>numeric</th>
                 <th>actions</th>

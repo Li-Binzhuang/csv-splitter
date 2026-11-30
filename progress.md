@@ -1802,7 +1802,10 @@
   DataTable 表头显示徽标（三类配色），title 解释可做什么。
   验收：npm test coltype 3 条；big.csv /schema 实测 3 数值/3 文本/1 日期；build gzip 86.90；smoke 55/55。
 
-- [ ] M77 列概况可排序（新能力）：点击空值/唯一/列名表头按该键排序，再点反向；验收：纯函数 + 实测。
+- [x] M77 列概况可排序（新能力）：`src/lib/overviewsort.ts`（同键切向/比较器/▲▼ 标记）；
+  StatsPanel 三列表头按钮，采样/精确同用。
+  验收：npm test overviewsort 3 条；实测 empty 降序与 name 升序；build gzip 87.10；smoke 55/55。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2662,6 +2665,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1209（M77 列概况可排序，feat, accepted）：
+  新增 overviewsort.ts + tests；StatsPanel 表头排序；样式沿用。
 
 Round 1208（M76 列类型徽标，feat, accepted）：
   新增 coltype.ts + tests；DataTable 表头徽标；样式。
