@@ -9449,6 +9449,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             || !data_validations.is_empty()
             || protect_sheet
             || protect_password.is_some()
+            // Workbook protection is written by the option-aware writer.
+            || !set_workbook_protection.is_empty()
+            || workbook_password_hash.is_some()
             || !column_widths.is_empty();
         let doc_properties = if title.is_some() || author.is_some() {
             if target != "xlsx" {
@@ -11766,8 +11769,26 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             Some(merged.into_values().collect::<Vec<_>>())
         };
 
+        // Workbook protection rides the export stream: the writer emits the tag
+        // while building workbook.xml, so no second zip pass rewrites the file.
+        let workbook_protection =
+            if set_workbook_protection.is_empty() && workbook_password_hash.is_none() {
+                None
+            } else {
+                match csvx_core::xlsx::WorkbookProtectionSpec::new(
+                    set_workbook_protection.clone(),
+                    workbook_password_hash.clone(),
+                ) {
+                    Ok(spec) => Some(spec),
+                    Err(error) => {
+                        eprintln!("error: {error}");
+                        // Keep the pre-stream exit code for an invalid lock/hash.
+                        return 1;
+                    }
+                }
+            };
         let result = if xlsx_options {
-            csvx_core::xlsx::csv_to_xlsx_with_all(
+            csvx_core::xlsx::csv_to_xlsx_with_all_and_protection(
                 &input,
                 &out,
                 delimiter,
@@ -11782,6 +11803,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 protect_password.as_deref(),
                 protect_objects,
                 protect_scenarios,
+                workbook_protection.as_ref(),
             )
         } else {
             csvx_core::engine::convert_format(&input, &out, &target, delimiter, &tx)
@@ -13931,16 +13953,6 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if clear_protection_password {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_sheet_protection_password(&out)
                     {
-                        eprintln!("error: {error}");
-                        return 1;
-                    }
-                }
-                if !set_workbook_protection.is_empty() || workbook_password_hash.is_some() {
-                    if let Err(error) = csvx_core::xlsx::xlsx_set_workbook_protection(
-                        &out,
-                        &set_workbook_protection,
-                        workbook_password_hash.as_deref(),
-                    ) {
                         eprintln!("error: {error}");
                         return 1;
                     }

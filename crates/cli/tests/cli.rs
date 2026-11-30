@@ -4959,6 +4959,50 @@ fn convert_sets_workbook_revision_lock() {
 }
 
 #[test]
+fn convert_writes_workbook_protection_in_the_export_stream() {
+    // The export writer emits workbookProtection itself; the finished file must read
+    // back with the requested locks and a password hash when one is supplied.
+    let dir = TempDir::new("wbprotstream");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--set-workbook-protection",
+            "lockStructure,lockWindows",
+            "--workbook-password-hash",
+            "CC1A",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let detail = csvx_core::xlsx::xlsx_workbook_protection(&book).unwrap();
+    assert!(detail.protected);
+    assert!(detail.lock_structure);
+    assert!(detail.lock_windows);
+    assert!(detail.password_protected);
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--workbook-protection",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"password_protected\":true"), "{stdout}");
+    assert!(stdout.contains("\"lock_windows\":true"), "{stdout}");
+}
+
+#[test]
 fn convert_sets_workbook_protection() {
     let dir = TempDir::new("setwbprot");
     let csv = dir.join("data.csv");

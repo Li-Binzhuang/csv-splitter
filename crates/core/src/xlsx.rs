@@ -288,6 +288,7 @@ pub fn csv_to_xlsx_with_number_formats(
         None,
         true,
         true,
+        None,
     );
     if result.is_err() {
         let _ = std::fs::remove_file(output);
@@ -319,6 +320,7 @@ pub fn csv_to_xlsx_without_auto_filter(
         None,
         true,
         true,
+        None,
     );
     if result.is_err() {
         let _ = std::fs::remove_file(output);
@@ -353,6 +355,7 @@ pub fn csv_to_xlsx_with_options(
         None,
         true,
         true,
+        None,
     );
     if result.is_err() {
         let _ = std::fs::remove_file(output);
@@ -393,6 +396,50 @@ pub fn csv_to_xlsx_with_all(
         protect_password,
         protect_objects,
         protect_scenarios,
+        None,
+    );
+    if result.is_err() {
+        let _ = std::fs::remove_file(output);
+    }
+    result
+}
+
+/// Like `csv_to_xlsx_with_all`, but writes workbook-level protection into the
+/// streamed `xl/workbook.xml` instead of rewriting the finished file.
+#[allow(clippy::too_many_arguments)]
+pub fn csv_to_xlsx_with_all_and_protection(
+    input: &Path,
+    output: &Path,
+    delimiter: Delimiter,
+    tx: &ProgressSender,
+    rules: &[ConditionalRule],
+    formats: &[(String, crate::layout::NumberFormat)],
+    validations: &[DataValidation],
+    widths: &[(String, f64)],
+    freeze_header: bool,
+    auto_filter: bool,
+    protect: bool,
+    protect_password: Option<&str>,
+    protect_objects: bool,
+    protect_scenarios: bool,
+    workbook_protection: Option<&WorkbookProtectionSpec>,
+) -> std::io::Result<()> {
+    let result = csv_to_xlsx_inner(
+        input,
+        output,
+        delimiter,
+        tx,
+        rules,
+        formats,
+        validations,
+        widths,
+        freeze_header,
+        auto_filter,
+        protect,
+        protect_password,
+        protect_objects,
+        protect_scenarios,
+        workbook_protection,
     );
     if result.is_err() {
         let _ = std::fs::remove_file(output);
@@ -423,6 +470,7 @@ pub fn csv_to_xlsx_with_column_widths(
         None,
         true,
         true,
+        None,
     );
     if result.is_err() {
         let _ = std::fs::remove_file(output);
@@ -452,6 +500,7 @@ pub fn csv_to_xlsx_with_protection(
         None,
         true,
         true,
+        None,
     );
     if result.is_err() {
         let _ = std::fs::remove_file(output);
@@ -482,6 +531,7 @@ pub fn csv_to_xlsx_with_validations(
         None,
         true,
         true,
+        None,
     );
     if result.is_err() {
         let _ = std::fs::remove_file(output);
@@ -513,11 +563,70 @@ pub fn csv_to_xlsx_without_freeze(
         None,
         true,
         true,
+        None,
     );
     if result.is_err() {
         let _ = std::fs::remove_file(output);
     }
     result
+}
+
+#[allow(clippy::too_many_arguments)]
+/// Workbook-level protection written into `xl/workbook.xml` while the file is
+/// streamed out, so a protected export does not need a second zip pass.
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub struct WorkbookProtectionSpec {
+    /// `lockStructure`, `lockWindows` or `lockRevision`, in the caller's order.
+    pub locks: Vec<String>,
+    /// Optional 4-hex-digit `workbookPassword` hash.
+    pub password: Option<String>,
+}
+
+impl WorkbookProtectionSpec {
+    /// Validate the lock names and hash before any bytes are written.
+    pub fn new(locks: Vec<String>, password: Option<String>) -> std::io::Result<Self> {
+        let spec = Self { locks, password };
+        spec.validate()?;
+        Ok(spec)
+    }
+
+    /// Same checks as `new`, for callers that build the struct by hand.
+    pub fn validate(&self) -> std::io::Result<()> {
+        for lock in &self.locks {
+            if !matches!(
+                lock.as_str(),
+                "lockStructure" | "lockWindows" | "lockRevision"
+            ) {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    format!(
+                        "unknown workbook protection lock {lock:?}; supported: lockStructure, lockWindows, lockRevision"
+                    ),
+                ));
+            }
+        }
+        if let Some(hash) = self.password.as_deref() {
+            if !is_valid_sheet_password_hash(hash) {
+                return Err(std::io::Error::new(
+                    std::io::ErrorKind::InvalidInput,
+                    format!("workbook password hash {hash:?} must be 4 uppercase hex digits"),
+                ));
+            }
+        }
+        Ok(())
+    }
+
+    fn xml(&self) -> String {
+        let mut tag = String::from("<workbookProtection");
+        for lock in &self.locks {
+            tag.push_str(&format!(" {lock}=\"1\""));
+        }
+        if let Some(hash) = self.password.as_deref() {
+            tag.push_str(&format!(" workbookPassword=\"{hash}\""));
+        }
+        tag.push_str("/>");
+        tag
+    }
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -536,7 +645,11 @@ fn csv_to_xlsx_inner(
     protect_password: Option<&str>,
     protect_objects: bool,
     protect_scenarios: bool,
+    workbook_protection: Option<&WorkbookProtectionSpec>,
 ) -> std::io::Result<()> {
+    if let Some(protection) = workbook_protection {
+        protection.validate()?;
+    }
     let sheet_name = workbook_sheet_name(input);
     let total_bytes = std::fs::metadata(input).map(|m| m.len()).unwrap_or(0);
     tx.send(ProgressEvent::PhaseStart {
@@ -579,7 +692,7 @@ fn csv_to_xlsx_inner(
     write_part(
         &mut zip,
         "xl/workbook.xml",
-        &workbook_xml(&sheet_name),
+        &workbook_xml(&sheet_name, workbook_protection),
         options,
     )?;
     write_part(
@@ -1554,11 +1667,13 @@ fn workbook_rels() -> &'static str {
     )
 }
 
-fn workbook_xml(sheet_name: &str) -> String {
+fn workbook_xml(sheet_name: &str, protection: Option<&WorkbookProtectionSpec>) -> String {
+    let protection = protection.map(|value| value.xml()).unwrap_or_default();
     format!(
-        "{}<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><bookViews><workbookView/></bookViews><sheets><sheet name=\"{}\" sheetId=\"1\" r:id=\"rId2\"/></sheets><calcPr calcId=\"0\"/></workbook>",
+        "{}<workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><bookViews><workbookView/></bookViews><sheets><sheet name=\"{}\" sheetId=\"1\" r:id=\"rId2\"/></sheets>{}<calcPr calcId=\"0\"/></workbook>",
         XML_HEADER,
-        xml_attr(sheet_name)
+        xml_attr(sheet_name),
+        protection
     )
 }
 
@@ -36233,6 +36348,66 @@ mod tests {
         assert_eq!(pivots[0].name, "PivotTable1");
         assert_eq!(pivots[0].cache_id, 1);
         assert_eq!(pivots[0].range, "A1:C5");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn workbook_protection_is_written_in_the_stream() {
+        let dir = temp_path("wbstreampo");
+        std::fs::create_dir_all(&dir).unwrap();
+        let input = dir.join("data.csv");
+        std::fs::write(&input, "a\n1\n").unwrap();
+        let output = dir.join("book.xlsx");
+        let (tx, rx) = std::sync::mpsc::channel();
+        let spec = WorkbookProtectionSpec::new(
+            vec!["lockStructure".to_string(), "lockWindows".to_string()],
+            None,
+        )
+        .unwrap();
+        csv_to_xlsx_with_all_and_protection(
+            &input,
+            &output,
+            Delimiter::Comma,
+            &tx,
+            &[],
+            &[],
+            &[],
+            &[],
+            true,
+            true,
+            false,
+            None,
+            true,
+            true,
+            Some(&spec),
+        )
+        .unwrap();
+        drop(rx);
+        let detail = xlsx_workbook_protection(&output).unwrap();
+        assert!(detail.protected);
+        assert!(detail.lock_structure);
+        assert!(detail.lock_windows);
+        assert!(csv_to_xlsx_with_all_and_protection(
+            &input,
+            &dir.join("bad.xlsx"),
+            Delimiter::Comma,
+            &tx,
+            &[],
+            &[],
+            &[],
+            &[],
+            true,
+            true,
+            false,
+            None,
+            true,
+            true,
+            Some(&WorkbookProtectionSpec {
+                locks: vec!["nope".to_string()],
+                password: None,
+            }),
+        )
+        .is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
