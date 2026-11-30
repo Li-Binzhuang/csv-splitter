@@ -125,6 +125,8 @@ import {
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { buildFilterCsv, filterCsvName } from "../lib/filtercsv";
+import { exportSelectionRows, selectedSorted, selectionSummary, toggleRange, toggleRow } from "../lib/rowselection";
+import { buildSelectionCsv, selectionCsvName } from "../lib/selectioncsv";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -489,6 +491,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [favsOpen, setFavsOpen] = useState(false);
   const [sizes, setSizes] = useState<SizeTemplateMap>(() => loadSizeTemplates());
   const [sizesOpen, setSizesOpen] = useState(false);
+  const [selectedRows, setSelectedRows] = useState<Set<number>>(() => new Set());
+  const rowAnchor = useRef<number | null>(null);
   const [colNotes, setColNotes] = useState<ColumnNoteStore>(() => loadColumnNotes());
   const [notesOpen, setNotesOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
@@ -1430,6 +1434,40 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     }
   };
 
+  const exportSelectedRows = async () => {
+    const rows = selectedSorted(selectedRows);
+    if (rows.length === 0) {
+      setNotice(selectionSummary(selectedRows));
+      return;
+    }
+    setBusy(true);
+    try {
+      const start = rows[0];
+      const count = rows[rows.length - 1] - start + 1;
+      const response = await fetchRows({
+        path,
+        start,
+        count,
+        where: query.where || undefined,
+        order: query.order || undefined,
+        columns: visible.join(",") || undefined,
+      });
+      const picked = exportSelectionRows(selectedRows, start, response.rows);
+      const blob = new Blob([buildSelectionCsv(response.columns, picked)], { type: "text/csv;charset=utf-8" });
+      const href = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = href;
+      anchor.download = selectionCsvName(path);
+      anchor.click();
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
+      setNotice(`已导出 ${picked.length} 行（选中 ${rows.length} 行）`);
+    } catch (problem) {
+      setNotice(formatError(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const copyWindowMarkdown = async () => {
     setBusy(true);
     try {
@@ -1873,6 +1911,16 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           <button onClick={() => void copyWindowMarkdown()} disabled={busy} title="复制当前窗口为 Markdown 表格">
             复制 MD
           </button>
+          {selectedRows.size > 0 ? (
+            <>
+              <button onClick={() => void exportSelectedRows()} disabled={busy} title="导出选中行为 CSV">
+                导出选中行 CSV
+              </button>
+              <button className="chip active" onClick={() => { setSelectedRows(new Set()); setNotice("已清除行选择"); }}>
+                {selectionSummary(selectedRows)} ✕
+              </button>
+            </>
+          ) : null}
           <button onClick={() => void copySelection()} disabled={busy}>
             copy
           </button>
@@ -2412,7 +2460,18 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                     (isHit(hits, rowNumber) ? "hit" : "")
                   }
                 >
-                  <td className="row-number">
+                  <td
+                    className={"row-number" + (selectedRows.has(rowNumber) ? " row-selected" : "")}
+                    title="点击选择此行，Shift+点击选择连续范围"
+                    onClick={(event) => {
+                      if (event.shiftKey && rowAnchor.current !== null) {
+                        setSelectedRows(toggleRange(selectedRows, rowAnchor.current, rowNumber));
+                      } else {
+                        setSelectedRows(toggleRow(selectedRows, rowNumber));
+                        rowAnchor.current = rowNumber;
+                      }
+                    }}
+                  >
                     {rowNumber + 1}
                     {sparklines ? (
                       <svg className="sparkline" viewBox="0 0 44 14" role="img" aria-label="row trend">

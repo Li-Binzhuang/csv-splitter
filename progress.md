@@ -1915,6 +1915,7 @@
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
 - [ ] 区 AQ 全部列宽一键自适应（结构：视图操作）：按采样内容测宽并批量设置；验收：设置列数=可见列数。
+- [ ] 区 AR 多工作表标签栏（结构：导航）：顶部标签切换文件；验收：标签数=打开文件数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -1957,7 +1958,8 @@
   验收：linkcol 2 条纯测试；live sites.csv 10 行 4 个 URL 行 → 识别 4 个链接（=URL 行数）；build gzip 114.35。
 - [x] 区 V 批注导出 CSV（结构：导出）：批注面板「导出 CSV（N 条）」，列地址/列名/行号/批注，客户端生成（批注本就只在浏览器）；当前搜索过滤后的条目也一并导出。
   验收：commentcsv 1 条纯测试（转义/行数）；3 条批注生成 3 数据行 + 1 表头；build gzip 111.60。
-- [ ] 区 AO 选中行导出 CSV（结构：导出）：按行选择生成文件；验收：行数=选中数。
+- [x] 区 AO 选中行导出 CSV（结构：导出）：行号槽点击切换选中、Shift+点击选择连续区间，工具栏显示已选行数并可清除；「导出选中行 CSV」按 /rows 取区间、筛选选中索引，客户端生成 `<sheet>-selected.csv`。
+  验收：rowselection/selectioncsv 各 1 条纯测试；实测选 3 行 → 文件 4 行（表头+3=选中数）；build gzip 122.24。
 - [x] 区 AL 列注释批量编辑（结构：文档维护）：数据菜单「列说明…」为每列批量输入说明，按 sheet 存 `csvx.colnotes.v1`；数据字典显示「说明」列，字典 CSV 导出新增说明列。
   验收：colnotes 1 条纯测试；实测设置 2 列说明 → 字典说明列 2 项；dictcsv 测试更新表头/行格式；build gzip 121.40。
 - [x] 区 AI 导出 JSON 视图（结构：导出）：导出列对话框在 CSV/XLSX 旁新增 JSON / NDJSON，沿用当前筛选、排序、选中列与行数上限。
@@ -2933,6 +2935,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1294（区 AO 选中行导出，feat, accepted）：
+  行号选择 + 导出选中 CSV；3 行=4 行文件。
 
 Round 1293（区 AM 筛选导出，feat, accepted）：
   filtercsv + 导出按钮；3 条=5 行文件。

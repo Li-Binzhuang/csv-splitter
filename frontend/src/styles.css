@@ -2343,3 +2343,12 @@ td {
 .note-row input {
   flex: 1;
 }
+
+/* Row selection: clicking the row-number gutter toggles a row. */
+.grid td.row-number {
+  cursor: pointer;
+}
+.grid td.row-number.row-selected {
+  background: #d9e8ff;
+  font-weight: 600;
+}
