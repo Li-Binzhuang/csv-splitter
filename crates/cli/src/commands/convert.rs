@@ -781,6 +781,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_images = false;
     let mut list_images_json = false;
     let mut list_charts = false;
+    let mut list_charts_json = false;
     let mut list_pivots = false;
     let mut clear_conditional_range: Option<String> = None;
     let mut remove_conditional_rules: Vec<(String, usize)> = Vec::new();
@@ -2915,6 +2916,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-images" => list_images = true,
             "--list-images-json" => list_images_json = true,
             "--list-charts" => list_charts = true,
+            "--list-charts-json" => list_charts_json = true,
             "--list-pivots" => list_pivots = true,
             "--list-merges" => list_merges = true,
             "--show-print-layout" => show_print_layout = true,
@@ -12540,16 +12542,46 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                 }
 
-                if list_charts {
+                if list_charts || list_charts_json {
                     match csvx_core::xlsx::xlsx_charts(&out, None) {
                         Ok(charts) => {
-                            for chart in charts {
-                                println!(
-                                    "{} {} {}",
-                                    chart.kind,
-                                    chart.title.unwrap_or_default(),
-                                    chart.sheet
-                                );
+                            if list_charts_json {
+                                let names_json = |names: &[String]| {
+                                    let mut out = String::from("[");
+                                    for (index, name) in names.iter().enumerate() {
+                                        if index > 0 {
+                                            out.push(',');
+                                        }
+                                        out.push_str(&json_string(name));
+                                    }
+                                    out.push(']');
+                                    out
+                                };
+                                print!("[");
+                                for (index, chart) in charts.iter().enumerate() {
+                                    if index > 0 {
+                                        print!(",");
+                                    }
+                                    print!(
+                                        "{{\"sheet\":{},\"kind\":{},\"title\":{},\"series_count\":{},\"series\":{}}}",
+                                        json_string(&chart.sheet),
+                                        json_string(&chart.kind),
+                                        json_optional(&chart.title),
+                                        chart.series.len(),
+                                        names_json(&chart.series),
+                                    );
+                                }
+                                println!("]");
+                            } else {
+                                for chart in charts {
+                                    println!(
+                                        "{} {} {} series={}",
+                                        chart.kind,
+                                        chart.title.unwrap_or_default(),
+                                        chart.sheet,
+                                        chart.series.len()
+                                    );
+                                }
                             }
                         }
                         Err(error) => {

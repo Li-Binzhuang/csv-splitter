@@ -1480,13 +1480,15 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1243 图表 JSON 边界（并入 1239 母项，不占名额）。
 - [x] 项1240 图片 extent 边界（并入 1238 母项，不占名额）。
 - [ ] 项1241 xlsx 图片锚点两格模式读取（新能力）：oneCellAnchor/twoCellAnchor 区分输出；
 - [ ] 项1242 xlsx 表格读取样式名（新能力）：`--list-tables` 输出 table style 名；
 - [x] 项1237 图片 JSON 边界（并入 1236 母项，不占名额）。
 - [x] 项1238 图片尺寸读取（新能力）：`ImageInfo.width_emu`/`height_emu` 解析 `<xdr:ext cx/cy>`，JSON 输出；
   测试 `image_extent_is_reported`。
-- [ ] 项1239 xlsx 图表序列读取 CLI（新能力）：列出每个 chart 的 series 数量；
+- [x] 项1239 图表序列读取（新能力）：文本输出 `series=N`；新增 `--list-charts-json`（sheet/kind/title/series_count/series）；
+  测试 `convert_lists_charts_as_json`。
 - [x] 项1234 按表选区边界（并入 1233 母项，不占名额）。
 - [x] 项1235 页眉页脚读取（审计关闭：`--header-footer` 已存在）。
 - [x] 项1236 图片读取增强（新能力）：`--list-images` 文本增加 media；新增 `--list-images-json`（含 alt_text）；
@@ -2267,6 +2269,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1109（item 1239 charts json, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1108（item 1238 image extent, feat, accepted）；全量测试 + clippy + gate/package ok。
 

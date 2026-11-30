@@ -11548,6 +11548,40 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_lists_charts_as_json() {
+    let dir = TempDir::new("listchartsjson");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b\n1,2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--chart-title",
+            "Demo",
+            "--chart-categories",
+            "a",
+            "--chart-series",
+            "b",
+            "--list-charts-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    let json_line = stdout
+        .lines()
+        .find(|line| line.trim_start().starts_with('['))
+        .unwrap_or("");
+    assert!(!json_line.is_empty(), "{stdout}");
+    assert!(json_line.contains("\"series_count\":1"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_images_with_media_and_json() {
     let dir = TempDir::new("listimagesjson");
     let csv = dir.join("data.csv");
