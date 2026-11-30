@@ -11,7 +11,6 @@ import {
   previewEdit,
   redo,
   rows as fetchRows,
-  rowsByKeys,
   schema as fetchSchema,
   search as fetchSearch,
   listFiles,
@@ -42,12 +41,12 @@ import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 import { selectionTsv } from "../lib/tsv";
 import { nextSort, orderFor, sortArrow, sortFromOrder, type SortState } from "../lib/sort";
 import { clauseForValue, countShare, topValues, type TopValue } from "../lib/top";
-import { parseRowNumber } from "../lib/goto";
+import { parseJump } from "../lib/goto";
 import { hitIndexes, isHit } from "../lib/hits";
 import { hitLabel, hitPosition, nextHit, prevHit } from "../lib/searchnav";
 import { journalSummary, lastOperation, operationLines } from "../lib/journal";
 import { describeCell, displayValue } from "../lib/cell";
-import { locateResult, parseKeyInput } from "../lib/keyloc";
+import { GoToDialog } from "./GoToDialog";
 import { FilterDialog } from "./FilterDialog";
 import { SortDialog } from "./SortDialog";
 import { PivotDialog } from "./PivotDialog";
@@ -155,7 +154,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [matched, setMatched] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHit, setSearchHit] = useState<number | null>(null);
-  const [keyDraft, setKeyDraft] = useState("");
+  const [goOpen, setGoOpen] = useState(false);
   const [clauses, setClauses] = useState<string[]>([]);
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
   const [focus, setFocus] = useState<Selection | null>(null);
@@ -173,8 +172,6 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [filterColumn, setFilterColumn] = useState("");
   const [filterOp, setFilterOp] = useState("=");
   const [filterValue, setFilterValue] = useState("");
-  const [trackedKey, setTrackedKey] = useState("");
-  const [trackedRow, setTrackedRow] = useState<number | null>(null);
   const [renderMs, setRenderMs] = useState(0);
 
   const loadBlock = useCallback(
@@ -397,28 +394,6 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     ensureBlocks(range.from, range.to);
   }, [range.from, range.to, ensureBlocks, version]);
 
-  // The tracked key must survive deletes elsewhere; we only report the move.
-  useEffect(() => {
-    if (!trackedKey || total === 0) return;
-    let alive = true;
-    rowsByKeys(path, trackedKey)
-      .then((located) => {
-        if (!alive) return;
-        const found = located.rowNumbers[0];
-        if (found === undefined) {
-          setNotice(`${trackedKey} is gone (deleted elsewhere)`);
-          setTrackedRow(null);
-        } else if (trackedRow !== null && found - 1 !== trackedRow) {
-          setNotice(`${trackedKey} moved from row ${trackedRow + 1} to ${found}`);
-          setTrackedRow(found - 1);
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [path, trackedKey, trackedRow, total, version]);
-
   const onScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
     const began = performance.now();
     const node = event.currentTarget;
@@ -609,31 +584,6 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     }
   };
 
-  const goToKey = async () => {
-    const key = parseKeyInput(keyDraft);
-    if (!key) {
-      setNotice("keys look like b:12, v:3 or a bare row number");
-      return;
-    }
-    setBusy(true);
-    setNotice("");
-    try {
-      const located = await rowsByKeys(path, key);
-      const result = locateResult(located, key);
-      setNotice(result.message);
-      if (result.kind === "found") {
-        setTrackedKey(key);
-        setTrackedRow(result.row);
-        setStart(result.row);
-        setSelection({ row: result.row, col: 0 });
-      }
-    } catch (problem) {
-      setNotice(formatError(problem));
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const goToHit = (target: number | null) => {
     if (target === null) return;
     setSearchHit(target);
@@ -723,9 +673,9 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   };
 
   const jumpToRow = (input: string) => {
-    const target = parseRowNumber(input, total);
+    const target = parseJump(input, total, columns.length);
     if (!target) {
-      setNotice("type a row number between 1 and " + (total || "?"));
+      setNotice(`type a row between 1 and ${total || "?"}, or a cell like A42`);
       return;
     }
     setJumpRow(target.row);
@@ -735,6 +685,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       node.scrollTop = Math.max(0, top - node.clientHeight / 3);
     }
     void ensureBlocks(target.row, target.row + 1);
+    if (target.col !== null) setSelection({ row: target.row, col: target.col });
     setNotice(`row ${target.shown}`);
   };
 
@@ -880,6 +831,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       density: () => toggleDensity(),
       autofit: () => toggleAutofit(),
       prewarm: () => void prewarmCache(),
+      "go-to": () => setGoOpen(true),
       "validate-form": () => setValidateOpen(true),
       gate: () => setGateOpen(true),
       report: () => setReportOpen(true),
@@ -1222,31 +1174,19 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
           row
           <input
             value={rowDraft}
-            placeholder="go to"
+            placeholder="42 or A42"
             onChange={(event) => setRowDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") jumpToRow(rowDraft);
             }}
-            size={6}
+            size={10}
           />
         </label>
         <button onClick={() => jumpToRow(rowDraft)} disabled={busy}>
           go
         </button>
-        <label>
-          key
-          <input
-            value={keyDraft}
-            placeholder="b:12 / v:3 / 42"
-            onChange={(event) => setKeyDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") void goToKey();
-            }}
-            size={9}
-          />
-        </label>
-        <button onClick={() => void goToKey()} disabled={busy || !keyDraft.trim()}>
-          locate
+        <button onClick={() => setGoOpen(true)} disabled={busy} title="jump to a row or cell">
+          go to…
         </button>
         <span className="matched">
           {matched === null ? "" : `${matched.toLocaleString()} matched`}
@@ -1534,6 +1474,18 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {goOpen ? (
+        <GoToDialog
+          total={total}
+          columns={columns}
+          onClose={() => setGoOpen(false)}
+          onGo={(row, col, shown) => {
+            setJumpRow(row);
+            if (col !== null) setSelection({ row, col });
+            setNotice(`row ${shown}`);
+          }}
         />
       ) : null}
       {formulaOpen ? (

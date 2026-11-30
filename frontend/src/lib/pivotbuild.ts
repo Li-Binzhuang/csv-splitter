@@ -17,11 +17,14 @@ export function aggSpec(values: ValueField[]): string {
     .join(",");
 }
 
-/** "rows=city · values=amount:sum ×2" — the dialog's one-line summary. */
+/** "rows=city · values=sum(amount)" — the dialog's one-line summary. */
 export function pivotBrief(rows: string[], cols: string, values: ValueField[]): string {
   const parts = [`rows=${rows.length > 0 ? rows.join(",") : "—"}`];
   if (cols) parts.push(`cols=${cols}`);
-  parts.push(`values=${aggSpec(values) || "—"}`);
+  const shown = values
+    .filter((value) => value.column.trim() !== "")
+    .map((value) => `${value.op}(${value.column})`);
+  parts.push(`values=${shown.length > 0 ? shown.join(", ") : "—"}`);
   return parts.join(" · ");
 }
 

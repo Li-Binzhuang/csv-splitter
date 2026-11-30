@@ -1171,3 +1171,22 @@ button.small {
   border-radius: 6px;
   font-size: 11px;
 }
+
+.advanced-fold {
+  margin-top: 8px;
+  border-top: 1px dashed var(--line);
+  padding-top: 6px;
+}
+
+.advanced-fold summary {
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.advanced-fold textarea {
+  width: 100%;
+  margin: 6px 0;
+  font-family: inherit;
+  font-size: 12px;
+}

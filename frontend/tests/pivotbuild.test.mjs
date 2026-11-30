@@ -36,8 +36,8 @@ test("row fields stay unique and ordered", () => {
   assert.deepEqual(removeRowField(rows, "city"), ["cust_no"]);
 });
 
-test("the brief never shows an empty expression", () => {
+test("the brief is human-readable, never a wire expression", () => {
   assert.equal(pivotBrief(["city"], "qty", [{ column: "amount", op: "sum" }]),
-    "rows=city · cols=qty · values=amount:sum");
+    "rows=city · cols=qty · values=sum(amount)");
   assert.equal(pivotBrief([], "", []), "rows=— · values=—");
 });

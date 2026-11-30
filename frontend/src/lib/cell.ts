@@ -7,7 +7,7 @@ export function displayValue(cell: CellResponse): string {
   return cell.value === "" ? "(empty)" : cell.value;
 }
 
-/** "b:12" → "base 12"; "v:3" → "virtual 3"; anything else unchanged. */
+/** Internal row key → plain words ("base 12"); anything else unchanged. */
 export function keyLabel(key: string): string {
   if (key.startsWith("b:")) return `base ${key.slice(2)}`;
   if (key.startsWith("v:")) return `virtual ${key.slice(2)}`;

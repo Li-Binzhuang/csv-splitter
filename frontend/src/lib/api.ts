@@ -32,7 +32,7 @@ export interface RowsResponse {
   columns: string[];
   frozenColumns?: string[];
   rows: string[][];
-  /** Stable row ids such as `b:12`, aligned with `rows`. */
+  /** Stable row ids, aligned with `rows` (used by the API, not typed by users). */
   rowKeys?: string[];
   edited?: boolean;
   operations?: number;

@@ -2503,6 +2503,12 @@
 
 ## 当前进度
 
+Round 1172（零代码收口：三处语法输入退役，feat, accepted）：
+  InsightsPanel 移除 pivot 语法输入（分组只走 PivotDialog），chart 改列/聚合下拉；
+  ValidatePanel 改表单规则列表，语法文本仅折叠高级模式；
+  DataTable 名称框只收 42/A42，新增「跳转到行…」对话框，b:/v: 键不再暴露（删除 keyloc）。
+  证据：frontend/src 占位符搜索 0 命中；big.csv 实测 groupby/validate/A42/chart。
+
 Round 1171（M41 列宽自适应，feat, accepted）：
   新增 autofit.ts + tests；DataTable 宽度记忆与开关；view 菜单项。
 

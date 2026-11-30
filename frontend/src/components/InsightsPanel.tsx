@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   capabilities,
   chartData,
-  pivot,
+  schema,
   type CapabilitiesResponse,
   type ChartDataResponse,
-  type PivotResponse,
 } from "../lib/api";
 import { formatError } from "../lib/errors";
 
@@ -13,39 +12,47 @@ interface Props {
   path: string;
 }
 
-// Read-only panels over /pivot, /chart and /capabilities. The numbers are the
-// backend's aggregate engine; this file only draws them.
+const AGGS = ["sum", "count", "mean", "min", "max"] as const;
+
+// Charts only. Grouping/aggregation is the PivotDialog's job; this panel picks a
+// category column, a measure column and an aggregate from dropdowns and draws the
+// points `/chart` returns.
 export function InsightsPanel({ path }: Props) {
-  const [tab, setTab] = useState<"pivot" | "chart" | "capabilities">("pivot");
-  const [pivotRows, setPivotRows] = useState("");
-  const [pivotValues, setPivotValues] = useState("");
-  const [pivotResult, setPivotResult] = useState<PivotResponse | null>(null);
+  const [tab, setTab] = useState<"chart" | "capabilities">("chart");
+  const [columns, setColumns] = useState<string[]>([]);
   const [chartX, setChartX] = useState("");
-  const [chartY, setChartY] = useState("");
+  const [chartMeasure, setChartMeasure] = useState("");
+  const [chartAgg, setChartAgg] = useState<(typeof AGGS)[number]>("sum");
   const [chartType, setChartType] = useState("line");
   const [chart, setChart] = useState<ChartDataResponse | null>(null);
   const [caps, setCaps] = useState<CapabilitiesResponse | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const runPivot = async () => {
-    setBusy(true);
-    setError("");
-    try {
-      setPivotResult(await pivot({ path, rows: pivotRows, values: pivotValues }));
-    } catch (problem) {
-      setPivotResult(null);
-      setError(formatError(problem));
-    } finally {
-      setBusy(false);
-    }
-  };
+  useEffect(() => {
+    let alive = true;
+    schema(path)
+      .then((sheet) => {
+        if (!alive) return;
+        const names = sheet.columns.map((column) => column.name);
+        setColumns(names);
+        setChartX((current) => current || names[0] || "");
+        setChartMeasure((current) => current || names[0] || "");
+      })
+      .catch((problem) => setError(formatError(problem)));
+    return () => {
+      alive = false;
+    };
+  }, [path]);
 
   const runChart = async () => {
+    if (!chartX || !chartMeasure) return;
     setBusy(true);
     setError("");
     try {
-      setChart(await chartData({ path, x: chartX, y: chartY, type: chartType }));
+      setChart(
+        await chartData({ path, x: chartX, y: `${chartMeasure}:${chartAgg}`, type: chartType }),
+      );
     } catch (problem) {
       setChart(null);
       setError(formatError(problem));
@@ -53,6 +60,10 @@ export function InsightsPanel({ path }: Props) {
       setBusy(false);
     }
   };
+
+  const maxPoint = chart
+    ? Math.max(1, ...chart.series.flatMap((series) => series.points.map((p) => p ?? 0)))
+    : 1;
 
   const loadCaps = async () => {
     setBusy(true);
@@ -67,17 +78,10 @@ export function InsightsPanel({ path }: Props) {
     }
   };
 
-  const maxPoint = chart
-    ? Math.max(1, ...chart.series.flatMap((series) => series.points.map((p) => p ?? 0)))
-    : 1;
-
   return (
     <section className="insights-panel">
       <h2>insights</h2>
       <div className="tabs">
-        <button className={tab === "pivot" ? "tab active" : "tab"} onClick={() => setTab("pivot")}>
-          pivot
-        </button>
         <button className={tab === "chart" ? "tab active" : "tab"} onClick={() => setTab("chart")}>
           chart
         </button>
@@ -94,76 +98,41 @@ export function InsightsPanel({ path }: Props) {
 
       {error ? <div className="error">{error}</div> : null}
 
-      {tab === "pivot" ? (
-        <>
-          <div className="report-controls">
-            <label>
-              rows
-              <input
-                value={pivotRows}
-                placeholder="city"
-                onChange={(event) => setPivotRows(event.target.value)}
-                size={16}
-              />
-            </label>
-            <label>
-              values
-              <input
-                value={pivotValues}
-                placeholder="amount:sum,amount:count"
-                onChange={(event) => setPivotValues(event.target.value)}
-                size={26}
-              />
-            </label>
-            <button onClick={() => void runPivot()} disabled={busy || !pivotRows || !pivotValues}>
-              pivot
-            </button>
-          </div>
-          {pivotResult ? (
-            <table className="mini-grid">
-              <thead>
-                <tr>
-                  {pivotResult.columns.map((column) => (
-                    <th key={column}>{column}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {pivotResult.rows.map((row, index) => (
-                  <tr key={index}>
-                    {row.map((cell, cellIndex) => (
-                      <td key={cellIndex}>{cell}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <p className="hint">pivot sums come from the backend aggregate engine.</p>
-          )}
-        </>
-      ) : null}
-
       {tab === "chart" ? (
         <>
-          <div className="report-controls">
+          <div className="dialog-grid">
             <label>
-              x
-              <input
-                value={chartX}
-                placeholder="city"
-                onChange={(event) => setChartX(event.target.value)}
-                size={14}
-              />
+              category column
+              <select value={chartX} onChange={(event) => setChartX(event.target.value)}>
+                {columns.map((column) => (
+                  <option key={column} value={column}>
+                    {column}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
-              y
-              <input
-                value={chartY}
-                placeholder="amount:sum"
-                onChange={(event) => setChartY(event.target.value)}
-                size={16}
-              />
+              measure column
+              <select value={chartMeasure} onChange={(event) => setChartMeasure(event.target.value)}>
+                {columns.map((column) => (
+                  <option key={column} value={column}>
+                    {column}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              aggregate
+              <select
+                value={chartAgg}
+                onChange={(event) => setChartAgg(event.target.value as (typeof AGGS)[number])}
+              >
+                {AGGS.map((agg) => (
+                  <option key={agg} value={agg}>
+                    {agg}
+                  </option>
+                ))}
+              </select>
             </label>
             <label>
               type
@@ -172,9 +141,14 @@ export function InsightsPanel({ path }: Props) {
                 <option value="bar">bar</option>
               </select>
             </label>
-            <button onClick={() => void runChart()} disabled={busy || !chartX || !chartY}>
-              chart
+          </div>
+          <div className="report-controls">
+            <button onClick={() => void runChart()} disabled={busy || !chartX || !chartMeasure}>
+              draw chart
             </button>
+            <span className="hint">
+              grouping and aggregation live in 数据 → 分组汇总 (the pivot dialog)
+            </span>
           </div>
           {chart ? (
             <div className="chart-box">
@@ -199,11 +173,11 @@ export function InsightsPanel({ path }: Props) {
                 ))}
               </div>
               <p className="hint">
-                {chart.rows} row(s) aggregated by the backend; {chart.type} points rendered here.
+                {chart.rows} row(s) aggregated by /chart; {chart.type} points rendered here.
               </p>
             </div>
           ) : (
-            <p className="hint">chart categories/points are computed by the backend.</p>
+            <p className="hint">pick columns and draw; the backend computes the points.</p>
           )}
         </>
       ) : null}
@@ -216,19 +190,26 @@ export function InsightsPanel({ path }: Props) {
             </button>
           </div>
           {caps ? (
-            <div className="caps">
-              <p>
-                csvx {caps.version} · engines {caps.engines.join(", ")} · duckdb{" "}
-                {caps.duckdb ? "on" : "off"} · strict params {caps.strictParams ? "on" : "off"}
-              </p>
-              <p>
-                reads {caps.reads.length} · writes {caps.writes.length} · edit actions{" "}
-                {caps.editActions.length} · apply-edit routes {caps.applyEdits.length}
-              </p>
-              <pre>{JSON.stringify(caps.limits, null, 2)}</pre>
-            </div>
+            <dl className="caps">
+              <dt>version</dt>
+              <dd>{caps.version}</dd>
+              <dt>duckdb</dt>
+              <dd>{caps.duckdb ? "available" : "absent"}</dd>
+              <dt>strict params</dt>
+              <dd>{caps.strictParams ? "yes" : "no"}</dd>
+              <dt>engines</dt>
+              <dd>{caps.engines.join(", ") || "—"}</dd>
+              <dt>reads</dt>
+              <dd>{caps.reads.join(", ") || "—"}</dd>
+              <dt>writes</dt>
+              <dd>{caps.writes.join(", ") || "—"}</dd>
+              <dt>edit actions</dt>
+              <dd>{caps.editActions.join(", ") || "—"}</dd>
+              <dt>limits</dt>
+              <dd>{JSON.stringify(caps.limits)}</dd>
+            </dl>
           ) : (
-            <p className="hint">loading /capabilities…</p>
+            <p className="hint">capabilities come from /capabilities.</p>
           )}
         </>
       ) : null}
