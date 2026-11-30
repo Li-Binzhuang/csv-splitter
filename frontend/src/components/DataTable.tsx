@@ -33,6 +33,14 @@ import { frozenLayout, frozenLeft } from "../lib/frozen";
 import { summaryLine } from "../lib/summary";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 import { parseRowNumber } from "../lib/goto";
+import {
+  hiddenFor,
+  loadHidden,
+  saveHidden,
+  setHiddenFor,
+  toggleVisible,
+  visibleColumns,
+} from "../lib/columns";
 
 interface Query {
   where: string;
@@ -87,6 +95,7 @@ export function DataTable({ path }: Props) {
   const [replaceValue, setReplaceValue] = useState("");
   const [rowDraft, setRowDraft] = useState("");
   const [jumpRow, setJumpRow] = useState<number | null>(null);
+  const [hidden, setHidden] = useState<string[]>([]);
   const [filterColumn, setFilterColumn] = useState("");
   const [filterOp, setFilterOp] = useState("=");
   const [filterValue, setFilterValue] = useState("");
@@ -206,9 +215,26 @@ export function DataTable({ path }: Props) {
     return [];
   }, [schema]);
 
+  useEffect(() => {
+    setHidden(hiddenFor(loadHidden(), path));
+  }, [path]);
+
+  const visible = useMemo(() => visibleColumns(columns, hidden), [columns, hidden]);
+
+  const toggleColumnVisibility = (name: string) => {
+    const next = toggleVisible(columns, hidden, name);
+    if (next === hidden) {
+      setNotice("at least one column has to stay visible");
+      return;
+    }
+    setHidden(next);
+    const map = setHiddenFor(loadHidden(), path, next);
+    saveHidden(map);
+  };
+
   const frozen = useMemo(
-    () => frozenLayout(columns, frozenColumns),
-    [columns, frozenColumns],
+    () => frozenLayout(visible, frozenColumns),
+    [visible, frozenColumns],
   );
 
   const kinds = useMemo(() => {
@@ -586,6 +612,25 @@ export function DataTable({ path }: Props) {
       </header>
 
       {columns.length > 0 ? (
+        <section className="column-visibility">
+          <span className="recent-label">columns:</span>
+          {columns.map((column) => {
+            const isHidden = hidden.includes(column);
+            return (
+              <button
+                key={column}
+                className={isHidden ? "chip hidden" : "chip"}
+                onClick={() => toggleColumnVisibility(column)}
+                title={isHidden ? "show this column" : "hide this column"}
+              >
+                {column}
+              </button>
+            );
+          })}
+        </section>
+      ) : null}
+
+      {columns.length > 0 ? (
         <section className="column-filters">
           <select
             value={filterColumn}
@@ -817,14 +862,14 @@ export function DataTable({ path }: Props) {
           <thead>
             <tr>
               <th className="row-number">#</th>
-              {columns.map((column, index) => {
+              {visible.map((column) => {
                 const pinned = frozen.frozen.includes(column);
                 return (
                   <th
                     key={column}
                     title={kinds.get(column) || column}
                     className={pinned ? "frozen" : undefined}
-                    style={pinned ? { left: frozenLeft(index) } : undefined}
+                    style={pinned ? { left: frozenLeft(visible.indexOf(column)) } : undefined}
                   >
                     {column}
                     {kinds.get(column) ? <em>{kinds.get(column)}</em> : null}
@@ -848,26 +893,27 @@ export function DataTable({ path }: Props) {
                   className={jumpRow === rowNumber ? "jump" : undefined}
                 >
                   <td className="row-number">{rowNumber + 1}</td>
-                  {columns.map((_, colIndex) => {
-                    const value = row?.[colIndex];
+                  {visible.map((columnName, colIndex) => {
+                    const originalIndex = columns.indexOf(columnName);
+                    const value = row?.[originalIndex];
                     const editing =
-                      selection?.row === rowNumber && selection?.col === colIndex;
+                      selection?.row === rowNumber && selection?.col === originalIndex;
                     return (
                       <td
                         key={colIndex}
                         onClick={(event) =>
                           event.shiftKey
-                            ? selectCell(rowNumber, colIndex, true)
-                            : beginEdit(rowNumber, colIndex, value ?? "")
+                            ? selectCell(rowNumber, originalIndex, true)
+                            : beginEdit(rowNumber, originalIndex, value ?? "")
                         }
                         className={
                           (editing ? "editing " : "") +
-                          (inRange(rowNumber, colIndex) ? "selected " : "") +
-                          (frozen.frozen.includes(columns[colIndex] ?? "") ? "frozen " : "") +
+                          (inRange(rowNumber, originalIndex) ? "selected " : "") +
+                          (frozen.frozen.includes(columnName) ? "frozen " : "") +
                           (value === undefined ? "loading" : "")
                         }
                         style={
-                          frozen.frozen.includes(columns[colIndex] ?? "")
+                          frozen.frozen.includes(columnName)
                             ? { left: frozenLeft(colIndex) }
                             : undefined
                         }

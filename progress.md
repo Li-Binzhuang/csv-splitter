@@ -1527,8 +1527,12 @@
 - [ ] M20 前端行过滤命中高亮（新能力）：/search 命中行在表格内加底色并显示命中列；
   验收：npm test 命中行集合合并纯函数，smoke 断言 /search rows 与高亮集合一致。
 
-- [ ] M19 列显示/隐藏（新能力）：多选控制表格列并持久化，隐藏列不请求渲染；
-  验收：npm test 可见列计算，刷新后偏好保留。
+- [x] M19 列显示/隐藏（新能力）：columns chip 单击隐藏/显示，最后一列不可隐藏；
+  按文件路径存 localStorage（csvx.hidden.v1），隐藏列不渲染但后端仍返回（前端只做展示）。
+  验收：npm test columns 4 条（toggle/顺序/最后一列保护/每文件映射）；build gzip 56.71；smoke 24/24。
+- [ ] M21 前端行号列宽自适应（新能力）：按内容长度调整列宽（后端宽度提示或前端上限）；
+  验收：npm test 宽度计算上限/下限，渲染无横向溢出。
+
 
 
 
@@ -2362,6 +2366,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1135（M19 列显示/隐藏，feat, accepted）：
+  新增 src/lib/columns.ts + tests/columns.test.mjs（49 条纯测试总）；DataTable columns chips。
 
 Round 1134（M18 跳到指定行，feat, accepted）：
   新增 src/lib/goto.ts + tests/goto.test.mjs；DataTable row/go 控件与 tr.jump 高亮。

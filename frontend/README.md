@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M18):
+What is wired today (M1–M19):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -82,6 +82,8 @@ What is wired today (M1–M18):
   single undo restores every filled cell.
 - go to row: type a 1-based row number and the table scrolls there with the row
   highlighted (`src/lib/goto.ts` clamps past-the-end numbers to the last row).
+- column visibility: the `columns:` chips hide/show one column at a time, the last
+  one cannot be hidden, and the choice is stored per file path (`src/lib/columns.ts`).
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

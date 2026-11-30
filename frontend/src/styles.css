@@ -541,3 +541,17 @@ button.small {
 .grid tr.jump td {
   background: rgba(37, 99, 235, 0.12);
 }
+
+.column-visibility {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.column-visibility .chip.hidden {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
