@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0b46b0de7491e511c53bfad44d10d66f903eafa36fa48fee20b79ed7250fa455",
+  "batch_id": "d79d10a13a32eeb47c36c6776a4db35c0f72b8c66ba9a8b21be5e2940f5554af",
+  "composite_identity": "0c97e25a8bd8b1799f3e9c53e1500128f316b889d3426c191f9471023af76fab",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "504d9edceea9d03b10c7c6fe1831f193468e51485f9ffb1a0c8e8ea66755425d",
+  "targets": [
+    {
+      "candidate_id": "7210f1a263569ad6e5dba9cf2a7debad30ce19837fc0e11898417d8a71d3d057",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "857181d6aadf60053f8b05edd2a3272f2b71d6c8cb43d576298009e9b4ffb3cc",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M64/M65） | R:code:frontend/src/lib/focuscols.ts,code:frontend/src/lib/filterchips.ts,code:frontend/src/lib/findall.ts,code:progress.md | A:M65 已验收：只看一列/恢复全部 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "f945a03db3cfd999c1633edc157ac1dd97fea73551e6e76388fadf78fc234ac8",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "43491817623ae8a4ac4e0d41dd9c2c42ccf726c4520bed7459ae1570bccd28f3",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、只看一列、中文 chip 与查找全部 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/focuscols.ts | A:列头菜单只看一列；虚线 chip 恢复 | S:前端只渲染后端答案；隐藏仅显示层"
+    },
+    {
+      "candidate_id": "15a09f27e1cbac95762e65ac5cad712012bffe35df2b34ec7ba8def5e55924b6",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "b2f31da1640a961e56c52e460c0db9599192ba73a21e816193b7315629df6331",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 64 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 focuscols 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "8e6df814583c73dd08517463c91be8de684634b2b30e84ca31772392e4ce7f32",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "1c0f2ddb62438decf7690d3638ba2e3adaceb633920747267b98064733546f91",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/查找全部/只看一列/转换/冻结行/插删行/行高 | R:code:frontend/src/lib/focuscols.ts,code:frontend/src/lib/filterchips.ts,code:frontend/src/lib/findall.ts,code:frontend/src/lib/columnstyle.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:focusOnColumn/restoreColumns 写 hidden 并持久化 | S:隐藏仅显示层；恢复 chip 消除遗漏"
+    },
+    {
+      "candidate_id": "6906cfbc6137e7480915c4aa9db814aec68b311661fdbc6de3f27500e1eb6d23",
+      "object_ref": "code:frontend/src/lib/columnorder.ts",
+      "path": "frontend/src/lib/columnorder.ts",
+      "change": "create",
+      "source_sha256": "138c3b344d83a95fc4a89022540107071cea9fea0eb57a8fab5600faa01d3a90"
+    },
+    {
+      "candidate_id": "7363f756fdd2dbe40ff7b76c423c33752b8c2815ea28224fc7175a7a8e30b640",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "14642473e43048c8a2a6d6e7967df31d539e235d9386a6024bca4a1fb37e1f97",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：右键十项，视图十一项含行高复位 | R:- | A:CELL_MENU 10 项；view 11 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "066e465a849543afca798ae3bd058a657deb1ef6e6f2bfdf9ad7192e6888674d",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "4768f3848bed2ba552c0c4fe36dbda31be2d265b9a689dc225dc811929ab809c",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：表格冻结、查找面板、行高/列宽与恢复 chip | R:- | A:.restore-chip 虚线；.find-panel；@media print | S:恢复 chip 与普通 chip 可区分；纸上只留表格"
+    },
+    {
+      "candidate_id": "d7d46bfddc95b59d4d967e3fa4914931acd543cc723a07b533bcd74d60b8934e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "0c81c68e6f2f3e94e546e5afdd9578eb3424a7cfcd1523180d05180c89ce7aa3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M65 已验收；待做 M63/M66/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
