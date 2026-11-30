@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "329a7793f3c9213f82833340061a506cbec67763bd63210236d88c88b5cf1ab4",
+  "batch_id": "9b703f2ccacf65eca02daf11ff9d706070fc26f1858c1e94e6a881bdc8b49636",
+  "composite_identity": "c79a649dd8305654497c30f71a690790f358a099f72313925655567e2876d23b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "cfb8bfbe9ff9d9546f3446147e5cd414f4ddb9a38395a1989398a93a3b6636f7",
+  "targets": [
+    {
+      "candidate_id": "727e165e8c4ed8f29e613aa6fb83a71c1a0359787185889789c02e5adf78c1c2",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "465d7faa019eb7336445f78cc17e8c0b280b50f7d21e53084338606a379e1ca6",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AA 直方图、区Z 报表 PDF、区Y 链接列） | R:code:frontend/src/lib/histogram.ts,code:frontend/src/components/HistogramDialog.tsx,code:frontend/src/lib/reportpdf.ts,code:progress.md | A:区AA 已验收：20,120=20,120 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "5e0bf457f86edc7af81f382a83c955cd879d443681653e135dea4faf6937f73d",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "bcd276b6487588284eef8ae087d6b8a6da7d8a0eae7e5d444dd1c8253e4cb4c0",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：数值分布、报表 PDF、链接列与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/HistogramDialog.tsx | A:后端 SQL 桶计数；前端画条 | S:前端不聚合；仅展示"
+    },
+    {
+      "candidate_id": "e5ac13d317307ed114b34ab312f348a087cc25cf449917190da236fb755520fb",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "81536d040f418802efbed350a02786ffd293f5b59130f1caabeb542fa1726240",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 138 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 histogram 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "a87d57b2d1b4cd5acd0e07daf19ee1fb743ec25e0ec421a23468cff6db5d8833",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "feac21687706eede2c42f4060fca2272423b013bba2f6969dbdc306ca54565c6",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/高亮/校验/导入/链接/直方图/视图 ZIP | R:code:frontend/src/components/HistogramDialog.tsx,code:frontend/src/components/LinkColumnDialog.tsx,code:frontend/src/components/ExportBundleDialog.tsx,code:frontend/src/lib/chartlink.ts | A:histogram 命令打开对话框 | S:桶计数由后端 SQL；数据不动"
+    },
+    {
+      "candidate_id": "03500757a65ba0b1e6630382ddef2c4a38f72d566b13ff453bdb94e54d5642c7",
+      "object_ref": "code:frontend/src/lib/sparkline.ts",
+      "path": "frontend/src/lib/sparkline.ts",
+      "change": "create",
+      "source_sha256": "03bef8417146c262b6aa8aa5c6aea8f42a462e61c897ff3dfed4fda5023428bc"
+    },
+    {
+      "candidate_id": "c6a9bf8f0d37e6af7278af43699b7d023707ad1a86a8c257ddbd66220dc5f358",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "2ac0d1963c28928d90af5a091c2522fcecc93a664f1ef1cf4042dcdce4a26f5b",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：直方图条形、链接列、视图 ZIP 与打印 | R:- | A:.histogram-bars/.histogram-fill；打印 chrome | S:仅视觉；可滚动"
+    },
+    {
+      "candidate_id": "aed0365890ca2a1578d63536878218535196d962d826277f65560d0a0e914266",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "b8cfbb27db1016db2cd022541b807a9b6b6e408e37f82bd422a32885eea4c38a",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA 已验收；待做 AB/AC/AD/AE；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

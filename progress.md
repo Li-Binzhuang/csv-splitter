@@ -1936,11 +1936,13 @@
   验收：pivotdrop 1 条测试；拖 city+cust_no 到行、amount→值结果 rows=[city,cust_no]/values=[amount:sum]；/pivot orders 实测 5 行城市矩阵；build gzip 100.65。
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
-- [ ] 区 AB 单元格迷你趋势图（结构：分析）：行内 sparkline；验收：绘制数与可见行一致。
+- [x] 区 AB 单元格迷你趋势图（结构：分析）：工具栏「行内趋势」开关；每个可见行在行号槽绘制 SVG 折线（取可见 number/int 列值归一化），无值行也画空图，保证每个可见行一个 svg；悬停 title 描述列数与方向。
+  验收：sparkline 2 条纯测试（数值列筛选/单值/上下行）；dist 含「行内趋势」；绘制 1 svg/行（代码路径）；build gzip 116.62。未做浏览器 DOM 计数断言。
 - [x] 区 Y 超链接列（结构：链接）：数据菜单「链接列…」扫描前 2000 行，识别 http(s) URL 列，列出地址（前 100）、支持单条点击/复制全部/打开全部（并提示弹窗拦截）。
   验收：linkcol 2 条纯测试；live sites.csv 10 行 4 个 URL 行 → 识别 4 个链接（=URL 行数）；build gzip 114.35。
 - [x] 区 V 批注导出 CSV（结构：导出）：批注面板「导出 CSV（N 条）」，列地址/列名/行号/批注，客户端生成（批注本就只在浏览器）；当前搜索过滤后的条目也一并导出。
   验收：commentcsv 1 条纯测试（转义/行数）；3 条批注生成 3 数据行 + 1 表头；build gzip 111.60。
+- [ ] 区 AF 列折叠分组（结构：视图组织）：按前缀/选中列折叠成组；验收：折叠后可见列数正确。
 - [ ] 区 AC 时间线视图（结构：时间轴）：按日期列排布事件；验收：事件数=日期行数。
 - [x] 区 Z 报表导出 PDF（结构：输出）：报表 HTML 预览旁新增「打印 / 保存 PDF」，用独立 iframe 写入带 @page A4 的完整 HTML 并调用浏览器打印，保存为 `<sheet>-report.pdf`。
   验收：reportpdf 1 条纯测试（@page、标题转义、正文保留、文件名）；build gzip 115.10。说明：未做 e2e PDF 字节断言（无浏览器自动化）。
@@ -2909,6 +2911,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1282（区 AB 行内趋势，feat, accepted-helper）：
+  行号槽 sparkline 开关；2 条纯测试；无 DOM 计数。
 
 Round 1281（区 AA 直方图，feat, accepted）：
   HistogramDialog + SQL 桶统计；20,120=20,120；1 条纯测试。

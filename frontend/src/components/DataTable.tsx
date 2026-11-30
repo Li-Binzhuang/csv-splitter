@@ -49,6 +49,7 @@ import { MultiSummaryDialog } from "./MultiSummaryDialog";
 import { ExportBundleDialog } from "./ExportBundleDialog";
 import { LinkColumnDialog } from "./LinkColumnDialog";
 import { HistogramDialog } from "./HistogramDialog";
+import { numericSeries, sparklineLabel, sparklinePoints } from "../lib/sparkline";
 import { CELL_RULES_V1, warningsFor, type CellRuleStore } from "../lib/cellrules";
 import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick } from "../lib/chartlink";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
@@ -399,6 +400,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [bundleOpen, setBundleOpen] = useState(false);
   const [linksOpen, setLinksOpen] = useState(false);
   const [histogramOpen, setHistogramOpen] = useState(false);
+  const [sparklines, setSparklines] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1573,6 +1575,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         <button onClick={toggleDensity} title="switch row height">
           {density === "comfortable" ? "compact rows" : "comfortable rows"}
         </button>
+        <button
+          className={sparklines ? "chip active" : "chip"}
+          onClick={() => setSparklines((value) => !value)}
+          title="按可见数值列绘制行内趋势"
+        >
+          {sparklines ? "隐藏趋势" : "行内趋势"}
+        </button>
         <label className="freeze-rows" title="keep the first rows on screen while scrolling">
           freeze rows
           <select
@@ -2255,7 +2264,26 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                     (isHit(hits, rowNumber) ? "hit" : "")
                   }
                 >
-                  <td className="row-number">{rowNumber + 1}</td>
+                  <td className="row-number">
+                    {rowNumber + 1}
+                    {sparklines ? (
+                      <svg className="sparkline" viewBox="0 0 44 14" role="img" aria-label="row trend">
+                        <polyline
+                          points={sparklinePoints(
+                            numericSeries(row ?? [], columns, visible, kinds),
+                            44,
+                            12,
+                          )}
+                          fill="none"
+                          stroke="#2f6fed"
+                          strokeWidth="1.5"
+                        />
+                        <title>
+                          {sparklineLabel(numericSeries(row ?? [], columns, visible, kinds))}
+                        </title>
+                      </svg>
+                    ) : null}
+                  </td>
                   {visible.map((columnName, colIndex) => {
                     const originalIndex = columns.indexOf(columnName);
                     const value = row?.[originalIndex];

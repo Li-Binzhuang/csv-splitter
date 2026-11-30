@@ -2211,3 +2211,15 @@ td {
   width: 64px;
   text-align: right;
 }
+
+/* In-row sparklines: small trend glyph in the sticky row-number gutter. */
+.grid .sparkline {
+  width: 40px;
+  height: 12px;
+  margin-left: 4px;
+  vertical-align: middle;
+  opacity: 0.9;
+}
+.grid td.row-number {
+  white-space: nowrap;
+}
