@@ -442,6 +442,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--list-images` 列出图片（`sheet anchor name`）；
 - `--list-tables` 列出表格（`name range sheet style row_stripes col_stripes`，条纹位为 `rows`/`cols` 或 `-`）；
 - `--list-tab-colors` 列出 sheet 与标签颜色（`sheet ARGB`）；
+- `--clear-page-margins` 删除页边距元素，让 Excel 回落默认值（无页边距时报错）；
 - `--clear-defined-names` 在单文件 xlsx 导出后移除全部定义名（无定义名时报错）；
 - `--remove-defined-name NAME` 只移除指定定义名（可重复；名字不存在时报错）；
 - `--add-defined-name "NAME=VALUE"` 写入/覆盖一条定义名（可重复）；

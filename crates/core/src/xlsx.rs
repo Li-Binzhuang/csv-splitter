@@ -4250,6 +4250,52 @@ pub fn xlsx_set_header_footer(path: &Path, info: &HeaderFooterInfo) -> std::io::
 }
 
 /// Add or replace `<pageMargins>` on the first worksheet of an existing xlsx.
+/// Remove the worksheet `<pageMargins>` element so Excel falls back to its defaults.
+pub fn xlsx_clear_page_margins(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let margins_re = Regex::new(r#"<pageMargins\b[^>]*/>"#).unwrap();
+    if !margins_re.is_match(&sheet_xml) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "sheet1 has no page margins",
+        ));
+    }
+    let patched = margins_re.replace_all(&sheet_xml, "").to_string();
+    let temp = path.with_extension("marginclear.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 pub fn xlsx_set_page_margins(path: &Path, margins: &PageMargins) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
     let mut archive = zip::ZipArchive::new(source).map_err(|error| {
@@ -28590,6 +28636,36 @@ mod tests {
         xlsx_set_print_area(&path, "A1:C9").unwrap();
         let layout = xlsx_print_layout(&path, None).unwrap();
         assert_eq!(layout.print_area.as_deref(), Some("one!A1:C9"));
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn page_margins_can_be_cleared() {
+        let dir = temp_path("clear margins");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("margins.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_page_margins(
+            &path,
+            &PageMargins {
+                left: 0.5,
+                right: 0.5,
+                top: 0.75,
+                bottom: 0.75,
+                header: 0.3,
+                footer: 0.3,
+            },
+        )
+        .unwrap();
+        xlsx_clear_page_margins(&path).unwrap();
+        let layout = xlsx_print_layout(&path, None).unwrap();
+        assert!(layout.margins.is_none(), "{layout:?}");
+        assert!(xlsx_clear_page_margins(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

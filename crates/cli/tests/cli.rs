@@ -6985,6 +6985,41 @@ fn convert_removes_one_defined_name() {
 }
 
 #[test]
+fn convert_clears_page_margins() {
+    let dir = TempDir::new("clearmargins");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    // Exports have no pageMargins, so clearing reports the missing element.
+    let missing = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--clear-page-margins",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(missing.code(), Some(1));
+    let wrong_target = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "csv",
+            "--out",
+            dir.join("out.csv").to_str().unwrap(),
+            "--clear-page-margins",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(wrong_target.code(), Some(2));
+}
+
+#[test]
 fn convert_clears_defined_names() {
     let dir = TempDir::new("clearnames");
     let csv = dir.join("data.csv");

@@ -1474,6 +1474,11 @@
   验收：单测 + gate。
 - [ ] 项1120 保护检测 JSON 覆盖复核（新能力）：核对 protection 映射与 CLI 输出字段一致性；
   验收：CLI + 单测 + gate。
+- [x] 项1122 页边距边界（并入 1121 母项，不占名额）。
+- [x] 项1123 NUMBERVALUE 边界（并入 1058 母项，不占名额）。
+- [x] 项1124 清空页眉页脚（审计关闭：`--clear-header-footer` 已存在）。
+- [x] 项1121 清除页边距（新能力）：`xlsx_clear_page_margins` + `--clear-page-margins`；
+  测试 `page_margins_can_be_cleared`（设置→清除→margins 为 None）+ `convert_clears_page_margins`（缺失退 1、非 xlsx 退 2）。
 - [x] 项1118 工作表缩放读回（审计关闭：`--sheet-view` 已含 zoomScale）。
   验收：CLI + 单测 + gate。
 - [x] 项1119 打印标题写入 CLI（审计关闭：`--print-titles` 已存在）。
@@ -2072,6 +2077,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1059（item 1121 clear page margins, feat, accepted；1124 审计关闭）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1058（item 1116 show-gridlines、item 1113 HYPERLINK、item 1117 clear-tab-colors，三项 feat 验收；1111/1107/1118/1119 审计关闭）；
 targeted tests + 全量 514 CLI 测试 + workspace clippy + full gate/package ok；round-start push ok。

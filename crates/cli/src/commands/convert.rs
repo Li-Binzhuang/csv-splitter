@@ -742,6 +742,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_hyperlinks = false;
     let mut list_hyperlinks_json = false;
     let mut clear_defined_names = false;
+    let mut clear_page_margins = false;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -2699,6 +2700,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             },
             "--clear-defined-names" => clear_defined_names = true,
+            "--clear-page-margins" => clear_page_margins = true,
             "--list-tab-colors" => list_tab_colors = true,
             "--list-tables" => list_tables = true,
             "--list-tables-json" => list_tables_json = true,
@@ -10048,6 +10050,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --remove-tab-color applies to single-file xlsx exports");
             return 2;
         }
+        if clear_page_margins && target != "xlsx" {
+            eprintln!("error: --clear-page-margins needs an xlsx output");
+            return 2;
+        }
         if clear_defined_names && target != "xlsx" {
             eprintln!("error: --clear-defined-names needs an xlsx output");
             return 2;
@@ -13167,6 +13173,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
 
                 if clear_tab_colors {
                     if let Err(error) = csvx_core::xlsx::xlsx_clear_sheet_tab_colors(&out) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if clear_page_margins {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_page_margins(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }
