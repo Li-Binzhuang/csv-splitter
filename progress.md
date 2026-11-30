@@ -1684,8 +1684,10 @@
   列 chip 旁 📌 按钮，初始值来自 /sheet frozenColumns，只改前端布局不改数据。
   验收：npm test frozen 增 1 条（pin 到 city/unpin 从 name/取消 id/title 文案）；
   smoke `sheet reports frozen columns`（frozenColumns 数组、columns ≥1）；build gzip 61.43；smoke 38/38。
-- [ ] M40 表格内查找高亮翻页（新能力）：/search 命中列表 + 上/下一个跳转与高亮计数；
-  验收：npm test 命中步进纯函数，smoke 断言 /search rows 与 total。
+- [x] M40 查找命中翻页（新能力）：`src/lib/searchnav.ts`（next/prev 环绕、就近跳、k/N 标签）；
+  DataTable 增 ◀ hit / hit ▶ 按钮与计数，命中高亮沿用 /search。
+  验收：npm test searchnav 4 条；smoke `search returns a hit list`（rows[0]=1、matched 数字）；
+  build gzip 70.14；smoke 44/44。
 - [ ] M41 列宽自适应优化（新能力）：按样本值宽自动缩放（后端返回文本），双档自适应开关；
   验收：npm test 宽度计算纯函数，build 通过。
 
@@ -2499,6 +2501,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1170（M40 查找翻页，feat, accepted）：
+  新增 src/lib/searchnav.ts + tests；DataTable goToHit 与翻页按钮。
 
 Round 1169（report quality 快路径，feat, accepted）：
   report.rs 增 quality_fast（DuckDB 空值/重复聚合，pristine+缓存门槛）；

@@ -43,6 +43,7 @@ import { nextSort, orderFor, sortArrow, sortFromOrder, type SortState } from "..
 import { clauseForValue, countShare, topValues, type TopValue } from "../lib/top";
 import { parseRowNumber } from "../lib/goto";
 import { hitIndexes, isHit } from "../lib/hits";
+import { hitLabel, hitPosition, nextHit, prevHit } from "../lib/searchnav";
 import { journalSummary, lastOperation, operationLines } from "../lib/journal";
 import { describeCell, displayValue } from "../lib/cell";
 import { locateResult, parseKeyInput } from "../lib/keyloc";
@@ -602,6 +603,14 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     }
   };
 
+  const goToHit = (target: number | null) => {
+    if (target === null) return;
+    setSearchHit(target);
+    setStart(target);
+    setSelection({ row: target, col: 0 });
+    setNotice(`hit ${target + 1}`);
+  };
+
   const runSearch = async () => {
     const term = searchTerm.trim();
     if (!term) return;
@@ -1141,6 +1150,15 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
         <button onClick={() => void runSearch()} disabled={busy || !searchTerm.trim()}>
           find
         </button>
+        <button onClick={() => goToHit(prevHit(hits, searchHit))} disabled={hits.length === 0} title="previous hit">
+          ◀ hit
+        </button>
+        <button onClick={() => goToHit(nextHit(hits, searchHit))} disabled={hits.length === 0} title="next hit">
+          hit ▶
+        </button>
+        {hits.length > 0 ? (
+          <span className="matched">{hitLabel(hitPosition(hits, searchHit))}</span>
+        ) : null}
         <select
           value={replaceColumn}
           onChange={(event) => setReplaceColumn(event.target.value)}

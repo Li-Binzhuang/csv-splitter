@@ -622,6 +622,16 @@ test("validate and gate answer without any typed expression", async () => {
   assert.ok(gateReport.rows >= 100);
 });
 
+test("search returns a hit list the arrows can step through", async () => {
+  const result = await call("/search", { path: rel, q: "alpha", limit: 2000 });
+  assert.ok(Array.isArray(result.rows));
+  assert.ok(result.rows.length >= 1, "smoke.csv starts with alpha");
+  assert.equal(result.rows[0], 1);
+  const stepTwo = result.rows[1] ?? result.rows[0];
+  assert.ok(stepTwo >= 1);
+  assert.equal(typeof result.matched, "number");
+});
+
 test("journal reports operations and undo/redo availability", async () => {
   const journal = await call("/journal", { path: rel });
   assert.ok(Array.isArray(journal.operations));

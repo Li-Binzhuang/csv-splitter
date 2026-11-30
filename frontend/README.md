@@ -123,6 +123,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
   so when the key is gone from the sheet (`src/lib/keyloc.ts`).
 - `preview export` fetches `/export?format=json&limit=100` first and shows the header
   plus the first rows before any download (`src/lib/exportview.ts`).
+- `find` highlights every hit and `◀ hit` / `hit ▶` step through them with a `k / N` counter (`src/lib/searchnav.ts`).
 - 视图 → 预热列式缓存 starts `POST /parquet` and polls `GET /job`; after it finishes, sorted/filtered deep offsets on a 5M-row sheet drop from ~0.9s to 17–28ms.
 - 数据 → 插入函数列 opens a wizard (12 formula shapes, column/number slots, live preview); the backend evaluates the new column per row and one undo removes it (`src/lib/formulawizard.ts`).
 - 数据 → 生成报表 opens a checkbox builder (8 sections, title, md/html) and renders the backend's report in an iframe; the `specText` it sends is never typed by hand (`src/lib/reportspec.ts`).
