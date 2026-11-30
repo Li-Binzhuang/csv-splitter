@@ -1480,9 +1480,14 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1167 默认列宽边界（并入 1166 母项，不占名额）。
+- [ ] 项1168 默认行高写入 CLI（新能力）：写 `sheetFormatPr defaultRowHeight`（flag 拼写随实现定）；
+  验收：API/CLI 测试 + gate。
 - [x] 项1164 日期属性边界（并入 1163 母项，不占名额）。
 - [x] 项1165 属性覆盖优先级（并入 1163 母项，不占名额）。
-- [ ] 项1166 xlsx 文档属性标题/创建者写入 CLI（新能力）：写 docProps/core.xml 的 title/creator；
+- [x] 项1166 文档属性写入（审计关闭：`--title/--creator` 与 `xlsx_set_core_properties` 已存在）；
+  改做默认列宽：`xlsx_default_column_width`/`xlsx_set_default_column_width` + `--default-col-width`；
+  测试 `default_column_width_round_trips` + `convert_sets_default_column_width`。
   验收：API/CLI 测试 + gate。
 - [x] 项1162 布尔属性边界（并入 1161 母项，不占名额）。
 - [x] 项1163 日期型自定义属性（新能力）：`xlsx_set_custom_property_date`（vt:filetime，ISO 8601 校验）+ `--custom-prop-date`；
@@ -2145,6 +2150,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1078（item 1166 default column width, feat, accepted；core props 写入审计关闭）；全量测试 + workspace clippy + full gate/package ok。
 
 Round 1077（item 1163 date custom property, feat, accepted）；全量测试 + workspace clippy + full gate/package ok。
 

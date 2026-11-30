@@ -756,6 +756,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut custom_prop_numbers: Vec<(String, f64)> = Vec::new();
     let mut custom_prop_bools: Vec<(String, bool)> = Vec::new();
     let mut custom_prop_dates: Vec<(String, String)> = Vec::new();
+    let mut default_col_width: Option<f64> = None;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -1192,6 +1193,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     eprintln!("error: --add-sheet needs a sheet name");
                     return 2;
                 }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--default-col-width" => match p.value("--default-col-width") {
+                Ok(v) => match v.trim().parse::<f64>() {
+                    Ok(width) if width.is_finite() && (0.0..=255.0).contains(&width) => {
+                        default_col_width = Some(width)
+                    }
+                    _ => {
+                        eprintln!("error: --default-col-width needs 0-255");
+                        return 2;
+                    }
+                },
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -10845,6 +10861,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if default_col_width.is_some() && target != "xlsx" {
+            eprintln!("error: --default-col-width needs an xlsx output");
+            return 2;
+        }
         if !custom_prop_dates.is_empty() && target != "xlsx" {
             eprintln!("error: --custom-prop-date needs an xlsx output");
             return 2;
@@ -12933,6 +12953,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 for (name, stamp) in custom_prop_dates.iter() {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_custom_property_date(&out, name, stamp)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(width) = default_col_width {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_default_column_width(&out, width)
                     {
                         eprintln!("error: {error}");
                         return 1;

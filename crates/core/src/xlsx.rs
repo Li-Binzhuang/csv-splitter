@@ -22925,6 +22925,115 @@ pub fn xlsx_clear_page_breaks(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Read `<sheetFormatPr defaultColWidth>` for the first worksheet.
+pub fn xlsx_default_column_width(input: &Path) -> std::io::Result<Option<f64>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let Some(start) = sheet_xml.find("<sheetFormatPr") else {
+        return Ok(None);
+    };
+    let tail = &sheet_xml[start..];
+    let tag_end = tail
+        .find('>')
+        .map(|offset| offset + 1)
+        .unwrap_or(tail.len());
+    let tag = &tail[..tag_end];
+    Ok(tag_attribute(tag, "defaultColWidth").and_then(|value| value.parse::<f64>().ok()))
+}
+
+/// Set `<sheetFormatPr defaultColWidth>` for the first worksheet.
+pub fn xlsx_set_default_column_width(path: &Path, width: f64) -> std::io::Result<()> {
+    if !(0.0..=255.0).contains(&width) || !width.is_finite() {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "default column width must be 0-255",
+        ));
+    }
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let width_attr = format!("defaultColWidth=\"{width}\"");
+    let patched = match sheet_xml.find("<sheetFormatPr") {
+        Some(start) => {
+            let tail = &sheet_xml[start..];
+            let tag_end = tail
+                .find('>')
+                .map(|offset| offset + 1)
+                .unwrap_or(tail.len());
+            let tag = &tail[..tag_end];
+            let updated_tag = match tag.find("defaultColWidth=\"") {
+                Some(at) => {
+                    let rest = &tag[at + "defaultColWidth=\"".len()..];
+                    match rest.find('"') {
+                        Some(close) => {
+                            format!(
+                                "{}{width}\"{}",
+                                &tag[..at + "defaultColWidth=\"".len()],
+                                &rest[close + 1..]
+                            )
+                        }
+                        None => tag.to_string(),
+                    }
+                }
+                None => {
+                    let closing = tag.ends_with("/>");
+                    let insert_at = if closing {
+                        tag.len() - 2
+                    } else {
+                        tag.len() - 1
+                    };
+                    format!("{} {width_attr}{}", &tag[..insert_at], &tag[insert_at..])
+                }
+            };
+            format!("{}{}", &sheet_xml[..start], updated_tag) + &sheet_xml[start + tag.len()..]
+        }
+        None => {
+            let block = format!("<sheetFormatPr {width_attr}/>");
+            match sheet_xml.find("<sheetData") {
+                Some(data) => format!("{}{}", &sheet_xml[..data], block) + &sheet_xml[data..],
+                None => sheet_xml.replacen("</worksheet>", &format!("{block}</worksheet>"), 1),
+            }
+        }
+    };
+    let temp = path.with_extension("colwidth.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Replace manual row page breaks for the first worksheet.
 pub fn xlsx_set_row_breaks(path: &Path, rows: &[u32]) -> std::io::Result<()> {
     if rows.iter().any(|row| !(1..=1_048_576).contains(row)) {
@@ -34924,6 +35033,27 @@ mod tests {
         let props = xlsx_custom_properties(&path).unwrap();
         assert_eq!(props, vec![("Owner".to_string(), "team".to_string())]);
         assert!(xlsx_remove_custom_property(&path, "Dept").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn default_column_width_round_trips() {
+        let dir = temp_path("default col width");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("width.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        assert!(xlsx_default_column_width(&path).unwrap().is_none());
+        xlsx_set_default_column_width(&path, 12.5).unwrap();
+        assert_eq!(xlsx_default_column_width(&path).unwrap(), Some(12.5));
+        // Setting it twice keeps one attribute.
+        xlsx_set_default_column_width(&path, 9.0).unwrap();
+        assert_eq!(xlsx_default_column_width(&path).unwrap(), Some(9.0));
+        assert!(xlsx_set_default_column_width(&path, -1.0).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
