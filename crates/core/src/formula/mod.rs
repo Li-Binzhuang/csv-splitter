@@ -1928,6 +1928,20 @@ mod tests {
     }
 
     #[test]
+    fn odd_and_even_round_away_from_zero() {
+        assert_eq!(eval_str("ODD(3)", &[]), "3");
+        assert_eq!(eval_str("ODD(2)", &[]), "3");
+        assert_eq!(eval_str("ODD(2.5)", &[]), "3");
+        assert_eq!(eval_str("ODD(-2)", &[]), "-3");
+        assert_eq!(eval_str("ODD(0)", &[]), "1");
+        assert_eq!(eval_str("EVEN(3)", &[]), "4");
+        assert_eq!(eval_str("EVEN(2)", &[]), "2");
+        assert_eq!(eval_str("EVEN(-1.5)", &[]), "-2");
+        assert_eq!(eval_str("EVEN(0)", &[]), "0");
+        assert_eq!(eval_str("ODD(\"x\")", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn replaceb_replaces_byte_ranges() {
         // "abcd": replace bytes 2-3 ("bc") with "X".
         assert_eq!(eval_str("REPLACEB(\"abcd\", 2, 2, \"X\")", &[]), "aXd");

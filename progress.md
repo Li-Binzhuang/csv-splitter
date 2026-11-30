@@ -1480,8 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1193 ODD/EVEN 边界（并入 1192 母项，不占名额）。
+- [ ] 项1194 公式 SHEET/SHEETS 支持（新能力）：返回当前表序号/表数（单表语义）；
 - [x] 项1191 REPLACEB 边界（并入 1190 母项，不占名额）。
-- [ ] 项1192 公式 TEXTBEFORE/TEXTAFTER 复核与补缺（新能力）：核对既有实现语义是否覆盖 instance_num/if_not_found；
+- [x] 项1192 TEXTBEFORE/TEXTAFTER 复核（审计关闭：instance_num、match_mode、match_end、if_not_found 均已实现）。
+  改做数学区缺口：新增 `ODD`/`EVEN`（远离零取整到奇/偶）；测试 `odd_and_even_round_away_from_zero`；矩阵已补行。
 - [x] 项1189 DBCS 边界（并入 1188 母项，不占名额）。
 - [x] 项1190 REPLACEB（新能力）：按字节区间替换，部分覆盖的全角字符整体替换；
   测试 `replaceb_replaces_byte_ranges`；矩阵已补行。
@@ -2191,6 +2194,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1091（item 1192 ODD/EVEN, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1090（item 1190 REPLACEB, feat, accepted）；round-start push ok。
 

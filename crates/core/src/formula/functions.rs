@@ -2516,6 +2516,36 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             )
         }
         // ISEVEN/ISODD: integer parity checks.
+        // ODD / EVEN round away from zero to the next odd/even integer.
+        "odd" | "even" => {
+            if args.len() != 1 {
+                return Value::Error;
+            }
+            let Some(number) = eval(&args[0], ctx).number() else {
+                return Value::Error;
+            };
+            if !number.is_finite() {
+                return Value::Error;
+            }
+            // Excel rounds away from zero, so 0 -> 1 for ODD and 0 -> 0 for EVEN.
+            let magnitude = number.abs().ceil() as i64;
+            let rounded = if lower == "odd" {
+                if magnitude % 2 == 0 {
+                    magnitude + 1
+                } else {
+                    magnitude
+                }
+            } else if magnitude % 2 == 0 {
+                magnitude
+            } else {
+                magnitude + 1
+            };
+            Value::Number(if number < 0.0 {
+                -(rounded as f64)
+            } else {
+                rounded as f64
+            })
+        }
         "iseven" | "isodd" => {
             if args.len() != 1 {
                 return Value::Error;

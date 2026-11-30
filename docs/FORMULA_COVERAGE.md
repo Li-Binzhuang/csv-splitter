@@ -111,6 +111,7 @@
 | COVAR / COVARIANCE.P / COVARIANCE.S | 支持（功能级新增） | 同行等长 y/x；S 需至少 2 个样本 |
 | CEILING.MATH / FLOOR.MATH | 支持（功能级新增） | significance 绝对值、mode 负数方向、零 significance 返回 0 |
 | ISEVEN / ISODD | 支持（功能级新增） | 整数奇偶；非整数/非数值 `#VALUE!` |
+| ODD / EVEN | 支持（功能级新增） | 远离零取奇/偶；负号保留；非数值/非有限 `#VALUE!` |
 | AVEDEV | 支持（功能级新增） | 同行数值区间；空区间/参数不足 `#VALUE!` |
 | DEVSQ | 支持（功能级新增） | 同行数值区间；空区间 `#VALUE!` |
 | GEOMEAN / HARMEAN | 支持（功能级新增） | 同行正数样本；非正数/空样本 `#VALUE!`；别名 harmmean 兼容 |
