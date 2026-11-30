@@ -126,6 +126,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - The “profiles” drawer is a column overview table: kind, empty share, sampled (or exact) distinct, top values, numeric range; “full profile (exact)” asks `/analyze` for the exact numbers (`src/lib/columnview.ts`).
 - The “sheet preview” drawer shows the open sheet's first five rows plus the other sheets in the folder (from `/book` + `/rows`); it never parses a file itself.
 - Every column header has a `▾` shortcut menu: 只显示空值 / 排除空值 / one sampled value — all three produce the same clauses the filter dialog builds (`src/lib/columnmenu.ts`); deep offsets past the cached prefix now page through SQL instead of failing.
+- 视图 → 复制视图链接 puts `path/where/order` in the URL hash; opening that link restores the same sheet and filter (`src/lib/shareview.ts`).
 - The header row and row-number gutter are sticky on both axes, so scrolling never hides which column or row you are on.
 - 文件 → 转换… exports the whole sheet or the current filter as csv/xlsx/json/ndjson from one form (`src/lib/convert.ts`); `/export` needs no expression for the whole-file case.
 - `bars on` draws a proportional bar behind numeric cells (sampled min–max per column); 格式 → 数据条开关 toggles it (`src/lib/databar.ts`).

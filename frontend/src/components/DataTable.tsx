@@ -55,6 +55,7 @@ import { colorFor, type FormatRule } from "../lib/conditional";
 import { NumberFormatDialog } from "./NumberFormatDialog";
 import { ConvertDialog } from "./ConvertDialog";
 import { barPercent, scalesFrom } from "../lib/databar";
+import { shareHash, shareUrl } from "../lib/shareview";
 import {
   blockedNotice,
   canMutate,
@@ -108,6 +109,8 @@ export interface CellEditRequest {
 
 interface Props {
   path: string;
+  /** A view restored from a shared link; applied on first mount only. */
+  initialQuery?: { where: string; order: string };
   /** Reports the selected cell so a formula bar can show its address and text. */
   onActive?: (active: { row: number; col: number; column: string; value: string }) => void;
   /** A commit typed into the formula bar; applied through preview -> apply. */
@@ -116,7 +119,7 @@ interface Props {
   commands?: { current: Record<string, () => void> | null };
 }
 
-export function DataTable({ path, onActive, commitCell, commands }: Props) {
+export function DataTable({ path, initialQuery, onActive, commitCell, commands }: Props) {
   const cacheRef = useRef(new WindowCache(64));
   const pendingRef = useRef(new Set<number>());
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -167,9 +170,12 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   }, [path]);
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; row: number; col: number } | null>(null);
   const [advanced, setAdvanced] = useState(false);
-  const [whereDraft, setWhereDraft] = useState("");
-  const [orderDraft, setOrderDraft] = useState("");
-  const [query, setQuery] = useState<Query>({ where: "", order: "" });
+  const [whereDraft, setWhereDraft] = useState(initialQuery?.where ?? "");
+  const [orderDraft, setOrderDraft] = useState(initialQuery?.order ?? "");
+  const [query, setQuery] = useState<Query>({
+    where: initialQuery?.where ?? "",
+    order: initialQuery?.order ?? "",
+  });
   const [matched, setMatched] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHit, setSearchHit] = useState<number | null>(null);
@@ -191,7 +197,9 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [rowDraft, setRowDraft] = useState("");
   const [jumpRow, setJumpRow] = useState<number | null>(null);
   const [hits, setHits] = useState<number[]>([]);
-  const [sort, setSort] = useState<SortState | null>(null);
+  const [sort, setSort] = useState<SortState | null>(() =>
+    initialQuery?.order ? sortFromOrder(initialQuery.order) : null,
+  );
   const [topColumn, setTopColumn] = useState("");
   const [topList, setTopList] = useState<TopValue[]>([]);
   const [topSampled, setTopSampled] = useState(0);
@@ -343,6 +351,21 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const changeNumbers = (next: NumberRule[]) => {
     setNumberRules(next);
     saveNumbers(path, next);
+  };
+
+  const shareView = async () => {
+    const hash = shareHash({ path, where: query.where, order: query.order });
+    try {
+      globalThis.history?.replaceState(null, "", hash);
+      await globalThis.navigator?.clipboard?.writeText(shareUrl(globalThis.location?.href ?? "", {
+        path,
+        where: query.where,
+        order: query.order,
+      }));
+      setNotice(`view link copied: ${hash}`);
+    } catch {
+      setNotice(`copy this link: ${hash}`);
+    }
   };
 
   const toggleSheetLock = () => {
@@ -927,6 +950,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       "lock-toggle": () => toggleSheetLock(),
       databars: () => setBarsOn((current) => !current),
       convert: () => setConvertOpen(true),
+      "share-view": () => void shareView(),
       autofit: () => toggleAutofit(),
       prewarm: () => void prewarmCache(),
       "go-to": () => setGoOpen(true),

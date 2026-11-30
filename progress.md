@@ -1690,7 +1690,12 @@
   （z3，表头角 z4）；新增 sticky 样式契约测试 3 条；build css 15.50 kB。
   验收：npm test sticky 3 条；build gzip 76.22；smoke 48/48。
 
-- [ ] M51 分享当前视图链接（新能力）：复制含 path/where/order 的可重现 URL，打开自动恢复筛选与排序；验收：纯函数 + smoke。
+- [x] M51 分享当前视图链接（新能力）：`src/lib/shareview.ts`（hash 构建/解析/拒绝越权路径）；
+  视图菜单「复制视图链接」写剪贴板 + 替换 hash；App 启动按 hash 恢复 path/where/order。
+  验收：npm test shareview 4 条；smoke `a shared view hash restores the same filter and order`；
+  build gzip 76.65；smoke 49/49。
+
+- [ ] M52 视图状态持久化（新能力）：按文件记住筛选/排序/密度/隐藏列，重开即恢复；验收：纯函数 + 手工。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2550,6 +2555,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1183（M51 分享视图链接，feat, accepted）：
+  新增 shareview.ts + tests；DataTable share-view 命令；App hash 恢复。
 
 Round 1182（M50 表头/行号冻结，feat, accepted）：
   行号 gutter 双向 sticky；sticky 样式契约测试；行进。

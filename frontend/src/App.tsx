@@ -3,6 +3,7 @@ import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { SheetPreviewPanel } from "./components/SheetPreviewPanel";
+import { parseShareHash, type ShareView } from "./lib/shareview";
 import { ReportPanel } from "./components/ReportPanel";
 import { StatsPanel } from "./components/StatsPanel";
 import { ValidatePanel } from "./components/ValidatePanel";
@@ -30,6 +31,9 @@ export function App() {
   const [status, setStatus] = useState("checking csvx serve…");
   const [files, setFiles] = useState<string[]>([]);
   const [file, setFile] = useState<string>("");
+  const [shared, setShared] = useState<ShareView | null>(() =>
+    parseShareHash(globalThis.location?.hash ?? ""),
+  );
   const [dir, setDir] = useState(".");
   const [recent, setRecent] = useState<RecentEntry[]>([]);
   const [theme, setTheme] = useState<ThemePreference>("system");
@@ -117,6 +121,13 @@ export function App() {
   // then a big sheet the serve already mounts, then whatever the folder has.
   useEffect(() => {
     if (file || files.length === 0) return;
+    if (shared) {
+      if (files.includes(shared.path)) {
+        openFile(shared.path, dir);
+        return;
+      }
+      setShared(null);
+    }
     const pick = pickStartFile(files, recent, dir);
     if (pick) openFile(pick, dir);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -273,7 +284,17 @@ export function App() {
               <XlsxPanel path={file} />
             ) : (
               <>
-                <DataTable path={file} onActive={reportActive} commitCell={commitCell} commands={commands} />
+                <DataTable
+                  path={file}
+                  initialQuery={
+                    shared && shared.path === file
+                      ? { where: shared.where, order: shared.order }
+                      : undefined
+                  }
+                  onActive={reportActive}
+                  commitCell={commitCell}
+                  commands={commands}
+                />
                 {compare && compare !== file ? (
                   <div className="compare-strip">
                     <span className="recent-label">{compare}</span>

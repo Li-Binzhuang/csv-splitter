@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveTotal } from "../src/lib/total.ts";
+import { parseShareHash, shareHash } from "../src/lib/shareview.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { BLOCK_SIZE, ROW_HEIGHT, visibleRange, blocksFor } from "../src/lib/virtual.ts";
@@ -624,6 +625,16 @@ test("validate and gate answer without any typed expression", async () => {
   const gateReport = await call("/gate", { path: rel, minRows: 100, maxEmpty: 999999 });
   assert.equal(typeof gateReport.passed, "boolean");
   assert.ok(gateReport.rows >= 100);
+});
+
+test("a shared view hash restores the same filter and order", async () => {
+  const hash = shareHash({ path: rel, where: "city=paris", order: "amount:desc" });
+  const view = parseShareHash(hash);
+  assert.deepEqual(view, { path: rel, where: "city=paris", order: "amount:desc" });
+  const rows = await call("/rows", { path: view.path, where: view.where, order: view.order, count: 5 });
+  assert.ok(rows.rows.length >= 1, "paris rows exist in smoke.csv");
+  const citySlot = rows.columns.indexOf("city");
+  assert.ok(rows.rows.every((row) => row[citySlot] === "paris"), "the restored filter holds");
 });
 
 test("converting an unfiltered sheet needs no expression", async () => {
