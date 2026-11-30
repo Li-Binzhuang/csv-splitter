@@ -20,8 +20,9 @@ python3 - "$work/smoke.csv" <<'PY'
 import sys
 path = sys.argv[1]
 with open(path, "a", encoding="utf-8") as handle:
+    cities = ["berlin", "paris", "lisbon", "madrid"]
     for i in range(6000):
-        handle.write(f"row{i},city{i},{i}\n")
+        handle.write(f"row{i},{cities[i % len(cities)]},{i}\n")
 PY
 
 port="${CSVX_SMOKE_PORT:-18765}"

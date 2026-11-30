@@ -1489,12 +1489,15 @@
 - [x] F4 前端报表与门禁页（新能力）：ReportPanel 用 iframe 消费后端 /report?specText=&format=html；
   gate 调 /gate?minRows=&maxEmpty=&unique= 并渲染 passed/failures；smoke 9/9 pass
   （gate minRows=1 passed、minRows=999999 failed 且有 failures、report 返回 text/html 且含 CSV report）。
-- [ ] F5 前端 pivot/chart/capabilities 面板（新能力）：只读消费 /pivot /chart /capabilities；
-  验收：smoke 覆盖三个端点的形状断言，页面渲染 JSON。
+- [x] F5 前端 insights 面板（新能力）：/pivot（rows/values）网格、/chart（x/y/type）柱状、
+  /capabilities（engines/reads/writes/limits）；smoke 12/12 pass（pivot berlin 组、chart 4 类别柱、
+  capabilities reads 含 /rows）。
 - [ ] F6 前端行键导航（新能力）：插入/删除后用 /rows?keys= 找回选中行，展示 "row moved" 提示；
   验收：smoke 覆盖 keys 往返与行号漂移。
 - [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
   验收：smoke 断言 /analyze 形状，页面不重复计算。
+- [ ] F8 前端编辑冲突提示（新能力）：apply 带 expect 比较并置，冲突时不写、提示后刷新窗口；
+  验收：smoke 用 expect 错值验证 4xx 且 journal 不变。
 - [x] 项1249 表格筛选边界（并入 1247 母项，不占名额）。
 - [x] 项1246 表格 JSON 边界（并入 1245 母项，不占名额）。
 - [x] 项1247 表格筛选读取（新能力）：`TableInfo.auto_filter` 解析 `<autoFilter ref>`，JSON 输出；
@@ -2288,10 +2291,14 @@
 
 - 每一项必须是功能级变更：新函数/新格式能力/新 CLI/API 能力/真实 bug 修复；
 - 已支持函数的纯测试边界变体不再独立立项，归入「边界加固」并一次性收尾；
-- 每轮最多收 1 个功能级项；未完成项恒 ≥3；前端阶段来源是 F1–F7 里程碑，
+- 每轮最多收 1 个功能级项；未完成项恒 ≥3；前端阶段来源是 F1–F8 里程碑，
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1116（F5 前端 insights 面板，feat, accepted）：
+  api.ts 增 capabilities()/pivot()/chartData()；InsightsPanel 组件；vite build ok（js 158.72 kB / gzip 50.78）；
+  frontend_smoke 12/12 pass；dev server 200（/src/components/InsightsPanel.tsx）。
 
 Round 1115（F4 前端报表与门禁页，feat, accepted）：
   api.ts 增 gate()/reportUrl()；ReportPanel 组件；vite build ok（js 154.51 kB / gzip 49.80）；

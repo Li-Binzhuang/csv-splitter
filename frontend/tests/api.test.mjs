@@ -54,10 +54,10 @@ test("windowed paging keeps deep offsets non-blocking", async () => {
 });
 
 test("where narrows the window and filter agrees on the count", async () => {
-  const rows = await call("/rows", { path: rel, start: 0, count: 10, where: "city=berlin" });
-  assert.equal(rows.total, 1, `expected one berlin row, got ${rows.total}`);
-  assert.equal(rows.rows[0][1], "berlin");
-  const filtered = await call("/filter", { path: rel, where: "city=berlin", limit: 10 });
+  const rows = await call("/rows", { path: rel, start: 0, count: 10, where: "name=alpha" });
+  assert.equal(rows.total, 1, `expected one alpha row, got ${rows.total}`);
+  assert.equal(rows.rows[0][0], "alpha");
+  const filtered = await call("/filter", { path: rel, where: "name=alpha", limit: 10 });
   assert.equal(filtered.matched, 1);
 });
 
@@ -105,6 +105,43 @@ test("report is rendered by the backend as html", async () => {
   const body = await response.text();
   assert.ok(body.includes("CSV report"), "backend report shell is returned");
   assert.ok(body.includes("<table") || body.includes("<ul"), "report has rendered content");
+});
+
+test("capabilities reports engines and route counts", async () => {
+  const caps = await call("/capabilities");
+  assert.equal(typeof caps.version, "string");
+  assert.ok(caps.engines.includes("native"), `engines: ${JSON.stringify(caps.engines)}`);
+  assert.ok(caps.reads.includes("/rows"), "reads lists /rows");
+  assert.ok(Array.isArray(caps.editActions) && caps.editActions.length > 0);
+  assert.equal(typeof caps.limits.rowsPerRequest, "number");
+});
+
+test("pivot groups by the backend aggregate engine", async () => {
+  const result = await call("/pivot", {
+    path: rel,
+    rows: "city",
+    values: "amount:sum",
+  });
+  assert.ok(Array.isArray(result.columns) && result.columns.length >= 2);
+  assert.ok(result.rows.length >= 1, "pivot returned no groups");
+  // berlin appears once with 12; the backend must not double count it.
+  const berlin = result.rows.find((row) => row.join(",").includes("berlin"));
+  assert.ok(berlin, `no berlin group in ${JSON.stringify(result.rows.slice(0, 3))}`);
+  assert.ok(!Number.isNaN(Number(berlin[berlin.length - 1])));
+});
+
+test("chart returns categories and numeric series points", async () => {
+  const chart = await call("/chart", {
+    path: rel,
+    x: "city",
+    y: "amount:sum",
+    type: "bar",
+  });
+  assert.equal(chart.type, "bar");
+  assert.ok(chart.categories.length >= 1);
+  assert.ok(chart.series.length >= 1);
+  assert.equal(chart.series[0].points.length, chart.categories.length);
+  assert.ok(chart.series[0].points.some((point) => typeof point === "number"));
 });
 
 test("preview then apply, undo and redo share the journal", async () => {

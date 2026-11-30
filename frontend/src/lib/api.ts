@@ -75,6 +75,36 @@ export interface SearchResponse {
   partial: boolean;
 }
 
+export interface CapabilitiesResponse {
+  version: string;
+  duckdb: boolean;
+  strictParams: boolean;
+  engines: string[];
+  applyEdits: string[];
+  reads: string[];
+  writes: string[];
+  editActions: string[];
+  limits: Record<string, unknown>;
+}
+
+export interface PivotResponse {
+  columns: string[];
+  rows: string[][];
+  rowKeys?: unknown;
+}
+
+export interface ChartSeries {
+  name: string;
+  points: (number | null)[];
+}
+
+export interface ChartDataResponse {
+  type: string;
+  rows: number;
+  categories: string[];
+  series: ChartSeries[];
+}
+
 export interface GateResponse {
   passed: boolean;
   rows: number;
@@ -221,6 +251,36 @@ export function search(options: {
     q: options.q,
     columns: options.columns,
     limit: options.limit ?? 5_000,
+  });
+}
+
+export function capabilities(): Promise<CapabilitiesResponse> {
+  return request("/capabilities");
+}
+
+export function pivot(options: {
+  path: string;
+  rows: string;
+  values: string;
+}): Promise<PivotResponse> {
+  return request("/pivot", {
+    path: options.path,
+    rows: options.rows,
+    values: options.values,
+  });
+}
+
+export function chartData(options: {
+  path: string;
+  x: string;
+  y: string;
+  type?: string;
+}): Promise<ChartDataResponse> {
+  return request("/chart", {
+    path: options.path,
+    x: options.x,
+    y: options.y,
+    type: options.type,
   });
 }
 
