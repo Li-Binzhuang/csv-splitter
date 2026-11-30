@@ -34,6 +34,7 @@ import {
 import { samplingCopyText, samplingLabel, samplingText } from "../lib/samplesize";
 import { distributionLabel, distributionText, typeDistribution } from "../lib/typedistribution";
 import { uniqueColumnsCopyLabel, uniqueColumnsCopyText } from "../lib/uniquecolumns";
+import { columnNamesCopyLabel, columnNamesText } from "../lib/overviewcopy";
 
 interface Props {
   path: string;
@@ -178,6 +179,15 @@ export function StatsPanel({ path, onAction }: Props) {
             {resetLabel({ sort, filter })}
           </button>
         )}
+        <button
+          className="button-link"
+          onClick={() => {
+            void navigator.clipboard?.writeText(columnNamesText(shown));
+          }}
+          title="copy the visible column names in current order"
+        >
+          {columnNamesCopyLabel(shown.length)}
+        </button>
         <button
           className="button-link"
           onClick={() => {
