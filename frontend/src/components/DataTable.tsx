@@ -76,6 +76,8 @@ import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexpo
 import { loadHistory, pushView, saveHistory, viewLabel, type HistoryMap, type ViewEntry } from "../lib/viewhistory";
 import { aliasFor, displayName, loadAliases, saveAliases, setAlias, type AliasMap } from "../lib/colalias";
 import { AliasDialog } from "./AliasDialog";
+import { NameViewDialog } from "./NameViewDialog";
+import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, removeClause } from "../lib/filterchips";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
@@ -252,6 +254,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [history, setHistory] = useState<ViewEntry[]>(() => loadHistory()[path] ?? []);
   const [aliases, setAliases] = useState<AliasMap>(loadAliases());
   const [aliasTarget, setAliasTarget] = useState<string | null>(null);
+  const [named, setNamed] = useState<NamedMap>(loadNamed());
+  const [namedSelected, setNamedSelected] = useState("");
+  const [nameDialog, setNameDialog] = useState(false);
   const [colStyles, setColStyles] = useState<StyleStore>(loadStyles());
   const [noteTarget, setNoteTarget] = useState<{ row: number; col: number } | null>(null);
   const [headerHeight, setHeaderHeight] = useState(28);
@@ -552,6 +557,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
     setManualHeight(loadHeights()[path] ?? null);
     setHistory(loadHistory()[path] ?? []);
     setAliases(loadAliases());
+    setNamed(loadNamed());
+    setNamedSelected("");
   }, [path]);
 
   useEffect(() => {
@@ -1722,6 +1729,46 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         <button onClick={() => setGoOpen(true)} disabled={busy} title="jump to a row or cell">
           go to…
         </button>
+        <label className="view-history" title="saved views for this sheet">
+          视图
+          <select
+            value={namedSelected}
+            onChange={(event) => {
+              const name = event.target.value;
+              setNamedSelected(name);
+              const found = findNamed(named, path, name);
+              if (!found) return;
+              setWhereDraft(found.where);
+              setOrderDraft(found.order);
+              setQuery({ where: found.where, order: found.order });
+              setSort(found.order ? sortFromOrder(found.order) : null);
+              setNotice(`视图「${found.name}」已恢复`);
+            }}
+          >
+            <option value="">{named[path]?.length ? "选择已保存视图" : "无保存视图"}</option>
+            {(named[path] ?? []).map((entry) => (
+              <option key={entry.name} value={entry.name}>
+                {entry.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className="button-link" onClick={() => setNameDialog(true)}>
+          保存视图…
+        </button>
+        {namedSelected ? (
+          <button className="button-link" onClick={() => {
+            setNamed((current) => {
+              const next = removeNamed(current, path, namedSelected);
+              saveNamed(next);
+              return next;
+            });
+            setNamedSelected("");
+            setNotice(`已删除视图「${namedSelected}」`);
+          }}>
+            删除此视图
+          </button>
+        ) : null}
         <span className="matched">
           {matched === null ? "" : `${matched.toLocaleString()} matched`}
           {searchHit !== null
@@ -2127,6 +2174,21 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {nameDialog ? (
+        <NameViewDialog
+          current={namedSelected}
+          onClose={() => setNameDialog(false)}
+          onSave={(name) => {
+            setNamed((current) => {
+              const next = upsertNamed(current, path, { name, where: query.where, order: query.order });
+              saveNamed(next);
+              return next;
+            });
+            setNamedSelected(name);
+            setNotice(`视图「${name}」已保存`);
+          }}
         />
       ) : null}
       {aliasTarget ? (
