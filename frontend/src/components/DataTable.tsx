@@ -27,6 +27,7 @@ import {
 } from "../lib/virtual";
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
+import { moveFor, nextCell } from "../lib/keys";
 
 interface Query {
   where: string;
@@ -252,6 +253,31 @@ export function DataTable({ path }: Props) {
     setPreview(null);
     setPendingOps(null);
     setTimeout(() => inputRef.current?.focus(), 0);
+  };
+
+  const moveSelection = (key: string, shift: boolean): boolean => {
+    const move = moveFor(key, shift);
+    if (!move || !selection) return false;
+    const target = nextCell(
+      { row: selection.row, col: selection.col },
+      move,
+      total,
+      columns.length,
+    );
+    setSelection(target);
+    setDraft(null);
+    setPreview(null);
+    setPendingOps(null);
+    // Keep the target row inside the rendered window.
+    const node = scrollRef.current;
+    if (node) {
+      const top = target.row * ROW_HEIGHT;
+      if (top < node.scrollTop) node.scrollTop = top;
+      else if (top + ROW_HEIGHT > node.scrollTop + node.clientHeight) {
+        node.scrollTop = top + ROW_HEIGHT - node.clientHeight;
+      }
+    }
+    return true;
   };
 
   const stageEdit = async () => {
@@ -660,7 +686,24 @@ export function DataTable({ path }: Props) {
       ) : null}
 
       {notice ? <div className="notice">{notice}</div> : null}
-      {state === "error" ? <div className="error">{error}</div> : null}
+      {state === "error" ? (
+        <div className="error">
+          {error}
+          <button className="small" onClick={() => void refreshMeta()} disabled={busy}>
+            retry
+          </button>
+        </div>
+      ) : null}
+      {state === "loading" && total === 0 ? (
+        <div className="hint">loading the sheet…</div>
+      ) : null}
+      {state === "ready" && total === 0 ? (
+        <div className="empty">
+          {query.where
+            ? "this filter matches no rows"
+            : "this sheet has no data rows"}
+        </div>
+      ) : null}
 
       <div className="grid-wrap virtual" ref={scrollRef} onScroll={onScroll}>
         <table className="grid">
@@ -710,11 +753,16 @@ export function DataTable({ path }: Props) {
                             value={draft ?? ""}
                             onChange={(event) => setDraft(event.target.value)}
                             onKeyDown={(event) => {
+                              if (moveSelection(event.key, event.shiftKey)) {
+                                event.preventDefault();
+                                return;
+                              }
                               if (event.key === "Enter") void stageEdit();
                               if (event.key === "Escape") {
                                 setDraft(null);
                                 setSelection(null);
                                 setPreview(null);
+                                setPendingRange(null);
                               }
                             }}
                             onBlur={() => {

@@ -421,3 +421,17 @@ button.small {
   outline-offset: -2px;
   background: rgba(37, 99, 235, 0.08);
 }
+
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  margin: 8px 0;
+}
+
+.error .small {
+  margin-left: 8px;
+}

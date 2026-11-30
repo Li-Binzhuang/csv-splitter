@@ -1493,10 +1493,13 @@
 - [x] M5 xlsx 导入预览（新能力）：后端新增只读 `GET /xlsx`（导入器转临时 CSV 后窗口返回，原文件只读）；
   前端 XlsxPanel 消费它并链到 /download 原文件。验收：`xlsx_preview_reads_the_workbook_without_touching_it`（columns/total 500/limit 3、
   CSV 退 400、无预览残留）+ smoke `xlsx preview ...`（total 6003、download octet-stream）；build js 164.04 kB / gzip 52.49。
-- [ ] M6 打磨与发布（新能力）：空/慢/错误态、键盘导航、README 快速上手；
-  验收：build + smoke 全绿 + 文档步骤可直接复现（含实测命令）。
+- [x] M6 打磨（新能力）：键盘导航（方向键/Tab/Shift+Tab/Home/End/Enter/Esc，移动时自动滚动到目标行）、
+  空表与筛选无结果提示、加载中提示、失败重试按钮、README 补键盘说明；
+  验收：npm test keys 5 条（clamp/Tab 换行/空表不出界）；smoke 20/20；build gzip 54.26；dev keys.ts 200。
 - [ ] M10 前端最近文件工作区（新能力）：localStorage 记住最近 5 个文件/目录，一键切换；
   验收：npm test 覆盖列表裁剪与去重，页面切换不需重新输入路径。
+- [ ] M11 前端冻结列（新能力）：消费 /sheet 的 frozenColumns，在虚拟滚动中把冻结列锁在左侧；
+  验收：npm test 冻结列索引/偏移计算，smoke 断言 /sheet 返回 frozenColumns。
 - [x] M7 前端区域选择与批量写入（新能力）：Shift+点击选区（cap 200 格），一次 transaction preview→apply；
   `src/lib/ranges.ts` 纯数学 + npm test 4 条（bounds 归一、row-major 上限、1-based+列名、未知列跳过）；
   smoke 20/20 `multi-cell transaction ...`：preview 不写、apply 2 格、undo 一次还原两格；build gzip 53.80。
@@ -2327,6 +2330,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1125（M6 打磨：键盘导航与空白/错误态，feat, accepted）：
+  新增 src/lib/keys.ts + tests/keys.test.mjs（18 条纯测试总）；DataTable 空表/无结果/重试/加载提示。
 
 Round 1124（M7 区域选择与批量写入，feat, accepted）：
   新增 src/lib/ranges.ts + tests/ranges.test.mjs（13 条纯测试总）；

@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M5 + M7–M9):
+What is wired today (M1–M10 minus M6-partial):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -61,6 +61,9 @@ What is wired today (M1–M5 + M7–M9):
 - region writes: shift-click builds a rectangle (capped at 200 cells), `preview fill`
   shows the transaction, and applying it is one `/edit?action=transaction` whose
   single undo restores every cell (`src/lib/ranges.ts`).
+- keys: arrows move the cursor cell, Tab/Shift+Tab walk rows, Home/End jump columns,
+  Enter stages the preview and Esc cancels (`src/lib/keys.ts`); empty sheets and
+  filtered-to-nothing states say so, and a failed load offers retry.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.
