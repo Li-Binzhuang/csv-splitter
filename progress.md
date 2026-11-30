@@ -1636,6 +1636,9 @@
   验收：npm test keyloc 3 条（解析/找到 0-based 行/缺失）；smoke `keys locate rows`
   （b:2 → rowNumbers [3]（file line）、missing 时 rowNumbers 为空）；build gzip 60.50；smoke 35/35。
 - [ ] M36 导出预览（新能力）：选中范围先以 /export?format=json&limit=100 预览再下载；
+- [ ] M37 列类型徽标（新能力）：/schema kind 在表头显示 number/date/text/mixed 徽标与切换过滤；
+  验收：npm test 徽标映射纯函数，smoke 断言 kind 取值集合。
+
   验收：npm test 预览行格式化，smoke 断言 limit 生效与 format=json 形状。
 
 
