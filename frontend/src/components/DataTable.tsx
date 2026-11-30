@@ -127,6 +127,7 @@ import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { buildFilterCsv, filterCsvName } from "../lib/filtercsv";
 import { exportSelectionRows, selectedSorted, selectionSummary, toggleRange, toggleRow } from "../lib/rowselection";
 import { buildSelectionCsv, selectionCsvName } from "../lib/selectioncsv";
+import { AUTOFIT_SAMPLE, autofitSummary, autofitWidths } from "../lib/autofit";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -1434,6 +1435,30 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     }
   };
 
+  const autofitVisible = async () => {
+    if (visible.length === 0) return;
+    setBusy(true);
+    try {
+      const response = await fetchRows({
+        path,
+        start: range.from,
+        count: Math.min(AUTOFIT_SAMPLE, Math.max(1, range.to - range.from)),
+        where: query.where || undefined,
+        order: query.order || undefined,
+        columns: visible.join(","),
+      });
+      const widths = autofitWidths(visible, response.rows);
+      const merged = { ...storedWidths(loadWidths(), path), ...widths };
+      setManualWidths(merged);
+      saveWidths({ ...loadWidths(), [path]: merged });
+      setNotice(autofitSummary(Object.keys(widths).length));
+    } catch (problem) {
+      setNotice(formatError(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const exportSelectedRows = async () => {
     const rows = selectedSorted(selectedRows);
     if (rows.length === 0) {
@@ -1627,6 +1652,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       filterfav: () => setFavsOpen(true),
       sizetemplates: () => setSizesOpen(true),
       colnotes: () => setNotesOpen(true),
+      "autofit-all": () => void autofitVisible(),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -1748,6 +1774,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           title="按可见数值列绘制行内趋势"
         >
           {sparklines ? "隐藏趋势" : "行内趋势"}
+        </button>
+        <button onClick={() => void autofitVisible()} disabled={busy} title="按当前窗口采样自动调整全部可见列宽">
+          自适应列宽
         </button>
         <label className="freeze-rows" title="keep the first rows on screen while scrolling">
           freeze rows

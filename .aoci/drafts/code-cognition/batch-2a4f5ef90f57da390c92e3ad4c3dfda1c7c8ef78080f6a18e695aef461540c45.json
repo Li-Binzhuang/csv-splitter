@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "099d1f6cefab00d5a39dce50ea84fd73e9fd962f5991ca862fc6012b3f2e20fb",
+  "batch_id": "2a4f5ef90f57da390c92e3ad4c3dfda1c7c8ef78080f6a18e695aef461540c45",
+  "composite_identity": "92c0313dff5e2f4f8a76b04693e50276492af84900df1743c354269ae7623d96",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5ca6a21210ea7b8843a128469df1ecfd24b970466861ca0bc6803d0817feabc0",
+  "targets": [
+    {
+      "candidate_id": "bcf50687d73feeb2e68cbc698a1109d14a714e0f37dca897f3ad045dd86a56a4",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "4bc321d9c95ad65686c9fdc0715ff71cdeba338807704e79f8c7de801cb2b7c1",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AO 选中行导出、区AM 筛选导出、区AL 列说明） | R:code:frontend/src/lib/rowselection.ts,code:frontend/src/lib/selectioncsv.ts,code:frontend/src/lib/filtercsv.ts,code:progress.md | A:区AO 已验收：3 行=4 行文件 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "5df6b2ac60abd56268967c9425d6f1c2f374dc9b688aaf06c7931b24d26d85ac",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "3c1ff165c32e1f7ca68e4adf0f28ace6d0f5aa773653c678e6561f680b44499c",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：选中行导出、筛选导出、列说明与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/rowselection.ts | A:行号点击选择；Shift 区间 | S:仅视图选择；不改数据"
+    },
+    {
+      "candidate_id": "f495ed6dbdd3d6762a8807c67a9feda41d5c3281072159bbe28257ded4d70e8e",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "cc9fdad355e63604fdc4ea579bd17c75b43d75478117a8cd8b5a6a9704073a91",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/质量/异常值/收藏/列说明/选中行导出 | R:code:frontend/src/lib/rowselection.ts,code:frontend/src/lib/selectioncsv.ts,code:frontend/src/lib/filtercsv.ts,code:frontend/src/lib/markdown.ts | A:行号槽切换/Shift 区间；导出选中行 | S:仅视图选择；数据不动"
+    },
+    {
+      "candidate_id": "d6edf714006ca57b92d0c231a126d6257e21682d4a34a423e14f5d817b942a45",
+      "object_ref": "code:frontend/src/lib/autofit.ts",
+      "path": "frontend/src/lib/autofit.ts",
+      "change": "update",
+      "source_sha256": "2a218bb3ddcf77d689c3630fed30b531ae996c5a4b47d389185e196f63c4c993",
+      "existing_entry": "autofit.ts[AU7T]: F:列宽自适应：窗口测量与只增不减的宽度记忆 | R:code:frontend/src/lib/widths.ts | A:windowWidths（clamp 80–320）；widen/widthsFor/grew | S:只影响显示；不缩小已见宽度"
+    },
+    {
+      "candidate_id": "2b235610383e9e4a776bf978633b092d01f1ee367c3f97806b4f88194bd6e8ca",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3a64cece87eb3b18c0b58ba1f883bc99ea3320d0414bd9ae9cb7abc2f1d57798",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO 已验收；待做 AN/AP/AQ/AR；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

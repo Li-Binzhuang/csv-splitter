@@ -1,11 +1,16 @@
-// Autofit keeps a column as wide as the text the user is actually looking at. Widths
-// only ever grow during a scroll pass (never shrink), so the grid does not jitter.
+// Autofit keeps a column as wide as the text the user is actually looking at.
+// Widths only grow during a scroll pass (never shrink), so the grid does not jitter.
+// A one-shot batch path also re-measures every visible column on demand.
 
-import { estimateWidth, MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH } from "./widths.ts";
+import { MAX_COLUMN_WIDTH, MIN_COLUMN_WIDTH, estimateWidth } from "./widths.ts";
 
 export interface WidthMemory {
   [column: string]: number;
 }
+
+export const AUTOFIT_MIN = 48;
+export const AUTOFIT_MAX = 320;
+export const AUTOFIT_SAMPLE = 200;
 
 /** Widest cell in this window per column, clamped like the initial estimate. */
 export function windowWidths(
@@ -36,7 +41,7 @@ export function widen(memory: WidthMemory, columns: string[], measured: number[]
   return next;
 }
 
-/** Widths in column order, falling back to an estimate for never-seen columns. */
+/** Widths in column order, falling back to a hard minimum for never-seen columns. */
 export function widthsFor(columns: string[], memory: WidthMemory): number[] {
   return columns.map((column) => memory[column] ?? MIN_COLUMN_WIDTH);
 }
@@ -44,6 +49,41 @@ export function widthsFor(columns: string[], memory: WidthMemory): number[] {
 /** True when something actually widened — callers use it to skip a re-render. */
 export function grew(before: WidthMemory, after: WidthMemory): boolean {
   return Object.keys(after).some((column) => (after[column] ?? 0) > (before[column] ?? 0));
+}
+
+/** Display width: CJK/full-width characters count double. */
+export function displayWidth(text: string): number {
+  let width = 0;
+  for (const char of text) {
+    width += /[\u3000-\u9fff\uff00-\uffef]/.test(char) ? 2 : 1;
+  }
+  return width;
+}
+
+export function autofitWidth(
+  header: string,
+  values: readonly string[],
+  min = AUTOFIT_MIN,
+  max = AUTOFIT_MAX,
+): number {
+  const widest = Math.max(displayWidth(header), ...values.map(displayWidth));
+  return Math.max(min, Math.min(max, Math.round(widest * 7 + 20)));
+}
+
+/** One width per column from a sampled window — the exact number of inputs. */
+export function autofitWidths(
+  columns: readonly string[],
+  rows: readonly (readonly string[])[],
+): Record<string, number> {
+  const widths: Record<string, number> = {};
+  columns.forEach((column, index) => {
+    widths[column] = autofitWidth(column, rows.map((row) => row[index] ?? ""));
+  });
+  return widths;
+}
+
+export function autofitSummary(count: number): string {
+  return `已自适应 ${count} 列`;
 }
 
 export { estimateWidth };

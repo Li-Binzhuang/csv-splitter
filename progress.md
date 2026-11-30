@@ -1914,8 +1914,10 @@
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
-- [ ] 区 AQ 全部列宽一键自适应（结构：视图操作）：按采样内容测宽并批量设置；验收：设置列数=可见列数。
+- [x] 区 AQ 全部列宽一键自适应（结构：视图操作）：工具栏「自适应列宽」按当前窗口采样 200 行，CJK 宽度加权估算全部可见列宽，批量写入 widths store；与原有自动增长（autofit）共存。
+  验收：autofit 1 条纯测试；live orders 6 列 → 设置 6 个宽度（=可见列数），示例 id48/cust_no69/city97/amount76/note230/ts90；build gzip 122.54。
 - [ ] 区 AR 多工作表标签栏（结构：导航）：顶部标签切换文件；验收：标签数=打开文件数。
+- [ ] 区 AS 导出文件名模板（结构：导出配置）：自定义下载命名；验收：文件名含模板变量。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2935,6 +2937,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1295（区 AQ 自适应列宽，feat, accepted）：
+  一键 200 行采样 + CJK 加权；6 列=6 宽度。
 
 Round 1294（区 AO 选中行导出，feat, accepted）：
   行号选择 + 导出选中 CSV；3 行=4 行文件。

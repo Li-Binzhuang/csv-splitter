@@ -1,24 +1,16 @@
-// Autofit: widths grow with the window, never shrink, and fall back to a minimum.
+// Autofit: display width, clamping and one width per column.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { grew, widen, widthsFor, windowWidths } from "../src/lib/autofit.ts";
+import { AUTOFIT_MAX, AUTOFIT_MIN, autofitSummary, autofitWidth, autofitWidths, displayWidth } from "../src/lib/autofit.ts";
 
-test("a wide cell in the window widens only that column", () => {
-  const columns = ["a", "b"];
-  const rows = [["x", "a very long value that needs room"]];
-  const measured = windowWidths(columns, rows, [80, 80]);
-  assert.ok(measured[1] > 80);
-  assert.ok(measured[1] <= 320, "clamped at the maximum");
-});
-
-test("widen keeps the largest width seen so far", () => {
-  let memory = widen({}, ["a"], [140]);
-  assert.deepEqual(widthsFor(["a"], memory), [140]);
-  memory = widen(memory, ["a"], [100]);
-  assert.deepEqual(widthsFor(["a"], memory), [140], "shrink is ignored");
-  assert.equal(grew(memory, widen(memory, ["a"], [100])), false);
-});
-
-test("unseen columns fall back to the minimum", () => {
-  assert.deepEqual(widthsFor(["a", "b"], { a: 160 }), [160, 80]);
+test("autofit returns one width per visible column", () => {
+  assert.equal(displayWidth("abc"), 3);
+  assert.equal(displayWidth("金额"), 4);
+  assert.equal(autofitWidth("id", ["1", "22"]), AUTOFIT_MIN);
+  assert.equal(autofitWidth("x", ["y".repeat(100)]), AUTOFIT_MAX);
+  const widths = autofitWidths(["id", "city"], [["1", "Puebla"], ["2", "Monterrey"]]);
+  assert.equal(Object.keys(widths).length, 2);
+  assert.equal(widths.id, AUTOFIT_MIN);
+  assert.equal(widths.city > widths.id, true);
+  assert.equal(autofitSummary(2), "已自适应 2 列");
 });
