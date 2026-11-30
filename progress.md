@@ -1662,7 +1662,11 @@
   验收：npm test total 3 条；smoke `a long filter's real matched count comes from /filter`；
   big.csv city=Puebla：窗口 38ms/下界 200,000 + /filter 90ms/matched 625,000 = 128ms。
 
-- [ ] M45 条件格式（新能力）：列 + 条件（下拉）→ 背景色，前端高亮渲染，后端值不变；验收：纯函数 + 实测。
+- [x] M45 条件格式（新能力）：`src/lib/conditional.ts`（数值/文本/包含/空值，首条规则优先）；
+  ConditionalFormatDialog（列+比较+值+6 色）+ 格式菜单；高亮存 localStorage（按 path）。
+  验收：npm test conditional 4 条；big.csv 20 行实测 amount>300 命中 12、city=Puebla 3；
+  build gzip 74.12；smoke 47/47。
+
 - [ ] M46 数字格式（新能力）：列级小数位/千分位显示，仅渲染不改值；验收：纯函数 + build。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
@@ -2523,6 +2527,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1177（M45 条件格式，feat, accepted）：
+  新增 conditional.ts + tests + ConditionalFormatDialog；DataTable 规则上色与持久化。
 
 Round 1176（M44 过滤匹配数精确化，feat, accepted）：
   新增 total.ts + tests；DataTable 补 /filter matched；smoke 断言。

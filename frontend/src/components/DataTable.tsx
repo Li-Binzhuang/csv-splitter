@@ -50,6 +50,8 @@ import { journalSummary, lastOperation, operationLines } from "../lib/journal";
 import { describeCell, displayValue } from "../lib/cell";
 import { GoToDialog } from "./GoToDialog";
 import { ColumnQuickMenu } from "./ColumnQuickMenu";
+import { ConditionalFormatDialog } from "./ConditionalFormatDialog";
+import { colorFor, type FormatRule } from "../lib/conditional";
 import { FilterDialog } from "./FilterDialog";
 import { SortDialog } from "./SortDialog";
 import { PivotDialog } from "./PivotDialog";
@@ -160,6 +162,8 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [searchHit, setSearchHit] = useState<number | null>(null);
   const [goOpen, setGoOpen] = useState(false);
   const [colMenu, setColMenu] = useState<{ column: string; x: number; y: number } | null>(null);
+  const [formatOpen, setFormatOpen] = useState(false);
+  const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
   const [focus, setFocus] = useState<Selection | null>(null);
@@ -318,6 +322,11 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     setFrozenColumns(togglePin(visible, frozenColumns, name));
   };
 
+  const changeRules = (next: FormatRule[]) => {
+    setRules(next);
+    saveRules(path, next);
+  };
+
   const toggleAutofit = () => {
     setAutofit((value) => !value);
   };
@@ -374,6 +383,10 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     const sample = cacheRef.current.get(0) ?? [];
     return columnWidths(columns, sample);
   }, [columns, version]);
+
+  useEffect(() => {
+    setRules(loadRules(path));
+  }, [path]);
 
   const widths = useMemo(() => {
     if (!autofit) return baseWidths;
@@ -851,6 +864,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       sort: () => setSortOpen(true),
       group: () => setPivotOpen(true),
       density: () => toggleDensity(),
+      format: () => setFormatOpen(true),
       autofit: () => toggleAutofit(),
       prewarm: () => void prewarmCache(),
       "go-to": () => setGoOpen(true),
@@ -1382,6 +1396,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
                           left: frozen.frozen.includes(columnName)
                             ? offsets[originalIndex]
                             : undefined,
+                          background: colorFor(rules, columnName, value ?? "") ?? undefined,
                         }}
                       >
                         {editing ? (
@@ -1509,6 +1524,15 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {formatOpen ? (
+        <ConditionalFormatDialog
+          columns={columns}
+          kinds={kinds}
+          rules={rules}
+          onChange={changeRules}
+          onClose={() => setFormatOpen(false)}
         />
       ) : null}
       {colMenu ? (
@@ -1643,4 +1667,31 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       ) : null}
     </section>
   );
+}
+
+const RULES_KEY = "csvx.rules.v1";
+
+function loadRules(path: string): FormatRule[] {
+  try {
+    const raw = globalThis.localStorage?.getItem(RULES_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return [];
+    const entry = (parsed as Record<string, unknown>)[path];
+    return Array.isArray(entry) ? (entry as FormatRule[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRules(path: string, rules: FormatRule[]): void {
+  try {
+    const raw = globalThis.localStorage?.getItem(RULES_KEY);
+    const parsed: Record<string, FormatRule[]> =
+      raw ? ((JSON.parse(raw) as Record<string, FormatRule[]>) ?? {}) : {};
+    parsed[path] = rules;
+    globalThis.localStorage?.setItem(RULES_KEY, JSON.stringify(parsed));
+  } catch {
+    // Blocked storage must not break the grid.
+  }
 }
