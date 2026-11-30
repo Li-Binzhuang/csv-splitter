@@ -1641,6 +1641,9 @@
   （rows ≤ limit、city/amount 为字符串）；build gzip 60.79；smoke 36/36。
 - [ ] M37 列类型徽标（新能力）：/schema kind 在表头显示 number/date/text/mixed 徽标与切换过滤；
   验收：npm test 徽标映射纯函数，smoke 断言 kind 取值集合。
+- [ ] M38 视图密度切换（新能力）：紧凑/舒适两档行高，纯 CSS 变量 + 持久化；
+  验收：npm test 密度切换纯函数，build 通过。
+
 
   验收：npm test 预览行格式化，smoke 断言 limit 生效与 format=json 形状。
 
