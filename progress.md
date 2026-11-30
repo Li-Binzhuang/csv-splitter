@@ -1538,8 +1538,11 @@
 - [x] M22 复制选区为 TSV（新能力）：`src/lib/tsv.ts` 表头+每行，值内 tab/换行转空格；
   range-bar 增 copy 按钮（navigator.clipboard），提示 copied N row(s)。
   验收：npm test tsv 4 条（表头先行/缺失空串/tab 换行中和/仅表头）；build gzip 57.18；61 条纯测试总；smoke 25/25。
-- [ ] M24 前端列值去重面板（新能力）：点击列显示 top 值及计数（消费 /analyze top）；
-  验收：npm test top 值格式化，smoke 断言 /analyze top 形状。
+- [x] M24 列值 top 面板（新能力）：列下拉 + top values 按钮 → /analyze(100)，展示最多 12 个值/计数/占比；
+  验收：npm test top 4 条（顺序/上限/畸形/占比）；/analyze top 形状由既存 stats smoke 覆盖；build gzip 57.66。
+- [ ] M26 前端导出当前视图为 xlsx（新能力）：经后端（CLI convert 或新端点）生成 xlsx 下载；
+  验收：smoke 断言下载文件是 zip 魔数且可被 csvx 读回行数。
+
 
 - [x] M23 点击表头排序（新能力）：`src/lib/sort.ts` 三态（asc→desc→清除）与 order 字符串；
   DataTable 表头可点击、箭头指示，手写 order 应用后同步状态。
@@ -2383,6 +2386,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1140（M24 列值 top 面板，feat, accepted）：
+  新增 src/lib/top.ts + tests/top.test.mjs（69 条纯测试总）；DataTable top-values 行。
 
 Round 1139（M23 表头排序，feat, accepted）：
   新增 src/lib/sort.ts + tests/sort.test.mjs；DataTable 表头点击与箭头。

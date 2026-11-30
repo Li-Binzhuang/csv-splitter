@@ -39,6 +39,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M21 | 列宽自适应（80–320px + 冻结列偏移累积） | 已验收 | `npm test` widths 4 条（下限/上限/独立列/偏移累积）；build gzip 56.94 |
 | M22 | 复制选区为 TSV | 已验收 | `npm test` tsv 4 条（表头/缺失/制表符与换行/仅表头）；build gzip 57.18 |
 | M23 | 点击表头排序（升/降/清除三态） | 已验收 | `npm test` sort 4 条；smoke `header sort orders the window`（asc/desc 单调、与无序窗口不同）；build gzip 57.38 |
+| M24 | 列值 top 面板（/analyze top，含占比） | 已验收 | `npm test` top 4 条（顺序/上限/畸形/占比）；build gzip 57.66 |
 
 ## DoD（每项必达）
 

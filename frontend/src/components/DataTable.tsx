@@ -11,6 +11,7 @@ import {
   rowsByKeys,
   schema as fetchSchema,
   search as fetchSearch,
+  analyze as fetchAnalyze,
   sheet as fetchSheet,
   setCellOps,
   setCellWithExpect,
@@ -35,6 +36,7 @@ import { summaryLine } from "../lib/summary";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 import { selectionTsv } from "../lib/tsv";
 import { nextSort, orderFor, sortArrow, sortFromOrder, type SortState } from "../lib/sort";
+import { countShare, topValues, type TopValue } from "../lib/top";
 import { parseRowNumber } from "../lib/goto";
 import { hitIndexes, isHit } from "../lib/hits";
 import {
@@ -101,6 +103,9 @@ export function DataTable({ path }: Props) {
   const [jumpRow, setJumpRow] = useState<number | null>(null);
   const [hits, setHits] = useState<number[]>([]);
   const [sort, setSort] = useState<SortState | null>(null);
+  const [topColumn, setTopColumn] = useState("");
+  const [topList, setTopList] = useState<TopValue[]>([]);
+  const [topSampled, setTopSampled] = useState(0);
   const [hidden, setHidden] = useState<string[]>([]);
   const [filterColumn, setFilterColumn] = useState("");
   const [filterOp, setFilterOp] = useState("=");
@@ -527,6 +532,31 @@ export function DataTable({ path }: Props) {
     focus && selection ? cellsInRange(selection, focus) : [];
   const rangeSize = focus && selection ? cellCount(selection, focus) : 0;
 
+  const loadTop = async () => {
+    if (!topColumn) {
+      setNotice("pick a column to inspect");
+      return;
+    }
+    setBusy(true);
+    setNotice("");
+    try {
+      const profile = await fetchAnalyze(path, 100);
+      const column = profile.columns.find((entry) => entry.name === topColumn);
+      if (!column) {
+        setNotice(`no profile for ${topColumn}`);
+        return;
+      }
+      setTopList(topValues(column.top));
+      setTopSampled(column.rows);
+      setNotice(`${topColumn}: ${column.distinct} distinct value(s)`);
+    } catch (problem) {
+      setTopList([]);
+      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const fillMatched = async () => {
     const term = searchTerm.trim();
     if (!term || !replaceColumn) {
@@ -759,6 +789,28 @@ export function DataTable({ path }: Props) {
           >
             clear selection
           </button>
+        </section>
+      ) : null}
+
+      {columns.length > 0 ? (
+        <section className="top-values">
+          <select value={topColumn} onChange={(event) => setTopColumn(event.target.value)}>
+            <option value="">— column —</option>
+            {columns.map((column) => (
+              <option key={column} value={column}>
+                {column}
+              </option>
+            ))}
+          </select>
+          <button onClick={() => void loadTop()} disabled={busy || !topColumn}>
+            top values
+          </button>
+          {topList.map((entry) => (
+            <span key={entry.value} className="chip static">
+              {entry.value || "(empty)"} ×{entry.count}
+              {topSampled > 0 ? ` (${countShare(entry.count, topSampled)})` : ""}
+            </span>
+          ))}
         </section>
       ) : null}
 
