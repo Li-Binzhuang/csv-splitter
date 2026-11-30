@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6da7d16e89125e28cad3dba8ccb53f9b938883713064785c5715caf91711b037",
+  "batch_id": "2f641a6482b1e273b48b4581256016b0df379e14307949aea74ba711b1fcca04",
+  "composite_identity": "299d27cdd9a3451e8dbb2327f7a7306a60147481b8c0c6a325101426ff0809c4",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "84f6ecbf5a7e49411f44eb4fcf1d91d1c95dc7abee49ccf64c04cba07549cfa0",
+  "targets": [
+    {
+      "candidate_id": "6bc56f10f0c7d45776b8cede2b2ba0bfb14280ce1c85f8abab59b75129abfca9",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "9da74e8beee4a3a8b47bdd036a74d9dd2c6432266f5cef0803520ca87e93e760",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端 M-UX1/M-UX2 零代码可视化里程碑与 DoD | R:code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/jobs.ts,code:frontend/src/lib/reportspec.ts,code:progress.md | A:UX2.1–2.10 已验收；预热后 17–28ms | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "9313af6508ff022fa0199820a0db7460c109e60b426bd69536071434daee2644",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "d897f5966065e65aa4fb75c5b7dff52950ef2556d2e056bd144dc1ef8a59ba71",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：菜单、可视化筛选/排序/分组/校验/门禁/报表/函数向导/预热 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/jobs.ts | A:视图→预热列式缓存；深偏移 0.9s→17–28ms | S:前端只渲染后端答案；缓存由后端/ DuckDB 建"
+    },
+    {
+      "candidate_id": "2d84932a6eecfd79aa398b871696b7d219406128157e3b79dd95415aee0ff8cf",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "6dcbb38033ab3cb60377d28760df7980a04a9976e8646bde14b84f7d18bbc5fc",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 39 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 39 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "3682a7cdc001975455674708fd8cea7de98eb5f854113eae8a507608ef0a2ba7",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "6a8ee6b8a9c15abd1fe5c4ce93b24c97831ed5cc5c56edf33407464c7205438f",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：可视化筛选/排序/分组/校验/门禁/报表/函数列/预热/导出/右键 | R:code:frontend/src/components/FormulaColumnDialog.tsx,code:frontend/src/components/ReportBuilderDialog.tsx,code:frontend/src/components/GateDialog.tsx,code:frontend/src/lib/jobs.ts,code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/errors.ts | A:commands 恢复注册（undo/edit/filter/…/prewarm）；预热轮询 600ms | S:preview 不写；行号 1-based；预热是异步任务"
+    },
+    {
+      "candidate_id": "4de695e2d7f3b4e4c63c2a972374bd32131ca98f197c88548124c6a0e07580bf",
+      "object_ref": "code:frontend/src/lib/searchnav.ts",
+      "path": "frontend/src/lib/searchnav.ts",
+      "change": "create",
+      "source_sha256": "00a41c6e3fef6db03014f5f893506f60d6ba92698ed746eaa036bc7075ac6ec7"
+    },
+    {
+      "candidate_id": "5ac53e821ff451d916b788d6f13e8c45a49774bcc93636086bf929dd37d186e3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d770c2533e86da22670d4bf26440069d2b5d8856fab361faa6c63e6d51dc2c17",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:report 快路径已验收（90–120ms）；待做 M-UX2/M-UX3/M40/M41/F7；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
