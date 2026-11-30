@@ -600,6 +600,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--number-format-raw` 原样保留任意自定义格式码到 xlsx `formatCode`（不做渲染解释，≤255 字符）；
 - `--number-format` 支持颜色前缀（`[Red]`、`[Blue]` 等 8 色）并写入 formatCode；
 - `--protection` 读取 xlsx 的 sheetProtection 四标志（可配 `--all-sheets`、`--json`），不产出文件；
+- `--protection --json` 额外输出 `locked_actions`（formatCells/sort 等被锁定动作）；
 - `--col-width` 指定列宽，格式 `列:宽度`，宽度 0.5–255；目录多 sheet 时每 sheet 应用同一宽度；
 - `--number-format` 目录多 sheet 时每 sheet 应用同一列格式；
 - `--protect-sheet-allow-objects` / `--protect-sheet-allow-scenarios` 放行对象/场景操作（objects/scenarios=0）；

@@ -4765,6 +4765,37 @@ fn convert_directory_to_xlsx_combines_prompts_and_widths() {
 }
 
 #[test]
+fn convert_reports_protection_locked_actions() {
+    let dir = TempDir::new("protectactions");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--protect-sheet",
+            "--protect-sheet-password",
+            "pw",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success(), "protect failed");
+    let output = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--protection", "--json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    // The export writer locks objects/scenarios only, so the action list is empty.
+    assert!(stdout.contains("\"locked_actions\":[]"), "{stdout}");
+}
+
+#[test]
 fn convert_reports_protection_granularity_json() {
     let dir = TempDir::new("protectiongranularityjson");
     std::fs::create_dir(dir.join("parts")).unwrap();

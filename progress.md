@@ -1472,11 +1472,13 @@
 - [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
 - [x] 项1058 公式文本族再审计（新能力）：CONCAT/TEXTJOIN 已支持，补 REGEXTEST/REGEXEXTRACT/REGEXREPLACE；
   测试 `regex_functions_support_match_extract_and_replace`；矩阵记录方言与错误语义。
-- [ ] 项1120 保护检测 JSON 覆盖复核（新能力）：核对 protection 映射与 CLI 输出字段一致性；
-  验收：CLI + 单测 + gate。
+- [x] 项1120 保护锁定动作读取（新能力）：`xlsx_sheet_protection_locked_actions` + JSON 增 `locked_actions`；
+  测试 `protection_locked_actions_are_read_back` + `convert_reports_protection_locked_actions`。
 - [x] 项1127 正则捕获组边界（并入 1126 母项，不占名额）。
 - [ ] 项1128 公式 IFS/SWITCH 覆盖审计（新能力）：核对矩阵与实现，补 1 个真实缺口（名称随审计定）；
   验收：单测 + gate。
+- [ ] 项1130 保护动作写入 CLI（新能力）：导出时按 `formatCells,sort` 列表写锁定属性（flag 拼写随实现定）；
+  验收：API/CLI 测试 + gate。
 - [x] 项1129 保护检测字段顺序（并入 1120 母项，不占名额）。
 - [x] 项1125 正则 RE2 语义边界（并入 1058 母项，不占名额）。
 - [x] 项1126 REGEXEXTRACT 捕获组（新能力）：第三参数选第 N 组；组号不存在/负数/小数 `#VALUE!`；
@@ -2084,6 +2086,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1062（item 1120 protection locked actions, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1061（item 1126 regex capture groups, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

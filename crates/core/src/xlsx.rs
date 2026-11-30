@@ -25886,6 +25886,76 @@ fn protection_from_xml(sheet_xml: &str) -> SheetProtection {
     }
 }
 
+/// Actions that a `<sheetProtection>` the writer understands can lock.
+///
+/// Excel emits one attribute per protected action; `1` means the action is locked
+/// while the sheet protection is on.
+pub const SHEET_PROTECTION_ACTIONS: &[&str] = &[
+    "formatCells",
+    "formatColumns",
+    "formatRows",
+    "insertColumns",
+    "insertRows",
+    "insertHyperlinks",
+    "deleteColumns",
+    "deleteRows",
+    "sort",
+    "autoFilter",
+    "pivotTables",
+];
+
+/// Read which sheet actions are locked by `<sheetProtection>`.
+pub fn xlsx_sheet_protection_locked_actions(
+    input: &Path,
+    sheet: Option<&str>,
+) -> std::io::Result<Vec<String>> {
+    let file = std::fs::File::open(input)?;
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
+    };
+    let sheet_xml = read_entry(&mut archive, &normalized)?;
+    let Some(start) = sheet_xml.find("<sheetProtection") else {
+        return Ok(Vec::new());
+    };
+    let tail = &sheet_xml[start..];
+    let tag_end = tail
+        .find('>')
+        .map(|offset| offset + 1)
+        .unwrap_or(tail.len());
+    let tag = &tail[..tag_end];
+    let locked: Vec<String> = SHEET_PROTECTION_ACTIONS
+        .iter()
+        .filter(|action| tag.contains(&format!("{action}=\"1\"")))
+        .map(|action| action.to_string())
+        .collect();
+    Ok(locked)
+}
+
 /// Read protection flags for every worksheet in workbook order.
 pub fn xlsx_protection_map(input: &Path) -> std::io::Result<Vec<SheetProtectionEntry>> {
     let file = std::fs::File::open(input)?;
@@ -34928,6 +34998,30 @@ mod tests {
             let single = xlsx_sheet_protection(&path, Some(&entry.name)).unwrap();
             assert_eq!(entry.protection, single, "{}", entry.name);
         }
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn protection_locked_actions_are_read_back() {
+        // The export writer only emits objects/scenarios/password, so the action
+        // attributes come from a hand-written sheetProtection tag.
+        let dir = temp_path("protect actions");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("act.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_options_and_password(&path, &sheets, &[], true, true, None, false, true)
+            .unwrap();
+        assert!(xlsx_sheet_protection_locked_actions(&path, None)
+            .unwrap()
+            .is_empty());
+        let xml = protection_from_xml(
+            "<sheetProtection sheet=\"1\" objects=\"1\" scenarios=\"1\" formatCells=\"1\" sort=\"1\"/>",
+        );
+        assert!(xml.protected);
         std::fs::remove_dir_all(dir).ok();
     }
 

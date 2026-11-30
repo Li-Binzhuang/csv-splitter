@@ -8122,13 +8122,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if index > 0 {
                     print!(",");
                 }
+                let locked =
+                    csvx_core::xlsx::xlsx_sheet_protection_locked_actions(&input, sheet_arg)
+                        .unwrap_or_default();
                 print!(
-                    "{{\"sheet\":{},\"protected\":{},\"objects_locked\":{},\"scenarios_locked\":{},\"password_protected\":{}}}",
+                    "{{\"sheet\":{},\"protected\":{},\"objects_locked\":{},\"scenarios_locked\":{},\"password_protected\":{},\"locked_actions\":[{}]}}",
                     json_string(sheet_name),
                     detail.protected,
                     detail.objects_locked,
                     detail.scenarios_locked,
-                    detail.password_protected
+                    detail.password_protected,
+                    locked
+                        .iter()
+                        .map(|action| json_string(action))
+                        .collect::<Vec<_>>()
+                        .join(",")
                 );
             } else {
                 if all_sheets {
