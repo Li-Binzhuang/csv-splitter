@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M98 | 列概览「复制采样规模」（总行数、采样行数、精确/采样标记） | 已验收 | `samplesize` 2 条测试（文案/机器文本）；StatsPanel 读 /sheet 行数 + /stats 采样并显示/复制；big.csv 实测 5,000,000 行/采样 5,000，orders.csv 20,120/5,000；js gzip 92.60 |
 | M97 | 列头菜单「标记为文本/数字」（覆盖推断类型，仅显示，按文件记忆） | 已验收 | `typecoverride` 2 条测试（覆盖/清除/标签）；菜单三按钮；表头徽标与复制类型都用 effectiveKind；存 `csvx.typeoverride.v1`；js gzip 92.45 |
 | M96 | 列头菜单「复制频次前 10」（后端按计数降序，复制前 10 个值） | 已验收 | `columnvalues` 增 frequencyCopyText/frequencyLabel/frequencyHint（测试 3 条）；api.groupBy 接 order/desc；orders.csv city 实测 5 组（Guadalajara 4,073…），后端排序后直接复制；js gzip 92.08 |
 | M95 | 列概览「复制空值与占比」（列名<TAB>空值<TAB>采样占比） | 已验收 | `emptycopy` 2 条测试（占比/零/无样本/文案）；StatsPanel 行内按钮；orders.csv 实测 note 空值 900、占比 4.47%（采样 20,120）；js gzip 91.87 |

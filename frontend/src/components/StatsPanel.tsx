@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { analyze, schema, stats, type StatsResponse, type SampledStatsResponse } from "../lib/api";
+import { analyze, schema, sheet, stats, type StatsResponse, type SampledStatsResponse } from "../lib/api";
 import {
   distinctLabel,
   emptyLabel,
@@ -17,6 +17,7 @@ import { applyOverviewFilter, filterLabel, NO_FILTER, type OverviewFilter } from
 import { isDefaultOverview, resetLabel, resetOverview } from "../lib/overviewreset";
 import { copyTopLabel, topCopyText } from "../lib/statscopy";
 import { emptyCopyLabel, emptyCopyText } from "../lib/emptycopy";
+import { samplingCopyText, samplingLabel, samplingText } from "../lib/samplesize";
 
 interface Props {
   path: string;
@@ -29,6 +30,7 @@ interface Props {
 export function StatsPanel({ path, onAction }: Props) {
   const [rows, setRows] = useState<ColumnRow[]>([]);
   const [totalRows, setTotalRows] = useState(0);
+  const [sheetRows, setSheetRows] = useState(0);
   const [exact, setExact] = useState<StatsResponse | null>(null);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,10 +43,10 @@ export function StatsPanel({ path, onAction }: Props) {
     setRows([]);
     setExact(null);
     setError("");
-    Promise.all([schema(path), stats(path, 50_000)])
-      .then(([sheet, sampled]: [Awaited<ReturnType<typeof schema>>, SampledStatsResponse]) => {
+    Promise.all([schema(path), stats(path, 50_000), sheet(path)])
+      .then(([schemaMeta, sampled, sheetMeta]: [Awaited<ReturnType<typeof schema>>, SampledStatsResponse, Awaited<ReturnType<typeof sheet>>]) => {
         if (!alive) return;
-        const kinds = new Map(sheet.columns.map((column) => [column.name, column.kind ?? ""]));
+        const kinds = new Map(schemaMeta.columns.map((column) => [column.name, column.kind ?? ""]));
         const next = sampled.columns.map((column) => ({
           name: column.name,
           kind: kinds.get(column.name) ?? "",
@@ -56,6 +58,7 @@ export function StatsPanel({ path, onAction }: Props) {
         }));
         setRows(next);
         setTotalRows(sampled.columns[0]?.sampled ?? 0);
+        setSheetRows(sheetMeta.rows);
       })
       .catch((problem) => {
         if (alive) setError(formatError(problem));
@@ -129,6 +132,17 @@ export function StatsPanel({ path, onAction }: Props) {
             {resetLabel({ sort, filter })}
           </button>
         )}
+        <button
+          className="button-link"
+          onClick={() => {
+            void navigator.clipboard?.writeText(
+              samplingCopyText(sheetRows, totalRows, exact !== null),
+            );
+          }}
+          title="copy the row/sample size"
+        >
+          {samplingLabel(exact !== null)}
+        </button>
         <button onClick={() => void loadExact()} disabled={busy || exact !== null}>
           {exact ? "exact profile loaded" : busy ? "profiling…" : "full profile (exact)"}
         </button>
@@ -137,6 +151,8 @@ export function StatsPanel({ path, onAction }: Props) {
           {exact ? " · exact" : " · sampled"}
           {" · "}
           {filterLabel(filter)}
+          {" · "}
+          {samplingText(sheetRows, totalRows, exact !== null)}
         </span>
       </div>
       {error ? <div className="error">{error}</div> : null}
