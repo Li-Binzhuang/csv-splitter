@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c25701ccb23bbed6316f7dbf39c5de48b5e42ac7ecacc7ecf90fc0b575cf9718",
+  "batch_id": "9ecc33b696b513a9031cb4ebddcefe876f99ae480d7e153c243772f368047399",
+  "composite_identity": "d3a12c9dcfb9afe3f3bdfc02967d96352067e7de825a7b8bdb5b498cd9b63dda",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3dda8484164d3af014e499137bf0f60fbb6b5ff2d13c582e5bb4f012769d1087",
+  "targets": [
+    {
+      "candidate_id": "4b91d4e06b2d7b938edf99450c754858676d334c511289d05880ba49797df14d",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "f52a3c642cf4391b30583569abc10afc6c9f618c05eaa7ab923c673fe8ccf4a5",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M86/M87/M88） | R:code:frontend/src/lib/sort.ts,code:frontend/src/lib/columncopy.ts,code:frontend/src/lib/filterchips.ts,code:progress.md | A:M88 已验收：菜单直接升/降序 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "3ff9ea7ca34ff667a368c1e796b35bf835835446a5a4bba8b0bc69a8e0d2fded",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "968673b367daed1b7cf708b02e546ceb453d947dc47e208f60baef12509d383c",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式整列、列复制与菜单排序 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/sort.ts | A:列菜单升/降序；无需循环表头 | S:前端只渲染后端答案；排序交 /rows"
+    },
+    {
+      "candidate_id": "a5fb7fd4193123ba92895c049cec234490f7a9da3698f822e4b0f86a390211f7",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "update",
+      "source_sha256": "1858454809c42ee1778b236588f52471e704b606cb2262216782b7ff3975fbb0",
+      "existing_entry": "ColumnQuickMenu.tsx[AU7S]: F:列头菜单：排序、筛选、统计、复制、样式/列宽/别名 | R:code:frontend/src/lib/sort.ts,code:frontend/src/lib/columncopy.ts,code:frontend/src/lib/stylebatch.ts,code:frontend/src/lib/resize.ts | A:onSort 直接升/降序并关菜单 | S:排序由后端执行；菜单不拉数据"
+    },
+    {
+      "candidate_id": "7dd749d025ba985f7c6e6b4f149d83f38895d9228e8cf0ff94dc1f10b775c8a5",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "759cc999d053e2dfe59150c3ea000b1147f1d14bbdb2338b6a76f96b949a8b8c",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/复制/列宽锁定/公式列/导出 | R:code:frontend/src/lib/sort.ts,code:frontend/src/lib/columncopy.ts,code:frontend/src/lib/resize.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:onSort 设 query.order=col:dir 并同步箭头 | S:宽度不入 journal；公式整列后端算"
+    },
+    {
+      "candidate_id": "cd5a10320905b6035eceec98704febcb63f7833bfd419fc0f8db0adc15cf4706",
+      "object_ref": "code:frontend/src/lib/columncopy.ts",
+      "path": "frontend/src/lib/columncopy.ts",
+      "change": "update",
+      "source_sha256": "d4ce68204fee7503d91532a7e86fd2563381e19041a46d8bc49d0e6f5668774f",
+      "existing_entry": "columncopy.ts[AU7T]: F:列复制：列名与本列 clause 收集/拼接/无筛选提示 | R:code:frontend/src/lib/filterchips.ts | A:clausesForColumn/columnFilterText/copyHint | S:只取现有 where 片段；不改写语法"
+    },
+    {
+      "candidate_id": "7d2b40e13f7f2b49a5cdd224d610e7b56a012a4bb9605f45228546fe2860e215",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "fc0eb158cfbaf7e5c0c923867077040f779bd32939ce5f5ff46a2390b048a5f1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M88 已验收；待做 M89/M90/M91；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
