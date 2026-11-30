@@ -7134,6 +7134,33 @@ fn convert_lists_data_validations() {
 }
 
 #[test]
+fn convert_removes_one_conditional_rule() {
+    let dir = TempDir::new("cfrmrule");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n5\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--highlight",
+            "a>2:red",
+            "--remove-conditional-rule",
+            "A2:A3:1",
+            "--list-conditional-formats-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("rule_type"), "{stdout}");
+}
+
+#[test]
 fn convert_lists_conditional_formats_as_json() {
     let dir = TempDir::new("cfjson");
     let csv = dir.join("data.csv");

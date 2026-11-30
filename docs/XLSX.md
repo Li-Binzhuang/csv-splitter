@@ -416,6 +416,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--set-comment-text "CELL=TEXT"` 改写已有批注文字（单元格无批注时报错）；
 - `--list-data-validations-json` 以 JSON 行输出 DV 规则（column/kind/operator/formula1/formula2）；
 - `--remove-tab-color SHEET` 只清除该工作表标签色（无标签色时报错）；
+- `--remove-conditional-rule "A2:A3:1"` 按区间+优先级删除单条 CF 规则（不匹配时报错）；
 - `--list-conditional-formats-json` 以 JSON 行输出 CF 规则（range/rule_type/operator/value/color）；
 - `--list-page-breaks-json` 以 JSON 输出分页（`{"rows":[…],"cols":[…]}`）；
 - `--list-tables-json` 以 JSON 行输出表格（name/range/sheet/style/row_stripes/col_stripes）；

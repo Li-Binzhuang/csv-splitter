@@ -755,6 +755,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_charts = false;
     let mut list_pivots = false;
     let mut clear_conditional_range: Option<String> = None;
+    let mut remove_conditional_rules: Vec<(String, usize)> = Vec::new();
     let mut list_merges = false;
     let mut show_print_layout = false;
     let mut show_core_props = false;
@@ -2870,6 +2871,27 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                 }
             }
+            "--remove-conditional-rule" => match p.value("--remove-conditional-rule") {
+                Ok(v) => match v.rsplit_once(':') {
+                    Some((range, priority))
+                        if range.trim().contains(':')
+                            && priority.trim().parse::<usize>().is_ok() =>
+                    {
+                        remove_conditional_rules.push((
+                            range.trim().replace('$', ""),
+                            priority.trim().parse::<usize>().unwrap_or(0),
+                        ))
+                    }
+                    _ => {
+                        eprintln!("error: --remove-conditional-rule needs RANGE:PRIORITY");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--clear-conditional-formats" => match p.value("--clear-conditional-formats") {
                 Ok(v) if v.contains(':') => clear_conditional_range = Some(v.trim().to_string()),
                 Ok(_) => {
@@ -9910,6 +9932,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --list-merges applies to single-file xlsx exports");
             return 2;
         }
+        if !remove_conditional_rules.is_empty() && target != "xlsx" {
+            eprintln!("error: --remove-conditional-rule needs an xlsx output");
+            return 2;
+        }
         if clear_conditional_range.is_some() && target != "xlsx" {
             eprintln!("error: --clear-conditional-formats needs an xlsx output");
             return 2;
@@ -11914,6 +11940,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some(range) = clear_conditional_range.clone() {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_clear_conditional_formats(&out, &range)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+
+                for (range, priority) in remove_conditional_rules.clone() {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_remove_conditional_rule(&out, &range, priority)
                     {
                         eprintln!("error: {error}");
                         return 1;

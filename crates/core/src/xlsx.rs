@@ -7956,6 +7956,99 @@ pub fn xlsx_clear_conditional_formats(path: &Path, range: &str) -> std::io::Resu
     Ok(())
 }
 
+/// Remove one conditional-formatting rule by its `priority` within one range.
+///
+/// The range is matched ignoring `$` anchors; when it was the last rule in the block
+/// the whole `<conditionalFormatting>` element goes away so Excel stays happy.
+pub fn xlsx_remove_conditional_rule(
+    path: &Path,
+    range: &str,
+    priority: usize,
+) -> std::io::Result<()> {
+    let target = range.trim().replace('$', "");
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let block_re =
+        Regex::new(r#"(?s)<conditionalFormatting\b[^>]*>.*?</conditionalFormatting>"#).unwrap();
+    let rule_re = Regex::new(r"(?s)<cfRule\b[^>]*>.*?</cfRule>").unwrap();
+    let empty_rule_re = Regex::new(r#"<cfRule\b[^>]*/>"#).unwrap();
+    let mut patched = sheet_xml.clone();
+    let mut removed = false;
+    for capture in block_re.find_iter(&sheet_xml) {
+        let block = capture.as_str();
+        let open_end = block.find('>').unwrap_or(0);
+        let sqref = tag_attribute(&block[..=open_end], "sqref")
+            .unwrap_or_default()
+            .replace('$', "");
+        if !sqref.eq_ignore_ascii_case(&target) {
+            continue;
+        }
+        let mut next_block = block.to_string();
+        for hit in rule_re
+            .find_iter(block)
+            .chain(empty_rule_re.find_iter(block))
+        {
+            let tag = hit.as_str();
+            let tag_end = tag.find('>').unwrap_or(0);
+            let prio = tag_attribute(&tag[..=tag_end], "priority")
+                .and_then(|value| value.parse::<usize>().ok());
+            if prio == Some(priority) {
+                next_block = next_block.replacen(tag, "", 1);
+                removed = true;
+                break;
+            }
+        }
+        if removed {
+            let still_has_rule = next_block.contains("<cfRule");
+            let replacement = if still_has_rule {
+                next_block
+            } else {
+                String::new()
+            };
+            patched = patched.replacen(block, &replacement, 1);
+            break;
+        }
+    }
+    if !removed {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("no conditional rule with priority {priority} on {target}"),
+        ));
+    }
+    let temp = path.with_extension("cfrule.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            patched.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Make every hidden worksheet visible again.
 pub fn xlsx_show_all_sheets(path: &Path) -> std::io::Result<()> {
     let source = std::fs::File::open(path)?;
@@ -33086,6 +33179,28 @@ mod tests {
         assert_eq!(xlsx_conditional_formats(&path, None).unwrap().len(), 1);
         xlsx_clear_conditional_formats(&path, "A1:A2").unwrap();
         assert!(xlsx_conditional_formats(&path, None).unwrap().is_empty());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn single_conditional_rule_can_be_removed() {
+        let dir = temp_path("cf rule remove");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cfrule.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()], vec!["5".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_add_conditional_format(&path, "A2:A3", "$A2>2", "FFC7CE").unwrap();
+        let rules = xlsx_conditional_formats(&path, None).unwrap();
+        assert_eq!(rules.len(), 1, "{rules:?}");
+        // The writer starts priorities at 1 for the first rule.
+        xlsx_remove_conditional_rule(&path, "A2:A3", 1).unwrap();
+        let left = xlsx_conditional_formats(&path, None).unwrap();
+        assert!(left.is_empty(), "{left:?}");
+        assert!(xlsx_remove_conditional_rule(&path, "A2:A3", 9).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
