@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "fb04e3e43bcb5e5eda885d0079bd0e80ebd6c1ff222ce0dea818128d8cc05393",
+  "batch_id": "b8c6ec8b1fd96b75b7a10c3658221da1f4460ffd0bdca8c1519a7c147e5ca649",
+  "composite_identity": "e775e32ca9fbcaecd59c47cc0c437f3cc7ce6dbadd545d2000c627996fc3309e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c01fea9e361054a4a441699c955aadfd1c103d16319f0a0896bc2f7068e1038d",
+  "targets": [
+    {
+      "candidate_id": "3b0dff96adb530246791d836668067f18087fe933a4d17afe17dac8c5d116da4",
+      "object_ref": "code:crates/core/src/formula/functions.rs",
+      "path": "crates/core/src/formula/functions.rs",
+      "change": "update",
+      "source_sha256": "02de2091b7cd7277f00c243f1ac7cc8bcbcff10617b1c3a9b17a3c069453082e",
+      "existing_entry": "functions.rs[KA7L]: F:公式内置函数表 | R:code:crates/core/src/formula/mod.rs | A:聚合/区间；TEXT；日期族/INTL；查找/小计；COLUMNS/ROWS；ADDRESS；LENB 系；ASC/WIDECHAR；REGEX 三件；SKEW.P；PERCENTOF；财务 | S:单列按整列；HLOOKUP 仅单行；REGEX 用 Rust 方言；错误统一 #VALUE；PHONETIC 不做"
+    },
+    {
+      "candidate_id": "91900571e621be41b1df82fc71abf409d1f29984c39b2fae7771a55419886a4f",
+      "object_ref": "code:crates/core/src/formula/mod.rs",
+      "path": "crates/core/src/formula/mod.rs",
+      "change": "update",
+      "source_sha256": "65b07922681fcad5324a7c9d401faa1f47b25db275c5f6024811f081ba170b87",
+      "existing_entry": "mod.rs[KA8L]: F:公式解析与求值：按行在读时计算，不落盘 | R:code:crates/core/src/workbook/rows.rs,code:crates/core/src/formula/functions.rs | A:grammar 含聚合/条件/区间；TEXT；COLUMNS/ROWS；ADDRESS；LENB 系；REGEX 三件；SKEW.P；PERCENTOF；日期族/INTL | S:公式列只存 journal；跨行区间无随机访问；整列 median 不支持；NOW/RAND 易变"
+    },
+    {
+      "candidate_id": "5adba49c00afefdfb3a9424f43082982b9aa5ea9b41918b4ffd4a0453a281f79",
+      "object_ref": "code:docs/FORMULA_COVERAGE.md",
+      "path": "docs/FORMULA_COVERAGE.md",
+      "change": "update",
+      "source_sha256": "56911507bc89a5eed1371451ed2db3771b309f3fde42ff5d080d21069ec5ed4c",
+      "existing_entry": "FORMULA_COVERAGE.md[MA7M]: F:Excel 公式函数覆盖矩阵与缺口 | R:code:crates/core/src/formula/functions.rs,code:crates/core/src/formula/mod.rs | A:五类矩阵；TEXT/日期族/INTL；查找/小计；COLUMNS/ROWS；ADDRESS；LENB 系；REGEX 三件；SKEW.P；PERCENTOF | S:矩阵只记当前实现；HLOOKUP 仅单行；PHONETIC 不做；分数格式回退仍列计划"
+    },
+    {
+      "candidate_id": "0f15f9207c48c64575f6f779e515f5269dc3e7a2df925e23ff46384d485c04d9",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "214eef47a8b6c214a421cc32cfea1e2dc9ee9044848bec9083ea8983c47402f7",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/问题/行动；滚动路线图 ≥3 项且 ≥2 结构不同新功能，边界并入母项，每轮需 feat 增量；goal rev23 maxRounds8192；1184/1186 验收；1150/1188 待做；Round1088 push ok | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
