@@ -6371,6 +6371,59 @@ pub fn xlsx_cell_number_formats(
 }
 
 /// Apply an Excel number-format code to existing cells in the first worksheet.
+/// Expand `A1`, `A1:B3` style tokens into individual cell references.
+fn expand_cell_tokens_core(tokens: &[String]) -> Vec<String> {
+    let cell_re = Regex::new(r"^([A-Za-z]+)([0-9]+)$").unwrap();
+    let mut out: Vec<String> = Vec::new();
+    for token in tokens {
+        let token = token.trim();
+        if token.is_empty() {
+            continue;
+        }
+        match token.split_once(':') {
+            Some((start, end)) => {
+                let (Some(a), Some(b)) =
+                    (cell_re.captures(start.trim()), cell_re.captures(end.trim()))
+                else {
+                    if !out.iter().any(|seen| seen.eq_ignore_ascii_case(token)) {
+                        out.push(token.to_string());
+                    }
+                    continue;
+                };
+                let (Some(a_col), Some(a_row), Some(b_col), Some(b_row)) = (
+                    a.get(1).map(|m| m.as_str().to_ascii_uppercase()),
+                    a.get(2).and_then(|m| m.as_str().parse::<u32>().ok()),
+                    b.get(1).map(|m| m.as_str().to_ascii_uppercase()),
+                    b.get(2).and_then(|m| m.as_str().parse::<u32>().ok()),
+                ) else {
+                    if !out.iter().any(|seen| seen.eq_ignore_ascii_case(token)) {
+                        out.push(token.to_string());
+                    }
+                    continue;
+                };
+                let (a_idx, b_idx) = (
+                    column_letters_to_number(&a_col),
+                    column_letters_to_number(&b_col),
+                );
+                for row in a_row.min(b_row)..=a_row.max(b_row) {
+                    for col in a_idx.min(b_idx)..=a_idx.max(b_idx) {
+                        let cell = format!("{}{row}", column_number_to_letters(col));
+                        if !out.iter().any(|seen| seen.eq_ignore_ascii_case(&cell)) {
+                            out.push(cell);
+                        }
+                    }
+                }
+            }
+            None => {
+                if !out.iter().any(|seen| seen.eq_ignore_ascii_case(token)) {
+                    out.push(token.to_string());
+                }
+            }
+        }
+    }
+    out
+}
+
 pub fn xlsx_set_cell_number_format(
     path: &Path,
     cells: &[String],
@@ -6386,6 +6439,7 @@ pub fn xlsx_set_cell_number_format(
     if cells.is_empty() {
         return Ok(());
     }
+    let cells = expand_cell_tokens_core(cells);
     let source = std::fs::File::open(path)?;
     let mut archive = zip::ZipArchive::new(source).map_err(|error| {
         std::io::Error::new(
@@ -33179,6 +33233,31 @@ mod tests {
         assert_eq!(xlsx_conditional_formats(&path, None).unwrap().len(), 1);
         xlsx_clear_conditional_formats(&path, "A1:A2").unwrap();
         assert!(xlsx_conditional_formats(&path, None).unwrap().is_empty());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn cell_number_formats_expand_ranges() {
+        let dir = temp_path("format range api");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("range.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "b".into()],
+            rows: vec![vec!["1".into(), "2".into()], vec!["3".into(), "4".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_cell_number_format(&path, &["A2:B3".to_string()], "0.00%").unwrap();
+        let cells = ["A2", "B2", "A3", "B3"].map(|cell| cell.to_string());
+        let formats = xlsx_cell_number_formats(&path, &cells).unwrap();
+        for cell in &cells {
+            let entry = formats.iter().find(|entry| &entry.0 == cell);
+            assert_eq!(
+                entry.map(|entry| entry.1.as_str()),
+                Some("0.00%"),
+                "{formats:?}"
+            );
+        }
         std::fs::remove_dir_all(dir).ok();
     }
 

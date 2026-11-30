@@ -503,6 +503,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - pivot 前缀参数 在单文件 xlsx 导出后写入数据透视表；
 - `--auto-filter` 在单文件 xlsx 导出后设筛选区域；
 - `--cell-font` 在单文件 xlsx 导出后给单元格设字体名；
+- 核心 API `xlsx_set_cell_number_format` 也接受 `A2:B3` 区间 token（与 CLI 一致）；
 - `--cell-format`（支持 `A1:B3=0.00%` 区间） 在单文件 xlsx 导出后给单元格设数字格式；
 - `--insert-row` 在单文件 xlsx 导出后插入空白行并下移；
 - `--delete-column` 在单文件 xlsx 导出后删除列并左移；

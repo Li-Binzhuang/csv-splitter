@@ -1472,13 +1472,14 @@
 - [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
 - [ ] 项1058 公式函数覆盖盘点（新能力；审计依据：写入区饱和，转 FORMULA_COVERAGE）：`CONCAT/TEXTJOIN` 支持审计并补 1 函数；
   验收：单测 + gate。
+- [ ] 项1103 迷你图清单 JSON 审计（若已有 flag 则关闭并在下一项换区）。
 - [x] 项1064 数字格式写入区间 CLI（新能力）：`--cell-format "A1:B3=0.00%"`（与 `--cell-font` 共用展开器）；
   测试 `convert_applies_cell_format_to_a_range`（A2/B3 回读 0.00%）。
 - [x] 项1065 表格条纹属性回读（新能力）：`TableInfo` 增 row_stripes/col_stripes，`--list-tables` 输出；
   测试 `table_stripes_are_read_back` + `convert_lists_table_stripes`。
 - [x] 项1066 TEXTJOIN 分隔符边界（并入 1058 母项，不占名额）。
-- [ ] 项1067 数字格式写入区间 API 审计（新能力）：`xlsx_set_cell_number_format` 已收 cells，补区间解析测试；
-  验收：单测 + gate。
+- [x] 项1067 数字格式写入区间 API（新能力）：`xlsx_set_cell_number_format` 内展开 `A2:B3` token；
+  测试 `cell_number_formats_expand_ranges`（4 个单元格均回读 0.00%）。
 - [x] 项1101 CF 规则删除边界（并入 1100 母项，不占名额）。
 - [ ] 项1102 迷你图清单 JSON CLI（新能力）：`--list-sparklines-json` 输出 source/target/kind（若已存在则审计关闭）；
   验收：CLI + 单测 + gate。
@@ -2044,6 +2045,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1053（item 1067 number-format range API, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1052（item 1100 remove single CF rule, feat, accepted；期间确认 1095 已覆盖区间清理）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。
