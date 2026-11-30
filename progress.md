@@ -1750,7 +1750,10 @@
   工具栏与筛选栏 chip 由原始表达式改为「city 等于 Puebla」等中文，× 只删该条并重查。
   验收：npm test filterchips 3 条；/rows 三条件实测 200（/filter 只接单条）；smoke `where clauses joined with | narrow the rows`；build gzip 82.20。
 
-- [ ] M65 只看这一列（新能力）：列头菜单/概况行一键隐藏其他列，保留当前列，可一键恢复全部；验收：纯函数 + 实测。
+- [x] M65 只看这一列（新能力）：`src/lib/focuscols.ts`（保留当前列/隐藏集合/中文标签）；
+  列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
+  验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2610,6 +2613,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1197（M65 只看这一列，feat, accepted）：
+  新增 focuscols.ts + tests；ColumnQuickMenu 与恢复 chip；样式。
 
 Round 1196（M64 筛选条件面包屑，feat, accepted）：
   新增 filterchips.ts + tests；DataTable 两处 chip 渲染改造。

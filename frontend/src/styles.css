@@ -1585,3 +1585,7 @@ td {
 .find-row.active {
   outline: 2px solid var(--accent, #2d6cdf);
 }
+
+.restore-chip {
+  border-style: dashed;
+}

@@ -19,13 +19,14 @@ interface Props {
   onMore: () => void;
   style: ColumnStyle;
   onStyle: (patch: Partial<ColumnStyle>) => void;
+  onFocus: () => void;
   onClose: () => void;
 }
 
 // The header shortcut menu: filter empty, keep only non-empty, or pick one of the
 // sampled values. Every item produces the same clause the filter dialog would,
 // so nothing here is a second grammar.
-export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onClose }: Props) {
+export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onFocus, onClose }: Props) {
   const [values, setValues] = useState<QuickValue[]>([]);
   const [error, setError] = useState("");
 
@@ -95,6 +96,16 @@ export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onSt
           </button>
         </li>
       ))}
+      <li>
+        <button
+          onClick={() => {
+            onFocus();
+            onClose();
+          }}
+        >
+          只看这一列
+        </button>
+      </li>
       <li className="menu-note">样式（仅显示，不改数据）</li>
       <li className="style-row">
         {(["left", "center", "right"] as ColumnAlign[]).map((align) => (

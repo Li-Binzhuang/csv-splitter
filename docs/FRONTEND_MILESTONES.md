@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M65 | 只看这一列（列头菜单一键只留当前列，虚线 chip 一键恢复全部） | 已验收 | `focuscols` 3 条测试（保留/隐藏集合/标签）；ColumnQuickMenu「只看这一列」+ columns 栏恢复 chip；big.csv 7 列实测隐藏 6、恢复 6；js gzip 82.48 |
 | M64 | 筛选条件面包屑（中文描述 chip、单独移除即重查） | 已验收 | `filterchips` 3 条测试（中文标签/无操作符原样/精确移除）；工具栏与筛选栏 chip 改用 describeClause；三条件在 /rows 实测 200（/filter 仅单条，故用 /rows 验证）；js gzip 82.20 |
 | M62 | 查找全部（命中行列表、点击跳转、截断时显示 ≥） | 已验收 | `findall` 4 条测试（上限/摘要/≥/1-based）；工具栏面板 + active 高亮；big.csv q=puebla 实测 5,000 行截断显示「≥ 5,000」；js gzip 81.90 |
 | M60 | 列概况一键动作（概况表行内「筛空值 / 升序」） | 已验收 | `statsactions` 3 条测试（无条件不可筛/采样标注/同 clause）；StatsPanel actions 列 + App 命令总线带参；big.csv 无空值→按钮禁用、clause 实测 /filter 200；js gzip 81.52 |

@@ -72,6 +72,7 @@ import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { describeClause, removeClause } from "../lib/filterchips";
+import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { loadStyles, saveStyles, setStyle, styleFor, type StyleStore } from "../lib/columnstyle";
 import {
   FROZEN_ROW_OPTIONS,
@@ -487,6 +488,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
     setHidden(next);
     const map = setHiddenFor(loadHidden(), path, next);
     saveHidden(map);
+  };
+
+  const focusOnColumn = (name: string) => {
+    const next = focusColumn(columns, name);
+    setHidden(next);
+    saveHidden(setHiddenFor(loadHidden(), path, next));
+    setNotice(focusLabel(columns, name));
+  };
+
+  const restoreColumns = () => {
+    setHidden([]);
+    saveHidden(setHiddenFor(loadHidden(), path, []));
+    setNotice(restoreLabel([]));
   };
 
   const barScales = useMemo(() => {
@@ -1281,6 +1295,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       {columns.length > 0 ? (
         <section className="column-visibility">
           <span className="recent-label">columns:</span>
+          {hidden.length > 0 ? (
+            <button className="chip restore-chip" onClick={restoreColumns} title="show every column again">
+              {restoreLabel(hidden)}
+            </button>
+          ) : null}
           {columns.map((column) => {
             const isHidden = hidden.includes(column);
             return (
@@ -2065,6 +2084,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onAdd={(clause) => void applyClauses([...clauses, clause])}
           onMore={() => setFilterDialog(colMenu.column)}
           style={styleFor(colStyles, path, colMenu.column)}
+          onFocus={() => focusOnColumn(colMenu.column)}
           onStyle={(patch) => {
             const next = setStyle(
               colStyles,
