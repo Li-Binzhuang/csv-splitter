@@ -1784,6 +1784,7 @@
 - [x] M72 视图历史（新能力）：`src/lib/viewhistory.ts`（去重上浮/上限 5/空视图忽略/中文标签）；
   工具栏 history 下拉一键恢复筛选与排序；按文件保存于 `csvx.viewhistory.v1`。
   验收：npm test viewhistory 3 条；实测 Puebla→Puebla+降序→amount>=500→Puebla 共 3 条且重选上浮；build gzip 85.20。
+  注：gate 首次 agent 套件 8/10（agent 后端端口抖动），单跑 10/10，重跑 gate 通过后打包。
 
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
