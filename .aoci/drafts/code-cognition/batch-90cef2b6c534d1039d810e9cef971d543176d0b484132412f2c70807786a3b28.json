@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "1d342888aeee2bfd2f4663761241d33b61b11575881afbdf52246f563efcb943",
+  "batch_id": "90cef2b6c534d1039d810e9cef971d543176d0b484132412f2c70807786a3b28",
+  "composite_identity": "00cfd281b00c634c0dbe320e082ba24a83c10c5321e235d15ff756db7c408b37",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ecef25a7dcf9670148ddd27fb110ef178c8b2dfbd70115628737f7eff3c76949",
+  "targets": [
+    {
+      "candidate_id": "a4694e914521f3f8b38c1150dd05c49fa022672b40c6a50ae839de793145b23e",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "426c3690929afff9222a66f9c849985a92b11f472792fe1577742fe972d221cc",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M6 里程碑、架构铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/api.ts | A:五条铁律（分离/后端唯一事实源/三端同步/窗口分页与 journal/回环无遥测）；M1–M3 已具、M4–M6 待做；性能预算 首窗或深偏移\u003c1500ms、apply\u003c500ms、report\u003c2000ms | S:前端不 import Rust；改 CLI/HTTP/MCP 契约要三端同步；每项 DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "b9ea1703a513eeb8f9c25b3f3794040d233f15ff6ccc42e7c78d01a1a721f7ef",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "8f4791e6b5cee90c5ce43937580b0e6b4e3d84bfc2aae82113b2dd169dfef066",
+      "existing_entry": "README.md[SG7T]: F:说明独立前端如何连接 csvx serve、已接端点、里程碑文档与测试命令 | R:code:docs/FRONTEND_MILESTONES.md | A:npm install/dev；VITE_CSVX_API 或 serve base；表格/编辑/筛选/报表/gate/insights/keys；expect 比较并置；契约测试 ../scripts/frontend_smoke.sh | S:前端只渲染后端答案；不内嵌公式/xlsx 引擎"
+    },
+    {
+      "candidate_id": "f83476792329712fad70eff6eca097d1b736166990eb7d8d4a53df5b45618730",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "962c1c002a022b3caf54c5c0fbac0c80f2892403b8967cccccff0d9c2b5632ab",
+      "existing_entry": "package.json[AG7T]: F:前端独立 npm 工程清单：React 18 + Vite + TypeScript 构建 | R:- | A:scripts dev/build/preview/test；dependencies react/react-dom；devDependencies vite、@vitejs/plugin-react、typescript、@types | S:不把 React 或构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "2a5b37487d496d1749925e121d02c32296d9ea0f525164714c710d5c88eea23d",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "9fea2b4eb776379500a4906a87c8d08ee5c3e9a69f2e03cf59dfc9b860b1823e",
+      "existing_entry": "DataTable.tsx[AU7L]: F:窗口分页表格 + expect 编辑 + undo/redo + where/order/search + keys 行键定位 | R:code:frontend/src/lib/api.ts | A:每页 100；/rows where/order 与 /filter matched；/search 1-based→0-based；apply 用 action=set\u0026expect；409 提示后刷新；选中行记 key，刷新后 /rows?keys= 比对行号漂移 | S:preview 不写、apply 必带 expect；行号 1-based、列用列名；漂移只提示不自动改数据"
+    },
+    {
+      "candidate_id": "3a2ff4fadc552a89bf37686eae88f2cfc16705982824bfac3402e571aba9d32b",
+      "object_ref": "code:frontend/src/lib/virtual.ts",
+      "path": "frontend/src/lib/virtual.ts",
+      "change": "create",
+      "source_sha256": "82b08c254163752a790dfa3b08a01cdb5326bc9e485c38b43986f15e5dd61316"
+    },
+    {
+      "candidate_id": "f5a9cd28095de33f2059181ddbcc17c118293bc3989e7a98313344bc3d7523c7",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "2c5ef0ae0593e364dad76bc7a4938e263a385ca68d5b8569de6c1eede4fd809a",
+      "existing_entry": "styles.css[AU7M]: F:工作台样式：明暗主题、粘性表头/行号、筛选栏、报表 iframe、gate 结果、insights 图表 | R:- | A:CSS 变量 --fg/--bg/--line/--accent；.filters/.query-pill/.report-frame/.tabs/.chart-box/.bars/.caps | S:样式不得改变后端语义（行列/报表/图表数值均取自后端）"
+    },
+    {
+      "candidate_id": "91c84a5057cc850f3ad6faa797f8e8bacb1dba477ef4325f27fa652ce3b4e9c3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "af3d017cb94b9783d8e9a742a0a4b2c57e72e5cb670176ad0c842fa37394ad59",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；滚动路线图 ≥3 项，前端以 M1–M6 为权威（F1–F9 历史细项）；goal rev24 maxRounds8192；Round1119 M2/M3 实测验收；M4/M5/M6 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
