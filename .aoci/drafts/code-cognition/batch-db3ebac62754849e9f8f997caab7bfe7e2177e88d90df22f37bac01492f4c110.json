@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f7b214f6efd2d7ebddf4a469181bd91bf1016af419e4b36d6f4bb990882d7969",
+  "batch_id": "db3ebac62754849e9f8f997caab7bfe7e2177e88d90df22f37bac01492f4c110",
+  "composite_identity": "7be555ecf4f71857ebf7c4738261826fc8df9c9e2032fce6834fad4569ff9f35",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "cc6cf878e2b249aff2921077d49ac0e1b59397ac6960a8269de623828df597a8",
+  "targets": [
+    {
+      "candidate_id": "f93229e246587e6dcfbdf2ce8efa7cc96aeff38aac4bfa9224c0f832aa9b69f2",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "29cf6e167df01d38c2b484f58aa71741e7dd0c2eca9fa8587192a35aa9487493",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M55/M57） | R:code:frontend/src/lib/comments.ts,code:frontend/src/lib/frozenrows.ts,code:frontend/src/lib/paste.ts,code:progress.md | A:M57 已验收：备注按 A1 地址本地存储 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "24ebb141f0b02c4dd0d09ecaab767eb00d8ab2bfbb1fe7b609de2810a93aa92b",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "e700ad9e3170fe3363ccd7fe65d17c4cd4da19df7cae91d0f48720e4d7aeb6c0",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、冻结行、备注与粘贴 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/comments.ts | A:右键添加备注并显示角标 | S:前端只渲染后端答案；备注不写 journal"
+    },
+    {
+      "candidate_id": "833742a6216c2474aa301da7b3de7a867bf630935a4bc7a24c4146db4b655bca",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "bd6101b7e9c4f2ebe10fc24707f2d9eb397d31a69ebb92359e61bdc99df65179",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 57 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 comments 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "0feccf6b84a44fd39ef27373ed1638bff297e6fb16263b4b7efd44a5e0fb91ab",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "e49708f8db0d3436aa13ea51009ba8f6f2b26ae0493f0d917c35f20b6ab3d162",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/格式/转换/冻结行/备注/粘贴/打印 | R:code:frontend/src/lib/comments.ts,code:frontend/src/components/CommentDialog.tsx,code:frontend/src/lib/frozenrows.ts,code:frontend/src/lib/paste.ts,code:frontend/src/lib/resize.ts | A:右键 add-note 开对话框；note-dot 角标；切表载入备注 | S:preview 不写；备注不入 journal"
+    },
+    {
+      "candidate_id": "0db58b7d112e4288624810ca787e507eb711749131f9d5e0a42e794b2d5b49c1",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "3dbf8cbfcbb38de5b5755888fff1dbadcd798845421befb690e86a33ffe52532",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：右键七项含备注，视图十项含冻结行 | R:- | A:MENUS 五组；CELL_MENU 7 项；view 10 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "50205f643659333231a21007b30781c16b842cd5584f0a0314e4250deb2c6a4d",
+      "object_ref": "code:frontend/src/lib/rowops.ts",
+      "path": "frontend/src/lib/rowops.ts",
+      "change": "create",
+      "source_sha256": "b4856a95dadec4f484c7150d864ebd26cca295dcb3169869dbd6bd36d313b0ca"
+    },
+    {
+      "candidate_id": "a98805a673c201882b7158ce563b0b5d68097a9cefb4da4b1fb62b3fd753f240",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "0fbe3eae5395173210cae309208383a1cc533a5935976116b816f1dea18a52a6",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M57 已验收；待做 M58/M59/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
