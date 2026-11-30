@@ -1806,6 +1806,7 @@
   StatsPanel 三列表头按钮，采样/精确同用。
   验收：npm test overviewsort 3 条；实测 empty 降序与 name 升序；build gzip 87.10；smoke 55/55。
 
+- [ ] M78 列概况筛选（新能力）：只看「有空值」/「数值列」的列，与名字搜索叠加；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
