@@ -693,6 +693,18 @@ test("a shared view hash restores the same filter and order", async () => {
   assert.ok(rows.rows.every((row) => row[citySlot] === "paris"), "the restored filter holds");
 });
 
+test("an export can carry only the chosen columns", async () => {
+  const query = new URLSearchParams({ path: "big.csv", columns: "name,amount", limit: "3" });
+  const response = await fetch(`${base}/export?${query}`);
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  const lines = body.trim().split("\n");
+  assert.equal(lines[0], "name,amount");
+  assert.equal(lines[1].split(",").length, 2);
+  const bad = await fetch(`${base}/export?${new URLSearchParams({ path: "big.csv", columns: "amount,missing" })}`);
+  assert.equal(bad.status, 400);
+});
+
 test("an ordered export returns rows in the order the grid shows", async () => {
   const query = new URLSearchParams({ path: "big.csv", order: "amount:desc", limit: "5" });
   const response = await fetch(`${base}/export?${query}`);

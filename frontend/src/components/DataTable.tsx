@@ -54,6 +54,7 @@ import { colorFor, type FormatRule } from "../lib/conditional";
 import { NumberFormatDialog } from "./NumberFormatDialog";
 import { ConvertDialog } from "./ConvertDialog";
 import { PrintDialog } from "./PrintDialog";
+import { ExportColumnsDialog } from "./ExportColumnsDialog";
 import { PasteDialog } from "./PasteDialog";
 import { CommentDialog } from "./CommentDialog";
 import { getComment, loadComments, saveComments, setComment, type CommentStore } from "../lib/comments";
@@ -242,6 +243,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [barsOn, setBarsOn] = useState(false);
   const [convertOpen, setConvertOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [frozenRows, setFrozenRows] = useState(0);
   const [comments, setComments] = useState<CommentStore>(loadComments());
   const [colStyles, setColStyles] = useState<StyleStore>(loadStyles());
@@ -1707,6 +1709,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         <a className="link-button" href={filteredExportUrl(exportScope, "ndjson")}>
           NDJSON
         </a>
+        <button className="button-link" onClick={() => setExportOpen(true)}>
+          导出列…
+        </button>
       </section>
 
       {query.where || query.order ? (
@@ -2085,6 +2090,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {exportOpen ? (
+        <ExportColumnsDialog
+          columns={ordered}
+          scope={exportScope}
+          onClose={() => setExportOpen(false)}
         />
       ) : null}
       {detailRow !== null

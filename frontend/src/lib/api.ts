@@ -438,6 +438,7 @@ export function exportUrl(
   options: {
     where?: string;
     order?: string;
+    columns?: string;
     limit?: number;
     format?: "csv" | "xlsx" | "json" | "ndjson";
   } = {},
@@ -445,6 +446,7 @@ export function exportUrl(
   const query = new URLSearchParams({ path });
   if (options.where) query.set("where", options.where);
   if (options.order) query.set("order", options.order);
+  if (options.columns) query.set("columns", options.columns);
   if (options.limit) query.set("limit", String(options.limit));
   if (options.format && options.format !== "csv") query.set("format", options.format);
   return `${apiBase()}/export?${query.toString()}`;

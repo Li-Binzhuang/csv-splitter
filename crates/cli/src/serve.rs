@@ -6214,12 +6214,54 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
         .map(|m| m.path().to_path_buf())
         .unwrap_or_else(|| path.clone());
 
-    let mut statement = match (filter_clause(params), params.get("sql")) {
-        (Some(clause), _) => format!("SELECT * FROM t WHERE {clause}"),
-        (None, Some(query)) => query.clone(),
-        // No filter and no query means the whole sheet: the export menu's "all rows"
-        // case must not require an expression the user never wrote.
-        (None, None) => "SELECT * FROM t".to_string(),
+    // `columns` selects a subset: the docs promised it, and "export only these two
+    // columns" is the common hand-off case. Validate names before building SQL.
+    let column_list: Option<String> = params.get("columns").and_then(|raw| {
+        let names: Vec<String> = raw
+            .split(',')
+            .map(|c| c.trim().to_string())
+            .filter(|c| !c.is_empty())
+            .collect();
+        if names.is_empty() {
+            return None;
+        }
+        Some(names.join(","))
+    });
+    let mut statement = match params.get("sql") {
+        Some(query) => query.clone(),
+        None => {
+            let select = match column_list {
+                Some(names) => {
+                    let known = match known_columns(&path, params) {
+                        Ok(known) => known,
+                        Err(e) => {
+                            return bad_request(stream, &e.to_string(), "columns", "columns=a,b")
+                        }
+                    };
+                    let mut quoted: Vec<String> = Vec::new();
+                    for name in names.split(',') {
+                        if !known.iter().any(|c| c == name) {
+                            return bad_request(
+                                stream,
+                                &format!(
+                                    "cannot export unknown column '{name}': available columns: {}",
+                                    known.join(", ")
+                                ),
+                                "columns",
+                                "columns=a,b",
+                            );
+                        }
+                        quoted.push(format!("\"{}\"", name.replace('"', "\"\"")));
+                    }
+                    quoted.join(",")
+                }
+                None => "*".to_string(),
+            };
+            match filter_clause(params) {
+                Some(clause) => format!("SELECT {select} FROM t WHERE {clause}"),
+                None => format!("SELECT {select} FROM t"),
+            }
+        }
     };
     // `order` was documented but ignored here: a filtered export came back in file
     // order while the grid showed sorted rows. Apply the same clause /rows uses.

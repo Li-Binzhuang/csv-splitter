@@ -1254,6 +1254,29 @@ fn the_api_can_redo_what_it_undid() {
 }
 
 #[test]
+fn export_honours_the_columns_param() {
+    let dir = TempDir::new("expcols");
+    std::fs::write(
+        dir.join("data.csv"),
+        "city,amount,note\nCDMX,10,a\nPuebla,500,b\n",
+    )
+    .unwrap();
+    let server = start(&dir.0.clone());
+
+    // Only the requested columns reach the file, in the requested order.
+    let (status, body) = get_raw(&server.addr, "/export?path=data.csv&columns=amount,city");
+    assert_eq!(status, 200);
+    assert_eq!(
+        String::from_utf8_lossy(&body),
+        "amount,city\n10,CDMX\n500,Puebla\n"
+    );
+
+    // A name that is not a column is a bad request, not a silent full export.
+    let (status, _) = get_raw(&server.addr, "/export?path=data.csv&columns=amount,missing");
+    assert_eq!(status, 400);
+}
+
+#[test]
 fn export_honours_the_order_param() {
     let dir = TempDir::new("exporder");
     std::fs::write(

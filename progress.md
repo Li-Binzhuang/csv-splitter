@@ -1772,7 +1772,11 @@
   验收：npm test filteredexport 3 条；cargo test export_honours_the_order_param 通过；
   smoke `an ordered export returns rows in the order the grid shows`；big.csv 有序导出首行 amount 999.99；build gzip 84.16。
 
-- [ ] M70 导出列选择（新能力）：导出前在对话框勾选列，链接带 columns，满足「只给别人这两列」；验收：纯函数 + 实测。
+- [x] M70 导出列选择（新能力）：`src/lib/exportcolumns.ts`（按表序勾选/columns 参数/文案）；
+  ExportColumnsDialog 勾选列 + CSV/xlsx 链接；后端修复 /export 忽略 columns（新增 serve 测试）。
+  验收：npm test exportcolumns 3 条；cargo test export_honours_the_columns_param；
+  big.csv 实测 city,amount 两列 100k 行/首行 Puebla,999.99；未知列 400；smoke 55/55；build gzip 84.57。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2632,6 +2636,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1202（M70 导出列选择 + /export columns 修复，feat, accepted）：
+  新增 exportcolumns.ts + tests + ExportColumnsDialog；serve.rs SELECT 列校验；smoke。
 
 Round 1201（M69 筛选结果一键导出 + /export order 修复，feat, accepted）：
   新增 filteredexport.ts + tests；serve.rs 应用 ORDER BY；serve 测试与 smoke。

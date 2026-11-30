@@ -12,10 +12,15 @@ export interface ExportScope {
 
 export const EXPORT_LIMIT = 100_000;
 
-export function filteredExportUrl(scope: ExportScope, format?: "csv" | "xlsx" | "json" | "ndjson"): string {
+export function filteredExportUrl(
+  scope: ExportScope,
+  format?: "csv" | "xlsx" | "json" | "ndjson",
+  columns?: string,
+): string {
   return exportUrl(scope.path, {
     where: scope.where || undefined,
     order: scope.order || undefined,
+    columns: columns || undefined,
     limit: EXPORT_LIMIT,
     format,
   });
