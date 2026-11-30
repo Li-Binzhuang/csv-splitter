@@ -48,6 +48,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M30 | 工作簿索引面板（/book 只读扫描） | 已验收 | `npm test` book 3 条；smoke `book lists the served sheets`（smoke.csv rows 6003、columns/bytes 数字）；build gzip 58.84 |
 | M31 | 面板折叠与状态记忆（localStorage） | 已验收 | `npm test` panels 3 条（toggle/严格判定/封闭 id 集）；CollapsibleSection 应用于 stats/validate/book；build gzip 59.02 |
 | M32 | 快捷键帮助层（`?` 打开，Esc 关闭） | 已验收 | `npm test` shortcuts 2 条（封闭清单/?、Esc）；HelpOverlay 与 shortcuts 同源；build gzip 59.96 |
+| M33 | 变更日志条（/journal operations + undo/redo 状态） | 已验收 | `npm test` journal 4 条；smoke `journal reports operations`（tag/description、canUndo/canRedo 布尔）；build gzip 60.10 |
 | F9 | /ops 与 /spec 只读面板（api catalog） | 已验收 | `npm test` catalog 2 条；smoke `spec and ops describe the contract`；build gzip 59.44 |
 
 ## DoD（每项必达）

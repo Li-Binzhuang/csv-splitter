@@ -1622,8 +1622,10 @@
 - [x] M32 快捷键帮助层（新能力）：`src/lib/shortcuts.ts` 封闭清单（点击/Shift 选区/方向键/Tab/Home/End/
   Enter/Esc/行跳转/?），HelpOverlay 用同一常量渲染，`?` 打开、Esc/点背景关闭，输入框内不触发。
   验收：npm test shortcuts 2 条（每条都有键与动作、?/Esc 判定）；build gzip 59.96；smoke 32/32。
-- [ ] M33 前端变更日志视图（新能力）：/journal operations 列表 + 集中 undo/redo；
-  验收：npm test 操作行格式化，smoke 断言 operations 与 canUndo 状态。
+- [x] M33 变更日志条（新能力）：`src/lib/journal.ts` 格式化 operations/redo，摘要含 can undo 与 redoable；
+  DataTable 在有编辑时显示 journal 条（最近 8 条原文 + last 操作），复用既有 undo/redo 按钮。
+  验收：npm test journal 4 条（行格式/redo 分离/摘要/最后一条）；smoke `journal reports operations`
+  （tag/description 非空、canUndo/canRedo 布尔）；build gzip 60.10；91 条纯测试总。
 - [ ] M34 单元格详情抽屉（新能力）：GET /cell 取后端权威值/key/total，选中格可查看；
   验收：npm test 详情格式化纯函数，smoke 断言 /cell 行号 1-based 与 key 形状。
 
@@ -2430,6 +2432,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1153（M33 变更日志条，feat, accepted）：
+  新增 src/lib/journal.ts + tests/journal.test.mjs；DataTable journal 区。
 
 Round 1152（M32 快捷键帮助层，feat, accepted）：
   新增 src/lib/shortcuts.ts + tests/shortcuts.test.mjs + HelpOverlay；App 全局 keydown。

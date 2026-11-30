@@ -477,6 +477,19 @@ test("spec and ops describe the contract the panels read", async () => {
   assert.ok(Array.isArray(opsDoc.errorCodes));
 });
 
+test("journal reports operations and undo/redo availability", async () => {
+  const journal = await call("/journal", { path: rel });
+  assert.ok(Array.isArray(journal.operations));
+  assert.ok(Array.isArray(journal.redo));
+  assert.equal(typeof journal.canUndo, "boolean");
+  assert.equal(typeof journal.canRedo, "boolean");
+  for (const op of journal.operations.slice(0, 3)) {
+    assert.equal(typeof op.tag, "string");
+    assert.equal(typeof op.description, "string");
+    assert.ok(op.description.length > 0, "every op carries a human description");
+  }
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

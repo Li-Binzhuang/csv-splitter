@@ -38,6 +38,7 @@ import { nextSort, orderFor, sortArrow, sortFromOrder, type SortState } from "..
 import { clauseForValue, countShare, topValues, type TopValue } from "../lib/top";
 import { parseRowNumber } from "../lib/goto";
 import { hitIndexes, isHit } from "../lib/hits";
+import { journalSummary, lastOperation, operationLines } from "../lib/journal";
 import {
   hiddenFor,
   loadHidden,
@@ -1101,6 +1102,22 @@ export function DataTable({ path }: Props) {
           </tbody>
         </table>
       </div>
+
+      {journal && journal.operations.length > 0 ? (
+        <section className="journal-view">
+          <span className="matched">{journalSummary(journal)}</span>
+          {lastOperation(journal) ? (
+            <span className="hint">last: {lastOperation(journal)}</span>
+          ) : null}
+          <ul className="journal-list">
+            {operationLines(journal)
+              .slice(-8)
+              .map((line, index) => (
+                <li key={`${index}-${line}`}>{line}</li>
+              ))}
+          </ul>
+        </section>
+      ) : null}
 
       <footer className="table-footer">
         {summaryLine({
