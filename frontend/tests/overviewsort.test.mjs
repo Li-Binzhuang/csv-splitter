@@ -25,3 +25,16 @@ test("only the active key shows a marker", () => {
   assert.equal(sortMarker({ key: "distinct", direction: "desc" }, "distinct"), " ▼");
   assert.equal(sortMarker({ key: "distinct", direction: "asc" }, "empty"), "");
 });
+
+test("empty rate sorts by share, not raw count", () => {
+  const rows = [
+    { name: "a", empty: 100, distinct: 2, sampled: 10000 },
+    { name: "b", empty: 10, distinct: 2, sampled: 100 },
+    { name: "c", empty: 0, distinct: 2, sampled: 100 },
+  ];
+  assert.deepEqual(
+    sortRows(rows, { key: "emptyRate", direction: "desc" }).map((row) => row.name),
+    ["b", "a", "c"],
+  );
+  assert.equal(sortMarker({ key: "emptyRate", direction: "asc" }, "emptyRate"), " ▲");
+});

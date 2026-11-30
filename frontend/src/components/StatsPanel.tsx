@@ -16,7 +16,13 @@ import { nextSort, sortMarker, sortRows, type OverviewSort } from "../lib/overvi
 import { applyOverviewFilter, filterLabel, NO_FILTER, type OverviewFilter } from "../lib/overviewfilter";
 import { isDefaultOverview, resetLabel, resetOverview } from "../lib/overviewreset";
 import { copyTopLabel, topCopyText } from "../lib/statscopy";
-import { emptyCopyLabel, emptyCopyText, nonEmptyCopyLabel, nonEmptyCopyText } from "../lib/emptycopy";
+import {
+  emptyCopyLabel,
+  emptyCopyText,
+  nonEmptyCopyLabel,
+  nonEmptyCopyText,
+  shareText,
+} from "../lib/emptycopy";
 import { samplingCopyText, samplingLabel, samplingText } from "../lib/samplesize";
 import { distributionLabel, distributionText, typeDistribution } from "../lib/typedistribution";
 
@@ -218,6 +224,11 @@ export function StatsPanel({ path, onAction }: Props) {
                   </button>
                 </th>
                 <th>
+                  <button className="button-link" onClick={() => setSort((current) => nextSort(current, "emptyRate"))}>
+                    empty %{sortMarker(sort, "emptyRate")}
+                  </button>
+                </th>
+                <th>
                   <button className="button-link" onClick={() => setSort((current) => nextSort(current, "distinct"))}>
                     distinct{sortMarker(sort, "distinct")}
                   </button>
@@ -237,6 +248,7 @@ export function StatsPanel({ path, onAction }: Props) {
                       <span className={`kind kind-${kindLabel(row.kind)}`}>{kindLabel(row.kind)}</span>
                     </td>
                     <td>{emptyLabel(row, totalRows)}</td>
+                    <td>{shareText(row.empty, row.sampled)}</td>
                     <td>{distinctLabel(row)}</td>
                     <td className="top-values">{topLabel(row)}</td>
                     <td>
