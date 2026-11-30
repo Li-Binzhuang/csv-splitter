@@ -420,7 +420,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--remove-conditional-rule "A2:A3:1"` 按区间+优先级删除单条 CF 规则（不匹配时报错）；
 - `--list-conditional-formats-json` 以 JSON 行输出 CF 规则（range/rule_type/operator/value/color）；
 - `--list-page-breaks-json` 以 JSON 输出分页（`{"rows":[…],"cols":[…]}`）；
-- `--list-tables-json` 以 JSON 行输出表格（name/range/sheet/style/row_stripes/col_stripes）；
+- `--list-tables-json` 以 JSON 行输出表格（name/range/sheet/style/row_stripes/col_stripes/column_count/columns/auto_filter/totals_row_shown/totals_row_count）；`totalsRowCount` 缺失时为 null；
 - `--table-stripes` 按 `TABLE:rows|cols|both|none` 写条纹；
 - `--remove-table` 删除同名表格（连同表格部件与表关系，可重复）；
 - `--set-comment-author` 改写现有批注作者（`--comment-author` 仍用于写入新批注）；

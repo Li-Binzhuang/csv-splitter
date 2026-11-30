@@ -24650,6 +24650,10 @@ pub struct TableInfo {
     pub col_stripes: bool,
     /// `autoFilter/@ref` when the table carries a filter.
     pub auto_filter: Option<String>,
+    /// `totalsRowShown` — whether the table displays a totals row.
+    pub totals_row_shown: bool,
+    /// `totalsRowCount` when the file declares one.
+    pub totals_row_count: Option<u64>,
 }
 
 /// Enable or disable row/column striping for one table style.
@@ -25069,6 +25073,14 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
             .captures(&xml)
             .and_then(|hit| hit.get(1))
             .map(|value| value.as_str().to_string());
+        // `totalsRowShown` is an attribute of the `<table>` open tag; Excel writes "1"
+        // when a totals row is visible and omits or writes "0" otherwise.
+        let totals_row_shown = tag_attribute(tag, "totalsRowShown")
+            .map(|value| value == "1" || value.eq_ignore_ascii_case("true"))
+            .unwrap_or(false);
+        let totals_row_count = tag_attribute(tag, "totalsRowCount")
+            .and_then(|value| value.parse::<u64>().ok())
+            .filter(|count| *count > 0);
         tables.push(TableInfo {
             sheet: selected.name.clone(),
             name,
@@ -25078,6 +25090,8 @@ pub fn xlsx_tables(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<Tab
             row_stripes,
             col_stripes,
             auto_filter,
+            totals_row_shown,
+            totals_row_count,
         });
     }
     Ok(tables)
@@ -36219,6 +36233,49 @@ mod tests {
         assert_eq!(pivots[0].name, "PivotTable1");
         assert_eq!(pivots[0].cache_id, 1);
         assert_eq!(pivots[0].range, "A1:C5");
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn table_totals_row_is_read_back() {
+        let dir = temp_path("totalsrow");
+        std::fs::create_dir_all(&dir).unwrap();
+        let book = dir.join("book.xlsx");
+        let file = std::fs::File::create(&book).unwrap();
+        let mut zip = zip::ZipWriter::new(file);
+        use std::io::Write as _;
+        for (name, body) in [
+            (
+                "xl/workbook.xml",
+                r#"<?xml version="1.0"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="one" sheetId="1" r:id="rId1"/></sheets></workbook>"#,
+            ),
+            (
+                "xl/_rels/workbook.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/worksheets/sheet1.xml",
+                r#"<?xml version="1.0"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetData/><tableParts count="1"><tablePart r:id="rId2"/></tableParts></worksheet>"#,
+            ),
+            (
+                "xl/worksheets/_rels/sheet1.xml.rels",
+                r#"<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/table" Target="../tables/table1.xml"/></Relationships>"#,
+            ),
+            (
+                "xl/tables/table1.xml",
+                r#"<?xml version="1.0"?><table xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" id="1" name="Table1" displayName="Table1" ref="A1:B4" totalsRowShown="1" totalsRowCount="1"><tableColumns count="2"><tableColumn id="1" name="Name"/><tableColumn id="2" name="Qty"/></tableColumns></table>"#,
+            ),
+        ] {
+            zip.start_file(name, zip::write::SimpleFileOptions::default())
+                .unwrap();
+            zip.write_all(body.as_bytes()).unwrap();
+        }
+        zip.finish().unwrap();
+
+        let tables = xlsx_tables(&book, None).unwrap();
+        assert_eq!(tables.len(), 1);
+        assert!(tables[0].totals_row_shown, "totalsRowShown=\"1\" reads as shown");
+        assert_eq!(tables[0].totals_row_count, Some(1));
         std::fs::remove_dir_all(dir).ok();
     }
 
