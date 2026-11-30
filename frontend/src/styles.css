@@ -2287,3 +2287,23 @@ td {
 .outlier-dialog {
   width: min(520px, 92vw);
 }
+
+/* Column groups: create, collapse (hide) and expand without losing hidden state. */
+.groups-dialog {
+  width: min(560px, 94vw);
+}
+.groups-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow: auto;
+}
+.group-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.group-item span {
+  margin-right: auto;
+}

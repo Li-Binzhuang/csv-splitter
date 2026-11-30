@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e73bd369bb1bd8e406a82812c386b31833ff765d5ab1aa1d87541bbb987933d4",
+  "batch_id": "79f018ee41e39e91ba1c169a99cd16a89684cce95a8f2993092e9a3c3cde8fc6",
+  "composite_identity": "a17d4f50304085312cd2bb987fd37157486872355aa27b2c56dfb1c30f8a5b11",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3a5864a90c010ecc0bc8cfde25f48db2cf5ffc9f2af6d921369262888fd7d44b",
+  "targets": [
+    {
+      "candidate_id": "9d0d4ae7ecc72fe47b61d2e7d5e6cd9f32c6f4077e290b5c8aa1fb17a7daaed6",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "927c231ade987b87a2129671a5c4bf0e26043d23d9c740c1f632248880f6ef24",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AE 异常值、区AD 质量、区AC 时间线） | R:code:frontend/src/lib/outliers.ts,code:frontend/src/components/OutlierDialog.tsx,code:frontend/src/lib/quality.ts,code:progress.md | A:区AE 已验收：COUNT=1 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "5d079ddf43391338df177a8f245fb9748e15211917717b21b8406c5749be88ef",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "2ebf0b8e70e43579422edd296ac1ea17d95a064c62e971c969a91ef6ddd58d1b",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：异常值、质量、时间线与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/OutlierDialog.tsx | A:IQR 标记；q1/q3 后端算 | S:仅着色；数据不动"
+    },
+    {
+      "candidate_id": "ecce6790e7b9df7b62ee40c40fd05a5a43f64c148afe92397f3af71f2411d526",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "0d64f96543e60b83e7c71cba772adf5d7b192588a5e089e4549764928347f20f",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 142 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 outliers 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "af4f6b0cbec046b105d0f56442645555ca15e0ab79045337f04dcb20de1ac11d",
+      "object_ref": "code:frontend/src/components/ColumnGroupsDialog.tsx",
+      "path": "frontend/src/components/ColumnGroupsDialog.tsx",
+      "change": "create",
+      "source_sha256": "9b0a59e08e419970f5e1b0eee1f62be5f7622e594a94a520d74e85cc3b0d4072"
+    },
+    {
+      "candidate_id": "10f8038d07c954e3be67d8dc3aa124dec083b212ccf1f444e875c56335dd80b3",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "a5d90335d44c694f59742218cc331d8203296289d4c63989812587f38339fe6b",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/校验/直方图/时间线/质量/异常值/行内趋势 | R:code:frontend/src/components/OutlierDialog.tsx,code:frontend/src/lib/outliers.ts,code:frontend/src/components/QualityDialog.tsx,code:frontend/src/lib/chartlink.ts | A:outliers 命令；越界单元格 class | S:着色仅视图；数据不动"
+    },
+    {
+      "candidate_id": "5f5660d7479952354a3eb6142ce99c21685bea7f7a22e8fa692964392a04fa3c",
+      "object_ref": "code:frontend/src/lib/colgroups.ts",
+      "path": "frontend/src/lib/colgroups.ts",
+      "change": "create",
+      "source_sha256": "0a89e76cee80ebfbbb1a51e4513b426a086cc1bd570c2e0deb0161cc2a6e9437"
+    },
+    {
+      "candidate_id": "9c65a484299f0ebdf614626fdf0032ba030f7d9260291521dc2855ea890e7ec8",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "59d87603a069e7044d921860e5cdc43c3ee654e777dfcb1aedd4b02473585fd0",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含异常值/质量/时间线/数值分布 | R:- | A:data 增 outliers | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "259b10ad284bac79400cba86cd1e9b277666902b368d177a04bcd3035c5e049e",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "e975563eeb92d5585649f371e3e75ff6089855106bf2ddeaa94618205cb87442",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：异常值红边、质量表、时间线与打印 | R:- | A:td.outlier inset；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "89209286bd05ed0b39526a185ce4fc018750b6799eec2981f6d823f5247f4cbf",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "16f8e2a576936834fab5436b0887cc919e718ff2ad0e77351e4cc6941678e0a6",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE 已验收；待做 AF/AG/AH/AI；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

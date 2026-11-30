@@ -52,6 +52,8 @@ import { HistogramDialog } from "./HistogramDialog";
 import { TimelineDialog } from "./TimelineDialog";
 import { QualityDialog } from "./QualityDialog";
 import { OutlierDialog } from "./OutlierDialog";
+import { ColumnGroupsDialog } from "./ColumnGroupsDialog";
+import { COL_GROUPS_V1, groupHidden, groupsFor, parseGroups, removeGroup, saveGroup, type ColumnGroupMap } from "../lib/colgroups";
 import { isOutlier, type OutlierBounds } from "../lib/outliers";
 import { numericSeries, sparklineLabel, sparklinePoints } from "../lib/sparkline";
 import { CELL_RULES_V1, warningsFor, type CellRuleStore } from "../lib/cellrules";
@@ -192,6 +194,22 @@ interface Query {
 interface Selection {
   row: number;
   col: number;
+}
+
+function loadColumnGroups(): ColumnGroupMap {
+  try {
+    return parseGroups(localStorage.getItem(COL_GROUPS_V1));
+  } catch {
+    return {};
+  }
+}
+
+function persistColumnGroups(map: ColumnGroupMap): void {
+  try {
+    localStorage.setItem(COL_GROUPS_V1, JSON.stringify(map));
+  } catch {
+    // Groups remain usable for this session.
+  }
 }
 
 function loadCellRules(path: string): string[] {
@@ -409,6 +427,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [qualityOpen, setQualityOpen] = useState(false);
   const [outlierOpen, setOutlierOpen] = useState(false);
   const [outlierMark, setOutlierMark] = useState<{ column: string; bounds: OutlierBounds } | null>(null);
+  const [columnGroups, setColumnGroups] = useState<ColumnGroupMap>(() => loadColumnGroups());
+  const [groupsOpen, setGroupsOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1471,6 +1491,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       timeline: () => setTimelineOpen(true),
       quality: () => setQualityOpen(true),
       outliers: () => setOutlierOpen(true),
+      colgroups: () => setGroupsOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2598,6 +2619,35 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {groupsOpen ? (
+        <ColumnGroupsDialog
+          columns={columns}
+          groups={groupsFor(columnGroups, path)}
+          onClose={() => setGroupsOpen(false)}
+          onCreate={(name, selected) => {
+            const next = saveGroup(columnGroups, { name, path, columns: selected, collapsed: false });
+            setColumnGroups(next);
+            persistColumnGroups(next);
+            setNotice(`已创建分组：${name}（${selected.length} 列）`);
+          }}
+          onToggle={(group) => {
+            const collapse = !group.collapsed;
+            const nextHidden = groupHidden(hidden, group, collapse);
+            const nextGroups = saveGroup(columnGroups, { ...group, collapsed: collapse });
+            setHidden(nextHidden);
+            saveHidden(setHiddenFor(loadHidden(), path, nextHidden));
+            setColumnGroups(nextGroups);
+            persistColumnGroups(nextGroups);
+            setNotice(collapse ? `已折叠 ${group.name}` : `已展开 ${group.name}`);
+          }}
+          onDelete={(name) => {
+            const next = removeGroup(columnGroups, name);
+            setColumnGroups(next);
+            persistColumnGroups(next);
+            setNotice(`已删除分组：${name}`);
           }}
         />
       ) : null}
