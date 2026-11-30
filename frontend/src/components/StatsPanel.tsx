@@ -1,6 +1,14 @@
-import { useState } from "react";
-import { analyze, type StatsResponse } from "../lib/api";
-import { emptyShare, formatNumber, formatShare, topValues } from "../lib/stats";
+import { useEffect, useState } from "react";
+import { analyze, schema, stats, type StatsResponse, type SampledStatsResponse } from "../lib/api";
+import {
+  distinctLabel,
+  emptyLabel,
+  filterColumns,
+  kindLabel,
+  topLabel,
+  type ColumnRow,
+} from "../lib/columnview";
+import { formatNumber } from "../lib/stats";
 import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
 
@@ -8,64 +16,143 @@ interface Props {
   path: string;
 }
 
-// Column profiles come from `/analyze`; the cards only format the returned numbers.
+// The column overview page: every column's kind, empty count, distinct count and
+// top values. The default view is `/stats` (sampled, instant); "full profile"
+// asks `/analyze` for exact numbers and numeric stats. Both come from the backend.
 export function StatsPanel({ path }: Props) {
-  const [data, setData] = useState<StatsResponse | null>(null);
+  const [rows, setRows] = useState<ColumnRow[]>([]);
+  const [totalRows, setTotalRows] = useState(0);
+  const [exact, setExact] = useState<StatsResponse | null>(null);
+  const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const load = async () => {
+  useEffect(() => {
+    let alive = true;
+    setRows([]);
+    setExact(null);
+    setError("");
+    Promise.all([schema(path), stats(path, 50_000)])
+      .then(([sheet, sampled]: [Awaited<ReturnType<typeof schema>>, SampledStatsResponse]) => {
+        if (!alive) return;
+        const kinds = new Map(sheet.columns.map((column) => [column.name, column.kind ?? ""]));
+        const next = sampled.columns.map((column) => ({
+          name: column.name,
+          kind: kinds.get(column.name) ?? "",
+          empty: column.empty,
+          distinct: column.unique,
+          sampled: column.sampled,
+          exact: false,
+          top: column.top,
+        }));
+        setRows(next);
+        setTotalRows(sampled.columns[0]?.sampled ?? 0);
+      })
+      .catch((problem) => {
+        if (alive) setError(formatError(problem));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [path]);
+
+  const loadExact = async () => {
     setBusy(true);
     setError("");
     try {
-      setData(await analyze(path, 200));
+      const full = await analyze(path);
+      setExact(full);
+      setRows((current) =>
+        current.map((row) => {
+          const profile = full.columns.find((column) => column.name === row.name);
+          if (!profile) return row;
+          return {
+            ...row,
+            empty: profile.empty,
+            distinct: profile.distinct,
+            sampled: profile.rows,
+            exact: true,
+            truncated: profile.distinctTruncated,
+            top: profile.top,
+          };
+        }),
+      );
     } catch (problem) {
-      setData(null);
       setError(formatError(problem));
     } finally {
       setBusy(false);
     }
   };
 
+  const shown = filterColumns(rows, query);
+
   return (
-    <CollapsibleSection id="stats" title="column profiles" className="stats-panel">
+    <CollapsibleSection id="stats" title="column overview" className="stats-panel">
       <div className="report-controls">
-        <button onClick={() => void load()} disabled={busy}>
-          profile
+        <input
+          value={query}
+          placeholder="find a column"
+          onChange={(event) => setQuery(event.target.value)}
+          size={14}
+        />
+        <button onClick={() => void loadExact()} disabled={busy || exact !== null}>
+          {exact ? "exact profile loaded" : busy ? "profiling…" : "full profile (exact)"}
         </button>
-        {data ? <span className="matched">{data.columns.length} column(s)</span> : null}
+        <span className="matched">
+          {shown.length} / {rows.length} column(s)
+          {exact ? " · exact" : " · sampled"}
+        </span>
       </div>
       {error ? <div className="error">{error}</div> : null}
-      {data ? (
-        <div className="cards">
-          {data.columns.map((column) => (
-            <article className="card" key={column.name}>
-              <h3>{column.name}</h3>
-              <p>
-                empty {formatShare(emptyShare(column))} · distinct{" "}
-                {column.distinct.toLocaleString()}
-                {column.distinctTruncated ? " (capped)" : ""}
-              </p>
-              {column.numeric ? (
-                <p>
-                  min {formatNumber(column.numeric.min)} · mean{" "}
-                  {formatNumber(column.numeric.mean)} · max{" "}
-                  {formatNumber(column.numeric.max)}
-                </p>
-              ) : (
-                <p className="hint">no numeric shape</p>
-              )}
-              {column.top.length > 0 ? (
-                <p className="hint">
-                  top: {topValues(column).map(([value, count]) => `${value}×${count}`).join(" · ")}
-                </p>
-              ) : null}
-            </article>
-          ))}
+
+      {shown.length > 0 ? (
+        <div className="mini-grid-wrap">
+          <table className="mini-grid column-overview">
+            <thead>
+              <tr>
+                <th>column</th>
+                <th>kind</th>
+                <th>empty</th>
+                <th>distinct</th>
+                <th>top values</th>
+                <th>numeric</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((row) => {
+                const profile = exact?.columns.find((column) => column.name === row.name);
+                return (
+                  <tr key={row.name}>
+                    <th>{row.name}</th>
+                    <td>
+                      <span className={`kind kind-${kindLabel(row.kind)}`}>{kindLabel(row.kind)}</span>
+                    </td>
+                    <td>{emptyLabel(row, totalRows)}</td>
+                    <td>{distinctLabel(row)}</td>
+                    <td className="top-values">{topLabel(row)}</td>
+                    <td>
+                      {profile?.numeric ? (
+                        <span title={`sum ${profile.numeric.sum}`}>
+                          {formatNumber(profile.numeric.min)} … {formatNumber(profile.numeric.mean)} …{" "}
+                          {formatNumber(profile.numeric.max)}
+                        </span>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       ) : (
-        <p className="hint">profile samples up to 50k rows on the backend.</p>
+        <p className="hint">columns appear after the backend samples the first rows.</p>
       )}
+      <p className="hint">
+        kind/empty/unique come from the backend sample; “full profile” scans every row and adds exact
+        distinct counts and min/mean/max.
+      </p>
     </CollapsibleSection>
   );
 }

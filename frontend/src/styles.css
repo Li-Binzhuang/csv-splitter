@@ -1228,3 +1228,22 @@ button.small {
 .preview-sheets li {
   padding: 2px 0;
 }
+
+.column-overview th,
+.column-overview td {
+  font-size: 12px;
+}
+
+.column-overview .kind {
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+}
+
+.column-overview .top-values {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

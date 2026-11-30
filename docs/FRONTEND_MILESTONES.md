@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| F7 | 列概况页（/stats 采样 + /schema kind，可选 /analyze 精确） | 已验收 | `columnview` 4 条测试（采样/精确/空值/过滤）；StatsPanel 表格含 kind/empty/distinct/top/numeric；big.csv 采样视图 **310ms**、精确 4.2s，7 列（id number、city 8/50,000） |
 | M-UX3 | 侧栏 sheet 缩略预览（/book 头 + /rows 5 行窗口） | 已验收 | `SheetPreviewPanel`（图纸选择→打开、空值标记、other sheets）；smoke `the sheet preview reads its header from /book and a window from /rows`；big.csv 实测 5,000,000 行/7 列/295,521,173 字节 + 5 行窗口 |
 | ZC | 零代码收口：语法输入退役（分组/校验/跳转） | 已验收 | InsightsPanel 仅图表（列/聚合下拉）、ValidatePanel 表单规则+高级折叠、DataTable 名称框收行号/单元格地址 + 跳转到行对话框；`grep -rn 'amount:sum\|name:not-empty\|b:12\|v:3' frontend/src` = 0 命中；big.csv 实测 groupby CDMX 312476724.9、validate 2000 行 0 违规、A42→行40、chart city bar 8 类 |
 | M41 | 列宽自适应（按可见窗口增长、只增不减、可开关） | 已验收 | `autofit.ts` 3 条测试（窗口/只增/缺省）；DataTable autofit 开关与 menu 项；build gzip 70.53 |

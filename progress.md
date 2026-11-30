@@ -1649,12 +1649,17 @@
   big.csv 5M 行：CLI quality 3.96s→0.56s，HTTP /report（summary+columns+quality+rows）90–120ms。
   验收：CLI `report_quality_uses_the_cache_and_agrees_on_empty_and_unique`（120k 行空值 120、重复 119000）；
   既有 report 测试不回归；docs/API 已注明快路径与回退差别。
+- [ ] M42 列头快捷筛选（新能力）：列菜单三键「筛空值 / 仅非空 / 去重值」，复用 FilterDialog 引擎，零条件输入；验收：纯函数 + big.csv 实测。
+- [ ] M43 打印/打印预览（新能力）：视图菜单调浏览器打印当前窗口，CSS 分页，无新后端契约；验收：build + 手工快照。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
   验收：smoke `the sheet preview reads its header from /book and a window from /rows`；
   big.csv 实测 5,000,000 行/7 列/295,521,173 字节；build gzip 71.70；smoke 45/45。
-- [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
+- [x] F7 列概况页（新能力）：`src/lib/columnview.ts` + StatsPanel 表（kind/empty/distinct/top/numeric）；
+  默认 /stats 采样（big.csv 310ms，7 列），「full profile (exact)」走 /analyze（4.2s，distinct 上限显示 ≥）；
+  验收：npm test columnview 4 条；build gzip 72.37；smoke 45/45。
+
   验收：smoke 断言 /analyze 形状，页面不重复计算。
 - [x] M32 快捷键帮助层（新能力）：`src/lib/shortcuts.ts` 封闭清单（点击/Shift 选区/方向键/Tab/Home/End/
   Enter/Esc/行跳转/?），HelpOverlay 用同一常量渲染，`?` 打开、Esc/点背景关闭，输入框内不触发。
@@ -2505,6 +2510,10 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1174（F7 列概况页，feat, accepted）：
+  新增 columnview.ts + tests；StatsPanel 改为列表概览（采样默认、精确可选）；
+  big.csv 采样视图 310ms，精确 4.2s。
 
 Round 1173（M-UX3 sheet 缩略预览，feat, accepted）：
   SheetPreviewPanel + drawer preview 面板；App sheets 透传；预览样式。

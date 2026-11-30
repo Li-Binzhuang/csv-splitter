@@ -339,6 +339,23 @@ export function validate(
   return request("/validate", { path, checks, limit });
 }
 
+export interface SampledColumn {
+  name: string;
+  unique: number;
+  empty: number;
+  sampled: number;
+  top: [string, number][];
+}
+
+export interface SampledStatsResponse {
+  columns: SampledColumn[];
+}
+
+// The cheap sampled profile: one pass over the first N rows, no per-value scan.
+export function stats(path: string, sample = 50_000): Promise<SampledStatsResponse> {
+  return request("/stats", { path, sample });
+}
+
 export function analyze(path: string, distinctCap?: number): Promise<StatsResponse> {
   return request("/analyze", { path, distinctCap });
 }
