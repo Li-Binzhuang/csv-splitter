@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "695dc631706658a46f10541eae17722661be5df35c09b437cfa5dec565253e40",
+  "batch_id": "e0cbf503abe8c8e305ed43f3c92324b1d7265ee9506a3ed6da10aa11bd19c3b2",
+  "composite_identity": "cd355d242e3e4300d91249a5ba968aae2c5b2b749c83a97c6ac653caeeb55622",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3bc3e0a7b941227fd526573eff9ae65a3bb4aa6bff6e4c957130cb9a7f4ddc7e",
+  "targets": [
+    {
+      "candidate_id": "63cd6e81dc10ece452e7858fee2a0b79dddb2857693fdda7bcca4f10ce975bb1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "40fd7e2b6914dcca359ab6294f77ab45c586d528e6e8755a26d55bff1dd72af2",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区O 字典、区N 批注、区M 打印） | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/components/DataDictionaryDialog.tsx,code:frontend/src/components/CommentsDialog.tsx,code:progress.md | A:区O 已验收：7 列字典一致 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "c109bdb51daf47de475e87a3342c5d828e121c5b5a623efcb7bac6e5c084a6c1",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "e4a1678896a5efd5014b834a9e37c822c69e1f3913c60b2789030d6a43d1e7e8",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：数据字典、批注、打印与模板 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/DataDictionaryDialog.tsx | A:字典列/类型/空值/示例可搜索 | S:数据来自 schema+stats；不新请求"
+    },
+    {
+      "candidate_id": "fb79fe7319c8b13119d4e29076eb9777abc42af9e5b465fbec1c2cca6667940f",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "73609d13e1878f517cecb8e66445362c052393effe210e5eb60c2a8a1fe3f7fc",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 120 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 dictionary 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "b915512bc3e3510c351482c3da379b80e800a590e8766c58de725bcdd8d898b9",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "eb53dd539ad2a0be8a083984f242bb49632ebad2731e46536e3dfdb6b75690b4",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/钻取/工作区/批注/字典 | R:code:frontend/src/components/DataDictionaryDialog.tsx,code:frontend/src/components/CommentsDialog.tsx,code:frontend/src/components/PrintDialog.tsx,code:frontend/src/lib/chartdrill.ts | A:dictionary 命令打开面板 | S:只读 schema/stats；数据不动"
+    },
+    {
+      "candidate_id": "2d68aede0631b6c72be2d14d5e4f62951cd92907aa9c5dc81ab63b63db0b2ed8",
+      "object_ref": "code:frontend/src/components/DateRangeDialog.tsx",
+      "path": "frontend/src/components/DateRangeDialog.tsx",
+      "change": "create",
+      "source_sha256": "96382acc4a7545eb8f86b0e6357338914adf1c2ea9521d42f3849e2d0ef0f10e"
+    },
+    {
+      "candidate_id": "f6067463faa2b46e694503d480928a5498a574512ba3a1aa7789169a7d3025cf",
+      "object_ref": "code:frontend/src/lib/daterange.ts",
+      "path": "frontend/src/lib/daterange.ts",
+      "change": "create",
+      "source_sha256": "5a54dd5e6a5ec360ef3ccc461543f089ce9191618d85d19fbd13c2d0c84418e1"
+    },
+    {
+      "candidate_id": "f5fc5965f6faac5aced7080544e8bfa9a539f340c6936a934d63ab5654db5965",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "6c6fd28e87a0dd6eaba500fce2ef216567c860ad100ef6d42ac8fef7d2d9e41d",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：视图含批注/字典/工作区/冻结 | R:- | A:view 增 dictionary | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "6cea24226fcd69c9fea4f725d73a6d6a2592afb5d1dc39f2012b2a5160f312a8",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "c14fa85dd8480704d53869378e7905911060fa8400e4cdf6460dae7a9bb992ad",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：字典表格、批注列表与打印 chrome | R:- | A:.dictionary-table；打印固定页眉页脚 | S:表格可滚动；不遮网格"
+    },
+    {
+      "candidate_id": "9d4a59f54f0ede55ef23b1fecae80e36c31afddcd9d4d632b81e86569f34892f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "55f6c206a9f4ad46c70806dfb06cd18dcfbeeffd6444050a6b37a5be8adc1080",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O 已验收；待做 P/Q/R/S；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

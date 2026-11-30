@@ -42,6 +42,7 @@ import { FreezeDialog } from "./FreezeDialog";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 import { CommentsDialog } from "./CommentsDialog";
 import { DataDictionaryDialog } from "./DataDictionaryDialog";
+import { DateRangeDialog } from "./DateRangeDialog";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
@@ -363,6 +364,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [dictionaryOpen, setDictionaryOpen] = useState(false);
+  const [dateRangeOpen, setDateRangeOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1406,6 +1408,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       workspace: () => setWorkspaceOpen(true),
       comments: () => setCommentsOpen(true),
       dictionary: () => setDictionaryOpen(true),
+      daterange: () => setDateRangeOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2456,6 +2459,16 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {dateRangeOpen ? (
+        <DateRangeDialog
+          columns={(schema?.columns ?? []).map((column) => ({ name: column.name, kind: column.kind ?? "text" }))}
+          onClose={() => setDateRangeOpen(false)}
+          onApply={(next) => {
+            setDateRangeOpen(false);
+            if (next.length > 0) void applyClauses([...clauses, ...next]);
           }}
         />
       ) : null}

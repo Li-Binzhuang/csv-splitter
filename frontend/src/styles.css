@@ -2119,3 +2119,8 @@ td {
   text-align: left;
   vertical-align: top;
 }
+
+/* Date-range filter: two native date pickers, no expression syntax. */
+.date-range-dialog {
+  width: min(460px, 92vw);
+}
