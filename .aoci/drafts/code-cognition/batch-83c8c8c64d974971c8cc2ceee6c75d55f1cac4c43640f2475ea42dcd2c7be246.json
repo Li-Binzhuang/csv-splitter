@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "8a8e28220c75eb450b24af6db6a0ec9be7ebc9fcb282affd4ce4ae51e30e3f1c",
+  "batch_id": "83c8c8c64d974971c8cc2ceee6c75d55f1cac4c43640f2475ea42dcd2c7be246",
+  "composite_identity": "29e063f47dc65e773a2a3150c2030f54347d955ed039bc27a7c73a0b61693338",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b8fb561411ef72e40127e2207583e641274d037967d7a1a820d5d91783683ae7",
+  "targets": [
+    {
+      "candidate_id": "a2852cffe8852de39f235405e0cef8b0036d98800a1dec9d8502779e81127026",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "39a5cbc4cf8ffd11f346866563b62ac37f78501b09e97fed64ddfaf7c471eb35",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M50/M51） | R:code:frontend/src/lib/shareview.ts,code:frontend/src/lib/convert.ts,code:frontend/src/lib/databar.ts,code:progress.md | A:M51 已验收：hash 恢复 path/where/order | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "0ab4f99cfb7909684f0ea7b6a80440545396cab877825466ecb2e7bf6f2e070c",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "6492fccc6c44c1088a560b6d9807d6aa631a926faa5cb1c9dcb155f9b82d1f31",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、表格冻结、视图链接与转换 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/shareview.ts | A:视图→复制视图链接；hash 打开即恢复 | S:前端只渲染后端答案；链接不带凭证"
+    },
+    {
+      "candidate_id": "796fba6dedc1ef023b4e7425a139c8ec8245d017cbbf46c4de1808d5081e1631",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "d29e6db7ebdb868ac35267aa249e8bb5c888bdbe6cd90dcf81bd76e01f237e0f",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 50 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 shareview 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "7602506ca2aabf588dec2dde5311994b92d30c6a30cdd04258400751b7aac0f2",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "3bd7752300bf9ab178022ae16f5fc64d12b888fe1fc53ef76a1c04b6b7eeb4db",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找/格式/数据条/转换/共享视图/报表 | R:code:frontend/src/lib/shareview.ts,code:frontend/src/components/ConvertDialog.tsx,code:frontend/src/lib/databar.ts,code:frontend/src/lib/protection.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:initialQuery 只首挂载生效；share-view 写剪贴板与 hash | S:preview 不写；共享只传视图不传数据"
+    },
+    {
+      "candidate_id": "464c2bafda77f73551cd14cf20e29a60e4d8d8dc0e4154fc99df125a710dc14f",
+      "object_ref": "code:frontend/src/lib/viewstate.ts",
+      "path": "frontend/src/lib/viewstate.ts",
+      "change": "create",
+      "source_sha256": "117594314dd7af864a5f6518160cd7eb33b66a7448375125eca14dd9a037c858"
+    },
+    {
+      "candidate_id": "a8e18f8873aa6a192d8753e8dec257f8aff5fdce4e94ed3ff70c35d510058f40",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e18f8166f67f0850329b93a553606fc47ccd97554225cd1f8ceda90aef0bd660",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M51 已验收；待做 M43/M52/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
