@@ -1,0 +1,21 @@
+{
+  "version": "managed-scope-change-result/v2",
+  "transaction_id": "00b61c6c6d04dd1a77247092",
+  "status": "applied",
+  "envelope_digest": "00b61c6c6d04dd1a772470925b521cd2e726ad2abcf87360b7b607840fe3854c",
+  "authorization_mechanism": "policy_bound_auto",
+  "approval_digest": "852fbf29a7ff9c5041b515ec4996f156d573f3b4812a9426064469fda2e3a670",
+  "written_paths": [
+    "aoci.txt",
+    ".aoci/config.json",
+    ".aoci/baseline.json",
+    ".aoci/ledger.jsonl"
+  ],
+  "recovered_paths": [],
+  "index_sha256": "94b15c6193b07f337a8a96a63207687df1288403817a63f7280d61aa6a191e69",
+  "baseline_sha256": "0f10c4d35ca6a7b6f8106bc550cf2ab615d7c6baeb66fb7627169b0f371b5953",
+  "policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "budget_policy_identity": "15e9b37a6c57e9bf03c9df3d0d049eb5b9a7f5540f9d34960408114e2538a32d",
+  "recovery_available": true,
+  "network_accessed": false
+}

@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a5b6a46369a8d0ab9cd502e03d8843b0ea198d31bd8f33979657e69054d698c3",
+  "batch_id": "0fefabe1574a4191e18c9d8dcd59343932c7df6c7f8d08b51d55fab51d1a6f3d",
+  "composite_identity": "01c024624e6493b96e05f1084606627d41193c3ca437dba7912ddc8abd5c0bd8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "555494adc1df3822280d9d514fc5d4b67210b15be4bbb7ada2c772733a39c4c2",
+  "targets": [
+    {
+      "candidate_id": "94daab806b16819ac45fcf803ba906555e476c45fb149da6cf63faef1c1537d0",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "50f7e663e90dd0319ce7d4ef200e16c81134fabd5b632a1a4d88eeecd611d58f",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M82/M83/M84） | R:code:frontend/src/components/FormulaColumnDialog.tsx,code:frontend/src/lib/overviewreset.ts,code:frontend/src/lib/filterlogic.ts,code:progress.md | A:M84 已验收：公式可一键整列计算 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "a845217cfae1da50d594e7d1903a7f2de43fcac85844781e2670507def6e51e0",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "c5b0633b92d028dfc53e866263f11a7370d745501f4c6e4bc487d2e0774e890a",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式整列、概况重置与筛选记忆 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/FormulaColumnDialog.tsx | A:求值后「应用到整列…」；后端算整列，undo 可撤 | S:前端只发公式；结果由后端返回"
+    },
+    {
+      "candidate_id": "0a0dd513e4eb5e40dd211bed859c1adc26f108433ae62c6240c42f9865d292c1",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "update",
+      "source_sha256": "3d7995ee19c9ddfe6087328c978cff362ecf76c026e989c52db319f568d25305",
+      "existing_entry": "ColumnQuickMenu.tsx[AU7S]: F:列头菜单：筛选、统计、只看一列、样式批量与别名 | R:code:frontend/src/lib/stylebatch.ts,code:frontend/src/lib/columnstyle.ts,code:frontend/src/lib/columnstat.ts,code:frontend/src/lib/focuscols.ts,code:frontend/src/lib/colalias.ts | A:onBatchStyle 可选；两个按钮关闭菜单 | S:复用 /stats 采样；样式仅显示"
+    },
+    {
+      "candidate_id": "fafc19d6ebd9562f35c7f739806ac86ef98aaceaf2010d7f0b907a63c8dcbb16",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "bf19f26211e665fb648c211e21ebe22e9fa8a8b530dc77d937e33363c4a65af0",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选模式/排序/视图/样式批量/公式列与导出 | R:code:frontend/src/components/FormulaColumnDialog.tsx,code:frontend/src/lib/filterlogic.ts,code:frontend/src/lib/stylebatch.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:命令 formula-column 带公式种子；对话框关闭清种子 | S:样式不入 journal；公式整列由后端算"
+    },
+    {
+      "candidate_id": "5c269c6d9084eca249766bc4da3f31dce376a8af32a423a5c58ddf9c359d16f0",
+      "object_ref": "code:frontend/src/lib/resize.ts",
+      "path": "frontend/src/lib/resize.ts",
+      "change": "update",
+      "source_sha256": "54eba1de3ec77fdf567e48a41929f6c75110d29097d8bbb090012b8591a38cdf",
+      "existing_entry": "resize.ts[AU7T]: F:列宽拖动：夹取 80–320、增量拖拽与按 sheet 保存 | R:code:frontend/src/lib/widths.ts | A:clampWidth/dragWidth；setStoredWidth/clear；csvx.widths.v1 | S:只存显示宽度；不改变数据"
+    },
+    {
+      "candidate_id": "81bd2638d0ebdeac4a7143cfe8195beb5d3d50065847d2447c583e45f1e48d7d",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e46aa7164d10514e584873b4e21f41154458e0e6d0f62d00448e7f00e2dbe7a9",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M84 已验收；待做 M85/M86/M87；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
