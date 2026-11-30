@@ -410,7 +410,6 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
                 sheet
             };
             let mut empty: u64 = 0;
-            let mut seen: u64 = 0;
             let mut unique_values: u64 = 0;
             let mut unique_duplicate = false;
             let mut previous_unique: Option<String> = None;
@@ -425,7 +424,6 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
                     break;
                 }
                 for row in &window.rows {
-                    seen += 1;
                     empty += (columns.len().saturating_sub(row.len())) as u64;
                     for cell in row.iter().take(columns.len()) {
                         if cell.is_empty() {
