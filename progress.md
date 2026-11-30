@@ -1681,6 +1681,7 @@
   验收：npm test databar 3 条；big.csv amount 采样 max 998.72/min 2.83，前 10 条 14/36/18/89%；
   qty=13 → 2%；build gzip 75.54；smoke 47/47。
 
+- [ ] M49 转换表单（新能力）：文件菜单「转换…」目标格式下拉（xlsx/json/ndjson/csv）+ 输出名，复用 /export 契约；验收：smoke + 实测文件字节。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
