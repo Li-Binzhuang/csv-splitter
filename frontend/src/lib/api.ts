@@ -115,6 +115,17 @@ export interface ChartDataResponse {
   series: ChartSeries[];
 }
 
+export interface ValidateResponse {
+  rows: number;
+  checked: number;
+  partial: boolean;
+  truncated: boolean;
+  ok: boolean;
+  violations: { row: number; column: string; rule: string; value: string }[];
+  counts: { rule: string; count: number }[];
+  columns: string[];
+}
+
 export interface StatsResponse {
   columns: import("./stats").ColumnProfile[];
 }
@@ -252,6 +263,14 @@ export function schema(path: string): Promise<SchemaResponse> {
 
 // `/analyze` is the full profile (rows/empty/distinct/numeric/top); `/stats`
 // is the cheaper sampled variant and is not what the cards show.
+export function validate(
+  path: string,
+  checks: string,
+  limit?: number,
+): Promise<ValidateResponse> {
+  return request("/validate", { path, checks, limit });
+}
+
 export function analyze(path: string, distinctCap?: number): Promise<StatsResponse> {
   return request("/analyze", { path, distinctCap });
 }

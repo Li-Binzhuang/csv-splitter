@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M26):
+What is wired today (M1–M27):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -100,6 +100,8 @@ What is wired today (M1–M26):
 - with a filter active the toolbar offers both `export result (CSV)` and
   `export result (xlsx)`; `format=xlsx` makes the backend workbook writer produce
   the attachment, so the browser never builds a spreadsheet.
+- `validation` runs `/validate` with semicolon-separated checks (e.g.
+  `name:not-empty;amount>=0`) and lists the violations the backend reports.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

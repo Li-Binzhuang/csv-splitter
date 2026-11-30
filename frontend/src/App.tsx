@@ -4,6 +4,7 @@ import { InsightsPanel } from "./components/InsightsPanel";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { ReportPanel } from "./components/ReportPanel";
 import { StatsPanel } from "./components/StatsPanel";
+import { ValidatePanel } from "./components/ValidatePanel";
 import { apiBase, health, listFiles, setApiBase } from "./lib/api";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
 import {
@@ -169,6 +170,7 @@ export function App() {
             <ReportPanel path={file} />
             <InsightsPanel path={file} />
             <StatsPanel path={file} />
+            <ValidatePanel path={file} />
             {compare && compare !== file ? (
               <div className="pane compare">
                 <h2>{compare}</h2>

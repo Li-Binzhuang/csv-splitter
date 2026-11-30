@@ -1557,8 +1557,13 @@
   走既有 applyClauses，命中/计数直接由 /rows 反馈。
   验收：npm test clauseForValue 1 条（总计 70 条）；smoke `top value click yields the same rows`
   （where total = /analyze top count）；build gzip 57.71；smoke 27/27。
-- [ ] M27 前端列头显公式标记（新能力）：/columns 或 /schema 的公式列在表头加 F 标记；
-  验收：npm test 公式标记判定，smoke 断言公式列被标出。
+- [x] M27 校验面板（新能力）：`/validate` 规则文本（分号分隔、cap 32）+ 违规行列表；
+  `src/lib/checks.ts` 纯函数拆分与摘要；ValidatePanel 显示 checked/违规数/前 20 条。
+  验收：npm test checks 3 条；smoke `validate reports ok and violations`
+  （name:not-empty 通过、amount>=999999 列出 amount 违规）；build gzip 58.11；smoke 29/29。
+- [ ] M29 前端错误边界与提示统一（新能力）：面板级错误捕获与统一文案，避免白屏；
+  验收：npm test 错误文案映射，组件在异常响应下显示提示而非崩溃。
+
 
 
 
@@ -2396,6 +2401,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1143（M27 校验面板，feat, accepted）：
+  新增 src/lib/checks.ts + tests/checks.test.mjs + ValidatePanel；App 挂载。
 
 Round 1142（M26 xlsx 导出，feat, accepted）：
   serve.rs /export?format=xlsx + serve 测试 + api.exportUrl(format) + DataTable xlsx 链接。

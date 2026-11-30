@@ -410,6 +410,25 @@ test("xlsx export returns a workbook the CLI can read back", async () => {
   assert.ok(bytes.length > 1024, `workbook has content: ${bytes.length} bytes`);
 });
 
+test("validate reports ok and violations from the backend", async () => {
+  const clean = await call("/validate", { path: rel, checks: "name:not-empty", limit: 1000 });
+  assert.equal(clean.ok, true, "every name is non-empty");
+  assert.equal(clean.checked > 0, true);
+  assert.equal(clean.violations.length, 0);
+
+  const failing = await call("/validate", {
+    path: rel,
+    checks: "name:not-empty;amount>=0",
+    limit: 1000,
+  });
+  assert.ok(Array.isArray(failing.counts));
+  // A rule these rows must violate: amounts stop near 6000.
+  const bad = await call("/validate", { path: rel, checks: "amount>=999999", limit: 1000 });
+  assert.equal(bad.ok, false, "the impossible rule fails");
+  assert.ok(bad.violations.length > 0);
+  assert.equal(bad.violations[0].column, "amount");
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

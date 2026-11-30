@@ -42,6 +42,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M24 | 列值 top 面板（/analyze top，含占比） | 已验收 | `npm test` top 4 条（顺序/上限/畸形/占比）；build gzip 57.66 |
 | M25 | top 值一键 where（chip 点击成过滤） | 已验收 | `npm test` top 4+1 条（clause 生成）；smoke `top value click yields the same rows`（where 命中数=top 计数）；build gzip 57.71 |
 | M26 | 导出当前视图为 xlsx（/export?format=xlsx） | 已验收 | serve `export_can_write_an_xlsx_of_the_filtered_view`（spreadsheetml、PK、CLI 读回 2 行）；smoke `xlsx export returns a workbook`；build gzip 57.76 |
+| M27 | 校验面板（/validate，规则文本 + 违规列表） | 已验收 | `npm test` checks 3 条；smoke `validate reports ok and violations`（ok 规则通过、不可满足规则列出 amount 违规）；build gzip 58.11 |
 
 ## DoD（每项必达）
 
