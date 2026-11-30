@@ -1098,6 +1098,21 @@ mod tests {
         assert_eq!(eval_str("REGEXTEST(\"abc123\",\"[0-9]+\")", &[]), "TRUE");
         assert_eq!(eval_str("REGEXTEST(\"abc\",\"[0-9]+\")", &[]), "FALSE");
         assert_eq!(eval_str("REGEXEXTRACT(\"abc123\",\"[0-9]+\")", &[]), "123");
+        // Optional third argument picks a capture group (1-based groups).
+        assert_eq!(
+            eval_str(
+                "REGEXEXTRACT(\"2024-05-06\",\"([0-9]{4})-([0-9]{2})\",2)",
+                &[]
+            ),
+            "05"
+        );
+        assert_eq!(
+            eval_str(
+                "REGEXEXTRACT(\"2024-05-06\",\"([0-9]{4})-([0-9]{2})\",3)",
+                &[]
+            ),
+            "#VALUE!"
+        );
         assert_eq!(
             eval_str("REGEXREPLACE(\"abc123\",\"[0-9]+\",\"#\")", &[]),
             "abc#"

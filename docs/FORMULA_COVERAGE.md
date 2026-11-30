@@ -68,7 +68,7 @@
 | IFNA | 首批补齐 | 只捕获 `#N/A`，不吞 `#VALUE!` |
 | NA | 首批补齐 | 显式 `#N/A` 常量 |
 | ISBLANK / ISNUMBER / ISTEXT | 支持 | 空文本按空白处理 |
-| REGEXTEST / REGEXEXTRACT / REGEXREPLACE | 支持（功能级新增） | Rust regex 方言（常用 PCRE 模式兼容）；非法模式/参数错误 `#VALUE!`，无匹配 `#N/A` |
+| REGEXTEST / REGEXEXTRACT / REGEXREPLACE | 支持（功能级新增） | Rust regex 方言（常用 PCRE 兼容）；REGEXEXTRACT 可传第 N 捕获组；非法模式/组号/参数 `#VALUE!`，无匹配 `#N/A` |
 | HYPERLINK | 支持（功能级新增） | 返回显示文本（缺省 URL）；空 URL/参数越界 `#VALUE!`；不产生真实链接 |
 | PHONETIC / BAHTTEXT | 明确不做 | PHONETIC 需注音（furigana）文本；BAHTTEXT 需泰语数字读法，均非通用数据场景 |
 | ASC / WIDECHAR | 支持（功能级新增） | 全角 ASCII（FF01–FF5E）与 U+3000 ⇄ 半角；CJK 原样保留 |

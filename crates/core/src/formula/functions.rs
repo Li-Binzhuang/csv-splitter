@@ -6513,8 +6513,12 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
         // REGEXTEST/REGEXEXTRACT/REGEXREPLACE use the Rust regex dialect; simple
         // PCRE patterns people actually put in sheets line up with it.
         "regextest" | "regexextract" | "regexreplace" => {
-            let expected = if lower == "regexreplace" { 3 } else { 2 };
-            if args.len() != expected {
+            let expected = match lower.as_str() {
+                "regexreplace" => args.len() == 3,
+                "regexextract" => (2..=3).contains(&args.len()),
+                _ => args.len() == 2,
+            };
+            if !expected {
                 return Value::Error;
             }
             let text = match eval(&args[0], ctx) {
@@ -6531,10 +6535,23 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             };
             match lower.as_str() {
                 "regextest" => Value::Bool(regex.is_match(&text)),
-                "regexextract" => match regex.find(&text) {
-                    Some(hit) => Value::Text(hit.as_str().to_string()),
-                    None => Value::Error,
-                },
+                "regexextract" => {
+                    // The optional third argument selects a capture group (0 = whole match).
+                    let group = match args.get(2) {
+                        Some(expr) => match eval(expr, ctx).number() {
+                            Some(value) if value >= 0.0 && value.fract() == 0.0 => value as usize,
+                            _ => return Value::Error,
+                        },
+                        None => 0,
+                    };
+                    match regex.captures(&text) {
+                        Some(captures) => match captures.get(group) {
+                            Some(hit) => Value::Text(hit.as_str().to_string()),
+                            None => Value::Error,
+                        },
+                        None => Value::Error,
+                    }
+                }
                 _ => {
                     let Value::Text(replacement) = eval(&args[2], ctx) else {
                         return Value::Error;

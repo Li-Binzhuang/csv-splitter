@@ -1474,9 +1474,13 @@
   测试 `regex_functions_support_match_extract_and_replace`；矩阵记录方言与错误语义。
 - [ ] 项1120 保护检测 JSON 覆盖复核（新能力）：核对 protection 映射与 CLI 输出字段一致性；
   验收：CLI + 单测 + gate。
-- [x] 项1125 正则 RE2 语义边界（并入 1058 母项，不占名额）。
-- [ ] 项1126 公式 REGEXTRACT 捕获组支持（新能力）：`REGEXEXTRACT` 返回第 N 捕获组（可选参数）；
+- [x] 项1127 正则捕获组边界（并入 1126 母项，不占名额）。
+- [ ] 项1128 公式 IFS/SWITCH 覆盖审计（新能力）：核对矩阵与实现，补 1 个真实缺口（名称随审计定）；
   验收：单测 + gate。
+- [x] 项1129 保护检测字段顺序（并入 1120 母项，不占名额）。
+- [x] 项1125 正则 RE2 语义边界（并入 1058 母项，不占名额）。
+- [x] 项1126 REGEXEXTRACT 捕获组（新能力）：第三参数选第 N 组；组号不存在/负数/小数 `#VALUE!`；
+  测试并入 `regex_functions_support_match_extract_and_replace`；矩阵同步。
 - [x] 项1122 页边距边界（并入 1121 母项，不占名额）。
 - [x] 项1123 NUMBERVALUE 边界（并入 1058 母项，不占名额）。
 - [x] 项1124 清空页眉页脚（审计关闭：`--clear-header-footer` 已存在）。
@@ -2080,6 +2084,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1061（item 1126 regex capture groups, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1060（item 1058 regex text functions, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。
