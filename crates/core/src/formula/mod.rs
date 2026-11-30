@@ -1928,6 +1928,32 @@ mod tests {
     }
 
     #[test]
+    fn weekday_supports_all_excel_return_types() {
+        // 2026-01-01 is a Thursday: base type 1 says 5.
+        let date = "\"2026-01-01\"";
+        for (return_type, expected) in [
+            (1, "5"),
+            (2, "4"),
+            (3, "3"),
+            (11, "4"),
+            (12, "3"),
+            (13, "3"),
+            (14, "2"),
+            (15, "2"),
+            (16, "1"),
+            (17, "5"),
+        ] {
+            assert_eq!(
+                eval_str(&format!("WEEKDAY({date}, {return_type})"), &[]),
+                expected,
+                "return_type {return_type}"
+            );
+        }
+        assert_eq!(eval_str("WEEKDAY(\"2026-01-01\", 9)", &[]), "#VALUE!");
+        assert_eq!(eval_str("WEEKDAY(\"2026-01-01\", 1.5)", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn tbill_functions_price_and_yield_on_360_day_basis() {
         // 180 days at a 5% discount: 100 * (1 - 0.05 * 180/360) = 97.5.
         assert_eq!(

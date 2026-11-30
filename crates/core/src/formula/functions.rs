@@ -6484,10 +6484,18 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
                         .get(1)
                         .and_then(|arg| eval(arg, ctx).number())
                         .unwrap_or(1.0);
+                    if !return_type.is_finite() || return_type.fract() != 0.0 {
+                        return Value::Error;
+                    }
+                    // base is 1=Sunday, so each return type is a rotation of it.
                     let value = match return_type as u32 {
-                        1 => base,
-                        2 => ((base + 5) % 7) + 1,
-                        3 => (base + 5) % 7,
+                        1 | 17 => base,
+                        2 | 11 => ((base + 5) % 7) + 1,
+                        3 | 12 => (base + 5) % 7,
+                        13 => ((base + 4) % 7) + 1,
+                        14 => (base + 4) % 7,
+                        15 => ((base + 3) % 7) + 1,
+                        16 => ((base + 2) % 7) + 1,
                         _ => return Value::Error,
                     };
                     Value::Number(value as f64)

@@ -1480,8 +1480,12 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1203 WEEKDAY 边界（并入 1202 母项，不占名额）。
+- [ ] 项1204 公式 ISOWEEKNUM 复核（并入 1151）；
 - [ ] 项1202 分页符读取 CLI（新能力）：列出当前行/列分页符（inspection 模式）；
-- [ ] 项1201 页面设置读取 CLI（新能力）：输出方向/纸张/缩放/页边距（inspection 模式，不产文件）；
+- [x] 项1201 页面设置读取（审计关闭：`--page-setup` 读取已存在，输出方向/纸张/缩放）。
+- [x] 项1202 分页符读取（审计关闭：`--list-page-breaks` / `--list-page-breaks-json` 已列出 rows+cols）。
+  改做日期区缺口：WEEKDAY 返回类型补齐 11–17（旋转映射）；测试 `weekday_supports_all_excel_return_types`。
 - [x] 项1199 TBILL 边界（并入 1198 母项，不占名额）。
 - [ ] 项1200 公式 ISO 周数 WEEK 复核（并入 1151）。
 - [x] 项1197 USDOLLAR 边界（并入 1196 母项，不占名额）。
@@ -2205,6 +2209,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1095（items 1201/1202 audit closed → WEEKDAY return types, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1094（item 1198 TBILL functions, feat, accepted）；全量测试 + clippy + gate/package ok。
 
