@@ -29,3 +29,13 @@ export function typeBadge(kind: string | undefined): TypeBadge {
 export function badgeTitle(column: string, kind: string | undefined): string {
   return `${column} · ${typeBadge(kind).label}`;
 }
+
+/** One line for the clipboard: column, badge, and what the type can do. */
+export function typeCopyText(column: string, kind: string | undefined): string {
+  const badge = typeBadge(kind);
+  return `${column}\t${badge.short}\t${badge.label}`;
+}
+
+export function typeCopyLabel(kind: string | undefined): string {
+  return `复制数据类型（${typeBadge(kind).short}）`;
+}

@@ -30,6 +30,9 @@ interface Props {
   onToggleBars?: () => void;
   onPeek?: () => void;
   onCopyValues?: () => void;
+  typeText?: string;
+  typeLabel?: string;
+  onCopyType?: () => void;
   onWidthLock?: () => void;
   onWidthReset?: () => void;
   sample: SampledColumn | null;
@@ -41,7 +44,7 @@ interface Props {
 // The header shortcut menu: filter empty, keep only non-empty, or pick one of the
 // sampled values. Every item produces the same clause the filter dialog would,
 // so nothing here is a second grammar.
-export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, filterText, onSort, onClearFilter, barsHidden, onToggleBars, onPeek, onCopyValues, widthLocked, onWidthLock, onWidthReset, sample, onFocus, onAlias, onClose }: Props) {
+export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, filterText, onSort, onClearFilter, barsHidden, onToggleBars, onPeek, onCopyValues, typeText, typeLabel, onCopyType, widthLocked, onWidthLock, onWidthReset, sample, onFocus, onAlias, onClose }: Props) {
   const [values, setValues] = useState<QuickValue[]>([]);
   const [error, setError] = useState("");
 
@@ -223,6 +226,20 @@ export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onSt
           </button>
         ))}
       </li>
+      {onCopyType ? (
+        <li className="style-row">
+          <button
+            className="style-choice"
+            title={typeText}
+            onClick={() => {
+              onCopyType();
+              onClose();
+            }}
+          >
+            {typeLabel ?? "复制数据类型"}
+          </button>
+        </li>
+      ) : null}
       {onCopyValues ? (
         <li className="style-row">
           <button

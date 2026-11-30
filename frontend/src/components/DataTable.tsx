@@ -79,7 +79,7 @@ import { loadHistory, pushView, saveHistory, viewLabel, type HistoryMap, type Vi
 import { aliasFor, displayName, loadAliases, saveAliases, setAlias, type AliasMap } from "../lib/colalias";
 import { AliasDialog } from "./AliasDialog";
 import { NameViewDialog } from "./NameViewDialog";
-import { badgeTitle, typeBadge } from "../lib/coltype";
+import { badgeTitle, typeBadge, typeCopyLabel, typeCopyText } from "../lib/coltype";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
@@ -2376,6 +2376,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onFocus={() => focusOnColumn(colMenu.column ?? "")}
           onAlias={() => setAliasTarget(colMenu.column ?? "")}
           filterText={columnFilterText(query.where, colMenu.column ?? "")}
+          typeLabel={typeCopyLabel(schema?.columns.find((entry) => entry.name === (colMenu.column ?? ""))?.kind)}
+          typeText={typeCopyText(
+            colMenu.column ?? "",
+            schema?.columns.find((entry) => entry.name === (colMenu.column ?? ""))?.kind,
+          )}
+          onCopyType={() => {
+            const column = colMenu.column ?? "";
+            const kind = schema?.columns.find((entry) => entry.name === column)?.kind;
+            void navigator.clipboard?.writeText(typeCopyText(column, kind));
+            setNotice(`${column}: data type copied`);
+          }}
           onCopyValues={() => {
             const column = colMenu.column ?? "";
             groupBy({ path, by: column, agg: `${column}:count`, maxGroups: VALUE_COPY_LIMIT })

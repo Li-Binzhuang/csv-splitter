@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M96 列头菜单「降序去重频次前 10」（新能力）：groupby 按计数排序复制；验收：实测。
-- [ ] M94 列头菜单「复制本列数据类型」（新能力）：复制 kind 徽标文本；验收：纯函数。
+- [x] M94 复制本列数据类型（新能力）：`coltype` 增 typeCopyText/typeCopyLabel；
+  列菜单按钮与 title；数据来自 /schema。
+  验收：npm test coltype 3 条；big.csv 实测 7 列类型文本（数/文/日）；build gzip 91.77；smoke 60/60。
+
 - [x] M92 只看本列前 100 行（新能力）：`src/lib/columnpeek.ts`（非空/最长/文案）；
   ColumnPeekDialog 走 /rows?columns=&count=100，菜单入口，可复制两列。
   验收：npm test columnpeek 2 条；smoke 单列 100 行 1 列；big.csv city 100/100 非空、最长 Guadalajara；build gzip 91.37；smoke 60/60。
@@ -1851,6 +1854,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M97 列头菜单「标记为文本/数字」（新能力）：把推断类型强制为文本/数字并记忆；验收：纯函数。
 - [ ] M95 列概览「复制列为空行数」（新能力）：复制该列空值与占比文本；验收：纯函数。
 - [x] M93 复制本列取值（新能力）：`src/lib/columnvalues.ts`（value<TAB>count/上限提示）；
   菜单异步调 /groupby（maxGroups=100）→ 剪贴板；api.groupBy 接 maxGroups。
@@ -2749,6 +2753,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1228（M94 复制列类型，feat, accepted）：
+  coltype copy helpers + tests；菜单按钮。
 
 Round 1227（M93 复制本列取值，feat, accepted）：
   columnvalues.ts + tests；菜单异步 groupby 与剪贴板。
