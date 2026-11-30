@@ -1648,6 +1648,9 @@
   验收：npm test density 3 条（归一化/两种行高/滚动偏移 2400→1800）；smoke 37/37；build gzip 61.26。
 - [ ] M39 冻结列快捷开关（新能力）：每列 chip 可切换冻结，与 /sheet frozenColumns 对齐；
   验收：npm test 冻结集合切换纯函数，smoke 断言 frozenColumns 与 layout。
+- [ ] M40 表格内查找高亮翻页（新能力）：/search 命中列表 + 上/下一个跳转与高亮计数；
+  验收：npm test 命中步进纯函数，smoke 断言 /search rows 与 total。
+
 
 
 
