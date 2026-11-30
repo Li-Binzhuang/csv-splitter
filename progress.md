@@ -1480,6 +1480,8 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [ ] 项1232 xlsx 条件格式规则数读取 CLI（新能力）：统计各 range 的 cfRule 数量；
+- [ ] 项1233 xlsx 超链接读取 CLI（新能力）：列出 hyperlinks 的 ref/target；
 - [x] 项1229 selection_ref 边界（并入 1226 母项，不占名额）。
 - [ ] 项1230 合并区域读取 CLI（新能力）：列出工作表的 mergeCells（flag 拼写随实现定）；
 - [x] 项1231 数据验证读取（审计关闭：`--validations` 已存在）。
