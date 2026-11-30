@@ -78,6 +78,7 @@
 | ADDRESS | 支持（功能级新增） | `ADDRESS(row,col,[abs],[a1])`：abs 1–4、R1C1 风格；越界/非数值 `#VALUE!` |
 | CONVERT | 支持（功能级新增） | 长度/质量/时间/体积/温度；未知单位或跨族 `#VALUE!`；温度按仿射换算 |
 | COLUMNS / ROWS | 支持（功能级新增） | 显式同行区间；COLUMNS=列数、ROWS 恒为 1；跨行/非区间 `#VALUE!` |
+| SHEET / SHEETS | 支持（受限） | 单表逐行模型下恒为 1；参数错误（含错误文本）`#VALUE!`；不做跨表序号 |
 | TYPE | 支持（功能级新增） | 数字=1、文本=2、布尔=4、错误=16；空单元格按数字 |
 | ERROR.TYPE | 支持（功能级新增） | #NULL!/#DIV/0!/#VALUE!/#REF!/#NAME?/#NUM!/#N/A → 1–7；非错误 `#N/A` |
 | ISERROR / ISNA | 支持 | 分别覆盖全部错误与 `#N/A` |

@@ -1928,6 +1928,15 @@ mod tests {
     }
 
     #[test]
+    fn sheet_and_sheets_report_the_single_sheet_model() {
+        assert_eq!(eval_str("SHEET()", &[]), "1");
+        assert_eq!(eval_str("SHEETS()", &[]), "1");
+        assert_eq!(eval_str("SHEET(\"one\")", &[]), "1");
+        assert_eq!(eval_str("SHEET(1, 2)", &[]), "#VALUE!");
+        assert_eq!(eval_str("SHEETS(NA())", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn odd_and_even_round_away_from_zero() {
         assert_eq!(eval_str("ODD(3)", &[]), "3");
         assert_eq!(eval_str("ODD(2)", &[]), "3");

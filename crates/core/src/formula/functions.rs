@@ -6020,6 +6020,20 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
                 _ => Value::Error,
             }
         }
+        // SHEET / SHEETS: this engine reads one sheet at a time, so both report 1.
+        "sheet" | "sheets" => {
+            if args.len() > 1 {
+                return Value::Error;
+            }
+            if let Some(arg) = args.first() {
+                match eval(arg, ctx) {
+                    Value::Error => return Value::Error,
+                    Value::Text(text) if text.starts_with('#') => return Value::Error,
+                    _ => {}
+                }
+            }
+            Value::Number(1.0)
+        }
         "textbefore" => text_around(args, ctx, true),
         "textafter" => text_around(args, ctx, false),
         "left" => text_slice(args, ctx, |s, n| s.chars().take(n).collect()),
