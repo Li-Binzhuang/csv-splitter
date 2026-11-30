@@ -1,0 +1,53 @@
+import { useState } from "react";
+import { commentEntries, filterComments } from "../lib/commentlist";
+
+interface Props {
+  path: string;
+  store: Record<string, Record<string, string> | undefined>;
+  onJump: (row: number, col: number) => void;
+  onDelete: (address: string) => void;
+  onClose: () => void;
+}
+
+// All cell notes for this sheet in one list: filter, jump to the cell, delete.
+export function CommentsDialog({ path, store, onJump, onDelete, onClose }: Props) {
+  const [query, setQuery] = useState("");
+  const entries = filterComments(commentEntries(store, path), query);
+
+  return (
+    <div className="dialog-backdrop" onClick={onClose}>
+      <section className="dialog comments-dialog" onClick={(event) => event.stopPropagation()}>
+        <h2>批注列表</h2>
+        <label>
+          搜索批注或地址
+          <input
+            value={query}
+            placeholder="例如：金额 / B3"
+            onChange={(event) => setQuery(event.target.value)}
+          />
+        </label>
+        <p className="hint">共 {entries.length} 条批注（仅浏览器本地，不入后端）</p>
+        <div className="comments-list">
+          {entries.length === 0 ? (
+            <p className="hint">没有批注。</p>
+          ) : (
+            entries.map((entry) => (
+              <article className="comment-item" key={entry.address}>
+                <button className="button-link" onClick={() => onJump(entry.row, entry.col)}>
+                  {entry.address}
+                </button>
+                <span className="comment-text">{entry.text}</span>
+                <button className="button-link" onClick={() => onDelete(entry.address)}>
+                  删除
+                </button>
+              </article>
+            ))
+          )}
+        </div>
+        <div className="clean-actions">
+          <button onClick={onClose}>关闭</button>
+        </div>
+      </section>
+    </div>
+  );
+}

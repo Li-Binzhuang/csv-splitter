@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "39405db3289fe157eb58755c70149d94ac1b32ea7e5ffd74186c9c4ffcff71be",
+  "batch_id": "bc7220bd9f94ac38e139f0f79487d40e973174d8e3bb717192949e4a3d11b112",
+  "composite_identity": "e2d59030a4566fc92b9e7a46318ea0975fda9ee6834558dc5a727b91653c4923",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d6ca36d0a3f0348070eb633ed919051ebe39b273edba5f8c26b0f2b3947ea0d5",
+  "targets": [
+    {
+      "candidate_id": "56d33cbbaee460a9859cd2dd8a05a89a00cf6d2d71e4d03b1f58c2bf11ef42c3",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "a72a4b6335a82e518ecbcf64b5a7f8670d0f0f663e6c98561e10e136336d4fc2",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区M 打印、区L 格式模板、区I 报表模板） | R:code:frontend/src/lib/printview.ts,code:frontend/src/components/PrintDialog.tsx,code:frontend/src/lib/ruletemplate.ts,code:progress.md | A:区M 已验收：分页/页眉页脚 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "bfa347bd1916a1ec4030fbe28d30c997fe72a1c161e76943441e51195ddd06a5",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "54f152a9a000eba5a99adcf3954c22945cbb03be2fa68314629b38e71e26b324",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：打印设置、模板、工作区与跨表引用 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/PrintDialog.tsx | A:页眉页脚/纸张/方向/每页行数 | S:只打印当前窗口；不取全表"
+    },
+    {
+      "candidate_id": "eb22b8237a75a28445a7474770ffa467ad9d88ecdff65595ee26e64a10a18a42",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "9b233006be6e260f29dfe3648e50cb160eb0816e8ca5a4c561ccd4e4cfac88a7",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 116 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 ruletemplate 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "3b203cdc8e12abccabad707bd443d9a1a9c48b89aee87a560913c197dbb99a9f",
+      "object_ref": "code:frontend/src/components/CommentsDialog.tsx",
+      "path": "frontend/src/components/CommentsDialog.tsx",
+      "change": "create",
+      "source_sha256": "f83c296d7e1232606dc441db24fbcc3e5262c0082e315c529da10c81c3140f53"
+    },
+    {
+      "candidate_id": "765b34525c105a8d8ad556f59a90ea4453ae566fb8e4ea658286861aac6f41b7",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "39273d5fe2126bdb4cf3824d354062f5d3ebdef0af2d70efa25af31c0d3065b2",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/钻取/工作区/打印 chrome | R:code:frontend/src/components/PrintDialog.tsx,code:frontend/src/lib/printview.ts,code:frontend/src/components/WorkspaceDialog.tsx,code:frontend/src/lib/chartdrill.ts | A:printNow 存配置并 @page；打印页眉页脚 | S:只改视图；数据不动"
+    },
+    {
+      "candidate_id": "54cf0e5a945e0101ff77c76a0210a54782d3a2cd6461512eb6ca762a62d5609f",
+      "object_ref": "code:frontend/src/lib/commentlist.ts",
+      "path": "frontend/src/lib/commentlist.ts",
+      "change": "create",
+      "source_sha256": "6b9ec9aed4f36c9e64a2dbf2bc8b5bed8196832decaa8bfcc6de694ebb30c358"
+    },
+    {
+      "candidate_id": "2df66642f267607ed1df3bec03f1c0705df5d6cc01902f76ff2149cae4025fdb",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "9577cba90672f535b4e2bf885285d2636dbfe57748a30e732b179324233f57c0",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：视图含冻结列与工作区快照；数据含清洗/合并/引用 | R:- | A:view 增 workspace；data 增 lookup | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "86df14d2fc4c9ffec3dd1d6915bb5ef507b97769f74ed685b058736d6ba454f1",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "306672047710864bdbeab90b3dd146c1daf9a2d627bdb7999d39f9afaea465bf",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：打印页眉页脚、模板列表与网格 | R:- | A:.print-chrome 仅 @media print 显示并固定上下 | S:屏幕不显示 chrome；打印不遮表头"
+    },
+    {
+      "candidate_id": "82973d72547869569239168dd1fe3919ac620df4d23313a39bce8b24ab334d3b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ccdc00bb754ea8f9fb6f4fe8839432f962ff8d2f1598e13955ee803f80d0059e",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M 已验收；待做 N/O/P/Q；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

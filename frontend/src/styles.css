@@ -2074,3 +2074,27 @@ td {
     text-align: right;
   }
 }
+
+/* Comment panel: one row per note with jump and delete. */
+.comments-dialog {
+  width: min(560px, 92vw);
+}
+.comments-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 280px;
+  overflow: auto;
+}
+.comment-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0;
+}
+.comment-item .comment-text {
+  flex: 1;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}

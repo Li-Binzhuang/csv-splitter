@@ -1912,6 +1912,7 @@
   验收：`chartdrill` 1 条测试；big.csv CDMX 柱点击目标 = 625,000 行（/filter matched），清除后恢复 5,000,000；build gzip 98.69。
 - [x] 区 K 编辑下拉建议（结构：输入辅助）：双击单元格编辑时，用本列 /stats 的 top 值作为 datalist 候选（≤20，去空/超长）；选择后仍走原有 preview→apply journal。
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
+- [ ] 区 R 图表导出 PNG（结构：图表输出）：图表卡片导出当前图；验收：导出文件非空且尺寸与图表容器一致。
 - [ ] 区 O 数据字典面板（结构：文档）：列含义/示例值/类型/空值率一屏，可从列菜单打开；验收：7 列字典与 /schema /stats 一致。
 - [x] 区 L 条件格式模板（结构：格式化）：条件格式对话框内命名保存规则集（按 sheet）；「套到当前列」把模板规则重映射到当前列并保留其他列规则；可删除。
   验收：ruletemplate 2 条纯测试（往返/按表/重映射颜色与计数）；dist 含「套到当前列」；build gzip 105.12。
@@ -1927,7 +1928,8 @@
 - [x] 区 M 打印分页与页眉页脚（结构：输出）：打印预览对话框可设页眉/页脚、纸张 A4/Letter、横向/纵向、每页行数（10–200）；@page 规则与打印页眉页脚按配置输出；按 sheet 存 `csvx.print.v1`。
   验收：printview 新增 2 条纯测试（120 行/40 → 3 页；Letter portrait @page；页眉页脚 trim）；dist 含估算文案；build gzip 105.81。
 - [ ] 区 Q 日期范围筛选（结构：筛选辅助）：日期列起止选择器一键筛；验收：结果行数与 /rows 起止过滤一致。
-- [ ] 区 N 批注列表面板（结构：协作标注）：列出所有备注、跳转行列、按内容筛选；验收：备注数与单元格徽标一致。
+- [x] 区 N 批注列表面板（结构：协作标注）：视图菜单「批注列表…」列出本 sheet 全部批注（地址/文本），支持按内容或地址搜索、点击跳转到单元格、逐条删除；仍只存浏览器。
+  验收：commentlist 1 条纯测试（A1 地址展平/行优先/大小写过滤）；徽标与列表同源 comments store；dist 含「批注列表」；build gzip 106.32。
 - [x] 区 I 报表模板与一键刷新（结构：报告）：报表对话框内命名保存区块/列/title/format（按 sheet 过滤），「一键刷新」直接重建同一 spec；可删除。
   验收：reporttemplate 2 条纯测试（往返/按表/摘要）；live /report orders 20,120 行、列序 id…ts，模板重放同一 spec 输出一致；build gzip 104.47。
 - [x] 区 J 工作区快照（结构：工作区）：视图菜单「工作区快照…」；命名保存列宽/冻结列/筛选条件与模式/列顺序/隐藏列/图表 JSON，可恢复或删除；图表恢复后广播事件让图表板重载。
@@ -2881,6 +2883,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1268（区 N 批注面板，feat, accepted）：
+  CommentsDialog；批注展平/搜索/跳转/删除；1 条纯测试。
 
 Round 1267（区 M 打印分页，feat, accepted）：
   PrintDialog 页眉页脚/纸张/方向/每页行数；@page + print chrome；2 条纯测试。

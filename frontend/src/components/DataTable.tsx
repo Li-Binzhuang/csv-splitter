@@ -40,6 +40,7 @@ import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
 import { FROZEN_STORE_V1, freezePrefix, frozenFor, parseFrozenStore, setFrozenFor } from "../lib/frozenstore";
 import { FreezeDialog } from "./FreezeDialog";
 import { WorkspaceDialog } from "./WorkspaceDialog";
+import { CommentsDialog } from "./CommentsDialog";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
@@ -359,6 +360,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [cleanOpen, setCleanOpen] = useState(false);
   const [freezeOpen, setFreezeOpen] = useState(false);
   const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [commentsOpen, setCommentsOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1400,6 +1402,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       clean: () => setCleanOpen(true),
       pin: () => setFreezeOpen(true),
       workspace: () => setWorkspaceOpen(true),
+      comments: () => setCommentsOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2450,6 +2453,30 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {commentsOpen ? (
+        <CommentsDialog
+          path={path}
+          store={comments}
+          onClose={() => setCommentsOpen(false)}
+          onJump={(row, col) => {
+            setCommentsOpen(false);
+            setSelection({ row, col });
+            setJumpRow(row);
+            setStart(row);
+            const node = scrollRef.current;
+            if (node) node.scrollTop = Math.max(0, row * rowHeight - node.clientHeight / 3);
+            setNotice(`批注位置：${cellAddress(row, col)}`);
+          }}
+          onDelete={(address) => {
+            const forPath = { ...(comments[path] ?? {}) };
+            delete forPath[address];
+            const next = { ...comments, [path]: forPath };
+            setComments(next);
+            saveComments(next);
+            setNotice(`已删除批注 ${address}`);
           }}
         />
       ) : null}
