@@ -1914,8 +1914,10 @@
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
+- [ ] 区 AE 异常值标记（结构：质量分析）：IQR/固定阈值标出离群单元格；验收：标记数=阈值外行数。
 - [ ] 区 AD 数据质量评分面板（结构：质量）：空值/重复/类型混杂评分；验收：各项与 /validate 一致。
-- [ ] 区 AA 数值列直方图（结构：分析面板）：分组区间与计数可视化；验收：桶计数合计=非空数值行数。
+- [x] 区 AA 数值列直方图（结构：分析面板）：数据菜单「数值分布…」对 /analyze 识别出的数值列按桶数生成 SQL GROUP BY（后端 /query 执行），前端只画条形与桶标签。
+  验收：histogram 1 条纯测试；orders.amount 10 桶实测桶计数合计 20,120 = 非空数值行数 20,120；build gzip 116.21。
 - [x] 区 X 导出当前视图 ZIP（结构：打包导出）：菜单「导出视图 ZIP…」把当前筛选/排序/可见列的 /export CSV + /report 摘要 + manifest.json + README 打包为 store-only ZIP 下载。
   验收：zipexport 1 条纯测试；live orders city=Puebla 导出解包 CSV 4038 条（=网格 matched 4038），ZIP 175,677 字节（解包 3 文件）；build gzip 113.41。
 - [x] 区 U 多表汇总（结构：跨表报表）：数据菜单「多表汇总…」勾选 ≥2 张同构表，选分组列/汇总列/聚合，POST /concat 合并后 POST /groupby，展示汇总表与合并行数。
@@ -2907,6 +2909,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1281（区 AA 直方图，feat, accepted）：
+  HistogramDialog + SQL 桶统计；20,120=20,120；1 条纯测试。
 
 Round 1280（区 Z 报表 PDF，feat, accepted-helper）：
   reportpdf + 打印按钮；1 条纯测试；无 e2e PDF。

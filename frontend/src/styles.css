@@ -2173,3 +2173,41 @@ td {
 .link-item a {
   overflow-wrap: anywhere;
 }
+
+/* Histogram: backend-counted bins, bars scaled to the tallest bucket. */
+.histogram-dialog {
+  width: min(640px, 94vw);
+}
+.histogram-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 300px;
+  overflow: auto;
+}
+.histogram-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+}
+.histogram-label {
+  width: 120px;
+  text-align: right;
+}
+.histogram-track {
+  flex: 1;
+  height: 12px;
+  background: var(--line);
+  border-radius: 2px;
+}
+.histogram-fill {
+  display: block;
+  height: 100%;
+  background: #2f6fed;
+  border-radius: 2px;
+}
+.histogram-count {
+  width: 64px;
+  text-align: right;
+}

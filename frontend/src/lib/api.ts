@@ -694,6 +694,19 @@ export function gate(options: {
 
 // Reports are rendered by the backend (the same `csvx report` writer). The page
 // hands the browser a URL instead of reimplementing the layout locally.
+export interface QueryResponse {
+  columns: string[];
+  rows: string[][];
+  truncated: boolean;
+  limit: number;
+  requestedLimit?: number;
+}
+
+// Arbitrary read-only SQL over the sheet; the backend engine executes it.
+export function querySql(path: string, sql: string, limit = 10_000): Promise<QueryResponse> {
+  return request("/query", { path, sql, limit });
+}
+
 export function reportUrl(path: string, spec: ReportSpec): string {
   const query = new URLSearchParams({
     path,
