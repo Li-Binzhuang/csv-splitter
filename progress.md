@@ -1913,13 +1913,15 @@
 - [x] 区 K 编辑下拉建议（结构：输入辅助）：双击单元格编辑时，用本列 /stats 的 top 值作为 datalist 候选（≤20，去空/超长）；选择后仍走原有 preview→apply journal。
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [ ] 区 L 条件格式模板（结构：格式化）：把条件规则存为命名模板，一键套到其他列；验收：套用后规则数/颜色与模板一致。
-- [ ] 区 F 跨表引用列（结构：跨表计算）：目标 sheet 选源 sheet/键列/取值列，后端生成查找列；验收：2-sheet 键匹配率与空值数正确，原始文件只读。
+- [x] 区 F 跨表引用列（结构：跨表计算）：数据菜单「跨表引用列…」；选本表键列、源表、源键列、带过来的列（多选），POST /lookup 生成 `<sheet>-lookup.csv` 后自动打开。
+  验收：lookup 1 条纯测试；target 10 行/ref 2 键实测 8 行填充、2 行 #N/A；两原始文件不变；build gzip 102.60。
 - [x] 区 G 冻结列（结构：视图）：视图菜单「冻结列…」选前 N 列（0–5），CSS sticky + 左偏移保持可见；按 sheet 存 `csvx.frozencolumns.v1`，重开仍生效，选 0 解除。拆分视图沿用已有 compare 双表区。
   验收：frozenstore 2 条测试；`freezePrefix(["id","city","amount","note"],2)`→id/city；dist 含「冻结列」；sticky CSS 已存在；build gzip 100.37。
 - [x] 区 H 透视字段拖拽（结构：分析视图）：数据菜单「分组汇总」对话框顶部字段 chips 可拖入 行/列/值 三个放置区；值区按当前聚合下拉（sum/count/mean/min/max）；原有按钮保留。
   验收：pivotdrop 1 条测试；拖 city+cust_no 到行、amount→值结果 rows=[city,cust_no]/values=[amount:sum]；/pivot orders 实测 5 行城市矩阵；build gzip 100.65。
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
+- [ ] 区 M 打印分页与页眉页脚（结构：输出）：设置页眉/页脚/分页大小并预览；验收：分页数与页脚文案在打印预览一致。
 - [ ] 区 I 报表模板与一键刷新（结构：报告）：选列/筛选/排序存为模板，重开套用并刷新；验收：模板保存后刷新行数与列序一致。
 - [ ] 区 J 工作区快照（结构：工作区）：列宽/冻结/筛选/图表存为命名快照，重开一键恢复；验收：保存后刷新宽度与冻结列一致。
 - [x] 区 C2 合并与拆分文件（结构：文件流）：数据菜单「合并 / 拆分文件…」；合并多份同构 CSV（多选→/concat→轮询→打开），按列拆分（/partition format=none→tar，每个取值一份 CSV）。
@@ -2871,6 +2873,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1263（区 F 跨表引用，feat, accepted）：
+  LookupDialog；10 行 target/2 键 ref 实测 8 填充、2 #N/A。
 
 Round 1262（区 K 编辑建议，feat, accepted）：
   suggest.ts + datalist；big.csv city 8 / qty 5 候选；1 条纯测试。

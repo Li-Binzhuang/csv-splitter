@@ -1962,3 +1962,16 @@ td {
   overflow: auto;
   font-size: 12px;
 }
+
+/* Cross-sheet lookup dialog: key selects and column checkboxes. */
+.lookup-dialog {
+  width: min(560px, 92vw);
+}
+.lookup-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 150px;
+  overflow: auto;
+  font-size: 12px;
+}

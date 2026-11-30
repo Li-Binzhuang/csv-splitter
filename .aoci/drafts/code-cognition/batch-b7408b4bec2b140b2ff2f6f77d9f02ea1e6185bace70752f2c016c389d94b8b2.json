@@ -1,0 +1,89 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b31f63a4fbd430b930cb89f1c064644653ac8ca9d022c83168172256340d020d",
+  "batch_id": "b7408b4bec2b140b2ff2f6f77d9f02ea1e6185bace70752f2c016c389d94b8b2",
+  "composite_identity": "3ce27f0b41a8425cbb6a3010d0e6abd9b65363cd1686256ddb20ea6d6bb6c9d4",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "14197421f1da304baa57f46a4f8f6c79f367d9151d314fd741d543bc921bd264",
+  "targets": [
+    {
+      "candidate_id": "2c4a6c0fbfebf1c3eb44642a73afd97c7687a720916b34bbb2fbf51de63870bc",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "fe014595555e9b3f22dcb58e5f559fa319b3aeb7bd9e437eda8e3f42e0ba066d",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区K 编辑建议、区C2 合并拆分、区H 透视） | R:code:frontend/src/lib/suggest.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/components/MergeSplitDialog.tsx,code:progress.md | A:区K 已验收：本列 top 值下拉 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "20c812c9626ee3887958f6acde372aacd96a9ecdfe47e36a14ab16f5c36cc33f",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "3ac367c66da6ad673fdf06a621508bec0360c2a4940018c00b50b10622cb1e4f",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：编辑下拉建议、合并拆分、透视与冻结 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/suggest.ts | A:编辑格 datalist 候选 | S:候选来自后端采样；写仍走 journal"
+    },
+    {
+      "candidate_id": "fd9b2cb9825f71ef0c7a6a72b8dfe8ce9dddcdd66c9ecf12508c326ef91227d8",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "c67e9ad3986866a5a24d9c955b16bcd5fdd9edfb2afa5095ab4cf281fd749384",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 109 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 suggest 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "7b47a968e25f3b61650beac113bf95925c7bbd10f9dcccf248d277ee4ff45753",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "10d69439bcbd662f5502cc432826b2fc1001224e7a723d5384de0717d75d8c0d",
+      "existing_entry": "App.tsx[AU7L]: F:grid-first 外壳：自动开表、公式、图表、工作簿与合并拆分对话框 | R:code:frontend/src/components/MergeSplitDialog.tsx,code:frontend/src/components/CleanDialog.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/startup.ts | A:merge-split 菜单开对话框；合并后 openFile | S:启动不依赖点击；错误公式不入库"
+    },
+    {
+      "candidate_id": "95d4ce7663d88c6d0826470bf8451e295f62f79c3941beb8e9ae89a07a0ef1e9",
+      "object_ref": "code:frontend/src/components/LookupDialog.tsx",
+      "path": "frontend/src/components/LookupDialog.tsx",
+      "change": "create",
+      "source_sha256": "876c518dfd81e873c7c821f49108fb01ddb12ef5a819856312214d0bb1df011c"
+    },
+    {
+      "candidate_id": "e7e540a35b7b1fd63a30054d15c28950b5bc3b1d8ab8a3de72904773b0788c0c",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "e67602341f4c1d4859c3b9481d24bbe3595e5a273d4b646a8f5cf81f09d36e70",
+      "existing_entry": "api.ts[AI7L]: F:csvx HTTP 客户端：行、导出、公式、xlsx、replace、清洗与合并 | R:code:docs/API.md | A:concatFiles POST /concat；startPartition format=none | S:不内嵌引擎；不做本地 CSV 拼接"
+    },
+    {
+      "candidate_id": "94ec4728fdb5e0cfd90b9cf2b7d6eb2c138daf2e5e0f68d091d3f82cfbd61443",
+      "object_ref": "code:frontend/src/lib/lookup.ts",
+      "path": "frontend/src/lib/lookup.ts",
+      "change": "create",
+      "source_sha256": "b1cf188025a44a43da330c43646fa4cf51e09d9a79e197e8b604c4e694cdace3"
+    },
+    {
+      "candidate_id": "ddd7ca1e02c37f4579e50359c649797bf7a38bb796a70ea13c0e8042d35751ac",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "4937011bca0ae0b1d1f6f8ce9b3cc4253e495ba28b36756bfad872b8a2971228",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含清洗/合并拆分，编辑含替换 | R:- | A:data 增 clean/merge-split；edit 增 replace | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "8fbb90c5e31e6d2e44eb0e5eb4bf90ef0006938bf0e200ed2ceb73bfc764f399",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "a686605fd234edc608ec31ec975b611b7fb2d3c78403a5b2c71dc7b52429bd88",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：合并拆分对话框、透视 chips、冻结与打印 | R:- | A:.merge-dialog/.merge-files；打印只留表格 | S:文件列表可滚动；不遮网格"
+    },
+    {
+      "candidate_id": "319d2a56649469fe83247d2a35bf9550099ef4adc45b0fa0aac3cfd130f320d7",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "9ec03d2874b5b5e28faf715ff8cc4239174b76c6d3f2078386bfd69df0a4d9b3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/G/H/K 已验收；待做 F/I/J/L；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

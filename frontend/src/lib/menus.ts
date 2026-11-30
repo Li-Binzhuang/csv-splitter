@@ -71,6 +71,7 @@ export const MENUS: MenuGroup[] = [
       { id: "stats", label: "列概况", kind: "dialog" },
       { id: "clean", label: "数据清洗…", kind: "dialog" },
       { id: "merge-split", label: "合并 / 拆分文件…", kind: "dialog" },
+      { id: "lookup", label: "跨表引用列…", kind: "dialog" },
       { id: "validate-form", label: "数据校验…", kind: "dialog" },
       { id: "gate", label: "发布门禁…", kind: "dialog" },
       { id: "report", label: "生成报表", kind: "dialog" },

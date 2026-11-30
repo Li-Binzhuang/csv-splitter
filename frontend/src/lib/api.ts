@@ -469,6 +469,29 @@ export function splitColumn(options: {
   );
 }
 
+// Join source columns onto this sheet by a key, written to a derived file.
+export function startLookup(options: {
+  path: string;
+  key: string;
+  from: string;
+  refKey: string;
+  get: string[];
+  out: string;
+}): Promise<{ job: string }> {
+  return request(
+    "/lookup",
+    {
+      path: options.path,
+      key: options.key,
+      from: options.from,
+      refKey: options.refKey,
+      get: options.get.join(","),
+      out: options.out,
+    },
+    post,
+  );
+}
+
 export function concatFiles(options: {
   paths: string[];
   out: string;

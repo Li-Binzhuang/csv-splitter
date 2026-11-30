@@ -3,6 +3,7 @@ import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ChartBoard } from "./components/ChartBoard";
 import { MergeSplitDialog } from "./components/MergeSplitDialog";
+import { LookupDialog } from "./components/LookupDialog";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { SheetPreviewPanel } from "./components/SheetPreviewPanel";
 import { parseShareHash, type ShareView } from "./lib/shareview";
@@ -50,6 +51,7 @@ export function App() {
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [compare, setCompare] = useState("");
   const [mergeOpen, setMergeOpen] = useState(false);
+  const [lookupOpen, setLookupOpen] = useState(false);
   const [sheets, setSheets] = useState<BookResponse["sheets"]>([]);
   const [active, setActive] = useState<{ row: number; col: number; value: string } | null>(null);
   const [formula, setFormula] = useState("");
@@ -213,6 +215,10 @@ export function App() {
   const runCommand = (id: string) => {
     if (id === "merge-split") {
       setMergeOpen(true);
+      return;
+    }
+    if (id === "lookup") {
+      setLookupOpen(true);
       return;
     }
     if (id === "open") {
@@ -482,6 +488,17 @@ export function App() {
           onClose={() => setMergeOpen(false)}
           onOpenFile={(next) => {
             setMergeOpen(false);
+            openFile(next, dir);
+          }}
+        />
+      ) : null}
+      {lookupOpen && file ? (
+        <LookupDialog
+          path={file}
+          files={files}
+          onClose={() => setLookupOpen(false)}
+          onOpenFile={(next) => {
+            setLookupOpen(false);
             openFile(next, dir);
           }}
         />
