@@ -1,0 +1,75 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e84af518fd92de9745710e0aed8bd80ea1df9a55f2b17bffdb762a5d30a38477",
+  "batch_id": "c0771c5081df7a07c346262059fc37e985c04cf66ef370a7cc8031bd1a3387e5",
+  "composite_identity": "212f1c7d2dbd2749bc93bcb663c0b81dbff9501bed4c216c0644ce1bb0484832",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "8099284437f3e3ce4aafa6fbdc0f163a46156eaf9dbdbff7c969b7ed8647169d",
+  "targets": [
+    {
+      "candidate_id": "d3bacda0ef62168715d9fe8edcb19914ac0ff1fb9cb55d568fab0907e5440ca5",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "a8d1a0ab5429173971d8858f11e9c2f169a5da1b1cdad5ad1c0ce9acb6e68a82",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、过滤分页与统计快路径 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/preview.rs,code:crates/core/src/xlsx.rs | A:/export 应用 order 与 columns（未知列 400）；/stats numeric | S:导出不改原文件；列名先校验"
+    },
+    {
+      "candidate_id": "f03aa362f07b37d46d2137132f364e04b379af8385fe45e28af0a8d299761e86",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "8d541b023e0fc6d72de2059cfd3c5523f9aff41af96e7a8bad2cffa31a14ccde",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点、参数与状态码契约（导出四格式、统计与快路径） | R:code:crates/cli/src/serve.rs | A:/export order/columns 真实生效；/stats numeric{count,sum,mean} | S:文档测试要求路由存在；采样统计非全量"
+    },
+    {
+      "candidate_id": "5ba2bfaf7f01147aee0d4f652247a9c2b7b4e87f349704b7afd1c45ced146930",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "ca00cc75cb8141fd6667511b1e2fa0708ffe6830f42832aa309dbc1e758c608a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M77/M78） | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewsort.ts,code:frontend/src/lib/coltype.ts,code:progress.md | A:M78 已验收：有空值/数值列 chip 叠加搜索 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "9461c465569d056ba800cc5b0527186c4da961828b3dc4b094774791422972e9",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "47ba8bbe4e59cd83b4f92b12173af96364dad4753ea706eecf8a068af8710238",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、概况筛选、类型徽标与命名视图 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/overviewfilter.ts | A:有空值/数值列 chip；状态行显示筛选 | S:前端只渲染后端答案；筛选纯视图"
+    },
+    {
+      "candidate_id": "b31cf4ece21c69c4592a7b962eef56d3f9dd1d80fd635a7177f7484c0de4ed43",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "e046968eafec9f22b6841f0aac78d465a1b7170c6cf8595bb9a7aff71ac790fb",
+      "existing_entry": "App.tsx[AU7M]: F:grid-first 工作台壳：菜单栏/公式栏/表格/抽屉/命令总线（可带列参数） | R:code:frontend/src/lib/shareview.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/components/StatsPanel.tsx,code:frontend/src/lib/menus.ts | A:commands 接受可选参数；StatsPanel onAction 转发 | S:表格占主视区；不信任越权路径"
+    },
+    {
+      "candidate_id": "d8c668b153d6ecc2d01791528a942430f6496629a8bc79abade9ccb850dc84cf",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "6554f5994ef1c316a1fcb836f8306bfec9cb2427f892c97096ded0d96a9a0737",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型 | R:- | A:exportUrl 接 order/columns；SampledColumn numeric | S:不内嵌引擎；前端不做统计"
+    },
+    {
+      "candidate_id": "131ba8aa59a3a1718bad91aec1e1737f70eaccec4b5cc17396ffe38af2bacaea",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "c0ce2feacf1366e201c7a910bfce77ca73bbbbdbe8ffcb449d3138898290804b",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：类型徽标、行详情、导出警告与打印 | R:- | A:.type-badge tone 三色；.warning；@media print | S:徽标不撑高表头；纸上只留表格"
+    },
+    {
+      "candidate_id": "5fa9880ef76369a2b0fca253a3262077510256bb843f985fb47f9d192b9b5fb7",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e27c4cc268763643f7b84a34c84ff3b019a63462e6ce9e6de4d5c4942d83d47c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M78 已验收；待做 M66/M79/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
