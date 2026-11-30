@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "50f34ee7fc48a2bd3f4cfbac8aed276b4d25ef9fcb164ac9b578b32fcf966f3b",
+  "batch_id": "64e688dac94a560db4f53b1bb0b7110cab07042c9be92965f011911e1b84a260",
+  "composite_identity": "3caec14ce3518b2cb93e1dd5415fe736b057eaad3e8c1ecb7d413f5599561a64",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "aa81119f1edac94f462005e5bc62bd6d0752d47c30071b72ee1fed0e11b797f4",
+  "targets": [
+    {
+      "candidate_id": "bc10b2c299620e1ba26303f59cbebfd3d90f5d095b4b0894b77d3fa58a61bd71",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "5cec0c94b30d216b43518db3182eaaf6234d319f959b16dddb5627dff991c8a6",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区A1/A2 工作簿、区B 图表、区D 替换） | R:code:frontend/src/components/ReplaceDialog.tsx,code:frontend/src/components/XlsxPanel.tsx,code:progress.md | A:区D 已验收：预览后一次撤销 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "9bf92f769a242ff7864a39320060a9c1ce38de3c2a79ce43e14fe2654d8033b9",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "a5ff1130c4255189f3c07c2de3dc355eb433424b602a0708e12e4a2226336ca9",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、图表板、工作簿标签与替换 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/ReplaceDialog.tsx | A:Ctrl+H 预览/整批写入 | S:后端算替换；前端只渲染"
+    },
+    {
+      "candidate_id": "c46029d328941bff15ce5802fa3e83aae001c6f735c97ed03256b83d82df2c58",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "fd160f4b7f8b10f1d993a583a43d26cd8d626e0807ab53f3a80ee8b785631ec8",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 102 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 charts 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "fee3394fd3f59953f070434df80c987f67d8b3276e5c5440c04b3a61714fd3f4",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "f5ad4bfd1ddd9f20b411c9e564fb3cf3960a51c3dcd41c59d48a5d7c180d97d8",
+      "existing_entry": "App.tsx[AU7L]: F:grid-first 外壳：自动开表、骨架屏、公式、图表板、工作簿切换 | R:code:frontend/src/components/XlsxPanel.tsx,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/lib/startup.ts,code:frontend/src/components/DataTable.tsx | A:xlsx 派生副本路径变更时 openFile 切换 | S:启动不依赖点击；错误公式不入库"
+    },
+    {
+      "candidate_id": "0d995614d84b20aea2f5f935016646986f4a8ba847247021ac28a233467f5d9c",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "e56fa4202d6b44d4baaab7bf3adfb311b844d7989ec3c48b55e98e1c2f32e902",
+      "existing_entry": "ChartBoard.tsx[AU7M]: F:图表板：卡片、插入/编辑/删除与 /chart 取点 | R:code:frontend/src/lib/charts.ts,code:frontend/src/components/ChartDialog.tsx,code:frontend/src/lib/api.ts | A:按 sheet 存 csvx.charts.v1；柱/线/饼 SVG；轴标题仍属后端点 | S:前端不聚合；只渲染"
+    },
+    {
+      "candidate_id": "5c6a88ae0d0918ade675a8f1be849e2fefba611af0818f8fe96626c5d07371e2",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "bfec34ee8d692f1dadb62295d030fac572cbbd82abc1e3a58b582820929d3810",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/列宽/复制/类型/替换对话框 | R:code:frontend/src/components/ReplaceDialog.tsx,code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/duplicates.ts,code:frontend/src/lib/api.ts | A:Ctrl+H 打开；应用后清缓存并刷新 | S:不本地替换；后端一次块写"
+    },
+    {
+      "candidate_id": "150f35e248a91e214f7ba89ca419be3f80a641d4ddabfbd6f70de4e1b58382ae",
+      "object_ref": "code:frontend/src/lib/chartdrill.ts",
+      "path": "frontend/src/lib/chartdrill.ts",
+      "change": "create",
+      "source_sha256": "f6a4e34ace70e313be40dda6aaa8cb4f366d2916c6a777fda50d3f73e8e68c71"
+    },
+    {
+      "candidate_id": "09192aeb816dc21e8a5023dc3aaa2a14b9fbf133a74718003a6dfcc143cdb75c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "337c53c74885b215dd40f34d5bd475903181ccdf571e38fed05b324fd5ec6999",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/D 已验收；待做 C/E/F/G；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

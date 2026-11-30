@@ -372,7 +372,14 @@ export function App() {
               <XlsxPanel path={file} onPathChange={(next) => openFile(next, dir)} />
             ) : (
               <>
-                <ChartBoard path={file} />
+                <ChartBoard
+                  path={file}
+                  onDrill={(column, value) =>
+                    commands.current?.["chart-drill"]?.(
+                      JSON.stringify({ column, value }),
+                    )
+                  }
+                />
                 <DataTable
                   path={file}
                   initialQuery={

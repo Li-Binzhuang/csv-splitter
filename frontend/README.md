@@ -136,6 +136,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - The overview can copy each visible column's distinct count and share.
 - The overview can copy the list of constant columns (exactly one value in the sample).
 - The overview can copy each visible column's empty count and share.
+- Clicking a chart bar or pie slice filters the grid to that category; clearing the filter chip restores the full sheet.
 - Ctrl+H opens the find/replace dialog; the backend previews matches and writes one undoable batch.
 - Workbook (.xlsx) files show a sheet tab bar; switching tabs fetches that sheet's own /xlsx window and caches it. Add/rename/delete buttons edit a derived `*.csvx-edit.xlsx` copy, never the original.
 - The chart board above the grid inserts bar/line/pie cards from that week's region columns; titles and axis titles are editable and stored per sheet.

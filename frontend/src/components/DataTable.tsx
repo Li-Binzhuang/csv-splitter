@@ -32,6 +32,7 @@ import {
   visibleRange,
 } from "../lib/virtual";
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
+import { drillClause, drillMessage } from "../lib/chartdrill";
 import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell } from "../lib/keys";
 import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
@@ -1328,6 +1329,21 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       "export-preview": () => void showExportPreview(),
       search: () => void runSearch(),
       replace: () => setReplaceOpen(true),
+      "chart-drill": (raw?: string) => {
+        if (!raw) return;
+        try {
+          const picked = JSON.parse(raw) as { column?: string; value?: string };
+          const clause = drillClause(picked.column ?? "", picked.value ?? "");
+          if (!clause) {
+            setNotice("这个取值含有筛选分隔符，无法一键筛选");
+            return;
+          }
+          applyClauses([...clauses, clause]);
+          setNotice(drillMessage(picked.column ?? "", picked.value ?? ""));
+        } catch {
+          setNotice("图表筛选参数无法解析");
+        }
+      },
     };
     return () => {
       commands.current = null;

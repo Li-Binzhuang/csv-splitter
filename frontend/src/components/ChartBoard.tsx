@@ -12,6 +12,7 @@ import { ChartDialog } from "./ChartDialog";
 
 interface Props {
   path: string;
+  onDrill?: (column: string, value: string) => void;
 }
 
 function storageKey(path: string): string {
@@ -28,7 +29,7 @@ function loadCharts(path: string): ChartSpec[] {
 
 // Charts live above the grid: the points always come from /chart, so the
 // browser never re-aggregates. Each card can be edited or deleted.
-export function ChartBoard({ path }: Props) {
+export function ChartBoard({ path, onDrill }: Props) {
   const [columns, setColumns] = useState<string[]>([]);
   const [charts, setCharts] = useState<ChartSpec[]>(() => loadCharts(path));
   const [data, setData] = useState<Record<string, ChartDataResponse>>({});
@@ -127,7 +128,11 @@ export function ChartBoard({ path }: Props) {
                 <button className="button-link" onClick={() => setEditing(chart)}>编辑</button>
                 <button className="button-link" onClick={() => remove(chart.id)}>删除</button>
               </header>
-              <ChartView chart={chart} data={data[chart.id]} />
+              <ChartView
+                chart={chart}
+                data={data[chart.id]}
+                onPick={(value) => onDrill?.(chart.x, value)}
+              />
             </article>
           ))}
         </div>
@@ -147,7 +152,15 @@ export function ChartBoard({ path }: Props) {
   );
 }
 
-function ChartView({ chart, data }: { chart: ChartSpec; data?: ChartDataResponse | unknown }) {
+function ChartView({
+  chart,
+  data,
+  onPick,
+}: {
+  chart: ChartSpec;
+  data?: ChartDataResponse | unknown;
+  onPick?: (value: string) => void;
+}) {
   if (!data || typeof data !== "object" || !("series" in data)) {
     return <p className="hint">图表数据不可用</p>;
   }
@@ -185,6 +198,8 @@ function ChartView({ chart, data }: { chart: ChartSpec; data?: ChartDataResponse
               key={index}
               d={`M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`}
               fill={colors[index % colors.length]}
+              style={{ cursor: "pointer" }}
+              onClick={() => onPick?.(response.categories[index] ?? "")}
             />
           );
         })}
@@ -219,6 +234,8 @@ function ChartView({ chart, data }: { chart: ChartSpec; data?: ChartDataResponse
                   width={barWidth - 1}
                   height={h}
                   fill={seriesIndex === 0 ? "#2f6fed" : seriesIndex === 1 ? "#1a9c6b" : "#d9842f"}
+                  style={{ cursor: "pointer" }}
+                  onClick={() => onPick?.(response.categories[index] ?? "")}
                 />
               );
             }),
