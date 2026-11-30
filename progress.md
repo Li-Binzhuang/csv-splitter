@@ -1657,7 +1657,13 @@
   原 422 消失），响应新增 totalExact=false，表格显示 ≥ 前缀数。
 
 - [ ] M43 打印/打印预览（新能力）：视图菜单调浏览器打印当前窗口，CSS 分页，无新后端契约；验收：build + 手工快照。
-- [ ] M44 过滤匹配数精确化（新能力）：用后端 count(*) 给出真实 total（当前缓存前缀以 ≥ 标注）；验收：CLI/HTTP 测试 + big.csv 数字。
+- [x] M44 过滤匹配数精确化（新能力）：`src/lib/total.ts` resolveTotal；DataTable 在 totalExact=false
+  且无编辑时补一次 /filter 取 matched；显示真实总数。
+  验收：npm test total 3 条；smoke `a long filter's real matched count comes from /filter`；
+  big.csv city=Puebla：窗口 38ms/下界 200,000 + /filter 90ms/matched 625,000 = 128ms。
+
+- [ ] M45 条件格式（新能力）：列 + 条件（下拉）→ 背景色，前端高亮渲染，后端值不变；验收：纯函数 + 实测。
+- [ ] M46 数字格式（新能力）：列级小数位/千分位显示，仅渲染不改值；验收：纯函数 + build。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2517,6 +2523,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1176（M44 过滤匹配数精确化，feat, accepted）：
+  新增 total.ts + tests；DataTable 补 /filter matched；smoke 断言。
 
 Round 1175（M42 列头快捷筛选 + 深偏移回退，feat, accepted）：
   新增 columnmenu.ts + tests + ColumnQuickMenu；DataTable ▾ 与 ≥ total 显示；

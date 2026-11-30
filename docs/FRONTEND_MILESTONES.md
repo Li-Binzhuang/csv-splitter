@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M44 | 过滤匹配数精确化（窗口下界 + /filter 真实 matched） | 已验收 | `total.ts` 3 条测试；DataTable 在 totalExact=false 且无编辑时补一次 /filter；big.csv city=Puebla → 窗口 38ms 下界 200,000、/filter 90ms matched 625,000，合计 128ms；smoke `a long filter's real matched count comes from /filter` |
 | M42 | 列头快捷筛选：只显示空值 / 排除空值 / 采样常见值一键筛选 | 已验收 | `columnmenu` 3 条测试；ColumnQuickMenu（采样值按钮）；big.csv 实测 empty 0 行 18ms、notempty 15ms、city=Puebla 152ms；深偏移 400k 回退 SQL 60ms（不再 422） |
 | F7 | 列概况页（/stats 采样 + /schema kind，可选 /analyze 精确） | 已验收 | `columnview` 4 条测试（采样/精确/空值/过滤）；StatsPanel 表格含 kind/empty/distinct/top/numeric；big.csv 采样视图 **310ms**、精确 4.2s，7 列（id number、city 8/50,000） |
 | M-UX3 | 侧栏 sheet 缩略预览（/book 头 + /rows 5 行窗口） | 已验收 | `SheetPreviewPanel`（图纸选择→打开、空值标记、other sheets）；smoke `the sheet preview reads its header from /book and a window from /rows`；big.csv 实测 5,000,000 行/7 列/295,521,173 字节 + 5 行窗口 |
