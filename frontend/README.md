@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M21):
+What is wired today (M1–M22):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -89,6 +89,8 @@ What is wired today (M1–M21):
 - columns size themselves from the header plus the first block's samples,
   clamped to 80–320px (`src/lib/widths.ts`); sticky frozen offsets accumulate those
   widths, not a fixed 120px.
+- shift-selected rectangles can be copied as TSV (`copy`, `src/lib/tsv.ts`): header
+  line plus one line per row, tabs/newlines inside values turned into spaces.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

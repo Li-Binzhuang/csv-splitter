@@ -37,6 +37,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M19 | 列显示/隐藏（chips + 每文件持久化） | 已验收 | `npm test` columns 4 条（切换/顺序/最后一列保护/映射）；build gzip 56.71 |
 | M20 | 搜索命中行高亮（前 500 行 + 计数） | 已验收 | `npm test` hits 4 条；smoke `search returns the hit rows`（rows[0]=1、count 一致）；build gzip 56.77 |
 | M21 | 列宽自适应（80–320px + 冻结列偏移累积） | 已验收 | `npm test` widths 4 条（下限/上限/独立列/偏移累积）；build gzip 56.94 |
+| M22 | 复制选区为 TSV | 已验收 | `npm test` tsv 4 条（表头/缺失/制表符与换行/仅表头）；build gzip 57.18 |
 
 ## DoD（每项必达）
 

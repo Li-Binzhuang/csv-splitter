@@ -1535,8 +1535,12 @@
 - [x] M21 列宽自适应（新能力）：`src/lib/widths.ts` 以表头+首块样本估算（80–320px clamp，省略号溢出）；
   DataTable 用宽度驱动 th/td 并让冻结列偏移从左累加（不再固定 120px）。
   验收：npm test widths 4 条（下限/上限/独立列/偏移累积）；build gzip 56.94；57 条纯测试总；smoke 25/25。
-- [ ] M22 复制选区到剪贴板（新能力）：Shift 选区后可复制 TSV；
-  验收：npm test 选区→TSV 纯函数（含缺失单元格），页面提示 copied。
+- [x] M22 复制选区为 TSV（新能力）：`src/lib/tsv.ts` 表头+每行，值内 tab/换行转空格；
+  range-bar 增 copy 按钮（navigator.clipboard），提示 copied N row(s)。
+  验收：npm test tsv 4 条（表头先行/缺失空串/tab 换行中和/仅表头）；build gzip 57.18；61 条纯测试总；smoke 25/25。
+- [ ] M24 前端列值去重面板（新能力）：点击列显示 top 值及计数（消费 /analyze top）；
+  验收：npm test top 值格式化，smoke 断言 /analyze top 形状。
+
 - [ ] M23 点击表头排序（新能力）：消费 /rows 的 order，升/降/清除三态；
   验收：npm test 排序状态机，smoke 断言 order 结果顺序。
 
@@ -2374,6 +2378,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1138（M22 复制选区为 TSV，feat, accepted）：
+  新增 src/lib/tsv.ts + tests/tsv.test.mjs；DataTable copy 按钮。
 
 Round 1137（M21 列宽自适应，feat, accepted）：
   新增 src/lib/widths.ts + tests/widths.test.mjs；DataTable 宽度与 sticky 偏移。

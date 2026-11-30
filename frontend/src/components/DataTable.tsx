@@ -33,6 +33,7 @@ import { frozenLayout } from "../lib/frozen";
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { summaryLine } from "../lib/summary";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
+import { selectionTsv } from "../lib/tsv";
 import { parseRowNumber } from "../lib/goto";
 import { hitIndexes, isHit } from "../lib/hits";
 import {
@@ -571,6 +572,30 @@ export function DataTable({ path }: Props) {
     }
   };
 
+  const copySelection = async () => {
+    if (!selection || !focus) return;
+    const bounds = {
+      top: Math.min(selection.row, focus.row),
+      bottom: Math.max(selection.row, focus.row),
+      left: Math.min(selection.col, focus.col),
+      right: Math.max(selection.col, focus.col),
+    };
+    const columnNames = columns.slice(bounds.left, bounds.right + 1);
+    const rows: (string | undefined)[][] = [];
+    for (let row = bounds.top; row <= bounds.bottom; row += 1) {
+      const blockRows = cacheRef.current.get(Math.floor(row / BLOCK_SIZE));
+      const data = blockRows?.[row % BLOCK_SIZE] ?? [];
+      rows.push(data.slice(bounds.left, bounds.right + 1));
+    }
+    const tsv = selectionTsv(columnNames, rows);
+    try {
+      await navigator.clipboard.writeText(tsv);
+      setNotice(`copied ${rows.length} row(s) as TSV`);
+    } catch {
+      setNotice("clipboard is not available in this browser context");
+    }
+  };
+
   const applyRange = async () => {
     if (!pendingRange) return;
     setBusy(true);
@@ -709,6 +734,9 @@ export function DataTable({ path }: Props) {
           />
           <button onClick={() => void previewRange()} disabled={busy}>
             preview fill
+          </button>
+          <button onClick={() => void copySelection()} disabled={busy}>
+            copy
           </button>
           <button
             onClick={() => {
