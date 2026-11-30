@@ -1639,6 +1639,11 @@
 - [x] 后端：已排序深偏移暖缓存（验收）：视图→预热列式缓存（POST /parquet + GET /job 轮询）；
   big.csv 5M 行实测：冷 0.88s → 暖 **17–28ms**（cost tier=warm, indexed=true）。
   验收：npm test jobs 3 条 + smoke `warming the columnar cache is a pollable job`；build gzip 69.91；smoke 43/43。
+- [x] gate 全表扫描优化（验收）：列式缓存新鲜且无 journal 编辑时，`gate` 走 DuckDB 聚合
+  （`gate_fast_metrics`：rows/非空计数/ DISTINCT），行数与 sheet 不一致、有编辑或小表则回退原生扫描。
+  big.csv 5M 行实测：HTTP /gate minRows=1000 maxEmpty=10 由 4.0s → **53–106 ms**；
+  验收：CLI `gate_uses_the_columnar_cache_and_agrees_with_the_scan`（25k 行扫描与缓存两路 rows/empty/passed 一致）；
+  gate 既有 6 测试不回归；core lib 916 passed；docs/API gate 行已记实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [ ] M-UX3 侧栏抽屉内的 sheet 缩略预览（/book + /xlsx 只读）
 - [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
@@ -2489,6 +2494,10 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1168（gate 列式缓存快路径，feat, accepted）：
+  gate.rs 增 gate_fast_metrics（DuckDB 聚合、pristine+cache+fresh 门槛、rows 一致校验）；
+  API 文档补实测；5.0M 行 HTTP 门禁 53–106ms。
 
 Round 1167（性能：列式缓存一键预热，feat, accepted）：
   新增 jobs.ts + tests；api startParquet/job；DataTable prewarm 命令与视图菜单项；

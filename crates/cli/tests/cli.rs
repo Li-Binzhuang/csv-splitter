@@ -22509,6 +22509,52 @@ fn concat_accepts_a_directory_of_csv_files() {
 /// A directory gate applies the same thresholds to each file independently and
 /// reports one aggregate JSON object with the per-file reports attached.
 #[test]
+fn gate_uses_the_columnar_cache_and_agrees_with_the_scan() {
+    let dir = TempDir::new("gatecache");
+    let csv = dir.join("data.csv");
+    let mut text = String::from("id,city,note\n");
+    for index in 0..25_000 {
+        // An empty note every 1000 rows and a duplicated id at the end.
+        let id = if index == 24_999 { 12_345 } else { index };
+        let note = if index % 1_000 == 0 { "" } else { "x" };
+        text.push_str(&format!("{id},city{},{note}\n", index % 8));
+    }
+    std::fs::write(&csv, text).unwrap();
+
+    let gate_json = || {
+        let output = Command::new(bin())
+            .args([
+                "gate",
+                csv.to_str().unwrap(),
+                "--min-rows",
+                "20000",
+                "--max-empty",
+                "30",
+                "--json",
+            ])
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        String::from_utf8_lossy(&output.stdout).to_string()
+    };
+
+    let scanned = gate_json();
+    assert!(scanned.contains("\"rows\":25000"), "{scanned}");
+    assert!(scanned.contains("\"empty\":25"), "{scanned}");
+
+    let cache = Command::new(bin())
+        .args(["cache", csv.to_str().unwrap(), "--build"])
+        .output()
+        .unwrap();
+    assert!(cache.status.success(), "{cache:?}");
+
+    let cached = gate_json();
+    for field in ["\"rows\":25000", "\"empty\":25", "\"passed\":true"] {
+        assert!(cached.contains(field), "cached report lost {field}: {cached}");
+    }
+}
+
+#[test]
 fn gate_accepts_a_directory_of_csv_files() {
     let dir = TempDir::new("gatedir");
     std::fs::create_dir_all(dir.join("parts")).unwrap();

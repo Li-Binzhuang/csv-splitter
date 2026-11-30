@@ -334,110 +334,120 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
             Err(e) => return report_failure("gate", e.to_string()),
         },
     };
+    // A fresh columnar cache answers rows/empty/uniqueness with one DuckDB pass. The
+    // native scan stays the fallback (no cache, journal edits, or a small sheet where
+    // the scan is already instant), and the two paths must agree on every number.
+    let fast = gate_fast_metrics(&input, &columns, unique.as_deref(), total, delimiter, sheet.is_pristine());
     // A uniqueness check over 100 GB cannot hold every value in memory. Sort the
     // edited sheet by that column once, then adjacent duplicates are exact and the
     // working set is whatever the external sorter budgets. The other metrics reuse
     // the sorted stream, so the file is read once for the gate.
-    let mut sorted_path: Option<PathBuf> = None;
-    let mut _materialized = None;
-    let metrics_sheet = if let Some(name) = &unique {
-        if total == 0 {
-            sheet
-        } else {
-            let (tx, rx) = mpsc::channel();
-            drop(rx);
-            let materialized = match csvx_core::sheet::materialize(
-                &input,
-                &csvx_core::sheet::ReadOptions { delimiter },
-                &tx,
-            ) {
-                Ok(value) => value,
-                Err(e) => return report_failure("gate", e.to_string()),
-            };
-            let source = materialized.path().to_path_buf();
-            let stamp = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|duration| duration.as_nanos())
-                .unwrap_or(0);
-            let sorted = std::env::temp_dir().join(format!(
-                "csvx-gate-{}-{}-{stamp}.csv",
-                std::process::id(),
-                name
-            ));
-            let result = csvx_core::sort::external_sort_columns(
-                &source,
-                &sorted,
-                &[csvx_core::sort::SortColumn::new(name.clone(), false)],
-                delimiter,
-                256,
-                &tx,
-            );
-            drop(tx);
-            if let Err(e) = result {
-                let _ = std::fs::remove_file(&sorted);
-                return report_failure("gate", format!("cannot sort for uniqueness: {e}"));
-            }
-            let sorted_sheet = match csvx_core::sheet::Sheet::open(
-                &sorted,
-                csvx_core::sheet::ReadOptions { delimiter },
-            ) {
-                Ok(value) => value,
-                Err(e) => {
-                    let _ = std::fs::remove_file(&sorted);
-                    return report_failure("gate", e.to_string());
-                }
-            };
-            sorted_path = Some(sorted);
-            _materialized = Some(materialized);
-            drop(sheet);
-            sorted_sheet
-        }
-    } else {
-        sheet
-    };
-    let mut empty: u64 = 0;
-    let mut seen: u64 = 0;
-    let mut unique_values: u64 = 0;
-    let mut unique_duplicate = false;
-    let mut previous_unique: Option<String> = None;
-    let mut start: u64 = 0;
-    let chunk = 5_000u64;
-    while start < total {
-        let window = match metrics_sheet.window(start, chunk) {
-            Ok(window) => window,
-            Err(e) => return report_failure("gate", e.to_string()),
-        };
-        if window.rows.is_empty() {
-            break;
-        }
-        for row in &window.rows {
-            seen += 1;
-            empty += (columns.len().saturating_sub(row.len())) as u64;
-            for cell in row.iter().take(columns.len()) {
-                if cell.is_empty() {
-                    empty += 1;
-                }
-            }
-            if let Some(index) = unique_index {
-                let value = row.get(index).cloned().unwrap_or_default();
-                if previous_unique.as_deref() == Some(value.as_str()) {
-                    unique_duplicate = true;
+    let (empty, unique_values, unique_duplicate) = match fast {
+        Some(values) => values,
+        None => {
+            let mut sorted_path: Option<PathBuf> = None;
+            let mut _materialized = None;
+            let metrics_sheet = if let Some(name) = &unique {
+                if total == 0 {
+                    sheet
                 } else {
-                    unique_values += 1;
-                    previous_unique = Some(value);
+                    let (tx, rx) = mpsc::channel();
+                    drop(rx);
+                    let materialized = match csvx_core::sheet::materialize(
+                        &input,
+                        &csvx_core::sheet::ReadOptions { delimiter },
+                        &tx,
+                    ) {
+                        Ok(value) => value,
+                        Err(e) => return report_failure("gate", e.to_string()),
+                    };
+                    let source = materialized.path().to_path_buf();
+                    let stamp = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|duration| duration.as_nanos())
+                        .unwrap_or(0);
+                    let sorted = std::env::temp_dir().join(format!(
+                        "csvx-gate-{}-{}-{stamp}.csv",
+                        std::process::id(),
+                        name
+                    ));
+                    let result = csvx_core::sort::external_sort_columns(
+                        &source,
+                        &sorted,
+                        &[csvx_core::sort::SortColumn::new(name.clone(), false)],
+                        delimiter,
+                        256,
+                        &tx,
+                    );
+                    drop(tx);
+                    if let Err(e) = result {
+                        let _ = std::fs::remove_file(&sorted);
+                        return report_failure("gate", format!("cannot sort for uniqueness: {e}"));
+                    }
+                    let sorted_sheet = match csvx_core::sheet::Sheet::open(
+                        &sorted,
+                        csvx_core::sheet::ReadOptions { delimiter },
+                    ) {
+                        Ok(value) => value,
+                        Err(e) => {
+                            let _ = std::fs::remove_file(&sorted);
+                            return report_failure("gate", e.to_string());
+                        }
+                    };
+                    sorted_path = Some(sorted);
+                    _materialized = Some(materialized);
+                    drop(sheet);
+                    sorted_sheet
                 }
+            } else {
+                sheet
+            };
+            let mut empty: u64 = 0;
+            let mut seen: u64 = 0;
+            let mut unique_values: u64 = 0;
+            let mut unique_duplicate = false;
+            let mut previous_unique: Option<String> = None;
+            let mut start: u64 = 0;
+            let chunk = 5_000u64;
+            while start < total {
+                let window = match metrics_sheet.window(start, chunk) {
+                    Ok(window) => window,
+                    Err(e) => return report_failure("gate", e.to_string()),
+                };
+                if window.rows.is_empty() {
+                    break;
+                }
+                for row in &window.rows {
+                    seen += 1;
+                    empty += (columns.len().saturating_sub(row.len())) as u64;
+                    for cell in row.iter().take(columns.len()) {
+                        if cell.is_empty() {
+                            empty += 1;
+                        }
+                    }
+                    if let Some(index) = unique_index {
+                        let value = row.get(index).cloned().unwrap_or_default();
+                        if previous_unique.as_deref() == Some(value.as_str()) {
+                            unique_duplicate = true;
+                        } else {
+                            unique_values += 1;
+                            previous_unique = Some(value);
+                        }
+                    }
+                }
+                start += window.rows.len() as u64;
             }
+            if let Some(path) = &sorted_path {
+                let _ = std::fs::remove_file(path);
+            }
+            (empty, unique_values, unique_duplicate)
         }
-        start += window.rows.len() as u64;
-    }
-    if let Some(path) = &sorted_path {
-        let _ = std::fs::remove_file(path);
-    }
+    };
     let min_ok = min_rows.is_none_or(|minimum| total >= minimum);
     let empty_ok = max_empty.is_none_or(|maximum| empty <= maximum);
     let unique_ok = unique
         .as_ref()
-        .is_none_or(|_| !unique_duplicate && unique_values == seen);
+        .is_none_or(|_| !unique_duplicate && unique_values == total);
     let passed = min_ok && empty_ok && unique_ok;
     let mut failures = Vec::new();
     if !min_ok {
@@ -519,4 +529,57 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
     } else {
         1
     }
+}
+
+/// DuckDB-backed gate metrics over a fresh columnar cache.
+///
+/// Returns `None` whenever the fast path cannot be trusted: no cache, journal edits,
+/// a small sheet, or a row count that disagrees with the sheet the caller measured.
+fn gate_fast_metrics(
+    input: &Path,
+    columns: &[String],
+    unique: Option<&str>,
+    total: u64,
+    delimiter: csvx_core::types::Delimiter,
+    pristine: bool,
+) -> Option<(u64, u64, bool)> {
+    const FAST_MIN_ROWS: u64 = 20_000;
+    if total < FAST_MIN_ROWS
+        || columns.is_empty()
+        || !pristine
+        || !csvx_core::sql_cache::is_fresh(input)
+    {
+        return None;
+    }
+    let quote = |name: &str| format!("\"{}\"", name.replace('"', "\"\""));
+    let nonnull = columns
+        .iter()
+        .map(|column| format!("count({})", quote(column)))
+        .collect::<Vec<_>>()
+        .join(" + ");
+    let statement = match unique {
+        Some(name) => format!(
+            "SELECT count(*) AS rows, {nonnull} AS nonnull, count(DISTINCT {}) AS distinct_values FROM t",
+            quote(name)
+        ),
+        None => format!("SELECT count(*) AS rows, {nonnull} AS nonnull FROM t"),
+    };
+    let result = csvx_core::sql::query_with(input, &statement, 1, delimiter).ok()?;
+    let row = result.rows.first()?;
+    let rows: u64 = row.first()?.parse().ok()?;
+    if rows != total {
+        return None;
+    }
+    let nonnull_total: u64 = row.get(1)?.parse().ok()?;
+    let empty = rows
+        .saturating_mul(columns.len() as u64)
+        .saturating_sub(nonnull_total);
+    let (unique_values, duplicate) = match unique {
+        Some(_) => {
+            let distinct: u64 = row.get(2)?.parse().ok()?;
+            (distinct, distinct < rows)
+        }
+        None => (0, false),
+    };
+    Some((empty, unique_values, duplicate))
 }
