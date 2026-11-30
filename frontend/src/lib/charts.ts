@@ -12,6 +12,8 @@ export interface ChartSpec {
   y: string;
   agg: string;
   kind: ChartKind;
+  /** Colour theme id; unknown ids fall back to "default". */
+  theme: string;
 }
 
 export const CHART_KINDS: { id: ChartKind; label: string }[] = [
@@ -51,6 +53,7 @@ export function parseCharts(raw: string | null): ChartSpec[] {
         xTitle: typeof chart.xTitle === "string" ? chart.xTitle : chart.x,
         yTitle: typeof chart.yTitle === "string" ? chart.yTitle : chart.y,
         kind: chart.kind === "line" || chart.kind === "pie" ? chart.kind : "bar",
+        theme: typeof chart.theme === "string" ? chart.theme : "default",
       }));
   } catch {
     return [];

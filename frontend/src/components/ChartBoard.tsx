@@ -10,6 +10,7 @@ import {
 import { formatError } from "../lib/errors";
 import { ChartDialog } from "./ChartDialog";
 import { chartPngName, exportChartPng } from "../lib/chartexport";
+import { themeColors, themeLabel } from "../lib/charttheme";
 
 interface Props {
   path: string;
@@ -137,7 +138,7 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
             <article className="chart-card" key={chart.id}>
               <header>
                 <strong>{chart.title || "未命名图表"}</strong>
-                <span>{chartSummary(chart)}</span>
+                <span>{chartSummary(chart)} · {themeLabel(chart.theme)}</span>
                 <button
                   className="button-link"
                   disabled={exporting === chart.id}
@@ -214,7 +215,7 @@ function ChartView({
   if (chart.kind === "pie") {
     const total = points.reduce<number>((sum, point) => sum + Math.abs(point ?? 0), 0) || 1;
     let angle = 0;
-    const colors = ["#2f6fed", "#1a9c6b", "#d9842f", "#ad4bd6", "#d14848", "#6b7a8f"];
+    const colors = themeColors(chart.theme);
     return (
       <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={chart.title}>
         {points.slice(0, 6).map((point, index) => {
@@ -268,7 +269,7 @@ function ChartView({
                   y={top + plotH - h}
                   width={barWidth - 1}
                   height={h}
-                  fill={seriesIndex === 0 ? "#2f6fed" : seriesIndex === 1 ? "#1a9c6b" : "#d9842f"}
+                  fill={themeColors(chart.theme)[seriesIndex % themeColors(chart.theme).length]}
                   style={{ cursor: "pointer" }}
                   onClick={(event) => onPick?.(response.categories[index] ?? "", event.shiftKey)}
                 />

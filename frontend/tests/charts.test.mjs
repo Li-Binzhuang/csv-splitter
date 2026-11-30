@@ -19,6 +19,7 @@ const base = {
   y: "amount",
   agg: "sum",
   kind: "bar",
+  theme: "default",
 };
 
 test("specs round-trip and unknown junk is dropped", () => {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CHART_KINDS, type ChartKind, type ChartSpec } from "../lib/charts";
+import { CHART_THEMES } from "../lib/charttheme";
 
 interface Props {
   columns: string[];
@@ -18,6 +19,7 @@ export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
   const [title, setTitle] = useState(initial?.title ?? "新建图表");
   const [xTitle, setXTitle] = useState(initial?.xTitle ?? "");
   const [yTitle, setYTitle] = useState(initial?.yTitle ?? "");
+  const [theme, setTheme] = useState(initial?.theme ?? "default");
 
   return (
     <div className="chart-dialog-backdrop" onClick={onClose}>
@@ -70,6 +72,16 @@ export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
               ))}
             </select>
           </label>
+          <label>
+            配色
+            <select value={theme} onChange={(event) => setTheme(event.target.value)}>
+              {CHART_THEMES.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
         <div className="chart-dialog-row">
           <label>
@@ -86,7 +98,7 @@ export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
           <button
             className="primary"
             disabled={!x || !y}
-            onClick={() => onSave({ title, xTitle, yTitle, x, y, agg, kind })}
+            onClick={() => onSave({ title, xTitle, yTitle, x, y, agg, kind, theme })}
           >
             {initial ? "保存图表" : "插入图表"}
           </button>
