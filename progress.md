@@ -1686,7 +1686,11 @@
   验收：npm test convert 3 条；smoke `converting an unfiltered sheet needs no expression`；
   big.csv 1,000 行：csv 51,250B、xlsx 45,527B、json 117,216B、ndjson 116,215B。
 
-- [ ] M50 表头冻结（新能力）：纵向滚动时列头固定，横向同步偏移；验收：build + 实测滚动。
+- [x] M50 表头/行号冻结（新能力）：thead sticky top:0 既有规则 + 行号 gutter sticky left:0
+  （z3，表头角 z4）；新增 sticky 样式契约测试 3 条；build css 15.50 kB。
+  验收：npm test sticky 3 条；build gzip 76.22；smoke 48/48。
+
+- [ ] M51 分享当前视图链接（新能力）：复制含 path/where/order 的可重现 URL，打开自动恢复筛选与排序；验收：纯函数 + smoke。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2546,6 +2550,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1182（M50 表头/行号冻结，feat, accepted）：
+  行号 gutter 双向 sticky；sticky 样式契约测试；行进。
 
 Round 1181（M49 转换表单，feat, accepted）：
   新增 convert.ts + tests + ConvertDialog；/export 整表导出契约；菜单与样式。

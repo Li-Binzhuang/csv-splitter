@@ -621,6 +621,21 @@ button.small {
   min-width: 56px;
 }
 
+/* The row-number gutter and the header corner stay put on both axes, so scrolling
+   never loses which row or column a cell belongs to. */
+.grid th.row-number,
+.grid td.row-number {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: var(--bg);
+  box-shadow: 1px 0 0 var(--line);
+}
+
+.grid thead th.row-number {
+  z-index: 4;
+}
+
 .stats-panel {
   margin-top: 22px;
   border-top: 1px solid var(--line);
