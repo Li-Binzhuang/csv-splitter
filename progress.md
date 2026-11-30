@@ -2722,7 +2722,7 @@
 
 ## 当前进度
 
-Round 1220（M86 只留此条，feat, accepted）：
+Round 1220（M86 只留此条，feat, accepted；gate 首跑 tests-retry 抖动，单测+重跑均通过）：
   filterchips keepOnly + tests；chips 快捷按钮与样式。
 
 Round 1219（M85 列宽锁定，feat, accepted）：
