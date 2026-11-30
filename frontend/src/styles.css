@@ -2137,3 +2137,8 @@ td {
 .cellrules-dialog {
   width: min(520px, 92vw);
 }
+
+/* Import dialog: source select, header compatibility and row counts. */
+.import-dialog {
+  width: min(500px, 92vw);
+}

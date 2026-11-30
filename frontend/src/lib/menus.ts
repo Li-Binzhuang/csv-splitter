@@ -74,6 +74,7 @@ export const MENUS: MenuGroup[] = [
       { id: "lookup", label: "跨表引用列…", kind: "dialog" },
       { id: "validate-form", label: "数据校验…", kind: "dialog" },
       { id: "cellrules", label: "校验规则…", kind: "dialog" },
+      { id: "import-csv", label: "导入追加…", kind: "dialog" },
       { id: "gate", label: "发布门禁…", kind: "dialog" },
       { id: "report", label: "生成报表", kind: "dialog" },
       { id: "search", label: "查找", kind: "dialog" },

@@ -1914,6 +1914,7 @@
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
+- [ ] 区 X 导出当前视图 ZIP（结构：打包导出）：查询结果+报表一起下载；验收：ZIP 内行数与网格一致。
 - [ ] 区 U 多表汇总（结构：跨表报表）：选多张同构表做一次 groupby 汇总；验收：汇总行数=各表行数之和。
 - [x] 区 R 图表导出 PNG（结构：图表输出）：图表卡片「导出 PNG」；浏览器把当前 SVG 按 viewBox 尺寸 2× 光栅化为 PNG 下载，白底、文件名取图表标题。
   验收：chartexport 2 条纯测试；620×210 → 1240×420；文件名非法字符清理；build gzip 108.43。说明：未安装浏览器自动化，未做 e2e 下载文件字节断言。
@@ -1931,7 +1932,8 @@
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
 - [ ] 区 V 批注导出 CSV（结构：导出）：把地址/文本/列名导出为文件；验收：导出行数=批注数。
 - [ ] 区 W 图表配色主题（结构：图表格式）：卡片级系列配色选择并持久化；验收：切换后颜色与主题一致。
-- [ ] 区 S 数据导入向导（结构：导入）：选 CSV/XLSX 追加或新建派生表；验收：导入行数与源文件一致且原表不变。
+- [x] 区 S CSV 导入追加（结构：导入）：数据菜单「导入追加…」选择文件，按表头兼容性校验（缺列/多列提示），通过 /concat 生成 `<sheet>-imported.csv` 并打开；原表与源表都不变。
+  验收：importfile 1 条纯测试；target 5 行 + source 3 行 → 8 行，/rows total=8；两输入 sha256 前后一致；build gzip 110.16。XLSX 追加留待 S2。
 - [x] 区 P 图表联动高亮（结构：交互）：普通点击图表分类只高亮匹配行（不改 where/筛选 chips），Shift+点击仍走原 E 的钻取筛选；工具栏出现「清除高亮」；高亮只染行背景，不动数据与单元格条件色。
   验收：chartlink 2 条纯测试；orders.city 图表 Puebla=4,038 与 /filter matched=4,038 一致；筛选条件不变；build gzip 107.71。
 - [x] 区 M 打印分页与页眉页脚（结构：输出）：打印预览对话框可设页眉/页脚、纸张 A4/Letter、横向/纵向、每页行数（10–200）；@page 规则与打印页眉页脚按配置输出；按 sheet 存 `csvx.print.v1`。
@@ -2893,6 +2895,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1274（区 S CSV 导入，feat, accepted）：
+  ImportDialog；5+3=8 行；sha256 原表不变；1 条纯测试。
 
 Round 1273（区 T 校验规则，feat, accepted）：
   CellRulesDialog + cellrules；编辑提示；4 行 3 规则=3 违例。
