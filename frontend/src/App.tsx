@@ -45,7 +45,7 @@ export function App() {
   const [formula, setFormula] = useState("");
   const [commitCell, setCommitCell] = useState<CellEditRequest | null>(null);
   const nonce = useRef(0);
-  const commands = useRef<Record<string, () => void> | null>(null);
+  const commands = useRef<Record<string, (arg?: string) => void> | null>(null);
 
   useEffect(() => {
     const preference = loadTheme();
@@ -315,7 +315,9 @@ export function App() {
                 close
               </button>
             </header>
-            {drawer === "stats" && file ? <StatsPanel path={file} /> : null}
+            {drawer === "stats" && file ? (
+              <StatsPanel path={file} onAction={(id, value) => commands.current?.[id]?.(value)} />
+            ) : null}
             {drawer === "insights" && file ? <InsightsPanel path={file} /> : null}
             {drawer === "preview" && file ? (
               <SheetPreviewPanel path={file} sheets={sheets} onOpen={(name) => openFile(name, dir)} />

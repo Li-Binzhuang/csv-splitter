@@ -11,15 +11,17 @@ import {
 import { formatNumber } from "../lib/stats";
 import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
 
 interface Props {
   path: string;
+  onAction?: (id: string, column: string) => void;
 }
 
 // The column overview page: every column's kind, empty count, distinct count and
 // top values. The default view is `/stats` (sampled, instant); "full profile"
 // asks `/analyze` for exact numbers and numeric stats. Both come from the backend.
-export function StatsPanel({ path }: Props) {
+export function StatsPanel({ path, onAction }: Props) {
   const [rows, setRows] = useState<ColumnRow[]>([]);
   const [totalRows, setTotalRows] = useState(0);
   const [exact, setExact] = useState<StatsResponse | null>(null);
@@ -116,6 +118,7 @@ export function StatsPanel({ path }: Props) {
                 <th>distinct</th>
                 <th>top values</th>
                 <th>numeric</th>
+                <th>actions</th>
               </tr>
             </thead>
             <tbody>
@@ -139,6 +142,26 @@ export function StatsPanel({ path }: Props) {
                       ) : (
                         "—"
                       )}
+                    </td>
+                    <td className="row-actions">
+                      <button
+                        className="button-link"
+                        disabled={!canFilterEmpty(row)}
+                        onClick={() => {
+                          const op = emptyOpFor(row);
+                          if (op) onAction?.("filter-clause", op);
+                        }}
+                        title="show only rows where this column is empty"
+                      >
+                        {emptyActionLabel(row)}
+                      </button>
+                      <button
+                        className="button-link"
+                        onClick={() => onAction?.("sort-clause", sortOpFor(row.name))}
+                        title="sort this column ascending"
+                      >
+                        升序
+                      </button>
                     </td>
                   </tr>
                 );

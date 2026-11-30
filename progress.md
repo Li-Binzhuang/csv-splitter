@@ -1733,7 +1733,10 @@
   行号表头下缘手柄 + 双击复位 + 视图菜单行高复位；虚拟滚动 rowHeight 跟随。
   验收：npm test rowheight 3 条；实测 24+12→36、下限 18、上限 80、复位清空；build gzip 80.80；smoke 52/52。
 
-- [ ] M60 列概况一键动作（新能力）：概况表每行加「筛选空值/按此列排序」按钮，复用 FilterDialog 与排序引擎；验收：纯函数 + 实测。
+- [x] M60 列概况一键动作（新能力）：`src/lib/statsactions.ts`（空值可筛性/采样标注/排序 clause）；
+  StatsPanel 行内「筛空值/升序」→ App 命令总线带参 → DataTable filter-clause/sort-clause。
+  验收：npm test statsactions 3 条；big.csv 全列无空值→按钮禁用，clause /filter 200；build gzip 81.52。
+
 - [x] M61 列样式（新能力）：`src/lib/columnstyle.ts`（对齐/加粗/调色板，默认不落库）；
   ColumnQuickMenu 加左/中/右、粗、六色；TD 应用对齐类与文字色；按文件保存。
   验收：npm test columnstyle 3 条；注入式颜色丢弃；build gzip 81.24；smoke 52/52。
@@ -2598,6 +2601,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1194（M60 列概况一键动作，feat, accepted）：
+  新增 statsactions.ts + tests；StatsPanel 行内动作；App/DataTable 命令带参。
 
 Round 1193（M61 列样式，feat, accepted）：
   新增 columnstyle.ts + tests；ColumnQuickMenu 样式控件；DataTable 渲染；样式。

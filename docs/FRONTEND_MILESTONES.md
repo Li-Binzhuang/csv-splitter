@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M60 | 列概况一键动作（概况表行内「筛空值 / 升序」） | 已验收 | `statsactions` 3 条测试（无条件不可筛/采样标注/同 clause）；StatsPanel actions 列 + App 命令总线带参；big.csv 无空值→按钮禁用、clause 实测 /filter 200；js gzip 81.52 |
 | M61 | 列样式（列头菜单设置对齐/加粗/调色，按文件存储，仅显示） | 已验收 | `columnstyle` 3 条测试（调色板白名单/默认不存/按表隔离）；ColumnQuickMenu 样式行 + td 类；CSV 注入式颜色被丢弃；js gzip 81.24 |
 | M59 | 行高拖拽（行号表头下缘拖动 18–80px、双击复位、按文件记忆） | 已验收 | `rowheight` 3 条测试（夹取 null/NaN、拖拽两端、按表存取）；工具栏行号表头手柄 + 视图菜单「行高复位」；虚滚动随 rowHeight 重算；js gzip 80.80 |
 | M58 | 插入/删除行（右键：上/下插空行、删本行，preview→apply 一次撤销） | 已验收 | `rowops` 3 条测试（1-based/标签/夹取）；CELL_MENU 三键 + runRowOp；big.csv 第 40 行实测：insert above/below rows 5,000,000→5,000,001、delete →4,999,999、undo ×3 恢复 5,000,000（33/14/15ms） |

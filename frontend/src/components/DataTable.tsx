@@ -148,7 +148,7 @@ interface Props {
   /** A commit typed into the formula bar; applied through preview -> apply. */
   commitCell?: CellEditRequest | null;
   /** Shared command registry so the top menu bar can drive this table. */
-  commands?: { current: Record<string, () => void> | null };
+  commands?: { current: Record<string, (arg?: string) => void> | null };
 }
 
 export function DataTable({ path, initialQuery, onActive, commitCell, commands }: Props) {
@@ -1107,6 +1107,14 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   useEffect(() => {
     if (!commands) return;
     commands.current = {
+      "filter-clause": (clause?: string) => {
+        if (clause) void applyClauses([...clauses, clause]);
+      },
+      "sort-clause": (order?: string) => {
+        if (!order) return;
+        setOrderDraft(order);
+        setQuery({ where: joinClauses(clauses), order });
+      },
       undo: () => void runHistory("undo"),
       redo: () => void runHistory("redo"),
       "edit-cell": () => {
