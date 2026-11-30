@@ -1480,8 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1187 PERCENTOF 边界（并入 1186 母项，不占名额）。
+- [ ] 项1188 公式 TEXTSPLIT 列/行分列复核（新能力）：核对现有实现是否支持按列输出；
 - [x] 项1185 自适应行高边界（并入 1184 母项，不占名额）。
-- [ ] 项1186 单元格换行写入 CLI（新能力）：对指定区间写 wrapText 对齐；
+- [x] 项1186 换行对齐（审计关闭：`--wrap-text` + `xlsx_set_cell_alignment` 已支持 wrapText）。
+  改做公式新区：`PERCENTOF`（子集占总量比例，缺参/总和 0 → `#VALUE!`）；测试 `percentof_returns_the_subset_share`，矩阵已补行。
 - [x] 项1183 自适应列宽边界（并入 1182 母项，不占名额）。
 - [x] 项1184 自适应行高（新能力）：`xlsx_autofit_row_heights` + `--auto-row-height`（按 10 字符/行估算，15–409）；
   测试 `autofit_row_height_counts_wrapped_lines` + `convert_auto_heights_rows`。
@@ -2182,6 +2185,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1088（item 1186 PERCENTOF, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1087（item 1184 auto row height, feat, accepted）；全量测试 + workspace clippy + full gate/package ok。
 

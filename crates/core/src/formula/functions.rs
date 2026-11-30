@@ -656,6 +656,27 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
         }
         // PERCENTILE.INC over a same-row range: p is 0..1 and the result interpolates
         // between the two neighbouring values.
+        // PERCENTOF(subset, data): share of the data total covered by the subset.
+        "percentof" => {
+            if args.len() != 2 {
+                return Value::Error;
+            }
+            let collect = |expr: &Expr| -> Option<Vec<f64>> {
+                match expr {
+                    Expr::Range { from, to } => range_values(from, to, ctx),
+                    other => eval(other, ctx).number().map(|value| vec![value]),
+                }
+            };
+            let (Some(subset), Some(data)) = (collect(&args[0]), collect(&args[1])) else {
+                return Value::Error;
+            };
+            let subset_sum: f64 = subset.iter().sum();
+            let data_sum: f64 = data.iter().sum();
+            if data_sum == 0.0 {
+                return Value::Error;
+            }
+            Value::Number(subset_sum / data_sum)
+        }
         "percentile" | "percentile.inc" => {
             if args.len() != 2 {
                 return Value::Error;

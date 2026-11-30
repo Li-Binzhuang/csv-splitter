@@ -221,6 +221,7 @@
 | IMPRODUCT / IMDIV | 支持（功能级新增） | 两个复数文本；除零/非法复数 `#VALUE!` |
 | IMSUM / IMSUB | 支持（功能级新增） | 两个复数文本；保留首个后缀；非法复数 `#VALUE!` |
 | SKEW.P | 支持（功能级新增） | 总体偏度 m3/m2^1.5；样本<3 或零方差 `#VALUE!` |
+| PERCENTOF | 支持（功能级新增） | 子集和/总和；缺参或总和为 0 → `#VALUE!` |
 | STEYX | 支持（功能级新增） | 同行等长 y/x、样本≥3、零方差 `#VALUE!` |
 | GAMMALN / GAMMALN.PRECISE | 支持（功能级新增） | 正数域；非正/非有限 `#VALUE!` |
 | COMPLEX / IMREAL / IMAGINARY / IMABS | 支持（功能级新增） | i/j 后缀；非法复数 `#VALUE!` |

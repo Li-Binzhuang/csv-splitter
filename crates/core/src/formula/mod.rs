@@ -1928,6 +1928,14 @@ mod tests {
     }
 
     #[test]
+    fn percentof_returns_the_subset_share() {
+        assert_eq!(eval_str("PERCENTOF(25, 100)", &[]), "0.25");
+        assert_eq!(eval_str("PERCENTOF(0, 100)", &[]), "0");
+        assert_eq!(eval_str("PERCENTOF(25)", &[]), "#VALUE!");
+        assert_eq!(eval_str("PERCENTOF(25, 0)", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn population_skewness_matches_excel_semantics() {
         let columns = vec![
             "a".to_string(),
