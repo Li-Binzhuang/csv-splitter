@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "38d73e85f72481de2d220672a13f4846420c3e244918c35640161578636e70ce",
+  "batch_id": "b56e2806ed1a3413c878f95fd624b2409e310a94d2794fcee7ff1c8baffc274c",
+  "composite_identity": "7f4c53ea3c5c0c65cdf85ef05945a87343424dfc939bb73032dd275edf628c7e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "311a69a5736f95342ac2dc3dccd5d22e72b80c1cd34885af2893d0e6508c8ac7",
+  "targets": [
+    {
+      "candidate_id": "c636a23d52df6b834df6c790e81e24621f83ccf109f74ad387910863620d9324",
+      "object_ref": "code:crates/cli/src/commands/report.rs",
+      "path": "crates/cli/src/commands/report.rs",
+      "change": "update",
+      "source_sha256": "3844642938835398c2fd8f6d15667ec5f066793834eeabdd1928c61f0990c09e",
+      "existing_entry": "report.rs[EN9L]: F:CLI report 命令：CSV spec 报表、日期计数、质量/分组表 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/sheet.rs | A:Parser；spec；summary/quality/groups/compare；md/html；json_escape | S:compare 限 root；report 四类 section；错误非零"
+    },
+    {
+      "candidate_id": "2bae1731dc21668c6d37fffc4c99a19403f6e6a1993935cbd90165364a90bf34",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "299d7297981e2d47e7b71c0abb07b39f33343b6e6569d38cb66df3b38264e25f",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点、参数与状态码契约（含导出四格式与门禁快路径） | R:code:crates/cli/src/serve.rs | A:/export format=xlsx|json|ndjson；/xlsx 只读；/gate 列式缓存 53–106ms；/validate 规则 | S:文档测试要求路由真实存在；/xlsx 只收 .xlsx；json 重名列后者覆盖"
+    },
+    {
+      "candidate_id": "9328a6d02b45d41c8faf283dbf666cf168f591f6c61542e0d759e0f9ad076294",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "bbcd4d3eb00ca3bc0322b07fb03f96284b714909ca7f6d9d1345d907a63e8dcb",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:gate 快路径已验收（5M 行 53–106ms）；待做 M-UX2/M-UX3/M40/M41/F7、report 3.8s；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
