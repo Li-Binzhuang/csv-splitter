@@ -5712,6 +5712,41 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             }
             None => Value::Error,
         },
+        // TBILLPRICE / TBILLYIELD: US Treasury bill pricing on a 360-day basis.
+        "tbillprice" | "tbillyield" => {
+            if args.len() != 3 {
+                return Value::Error;
+            }
+            let (Some(settlement), Some(maturity)) = (
+                parse_date(&eval(&args[0], ctx).text()),
+                parse_date(&eval(&args[1], ctx).text()),
+            ) else {
+                return Value::Error;
+            };
+            if maturity <= settlement {
+                return Value::Error;
+            }
+            let days = date_difference(settlement, maturity, "D").unwrap_or(0);
+            if days <= 0 || days > 366 {
+                return Value::Error;
+            }
+            let Some(third) = eval(&args[2], ctx).number() else {
+                return Value::Error;
+            };
+            if !third.is_finite() {
+                return Value::Error;
+            }
+            if lower == "tbillprice" {
+                if third <= 0.0 {
+                    return Value::Error;
+                }
+                return Value::Number(100.0 * (1.0 - third * days as f64 / 360.0));
+            }
+            if third <= 0.0 {
+                return Value::Error;
+            }
+            Value::Number((100.0 - third) / third * 360.0 / days as f64)
+        }
         "days360" => match (args.first(), args.get(1)) {
             (Some(start), Some(end)) => {
                 let (Some(start), Some(end)) = (

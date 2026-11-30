@@ -235,6 +235,7 @@
 | ROMAN / ARABIC | 支持（功能级新增） | 0..3999；form 须整数 0..4；ARABIC 大小写不敏感，非法罗马数字报错 |
 | ENCODEURL | 支持（功能级新增） | UTF-8 百分号编码；RFC3986 unreserved 保留 |
 | DOLLARDE / DOLLARFR | 支持（功能级新增） | 分数分母正整数；非正/非整数 `#VALUE!` |
+| TBILLPRICE / TBILLYIELD | 支持（功能级新增） | 360 天基准；到期<=结算或贴现率<=0 `#VALUE!`；期限超 366 天报错 |
 | MAXA / MINA | 支持（功能级新增） | 文本按 0、TRUE/FALSE 按 1/0；空样本 `#VALUE!` |
 | AVERAGEA | 支持（功能级新增） | 文本按 0、TRUE/FALSE 按 1/0；空样本 `#VALUE!` |
 | STDEVPA / VARPA | 支持（功能级新增） | 文本按 0、TRUE/FALSE 按 1/0；空样本 `#VALUE!` |

@@ -1480,8 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1199 TBILL 边界（并入 1198 母项，不占名额）。
+- [ ] 项1200 公式 ISO 周数 WEEK 复核（并入 1151）。
 - [x] 项1197 USDOLLAR 边界（并入 1196 母项，不占名额）。
-- [ ] 项1198 公式 TBILLPRICE/TBILLYIELD（新能力）：国债短期票据价格/收益率；
+- [x] 项1198 TBILLPRICE/TBILLYIELD（新能力）：360 天基准；TBILLPRICE(180d,5%)=97.5，TBILLYIELD 对应 0.051282；
+  测试 `tbill_functions_price_and_yield_on_360_day_basis`；矩阵已补行。
 - [x] 项1195 SHEET 边界（并入 1194 母项，不占名额）。
 - [x] 项1196 CELL 审计（明确不做：`col`/`address` 需要当前列上下文，逐行求值器不携带列名；`row` 已由 ROW() 覆盖）。
   改做文本区缺口：`USDOLLAR`（DOLLAR 的 `$` 别名，负数括号）；测试 `usdollar_formats_currency_like_dollar`；矩阵已补行。
@@ -2200,6 +2203,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1094（item 1198 TBILL functions, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1093（item 1196 USDOLLAR, feat, accepted）；round-start push ok。
 

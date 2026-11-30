@@ -1928,6 +1928,33 @@ mod tests {
     }
 
     #[test]
+    fn tbill_functions_price_and_yield_on_360_day_basis() {
+        // 180 days at a 5% discount: 100 * (1 - 0.05 * 180/360) = 97.5.
+        assert_eq!(
+            eval_str("TBILLPRICE(\"2026-01-01\", \"2026-06-30\", 0.05)", &[]),
+            "97.5"
+        );
+        // Yield from price 97.5: (100-97.5)/97.5 * 360/days.
+        let yield_value: f64 = eval_str("TBILLYIELD(\"2026-01-01\", \"2026-06-30\", 97.5)", &[])
+            .parse()
+            .expect("number");
+        assert!(
+            (yield_value - 0.05128205128205128).abs() < 0.0001,
+            "{yield_value}"
+        );
+        // Settlement must precede maturity.
+        assert_eq!(
+            eval_str("TBILLPRICE(\"2026-06-30\", \"2026-01-01\", 0.05)", &[]),
+            "#VALUE!"
+        );
+        // Non-positive discount is an error.
+        assert_eq!(
+            eval_str("TBILLPRICE(\"2026-01-01\", \"2026-06-30\", 0)", &[]),
+            "#VALUE!"
+        );
+    }
+
+    #[test]
     fn usdollar_formats_currency_like_dollar() {
         assert_eq!(eval_str("USDOLLAR(1234.567, 2)", &[]), "$1,234.57");
         assert_eq!(eval_str("USDOLLAR(-1234.5, 1)", &[]), "($1,234.5)");
