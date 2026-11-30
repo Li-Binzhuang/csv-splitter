@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "855f4960f49770fa8ced8aed15dcf1ee1e9daff675f2090bc042c903d8b7c119",
+  "batch_id": "b47c13da3f4d8d83768b31a4ae6a48cb69113770bd782dcde6aab174387e0c26",
+  "composite_identity": "a4d019190e8aa941beb70c878a5c725a74603567a79445c2c3bcc59aaf7858f2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3c8d47637dec82f7f0d7ff96c8f78a1438afa9c158aaaea51bfbc122cc6f9727",
+  "targets": [
+    {
+      "candidate_id": "95a8a01d5c2711cf6487bb4a7018f5572664c3bde680074f10ad84a72adae16b",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "ce6d9797d8512c33f4637947122b6d8d224dbf1210db8a61cf2ca4f03b905d5b",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M52/M43） | R:code:frontend/src/lib/printview.ts,code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/shareview.ts,code:progress.md | A:M43 已验收：打印去壳与窗口页数；css 15.90kB | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "78401ccde1994112ae111c9760ee5c0174f7d917a84162b1ee6838e2461740d4",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "7f8a982cf69d689ff8cef99e588d25db88e6b35dc784ab50b3e074fca6115186",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、视图记忆、打印与转换 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/printview.ts | A:视图→打印预览…；打印只留表格 | S:前端只渲染后端答案；打印只含当前窗口"
+    },
+    {
+      "candidate_id": "5520c67bcb84641d368e87fe95a95d5eef4f4ea65b6b2e09bccaf5d84b208603",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "68474be1ddbf1eaa25586bc659ae22342bf244c835205d5166f709b0f4ffbc86",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 52 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 printview 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "c7cffde3bfe6273f1cf6d500fbc0fcd18c21de4195ca489d013043a7c70deb11",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "43f25b7b18bebb7c1f55aa485121f68244b1360ea977771ce6d146ddae78b214",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找/格式/数据条/转换/视图记忆/打印/报表 | R:code:frontend/src/lib/printview.ts,code:frontend/src/components/PrintDialog.tsx,code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/shareview.ts,code:frontend/src/components/ConvertDialog.tsx | A:print 命令开预览；传当前 where/order 与可见行数 | S:preview 不写；打印不重新查询"
+    },
+    {
+      "candidate_id": "a82e4c627b3177ae305034e1d6886b6834eabad14491d36cc6026288322a187a",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "503ec030982e8e1acb3d32d77ef78ca72f130bd87a545f87c13d4a0f9c8c8e08",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：视图组八项含打印预览 | R:- | A:MENUS 五组；view 8 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "088cfad0ce89d2fe449fe3df94e535d03f7f88a18d3e9eb40dd47008b9249f54",
+      "object_ref": "code:frontend/src/lib/resize.ts",
+      "path": "frontend/src/lib/resize.ts",
+      "change": "create",
+      "source_sha256": "b6721a12c687609c95cd447156945a2ca086c93b23e42ea6ec2c6593a24b7b42"
+    },
+    {
+      "candidate_id": "c7164e4b9f54ceefda3162f1b451fc9c519a06e3857135d454f453fa75a7b44f",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "86ee2422a64cff93914eaf6ea8a714c9119855d2bef47c6d01187e3ce0411b17",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、表格冻结、格式、打印与下载 | R:- | A:@media print 去壳；.print-preview-box；.data-bar | S:纸上只留表格；表头在打印时 static"
+    },
+    {
+      "candidate_id": "a011d640f360062662e6473a7511e75ee1d7fd5c772e1969ce3bf43670187197",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "bf28266408aa7c3bb473ba9600340e0df0b7be190ad3959d6bf16e6b381db6fa",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M43 已验收；待做 M53/M54/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
