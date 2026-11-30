@@ -481,7 +481,10 @@ button.small {
 
 .grid thead th,
 .grid td {
-  min-width: 120px;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .grid th.row-number,

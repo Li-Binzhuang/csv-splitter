@@ -1532,8 +1532,14 @@
 - [x] M19 列显示/隐藏（新能力）：columns chip 单击隐藏/显示，最后一列不可隐藏；
   按文件路径存 localStorage（csvx.hidden.v1），隐藏列不渲染但后端仍返回（前端只做展示）。
   验收：npm test columns 4 条（toggle/顺序/最后一列保护/每文件映射）；build gzip 56.71；smoke 24/24。
-- [ ] M21 前端行号列宽自适应（新能力）：按内容长度调整列宽（后端宽度提示或前端上限）；
-  验收：npm test 宽度计算上限/下限，渲染无横向溢出。
+- [x] M21 列宽自适应（新能力）：`src/lib/widths.ts` 以表头+首块样本估算（80–320px clamp，省略号溢出）；
+  DataTable 用宽度驱动 th/td 并让冻结列偏移从左累加（不再固定 120px）。
+  验收：npm test widths 4 条（下限/上限/独立列/偏移累积）；build gzip 56.94；57 条纯测试总；smoke 25/25。
+- [ ] M22 复制选区到剪贴板（新能力）：Shift 选区后可复制 TSV；
+  验收：npm test 选区→TSV 纯函数（含缺失单元格），页面提示 copied。
+- [ ] M23 点击表头排序（新能力）：消费 /rows 的 order，升/降/清除三态；
+  验收：npm test 排序状态机，smoke 断言 order 结果顺序。
+
 
 
 
@@ -2368,6 +2374,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1137（M21 列宽自适应，feat, accepted）：
+  新增 src/lib/widths.ts + tests/widths.test.mjs；DataTable 宽度与 sticky 偏移。
 
 Round 1136（M20 搜索命中高亮，feat, accepted）：
   新增 src/lib/hits.ts + tests/hits.test.mjs；DataTable 命中集合与 tr.hit 底色。

@@ -29,7 +29,8 @@ import {
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell } from "../lib/keys";
-import { frozenLayout, frozenLeft } from "../lib/frozen";
+import { frozenLayout } from "../lib/frozen";
+import { columnWidths, leftOffsets } from "../lib/widths";
 import { summaryLine } from "../lib/summary";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 import { parseRowNumber } from "../lib/goto";
@@ -233,6 +234,13 @@ export function DataTable({ path }: Props) {
     const map = setHiddenFor(loadHidden(), path, next);
     saveHidden(map);
   };
+
+  const widths = useMemo(() => {
+    const sample = cacheRef.current.get(0) ?? [];
+    return columnWidths(columns, sample);
+  }, [columns, version]);
+
+  const offsets = useMemo(() => leftOffsets(widths, 56), [widths]);
 
   const frozen = useMemo(
     () => frozenLayout(visible, frozenColumns),
@@ -874,7 +882,10 @@ export function DataTable({ path }: Props) {
                     key={column}
                     title={kinds.get(column) || column}
                     className={pinned ? "frozen" : undefined}
-                    style={pinned ? { left: frozenLeft(visible.indexOf(column)) } : undefined}
+                    style={{
+                      width: widths[columns.indexOf(column)] ?? undefined,
+                      left: pinned ? offsets[columns.indexOf(column)] : undefined,
+                    }}
                   >
                     {column}
                     {kinds.get(column) ? <em>{kinds.get(column)}</em> : null}
@@ -920,11 +931,12 @@ export function DataTable({ path }: Props) {
                           (frozen.frozen.includes(columnName) ? "frozen " : "") +
                           (value === undefined ? "loading" : "")
                         }
-                        style={
-                          frozen.frozen.includes(columnName)
-                            ? { left: frozenLeft(colIndex) }
-                            : undefined
-                        }
+                        style={{
+                          width: widths[originalIndex] ?? undefined,
+                          left: frozen.frozen.includes(columnName)
+                            ? offsets[originalIndex]
+                            : undefined,
+                        }}
                       >
                         {editing ? (
                           <input
