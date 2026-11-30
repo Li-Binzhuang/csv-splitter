@@ -1924,7 +1924,9 @@
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
 - [ ] 区 P 图表联动高亮（结构：交互）：点图表分类只高亮匹配行而不改筛选；验收：高亮行数=图表值、筛选条件不变。
-- [ ] 区 M 打印分页与页眉页脚（结构：输出）：设置页眉/页脚/分页大小并预览；验收：分页数与页脚文案在打印预览一致。
+- [x] 区 M 打印分页与页眉页脚（结构：输出）：打印预览对话框可设页眉/页脚、纸张 A4/Letter、横向/纵向、每页行数（10–200）；@page 规则与打印页眉页脚按配置输出；按 sheet 存 `csvx.print.v1`。
+  验收：printview 新增 2 条纯测试（120 行/40 → 3 页；Letter portrait @page；页眉页脚 trim）；dist 含估算文案；build gzip 105.81。
+- [ ] 区 Q 日期范围筛选（结构：筛选辅助）：日期列起止选择器一键筛；验收：结果行数与 /rows 起止过滤一致。
 - [ ] 区 N 批注列表面板（结构：协作标注）：列出所有备注、跳转行列、按内容筛选；验收：备注数与单元格徽标一致。
 - [x] 区 I 报表模板与一键刷新（结构：报告）：报表对话框内命名保存区块/列/title/format（按 sheet 过滤），「一键刷新」直接重建同一 spec；可删除。
   验收：reporttemplate 2 条纯测试（往返/按表/摘要）；live /report orders 20,120 行、列序 id…ts，模板重放同一 spec 输出一致；build gzip 104.47。
@@ -2879,6 +2881,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1267（区 M 打印分页，feat, accepted）：
+  PrintDialog 页眉页脚/纸张/方向/每页行数；@page + print chrome；2 条纯测试。
 
 Round 1266（区 L 条件格式模板，feat, accepted）：
   ConditionalFormatDialog 模板保存/套用/删除；2 条纯测试。

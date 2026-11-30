@@ -141,6 +141,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 跨表引用列 joins columns by key through /lookup and opens the derived CSV (#N/A marks misses).
 - 数据 → 合并 / 拆分文件 merges checked CSVs or partitions the current sheet into a tar of per-value CSVs.
 - 数据 → 分组汇总 supports dragging field chips into rows/columns/values drop zones; values use the aggregate dropdown.
+- Print preview sets header/footer, paper, orientation and rows per page; the header repeats on paper.
 - Conditional-format dialog saves named rule templates and reapplies them to another column.
 - Report dialog saves named templates of sections/title/format and rebuilds them with one click.
 - 视图 → 工作区快照 saves/restores named view states (widths, freeze, filters, charts) per sheet.

@@ -61,6 +61,7 @@ import { colorFor, type FormatRule } from "../lib/conditional";
 import { NumberFormatDialog } from "./NumberFormatDialog";
 import { ConvertDialog } from "./ConvertDialog";
 import { PrintDialog } from "./PrintDialog";
+import { defaultPrintConfig, normalizePrintConfig, parsePrintStore, printChrome, printPageRule, PRINT_STORE_V1, type PrintConfig } from "../lib/printview";
 import { ExportColumnsDialog } from "./ExportColumnsDialog";
 import { PasteDialog } from "./PasteDialog";
 import { ReplaceDialog } from "./ReplaceDialog";
@@ -175,6 +176,23 @@ interface Query {
 interface Selection {
   row: number;
   col: number;
+}
+
+function loadPrintConfig(path: string): PrintConfig {
+  try {
+    return parsePrintStore(localStorage.getItem(PRINT_STORE_V1))[path] ?? defaultPrintConfig(path);
+  } catch {
+    return defaultPrintConfig(path);
+  }
+}
+
+function savePrintConfig(path: string, config: PrintConfig): void {
+  try {
+    const store = parsePrintStore(localStorage.getItem(PRINT_STORE_V1));
+    localStorage.setItem(PRINT_STORE_V1, JSON.stringify({ ...store, [path]: config }));
+  } catch {
+    // Printing still works this session.
+  }
 }
 
 function loadWorkspaces(): WorkspaceMap {
@@ -322,6 +340,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [typeOverrides, setTypeOverrides] = useState(() => loadTypeOverrides());
   const [convertOpen, setConvertOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  const [printConfig, setPrintConfig] = useState<PrintConfig>(() => loadPrintConfig(path));
   const [exportOpen, setExportOpen] = useState(false);
   const [frozenRows, setFrozenRows] = useState(0);
   const [comments, setComments] = useState<CommentStore>(loadComments());
@@ -1416,8 +1435,22 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const activeLine = lineFor(sampledColumns, activeColumn);
   const exportScope = { path, where: query.where, order: query.order, mode: filterMode };
 
+  const printNow = (config: PrintConfig) => {
+    const next = normalizePrintConfig(config, path);
+    setPrintConfig(next);
+    savePrintConfig(path, next);
+    setTimeout(() => globalThis.print?.(), 80);
+  };
+
   return (
     <section className="workbench">
+      <style>{printPageRule(printConfig)}</style>
+      {printChrome(printConfig).header ? (
+        <div className="print-chrome print-chrome-header">{printChrome(printConfig).header}</div>
+      ) : null}
+      {printChrome(printConfig).footer ? (
+        <div className="print-chrome print-chrome-footer">{printChrome(printConfig).footer}</div>
+      ) : null}
       <header className="toolbar">
         <button onClick={() => setStart(0)} disabled={busy || scrollTop === 0}>
           ⏮ first
@@ -2539,6 +2572,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           where={query.where}
           order={query.order}
           visible={range.to - range.from}
+          config={printConfig}
+          onPrint={printNow}
           onClose={() => setPrintOpen(false)}
         />
       ) : null}

@@ -2048,3 +2048,29 @@ td {
 .rule-template-item span {
   margin-right: auto;
 }
+
+/* Print chrome: dialog-set header/footer repeat on paper, never on screen. */
+.print-chrome {
+  display: none;
+}
+@media print {
+  .print-chrome {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    font-size: 10px;
+    color: #444;
+  }
+  .print-chrome-header {
+    top: 0;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 2mm;
+  }
+  .print-chrome-footer {
+    bottom: 0;
+    border-top: 1px solid #ddd;
+    padding-top: 2mm;
+    text-align: right;
+  }
+}
