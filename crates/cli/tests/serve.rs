@@ -1256,7 +1256,11 @@ fn the_api_can_redo_what_it_undid() {
 #[test]
 fn formula_endpoint_evaluates_excel_ranges_and_expressions() {
     let dir = TempDir::new("formula");
-    std::fs::write(dir.join("data.csv"), "city,amount\nCDMX,10\nPuebla,500\nTijuana,20\n").unwrap();
+    std::fs::write(
+        dir.join("data.csv"),
+        "city,amount\nCDMX,10\nPuebla,500\nTijuana,20\n",
+    )
+    .unwrap();
     let server = start(&dir.0.clone());
 
     // A1 ranges keep Excel meaning: B2:B4 is the amount column on rows 2..4.

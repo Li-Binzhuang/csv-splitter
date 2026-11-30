@@ -7235,32 +7235,27 @@ fn formula_endpoint(
     };
     let total = sheet.rows().unwrap_or(0);
     if total == 0 {
-        return respond_json(
+        return bad_request(
             stream,
-            400,
-            r#"{"error":"this sheet has no rows to evaluate against"}"#,
+            "this sheet has no rows to evaluate against",
+            "expr",
+            "expr==SUM(B2:B10)",
         );
     }
     let answer = if let Some((function, column)) = parse_whole_column(expr, &columns) {
         match eval_whole_column(&path, params, &function, &column) {
             Ok(value) => value,
-            Err(message) => {
-                return respond_json(stream, 400, &format!(r#"{{"error":{}}}"#, json_str(&message)))
-            }
+            Err(message) => return bad_request(stream, &message, "expr", "expr==SUM(B2:B10)"),
         }
     } else if let Some(range) = parse_a1_range(expr) {
         match eval_a1_range(&sheet, &columns, total, &range) {
             Ok(value) => value,
-            Err(message) => {
-                return respond_json(stream, 400, &format!(r#"{{"error":{}}}"#, json_str(&message)))
-            }
+            Err(message) => return bad_request(stream, &message, "expr", "expr==SUM(B2:B10)"),
         }
     } else if let Some(cell) = parse_a1_cell(expr) {
         match eval_a1_cell(&sheet, &columns, total, &cell) {
             Ok(value) => value,
-            Err(message) => {
-                return respond_json(stream, 400, &format!(r#"{{"error":{}}}"#, json_str(&message)))
-            }
+            Err(message) => return bad_request(stream, &message, "expr", "expr==SUM(B2:B10)"),
         }
     } else {
         let row_number = row.min(total) - 1;
@@ -7274,8 +7269,11 @@ fn formula_endpoint(
                 )
             }
         };
-        let map: std::collections::HashMap<String, String> =
-            columns.iter().cloned().zip(row_cells.iter().cloned()).collect();
+        let map: std::collections::HashMap<String, String> = columns
+            .iter()
+            .cloned()
+            .zip(row_cells.iter().cloned())
+            .collect();
         match csvx_core::formula::Formula::parse(expr) {
             Ok(formula) => match formula.eval_at(&map, &columns, &Default::default(), row_number) {
                 csvx_core::formula::Value::Error => {
@@ -7290,9 +7288,7 @@ fn formula_endpoint(
                 }
                 value => value.render(),
             },
-            Err(message) => {
-                return respond_json(stream, 400, &format!(r#"{{"error":{}}}"#, json_str(&message)))
-            }
+            Err(message) => return bad_request(stream, &message, "expr", "expr==SUM(B2:B10)"),
         }
     };
     respond_json(
@@ -7334,8 +7330,7 @@ fn eval_whole_column(
     function: &str,
     column: &str,
 ) -> Result<String, String> {
-    let formula = csvx_core::formula::Formula::parse(&format!("{function}([{column}])"))
-        .map_err(|e| e)?;
+    let formula = csvx_core::formula::Formula::parse(&format!("{function}([{column}])"))?;
     let needs = formula.row_needs();
     let totals = csvx_core::formula::column_totals(
         path,
@@ -7346,12 +7341,16 @@ fn eval_whole_column(
     .map_err(|e| e.to_string())?;
     let value = match function {
         "sum" => totals.plain.get(column).map(|(sum, _)| *sum).unwrap_or(0.0),
-        "count" => totals.plain.get(column).map(|(_, count)| *count as f64).unwrap_or(0.0),
+        "count" => totals
+            .plain
+            .get(column)
+            .map(|(_, count)| *count as f64)
+            .unwrap_or(0.0),
         "min" | "max" => {
+            let upper = function.to_ascii_uppercase();
             return Err(format!(
-                "whole-column {function}({column}) is not available; write a range like ={}(B2:B1001)",
-                function.to_ascii_uppercase()
-            ))
+                "whole-column {function}({column}) is not available; write a range like ={upper}(B2:B1001)"
+            ));
         }
         _ => {
             let (sum, count) = totals.plain.get(column).copied().unwrap_or((0.0, 0));
@@ -7377,8 +7376,13 @@ struct A1Range {
 
 /// `B2` — column letters then 1-based row digits.
 fn parse_a1_cell(text: &str) -> Option<A1Cell> {
-    let letters: String = text.chars().take_while(|c| c.is_ascii_alphabetic()).collect();
-    if letters.is_empty() || letters.len() != text.len() - text.chars().filter(|c| c.is_ascii_digit()).count() {
+    let letters: String = text
+        .chars()
+        .take_while(|c| c.is_ascii_alphabetic())
+        .collect();
+    if letters.is_empty()
+        || letters.len() != text.len() - text.chars().filter(|c| c.is_ascii_digit()).count()
+    {
         return None;
     }
     let digits = &text[letters.len()..];
@@ -7496,9 +7500,7 @@ fn eval_a1_cell(
     if cell.row > total {
         return Err(format!("row {} is outside 1..={total}", cell.row));
     }
-    let window = sheet
-        .window(cell.row - 1, 1)
-        .map_err(|e| e.to_string())?;
+    let window = sheet.window(cell.row - 1, 1).map_err(|e| e.to_string())?;
     Ok(window
         .rows
         .first()
