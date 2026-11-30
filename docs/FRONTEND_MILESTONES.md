@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| 区 A2 | 工作表增删改名（后端 POST /xlsx，派生副本写；标签栏三个对话框） | 已验收 | serve 测试 `xlsx_sheet_edits_write_a_derived_copy`；实测 rename/add/delete 后标签为 alpha/Third，原始 SHA-256 不变；js gzip 97.54 |
 | 区 A1 | 多 sheet 标签栏（/xlsx 返回 sheet 名称/可见性；每表独立缓存、行数与表头） | 已验收 | Rust `xlsx_preview` 测试增 sheets 断言；前端 XlsxPanel 标签切换；2-sheet 实测 one id,city/2 行 vs second code,label/1 行互不串；js gzip 97.09 |
 | 区 B | 图表插入向导（工具栏按钮 + 对话框；柱/线/饼、标题与轴标题；卡片编辑/删除） | 已验收 | `charts` 2 条测试（round-trip/默认/ID/摘要）；`ChartBoard`+`ChartDialog`，/chart 取点；big.csv API bar 114ms、line 53ms、pie 8 类；dist 含插入图表/X 轴标题；js gzip 96.75 |
 | M118 | 列概览「有重复值」chip（distinct < sampled 的列） | 已验收 | `overviewfilter` 增 hasDuplicates + 测试（命中/标签/全唯一不命中）；StatsPanel 第七枚 chip；big.csv 实测 cust_no/city/amount/qty/ts 命中，id/note 100% 唯一被排除；js gzip 94.46 |

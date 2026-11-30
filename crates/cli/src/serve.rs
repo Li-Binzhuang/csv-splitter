@@ -448,6 +448,7 @@ fn handle(
             "/convert" => start_convert(&mut stream, root, jobs, &params),
             "/copy" => start_copy(&mut stream, root, jobs, &params),
             "/edit" => edit_apply(&mut stream, root, jobs, &params),
+            "/xlsx" => xlsx_mutate(&mut stream, root, &params),
             _ => respond_json(
                 &mut stream,
                 404,
@@ -656,7 +657,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
     ("/meta", &["path", "delim"]),
     ("/cell", &["path", "row", "col", "delim"]),
     ("/journal", &["path", "delim"]),
-    ("/xlsx", &["path", "sheet", "limit", "delim"]),
+    ("/xlsx", &["path", "sheet", "limit", "delim", "action", "value"]),
     ("/sheet", &["path", "delim"]),
     ("/health", &[]),
     ("/capabilities", &[]),
@@ -968,6 +969,7 @@ const WRITE_ROUTES: &[&str] = &[
     "POST /copy",
     "POST /warm",
     "POST /edit",
+    "POST /xlsx",
     "POST /index",
     "POST /parquet",
 ];
@@ -5236,6 +5238,120 @@ fn columns_endpoint(
 /// Read-only xlsx preview: the workbook is converted by the same importer the CLI
 /// uses, then a window of the resulting CSV is returned. Nothing is written next to
 /// the original file; the intermediate CSV lives in the OS temp dir.
+fn xlsx_sheets_json(path: &std::path::Path) -> String {
+    csvx_core::xlsx::xlsx_sheet_visibility(path)
+        .map(|sheets| {
+            sheets
+                .iter()
+                .map(|entry| {
+                    format!(
+                        r#"{{"name":{},"state":{}}}"#,
+                        json_str(&entry.name),
+                        json_str(&entry.state)
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(",")
+        })
+        .unwrap_or_default()
+}
+
+/// Sheet add/rename/delete writes a derived copy (`*.csvx-edit.xlsx`), never the
+/// served original. The first mutation copies; later ones edit that copy in place.
+fn xlsx_mutate(
+    stream: &mut TcpStream,
+    root: &Path,
+    params: &HashMap<String, String>,
+) -> io::Result<()> {
+    let (path, rel) = match resolve_reason(root, params) {
+        Ok(v) => v,
+        Err(reason) => return bad_path_reason(stream, reason),
+    };
+    if !path
+        .extension()
+        .map(|e| e.eq_ignore_ascii_case("xlsx"))
+        .unwrap_or(false)
+    {
+        return bad_request(stream, "sheet edits need an .xlsx file", "path", "path=book.xlsx");
+    }
+    let action = params.get("action").map(String::as_str).unwrap_or("");
+    if !matches!(action, "add" | "rename" | "delete") {
+        return bad_request(
+            stream,
+            "action must be add, rename or delete",
+            "action",
+            "action=rename&sheet=old&value=new",
+        );
+    }
+    let sheet = params.get("sheet").map(|v| v.trim()).unwrap_or("");
+    if action != "add" && sheet.is_empty() {
+        return bad_request(stream, "sheet is required", "sheet", "sheet=<worksheet name>");
+    }
+    let value = params.get("value").map(|v| v.trim()).unwrap_or("");
+    if action == "add" && value.is_empty() && sheet.is_empty() {
+        return bad_request(stream, "a new sheet needs a name", "value", "value=<new name>");
+    }
+    if action == "rename" && value.is_empty() {
+        return bad_request(stream, "rename needs a new name", "value", "value=<new name>");
+    }
+    let is_derived = rel.to_ascii_lowercase().ends_with(".csvx-edit.xlsx");
+    let target = if is_derived {
+        path.clone()
+    } else {
+        let stem = path
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or("workbook");
+        path.with_file_name(format!("{stem}.csvx-edit.xlsx"))
+    };
+    if !is_derived {
+        if let Err(error) = std::fs::copy(&path, &target) {
+            return respond_json(
+                stream,
+                422,
+                &format!(
+                    r#"{{"error":{},"parameter":"path"}}"#,
+                    json_str(&format!("cannot derive a copy: {error}"))
+                ),
+            );
+        }
+    }
+    let name = if action == "add" {
+        (!value.is_empty()).then_some(value).unwrap_or(sheet)
+    } else {
+        sheet
+    };
+    let result = match action {
+        "add" => csvx_core::xlsx::xlsx_add_empty_sheet(&target, name),
+        "rename" => csvx_core::xlsx::xlsx_rename_sheet(&target, sheet, value),
+        _ => csvx_core::xlsx::xlsx_delete_sheet(&target, sheet),
+    };
+    if let Err(error) = result {
+        return respond_json(
+            stream,
+            422,
+            &format!(
+                r#"{{"error":{},"parameter":"sheet"}}"#,
+                json_str(&error.to_string())
+            ),
+        );
+    }
+    let target_rel = target
+        .strip_prefix(root)
+        .map(|p| p.to_string_lossy().to_string())
+        .unwrap_or_else(|_| target.to_string_lossy().to_string());
+    respond_json(
+        stream,
+        200,
+        &format!(
+            r#"{{"path":{},"action":{},"sheets":[{}]}}"#,
+            json_str(&target_rel),
+            json_str(action),
+            xlsx_sheets_json(&target)
+        ),
+    )
+}
+
 fn xlsx_endpoint(
     stream: &mut TcpStream,
     root: &Path,
@@ -5268,21 +5384,7 @@ fn xlsx_endpoint(
         .min(MAX_ROWS_PER_REQUEST);
     // Tabs for the workbook UI: names and visibility, read straight from the zip.
     // A corrupt workbook still previews; the tabs list just stays empty.
-    let sheets_json = csvx_core::xlsx::xlsx_sheet_visibility(&path)
-        .map(|sheets| {
-            sheets
-                .iter()
-                .map(|entry| {
-                    format!(
-                        r#"{{"name":{},"state":{}}}"#,
-                        json_str(&entry.name),
-                        json_str(&entry.state)
-                    )
-                })
-                .collect::<Vec<_>>()
-                .join(",")
-        })
-        .unwrap_or_default();
+    let sheets_json = xlsx_sheets_json(&path);
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())

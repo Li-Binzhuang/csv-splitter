@@ -450,6 +450,31 @@ export function xlsxPreview(options: {
   });
 }
 
+export interface XlsxEditResponse {
+  path: string;
+  action: string;
+  sheets: { name: string; state: string }[];
+}
+
+// Sheet add/rename/delete writes a derived workbook copy, never the original.
+export function xlsxEdit(options: {
+  path: string;
+  action: "add" | "rename" | "delete";
+  sheet?: string;
+  value?: string;
+}): Promise<XlsxEditResponse> {
+  return request(
+    "/xlsx",
+    {
+      path: options.path,
+      action: options.action,
+      sheet: options.sheet,
+      value: options.value,
+    },
+    post,
+  );
+}
+
 // The backend runs the filter and writes the CSV text; the browser only saves it.
 export function exportUrl(
   path: string,

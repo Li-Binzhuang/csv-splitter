@@ -1849,3 +1849,20 @@ td {
   border-bottom-color: var(--bg);
   font-weight: 600;
 }
+
+/* Workbook sheet mutation dialog (writes a derived copy). */
+.xlsx-sheet-dialog {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  flex-wrap: wrap;
+}
+.xlsx-sheet-dialog input {
+  min-width: 180px;
+}
+.xlsx-sheet-dialog-actions {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}

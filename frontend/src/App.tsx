@@ -369,7 +369,7 @@ export function App() {
         <section className="grid-area">
           {file ? (
             /\.xlsx$/i.test(file) ? (
-              <XlsxPanel path={file} />
+              <XlsxPanel path={file} onPathChange={(next) => openFile(next, dir)} />
             ) : (
               <>
                 <ChartBoard path={file} />
@@ -436,7 +436,7 @@ export function App() {
             ) : null}
             {drawer === "report" && file ? <ReportPanel path={file} /> : null}
             {drawer === "validate" && file ? <ValidatePanel path={file} /> : null}
-            {drawer === "xlsx" && file ? <XlsxPanel path={file} /> : null}
+            {drawer === "xlsx" && file ? <XlsxPanel path={file} onPathChange={(next) => openFile(next, dir)} /> : null}
             {drawer === "catalog" ? (
               <>
                 <CatalogPanel />

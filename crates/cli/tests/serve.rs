@@ -6501,6 +6501,52 @@ fn export_can_write_an_xlsx_of_the_filtered_view() {
 }
 
 #[test]
+fn xlsx_sheet_edits_write_a_derived_copy() {
+    let dir = TempDir::new("xlsxedit");
+    let file = sample(&dir);
+    let book = dir.join("book.xlsx");
+    let status = Command::new(env!("CARGO_BIN_EXE_csvx"))
+        .args(["convert"])
+        .arg(&file)
+        .args(["--format", "xlsx", "--out"])
+        .arg(&book)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .unwrap();
+    assert!(status.success(), "xlsx export");
+    let original = std::fs::read(&book).unwrap();
+
+    let server = start(&dir.0.clone());
+    let (status, body) = post(
+        &server.addr,
+        "/xlsx?path=book.xlsx&action=rename&sheet=data&value=renamed",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""path":"book.csvx-edit.xlsx""#), "{body}");
+    assert!(body.contains(r#""name":"renamed""#), "{body}");
+    assert_eq!(std::fs::read(&book).unwrap(), original, "original must not move");
+
+    let (status, body) = post(
+        &server.addr,
+        "/xlsx?path=book.csvx-edit.xlsx&action=add&value=Extra",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""name":"Extra""#), "{body}");
+
+    let (status, body) = post(
+        &server.addr,
+        "/xlsx?path=book.csvx-edit.xlsx&action=delete&sheet=Extra",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(!body.contains(r#""name":"Extra""#), "{body}");
+
+    let (status, body) = get(&server.addr, "/xlsx?path=book.csvx-edit.xlsx&limit=1");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""name":"renamed""#), "{body}");
+}
+
+#[test]
 fn xlsx_preview_reads_the_workbook_without_touching_it() {
     let dir = TempDir::new("xlsxpreview");
     let file = sample(&dir);

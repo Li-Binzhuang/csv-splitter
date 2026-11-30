@@ -1904,10 +1904,12 @@
 
 - [x] 区 A1 多 sheet 标签栏（结构：书级导航）：`/xlsx` 增 `sheets` 名称/可见性；XlsxPanel 用标签栏切换、每表独立缓存与行数/表头，原始文件只读。
   验收：2-sheet 实测 `one` 列 id,city/2 行、`second` 列 code,label/1 行互不串；serve 测试 `xlsx_preview_reads_the_workbook_without_touching_it`；build gzip 97.09；npm test 322。
-- [ ] 区 A2 工作表增删改名（结构：书级写入）：标签栏「新增/重命名/删除」，后端新写端点调用 core `xlsx_add_empty_sheet`/`xlsx_rename_sheet`/`xlsx_delete_sheet`，/book 回读一致；验收：改名后重开标签与 /book 一致、删除后少一表。
+- [x] 区 A2 工作表增删改名（结构：书级写入）：标签栏「新增/重命名/删除」＋对话框；`POST /xlsx` 先复制为 `*.csvx-edit.xlsx` 再改派生副本，原始字节不变，`/xlsx` 回读标签一致。
+  验收：serve 测试 `xlsx_sheet_edits_write_a_derived_copy`；实测 rename one→alpha、add Third、delete second 后 sheets=[alpha,Third]；原始 SHA-256 前后一致；build gzip 97.54。
 - [x] 区 B 图表插入向导（结构：可视化对象）：`ChartBoard`+`ChartDialog`，工具栏「插入图表…」选分类/数值/聚合/类型（柱/线/饼）与标题、X/Y 轴标题；`/chart` 取点，卡片可编辑/删除，按 sheet 存 `csvx.charts.v1`。
   验收：charts 2 条纯测试；big.csv API 实测 bar 114ms / line 53ms / pie 均 8 类 5,000,000 行；dist 含「插入图表」「X 轴标题」；build gzip 96.75；npm test 322。
 - [ ] 区 E 图表钻取（结构：联动筛选）：点击柱条/扇区按该分类列筛出对应行，清除后恢复；验收：点击 CDMX 后网格行数=该城市行数，撤销筛选恢复 5,000,000。
+- [ ] 区 F 跨表引用列（结构：跨表计算）：目标 sheet 选源 sheet/键列/取值列，后端生成查找列；验收：2-sheet 键匹配率与空值数正确，原始文件只读。
 - [ ] 区 C 数据清洗向导（结构：转换流程）：文本分列/去重/合并拆分全程对话框；验收：10 万行档分列+去重后行数列数正确。
 - [ ] 区 D 查找替换对话框（结构：批量编辑）：Ctrl+H 区分大小写/整格/全部替换预览，journal 可撤销。
 
@@ -2856,6 +2858,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1255（区 A2 工作表增删改名，feat, accepted）：
+  POST /xlsx 派生副本写；标签栏三按钮与对话框；serve 测试；原始 SHA 不变。
 
 Round 1254（区 A1 工作表标签，feat, accepted）：
   /xlsx 增 sheets；XlsxPanel 标签栏与每表缓存；serve 测试；2-sheet 实测互不串。

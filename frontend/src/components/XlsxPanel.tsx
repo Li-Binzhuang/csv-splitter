@@ -1,19 +1,22 @@
 import { useEffect, useState } from "react";
-import { fileUrl, xlsxPreview, type XlsxPreview } from "../lib/api";
+import { fileUrl, xlsxEdit, xlsxPreview, type XlsxPreview } from "../lib/api";
 import { formatError } from "../lib/errors";
 
 interface Props {
   path: string;
+  onPathChange?: (path: string) => void;
 }
 
 // xlsx stays on the backend: /xlsx converts one worksheet window at a time and
 // also lists the sheet tabs. The panel never parses a workbook itself.
-export function XlsxPanel({ path }: Props) {
+export function XlsxPanel({ path, onPathChange }: Props) {
   const [sheets, setSheets] = useState<{ name: string; state: string }[]>([]);
   const [active, setActive] = useState("");
   const [previews, setPreviews] = useState<Record<string, XlsxPreview>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [mode, setMode] = useState<"add" | "rename" | "delete" | null>(null);
+  const [name, setName] = useState("");
 
   const loadSheet = async (name: string, force = false) => {
     if (!name) return;
@@ -53,6 +56,36 @@ export function XlsxPanel({ path }: Props) {
     };
   }, [path]);
 
+  const mutate = async (action: "add" | "rename" | "delete") => {
+    const value = name.trim();
+    if (action !== "delete" && !value) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await xlsxEdit({ path, action, sheet: active, value });
+      setSheets(result.sheets);
+      setPreviews({});
+      setMode(null);
+      setName("");
+      if (result.path !== path) {
+        onPathChange?.(result.path);
+        return;
+      }
+      const next =
+        action === "delete"
+          ? result.sheets.find((sheet) => sheet.name !== active)?.name ?? ""
+          : action === "rename"
+            ? value
+            : value;
+      setActive(next);
+      if (next) void loadSheet(next, true);
+    } catch (problem) {
+      setError(formatError(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const preview = previews[active] ?? null;
 
   return (
@@ -83,6 +116,15 @@ export function XlsxPanel({ path }: Props) {
         <button onClick={() => void loadSheet(active, true)} disabled={busy || !active}>
           刷新本表
         </button>
+        <button onClick={() => { setMode("add"); setName(""); }} disabled={busy}>
+          新增工作表…
+        </button>
+        <button onClick={() => { setMode("rename"); setName(active); }} disabled={busy || !active}>
+          重命名…
+        </button>
+        <button onClick={() => { setMode("delete"); setName(""); }} disabled={busy || !active}>
+          删除…
+        </button>
         <a className="link-button" href={fileUrl(path)}>
           下载原始文件
         </a>
@@ -94,6 +136,33 @@ export function XlsxPanel({ path }: Props) {
         ) : null}
         {busy ? <span className="hint">读取中…</span> : null}
       </div>
+
+      {mode ? (
+        <section className="xlsx-sheet-dialog">
+          <strong>
+            {mode === "add" ? "新增工作表" : mode === "rename" ? `重命名 ${active}` : `删除 ${active}`}
+          </strong>
+          {mode !== "delete" ? (
+            <input
+              autoFocus
+              value={name}
+              placeholder="工作表名称"
+              onChange={(event) => setName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void mutate(mode);
+              }}
+            />
+          ) : (
+            <p className="hint">删除只影响派生副本，原始工作簿保持不变。</p>
+          )}
+          <div className="xlsx-sheet-dialog-actions">
+            <button onClick={() => setMode(null)}>取消</button>
+            <button className="primary" onClick={() => void mutate(mode)} disabled={busy || (mode !== "delete" && !name.trim())}>
+              确定
+            </button>
+          </div>
+        </section>
+      ) : null}
 
       {error ? <div className="error">{error}</div> : null}
 
