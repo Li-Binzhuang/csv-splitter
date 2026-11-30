@@ -477,6 +477,14 @@ test("spec and ops describe the contract the panels read", async () => {
   assert.ok(Array.isArray(opsDoc.errorCodes));
 });
 
+test("export preview is JSON rows capped by limit", async () => {
+  const rows = await call("/export", { path: rel, where: "name>=a", format: "json", limit: 5 });
+  assert.ok(Array.isArray(rows));
+  assert.ok(rows.length <= 5, "limit caps the preview");
+  assert.equal(typeof rows[0].city, "string");
+  assert.equal(typeof rows[0].amount, "string", "JSON export keeps cell text");
+});
+
 test("keys locate rows and report missing ones", async () => {
   const found = await call("/rows", { path: rel, keys: "b:2", count: 1 });
   // Base keys count the header, so b:2 sits on file line 3; rowNumbers are file lines.

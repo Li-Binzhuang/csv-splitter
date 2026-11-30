@@ -1635,7 +1635,10 @@
   DataTable 的 key 输入框改用它（非法输入给格式提示，缺失不跳转）。
   验收：npm test keyloc 3 条（解析/找到 0-based 行/缺失）；smoke `keys locate rows`
   （b:2 → rowNumbers [3]（file line）、missing 时 rowNumbers 为空）；build gzip 60.50；smoke 35/35。
-- [ ] M36 导出预览（新能力）：选中范围先以 /export?format=json&limit=100 预览再下载；
+- [x] M36 导出预览（新能力）：`src/lib/exportview.ts`（header+前 5 行、摘要、截断判定）；
+  DataTable 加 `preview export` 按钮，按当前 where 调 /export?format=json&limit=100 后展示。
+  验收：npm test exportview 3 条（行格式/摘要/边界截断）；smoke `export preview is JSON rows capped by limit`
+  （rows ≤ limit、city/amount 为字符串）；build gzip 60.79；smoke 36/36。
 - [ ] M37 列类型徽标（新能力）：/schema kind 在表头显示 number/date/text/mixed 徽标与切换过滤；
   验收：npm test 徽标映射纯函数，smoke 断言 kind 取值集合。
 
@@ -2445,6 +2448,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1156（M36 导出预览，feat, accepted）：
+  新增 src/lib/exportview.ts + tests/exportview.test.mjs；api exportPreview；DataTable 预览条。
 
 Round 1155（M35 行键定位，feat, accepted）：
   新增 src/lib/keyloc.ts + tests/keyloc.test.mjs；DataTable goToKey 重构。

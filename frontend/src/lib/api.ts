@@ -420,6 +420,16 @@ export function exportUrl(
   return `${apiBase()}/export?${query.toString()}`;
 }
 
+export async function exportPreview(
+  path: string,
+  options: { where?: string; limit?: number } = {},
+): Promise<Record<string, string>[]> {
+  const query = new URLSearchParams({ path, format: "json" });
+  if (options.where) query.set("where", options.where);
+  if (options.limit) query.set("limit", String(options.limit));
+  return request(`/export?${query.toString()}`);
+}
+
 export function fileUrl(path: string): string {
   return `${apiBase()}/download?${new URLSearchParams({ path }).toString()}`;
 }

@@ -708,3 +708,23 @@ button.small {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.export-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  margin: 6px 0 0;
+}
+
+.export-lines {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  background: var(--chip);
+  border-radius: 4px;
+  max-height: 140px;
+  overflow: auto;
+  white-space: pre;
+  font-size: 11px;
+}

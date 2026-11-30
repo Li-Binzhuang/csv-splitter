@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   cell,
   applyTransaction,
+  exportPreview,
   exportUrl,
   fileUrl,
   journal as fetchJournal,
@@ -43,6 +44,7 @@ import { hitIndexes, isHit } from "../lib/hits";
 import { journalSummary, lastOperation, operationLines } from "../lib/journal";
 import { describeCell, displayValue } from "../lib/cell";
 import { locateResult, parseKeyInput } from "../lib/keyloc";
+import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import {
   hiddenFor,
   loadHidden,
@@ -80,6 +82,7 @@ export function DataTable({ path }: Props) {
   const [schema, setSchema] = useState<SchemaResponse | null>(null);
   const [journal, setJournal] = useState<JournalResponse | null>(null);
   const [detail, setDetail] = useState<CellResponse | null>(null);
+  const [exportRows, setExportRows] = useState<Record<string, string>[] | null>(null);
   const [total, setTotal] = useState(0);
   const [version, setVersion] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
@@ -401,6 +404,22 @@ export function DataTable({ path }: Props) {
     }
   };
 
+  const PREVIEW_LIMIT = 100;
+
+  const showExportPreview = async () => {
+    setBusy(true);
+    setNotice("");
+    try {
+      const rows = await exportPreview(path, { where: query.where, limit: PREVIEW_LIMIT });
+      setExportRows(rows);
+    } catch (problem) {
+      setExportRows(null);
+      setNotice(formatError(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const inspectCell = async (row: number, col: number) => {
     const column = columns[col];
     if (!column) return;
@@ -713,6 +732,9 @@ export function DataTable({ path }: Props) {
           disabled={busy || !selection}
         >
           inspect cell
+        </button>
+        <button onClick={() => void showExportPreview()} disabled={busy}>
+          preview export
         </button>
       </header>
 
@@ -1129,6 +1151,19 @@ export function DataTable({ path }: Props) {
           </tbody>
         </table>
       </div>
+
+      {exportRows ? (
+        <section className="export-preview">
+          <span className="matched">{previewSummary(exportRows, PREVIEW_LIMIT)}</span>
+          {previewTruncated(exportRows, PREVIEW_LIMIT) ? (
+            <span className="hint">more rows in the file than shown</span>
+          ) : null}
+          <button className="link-button" onClick={() => setExportRows(null)}>
+            close
+          </button>
+          <pre className="export-lines">{previewLines(exportRows).join("\n")}</pre>
+        </section>
+      ) : null}
 
       {detail ? (
         <section className="cell-detail">
