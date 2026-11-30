@@ -4210,10 +4210,19 @@ pub fn xlsx_sheet_selection(input: &Path) -> std::io::Result<Option<String>> {
 ///
 /// Any existing selection is replaced; the sheetView is created when missing.
 pub fn xlsx_set_sheet_selection(path: &Path, cell: &str) -> std::io::Result<()> {
+    xlsx_set_sheet_selection_for(path, None, cell)
+}
+
+/// Set `<selection activeCell="CELL" sqref="CELL"/>` for a named sheet.
+///
+/// Any existing selection is replaced; the sheetView is created when missing.
+pub fn xlsx_set_sheet_selection_for(
+    path: &Path,
+    sheet: Option<&str>,
+    cell: &str,
+) -> std::io::Result<()> {
     let reference = cell.trim().to_ascii_uppercase();
     let cell_re = Regex::new(r"^[A-Z]+[1-9][0-9]*$").unwrap();
-    // Accept cells/areas separated by commas; sqref joins them with spaces and
-    // the very first cell becomes the active cell.
     let mut parts = Vec::new();
     for piece in reference.split(',') {
         let piece = piece.trim();
@@ -4241,14 +4250,8 @@ pub fn xlsx_set_sheet_selection(path: &Path, cell: &str) -> std::io::Result<()> 
     }
     let active = parts[0].split(':').next().unwrap_or(&parts[0]).to_string();
     let sqref = parts.join(" ");
-    let source = std::fs::File::open(path)?;
-    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
-        std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            format!("not a zip/xlsx: {error}"),
-        )
-    })?;
-    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let part = resolve_sheet_part(path, sheet)?;
+    let sheet_xml = read_sheet_xml_for(path, sheet)?;
     let selection = format!("<selection activeCell=\"{active}\" sqref=\"{sqref}\"/>");
     let patched = if let Some(start) = sheet_xml.find("<selection") {
         let tail = &sheet_xml[start..];
@@ -4286,32 +4289,7 @@ pub fn xlsx_set_sheet_selection(path: &Path, cell: &str) -> std::io::Result<()> 
             1,
         )
     };
-    let temp = path.with_extension("selection.tmp");
-    let target_file = std::fs::File::create(&temp)?;
-    let mut writer = zip::ZipWriter::new(target_file);
-    let options = zip::write::SimpleFileOptions::default()
-        .compression_method(zip::CompressionMethod::Deflated)
-        .large_file(true);
-    for index in 0..archive.len() {
-        let mut entry = archive.by_index(index)?;
-        let name = entry.name().to_string();
-        let mut buffer = Vec::new();
-        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
-        let payload = if name == "xl/worksheets/sheet1.xml" {
-            patched.as_bytes().to_vec()
-        } else {
-            buffer
-        };
-        writer
-            .start_file(&name, options)
-            .map_err(|error| std::io::Error::other(error.to_string()))?;
-        std::io::Write::write_all(&mut writer, &payload)?;
-    }
-    writer
-        .finish()
-        .map_err(|error| std::io::Error::other(error.to_string()))?;
-    std::fs::rename(&temp, path)?;
-    Ok(())
+    replace_sheet_part(path, &part, "selection", &patched)
 }
 
 /// Read frozen panes and auto-filter settings for one worksheet.
@@ -35599,6 +35577,33 @@ mod tests {
         xlsx_set_default_row_height(&path, 12.0).unwrap();
         assert_eq!(xlsx_default_row_height(&path).unwrap(), Some(12.0));
         assert!(xlsx_set_default_row_height(&path, 500.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_selection_writes_the_named_sheet() {
+        let dir = temp_path("selection named");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("selnamed.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["a".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["b".into()],
+                rows: vec![vec!["2".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        xlsx_set_sheet_selection_for(&path, Some("two"), "C7").unwrap();
+        let view = xlsx_sheet_view(&path, Some("two")).unwrap();
+        assert_eq!(view.active_cell.as_deref(), Some("C7"));
+        let first = xlsx_sheet_view(&path, Some("one")).unwrap();
+        assert_eq!(first.active_cell, None);
+        assert!(xlsx_set_sheet_selection_for(&path, Some("missing"), "A1").is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

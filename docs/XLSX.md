@@ -519,7 +519,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--default-col-width 12.5`
 - `--default-row-height 18.5`
 - `--add-page-break ROW`
-- `--select-cell B5`（支持区域 `B5:D9`、多区域 `A1,B5:D9`）写 sheetView 的 activeCell/sqref；
+- `--select-cell B5`（支持区域 `B5:D9`、多区域 `A1,B5:D9`）写 sheetView 的 activeCell/sqref，按 `--sheet` 定位表；
 - `--sheet-view`（可配 `--json`）输出 `active_cell` 与 `selection_ref`（sqref 原文）；
 - `--auto-row-height` 按每行最长内容估算行高（10 字符/行 × 15，clamp 15–409）；
 - `--auto-width` 按首表内容估算列宽写入 `<cols>`（8–60，配合 --col-width 时显式值优先）；

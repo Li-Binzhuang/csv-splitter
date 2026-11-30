@@ -1480,10 +1480,15 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
-- [ ] 项1232 xlsx 条件格式规则数读取 CLI（新能力）：统计各 range 的 cfRule 数量；
-- [ ] 项1233 xlsx 超链接读取 CLI（新能力）：列出 hyperlinks 的 ref/target；
+- [x] 项1234 按表选区边界（并入 1233 母项，不占名额）。
+- [ ] 项1235 xlsx 页脚/页眉读取 CLI（新能力）：列出 odd/even/first headerFooter 文本；
+- [ ] 项1236 xlsx 图片替代文字读取 CLI（新能力）：列出 drawing 的 descr；
+- [x] 项1232 条件格式读取（审计关闭：`--conditional-formats` 已存在）。
+- [x] 项1233 超链接读取（审计关闭：`--links`/`--list-hyperlinks` 已存在）。
+  改做选区按表写入：`xlsx_set_sheet_selection_for` + `--select-cell --sheet`；
+  测试 `sheet_selection_writes_the_named_sheet`。
 - [x] 项1229 selection_ref 边界（并入 1226 母项，不占名额）。
-- [ ] 项1230 合并区域读取 CLI（新能力）：列出工作表的 mergeCells（flag 拼写随实现定）；
+- [x] 项1230 合并区域读取（审计关闭：`--merged` + `xlsx_merged_ranges` 已存在）。
 - [x] 项1231 数据验证读取（审计关闭：`--validations` 已存在）。
 - [x] 项1227 多区域选区边界（并入 1225 母项，不占名额）。
 - [x] 项1228 TEXTJOIN 复核（审计关闭：ignore_empty 0/1、全空返回空串、32767 上限均已实现）。
@@ -2254,6 +2259,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1106（items 1230/1232/1233 audit closed → sheet-aware selection, feat, accepted）；全量测试 + clippy + gate/package 待做。
 
 Round 1105（items 1228 audit closed + 1226 selection_ref, feat, accepted）；全量测试 + clippy + gate/package ok。
 

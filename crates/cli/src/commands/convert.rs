@@ -13297,7 +13297,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                 }
                 if let Some(cell) = select_cell.as_deref() {
-                    if let Err(error) = csvx_core::xlsx::xlsx_set_sheet_selection(&out, cell) {
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_sheet_selection_for(&out, sheet.as_deref(), cell)
+                    {
                         eprintln!("error: {error}");
                         return 1;
                     }
