@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e92d7d219c171f4ba3cb97cd06c8179b8d1967366c0655579c882078f77a97dd",
+  "batch_id": "c0176d9876b3fcd79449d52639dc1e8efa5428b90aaac9e2405d59eb7d074690",
+  "composite_identity": "04623eb63ffc9c7b20b01a39e16a0f51c2b400e16e63e9a21b976d07007357a9",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f4c6e0beeb81bba89625e2989d8ae27be09f80476fdd60409e84a2efe9dc47c3",
+  "targets": [
+    {
+      "candidate_id": "41a445530f106e776d90b8ccaf60bf563007fb6d510f439636c11038a460f99b",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "673417182589941a2e24c4bbc282443766cafe497779d446c73e6a01cd67e0d9",
+      "existing_entry": "README.md[SG7T]: F:独立前端如何连接 csvx serve、已接端点、虚拟滚动、xlsx 预览与导出 | R:code:docs/FRONTEND_MILESTONES.md | A:npm install/dev；VITE_CSVX_API；虚拟表/编辑/筛选/报表/gate/insights/keys；xlsx 走 /xlsx+download；筛选结果链 /export；npm test + smoke | S:前端只渲染后端答案；不内嵌引擎"
+    },
+    {
+      "candidate_id": "86588bcc6f7151adf71061177fc37786c58bf422935571caf3d4ff0dcbb346b6",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "e1c469e98bf017608df809790ffc78579501f4e461b9eccb96217b7aece4bc60",
+      "existing_entry": "package.json[AG7T]: F:前端独立 npm 工程清单（React 18 + Vite + TS），含虚拟滚动测试入口 | R:- | A:scripts dev/build/preview/test/test:api；test 跑 tests/virtual.test.mjs（Node 直读 .ts） | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "642728325d9e367a050a4374b3bbe9e521cf95e25689630a696f3175b5072b58",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "56b175556e3bf24b5b03f40fbb16cd048f26576eaafd6b1ec60a32f9fb6094e6",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟滚动表格 + 编辑/筛选/行键 + 原文件下载与筛选结果导出入口 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/virtual.ts | A:visibleRange 滚动驱动；WindowCache 64；apply action=set\u0026expect；409 刷新；keys 跟踪；where 的 total 取 /filter matched；工具栏链 /download 与 /export?where= | S:preview 不写；行号 1-based、列用列名；导出由后端生成"
+    },
+    {
+      "candidate_id": "31f27061721bb209f7f43be3d13408ee54aff37bebc95562935f41d8bdb75fb1",
+      "object_ref": "code:frontend/src/lib/filters.ts",
+      "path": "frontend/src/lib/filters.ts",
+      "change": "create",
+      "source_sha256": "2297e7d0dada34125d9038f9ed6ea1099555bfb5e63f1dbafd2099b8a2464f08"
+    },
+    {
+      "candidate_id": "261d7b056cac812aa209acb1d6da02dde83b1118669ef06dcf0c0acbe4b0d5b1",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "b585240deec38cdc3286b6e8eb6814f3b23455a0a2c09380b025243e83c8f7a0",
+      "existing_entry": "styles.css[AU7M]: F:工作台样式：明暗主题、粘性表头/行号、筛选、report/insights、虚拟滚动与 xlsx 面板 | R:- | A:CSS 变量；.grid-wrap.virtual 62vh；spacer/loading；report-frame/tabs/chart；.xlsx-panel/.link-button | S:样式不得改变后端语义"
+    },
+    {
+      "candidate_id": "b2e25c5cc1eadc90e63d3b0b4a1af41a2d64ac4100ceca4fc954da7761cf247c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7c43e0750bb8fd239a6287fd48327f24560540691986d284433fdf7ad6db0d16",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M9 为权威；goal rev24 maxRounds8192；Round1122 M8 验收；M6/M7/M9 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M9 为权威；goal rev24 maxRounds8192；Round1122 M8 验收；M6/M7/M9 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
+progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M9 为权威；goal rev24 maxRounds8192；Round1123 M9 验收；M6/M7 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -301,23 +301,24 @@ args.rs[XQ7T]: F:MCP 参数助手：布尔类型与整数边界 | R:code:crates/
 concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 | R:code:crates/mcp/src/executor/commands.rs,code:crates/mcp/src/executor/commands/args.rs | A:build；canonicalize；布尔严格；--by-name/--ignore-header | S:paths/dir 互斥；至少两文件；输出限 root
 
 ===/<repository>/frontend/===
-README.md[SG7T]: F:独立前端如何连接 csvx serve、已接端点、虚拟滚动、xlsx 预览与导出 | R:code:docs/FRONTEND_MILESTONES.md | A:npm install/dev；VITE_CSVX_API；虚拟表/编辑/筛选/报表/gate/insights/keys；xlsx 走 /xlsx+download；筛选结果链 /export；npm test + smoke | S:前端只渲染后端答案；不内嵌引擎
+README.md[SG7T]: F:独立前端如何连接 csvx serve、已接端点、虚拟滚动、xlsx 预览、导出与列筛选 | R:code:docs/FRONTEND_MILESTONES.md | A:npm install/dev；VITE_CSVX_API；列筛选 chip 用 `|` AND；xlsx 走 /xlsx+download；筛选链 /export；npm test + smoke | S:前端只渲染后端答案；不内嵌引擎
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[AG7T]: F:前端独立 npm 工程清单（React 18 + Vite + TS），含虚拟滚动测试入口 | R:- | A:scripts dev/build/preview/test/test:api；test 跑 tests/virtual.test.mjs（Node 直读 .ts） | S:不把 React/构建工具加进 cargo workspace
+package.json[AG7T]: F:前端独立 npm 工程清单（React 18 + Vite + TS），含虚拟滚动与列筛选测试入口 | R:- | A:test 跑 tests/virtual.test.mjs + tests/filters.test.mjs（Node 直读 .ts）；dev/build/preview | S:不把 React/构建工具加进 cargo workspace
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
 App.tsx[AU7T]: F:工作台壳：serve 地址、目录/文件选择、健康状态；xlsx 走 XlsxPanel，其余走 DataTable+ReportPanel+InsightsPanel | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/components/ReportPanel.tsx,code:frontend/src/components/InsightsPanel.tsx,code:frontend/src/components/XlsxPanel.tsx,code:frontend/src/lib/api.ts | A:/files ext 含 xlsx；base 写 localStorage | S:文件后缀分流；数据均由后端返回
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[AU7M]: F:工作台样式：明暗主题、粘性表头/行号、筛选、report/insights、虚拟滚动与 xlsx 面板 | R:- | A:CSS 变量；.grid-wrap.virtual 62vh；spacer/loading；report-frame/tabs/chart；.xlsx-panel/.link-button | S:样式不得改变后端语义
+styles.css[AU7M]: F:工作台样式：主题、粘性表头、column-filters/chip、报表与 insights、虚拟滚动与 xlsx 面板 | R:- | A:CSS 变量；.grid-wrap.virtual 62vh；.chip 圆角；report-frame/tabs/chart；.xlsx-panel/.link-button | S:样式不得改变后端语义
 
 ===/<repository>/frontend/src/components/===
-DataTable.tsx[AU7L]: F:虚拟滚动表格 + 编辑/筛选/行键 + 原文件下载与筛选结果导出入口 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/virtual.ts | A:visibleRange 滚动驱动；WindowCache 64；apply action=set&expect；409 刷新；keys 跟踪；where 的 total 取 /filter matched；工具栏链 /download 与 /export?where= | S:preview 不写；行号 1-based、列用列名；导出由后端生成
+DataTable.tsx[AU7L]: F:虚拟滚动表格 + expect 编辑 + 列筛选 chip + keys 跟踪 + 下载/导出 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/virtual.ts,code:frontend/src/lib/filters.ts | A:visibleRange 滚动驱动；WindowCache 64；chip 用 `|` 拼 where；matched 取 /rows total（/filter 仅单 clause）；apply action=set&expect；409 刷新；/rows?keys= 漂移提示 | S:preview 不写；行号 1-based、列用列名；导出由后端生成
 InsightsPanel.tsx[AU7M]: F:只读 insights 面板：pivot 网格、chart 柱、capabilities 摘要 | R:code:frontend/src/lib/api.ts | A:pivot 传 rows/values → /pivot；chart 传 x/y/type → /chart 并把 points 画成柱；capabilities 首次加载与 reload → /capabilities | S:聚合值与图表点全部来自后端；页面不重算、不缓存统计
 ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费后端 /report 与 /gate | R:code:frontend/src/lib/api.ts | A:报表 specText/format 拼 /report URL 放 iframe（后端渲染 HTML）；gate 传 minRows/maxEmpty/unique 并渲染 passed/failures/rows/empty/uniqueValues | S:不重复后端布局与判定；不在前端重算统计
 XlsxPanel.tsx[AU7T]: F:xlsx 导入预览面板：调 /xlsx 取窗口，链到 /download 原文件 | R:code:frontend/src/lib/api.ts | A:sheet 输入可选；limit 50；显示 total/columns/rows；错误直接展示 ApiError | S:不在浏览器解析工作簿；不写原文件
 
 ===/<repository>/frontend/src/lib/===
 api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:apiBase/localStorage；schema/rows/rowsByKeys/listFiles(含 xlsx)/previewEdit/applyEdit/undo/redo/journal/filter/search/gate/reportUrl/capabilities/pivot/chartData/xlsxPreview/fileUrl/exportUrl/setCellWithExpect | S:preview 与 apply 共用 ops；ApiError 带 status；不内嵌引擎
+filters.ts[AU7T]: F:列筛选语法：kind→算子、单 clause 生成与 `|` AND 连接 | R:- | A:operatorsFor(text/number/date/empty)；buildClause 拒空列/空值（empty/notempty 除外）；joinClauses 用 `|` | S:语法由 crates/core/src/filter.rs 与 serve.rs filter_clause 定义；不在此解析结果
 virtual.ts[AU7T]: F:虚拟滚动纯数学：可见区间、块对齐与有界 LRU 窗口缓存 | R:- | A:ROW_HEIGHT=24、BLOCK_SIZE=200、OVERSCAN=10；visibleRange 返回 from/to/topPad/bottomPad/totalHeight；WindowCache 默认 64 块 | S:不碰网络与 React；两端 clamp；缓存按访问重排
