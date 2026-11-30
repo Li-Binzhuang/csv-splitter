@@ -752,6 +752,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut workbook_password_hash: Option<String> = None;
     let mut clear_workbook_protection = false;
     let mut remove_custom_prop: Option<String> = None;
+    let mut read_custom_props = false;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -2712,6 +2713,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--clear-protection-password" => clear_protection_password = true,
             "--workbook-protection" => workbook_protection = true,
             "--clear-workbook-protection" => clear_workbook_protection = true,
+            "--custom-props" => read_custom_props = true,
             "--remove-custom-prop" => match p.value("--remove-custom-prop") {
                 Ok(v) if !v.trim().is_empty() => remove_custom_prop = Some(v.trim().to_string()),
                 Ok(_) => {
@@ -5135,6 +5137,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         && !break_lines
         && !cell_values
         && !workbook_protection
+        && !read_custom_props
     {
         eprintln!("error: --json needs --formats or --protection");
         return 2;
@@ -8023,6 +8026,48 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         }
         return 0;
     }
+    if read_custom_props {
+        let name = input
+            .file_name()
+            .and_then(|name| name.to_str())
+            .unwrap_or("")
+            .to_ascii_lowercase();
+        if !(name.ends_with(".xlsx") || name.ends_with(".xlsm")) {
+            eprintln!("error: --custom-props needs an .xlsx/.xlsm input");
+            return 2;
+        }
+        if convert_format.is_some() || out.is_some() {
+            eprintln!("error: --custom-props cannot be combined with output/conversion flags");
+            return 2;
+        }
+        let entries = match csvx_core::xlsx::xlsx_custom_properties(&input) {
+            Ok(entries) => entries,
+            Err(error) => {
+                eprintln!("error: {error}");
+                return 1;
+            }
+        };
+        if formats_json {
+            println!(
+                "[{}]",
+                entries
+                    .iter()
+                    .map(|(key, value)| format!(
+                        "{{\"name\":{},\"value\":{}}}",
+                        json_string(key),
+                        json_string(value)
+                    ))
+                    .collect::<Vec<_>>()
+                    .join(",")
+            );
+        } else {
+            for (key, value) in &entries {
+                println!("{key}={value}");
+            }
+        }
+        return 0;
+    }
+
     if protection || validations {
         if validations {
             if protection || show_formats {

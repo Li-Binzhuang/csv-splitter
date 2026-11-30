@@ -11511,6 +11511,54 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_lists_custom_properties() {
+    let dir = TempDir::new("listcustomprops");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--custom-prop",
+            "Dept=R&D",
+            "--custom-prop",
+            "Owner=team",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--custom-props",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"name\":\"Dept\""), "{stdout}");
+    assert!(stdout.contains("\"value\":\"team\""), "{stdout}");
+    let text = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--custom-props"])
+        .output()
+        .unwrap();
+    let text_out = String::from_utf8_lossy(&text.stdout);
+    assert!(text_out.contains("Dept=R&D"), "{text_out}");
+    let wrong = Command::new(bin())
+        .args(["convert", csv.to_str().unwrap(), "--custom-props"])
+        .status()
+        .unwrap();
+    assert_eq!(wrong.code(), Some(2));
+}
+
+#[test]
 fn convert_sets_custom_property() {
     let dir = TempDir::new("customprop");
     let csv = dir.join("data.csv");

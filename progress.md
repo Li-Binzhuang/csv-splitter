@@ -1480,8 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
-- [ ] 项1157 自定义属性读取 JSON CLI（新能力）：`--custom-props [--json]` 输出 name/value 列表；
-  验收：CLI 测试 + gate。
+- [x] 项1158 WORKDAY.INTL 边界（并入 1151 母项，不占名额）。
+- [ ] 项1159 数值型自定义属性写入 CLI（新能力）：写入 vt:r8 数值属性（flag 拼写随实现定）；
+  验收：API/CLI 测试 + gate。
+- [x] 项1157 自定义属性读取 CLI（新能力）：`--custom-props [--json]` 输出 name/value 列表（检查模式，不产出文件）；
+  测试 `convert_lists_custom_properties`（JSON 字段、文本形态、csv 输入退 2）。
 - [x] 项1155 自定义属性删除边界（并入 1154 母项，不占名额）。
 - [x] 项1156 COUNTIFS 边界（并入 1150 母项，不占名额）。
 - [x] 项1152 SKEW.P 零方差边界（并入 1128 母项，不占名额）。
@@ -2131,6 +2134,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1074（item 1157 custom props read, feat, accepted）；全量测试 + workspace clippy + full gate/package ok。
 
 Round 1073（item 1154 remove custom property, feat, accepted）；full gate ok；round-start push ok。
 
