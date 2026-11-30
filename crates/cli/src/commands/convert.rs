@@ -744,6 +744,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut clear_defined_names = false;
     let mut clear_page_margins = false;
     let mut protect_lock_actions: Vec<String> = Vec::new();
+    let mut protect_unlock_actions: Vec<String> = Vec::new();
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -2701,6 +2702,23 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             },
             "--clear-defined-names" => clear_defined_names = true,
+            "--protect-unlock-actions" => match p.value("--protect-unlock-actions") {
+                Ok(v) if !v.trim().is_empty() => {
+                    protect_unlock_actions = v
+                        .split(',')
+                        .map(|action| action.trim().to_string())
+                        .filter(|action| !action.is_empty())
+                        .collect()
+                }
+                Ok(_) => {
+                    eprintln!("error: --protect-unlock-actions needs sort,autoFilter,...");
+                    return 2;
+                }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--protect-lock-actions" => match p.value("--protect-lock-actions") {
                 Ok(v) if !v.trim().is_empty() => {
                     protect_lock_actions = v
@@ -10076,6 +10094,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --remove-tab-color applies to single-file xlsx exports");
             return 2;
         }
+        if !protect_unlock_actions.is_empty() && target != "xlsx" {
+            eprintln!("error: --protect-unlock-actions needs an xlsx output");
+            return 2;
+        }
         if !protect_lock_actions.is_empty() && target != "xlsx" {
             eprintln!("error: --protect-lock-actions needs an xlsx output");
             return 2;
@@ -13217,6 +13239,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_sheet_protection_actions(
                         &out,
                         &protect_lock_actions,
+                    ) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if !protect_unlock_actions.is_empty() {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_sheet_protection_actions(
+                        &out,
+                        &protect_unlock_actions,
                     ) {
                         eprintln!("error: {error}");
                         return 1;

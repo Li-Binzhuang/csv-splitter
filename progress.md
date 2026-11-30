@@ -1477,8 +1477,13 @@
 - [x] 项1127 正则捕获组边界（并入 1126 母项，不占名额）。
 - [ ] 项1128 公式 IFS/SWITCH 覆盖审计（新能力）：核对矩阵与实现，补 1 个真实缺口（名称随审计定）；
   验收：单测 + gate。
+- [x] 项1133 解锁边界（并入 1132 母项，不占名额）。
+- [x] 项1134 IFS/IFERROR 边界（并入 1128 母项，不占名额）。
+- [ ] 项1135 保护动作清单 CLI（新能力）：列出全部可锁动作名（flag 拼写随实现定）；
+  验收：CLI + 单测 + gate。
 - [x] 项1131 保护动作写入边界（并入 1130 母项，不占名额）。
-- [ ] 项1132 保护动作取消锁定 CLI（新能力）：按动作名移除已锁定属性；
+- [x] 项1132 保护动作取消锁定 CLI（新能力）：`xlsx_clear_sheet_protection_actions` + `--protect-unlock-actions`；
+  测试 `protection_actions_can_be_unlocked` + `convert_unlocks_protection_actions`（formatCells 消失、sort 保留）。
   验收：API/CLI 测试 + gate。
 - [x] 项1130 保护动作写入 CLI（新能力）：`xlsx_set_sheet_protection_actions` + `--protect-lock-actions "formatCells,sort"`；
   测试 `protection_actions_can_be_locked` + `convert_locks_protection_actions`（未知动作退出 1）。
@@ -2090,6 +2095,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1064（item 1132 unlock protection actions, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1063（item 1130 protection lock actions write, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

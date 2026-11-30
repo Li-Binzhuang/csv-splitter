@@ -4765,6 +4765,39 @@ fn convert_directory_to_xlsx_combines_prompts_and_widths() {
 }
 
 #[test]
+fn convert_unlocks_protection_actions() {
+    let dir = TempDir::new("unlockactions");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--protect-sheet",
+            "--protect-lock-actions",
+            "formatCells,sort",
+            "--protect-unlock-actions",
+            "formatCells",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let output = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--protection", "--json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(!stdout.contains("formatCells"), "{stdout}");
+    assert!(stdout.contains("\"sort\""), "{stdout}");
+}
+
+#[test]
 fn convert_locks_protection_actions() {
     let dir = TempDir::new("lockactions");
     let csv = dir.join("data.csv");
