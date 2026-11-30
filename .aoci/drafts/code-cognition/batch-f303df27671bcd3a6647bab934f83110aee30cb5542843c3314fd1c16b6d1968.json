@@ -1,0 +1,19 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e0fe9a5aed6b3bcd620bb1a6bdc5635ce873b1aefb649da92f6df2af76f84f46",
+  "batch_id": "f303df27671bcd3a6647bab934f83110aee30cb5542843c3314fd1c16b6d1968",
+  "composite_identity": "ecddd4d238d5737a221164d7dcb281cb8e601c0c5c98dc6130a6fb322165f054",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "0e4f5250859a06f0d6043f64acb1d9a2c893d323838066ddb4f4564894556090",
+  "targets": [
+    {
+      "candidate_id": "628c86793728e5c6104f6a339e4e41d7ce94a13e1169075ce70fcc42630e8e01",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "c52bca74ddd7d09e3f6b6628f6b30d5174f06a9dd5ca1809294bc1930b2721d3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M86 已验收；待做 M87/M88/M89；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
