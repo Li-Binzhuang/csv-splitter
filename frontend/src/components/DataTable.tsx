@@ -24,7 +24,6 @@ import {
 } from "../lib/api";
 import {
   BLOCK_SIZE,
-  ROW_HEIGHT,
   WindowCache,
   blocksFor,
   visibleRange,
@@ -46,6 +45,7 @@ import { describeCell, displayValue } from "../lib/cell";
 import { locateResult, parseKeyInput } from "../lib/keyloc";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
+import { loadDensity, rowHeightFor, saveDensity, type Density } from "../lib/density";
 import {
   hiddenFor,
   loadHidden,
@@ -88,6 +88,8 @@ export function DataTable({ path }: Props) {
   const [version, setVersion] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewport, setViewport] = useState(640);
+  const [density, setDensity] = useState<Density>(() => loadDensity());
+  const rowHeight = rowHeightFor(density);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [original, setOriginal] = useState("");
@@ -209,8 +211,8 @@ export function DataTable({ path }: Props) {
 
   const setStart = (next: number) => {
     const node = scrollRef.current;
-    if (node) node.scrollTop = Math.max(0, next) * ROW_HEIGHT;
-    setScrollTop(Math.max(0, next) * ROW_HEIGHT);
+    if (node) node.scrollTop = Math.max(0, next) * rowHeight;
+    setScrollTop(Math.max(0, next) * rowHeight);
   };
 
   // Measure the scrolling viewport so the visible row count follows the window.
@@ -225,7 +227,7 @@ export function DataTable({ path }: Props) {
   }, []);
 
   const range = useMemo(
-    () => visibleRange(scrollTop, viewport, total),
+    () => visibleRange(scrollTop, viewport, total, rowHeight),
     [scrollTop, viewport, total],
   );
 
@@ -241,6 +243,12 @@ export function DataTable({ path }: Props) {
   }, [path]);
 
   const visible = useMemo(() => visibleColumns(columns, hidden), [columns, hidden]);
+
+  const toggleDensity = () => {
+    const next: Density = density === "comfortable" ? "compact" : "comfortable";
+    setDensity(next);
+    saveDensity(next);
+  };
 
   const toggleKindVisibility = (kind: Kind) => {
     const next = toggleKind(schema?.columns, columns, hidden, kind);
@@ -349,10 +357,10 @@ export function DataTable({ path }: Props) {
     // Keep the target row inside the rendered window.
     const node = scrollRef.current;
     if (node) {
-      const top = target.row * ROW_HEIGHT;
+      const top = target.row * rowHeight;
       if (top < node.scrollTop) node.scrollTop = top;
-      else if (top + ROW_HEIGHT > node.scrollTop + node.clientHeight) {
-        node.scrollTop = top + ROW_HEIGHT - node.clientHeight;
+      else if (top + rowHeight > node.scrollTop + node.clientHeight) {
+        node.scrollTop = top + rowHeight - node.clientHeight;
       }
     }
     return true;
@@ -570,7 +578,7 @@ export function DataTable({ path }: Props) {
     setJumpRow(target.row);
     const node = scrollRef.current;
     if (node) {
-      const top = target.row * ROW_HEIGHT;
+      const top = target.row * rowHeight;
       node.scrollTop = Math.max(0, top - node.clientHeight / 3);
     }
     void ensureBlocks(target.row, target.row + 1);
@@ -710,17 +718,17 @@ export function DataTable({ path }: Props) {
         <button onClick={() => setStart(0)} disabled={busy || scrollTop === 0}>
           ⏮ first
         </button>
-        <button onClick={() => setStart(scrollTop / ROW_HEIGHT - (viewport / ROW_HEIGHT))} disabled={busy}>
+        <button onClick={() => setStart(scrollTop / rowHeight - (viewport / rowHeight))} disabled={busy}>
           ◀
         </button>
         <span className="range">
           rows {range.from + 1}–{range.to} / {total.toLocaleString()} · painted {renderedRows}
         </span>
-        <button onClick={() => setStart(scrollTop / ROW_HEIGHT + viewport / ROW_HEIGHT)} disabled={busy}>
+        <button onClick={() => setStart(scrollTop / rowHeight + viewport / rowHeight)} disabled={busy}>
           ▶
         </button>
         <button
-          onClick={() => setStart(Math.max(0, total - Math.floor(viewport / ROW_HEIGHT)))}
+          onClick={() => setStart(Math.max(0, total - Math.floor(viewport / rowHeight)))}
           disabled={busy || total === 0}
         >
           last ⏭
@@ -743,6 +751,9 @@ export function DataTable({ path }: Props) {
         </button>
         <button onClick={() => void showExportPreview()} disabled={busy}>
           preview export
+        </button>
+        <button onClick={toggleDensity} title="switch row height">
+          {density === "comfortable" ? "compact rows" : "comfortable rows"}
         </button>
       </header>
 
@@ -1109,7 +1120,7 @@ export function DataTable({ path }: Props) {
               return (
                 <tr
                   key={rowNumber}
-                  style={{ height: ROW_HEIGHT }}
+                  style={{ height: rowHeight }}
                   className={
                     (jumpRow === rowNumber ? "jump " : "") +
                     (isHit(hits, rowNumber) ? "hit" : "")

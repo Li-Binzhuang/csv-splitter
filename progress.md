@@ -1643,8 +1643,9 @@
   表头徽标着色，`types:` 条按类型整组隐藏/显示（至少保留一列）。
   验收：npm test kinds 4 条（归一化/计数/整组切换/不隐藏全部）；smoke `schema reports a kind`
   （kind ∈ 五种、含 number）；build gzip 61.11；smoke 37/37。
-- [ ] M38 视图密度切换（新能力）：紧凑/舒适两档行高，纯 CSS 变量 + 持久化；
-  验收：npm test 密度切换纯函数，build 通过。
+- [x] M38 视图密度切换（新能力）：`src/lib/density.ts`（24px/18px、csvx.density.v1）；
+  DataTable `compact rows`/`comfortable rows` 按钮，虚拟窗口与跳转全部改用 rowHeight。
+  验收：npm test density 3 条（归一化/两种行高/滚动偏移 2400→1800）；smoke 37/37；build gzip 61.26。
 - [ ] M39 冻结列快捷开关（新能力）：每列 chip 可切换冻结，与 /sheet frozenColumns 对齐；
   验收：npm test 冻结集合切换纯函数，smoke 断言 frozenColumns 与 layout。
 
@@ -2456,6 +2457,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1158（M38 视图密度切换，feat, accepted）：
+  新增 src/lib/density.ts + tests/density.test.mjs；DataTable 行高状态化。
 
 Round 1157（M37 列类型徽标，feat, accepted）：
   新增 src/lib/kinds.ts + tests/kinds.test.mjs；表头 kind 样式与 types 条。
