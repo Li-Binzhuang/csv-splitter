@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { InsightsPanel } from "./components/InsightsPanel";
+import { ChartBoard } from "./components/ChartBoard";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { SheetPreviewPanel } from "./components/SheetPreviewPanel";
 import { parseShareHash, type ShareView } from "./lib/shareview";
@@ -371,6 +372,7 @@ export function App() {
               <XlsxPanel path={file} />
             ) : (
               <>
+                <ChartBoard path={file} />
                 <DataTable
                   path={file}
                   initialQuery={

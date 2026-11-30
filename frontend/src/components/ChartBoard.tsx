@@ -1,0 +1,256 @@
+import { useEffect, useState } from "react";
+import { chartData, schema, type ChartDataResponse } from "../lib/api";
+import {
+  nextChartId,
+  parseCharts,
+  serializeCharts,
+  chartSummary,
+  type ChartSpec,
+} from "../lib/charts";
+import { formatError } from "../lib/errors";
+import { ChartDialog } from "./ChartDialog";
+
+interface Props {
+  path: string;
+}
+
+function storageKey(path: string): string {
+  return `csvx.charts.v1:${path}`;
+}
+
+function loadCharts(path: string): ChartSpec[] {
+  try {
+    return parseCharts(localStorage.getItem(storageKey(path)));
+  } catch {
+    return [];
+  }
+}
+
+// Charts live above the grid: the points always come from /chart, so the
+// browser never re-aggregates. Each card can be edited or deleted.
+export function ChartBoard({ path }: Props) {
+  const [columns, setColumns] = useState<string[]>([]);
+  const [charts, setCharts] = useState<ChartSpec[]>(() => loadCharts(path));
+  const [data, setData] = useState<Record<string, ChartDataResponse>>({});
+  const [editing, setEditing] = useState<ChartSpec | null>(null);
+  const [inserting, setInserting] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setCharts(loadCharts(path));
+    setData({});
+    setEditing(null);
+    setInserting(false);
+    let alive = true;
+    schema(path)
+      .then((sheet) => {
+        if (alive) setColumns(sheet.columns.map((column) => column.name));
+      })
+      .catch((problem) => {
+        if (alive) setError(formatError(problem));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [path]);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all(
+      charts.map(async (chart) => {
+        try {
+          const response = await chartData({
+            path,
+            x: chart.x,
+            y: `${chart.y}:${chart.agg}`,
+            type: chart.kind,
+          });
+          return [chart.id, response] as const;
+        } catch (problem) {
+          return [chart.id, problem] as const;
+        }
+      }),
+    ).then((results) => {
+      if (!alive) return;
+      const next: Record<string, ChartDataResponse> = {};
+      for (const [id, value] of results) {
+        if (value && typeof value === "object" && "series" in value) {
+          next[id] = value as ChartDataResponse;
+        }
+      }
+      setData(next);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [charts, path]);
+
+  const save = (spec: Omit<ChartSpec, "id">) => {
+    const next = editing
+      ? charts.map((chart) => (chart.id === editing.id ? { ...spec, id: chart.id } : chart))
+      : [...charts, { ...spec, id: nextChartId(charts) }];
+    setCharts(next);
+    try {
+      localStorage.setItem(storageKey(path), serializeCharts(next));
+    } catch {
+      setError("图表已保存到本次会话，但浏览器存储不可用");
+    }
+    setEditing(null);
+    setInserting(false);
+  };
+
+  const remove = (id: string) => {
+    const next = charts.filter((chart) => chart.id !== id);
+    setCharts(next);
+    localStorage.setItem(storageKey(path), serializeCharts(next));
+  };
+
+  return (
+    <section className="chart-board">
+      <div className="chart-board-head">
+        <strong>图表</strong>
+        <button className="button-link" onClick={() => setInserting(true)} disabled={columns.length === 0}>
+          插入图表…
+        </button>
+        <span className="hint">
+          {charts.length === 0 ? "选分类列、数值列与类型即可，由后端聚合" : `${charts.length} 张图表`}
+        </span>
+        {error ? <span className="chart-board-error">{error}</span> : null}
+      </div>
+      {charts.length > 0 ? (
+        <div className="chart-cards">
+          {charts.map((chart) => (
+            <article className="chart-card" key={chart.id}>
+              <header>
+                <strong>{chart.title || "未命名图表"}</strong>
+                <span>{chartSummary(chart)}</span>
+                <button className="button-link" onClick={() => setEditing(chart)}>编辑</button>
+                <button className="button-link" onClick={() => remove(chart.id)}>删除</button>
+              </header>
+              <ChartView chart={chart} data={data[chart.id]} />
+            </article>
+          ))}
+        </div>
+      ) : null}
+      {inserting || editing ? (
+        <ChartDialog
+          columns={columns}
+          initial={editing}
+          onSave={save}
+          onClose={() => {
+            setInserting(false);
+            setEditing(null);
+          }}
+        />
+      ) : null}
+    </section>
+  );
+}
+
+function ChartView({ chart, data }: { chart: ChartSpec; data?: ChartDataResponse | unknown }) {
+  if (!data || typeof data !== "object" || !("series" in data)) {
+    return <p className="hint">图表数据不可用</p>;
+  }
+  const response = data as ChartDataResponse;
+  const series = response.series.slice(0, 3);
+  const points = series[0]?.points ?? [];
+  const max = Math.max(1, ...series.flatMap((entry) => entry.points.map((p) => Math.abs(p ?? 0))));
+  const width = 620;
+  const height = 210;
+  const left = 44;
+  const top = 18;
+  const bottom = 34;
+  const plotW = width - left - 12;
+  const plotH = height - top - bottom;
+
+  if (chart.kind === "pie") {
+    const total = points.reduce<number>((sum, point) => sum + Math.abs(point ?? 0), 0) || 1;
+    let angle = 0;
+    const colors = ["#2f6fed", "#1a9c6b", "#d9842f", "#ad4bd6", "#d14848", "#6b7a8f"];
+    return (
+      <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={chart.title}>
+        {points.slice(0, 6).map((point, index) => {
+          const share = Math.abs(point ?? 0) / total;
+          const start = angle;
+          angle += share * Math.PI * 2;
+          const cx = 130;
+          const cy = height / 2 - 8;
+          const r = 70;
+          const x1 = cx + r * Math.cos(start);
+          const y1 = cy + r * Math.sin(start);
+          const x2 = cx + r * Math.cos(angle);
+          const y2 = cy + r * Math.sin(angle);
+          return (
+            <path
+              key={index}
+              d={`M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`}
+              fill={colors[index % colors.length]}
+            />
+          );
+        })}
+        {response.categories.slice(0, 6).map((category, index) => (
+          <g key={category}>
+            <rect x={300} y={28 + index * 24} width={12} height={12} fill={colors[index % colors.length]} />
+            <text x={318} y={39 + index * 24} fontSize={11}>{category} ({points[index] ?? 0})</text>
+          </g>
+        ))}
+        <text x={width / 2} y={height - 6} textAnchor="middle" fontSize={10} fill="#666">{chart.xTitle || chart.x}</text>
+      </svg>
+    );
+  }
+
+  const groups = Math.max(1, points.length);
+  const slot = plotW / groups;
+  const barWidth = Math.max(3, Math.min(26, (slot * 0.8) / (series.length || 1)));
+  return (
+    <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={chart.title}>
+      <line x1={left} y1={top + plotH} x2={left + plotW} y2={top + plotH} stroke="#888" />
+      <line x1={left} y1={top} x2={left} y2={top + plotH} stroke="#888" />
+      {chart.kind === "bar"
+        ? series.map((entry, seriesIndex) =>
+            entry.points.map((point, index) => {
+              const value = point ?? 0;
+              const h = (Math.abs(value) / max) * plotH;
+              return (
+                <rect
+                  key={`${entry.name}-${index}`}
+                  x={left + index * slot + slot / 2 - (barWidth * series.length) / 2 + seriesIndex * barWidth}
+                  y={top + plotH - h}
+                  width={barWidth - 1}
+                  height={h}
+                  fill={seriesIndex === 0 ? "#2f6fed" : seriesIndex === 1 ? "#1a9c6b" : "#d9842f"}
+                />
+              );
+            }),
+          )
+        : series.map((entry, seriesIndex) => (
+            <polyline
+              key={entry.name}
+              fill="none"
+              stroke={seriesIndex === 0 ? "#2f6fed" : seriesIndex === 1 ? "#1a9c6b" : "#d9842f"}
+              strokeWidth={2}
+              points={entry.points
+                .map((point, index) => {
+                  const px = left + index * slot + slot / 2;
+                  const py = top + plotH - (Math.abs(point ?? 0) / max) * plotH;
+                  return `${px},${py}`;
+                })
+                .join(" ")}
+            />
+          ))}
+      {response.categories.map((category, index) =>
+        index % Math.max(1, Math.floor(groups / 8)) === 0 ? (
+          <text key={category} x={left + index * slot + slot / 2} y={height - 18} textAnchor="middle" fontSize={9} fill="#666">
+            {category.length > 10 ? `${category.slice(0, 9)}…` : category}
+          </text>
+        ) : null,
+      )}
+      <text x={width / 2} y={height - 3} textAnchor="middle" fontSize={10} fill="#444">
+        {chart.xTitle || chart.x}
+      </text>
+      <text transform={`translate(10 ${top + plotH / 2}) rotate(-90)`} textAnchor="middle" fontSize={10} fill="#444">
+        {chart.yTitle || `${chart.y}:${chart.agg}`}
+      </text>
+    </svg>
+  );
+}

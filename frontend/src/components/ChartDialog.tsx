@@ -1,0 +1,97 @@
+import { useState } from "react";
+import { CHART_KINDS, type ChartKind, type ChartSpec } from "../lib/charts";
+
+interface Props {
+  columns: string[];
+  initial: ChartSpec | null;
+  onSave: (spec: Omit<ChartSpec, "id">) => void;
+  onClose: () => void;
+}
+
+// Insert/edit one chart: region columns, aggregate, kind and the three titles.
+// No expressions reach the user; the backend /chart computes the points.
+export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
+  const [x, setX] = useState(initial?.x ?? columns[0] ?? "");
+  const [y, setY] = useState(initial?.y ?? columns[1] ?? columns[0] ?? "");
+  const [agg, setAgg] = useState(initial?.agg ?? "sum");
+  const [kind, setKind] = useState<ChartKind>(initial?.kind ?? "bar");
+  const [title, setTitle] = useState(initial?.title ?? "新建图表");
+  const [xTitle, setXTitle] = useState(initial?.xTitle ?? "");
+  const [yTitle, setYTitle] = useState(initial?.yTitle ?? "");
+
+  return (
+    <div className="chart-dialog-backdrop" onClick={onClose}>
+      <section className="chart-dialog" onClick={(event) => event.stopPropagation()}>
+        <h2>{initial ? "编辑图表" : "插入图表"}</h2>
+        <label>
+          图表标题
+          <input value={title} onChange={(event) => setTitle(event.target.value)} />
+        </label>
+        <div className="chart-dialog-row">
+          <label>
+            分类列（X）
+            <select value={x} onChange={(event) => setX(event.target.value)}>
+              {columns.map((column) => (
+                <option key={column} value={column}>
+                  {column}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            数值列（Y）
+            <select value={y} onChange={(event) => setY(event.target.value)}>
+              {columns.map((column) => (
+                <option key={column} value={column}>
+                  {column}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="chart-dialog-row">
+          <label>
+            聚合
+            <select value={agg} onChange={(event) => setAgg(event.target.value)}>
+              {["sum", "count", "mean", "min", "max"].map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            图表类型
+            <select value={kind} onChange={(event) => setKind(event.target.value as ChartKind)}>
+              {CHART_KINDS.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <div className="chart-dialog-row">
+          <label>
+            X 轴标题
+            <input value={xTitle} onChange={(event) => setXTitle(event.target.value)} />
+          </label>
+          <label>
+            Y 轴标题
+            <input value={yTitle} onChange={(event) => setYTitle(event.target.value)} />
+          </label>
+        </div>
+        <div className="chart-dialog-actions">
+          <button onClick={onClose}>取消</button>
+          <button
+            className="primary"
+            disabled={!x || !y}
+            onClick={() => onSave({ title, xTitle, yTitle, x, y, agg, kind })}
+          >
+            {initial ? "保存图表" : "插入图表"}
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}

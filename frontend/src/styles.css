@@ -1746,3 +1746,85 @@ td {
 .dialog.peek {
   width: min(520px, 92vw);
 }
+
+/* Chart board: cards above the grid, points always aggregated by /chart. */
+.chart-board {
+  flex: none;
+  padding: 6px 12px 4px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.chart-board-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.chart-board-error {
+  color: #b23;
+  font-size: 12px;
+}
+.chart-cards {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 8px 0 2px;
+}
+.chart-card {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 6px 8px;
+}
+.chart-card header {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.chart-card header span {
+  color: var(--muted);
+  font-size: 11px;
+  margin-right: auto;
+}
+.chart-svg {
+  display: block;
+  width: 620px;
+  max-width: 60vw;
+  height: auto;
+}
+.chart-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  z-index: 40;
+}
+.chart-dialog {
+  width: min(520px, 92vw);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+}
+.chart-dialog-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.chart-dialog label {
+  display: grid;
+  gap: 3px;
+  font-size: 12px;
+}
+.chart-dialog input, .chart-dialog select {
+  width: 100%;
+  box-sizing: border-box;
+}
+.chart-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

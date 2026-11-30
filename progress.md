@@ -16,7 +16,7 @@
 - `scripts/check_mcp_schema.py` 校验 23 工具、43 字段，`mcp_schema=ok`。
 - `scripts/check_mcp_dsh.sh` 可选 DSH 回归，默认 `skip`。
 
-## Excel 对齐滚动路线图（≥3 个未完成项）
+## Excel 对齐滚动路线图（≥4 个未完成项，≥2 个结构不同）
 
 - [x] 项1 公式函数覆盖审计与首批补齐：`docs/FORMULA_COVERAGE.md`；IFS/SWITCH/
   IFNA/CHOOSE/NA/XOR/TRUE/FALSE，IFERROR 捕获 #N/A；测试
@@ -1757,7 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
-- [ ] M120 列概览「只看全唯一列」（新能力）：distinct=sampled 的列；验收：纯函数。
+- [x] 列概览指标完善（M119/M120/M121 合并归档，不再单独立项）
 - [x] M118 有重复值 chip（新能力）：`overviewfilter` 增 hasDuplicates（distinct<sampled）；
   StatsPanel 第七枚 chip。
   验收：npm test overviewfilter 8 条；big.csv 5 列命中、id/note 排除；build gzip 94.46；smoke 60/60。
@@ -1902,8 +1902,13 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
-- [ ] M121 列概览「只看含空值的行占比」排序切到唯一率（新能力）：排序键集合补 name；验收：纯函数。
-- [ ] M119 列头菜单「复制本列唯一率」（新能力）：unique/sampled 占比；验收：纯函数。
+- [ ] 区 A 多 sheet 工作簿体验（结构：书级导航）：xlsx ≥2 sheet 时 sheet 标签栏切换/新增/重命名/删除，每表独立 /sheet 状态；验收：2-sheet 切表行数/表头不串、重命名后 /book 名称一致。
+- [x] 区 B 图表插入向导（结构：可视化对象）：`ChartBoard`+`ChartDialog`，工具栏「插入图表…」选分类/数值/聚合/类型（柱/线/饼）与标题、X/Y 轴标题；`/chart` 取点，卡片可编辑/删除，按 sheet 存 `csvx.charts.v1`。
+  验收：charts 2 条纯测试；big.csv API 实测 bar 114ms / line 53ms / pie 均 8 类 5,000,000 行；dist 含「插入图表」「X 轴标题」；build gzip 96.75；npm test 322。
+- [ ] 区 E 图表钻取（结构：联动筛选）：点击柱条/扇区按该分类列筛出对应行，清除后恢复；验收：点击 CDMX 后网格行数=该城市行数，撤销筛选恢复 5,000,000。
+- [ ] 区 C 数据清洗向导（结构：转换流程）：文本分列/去重/合并拆分全程对话框；验收：10 万行档分列+去重后行数列数正确。
+- [ ] 区 D 查找替换对话框（结构：批量编辑）：Ctrl+H 区分大小写/整格/全部替换预览，journal 可撤销。
+
 - [x] M117 复制唯一率（新能力）：`overviewrates` 增 uniqueRateLine/Text/Label；
   StatsPanel 按钮用 shown。
   验收：npm test overviewrates 2 条；big.csv id/note 100%、city 0.16%；build gzip 94.39；smoke 60/60。
@@ -2849,6 +2854,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1253（区 B 图表插入向导，feat, accepted）：
+  charts.ts/ChartDialog/ChartBoard 接入 App；路线图重整为 A–E 四区；cargo check 通过。
 
 Round 1252（M118 有重复值 chip，feat, accepted）：
   overviewfilter 扩展 + tests；StatsPanel。

@@ -1,0 +1,80 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0677167eb4592b8d16178e8e54fa70d4b891453cf5831dd5bf33097df79bcd6e",
+  "batch_id": "1db553ff7d141e5e5e349c6b7558885b483727a1d796f24712c3d6b00937a392",
+  "composite_identity": "dc7d480927832251f6f38681b605e60c1321f518a62a26a47b36febad8f86be3",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5adb453e97d7cc79ac60c50c356d7be4c0ff85d35bb51410d36c73a9fa305ab0",
+  "targets": [
+    {
+      "candidate_id": "729300ea5f30316cdb8ea675810d9ad864e0bc16c9906b565ab3b46af3d054dd",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "870f96cb977dd11a5412772beef41e39fc7f54eb0b1d777086802a915cd8850d",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M116/M117/M118） | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewrates.ts,code:frontend/src/lib/columnstat.ts,code:progress.md | A:M118 已验收：有重复值 chip | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "d0535c91ebafd5213b919d03759fb0b27c3eb7a22b3aa2f4893bfc469e4e74ad",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "ccc89d64a4848d55bfe342a99730686b09c8ebcce27e47ec310c4eea03be1938",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型/唯一率与重复值 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/overviewfilter.ts | A:有重复值 chip distinct\u003csampled | S:前端只渲染采样；不扫描全表"
+    },
+    {
+      "candidate_id": "ef9be77aaa3407e22ab7b57268f4f40faa0e56f69a48ffcf6e084956b2e8c8a8",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "6f8cebb18e45b68f708c167673a2fc9d2b3cb859ab65b09a5b3c81fcc5f4c7f0",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 100 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 overviewrates 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "29901290bfc78a4710aafe5eff0fcb4147e0cf25a6bbb366ed8c3b34c9f0d316",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "08e41a2b3632ed26acc50e1754bc5c89bc860538f7326dc12c6959b085b4135a",
+      "existing_entry": "App.tsx[AU7M]: F:grid-first 外壳：自动开表、骨架屏、公式求值/历史与整列按钮 | R:code:frontend/src/lib/formulahistory.ts,code:frontend/src/lib/startup.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/DataTable.tsx | A:求值成功记 history 与 evaluatedFormula；按钮发命令 formula-column | S:启动不依赖点击；错误公式不入库"
+    },
+    {
+      "candidate_id": "35578dd2979a06e24c9e5e812a84dea0539838f91cbc1f1cfecee71404cbcf6e",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "create",
+      "source_sha256": "8db8261156fef2ae2ad0d9a0b1d8ede6da2f69c8294d20c321c306629ed75957"
+    },
+    {
+      "candidate_id": "37f7bc19b2b676e9c448978f1eff464f1a318747088687b01eb31072dcb988ba",
+      "object_ref": "code:frontend/src/components/ChartDialog.tsx",
+      "path": "frontend/src/components/ChartDialog.tsx",
+      "change": "create",
+      "source_sha256": "6280d874f6ee711ae0d6faf1c82930fad4cd71b0eae6d5b99905d5c5f137b736"
+    },
+    {
+      "candidate_id": "bc41e62c4b50d613ee40b1d0486b7dafef68d67e89058997dcc3c0274a5e91d7",
+      "object_ref": "code:frontend/src/lib/charts.ts",
+      "path": "frontend/src/lib/charts.ts",
+      "change": "create",
+      "source_sha256": "4bc68036245d5635df05a9b32c46b1a85b5c0bbb6c746b79237539ee98c663cf"
+    },
+    {
+      "candidate_id": "a2022fa313dcbe99a383f980db5ed03ef89516bc634b5ce5fc3cca7cc80f3b78",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "254ba2bdd4d6cf3df789a0f8bc45a802d5fe236475f941fe5a5961a65a5f5a31",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：骨架屏、公式、单列预览与打印 | R:- | A:.peek-grid 46vh；.dialog.peek 520px；@media print | S:预览可滚动；纸上只留表格"
+    },
+    {
+      "candidate_id": "a7290218672e9b2258a1fd40211765af08485d2a72691d436626af06dc82f955",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "391dd48ffbc5c641bd14cec65f9fcfa0141479fdde2ee8ef2c29f8acd84778d7",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M118 已验收；待做 M119/M120/M121；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}

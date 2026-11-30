@@ -1,0 +1,72 @@
+// Chart specs are UI objects: the backend computes the points (`/chart`), this
+// module keeps the user's choices (region, kind, titles) and stores them per sheet.
+
+export type ChartKind = "bar" | "line" | "pie";
+
+export interface ChartSpec {
+  id: string;
+  title: string;
+  xTitle: string;
+  yTitle: string;
+  x: string;
+  y: string;
+  agg: string;
+  kind: ChartKind;
+}
+
+export const CHART_KINDS: { id: ChartKind; label: string }[] = [
+  { id: "bar", label: "柱状图" },
+  { id: "line", label: "折线图" },
+  { id: "pie", label: "饼图" },
+];
+
+export function chartY(spec: Pick<ChartSpec, "y" | "agg">): string {
+  return `${spec.y}:${spec.agg}`;
+}
+
+export function chartKindLabel(kind: string): string {
+  return CHART_KINDS.find((entry) => entry.id === kind)?.label ?? "柱状图";
+}
+
+export function parseCharts(raw: string | null): ChartSpec[] {
+  if (!raw) return [];
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!Array.isArray(value)) return [];
+    return value
+      .filter((entry): entry is ChartSpec => {
+        if (typeof entry !== "object" || entry === null) return false;
+        const chart = entry as Record<string, unknown>;
+        return (
+          typeof chart.id === "string" &&
+          typeof chart.title === "string" &&
+          typeof chart.x === "string" &&
+          typeof chart.y === "string" &&
+          typeof chart.agg === "string" &&
+          typeof chart.kind === "string"
+        );
+      })
+      .map((chart) => ({
+        ...chart,
+        xTitle: typeof chart.xTitle === "string" ? chart.xTitle : chart.x,
+        yTitle: typeof chart.yTitle === "string" ? chart.yTitle : chart.y,
+        kind: chart.kind === "line" || chart.kind === "pie" ? chart.kind : "bar",
+      }));
+  } catch {
+    return [];
+  }
+}
+
+export function serializeCharts(charts: readonly ChartSpec[]): string {
+  return JSON.stringify(charts);
+}
+
+export function nextChartId(charts: readonly ChartSpec[]): string {
+  let index = charts.length + 1;
+  while (charts.some((chart) => chart.id === `chart-${index}`)) index += 1;
+  return `chart-${index}`;
+}
+
+export function chartSummary(spec: ChartSpec): string {
+  return `${chartKindLabel(spec.kind)} · ${spec.x} → ${spec.y}:${spec.agg}`;
+}
