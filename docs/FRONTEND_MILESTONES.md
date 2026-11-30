@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M86 | 筛选 chips「只留此条」（多条件时一键收窄为单条，其余丢弃） | 已验收 | `filterchips` 增 keepOnly（越界返回空 + 测试）；DataTable 每条 chip 旁「只留此条」按钮，点击 applyClauses([clause]) 重载；js gzip 90.06 |
 | M85 | 列头菜单固定/恢复列宽记忆（锁定当前像素宽度，重开仍生效） | 已验收 | `resize` 增 lockWidth/isWidthLocked（含测试，锁定 161.4→161 且清除后解锁）；ColumnQuickMenu 两按钮 + 已固定提示；DataTable 写入 `csvx.widths.v1`；js gzip 89.96 |
 | M84 | 公式栏「应用到整列」（求值成功后一键新增计算列，公式交后端整列计算） | 已验收 | FormulaColumnDialog 支持 seedFormula（跳过向导、只填列名）；DataTable 命令 `formula-column`；App 求值成功显示按钮；smoke `a formula-bar expression can become a computed column`（amount*2 → double_amount 与 /formula 同值）；js gzip 89.69 |
 | M83 | 列概览一键恢复默认排序（清空排序/筛选/搜索回到列顺序） | 已验收 | `overviewreset` 2 条测试（默认判定/重置与文案）；StatsPanel 条件显示「恢复默认顺序」按钮，一键 setSort(null)+NO_FILTER+清搜索；js gzip 89.36 |

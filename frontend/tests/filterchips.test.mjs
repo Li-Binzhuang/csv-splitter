@@ -1,7 +1,7 @@
 // Filter chips: human labels, exact removal, and unknown clauses kept verbatim.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { describeClause, isDescribed, parseClause, removeClause } from "../src/lib/filterchips.ts";
+import { describeClause, isDescribed, keepOnly, parseClause, removeClause } from "../src/lib/filterchips.ts";
 
 test("value and presence clauses become short sentences", () => {
   assert.equal(describeClause("city=Puebla"), "city 等于 Puebla");
@@ -21,4 +21,11 @@ test("removing a chip removes only that clause", () => {
   const clauses = ["city=Puebla", "amount>=100", "note empty"];
   assert.deepEqual(removeClause(clauses, 1), ["city=Puebla", "note empty"]);
   assert.deepEqual(removeClause(clauses, 9), clauses);
+});
+
+test("keep-only leaves exactly the chip that was clicked", () => {
+  const clauses = ["city=Puebla", "amount>=500", "region=west"];
+  assert.deepEqual(keepOnly(clauses, 1), ["amount>=500"]);
+  assert.deepEqual(keepOnly(clauses, 99), []);
+  assert.deepEqual(keepOnly([], 0), []);
 });

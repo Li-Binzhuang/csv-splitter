@@ -44,6 +44,12 @@ export function removeClause(clauses: readonly string[], index: number): string[
   return clauses.filter((_, position) => position !== index);
 }
 
+/** Drop every other chip, keeping exactly the one at `index`. */
+export function keepOnly(clauses: readonly string[], index: number): string[] {
+  const clause = clauses[index];
+  return clause === undefined ? [] : [clause];
+}
+
 /** True when the chip came from a query we could not parse; it stays verbatim. */
 export function isDescribed(clause: string): boolean {
   return parseClause(clause) !== null;

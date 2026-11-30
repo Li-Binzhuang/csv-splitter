@@ -79,7 +79,7 @@ import { AliasDialog } from "./AliasDialog";
 import { NameViewDialog } from "./NameViewDialog";
 import { badgeTitle, typeBadge } from "../lib/coltype";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
-import { describeClause, removeClause } from "../lib/filterchips";
+import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { loadFilterModes, modeFor, modeHint, modeLabel, modeParam, saveFilterMode, type FilterMode } from "../lib/filterlogic";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
@@ -1621,14 +1621,24 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         {clauses.length > 0 ? (
           <span className="clause-chips">
             {clauses.map((clause, index) => (
-              <button
-                key={`${clause}-${index}`}
-                className="chip"
-                title={`remove this filter (${clause})`}
-                onClick={() => applyClauses(removeClause(clauses, index))}
-              >
-                {describeClause(clause)} ×
-              </button>
+              <span key={`${clause}-${index}`} className="clause-chip">
+                <button
+                  className="chip"
+                  title={`remove this filter (${clause})`}
+                  onClick={() => applyClauses(removeClause(clauses, index))}
+                >
+                  {describeClause(clause)} ×
+                </button>
+                {clauses.length > 1 ? (
+                  <button
+                    className="chip-keep"
+                    title={`只保留此条件（丢弃其余 ${clauses.length - 1} 条）`}
+                    onClick={() => applyClauses(keepOnly(clauses, index))}
+                  >
+                    只留此条
+                  </button>
+                ) : null}
+              </span>
             ))}
           </span>
         ) : null}

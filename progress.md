@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M88 列头菜单「按本列值排序」快捷（新能力）：等价点击列头排序；验收：纯函数。
-- [ ] M86 筛选 chips 右键「只保留此条件」（新能力）：从多条件中单留一条；验收：纯函数 + 实测。
+- [x] M86 筛选 chips 只留此条（新能力）：`filterchips` 增 keepOnly（越界空数组）；
+  DataTable 多条件时每条 chip 旁「只留此条」，点击收窄为单条并重载。
+  验收：npm test filterchips 4 条（含 keepOnly 越界）；build gzip 90.06；smoke 59/59。
+
 - [x] M84 公式栏应用到整列（新能力）：FormulaColumnDialog seedFormula 模式（只填列名）；
   DataTable 命令 formula-column；App 求值成功后「应用到整列…」按钮。
   验收：smoke `a formula-bar expression can become a computed column`（amount*2→double_amount 同值、undo 还原）；build gzip 89.69；smoke 59/59。
@@ -1835,6 +1838,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M89 列头菜单「清空本列筛选」（新能力）：只移除该列条件保留其余；验收：纯函数。
 - [ ] M87 列头菜单「复制列名」/「复制本列筛选值」（新能力）；验收：纯函数。
 - [x] M85 列宽固定/恢复记忆（新能力）：`resize` 增 lockWidth/isWidthLocked；
   ColumnQuickMenu 固定/恢复按钮与已固定提示，DataTable 持久化/清除。
@@ -2717,6 +2721,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1220（M86 只留此条，feat, accepted）：
+  filterchips keepOnly + tests；chips 快捷按钮与样式。
 
 Round 1219（M85 列宽锁定，feat, accepted）：
   resize lockWidth/isWidthLocked + tests；菜单两按钮与状态提示。
