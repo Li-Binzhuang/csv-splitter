@@ -1480,8 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1176 列分页符边界（并入 1175 母项，不占名额）。
+- [ ] 项1177 冻结前 N 行 CLI（新能力）：冻结前 N 行而非仅表头（flag 拼写随实现定）；
 - [x] 项1174 增量分页符边界（并入 1173 母项，不占名额）。
-- [ ] 项1175 列分页符增量 CLI（新能力）：在既有列分页符上追加一个（flag 拼写随实现定）；
+- [x] 项1175 列分页符增量（新能力）：`xlsx_add_col_break` + `--add-col-break COL`；
+  测试 `col_break_can_be_added_to_existing_breaks` + `convert_adds_a_col_break`。
 - [x] 项1172 ISFORMULA 矩阵记录（并入 1171 母项，不占名额）。
 - [x] 项1173 缩放写入（审计关闭：`--zoom` 已写 zoomScale，`--sheet-view` 读）。
   改做增量分页符：`xlsx_add_row_break` + `--add-page-break ROW`；
@@ -2166,6 +2169,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1083（item 1175 add-col-break, feat, accepted）；round-start push ok。
 
 Round 1082（item 1173 add-page-break（zoom 写入审计关闭）, feat, accepted）；round-start push ok。
 

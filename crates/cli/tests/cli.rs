@@ -11511,6 +11511,45 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_adds_a_col_break() {
+    let dir = TempDir::new("addcolbreak");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a,b,c,d\n1,2,3,4\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--col-breaks",
+            "2",
+            "--add-col-break",
+            "4",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert_eq!(csvx_core::xlsx::xlsx_col_breaks(&book).unwrap(), vec![2, 4]);
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--add-col-break",
+            "0",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(2));
+}
+
+#[test]
 fn convert_adds_a_page_break() {
     let dir = TempDir::new("addpagebreak");
     let csv = dir.join("data.csv");

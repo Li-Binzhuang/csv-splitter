@@ -518,7 +518,8 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--custom-prop-date NAME=2026-05-06T00:00:00Z`
 - `--default-col-width 12.5`
 - `--default-row-height 18.5`
-- `--add-page-break ROW` 在既有行分页符上追加一个（重复追加幂等，0/越界退 2）；
+- `--add-page-break ROW`
+- `--add-col-break COL` 在既有列分页符上追加一个（重复幂等，0/越界退 2）； 在既有行分页符上追加一个（重复追加幂等，0/越界退 2）；
 - `--clear-sheet-format` 移除 sheetFormatPr 的默认列宽/行高，回落 Excel 默认；
 - `--sheet-format`（可配 `--json`）读取默认列宽/行高，不产出文件； 写 `sheetFormatPr defaultRowHeight`（0–409，越界退 2）； 写 `sheetFormatPr defaultColWidth`（0–255，越界退 2）； 写日期型自定义属性（`vt:filetime`，非 ISO 8601 退 1）；
 - `--custom-prop-bool NAME=true|false` 写布尔型自定义属性（`vt:bool`，保留既有属性原样）；
