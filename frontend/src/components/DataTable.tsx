@@ -124,6 +124,7 @@ import {
 } from "../lib/typecoverride";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
+import { buildFilterCsv, filterCsvName } from "../lib/filtercsv";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -1256,6 +1257,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     setSort(sortFromOrder(orderDraft));
   };
 
+  const exportFilterCsv = () => {
+    const blob = new Blob([buildFilterCsv(clauses, filterMode)], { type: "text/csv;charset=utf-8" });
+    const href = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = href;
+    anchor.download = filterCsvName(path);
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+    setNotice(`已导出 ${clauses.length} 条筛选`);
+  };
+
   const applyClauses = (next: string[]) => {
     setClauses(next);
     const where = joinClauses(next);
@@ -1983,6 +1995,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
               </span>
             ))}
           </span>
+        ) : null}
+        {clauses.length > 0 ? (
+          <button className="chip" onClick={exportFilterCsv} title="把当前筛选导出为 CSV 清单">
+            导出筛选 CSV
+          </button>
         ) : null}
         <button onClick={clearQuery} disabled={busy}>
           clear filters

@@ -1914,6 +1914,7 @@
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
+- [ ] 区 AQ 全部列宽一键自适应（结构：视图操作）：按采样内容测宽并批量设置；验收：设置列数=可见列数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -1922,7 +1923,8 @@
 - [x] 区 AE 异常值标记（结构：质量分析）：数据菜单「异常值标记…」选数值列，/query 计算 q1/q3 与 IQR 边界，再 COUNT 阈值外行数；「标记到网格」后用红色左边缘标出当前窗口内越界单元格，工具栏可清除。
   验收：outliers 1 条纯测试；live o.csv 10 行（0..8 + 1000）：q1=2.25/q3=6.75，边界 -4.5..13.5，后端 COUNT=1（=阈值外行数）；build gzip 118.93。
 - [ ] 区 AP 图表点击历史（结构：交互历史）：记录最近图表选择并可回退；验收：历史条数=点击数。
-- [ ] 区 AM 筛选条件导出 CSV（结构：筛选导出）：把当前筛选 chips 导出为清单；验收：行数=筛选条数。
+- [x] 区 AM 筛选条件导出 CSV（结构：筛选导出）：筛选 chips 旁「导出筛选 CSV」，逐条列出序号/列/操作/值/说明 + 组合方式行；客户端生成 `<sheet>-filters.csv`。
+  验收：filtercsv 1 条纯测试；3 条筛选 → 5 行文件（表头+3 条+组合方式行），数据行数=筛选条数；build gzip 121.74。
 - [x] 区 AJ 复制为 Markdown 表格（结构：文档复制）：工具栏「复制 MD」按当前筛选/排序/可见列从 /rows 取当前窗口，客户端转成 Markdown 表写入剪贴板；转义 `|`/换行，提示行数列数。
   验收：markdown 1 条纯测试；live orders 当前窗口取 10 行 3 列 → MD 12 行（表头+分隔+10），提示「10 行 · 3 列」；build gzip 120.49。
 - [x] 区 AG 数据字典 CSV 导出（结构：文档导出）：数据字典面板「导出 CSV（N 列）」，列名/类型/空值/去重/采样/常见值，客户端生成 `<sheet>-dictionary.csv`；导出全部列（不受搜索过滤影响）。
@@ -2931,6 +2933,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1293（区 AM 筛选导出，feat, accepted）：
+  filtercsv + 导出按钮；3 条=5 行文件。
 
 Round 1292（区 AL 列说明，feat, accepted）：
   ColumnNotesDialog + 字典说明列；2 列说明；1 条纯测试。

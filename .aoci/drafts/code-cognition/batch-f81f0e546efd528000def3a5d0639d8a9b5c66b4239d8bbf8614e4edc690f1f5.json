@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6fd357b30fe4a861828c8aeb342bde5a7f67f2f1ca4f0603a58295573c3f1f5e",
+  "batch_id": "f81f0e546efd528000def3a5d0639d8a9b5c66b4239d8bbf8614e4edc690f1f5",
+  "composite_identity": "714230616ef6ff832d59dbd3d8a10b8f33a40ded325f3eb69299cc071d629c4a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "440e4578a36c52fe9bbfcc7aa37b9c4a97c1fb397ae4580834f54cc8dee652dd",
+  "targets": [
+    {
+      "candidate_id": "b4314d6ce1ab47bdfaaecedda2a9efe89321c14e14ef914b597f58f811c05bc7",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "9477c0d6cd80990a32860198ed1d29156ff27a6b43b06962d3243b4a71300ceb",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AL 列说明、区AK 尺寸模板、区AJ MD 复制） | R:code:frontend/src/lib/colnotes.ts,code:frontend/src/components/ColumnNotesDialog.tsx,code:frontend/src/lib/sizetemplate.ts,code:progress.md | A:区AL 已验收：2 列说明 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "b00f64446c64392cd6500456c1a7f6f3d1e1a7bb2533ef429b3d2acc00c8e507",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "2d28272f509dc940bcc2c16ba8785e5cf50713ab32ca58dca32ee2b08c4963f6",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：列说明、尺寸模板、Markdown 复制 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/ColumnNotesDialog.tsx | A:字典显示并导出说明 | S:文档用途；不改数据"
+    },
+    {
+      "candidate_id": "a4e3eb184d8eecd80fc24ef0d0d865ee634c19485ac5481e238abeba5cd4312e",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "425b926d3251aa29e1996d59396216be2d1ee02b22ea77aedeaa6e3be4c5073e",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 148 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 colnotes 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "8c5252dc663f0896f711a1703fb9b66e57f95f464818e4353fc6798dfc0a9d4d",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "4785069b38cdd6e2b36115d8958e3db5d5bd84c2b4bebe466397ca44fd822058",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/质量/异常值/收藏/尺寸模板/列说明/MD 复制 | R:code:frontend/src/components/ColumnNotesDialog.tsx,code:frontend/src/lib/colnotes.ts,code:frontend/src/components/SizeTemplatesDialog.tsx,code:frontend/src/lib/markdown.ts | A:colnotes 命令；字典传 notes | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "0022140451266ab6e08c28533eff08247c9bba8df03a829d2f005444f76499fd",
+      "object_ref": "code:frontend/src/lib/filtercsv.ts",
+      "path": "frontend/src/lib/filtercsv.ts",
+      "change": "create",
+      "source_sha256": "f83151ce9e17f228ba4f1fb1e6bfb62e47163e612dd4f160cf0bf8466b0ba4d4"
+    },
+    {
+      "candidate_id": "39254edff5fd2dabe7406023c2e4978a45f5ee9c7104d03947e1e2cb968eba16",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4b4973470ec4ca8e59224e66e2def24b98540795248bbdde4ee210677cf901f6",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL 已验收；待做 AM/AN/AO/AP；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
