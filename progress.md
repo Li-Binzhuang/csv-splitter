@@ -1777,6 +1777,7 @@
   验收：npm test exportcolumns 3 条；cargo test export_honours_the_columns_param；
   big.csv 实测 city,amount 两列 100k 行/首行 Puebla,999.99；未知列 400；smoke 55/55；build gzip 84.57。
 
+- [ ] M71 导出行数上限可选（新能力）：导出对话框提供 1k/10k/100k 上限下拉，文案同步显示，默认 100k。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
