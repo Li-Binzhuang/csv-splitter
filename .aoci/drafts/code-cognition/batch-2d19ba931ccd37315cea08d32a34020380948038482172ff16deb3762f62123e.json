@@ -1,0 +1,65 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3adb0067b1965d2a8eec45bcdf5d278dd7f3da9083682bfde331c93baf52d7b2",
+  "batch_id": "2d19ba931ccd37315cea08d32a34020380948038482172ff16deb3762f62123e",
+  "composite_identity": "5ff9c023893d474a2c58be3059fa390f9f91d43eb2842aad0f6cb48587a53242",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "dbae00289de042262f32dcfcb416fb7328e0466cd21abffa86fea2d3558cff0d",
+  "targets": [
+    {
+      "candidate_id": "a5ea0d6b0a373cf438ea0015c63a14d0cf4a6f47c748870f1be5a6338c1390e2",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "5228e144e1b5a97f69c4db61140c3109d0610679b9f3fded4a3f1c9b828aa005",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M72/M73） | R:code:frontend/src/lib/colalias.ts,code:frontend/src/lib/viewhistory.ts,code:frontend/src/lib/exportlimit.ts,code:progress.md | A:M73 已验收：别名仅改表头 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "1bc5c7662721a5662d835f515c39378beabc2246b164cef5af7469783fa4d6db",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "f671764370b8667fb8632bb187de146dc702ead67f6ab9e01f3eebf018ab43da",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、列别名、视图历史与导出 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/colalias.ts | A:列头菜单设别名；历史下拉 | S:前端只渲染后端答案；别名仅显示"
+    },
+    {
+      "candidate_id": "e0d2ce11faf117361cd481e33b5e379c46fcd9a7c407319aa6b15c68dc0c3273",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "43a82046b1c032f74ca26ea6806c1a1f1e5ec583c6e0f318d54126e146f0f74c",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 73 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 colalias 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "d15a765b62fc3fb9cb50354a3c7582e7bf4043e128fdc43ebd807635738e930d",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "9fd198f257c99592ace580de5c537031990c5b786254c3db9e7e937b13e8264a",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图历史/列别名/导出列/行详情/快捷键 | R:code:frontend/src/lib/colalias.ts,code:frontend/src/lib/viewhistory.ts,code:frontend/src/components/AliasDialog.tsx,code:frontend/src/lib/exportlimit.ts,code:frontend/src/components/RowDetailPanel.tsx | A:displayName 驱动表头；aliasTarget 开对话框 | S:别名仅显示；原名仍寻址"
+    },
+    {
+      "candidate_id": "61410211975b0986f4bb7f0f23aa76cadccadaa62b9597e4013c43dcb2c9539a",
+      "object_ref": "code:frontend/src/components/NameViewDialog.tsx",
+      "path": "frontend/src/components/NameViewDialog.tsx",
+      "change": "create",
+      "source_sha256": "303c66ff65d6c9687699a38b0d874686ee0ca6d6ff3921fb19ac6c8599e47f88"
+    },
+    {
+      "candidate_id": "df7da09d67d3565e0eb72b3f430e5fd91b95c415e2bc86139e962f07900deba7",
+      "object_ref": "code:frontend/src/lib/namedviews.ts",
+      "path": "frontend/src/lib/namedviews.ts",
+      "change": "create",
+      "source_sha256": "7113754cd7bddcd8d1d4d9242f4937beff63a1c3dcee754a5716d8cc54a54e31"
+    },
+    {
+      "candidate_id": "385016a92cfe3f1b4538cd472753bebb7709eeda323ab73fae49f4bc00b04207",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "bdb0aeb8696cb81b467f6637db0b3140bbc852d8d8a16f66e72ff29e562e1982",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M73 已验收；待做 M66/M74/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
