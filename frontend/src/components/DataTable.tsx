@@ -71,6 +71,7 @@ import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
+import { describeClause, removeClause } from "../lib/filterchips";
 import { loadStyles, saveStyles, setStyle, styleFor, type StyleStore } from "../lib/columnstyle";
 import {
   FROZEN_ROW_OPTIONS,
@@ -1366,12 +1367,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           </button>
           {clauses.map((clause, index) => (
             <button
-              key={clause}
+              key={`${clause}-${index}`}
               className="chip"
-              onClick={() => applyClauses(clauses.filter((_, position) => position !== index))}
-              title="remove this filter"
+              onClick={() => applyClauses(removeClause(clauses, index))}
+              title={`remove this filter (${clause})`}
             >
-              {clause} ✕
+              {describeClause(clause)} ✕
             </button>
           ))}
         </section>
@@ -1454,14 +1455,14 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         </button>
         {clauses.length > 0 ? (
           <span className="clause-chips">
-            {clauses.map((clause) => (
+            {clauses.map((clause, index) => (
               <button
-                key={clause}
+                key={`${clause}-${index}`}
                 className="chip"
-                title="remove this filter"
-                onClick={() => applyClauses(clauses.filter((entry) => entry !== clause))}
+                title={`remove this filter (${clause})`}
+                onClick={() => applyClauses(removeClause(clauses, index))}
               >
-                {clause} ×
+                {describeClause(clause)} ×
               </button>
             ))}
           </span>
