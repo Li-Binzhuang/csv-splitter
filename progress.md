@@ -1711,7 +1711,10 @@
   验收：npm test statline 3 条；smoke `sampled stats carry numeric sum/mean`；
   big.csv sample 5,000：amount sum 2.50M/mean 500、qty 1.24M/248、city 无数值；build gzip 78.22。
 
-- [ ] M55 冻结行（新能力）：视图菜单锁定前 N 行，纵向滚动时始终可见（前端渲染）；验收：纯函数 + 手工。
+- [x] M55 冻结行（新能力）：`src/lib/frozenrows.ts`（0/1/2/3/5 夹取、窗口切分、叠放偏移）；
+  sticky tbody 绘制前 N 行、窗口从其后开始且不重复；工具栏下拉 + 视图菜单循环。
+  验收：npm test frozenrows 3 条；build gzip 79.68；smoke 51/51。
+
 - [x] M56 粘贴 TSV（新能力）：`src/lib/paste.ts`（TSV 解析/锚点展开/越界与分号拒绝）；
   PasteDialog preview→apply（一次事务、一次撤销），编辑菜单入口与锁定守卫。
   验收：npm test paste 4 条；smoke `a pasted block previews and applies as one transaction`；
@@ -2577,6 +2580,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1189（M55 冻结行，feat, accepted）：
+  新增 frozenrows.ts + tests；DataTable frozen tbody/表头测高/菜单循环；样式。
 
 Round 1188（M56 粘贴 TSV，feat, accepted）：
   新增 paste.ts + tests + PasteDialog；DataTable 命令、菜单与样式。

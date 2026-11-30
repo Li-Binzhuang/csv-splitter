@@ -59,6 +59,13 @@ import { PasteDialog } from "./PasteDialog";
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
+import {
+  FROZEN_ROW_OPTIONS,
+  clampFrozenRows,
+  frozenLabel,
+  frozenTop,
+  rowSplit,
+} from "../lib/frozenrows";
 import { stats as fetchStats, type SampledColumn } from "../lib/api";
 import {
   clearStoredWidth,
@@ -211,6 +218,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [barsOn, setBarsOn] = useState(false);
   const [convertOpen, setConvertOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  const [frozenRows, setFrozenRows] = useState(0);
+  const [headerHeight, setHeaderHeight] = useState(28);
+  const headRef = useRef<HTMLTableSectionElement | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -587,6 +597,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   useEffect(() => {
     ensureBlocks(range.from, range.to);
   }, [range.from, range.to, ensureBlocks, version]);
+
+  useEffect(() => {
+    const node = headRef.current;
+    if (!node) return;
+    setHeaderHeight(Math.max(20, Math.round(node.getBoundingClientRect().height)));
+  }, [version, frozenRows, columns.length, density]);
 
   const onScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
     const began = performance.now();
@@ -1060,6 +1076,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         }
         setPasteOpen(true);
       },
+      "freeze-rows": () => {
+        const options = [0, 1, 2, 3, 5];
+        const index = options.indexOf(frozenRows);
+        const next = options[(index + 1) % options.length] ?? 0;
+        setFrozenRows(next);
+        setNotice(next === 0 ? "frozen rows off" : `frozen rows: ${next}`);
+      },
       "reset-widths": () => {
         setManualWidths({});
         saveWidths({ ...loadWidths(), [path]: {} });
@@ -1083,6 +1106,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [commands, busy, selection, columns.length, visible.length, query.where, query.order]);
 
+  const freezeCount = clampFrozenRows(frozenRows, total);
+  const split = rowSplit(range.from, range.to, freezeCount);
+  const frozenRowsData =
+    freezeCount > 0 ? Array.from({ length: split.frozenTo }, (_, index) => index) : [];
+  const frozenPad =
+    freezeCount > 0 ? Math.max(0, range.from - freezeCount) * rowHeight : range.topPad;
   const renderedRows = range.to - range.from;
   const cacheSize = cacheRef.current.size;
   const activeColumn = selection ? columns[selection.col] : undefined;
@@ -1133,6 +1162,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         <button onClick={toggleDensity} title="switch row height">
           {density === "comfortable" ? "compact rows" : "comfortable rows"}
         </button>
+        <label className="freeze-rows" title="keep the first rows on screen while scrolling">
+          freeze rows
+          <select
+            value={freezeCount}
+            onChange={(event) => setFrozenRows(Number(event.target.value))}
+          >
+            {FROZEN_ROW_OPTIONS.map((count) => (
+              <option key={count} value={count}>
+                {count === 0 ? "none" : frozenLabel(count)}
+              </option>
+            ))}
+          </select>
+        </label>
         <button onClick={() => setBarsOn((current) => !current)} title="show bars behind numeric cells">
           {barsOn ? "bars on" : "bars off"}
         </button>
@@ -1515,7 +1557,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
 
       <div className="grid-wrap virtual" ref={scrollRef} onScroll={onScroll}>
         <table className="grid">
-          <thead>
+          <thead ref={headRef}>
             <tr>
               <th className="row-number">#</th>
               {visible.map((column) => {
@@ -1567,12 +1609,52 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
               })}
             </tr>
           </thead>
+          {frozenRowsData.length > 0 ? (
+            <tbody className="frozen-body">
+              {frozenRowsData.map((rowNumber) => {
+                const block = cacheRef.current.get(Math.floor(rowNumber / BLOCK_SIZE));
+                const row = block?.[rowNumber % BLOCK_SIZE];
+                const layout = frozenLayout(visible, frozenColumns);
+                return (
+                  <tr
+                    key={`frozen-${rowNumber}`}
+                    className="frozen-row"
+                    style={{ height: rowHeight, top: frozenTop(headerHeight, rowNumber, rowHeight) }}
+                  >
+                    <td className="row-number">{rowNumber + 1}</td>
+                    {visible.map((columnName, colIndex) => {
+                      const originalIndex = columns.indexOf(columnName);
+                      const value = row?.[originalIndex];
+                      return (
+                        <td
+                          key={colIndex}
+                          style={{
+                            width: widths[originalIndex] ?? undefined,
+                            left: layout.frozen.includes(columnName)
+                              ? offsets[originalIndex]
+                              : undefined,
+                            background: colorFor(rules, columnName, value ?? "") ?? undefined,
+                          }}
+                          className={layout.frozen.includes(columnName) ? "frozen" : ""}
+                        >
+                          <span className="cell-text">
+                            {formatValue(value ?? "…", ruleFor(numberRules, columnName))}
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
+            </tbody>
+          ) : null}
           <tbody>
-            <tr className="spacer" style={{ height: range.topPad }} aria-hidden>
+            <tr className="spacer" style={{ height: frozenPad }} aria-hidden>
               <td colSpan={columns.length + 1} />
             </tr>
             {Array.from({ length: renderedRows }, (_, offset) => {
               const rowNumber = range.from + offset;
+              if (rowNumber < split.frozenTo) return null;
               const blockRows = cacheRef.current.get(Math.floor(rowNumber / BLOCK_SIZE));
               const row = blockRows?.[rowNumber % BLOCK_SIZE];
               return (
