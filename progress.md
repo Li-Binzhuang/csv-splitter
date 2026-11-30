@@ -1748,8 +1748,9 @@
 - [ ] M63 列顺序拖拽（新能力）：拖动列头重排列顺序，按文件记忆，所有操作仍按列名寻址；验收：纯函数 + 手工。
 - [x] M64 筛选条件面包屑（新能力）：`src/lib/filterchips.ts`（解析 clause→中文描述、单条移除）；
   工具栏与筛选栏 chip 由原始表达式改为「city 等于 Puebla」等中文，× 只删该条并重查。
-  验收：npm test filterchips 3 条；city=Puebla|amount>=500|note empty 实测 /filter 200；build gzip 82.20。
+  验收：npm test filterchips 3 条；/rows 三条件实测 200（/filter 只接单条）；smoke `where clauses joined with | narrow the rows`；build gzip 82.20。
 
+- [ ] M65 只看这一列（新能力）：列头菜单/概况行一键隐藏其他列，保留当前列，可一键恢复全部；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。

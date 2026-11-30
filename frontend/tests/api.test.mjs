@@ -663,6 +663,16 @@ test("a pasted block previews and applies as one transaction", async () => {
   assert.equal(undone.status, 200, undone.body);
 });
 
+test("where clauses joined with | narrow the rows through /rows", async () => {
+  const where = "region=west|amount>=500";
+  const page = await call("/rows", { path: "big.csv", start: 0, count: 5, where });
+  assert.ok(page.total > 0);
+  for (const row of page.rows) {
+    assert.equal(row[3], "west", "region filter holds");
+    assert.ok(Number(row[2]) >= 500, "amount filter holds");
+  }
+});
+
 test("the sampled stats carry numeric sum/mean for numeric columns", async () => {
   const sampled = await call("/stats", { path: "big.csv", sample: 1000 });
   const amount = sampled.columns.find((column) => column.name === "amount");
