@@ -1,5 +1,6 @@
 //! Black-box tests for the HTTP API: start the real binary and query it.
 
+use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::TcpStream;
 use std::path::PathBuf;
@@ -103,6 +104,35 @@ fn get(addr: &str, path: &str) -> (u16, String) {
         .unwrap_or(0);
     let body = raw.split("\r\n\r\n").nth(1).unwrap_or("").to_string();
     (status, body)
+}
+
+/// Binary-safe GET: headers plus raw body, for endpoints that return a file.
+fn get_bytes(addr: &str, path: &str) -> (u16, HashMap<String, String>, Vec<u8>) {
+    let mut stream = TcpStream::connect(addr).unwrap();
+    write!(
+        stream,
+        "GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+    )
+    .unwrap();
+    let mut raw = Vec::new();
+    stream.read_to_end(&mut raw).unwrap();
+    let split = raw
+        .windows(4)
+        .position(|w| w == b"\r\n\r\n")
+        .expect("header separator");
+    let head = String::from_utf8_lossy(&raw[..split]).to_string();
+    let status: u16 = head
+        .split_whitespace()
+        .nth(1)
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(0);
+    let mut headers = HashMap::new();
+    for line in head.lines().skip(1) {
+        if let Some((name, value)) = line.split_once(':') {
+            headers.insert(name.trim().to_ascii_lowercase(), value.trim().to_string());
+        }
+    }
+    (status, headers, raw[split + 4..].to_vec())
 }
 
 fn sample(dir: &TempDir) -> PathBuf {
@@ -6274,6 +6304,43 @@ fn a_transaction_is_undone_in_one_step_over_http() {
     let (_, rows) = get(&server.addr, "/rows?path=t.csv&count=10");
     assert!(rows.contains("\"Z\"") && rows.contains("\"d\""), "{rows}");
     assert!(!rows.contains("\"B\""), "{rows}");
+}
+
+#[test]
+fn export_can_write_an_xlsx_of_the_filtered_view() {
+    let dir = TempDir::new("export-xlsx");
+    std::fs::write(dir.0.join("data.csv"), "id,city\n1,berlin\n2,paris\n3,lisbon\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, headers, body) = get_bytes(&server.addr, "/export?path=data.csv&where=city%3Dberlin&format=xlsx");
+    assert_eq!(status, 200);
+    assert!(
+        headers
+            .get("content-type")
+            .map(|v| v.contains("spreadsheetml"))
+            .unwrap_or(false),
+        "{headers:?}"
+    );
+    assert!(headers
+        .get("content-disposition")
+        .map(|v| v.contains("result.xlsx"))
+        .unwrap_or(false));
+    assert!(body.starts_with(b"PK"), "xlsx is a zip");
+
+    // Read it back with the CLI's own reader: a renamed CSV would fail here.
+    let out = dir.0.join("exported.xlsx");
+    std::fs::write(&out, &body).unwrap();
+    let back = dir.0.join("back.csv");
+    let convert = Command::new(env!("CARGO_BIN_EXE_csvx"))
+        .args(["convert", out.to_str().unwrap(), "--format", "csv", "--out"])
+        .arg(back.to_str().unwrap())
+        .output()
+        .expect("convert runs");
+    assert!(convert.status.success(), "{convert:?}");
+    let text = std::fs::read_to_string(&back).unwrap();
+    assert_eq!(text.lines().count(), 2, "header + one filtered row: {text}");
+    assert!(text.contains("berlin"));
+    assert!(!text.contains("paris"));
 }
 
 #[test]

@@ -1540,8 +1540,13 @@
   验收：npm test tsv 4 条（表头先行/缺失空串/tab 换行中和/仅表头）；build gzip 57.18；61 条纯测试总；smoke 25/25。
 - [x] M24 列值 top 面板（新能力）：列下拉 + top values 按钮 → /analyze(100)，展示最多 12 个值/计数/占比；
   验收：npm test top 4 条（顺序/上限/畸形/占比）；/analyze top 形状由既存 stats smoke 覆盖；build gzip 57.66。
-- [ ] M26 前端导出当前视图为 xlsx（新能力）：经后端（CLI convert 或新端点）生成 xlsx 下载；
-  验收：smoke 断言下载文件是 zip 魔数且可被 csvx 读回行数。
+- [x] M26 导出当前视图为 xlsx（新能力）：`/export` 增 `format=xlsx`（后端 csv_to_xlsx 写临时工作簿后返回，
+  原文件/日志不动）；前端工具栏加 export result (xlsx)。契约三端同步（SPEC 参数、docs/API、serve 测试）。
+  验收：serve `export_can_write_an_xlsx_of_the_filtered_view`（spreadsheetml + PK + CLI 读回 1 数据行、无 paris）；
+  smoke `xlsx export returns a workbook`（28/28）；build gzip 57.76。
+- [ ] M28 前端 JSON 导出（新能力）：/rows 结果直接下载为 JSON/NDJSON（后端生成）；
+  验收：smoke 断言 content-type 与可解析行数。
+
 
 
 - [x] M23 点击表头排序（新能力）：`src/lib/sort.ts` 三态（asc→desc→清除）与 order 字符串；
@@ -2391,6 +2396,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1142（M26 xlsx 导出，feat, accepted）：
+  serve.rs /export?format=xlsx + serve 测试 + api.exportUrl(format) + DataTable xlsx 链接。
 
 Round 1141（M25 top 值一键 where，feat, accepted）：
   top chip 改为按钮 + clauseForValue；smoke 27/27。

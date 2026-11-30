@@ -938,12 +938,20 @@ export function DataTable({ path }: Props) {
           download file
         </a>
         {query.where ? (
-          <a
-            className="link-button"
-            href={exportUrl(path, { where: query.where, limit: 100_000 })}
-          >
-            export result (CSV)
-          </a>
+          <>
+            <a
+              className="link-button"
+              href={exportUrl(path, { where: query.where, limit: 100_000 })}
+            >
+              export result (CSV)
+            </a>
+            <a
+              className="link-button"
+              href={exportUrl(path, { where: query.where, limit: 100_000, format: "xlsx" })}
+            >
+              export result (xlsx)
+            </a>
+          </>
         ) : null}
       </section>
 

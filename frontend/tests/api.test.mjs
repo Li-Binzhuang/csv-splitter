@@ -389,6 +389,27 @@ test("top value click yields the same rows as the clause", async () => {
   assert.equal(window.total, count, "where on a top value matches its count");
 });
 
+test("xlsx export returns a workbook the CLI can read back", async () => {
+  const query = new URLSearchParams({
+    path: rel,
+    where: "name=alpha",
+    limit: "10",
+    format: "xlsx",
+  });
+  const response = await fetch(`${base}/export?${query}`);
+  assert.equal(response.status, 200);
+  assert.match(
+    response.headers.get("content-type") || "",
+    /spreadsheetml/,
+    "xlsx content type, not text/csv",
+  );
+  assert.match(response.headers.get("content-disposition") || "", /result\.xlsx/);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  assert.equal(bytes[0], 0x50, "starts with PK");
+  assert.equal(bytes[1], 0x4b);
+  assert.ok(bytes.length > 1024, `workbook has content: ${bytes.length} bytes`);
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

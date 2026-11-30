@@ -6235,13 +6235,58 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                 text.push_str(&csv_join(row));
                 text.push('\n');
             }
-            respond_bytes(
-                stream,
-                200,
-                "text/csv; charset=utf-8",
-                "attachment; filename=\"result.csv\"",
-                text.as_bytes(),
-            )
+            // `format=xlsx` hands the same rows to the workbook writer; the CSV is a
+            // temp file so the original and the journal stay untouched.
+            if params
+                .get("format")
+                .map(|v| v.eq_ignore_ascii_case("xlsx"))
+                .unwrap_or(false)
+            {
+                let stamp = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_nanos())
+                    .unwrap_or(0);
+                let dir = std::env::temp_dir();
+                let csv_path = dir.join(format!("csvx_export_{stamp}.csv"));
+                let xlsx_path = dir.join(format!("csvx_export_{stamp}.xlsx"));
+                let (tx, rx) = std::sync::mpsc::channel::<ProgressEvent>();
+                drop(rx);
+                let outcome = (|| -> io::Result<Vec<u8>> {
+                    std::fs::write(&csv_path, text.as_bytes())?;
+                    csvx_core::xlsx::csv_to_xlsx(
+                        &csv_path,
+                        &xlsx_path,
+                        csvx_core::types::Delimiter::Comma,
+                        &tx,
+                    )
+                    .map_err(|e| io::Error::other(e.to_string()))?;
+                    std::fs::read(&xlsx_path)
+                })();
+                let _ = std::fs::remove_file(&csv_path);
+                let _ = std::fs::remove_file(&xlsx_path);
+                match outcome {
+                    Ok(bytes) => respond_bytes(
+                        stream,
+                        200,
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        "attachment; filename=\"result.xlsx\"",
+                        &bytes,
+                    ),
+                    Err(e) => respond_json(
+                        stream,
+                        422,
+                        &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    ),
+                }
+            } else {
+                respond_bytes(
+                    stream,
+                    200,
+                    "text/csv; charset=utf-8",
+                    "attachment; filename=\"result.csv\"",
+                    text.as_bytes(),
+                )
+            }
         }
         Err(e) if e.kind() == io::ErrorKind::InvalidInput => respond_json(
             stream,
