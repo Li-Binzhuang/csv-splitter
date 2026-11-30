@@ -1507,3 +1507,44 @@ td {
 .row-resize:hover {
   background: var(--accent-soft, #cfe3ff);
 }
+
+/* Column styles: alignment, bold and palette colours are display-only. */
+.col-align-center {
+  text-align: center;
+}
+
+.col-align-right {
+  text-align: right;
+}
+
+.cell-bold {
+  font-weight: 600;
+}
+
+.style-row {
+  display: flex;
+  gap: 4px;
+  padding: 2px 6px;
+}
+
+.style-choice,
+.swatch-choice {
+  min-width: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--panel);
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.swatch-choice {
+  width: 22px;
+  height: 20px;
+  padding: 0;
+}
+
+.style-choice.active,
+.swatch-choice.active {
+  outline: 2px solid var(--accent, #2d6cdf);
+}

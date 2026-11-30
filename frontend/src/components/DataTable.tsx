@@ -70,6 +70,7 @@ import {
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
+import { loadStyles, saveStyles, setStyle, styleFor, type StyleStore } from "../lib/columnstyle";
 import {
   FROZEN_ROW_OPTIONS,
   clampFrozenRows,
@@ -234,6 +235,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [printOpen, setPrintOpen] = useState(false);
   const [frozenRows, setFrozenRows] = useState(0);
   const [comments, setComments] = useState<CommentStore>(loadComments());
+  const [colStyles, setColStyles] = useState<StyleStore>(loadStyles());
   const [noteTarget, setNoteTarget] = useState<{ row: number; col: number } | null>(null);
   const [headerHeight, setHeaderHeight] = useState(28);
   const headRef = useRef<HTMLTableSectionElement | null>(null);
@@ -1812,7 +1814,14 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
                                 }}
                               />
                             ) : null}
-                            <span className="cell-text">
+                            <span
+                              className="cell-text"
+                              style={
+                                styleFor(colStyles, path, columnName).color
+                                  ? { color: styleFor(colStyles, path, columnName).color }
+                                  : undefined
+                              }
+                            >
                               {formatValue(value ?? "…", ruleFor(numberRules, columnName))}
                             </span>
                             {comments[path]?.[cellAddress(rowNumber, originalIndex)] ? (
@@ -2006,6 +2015,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           y={colMenu.y}
           onAdd={(clause) => void applyClauses([...clauses, clause])}
           onMore={() => setFilterDialog(colMenu.column)}
+          style={styleFor(colStyles, path, colMenu.column)}
+          onStyle={(patch) => {
+            const next = setStyle(
+              colStyles,
+              path,
+              colMenu.column,
+              { ...styleFor(colStyles, path, colMenu.column), ...patch },
+            );
+            setColStyles(next);
+            saveStyles(next);
+          }}
           onClose={() => setColMenu(null)}
         />
       ) : null}

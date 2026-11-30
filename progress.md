@@ -1734,7 +1734,10 @@
   验收：npm test rowheight 3 条；实测 24+12→36、下限 18、上限 80、复位清空；build gzip 80.80；smoke 52/52。
 
 - [ ] M60 列概况一键动作（新能力）：概况表每行加「筛选空值/按此列排序」按钮，复用 FilterDialog 与排序引擎；验收：纯函数 + 实测。
-- [ ] M61 列样式（新能力）：列头菜单设置对齐/加粗/文字色，按文件存储并渲染；不改数据。
+- [x] M61 列样式（新能力）：`src/lib/columnstyle.ts`（对齐/加粗/调色板，默认不落库）；
+  ColumnQuickMenu 加左/中/右、粗、六色；TD 应用对齐类与文字色；按文件保存。
+  验收：npm test columnstyle 3 条；注入式颜色丢弃；build gzip 81.24；smoke 52/52。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2594,6 +2597,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1193（M61 列样式，feat, accepted）：
+  新增 columnstyle.ts + tests；ColumnQuickMenu 样式控件；DataTable 渲染；样式。
 
 Round 1192（M59 行高拖拽，feat, accepted）：
   新增 rowheight.ts + tests；DataTable 手柄/复位/持久化；样式与菜单。

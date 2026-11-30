@@ -8,6 +8,7 @@ import {
   type QuickValue,
 } from "../lib/columnmenu";
 import { formatError } from "../lib/errors";
+import { STYLE_COLORS, type ColumnStyle, type ColumnAlign } from "../lib/columnstyle";
 
 interface Props {
   path: string;
@@ -16,13 +17,15 @@ interface Props {
   y: number;
   onAdd: (clause: string) => void;
   onMore: () => void;
+  style: ColumnStyle;
+  onStyle: (patch: Partial<ColumnStyle>) => void;
   onClose: () => void;
 }
 
 // The header shortcut menu: filter empty, keep only non-empty, or pick one of the
 // sampled values. Every item produces the same clause the filter dialog would,
 // so nothing here is a second grammar.
-export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, onClose }: Props) {
+export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onClose }: Props) {
   const [values, setValues] = useState<QuickValue[]>([]);
   const [error, setError] = useState("");
 
@@ -92,6 +95,37 @@ export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, onClose }: 
           </button>
         </li>
       ))}
+      <li className="menu-note">样式（仅显示，不改数据）</li>
+      <li className="style-row">
+        {(["left", "center", "right"] as ColumnAlign[]).map((align) => (
+          <button
+            key={align}
+            className={style.align === align ? "style-choice active" : "style-choice"}
+            onClick={() => onStyle({ align })}
+          >
+            {{ left: "左", center: "中", right: "右" }[align]}
+          </button>
+        ))}
+        <button
+          className={style.bold ? "style-choice active" : "style-choice"}
+          onClick={() => onStyle({ bold: !style.bold })}
+        >
+          粗
+        </button>
+      </li>
+      <li className="style-row">
+        {STYLE_COLORS.map((color) => (
+          <button
+            key={color || "none"}
+            className={style.color === color ? "swatch-choice active" : "swatch-choice"}
+            style={color ? { background: color } : undefined}
+            title={color || "默认颜色"}
+            onClick={() => onStyle({ color })}
+          >
+            {color ? "" : "无"}
+          </button>
+        ))}
+      </li>
       {error ? <li className="menu-note">{error}</li> : null}
     </ul>
   );
