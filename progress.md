@@ -1910,8 +1910,9 @@
   验收：charts 2 条纯测试；big.csv API 实测 bar 114ms / line 53ms / pie 均 8 类 5,000,000 行；dist 含「插入图表」「X 轴标题」；build gzip 96.75；npm test 322。
 - [ ] 区 E 图表钻取（结构：联动筛选）：点击柱条/扇区按该分类列筛出对应行，清除后恢复；验收：点击 CDMX 后网格行数=该城市行数，撤销筛选恢复 5,000,000。
 - [ ] 区 F 跨表引用列（结构：跨表计算）：目标 sheet 选源 sheet/键列/取值列，后端生成查找列；验收：2-sheet 键匹配率与空值数正确，原始文件只读。
+- [ ] 区 G 冻结列与拆分视图（结构：视图）：按当前选择固定前 N 列，左右独立滚动；验收：冻结 2 列后横向滚动仍可见，解除恢复。
 - [ ] 区 C 数据清洗向导（结构：转换流程）：文本分列/去重/合并拆分全程对话框；验收：10 万行档分列+去重后行数列数正确。
-- [ ] 区 D 查找替换对话框（结构：批量编辑）：Ctrl+H 区分大小写/整格/全部替换预览，journal 可撤销。
+- [x] 区 D 查找替换（结构：批量编辑）：Ctrl+H / 编辑菜单；后端 `POST /replace` 先预览再写入一个 journal 块，一次撤销整批；实测 500 行 foo→BAR 命中 200、undo 还原；测试 `replace_previews_and_undoes_the_whole_batch`。
 
 - [x] M117 复制唯一率（新能力）：`overviewrates` 增 uniqueRateLine/Text/Label；
   StatsPanel 按钮用 shown。
@@ -2858,6 +2859,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1256（区 D 查找替换，feat, accepted）：
+  POST /replace 预览/块写入；Ctrl+H 对话框；serve 测试；500 行实测与一次撤销。
 
 Round 1255（区 A2 工作表增删改名，feat, accepted）：
   POST /xlsx 派生副本写；标签栏三按钮与对话框；serve 测试；原始 SHA 不变。

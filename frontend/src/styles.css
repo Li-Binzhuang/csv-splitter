@@ -1866,3 +1866,30 @@ td {
   gap: 6px;
   margin-left: auto;
 }
+
+/* Ctrl+H replace dialog: backend previews and applies one undoable block. */
+.replace-dialog {
+  width: min(520px, 92vw);
+}
+.replace-checks {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+}
+.replace-preview {
+  max-height: 180px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+.replace-preview ul {
+  margin: 4px 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+.replace-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

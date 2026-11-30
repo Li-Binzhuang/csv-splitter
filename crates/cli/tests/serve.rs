@@ -6501,6 +6501,33 @@ fn export_can_write_an_xlsx_of_the_filtered_view() {
 }
 
 #[test]
+fn replace_previews_and_undoes_the_whole_batch() {
+    let dir = TempDir::new("replaceapi");
+    let file = sample(&dir);
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/replace?path=data.csv&find=C0&value=Z&preview=1",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""op":"replace-preview""#), "{body}");
+    assert!(body.contains(r#""changed":72"#), "{body}");
+
+    let (status, body) = post(&server.addr, "/replace?path=data.csv&find=C0&value=Z");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""undo":"one batch""#), "{body}");
+    let (_, rows) = get(&server.addr, "/rows?path=data.csv&start=0&count=3");
+    assert!(rows.contains(r#"["0","Z"]"#), "{rows}");
+    assert!(!rows.contains(r#"["0","C0"]"#), "{rows}");
+
+    let (status, body) = post(&server.addr, "/edit?path=data.csv&action=undo");
+    assert_eq!(status, 200, "{body}");
+    let (_, rows) = get(&server.addr, "/rows?path=data.csv&start=0&count=3");
+    assert!(rows.contains(r#"["0","C0"]"#), "{rows}");
+}
+
+#[test]
 fn xlsx_sheet_edits_write_a_derived_copy() {
     let dir = TempDir::new("xlsxedit");
     let file = sample(&dir);

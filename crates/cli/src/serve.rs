@@ -449,6 +449,7 @@ fn handle(
             "/copy" => start_copy(&mut stream, root, jobs, &params),
             "/edit" => edit_apply(&mut stream, root, jobs, &params),
             "/xlsx" => xlsx_mutate(&mut stream, root, &params),
+            "/replace" => replace_endpoint(&mut stream, root, &params),
             _ => respond_json(
                 &mut stream,
                 404,
@@ -658,6 +659,10 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
     ("/cell", &["path", "row", "col", "delim"]),
     ("/journal", &["path", "delim"]),
     ("/xlsx", &["path", "sheet", "limit", "delim", "action", "value"]),
+    (
+        "/replace",
+        &["path", "find", "value", "columns", "case", "exact", "preview", "max", "delim"],
+    ),
     ("/sheet", &["path", "delim"]),
     ("/health", &[]),
     ("/capabilities", &[]),
@@ -970,6 +975,7 @@ const WRITE_ROUTES: &[&str] = &[
     "POST /warm",
     "POST /edit",
     "POST /xlsx",
+    "POST /replace",
     "POST /index",
     "POST /parquet",
 ];
@@ -5238,6 +5244,193 @@ fn columns_endpoint(
 /// Read-only xlsx preview: the workbook is converted by the same importer the CLI
 /// uses, then a window of the resulting CSV is returned. Nothing is written next to
 /// the original file; the intermediate CSV lives in the OS temp dir.
+/// Find/replace over the edited sheet: preview first, then one journal block.
+/// One undo reverts the whole batch (the block marker tells the journal how many
+/// operations belong together).
+fn replace_endpoint(
+    stream: &mut TcpStream,
+    root: &Path,
+    params: &HashMap<String, String>,
+) -> io::Result<()> {
+    let (path, _rel) = match resolve_reason(root, params) {
+        Ok(v) => v,
+        Err(reason) => return bad_path_reason(stream, reason),
+    };
+    let find = params.get("find").map(|v| v.as_str()).unwrap_or("");
+    if find.is_empty() {
+        return bad_request(stream, "find is required", "find", "find=old&value=new");
+    }
+    let replacement = params.get("value").cloned().unwrap_or_default();
+    let only: Vec<String> = params
+        .get("columns")
+        .map(|v| v.split(',').map(|c| c.trim().to_string()).collect())
+        .unwrap_or_default();
+    let case_sensitive = params.get("case").map(|v| v == "1").unwrap_or(false);
+    let exact = params.get("exact").map(|v| v == "1").unwrap_or(false);
+    let preview = params.contains_key("preview");
+    let max: usize = params
+        .get("max")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(200)
+        .clamp(1, 2000);
+    let sheet = match csvx_core::sheet::Sheet::open(
+        &path,
+        csvx_core::sheet::ReadOptions {
+            delimiter: delimiter(params),
+        },
+    ) {
+        Ok(sheet) => sheet,
+        Err(error) => {
+            return respond_json(
+                stream,
+                422,
+                &format!(r#"{{"error":{}}}"#, json_str(&error.to_string())),
+            )
+        }
+    };
+    let total = sheet.rows().unwrap_or(0);
+    let mut ops = Vec::new();
+    let mut scanned = 0u64;
+    let mut truncated = false;
+    let mut start = 0u64;
+    while start < total {
+        let window = match sheet.window(start, 1000) {
+            Ok(window) => window,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    422,
+                    &format!(r#"{{"error":{}}}"#, json_str(&error.to_string())),
+                )
+            }
+        };
+        if window.rows.is_empty() {
+            break;
+        }
+        for (offset, row) in window.rows.iter().enumerate() {
+            scanned += 1;
+            for (index, column) in window.columns.iter().enumerate() {
+                if !only.is_empty() && !only.iter().any(|name| name == column) {
+                    continue;
+                }
+                let Some(original) = row.get(index) else {
+                    continue;
+                };
+                let next = replace_text(original, find, &replacement, case_sensitive, exact);
+                if next == *original {
+                    continue;
+                }
+                ops.push(csvx_core::workbook::Op::SetCell {
+                    row: start + offset as u64,
+                    column: column.clone(),
+                    value: next,
+                });
+                if ops.len() >= max {
+                    truncated = true;
+                    break;
+                }
+            }
+            if truncated {
+                break;
+            }
+        }
+        if truncated {
+            break;
+        }
+        start += window.rows.len() as u64;
+    }
+    if preview {
+        let sample: Vec<String> = ops
+            .iter()
+            .take(8)
+            .map(|op| match op {
+                csvx_core::workbook::Op::SetCell { row, column, value } => format!(
+                    r#"{{"row":{},"column":{},"after":{}}}"#,
+                    row + 1,
+                    json_str(column),
+                    json_str(value)
+                ),
+                _ => String::new(),
+            })
+            .collect();
+        return respond_json(
+            stream,
+            200,
+            &format!(
+                r#"{{"op":"replace-preview","changed":{},"scanned":{},"truncated":{},"preview":[{}]}}"#,
+                ops.len(),
+                scanned,
+                truncated,
+                sample.join(",")
+            ),
+        );
+    }
+    let sidecar = csvx_core::workbook::Journal::sidecar(&path);
+    let mut written = 0usize;
+    let locked = csvx_core::workbook::Journal::update_locked(&sidecar, |fresh| {
+        for op in &ops {
+            fresh.push(op.clone());
+            written += 1;
+        }
+        if written > 0 {
+            csvx_core::workbook::record_block(&sidecar, fresh.len(), written)?;
+        }
+        Ok(())
+    });
+    match locked {
+        Ok(_) => respond_json(
+            stream,
+            200,
+            &format!(
+                r#"{{"op":"replace","changed":{},"scanned":{},"truncated":{},"undo":"one batch"}}"#,
+                written, scanned, truncated
+            ),
+        ),
+        Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => respond_json(
+            stream,
+            409,
+            &format!(
+                r#"{{"error":"another writer holds the journal","parameter":"action"}}"#
+            ),
+        ),
+        Err(error) => respond_json(
+            stream,
+            422,
+            &format!(r#"{{"error":{}}}"#, json_str(&error.to_string())),
+        ),
+    }
+}
+
+fn replace_text(text: &str, find: &str, replacement: &str, case_sensitive: bool, exact: bool) -> String {
+    if exact {
+        let hit = if case_sensitive {
+            text == find
+        } else {
+            text.to_lowercase() == find.to_lowercase()
+        };
+        return if hit { replacement.to_string() } else { text.to_string() };
+    }
+    if case_sensitive {
+        text.replace(find, replacement)
+    } else {
+        let mut out = String::with_capacity(text.len());
+        let lowered = text.to_lowercase();
+        let needle = find.to_lowercase();
+        let mut from = 0usize;
+        while let Some(offset) = lowered[from..].find(&needle) {
+            let begin = from + offset;
+            out.push_str(&text[from..begin]);
+            out.push_str(replacement);
+            from = begin + needle.len();
+            if needle.is_empty() {
+                break;
+            }
+        }
+        out.push_str(&text[from..]);
+        out
+    }
+}
+
 fn xlsx_sheets_json(path: &std::path::Path) -> String {
     csvx_core::xlsx::xlsx_sheet_visibility(path)
         .map(|sheets| {

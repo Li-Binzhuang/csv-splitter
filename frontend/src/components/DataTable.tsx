@@ -57,6 +57,7 @@ import { ConvertDialog } from "./ConvertDialog";
 import { PrintDialog } from "./PrintDialog";
 import { ExportColumnsDialog } from "./ExportColumnsDialog";
 import { PasteDialog } from "./PasteDialog";
+import { ReplaceDialog } from "./ReplaceDialog";
 import { CommentDialog } from "./CommentDialog";
 import { getComment, loadComments, saveComments, setComment, type CommentStore } from "../lib/comments";
 import { cellAddress } from "../lib/grid";
@@ -292,6 +293,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [headerHeight, setHeaderHeight] = useState(28);
   const headRef = useRef<HTMLTableSectionElement | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
+  const [replaceOpen, setReplaceOpen] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [filterMode, setFilterMode] = useState<FilterMode>(() => modeFor(loadFilterModes(), path));
@@ -612,6 +614,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "h") {
+        event.preventDefault();
+        setReplaceOpen(true);
+        return;
+      }
       const action = resolveShortcut(event.key, event);
       if (!action) return;
       const target = event.target as HTMLElement | null;
@@ -1320,6 +1327,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       },
       "export-preview": () => void showExportPreview(),
       search: () => void runSearch(),
+      replace: () => setReplaceOpen(true),
     };
     return () => {
       commands.current = null;
@@ -2333,6 +2341,18 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {replaceOpen ? (
+        <ReplaceDialog
+          path={path}
+          columns={columns}
+          onClose={() => setReplaceOpen(false)}
+          onApplied={(message) => {
+            setReplaceOpen(false);
+            void afterWrite(message);
+            setVersion((value) => value + 1);
           }}
         />
       ) : null}

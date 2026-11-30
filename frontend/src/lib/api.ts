@@ -450,6 +450,49 @@ export function xlsxPreview(options: {
   });
 }
 
+export interface ReplaceSample {
+  row: number;
+  column: string;
+  after: string;
+}
+
+export interface ReplaceResponse {
+  op: string;
+  changed: number;
+  scanned: number;
+  truncated: boolean;
+  preview?: ReplaceSample[];
+  undo?: string;
+}
+
+// Find/replace is computed by the backend: preview first, then one journal block
+// (one undo reverts the whole batch).
+export function replaceCells(options: {
+  path: string;
+  find: string;
+  value: string;
+  columns?: string;
+  caseSensitive?: boolean;
+  exact?: boolean;
+  preview?: boolean;
+  max?: number;
+}): Promise<ReplaceResponse> {
+  return request(
+    "/replace",
+    {
+      path: options.path,
+      find: options.find,
+      value: options.value,
+      columns: options.columns,
+      case: options.caseSensitive ? "1" : undefined,
+      exact: options.exact ? "1" : undefined,
+      preview: options.preview ? "1" : undefined,
+      max: options.max,
+    },
+    post,
+  );
+}
+
 export interface XlsxEditResponse {
   path: string;
   action: string;

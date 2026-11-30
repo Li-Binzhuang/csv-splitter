@@ -62,6 +62,7 @@
 | `POST /edit` | `action=insert-after-key&key=&value=` / `insert-before-key` | 按 **rowKey** 插行（`b:12`/`v:3`，来自上一次 `/rows`）；key 不存在 404，格式错 400 |
 | `POST /edit` | `action=transaction&ops=` | 一批行级操作**先整体校验、再一次 journal 写入**：`set:row:col:value;delete:row:count;insert:row:a,b,c`（行 1-based）；任一条不合法则 400/404 且一条都不写；响应 `atomic=true`，撤销仍逐条 |
 | `POST /edit` | `action=transaction&ops=&preview=1` | 同款校验但**不写**：返回 `rowsBefore/After`、`affectedRanges`、`journalHash`、`applied:0`；preview 只支持 transaction |
+| `POST /replace` | `find` `value` `columns` `case` `exact` `preview` `max` | 查找替换：先扫描工作簿，`preview=1` 只返回命中数与样例；非 preview 写入一个 journal 块（默认上限 200，达到则 `truncated`），**一次 undo 还原整批** |
 | `POST /xlsx` | `action=add/rename/delete` `sheet` `value` | 工作表增删改名：首次复制原文件为 `<stem>.csvx-edit.xlsx` 再改副本，**原始字节不变**；返回 `path`（副本相对路径）`action` `sheets`，后续请求该副本即可 |
 | `POST /edit` | `action=set-formula&col=&value=` | 给**已有列**重套公式（一次撤销）；自引用或未知列在写入前就 400 |
 | `GET /validate` | `path` `checks` `delim` `limit` | 数据校验，与 CLI `validate --json` **同一份报告**：`ok` / `violations` / 每规则计数；**只读不写**；套用编辑，`violations[].row` 是编辑后的行号（与 `/rows` 一致）；违规数据仍是 **200**（请求没错，数据错了）。`limit=N` 只校验前 N 行，报告里 `checked` 与 `partial` 明说这是前缀；2.5 GB 全量实测 **34.9 s**，`limit=200` 为 **0.11 s**；不传 `limit` 且超过查询预算时返回 504，提示用 `limit=` |

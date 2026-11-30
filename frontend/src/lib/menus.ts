@@ -37,6 +37,7 @@ export const MENUS: MenuGroup[] = [
       { id: "edit-cell", label: "编辑选中格", kind: "dialog" },
       { id: "inspect-cell", label: "单元格详情", kind: "dialog" },
   { id: "add-note", label: "添加 / 编辑备注", kind: "dialog" },
+      { id: "replace", label: "查找替换…", kind: "dialog", hint: "Ctrl+H" },
       { id: "copy", label: "复制选中区域（TSV）", kind: "action" },
       { id: "paste", label: "粘贴（TSV，一次事务）", kind: "dialog" },
       { id: "lock-toggle", label: "锁定 / 解锁编辑", kind: "action" },

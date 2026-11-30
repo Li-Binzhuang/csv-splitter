@@ -1,0 +1,90 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "374fd4c9f2f54b7a185d45ef392918053b1ef54a32dfbe7eb72df69a8f368429",
+  "batch_id": "f79d7d0f962b5bb105dd61f2b559026d380ed3df16a41a701e613aafc4afd5a3",
+  "composite_identity": "d7d59112d490f1ac6f142b5fccd5dbb70300dd396d0a0a592b4f6ce97bdb113c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b9e769326492cadbe9c03fea83d8da36c13667cdaf8ca0aa1c40fe7fa544f8fb",
+  "targets": [
+    {
+      "candidate_id": "8f86c30439f6f89b854b46df5f3bf62a87a638b16a9ad724d30f265796226c31",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "4ae6f47689a3bc7fb1b936aa520a360a8999b63ee0305abbf4be2c0846244a54",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、xlsx 标签与工作表增删改名 | R:code:crates/cli/src/main.rs,code:crates/core/src/xlsx.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:POST /xlsx 写派生副本；GET sheets；/formula 只读 | S:原始 xlsx 不变；派生 *csvx-edit.xlsx"
+    },
+    {
+      "candidate_id": "26da62f1d17964266fc06a6f411815aa3f69dfe780df2821684a088607ed77c3",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "0282526c62a221304f73f9631bb72f78b54dfc6d68dc712f38578b729c217b18",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/xlsx 读标签与写工作表、导出、公式 | R:code:crates/cli/src/serve.rs,code:docs/FRONTEND_MILESTONES.md | A:GET sheets；POST /xlsx add/rename/delete 返回副本 path | S:写派生副本；原文件只读"
+    },
+    {
+      "candidate_id": "29cb8257189012eba5ae2e5bccb5fd4bb77d6225f20e9e529f4c01d2e330ca69",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "f301774ff3c684bcf3ace364dd458befe319850d5b43a89c738648aa84180479",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区A1/A2 工作簿、区B 图表） | R:code:frontend/src/components/XlsxPanel.tsx,code:frontend/src/lib/charts.ts,code:docs/API.md,code:progress.md | A:区A2 已验收：增删改名派生副本 | S:零表达式；原文件只读；DoD 实测"
+    },
+    {
+      "candidate_id": "6cc2c4e18ccf9315aa6509f3daac7d9265a888118bb647acc87d408974c99654",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "d8465352f12042407edce7b798d2b16e3d08cf11335abd5f087986e700fb67e1",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、图表板与工作簿增删改名 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/XlsxPanel.tsx | A:标签三按钮写派生副本 | S:原始文件只读；前端不解析工作簿"
+    },
+    {
+      "candidate_id": "74f7f65c7d9dbc64beecd1d70359500d97715cc7b21cfadc40b31c7985d8315e",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "47984e835791438e831e7c394138425e5a60d7aa0a53e2b25792557d13616998",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/数据条/列宽/复制/重复值/类型与恢复 | R:code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/duplicates.ts,code:frontend/src/components/ColumnQuickMenu.tsx,code:frontend/src/lib/api.ts | A:typeForced 由 overrideFor 决定；恢复置 null | S:覆盖不入 journal；不改数据"
+    },
+    {
+      "candidate_id": "af0d4a05f6b09209d613d3d008a6009b6d9fb38a7fdbb58c7e1074cd1e2ec269",
+      "object_ref": "code:frontend/src/components/ReplaceDialog.tsx",
+      "path": "frontend/src/components/ReplaceDialog.tsx",
+      "change": "create",
+      "source_sha256": "e1ee119b138cd70dcda36f39e98f384327f1b0d3abb011db34e0fc219eb0bdc1"
+    },
+    {
+      "candidate_id": "000e014acc0ceb83f139dbe33a5a44edd6af850dcbe54604b32cf5d19ad2dde8",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "8609a7297c4a9d420c4ef3ba64d753ff76e928269a520a6da6792ced042ded88",
+      "existing_entry": "api.ts[AI7L]: F:csvx HTTP 客户端：行、分组、导出、公式、xlsx 标签与工作表写 | R:code:docs/API.md | A:XlsxPreview 含 sheets；xlsxEdit 用 POST | S:不内嵌引擎；不解析工作簿"
+    },
+    {
+      "candidate_id": "2392516435629021fc213d7826194fded21f26846ca85007b623a63e84d522d9",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "431cdb4783a4583f85bd1cf38142b3a89190f73c0deace89efcc956491c2b1d9",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：右键十项，视图十二项含列顺序复位 | R:- | A:CELL_MENU 10 项；view 12 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "62e350aa81cb3fadafecc612ea1c6ab23bcf88c933fdb977febe4331284f188f",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "e0458c38e8cea2a4ba1a695f3a1d36fc83ebfb85d48867604d38cea7065a1614",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：骨架屏、公式、图表板、工作簿标签与改名对话框 | R:- | A:.xlsx-tabs/.xlsx-sheet-dialog；打印只留表格 | S:对话框可换行；不遮网格"
+    },
+    {
+      "candidate_id": "e5cffc86f4f6a887bf815830752781d9e6d783611596d9192e0d5ecec2aab66f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "b5258fd1e37a3468896a4d09abb4c20f6430e764d20f304e13ccccc98e6639f8",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A1/A2/区B 已验收；待做 C/D/E/F；goal rev26 | S:每轮更新；路线图≥4项≥4种"
+    }
+  ]
+}
