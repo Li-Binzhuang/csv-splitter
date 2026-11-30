@@ -12653,14 +12653,24 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     match csvx_core::xlsx::xlsx_tables(&out, None) {
                         Ok(tables) => {
                             for table in tables {
+                                let mut columns = String::from("[");
+                                for (index, column) in table.columns.iter().enumerate() {
+                                    if index > 0 {
+                                        columns.push(',');
+                                    }
+                                    columns.push_str(&json_string(column));
+                                }
+                                columns.push(']');
                                 println!(
-                                    "{{\"name\":\"{}\",\"range\":\"{}\",\"sheet\":\"{}\",\"style\":\"{}\",\"row_stripes\":{},\"col_stripes\":{}}}",
-                                    table.name,
-                                    table.range,
-                                    table.sheet,
-                                    table.style.unwrap_or_default(),
+                                    "{{\"name\":{},\"range\":{},\"sheet\":{},\"style\":{},\"row_stripes\":{},\"col_stripes\":{},\"column_count\":{},\"columns\":{}}}",
+                                    json_string(&table.name),
+                                    json_string(&table.range),
+                                    json_string(&table.sheet),
+                                    json_string(table.style.as_deref().unwrap_or("")),
                                     table.row_stripes,
-                                    table.col_stripes
+                                    table.col_stripes,
+                                    table.columns.len(),
+                                    columns
                                 );
                             }
                         }
