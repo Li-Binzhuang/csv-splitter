@@ -2587,6 +2587,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       {commentsOpen ? (
         <CommentsDialog
           path={path}
+          columns={columns}
           store={comments}
           onClose={() => setCommentsOpen(false)}
           onJump={(row, col) => {

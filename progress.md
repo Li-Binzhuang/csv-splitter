@@ -1932,7 +1932,9 @@
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
 - [ ] 区 Y 超链接列（结构：链接）：识别 URL 列并提供点击打开/批量复制；验收：打开链接数与 URL 行数一致。
-- [ ] 区 V 批注导出 CSV（结构：导出）：把地址/文本/列名导出为文件；验收：导出行数=批注数。
+- [x] 区 V 批注导出 CSV（结构：导出）：批注面板「导出 CSV（N 条）」，列地址/列名/行号/批注，客户端生成（批注本就只在浏览器）；当前搜索过滤后的条目也一并导出。
+  验收：commentcsv 1 条纯测试（转义/行数）；3 条批注生成 3 数据行 + 1 表头；build gzip 111.60。
+- [ ] 区 Z 报表导出 PDF（结构：输出）：浏览器打印/下载 PDF；验收：文件非空且页数与预览一致。
 - [ ] 区 W 图表配色主题（结构：图表格式）：卡片级系列配色选择并持久化；验收：切换后颜色与主题一致。
 - [x] 区 S CSV 导入追加（结构：导入）：数据菜单「导入追加…」选择文件，按表头兼容性校验（缺列/多列提示），通过 /concat 生成 `<sheet>-imported.csv` 并打开；原表与源表都不变。
   验收：importfile 1 条纯测试；target 5 行 + source 3 行 → 8 行，/rows total=8；两输入 sha256 前后一致；build gzip 110.16。XLSX 追加留待 S2。
@@ -2897,6 +2899,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1276（区 V 批注导出，feat, accepted）：
+  commentcsv + 导出按钮；3 批注=3 行；1 条纯测试。
 
 Round 1275（区 U 多表汇总，feat, accepted）：
   MultiSummaryDialog；3×5=15，north 9+south 6=15；1 条纯测试。

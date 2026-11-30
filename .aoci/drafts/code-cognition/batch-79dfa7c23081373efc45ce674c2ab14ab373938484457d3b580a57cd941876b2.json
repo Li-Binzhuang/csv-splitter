@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "4f5e07f84192d7fd967045e43eb3e36ba6c832a64e6346d9a18f88d43b55062f",
+  "batch_id": "79dfa7c23081373efc45ce674c2ab14ab373938484457d3b580a57cd941876b2",
+  "composite_identity": "1c05010674b5030d75571a98f05aad213b4aeb0bfdb0b34a4a44d717cd84522c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "a980717d89c86945f32d5472e65ca6743643de465f60334ac377cbe99309b367",
+  "targets": [
+    {
+      "candidate_id": "61dd4c2bd088fa8ca015eda8b020cda308aac6d9bcc807f7c886210fcc082583",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "1de08aeb8e38c303925122edd6ce93d02d24f43a6c71a530f952912acf48db7f",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区U 多表汇总、区S 导入、区T 校验） | R:code:frontend/src/lib/multisum.ts,code:frontend/src/components/MultiSummaryDialog.tsx,code:frontend/src/lib/importfile.ts,code:progress.md | A:区U 已验收：3×5=15，9+6=15 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "ccbf72a09107c7995a3b389e42294f1fff1903bb94a35808d342f9d1360698cd",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "4c28452cd677cd140f08254768e9e4d16de6e8470e92d397ccdb7be065ef2eb5",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：多表汇总、导入、校验与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/MultiSummaryDialog.tsx | A:多选同构表 concat+groupby | S:合并与聚合由后端；前端只展示"
+    },
+    {
+      "candidate_id": "590bd8aeda9a9782ea46e12651153e88039eafb26d73b0f377c849c0da55284f",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "6b4a66f67b48497fc29004a7ddb708b7f1b8b935272097e8c2b17f4b0b7a60aa",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 131 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 multisum 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "e4de06e43ce96dea76359ed7cfafef5a0e2467f5002a066bc00f7a1e8a7c6ccb",
+      "object_ref": "code:frontend/src/components/CommentsDialog.tsx",
+      "path": "frontend/src/components/CommentsDialog.tsx",
+      "change": "update",
+      "source_sha256": "6fe19adfe3d9153de5c2b457523e5e4617134d60f3ac52ddd513ccf083f47237",
+      "existing_entry": "CommentsDialog.tsx[AU7T]: F:批注列表：搜索地址/内容、跳转单元格、删除 | R:code:frontend/src/lib/commentlist.ts | A:onJump 交行列；onDelete 从 store 移除 | S:不请求后端；只读本地批注"
+    },
+    {
+      "candidate_id": "d358a2ccc524470cc68ce7ceb6a0ca78d8aab0cbf696d403ab73ce71d47781b5",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "b659faac5865606925d7232517b038d745c32ce3ac296553750e566f7e6944b9",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/高亮/校验/导入/多表汇总 | R:code:frontend/src/components/MultiSummaryDialog.tsx,code:frontend/src/components/ImportDialog.tsx,code:frontend/src/lib/cellrules.ts,code:frontend/src/lib/chartlink.ts | A:multisum 命令打开对话框 | S:合并/聚合由后端；数据不动"
+    },
+    {
+      "candidate_id": "72d3492edb33c976e51731cd535d5b7b964355ac5ad5ff1609fa3f97ae18159a",
+      "object_ref": "code:frontend/src/lib/commentcsv.ts",
+      "path": "frontend/src/lib/commentcsv.ts",
+      "change": "create",
+      "source_sha256": "6c9a3f434e82c69805644211b96b52b8a269dc10403e3ae9dd0e7172e8fdfe86"
+    },
+    {
+      "candidate_id": "5a1146feb09b784d30f3c8e1eabca666b936db7483b004d224940c45860236d8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "01252cb2a781d569110f15d655c5d2767a996343c229a1c54908089f345301ab",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U 已验收；待做 V/W/X/Y；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

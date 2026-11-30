@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { commentEntries, filterComments } from "../lib/commentlist";
+import { buildCommentCsv, commentCsvName } from "../lib/commentcsv";
 
 interface Props {
   path: string;
+  columns: string[];
   store: Record<string, Record<string, string> | undefined>;
   onJump: (row: number, col: number) => void;
   onDelete: (address: string) => void;
@@ -10,7 +12,7 @@ interface Props {
 }
 
 // All cell notes for this sheet in one list: filter, jump to the cell, delete.
-export function CommentsDialog({ path, store, onJump, onDelete, onClose }: Props) {
+export function CommentsDialog({ path, columns, store, onJump, onDelete, onClose }: Props) {
   const [query, setQuery] = useState("");
   const entries = filterComments(commentEntries(store, path), query);
 
@@ -45,6 +47,22 @@ export function CommentsDialog({ path, store, onJump, onDelete, onClose }: Props
           )}
         </div>
         <div className="clean-actions">
+          <button
+            disabled={entries.length === 0}
+            onClick={() => {
+              const blob = new Blob([buildCommentCsv(entries, columns)], {
+                type: "text/csv;charset=utf-8",
+              });
+              const href = URL.createObjectURL(blob);
+              const anchor = document.createElement("a");
+              anchor.href = href;
+              anchor.download = commentCsvName(path);
+              anchor.click();
+              setTimeout(() => URL.revokeObjectURL(href), 1000);
+            }}
+          >
+            导出 CSV（{entries.length} 条）
+          </button>
           <button onClick={onClose}>关闭</button>
         </div>
       </section>
