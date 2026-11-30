@@ -1,0 +1,130 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6f90dd8a012148c3d69d5d7f738ac6656486787c575ce85d9e8d5d0f4d152365",
+  "batch_id": "cc8f42ba7e2aae062bb31127d3d2a03125f2e3edca61f0ff0ad33bfd3006664c",
+  "composite_identity": "1059884f2044a9268e1e95a4bd7c3e04caa9f7b7b184908342447760e2e4df1d",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "8ba3330fb622254e6132c31bda84ae2699429bfaf15755f8582eface8a87fc47",
+  "targets": [
+    {
+      "candidate_id": "14acac8944ef83e13be61bec122b5a563d7521f1d98d119947cca2d849fbabd9",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "e75612bd7cbbb738af112891f4fe2f8df659c92a29546b6f08a1e37dfe9f02c2",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端 M-UX1/M-UX2/M40/M41 零代码里程碑与 DoD | R:code:frontend/src/lib/autofit.ts,code:frontend/src/lib/searchnav.ts,code:frontend/src/lib/formulawizard.ts,code:progress.md | A:M40/M41 已验收；autofit 只增不减 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "8ea1e7b242edf59415a8fd3e532755b87e3ede7ed13c0f2386bd76210eb93f31",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "0eaa9de3b807ecc866e77761dbdb5f5cd594ac7afb4b34f9aebf6a7f5863f7b9",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：菜单、可视化筛选/排序/分组/查找翻页/autofit/预热 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/autofit.ts | A:autofit 按可见文本放宽；◀ hit / hit ▶ | S:前端只渲染后端答案；宽度仅影响显示"
+    },
+    {
+      "candidate_id": "6f893a69484d8dac6083b44a9bb2f720f48abdd14b4c75a07efbac53a6af7838",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "c4f644e67dc01f3f114ce58195839af9475c987136a29480eda5c28e227127c8",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 41 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 41 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "0b32d6c08cb19faa364fb04a54c5d746c2c69b6ee4368e0eb18ff2099001dbc9",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "f029c62f90a1eb72d0875c6311c8dab8893d822438220a7ce7beb5a44407f0b1",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找翻页/autofit/校验/门禁/报表/预热/右键 | R:code:frontend/src/lib/autofit.ts,code:frontend/src/lib/searchnav.ts,code:frontend/src/components/ReportBuilderDialog.tsx,code:frontend/src/components/GateDialog.tsx,code:frontend/src/lib/errors.ts | A:可见窗口测量后 widen 宽度记忆；commands 含 autofit/hit 跳转 | S:preview 不写；宽度只增长；行号 1-based"
+    },
+    {
+      "candidate_id": "3c50572787caa438655af73b704e9da597541e525cc7e7b33d613f1eb61cb6cb",
+      "object_ref": "code:frontend/src/components/GoToDialog.tsx",
+      "path": "frontend/src/components/GoToDialog.tsx",
+      "change": "create",
+      "source_sha256": "c54184b6dcae52bbb18d23a8a8b61d335f085ff58680ea020e259b80eab6f2d1"
+    },
+    {
+      "candidate_id": "e4a5ba14183657bb9c071610c916ab2d6f17aa6f6f3c6433acc6ebcaecc89da1",
+      "object_ref": "code:frontend/src/components/InsightsPanel.tsx",
+      "path": "frontend/src/components/InsightsPanel.tsx",
+      "change": "update",
+      "source_sha256": "cf7f8987c304206bd31138cd90b070753443b5f57a7907e984f12f42c2ca7d23",
+      "existing_entry": "InsightsPanel.tsx[AU7M]: F:只读 insights：pivot 网格、chart 柱、capabilities 摘要 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:pivot→/pivot；chart→/chart；capabilities 首载与 reload；错误用 formatError | S:聚合与图表点全部来自后端；页面不重算"
+    },
+    {
+      "candidate_id": "f1ada514b6622528f745b613edada75b9c6ec7fca1e7d4413e9ffa4ad0533f3e",
+      "object_ref": "code:frontend/src/components/ValidatePanel.tsx",
+      "path": "frontend/src/components/ValidatePanel.tsx",
+      "change": "update",
+      "source_sha256": "07f3e21b44b0aab67330e3d6b3997e9285c003d7698255dae68411e8f870711d",
+      "existing_entry": "ValidatePanel.tsx[AU7T]: F:校验面板（可折叠）：规则 → /validate → 违规列表 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/checks.ts,code:frontend/src/components/CollapsibleSection.tsx | A:parseChecks；前 20 条违规；CollapsibleSection id=validate | S:校验全在后端；不在前端扫描数据"
+    },
+    {
+      "candidate_id": "4088713fcfde62b592c7451db708f4a787f41d0b62eacc61ca3fb7619a6a196d",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "cf612edaf274122f963524dfc3a0a691329ec26a6c679f7ee1141fe4fde89350",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:startParquet/job；addFormulaColumn；groupBy/pivot；exportPreview | S:不内嵌引擎；ApiError 带 status"
+    },
+    {
+      "candidate_id": "14f5f239d8338f293145c1415175a31f06d583763ef7f87428f46da5ee4e07cd",
+      "object_ref": "code:frontend/src/lib/cell.ts",
+      "path": "frontend/src/lib/cell.ts",
+      "change": "update",
+      "source_sha256": "3a9141c993508e581fb4423404d498b1115060d3fd1ffea32cadba28328e9c21",
+      "existing_entry": "cell.ts[AU7T]: F:/cell 详情标签：空值、行键家族与 1-based 位置 | R:- | A:displayValue/keyLabel（b:/v:）/positionLabel/describeCell | S:字段均来自后端；不改写值"
+    },
+    {
+      "candidate_id": "434bd454dd2a9d41f9ba29793678ab9f787d97090676a1b107e043b2b6f5a272",
+      "object_ref": "code:frontend/src/lib/goto.ts",
+      "path": "frontend/src/lib/goto.ts",
+      "change": "update",
+      "source_sha256": "4fe86d9cb663a43280a26edcf9cb1f9e298183215276d4e95dc7b80817aef4eb",
+      "existing_entry": "goto.ts[AU7T]: F:跳到行的 1-based 解析与夹取 | R:- | A:parseRowNumber 仅接受正整数（拒空/0/负/小数/非数字）；超出 total 夹到末行；空表返回 null | S:内部 0-based、界面 1-based；不改任何数据"
+    },
+    {
+      "candidate_id": "eb53a8fd565254eb674f084d537a2ba8fe67aaa26526e3a61659e3d0e004f01f",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "a4ec8255253b35fccb00874ef95701ef5bdffa47506ae8c3ab6682710b2c8142",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：视图组含筛选/排序/密度/autofit/预热/主题 | R:- | A:MENUS 五组；view 6 项；CELL_MENU 六项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "3bc50fa698dda0d87ad9e28f5a979ee662dec94a8d1f55ffb3c153b7d714414a",
+      "object_ref": "code:frontend/src/lib/pivotbuild.ts",
+      "path": "frontend/src/lib/pivotbuild.ts",
+      "change": "update",
+      "source_sha256": "9efab7dae1774faee8707a01556417026a9d94ce340daa7e4fd14a73d5f47a38",
+      "existing_entry": "pivotbuild.ts[AU7T]: F:透视字段状态：行/值角色与聚合规格拼接 | R:- | A:aggSpec/ pivotBrief / addValue / addRowField；AGG_OPS 五种 | S:只拼 by/agg/rows/cols；不重复聚合计算"
+    },
+    {
+      "candidate_id": "0ab5f4c6a981ccd62ce6918cc11fd025ba9091af73d15861d3c7a9114b4397a6",
+      "object_ref": "code:frontend/src/lib/validateform.ts",
+      "path": "frontend/src/lib/validateform.ts",
+      "change": "update",
+      "source_sha256": "419b5ff40b743ffff0d513ce7617fffa935d527873ad115cb4f7c3e99fb86895",
+      "existing_entry": "validateform.ts[AU7T]: F:校验规则与门禁字段拼接：buildCheck/checksText/gateBrief | R:- | A:RULES 十种（含 not-empty/numeric/int/date/unique 与比较）；addCheck 去重 | S:只拼后端语法；不执行校验"
+    },
+    {
+      "candidate_id": "0cb7a107040ca5e1263fed162a89900cf1e5c41224881c98fc9903509b2d7c83",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "50304c7b51b7487628e4f599bf2d7d59772fc28e8e85cbd5e4aa5915ec8daee0",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、右键、校验清单与报表预览 | R:- | A:.report-sections/.report-preview；.report-markdown；.check-report | S:报表 iframe 高度 32vh，不挤压表格"
+    },
+    {
+      "candidate_id": "0e88b6b7c9431b4070b99a78f8020876c9ec5aff851b4d89e76b7ebb0a4ec0e9",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f30f929b2a9e1464e12da1cf4c9f1140ae3b61181ff86e8b0f3c20267d170ae7",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M40/M41 已验收；待做 M-UX2/M-UX3/F7；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}

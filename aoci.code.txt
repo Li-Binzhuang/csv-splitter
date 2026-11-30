@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M40/M41 已验收；待做 M-UX2/M-UX3/F7；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
+progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:零代码收口已验收；待做 M-UX2/M-UX3/F7；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -102,7 +102,7 @@ ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、�
 CAPABILITIES.md[SD7L]: F:能力清单：CLI/HTTP/MCP 与边界 | R:code:docs/API.md,code:docs/XLSX.md,code:docs/AGENT_API.md,code:docs/FORMULA_CACHE.md | A:pipeline history/attempt；staleReason；filter；gate；MCP 23 工具；validate --against xlsx 数据验证 | S:history 默认 4MiB 轮转；无 GUI；缓存上限；SSE 轮询
 CI.md[SO6S]: F:CI 结构说明：单 job 流水线、滚动缓存、重试策略与失败注解机制 | R:code:.github/workflows/ci.yml | A:解释为何合并单 job、缓存 key 滚动；新增“偶发失败与一次重试”节：具体案例 reads_stay_consistent_while_edits_land、本地 30 次与两线程全绿、断言未改、两次都红就修测试；本地 gate 的 tests 阶段也重试一次（tests-retry） | S:重试不得用来掩盖真 bug；annotation 保留两次日志；两次都红才是真失败
 DEPLOY.md[SO7M]: F:部署材料：安装、配置、systemd、升级回滚与自检 | R:code:scripts/install_selfcheck.sh,code:scripts/install_offline.sh | A:安装保留 release-manifest；自检比比 sha；升级/演练；无鉴权 | S:必须写明无鉴权/多用户；自检默认审计目录；演练不联网
-FRONTEND_MILESTONES.md[SG7S]: F:前端 M-UX1/M-UX2/M40/M41 零代码里程碑与 DoD | R:code:frontend/src/lib/autofit.ts,code:frontend/src/lib/searchnav.ts,code:frontend/src/lib/formulawizard.ts,code:progress.md | A:M40/M41 已验收；autofit 只增不减 | S:产品铁律：普通用户不写表达式；DoD 要实测数字
+FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（含 ZC 收口） | R:code:frontend/src/lib/autofit.ts,code:frontend/src/lib/searchnav.ts,code:frontend/src/lib/goto.ts,code:progress.md | A:ZC 收口：三处语法输入退役；src 占位符搜索 0 命中 | S:产品铁律：普通用户不写表达式；DoD 要实测数字
 GETTING_STARTED.md[SU6M]: F:十分钟上手：用故意不干净的示例走完整链路 | R:code:crates/core/src/demo.rs | A:逐步骤贴真实输出；preview --number-format 只改显示；命令以 csvx 开头，示例目录 csvx-demo/ | S:-
 HANDOVER.md[SU5M]: F:交接说明：现状、已知债、下一步，以及本仓两层认知层的用法 | R:code:docs/ROADMAP.md,code:aoci.code.txt | A:开头演示；csvx 4.2.0；阶段 1–5；A Pipeline 含 --dry-run（JSON）、--step-timeout、--retries、--clean、DAG/group staging 提交；B MCP 读写+job+pipeline_run/job_cancel/job_list 与官方 SDK；C 100/81 GB 演练达标；压缩输入顺序读；64 GB 自适应；demo/OUTREACH/试点报告/打包；下一步真实客户 | S:.aoci 运行时产物与 .codegraph 不入库，aoci 三卷、baseline、config、gitattributes 与 AGENTS 必须入库；数字取多轮范围
 INTEGRATION.md[SN6S]: F:前端接入走查：从起服务到翻行、改值、多文件的一页纸 | R:code:docs/API.md | A:按 0–7 步给出真实可跑的调用（起服务、打开文件、画一屏、读写单元格含 expect、行身份、写后、多文件）；每条都对应 crates/cli/tests/serve.rs 的测试 | S:-
@@ -302,28 +302,29 @@ args.rs[XQ7T]: F:MCP 参数助手：布尔类型与整数边界 | R:code:crates/
 concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 | R:code:crates/mcp/src/executor/commands.rs,code:crates/mcp/src/executor/commands/args.rs | A:build；canonicalize；布尔严格；--by-name/--ignore-header | S:paths/dir 互斥；至少两文件；输出限 root
 
 ===/<repository>/frontend/===
-README.md[SG7S]: F:grid-first 工作台：菜单、可视化筛选/排序/分组/查找翻页/autofit/预热 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/autofit.ts | A:autofit 按可见文本放宽；◀ hit / hit ▶ | S:前端只渲染后端答案；宽度仅影响显示
+README.md[SG7S]: F:grid-first 工作台：零代码菜单与对话框 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/autofit.ts | A:分组→PivotDialog；校验→表单；跳转 42/A42；autofit | S:前端只渲染后端答案；内部 b:/v: 键不暴露
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[AV7T]: F:前端 npm 工程清单，含 release 与 41 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 41 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace
+package.json[AV7T]: F:前端 npm 工程清单，含 40 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；keyloc 测试随源删除 | S:不把 React/构建工具加进 cargo workspace
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
 App.tsx[AU7M]: F:grid-first 工作台壳：菜单栏/公式栏/全高表格/sheet 标签/抽屉与 command bus | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/menus.ts,code:frontend/src/lib/startup.ts,code:frontend/src/lib/grid.ts | A:runCommand 映射导出/主题/抽屉与 bus 命令；启动自动打开 | S:表格占主视区；菜单驱动同一命令总线
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[AU7L]: F:工作台样式：菜单、右键、校验清单与报表预览 | R:- | A:.report-sections/.report-preview；.report-markdown；.check-report | S:报表 iframe 高度 32vh，不挤压表格
+styles.css[AU7L]: F:工作台样式：菜单、对话框、校验清单、报表预览与高级折叠 | R:- | A:.check-list/.advanced-fold；.report-preview 32vh | S:面板不挤压表格；高级折叠默认收起
 
 ===/<repository>/frontend/src/components/===
 BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/lib/errors.ts,code:frontend/src/components/CollapsibleSection.tsx | A:scan root；最多 50 行；可折叠 | S:只读展示；不自行扫描目录
 CatalogPanel.tsx[AU7T]: F:api catalog：一次读 /spec+/ops，展示计数与按 effect 分组 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/catalog.ts,code:frontend/src/components/CollapsibleSection.tsx | A:Promise.all 两请求；counts cards；可折叠（id=catalog） | S:后端契约原文展示；不维护本地副本
 CollapsibleSection.tsx[AU7T]: F:可折叠面板壳：标题 + hide/show，状态存 localStorage | R:code:frontend/src/lib/panels.ts | A:初始读 loadPanels；切换时 togglePanel+savePanels；aria-expanded | S:不影响表格主区；状态仅布尔
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
-DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找翻页/autofit/校验/门禁/报表/预热/右键 | R:code:frontend/src/lib/autofit.ts,code:frontend/src/lib/searchnav.ts,code:frontend/src/components/ReportBuilderDialog.tsx,code:frontend/src/components/GateDialog.tsx,code:frontend/src/lib/errors.ts | A:可见窗口测量后 widen 宽度记忆；commands 含 autofit/hit 跳转 | S:preview 不写；宽度只增长；行号 1-based
+DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找翻页/autofit/跳转/校验/报表/右键 | R:code:frontend/src/components/GoToDialog.tsx,code:frontend/src/lib/goto.ts,code:frontend/src/lib/autofit.ts,code:frontend/src/components/ReportBuilderDialog.tsx,code:frontend/src/components/GateDialog.tsx | A:名称框收 42/A42；go-to 命令开对话框；不再有键输入与 tracked key | S:preview 不写；行号 1-based；内部键不出界面
 FilterDialog.tsx[AU7T]: F:筛选条件构建器：列/条件/值三控件，实时预览句式 | R:code:frontend/src/lib/filters.ts,code:frontend/src/lib/visual.ts | A:运算符由 kind 决定；无需值算子隐藏输入；回车即添加 | S:用户不写语法；子句拼接由 filters.ts 承担
 FormulaColumnDialog.tsx[AU7T]: F:插入函数列向导：列名＋12 种形态＋槽位，预览后提交 | R:code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/api.ts | A:addFormulaColumn 走 /edit action=formula；成功后回报 | S:列名须字母开头；公式文本无 `=`；求值全在后端
 GateDialog.tsx[AU7T]: F:发布门禁表单：minRows/maxEmpty/唯一列多选，显示 pass/fail | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts | A:gateBrief 预览；结果含 rows/empty/failures | S:全表扫描，5M 行约 4s；唯一列以逗号传
+GoToDialog.tsx[AU7T]: F:跳转到行/单元格对话框（行号或 A42） | R:code:frontend/src/lib/goto.ts | A:parseJump 校验与预览；onGo 回传 row/col/shown | S:只收行号与单元格地址；不询问内部键
 HelpOverlay.tsx[AU7T]: F:快捷键帮助浮层：渲染 SHORTCUTS，Esc/点背景关闭 | R:code:frontend/src/lib/shortcuts.ts | A:backdrop 点击关闭；sheet 阻止冒泡；标题带 close | S:不维护第二份键位文本
-InsightsPanel.tsx[AU7M]: F:只读 insights：pivot 网格、chart 柱、capabilities 摘要 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:pivot→/pivot；chart→/chart；capabilities 首载与 reload；错误用 formatError | S:聚合与图表点全部来自后端；页面不重算
+InsightsPanel.tsx[AU7M]: F:insights 仅图表与 capabilities（分组归 PivotDialog） | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:列/度量/聚合/类型下拉→/chart；capabilities 字段化展示 | S:图表点全来自后端；本页不拼用户语法
 MenuBar.tsx[AU7T]: F:顶部菜单栏：五组下拉，项均为 action/dialog | R:code:frontend/src/lib/menus.ts | A:open 状态单开；Esc/mousedown 外点关闭；选择后回调 runCommand | S:不提供表达式输入框
 PivotDialog.tsx[AU7T]: F:透视字段列表：行/列/值角色 + 聚合下拉，结果表内预览 | R:code:frontend/src/lib/pivotbuild.ts,code:frontend/src/lib/api.ts | A:无列轴调 /groupby，有列轴调 /pivot；结果前 30 行 | S:/pivot 需列轴且基数 ≤512；聚合全由后端计算
 ReportBuilderDialog.tsx[AU7T]: F:报表构建器：8 个 section 勾选 + 参数控件 + title/format | R:code:frontend/src/lib/reportspec.ts,code:frontend/src/lib/api.ts | A:specText 由 buildSpecText 生成；html 用 iframe sandbox；md 用 pre | S:不手写 spec；内容全由 /report 渲染
@@ -331,15 +332,15 @@ ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费 /report 与 /gat
 SortDialog.tsx[AU7T]: F:多键排序对话框：列+asc/desc 添加、列表可删、应用生成 order | R:code:frontend/src/lib/visual.ts | A:sortKeysFrom/withSortKey/withoutSortKey；空列表可清除排序 | S:后端 order 支持 a:desc,b:asc；不手写表达式
 StatsPanel.tsx[AU7T]: F:列概档卡片（可折叠）：/analyze 空值/distinct/数值/top | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/stats.ts,code:frontend/src/components/CollapsibleSection.tsx | A:profile 按钮；distinctCap=200；CollapsibleSection id=stats | S:不在前端计算统计；仅格式化后端字段
 ValidateFormDialog.tsx[AU7T]: F:校验表单：列+规则下拉构建 checks，可设 limit | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/checks.ts | A:chips 去重可删；报告显示 checked/violations | S:规则文本由后端解析；不重复扫描数据
-ValidatePanel.tsx[AU7T]: F:校验面板（可折叠）：规则 → /validate → 违规列表 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/checks.ts,code:frontend/src/components/CollapsibleSection.tsx | A:parseChecks；前 20 条违规；CollapsibleSection id=validate | S:校验全在后端；不在前端扫描数据
+ValidatePanel.tsx[AU7S]: F:可视化校验面板：列/规则下拉加列表，语法仅高级折叠 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/CollapsibleSection.tsx | A:describeCheck 列表；advanced-fold 默认关闭；/validate | S:校验在后端；普通路径不出现规则文本
 XlsxPanel.tsx[AU7T]: F:xlsx 导入预览：/xlsx 窗口 + /download 原文件 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:sheet/limit 50；错误用 formatError | S:不在浏览器解析工作簿；不写原文件
 
 ===/<repository>/frontend/src/lib/===
-api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:startParquet/job；addFormulaColumn；groupBy/pivot；exportPreview | S:不内嵌引擎；ApiError 带 status
+api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型 | R:- | A:startParquet/job；addFormulaColumn；groupBy/pivot/chart；exportPreview | S:不内嵌引擎；行键仅作为 API 字段
 autofit.ts[AU7T]: F:列宽自适应：窗口测量与只增不减的宽度记忆 | R:code:frontend/src/lib/widths.ts | A:windowWidths（clamp 80–320）；widen/widthsFor/grew | S:只影响显示；不缩小已见宽度
 book.ts[AU7T]: F:/book 列表的格式化：计数、字节单位与扫描摘要 | R:- | A:formatCount/formatBytes/summarizeBook；缺失值显示 —；>1MB 用 MB | S:计数来自后端；不在前端扫描文件
 catalog.ts[AU7T]: F:/spec 与 /ops 的计数与按 effect 分组 | R:- | A:summarizeSpec（reads/writes/pathRequired/params/limit）；groupOperations | S:数字均来自后端文档；不改写语义
-cell.ts[AU7T]: F:/cell 详情标签：空值、行键家族与 1-based 位置 | R:- | A:displayValue/keyLabel（b:/v:）/positionLabel/describeCell | S:字段均来自后端；不改写值
+cell.ts[AU7T]: F:/cell 详情标签：空值、行键白话与位置 | R:- | A:displayValue/keyLabel/positionLabel/describeCell | S:字段来自后端；键显示为普通词，不展示 b:/v:
 checks.ts[AU7T]: F:/validate 规则文本拆分与报告摘要 | R:- | A:parseChecks 分号拆分/去空/cap 32；summarize checked+违规数 | S:规则语法由 validate::Rule 定义；不在前端解析规则
 columns.ts[AU7T]: F:列可见性：切换、至少留一列、按文件持久化 | R:- | A:toggleHidden/toggleVisible/visibleColumns；HIDDEN_KEY=csvx.hidden.v1；脏数据返回空 | S:仅展示层；后端仍返回全部列
 density.ts[AU7T]: F:行密度：24/18 两档、持久化与滚动偏移 | R:- | A:DENSITIES；normalizeDensity/rowHeightFor；load/saveDensity（csvx.density.v1） | S:只影响行高；不改数据或后端调用
@@ -348,17 +349,16 @@ exportview.ts[AU7T]: F:导出预览：header+前 N 行、摘要与截断判定 |
 filters.ts[AU7T]: F:列筛选语法：kind→算子、单 clause 生成与 `|` AND 连接 | R:- | A:operatorsFor(text/number/date/empty)；buildClause 拒空列/空值（empty/notempty 除外）；joinClauses 用 `|` | S:语法由 crates/core/src/filter.rs 与 serve.rs filter_clause 定义；不在此解析结果
 formulawizard.ts[AU7T]: F:公式形态目录与槽位拼接；列名括号规则 | R:- | A:SHAPES 12 种；buildFormula；columnRef；validColumnName | S:只拼后端语法；不计算值
 frozen.ts[AU7T]: F:冻结列：前缀布局、偏移与 chip 切换 | R:- | A:ROW_NUMBER_WIDTH=56/COLUMN_WIDTH=120；togglePin（连续前缀）；pinLabel | S:后端 frozenColumns 为初始值；非前缀不固定
-goto.ts[AU7T]: F:跳到行的 1-based 解析与夹取 | R:- | A:parseRowNumber 仅接受正整数（拒空/0/负/小数/非数字）；超出 total 夹到末行；空表返回 null | S:内部 0-based、界面 1-based；不改任何数据
+goto.ts[AU7T]: F:跳到行/单元格解析：只收行号与 A1 地址 | R:code:frontend/src/lib/grid.ts | A:parseRowNumber 夹取；parseJump(A42)→row/col；拒表头与越界列 | S:界面 1-based、内部 0-based；不解析内部键
 grid.ts[AU7T]: F:A1 地址：列字母与 cellAddress/parseAddress | R:- | A:columnLetter（AA 边界）；cellAddress row+2（表头是第 1 行）；parseAddress 拒 A1 | S:行号语义与后端 1-based 数据行一致
 hits.ts[AU7T]: F:/search 命中行集合与窗口交集 | R:- | A:hitIndexes 1-based→0-based、丢非法值、cap 500；isHit；hitsInWindow | S:仅展示层；不重新搜索
 jobs.ts[AU7T]: F:后台任务状态：完成判定、单行文案与缓存就绪 | R:- | A:isFinished；jobLine（kind/state/%/s）；warmed | S:只格式化 /job 字段；不推测进度
 journal.ts[AU7T]: F:/journal 视图：operations/redo 行格式化与摘要 | R:- | A:operationLines/redoLines；journalSummary（can undo/redoable）；lastOperation | S:只标注后端字段；不自行维护栈
-keyloc.ts[AU7T]: F:行键跳转：输入解析与 found/missing 文案、0-based 目标行 | R:code:frontend/src/lib/api.ts | A:parseKeyInput（b:/v:/裸号→b:）；locateResult（rowNumbers[0]-1） | S:rowNumbers 为文件行号 1-based；只在后端结果上标注
 keys.ts[AU7T]: F:网格键盘移动的纯函数（方向键/Tab/Home/End 与边界夹取） | R:- | A:moveFor 映射；nextCell 在 rowCount/colCount 内 clamp；Tab 末列换行 | S:不依赖 DOM；空表返回原格
 kinds.ts[AU7T]: F:列 kind 归一化、计数与整组可见性切换 | R:code:frontend/src/lib/api.ts | A:normalizeKind（未知→text）；kindCounts（稳定顺序）；toggleKind（至少留一列） | S:kind 来自 /schema；不改写后端类型
-menus.ts[AU7T]: F:菜单模型：视图组含筛选/排序/密度/autofit/预热/主题 | R:- | A:MENUS 五组；view 6 项；CELL_MENU 六项 | S:kind 只能是 action/dialog
+menus.ts[AU7T]: F:菜单模型：数据组含分组/函数列/跳转到行/校验/门禁/报表 | R:- | A:MENUS 五组；data 8 项；CELL_MENU 六项 | S:kind 只能是 action/dialog
 panels.ts[AU7T]: F:面板折叠状态：封闭集合含 catalog，localStorage 持久化 | R:- | A:PANELS_KEY=csvx.panels.v1；COLLAPSIBLE_PANELS 6 项；仅 true 算折叠 | S:storage 不可用静默降级；表格不可折叠
-pivotbuild.ts[AU7T]: F:透视字段状态：行/值角色与聚合规格拼接 | R:- | A:aggSpec/ pivotBrief / addValue / addRowField；AGG_OPS 五种 | S:只拼 by/agg/rows/cols；不重复聚合计算
+pivotbuild.ts[AU7T]: F:透视字段状态与聚合规格拼接 | R:- | A:aggSpec 内部 wire；pivotBrief 只显示 sum(amount) 白话；addValue/addRowField | S:摘要不展示 col:op 语法
 ranges.ts[AU7T]: F:矩形选区数学与 transaction ops 构造 | R:- | A:boundsOf/cellCount/cellsInRange(max 200)/rangeOps；行号 1-based 列用列名；未知列跳过 | S:语法由 transaction.rs 定义；不在此校验语义
 recent.ts[AU7T]: F:最近文件列表：路径去重前插、上限 5、localStorage 读写容错 | R:- | A:pushRecent/parseRecent/loadRecent/saveRecent；RECENT_KEY=csvx.recent.v1；MAX 5 | S:存储不可用不得影响工作台；脏数据返回空列表
 replace.ts[AU7T]: F:/search 命中行→批量 set ops（一个事务） | R:- | A:replaceOps(rows1based,column,value) 以 `;` 连接；MAX_REPLACE_ROWS=500；空命中返回空串 | S:值含 `;` 返回 null；不做搜索或写盘
@@ -372,7 +372,7 @@ summary.ts[AU7T]: F:表尾标签：rows/columns/filtered/order/journal 拼接 | 
 theme.ts[AU7T]: F:主题偏好：system/light/dark 解析、持久化与 data-theme 应用 | R:- | A:parseTheme 只认三值；resolveTheme 显式优先、system 跟 matchMedia；THEME_KEY=csvx.theme.v1 | S:storage/DOM 不可用时静默降级；不在前端猜测系统色
 top.ts[AU7T]: F:列 top 值的渲染辅助与一键 where clause | R:- | A:clauseForValue（空值→empty）；topValues cap 12；countShare | S:计数来自 /analyze；不在前端统计
 tsv.ts[AU7T]: F:选区→TSV 文本（表头+每行） | R:- | A:cellText 将 tab/换行换为空格；selectionTsv join | S:仅前台剪贴板载荷；不改数据
-validateform.ts[AU7T]: F:校验规则与门禁字段拼接：buildCheck/checksText/gateBrief | R:- | A:RULES 十种（含 not-empty/numeric/int/date/unique 与比较）；addCheck 去重 | S:只拼后端语法；不执行校验
+validateform.ts[AU7S]: F:校验规则/门禁字段拼接与白话描述 | R:- | A:RULES 十种；buildCheck/checksText；describeCheck 白话标签；gateBrief | S:只拼后端语法；不执行校验
 virtual.ts[AU7T]: F:虚拟滚动纯数学：可见区间、块对齐与有界 LRU 窗口缓存 | R:- | A:ROW_HEIGHT=24、BLOCK_SIZE=200、OVERSCAN=10；visibleRange 返回 from/to/topPad/bottomPad/totalHeight；WindowCache 默认 64 块 | S:不碰网络与 React；两端 clamp；缓存按访问重排
 visual.ts[AU7T]: F:可视化语法：排序键与子句预览，输出后端已有字符串 | R:code:frontend/src/lib/filters.ts | A:sortOrder/sortKeysFrom/withSortKey；clausePreview；operatorOptions | S:只拼后端理解的 order/where；不实现计算
 widths.ts[AU7T]: F:列宽估算与 sticky 偏移累加 | R:- | A:estimateWidth 表头+样本、80–320px clamp；columnWidths；leftOffsets | S:只影响渲染宽度；不向后端传宽度
