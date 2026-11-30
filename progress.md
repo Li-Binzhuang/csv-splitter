@@ -1790,6 +1790,7 @@
   AliasDialog 与列头菜单入口；表头显示别名，其余功能按原名寻址；按文件存 `csvx.colalias.v1`。
   验收：npm test colalias 3 条；实测 amount→金额 表头生效、清空回落原名；build gzip 85.70；smoke 55/55。
 
+- [ ] M74 命名视图（新能力）：把当前筛选/排序存为具名视图，工具栏下拉按名字恢复并可删除；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
