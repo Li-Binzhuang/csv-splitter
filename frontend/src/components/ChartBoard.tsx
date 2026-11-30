@@ -56,6 +56,15 @@ export function ChartBoard({ path, onDrill }: Props) {
   }, [path]);
 
   useEffect(() => {
+    const onWorkspace = (event: Event) => {
+      const detail = (event as CustomEvent<{ path?: string }>).detail;
+      if (!detail || detail.path === path) setCharts(loadCharts(path));
+    };
+    window.addEventListener("csvx-charts-changed", onWorkspace);
+    return () => window.removeEventListener("csvx-charts-changed", onWorkspace);
+  }, [path]);
+
+  useEffect(() => {
     let alive = true;
     Promise.all(
       charts.map(async (chart) => {

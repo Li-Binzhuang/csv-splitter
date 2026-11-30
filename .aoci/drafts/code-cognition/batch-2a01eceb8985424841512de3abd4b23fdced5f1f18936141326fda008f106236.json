@@ -1,0 +1,89 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "80d1a53827fa08ed8d88d42a1d12dc271cb3ea6fe3dc3d417cc6fb9ba49ac9ee",
+  "batch_id": "2a01eceb8985424841512de3abd4b23fdced5f1f18936141326fda008f106236",
+  "composite_identity": "aee1f54ba6d3b8c0ec1932d9f7e4847b67c234eb36d45985c761527b85360efc",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "8bf0247d228566c27b7df2a2fcd6375701fade8832a196c1e5def110c30d56f8",
+  "targets": [
+    {
+      "candidate_id": "fa36272651f2b17fe0b9e6ed275f6b19e8d8a9dda4d8a809a21b2cd5a1daec7b",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "c2c59ffaf9f6e348522b1bf786ca8da701c762fc55b6d1cb32285e0dae2b7c7f",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区F 跨表引用、区K 建议、区C2 合并） | R:code:frontend/src/components/LookupDialog.tsx,code:frontend/src/lib/lookup.ts,code:frontend/src/lib/suggest.ts,code:progress.md | A:区F 已验收：8 命中/2 #N/A | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "07b08356292f863c191924bc629480037be743dda7b104fc3e2d922579047972",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "68f001190880930b0795b17e5290068205b38738fddd9a7b1c86c79e5838082c",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：跨表引用、编辑建议、合并拆分 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/LookupDialog.tsx | A:按键引用源列，派生 CSV | S:后端 lookup 算；原表只读"
+    },
+    {
+      "candidate_id": "fd26c54c8ce548708d12bed987d57010dcc2a22c9428a0ee4aa5479cda8b55d9",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "c5ad41f940f7cbda85e1191da02c2bb18e6af4bfe8b2732e474e632bdc2dfe43",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 110 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 lookup 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "72d4bfec05baf4f15134d5a6445faa562ac67e8b8e6cfd9a37fca87e1b4c222c",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "2eda0ff337f6a0ed1196189398d2bd0d6733c14b66479e394d18d9d3a199b22f",
+      "existing_entry": "ChartBoard.tsx[AU7M]: F:图表板：卡片、增删改、/chart 取点与柱/扇钻取 | R:code:frontend/src/lib/charts.ts,code:frontend/src/components/ChartDialog.tsx,code:frontend/src/lib/chartdrill.ts,code:frontend/src/lib/api.ts | A:onPick 回传分类值；前端不聚合 | S:只渲染后端点；不本地筛选"
+    },
+    {
+      "candidate_id": "f139b0a2795e31863f15758f74cfe50f563288b24f7d426d39bcdecd143357eb",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "626c8b1a0c55207d03fcc6642fe34bc70ab21eca000ceb18e51bdbab92391591",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/钻取/清洗/编辑建议 | R:code:frontend/src/lib/suggest.ts,code:frontend/src/components/CleanDialog.tsx,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/chartdrill.ts | A:编辑 input 带本列 datalist；选择形成普通编辑 | S:候选只显示；不本地推断"
+    },
+    {
+      "candidate_id": "b57e89bc3e59c744de1e2a932aed17db171e1613527a26843a0c35928ab0a168",
+      "object_ref": "code:frontend/src/components/WorkspaceDialog.tsx",
+      "path": "frontend/src/components/WorkspaceDialog.tsx",
+      "change": "create",
+      "source_sha256": "beb5669b3cd2ee1777566500dfa6e0161e24abcff0c6f123f29e3665b30890c3"
+    },
+    {
+      "candidate_id": "5b248209fd8697b120ee5a3201f32b8c31fe6ee161daa41caed33cd3c921892c",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "a44403af2891a8195667cb32bd6eb97088512de79f2dddc50ae1b8576ddd8013",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含清洗/合并/跨表引用，编辑含替换 | R:- | A:data 增 lookup；edit 增 replace | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "74af3ca6a758ab543a5fa7973d4fd5f08f4bbeeddb4a450176890bec6304b89e",
+      "object_ref": "code:frontend/src/lib/workspace.ts",
+      "path": "frontend/src/lib/workspace.ts",
+      "change": "create",
+      "source_sha256": "75f51dcaa8e5a1a45acd344e29e3c8c4d92a969430b491977790243257192fcb"
+    },
+    {
+      "candidate_id": "c7a73dfc2c0ab376f86abf9540f5507d74d9eecdb9e5d22cb94d01bb31813b4d",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "df8f263511bd8390ff53f669c86b7b69d0f52601760a96983da7e69ec5946e0e",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：跨表引用、合并拆分、透视与打印 | R:- | A:.lookup-dialog/.lookup-columns；打印只留表格 | S:列清单可滚动；不遮网格"
+    },
+    {
+      "candidate_id": "20e346bf980d8aa195069eab1f773d6b981042169d467db0781271e3cd6ef123",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7e87496b6f6e716ed6fba9573fef0706a1d01e159b87c097d1a81572596268e1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/K 已验收；待做 I/J/L/M；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

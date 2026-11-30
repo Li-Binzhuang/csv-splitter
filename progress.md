@@ -1922,8 +1922,10 @@
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
 - [ ] 区 M 打印分页与页眉页脚（结构：输出）：设置页眉/页脚/分页大小并预览；验收：分页数与页脚文案在打印预览一致。
+- [ ] 区 N 批注列表面板（结构：协作标注）：列出所有备注、跳转行列、按内容筛选；验收：备注数与单元格徽标一致。
 - [ ] 区 I 报表模板与一键刷新（结构：报告）：选列/筛选/排序存为模板，重开套用并刷新；验收：模板保存后刷新行数与列序一致。
-- [ ] 区 J 工作区快照（结构：工作区）：列宽/冻结/筛选/图表存为命名快照，重开一键恢复；验收：保存后刷新宽度与冻结列一致。
+- [x] 区 J 工作区快照（结构：工作区）：视图菜单「工作区快照…」；命名保存列宽/冻结列/筛选条件与模式/列顺序/隐藏列/图表 JSON，可恢复或删除；图表恢复后广播事件让图表板重载。
+  验收：workspace 2 条纯测试（往返/按表过滤/摘要）；dist 含「工作区快照」；恢复路径写回宽度/冻结/筛选/图表；build gzip 103.75。
 - [x] 区 C2 合并与拆分文件（结构：文件流）：数据菜单「合并 / 拆分文件…」；合并多份同构 CSV（多选→/concat→轮询→打开），按列拆分（/partition format=none→tar，每个取值一份 CSV）。
   验收：merge 1 条纯测试；3 份 10 行合=30 行；按 city 拆 tar 内 north 15 + south 15 = 30，与合并行数一致；build gzip 101.74。
 - [x] 区 D 查找替换（结构：批量编辑）：Ctrl+H / 编辑菜单；后端 `POST /replace` 先预览再写入一个 journal 块，一次撤销整批；实测 500 行 foo→BAR 命中 200、undo 还原；测试 `replace_previews_and_undoes_the_whole_batch`。
@@ -2873,6 +2875,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1264（区 J 工作区快照，feat, accepted）：
+  WorkspaceDialog + workspace store；恢复宽度/冻结/筛选/图表；2 条纯测试。
 
 Round 1263（区 F 跨表引用，feat, accepted）：
   LookupDialog；10 行 target/2 键 ref 实测 8 填充、2 #N/A。

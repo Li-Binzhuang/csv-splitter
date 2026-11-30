@@ -141,6 +141,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 跨表引用列 joins columns by key through /lookup and opens the derived CSV (#N/A marks misses).
 - 数据 → 合并 / 拆分文件 merges checked CSVs or partitions the current sheet into a tar of per-value CSVs.
 - 数据 → 分组汇总 supports dragging field chips into rows/columns/values drop zones; values use the aggregate dropdown.
+- 视图 → 工作区快照 saves/restores named view states (widths, freeze, filters, charts) per sheet.
 - 视图 → 冻结列 chooses how many leading columns stay pinned; the choice is remembered per sheet and 不冻结 clears it.
 - 数据 → 数据清洗 opens split/dedupe dialogs; split edits the sheet, dedupe writes a derived CSV and opens it.
 - Ctrl+H opens the find/replace dialog; the backend previews matches and writes one undoable batch.

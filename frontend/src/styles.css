@@ -1975,3 +1975,28 @@ td {
   overflow: auto;
   font-size: 12px;
 }
+
+/* Workspace snapshots: save/restore widths, freeze, filters and charts. */
+.workspace-dialog {
+  width: min(560px, 92vw);
+}
+.workspace-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow: auto;
+}
+.workspace-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+.workspace-item div {
+  display: flex;
+  flex-direction: column;
+  margin-right: auto;
+}

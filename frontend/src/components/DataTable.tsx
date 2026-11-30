@@ -39,6 +39,8 @@ import { moveFor, nextCell } from "../lib/keys";
 import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
 import { FROZEN_STORE_V1, freezePrefix, frozenFor, parseFrozenStore, setFrozenFor } from "../lib/frozenstore";
 import { FreezeDialog } from "./FreezeDialog";
+import { WorkspaceDialog } from "./WorkspaceDialog";
+import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
 import { summaryLine } from "../lib/summary";
@@ -173,6 +175,22 @@ interface Query {
 interface Selection {
   row: number;
   col: number;
+}
+
+function loadWorkspaces(): WorkspaceMap {
+  try {
+    return parseWorkspaces(localStorage.getItem(WORKSPACE_STORE_V1));
+  } catch {
+    return {};
+  }
+}
+
+function persistWorkspaces(map: WorkspaceMap): void {
+  try {
+    localStorage.setItem(WORKSPACE_STORE_V1, JSON.stringify(map));
+  } catch {
+    // The dialog still works for this session if storage is unavailable.
+  }
 }
 
 function readFrozen(path: string): string[] | null {
@@ -321,6 +339,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [replaceOpen, setReplaceOpen] = useState(false);
   const [cleanOpen, setCleanOpen] = useState(false);
   const [freezeOpen, setFreezeOpen] = useState(false);
+  const [workspaceOpen, setWorkspaceOpen] = useState(false);
+  const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [filterMode, setFilterMode] = useState<FilterMode>(() => modeFor(loadFilterModes(), path));
@@ -1360,6 +1380,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       replace: () => setReplaceOpen(true),
       clean: () => setCleanOpen(true),
       pin: () => setFreezeOpen(true),
+      workspace: () => setWorkspaceOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2396,6 +2417,66 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {workspaceOpen ? (
+        <WorkspaceDialog
+          snapshots={snapshotsFor(workspaces, path)}
+          current={{
+            path,
+            widths: manualWidths,
+            frozen: frozenColumns,
+            clauses,
+            mode: filterMode,
+            order,
+            hidden: [...hidden],
+            charts: (() => {
+              try {
+                return localStorage.getItem(`csvx.charts.v1:${path}`) ?? "";
+              } catch {
+                return "";
+              }
+            })(),
+          }}
+          onClose={() => setWorkspaceOpen(false)}
+          onSave={(name, snapshot) => {
+            const next = saveWorkspace(workspaces, { ...snapshot, name });
+            setWorkspaces(next);
+            persistWorkspaces(next);
+            setNotice(`已保存工作区：${name}`);
+          }}
+          onApply={(snapshot) => {
+            setManualWidths(snapshot.widths);
+            saveWidths({ ...loadWidths(), [path]: snapshot.widths });
+            setFrozenColumns(snapshot.frozen);
+            writeFrozen(path, snapshot.frozen);
+            setFilterMode(snapshot.mode as FilterMode);
+            saveFilterMode(path, snapshot.mode as FilterMode);
+            setClauses(snapshot.clauses);
+            setWhereDraft(joinClauses(snapshot.clauses));
+            setQuery({ where: joinClauses(snapshot.clauses), order: query.order });
+            setOrder(snapshot.order);
+            const orderMap = loadOrderMap();
+            orderMap[path] = snapshot.order;
+            saveOrderMap(orderMap);
+            const hiddenMap = setHiddenFor(loadHidden(), path, snapshot.hidden);
+            saveHidden(hiddenMap);
+            setHidden(snapshot.hidden);
+            try {
+              if (snapshot.charts) localStorage.setItem(`csvx.charts.v1:${path}`, snapshot.charts);
+              window.dispatchEvent(new CustomEvent("csvx-charts-changed", { detail: { path } }));
+            } catch {
+              // Charts stay as they are when storage is unavailable.
+            }
+            setWorkspaceOpen(false);
+            setNotice(`已恢复工作区：${snapshot.name}`);
+          }}
+          onDelete={(name) => {
+            const next = removeWorkspace(workspaces, name);
+            setWorkspaces(next);
+            persistWorkspaces(next);
+            setNotice(`已删除工作区：${name}`);
           }}
         />
       ) : null}
