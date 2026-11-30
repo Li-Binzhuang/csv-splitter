@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b3c60d582a58b07652bde83771938295e5b35e868db90bfbd59b91f84a4cbc21",
+  "batch_id": "279af11ed3013968907e2e5c1047b590099cf0e003588eddc2c35470e343670a",
+  "composite_identity": "5409b45fd1f76c4ada7f0be3027c6f097ec5096b9b734abb7f5bf0a5705dbac8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b749a6454ca34d304a6999b35439ae4781d9f642d76b33c4fd25b4042dc46210",
+  "targets": [
+    {
+      "candidate_id": "6dd70ad10338a53972ab811dba6275fca34abb9bd23865e497151510fa1611a0",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "38d2190a55a3c9296190e088767dafd64e21a884cdf2c4cce1f45f2fb128c091",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M60/M62） | R:code:frontend/src/lib/findall.ts,code:frontend/src/lib/statsactions.ts,code:frontend/src/lib/columnstyle.ts,code:progress.md | A:M62 已验收：查找全部面板，截断标 ≥ | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "42ff7268ff57b5b7c1193f3b7f66f814e2ef07f83cffa8bacdc9ded3006d311f",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "8eb747debd66083ce30c397885b2b6b82f32fbc2803ce9db0060cee8c1deb4ec",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、概况快捷、查找全部与样式 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/findall.ts | A:查找全部列命中行；点击跳转 | S:前端只渲染后端答案；截断不报总数"
+    },
+    {
+      "candidate_id": "642579f2751549c77821ae2b3ea081faa42b4f1093b5e3fa13f1e3f7a9cc8f18",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "ac21e1cf99069232a40899fcee0523ea76ae096d084304bc734b59a199fc8b54",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 62 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 findall 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "04c708e3581bb1158659fb69d334a7bd11b8d6e4fdb9570f735f0077821856a8",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "81ae38f089551b47a36cf80250e081d927f239f5460b15837638a7201244732f",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/查找全部/转换/冻结行/插删行/行高/列样式 | R:code:frontend/src/lib/findall.ts,code:frontend/src/lib/statsactions.ts,code:frontend/src/lib/columnstyle.ts,code:frontend/src/lib/rowheight.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:hits 列表驱动查找全部面板；hitsTruncated 控制 ≥ | S:不重复搜索；仅行号跳转"
+    },
+    {
+      "candidate_id": "b30a83730db72055c3c53a08d2e40c168ed586041794474d19c8046e0684a73c",
+      "object_ref": "code:frontend/src/lib/filterchips.ts",
+      "path": "frontend/src/lib/filterchips.ts",
+      "change": "create",
+      "source_sha256": "b53218bc717dec709e03c46b9b9b38af197afff5d690c602d2e1eb76f21dd01c"
+    },
+    {
+      "candidate_id": "5ab42034b0618c8e439fbabb6fe587a5741469b85fb12e909ba9f91240ab7375",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "fd98e05538ce2449df4ded66a2a13f09f5b0bdf82ff8ed04bad68dd1052d3c05",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M62 已验收；待做 M63/M64/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
