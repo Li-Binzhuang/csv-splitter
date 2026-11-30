@@ -527,7 +527,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--sheet-view`（可配 `--json`）现在也输出 `active_cell`； 写 sheetView 的 activeCell/sqref（选中单元格）； 按每行最长内容估算行高（10 字符/行 × 15，clamp 15–409）； 按首表内容估算列宽写入 `<cols>`（8–60，配合 --col-width 时显式值优先）； 冻结前 N 列（等价 `--freeze-panes N:0:{列字母}1`；与 --freeze-rows/--freeze-panes 互斥）； 冻结前 N 行（等价 `--freeze-panes 0:N:A{N+1}`；与 --freeze-panes 互斥）；
 - `--add-col-break COL` 在既有列分页符上追加一个（重复幂等，0/越界退 2）； 在既有行分页符上追加一个（重复追加幂等，0/越界退 2）；
 - `--clear-sheet-format` 移除 sheetFormatPr 的默认列宽/行高，回落 Excel 默认；
-- `--sheet-format`（可配 `--json`）读取默认列宽/行高，不产出文件； 写 `sheetFormatPr defaultRowHeight`（0–409，越界退 2）； 写 `sheetFormatPr defaultColWidth`（0–255，越界退 2）； 写日期型自定义属性（`vt:filetime`，非 ISO 8601 退 1）；
+- `--sheet-format`（可配 `--json`）读取默认列宽/行高，不产出文件；现在支持 `--sheet NAME` 指定工作表（缺省首表）。 写 `sheetFormatPr defaultRowHeight`（0–409，越界退 2）； 写 `sheetFormatPr defaultColWidth`（0–255，越界退 2）； 写日期型自定义属性（`vt:filetime`，非 ISO 8601 退 1）；
 - `--custom-prop-bool NAME=true|false` 写布尔型自定义属性（`vt:bool`，保留既有属性原样）；
 - `--custom-prop-num NAME=42.5` 写数值型自定义属性（`vt:r8`，非数值退 2）；
 - `--custom-props`（可配 `--json`）列出全部自定义属性 name=value，不产出文件； 删除一个自定义属性（属性不存在退 1）；

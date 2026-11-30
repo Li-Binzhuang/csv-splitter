@@ -23094,24 +23094,17 @@ pub fn xlsx_clear_sheet_format_defaults(path: &Path) -> std::io::Result<()> {
 
 /// Read `<sheetFormatPr defaultRowHeight>` for the first worksheet.
 pub fn xlsx_default_row_height(input: &Path) -> std::io::Result<Option<f64>> {
-    let file = std::fs::File::open(input)?;
-    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
-        std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            format!("not a zip/xlsx: {error}"),
-        )
-    })?;
-    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
-    let Some(start) = sheet_xml.find("<sheetFormatPr") else {
-        return Ok(None);
-    };
-    let tail = &sheet_xml[start..];
-    let tag_end = tail
-        .find('>')
-        .map(|offset| offset + 1)
-        .unwrap_or(tail.len());
-    let tag = &tail[..tag_end];
-    Ok(tag_attribute(tag, "defaultRowHeight").and_then(|value| value.parse::<f64>().ok()))
+    xlsx_default_row_height_for(input, None)
+}
+
+/// Read `<sheetFormatPr defaultRowHeight>` for a named sheet (first when `None`).
+pub fn xlsx_default_row_height_for(
+    input: &Path,
+    sheet: Option<&str>,
+) -> std::io::Result<Option<f64>> {
+    let sheet_xml = read_sheet_format_xml(input, sheet)?;
+    Ok(sheet_format_attribute(&sheet_xml, "defaultRowHeight")
+        .and_then(|value| value.parse::<f64>().ok()))
 }
 
 /// Set `<sheetFormatPr defaultRowHeight>` for the first worksheet.
@@ -23330,8 +23323,7 @@ pub fn xlsx_autofit_column_widths(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-/// Read `<sheetFormatPr defaultColWidth>` for the first worksheet.
-pub fn xlsx_default_column_width(input: &Path) -> std::io::Result<Option<f64>> {
+fn read_sheet_format_xml(input: &Path, sheet: Option<&str>) -> std::io::Result<String> {
     let file = std::fs::File::open(input)?;
     let mut archive = zip::ZipArchive::new(file).map_err(|error| {
         std::io::Error::new(
@@ -23339,17 +23331,54 @@ pub fn xlsx_default_column_width(input: &Path) -> std::io::Result<Option<f64>> {
             format!("not a zip/xlsx: {error}"),
         )
     })?;
-    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
-    let Some(start) = sheet_xml.find("<sheetFormatPr") else {
-        return Ok(None);
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    let rels = read_entry(&mut archive, "xl/_rels/workbook.xml.rels").unwrap_or_default();
+    let sheets = workbook_sheets(&workbook);
+    if sheets.is_empty() {
+        return Err(invalid("xlsx has no worksheets"));
+    }
+    let selected = select_sheet(&sheets, sheet)?;
+    let target = relationship_target(&rels, &selected.rid)
+        .or_else(|| (sheets.len() == 1).then(|| "xl/worksheets/sheet1.xml".to_string()))
+        .ok_or_else(|| {
+            invalid(&format!(
+                "xlsx sheet {:?} has no relationship target",
+                selected.name
+            ))
+        })?;
+    let normalized = if let Some(stripped) = target.strip_prefix('/') {
+        stripped.to_string()
+    } else if target.starts_with("xl/") {
+        target
+    } else {
+        format!("xl/{}", target.trim_start_matches("./"))
     };
+    read_entry(&mut archive, &normalized)
+}
+
+fn sheet_format_attribute(sheet_xml: &str, name: &str) -> Option<String> {
+    let start = sheet_xml.find("<sheetFormatPr")?;
     let tail = &sheet_xml[start..];
     let tag_end = tail
         .find('>')
         .map(|offset| offset + 1)
         .unwrap_or(tail.len());
-    let tag = &tail[..tag_end];
-    Ok(tag_attribute(tag, "defaultColWidth").and_then(|value| value.parse::<f64>().ok()))
+    tag_attribute(&tail[..tag_end], name)
+}
+
+/// Read `<sheetFormatPr defaultColWidth>` for the first worksheet.
+pub fn xlsx_default_column_width(input: &Path) -> std::io::Result<Option<f64>> {
+    xlsx_default_column_width_for(input, None)
+}
+
+/// Read `<sheetFormatPr defaultColWidth>` for a named sheet (first when `None`).
+pub fn xlsx_default_column_width_for(
+    input: &Path,
+    sheet: Option<&str>,
+) -> std::io::Result<Option<f64>> {
+    let sheet_xml = read_sheet_format_xml(input, sheet)?;
+    Ok(sheet_format_attribute(&sheet_xml, "defaultColWidth")
+        .and_then(|value| value.parse::<f64>().ok()))
 }
 
 /// Set `<sheetFormatPr defaultColWidth>` for the first worksheet.
@@ -35557,6 +35586,38 @@ mod tests {
         xlsx_set_default_row_height(&path, 12.0).unwrap();
         assert_eq!(xlsx_default_row_height(&path).unwrap(), Some(12.0));
         assert!(xlsx_set_default_row_height(&path, 500.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn sheet_format_reads_the_named_sheet() {
+        let dir = temp_path("sheet format named");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("named.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["a".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["b".into()],
+                rows: vec![vec!["2".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        xlsx_set_default_column_width(&path, 12.5).unwrap();
+        assert_eq!(
+            xlsx_default_column_width_for(&path, Some("one")).unwrap(),
+            Some(12.5)
+        );
+        // The second sheet has no sheetFormatPr defaults of its own.
+        assert_eq!(
+            xlsx_default_column_width_for(&path, Some("two")).unwrap(),
+            None
+        );
+        assert!(xlsx_default_column_width_for(&path, Some("missing")).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

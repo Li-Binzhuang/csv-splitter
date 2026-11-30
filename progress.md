@@ -1480,12 +1480,15 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1217 sheet-format --sheet 边界（并入 1214 母项，不占名额）。
+- [ ] 项1218 xlsx 行列分页符按表读取（新能力）：--list-page-breaks 支持 --sheet 指定工作表；
 - [x] 项1215 active_cell 边界（并入 1213 母项，不占名额）。
 - [x] 项1216 selection 兼容（并入 1213 母项，不占名额）。
 
 - [x] 项1213 sheet-view 输出选中格（新能力）：`SheetViewInfo.active_cell` + JSON/文本字段；
   测试 `convert_reports_active_cell_in_sheet_view`。
-- [ ] 项1214 xlsx 默认列宽读取并入 sheet-format JSON（新能力）：--sheet-format 增加 default_col_width 复核；
+- [x] 项1214 sheet-format 支持 --sheet（新能力）：`xlsx_default_column_width_for`/`row_height_for` 按表读取；
+  测试 `sheet_format_reads_the_named_sheet`（首表 12.5、次表 None、未知表报错）。
 - [x] 项1211 选中单元格边界（并入 1209 母项，不占名额）。
 - [x] 项1212 SHEET 边界记录（并入 1194）。
 - [x] 项1209 重命名（审计关闭：`xlsx_rename_sheet` + `--rename-sheet` 已存在）。
@@ -2227,6 +2230,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1099（item 1214 sheet-aware sheet-format, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1098（item 1213 sheet-view active cell, feat, accepted）；全量测试 + clippy + gate/package ok。
 

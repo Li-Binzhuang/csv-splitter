@@ -8217,8 +8217,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --sheet-format cannot be combined with output/conversion flags");
             return 2;
         }
-        let width = csvx_core::xlsx::xlsx_default_column_width(&input).unwrap_or(None);
-        let height = csvx_core::xlsx::xlsx_default_row_height(&input).unwrap_or(None);
+        let width = csvx_core::xlsx::xlsx_default_column_width_for(&input, sheet.as_deref())
+            .unwrap_or(None);
+        let height =
+            csvx_core::xlsx::xlsx_default_row_height_for(&input, sheet.as_deref()).unwrap_or(None);
         if formats_json {
             println!(
                 "{{\"default_col_width\":{},\"default_row_height\":{}}}",
