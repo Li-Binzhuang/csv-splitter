@@ -1717,6 +1717,7 @@
   验收：npm test paste 4 条；smoke `a pasted block previews and applies as one transaction`；
   big.csv 实测 4 格：preview affected 4、apply 4 op atomic、undo 成功；build gzip 79.15。
 
+- [ ] M57 单元格批注（新能力）：右键菜单添加备注，角标标记，仅存本地（文件+单元格地址），不改数据；验收：纯函数 + build。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
