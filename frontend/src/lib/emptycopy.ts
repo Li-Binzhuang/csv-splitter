@@ -34,3 +34,16 @@ export function nonEmptyCopyText(rows: readonly ColumnRow[]): string {
 export function nonEmptyCopyLabel(rows: readonly ColumnRow[]): string {
   return `复制非空列清单（${nonEmptyColumns(rows).length}）`;
 }
+
+/** Columns with empties in the sample, with their counts, in sheet order. */
+export function emptyColumns(rows: readonly ColumnRow[]): { name: string; empty: number }[] {
+  return rows.filter((row) => row.empty > 0).map((row) => ({ name: row.name, empty: row.empty }));
+}
+
+export function emptyColumnsCopyText(rows: readonly ColumnRow[]): string {
+  return emptyColumns(rows).map((entry) => `${entry.name}\t${entry.empty}`).join("\n");
+}
+
+export function emptyColumnsCopyLabel(rows: readonly ColumnRow[]): string {
+  return `复制空值列清单（${emptyColumns(rows).length}）`;
+}

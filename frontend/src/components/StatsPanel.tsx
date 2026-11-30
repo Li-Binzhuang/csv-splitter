@@ -17,6 +17,8 @@ import { applyOverviewFilter, filterLabel, NO_FILTER, type OverviewFilter } from
 import { isDefaultOverview, resetLabel, resetOverview } from "../lib/overviewreset";
 import { copyTopLabel, topCopyText } from "../lib/statscopy";
 import {
+  emptyColumnsCopyLabel,
+  emptyColumnsCopyText,
   emptyCopyLabel,
   emptyCopyText,
   nonEmptyCopyLabel,
@@ -163,6 +165,15 @@ export function StatsPanel({ path, onAction }: Props) {
             {resetLabel({ sort, filter })}
           </button>
         )}
+        <button
+          className="button-link"
+          onClick={() => {
+            void navigator.clipboard?.writeText(emptyColumnsCopyText(rows));
+          }}
+          title="copy columns that have empty cells"
+        >
+          {emptyColumnsCopyLabel(rows)}
+        </button>
         <button
           className="button-link"
           onClick={() => {
