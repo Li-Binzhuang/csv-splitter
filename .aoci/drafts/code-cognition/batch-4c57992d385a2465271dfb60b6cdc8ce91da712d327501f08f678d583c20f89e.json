@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ae72fc4fac81a05b456fe0f581b5fdc2dd723d6cfe23a2c7d252e722b3ca67b1",
+  "batch_id": "4c57992d385a2465271dfb60b6cdc8ce91da712d327501f08f678d583c20f89e",
+  "composite_identity": "8b52b788f9525f36590b94539b2f02c9eece1db0e95056b663717b3a6b365530",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "4f68b348508871d27b8638a77ddd2b92b02b4956fb504b432579f9654b588218",
+  "targets": [
+    {
+      "candidate_id": "8354ad5f548ca0208326ee84a639262440b9d719985eab974ed19d7af374ad0b",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "fb1d42ddd7a6750bf5cbbb277b202d1799a923be6d4732e1cb45d67f67a9370f",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M104/M105/M106） | R:code:frontend/src/lib/overviewsort.ts,code:frontend/src/lib/emptycopy.ts,code:frontend/src/lib/overviewfilter.ts,code:progress.md | A:M106 已验收：空值率排序 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "3ad1d0261c1239065fa9f5d59b4706d4b0bd7af0954ae422ec9829e68c944b4d",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "88a4b8eb6ff9c4a4839240d02591693715aedf20b505e6137e6cfa2eca311143",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型/空值率 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/overviewsort.ts | A:概览按空值率排序并显示 % | S:前端只渲染采样；不扫描全表"
+    },
+    {
+      "candidate_id": "eb6020fd325979ebe852c9b237294f9b7308d282fb948df1962c5718605ca862",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "2116131b7d4f496b4c534ecd787f2b3047db37f5f9ee334d091990dfbaafa4b6",
+      "existing_entry": "StatsPanel.tsx[AU7S]: F:列概况表：四 chip/排序（含空值率）/重置/复制 | R:code:frontend/src/lib/overviewsort.ts,code:frontend/src/lib/emptycopy.ts,code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/typedistribution.ts | A:empty % 列与表头比例排序；shareText | S:不在前端算统计；只过滤已加载行"
+    },
+    {
+      "candidate_id": "3ece3715301de5312ea9559c5d79dc6ea63eaeb60a2819552c8afc234157d800",
+      "object_ref": "code:frontend/src/lib/emptycopy.ts",
+      "path": "frontend/src/lib/emptycopy.ts",
+      "change": "update",
+      "source_sha256": "bbe608a19c047d0cd91a3828f49d1de49f637f5d0d677280c403256029a6a6ba",
+      "existing_entry": "emptycopy.ts[AU7T]: F:空值复制与非空列清单：占比、列名与文案 | R:code:frontend/src/lib/columnview.ts | A:emptyShare/emptyCopyText；nonEmptyColumns/Text/Label | S:仅按采样 empty 判定；不冒充全量"
+    },
+    {
+      "candidate_id": "70c5c646c01199d84c19a8626f9f113b9ed9942d779bfdc62c13265727793ce3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8d54b464bd5e0b7634a9b6a98e4895f9db677ace313085d3c32ff064652a7669",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M106 已验收；待做 M107/M108/M109；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
