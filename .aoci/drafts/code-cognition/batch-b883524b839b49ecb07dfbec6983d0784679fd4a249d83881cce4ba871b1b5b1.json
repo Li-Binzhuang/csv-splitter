@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6bd1037b81a94ce73aefc29e99a3902202bfabbf1f4adccce1f25aad8e962240",
+  "batch_id": "b883524b839b49ecb07dfbec6983d0784679fd4a249d83881cce4ba871b1b5b1",
+  "composite_identity": "33dc506af22244af2d98da66066b21582b3c852dffddee160376fd7148cfdf70",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f45cc6a0892b0b6b7f597f34421ced1b9cb930949983f17100434a7b7690e31b",
+  "targets": [
+    {
+      "candidate_id": "5153b0cbb20e0fcaa5a47d3ff258d87964f573be1d4b83a53868091b66e346a0",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "807ab3831ffad9cee5b008b13e494f623b1f219f8c2b77f8a842453f841b20c2",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M65/M63） | R:code:frontend/src/lib/columnorder.ts,code:frontend/src/lib/focuscols.ts,code:frontend/src/lib/filterchips.ts,code:progress.md | A:M63 已验收：列头拖动换位/按表记忆/复位 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "500d612b0adb74d5c0c70e8b45e23bbece5d7de131420f6912ca8c775088c375",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "c878b0231b058df794ae7315323078cc3217d00da05314943f36400e95b36d41",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、列顺序拖动、只看一列与查找全部 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/columnorder.ts | A:列头拖动换位；视图→列顺序复位 | S:前端只渲染后端答案；顺序仅显示层"
+    },
+    {
+      "candidate_id": "9d88e2270d8b0f7fc6077ebb395073c2995fd82c5bfc7f9fb5ee00cd166283bb",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "e3af07ec70f92fda2a45b2685dc1f7a45ee78987c9f6b637ade7fe306cdc2fa7",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 65 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 columnorder 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "8612c15c7d3d8896c3f946cb3651533d651826a5d821b8a0ed96d2bedf410ee5",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "33656c41710c89db9d13c9818207434b3de55501c8a25af5e8a1a2bb7af5f2a5",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/列顺序/只看一列/转换/冻结行/插删行/行高 | R:code:frontend/src/lib/columnorder.ts,code:frontend/src/lib/focuscols.ts,code:frontend/src/lib/filterchips.ts,code:frontend/src/lib/findall.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:ordered 驱动表头与 chips；drop 写 localStorage；复位命令 | S:顺序仅显示层；按列名寻址"
+    },
+    {
+      "candidate_id": "97a3786febdd83f9b34d575a18da312254d08b93f2647175436fab4131a7c731",
+      "object_ref": "code:frontend/src/components/RowDetailPanel.tsx",
+      "path": "frontend/src/components/RowDetailPanel.tsx",
+      "change": "create",
+      "source_sha256": "f9d62ddffa5666750d08fa0c97e91303bcf4c853228d44d5d0eeeb1bf9f1a355"
+    },
+    {
+      "candidate_id": "c3d98af84b802762c7be4502662cd9f1d186fcfb7323a71a8c8974fcd2d45479",
+      "object_ref": "code:frontend/src/lib/rowdetail.ts",
+      "path": "frontend/src/lib/rowdetail.ts",
+      "change": "create",
+      "source_sha256": "a7eea4554515173a742db22b6a119d7074bf9fb2f9a021d43a4a8acb0f8ce1c5"
+    },
+    {
+      "candidate_id": "a4f3607b28e08de637041273474708b71d5fd2daf910abe4b4b6778fbf77ea1e",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "c2cdc113b3d95d8dca9c43a8707c13a3e6d3fb96cf70b61b3fb02ece0a4b4602",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：可拖列头、冻结、查找面板与打印 | R:- | A:th.dragging 虚线；th.sortable grab；@media print | S:拖动态明显但不改布局；纸上只留表格"
+    },
+    {
+      "candidate_id": "cd3d80a8d294f72323a9bc4dc2a3c551268a98a2825af9450fc1cd3f0580806f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ef0f077254d9d5980e0458254a4e390271430bd9043e9558a9054e25c4f91dce",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M63 已验收；待做 M66/M67/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
