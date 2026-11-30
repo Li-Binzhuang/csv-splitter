@@ -1724,7 +1724,11 @@
   右键菜单「添加/编辑备注」+ CommentDialog + 单元格角标（title 显示备注）。
   验收：npm test comments 3 条；big.csv 地址 A43 与值对齐；build gzip 80.21；smoke 51/51。
 
-- [ ] M58 插入/删除行（新能力）：右键或工具栏在选中行前后插行、删行，一次事务可撤销；行键由前端内部换算不外露。
+- [x] M58 插入/删除行（新能力）：`src/lib/rowops.ts`（1-based 插/删操作与标签）；
+  右键菜单三键（上方/下方插空行、删本行）→ previewEdit + applyTransaction + afterWrite。
+  验收：npm test rowops 3 条；smoke `insert and delete row operations preview, apply and undo`；
+  big.csv 5M 行实测 rows 5,000,000→5,000,001→4,999,999→undo ×3 恢复；33/14/15ms。
+
 - [ ] M59 行高拖拽调整（新能力）：行号 gutter 下缘拖动改高、双击复位，按文件记忆；验收：纯函数 + 手工。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
@@ -2585,6 +2589,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1191（M58 插入/删除行，feat, accepted）：
+  新增 rowops.ts + tests；DataTable runRowOp 与右键菜单；smoke。
 
 Round 1190（M57 单元格备注，feat, accepted）：
   新增 comments.ts + tests + CommentDialog；DataTable 角标与菜单项；样式。

@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveTotal } from "../src/lib/total.ts";
 import { buildPastePlan } from "../src/lib/paste.ts";
+import { deleteRowOp, insertAboveOp, insertBelowOp } from "../src/lib/rowops.ts";
 import { parseShareHash, shareHash } from "../src/lib/shareview.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -626,6 +627,24 @@ test("validate and gate answer without any typed expression", async () => {
   const gateReport = await call("/gate", { path: rel, minRows: 100, maxEmpty: 999999 });
   assert.equal(typeof gateReport.passed, "boolean");
   assert.ok(gateReport.rows >= 100);
+});
+
+test("insert and delete row operations preview, apply and undo", async () => {
+  for (const ops of [insertAboveOp(0), insertBelowOp(0), deleteRowOp(0)]) {
+    const preview = await postRaw("/edit", {
+      path: rel,
+      action: "transaction",
+      ops,
+      preview: "1",
+    });
+    assert.equal(preview.status, 200, `${ops}: ${preview.body}`);
+    const applied = await postRaw("/edit", { path: rel, action: "transaction", ops });
+    assert.equal(applied.status, 200, `${ops}: ${applied.body}`);
+  }
+  for (let step = 0; step < 3; step += 1) {
+    const undone = await postRaw("/edit", { path: rel, action: "undo" });
+    assert.equal(undone.status, 200, undone.body);
+  }
 });
 
 test("a pasted block previews and applies as one transaction", async () => {

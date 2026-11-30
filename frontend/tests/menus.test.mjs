@@ -24,4 +24,5 @@ test("the cell context menu covers the frequent cell actions", () => {
   assert.ok(ids.includes("edit-cell") && ids.includes("filter-value"));
   assert.ok(ids.includes("sort-desc") && ids.includes("inspect-cell"));
   assert.ok(ids.includes("add-note"), "a note is one right-click away");
+  assert.ok(ids.includes("insert-row-above") && ids.includes("delete-row"));
 });

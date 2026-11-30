@@ -59,6 +59,7 @@ import { PasteDialog } from "./PasteDialog";
 import { CommentDialog } from "./CommentDialog";
 import { getComment, loadComments, saveComments, setComment, type CommentStore } from "../lib/comments";
 import { cellAddress } from "../lib/grid";
+import { deleteRowOp, insertAboveOp, insertBelowOp, rowOpsLabel } from "../lib/rowops";
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
@@ -914,6 +915,24 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
     void ensureBlocks(target.row, target.row + 1);
     if (target.col !== null) setSelection({ row: target.row, col: target.col });
     setNotice(`row ${target.shown}`);
+  };
+
+  const runRowOp = async (ops: string, label: string) => {
+    if (!canMutate(!locked)) {
+      setNotice(blockedNotice());
+      return;
+    }
+    setBusy(true);
+    setNotice("");
+    try {
+      const preview = await previewEdit(path, ops);
+      const result = await applyTransaction(path, ops);
+      await afterWrite(`${label} · ${result.applied ?? 0} op(s), rows ${preview.rows} → ${preview.rowsAfter}`);
+    } catch (problem) {
+      setNotice(formatError(problem));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const rangeCells =
@@ -1833,6 +1852,15 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
               setOrderDraft(order);
               setSort({ column, direction: dir });
               setQuery({ where: joinClauses(clauses), order });
+            }
+            if (id === "insert-row-above") {
+              void runRowOp(insertAboveOp(cellMenu.row), rowOpsLabel("above", cellMenu.row));
+            }
+            if (id === "insert-row-below") {
+              void runRowOp(insertBelowOp(cellMenu.row), rowOpsLabel("below", cellMenu.row));
+            }
+            if (id === "delete-row") {
+              void runRowOp(deleteRowOp(cellMenu.row), rowOpsLabel("delete", cellMenu.row));
             }
             if (id === "add-note") {
               setNoteTarget({ row: cellMenu.row, col: cellMenu.col });

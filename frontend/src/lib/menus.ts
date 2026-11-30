@@ -105,4 +105,7 @@ export const CELL_MENU: MenuItem[] = [
   { id: "copy", label: "复制选中区域", kind: "action" },
   { id: "inspect-cell", label: "单元格详情", kind: "dialog" },
   { id: "add-note", label: "添加 / 编辑备注", kind: "dialog" },
+  { id: "insert-row-above", label: "上方插入空行", kind: "action" },
+  { id: "insert-row-below", label: "下方插入空行", kind: "action" },
+  { id: "delete-row", label: "删除本行", kind: "action" },
 ];
