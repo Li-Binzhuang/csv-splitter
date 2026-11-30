@@ -86,6 +86,7 @@ import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
 import { rowDetail } from "../lib/rowdetail";
 import { RowDetailPanel } from "./RowDetailPanel";
 import { loadStyles, saveStyles, setStyle, styleFor, type StyleStore } from "../lib/columnstyle";
+import { applyStyleBatch, batchLabel, targetColumns } from "../lib/stylebatch";
 import {
   FROZEN_ROW_OPTIONS,
   clampFrozenRows,
@@ -2336,11 +2337,25 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           x={colMenu.x}
           y={colMenu.y}
           onAdd={(clause) => void applyClauses([...clauses, clause])}
-          onMore={() => setFilterDialog(colMenu.column)}
-          style={styleFor(colStyles, path, colMenu.column)}
+          onMore={() => setFilterDialog(colMenu.column ?? "")}
+          style={styleFor(colStyles, path, colMenu.column ?? "")}
           sample={sampledColumns.find((entry) => entry.name === colMenu.column) ?? null}
-          onFocus={() => focusOnColumn(colMenu.column)}
-          onAlias={() => setAliasTarget(colMenu.column)}
+          onFocus={() => focusOnColumn(colMenu.column ?? "")}
+          onAlias={() => setAliasTarget(colMenu.column ?? "")}
+          onBatchStyle={(target) => {
+            const kinds: Record<string, string> = {};
+            for (const entry of schema?.columns ?? []) kinds[entry.name] = entry.kind ?? "text";
+            const targets = targetColumns(columns, kinds, target);
+            if (targets.length === 0) {
+              setNotice("没有同类列可套用");
+              return;
+            }
+            const style = styleFor(colStyles, path, colMenu.column ?? "");
+            const next = applyStyleBatch(colStyles, path, targets, style);
+            setColStyles(next);
+            saveStyles(next);
+            setNotice(batchLabel(target, targets.length));
+          }}
           onStyle={(patch) => {
             const next = setStyle(
               colStyles,

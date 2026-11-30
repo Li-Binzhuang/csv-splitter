@@ -21,6 +21,7 @@ interface Props {
   onMore: () => void;
   style: ColumnStyle;
   onStyle: (patch: Partial<ColumnStyle>) => void;
+  onBatchStyle?: (target: "numeric" | "text") => void;
   sample: SampledColumn | null;
   onFocus: () => void;
   onAlias: () => void;
@@ -30,7 +31,7 @@ interface Props {
 // The header shortcut menu: filter empty, keep only non-empty, or pick one of the
 // sampled values. Every item produces the same clause the filter dialog would,
 // so nothing here is a second grammar.
-export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, sample, onFocus, onAlias, onClose }: Props) {
+export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, sample, onFocus, onAlias, onClose }: Props) {
   const [values, setValues] = useState<QuickValue[]>([]);
   const [error, setError] = useState("");
 
@@ -159,6 +160,31 @@ export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onSt
           </button>
         ))}
       </li>
+      {onBatchStyle ? (
+        <>
+          <li className="menu-note">把当前样式复制到同类列</li>
+          <li className="style-row">
+            <button
+              className="style-choice"
+              onClick={() => {
+                onBatchStyle("numeric");
+                onClose();
+              }}
+            >
+              所有数值列
+            </button>
+            <button
+              className="style-choice"
+              onClick={() => {
+                onBatchStyle("text");
+                onClose();
+              }}
+            >
+              所有文本列
+            </button>
+          </li>
+        </>
+      ) : null}
       {error ? <li className="menu-note">{error}</li> : null}
     </ul>
   );

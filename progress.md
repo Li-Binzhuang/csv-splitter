@@ -1757,6 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M84 公式栏「应用到整列」快捷按钮（新能力）：以当前行公式新增计算列并预览；验收：smoke + 实测。
 - [ ] M82 筛选模式记忆（新能力）：每文件记住「全部/任一」选择，重开恢复并显示在工具栏。
 - [x] M80 公式栏历史（新能力）：`src/lib/formulahistory.ts`（仅 = / 去重上移 / 5 条上限 / 标签截断）；
   App 公式栏「最近公式」下拉，求值成功写 localStorage（按文件）。
@@ -1827,7 +1828,10 @@
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
 - [ ] M83 列概览一键恢复默认排序（新能力）：清空排序/筛选回到列顺序；验收：纯函数 + 实测。
-- [ ] M81 列样式批量套用（新能力）：把当前列样式一键套到所有数值列/文本列；验收：纯函数 + 实测。
+- [x] M81 列样式批量套用（新能力）：`src/lib/stylebatch.ts`（数值/文本分组、批量写入、文案）；
+  ColumnQuickMenu「所有数值列/所有文本列」，DataTable 写本地样式并提示。
+  验收：npm test stylebatch 3 条；big.csv 实测 数值 id/amount/qty、文本 cust_no/city/note（date 排除）；build gzip 89.11；smoke 58/58。
+
 - [x] M79 筛选 OR 模式（新能力）：`src/lib/filterlogic.ts`（modeParam/标签/单条件提示）；
   DataTable 全部满足/任一满足下拉，rows 与导出改用 whereAny；后端修复 /rows 快路径忽略 whereAny（新增 serve 测试）。
   验收：npm test filterlogic 3 条；cargo test rows_honours_where_any_as_or；
@@ -2697,6 +2701,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1215（M81 列样式批量套用，feat, accepted）：
+  新增 stylebatch.ts + tests；列头菜单两个套用按钮与提示。
 
 Round 1214（M80 公式栏历史，feat, accepted）：
   新增 formulahistory.ts + tests；App 下拉与按文件持久化；样式。
