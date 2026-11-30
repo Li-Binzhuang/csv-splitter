@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M5 + M8):
+What is wired today (M1–M5 + M8 + M9):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -55,6 +55,9 @@ What is wired today (M1–M5 + M8):
 - export stays on the backend too: with a `where` active the toolbar links to
   `/export?where=...` (the backend writes the CSV, attachment) and `download file`
   serves the original through `/download`.
+- column filters: the toolbar builds clauses per `/schema` kind (text vs number vs
+  date operators) and joins them with `|` (the backend's AND, `src/lib/filters.ts`);
+  chips remove one clause at a time and the matched count comes from `/rows`.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

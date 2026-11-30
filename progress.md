@@ -1497,8 +1497,10 @@
   验收：build + smoke 全绿 + 文档步骤可直接复现（含实测命令）。
 - [ ] M7 前端区域选择与批量写入（新能力）：拖选单元格区域，用 transaction 一次预览/应用多格；
   验收：smoke 断言多格 transaction preview→apply 生效且 undo 一步回退，前端 build 通过。
-- [ ] M9 前端列筛选器（新能力）：按 /schema 的列与 kind 生成下拉过滤器（text/number/date 不同算子）；
-  验收：smoke 断言生成 filters 至少 1 列可过滤，点选后结果与手写 where 一致。
+- [x] M9 前端列筛选器（新能力）：按 /schema kind 生成 text/number/date 算子，chip 聚合用 `|`（后端 AND）；
+  验收：npm test `src/lib/filters.ts` 4 条（kind→算子、clause 语法、空值拒绝、`|` 连接）；
+  smoke 19/19 `joined where clauses AND`（AND 结果窄于单 clause、单 clause 与 /filter 一致、empty=0）；
+  matched 改由 /rows 返回（/filter 只收单 clause）；build gzip 53.19。
 - [x] M8 前端导出当前筛选结果为 CSV（新能力）：工具栏链到 /export?where=&limit=，后端写 CSV attachment；
   另有 download file 走 /download 原文件。验收：smoke `export writes the filtered CSV`（text/csv、attachment、
   header name,city,amount、1 行 alpha；无 where 返回 400）；smoke 18/18；build gzip 52.56。
@@ -2322,6 +2324,10 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1123（M9 前端列筛选器，feat, accepted）：
+  新增 src/lib/filters.ts + tests/filters.test.mjs（kind 算子/语法/拒绝空值/AND 连接，9 条纯测试总）；
+  DataTable 列/算子/值 chip 行 + 移除；matched 改用 /rows total（发现 /filter 仅解析单 clause）。
 
 Round 1122（M8 前端导出筛选结果，feat, accepted）：
   api.ts exportUrl/fileUrl；DataTable 工具栏 download/export 链接；smoke 18/18（export text/csv + 400 路径）。

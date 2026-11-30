@@ -388,3 +388,21 @@ button.small {
   border-radius: 6px;
   padding: 4px 8px;
 }
+
+.column-filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+
+.column-filters .chip,
+.chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: transparent;
+}

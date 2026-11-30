@@ -244,6 +244,26 @@ test("export writes the filtered CSV on the backend", async () => {
   assert.match(String(bare.body.hint || bare.body.error), /sql|where/);
 });
 
+test("joined where clauses AND together like the toolbar chips", async () => {
+  const one = await call("/rows", { path: rel, start: 0, count: 5, where: "city=berlin" });
+  const both = await call("/rows", {
+    path: rel,
+    start: 0,
+    count: 5,
+    where: "city=berlin|amount>1000",
+  });
+  assert.ok(both.total > 0, "AND keeps the rows that satisfy both clauses");
+  assert.ok(both.total < one.total, "AND is narrower than the single clause");
+  // /filter takes one clause (FilterSpec::parse); AND lives in /rows’ where=
+  // (serve.rs filter_clause joins with "|"). The toolbar only needs /rows here.
+  const single = await call("/filter", { path: rel, where: "city=berlin", limit: 5 });
+  assert.equal(single.matched, one.total, "/filter agrees with /rows on one clause");
+
+  const empty = await call("/rows", { path: rel, start: 0, count: 5, where: "name empty" });
+  assert.equal(empty.total, 0, "no empty names in this sheet");
+  assert.equal(empty.rows.length, 0);
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

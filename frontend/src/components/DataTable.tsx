@@ -3,7 +3,6 @@ import {
   ApiError,
   exportUrl,
   fileUrl,
-  filter as fetchFilter,
   journal as fetchJournal,
   previewEdit,
   redo,
@@ -25,6 +24,7 @@ import {
   blocksFor,
   visibleRange,
 } from "../lib/virtual";
+import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 
 interface Query {
   where: string;
@@ -70,6 +70,10 @@ export function DataTable({ path }: Props) {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHit, setSearchHit] = useState<number | null>(null);
   const [keyDraft, setKeyDraft] = useState("");
+  const [clauses, setClauses] = useState<string[]>([]);
+  const [filterColumn, setFilterColumn] = useState("");
+  const [filterOp, setFilterOp] = useState("=");
+  const [filterValue, setFilterValue] = useState("");
   const [trackedKey, setTrackedKey] = useState("");
   const [trackedRow, setTrackedRow] = useState<number | null>(null);
   const [renderMs, setRenderMs] = useState(0);
@@ -122,11 +126,19 @@ export function DataTable({ path }: Props) {
       ]);
       setSchema(schemaResult);
       setJournal(journalResult);
+      // A filtered window reports the matched count itself, so a joined
+      // `where=a|b` needs no second endpoint (and /filter only takes one clause).
       let size = meta.total;
       if (query.where) {
-        const filtered = await fetchFilter(path, query.where);
-        size = filtered.matched;
-        setMatched(filtered.matched);
+        const filtered = await fetchRows({
+          path,
+          start: 0,
+          count: 1,
+          where: query.where,
+          order: query.order || undefined,
+        });
+        size = filtered.total;
+        setMatched(filtered.total);
       } else {
         setMatched(null);
       }
@@ -339,8 +351,34 @@ export function DataTable({ path }: Props) {
     }
   };
 
-  const applyQuery = () => setQuery({ where: whereDraft.trim(), order: orderDraft.trim() });
+  const applyQuery = () => {
+    // Manual where wins and clears the chip filters: one source of truth.
+    setClauses([]);
+    setQuery({ where: whereDraft.trim(), order: orderDraft.trim() });
+  };
+
+  const applyClauses = (next: string[]) => {
+    setClauses(next);
+    const where = joinClauses(next);
+    setWhereDraft(where);
+    setQuery({ where, order: orderDraft.trim() });
+  };
+
+  const addColumnFilter = () => {
+    const clause = buildClause(filterColumn, filterOp, filterValue);
+    if (!clause) {
+      setNotice("that filter needs a column and a value (or an empty/notempty op)");
+      return;
+    }
+    if (clauses.includes(clause)) {
+      setNotice("that filter is already active");
+      return;
+    }
+    applyClauses([...clauses, clause]);
+    setFilterValue("");
+  };
   const clearQuery = () => {
+    setClauses([]);
     setWhereDraft("");
     setOrderDraft("");
     setSearchTerm("");
@@ -383,6 +421,61 @@ export function DataTable({ path }: Props) {
           ↷ redo
         </button>
       </header>
+
+      {columns.length > 0 ? (
+        <section className="column-filters">
+          <select
+            value={filterColumn}
+            onChange={(event) => {
+              const column = event.target.value;
+              setFilterColumn(column);
+              const kind = schema?.columns.find((c) => c.name === column)?.kind;
+              const first = operatorsFor(kind)[0];
+              setFilterOp(first ? first.token : "=");
+            }}
+          >
+            <option value="">— column —</option>
+            {columns.map((column) => (
+              <option key={column} value={column}>
+                {column}
+                {kinds.get(column) ? ` · ${kinds.get(column)}` : ""}
+              </option>
+            ))}
+          </select>
+          <select value={filterOp} onChange={(event) => setFilterOp(event.target.value)}>
+            {operatorsFor(
+              schema?.columns.find((c) => c.name === filterColumn)?.kind,
+            ).map((op) => (
+              <option key={op.token} value={op.token}>
+                {op.label}
+              </option>
+            ))}
+          </select>
+          <input
+            value={filterValue}
+            placeholder="value"
+            onChange={(event) => setFilterValue(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") addColumnFilter();
+            }}
+            size={14}
+            disabled={filterOp === "empty" || filterOp === "notempty"}
+          />
+          <button onClick={addColumnFilter} disabled={busy || !filterColumn}>
+            add filter
+          </button>
+          {clauses.map((clause, index) => (
+            <button
+              key={clause}
+              className="chip"
+              onClick={() => applyClauses(clauses.filter((_, position) => position !== index))}
+              title="remove this filter"
+            >
+              {clause} ✕
+            </button>
+          ))}
+        </section>
+      ) : null}
 
       <section className="filters">
         <label>
