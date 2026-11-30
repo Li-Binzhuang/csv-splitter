@@ -53,6 +53,15 @@ import { ColumnQuickMenu } from "./ColumnQuickMenu";
 import { ConditionalFormatDialog } from "./ConditionalFormatDialog";
 import { colorFor, type FormatRule } from "../lib/conditional";
 import { NumberFormatDialog } from "./NumberFormatDialog";
+import {
+  blockedNotice,
+  canMutate,
+  isLocked,
+  loadLocked,
+  lockLabel,
+  saveLocked,
+  toggleLock,
+} from "../lib/protection";
 import { formatValue, ruleFor, type NumberRule } from "../lib/numberformat";
 import { FilterDialog } from "./FilterDialog";
 import { SortDialog } from "./SortDialog";
@@ -167,6 +176,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [formatOpen, setFormatOpen] = useState(false);
   const [numberOpen, setNumberOpen] = useState(false);
   const [numberRules, setNumberRules] = useState<NumberRule[]>([]);
+  const [locked, setLocked] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
@@ -331,6 +341,13 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     saveNumbers(path, next);
   };
 
+  const toggleSheetLock = () => {
+    const state = toggleLock(loadLocked(), path);
+    saveLocked(state);
+    setLocked(isLocked(state, path));
+    setNotice(isLocked(state, path) ? "sheet locked: edits are refused" : "sheet unlocked");
+  };
+
   const changeRules = (next: FormatRule[]) => {
     setRules(next);
     saveRules(path, next);
@@ -396,6 +413,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   useEffect(() => {
     setRules(loadRules(path));
     setNumberRules(loadNumbers(path));
+    setLocked(isLocked(loadLocked(), path));
   }, [path]);
 
   const widths = useMemo(() => {
@@ -475,6 +493,10 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   };
 
   const beginEdit = (row: number, col: number, current: string) => {
+    if (!canMutate(!locked)) {
+      setNotice(blockedNotice());
+      return;
+    }
     setSelection({ row, col });
     reportActive(row, col, current);
     setFocus(null);
@@ -513,6 +535,10 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
 
   const stageEdit = async () => {
     if (!selection || draft === null) return;
+    if (!canMutate(!locked)) {
+      setNotice(blockedNotice());
+      return;
+    }
     const ops = setCellOps(selection.row, columns[selection.col] ?? "", draft);
     setBusy(true);
     setNotice("");
@@ -617,6 +643,10 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   };
 
   const runHistory = async (direction: "undo" | "redo") => {
+    if (!canMutate(!locked)) {
+      setNotice(blockedNotice());
+      return;
+    }
     setBusy(true);
     setNotice("");
     try {
@@ -764,6 +794,10 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   };
 
   const fillMatched = async () => {
+    if (!canMutate(!locked)) {
+      setNotice(blockedNotice());
+      return;
+    }
     const term = searchTerm.trim();
     if (!term || !replaceColumn) {
       setNotice("search for something and pick a column first");
@@ -845,6 +879,10 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
 
   const applyRange = async () => {
     if (!pendingRange) return;
+    if (!canMutate(!locked)) {
+      setNotice(blockedNotice());
+      return;
+    }
     setBusy(true);
     setNotice("");
     try {
@@ -876,6 +914,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       density: () => toggleDensity(),
       format: () => setFormatOpen(true),
       "number-format": () => setNumberOpen(true),
+      "lock-toggle": () => toggleSheetLock(),
       autofit: () => toggleAutofit(),
       prewarm: () => void prewarmCache(),
       "go-to": () => setGoOpen(true),
@@ -939,6 +978,9 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
         </button>
         <button onClick={toggleDensity} title="switch row height">
           {density === "comfortable" ? "compact rows" : "comfortable rows"}
+        </button>
+        <button onClick={toggleSheetLock} title="lock or unlock edits on this sheet">
+          {lockLabel(locked)}
         </button>
         <button onClick={toggleAutofit} title="widen columns to fit the text on screen">
           {autofit ? "autofit on" : "autofit off"}

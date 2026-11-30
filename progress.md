@@ -1672,7 +1672,10 @@
   验收：npm test numberformat 5 条；big.csv 8 行实测 145.93→千分位 146、固定 2 位不变、
   qty 百分比 1300%；build gzip 74.95；smoke 47/47。
 
-- [ ] M47 工作表保护（新能力）：锁定编辑（工具栏切换，编辑/粘贴前提示），不改后端数据；验收：纯函数 + build。
+- [x] M47 工作表保护（新能力）：`src/lib/protection.ts`（按 path 持久化锁）；
+  编辑菜单 + 工具栏 🔒 开关；beginEdit/stageEdit/undo/redo/fill/applyRange 五处守卫拒绝并提示。
+  验收：npm test protection 2 条（切换/拒绝）；build gzip 75.21；smoke 47/47。
+
 - [ ] M48 迷你数据条（新能力）：数值列按列内最大/最小值画 bar，显示层可开关；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
@@ -2533,6 +2536,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1179（M47 工作表保护，feat, accepted）：
+  新增 protection.ts + tests；DataTable 锁状态与五处写入口守卫；菜单/工具栏开关。
 
 Round 1178（M46 数字格式，feat, accepted）：
   新增 numberformat.ts + tests + NumberFormatDialog；DataTable 显示格式化。

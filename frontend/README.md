@@ -126,6 +126,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - The “profiles” drawer is a column overview table: kind, empty share, sampled (or exact) distinct, top values, numeric range; “full profile (exact)” asks `/analyze` for the exact numbers (`src/lib/columnview.ts`).
 - The “sheet preview” drawer shows the open sheet's first five rows plus the other sheets in the folder (from `/book` + `/rows`); it never parses a file itself.
 - Every column header has a `▾` shortcut menu: 只显示空值 / 排除空值 / one sampled value — all three produce the same clauses the filter dialog builds (`src/lib/columnmenu.ts`); deep offsets past the cached prefix now page through SQL instead of failing.
+- 编辑 → 锁定 / 解锁编辑 (or the toolbar 🔒) makes every edit entry point refuse with a hint; nothing is written to the backend.
 - 格式 → 数字格式… applies per-column thousands / fixed decimals / percent display; the stored text never changes (`src/lib/numberformat.ts`).
 - 格式 → 条件格式… adds rules (column + comparison + value + colour) that paint matching cells; the stored values never change and rules are remembered per sheet.
 - A filtered window that exceeds the cache prefix reports a lower bound; the grid asks `/filter` for the real `matched` count and shows it exactly when the sheet is pristine (`src/lib/total.ts`).
