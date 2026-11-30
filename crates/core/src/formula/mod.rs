@@ -1094,6 +1094,20 @@ mod tests {
     }
 
     #[test]
+    fn asc_and_widechar_swap_character_width() {
+        // Ｂ (FF22) and １ (FF11) narrow back to ASCII.
+        assert_eq!(eval_str("ASC(\"Ｂ１\")", &[]), "B1");
+        assert_eq!(eval_str("WIDECHAR(\"B1\")", &[]), "Ｂ１");
+        // Ideographic space (U+3000) folds to an ASCII space and back.
+        assert_eq!(eval_str("ASC(\"\u{3000}\")", &[]), " ");
+        assert_eq!(eval_str("WIDECHAR(\" \")", &[]), "\u{3000}");
+        // Non-ASCII CJK characters are left untouched in both directions.
+        assert_eq!(eval_str("ASC(\"中文\")", &[]), "中文");
+        assert_eq!(eval_str("WIDECHAR(\"中文\")", &[]), "中文");
+        assert_eq!(eval_str("ASC(1,2)", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn dbcs_text_functions_count_full_width_as_two_bytes() {
         // "中a": 中 is two bytes, a is one.
         assert_eq!(eval_str("LENB(\"中a\")", &[]), "3");

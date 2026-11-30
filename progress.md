@@ -1472,10 +1472,12 @@
 - [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
 - [ ] 项1058 公式函数覆盖盘点（新能力；审计依据：写入区饱和，转 FORMULA_COVERAGE）：`CONCAT/TEXTJOIN` 支持审计并补 1 函数；
   验收：单测 + gate。
+- [ ] 项1111 公式 PHONETIC/BAHTTEXT 审计（若明确不做则记录理由并换区）。
+- [x] 项1112 DBCS 边界（并入 1106/1110 母项，不占名额）。
 - [x] 项1108 PROPER/UPPER 边界（并入 1106 母项，不占名额）。
 - [x] 项1109 CHAR 控制字符边界（并入 1106 母项，不占名额）。
-- [ ] 项1110 公式 ASC/WIDECHAR 全角转换（新能力）：`ASC`/`WIDECHAR` 文本宽度互换；
-  验收：单测 + gate。
+- [x] 项1110 公式 ASC/WIDECHAR（新能力）：全角 ASCII/U+3000 ⇄ 半角，CJK 原样；参数个数错误 #VALUE!；
+  测试 `asc_and_widechar_swap_character_width`；矩阵同步。
 - [x] 项1106 公式 LENB/LEFTB/RIGHTB/MIDB（新能力）：DBCS 字节计数文本函数；
   测试 `dbcs_text_functions_count_full_width_as_two_bytes`；矩阵同步。
 - [ ] 项1107 迷你图坐标轴显示 CLI 审计（若已有 flag 则关闭换区）。
@@ -2056,6 +2058,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1056（item 1110 ASC/WIDECHAR, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1055（item 1106 DBCS text functions, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

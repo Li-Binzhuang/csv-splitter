@@ -6486,6 +6486,23 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             _ => Value::Error,
         },
         // ---- row position ---------------------------------------------------
+        // ASC/WIDECHAR swap half-width and full-width ASCII forms (JIS X 0201).
+        "asc" | "widechar" => {
+            if args.len() != 1 {
+                return Value::Error;
+            }
+            let text = match eval(&args[0], ctx) {
+                Value::Text(text) => text,
+                Value::Number(value) => Value::Number(value).render(),
+                _ => return Value::Error,
+            };
+            Value::Text(if lower == "asc" {
+                text.chars().map(narrow_char).collect()
+            } else {
+                text.chars().map(wide_char).collect()
+            })
+        }
+
         // LENB/LEFTB/RIGHTB/MIDB treat full-width characters as two bytes, like
         // Excel's legacy DBCS text functions.
         "lenb" | "leftb" | "rightb" | "midb" => {
@@ -8673,6 +8690,25 @@ fn byte_text(
             Value::Text(out)
         }
         _ => Value::Error,
+    }
+}
+
+/// Half-width form of one character (`ASC`): full-width ASCII and the
+/// ideographic space fold back to their ASCII counterparts.
+fn narrow_char(ch: char) -> char {
+    match ch {
+        '\u{3000}' => ' ',
+        '\u{FF01}'..='\u{FF5E}' => char::from_u32(ch as u32 - 0xFEE0).unwrap_or(ch),
+        _ => ch,
+    }
+}
+
+/// Full-width form of one character (`WIDECHAR`).
+fn wide_char(ch: char) -> char {
+    match ch {
+        ' ' => '\u{3000}',
+        '!'..='~' => char::from_u32(ch as u32 + 0xFEE0).unwrap_or(ch),
+        _ => ch,
     }
 }
 
