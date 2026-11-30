@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "fbdf4c7a1a0e41914e7f5f15bd4e7540db31247074a17158b3d774a6055b2a5a",
+  "batch_id": "cca4527895729c51ba7b66663b00830aee3f49aae6de8840e40404ec92cd7781",
+  "composite_identity": "8e2b323079ffc1b7b0891c7ca3308daf1e808385589b835321cee3b112f43b3b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c9241616ff5ba65a0fde39f90fcafddd942e19f5f6c8609b7bda3ba9341255b2",
+  "targets": [
+    {
+      "candidate_id": "50bba80257198401fe39f3ce7fad0b8d7cdc01490775be01e52b67f3c65dec34",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "f5462ecde6e3dd4a45ca2744d35d99771a07b7c125c6b39a24f2b279303aad2e",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M91/M92/M93） | R:code:frontend/src/lib/columnvalues.ts,code:frontend/src/lib/columnpeek.ts,code:frontend/src/lib/barbatch.ts,code:progress.md | A:M93 已验收：去重取值可复制 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "25daa244eca444359b228e182a0b630637455babeb9d2047ce05888e3625ee5e",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "e52adc18ec1e3297104f93dd38ccdb941bee3efd75dd2028687db230c73ef090",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/取值/数据条与预览 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/columnvalues.ts | A:复制取值走 /groupby 上限 100 | S:前端只渲染后端答案；不扫描全表"
+    },
+    {
+      "candidate_id": "21f9238a9342adbea15c1f823579314d572edcc7ffb14dfd2a14a7a314a04840",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "update",
+      "source_sha256": "437c1d5f3b04c173896776c16ee40f3fc7dfa45b19e6577b0832db328c24278f",
+      "existing_entry": "ColumnQuickMenu.tsx[AU7S]: F:列头菜单：排序/筛选/复制/取值/预览/样式/列宽/数据条 | R:code:frontend/src/lib/columnvalues.ts,code:frontend/src/lib/columnpeek.ts,code:frontend/src/lib/columncopy.ts,code:frontend/src/lib/resize.ts | A:onCopyValues 异步走后端；关菜单 | S:不扫描全表；复制即现有分组"
+    },
+    {
+      "candidate_id": "ec80dfe391eb16d1adb3361cd95b70c9ce0a3de4d2efaad44bdf0bf4b204a7d3",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "05a123cae5341ec15fd75dd72c9ebec652eeb32d79044bb91c91bbba51d30e58",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/数据条/列宽/取值复制/预览/公式 | R:code:frontend/src/lib/columnvalues.ts,code:frontend/src/components/ColumnPeekDialog.tsx,code:frontend/src/lib/barbatch.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:groupBy(maxGroups=100) 后复制；提示上限 | S:复制值由后端分组；不写 journal"
+    },
+    {
+      "candidate_id": "d240e90ddc5b3dd40230e515c2bb22f5f400f65760f4cd3039eecb992c354aea",
+      "object_ref": "code:frontend/src/lib/coltype.ts",
+      "path": "frontend/src/lib/coltype.ts",
+      "change": "update",
+      "source_sha256": "aa9eede0cbe767159545220d5a80c87510ed102bcfe08dd93ed857e73e9a66e9",
+      "existing_entry": "coltype.ts[AU7T]: F:列类型徽标：kind→数/日/文/是与用途说明 | R:- | A:typeBadge/badgeTitle；数字族归一 | S:仅显示；不参与计算"
+    },
+    {
+      "candidate_id": "823a496e2d313e416c57049dac3212b5d102612a1a2dec23666a43d10ad70221",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4d7c34458224c588536f29dd5aaa9dcbf47f20983a1bb72fa2351934a2ae0696",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M93 已验收；待做 M94/M95/M96；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
