@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ddb106c39e5a1a71c39b1ce5bf16f465340b4d69081a5cd8797d7b83b6ca5a4f",
+  "batch_id": "e59ca8001c5bce3b97bada73803d85fff64949bd23c3c25162b309bcd6be7d76",
+  "composite_identity": "af7ffad815d504f94d05551f65b31f3a1454fbe9307c3192736d7fc4eac7760d",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "301357a8d1086f50eab7df5af16089020f45594b38445257b62a5af9e9b847ac",
+  "targets": [
+    {
+      "candidate_id": "cb629011f3ed061c5947aa5551231eb95a34cc8a985d4132865e15790b18ed69",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "3b5cb4c49e7b1f408195e9b1d0dba28096d47827f9d087667746617e6ce36fe4",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M92/M93/M94） | R:code:frontend/src/lib/coltype.ts,code:frontend/src/lib/columnvalues.ts,code:frontend/src/lib/columnpeek.ts,code:progress.md | A:M94 已验收：列类型可复制 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "aabd78c2775248f26f9c49323aa5ca9c487aba79142d28fc10f6b0ea0923df07",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "004d4fd9acd17e3b9c2234018ca3d7b00131efebe1681c892ba93747c397cfc0",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/取值/类型与预览 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/coltype.ts | A:类型复制 column\u003cTAB\u003ebadge\u003cTAB\u003e用途 | S:前端只渲染 /schema；不推断"
+    },
+    {
+      "candidate_id": "a298d72891c3948483519444ace1ee6763bbaef00a004de3ec240cde4457f27d",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "493383f2fd99b7832f95e49398b97a89cf14c7a37e71c9db9943be86e49c7739",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 91 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 columnvalues 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "ebfafe3ece6015305d35121de728bd7649e69d6bc742561247140a5b681f103b",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "dfbc7e0718e902da5dfa38cc5bc31430bf65da4fb2cc6148ba5521a0ab475a13",
+      "existing_entry": "StatsPanel.tsx[AU7S]: F:列概况表：筛选/排序/重置、行内动作与 top 值复制 | R:code:frontend/src/lib/statscopy.ts,code:frontend/src/lib/overviewreset.ts,code:frontend/src/lib/statsactions.ts,code:frontend/src/lib/overviewfilter.ts | A:复制 top 走 clipboard；空列禁用 | S:不在前端算统计；只复制后端采样 top"
+    },
+    {
+      "candidate_id": "b01cb59f36d9c54653a6c9546c08769680ae44711967221b359b2bc283449eaa",
+      "object_ref": "code:frontend/src/lib/emptycopy.ts",
+      "path": "frontend/src/lib/emptycopy.ts",
+      "change": "create",
+      "source_sha256": "1c709c9bfd536daab78e4af67734e57a5541acf14939486bd7fb85a1fbbca3e5"
+    },
+    {
+      "candidate_id": "632bedf7e9680f6a130d8971fbdb42de8c68fd8ad64c137ebadc00d869e491ac",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "320793fac585bdef24a38cf4bc474f44e1f1f11456b93e77a4665070cc7f1f4e",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M94 已验收；待做 M95/M96/M97；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
