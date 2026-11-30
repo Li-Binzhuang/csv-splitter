@@ -134,6 +134,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 保存视图… names the current filter+sort; the 视图 dropdown restores it by name and 删除此视图 removes it (`csvx.namedviews.v1`).
 - The overview's 恢复默认顺序 button clears its sort, chips and search in one click.
 - A column's menu can 固定此列宽 (persisted per sheet) or 恢复自动宽度; dragging the header edge still works.
+- The column overview can copy a column's sampled top values as two TSV columns (value and count), ready to paste back.
 - A column's menu can clear only that column's filter conditions while keeping the other chips.
 - A column's menu can sort it ascending or descending directly, without cycling the header.
 - A column's menu can copy its name or the filter clauses that apply to it (disabled when the column has no filter).

@@ -15,6 +15,7 @@ import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/
 import { nextSort, sortMarker, sortRows, type OverviewSort } from "../lib/overviewsort";
 import { applyOverviewFilter, filterLabel, NO_FILTER, type OverviewFilter } from "../lib/overviewfilter";
 import { isDefaultOverview, resetLabel, resetOverview } from "../lib/overviewreset";
+import { copyTopLabel, topCopyText } from "../lib/statscopy";
 
 interface Props {
   path: string;
@@ -205,6 +206,17 @@ export function StatsPanel({ path, onAction }: Props) {
                         title="sort this column ascending"
                       >
                         升序
+                      </button>
+                      <button
+                        className="button-link"
+                        disabled={row.top.length === 0}
+                        onClick={() => {
+                          const text = topCopyText(row);
+                          if (text !== "") void navigator.clipboard?.writeText(text);
+                        }}
+                        title="copy the sampled top values as value<TAB>count"
+                      >
+                        {copyTopLabel(row)}
                       </button>
                     </td>
                   </tr>
