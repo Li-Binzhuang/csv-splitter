@@ -1712,6 +1712,7 @@
   big.csv sample 5,000：amount sum 2.50M/mean 500、qty 1.24M/248、city 无数值；build gzip 78.22。
 
 - [ ] M55 冻结行（新能力）：视图菜单锁定前 N 行，纵向滚动时始终可见（前端渲染）；验收：纯函数 + 手工。
+- [ ] M56 粘贴 TSV（新能力）：把剪贴板多行按选中格展开，transaction preview→apply，一次撤销；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
