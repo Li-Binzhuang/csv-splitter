@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b57f025db05c05b8862c7e1a3caf0c70a51e286887cd1d09f509f85c2e9f0565",
+  "batch_id": "0f56142f11e0683d99bd5a89284850d9b7c0f3a49894c5d27db09e60034d7620",
+  "composite_identity": "2d85e8dc30bc08c5c8f23814056462edd13f6cb97823d560d52d770acaedd3a8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "1162bdf639400409a035eb6fae08f694d3d351306a86a9bcbd7182fa1eb54ae9",
+  "targets": [
+    {
+      "candidate_id": "e70ca97fe0935a12766ee5a2b1eea72032523bf2a0559d581a5107a193c2db47",
+      "object_ref": "code:crates/cli/src/commands/gate.rs",
+      "path": "crates/cli/src/commands/gate.rs",
+      "change": "update",
+      "source_sha256": "dff072ffaa95674fb7050f3ae7398abb586ce445fe2df10f41ce0acb231a317a",
+      "existing_entry": "gate.rs[EN9L]: F:CLI gate 命令：文件/目录质量门禁、唯一性、全局唯一 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/validate.rs | A:Parser；--min-rows/--unique；gate_csv_files；json_number；json_escape | S:uniqueGlobal 需 unique；目录聚合；失败输出原因"
+    },
+    {
+      "candidate_id": "e4453c8a154d0698e15a47cec53ac3ceb26546bf9276febccc21392d2e3aa294",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "43ad19f022e227e36a2a4c0b4e31a55fbd0a2f2a8c5cefbf06a1267ab1b368ba",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点、参数、状态码契约与请求上限（含四种导出格式） | R:code:crates/cli/src/serve.rs | A:/export format=xlsx|json|ndjson；/xlsx 只读；/validate 规则；/gate | S:文档测试要求列出的路由真实存在；/xlsx 只收 .xlsx；json 列名重复时后者覆盖"
+    },
+    {
+      "candidate_id": "41c72ef62a70ea0c49cd07f64d8a509580c04d3a5f981b35e3d9a84acb24d22a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "46e7ca78858c2e489cd962e882ca151760ee304b13e36c940967fb5c3adb8229",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:预热性能项已验收；待做 M40/M41/F7、gate/report 性能；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}

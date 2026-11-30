@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:预热性能项已验收；待做 M40/M41/F7、gate/report 性能；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
+progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:gate 快路径已验收（5M 行 53–106ms）；待做 M-UX2/M-UX3/M40/M41/F7、report 3.8s；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -97,7 +97,7 @@ transaction.rs[CP8M]: F:CLI 与 HTTP 共用的 transaction 解析、原子写入
 
 ===/<repository>/docs/===
 ACCEPTANCE.md[SD6M]: F:验收证据：两档性能/能力矩阵 + Operations 契约里程碑与发布复现 | R:code:docs/API.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/smoke_http.py | A:旧篇保留列元数据/行列交前端/写入约束/大文件实测；新增 2026-11-24 Operations 验收：17 操作、typed view/apply、压缩、gate 文件/目录/global、concat 三端、report spec/chart/compare/root、count chart 2M 0.44s/0.48s、smoke_http 7/7；薄前端仍待裁决 | S:文档输出由测试钉住；不把薄前端写成已完成；opt-in viewer 只证明可达
-API.md[SD7L]: F:HTTP 端点、参数、状态码契约与请求上限（含四种导出格式） | R:code:crates/cli/src/serve.rs | A:/export format=xlsx|json|ndjson；/xlsx 只读；/validate 规则；/gate | S:文档测试要求列出的路由真实存在；/xlsx 只收 .xlsx；json 列名重复时后者覆盖
+API.md[SD7L]: F:HTTP 端点、参数与状态码契约（含导出四格式与门禁快路径） | R:code:crates/cli/src/serve.rs | A:/export format=xlsx|json|ndjson；/xlsx 只读；/gate 列式缓存 53–106ms；/validate 规则 | S:文档测试要求路由真实存在；/xlsx 只收 .xlsx；json 重名列后者覆盖
 ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、读路径与模块地图 | R:code:crates/core/src/lib.rs,code:docs/OPERATIONS.md,code:crates/mcp/src/lib.rs,code:crates/agent/src/lib.rs | A:core 41 模块；磁盘格式/操作契约；入口 CLI/HTTP/MCP/Agent（axum） | S:模块地图测试；侧车可删；journal 丢编辑；入口 crate 独立
 CAPABILITIES.md[SD7L]: F:能力清单：CLI/HTTP/MCP 与边界 | R:code:docs/API.md,code:docs/XLSX.md,code:docs/AGENT_API.md,code:docs/FORMULA_CACHE.md | A:pipeline history/attempt；staleReason；filter；gate；MCP 23 工具；validate --against xlsx 数据验证 | S:history 默认 4MiB 轮转；无 GUI；缓存上限；SSE 轮询
 CI.md[SO6S]: F:CI 结构说明：单 job 流水线、滚动缓存、重试策略与失败注解机制 | R:code:.github/workflows/ci.yml | A:解释为何合并单 job、缓存 key 滚动；新增“偶发失败与一次重试”节：具体案例 reads_stay_consistent_while_edits_land、本地 30 次与两线程全绿、断言未改、两次都红就修测试；本地 gate 的 tests 阶段也重试一次（tests-retry） | S:重试不得用来掩盖真 bug；annotation 保留两次日志；两次都红才是真失败
@@ -249,7 +249,7 @@ agent.rs[SD7S]: F:CLI agent 命令：serve/manifest/run/replay 参数解析 | R:
 serve.rs[SD7T]: F:CLI serve 命令：本地 HTTP API 参数解析 | R:code:crates/cli/src/serve.rs,code:crates/cli/src/commands/mod.rs | A:--root/--addr/--port/--check；转 serve::run/check | S:缺 root 退出 2；check 非零即失败
 convert.rs[SD7L]: F:CLI convert：转码、xlsx 导出与检测（含页面设置与表格元数据） | R:code:crates/cli/src/commands/mod.rs,code:crates/core/src/xlsx.rs,code:crates/cli/src/commands/preview.rs | A:--page-setup --json 输出 paper_size_name（paper_size_name 映射）；流内 workbookProtection；list-tables JSON totals | S:不覆盖输入；检测仅 xlsx；非法 lock/hash 退 1；文本输出保持旧格式
 report.rs[EN9L]: F:CLI report 命令：CSV spec 报表、日期计数、质量/分组表 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/sheet.rs | A:Parser；spec；summary/quality/groups/compare；md/html；json_escape | S:compare 限 root；report 四类 section；错误非零
-gate.rs[EN9L]: F:CLI gate 命令：文件/目录质量门禁、唯一性、全局唯一 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/validate.rs | A:Parser；--min-rows/--unique；gate_csv_files；json_number；json_escape | S:uniqueGlobal 需 unique；目录聚合；失败输出原因
+gate.rs[EN9L]: F:CLI gate：文件/目录质量门禁与列式缓存快路径 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/sql_cache.rs | A:gate_fast_metrics（DuckDB count/非空/DISTINCT）；pristine+cache+fresh+5万行门槛；行数不一致回退原生扫描 | S:快路径与扫描同口径；有 journal 或小表走扫描；uniqueGlobal 需 unique
 filter.rs[EN7M]: F:CLI filter 命令：where 组合、排序、输出/任务 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/filter.rs | A:Parser；--where/--any/--sort/--out/--json；FilterSpec；materialize | S:不覆盖输入；多 where 组合；进度非静默
 view.rs[EN9L]: F:CLI view 命令：分页窗口、排序、列投影、样式与 JSON | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/viewer.rs | A:Parser；start/count/where/sort/columns/json；print_table；spawn_reporter | S:分页不加载全表；未知列报错；输出不覆盖输入
 edit.rs[EN9L]: F:CLI edit 命令：单元格/行/公式/事务编辑与预览 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/workbook | A:Parser；set/delete/undo/redo/preview/apply；journal_push；json_escape | S:不覆盖输入；预审后 apply；事务原子
