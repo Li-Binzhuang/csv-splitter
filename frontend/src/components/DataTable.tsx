@@ -14,15 +14,24 @@ import {
   undo,
   type EditPreview,
   type JournalResponse,
-  type RowsResponse,
   type SchemaResponse,
 } from "../lib/api";
-
-const PAGE_SIZE = 100;
+import {
+  BLOCK_SIZE,
+  ROW_HEIGHT,
+  WindowCache,
+  blocksFor,
+  visibleRange,
+} from "../lib/virtual";
 
 interface Query {
   where: string;
   order: string;
+}
+
+interface Selection {
+  row: number;
+  col: number;
 }
 
 type LoadState = "idle" | "loading" | "ready" | "error";
@@ -31,23 +40,25 @@ interface Props {
   path: string;
 }
 
-interface Selection {
-  row: number;
-  col: number;
-}
-
 export function DataTable({ path }: Props) {
+  const cacheRef = useRef(new WindowCache(64));
+  const pendingRef = useRef(new Set<number>());
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
   const [state, setState] = useState<LoadState>("idle");
-  const [error, setError] = useState<string>("");
+  const [error, setError] = useState("");
   const [schema, setSchema] = useState<SchemaResponse | null>(null);
-  const [window, setWindow] = useState<RowsResponse | null>(null);
-  const [start, setStart] = useState(0);
   const [journal, setJournal] = useState<JournalResponse | null>(null);
+  const [total, setTotal] = useState(0);
+  const [version, setVersion] = useState(0);
+  const [scrollTop, setScrollTop] = useState(0);
+  const [viewport, setViewport] = useState(640);
   const [selection, setSelection] = useState<Selection | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
+  const [original, setOriginal] = useState("");
   const [preview, setPreview] = useState<EditPreview | null>(null);
   const [pendingOps, setPendingOps] = useState<string | null>(null);
-  const [original, setOriginal] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [whereDraft, setWhereDraft] = useState("");
@@ -59,73 +70,221 @@ export function DataTable({ path }: Props) {
   const [keyDraft, setKeyDraft] = useState("");
   const [trackedKey, setTrackedKey] = useState("");
   const [trackedRow, setTrackedRow] = useState<number | null>(null);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [renderMs, setRenderMs] = useState(0);
 
-  const refreshWindow = useCallback(
-    async (nextStart: number) => {
-      setState("loading");
+  const loadBlock = useCallback(
+    async (block: number) => {
+      if (pendingRef.current.has(block)) return;
+      pendingRef.current.add(block);
       try {
-        const [rowsResult, schemaResult, journalResult] = await Promise.all([
-          fetchRows({
-            path,
-            start: nextStart,
-            count: PAGE_SIZE,
-            where: query.where || undefined,
-            order: query.order || undefined,
-          }),
-          fetchSchema(path),
-          fetchJournal(path),
-        ]);
-        setWindow(rowsResult);
-        setSchema(schemaResult);
-        setJournal(journalResult);
-        setState("ready");
-        setError("");
-        if (trackedKey) {
-          const located = await rowsByKeys(path, trackedKey);
-          const found = located.rowNumbers[0];
-          if (found === undefined) {
-            setNotice(`${trackedKey} is gone (deleted elsewhere)`);
-            setTrackedRow(null);
-          } else if (trackedRow !== null && found - 1 !== trackedRow) {
-            // The row survived but moved: report it instead of silently repainting.
-            setNotice(`${trackedKey} moved from row ${trackedRow + 1} to ${found}`);
-            setTrackedRow(found - 1);
-          }
-        }
-        if (query.where) {
-          const filtered = await fetchFilter(path, query.where);
-          setMatched(filtered.matched);
-        } else {
-          setMatched(null);
-        }
+        const result = await fetchRows({
+          path,
+          start: block * BLOCK_SIZE,
+          count: BLOCK_SIZE,
+          where: query.where || undefined,
+          order: query.order || undefined,
+        });
+        // The first block tells us how tall the virtual sheet is.
+        setTotal((current) => (current === 0 ? result.total : current));
+        cacheRef.current.set(block, result.rows);
+        setVersion((value) => value + 1);
       } catch (problem) {
         setState("error");
         setError(problem instanceof ApiError ? problem.message : String(problem));
-        setMatched(null);
+      } finally {
+        pendingRef.current.delete(block);
       }
     },
-    [path, query, trackedKey, trackedRow],
+    [path, query],
   );
 
-  useEffect(() => {
-    setStart(0);
-    setSelection(null);
-    setPreview(null);
-    setPendingOps(null);
-    void refreshWindow(0);
-  }, [path, query, refreshWindow]);
+  const ensureBlocks = useCallback(
+    (from: number, to: number) => {
+      for (const block of blocksFor(from, to)) {
+        if (!cacheRef.current.get(block) && !pendingRef.current.has(block)) {
+          void loadBlock(block);
+        }
+      }
+    },
+    [loadBlock],
+  );
 
-  const applyQuery = () => {
-    setQuery({ where: whereDraft.trim(), order: orderDraft.trim() });
+  const refreshMeta = useCallback(async () => {
+    setState("loading");
+    setError("");
+    try {
+      const [schemaResult, journalResult, meta] = await Promise.all([
+        fetchSchema(path),
+        fetchJournal(path),
+        fetchRows({ path, start: 0, count: 1 }),
+      ]);
+      setSchema(schemaResult);
+      setJournal(journalResult);
+      let size = meta.total;
+      if (query.where) {
+        const filtered = await fetchFilter(path, query.where);
+        size = filtered.matched;
+        setMatched(filtered.matched);
+      } else {
+        setMatched(null);
+      }
+      setTotal(size);
+      setState("ready");
+      ensureBlocks(0, Math.min(BLOCK_SIZE, size));
+    } catch (problem) {
+      setState("error");
+      setError(problem instanceof ApiError ? problem.message : String(problem));
+    }
+  }, [path, query, ensureBlocks]);
+
+  useEffect(() => {
+    cacheRef.current.clear();
+    pendingRef.current.clear();
+    setStart(0);
+    void refreshMeta();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, query]);
+
+  const setStart = (next: number) => {
+    const node = scrollRef.current;
+    if (node) node.scrollTop = Math.max(0, next) * ROW_HEIGHT;
+    setScrollTop(Math.max(0, next) * ROW_HEIGHT);
   };
 
-  const clearQuery = () => {
-    setWhereDraft("");
-    setOrderDraft("");
-    setSearchTerm("");
-    setSearchHit(null);
-    setQuery({ where: "", order: "" });
+  // Measure the scrolling viewport so the visible row count follows the window.
+  useEffect(() => {
+    const node = scrollRef.current;
+    if (!node) return;
+    const measure = () => setViewport(node.clientHeight || 640);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const range = useMemo(
+    () => visibleRange(scrollTop, viewport, total),
+    [scrollTop, viewport, total],
+  );
+
+  const columns = useMemo(() => {
+    if (schema?.columns?.length) {
+      return schema.columns.map((column) => column.name);
+    }
+    return [];
+  }, [schema]);
+
+  const kinds = useMemo(() => {
+    const map = new Map<string, string>();
+    schema?.columns.forEach((column) => map.set(column.name, column.kind ?? ""));
+    return map;
+  }, [schema]);
+
+  useEffect(() => {
+    ensureBlocks(range.from, range.to);
+  }, [range.from, range.to, ensureBlocks, version]);
+
+  // The tracked key must survive deletes elsewhere; we only report the move.
+  useEffect(() => {
+    if (!trackedKey || total === 0) return;
+    let alive = true;
+    rowsByKeys(path, trackedKey)
+      .then((located) => {
+        if (!alive) return;
+        const found = located.rowNumbers[0];
+        if (found === undefined) {
+          setNotice(`${trackedKey} is gone (deleted elsewhere)`);
+          setTrackedRow(null);
+        } else if (trackedRow !== null && found - 1 !== trackedRow) {
+          setNotice(`${trackedKey} moved from row ${trackedRow + 1} to ${found}`);
+          setTrackedRow(found - 1);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [path, trackedKey, trackedRow, total, version]);
+
+  const onScroll = useCallback((event: React.UIEvent<HTMLDivElement>) => {
+    const began = performance.now();
+    const node = event.currentTarget;
+    setScrollTop(node.scrollTop);
+    setRenderMs(Math.round(performance.now() - began));
+  }, []);
+
+  const beginEdit = (row: number, col: number, current: string) => {
+    setSelection({ row, col });
+    setDraft(current);
+    setOriginal(current);
+    setPreview(null);
+    setPendingOps(null);
+    setTimeout(() => inputRef.current?.focus(), 0);
+  };
+
+  const stageEdit = async () => {
+    if (!selection || draft === null) return;
+    const ops = setCellOps(selection.row, columns[selection.col] ?? "", draft);
+    setBusy(true);
+    setNotice("");
+    try {
+      setPreview(await previewEdit(path, ops));
+      setPendingOps(ops);
+    } catch (problem) {
+      setPreview(null);
+      setPendingOps(null);
+      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const afterWrite = async (message: string) => {
+    cacheRef.current.clear();
+    pendingRef.current.clear();
+    setPreview(null);
+    setPendingOps(null);
+    setDraft(null);
+    setSelection(null);
+    setNotice(message);
+    await refreshMeta();
+  };
+
+  const confirmEdit = async () => {
+    if (!pendingOps || !selection) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      await setCellWithExpect({
+        path,
+        row: selection.row,
+        column: columns[selection.col] ?? "",
+        value: draft ?? "",
+        expect: original,
+      });
+      await afterWrite("applied 1 cell (compare-and-set ok)");
+    } catch (problem) {
+      if (problem instanceof ApiError && problem.status === 409) {
+        await afterWrite("that cell changed since you opened it — nothing was written; reloaded");
+      } else {
+        setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runHistory = async (direction: "undo" | "redo") => {
+    setBusy(true);
+    setNotice("");
+    try {
+      const result = direction === "undo" ? await undo(path) : await redo(path);
+      await afterWrite(`${direction}: ${result.applied ?? 0} operation(s)`);
+    } catch (problem) {
+      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const goToKey = async () => {
@@ -142,7 +301,8 @@ export function DataTable({ path }: Props) {
         setTrackedKey(key);
         setTrackedRow(row);
         setNotice(`${key} is at row ${located.rowNumbers[0]} now`);
-        go(row);
+        setStart(row);
+        setSelection({ row, col: 0 });
       }
     } catch (problem) {
       setNotice(problem instanceof ApiError ? problem.message : String(problem));
@@ -162,13 +322,13 @@ export function DataTable({ path }: Props) {
         setSearchHit(null);
         setNotice(`search "${term}": no matches (${result.scanned} scanned)`);
       } else {
-        // Search row numbers are 1-based; /rows windows are zero-based.
         const first = result.rows[0] - 1;
         setSearchHit(first);
         setNotice(
           `search "${term}": ${result.matched} match(es)${result.truncated ? " (truncated)" : ""}`,
         );
-        go(first);
+        setStart(first);
+        setSelection({ row: first, col: 0 });
       }
     } catch (problem) {
       setNotice(problem instanceof ApiError ? problem.message : String(problem));
@@ -177,151 +337,47 @@ export function DataTable({ path }: Props) {
     }
   };
 
-  const columns = useMemo(() => {
-    if (window?.columns?.length) return window.columns;
-    return schema?.columns.map((column) => column.name) ?? [];
-  }, [schema, window]);
-
-  const kinds = useMemo(() => {
-    const map = new Map<string, string>();
-    schema?.columns.forEach((column) => {
-      map.set(column.name, column.kind ?? "");
-    });
-    return map;
-  }, [schema]);
-
-  const total = window?.total ?? 0;
-  const pageFrom = total === 0 ? 0 : start + 1;
-  const pageTo = start + (window?.rows.length ?? 0);
-
-  const go = (nextStart: number) => {
-    const clamped = Math.max(0, nextStart);
-    setStart(clamped);
-    setSelection(null);
-    setPreview(null);
-    setPendingOps(null);
-    void refreshWindow(clamped);
+  const applyQuery = () => setQuery({ where: whereDraft.trim(), order: orderDraft.trim() });
+  const clearQuery = () => {
+    setWhereDraft("");
+    setOrderDraft("");
+    setSearchTerm("");
+    setSearchHit(null);
+    setQuery({ where: "", order: "" });
   };
 
-  const beginEdit = (row: number, col: number, current: string) => {
-    const key = window?.rowKeys?.[row - start];
-    if (key) {
-      setTrackedKey(key);
-      setTrackedRow(row);
-    }
-    setSelection({ row, col });
-    setDraft(current);
-    setOriginal(current);
-    setPreview(null);
-    setPendingOps(null);
-    setTimeout(() => inputRef.current?.focus(), 0);
-  };
-
-  const stageEdit = async () => {
-    if (!selection || draft === null) return;
-    const ops = setCellOps(selection.row, columns[selection.col] ?? "", draft);
-    setBusy(true);
-    setNotice("");
-    try {
-      const result = await previewEdit(path, ops);
-      setPreview(result);
-      setPendingOps(ops);
-    } catch (problem) {
-      setPreview(null);
-      setPendingOps(null);
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const confirmEdit = async () => {
-    if (!pendingOps || !selection) return;
-    setBusy(true);
-    setNotice("");
-    try {
-      // Compare-and-set: the value we saw when editing started is the expectation.
-      await setCellWithExpect({
-        path,
-        row: selection.row,
-        column: columns[selection.col] ?? "",
-        value: draft ?? "",
-        expect: original,
-      });
-      setPreview(null);
-      setPendingOps(null);
-      setDraft(null);
-      setSelection(null);
-      setNotice("applied 1 cell (compare-and-set ok)");
-      await refreshWindow(start);
-    } catch (problem) {
-      if (problem instanceof ApiError && problem.status === 409) {
-        setNotice("that cell changed since you opened it — nothing was written; reloaded");
-        setPreview(null);
-        setPendingOps(null);
-        setDraft(null);
-        setSelection(null);
-        await refreshWindow(start);
-      } else {
-        setNotice(problem instanceof ApiError ? problem.message : String(problem));
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const runHistory = async (direction: "undo" | "redo") => {
-    setBusy(true);
-    setNotice("");
-    try {
-      const result = direction === "undo" ? await undo(path) : await redo(path);
-      setNotice(`${direction}: ${result.applied ?? 0} operation(s)`);
-      await refreshWindow(start);
-    } catch (problem) {
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const renderedRows = range.to - range.from;
+  const cacheSize = cacheRef.current.size;
 
   return (
     <section className="workbench">
       <header className="toolbar">
-        <button onClick={() => go(0)} disabled={busy || start === 0}>
+        <button onClick={() => setStart(0)} disabled={busy || scrollTop === 0}>
           ⏮ first
         </button>
-        <button onClick={() => go(start - PAGE_SIZE)} disabled={busy || start === 0}>
-          ◀ prev
+        <button onClick={() => setStart(scrollTop / ROW_HEIGHT - (viewport / ROW_HEIGHT))} disabled={busy}>
+          ◀
         </button>
         <span className="range">
-          {pageFrom}–{pageTo} / {total.toLocaleString()} rows
+          rows {range.from + 1}–{range.to} / {total.toLocaleString()} · painted {renderedRows}
         </span>
-        <button
-          onClick={() => go(start + PAGE_SIZE)}
-          disabled={busy || pageTo >= total}
-        >
-          next ▶
+        <button onClick={() => setStart(scrollTop / ROW_HEIGHT + viewport / ROW_HEIGHT)} disabled={busy}>
+          ▶
         </button>
         <button
-          onClick={() => go(Math.max(0, Math.floor((total - 1) / PAGE_SIZE) * PAGE_SIZE))}
+          onClick={() => setStart(Math.max(0, total - Math.floor(viewport / ROW_HEIGHT)))}
           disabled={busy || total === 0}
         >
           last ⏭
         </button>
         <span className="spacer" />
         <span className="journal-state">
-          journal {journal?.count ?? 0} ops · redo {journal?.redoCount ?? 0}
+          journal {journal?.count ?? 0} · cache {cacheSize} · scroll {renderMs}ms
         </span>
-        <button
-          onClick={() => void runHistory("undo")}
-          disabled={busy || !journal?.canUndo}
-        >
+        <button onClick={() => void runHistory("undo")} disabled={busy || !journal?.canUndo}>
           ↶ undo
         </button>
-        <button
-          onClick={() => void runHistory("redo")}
-          disabled={busy || !journal?.canRedo}
-        >
+        <button onClick={() => void runHistory("redo")} disabled={busy || !journal?.canRedo}>
           ↷ redo
         </button>
       </header>
@@ -343,12 +399,12 @@ export function DataTable({ path }: Props) {
           order
           <input
             value={orderDraft}
-            placeholder="amount:desc or city,amount:desc"
+            placeholder="amount:desc"
             onChange={(event) => setOrderDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") applyQuery();
             }}
-            size={22}
+            size={18}
           />
         </label>
         <button onClick={applyQuery} disabled={busy}>
@@ -362,12 +418,12 @@ export function DataTable({ path }: Props) {
           search
           <input
             value={searchTerm}
-            placeholder="find text in any column"
+            placeholder="find text"
             onChange={(event) => setSearchTerm(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") void runSearch();
             }}
-            size={24}
+            size={18}
           />
         </label>
         <button onClick={() => void runSearch()} disabled={busy || !searchTerm.trim()}>
@@ -382,7 +438,7 @@ export function DataTable({ path }: Props) {
             onKeyDown={(event) => {
               if (event.key === "Enter") void goToKey();
             }}
-            size={10}
+            size={9}
           />
         </label>
         <button onClick={() => void goToKey()} disabled={busy || !keyDraft.trim()}>
@@ -390,7 +446,7 @@ export function DataTable({ path }: Props) {
         </button>
         <span className="matched">
           {matched === null ? "" : `${matched.toLocaleString()} matched`}
-          {searchHit !== null ? ` · hit at row ${searchHit + 1}` : ""}
+          {searchHit !== null ? ` · hit row ${searchHit + 1}` : ""}
         </span>
       </section>
 
@@ -404,7 +460,7 @@ export function DataTable({ path }: Props) {
       {notice ? <div className="notice">{notice}</div> : null}
       {state === "error" ? <div className="error">{error}</div> : null}
 
-      <div className="grid-wrap">
+      <div className="grid-wrap virtual" ref={scrollRef} onScroll={onScroll}>
         <table className="grid">
           <thead>
             <tr>
@@ -418,20 +474,25 @@ export function DataTable({ path }: Props) {
             </tr>
           </thead>
           <tbody>
-            {(window?.rows ?? []).map((row, rowIndex) => {
-              const rowNumber = start + rowIndex;
+            <tr className="spacer" style={{ height: range.topPad }} aria-hidden>
+              <td colSpan={columns.length + 1} />
+            </tr>
+            {Array.from({ length: renderedRows }, (_, offset) => {
+              const rowNumber = range.from + offset;
+              const blockRows = cacheRef.current.get(Math.floor(rowNumber / BLOCK_SIZE));
+              const row = blockRows?.[rowNumber % BLOCK_SIZE];
               return (
-                <tr key={rowNumber}>
+                <tr key={rowNumber} style={{ height: ROW_HEIGHT }}>
                   <td className="row-number">{rowNumber + 1}</td>
                   {columns.map((_, colIndex) => {
-                    const value = row[colIndex] ?? "";
+                    const value = row?.[colIndex];
                     const editing =
                       selection?.row === rowNumber && selection?.col === colIndex;
                     return (
                       <td
                         key={colIndex}
-                        onClick={() => beginEdit(rowNumber, colIndex, value)}
-                        className={editing ? "editing" : ""}
+                        onClick={() => beginEdit(rowNumber, colIndex, value ?? "")}
+                        className={editing ? "editing" : value === undefined ? "loading" : ""}
                       >
                         {editing ? (
                           <input
@@ -451,7 +512,7 @@ export function DataTable({ path }: Props) {
                             }}
                           />
                         ) : (
-                          value
+                          (value ?? "…")
                         )}
                       </td>
                     );
@@ -459,6 +520,9 @@ export function DataTable({ path }: Props) {
                 </tr>
               );
             })}
+            <tr className="spacer" style={{ height: range.bottomPad }} aria-hidden>
+              <td colSpan={columns.length + 1} />
+            </tr>
           </tbody>
         </table>
       </div>

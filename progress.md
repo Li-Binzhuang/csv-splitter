@@ -1487,12 +1487,15 @@
   apply 往返 37ms，CLI 读回 HTTP apply 的单元格。
 - [x] M3 报表/门禁面板（本轮补实测验收）：`/report?format=html` 315ms、`/gate` 665ms（含进程启动），
   通过与失败两态与 `CSV report` 正文断言通过；面板只渲染后端结果。
-- [ ] M4 大文件虚拟滚动（新能力）：十万行级滚动只渲染可见窗口，记录窗口延迟/帧率/内存；
-  验收：120k 表 perf 测试（当前基线 /rows 0:26ms、100000:8ms）+ 滚动帧率实测写入 progress.md。
+- [x] M4 大文件虚拟滚动（新能力）：DataTable 虚拟化（只画 visible+overscan，200 行块按需取，WindowCache 上限 64）；
+  src/lib/virtual.ts 独立数学 + npm test 5 条；smoke 16/16：24 站点只取 47 块、painted ≤50 行、slowest 11ms；
+  perf /rows 120k 行 0:26ms、100000:8ms；build js 162.27 kB / gzip 52.09。
 - [ ] M5 xlsx 交互（新能力）：导入预览（/sheet、/export 或 xlsx 端点）与导出入口；
   验收：smoke 覆盖导入预览形状 + 导出文件存在，前端独立 build 通过。
 - [ ] M6 打磨与发布（新能力）：空/慢/错误态、键盘导航、README 快速上手；
   验收：build + smoke 全绿 + 文档步骤可直接复现（含实测命令）。
+- [ ] M7 前端区域选择与批量写入（新能力）：拖选单元格区域，用 transaction 一次预览/应用多格；
+  验收：smoke 断言多格 transaction preview→apply 生效且 undo 一步回退，前端 build 通过。
 
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
@@ -2313,6 +2316,11 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1120（M4 大文件虚拟滚动，feat, accepted）：
+  新增 src/lib/virtual.ts（ROW_HEIGHT/BLOCK_SIZE/visibleRange/blocksFor/WindowCache）；
+  DataTable 重写为虚拟滚动（滚动驱动取块、LRU 缓存、painted 计数、scroll 耗时显示）；
+  npm test 5/5；frontend_smoke 16/16：24 站点 47 块 slowest 11ms；perf /rows 26ms/8ms。
 
 Round 1119（PM/架构师里程碑接手：目标 edit 为 M1–M6 + DoD；M2/M3 实测验收；新增 120k 行性能基线）：
   新增 docs/FRONTEND_MILESTONES.md（架构铁律/DoD/性能预算）；

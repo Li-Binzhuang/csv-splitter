@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (F1–F6 + F8):
+What is wired today (M1–M4):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -46,6 +46,9 @@ What is wired today (F1–F6 + F8):
   table reloads and says so;
 - the `key` box and row tracking use `/rows?keys=b:12`: after a delete shifts the
   sheet, the note says where the row went, and `missing` says when it is gone.
+- the table is virtual: it paints visible rows + overscan only, keeps a bounded
+  window cache (`src/lib/virtual.ts`), and fetches 200-row blocks from `/rows`
+  on demand — 120k rows scroll without a full-table read.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

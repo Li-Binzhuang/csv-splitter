@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { BLOCK_SIZE, ROW_HEIGHT, visibleRange, blocksFor } from "../src/lib/virtual.ts";
 
 const base = process.env.CSVX_API || "http://127.0.0.1:8765";
 const root = process.env.CSVX_ROOT;
@@ -265,4 +266,38 @@ test("deep windows stay fast on a 120k-row sheet", async () => {
     assert.ok(elapsed < 1500, `window at ${start} took ${Math.round(elapsed)}ms (>1500)`);
   }
   console.log(`perf /rows ${timings.join(" ")}`);
+});
+
+// M4 evidence: a scroll sweep over 120k rows must touch only a few blocks and
+// keep every window under the 1500 ms budget (measured, not assumed).
+test("virtual scroll sweep fetches bounded blocks quickly", async () => {
+  if (!big) return;
+  const total = 120_000;
+  const positions = [];
+  for (let row = 0; row < total; row += 5000) positions.push(row);
+  const blocks = new Set();
+  let paintedMax = 0;
+  let slowest = 0;
+  let fetched = 0;
+
+  for (const row of positions) {
+    const range = visibleRange(row * ROW_HEIGHT, ROW_HEIGHT * 30, total);
+    paintedMax = Math.max(paintedMax, range.to - range.from);
+    for (const block of blocksFor(range.from, range.to)) {
+      if (blocks.has(block)) continue;
+      blocks.add(block);
+      const began = performance.now();
+      const rows = await call("/rows", { path: big, start: block * BLOCK_SIZE, count: BLOCK_SIZE });
+      const elapsed = performance.now() - began;
+      slowest = Math.max(slowest, elapsed);
+      fetched += 1;
+      assert.equal(rows.rows.length, BLOCK_SIZE, `block ${block} is full`);
+    }
+  }
+  assert.ok(paintedMax <= 60, `painted at most ${paintedMax} rows per viewport`);
+  assert.ok(fetched <= positions.length * 2, `${fetched} blocks for ${positions.length} stops (≤2 per stop)`);
+  assert.ok(slowest < 1500, `slowest window ${Math.round(slowest)}ms`);
+  console.log(
+    `perf scroll: ${positions.length} stops, ${fetched} blocks, painted<=${paintedMax}, slowest ${Math.round(slowest)}ms`,
+  );
 });

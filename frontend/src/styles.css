@@ -350,3 +350,23 @@ button:disabled {
   padding: 8px;
   border-radius: 6px;
 }
+
+/* Virtual scroll: the container is the viewport; spacers create the height. */
+.grid-wrap.virtual {
+  height: 62vh;
+  max-height: none;
+}
+
+.grid tr.spacer td {
+  padding: 0;
+  border: none;
+}
+
+.grid td.loading {
+  color: var(--muted);
+}
+
+button.small {
+  padding: 2px 8px;
+  font-size: 12px;
+}

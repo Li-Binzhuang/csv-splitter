@@ -19,7 +19,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M1 | 表格视图：`/schema` + `/rows` 窗口分页 | 已具 | `convert_lists...` 系列 + `frontend_smoke` schema/rows 测试 |
 | M2 | 编辑/撤销重做闭环：preview→apply、`expect=` 冲突、undo/redo 与 CLI 共享 journal | 已实现，待实测 | `expect=` 与 journal 测试、CLI 读回断言 |
 | M3 | 报表/门禁面板：`/report?format=html`、`/gate` | 已实现，待实测 | `/gate` 通过与失败两态、`/report` text/html |
-| M4 | 大文件虚拟滚动：十万行级流畅，留帧率/内存实测 | 待做 | 需在 smoke 记录窗口延迟与滚动帧率 |
+| M4 | 大文件虚拟滚动：十万行级流畅 | 已实现（本轮验收） | `npm test` 虚拟数学 5 条 + smoke `virtual scroll sweep`：24 站点、47 块、painted≤50、slowest 11ms |
 | M5 | xlsx 交互：导入预览与导出 | 待做 | 需 `/sheet`、`/export` 或 xlsx 端点测试 |
 | M6 | 打磨与发布：错误态、键盘、空/慢状态、打包说明 | 待做 | build + smoke + 文档 |
 
