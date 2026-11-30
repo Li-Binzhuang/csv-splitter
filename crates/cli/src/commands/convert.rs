@@ -3183,7 +3183,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--select-cell" => match p.value("--select-cell") {
                 Ok(v) if !v.trim().is_empty() => select_cell = Some(v.trim().to_ascii_uppercase()),
                 Ok(_) => {
-                    eprintln!("error: --select-cell needs a cell reference like B5");
+                    eprintln!("error: --select-cell needs a cell or area like B5 or B5:D9");
                     return 2;
                 }
                 Err(e) => {

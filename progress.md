@@ -1480,8 +1480,12 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [ ] 项1225 选区多区域（新能力）：`--select-cell` 支持逗号分隔多个区域写入 sqref；
+- [ ] 项1226 xlsx sheet view 读取 sqref 原文（新能力）：`--sheet-view` 增加 selection 范围字段；
 - [x] 项1223 sheet-format 多表边界（并入 1222 母项，不占名额）。
-- [ ] 项1224 公式 WEEKNUM 21 周起始复核（新能力）：核对 ISO 周参数 21 语义；
+- [x] 项1224 WEEKNUM 21 复核（审计关闭：矩阵注明 1/2/11–17/21 周起始已支持）。
+  改做选区能力：`xlsx_set_sheet_selection` 接受区域 `B5:D9`（activeCell=B5、sqref=B5:D9）；
+  测试 `sheet_selection_accepts_a_range`。
 - [x] 项1221 按表默认尺寸边界（并入 1220 母项，不占名额）。
 - [x] 项1222 重命名同步 definedNames（审计关闭：`xlsx_rename_sheet` 已同步 `'Old'!`/`Old!` 前缀）。
   改做 sheet-format 多表：`--sheet-format --all-sheets [--json]` 逐表输出（JSON 含 sheet 名）；
@@ -1513,7 +1517,7 @@
   改做保护区缺口：workbook 保护新增 `lockRevision`（读写 + CLI JSON）；测试 `convert_sets_workbook_revision_lock`。
 - [x] 项1206 NETWORKDAYS 审计（关闭，见上）。
 - [x] 项1203 WEEKDAY 边界（并入 1202 母项，不占名额）。
-- [ ] 项1204 公式 ISOWEEKNUM 复核（并入 1151 母项），与 1200 合并。
+- [x] 项1204 ISOWEEKNUM/WEEKNUM 复核（并入 1151 母项，已在 1220/1224 完成）。
 - [x] 项1202 分页符读取（审计关闭，见上）。
 - [x] 项1201 页面设置读取（审计关闭：`--page-setup` 读取已存在，输出方向/纸张/缩放）。
 - [x] 项1202 分页符读取（审计关闭：`--list-page-breaks` / `--list-page-breaks-json` 已列出 rows+cols）。
@@ -1598,7 +1602,7 @@
 - [x] 项1153 KURT 边界（并入 1128 母项，不占名额）。
 - [x] 项1154 删除自定义属性 CLI（新能力）：写入侧已存在（`--custom-prop`，审计关闭），补删除侧
   `xlsx_remove_custom_property` + `--remove-custom-prop`；测试 `custom_property_can_be_removed` + `convert_removes_custom_property`。
-- [ ] 项1151 公式 ISO 周数复核（并入 1128 母项，不占名额）。
+- [x] 项1151 ISO 周数复核（并入 1128 母项，已随 1220/1224 关闭）。
 - [x] 项1148 清除 workbook 保护 CLI（新能力）：`xlsx_clear_workbook_protection` + `--clear-workbook-protection`；
   测试 `workbook_protection_can_be_cleared` + `convert_clears_workbook_protection`。
   验收：API/CLI 测试 + gate。
@@ -2241,6 +2245,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1103（item 1224 audit closed → selection range, feat, accepted）；round-start push ok。
 
 Round 1102（item 1222 audit closed → sheet-format all-sheets, feat, accepted）；全量测试 + clippy + gate/package ok。
 
