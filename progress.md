@@ -1810,6 +1810,7 @@
   StatsPanel 两枚 chip，与名字搜索叠加，状态行显示当前筛选。
   验收：npm test overviewfilter 3 条；big.csv 实测 数值列 id/amount/qty、有空值空集；build gzip 87.30；smoke 55/55。
 
+- [ ] M79 筛选 OR 模式（新能力）：工具栏筛选区提供「全部满足/任一满足」二选一，后端已支持 whereAny，UI 只切换参数。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
