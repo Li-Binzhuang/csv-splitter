@@ -21,3 +21,16 @@ export function emptyCopyText(row: ColumnRow, sampled: number): string {
 export function emptyCopyLabel(row: ColumnRow): string {
   return `复制空值（${row.empty}）`;
 }
+
+/** Columns with no empty cells in the current sample, in sheet order. */
+export function nonEmptyColumns(rows: readonly ColumnRow[]): string[] {
+  return rows.filter((row) => row.empty === 0).map((row) => row.name);
+}
+
+export function nonEmptyCopyText(rows: readonly ColumnRow[]): string {
+  return nonEmptyColumns(rows).join(", ");
+}
+
+export function nonEmptyCopyLabel(rows: readonly ColumnRow[]): string {
+  return `复制非空列清单（${nonEmptyColumns(rows).length}）`;
+}

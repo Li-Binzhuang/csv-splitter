@@ -16,7 +16,7 @@ import { nextSort, sortMarker, sortRows, type OverviewSort } from "../lib/overvi
 import { applyOverviewFilter, filterLabel, NO_FILTER, type OverviewFilter } from "../lib/overviewfilter";
 import { isDefaultOverview, resetLabel, resetOverview } from "../lib/overviewreset";
 import { copyTopLabel, topCopyText } from "../lib/statscopy";
-import { emptyCopyLabel, emptyCopyText } from "../lib/emptycopy";
+import { emptyCopyLabel, emptyCopyText, nonEmptyCopyLabel, nonEmptyCopyText } from "../lib/emptycopy";
 import { samplingCopyText, samplingLabel, samplingText } from "../lib/samplesize";
 import { distributionLabel, distributionText, typeDistribution } from "../lib/typedistribution";
 
@@ -157,6 +157,15 @@ export function StatsPanel({ path, onAction }: Props) {
             {resetLabel({ sort, filter })}
           </button>
         )}
+        <button
+          className="button-link"
+          onClick={() => {
+            void navigator.clipboard?.writeText(nonEmptyCopyText(rows));
+          }}
+          title="copy columns with no empty cells in the sample"
+        >
+          {nonEmptyCopyLabel(rows)}
+        </button>
         <button
           className="button-link"
           onClick={() => {
