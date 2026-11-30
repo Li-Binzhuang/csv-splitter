@@ -1706,7 +1706,11 @@
   表头右缘拖动 + 双击复位 + 视图菜单列宽复位。
   验收：npm test resize 3 条；build gzip 77.97；smoke 49/49。
 
-- [ ] M54 底部汇总行（新能力）：选中数值列显示 sum/mean（来自 /stats 数值统计并标注采样）；验收：纯函数 + 实测。
+- [x] M54 底部汇总行（新能力）：`src/lib/statline.ts`；DataTable 状态栏显示选中列采样 sum/mean；
+  /stats 契约扩展 numeric{count,sum,mean}（core + serve + CLI stats 文本 + docs/API 同步，core 单测）。
+  验收：npm test statline 3 条；smoke `sampled stats carry numeric sum/mean`；
+  big.csv sample 5,000：amount sum 2.50M/mean 500、qty 1.24M/248、city 无数值；build gzip 78.22。
+
 - [ ] M55 冻结行（新能力）：视图菜单锁定前 N 行，纵向滚动时始终可见（前端渲染）；验收：纯函数 + 手工。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
@@ -2567,6 +2571,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1187（M54 底部汇总行，feat, accepted）：
+  新增 statline.ts + tests；/stats numeric 扩展（三端同步）；DataTable 状态栏；样式。
 
 Round 1186（M53 列宽拖拽，feat, accepted）：
   新增 resize.ts + tests；DataTable 拖动/复位/持久化；样式与菜单。

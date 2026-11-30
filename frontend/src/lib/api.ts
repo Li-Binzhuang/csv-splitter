@@ -339,11 +339,18 @@ export function validate(
   return request("/validate", { path, checks, limit });
 }
 
+export interface SampledNumeric {
+  count: number;
+  sum: number;
+  mean: number;
+}
+
 export interface SampledColumn {
   name: string;
   unique: number;
   empty: number;
   sampled: number;
+  numeric?: SampledNumeric | null;
   top: [string, number][];
 }
 

@@ -57,6 +57,8 @@ import { ConvertDialog } from "./ConvertDialog";
 import { PrintDialog } from "./PrintDialog";
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
+import { lineFor, statLine } from "../lib/statline";
+import { stats as fetchStats, type SampledColumn } from "../lib/api";
 import {
   clearStoredWidth,
   dragWidth,
@@ -180,6 +182,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   }, [path]);
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; row: number; col: number } | null>(null);
   const [advanced, setAdvanced] = useState(false);
+  const [sampledColumns, setSampledColumns] = useState<SampledColumn[]>([]);
   const [manualWidths, setManualWidths] = useState<{ [column: string]: number }>(() =>
     storedWidths(loadWidths(), path),
   );
@@ -466,6 +469,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   useEffect(() => {
     setManualWidths(storedWidths(loadWidths(), path));
   }, [path]);
+
+  useEffect(() => {
+    let alive = true;
+    setSampledColumns([]);
+    fetchStats(path, 5_000)
+      .then((result) => {
+        if (alive) setSampledColumns(result.columns);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [path, version]);
 
   const beginResize = (column: string, startX: number, startWidth: number) => {
     const onMove = (event: MouseEvent) => {
@@ -1056,6 +1072,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
 
   const renderedRows = range.to - range.from;
   const cacheSize = cacheRef.current.size;
+  const activeColumn = selection ? columns[selection.col] : undefined;
+  const activeLine = lineFor(sampledColumns, activeColumn);
 
   return (
     <section className="workbench">
@@ -1083,6 +1101,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         <span className="journal-state">
           journal {journal?.count ?? 0} · cache {cacheSize} · scroll {renderMs}ms
         </span>
+        {activeLine ? <span className="stat-line">{statLine(activeLine)}</span> : null}
         <button onClick={() => void runHistory("undo")} disabled={busy || !journal?.canUndo}>
           ↶ undo
         </button>

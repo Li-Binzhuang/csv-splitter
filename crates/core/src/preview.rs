@@ -175,6 +175,8 @@ pub fn compute_column_stats_with(
     for (col_idx, col_name) in headers.iter().enumerate() {
         let mut freq: HashMap<String, u64> = HashMap::new();
         let mut empty_count: u64 = 0;
+        let mut numeric_count: u64 = 0;
+        let mut numeric_sum: f64 = 0.0;
 
         for row in &sampled_rows {
             let val = row.get(col_idx).map(|s| s.as_str()).unwrap_or("");
@@ -182,6 +184,13 @@ pub fn compute_column_stats_with(
                 empty_count += 1;
             } else if freq.len() < max_unique_per_col || freq.contains_key(val) {
                 *freq.entry(val.to_string()).or_insert(0) += 1;
+            }
+            let numeric = val.trim().replace(',', "").parse::<f64>();
+            if let Ok(value) = numeric {
+                if value.is_finite() {
+                    numeric_count += 1;
+                    numeric_sum += value;
+                }
             }
         }
 
@@ -196,6 +205,13 @@ pub fn compute_column_stats_with(
             top_values,
             unique_count,
             empty_count,
+            numeric_count,
+            numeric_sum,
+            numeric_mean: if numeric_count == 0 {
+                0.0
+            } else {
+                numeric_sum / numeric_count as f64
+            },
         });
     }
 
@@ -237,6 +253,12 @@ mod tests {
         assert_eq!(stats.len(), 2);
         assert_eq!(stats[1].empty_count, 1);
         assert_eq!(stats[0].unique_count, 2);
+        // Column a holds 1 and 2: two numeric samples, sum 3, mean 1.5.
+        assert_eq!(stats[0].numeric_count, 2);
+        assert_eq!(stats[0].numeric_sum, 3.0);
+        assert_eq!(stats[0].numeric_mean, 1.5);
+        // Column b is text: no numeric samples at all.
+        assert_eq!(stats[1].numeric_count, 0);
         std::fs::remove_dir_all(&dir).ok();
     }
 }

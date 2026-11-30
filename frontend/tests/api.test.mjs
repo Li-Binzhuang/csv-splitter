@@ -627,6 +627,16 @@ test("validate and gate answer without any typed expression", async () => {
   assert.ok(gateReport.rows >= 100);
 });
 
+test("the sampled stats carry numeric sum/mean for numeric columns", async () => {
+  const sampled = await call("/stats", { path: "big.csv", sample: 1000 });
+  const amount = sampled.columns.find((column) => column.name === "amount");
+  assert.ok(amount.numeric, "amount is numeric in the padded big.csv");
+  assert.ok(amount.numeric.count > 0);
+  assert.ok(amount.numeric.mean > 0);
+  const region = sampled.columns.find((column) => column.name === "region");
+  assert.equal(region.numeric, null, "text columns have no numeric block");
+});
+
 test("a shared view hash restores the same filter and order", async () => {
   const hash = shareHash({ path: rel, where: "city=paris", order: "amount:desc" });
   const view = parseShareHash(hash);

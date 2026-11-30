@@ -129,6 +129,10 @@ pub struct ColumnStats {
     pub top_values: Vec<(String, u64)>,
     pub unique_count: u64,
     pub empty_count: u64,
+    /// Non-empty sampled values that parse as numbers, and their sum/mean.
+    pub numeric_count: u64,
+    pub numeric_sum: f64,
+    pub numeric_mean: f64,
 }
 
 /// Preview data from a CSV file.

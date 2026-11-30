@@ -44,7 +44,7 @@
 | `GET /sheet` | `path` | 列、行数、编辑数、能力清单、列布局、冻结列、是否已建索引（`indexed` / `indexBytes`） |
 | `GET /xlsx` | `path` `sheet` `limit` | **只读 xlsx 预览**：用后端导入器转成窗口返回 `path` `sheet` `columns` `rows` `total` `limit`；不接受 CSV，原文件不被改写 |
 | `GET /book` | `max` `root` | 工作簿：响应 `root` `sheets` `hidden` `total` `truncated` `unreadable` |
-| `GET /stats` | `path` `sample` `apply-edits` | 采样统计：响应 `columns`；`apply-edits=1` 先物化编辑后的表 |
+| `GET /stats` | `path` `sample` `apply-edits` | 采样统计：响应 `columns`（每列 `unique`/`empty`/`sampled`/`top`，数值列另带 `numeric`=`{count,sum,mean}`）；`apply-edits=1` 先物化编辑后的表 |
 | `GET /analyze` | `path` `distinctCap` `apply-edits` | 全列画像：响应 `columns`（每列 `name` `rows` `ragged` `empty` `nonEmpty` `distinct` `distinctTruncated` `numeric` `mixedTypes` `top`）|
 | `GET /chart` | `path` `x` `y` `series` `type` `sortByValue` `desc` `maxPoints` `apply-edits` | 图表数据：响应 `type` `rows` `categories` `series`（每项 `name` `points`）；`apply-edits=1` 先物化编辑后的表 |
 | `GET /groupby` | `path` `by` `agg` `order` `desc` `maxGroups` `apply-edits` `engine` | 分组聚合：响应 `columns` `rows` `engine`（实际执行的引擎）；`engine=auto` 按大小自动选、`engine=sql` 在未编译 sql feature 时返回 400；`apply-edits=1` 先物化编辑后的表再聚合 |

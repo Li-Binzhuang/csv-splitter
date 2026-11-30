@@ -98,10 +98,17 @@ pub(crate) fn cmd_stats(args: &[String]) -> i32 {
                 stats.first().map(|s| s.total_sampled).unwrap_or(0)
             );
             for col in stats {
-                println!(
+                print!(
                     "\n▸ {}  (unique≈{}, empty={})",
                     col.name, col.unique_count, col.empty_count
                 );
+                if col.numeric_count > 0 {
+                    print!(
+                        "  numeric {}/{} sum {:.6} mean {:.6}",
+                        col.numeric_count, col.total_sampled, col.numeric_sum, col.numeric_mean
+                    );
+                }
+                println!();
                 for (value, count) in col.top_values.iter().take(top) {
                     println!("    {count:>8}  {value}");
                 }

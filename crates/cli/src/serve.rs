@@ -7144,8 +7144,16 @@ fn stats(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) 
                         .take(10)
                         .map(|(v, n)| format!("[{},{}]", json_str(v), n))
                         .collect();
+                    let numeric = if c.numeric_count == 0 {
+                        "null".to_string()
+                    } else {
+                        format!(
+                            r#"{{"count":{},"sum":{},"mean":{}}}"#,
+                            c.numeric_count, c.numeric_sum, c.numeric_mean
+                        )
+                    };
                     format!(
-                        r#"{{"name":{},"unique":{},"empty":{},"sampled":{},"top":[{}]}}"#,
+                        r#"{{"name":{},"unique":{},"empty":{},"sampled":{},"numeric":{numeric},"top":[{}]}}"#,
                         json_str(&c.name),
                         c.unique_count,
                         c.empty_count,
