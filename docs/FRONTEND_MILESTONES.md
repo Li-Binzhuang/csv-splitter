@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M56 | 粘贴 TSV（选中格展开、preview→apply、一次撤销） | 已验收 | `paste` 4 条测试（形状/锚点/越界/分号拒绝）；PasteDialog + 编辑菜单；big.csv 实测 4 格事务：preview affected 4、apply 4 op atomic、undo 1 次；smoke `a pasted block previews and applies as one transaction` |
 | M54 | 底部汇总行（选中数值列显示采样 sum/mean） | 已验收 | `statline` 3 条测试；DataTable 状态栏 stat-line；/stats 新增 numeric{count,sum,mean}（core+serve+CLI+docs 同步）；big.csv sample 5,000：amount sum 2.50M/mean 500、qty 1.24M/248、city 无数值 |
 | M53 | 列宽拖拽（表头右缘拖动、双击复位、宽度按文件记忆） | 已验收 | `resize` 3 条测试（夹取/拖拽/按表存储）；DataTable beginResize/resetColumnWidth；视图菜单「列宽复位」；js gzip 77.97 |
 | M43 | 打印/打印预览（浏览器打印当前窗口 + @media print 去壳） | 已验收 | `printview` 3 条测试；PrintDialog + 视图菜单；样式契约：打印块隐藏 topbar/toolbar/抽屉、表头改 static；js gzip 77.45、css 15.90 |

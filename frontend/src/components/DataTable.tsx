@@ -55,6 +55,7 @@ import { colorFor, type FormatRule } from "../lib/conditional";
 import { NumberFormatDialog } from "./NumberFormatDialog";
 import { ConvertDialog } from "./ConvertDialog";
 import { PrintDialog } from "./PrintDialog";
+import { PasteDialog } from "./PasteDialog";
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
@@ -210,6 +211,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [barsOn, setBarsOn] = useState(false);
   const [convertOpen, setConvertOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
+  const [pasteOpen, setPasteOpen] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
@@ -1047,6 +1049,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       databars: () => setBarsOn((current) => !current),
       convert: () => setConvertOpen(true),
       "share-view": () => void shareView(),
+      paste: () => {
+        if (!selection) {
+          setNotice("select a cell first");
+          return;
+        }
+        if (!canMutate(!locked)) {
+          setNotice(blockedNotice());
+          return;
+        }
+        setPasteOpen(true);
+      },
       "reset-widths": () => {
         setManualWidths({});
         saveWidths({ ...loadWidths(), [path]: {} });
@@ -1747,6 +1760,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {pasteOpen && selection ? (
+        <PasteDialog
+          path={path}
+          row={selection.row}
+          col={selection.col}
+          columns={columns}
+          total={total}
+          onClose={() => setPasteOpen(false)}
+          onApplied={(message) => void afterWrite(message)}
         />
       ) : null}
       {printOpen ? (

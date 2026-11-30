@@ -1712,7 +1712,11 @@
   big.csv sample 5,000：amount sum 2.50M/mean 500、qty 1.24M/248、city 无数值；build gzip 78.22。
 
 - [ ] M55 冻结行（新能力）：视图菜单锁定前 N 行，纵向滚动时始终可见（前端渲染）；验收：纯函数 + 手工。
-- [ ] M56 粘贴 TSV（新能力）：把剪贴板多行按选中格展开，transaction preview→apply，一次撤销；验收：纯函数 + 实测。
+- [x] M56 粘贴 TSV（新能力）：`src/lib/paste.ts`（TSV 解析/锚点展开/越界与分号拒绝）；
+  PasteDialog preview→apply（一次事务、一次撤销），编辑菜单入口与锁定守卫。
+  验收：npm test paste 4 条；smoke `a pasted block previews and applies as one transaction`；
+  big.csv 实测 4 格：preview affected 4、apply 4 op atomic、undo 成功；build gzip 79.15。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2572,6 +2576,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1188（M56 粘贴 TSV，feat, accepted）：
+  新增 paste.ts + tests + PasteDialog；DataTable 命令、菜单与样式。
 
 Round 1187（M54 底部汇总行，feat, accepted）：
   新增 statline.ts + tests；/stats numeric 扩展（三端同步）；DataTable 状态栏；样式。

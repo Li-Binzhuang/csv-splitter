@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveTotal } from "../src/lib/total.ts";
+import { buildPastePlan } from "../src/lib/paste.ts";
 import { parseShareHash, shareHash } from "../src/lib/shareview.ts";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -625,6 +626,22 @@ test("validate and gate answer without any typed expression", async () => {
   const gateReport = await call("/gate", { path: rel, minRows: 100, maxEmpty: 999999 });
   assert.equal(typeof gateReport.passed, "boolean");
   assert.ok(gateReport.rows >= 100);
+});
+
+test("a pasted block previews and applies as one transaction", async () => {
+  const plan = buildPastePlan("x\ty", 0, 0, ["name", "city", "amount"], 6003);
+  assert.equal(plan.cells, 2);
+  const preview = await postRaw("/edit", {
+    path: rel,
+    action: "transaction",
+    ops: plan.ops,
+    preview: "1",
+  });
+  assert.equal(preview.status, 200, preview.body);
+  const applied = await postRaw("/edit", { path: rel, action: "transaction", ops: plan.ops });
+  assert.equal(applied.status, 200, applied.body);
+  const undone = await postRaw("/edit", { path: rel, action: "undo" });
+  assert.equal(undone.status, 200, undone.body);
 });
 
 test("the sampled stats carry numeric sum/mean for numeric columns", async () => {

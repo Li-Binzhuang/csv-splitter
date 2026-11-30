@@ -1436,3 +1436,13 @@ td {
   color: var(--muted);
   white-space: nowrap;
 }
+
+.paste-box {
+  width: 100%;
+  font-family: inherit;
+  font-size: 12px;
+  margin: 6px 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
