@@ -1802,6 +1802,7 @@
   DataTable 表头显示徽标（三类配色），title 解释可做什么。
   验收：npm test coltype 3 条；big.csv /schema 实测 3 数值/3 文本/1 日期；build gzip 86.90；smoke 55/55。
 
+- [ ] M77 列概况可排序（新能力）：点击空值/唯一/列名表头按该键排序，再点反向；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
