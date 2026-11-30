@@ -16,7 +16,7 @@ test("every entry is an action or a dialog, never a typed expression", () => {
     }
   }
   assert.deepEqual(itemsFor("nope"), []);
-  assert.equal(menuById("view")?.items.length, 11);
+  assert.equal(menuById("view")?.items.length, 12);
 });
 
 test("the cell context menu covers the frequent cell actions", () => {

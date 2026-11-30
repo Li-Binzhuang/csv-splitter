@@ -1745,7 +1745,10 @@
   搜索栏「查找全部」面板：命中行按钮点击跳转、当前命中高亮。
   验收：npm test findall 4 条；big.csv q=puebla 实测 matched 5,000 截断→「≥ 5,000」；build gzip 81.90。
 
-- [ ] M63 列顺序拖拽（新能力）：拖动列头重排列顺序，按文件记忆，所有操作仍按列名寻址；验收：纯函数 + 手工。
+- [x] M63 列顺序拖拽（新能力）：`src/lib/columnorder.ts`（按名归一/移动/复位文本）；
+  列头 HTML5 拖动换位并持久化到 `csvx.columnorder.v1`；列 chips 跟随顺序；视图菜单复位。
+  验收：npm test columnorder 3 条；big.csv 7 列实测 amount-first/city→首位/复位；build gzip 82.98；smoke 53/53。
+
 - [x] M64 筛选条件面包屑（新能力）：`src/lib/filterchips.ts`（解析 clause→中文描述、单条移除）；
   工具栏与筛选栏 chip 由原始表达式改为「city 等于 Puebla」等中文，× 只删该条并重查。
   验收：npm test filterchips 3 条；/rows 三条件实测 200（/filter 只接单条）；smoke `where clauses joined with | narrow the rows`；build gzip 82.20。
@@ -2614,6 +2617,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1198（M63 列顺序拖拽，feat, accepted）：
+  新增 columnorder.ts + tests；DataTable 拖动/复位/持久化；样式与菜单。
 
 Round 1197（M65 只看这一列，feat, accepted）：
   新增 focuscols.ts + tests；ColumnQuickMenu 与恢复 chip；样式。

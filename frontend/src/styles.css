@@ -1589,3 +1589,13 @@ td {
 .restore-chip {
   border-style: dashed;
 }
+
+.grid th.dragging {
+  opacity: 0.55;
+  outline: 2px dashed var(--accent, #2d6cdf);
+  outline-offset: -2px;
+}
+
+.grid th.sortable {
+  cursor: grab;
+}

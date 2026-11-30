@@ -73,6 +73,7 @@ import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { describeClause, removeClause } from "../lib/filterchips";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
+import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
 import { loadStyles, saveStyles, setStyle, styleFor, type StyleStore } from "../lib/columnstyle";
 import {
   FROZEN_ROW_OPTIONS,
@@ -262,6 +263,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [topList, setTopList] = useState<TopValue[]>([]);
   const [topSampled, setTopSampled] = useState(0);
   const [hidden, setHidden] = useState<string[]>([]);
+  const [order, setOrder] = useState<string[]>([]);
+  const [dragColumn, setDragColumn] = useState<string | null>(null);
   const [filterColumn, setFilterColumn] = useState("");
   const [filterOp, setFilterOp] = useState("=");
   const [filterValue, setFilterValue] = useState("");
@@ -398,9 +401,27 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
 
   useEffect(() => {
     setHidden(hiddenFor(loadHidden(), path));
+    setOrder(loadOrder(path));
   }, [path]);
 
-  const visible = useMemo(() => visibleColumns(columns, hidden), [columns, hidden]);
+  const ordered = useMemo(() => applyOrder(columns, order), [columns, order]);
+  const visible = useMemo(
+    () => visibleColumns(ordered, hidden),
+    [ordered, hidden],
+  );
+
+  const persistOrder = (next: string[]) => {
+    setOrder(next);
+    const map = loadOrderMap();
+    map[path] = next;
+    saveOrderMap(map);
+  };
+
+  const onDropColumn = (target: string) => {
+    if (!dragColumn || dragColumn === target) return;
+    persistOrder(moveColumn(ordered, dragColumn, target));
+    setDragColumn(null);
+  };
 
   const togglePinColumn = (name: string) => {
     setFrozenColumns(togglePin(visible, frozenColumns, name));
@@ -1173,6 +1194,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         setNotice(next === 0 ? "frozen rows off" : `frozen rows: ${next}`);
       },
       "reset-row-height": () => resetRowHeight(),
+      "reset-column-order": () => {
+        persistOrder([]);
+        setNotice("column order reset to the sheet's own order");
+      },
       "reset-widths": () => {
         setManualWidths({});
         saveWidths({ ...loadWidths(), [path]: {} });
@@ -1300,7 +1325,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
               {restoreLabel(hidden)}
             </button>
           ) : null}
-          {columns.map((column) => {
+          {ordered.map((column) => {
             const isHidden = hidden.includes(column);
             return (
               <span key={column} className="chip-group">
@@ -1709,8 +1734,22 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
                 return (
                   <th
                     key={column}
-                    title={kinds.get(column) || column}
-                    className={(pinned ? "frozen sortable" : "sortable")}
+                    title={`${kinds.get(column) || column} — drag to reorder`}
+                    className={(pinned ? "frozen sortable" : "sortable") + (dragColumn === column ? " dragging" : "")}
+                    draggable
+                    onDragStart={(event) => {
+                      setDragColumn(column);
+                      event.dataTransfer.setData("text/plain", column);
+                      event.dataTransfer.effectAllowed = "move";
+                    }}
+                    onDragEnd={() => setDragColumn(null)}
+                    onDragOver={(event) => {
+                      if (dragColumn && dragColumn !== column) event.preventDefault();
+                    }}
+                    onDrop={(event) => {
+                      event.preventDefault();
+                      onDropColumn(column);
+                    }}
                     onClick={() => toggleSort(column)}
                     style={{
                       width: widths[columns.indexOf(column)] ?? undefined,
@@ -2284,4 +2323,32 @@ function saveViewStore(store: ViewStore): void {
   } catch {
     // Blocked storage must not break the grid.
   }
+}
+
+function loadOrderMap(): Record<string, string[]> {
+  try {
+    const raw = globalThis.localStorage?.getItem(COLUMN_ORDER_KEY);
+    if (!raw) return {};
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const map: Record<string, string[]> = {};
+    for (const [sheet, list] of Object.entries(parsed as Record<string, unknown>)) {
+      if (Array.isArray(list)) map[sheet] = list.filter((item): item is string => typeof item === "string");
+    }
+    return map;
+  } catch {
+    return {};
+  }
+}
+
+function saveOrderMap(map: Record<string, string[]>): void {
+  try {
+    globalThis.localStorage?.setItem(COLUMN_ORDER_KEY, JSON.stringify(map));
+  } catch {
+    // Blocked storage must not break the grid.
+  }
+}
+
+function loadOrder(path: string): string[] {
+  return loadOrderMap()[path] ?? [];
 }

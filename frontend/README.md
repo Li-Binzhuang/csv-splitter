@@ -131,6 +131,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - `freeze rows` keeps the first 1/2/3/5 rows on screen while the rest scrolls (toolbar select or 视图 → 冻结行); the grid renders those rows once and starts the window after them.
 - 编辑 → 粘贴（TSV） anchors multi-row clipboard text at the selected cell, previews the affected cells and applies one transaction (one undo restores all of it).
 - Selecting a numeric cell shows a sampled sum/mean line in the toolbar (`/stats` sample of 5,000 rows, labelled as a sample).
+- Drag a column header onto another to reorder it (remembered per sheet; 视图 → 列顺序复位 returns the sheet's own order). All features still address columns by name.
 - 列头菜单 → 只看这一列 hides every other column (presentation only); the dashed chip in the columns strip brings them back.
 - Active filters render as Chinese chips (city 等于 Puebla / amount 不小于 500); clicking × removes just that clause and re-queries.
 - 查找全部 lists the matched rows from the current search in a small panel; clicking a row jumps to it, and a truncated search says "≥" instead of claiming a total.
