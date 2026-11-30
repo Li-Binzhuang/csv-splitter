@@ -126,6 +126,7 @@ import { ValidateFormDialog } from "./ValidateFormDialog";
 import { GateDialog } from "./GateDialog";
 import { ReportBuilderDialog } from "./ReportBuilderDialog";
 import { FormulaColumnDialog } from "./FormulaColumnDialog";
+import { ColumnPeekDialog } from "./ColumnPeekDialog";
 import { isFinished, jobLine, warmed } from "../lib/jobs";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
@@ -209,6 +210,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [reportOpen, setReportOpen] = useState(false);
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [formulaSeed, setFormulaSeed] = useState<string | null>(null);
+  const [peekColumn, setPeekColumn] = useState<string | null>(null);
   const [files, setFiles] = useState<string[]>([]);
   const [widthMemory, setWidthMemory] = useState<WidthMemory>({});
   const [autofit, setAutofit] = useState(true);
@@ -2372,6 +2374,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onFocus={() => focusOnColumn(colMenu.column ?? "")}
           onAlias={() => setAliasTarget(colMenu.column ?? "")}
           filterText={columnFilterText(query.where, colMenu.column ?? "")}
+          onPeek={() => setPeekColumn(colMenu.column ?? "")}
           barsHidden={isColumnBarHidden(barHidden, path, colMenu.column ?? "")}
           onToggleBars={() => {
             const column = colMenu.column ?? "";
@@ -2445,6 +2448,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             setNotice(`row ${shown}`);
           }}
         />
+      ) : null}
+      {peekColumn ? (
+        <ColumnPeekDialog path={path} column={peekColumn} onClose={() => setPeekColumn(null)} />
       ) : null}
       {formulaOpen ? (
         <FormulaColumnDialog

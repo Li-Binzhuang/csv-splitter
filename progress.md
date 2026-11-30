@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M94 列头菜单「复制本列数据类型」（新能力）：复制 kind 徽标文本；验收：纯函数。
-- [ ] M92 列头菜单「只看本列前 100 行」采样预览（新能力）；验收：smoke。
+- [x] M92 只看本列前 100 行（新能力）：`src/lib/columnpeek.ts`（非空/最长/文案）；
+  ColumnPeekDialog 走 /rows?columns=&count=100，菜单入口，可复制两列。
+  验收：npm test columnpeek 2 条；smoke 单列 100 行 1 列；big.csv city 100/100 非空、最长 Guadalajara；build gzip 91.37；smoke 60/60。
+
 - [x] M90 列概览复制 top 值（新能力）：`src/lib/statscopy.ts`（TSV/空值跳过/上限 8/文案）；
   StatsPanel 行内按钮。
   验收：npm test statscopy 2 条；big.csv city 实测 8 行（Tijuana 651…）；build gzip 90.54；smoke 59/59。
@@ -1847,6 +1850,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M95 列概览「复制列为空行数」（新能力）：复制该列空值与占比文本；验收：纯函数。
 - [ ] M93 列头菜单「复制本列全部取值」（新能力）：采样 distinct 值复制；验收：纯函数。
 - [x] M91 本列数据条开关（新能力）：`src/lib/barbatch.ts`（按 sheet 隐藏集合/切换/文案）；
   ColumnQuickMenu 按钮；DataTable 过滤 barScales 并持久化 csvx.barshidden.v1。
@@ -2741,6 +2745,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1226（M92 单列采样预览，feat, accepted）：
+  columnpeek.ts + tests；ColumnPeekDialog/菜单/api columns。
 
 Round 1225（M91 本列数据条开关，feat, accepted）：
   barbatch.ts + tests；菜单按钮与 barScales 过滤。

@@ -1738,3 +1738,11 @@ td {
 .dialog-grid.hidden {
   display: none;
 }
+
+.peek-grid {
+  max-height: 46vh;
+}
+
+.dialog.peek {
+  width: min(520px, 92vw);
+}

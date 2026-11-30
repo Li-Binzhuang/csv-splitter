@@ -683,6 +683,13 @@ test("where clauses joined with | narrow the rows through /rows", async () => {
   }
 });
 
+test("a single-column peek reads only that column", async () => {
+  const page = await call("/rows", { path: "big.csv", start: 0, count: 100, columns: "name" });
+  assert.equal(page.rows.length, 100);
+  assert.equal(page.rows[0].length, 1, "one column in, one column out");
+  assert.ok(page.rows.every((row) => row.length === 1));
+});
+
 test("a formula-bar expression can become a computed column", async () => {
   const preview = await call("/formula", { path: "big.csv", expr: "amount*2", row: 2 });
   const expected = Number(preview.value);

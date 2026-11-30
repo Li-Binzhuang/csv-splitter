@@ -391,6 +391,7 @@ export function rows(options: {
   where?: string;
   whereAny?: string;
   order?: string;
+  columns?: string;
 }): Promise<RowsResponse> {
   return request("/rows", {
     path: options.path,
@@ -399,6 +400,7 @@ export function rows(options: {
     where: options.where,
     whereAny: options.whereAny,
     order: options.order,
+    columns: options.columns,
   });
 }
 

@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M92 | 列头菜单「只看本列前 100 行」采样预览（只读、可复制两列） | 已验收 | `columnpeek` 2 条测试（非空/最长/文案）；新增 ColumnPeekDialog（/rows columns=1 取 100 行）+ 菜单项；smoke `a single-column peek reads only that column`（100 行 1 列）；big.csv city 实测 100/100 非空、最长 Guadalajara；js gzip 91.37 |
 | M91 | 列头菜单「隐藏/显示本列数据条」（按文件记忆，列条件格式开关） | 已验收 | `barbatch` 2 条测试（切换/标签/按 sheet 隔离）；ColumnQuickMenu 按钮；DataTable 从 barScales 过滤隐藏列并按文件保存 `csvx.barshidden.v1`；big.csv 实测 数据条 id 0..199、amount 2.83..998.72、qty 2..497；隐藏 amount 后仅 id/qty；js gzip 90.82 |
 | M90 | 列概览「复制 top 值」（采样高频值按 value<TAB>count 复制，可直接粘回表格） | 已验收 | `statscopy` 2 条测试（TSV/空值跳过/上限/文案）；StatsPanel 行内按钮；big.csv city 实测 8 行 Tijuana 651…（采样 5,000）；js gzip 90.54 |
 | M89 | 列头菜单「清空本列筛选」（只删该列条件，保留其余） | 已验收 | `columncopy` 增 withoutColumn/clausesWithoutColumn（测试：city 两条删净只剩 amount>=500，其他列无筛不动）；菜单按钮无本列筛选时禁用；js gzip 90.39 |
