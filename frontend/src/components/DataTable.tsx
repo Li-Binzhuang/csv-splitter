@@ -2399,6 +2399,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             schema?.columns.find((entry) => entry.name === (colMenu.column ?? ""))?.kind,
             overrideFor(typeOverrides, path, colMenu.column ?? ""),
           )}
+          typeForced={overrideFor(typeOverrides, path, colMenu.column ?? "") !== null}
           onForceType={(forced) => {
             const column = colMenu.column ?? "";
             const next = setTypeOverride(typeOverrides, path, column, forced);

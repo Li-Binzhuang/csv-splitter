@@ -67,3 +67,7 @@ export function saveTypeOverrides(store: TypeOverrideStore): void {
     // Blocked storage must not break the grid.
   }
 }
+
+export function restoreTypeLabel(forced: ForcedKind | null): string {
+  return forced ? "恢复推断类型" : "当前已是推断类型";
+}

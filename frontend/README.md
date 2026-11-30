@@ -134,6 +134,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 保存视图… names the current filter+sort; the 视图 dropdown restores it by name and 删除此视图 removes it (`csvx.namedviews.v1`).
 - The overview's 恢复默认顺序 button clears its sort, chips and search in one click.
 - A column's menu can 固定此列宽 (persisted per sheet) or 恢复自动宽度; dragging the header edge still works.
+- When a type was marked, the menu shows a single 恢复推断类型 action at the top.
 - A column's menu can mark a column as text or number (badge only; undo via 恢复推断), remembered per sheet.
 - A column's menu can copy its inferred data type (column, badge and what the type can do).
 - A column's menu can copy its ten most frequent values (the backend groups and orders by count).
