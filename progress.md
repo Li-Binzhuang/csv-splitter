@@ -1781,6 +1781,7 @@
   ExportColumnsDialog 行数下拉 + matched 预警，链接与文案同步。
   验收：npm test exportlimit 3 条；big.csv 实测 1k/10k/100k 行数精确；build gzip 84.78；smoke 55/55。
 
+- [ ] M72 视图历史（新能力）：每个文件记住最近 5 个筛选/排序组合，工具栏下拉一键回到某个视图；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
