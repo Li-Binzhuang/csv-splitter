@@ -602,6 +602,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--protection` 读取 xlsx 的 sheetProtection 四标志（可配 `--all-sheets`、`--json`），不产出文件；
 - `--protect-unlock-actions "formatCells"` 解除指定动作的锁定（表仍保持保护）；
 - `--protect-lock-actions "formatCells,sort"` 在 `--protect-sheet` 后按动作名锁定（未知动作退出 1）；
+- `--protection --json` 额外输出 `supported_actions`（全部可锁动作名，供 `--protect-lock-actions` 使用）；
 - `--protection --json` 额外输出 `locked_actions`（formatCells/sort 等被锁定动作）；
 - `--col-width` 指定列宽，格式 `列:宽度`，宽度 0.5–255；目录多 sheet 时每 sheet 应用同一宽度；
 - `--number-format` 目录多 sheet 时每 sheet 应用同一列格式；

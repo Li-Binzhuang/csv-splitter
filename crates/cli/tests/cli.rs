@@ -4793,8 +4793,7 @@ fn convert_unlocks_protection_actions() {
         .unwrap();
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(!stdout.contains("formatCells"), "{stdout}");
-    assert!(stdout.contains("\"sort\""), "{stdout}");
+    assert!(stdout.contains("\"locked_actions\":[\"sort\"]"), "{stdout}");
 }
 
 #[test]
@@ -4872,6 +4871,35 @@ fn convert_reports_protection_locked_actions() {
     let stdout = String::from_utf8_lossy(&output.stdout);
     // The export writer locks objects/scenarios only, so the action list is empty.
     assert!(stdout.contains("\"locked_actions\":[]"), "{stdout}");
+}
+
+#[test]
+fn convert_reports_supported_protection_actions() {
+    let dir = TempDir::new("supportedactions");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--protect-sheet",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let output = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--protection", "--json"])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"supported_actions\""), "{stdout}");
+    assert!(stdout.contains("\"formatCells\""), "{stdout}");
 }
 
 #[test]
