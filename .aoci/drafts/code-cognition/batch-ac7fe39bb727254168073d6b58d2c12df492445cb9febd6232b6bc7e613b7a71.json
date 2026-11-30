@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9e01cfa55754dd3eefdd5752832e2e86a75ce0a7a1f09061713862c9fe96d1aa",
+  "batch_id": "ac7fe39bb727254168073d6b58d2c12df492445cb9febd6232b6bc7e613b7a71",
+  "composite_identity": "a02b075ca7cd3033c910257f073682938506a1264222255a5f3b401f9ef91d0c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "72c48387c49ddd2515733437449bf4d11950b8bd25104ec15a1040ca4c9c3e2c",
+  "targets": [
+    {
+      "candidate_id": "458f6f157d66c348c6e5bda706c814de7fb08f00f617e993ccc70ec7bbe208e1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "eb4092f20a691b204a8349f78c28004a02e13eb26ffe3c87aeb4f683429e5ba3",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M98/M99/M100） | R:code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/duplicates.ts,code:frontend/src/lib/samplesize.ts,code:progress.md | A:M100 已验收：恢复推断单键 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "9e459f4aa10a2d2bae319db1f3f6c249748b1881d0a2c6b54659a6deb92abce0",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "3a773814404a6ae9358b7020dd6931171009ac00ce970bd185ef5845cc9d43b4",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型/规模/重复值 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/typecoverride.ts | A:已标记时菜单顶部单键恢复推断 | S:前端只渲染；不改数据"
+    },
+    {
+      "candidate_id": "eeb5856dfc33d17c7119ea323fe19e7421f6a522f5e7b0fadf05c5e5e7c41915",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "189ca768dc8bfa96b01657636ce59a47564d0eaf67eab43ddd77fd8b925d12f5",
+      "existing_entry": "StatsPanel.tsx[AU7S]: F:列概况表：筛选/排序/重置、复制（top/空值/规模） | R:code:frontend/src/lib/samplesize.ts,code:frontend/src/lib/emptycopy.ts,code:frontend/src/lib/statscopy.ts,code:frontend/src/lib/overviewreset.ts | A:/sheet 总行数 + /stats 采样；状态行显示规模 | S:不在前端算统计；只展示后端数字"
+    },
+    {
+      "candidate_id": "ccf5a1c37793628b2c62d2d4f66aabb381d76b2a2acbea77970500d807c0528b",
+      "object_ref": "code:frontend/src/lib/overviewfilter.ts",
+      "path": "frontend/src/lib/overviewfilter.ts",
+      "change": "update",
+      "source_sha256": "98b742da3e07e1804da54cde5a30bad7feb6ed773923db7b13f21bf8ee7bb449",
+      "existing_entry": "overviewfilter.ts[AU7T]: F:列概况筛选：有空值/数值族判定、组合与标签 | R:- | A:applyOverviewFilter/isNumericKind/filterLabel | S:仅过滤已加载行；不改统计"
+    },
+    {
+      "candidate_id": "ef5ff04347029ade6c8d291ce1d4101f33f1550d58f6679a471d76e2ba858da8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "dd10e7d81421762756aa0205d789f9de57cba2579933a79901d050bc2e3ae6ea",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M100 已验收；待做 M101/M102/M103；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
