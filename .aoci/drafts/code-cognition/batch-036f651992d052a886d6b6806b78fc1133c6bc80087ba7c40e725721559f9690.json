@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "40456a4bae5addc8fe4e6ae0553e134761ee4910759b6e49327bf8a4f4304c73",
+  "batch_id": "036f651992d052a886d6b6806b78fc1133c6bc80087ba7c40e725721559f9690",
+  "composite_identity": "d4a5f4a2e81b73f4f7e4f4623aecd7c71d8cb0683b783a1139354941b2ad28db",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "937307d22e27a4b76b098178441b77685bbed9d982f7155a9a1ba2f2cfeffecf",
+  "targets": [
+    {
+      "candidate_id": "b165688cdccac0667f1313b83ba03113b01cc73af09a93fe2021dc6349374a95",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "51c1887a9ea8883ee51ed1b5708a9fb9976a48d7688d7042e88440079cf48be0",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M58/M59） | R:code:frontend/src/lib/rowheight.ts,code:frontend/src/lib/rowops.ts,code:frontend/src/lib/comments.ts,code:progress.md | A:M59 已验收：18–80px、双击复位、按表记忆 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "bc73cae9bb978042775edead6cd634a121e314335b9d0cf1e9345fad5399cc8b",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "ea7c7563679eb74858db9add4b4e92d97533eedd4a062547a63f903f5a4f00b0",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、冻结行、行高与插删行 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/rowheight.ts | A:行号手柄拖高度；视图→行高复位 | S:前端只渲染后端答案；行高仅显示"
+    },
+    {
+      "candidate_id": "99d90316644ec11e8d29acfaa2180f97dc595bcb73b504973d87522ffbfead50",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "e3f56b2dddc9b0c037758f6c9d1e7ee821724d7939033898d4c0a520c790a227",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 59 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 rowheight 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "45725eebe4a1848151a35e0f34d11fc6c6f56ef8c853c6fc21c55df6e005722e",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "update",
+      "source_sha256": "02f1080aba512b7427322863d528e9cf5091b4030836d4371bb834b5b16b6e99",
+      "existing_entry": "ColumnQuickMenu.tsx[AU7T]: F:列头快捷菜单：空值/非空/采样常见值一键筛选 | R:code:frontend/src/lib/columnmenu.ts,code:frontend/src/lib/api.ts | A:/stats 取 top 值按钮；更多筛选跳 FilterDialog | S:不另建语法；采样值明确标注"
+    },
+    {
+      "candidate_id": "fb7324f65ff6be4c23d92dbdbc3168c14984d6a457038632985f470c30563720",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "86cb24d702aa00f906031d70499ef11ba8b9590bfda4fc2fa1b2eb39a8857594",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/转换/冻结行/插删行/行高/备注/粘贴/打印 | R:code:frontend/src/lib/rowheight.ts,code:frontend/src/lib/rowops.ts,code:frontend/src/lib/comments.ts,code:frontend/src/lib/frozenrows.ts,code:frontend/src/components/CommentDialog.tsx | A:manualHeight 优先于密度；拖动写 localStorage；切表重载 | S:preview 不写；行高只影响显示与虚滚动"
+    },
+    {
+      "candidate_id": "97b6b7ae473388ea53ba8085f8b8c77bf5dfd0bd3c33f6fdff2a494c091385c9",
+      "object_ref": "code:frontend/src/lib/columnstyle.ts",
+      "path": "frontend/src/lib/columnstyle.ts",
+      "change": "create",
+      "source_sha256": "2c2375be86d281dbc55e95f951a16141258e6f2b1ba93b422870852be1a9c215"
+    },
+    {
+      "candidate_id": "00f402ce2e741dc6c813c2b891b695b39e8de04b0060b52a6363400c9d1014ac",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "20f25426f8ff47bf8c84732e183e131bd56ec1360b8eb38387387821bf78d255",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：表格冻结、行高/列宽手柄、备注与打印 | R:- | A:.row-resize 7px 手柄；.frozen-row；@media print 去壳 | S:手柄不挡排序；纸上只留表格"
+    },
+    {
+      "candidate_id": "46aaf81009464034644505044bfadc86a99c501e4913b8865511242e83c036f6",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3bc0863f3225d84fa17aa1e0e09abebe18fba09c1f2f990ebf66ae5f5d4d8b9e",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M59 已验收；待做 M60/M61/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
