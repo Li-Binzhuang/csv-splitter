@@ -1131,3 +1131,43 @@ button.small {
 .matched.ok {
   color: #15803d;
 }
+
+.dialog.report-builder {
+  min-width: 520px;
+}
+
+.report-sections {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  font-size: 12px;
+}
+
+.report-sections li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 3px 0;
+}
+
+.report-toggle {
+  min-width: 190px;
+}
+
+.report-preview {
+  width: 100%;
+  height: 32vh;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin-top: 8px;
+  background: white;
+}
+
+.report-markdown {
+  max-height: 32vh;
+  overflow: auto;
+  background: var(--chip);
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 11px;
+}

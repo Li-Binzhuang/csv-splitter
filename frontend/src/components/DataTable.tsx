@@ -12,6 +12,7 @@ import {
   rowsByKeys,
   schema as fetchSchema,
   search as fetchSearch,
+  listFiles,
   analyze as fetchAnalyze,
   sheet as fetchSheet,
   setCellOps,
@@ -49,6 +50,7 @@ import { PivotDialog } from "./PivotDialog";
 import { ContextMenu } from "./ContextMenu";
 import { ValidateFormDialog } from "./ValidateFormDialog";
 import { GateDialog } from "./GateDialog";
+import { ReportBuilderDialog } from "./ReportBuilderDialog";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
 import { loadDensity, rowHeightFor, saveDensity, type Density } from "../lib/density";
@@ -122,6 +124,20 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [pivotOpen, setPivotOpen] = useState(false);
   const [validateOpen, setValidateOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [files, setFiles] = useState<string[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    listFiles(".")
+      .then((result) => {
+        if (alive) setFiles(result.files.map((entry) => entry.path).filter((name) => name !== path));
+      })
+      .catch(() => setFiles([]));
+    return () => {
+      alive = false;
+    };
+  }, [path]);
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; row: number; col: number } | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [whereDraft, setWhereDraft] = useState("");
@@ -1409,6 +1425,14 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {reportOpen ? (
+        <ReportBuilderDialog
+          path={path}
+          columns={columns}
+          files={files}
+          onClose={() => setReportOpen(false)}
         />
       ) : null}
       {validateOpen ? (

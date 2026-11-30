@@ -31,6 +31,16 @@ async function call(endpoint, params = {}, init = {}) {
 
 const post = { method: "POST" };
 
+async function rawGet(endpoint, params = {}) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    query.set(key, String(value));
+  }
+  const response = await fetch(`${base}${endpoint}?${query}`);
+  return { status: response.status, body: await response.text() };
+}
+
 async function callRaw(endpoint, params = {}, init = {}) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -533,6 +543,17 @@ test("cell detail answers one cell with its key and total", async () => {
   const past = await callRaw("/cell", { path: rel, row: one.total + 1, col: "city" });
   assert.equal(past.status, 404, "a row past the end is a 404");
   assert.match(past.body.error, /past the end/);
+});
+
+test("a visually built report spec renders from the backend", async () => {
+  const spec = ["title,Smoke", "summary", "columns,city", "rows,3"].join("\n");
+  const md = await rawGet("/report", { path: rel, format: "md", specText: spec });
+  assert.equal(md.status, 200);
+  assert.match(md.body, /Smoke/);
+  assert.match(md.body, /\|/, "markdown tables are present");
+
+  const html = await rawGet("/report", { path: rel, format: "html", specText: spec });
+  assert.match(html.body, /<!doctype html>/i);
 });
 
 test("validate and gate answer without any typed expression", async () => {
