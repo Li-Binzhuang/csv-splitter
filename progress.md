@@ -1510,8 +1510,14 @@
 - [x] M14 表尾汇总条（新能力）：`src/lib/summary.ts` 生成 rows/columns/filtered/order/journal-edit 标签，
   DataTable 底部显示；数字全部来自 /rows 与 /journal，不在前端重算。
   验收：npm test summary 4 条（复呼/未知 matched/order+edits/无操作省略）；build gzip 55.44；smoke 22/22。
-- [ ] M15 前端主题切换（新能力）：明/暗/跟随系统三态，偏好持久化，纯函数 + 测试；
-  验收：npm test 主题解析/持久化，页面切换不丢状态。
+- [x] M15 主题切换（新能力）：system/light/dark 三态，localStorage 持久化，data-theme 落在 documentElement；
+  CSS 将 media query 降为 system 后备，显式 light/dark 覆盖。
+  验收：npm test theme 3 条（显式优先、system 跟随、只认三值）；build gzip 55.78；smoke 22/22。
+- [ ] M16 前端分栏对比（新能力）：同屏打开两个文件（各挂 DataTable），可分别筛选/滚动；
+  验收：smoke 断言两次 /rows 交错请求互不干扰，前端 build 通过。
+- [ ] M17 前端批量替换预览（新能力）：/search 命中的行生成多格 transaction，一次预览/应用并一步 undo；
+  验收：smoke 断言搜索命中数 = 事务 ops 数、undo 全部还原。
+
 
 - [x] M7 前端区域选择与批量写入（新能力）：Shift+点击选区（cap 200 格），一次 transaction preview→apply；
   `src/lib/ranges.ts` 纯数学 + npm test 4 条（bounds 归一、row-major 上限、1-based+列名、未知列跳过）；
@@ -2343,6 +2349,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1131（M15 主题切换，feat, accepted）：
+  新增 src/lib/theme.ts + tests/theme.test.mjs（37 条纯测试总）；App 主题下拉；CSS data-theme。
 
 Round 1130（M14 表尾汇总条，feat, accepted）：
   新增 src/lib/summary.ts + tests/summary.test.mjs（34 条纯测试总）；DataTable footer。

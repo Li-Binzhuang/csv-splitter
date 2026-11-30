@@ -6,6 +6,13 @@ import { ReportPanel } from "./components/ReportPanel";
 import { StatsPanel } from "./components/StatsPanel";
 import { apiBase, health, listFiles, setApiBase } from "./lib/api";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
+import {
+  applyTheme,
+  loadTheme,
+  resolveTheme,
+  saveTheme,
+  type ThemePreference,
+} from "./lib/theme";
 
 export function App() {
   const [base, setBase] = useState(apiBase());
@@ -14,6 +21,25 @@ export function App() {
   const [file, setFile] = useState<string>("");
   const [dir, setDir] = useState(".");
   const [recent, setRecent] = useState<RecentEntry[]>([]);
+  const [theme, setTheme] = useState<ThemePreference>("system");
+
+  useEffect(() => {
+    const preference = loadTheme();
+    setTheme(preference);
+    const query = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
+    const apply = () =>
+      applyTheme(resolveTheme(preference, query?.matches ?? false));
+    apply();
+    query?.addEventListener?.("change", apply);
+    return () => query?.removeEventListener?.("change", apply);
+  }, []);
+
+  const pickTheme = (preference: ThemePreference) => {
+    setTheme(preference);
+    saveTheme(preference);
+    const query = globalThis.matchMedia?.("(prefers-color-scheme: dark)");
+    applyTheme(resolveTheme(preference, query?.matches ?? false));
+  };
 
   useEffect(() => {
     setRecent(loadRecent());
@@ -72,6 +98,17 @@ export function App() {
           />
         </label>
         <span className={status === "serve ok" ? "status ok" : "status"}>{status}</span>
+        <label>
+          theme
+          <select
+            value={theme}
+            onChange={(event) => pickTheme(event.target.value as ThemePreference)}
+          >
+            <option value="system">system</option>
+            <option value="light">light</option>
+            <option value="dark">dark</option>
+          </select>
+        </label>
       </section>
 
       <section className="picker">
