@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e0321f5eeb547dac50a7203c30814b33740a5f02b8dcc89f4532788c0136786b",
+  "batch_id": "10b0c16e6e09b361d94f5c2a95749ca7073e4bd20602a1f3ad2956db66187f89",
+  "composite_identity": "0d0794f8cb91abbcfbbc5a3b3581bf5049284290ef6a2788e6dc29ab9b63a230",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "eef23f50c6bc107721f386bce9ed0e3b5f00cc7e1b0ed6e9e3a616a45ca16cfd",
+  "targets": [
+    {
+      "candidate_id": "a1f757e81046765cee0375bb755ec109017e12a53d29b9e7898e1ebf6bdca44e",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "a0626b5022d812f358d92547ca37f2b99b59980b57f2ef5760d0d046691d5039",
+      "existing_entry": "README.md[SG7T]: F:独立前端如何连接、已接端点、虚拟滚动、列筛选、区域写入、键盘与空态 | R:code:docs/FRONTEND_MILESTONES.md | A:npm install/dev；VITE_CSVX_API；xlsx 走 /xlsx+download；筛选链 /export；方向键/Tab 导航 | S:前端只渲染后端答案；不内嵌引擎"
+    },
+    {
+      "candidate_id": "bc7749ae5adc3d08e139c6510206e93786fba6f791adf362cfc1020ed6d059f4",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "59dc83422867435910f1d87f1c15e52e2edccde5d14cfb0917cd20cbac934418",
+      "existing_entry": "package.json[AG7T]: F:前端独立 npm 工程清单，含 virtual/filters/ranges/keys 纯测试入口 | R:- | A:test 跑 4 个 .ts 测试文件（Node 直读 TS）；dev/build/preview | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "bad2501d292d97352c26c00048c7293251f6f3b4bd80bbe1acf11d8b61b3823b",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "085e6aa42eba7550f01ef249164858818534218d5911db3e157145f6c66e8111",
+      "existing_entry": "App.tsx[AU7T]: F:工作台壳：serve 地址、目录/文件选择、健康状态；xlsx 走 XlsxPanel，其余走 DataTable+ReportPanel+InsightsPanel | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/components/ReportPanel.tsx,code:frontend/src/components/InsightsPanel.tsx,code:frontend/src/components/XlsxPanel.tsx,code:frontend/src/lib/api.ts | A:/files ext 含 xlsx；base 写 localStorage | S:文件后缀分流；数据均由后端返回"
+    },
+    {
+      "candidate_id": "2761ed866433935300731eb317c409dbd304002247d3cf849e021e16b4d21b5d",
+      "object_ref": "code:frontend/src/lib/recent.ts",
+      "path": "frontend/src/lib/recent.ts",
+      "change": "create",
+      "source_sha256": "0aae97ff3f44949943873551b4d2b9413e84760d3e1418e142566da9b0e72a8f"
+    },
+    {
+      "candidate_id": "26579b75f30bb20d087494dd0fa97e1153eac1802dcd00df84f60b10739f4d5b",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "9cc78685f4a2a716f132f5671606c493a28e88ebebe48b099894972407102b91",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：主题、chip、选区高亮、空态、报表与 insights、xlsx 面板 | R:- | A:.empty 虚线框；.range-bar；.grid td.selected；.grid-wrap.virtual 62vh | S:样式不得改变后端语义"
+    },
+    {
+      "candidate_id": "627054601a6624e181470ebe21b6201936389339b9d35f25c02856f7e122f8fe",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ca3237df39a6b8055272d9b92e53245ffbcf63d5b4bda92ec272e4f7d109bd66",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M11 为权威；goal rev24 maxRounds8192；Round1125 M6 验收；M10/M11 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}

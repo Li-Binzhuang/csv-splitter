@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M11 为权威；goal rev24 maxRounds8192；Round1125 M6 验收；M10/M11 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
+progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M11 为权威；goal rev24 maxRounds8192；Round1126 M10 验收；M11 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -301,16 +301,16 @@ args.rs[XQ7T]: F:MCP 参数助手：布尔类型与整数边界 | R:code:crates/
 concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 | R:code:crates/mcp/src/executor/commands.rs,code:crates/mcp/src/executor/commands/args.rs | A:build；canonicalize；布尔严格；--by-name/--ignore-header | S:paths/dir 互斥；至少两文件；输出限 root
 
 ===/<repository>/frontend/===
-README.md[SG7T]: F:独立前端如何连接、已接端点、虚拟滚动、列筛选、区域写入、键盘与空态 | R:code:docs/FRONTEND_MILESTONES.md | A:npm install/dev；VITE_CSVX_API；xlsx 走 /xlsx+download；筛选链 /export；方向键/Tab 导航 | S:前端只渲染后端答案；不内嵌引擎
+README.md[SG7T]: F:独立前端如何连接、已接端点、虚拟滚动、列筛选、区域写入、键盘与最近文件 | R:code:docs/FRONTEND_MILESTONES.md | A:npm install/dev；VITE_CSVX_API；xlsx 走 /xlsx+download；筛选链 /export；最近 5 个文件存 localStorage | S:前端只渲染后端答案；不内嵌引擎
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[AG7T]: F:前端独立 npm 工程清单，含 virtual/filters/ranges/keys 纯测试入口 | R:- | A:test 跑 4 个 .ts 测试文件（Node 直读 TS）；dev/build/preview | S:不把 React/构建工具加进 cargo workspace
+package.json[AG7T]: F:前端独立 npm 工程，含 virtual/filters/ranges/keys/recent 纯测试入口 | R:- | A:test 跑 5 个 .ts 测试文件（Node 直读 TS）；dev/build/preview | S:不把 React/构建工具加进 cargo workspace
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
-App.tsx[AU7T]: F:工作台壳：serve 地址、目录/文件选择、健康状态；xlsx 走 XlsxPanel，其余走 DataTable+ReportPanel+InsightsPanel | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/components/ReportPanel.tsx,code:frontend/src/components/InsightsPanel.tsx,code:frontend/src/components/XlsxPanel.tsx,code:frontend/src/lib/api.ts | A:/files ext 含 xlsx；base 写 localStorage | S:文件后缀分流；数据均由后端返回
+App.tsx[AU7S]: F:工作台壳：serve/目录/文件选择、健康状态、最近文件 chips；xlsx 分流 XlsxPanel | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/components/ReportPanel.tsx,code:frontend/src/components/InsightsPanel.tsx,code:frontend/src/components/XlsxPanel.tsx,code:frontend/src/lib/api.ts,code:frontend/src/lib/recent.ts | A:openFile 同时写 dir/file 并 pushRecent；/files ext 含 xlsx；base 写 localStorage | S:文件后缀分流；数据均由后端返回
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[AU7L]: F:工作台样式：主题、chip、选区高亮、空态、报表与 insights、xlsx 面板 | R:- | A:.empty 虚线框；.range-bar；.grid td.selected；.grid-wrap.virtual 62vh | S:样式不得改变后端语义
+styles.css[AU7L]: F:工作台样式：主题、chip/最近文件、选区高亮、空态、报表与 insights、xlsx 面板 | R:- | A:.recent/.chip；.empty 虚线框；.range-bar；.grid td.selected；.grid-wrap.virtual 62vh | S:样式不得改变后端语义
 
 ===/<repository>/frontend/src/components/===
 DataTable.tsx[AU7L]: F:虚拟表格：编辑/筛选/区域事务/键盘导航/空态与重试 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/virtual.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/ranges.ts,code:frontend/src/lib/keys.ts | A:键盘移动时自动滚动到目标行；空表/无结果/loading/retry 分支；apply 单格 expect、多格 transaction | S:preview 不写；行号 1-based、列用列名；导出/事务均由后端执行
@@ -323,4 +323,5 @@ api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计�
 filters.ts[AU7T]: F:列筛选语法：kind→算子、单 clause 生成与 `|` AND 连接 | R:- | A:operatorsFor(text/number/date/empty)；buildClause 拒空列/空值（empty/notempty 除外）；joinClauses 用 `|` | S:语法由 crates/core/src/filter.rs 与 serve.rs filter_clause 定义；不在此解析结果
 keys.ts[AU7T]: F:网格键盘移动的纯函数（方向键/Tab/Home/End 与边界夹取） | R:- | A:moveFor 映射；nextCell 在 rowCount/colCount 内 clamp；Tab 末列换行 | S:不依赖 DOM；空表返回原格
 ranges.ts[AU7T]: F:矩形选区数学与 transaction ops 构造 | R:- | A:boundsOf/cellCount/cellsInRange(max 200)/rangeOps；行号 1-based 列用列名；未知列跳过 | S:语法由 transaction.rs 定义；不在此校验语义
+recent.ts[AU7T]: F:最近文件列表：路径去重前插、上限 5、localStorage 读写容错 | R:- | A:pushRecent/parseRecent/loadRecent/saveRecent；RECENT_KEY=csvx.recent.v1；MAX 5 | S:存储不可用不得影响工作台；脏数据返回空列表
 virtual.ts[AU7T]: F:虚拟滚动纯数学：可见区间、块对齐与有界 LRU 窗口缓存 | R:- | A:ROW_HEIGHT=24、BLOCK_SIZE=200、OVERSCAN=10；visibleRange 返回 from/to/topPad/bottomPad/totalHeight；WindowCache 默认 64 块 | S:不碰网络与 React；两端 clamp；缓存按访问重排
