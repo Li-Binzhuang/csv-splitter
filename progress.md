@@ -1480,9 +1480,13 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1237 图片 JSON 边界（并入 1236 母项，不占名额）。
+- [ ] 项1238 xlsx 图片尺寸读取 CLI（新能力）：列出 extent 宽高（cx/cy）；
+- [ ] 项1239 xlsx 图表序列读取 CLI（新能力）：列出每个 chart 的 series 数量；
 - [x] 项1234 按表选区边界（并入 1233 母项，不占名额）。
-- [ ] 项1235 xlsx 页脚/页眉读取 CLI（新能力）：列出 odd/even/first headerFooter 文本；
-- [ ] 项1236 xlsx 图片替代文字读取 CLI（新能力）：列出 drawing 的 descr；
+- [x] 项1235 页眉页脚读取（审计关闭：`--header-footer` 已存在）。
+- [x] 项1236 图片读取增强（新能力）：`--list-images` 文本增加 media；新增 `--list-images-json`（含 alt_text）；
+  测试 `convert_lists_images_with_media_and_json`。
 - [x] 项1232 条件格式读取（审计关闭：`--conditional-formats` 已存在）。
 - [x] 项1233 超链接读取（审计关闭：`--links`/`--list-hyperlinks` 已存在）。
   改做选区按表写入：`xlsx_set_sheet_selection_for` + `--select-cell --sheet`；
@@ -2259,6 +2263,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1107（items 1235 audit closed + image list json, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1106（items 1230/1232/1233 audit closed → sheet-aware selection, feat, accepted）；全量测试 + clippy + gate/package 待做。
 

@@ -779,6 +779,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut list_tables = false;
     let mut list_tables_json = false;
     let mut list_images = false;
+    let mut list_images_json = false;
     let mut list_charts = false;
     let mut list_pivots = false;
     let mut clear_conditional_range: Option<String> = None;
@@ -2912,6 +2913,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--list-tables" => list_tables = true,
             "--list-tables-json" => list_tables_json = true,
             "--list-images" => list_images = true,
+            "--list-images-json" => list_images_json = true,
             "--list-charts" => list_charts = true,
             "--list-pivots" => list_pivots = true,
             "--list-merges" => list_merges = true,
@@ -12557,16 +12559,39 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                 }
 
-                if list_images {
+                if list_images || list_images_json {
                     match csvx_core::xlsx::xlsx_images(&out, None) {
                         Ok(images) => {
-                            for image in images {
-                                println!(
-                                    "{} {} {}",
-                                    image.sheet,
-                                    image.anchor.unwrap_or_default(),
-                                    image.name.unwrap_or_default()
-                                );
+                            if list_images_json {
+                                print!("[");
+                                for (index, image) in images.iter().enumerate() {
+                                    if index > 0 {
+                                        print!(",");
+                                    }
+                                    let alt = image.name.as_deref().and_then(|name| {
+                                        csvx_core::xlsx::xlsx_image_alt_text(&out, name)
+                                            .unwrap_or(None)
+                                    });
+                                    print!(
+                                        "{{\"sheet\":{},\"anchor\":{},\"name\":{},\"media\":{},\"alt_text\":{}}}",
+                                        json_string(&image.sheet),
+                                        json_optional(&image.anchor),
+                                        json_optional(&image.name),
+                                        json_string(&image.media),
+                                        json_optional(&alt),
+                                    );
+                                }
+                                println!("]");
+                            } else {
+                                for image in images {
+                                    println!(
+                                        "{} {} {} {}",
+                                        image.sheet,
+                                        image.anchor.unwrap_or_default(),
+                                        image.name.unwrap_or_default(),
+                                        image.media
+                                    );
+                                }
                             }
                         }
                         Err(error) => {

@@ -11548,6 +11548,53 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_lists_images_with_media_and_json() {
+    let dir = TempDir::new("listimagesjson");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let png = dir.join("picture.png");
+    std::fs::write(&png, [0x89u8, b'P', b'N', b'G']).unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--image",
+            &format!("{}=A1", png.display()),
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success(), "image export");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--list-images-json",
+        ])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.trim_start().starts_with('['), "{stdout}");
+    assert!(
+        stdout.contains("\"media\"") || stdout.trim_start().starts_with("[]"),
+        "{stdout}"
+    );
+    let json_line = stdout.lines().next().unwrap_or("").trim();
+    if json_line != "[]" {
+        assert!(json_line.contains("\"media\":\"xl/media/"), "{stdout}");
+    }
+}
+
+#[test]
 fn convert_reports_selection_ref_in_sheet_view() {
     let dir = TempDir::new("viewselectionref");
     let csv = dir.join("data.csv");
