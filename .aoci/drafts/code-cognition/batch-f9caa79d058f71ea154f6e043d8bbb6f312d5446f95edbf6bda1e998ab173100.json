@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6c864b184aa0256b757f7be559251acade0e1f72db62d043aae89c0dc44f3171",
+  "batch_id": "f9caa79d058f71ea154f6e043d8bbb6f312d5446f95edbf6bda1e998ab173100",
+  "composite_identity": "08aea50eb817392e1464eff5ff77067d6e41298e80904d675f87501c46253297",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7ee919af5e9f195e41b58d8e7073b533947d1fd27f8ed05dfae7dc251c5938a1",
+  "targets": [
+    {
+      "candidate_id": "f15df2cfdfa65f3ad9b6917b6e6e9e0c10243f2d6e7e42365bb6025eeb2bc8ca",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "25295aad3b5a7ee675c9a1e373db9c93e52cc4156c019b222877f634af66c20a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M88/M89/M90） | R:code:frontend/src/lib/statscopy.ts,code:frontend/src/lib/columncopy.ts,code:frontend/src/lib/sort.ts,code:progress.md | A:M90 已验收：top 值可复制为 TSV | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "99f8e58bd96527c6ff4e537fad6f6fc91e2553989bb8c094d4ada05947472d0a",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "62c1b29a3174ef71cbd44bb3377d5ce68fc92d813655887d057cadf7ea89bce7",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式整列、列复制/排序与 top 值导出 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/statscopy.ts | A:概览复制 top 值（value\u003cTAB\u003ecount） | S:前端只渲染后端答案；不重算 top"
+    },
+    {
+      "candidate_id": "2dce643d01649c7281c42c8b3b3d7c3336772ad943351e0b5785159fa8f8ed72",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "350facf0b9b4827378533d620418886fbc7c5ef85c680ebad46e1d1877c2ab68",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 86 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 statscopy 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "336be82cfd8767213947728fa3953c3bef093c9ebac24050aa75a9c3584ffcc1",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "update",
+      "source_sha256": "1ae9c5b0aa74edb3a61d1eb654ca66bb56440d42dc5a5dd4e37224f12ae5503a",
+      "existing_entry": "ColumnQuickMenu.tsx[AU7S]: F:列头菜单：排序、筛选、统计、复制与清空本列筛选 | R:code:frontend/src/lib/columncopy.ts,code:frontend/src/lib/sort.ts,code:frontend/src/lib/stylebatch.ts,code:frontend/src/lib/resize.ts | A:onClearFilter 无筛时禁用；applyClauses 保留其余 | S:只改查询文本；不动数据"
+    },
+    {
+      "candidate_id": "64623e353a874fb802c995b7fa6c1871c2267505da18af39ee13639c75c391d1",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "1e03b8878de12df690ab9a104287264a76c44e419129509f60aeb2e5db0e3234",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/复制/清列筛选/列宽/公式/导出 | R:code:frontend/src/lib/columncopy.ts,code:frontend/src/lib/sort.ts,code:frontend/src/lib/resize.ts,code:frontend/src/lib/filterchips.ts | A:clausesWithoutColumn 后 applyClauses；保留 chips | S:宽度不入 journal；公式整列后端算"
+    },
+    {
+      "candidate_id": "519eeba15f52fc6db460dd0e1e5d7c4030c19893dc9cf210fec83d5ebf344d94",
+      "object_ref": "code:frontend/src/lib/barbatch.ts",
+      "path": "frontend/src/lib/barbatch.ts",
+      "change": "create",
+      "source_sha256": "8d41111699bdca264ba9edf11b111777247efc6a7ffa8daf18a4e9055be0beb2"
+    },
+    {
+      "candidate_id": "d44e7a6401995a66b95a8ee6a2245834c0a77e468ab08247b40330fb59b9dd54",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4d374cfb5e6838c4531af297b30052dc1b6e75c8eda1f821fb5b1971666737f0",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M90 已验收；待做 M91/M92/M93；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
