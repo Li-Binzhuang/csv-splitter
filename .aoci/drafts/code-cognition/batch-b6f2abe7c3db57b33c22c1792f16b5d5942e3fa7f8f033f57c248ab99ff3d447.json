@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d079dc06aa6c09af7be25e29e43e316bcafb27daf04c9ea0d33e10ea91bccd26",
+  "batch_id": "b6f2abe7c3db57b33c22c1792f16b5d5942e3fa7f8f033f57c248ab99ff3d447",
+  "composite_identity": "d1e295687e31d7fd1b4bdd9ad16d1583ef755ea3c3d7cb685e6716c962720301",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "bc807c46a4cfa93aed29c6042437831ba52100e49e4404c720ef92bde60cb744",
+  "targets": [
+    {
+      "candidate_id": "ef6624edc4354706f865bc3138cfa3b1effeed8fce455e3c1532d9e4eb1d702b",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "c50c94259ffc3d777bb6a63708cfcc2bb0840e1c5daf8fe4b641886c7aef75e2",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、job、指标、编辑与四种导出格式 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/workbook/export.rs,code:crates/core/src/xlsx.rs | A:/export?format=xlsx|json|ndjson：xlsx 用 csv_to_xlsx 临时文件，json/ndjson 按列名生成；/xlsx 读预览；/edit；MCP 在 csvx-mcp | S:uniqueGlobal 需 unique；临时文件在 OS temp 用完删除；导出不动原文件/journal；json 导出的列名可能重复"
+    },
+    {
+      "candidate_id": "79f789b942ff8bf079377041f71b0c3445a196ef6cf4b8e0a434091ecf7c70c1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "15f3b20b826201226eaab26ab907799eb07fc8a80d73767803091d5148feb890",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（ZC/M-UX3/F7） | R:code:frontend/src/lib/columnview.ts,code:frontend/src/lib/autofit.ts,code:frontend/src/lib/goto.ts,code:progress.md | A:F7 列概况已验收：采样 310ms、精确 4.2s | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "3ed34ab55bdcc59966e8cc31186ededbce07e48220420c7091b25591b79f2363",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "ab01d5eef30728f9be90f81ffbba8e8aad7b5415dea77309f9cdc5aae608da53",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、抽屉与列概况 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/columnview.ts | A:profiles 抽屉为概览表；full profile 走 /analyze | S:前端只渲染后端答案；采样与精确分开标注"
+    },
+    {
+      "candidate_id": "a03a4c453d5b0022c1af1b6c26c8a6b54d9820641208218dcb80f86b62c1d698",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "8cfef66b44990f0051bd29b23862a081917ab8ff75397ccef5ec4a9d1709f250",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 41 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 columnview 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "5be5a6c7c8634f013152276309ae08f054228d722215172eb9a0951c9bdfeb16",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "create",
+      "source_sha256": "78edecb41be559eec46d2b736c40d0667f382d8bee5abb0f093f0e0e92ae134a"
+    },
+    {
+      "candidate_id": "31f3aebb0de20e1d96b0e6d2f1952e320fabd784095eaec7a4e615edae133927",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "9d665076a5b19c96ca5470369d7310adc7f6c7ef82931e0433ff31d631f3070d",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找翻页/autofit/跳转/校验/报表/右键 | R:code:frontend/src/components/GoToDialog.tsx,code:frontend/src/lib/goto.ts,code:frontend/src/lib/autofit.ts,code:frontend/src/components/ReportBuilderDialog.tsx,code:frontend/src/components/GateDialog.tsx | A:名称框收 42/A42；go-to 命令开对话框；不再有键输入与 tracked key | S:preview 不写；行号 1-based；内部键不出界面"
+    },
+    {
+      "candidate_id": "dfe714828181fe9fcbd2517a91dce5c1a80361d50766874f8c8c00b501329263",
+      "object_ref": "code:frontend/src/lib/columnmenu.ts",
+      "path": "frontend/src/lib/columnmenu.ts",
+      "change": "create",
+      "source_sha256": "df39f0d3bc6f79e29846ba4c2d23085eabc902becc5fa4933dd7aa0847a64420"
+    },
+    {
+      "candidate_id": "3ea7f3ac892cd17f114845fcf974daf162f2e9353c088d8bd7c0e03d3454f80b",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "777f5e9a875a03ec994be5ee6689e042e2be95de155e504e6b9d42d58ecacd22",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、抽屉表、预览与报表 | R:- | A:.column-overview 紧凑行；.mini-grid-wrap 220px；.kind 徽标 | S:面板不挤压表格；概览表自带滚动"
+    },
+    {
+      "candidate_id": "f0dffaa17bc0be15ef6c5f860f536495285a5044bbd05f597f51f408bd60ebb0",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "534c381d62867a2777c76ba1671b35d64180254ecd7d865cc3b177ff9620f628",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:F7 已验收；待做 M-UX2/M42/M43；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
