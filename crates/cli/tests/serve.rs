@@ -6316,7 +6316,10 @@ fn export_can_write_json_and_ndjson() {
     .unwrap();
     let server = start(&dir.0.clone());
 
-    let (status, headers, body) = get_bytes(&server.addr, "/export?path=data.csv&where=city%3Dberlin&format=json");
+    let (status, headers, body) = get_bytes(
+        &server.addr,
+        "/export?path=data.csv&where=city%3Dberlin&format=json",
+    );
     assert_eq!(status, 200);
     assert!(headers
         .get("content-type")
@@ -6338,7 +6341,11 @@ fn export_can_write_json_and_ndjson() {
         .map(|v| v.contains("ndjson"))
         .unwrap_or(false));
     let ndjson = String::from_utf8(body).unwrap();
-    let lines: Vec<&str> = ndjson.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    let lines: Vec<&str> = ndjson
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect();
     assert_eq!(lines.len(), 2, "{lines:?}");
     for line in &lines {
         assert!(line.starts_with('{') && line.ends_with('}'), "{line}");
