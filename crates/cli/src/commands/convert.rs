@@ -760,6 +760,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut default_row_height: Option<f64> = None;
     let mut read_sheet_format = false;
     let mut clear_sheet_format = false;
+    let mut add_page_breaks: Vec<u32> = Vec::new();
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -4239,6 +4240,19 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     eprintln!("error: --print-titles needs a range like \"1:1\"");
                     return 2;
                 }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--add-page-break" => match p.value("--add-page-break") {
+                Ok(v) => match v.trim().parse::<u32>() {
+                    Ok(row) if (1..=1_048_576).contains(&row) => add_page_breaks.push(row),
+                    _ => {
+                        eprintln!("error: --add-page-break needs a row number 1-1048576");
+                        return 2;
+                    }
+                },
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -10914,6 +10928,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if !add_page_breaks.is_empty() && target != "xlsx" {
+            eprintln!("error: --add-page-break needs an xlsx output");
+            return 2;
+        }
         if clear_sheet_format && target != "xlsx" {
             eprintln!("error: --clear-sheet-format needs an xlsx output");
             return 2;
@@ -13120,6 +13138,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if !row_breaks.is_empty() {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_row_breaks(&out, &row_breaks) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                for row in &add_page_breaks {
+                    if let Err(error) = csvx_core::xlsx::xlsx_add_row_break(&out, *row) {
                         eprintln!("error: {error}");
                         return 1;
                     }

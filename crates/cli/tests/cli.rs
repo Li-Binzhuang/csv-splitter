@@ -11511,6 +11511,45 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_adds_a_page_break() {
+    let dir = TempDir::new("addpagebreak");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n2\n3\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--row-breaks",
+            "3",
+            "--add-page-break",
+            "5",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert_eq!(csvx_core::xlsx::xlsx_row_breaks(&book).unwrap(), vec![3, 5]);
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--add-page-break",
+            "0",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(2));
+}
+
+#[test]
 fn convert_clears_sheet_format_defaults() {
     let dir = TempDir::new("clearsheetformat");
     let csv = dir.join("data.csv");

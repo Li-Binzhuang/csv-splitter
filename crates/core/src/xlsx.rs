@@ -23203,6 +23203,21 @@ pub fn xlsx_set_default_column_width(path: &Path, width: f64) -> std::io::Result
     Ok(())
 }
 
+/// Add one manual row page break, keeping existing breaks.
+pub fn xlsx_add_row_break(path: &Path, row: u32) -> std::io::Result<()> {
+    if !(1..=1_048_576).contains(&row) {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "row break must be 1-1048576",
+        ));
+    }
+    let mut rows = xlsx_row_breaks(path)?;
+    if !rows.contains(&row) {
+        rows.push(row);
+    }
+    xlsx_set_row_breaks(path, &rows)
+}
+
 /// Replace manual row page breaks for the first worksheet.
 pub fn xlsx_set_row_breaks(path: &Path, rows: &[u32]) -> std::io::Result<()> {
     if rows.iter().any(|row| !(1..=1_048_576).contains(row)) {
@@ -35202,6 +35217,27 @@ mod tests {
         let props = xlsx_custom_properties(&path).unwrap();
         assert_eq!(props, vec![("Owner".to_string(), "team".to_string())]);
         assert!(xlsx_remove_custom_property(&path, "Dept").is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn row_break_can_be_added_to_existing_breaks() {
+        let dir = temp_path("add row break");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("breaks.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_row_breaks(&path, &[3]).unwrap();
+        xlsx_add_row_break(&path, 5).unwrap();
+        assert_eq!(xlsx_row_breaks(&path).unwrap(), vec![3, 5]);
+        // Adding an existing break is a no-op.
+        xlsx_add_row_break(&path, 5).unwrap();
+        assert_eq!(xlsx_row_breaks(&path).unwrap(), vec![3, 5]);
+        assert!(xlsx_add_row_break(&path, 0).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
