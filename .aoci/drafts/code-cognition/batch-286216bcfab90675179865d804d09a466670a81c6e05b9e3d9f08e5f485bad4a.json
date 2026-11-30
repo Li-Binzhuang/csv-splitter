@@ -1,0 +1,90 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6a9623f54bc4a916c2bd9a3a430fdf424014c03973d84cc38d27b40e41310701",
+  "batch_id": "286216bcfab90675179865d804d09a466670a81c6e05b9e3d9f08e5f485bad4a",
+  "composite_identity": "1e60c8b349d8e6c3346ee8dc16c19f9f0e40d8795760b318c0d612ebb5154daa",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "8cbb556471f422e1c2f52821b6c068e188224ee4fef5a70d08289a30b6f2cc35",
+  "targets": [
+    {
+      "candidate_id": "7e4f3dd7f5a877d5a439f2746d4b1505f564035262f56f1e20ceee84f6817da4",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "a7f0c2cc0b21f4e35ddd559c2753526a22ed5a49af15a31b559d597080722568",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、job、指标与编辑端点 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/workbook/export.rs,code:crates/core/src/xlsx.rs | A:HTTP 读写/job；/ops；/gate；/rows typed；/edit；/concat；MCP 已移出到 csvx-mcp | S:uniqueGlobal 需 unique；gate 目录聚合；report compare 限 root；缓存 4GiB/16"
+    },
+    {
+      "candidate_id": "c987510889fced64fe0ea258fb4960a424251a74871ccb9d34922445d5250d80",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "34b20f56519c2479c8b408514eb52ada703f3a037b5326628e57fe8f7df31084",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点、参数、状态码契约与请求上限 | R:code:crates/cli/src/serve.rs | A:端点索引与每路由参数；/ops 17 操作；/gate 文件/目录 + uniqueGlobal；/report spec/specText 限 root；/concat paths/dir；/edit preview=1 | S:文档测试要求本文列出的每个路由都真实存在；文档字段必须真的出现在响应里；gate 的 200 不等于通过"
+    },
+    {
+      "candidate_id": "56dab86c8edb7e71b1bfcf5973191ac2656c881368adbd53cd42f8f5f93215a4",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "fe978c9c572476400acfb3decfdbcff084046324d25af45289f990c253304a2e",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M7 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/virtual.ts | A:五条铁律；M1–M4 已具、M5–M7 待做；M4 实测 24 站点 47 块 painted≤50 slowest 11ms | S:前端不 import Rust；改契约要三端同步；每项 DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "766f5dd63ca255707e834cd6635a94107a41906e63b05dabab239da9e268fad6",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "3b0ea165b2b155e2c7e53bbc95c0c1dd8bdc070abe9d83c1013f85d287a1627f",
+      "existing_entry": "README.md[SG7T]: F:独立前端如何连接 csvx serve、已接端点、虚拟滚动与测试命令 | R:code:docs/FRONTEND_MILESTONES.md | A:npm install/dev；VITE_CSVX_API；表格/编辑/筛选/报表/gate/insights/keys；虚拟表只画 visible+overscan，200 行块按需取；npm test + ../scripts/frontend_smoke.sh | S:前端只渲染后端答案；不内嵌引擎"
+    },
+    {
+      "candidate_id": "ffaaf4b437e29106a83725fc54412906c5255fa388fef3c7e3f42a3390bb784d",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "a8052f76b8cb9c356b341615669fa72041678dacde227dadd5ffd0a60bcadf93",
+      "existing_entry": "App.tsx[AU7T]: F:工作台壳：serve 地址、目录/文件选择、健康状态，选中文件后挂 DataTable + ReportPanel + InsightsPanel | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/components/ReportPanel.tsx,code:frontend/src/components/InsightsPanel.tsx,code:frontend/src/lib/api.ts | A:health/listFiles 只读；base 写 localStorage；文件来自 /files ext=csv,tsv,ndjson | S:页面本身不算数——行列、报表、图表数据均由后端返回"
+    },
+    {
+      "candidate_id": "5753cddee0952cb8870913cc871685bfb3eaa76e11edb2f5bbc07b229fcdc2de",
+      "object_ref": "code:frontend/src/components/XlsxPanel.tsx",
+      "path": "frontend/src/components/XlsxPanel.tsx",
+      "change": "create",
+      "source_sha256": "3e130f0b76bf6ed4463c9c7f7797b229909895889dab4f36406d015618e89043"
+    },
+    {
+      "candidate_id": "797a55b3f2c38108ffd3b77edea29d64e05742c492fec65c9a9ecae8f33df22f",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "c34248922e81f44d1754c508a6e008897750bd7654d7f1bb2c75f7b39e611c23",
+      "existing_entry": "api.ts[AI7M]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:apiBase 读 localStorage 或 VITE_CSVX_API；schema/rows/rowsByKeys/listFiles/previewEdit/applyEdit/undo/redo/journal/filter/search/gate/reportUrl/capabilities/pivot/chartData/setCellWithExpect | S:preview 与 apply 共用 ops；ApiError 带 status（409）；rowsByKeys 用 keys=；不内嵌引擎"
+    },
+    {
+      "candidate_id": "99756bf56f011f35e9ce2c920ff0092b733953f55fd32e11a3724d8b6d491a43",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "85e573320453e7e28cf325e1e78bd0dffba0dea120e7b930e53129382d5105b5",
+      "existing_entry": "styles.css[AU7M]: F:工作台样式：明暗主题、粘性表头/行号、筛选栏、报表与 insights、虚拟滚动容器 | R:- | A:CSS 变量 --fg/--bg/--line/--accent；.grid-wrap.virtual 62vh；spacer/loading/placeholder；report-frame/tabs/chart | S:样式不得改变后端语义"
+    },
+    {
+      "candidate_id": "5259cc117438c5770233823c0929d3e2b884761e2df674387439139693566763",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "abb447c597d8a981955cfbb57aa1612416be70d7cef9007c998d0057c2293b5a",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；滚动路线图 ≥3 项，前端以 M1–M7 为权威；goal rev24 maxRounds8192；Round1120 M4 验收；M5/M6/M7 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    },
+    {
+      "candidate_id": "f3f84e00d9e490a8afe556be833d5165290b24c44917146e4b29c2f003e3ee92",
+      "object_ref": "code:scripts/frontend_smoke.sh",
+      "path": "scripts/frontend_smoke.sh",
+      "change": "update",
+      "source_sha256": "92b8dc62d429b1aa7abb308c347642b9afa735b79722a872bc07260dfb054520",
+      "existing_entry": "frontend_smoke.sh[TQ7T]: F:前端契约冒烟：起真实 csvx serve，跑 15 条 Node 测试并验证 CLI 共享 journal | R:code:frontend/tests/api.test.mjs,code:frontend/src/lib/api.ts,code:crates/cli/src/serve.rs | A:mktemp 两表：smoke 6003 行、big 120000 行；端口 CSVX_SMOKE_PORT 默认 18765；覆盖 schema/rows/where/order/search/gate/report/capabilities/pivot/chart/expect/keys/perf/edit；perf /rows 打印毫秒 | S:入口需真后端；CLI 读同一 .journal；/rows start 用 0"
+    }
+  ]
+}
