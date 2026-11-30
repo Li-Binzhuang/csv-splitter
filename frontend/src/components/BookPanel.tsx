@@ -2,6 +2,7 @@ import { useState } from "react";
 import { book, type BookResponse } from "../lib/api";
 import { formatBytes, formatCount, summarizeBook } from "../lib/book";
 import { formatError } from "../lib/errors";
+import { CollapsibleSection } from "./CollapsibleSection";
 
 // `/book` scans the served root and reports each sheet's size and shape; the
 // panel is a read-only index that helps pick a file without guessing names.
@@ -24,8 +25,7 @@ export function BookPanel({ onOpen }: { onOpen?: (path: string) => void }) {
   };
 
   return (
-    <section className="book-panel">
-      <h2>workbook index</h2>
+    <CollapsibleSection id="book" title="workbook index" className="book-panel">
       <div className="report-controls">
         <button onClick={() => void load()} disabled={busy}>
           scan root
@@ -71,6 +71,6 @@ export function BookPanel({ onOpen }: { onOpen?: (path: string) => void }) {
       ) : (
         <p className="hint">scan lists every sheet the backend can read under its root.</p>
       )}
-    </section>
+    </CollapsibleSection>
   );
 }

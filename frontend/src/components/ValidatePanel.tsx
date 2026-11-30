@@ -2,6 +2,7 @@ import { useState } from "react";
 import { validate, type ValidateResponse } from "../lib/api";
 import { parseChecks, summarize } from "../lib/checks";
 import { formatError } from "../lib/errors";
+import { CollapsibleSection } from "./CollapsibleSection";
 
 interface Props {
   path: string;
@@ -34,8 +35,7 @@ export function ValidatePanel({ path }: Props) {
   };
 
   return (
-    <section className="validate-panel">
-      <h2>validation</h2>
+    <CollapsibleSection id="validate" title="validation" className="validate-panel">
       <div className="report-controls">
         <input
           value={checks}
@@ -70,6 +70,6 @@ export function ValidatePanel({ path }: Props) {
           ) : null}
         </ul>
       ) : null}
-    </section>
+    </CollapsibleSection>
   );
 }

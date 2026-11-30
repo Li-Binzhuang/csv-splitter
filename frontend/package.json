@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "release": "npm run build && node scripts/check_dist.mjs",
-    "test": "node --test tests/virtual.test.mjs tests/filters.test.mjs tests/ranges.test.mjs tests/keys.test.mjs tests/recent.test.mjs tests/frozen.test.mjs tests/stats.test.mjs tests/summary.test.mjs tests/theme.test.mjs tests/replace.test.mjs tests/goto.test.mjs tests/columns.test.mjs tests/hits.test.mjs tests/widths.test.mjs tests/tsv.test.mjs tests/sort.test.mjs tests/top.test.mjs tests/checks.test.mjs tests/errors.test.mjs tests/book.test.mjs",
+    "test": "node --test tests/virtual.test.mjs tests/filters.test.mjs tests/ranges.test.mjs tests/keys.test.mjs tests/recent.test.mjs tests/frozen.test.mjs tests/stats.test.mjs tests/summary.test.mjs tests/theme.test.mjs tests/replace.test.mjs tests/goto.test.mjs tests/columns.test.mjs tests/hits.test.mjs tests/widths.test.mjs tests/tsv.test.mjs tests/sort.test.mjs tests/top.test.mjs tests/checks.test.mjs tests/errors.test.mjs tests/book.test.mjs tests/panels.test.mjs",
     "test:api": "node --test tests/api.test.mjs"
   },
   "dependencies": {

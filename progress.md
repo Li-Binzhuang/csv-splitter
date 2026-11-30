@@ -1571,8 +1571,9 @@
 - [x] M29 错误处理统一（新能力）：`src/lib/errors.ts` 把 ApiError 状态映射为「后端原文 + 下一步」，
   不可达 fetch 识别为 serve not reachable；六个面板（DataTable/Report/Insights/Stats/Validate/Xlsx）统一使用。
   验收：npm test errors 4 条（409/400/404/504/500、不可达、未知、formatError 拼接）；build gzip 58.42；smoke 30/30。
-- [ ] M31 前端面板折叠（新能力）：各面板可折叠并记忆状态，长页面更易用；
-  验收：npm test 折叠持久化纯函数，刷新后状态保留。
+- [x] M31 面板折叠与状态记忆（新能力）：`src/lib/panels.ts`（csvx.panels.v1）+ `CollapsibleSection`，
+  stats/validate/book 三个面板加 hide/show，刷新后保持；表格本身不可折叠。
+  验收：npm test panels 3 条（切换/仅布尔算折叠/封闭 id 集）；build gzip 59.02；smoke 31/31；83 条纯测试总。
 
 
 
@@ -2412,6 +2413,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1147（M31 面板折叠，feat, accepted）：
+  新增 src/lib/panels.ts + tests/panels.test.mjs + CollapsibleSection.tsx；3 个面板接入。
 
 Round 1146（M30 工作簿索引面板，feat, accepted）：
   新增 src/lib/book.ts + tests/book.test.mjs + BookPanel；App 挂载于 picker 下方。

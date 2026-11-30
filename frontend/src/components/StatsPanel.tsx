@@ -2,6 +2,7 @@ import { useState } from "react";
 import { analyze, type StatsResponse } from "../lib/api";
 import { emptyShare, formatNumber, formatShare, topValues } from "../lib/stats";
 import { formatError } from "../lib/errors";
+import { CollapsibleSection } from "./CollapsibleSection";
 
 interface Props {
   path: string;
@@ -27,8 +28,7 @@ export function StatsPanel({ path }: Props) {
   };
 
   return (
-    <section className="stats-panel">
-      <h2>column profiles</h2>
+    <CollapsibleSection id="stats" title="column profiles" className="stats-panel">
       <div className="report-controls">
         <button onClick={() => void load()} disabled={busy}>
           profile
@@ -66,6 +66,6 @@ export function StatsPanel({ path }: Props) {
       ) : (
         <p className="hint">profile samples up to 50k rows on the backend.</p>
       )}
-    </section>
+    </CollapsibleSection>
   );
 }

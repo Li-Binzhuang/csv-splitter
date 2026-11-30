@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M30):
+What is wired today (M1–M31):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -109,6 +109,8 @@ What is wired today (M1–M30):
   window, unreachable serve).
 - `workbook index` scans `/book` and lists every sheet with rows/columns/size and
   journal state; clicking a name opens it in the workspace.
+- the secondary panels (profiles, validation, workbook index, insights, report)
+  have a `hide`/`show` toggle that persists in localStorage (`src/lib/panels.ts`).
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.
