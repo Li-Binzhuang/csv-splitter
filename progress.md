@@ -1762,6 +1762,7 @@
   RowDetailPanel 右侧浮层；点击行号打开（含该行备注）；不遮挡表格。
   验收：npm test rowdetail 3 条；big.csv 第 42 行实测 7 列对齐；build gzip 83.49；smoke 53/53。
 
+- [ ] M68 快捷键补齐（新能力）：为查找全部/粘贴/冻结行/只看一列加入键盘快捷键，并同步帮助面板；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
