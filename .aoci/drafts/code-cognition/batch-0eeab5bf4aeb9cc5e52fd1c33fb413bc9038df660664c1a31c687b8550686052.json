@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "24a50542d343e8007e29a4dcb8462bc26aab5d48036ab8a8a729031aea8d5c6e",
+  "batch_id": "0eeab5bf4aeb9cc5e52fd1c33fb413bc9038df660664c1a31c687b8550686052",
+  "composite_identity": "62b57b43bcec22deca7fa793d4f09556f26acf673ce76d1ce7f6cba4d406b0b0",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c5f904c2495aa07e06ee212458baa8e34a8197606b5c4a59b8cb99ca50c743e3",
+  "targets": [
+    {
+      "candidate_id": "932638695922e1e1dadaeca2e92bbb0922fee94e339bcc11c3ae5f7b5ec69f31",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "c6a275685fa94c75476bd768d0abdb6fd9056c8c36ca939fae55b361180fa22c",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M54/M56） | R:code:frontend/src/lib/paste.ts,code:frontend/src/lib/statline.ts,code:frontend/src/lib/resize.ts,code:progress.md | A:M56 已验收：4 格事务 preview/apply/undo | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "06ff5a55ab9060aa67f49f5befcb2cc52abe150ca959a43f9f9c98534e61d061",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "c30f871abd514d7341d4bb94265c4acafb8931bbc81190970ad2a8e886b293a5",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、视图记忆、列宽、粘贴与汇总行 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/paste.ts | A:编辑→粘贴（TSV）一次事务；汇总行采样 | S:前端只渲染后端答案；粘贴走 preview→apply"
+    },
+    {
+      "candidate_id": "d206b003d2f8f797a69d2f201eeb5a4f1b462d6c1178e0c1e602916fe0fa7452",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "de6897820ed482766f580fa37edfde6c8252fd227ba40151608b621e1e99d8a2",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 55 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 paste 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "9d12f2b8e97fcc3864550766bfa9e2089e4362a61bcb7f8ec46d5c0e8d63815e",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "a8d2b7c8f0f311b6531029ec81a404a6e333e047bf731cbc75560cfa420afa41",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/格式/转换/列宽/汇总行/粘贴/打印/报表 | R:code:frontend/src/lib/paste.ts,code:frontend/src/components/PasteDialog.tsx,code:frontend/src/lib/statline.ts,code:frontend/src/lib/resize.ts,code:frontend/src/components/PrintDialog.tsx | A:paste 命令需选中格且未锁定；apply→afterWrite 刷新 | S:preview 不写；粘贴一次事务"
+    },
+    {
+      "candidate_id": "9230869c9ec4c34aebd2ed57a077bed933e609ee23123d114480aec85c949ed8",
+      "object_ref": "code:frontend/src/lib/frozenrows.ts",
+      "path": "frontend/src/lib/frozenrows.ts",
+      "change": "create",
+      "source_sha256": "2a325a76da35a74bb8f69d0c521850b1acfc145e945ce64fc2eedb478d9a0952"
+    },
+    {
+      "candidate_id": "20c36e18fa4b6a1c9a9695fd4db269496dbed712d3c494cd1ef8c3877f5e9f5b",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "5867441a1cf9ec2e89e7c5db7d91f8e2576829a2323145b9b7010e2c41a9200c",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：编辑组七项含粘贴，视图组九项 | R:- | A:MENUS 五组；edit 7 项；view 9 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "fd5b017c2caf3b0a19a61e78a6a79c8857610cfd7ebdfd9035526ca8c89a1f61",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "23d5a0d50f71a389ea1d80ea666c5d25b2a0fd1819512a9d49d5094d4ad8d48f",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：表格冻结、列宽手柄、粘贴框、汇总行与打印 | R:- | A:.paste-box；.stat-line；@media print 去壳 | S:粘贴文本等宽可读；打印只留表格"
+    },
+    {
+      "candidate_id": "134fd0d551b44504b19e4ec73e3fe89d1cd6c44c4e813d82e90499bba552eb8e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "76b0bc50fa90a7fbae8b37e973c31c88fbf7a2f9dde03cbc364aaaec7fad6ec8",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M56 已验收；待做 M55/M57/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
