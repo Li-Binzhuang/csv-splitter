@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0f611816008d9b6b0e0dbd6974f6a634c5402659c3a7ca3c4fcf95f6835a4921",
+  "batch_id": "ed5e6952a236f2d8214f561b06413fe372ee551640bd3f834a661816a4848b52",
+  "composite_identity": "4d696170088c7b6d2a9f7321ac7ebb6c61deccc762479f57b69d78f7b5de86e0",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f420e8e3fb1fb8f0aa83fc2e6e50350da9a92c61b8dee8e3e7e0538392c4ce74",
+  "targets": [
+    {
+      "candidate_id": "99c5289396e9922ae04b9504834dec4e9c1ea93db6773591381c19af7e50cd76",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "593b0a58d3a188c71f6e4c4232cc5177edb1df9453dfdd4f109f645822cf29fa",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（UX1.1/UX2.11 已收口） | R:code:frontend/src/App.tsx,code:frontend/src/lib/startup.ts,code:progress.md | A:启动自动开表与骨架屏；公式栏走后端求值 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "466d33d614b95a8f8a25ef088f42da38e94132ab18ba136997be0673586da847",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "00e48d9d8079b60ba70592a4caa216665f4a539fc4a5792f85e4c0d1c1b91e1b",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、骨架屏、公式栏求值与零代码菜单 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/startup.ts | A:加载自动打开最近/big/首个表格；= 表达式交 /formula | S:前端只渲染后端答案；错误公式不入库"
+    },
+    {
+      "candidate_id": "445ed0893f0c74044c3ad59b82e2d94f7d40b501374f1064a506a214d7db0381",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "c90670124dccaaa7dd0d74359f5cc804f7a0f5a6b48181aecf51d5d869884fe9",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 78 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 overviewfilter 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "5b043ea4e6a651477866a28d850f1bd2936836537a3684e82dbce7afdab15b28",
+      "object_ref": "code:frontend/src/components/PivotDialog.tsx",
+      "path": "frontend/src/components/PivotDialog.tsx",
+      "change": "update",
+      "source_sha256": "c882b57910ea63a2253a038300a3fe5c75281fd33f36fe8b42f550e9e74ce1a0",
+      "existing_entry": "PivotDialog.tsx[AU7T]: F:透视字段列表：行/列/值角色 + 聚合下拉，结果表内预览 | R:code:frontend/src/lib/pivotbuild.ts,code:frontend/src/lib/api.ts | A:无列轴调 /groupby，有列轴调 /pivot；结果前 30 行 | S:/pivot 需列轴且基数 ≤512；聚合全由后端计算"
+    },
+    {
+      "candidate_id": "e0acfc3d89be0830bd0e5c0797dec53457b59b23533e0c3cd4ed157662252ecf",
+      "object_ref": "code:frontend/src/lib/pivotcsv.ts",
+      "path": "frontend/src/lib/pivotcsv.ts",
+      "change": "create",
+      "source_sha256": "ac457941612f9fa3bc0c6ad9244c57439fe4bfbed786de711efe10f2901b6980"
+    },
+    {
+      "candidate_id": "9a785788167a45d666725b65652060a39f1544ef2cb612bd5c406ad50588ce0e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "513a03e2a88acaa8966e558d4e44d3c6bfcb7aa8b5784258a613594b2a73428d",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M-UX1 第1条/M-UX2 已收口；待做 M66/M79/M80；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
