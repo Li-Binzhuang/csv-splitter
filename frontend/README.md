@@ -132,6 +132,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 编辑 → 粘贴（TSV） anchors multi-row clipboard text at the selected cell, previews the affected cells and applies one transaction (one undo restores all of it).
 - Selecting a numeric cell shows a sampled sum/mean line in the toolbar (`/stats` sample of 5,000 rows, labelled as a sample).
 - 保存视图… names the current filter+sort; the 视图 dropdown restores it by name and 删除此视图 removes it (`csvx.namedviews.v1`).
+- Group & summarize results export from the dialog: 下载汇总 CSV / 复制汇总 (only the rows the backend returned; no aggregation in the browser).
 - The formula bar evaluates `=` expressions through the backend (`/formula`): A1 ranges like `=SUM(B2:B10)`, whole-column `=SUM(amount)`, and column-name expressions; the result lands as a preview and a bad formula shows a readable error without writing anything.
 - Landing: on load the app opens the remembered sheet, else big.csv, else the first csv/tsv; while `/files` is pending a skeleton grid fills the main area and an empty folder says so instead of spinning forever.
 - The toolbar 历史 dropdown keeps the last five filter+sort combinations per sheet; picking one restores it (no typing).

@@ -12,6 +12,7 @@ import {
   type AggOp,
   type ValueField,
 } from "../lib/pivotbuild";
+import { buildCsv, summaryFilename, summaryLabel } from "../lib/pivotcsv";
 
 interface Props {
   path: string;
@@ -170,8 +171,31 @@ export function PivotDialog({ path, columns, onClose }: Props) {
               </tbody>
             </table>
             {result.rows.length > 30 ? (
-              <p className="hint">{result.rows.length} row(s), first 30 shown</p>
+              <p className="hint">{summaryLabel(result.rows.length, result.columns.length)}, first 30 shown</p>
             ) : null}
+            <div className="report-controls">
+              <button
+                className="button-link"
+                onClick={() => {
+                  const text = buildCsv(result.columns, result.rows);
+                  const blob = new Blob([text], { type: "text/csv;charset=utf-8" });
+                  const href = URL.createObjectURL(blob);
+                  const anchor = document.createElement("a");
+                  anchor.href = href;
+                  anchor.download = summaryFilename(path);
+                  anchor.click();
+                  URL.revokeObjectURL(href);
+                }}
+              >
+                下载汇总 CSV
+              </button>
+              <button
+                className="button-link"
+                onClick={() => void navigator.clipboard?.writeText(buildCsv(result.columns, result.rows))}
+              >
+                复制汇总
+              </button>
+            </div>
           </div>
         ) : null}
 

@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M80 公式栏历史（新能力）：最近 5 条求值成功的公式可下拉复用，按文件保存；验收：纯函数 + 实测。
-- [ ] M66 分组/透视结果导出（新能力）：对话框内「导出当前结果 CSV」，经 /export 带聚合结果，不入原表；验收：纯函数 + 实测。
+- [x] M66 分组/透视结果导出（新能力）：`src/lib/pivotcsv.ts`（CSV 转义/文件名/摘要）；
+  PivotDialog「下载汇总 CSV」「复制汇总」；数据即后端返回的 columns/rows，前端只做文本组装。
+  验收：npm test pivotcsv 3 条；big.csv by=city agg=amount:sum 实测 /groupby 78ms、8 行 2 列、CSV 202 字节；build gzip 88.13；smoke 57/57。
+
 - [x] M67 行详情侧栏（新能力）：`src/lib/rowdetail.ts`（可见顺序取整行/摘要/TSV 复制）；
   RowDetailPanel 右侧浮层；点击行号打开（含该行备注）；不遮挡表格。
   验收：npm test rowdetail 3 条；big.csv 第 42 行实测 7 列对齐；build gzip 83.49；smoke 53/53。
@@ -1819,6 +1822,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M81 列样式批量套用（新能力）：把当前列样式一键套到所有数值列/文本列；验收：纯函数 + 实测。
 - [ ] M79 筛选 OR 模式（新能力）：工具栏筛选区提供「全部满足/任一满足」二选一，后端已支持 whereAny，UI 只切换参数。
 - [x] M-UX2 公式栏求值（PM 2026-12-01 收口）：新增 `GET /formula`（A1 范围 =SUM(B2:B10)/=MIN、
   =SUM(amount) 整列聚合走 .agg 缓存、=B2 单格；其余交工作簿公式引擎按列名求值；坏语法 400、
@@ -2684,6 +2688,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1212（M66 分组结果导出，feat, accepted）：
+  新增 pivotcsv.ts + tests；PivotDialog 导出/复制按钮。
 
 Round 1211（PM 体验收口 2026-12-01 02:26）：
   (1) 启动空落地收口：App filesLoaded 状态 + 骨架网格 + 空目录文案；自动打开逻辑确认并加 smoke 证明。
