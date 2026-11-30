@@ -13122,14 +13122,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     }
                 }
                 if let Some(width) = default_col_width {
-                    if let Err(error) = csvx_core::xlsx::xlsx_set_default_column_width(&out, width)
-                    {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_default_column_width_for(
+                        &out,
+                        sheet.as_deref(),
+                        width,
+                    ) {
                         eprintln!("error: {error}");
                         return 1;
                     }
                 }
                 if let Some(height) = default_row_height {
-                    if let Err(error) = csvx_core::xlsx::xlsx_set_default_row_height(&out, height) {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_default_row_height_for(
+                        &out,
+                        sheet.as_deref(),
+                        height,
+                    ) {
                         eprintln!("error: {error}");
                         return 1;
                     }

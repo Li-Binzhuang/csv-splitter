@@ -1480,8 +1480,12 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1221 按表默认尺寸边界（并入 1220 母项，不占名额）。
+- [ ] 项1222 xlsx 工作表重命名保留 defined names（新能力）：重命名时同步 definedNames 引用；
 - [x] 项1219 分页符按表边界（并入 1218 母项，不占名额）。
-- [ ] 项1220 公式 ISOWEEKNUM ISO 周数复核（新能力）：核对 ISO 8601 周定义与跨年边界；
+- [x] 项1220 ISOWEEKNUM 复核（审计关闭：周一=1 的 ISO 周实现正确，跨年由周四归属年决定）。
+  改做默认尺寸按表写入：`xlsx_set_default_column_width_for`/`row_height_for` + `--sheet`；
+  测试 `sheet_format_writes_the_named_sheet`（次表 20、首表不变、未知表报错）。
 - [x] 项1217 sheet-format --sheet 边界（并入 1214 母项，不占名额）。
 - [x] 项1218 分页符按表读取（新能力）：`xlsx_row_breaks_for`/`xlsx_col_breaks_for` + `--sheet`；
   测试 `page_breaks_read_per_sheet`（首表 [3]、次表空、未知表报错）。
@@ -2233,6 +2237,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1101（item 1220 audit closed → per-sheet default sizes, feat, accepted）；全量测试 + clippy + gate/package ok。
 
 Round 1100（item 1218 sheet-aware page breaks, feat, accepted）；全量测试 + clippy + gate/package ok。
 
