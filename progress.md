@@ -1480,8 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1162 布尔属性边界（并入 1161 母项，不占名额）。
+- [ ] 项1163 xlsx 日期型自定义属性（新能力）：写 vt:filetime 属性（flag 拼写随实现定）；
 - [x] 项1160 数值属性边界（并入 1159 母项，不占名额）。
-- [ ] 项1161 xlsx 布尔自定义属性（新能力）：写 vt:bool 属性（flag 拼写随实现定）；
+- [x] 项1161 布尔自定义属性（新能力）：`xlsx_set_custom_property_bool`（保留其他属性类型原样）+ `--custom-prop-bool`；
+  测试 `boolean_custom_property_is_read_back` + `convert_sets_boolean_custom_property`。
 - [x] 项1158 WORKDAY.INTL 边界（并入 1151 母项，不占名额）。
 - [x] 项1159 数值型自定义属性写入（新能力）：`xlsx_set_custom_property_number`（vt:r8）+ `--custom-prop-num NAME=NUMBER`；
   测试 `numeric_custom_property_is_read_back_as_number` + `convert_sets_numeric_custom_property`。
@@ -2137,6 +2140,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1076（item 1161 boolean custom property, feat, accepted）；全量测试 + workspace clippy + full gate/package ok。
 
 Round 1075（item 1159 numeric custom property, feat, accepted）；全量测试 + workspace clippy + full gate/package ok。
 

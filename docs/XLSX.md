@@ -515,6 +515,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--add-sheet` 在单文件 xlsx 导出后追加空白工作表；
 - `--custom-prop` 在单文件 xlsx 导出后写自定义文档属性；
 - `--remove-custom-prop NAME`
+- `--custom-prop-bool NAME=true|false` 写布尔型自定义属性（`vt:bool`，保留既有属性原样）；
 - `--custom-prop-num NAME=42.5` 写数值型自定义属性（`vt:r8`，非数值退 2）；
 - `--custom-props`（可配 `--json`）列出全部自定义属性 name=value，不产出文件； 删除一个自定义属性（属性不存在退 1）；
 - `--hide-rows` 在单文件 xlsx 导出后批量隐藏行；
