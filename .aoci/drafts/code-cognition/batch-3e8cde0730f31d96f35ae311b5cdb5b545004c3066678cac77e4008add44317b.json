@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "28a6271d61595fb371e64b00b034d32b81a1114f75a220c88319488ce9bcf5d6",
+  "batch_id": "3e8cde0730f31d96f35ae311b5cdb5b545004c3066678cac77e4008add44317b",
+  "composite_identity": "2455c9cad7d582f93f84b79a0e7e90ddc266e80c22cd8154b41f55299a289d22",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f4fc439de32b45ed92c4cfc0c241957231b5666f7de9ebcc31f41a95e690b5bc",
+  "targets": [
+    {
+      "candidate_id": "3b32cae144d3b38fe4fef9a4bf5ff917a259058720be8f3f792f4e64e991cae2",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "1a2d9535a39dfdb5eb717566a438a80b3962a1dc55f0ab2f564f4f78a07a0d75",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（含 ZC 收口） | R:code:frontend/src/lib/autofit.ts,code:frontend/src/lib/searchnav.ts,code:frontend/src/lib/goto.ts,code:progress.md | A:ZC 收口：三处语法输入退役；src 占位符搜索 0 命中 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "37501151b5801850e950eb50494c0e5b8369eae970725bd89ba1b2653b613a6d",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "b37ef0f9f19fc6a1b397034c387dde9950b5ece6da87cdacda9796d1e182ea36",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单与对话框 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/autofit.ts | A:分组→PivotDialog；校验→表单；跳转 42/A42；autofit | S:前端只渲染后端答案；内部 b:/v: 键不暴露"
+    },
+    {
+      "candidate_id": "5a2ca7b7764f07ec53c3fe1f5e6daacc941569763fd2f78cd338d54143b8a633",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "ea7fafefcf62c2853cd5f20aa22b4a06b19c5647f5520909b34d0e4b5bb774ad",
+      "existing_entry": "App.tsx[AU7M]: F:grid-first 工作台壳：菜单栏/公式栏/全高表格/sheet 标签/抽屉与 command bus | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/menus.ts,code:frontend/src/lib/startup.ts,code:frontend/src/lib/grid.ts | A:runCommand 映射导出/主题/抽屉与 bus 命令；启动自动打开 | S:表格占主视区；菜单驱动同一命令总线"
+    },
+    {
+      "candidate_id": "4d969166007b273b742ae50192eea9e2e4a97d080fe5c7d4d68fc0af4b82e3a6",
+      "object_ref": "code:frontend/src/components/SheetPreviewPanel.tsx",
+      "path": "frontend/src/components/SheetPreviewPanel.tsx",
+      "change": "create",
+      "source_sha256": "36cd4a50b8460383316a03b06a143a1e7cb7f2e8d7426954930c83f6cd21b66e"
+    },
+    {
+      "candidate_id": "949cf1984576e0df8d50a93f2e1da2945730f4d6fb399707ec57798bb23ba4a8",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "3cca737b77414db84b351aaff48c8a3da7c83e9a2c6784f4cd7a35f3849970d0",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、对话框、校验清单、报表预览与高级折叠 | R:- | A:.check-list/.advanced-fold；.report-preview 32vh | S:面板不挤压表格；高级折叠默认收起"
+    },
+    {
+      "candidate_id": "31a17863cf18dbaa0fff5a200895948cbf6f1fa3dc0d262789f54ff5d8d56ad4",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "36aaf2c07743e0c9f3bb89dce5fe46140b625e0f298229dfd4ac4cbffcd0b2ed",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:零代码收口已验收；待做 M-UX2/M-UX3/F7；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
