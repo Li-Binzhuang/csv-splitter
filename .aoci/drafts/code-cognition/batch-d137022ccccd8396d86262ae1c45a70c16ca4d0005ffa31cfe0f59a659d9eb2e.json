@@ -1,0 +1,90 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "4827bc9714544ece704190092a4823c6c776b22e78708ec2f7bc7bff7d29bcba",
+  "batch_id": "d137022ccccd8396d86262ae1c45a70c16ca4d0005ffa31cfe0f59a659d9eb2e",
+  "composite_identity": "d1ed7d6fc0ec7a6b5cd9e797be3ab41c150b4389bf39363a74e8efafcf96ccb2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6b5078a6e20b0799daacaa232776504589455755538a62a2958a105ee24e60b7",
+  "targets": [
+    {
+      "candidate_id": "a3b893b79abf00da4bd43bebf5848dbcf4e07aa8702abe808c59afdbcc777575",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "a423ec07c85e8f77214d2ef8f2275a211a7e88e8dda8dd576358b1e6e617ed75",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、过滤分页与统计快路径 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/preview.rs,code:crates/core/src/xlsx.rs | A:/stats 列携带 numeric{count,sum,mean}；/export 整表；缓存前缀外分页 | S:采样统计不是全量；导出不改原文件"
+    },
+    {
+      "candidate_id": "271509a1ed14e7a291f0768bfffea3b75309736c27a2af317f8004e5c371d264",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "ac3db0cb31ec942993352c8027118da84fd5d76f4fe9bc74154517d654be27ed",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点、参数与状态码契约（导出四格式、统计与快路径） | R:code:crates/cli/src/serve.rs | A:/stats 每列附 numeric{count,sum,mean}；/export 无 where/sql 导整表 | S:文档测试要求路由存在；采样统计不声称全量"
+    },
+    {
+      "candidate_id": "e3759a67dbfbbb077fe3d4e2fcff7507fa1a30d95ecb705f1f597df1e2273710",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "000d1986943181b661abfb96a835ae627738a59cc0b175fca77424d6429a3b05",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M67/M68） | R:code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/rowdetail.ts,code:frontend/src/lib/columnorder.ts,code:progress.md | A:M68 已验收：4 组合键与帮助同步 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "b87a5531bc175d445d5d42478e1dd7b44a5433e524579ec1ef969179eafe793e",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "617aceb23ba46cd7259b09692c59d322a4c7c383880e8c207bcc1cf678b052b5",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、行详情、列顺序与快捷键 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/shortcuts.ts | A:Ctrl+Shift+F/V/R/C；帮助面板同步 | S:前端只渲染后端答案；输入框内不抢键"
+    },
+    {
+      "candidate_id": "9694ecc3ce360d714f32c88e9c75c4f3223b1675cfe8b0027b89b2458afb50b4",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "3461d256685cb813df9d8b4817f96756a2960d403092ecfb3b00d2ea192087a7",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 66 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 rowdetail 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "cfa5cc6514a9cfe6436008204de4fda9d37cc1b64ab2c9589d46668da2a544d6",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "5d25eaea6b4f7e7bccc53c84ed97803f2ab0c573ddfff02650739cde764dd2b0",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/列顺序/行详情/快捷键/转换/冻结行/行高 | R:code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/rowdetail.ts,code:frontend/src/lib/columnorder.ts,code:frontend/src/lib/focuscols.ts,code:frontend/src/components/RowDetailPanel.tsx | A:文档级 keydown 调 resolveShortcut；输入框/文本域豁免 | S:不抢浏览器 Ctrl+F；行详情不重查"
+    },
+    {
+      "candidate_id": "ba54dbe8a98d72fb0b2ef42a1d208d434c1018b7577c05ed2cf5a625b28ee282",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "636ecc549090aac15b848989ca3c9e6a2166ac5dbf99403c3721906c81eeddc7",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型 | R:- | A:SampledColumn 含 numeric；stats(sample)；analyze 精确 | S:不内嵌引擎；前端不做统计"
+    },
+    {
+      "candidate_id": "c40848f2a197650d682b0125d5dccb1e0e11a50151c879f44576b2ae941d222d",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "create",
+      "source_sha256": "9e1c4e034b5887edbaab1c2a0545c82ea2c1cadcde46e39e1da0e3acfb24a8ad"
+    },
+    {
+      "candidate_id": "96e16cd146a0a1f1d66eabc99975ff287bfea45956546046f7c92040eb21e75b",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "b6fa8ba15999763e0b2bf44887d514876d0d3f83ffb80a51985491b948e8e1f0",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：行详情抽屉、可拖列头、查找面板与打印 | R:- | A:.row-detail 右侧浮层；th.dragging；@media print | S:浮动不遮挡主视区；纸上只留表格"
+    },
+    {
+      "candidate_id": "2b1fcb7569ffe57b726b4721040f9a7387a8521f2ccec0a975ad31646c65f306",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "356d7cfcd49270afa0905a9f65e6aa64f1a74ee8673a340afeb55a6aafe4b345",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M68 已验收；待做 M66/M69/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}

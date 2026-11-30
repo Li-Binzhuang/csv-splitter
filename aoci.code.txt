@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M68 已验收；待做 M66/M69/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
+progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M69 已验收；待做 M66/M70/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -21,7 +21,7 @@ Cargo.toml[FV7T]: F:CLI crate 清单与二进制定义 | R:code:crates/core/Carg
 
 ===/<repository>/crates/cli/src/===
 main.rs[SD7S]: F:CLI 进程入口与命令 dispatch | R:code:crates/cli/src/cli_support.rs,code:crates/cli/src/commands/*,code:crates/cli/src/serve.rs | A:main；mod commands/serve/cli_support；cmd_* 分发；ExitCode | S:只做 dispatch；helper 在 cli_support；不直接实现命令
-serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、过滤分页与统计快路径 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/preview.rs,code:crates/core/src/xlsx.rs | A:/stats 列携带 numeric{count,sum,mean}；/export 整表；缓存前缀外分页 | S:采样统计不是全量；导出不改原文件
+serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、过滤分页与统计快路径 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/preview.rs,code:crates/core/src/xlsx.rs | A:/export 现真实应用 order（与 /rows 同 clause）；/stats numeric；整表导出 | S:采样统计非全量；导出不改原文件
 cli_support.rs[EN9L]: F:CLI 通用支持：help 表、参数、输出、报表、路径 helper | R:code:crates/cli/src/main.rs,code:crates/cli/src/commands/shared.rs,code:crates/cli/src/commands/pipeline.rs | A:COMMAND_OPTIONS；convert 含 --all-sheets/--highlight/--number-format/--formats/--json；mcp config/audit；Parser | S:commands 通过 crate 重导出引用；不直接读写业务文件
 
 ===/<repository>/crates/cli/src/web/===
@@ -97,12 +97,12 @@ transaction.rs[CP8M]: F:CLI 与 HTTP 共用的 transaction 解析、原子写入
 
 ===/<repository>/docs/===
 ACCEPTANCE.md[SD6M]: F:验收证据：两档性能/能力矩阵 + Operations 契约里程碑与发布复现 | R:code:docs/API.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/smoke_http.py | A:旧篇保留列元数据/行列交前端/写入约束/大文件实测；新增 2026-11-24 Operations 验收：17 操作、typed view/apply、压缩、gate 文件/目录/global、concat 三端、report spec/chart/compare/root、count chart 2M 0.44s/0.48s、smoke_http 7/7；薄前端仍待裁决 | S:文档输出由测试钉住；不把薄前端写成已完成；opt-in viewer 只证明可达
-API.md[SD7L]: F:HTTP 端点、参数与状态码契约（导出四格式、统计与快路径） | R:code:crates/cli/src/serve.rs | A:/stats 每列附 numeric{count,sum,mean}；/export 无 where/sql 导整表 | S:文档测试要求路由存在；采样统计不声称全量
+API.md[SD7L]: F:HTTP 端点、参数与状态码契约（导出四格式、统计与快路径） | R:code:crates/cli/src/serve.rs | A:/export order 真实排序四种格式；/stats numeric{count,sum,mean} | S:文档测试要求路由存在；采样统计不声称全量
 ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、读路径与模块地图 | R:code:crates/core/src/lib.rs,code:docs/OPERATIONS.md,code:crates/mcp/src/lib.rs,code:crates/agent/src/lib.rs | A:core 41 模块；磁盘格式/操作契约；入口 CLI/HTTP/MCP/Agent（axum） | S:模块地图测试；侧车可删；journal 丢编辑；入口 crate 独立
 CAPABILITIES.md[SD7L]: F:能力清单：CLI/HTTP/MCP 与边界 | R:code:docs/API.md,code:docs/XLSX.md,code:docs/AGENT_API.md,code:docs/FORMULA_CACHE.md | A:pipeline history/attempt；staleReason；filter；gate；MCP 23 工具；validate --against xlsx 数据验证 | S:history 默认 4MiB 轮转；无 GUI；缓存上限；SSE 轮询
 CI.md[SO6S]: F:CI 结构说明：单 job 流水线、滚动缓存、重试策略与失败注解机制 | R:code:.github/workflows/ci.yml | A:解释为何合并单 job、缓存 key 滚动；新增“偶发失败与一次重试”节：具体案例 reads_stay_consistent_while_edits_land、本地 30 次与两线程全绿、断言未改、两次都红就修测试；本地 gate 的 tests 阶段也重试一次（tests-retry） | S:重试不得用来掩盖真 bug；annotation 保留两次日志；两次都红才是真失败
 DEPLOY.md[SO7M]: F:部署材料：安装、配置、systemd、升级回滚与自检 | R:code:scripts/install_selfcheck.sh,code:scripts/install_offline.sh | A:安装保留 release-manifest；自检比比 sha；升级/演练；无鉴权 | S:必须写明无鉴权/多用户；自检默认审计目录；演练不联网
-FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M67/M68） | R:code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/rowdetail.ts,code:frontend/src/lib/columnorder.ts,code:progress.md | A:M68 已验收：4 组合键与帮助同步 | S:产品铁律：普通用户不写表达式；DoD 要实测数字
+FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M68/M69） | R:code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/rowdetail.ts,code:progress.md | A:M69 已验收：导出带 where+order、首行 999.99 | S:产品铁律：普通用户不写表达式；DoD 要实测数字
 GETTING_STARTED.md[SU6M]: F:十分钟上手：用故意不干净的示例走完整链路 | R:code:crates/core/src/demo.rs | A:逐步骤贴真实输出；preview --number-format 只改显示；命令以 csvx 开头，示例目录 csvx-demo/ | S:-
 HANDOVER.md[SU5M]: F:交接说明：现状、已知债、下一步，以及本仓两层认知层的用法 | R:code:docs/ROADMAP.md,code:aoci.code.txt | A:开头演示；csvx 4.2.0；阶段 1–5；A Pipeline 含 --dry-run（JSON）、--step-timeout、--retries、--clean、DAG/group staging 提交；B MCP 读写+job+pipeline_run/job_cancel/job_list 与官方 SDK；C 100/81 GB 演练达标；压缩输入顺序读；64 GB 自适应；demo/OUTREACH/试点报告/打包；下一步真实客户 | S:.aoci 运行时产物与 .codegraph 不入库，aoci 三卷、baseline、config、gitattributes 与 AGENTS 必须入库；数字取多轮范围
 INTEGRATION.md[SN6S]: F:前端接入走查：从起服务到翻行、改值、多文件的一页纸 | R:code:docs/API.md | A:按 0–7 步给出真实可跑的调用（起服务、打开文件、画一屏、读写单元格含 expect、行身份、写后、多文件）；每条都对应 crates/cli/tests/serve.rs 的测试 | S:-
@@ -302,16 +302,16 @@ args.rs[XQ7T]: F:MCP 参数助手：布尔类型与整数边界 | R:code:crates/
 concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 | R:code:crates/mcp/src/executor/commands.rs,code:crates/mcp/src/executor/commands/args.rs | A:build；canonicalize；布尔严格；--by-name/--ignore-header | S:paths/dir 互斥；至少两文件；输出限 root
 
 ===/<repository>/frontend/===
-README.md[SG7S]: F:grid-first 工作台：零代码菜单、行详情、列顺序与快捷键 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/shortcuts.ts | A:Ctrl+Shift+F/V/R/C；帮助面板同步 | S:前端只渲染后端答案；输入框内不抢键
+README.md[SG7S]: F:grid-first 工作台：零代码菜单、筛选导出、行详情与快捷键 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/filteredexport.ts | A:导出链接带筛选与排序；四格式同序 | S:前端只渲染后端答案；导出由后端计算
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[AV7T]: F:前端 npm 工程清单，含 66 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 rowdetail 测试 | S:不把 React/构建工具加进 cargo workspace
+package.json[AV7T]: F:前端 npm 工程清单，含 68 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 rowdetail/filteredexport 测试 | S:不把 React/构建工具加进 cargo workspace
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
 App.tsx[AU7M]: F:grid-first 工作台壳：菜单栏/公式栏/表格/抽屉/命令总线（可带列参数） | R:code:frontend/src/lib/shareview.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/components/StatsPanel.tsx,code:frontend/src/lib/menus.ts | A:commands 接受可选参数；StatsPanel onAction 转发 | S:表格占主视区；不信任越权路径
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[AU7L]: F:工作台样式：行详情抽屉、可拖列头、查找面板与打印 | R:- | A:.row-detail 右侧浮层；th.dragging；@media print | S:浮动不遮挡主视区；纸上只留表格
+styles.css[AU7L]: F:工作台样式：行详情抽屉、导出说明、可拖列头与打印 | R:- | A:.export-note；.row-detail；@media print | S:说明不换行；纸上只留表格
 
 ===/<repository>/frontend/src/components/===
 BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/lib/errors.ts,code:frontend/src/components/CollapsibleSection.tsx | A:scan root；最多 50 行；可折叠 | S:只读展示；不自行扫描目录
@@ -322,7 +322,7 @@ CommentDialog.tsx[AU7T]: F:备注对话框：A1 地址标题与本地保存 | R:
 ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：列+比较+值+6 色，规则列表 | R:code:frontend/src/lib/conditional.ts | A:add/remove 规则回写；仅 paint | S:不改数据；仅本地规则
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
 ConvertDialog.tsx[AU7T]: F:转换对话框：格式/行数/当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不带筛选即整表
-DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/列顺序/行详情/快捷键/转换/冻结行/行高 | R:code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/rowdetail.ts,code:frontend/src/lib/columnorder.ts,code:frontend/src/lib/focuscols.ts,code:frontend/src/components/RowDetailPanel.tsx | A:文档级 keydown 调 resolveShortcut；输入框/文本域豁免 | S:不抢浏览器 Ctrl+F；行详情不重查
+DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/导出/列顺序/行详情/快捷键/转换/冻结行 | R:code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/rowdetail.ts,code:frontend/src/lib/columnorder.ts,code:frontend/src/components/RowDetailPanel.tsx | A:导出区带 exportScope 与中文 caption；四格式 href 同 scope | S:导出由后端计算；上限 100k 明示
 FilterDialog.tsx[AU7T]: F:筛选条件构建器：列/条件/值三控件，实时预览句式 | R:code:frontend/src/lib/filters.ts,code:frontend/src/lib/visual.ts | A:运算符由 kind 决定；无需值算子隐藏输入；回车即添加 | S:用户不写语法；子句拼接由 filters.ts 承担
 FormulaColumnDialog.tsx[AU7T]: F:插入函数列向导：列名＋12 种形态＋槽位，预览后提交 | R:code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/api.ts | A:addFormulaColumn 走 /edit action=formula；成功后回报 | S:列名须字母开头；公式文本无 `=`；求值全在后端
 GateDialog.tsx[AU7T]: F:发布门禁表单：minRows/maxEmpty/唯一列多选，显示 pass/fail | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts | A:gateBrief 预览；结果含 rows/empty/failures | S:全表扫描，5M 行约 4s；唯一列以逗号传
@@ -345,7 +345,7 @@ ValidatePanel.tsx[AU7S]: F:可视化校验面板：列/规则下拉加列表，�
 XlsxPanel.tsx[AU7T]: F:xlsx 导入预览：/xlsx 窗口 + /download 原文件 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:sheet/limit 50；错误用 formatError | S:不在浏览器解析工作簿；不写原文件
 
 ===/<repository>/frontend/src/lib/===
-api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型 | R:- | A:SampledColumn 含 numeric；stats(sample)；analyze 精确 | S:不内嵌引擎；前端不做统计
+api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型 | R:- | A:exportUrl 接 order；SampledColumn numeric；stats(sample) | S:不内嵌引擎；前端不做统计
 autofit.ts[AU7T]: F:列宽自适应：窗口测量与只增不减的宽度记忆 | R:code:frontend/src/lib/widths.ts | A:windowWidths（clamp 80–320）；widen/widthsFor/grew | S:只影响显示；不缩小已见宽度
 book.ts[AU7T]: F:/book 列表的格式化：计数、字节单位与扫描摘要 | R:- | A:formatCount/formatBytes/summarizeBook；缺失值显示 —；>1MB 用 MB | S:计数来自后端；不在前端扫描文件
 catalog.ts[AU7T]: F:/spec 与 /ops 的计数与按 effect 分组 | R:- | A:summarizeSpec（reads/writes/pathRequired/params/limit）；groupOperations | S:数字均来自后端文档；不改写语义
@@ -364,6 +364,7 @@ density.ts[AU7T]: F:行密度：24/18 两档、持久化与滚动偏移 | R:- | 
 errors.ts[AU7T]: F:错误文案统一：ApiError 状态→下一步提示，不可达 fetch→serve not reachable | R:- | A:describeError 结构化识别 status；formatError 拼 message/hint；504 提示 limit | S:后端原文优先；不在此判断业务规则
 exportview.ts[AU7T]: F:导出预览：header+前 N 行、摘要与截断判定 | R:- | A:previewLines（tab 分隔，默认 5 行）；previewSummary；previewTruncated（≥limit） | S:数据由 /export 生成；不在前端重排大文件
 filterchips.ts[AU7T]: F:筛选面包屑：clause 解析、中文描述与单条移除 | R:- | A:parseClause/describeClause/removeClause；不可解析则原样 | S:不改写 clause；保留内部语法以供后端
+filteredexport.ts[AU7T]: F:筛选导出：URL 带 where+order、中文文案与 100k 上限 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterchips.ts | A:filteredExportUrl/exportCaption/hasFilter | S:导出由后端完成；截断上限写在文案里
 filters.ts[AU7T]: F:列筛选语法：kind→算子、单 clause 生成与 `|` AND 连接 | R:- | A:operatorsFor(text/number/date/empty)；buildClause 拒空列/空值（empty/notempty 除外）；joinClauses 用 `|` | S:语法由 crates/core/src/filter.rs 与 serve.rs filter_clause 定义；不在此解析结果
 findall.ts[AU7T]: F:查找全部：上限 50、截断 ≥ 摘要与 1-based 标签 | R:- | A:findAllList/findAllSummary/listFindRowLabel | S:不额外请求；不声称截断后的总数
 focuscols.ts[AU7T]: F:只看一列：保留当前列、隐藏集合与中文标签 | R:- | A:focusColumn/hiddenByFocus/focusLabel/restoreLabel | S:不隐藏全部；不碰数据
