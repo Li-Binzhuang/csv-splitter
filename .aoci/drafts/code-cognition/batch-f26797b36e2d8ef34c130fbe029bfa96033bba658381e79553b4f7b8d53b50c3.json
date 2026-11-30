@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9242cda83e96918c783074bef61ff19dc134c7e3e6d439db7b7177c8b48786ed",
+  "batch_id": "f26797b36e2d8ef34c130fbe029bfa96033bba658381e79553b4f7b8d53b50c3",
+  "composite_identity": "bc0f3391a56fca96b70aad63e64ff794513ee71d021d3de70dca3aa7727cbb24",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "13a72b923f5314ddfd0a76ffb56fb7ee93f6b948963add4d4f12d319d3455b38",
+  "targets": [
+    {
+      "candidate_id": "71953e2eb2aac7bd521c5ec0edc9f729ed605a79ca277f5d3cf70d6dd249435b",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "3c9f6eaaf505f8a0e9a254e4674ab055bb3bc57e0482227bfa41ef3709323956",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M23 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/widths.ts,code:frontend/src/lib/hits.ts | A:M1–M21 已验收；M22/M23 待做；M21 宽度 80–320px；M4 painted≤50 | S:前端不 import Rust；改契约三端同步；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "ceb483fed46d06e089048bb955395b90db53829b029ec8510d9641415137921f",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "eb92b85187873ecff169812e271ea9afe834d9cc091734b456e0b60c1015116c",
+      "existing_entry": "README.md[SG7S]: F:独立前端端点清单、主题、对比、填充、跳行、列可见性、命中、列宽、测试与发布 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/widths.ts | A:列宽由表头+首块样本估算并 clamp；npm run release 校验无遥测 | S:前端只渲染后端答案；宽度只影响渲染"
+    },
+    {
+      "candidate_id": "e2ddd6d18e2372c8c3d426445d1c39faa5e9ff5d8cbf14d83ae9480fc9b0e0c8",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "c16d6e9bbd99d68efc8d51e58bda71d05a166da003abe75e9b867d6a5ade8aef",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 14 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 14 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "47eb8c2288dccb7c7857f648ec7331b20ff89c8b842e6623f8d197142452a5be",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "89753090eed029311a71f88bdd4d33e9f82606876c80bced44b191be402386a5",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格全功能壳：编辑/筛选/事务/键盘/冻结列/命中/列宽 | R:code:frontend/src/lib/virtual.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/ranges.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/frozen.ts,code:frontend/src/lib/summary.ts,code:frontend/src/lib/replace.ts,code:frontend/src/lib/goto.ts | A:widths 由首块样本驱动 th/td 并累加冻结列偏移；命中/跳行高亮 | S:preview 不写；行号 1-based、列用列名；`;` 值被拒"
+    },
+    {
+      "candidate_id": "fb077fe312ba5d6926ce56f1c69012cba0468e218068d33ac4a1a62346350b02",
+      "object_ref": "code:frontend/src/lib/tsv.ts",
+      "path": "frontend/src/lib/tsv.ts",
+      "change": "create",
+      "source_sha256": "60c547165bd26c47826c7220b16d6b29440741baa5a66dc304522fbc3529f25a"
+    },
+    {
+      "candidate_id": "e076cea3ac53ec9c8dae7f42714074c5e64606fcb091145de4c60746885a7c3c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "751fbff2b4b5d5b8b960ca6c48add8eaa7d1755a915b6aa8c01ca315521e197a",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M23 为权威；goal rev24 maxRounds8192；Round1137 M21 验收；M22/M23 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
