@@ -52,6 +52,7 @@ export function App() {
   const [formula, setFormula] = useState("");
   const [formulaStatus, setFormulaStatus] = useState("");
   const [formulaHistory, setFormulaHistory] = useState<string[]>([]);
+  const [evaluatedFormula, setEvaluatedFormula] = useState<string | null>(null);
   const [filesLoaded, setFilesLoaded] = useState(false);
   const [loadingError, setLoadingError] = useState("");
   const [commitCell, setCommitCell] = useState<CellEditRequest | null>(null);
@@ -185,6 +186,7 @@ export function App() {
       evaluateFormula(file, text, target.row + 1)
         .then((result) => {
           rememberFormula(text);
+          setEvaluatedFormula(text);
           setFormula(result.value);
           setFormulaStatus(`= ${result.value}（预览；确认后应用）`);
           nonce.current += 1;
@@ -350,6 +352,15 @@ export function App() {
         <button onClick={submitFormula} disabled={!active}>
           {formula.trim().startsWith("=") ? "计算并预览" : "preview edit"}
         </button>
+        {evaluatedFormula ? (
+          <button
+            className="button-link"
+            onClick={() => commands.current?.["formula-column"]?.(evaluatedFormula)}
+            title="把这条公式交给后端，新增一整列计算结果"
+          >
+            应用到整列…
+          </button>
+        ) : null}
       </div>
       {formulaStatus ? <div className="formula-status">{formulaStatus}</div> : null}
 

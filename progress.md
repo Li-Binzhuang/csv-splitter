@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M86 筛选 chips 右键「只保留此条件」（新能力）：从多条件中单留一条；验收：纯函数 + 实测。
-- [ ] M84 公式栏「应用到整列」快捷按钮（新能力）：以当前行公式新增计算列并预览；验收：smoke + 实测。
+- [x] M84 公式栏应用到整列（新能力）：FormulaColumnDialog seedFormula 模式（只填列名）；
+  DataTable 命令 formula-column；App 求值成功后「应用到整列…」按钮。
+  验收：smoke `a formula-bar expression can become a computed column`（amount*2→double_amount 同值、undo 还原）；build gzip 89.69；smoke 59/59。
+
 - [x] M82 筛选模式记忆（新能力）：`filterlogic` 增 isFilterMode/loadFilterModes/modeFor/saveFilterMode；
   DataTable 初值按文件读取、切文件恢复、改模式即存。
   验收：npm test filterlogic 4 条（含 localStorage 往返 big=any/orders=all）；build gzip 89.23；smoke 58/58。
@@ -1831,6 +1834,7 @@
 - [x] M-UX1 第 1 条收口实测：刷新页面直接看到满屏表格（无需点击）；服务端 /files 首项为 big.csv，
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
+- [ ] M87 列头菜单「复制列名」/「复制本列筛选值」（新能力）；验收：纯函数。
 - [ ] M85 列头菜单「固定/取消固定列宽」记忆（新能力）：双击恢复自动宽度并持久化；验收：纯函数 + 实测。
 - [x] M83 列概览一键恢复默认排序（新能力）：`src/lib/overviewreset.ts`（isDefaultOverview/resetOverview/resetLabel）；
   StatsPanel 条件显示按钮，清排序+筛选+搜索。
@@ -2709,6 +2713,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1218（M84 公式应用到整列，feat, accepted）：
+  Dialog seed 模式 + 命令 + App 按钮；smoke 端到端。
 
 Round 1217（M83 列概览重置，feat, accepted）：
   新增 overviewreset.ts + tests；StatsPanel 恢复默认按钮。

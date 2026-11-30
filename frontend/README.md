@@ -137,6 +137,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - A column's quick menu can copy its presentation style to all numeric columns or all text columns (dates are neither); nothing is written to the sheet.
 - A 全部满足 / 任一满足 dropdown chooses between `where` and `whereAny`; with one clause the hint says the two are identical.
 - Group & summarize results export from the dialog: 下载汇总 CSV / 复制汇总 (only the rows the backend returned; no aggregation in the browser).
+- After a successful evaluation, 应用到整列… opens the formula-column dialog seeded with that expression; the backend computes the whole column and undo removes it.
 - The formula bar evaluates `=` expressions through the backend (`/formula`): A1 ranges like `=SUM(B2:B10)`, whole-column `=SUM(amount)`, and column-name expressions; the result lands as a preview and a bad formula shows a readable error without writing anything.
 - The formula bar keeps the last five successful formulas per sheet (最近公式 dropdown); the list is browser-local and only formulas starting with `=` are kept.
 - Landing: on load the app opens the remembered sheet, else big.csv, else the first csv/tsv; while `/files` is pending a skeleton grid fills the main area and an empty folder says so instead of spinning forever.

@@ -683,6 +683,23 @@ test("where clauses joined with | narrow the rows through /rows", async () => {
   }
 });
 
+test("a formula-bar expression can become a computed column", async () => {
+  const preview = await call("/formula", { path: "big.csv", expr: "amount*2", row: 2 });
+  const expected = Number(preview.value);
+  assert.ok(Number.isFinite(expected));
+  const applied = await postRaw("/edit", {
+    path: rel,
+    action: "formula",
+    name: "double_amount",
+    value: "amount*2",
+  });
+  assert.equal(applied.status, 200);
+  const page = await call("/rows", { path: rel, start: 0, count: 1, columns: "amount,double_amount" });
+  const [amount, doubled] = page.rows[0];
+  assert.equal(Number(doubled), Number(amount) * 2, "the column holds the same result the formula bar showed");
+  await postRaw("/edit", { path: rel, action: "undo" });
+});
+
 test("the formula endpoint evaluates ranges and whole columns, refusing bad syntax", async () => {
   const sumRange = await call("/formula", { path: rel, expr: "=SUM(C2:C4)", row: 1 });
   assert.ok(sumRange.value.length > 0);

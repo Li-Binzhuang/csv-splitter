@@ -1734,3 +1734,7 @@ td {
   max-width: 160px;
   font-size: 12px;
 }
+
+.dialog-grid.hidden {
+  display: none;
+}

@@ -11,21 +11,24 @@ import {
 interface Props {
   path: string;
   columns: string[];
+  /** A formula typed in the formula bar: skip the wizard and compute this as a column. */
+  seedFormula?: string | null;
   onClose: () => void;
   onApplied: (message: string) => void;
 }
 
 // Insert-a-function wizard: pick a shape, fill column/number slots, preview the
 // formula, then let the backend append the computed column (one undo restores it).
-export function FormulaColumnDialog({ path, columns, onClose, onApplied }: Props) {
+export function FormulaColumnDialog({ path, columns, seedFormula, onClose, onApplied }: Props) {
   const [name, setName] = useState("");
   const [shapeId, setShapeId] = useState(SHAPES[0]?.id ?? "sum");
   const [args, setArgs] = useState<string[]>(["", ""]);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const seeded = seedFormula?.trim() ?? "";
   const shape = shapeById(shapeId);
-  const formula = shape ? buildFormula(shapeId, args) : null;
+  const formula = seeded !== "" ? seeded : shape ? buildFormula(shapeId, args) : null;
   const nameOk = validColumnName(name);
   const slots = shape?.slots ?? [];
   const ready = formula !== null && nameOk;
@@ -63,7 +66,10 @@ export function FormulaColumnDialog({ path, columns, onClose, onApplied }: Props
           </button>
         </header>
 
-        <div className="dialog-grid">
+        {seeded !== "" ? (
+          <p className="hint">来自公式栏：{seeded}（由后端计算整列，可用 undo 撤销）</p>
+        ) : null}
+        <div className={seeded !== "" ? "dialog-grid hidden" : "dialog-grid"}>
           <label>
             new column
             <input

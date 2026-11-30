@@ -204,6 +204,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [gateOpen, setGateOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [formulaOpen, setFormulaOpen] = useState(false);
+  const [formulaSeed, setFormulaSeed] = useState<string | null>(null);
   const [files, setFiles] = useState<string[]>([]);
   const [widthMemory, setWidthMemory] = useState<WidthMemory>({});
   const [autofit, setAutofit] = useState(true);
@@ -1282,7 +1283,14 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       "validate-form": () => setValidateOpen(true),
       gate: () => setGateOpen(true),
       report: () => setReportOpen(true),
-      "insert-formula": () => setFormulaOpen(true),
+      "insert-formula": () => {
+        setFormulaSeed(null);
+        setFormulaOpen(true);
+      },
+      "formula-column": (expression?: string) => {
+        setFormulaSeed(expression?.trim() || null);
+        setFormulaOpen(true);
+      },
       "export-preview": () => void showExportPreview(),
       search: () => void runSearch(),
     };
@@ -2389,8 +2397,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       {formulaOpen ? (
         <FormulaColumnDialog
           path={path}
+          seedFormula={formulaSeed}
           columns={columns}
-          onClose={() => setFormulaOpen(false)}
+          onClose={() => {
+            setFormulaOpen(false);
+            setFormulaSeed(null);
+          }}
           onApplied={(message) => {
             setNotice(`added formula column: ${message}`);
             cacheRef.current.clear();
