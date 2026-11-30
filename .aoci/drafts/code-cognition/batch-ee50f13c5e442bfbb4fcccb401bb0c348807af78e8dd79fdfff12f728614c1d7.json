@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a461626b0e457edb63235b7eb103a6cb72301f0bf58e3841d014668dffd3e202",
+  "batch_id": "ee50f13c5e442bfbb4fcccb401bb0c348807af78e8dd79fdfff12f728614c1d7",
+  "composite_identity": "4fe5c7a69e10b013a5c22200fee725bb560483d827a708855256650b3a4d72bd",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f60c953b6406f854ebd80767966712df6f3e1e87b60c28c1347f521f63cbefb2",
+  "targets": [
+    {
+      "candidate_id": "7954e7cb03201e8142ccca76212ecb820e903cd8c25dd167fb1d9e12000e8314",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "c8e4d3313f8d6e2f1b4ee75bdc675b137f67a6d6f88587f38a8c9e62d76de941",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M12 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:scripts/frontend_release_smoke.sh,code:frontend/scripts/check_dist.mjs | A:M1–M12 全部已验收；M13/M14 待做；M4 painted≤50；M12 release check 2 asset/172.3 kB/no telemetry | S:前端不 import Rust；改契约三端同步；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "8ae31f4e34a98f5b97737e2939aac59ab0d3e9e8182be5fac673e207dc713293",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "040ad67fc79f89a0be81c8e658c65f31f2ab745836f496cd766042ded926b472",
+      "existing_entry": "README.md[SG7T]: F:独立前端端点清单、测试与发布（npm run release + 静态托管 smoke） | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs | A:npm run release 校验 #root/资产/无遥测；frontend_release_smoke 静态 serve 并取 index+JS；serve base 字段连接后端 | S:前端只渲染后端答案；不内嵌引擎；托管任何静态服务器即可"
+    },
+    {
+      "candidate_id": "656cd5f3b38a77134ea70e3dd84c47664db11d2759088b8fca37fecef5e8414f",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "18519d96537b87ba25b9793a6e16f3cbc5b78ace1e1287ee142af2989e0ca966",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，新增 release（build + dist 校验） | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 6 个 .ts 测试；release 跑 check_dist.mjs | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "5be231df1a7228d86d90d46b30e759f99d974b8513986a3b31fc8fd8f301aedc",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "4d6d0d8a17fc67d4d93c10b58e2e76a756bd283fa97ba8467b3e2a2d961b2c1d",
+      "existing_entry": "App.tsx[AU7S]: F:工作台壳：serve/目录/文件选择、健康状态、最近文件 chips；xlsx 分流 XlsxPanel | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/components/ReportPanel.tsx,code:frontend/src/components/InsightsPanel.tsx,code:frontend/src/components/XlsxPanel.tsx,code:frontend/src/lib/api.ts,code:frontend/src/lib/recent.ts | A:openFile 同时写 dir/file 并 pushRecent；/files ext 含 xlsx；base 写 localStorage | S:文件后缀分流；数据均由后端返回"
+    },
+    {
+      "candidate_id": "ef0d0db57fa39c58c373765ba64aacf52da45cf2ebd009a23cf4857e04bfd02c",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "create",
+      "source_sha256": "ebc27cbb21367a1e85e6437e9a72ec9c7981f1985777af6f7a684aca5aab76cf"
+    },
+    {
+      "candidate_id": "c821167cc6c61229289e685349ffc288c7849e07c9878a95690d41a21d69a723",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "b8f940c201b7ce9a8f3b2f9e4029fe378ffb27831b435f78d8b6be745d8f225c",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:新增 sheet()；已有 applyTransaction/schema/rows/rowsByKeys/listFiles/filter/search/gate/reportUrl/capabilities/pivot/chartData/xlsxPreview/fileUrl/exportUrl/setCellWithExpect | S:preview 与 apply 共用 ops；ApiError 带 status；不内嵌引擎"
+    },
+    {
+      "candidate_id": "3c73b20d289e6e7b14446b3ebfdba170c30198b51520a005ef8e3c084ee4c1e6",
+      "object_ref": "code:frontend/src/lib/stats.ts",
+      "path": "frontend/src/lib/stats.ts",
+      "change": "create",
+      "source_sha256": "f9d0048abffc75139fdabb42d9ff6914285dda0e0b46d7f91ff53c53fc2cbf06"
+    },
+    {
+      "candidate_id": "8d9d871b8e2d375a9da8f708b933514ce745288fbebed022aa1865887d3f45b2",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "9c64bc1269eb5016b2644940602d92885759a9ef92d7d565b9339587a5f6ec4d",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：主题、chip/最近文件、冻结列 sticky、选区高亮、空态、报表与 insights | R:- | A:.grid th/td.frozen position sticky + z-index；.recent/.chip；.empty；.grid-wrap.virtual 62vh | S:样式不得改变后端语义"
+    },
+    {
+      "candidate_id": "4ff91c14d5bcec448b9bfb655e8897b55d8df13853646acec7c491eaad6d800d",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "694b6e2fa6cd94bcf5442d3d553a21cffb1c1ef89957587e700a9167d30f7743",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M14 为权威；goal rev24 maxRounds8192；Round1128 M12 验收；M13/M14 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
