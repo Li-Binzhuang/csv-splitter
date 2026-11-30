@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M47 已验收；待做 M43/M48/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
+progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M48 已验收；待做 M43/M49/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -102,7 +102,7 @@ ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、�
 CAPABILITIES.md[SD7L]: F:能力清单：CLI/HTTP/MCP 与边界 | R:code:docs/API.md,code:docs/XLSX.md,code:docs/AGENT_API.md,code:docs/FORMULA_CACHE.md | A:pipeline history/attempt；staleReason；filter；gate；MCP 23 工具；validate --against xlsx 数据验证 | S:history 默认 4MiB 轮转；无 GUI；缓存上限；SSE 轮询
 CI.md[SO6S]: F:CI 结构说明：单 job 流水线、滚动缓存、重试策略与失败注解机制 | R:code:.github/workflows/ci.yml | A:解释为何合并单 job、缓存 key 滚动；新增“偶发失败与一次重试”节：具体案例 reads_stay_consistent_while_edits_land、本地 30 次与两线程全绿、断言未改、两次都红就修测试；本地 gate 的 tests 阶段也重试一次（tests-retry） | S:重试不得用来掩盖真 bug；annotation 保留两次日志；两次都红才是真失败
 DEPLOY.md[SO7M]: F:部署材料：安装、配置、systemd、升级回滚与自检 | R:code:scripts/install_selfcheck.sh,code:scripts/install_offline.sh | A:安装保留 release-manifest；自检比比 sha；升级/演练；无鉴权 | S:必须写明无鉴权/多用户；自检默认审计目录；演练不联网
-FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M46/M47） | R:code:frontend/src/lib/protection.ts,code:frontend/src/lib/numberformat.ts,code:frontend/src/lib/conditional.ts,code:progress.md | A:M47 已验收：五处写入口拒绝 | S:产品铁律：普通用户不写表达式；DoD 要实测数字
+FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M47/M48） | R:code:frontend/src/lib/databar.ts,code:frontend/src/lib/protection.ts,code:frontend/src/lib/numberformat.ts,code:progress.md | A:M48 已验收：amount 采样 2.83–998.72，前 10 条 14–92% | S:产品铁律：普通用户不写表达式；DoD 要实测数字
 GETTING_STARTED.md[SU6M]: F:十分钟上手：用故意不干净的示例走完整链路 | R:code:crates/core/src/demo.rs | A:逐步骤贴真实输出；preview --number-format 只改显示；命令以 csvx 开头，示例目录 csvx-demo/ | S:-
 HANDOVER.md[SU5M]: F:交接说明：现状、已知债、下一步，以及本仓两层认知层的用法 | R:code:docs/ROADMAP.md,code:aoci.code.txt | A:开头演示；csvx 4.2.0；阶段 1–5；A Pipeline 含 --dry-run（JSON）、--step-timeout、--retries、--clean、DAG/group staging 提交；B MCP 读写+job+pipeline_run/job_cancel/job_list 与官方 SDK；C 100/81 GB 演练达标；压缩输入顺序读；64 GB 自适应；demo/OUTREACH/试点报告/打包；下一步真实客户 | S:.aoci 运行时产物与 .codegraph 不入库，aoci 三卷、baseline、config、gitattributes 与 AGENTS 必须入库；数字取多轮范围
 INTEGRATION.md[SN6S]: F:前端接入走查：从起服务到翻行、改值、多文件的一页纸 | R:code:docs/API.md | A:按 0–7 步给出真实可跑的调用（起服务、打开文件、画一屏、读写单元格含 expect、行身份、写后、多文件）；每条都对应 crates/cli/tests/serve.rs 的测试 | S:-
@@ -302,16 +302,16 @@ args.rs[XQ7T]: F:MCP 参数助手：布尔类型与整数边界 | R:code:crates/
 concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 | R:code:crates/mcp/src/executor/commands.rs,code:crates/mcp/src/executor/commands/args.rs | A:build；canonicalize；布尔严格；--by-name/--ignore-header | S:paths/dir 互斥；至少两文件；输出限 root
 
 ===/<repository>/frontend/===
-README.md[SG7S]: F:grid-first 工作台：零代码菜单、抽屉、格式与保护锁 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/protection.ts | A:编辑→锁定开关；格式→数字/条件格式 | S:前端只渲染后端值；锁不改后端
+README.md[SG7S]: F:grid-first 工作台：零代码菜单、抽屉、格式、保护锁与数据条 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/databar.ts | A:bars 开关；编辑→锁定；格式→数字/条件格式 | S:前端只渲染后端值；条与色仅显示
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[AV7T]: F:前端 npm 工程清单，含 46 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 protection 测试 | S:不把 React/构建工具加进 cargo workspace
+package.json[AV7T]: F:前端 npm 工程清单，含 47 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 databar 测试 | S:不把 React/构建工具加进 cargo workspace
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
 App.tsx[AU7M]: F:grid-first 工作台壳：菜单栏/公式栏/表格/sheet 标签/抽屉与 command bus | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/components/SheetPreviewPanel.tsx,code:frontend/src/lib/menus.ts,code:frontend/src/lib/startup.ts | A:preview 抽屉传 path/sheets/onOpen；runCommand 映射抽屉与 bus | S:表格占主视区；预览只读不写
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[AU7L]: F:工作台样式：菜单、抽屉、条件格式色块与概览 | R:- | A:.swatch/.rule-list；.column-menu；.mini-grid-wrap | S:面板不挤压表格；高亮不改变文本颜色对比
+styles.css[AU7L]: F:工作台样式：菜单、抽屉、格式与数据条 | R:- | A:td position:relative；.data-bar/.cell-text；.swatch/.rule-list | S:条不低于文字；面板不挤压表格
 
 ===/<repository>/frontend/src/components/===
 BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/lib/errors.ts,code:frontend/src/components/CollapsibleSection.tsx | A:scan root；最多 50 行；可折叠 | S:只读展示；不自行扫描目录
@@ -320,7 +320,7 @@ CollapsibleSection.tsx[AU7T]: F:可折叠面板壳：标题 + hide/show，状态
 ColumnQuickMenu.tsx[AU7T]: F:列头快捷菜单：空值/非空/采样常见值一键筛选 | R:code:frontend/src/lib/columnmenu.ts,code:frontend/src/lib/api.ts | A:/stats 取 top 值按钮；更多筛选跳 FilterDialog | S:不另建语法；采样值明确标注
 ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：列+比较+值+6 色，规则列表 | R:code:frontend/src/lib/conditional.ts | A:add/remove 规则回写；仅 paint | S:不改数据；仅本地规则
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
-DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找/列头快捷/格式/数字格式/保护锁/autofit/跳转/报表 | R:code:frontend/src/lib/protection.ts,code:frontend/src/lib/numberformat.ts,code:frontend/src/lib/conditional.ts,code:frontend/src/components/ColumnQuickMenu.tsx,code:frontend/src/components/GoToDialog.tsx | A:锁定时 beginEdit/stageEdit/undo/redo/fill/applyRange 均拒绝；工具栏 🔒 | S:preview 不写；锁仅前端约束
+DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找/列头快捷/格式/保护锁/数据条/autofit/报表 | R:code:frontend/src/lib/databar.ts,code:frontend/src/lib/protection.ts,code:frontend/src/lib/numberformat.ts,code:frontend/src/lib/conditional.ts,code:frontend/src/components/ColumnQuickMenu.tsx | A:bars 开关与单元格背景条；锁定五处写入口拒绝 | S:preview 不写；显示层可关；锁仅前端
 FilterDialog.tsx[AU7T]: F:筛选条件构建器：列/条件/值三控件，实时预览句式 | R:code:frontend/src/lib/filters.ts,code:frontend/src/lib/visual.ts | A:运算符由 kind 决定；无需值算子隐藏输入；回车即添加 | S:用户不写语法；子句拼接由 filters.ts 承担
 FormulaColumnDialog.tsx[AU7T]: F:插入函数列向导：列名＋12 种形态＋槽位，预览后提交 | R:code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/api.ts | A:addFormulaColumn 走 /edit action=formula；成功后回报 | S:列名须字母开头；公式文本无 `=`；求值全在后端
 GateDialog.tsx[AU7T]: F:发布门禁表单：minRows/maxEmpty/唯一列多选，显示 pass/fail | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts | A:gateBrief 预览；结果含 rows/empty/failures | S:全表扫描，5M 行约 4s；唯一列以逗号传
@@ -350,6 +350,7 @@ columnmenu.ts[AU7T]: F:列头快捷筛选的条款构造与采样值列表 | R:c
 columns.ts[AU7T]: F:列可见性：切换、至少留一列、按文件持久化 | R:- | A:toggleHidden/toggleVisible/visibleColumns；HIDDEN_KEY=csvx.hidden.v1；脏数据返回空 | S:仅展示层；后端仍返回全部列
 columnview.ts[AU7T]: F:列概况标签：采样/精确 distinct、空值、kind 与名称过滤 | R:- | A:distinctLabel（capped ≥）；emptyLabel 占比；filterColumns | S:采样与精确不混用；前端不做统计
 conditional.ts[AU7T]: F:条件格式规则引擎：数值/文本/包含/空值与首条优先配色 | R:- | A:matches 数值感知；colorFor；RULE_OPS/RULE_COLORS；add/remove | S:仅渲染不写值；空白值仅 empty/notempty
+databar.ts[AU7T]: F:数据条：采样列 min–max 与 0–100% 条长 | R:- | A:scaleFor/scalesFrom；barPercent 夹取；非数字无条 | S:仅显示；采样非全表最大值
 density.ts[AU7T]: F:行密度：24/18 两档、持久化与滚动偏移 | R:- | A:DENSITIES；normalizeDensity/rowHeightFor；load/saveDensity（csvx.density.v1） | S:只影响行高；不改数据或后端调用
 errors.ts[AU7T]: F:错误文案统一：ApiError 状态→下一步提示，不可达 fetch→serve not reachable | R:- | A:describeError 结构化识别 status；formatError 拼 message/hint；504 提示 limit | S:后端原文优先；不在此判断业务规则
 exportview.ts[AU7T]: F:导出预览：header+前 N 行、摘要与截断判定 | R:- | A:previewLines（tab 分隔，默认 5 行）；previewSummary；previewTruncated（≥limit） | S:数据由 /export 生成；不在前端重排大文件
@@ -363,7 +364,7 @@ jobs.ts[AU7T]: F:后台任务状态：完成判定、单行文案与缓存就绪
 journal.ts[AU7T]: F:/journal 视图：operations/redo 行格式化与摘要 | R:- | A:operationLines/redoLines；journalSummary（can undo/redoable）；lastOperation | S:只标注后端字段；不自行维护栈
 keys.ts[AU7T]: F:网格键盘移动的纯函数（方向键/Tab/Home/End 与边界夹取） | R:- | A:moveFor 映射；nextCell 在 rowCount/colCount 内 clamp；Tab 末列换行 | S:不依赖 DOM；空表返回原格
 kinds.ts[AU7T]: F:列 kind 归一化、计数与整组可见性切换 | R:code:frontend/src/lib/api.ts | A:normalizeKind（未知→text）；kindCounts（稳定顺序）；toggleKind（至少留一列） | S:kind 来自 /schema；不改写后端类型
-menus.ts[AU7T]: F:菜单模型：编辑组含锁开关，格式组六项 | R:- | A:MENUS 五组；edit 6 项；format 6 项 | S:kind 只能是 action/dialog
+menus.ts[AU7T]: F:菜单模型：格式组七项（含数据条），编辑组含锁 | R:- | A:MENUS 五组；edit 6 项；format 7 项 | S:kind 只能是 action/dialog
 numberformat.ts[AU7T]: F:列级数字显示格式：千分位/固定小数/百分比 | R:- | A:formatValue 数值感知；parseNumber 容逗号；setRule 一列一条 | S:仅显示；原值与编辑文本不变
 panels.ts[AU7T]: F:面板折叠状态：封闭集合含 catalog，localStorage 持久化 | R:- | A:PANELS_KEY=csvx.panels.v1；COLLAPSIBLE_PANELS 6 项；仅 true 算折叠 | S:storage 不可用静默降级；表格不可折叠
 pivotbuild.ts[AU7T]: F:透视字段状态与聚合规格拼接 | R:- | A:aggSpec 内部 wire；pivotBrief 只显示 sum(amount) 白话；addValue/addRowField | S:摘要不展示 col:op 语法

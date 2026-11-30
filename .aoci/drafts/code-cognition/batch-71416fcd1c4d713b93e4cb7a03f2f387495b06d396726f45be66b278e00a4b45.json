@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "520106b2dad85a0d9a538e2560a79a929202fba10635700b36bde2f7a1aea8ff",
+  "batch_id": "71416fcd1c4d713b93e4cb7a03f2f387495b06d396726f45be66b278e00a4b45",
+  "composite_identity": "f5c9d74cf92de8de802b94960d9630178b1e45cd4ab46589aef04ebf9e75da56",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e4b471d26dda85e2380459dae072128e41ed366515d2438c80045e5ef0ba0dee",
+  "targets": [
+    {
+      "candidate_id": "ed7862d4d880cf8560e9efdb7b2f4661b30f2e5ab3c253c6e87759a4f4dd0e57",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "3766319ba041d54a45cc0fcb1ee33681f43022d496344bb60bff96e5c5d62907",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M46/M47） | R:code:frontend/src/lib/protection.ts,code:frontend/src/lib/numberformat.ts,code:frontend/src/lib/conditional.ts,code:progress.md | A:M47 已验收：五处写入口拒绝 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "71ba754d9deebdbfae903b7aa8de541b7118d26e1a816a063ac9afced60abcfa",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "f2af09201b3e6e90bac83f40f6be36a7cd03dfbf7e0a400257e35948e07b09bd",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、抽屉、格式与保护锁 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/protection.ts | A:编辑→锁定开关；格式→数字/条件格式 | S:前端只渲染后端值；锁不改后端"
+    },
+    {
+      "candidate_id": "ef67d5ebd445581bcfe71617f3419e1ffa19cbdd976fe811b3dd6acd0cd1daf6",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "3028a60c11a2fbe7e39168503b85c3282abbb7dd7e4fe2a28aa394957b233f55",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 46 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 protection 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "0c9f9ba429485efca60c399ac97de6e3a9524cdaa57c29d094d62f745acf440c",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "9c89bf1598753a4c99089bd6a133618b7d3e757e0b8d5ba2b6422b980755542a",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找/列头快捷/格式/数字格式/保护锁/autofit/跳转/报表 | R:code:frontend/src/lib/protection.ts,code:frontend/src/lib/numberformat.ts,code:frontend/src/lib/conditional.ts,code:frontend/src/components/ColumnQuickMenu.tsx,code:frontend/src/components/GoToDialog.tsx | A:锁定时 beginEdit/stageEdit/undo/redo/fill/applyRange 均拒绝；工具栏 🔒 | S:preview 不写；锁仅前端约束"
+    },
+    {
+      "candidate_id": "dc6f9e2b17a314773a5a607ab97eb46a705147008f73aa505c9658f608b1a25c",
+      "object_ref": "code:frontend/src/lib/databar.ts",
+      "path": "frontend/src/lib/databar.ts",
+      "change": "create",
+      "source_sha256": "db33767a7e8c4fc1ebd5da616b91b960c7206ff37528946fc1593d52e77888db"
+    },
+    {
+      "candidate_id": "9983ba3515ceed4d680431769eb347cbcc7dbdfaef3187861c57f41b23e150a7",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "ab61958ba077ff76a9d404d5b17dbba009c08c16cf92740003359b7c91720d49",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：编辑组含锁开关，格式组六项 | R:- | A:MENUS 五组；edit 6 项；format 6 项 | S:kind 只能是 action/dialog"
+    },
+    {
+      "candidate_id": "0e00ae805ea7090f237cad8aa2f89e1296ab375225583f8f1989163ea22c47e3",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "da50b39a4bd48c0e221cc5d58358452ad76eab8f66e65dbf94c6a4825ce0237f",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、抽屉、条件格式色块与概览 | R:- | A:.swatch/.rule-list；.column-menu；.mini-grid-wrap | S:面板不挤压表格；高亮不改变文本颜色对比"
+    },
+    {
+      "candidate_id": "c1b6ed0322d139dae93050fe17aba7fea944f6efcf892ff4df4c30db984d0126",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "37deb896efea7195bb2750e72f4b9689fe8cd367ad0c5be995bc7b95c8720f2e",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M47 已验收；待做 M43/M48/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
