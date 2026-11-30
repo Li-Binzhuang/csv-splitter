@@ -1,0 +1,20 @@
+// Chart history: push keeps one item per click, undo pops, labels.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { clickLabel, historySummary, pushClick, undoClick } from "../src/lib/chartnav.ts";
+
+test("chart click history keeps count equal to clicks", () => {
+  let history = [];
+  for (const value of ["A", "B", "C"]) {
+    history = pushClick(history, { chart: "城市", column: "city", value, drill: false });
+  }
+  assert.equal(history.length, 3);
+  assert.equal(historySummary(history), "点击历史 3");
+  assert.equal(clickLabel(history[1]), "城市 · B");
+  history = undoClick(history);
+  assert.equal(history.length, 2);
+  assert.equal(history.at(-1).value, "B");
+  const many = Array.from({ length: 25 }, (_, index) => ({ chart: "", column: "c", value: String(index), drill: false }));
+  assert.equal(pushClick(many, { chart: "", column: "c", value: "last", drill: true }).length, 20);
+  assert.match(clickLabel({ chart: "", column: "c", value: "X", drill: true }), /下钻/);
+});

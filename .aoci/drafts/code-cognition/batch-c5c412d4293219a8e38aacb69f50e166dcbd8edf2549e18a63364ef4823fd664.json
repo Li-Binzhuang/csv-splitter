@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5c73d0c7818fe7e24ca2d8e4ac236b991f7bf36ece38db4940e47f4e12f87920",
+  "batch_id": "c5c412d4293219a8e38aacb69f50e166dcbd8edf2549e18a63364ef4823fd664",
+  "composite_identity": "371cc495f7f39ad74644a73c71e41b1c74dfc3d5a8b719a33ec9959cd9bf1039",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6e95c07772ecf863df91dc727f3c743667f0fac6f95fce5f42bdbfadc4bb4fee",
+  "targets": [
+    {
+      "candidate_id": "ba0c48d0f8d295bed55f17e36f1c15c0f433acf89b8d65ac8525ba39ff5b7961",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "23a51c9ad5a131803fd41ad38129b0b53ac026d260b47eeaa7fc4a5556bd77d8",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AQ 自适应列宽、区AO 选中行导出、区AM 筛选导出） | R:code:frontend/src/lib/autofit.ts,code:frontend/src/lib/rowselection.ts,code:frontend/src/lib/filtercsv.ts,code:progress.md | A:区AQ 已验收：6 列=6 宽度 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "73f535de8046b62454dffe2fc40e76c2ae8640d3548bca442661ae6313f3a0d6",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "9980adafcde44b12c0a465da8dabc57ee37034b397eb489659e9182e34dfe927",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自适应列宽、选中行导出、筛选导出 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/autofit.ts | A:一键重测可见列宽 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "383a883b0801cf169aeb1641eabaf7b72c6373028907a456fc5d638640e7a03e",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "82d7b68c54cf77eeafc36cf9fe7b2bd45bd086e06e8b51bced33cd1d3072998a",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 151 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 rowselection/selectioncsv 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "9b7ffe5ebd2cc3ecbdf795e23f65bfca44679edc761b832e7cc5ecd01dd0368b",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "32ab56a024d8a067d38bbac646b710e843a71cb725e7f3ac4469d5b3783cd51f",
+      "existing_entry": "ChartBoard.tsx[AU7M]: F:图表板：卡片、增删改、高亮/钻取、PNG 与配色主题 | R:code:frontend/src/lib/charttheme.ts,code:frontend/src/lib/chartexport.ts,code:frontend/src/lib/chartlink.ts,code:frontend/src/lib/api.ts | A:主题色渲染柱/线/饼；摘要显示主题 | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "6631c9c45b55fa21f31eb62cd483ed2e2620a1a4d32fe70df94e6f9b543e404f",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "b37f2ba56f1595945f8cd4488583c48f14c54755941e422269c6f6fa1342f70e",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/质量/收藏/选中行导出/自适应列宽 | R:code:frontend/src/lib/autofit.ts,code:frontend/src/lib/rowselection.ts,code:frontend/src/lib/selectioncsv.ts,code:frontend/src/lib/markdown.ts | A:autofit-all 命令；200 行采样写 widths | S:仅显示；数据不动"
+    },
+    {
+      "candidate_id": "95543afbe6a2530bc3c8c96c4bf6151fd56484aeec335be33111449dea978d2a",
+      "object_ref": "code:frontend/src/lib/chartnav.ts",
+      "path": "frontend/src/lib/chartnav.ts",
+      "change": "create",
+      "source_sha256": "e96c27b964197789eb504968a4556e58f496aecca4794c3e1d72da610df3bcd7"
+    },
+    {
+      "candidate_id": "4b385b12d3a73c89fc6b4f2a56bbf085bc13b910e04518dea1f5132c859899c0",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "33675c70bdab38848ffd075a1c9e6f39f139e0e2580fc7c93b988e7e9582c0fe",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：选中行高亮、列说明、筛选收藏与打印 | R:- | A:td.row-selected；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "195fe312a778a6b0cab6ba8424591923c4a0029f2610854d214d049354c62cd3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "06bc4f9419921e5f66cd2426072ad7f0a6551bcbec935938a6fed9d28dc305e6",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AQ 已验收；待做 AN/AP/AR/AS；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

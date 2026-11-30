@@ -11,6 +11,7 @@ import { formatError } from "../lib/errors";
 import { ChartDialog } from "./ChartDialog";
 import { chartPngName, exportChartPng } from "../lib/chartexport";
 import { themeColors, themeLabel } from "../lib/charttheme";
+import { clickLabel, historySummary, pushClick, undoClick, type ChartClick } from "../lib/chartnav";
 
 interface Props {
   path: string;
@@ -41,6 +42,7 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
   const [editing, setEditing] = useState<ChartSpec | null>(null);
   const [inserting, setInserting] = useState(false);
   const [error, setError] = useState("");
+  const [history, setHistory] = useState<ChartClick[]>([]);
 
   useEffect(() => {
     setCharts(loadCharts(path));
@@ -130,8 +132,38 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
         <span className="hint">
           {charts.length === 0 ? "选分类列、数值列与类型即可，由后端聚合" : `${charts.length} 张图表`}
         </span>
+        <span className="hint">{historySummary(history)}</span>
+        <button
+          className="button-link"
+          disabled={history.length === 0}
+          onClick={() => {
+            const next = undoClick(history);
+            const last = history.at(-1);
+            setHistory(next);
+            const previous = next.at(-1);
+            if (previous && !previous.drill) onHighlight?.(previous.column, previous.value);
+            else if (last && !last.drill) onHighlight?.("", "");
+          }}
+        >
+          撤销上一次
+        </button>
         {error ? <span className="chart-board-error">{error}</span> : null}
       </div>
+      {history.length > 0 ? (
+        <div className="chart-history">
+          {history.slice(-5).map((click, index) => (
+            <button
+              key={`${click.chart}-${click.value}-${index}`}
+              className="chip"
+              title="再次高亮这次选择"
+              disabled={click.drill}
+              onClick={() => !click.drill && onHighlight?.(click.column, click.value)}
+            >
+              {clickLabel(click)}
+            </button>
+          ))}
+        </div>
+      ) : null}
       {charts.length > 0 ? (
         <div className="chart-cards">
           {charts.map((chart) => (
@@ -165,9 +197,17 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
               <ChartView
                 chart={chart}
                 data={data[chart.id]}
-                onPick={(value, shift) =>
-                  (shift ? onDrill : onHighlight)?.(chart.x, value)
-                }
+                onPick={(value, shift) => {
+                  setHistory((current) =>
+                    pushClick(current, {
+                      chart: chart.title || chart.x,
+                      column: chart.x,
+                      value,
+                      drill: shift,
+                    }),
+                  );
+                  (shift ? onDrill : onHighlight)?.(chart.x, value);
+                }}
               />
             </article>
           ))}

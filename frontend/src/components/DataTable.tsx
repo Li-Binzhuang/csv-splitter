@@ -1657,6 +1657,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         if (!raw) return;
         try {
           const picked = JSON.parse(raw) as { column?: string; value?: string };
+          if (!picked.column && !picked.value) {
+            setHighlight(null);
+            setNotice("已清除图表高亮");
+            return;
+          }
           const clause = drillClause(picked.column ?? "", picked.value ?? "");
           if (!clause) {
             setNotice("这个取值含有筛选分隔符，无法一键筛选");

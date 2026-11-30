@@ -150,6 +150,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 视图 → 批注列表 lists every cell note, filters by text/address and jumps to the cell.
 - Print preview sets header/footer, paper, orientation and rows per page; the header repeats on paper.
 - Conditional-format dialog saves named rule templates and reapplies them to another column.
+- Chart cards keep a click history with undo and recent-pick chips.
 - 工具栏 自适应列宽 re-measures every visible column from a sampled window.
 - Click row numbers (Shift for a range) then 导出选中行 CSV writes exactly the selected rows.
 - 筛选 chips → 导出筛选 CSV writes one row per clause plus the all/any mode.

@@ -29,6 +29,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
+| 区 AP | 图表点击历史（记录点选、撤销、chip 重现） | 已验收 | `chartnav` 测试；3 次点选=3 条，撤销=2，上限 20；js gzip 122.84 |
 | 区 AQ | 全部列宽一键自适应（窗口采样 200 行 + CJK 加权，写回 widths） | 已验收 | `autofit` 测试；orders 6 列→6 宽度；js gzip 122.54 |
 | 区 AO | 选中行导出 CSV（行号点击/Shift 区间，导出选中索引） | 已验收 | `rowselection`+`selectioncsv` 测试；选 3 行→4 行文件；js gzip 122.24 |
 | 区 AM | 筛选条件导出 CSV（每 chip 一行 + 组合方式行） | 已验收 | `filtercsv` 测试；3 条筛选→5 行（数据行 3=筛选条数）；js gzip 121.74 |
