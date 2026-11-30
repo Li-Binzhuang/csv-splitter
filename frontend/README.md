@@ -133,6 +133,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - Selecting a numeric cell shows a sampled sum/mean line in the toolbar (`/stats` sample of 5,000 rows, labelled as a sample).
 - 保存视图… names the current filter+sort; the 视图 dropdown restores it by name and 删除此视图 removes it (`csvx.namedviews.v1`).
 - The overview can copy its type distribution (numeric/text/date/boolean columns with names).
+- The overview can copy each visible column's distinct count and share.
 - The overview can copy the list of constant columns (exactly one value in the sample).
 - The overview can copy each visible column's empty count and share.
 - The overview can export its visible table as a CSV file (name/kind/counts/ratios).

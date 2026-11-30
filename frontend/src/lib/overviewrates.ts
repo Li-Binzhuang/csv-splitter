@@ -15,3 +15,16 @@ export function emptyRatesText(rows: readonly ColumnRow[]): string {
 export function emptyRatesLabel(count: number): string {
   return `复制空值率（${count} 列）`;
 }
+
+export function uniqueRateLine(row: ColumnRow): string {
+  const share = row.sampled > 0 ? `${((row.distinct / row.sampled) * 100).toFixed(2)}%` : "—";
+  return `${row.name}\t${row.distinct}\t${row.sampled}\t${share}`;
+}
+
+export function uniqueRatesText(rows: readonly ColumnRow[]): string {
+  return rows.map(uniqueRateLine).join("\n");
+}
+
+export function uniqueRatesLabel(count: number): string {
+  return `复制唯一率（${count} 列）`;
+}

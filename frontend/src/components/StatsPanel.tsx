@@ -41,7 +41,7 @@ import {
 } from "../lib/uniquecolumns";
 import { columnNamesCopyLabel, columnNamesText } from "../lib/overviewcopy";
 import { overviewCsv, overviewCsvName } from "../lib/overviewcsv";
-import { emptyRatesLabel, emptyRatesText } from "../lib/overviewrates";
+import { emptyRatesLabel, emptyRatesText, uniqueRatesLabel, uniqueRatesText } from "../lib/overviewrates";
 
 interface Props {
   path: string;
@@ -192,6 +192,15 @@ export function StatsPanel({ path, onAction }: Props) {
             {resetLabel({ sort, filter })}
           </button>
         )}
+        <button
+          className="button-link"
+          onClick={() => {
+            void navigator.clipboard?.writeText(uniqueRatesText(shown));
+          }}
+          title="copy distinct counts and shares for every visible column"
+        >
+          {uniqueRatesLabel(shown.length)}
+        </button>
         <button
           className="button-link"
           onClick={() => {
