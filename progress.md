@@ -1516,8 +1516,15 @@
 - [x] M16 分栏对比（新能力）：picker 增 compare 下拉，第二个 DataTable 独立挂载（各自滚动/筛选/编辑）；
   验收：smoke `two panes can read different files concurrently`（6003 行 vs 120000 行并发窗口互不串；
   大文件窗口不含小文件行）；build js 175.16 kB / gzip 55.83；smoke 23/23。
-- [ ] M17 前端批量替换预览（新能力）：/search 命中的行生成多格 transaction，一次预览/应用并一步 undo；
-  验收：smoke 断言搜索命中数 = 事务 ops 数、undo 全部还原。
+- [x] M17 批量替换（新能力）：`src/lib/replace.ts` 把 /search 的 1-based 行号变成 set ops（cap 500，值含 `;` 拒绝）；
+  DataTable 增 fill column/值/「fill matched」，复用事务预览与一步 undo。
+  验收：npm test replace 4 条（1-based/空批次/`;` 拒绝/上限）；smoke `fill matched rows is one transaction and one undo`
+  （preview operations=2、apply 2、undo batch=2 全还原）；build gzip 56.13；smoke 24/24。
+- [ ] M18 跳到指定行（新能力）：输入行号定位并高亮，滚动到可见窗口；
+  验收：npm test 行号解析/夹取纯函数，smoke 断言深行窗口返回该行。
+- [ ] M19 列显示/隐藏（新能力）：多选控制表格列并持久化，隐藏列不请求渲染；
+  验收：npm test 可见列计算，刷新后偏好保留。
+
 
 
 - [x] M7 前端区域选择与批量写入（新能力）：Shift+点击选区（cap 200 格），一次 transaction preview→apply；
@@ -2350,6 +2357,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1133（M17 批量替换，feat, accepted）：
+  新增 src/lib/replace.ts + tests/replace.test.mjs（41 条纯测试总）；DataTable fill matched 控件。
 
 Round 1132（M16 分栏对比，feat, accepted）：
   App compare 下拉 + 第二 DataTable 挂载；smoke 23/23 交错请求隔离。

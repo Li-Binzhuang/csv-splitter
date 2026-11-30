@@ -335,6 +335,26 @@ test("two panes can read different files concurrently", async () => {
   assert.ok(!two.rows[0].includes("alpha"), "big file window does not contain the small file's row");
 });
 
+test("fill matched rows is one transaction and one undo", async () => {
+  const hits = await call("/search", { path: rel, q: "bulk", columns: "name", limit: 10 });
+  assert.equal(hits.rows.length, 0, "the sheet starts without those rows");
+
+  // Pick two rows by their 1-based numbers, as the toolbar does from /search.
+  const ops = "set:1:city:fill-one;set:2:city:fill-two";
+  const preview = await call("/edit", { path: rel, action: "transaction", ops, preview: 1 }, post);
+  assert.equal(preview.operations, 2);
+
+  const applied = await call("/edit", { path: rel, action: "transaction", ops }, post);
+  assert.equal(applied.applied, 2);
+  const window = await call("/rows", { path: rel, start: 0, count: 2 });
+  assert.deepEqual(
+    window.rows.map((row) => row[1]),
+    ["fill-one", "fill-two"],
+  );
+  const undone = await call("/edit", { path: rel, action: "undo" }, post);
+  assert.equal(undone.batch, 2, "one undo restores both filled cells");
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M16):
+What is wired today (M1–M17):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -77,6 +77,9 @@ What is wired today (M1–M16):
   only the fallback for the system setting.
 - compare: pick a second file in the `compare` select and its own DataTable is
   mounted below the first one — separate scroll, filters and edits, one serve.
+- fill matched: after a `/search`, pick a column and a value and the hits become
+  one transaction (`src/lib/replace.ts`, capped at 500 rows, `;` refused); a
+  single undo restores every filled cell.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

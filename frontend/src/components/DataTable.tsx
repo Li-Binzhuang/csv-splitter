@@ -31,6 +31,7 @@ import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell } from "../lib/keys";
 import { frozenLayout, frozenLeft } from "../lib/frozen";
 import { summaryLine } from "../lib/summary";
+import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 
 interface Query {
   where: string;
@@ -81,6 +82,8 @@ export function DataTable({ path }: Props) {
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
   const [focus, setFocus] = useState<Selection | null>(null);
   const [rangeValue, setRangeValue] = useState("");
+  const [replaceColumn, setReplaceColumn] = useState("");
+  const [replaceValue, setReplaceValue] = useState("");
   const [filterColumn, setFilterColumn] = useState("");
   const [filterOp, setFilterOp] = useState("=");
   const [filterValue, setFilterValue] = useState("");
@@ -456,6 +459,41 @@ export function DataTable({ path }: Props) {
     focus && selection ? cellsInRange(selection, focus) : [];
   const rangeSize = focus && selection ? cellCount(selection, focus) : 0;
 
+  const fillMatched = async () => {
+    const term = searchTerm.trim();
+    if (!term || !replaceColumn) {
+      setNotice("search for something and pick a column first");
+      return;
+    }
+    setBusy(true);
+    setNotice("");
+    try {
+      const hits = await fetchSearch({
+        path,
+        q: term,
+        columns: columns.join(","),
+        limit: MAX_REPLACE_ROWS,
+      });
+      if (hits.rows.length === 0) {
+        setNotice("search matched no rows");
+        return;
+      }
+      const ops = replaceOps(hits.rows, replaceColumn, replaceValue);
+      if (ops === null) {
+        setNotice("that value contains ';', which the transaction grammar cannot encode");
+        return;
+      }
+      setPreview(await previewEdit(path, ops));
+      setPendingRange({ ops });
+    } catch (problem) {
+      setPreview(null);
+      setPendingRange(null);
+      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const previewRange = async () => {
     if (!selection || !focus || rangeCells.length === 0) return;
     const ops = rangeOps(rangeCells, columns, rangeValue);
@@ -656,6 +694,30 @@ export function DataTable({ path }: Props) {
         </label>
         <button onClick={() => void runSearch()} disabled={busy || !searchTerm.trim()}>
           find
+        </button>
+        <select
+          value={replaceColumn}
+          onChange={(event) => setReplaceColumn(event.target.value)}
+        >
+          <option value="">— fill column —</option>
+          {columns.map((column) => (
+            <option key={column} value={column}>
+              {column}
+            </option>
+          ))}
+        </select>
+        <input
+          value={replaceValue}
+          placeholder="fill matched rows with"
+          onChange={(event) => setReplaceValue(event.target.value)}
+          size={18}
+        />
+        <button
+          onClick={() => void fillMatched()}
+          disabled={busy || !searchTerm.trim() || !replaceColumn}
+          title="search hits become one transaction; undo restores them all"
+        >
+          fill matched
         </button>
         <label>
           key
