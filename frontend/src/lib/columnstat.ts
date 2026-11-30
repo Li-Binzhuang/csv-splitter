@@ -37,3 +37,13 @@ export function uniquenessHint(fact: SampledFact): string {
   if (share <= 0.05) return `${fact.name} 取值很少（适合当分组键）`;
   return "";
 }
+
+/** Clipboard line for the menu: column, distinct values, sampled rows. */
+export function uniqueCopyText(fact: SampledFact): string {
+  return `${fact.name}\t${fact.unique}\t${fact.sampled}`;
+}
+
+export function uniqueCopyLabel(fact: SampledFact | null): string {
+  return fact ? `复制唯一值数（${fact.unique}）` : "复制唯一值数";
+}
+

@@ -149,6 +149,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - A column's menu can clear only that column's filter conditions while keeping the other chips.
 - A column's menu can show only duplicate values (backend counts > 1, top eight become an OR filter).
 - A column's menu can sort it ascending or descending directly, without cycling the header.
+- A column's menu can copy its unique-value count with the sampled row count.
 - A column's menu can copy its name or the filter clauses that apply to it (disabled when the column has no filter).
 - Each filter chip has 只留此条 when several are active: one click drops the other conditions and keeps exactly that clause.
 - The AND/OR choice is remembered per sheet (`csvx.filtermode.v1`), so reopening a file restores the mode you used.

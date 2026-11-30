@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M103 | 列头菜单「复制本列唯一值数」（列名<TAB>唯一值<TAB>采样行数） | 已验收 | `columnstat` 增 uniqueCopyText/uniqueCopyLabel（测试 3 条）；菜单按钮用已加载 sample；big.csv 实测 id 5000/5000、city 8/5000、ts 84/5000；js gzip 93.20 |
 | M102 | 列概览「复制类型分布」（数/文/日/是 的列数与列名） | 已验收 | `typedistribution` 2 条测试（分组/文本/标签）；StatsPanel 顶部按钮；big.csv 实测 数(3) id,amount,qty / 文(3) cust_no,city,note / 日(1) ts；js gzip 93.15 |
 | M101 | 列概览「低唯一」chip（distinct ≤ 10 的列，与有空值/数值列叠加） | 已验收 | `overviewfilter` 增 lowDistinct/LOW_DISTINCT_MAX + 测试（4 条含叠加/文案 3 count）；StatsPanel 第三枚 chip；big.csv 实测仅 city:8 命中（id 5000/ts 84 等不命中）；js gzip 92.96 |
 | M100 | 列头菜单「恢复推断类型」单键（仅当已标记时出现） | 已验收 | `typecoverride` 增 restoreTypeLabel（测试 3 条）；菜单顶部独立按钮，typeForced=false 时不渲染；js gzip 92.89 |

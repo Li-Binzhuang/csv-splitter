@@ -1,7 +1,7 @@
 // Column stat lines: counts, numeric aggregates and uniqueness hints.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { countLines, uniqueShare, uniquenessHint } from "../src/lib/columnstat.ts";
+import { countLines, uniqueCopyLabel, uniqueCopyText, uniquenessHint, uniqueShare } from "../src/lib/columnstat.ts";
 
 test("counts are formatted and numeric columns add a second line", () => {
   const rows = countLines({
@@ -26,4 +26,11 @@ test("uniqueness hints only fire at the extremes", () => {
   assert.equal(uniquenessHint({ name: "id", unique: 5000, empty: 0, sampled: 5000 }), "id 几乎每行唯一");
   assert.equal(uniquenessHint({ name: "city", unique: 4, empty: 0, sampled: 5000 }), "city 取值很少（适合当分组键）");
   assert.equal(uniquenessHint({ name: "note", unique: 900, empty: 0, sampled: 5000 }), "");
+});
+
+test("the unique count copies as column<TAB>distinct<TAB>sampled", () => {
+  const fact = { name: "city", unique: 8, empty: 0, sampled: 5000 };
+  assert.equal(uniqueCopyText(fact), "city\t8\t5000");
+  assert.equal(uniqueCopyLabel(fact), "复制唯一值数（8）");
+  assert.equal(uniqueCopyLabel(null), "复制唯一值数");
 });
