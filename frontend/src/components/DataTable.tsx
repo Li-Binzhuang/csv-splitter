@@ -77,6 +77,7 @@ import { loadHistory, pushView, saveHistory, viewLabel, type HistoryMap, type Vi
 import { aliasFor, displayName, loadAliases, saveAliases, setAlias, type AliasMap } from "../lib/colalias";
 import { AliasDialog } from "./AliasDialog";
 import { NameViewDialog } from "./NameViewDialog";
+import { badgeTitle, typeBadge } from "../lib/coltype";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, removeClause } from "../lib/filterchips";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
@@ -1872,6 +1873,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
                     }}
                   >
                     {displayName(aliases, path, column)}
+                    {(() => {
+                      const badge = typeBadge(kinds.get(column));
+                      return (
+                        <span
+                          className={`type-badge tone-${badge.tone}`}
+                          title={badgeTitle(column, kinds.get(column))}
+                        >
+                          {badge.short}
+                        </span>
+                      );
+                    })()}
                     <button
                       className="funnel"
                       title={`filter ${column}`}

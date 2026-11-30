@@ -1798,7 +1798,10 @@
   ColumnQuickMenu 顶部显示采样统计，复用已加载 /stats 数据，无额外请求。
   验收：npm test columnstat 3 条；big.csv 实测 id/ city/ amount 三列数值；build gzip 86.62；smoke 55/55。
 
-- [ ] M76 列类型徽标（新能力）：列头显示数字/日期/文本小标签（来自 /schema kind），便于一眼识别；验收：纯函数 + build。
+- [x] M76 列类型徽标（新能力）：`src/lib/coltype.ts`（kind→数/日/文/是与用途说明）；
+  DataTable 表头显示徽标（三类配色），title 解释可做什么。
+  验收：npm test coltype 3 条；big.csv /schema 实测 3 数值/3 文本/1 日期；build gzip 86.90；smoke 55/55。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2658,6 +2661,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1208（M76 列类型徽标，feat, accepted）：
+  新增 coltype.ts + tests；DataTable 表头徽标；样式。
 
 Round 1207（M75 列头统计徽标，feat, accepted）：
   新增 columnstat.ts + tests；ColumnQuickMenu 统计行；DataTable 传 sample。
