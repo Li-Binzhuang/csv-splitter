@@ -80,6 +80,14 @@ import { aliasFor, displayName, loadAliases, saveAliases, setAlias, type AliasMa
 import { AliasDialog } from "./AliasDialog";
 import { NameViewDialog } from "./NameViewDialog";
 import { badgeTitle, typeBadge, typeCopyLabel, typeCopyText } from "../lib/coltype";
+import {
+  effectiveKind,
+  loadTypeOverrides,
+  overrideFor,
+  overrideLabel,
+  saveTypeOverrides,
+  setTypeOverride,
+} from "../lib/typecoverride";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
@@ -266,6 +274,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [locked, setLocked] = useState(false);
   const [barsOn, setBarsOn] = useState(false);
   const [barHidden, setBarHidden] = useState(() => loadBarHidden());
+  const [typeOverrides, setTypeOverrides] = useState(() => loadTypeOverrides());
   const [convertOpen, setConvertOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -1934,11 +1943,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
                   >
                     {displayName(aliases, path, column)}
                     {(() => {
-                      const badge = typeBadge(kinds.get(column));
+                      const forced = overrideFor(typeOverrides, path, column);
+                      const badge = typeBadge(effectiveKind(kinds.get(column), forced));
                       return (
                         <span
                           className={`type-badge tone-${badge.tone}`}
-                          title={badgeTitle(column, kinds.get(column))}
+                          title={badgeTitle(column, effectiveKind(kinds.get(column), forced))}
                         >
                           {badge.short}
                         </span>
@@ -2384,13 +2394,30 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onAlias={() => setAliasTarget(colMenu.column ?? "")}
           filterText={columnFilterText(query.where, colMenu.column ?? "")}
           typeLabel={typeCopyLabel(schema?.columns.find((entry) => entry.name === (colMenu.column ?? ""))?.kind)}
+          typeOverrideLabel={overrideLabel(
+            schema?.columns.find((entry) => entry.name === (colMenu.column ?? ""))?.kind,
+            overrideFor(typeOverrides, path, colMenu.column ?? ""),
+          )}
+          onForceType={(forced) => {
+            const column = colMenu.column ?? "";
+            const next = setTypeOverride(typeOverrides, path, column, forced);
+            setTypeOverrides(next);
+            saveTypeOverrides(next);
+            setNotice(`${column}: ${forced === null ? "back to inferred type" : `marked as ${forced}`}`);
+          }}
           typeText={typeCopyText(
             colMenu.column ?? "",
-            schema?.columns.find((entry) => entry.name === (colMenu.column ?? ""))?.kind,
+            effectiveKind(
+              schema?.columns.find((entry) => entry.name === (colMenu.column ?? ""))?.kind,
+              overrideFor(typeOverrides, path, colMenu.column ?? ""),
+            ),
           )}
           onCopyType={() => {
             const column = colMenu.column ?? "";
-            const kind = schema?.columns.find((entry) => entry.name === column)?.kind;
+            const kind = effectiveKind(
+              schema?.columns.find((entry) => entry.name === column)?.kind,
+              overrideFor(typeOverrides, path, column),
+            );
             void navigator.clipboard?.writeText(typeCopyText(column, kind));
             setNotice(`${column}: data type copied`);
           }}

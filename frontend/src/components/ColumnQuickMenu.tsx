@@ -31,6 +31,8 @@ interface Props {
   onPeek?: () => void;
   onCopyValues?: () => void;
   onCopyTop?: () => void;
+  typeOverrideLabel?: string;
+  onForceType?: (forced: "text" | "number" | null) => void;
   typeText?: string;
   typeLabel?: string;
   onCopyType?: () => void;
@@ -45,7 +47,7 @@ interface Props {
 // The header shortcut menu: filter empty, keep only non-empty, or pick one of the
 // sampled values. Every item produces the same clause the filter dialog would,
 // so nothing here is a second grammar.
-export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, filterText, onSort, onClearFilter, barsHidden, onToggleBars, onPeek, onCopyValues, onCopyTop, typeText, typeLabel, onCopyType, widthLocked, onWidthLock, onWidthReset, sample, onFocus, onAlias, onClose }: Props) {
+export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, filterText, onSort, onClearFilter, barsHidden, onToggleBars, onPeek, onCopyValues, onCopyTop, typeOverrideLabel, onForceType, typeText, typeLabel, onCopyType, widthLocked, onWidthLock, onWidthReset, sample, onFocus, onAlias, onClose }: Props) {
   const [values, setValues] = useState<QuickValue[]>([]);
   const [error, setError] = useState("");
 
@@ -240,6 +242,22 @@ export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onSt
             {typeLabel ?? "复制数据类型"}
           </button>
         </li>
+      ) : null}
+      {onForceType ? (
+        <>
+          <li className="menu-note">{typeOverrideLabel ?? "类型标记（仅显示）"}</li>
+          <li className="style-row">
+            <button className="style-choice" onClick={() => { onForceType("text"); onClose(); }}>
+              标记为文本
+            </button>
+            <button className="style-choice" onClick={() => { onForceType("number"); onClose(); }}>
+              标记为数字
+            </button>
+            <button className="style-choice" onClick={() => { onForceType(null); onClose(); }}>
+              恢复推断
+            </button>
+          </li>
+        </>
       ) : null}
       {onCopyTop ? (
         <li className="style-row">

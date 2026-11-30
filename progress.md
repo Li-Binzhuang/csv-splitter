@@ -1757,6 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M100 列头菜单「恢复推断类型」单键（新能力）：一键清本列覆盖；验收：纯函数。
 - [ ] M98 列概览「复制采样规模」（新能力）：复制 sampled 行数与精确标记；验收：纯函数。
 - [x] M96 复制频次前 10（新能力）：`columnvalues` 增 frequencyCopyText/频次提示；
   列菜单走 /groupby order=count_<col>&desc=1&maxGroups=10；api.groupBy 接 order/desc。
@@ -1859,7 +1860,10 @@
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
 - [ ] M99 列头菜单「只看重复值行」（新能力）：连续重复高亮/筛选；验收：纯函数。
-- [ ] M97 列头菜单「标记为文本/数字」（新能力）：把推断类型强制为文本/数字并记忆；验收：纯函数。
+- [x] M97 标记为文本/数字（新能力）：`src/lib/typecoverride.ts`（effectiveKind/设置/清除/标签/storage）；
+  菜单三按钮，表头徽标与类型复制改用覆盖类型。
+  验收：npm test typecoverride 2 条；build gzip 92.45；smoke 60/60。
+
 - [x] M95 概览复制空值与占比（新能力）：`src/lib/emptycopy.ts`（占比/零样本/文案）；
   StatsPanel 行内按钮。
   验收：npm test emptycopy 2 条；orders.csv note 空值 900/占比 4.47%（20,120 采样）；build gzip 91.87；smoke 60/60。
@@ -2761,6 +2765,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1231（M97 类型覆盖，feat, accepted）：
+  typecoverride.ts + tests；菜单按钮与表头/复制生效。
 
 Round 1230（M96 频次前 10，feat, accepted）：
   frequency helpers + tests；菜单按钮与后端排序。
