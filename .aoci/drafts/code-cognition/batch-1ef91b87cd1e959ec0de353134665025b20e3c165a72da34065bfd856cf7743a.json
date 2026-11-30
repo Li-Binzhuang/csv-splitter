@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ad76d3020e9ba12774b0f3c5143ee5229cd6743e5c9ae1f5b6c876a7abfd7550",
+  "batch_id": "1ef91b87cd1e959ec0de353134665025b20e3c165a72da34065bfd856cf7743a",
+  "composite_identity": "0ad07213c7b0e7a4f097c8d915b9b2403353e9b5b7928b9374f28287beb27cd6",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "04b430f3f0144652c44bfa7ab86bbe0969e72dfe204b86838fd1b6fd4ccb54b2",
+  "targets": [
+    {
+      "candidate_id": "d33406d0c1b186cce4c497bada48ebbce0cc75a593cea8ef6e262f2610f1a5c1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "13c24c1e1cd56d3576a1f72a0fe38c47870a536c9c415937c7b41bd1ff2831ca",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M96/M97/M98） | R:code:frontend/src/lib/samplesize.ts,code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/columnvalues.ts,code:progress.md | A:M98 已验收：概览规模可显示/复制 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "c8c9df7e965d6abdb6c375f454122a803f78dc6e4590f2d41fd825b3db84ee03",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "7a301b093816c29b810caa8bd9676313c134a9452b1f114ef744ac606cac79f6",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型标记/规模 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/samplesize.ts | A:显示总行/采样/精确；可复制 | S:前端只渲染后端；不重算"
+    },
+    {
+      "candidate_id": "10350c9fa75cbab5502754f8daa0ee86fb3f1ee996a4d04ef47c7a87874c311a",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "069b5de9a5c9e5538df4322494caba8a2fcdf9ec00ad044fcd25d9992013ca2b",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 94 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 samplesize 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "7a636bfc42b6efc322d07104f7e0c93d735b1e5f89e672922043e0c8e43e7d1c",
+      "object_ref": "code:frontend/src/components/ColumnQuickMenu.tsx",
+      "path": "frontend/src/components/ColumnQuickMenu.tsx",
+      "change": "update",
+      "source_sha256": "16010a3a3933aaa7679ab8d87c1a4822b509994545ae3a0eee9307e5c28c4ce5",
+      "existing_entry": "ColumnQuickMenu.tsx[AU7S]: F:列头菜单：排序/筛选/复制/取值频次/类型标记/预览/样式/列宽 | R:code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/columnvalues.ts,code:frontend/src/lib/coltype.ts,code:frontend/src/lib/resize.ts | A:三按钮设置/清除覆盖；标签说明 | S:仅显示级覆盖；不改数据"
+    },
+    {
+      "candidate_id": "2e774145d5efb1283bb04305e5c99607cab54a1624a2a4a146b01b74d0f78792",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "d27fed7c586a9dc32e0dbc64cd816fe9504edece367614d9dccf8e6ac6aafc08",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/数据条/列宽/复制/类型覆盖/公式 | R:code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/columnvalues.ts,code:frontend/src/components/ColumnQuickMenu.tsx,code:frontend/src/components/ColumnPeekDialog.tsx | A:徽标/复制用 effectiveKind；按 sheet 存覆盖 | S:覆盖不写 journal；类型仍以 /schema 为底"
+    },
+    {
+      "candidate_id": "4259587feaea49a6a370babadceaacb0aeccfbcceeeb389d764898fbd8ff9261",
+      "object_ref": "code:frontend/src/lib/duplicates.ts",
+      "path": "frontend/src/lib/duplicates.ts",
+      "change": "create",
+      "source_sha256": "c7ca66b1ed6d67cd02e55502035aa8b7ff7d94f11afe1a0bd397a330c9498721"
+    },
+    {
+      "candidate_id": "65a7b3732154139a624e37c9cb4fc65513620aa895b568acfcf364b2f030a799",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5fa0ce2163326c08ec9b6f2a8df8f43ddc9b8aa9db5649a2839024a29fce7b59",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M98 已验收；待做 M99/M100/M101；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
