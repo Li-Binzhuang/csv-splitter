@@ -365,6 +365,20 @@ test("search returns the hit rows the highlight set is built from", async () => 
   assert.equal(hits[0] - 1, 0);
 });
 
+test("header sort orders the window on the backend", async () => {
+  const asc = await call("/rows", { path: rel, start: 0, count: 3, order: "amount:asc" });
+  const desc = await call("/rows", { path: rel, start: 0, count: 3, order: "amount:desc" });
+  const ascValues = asc.rows.map((row) => Number(row[2]));
+  const descValues = desc.rows.map((row) => Number(row[2]));
+  assert.ok(ascValues.every((value, index) => index === 0 || value >= ascValues[index - 1]));
+  assert.ok(descValues.every((value, index) => index === 0 || value <= descValues[index - 1]));
+  assert.notDeepEqual(ascValues, descValues, "asc and desc differ on this sheet");
+
+  // Clearing the order returns the file's own row order.
+  const plain = await call("/rows", { path: rel, start: 0, count: 3 });
+  assert.equal(plain.rows[0][0], "alpha", "plain window starts at the file's first row");
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

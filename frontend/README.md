@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M22):
+What is wired today (M1–M23):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -91,6 +91,8 @@ What is wired today (M1–M22):
   widths, not a fixed 120px.
 - shift-selected rectangles can be copied as TSV (`copy`, `src/lib/tsv.ts`): header
   line plus one line per row, tabs/newlines inside values turned into spaces.
+- clicking a header sorts it asc → desc → off (`src/lib/sort.ts`); the cycle writes
+  `order=col:asc/desc` and the backend does the ordering.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

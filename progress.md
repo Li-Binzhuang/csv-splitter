@@ -1541,8 +1541,13 @@
 - [ ] M24 前端列值去重面板（新能力）：点击列显示 top 值及计数（消费 /analyze top）；
   验收：npm test top 值格式化，smoke 断言 /analyze top 形状。
 
-- [ ] M23 点击表头排序（新能力）：消费 /rows 的 order，升/降/清除三态；
-  验收：npm test 排序状态机，smoke 断言 order 结果顺序。
+- [x] M23 点击表头排序（新能力）：`src/lib/sort.ts` 三态（asc→desc→清除）与 order 字符串；
+  DataTable 表头可点击、箭头指示，手写 order 应用后同步状态。
+  验收：npm test sort 4 条（循环/换列重置/order 语法/解析+箭头）；smoke `header sort orders the window`
+  （asc/desc 单调且不同、清除回到原首行）；build gzip 57.38；smoke 26/26；65 条纯测试总。
+- [ ] M25 前端列值下拉筛选（新能力）：点击列 chip 弹出该列 top 值，一键加 where；
+  验收：npm test top 值→clause 拼接，smoke 断言 where 命中数与 /analyze top 计数一致。
+
 
 
 
@@ -2378,6 +2383,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1139（M23 表头排序，feat, accepted）：
+  新增 src/lib/sort.ts + tests/sort.test.mjs；DataTable 表头点击与箭头。
 
 Round 1138（M22 复制选区为 TSV，feat, accepted）：
   新增 src/lib/tsv.ts + tests/tsv.test.mjs；DataTable copy 按钮。

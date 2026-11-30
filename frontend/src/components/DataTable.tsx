@@ -34,6 +34,7 @@ import { columnWidths, leftOffsets } from "../lib/widths";
 import { summaryLine } from "../lib/summary";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 import { selectionTsv } from "../lib/tsv";
+import { nextSort, orderFor, sortArrow, sortFromOrder, type SortState } from "../lib/sort";
 import { parseRowNumber } from "../lib/goto";
 import { hitIndexes, isHit } from "../lib/hits";
 import {
@@ -99,6 +100,7 @@ export function DataTable({ path }: Props) {
   const [rowDraft, setRowDraft] = useState("");
   const [jumpRow, setJumpRow] = useState<number | null>(null);
   const [hits, setHits] = useState<number[]>([]);
+  const [sort, setSort] = useState<SortState | null>(null);
   const [hidden, setHidden] = useState<string[]>([]);
   const [filterColumn, setFilterColumn] = useState("");
   const [filterOp, setFilterOp] = useState("=");
@@ -452,10 +454,19 @@ export function DataTable({ path }: Props) {
     }
   };
 
+  const toggleSort = (column: string) => {
+    const next = nextSort(sort, column);
+    setSort(next);
+    const order = orderFor(next);
+    setOrderDraft(order);
+    setQuery({ where: query.where, order });
+  };
+
   const applyQuery = () => {
     // Manual where wins and clears the chip filters: one source of truth.
     setClauses([]);
     setQuery({ where: whereDraft.trim(), order: orderDraft.trim() });
+    setSort(sortFromOrder(orderDraft));
   };
 
   const applyClauses = (next: string[]) => {
@@ -909,7 +920,8 @@ export function DataTable({ path }: Props) {
                   <th
                     key={column}
                     title={kinds.get(column) || column}
-                    className={pinned ? "frozen" : undefined}
+                    className={(pinned ? "frozen sortable" : "sortable")}
+                    onClick={() => toggleSort(column)}
                     style={{
                       width: widths[columns.indexOf(column)] ?? undefined,
                       left: pinned ? offsets[columns.indexOf(column)] : undefined,
@@ -917,6 +929,7 @@ export function DataTable({ path }: Props) {
                   >
                     {column}
                     {kinds.get(column) ? <em>{kinds.get(column)}</em> : null}
+                    {sortArrow(sort, column)}
                   </th>
                 );
               })}
