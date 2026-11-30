@@ -746,6 +746,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut protect_lock_actions: Vec<String> = Vec::new();
     let mut protect_unlock_actions: Vec<String> = Vec::new();
     let mut set_protection_hash: Option<String> = None;
+    let mut clear_protection_password = false;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -2703,6 +2704,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
             },
             "--clear-defined-names" => clear_defined_names = true,
+            "--clear-protection-password" => clear_protection_password = true,
             "--set-protection-hash" => match p.value("--set-protection-hash") {
                 Ok(v) if !v.trim().is_empty() => set_protection_hash = Some(v.trim().to_string()),
                 Ok(_) => {
@@ -10124,6 +10126,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --remove-tab-color applies to single-file xlsx exports");
             return 2;
         }
+        if clear_protection_password && target != "xlsx" {
+            eprintln!("error: --clear-protection-password needs an xlsx output");
+            return 2;
+        }
         if set_protection_hash.is_some() && target != "xlsx" {
             eprintln!("error: --set-protection-hash needs an xlsx output");
             return 2;
@@ -13290,6 +13296,13 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some(hash) = set_protection_hash.as_ref() {
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_sheet_protection_password_hash(&out, hash)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if clear_protection_password {
+                    if let Err(error) = csvx_core::xlsx::xlsx_clear_sheet_protection_password(&out)
                     {
                         eprintln!("error: {error}");
                         return 1;

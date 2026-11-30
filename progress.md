@@ -1477,8 +1477,13 @@
 - [x] 项1127 正则捕获组边界（并入 1126 母项，不占名额）。
 - [ ] 项1128 公式 IFS/SWITCH 覆盖审计（新能力）：核对矩阵与实现，补 1 个真实缺口（名称随审计定）；
   验收：单测 + gate。
+- [x] 项1143 密码移除边界（并入 1142 母项，不占名额）。
+- [x] 项1144 保护动作读写对称（并入 1140 母项，不占名额）。
+- [ ] 项1145 workbook 级结构保护读取（新能力）：读 workbookProtection 的 lockStructure/lockWindows；
+  验收:API/CLI 测试 + gate。
 - [x] 项1141 哈希写入边界（并入 1140 母项，不占名额）。
-- [ ] 项1142 清除工作表密码 CLI（新能力）：移除 password 属性但保持保护；
+- [x] 项1142 清除工作表密码 CLI（新能力）：`xlsx_clear_sheet_protection_password` + `--clear-protection-password`；
+  测试 `protection_password_can_be_removed` + `convert_clears_protection_password`（保护仍在、哈希 null、二次清除退 1）。
   验收：API/CLI 测试 + gate。
 - [x] 项1139 密码哈希形态边界（并入 1138 母项，不占名额）。
 - [x] 项1140 保护密码哈希写入 CLI（新能力）：`xlsx_set_sheet_protection_password_hash` + `--set-protection-hash AABB`；
@@ -2108,6 +2113,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1068（item 1142 clear protection password, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1067（item 1140 protection hash write, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

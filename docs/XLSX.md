@@ -600,6 +600,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--number-format-raw` 原样保留任意自定义格式码到 xlsx `formatCode`（不做渲染解释，≤255 字符）；
 - `--number-format` 支持颜色前缀（`[Red]`、`[Blue]` 等 8 色）并写入 formatCode；
 - `--protection` 读取 xlsx 的 sheetProtection 四标志（可配 `--all-sheets`、`--json`），不产出文件；
+- `--clear-protection-password` 移除密码属性但保持工作表保护（无密码退 1）；
 - `--set-protection-hash AABB` 直接写入预计算哈希（须 4 位大写十六进制，否则退出 1）；
 - `--protect-unlock-actions "formatCells"` 解除指定动作的锁定（表仍保持保护）；
 - `--protect-lock-actions "formatCells,sort"` 在 `--protect-sheet` 后按动作名锁定（未知动作退出 1）；

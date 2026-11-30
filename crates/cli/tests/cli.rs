@@ -4874,6 +4874,51 @@ fn convert_reports_protection_locked_actions() {
 }
 
 #[test]
+fn convert_clears_protection_password() {
+    let dir = TempDir::new("clearpw");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--protect-sheet",
+            "--protect-sheet-password",
+            "pw",
+            "--clear-protection-password",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let output = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--protection", "--json"])
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"password_hash\":null"), "{stdout}");
+    assert!(stdout.contains("\"protected\":true"), "{stdout}");
+    // Without --protect-sheet there is nothing to clear.
+    let missing = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--clear-protection-password",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(missing.code(), Some(1));
+}
+
+#[test]
 fn convert_sets_protection_password_hash() {
     let dir = TempDir::new("sethash");
     let csv = dir.join("data.csv");
