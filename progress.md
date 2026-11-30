@@ -1913,6 +1913,7 @@
 - [x] 区 K 编辑下拉建议（结构：输入辅助）：双击单元格编辑时，用本列 /stats 的 top 值作为 datalist 候选（≤20，去空/超长）；选择后仍走原有 preview→apply journal。
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [ ] 区 T 数据校验规则（结构：校验）：数字范围/非空/唯一性规则对话框，编辑时提示；验收：违规格数与规则计数一致。
+- [ ] 区 U 多表汇总（结构：跨表报表）：选多张同构表做一次 groupby 汇总；验收：汇总行数=各表行数之和。
 - [ ] 区 R 图表导出 PNG（结构：图表输出）：图表卡片导出当前图；验收：导出文件非空且尺寸与图表容器一致。
 - [x] 区 O 数据字典面板（结构：文档）：视图菜单「数据字典…」一屏列出列名/类型/空值/去重/采样/常见值，可搜索列名/类型/示例值；数据来自已加载的 /schema + /stats，不发新请求。
   验收：dictionary 2 条纯测试；big.csv 实测 7 列（id number、city 8 去重、ts date 等），摘要「7 列 · 0 列有空值」；dist 含「数据字典」；build gzip 106.79。
@@ -1927,7 +1928,8 @@
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
 - [ ] 区 S 数据导入向导（结构：导入）：选 CSV/XLSX 追加或新建派生表；验收：导入行数与源文件一致且原表不变。
-- [ ] 区 P 图表联动高亮（结构：交互）：点图表分类只高亮匹配行而不改筛选；验收：高亮行数=图表值、筛选条件不变。
+- [x] 区 P 图表联动高亮（结构：交互）：普通点击图表分类只高亮匹配行（不改 where/筛选 chips），Shift+点击仍走原 E 的钻取筛选；工具栏出现「清除高亮」；高亮只染行背景，不动数据与单元格条件色。
+  验收：chartlink 2 条纯测试；orders.city 图表 Puebla=4,038 与 /filter matched=4,038 一致；筛选条件不变；build gzip 107.71。
 - [x] 区 M 打印分页与页眉页脚（结构：输出）：打印预览对话框可设页眉/页脚、纸张 A4/Letter、横向/纵向、每页行数（10–200）；@page 规则与打印页眉页脚按配置输出；按 sheet 存 `csvx.print.v1`。
   验收：printview 新增 2 条纯测试（120 行/40 → 3 页；Letter portrait @page；页眉页脚 trim）；dist 含估算文案；build gzip 105.81。
 - [x] 区 Q 日期范围筛选（结构：筛选辅助）：数据菜单「日期范围…」；自动列出 date/mixed/命名像日期的列，原生起止日期选择器生成 `col>=start|col<=end` 两条子句，与现有筛选 chip 叠加。
@@ -2887,6 +2889,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1271（区 P 图表高亮，feat, accepted）：
+  ChartBoard 单击高亮 / Shift 筛选；orders Puebla 4,038 一致；2 条纯测试。
 
 Round 1270（区 Q 日期范围，feat, accepted）：
   DateRangeDialog；orders 2026-03 matched 16,670；2 条纯测试。

@@ -43,6 +43,7 @@ import { WorkspaceDialog } from "./WorkspaceDialog";
 import { CommentsDialog } from "./CommentsDialog";
 import { DataDictionaryDialog } from "./DataDictionaryDialog";
 import { DateRangeDialog } from "./DateRangeDialog";
+import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick } from "../lib/chartlink";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
@@ -365,6 +366,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [dictionaryOpen, setDictionaryOpen] = useState(false);
   const [dateRangeOpen, setDateRangeOpen] = useState(false);
+  const [highlight, setHighlight] = useState<HighlightPick | null>(null);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1424,6 +1426,27 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           setNotice("图表筛选参数无法解析");
         }
       },
+      "chart-highlight": async (raw?: string) => {
+        if (!raw) return;
+        try {
+          const picked = JSON.parse(raw) as { column?: string; value?: string };
+          const clause = drillClause(picked.column ?? "", picked.value ?? "");
+          if (!clause) {
+            setNotice("这个取值含有筛选分隔符，无法高亮");
+            return;
+          }
+          const counted = await filter(path, clause, 1);
+          const state = {
+            column: picked.column ?? "",
+            value: picked.value ?? "",
+            matched: counted.matched,
+          };
+          setHighlight(state);
+          setNotice(highlightMessage(state));
+        } catch {
+          setNotice("图表高亮参数无法解析");
+        }
+      },
     };
     return () => {
       commands.current = null;
@@ -1964,6 +1987,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             ? ` · ${hits.length} hit row(s), first ${searchHit + 1}`
             : ""}
         </span>
+        {highlight ? (
+          <button
+            className="button-link"
+            onClick={() => {
+              setHighlight(null);
+              setNotice(clearHighlightMessage());
+            }}
+          >
+            清除高亮
+          </button>
+        ) : null}
         <a className="link-button" href={fileUrl(path)}>
           download file
         </a>
@@ -2162,12 +2196,15 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
               if (rowNumber < split.frozenTo) return null;
               const blockRows = cacheRef.current.get(Math.floor(rowNumber / BLOCK_SIZE));
               const row = blockRows?.[rowNumber % BLOCK_SIZE];
+              const highlighted =
+                highlight !== null && rowMatches(row ?? [], columns, highlight);
               return (
                 <tr
                   key={rowNumber}
                   style={{ height: rowHeight }}
                   className={
                     (jumpRow === rowNumber ? "jump " : "") +
+                    (highlighted ? "chart-hit " : "") +
                     (isHit(hits, rowNumber) ? "hit" : "")
                   }
                 >

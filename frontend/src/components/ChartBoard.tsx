@@ -13,6 +13,7 @@ import { ChartDialog } from "./ChartDialog";
 interface Props {
   path: string;
   onDrill?: (column: string, value: string) => void;
+  onHighlight?: (column: string, value: string) => void;
 }
 
 function storageKey(path: string): string {
@@ -29,7 +30,7 @@ function loadCharts(path: string): ChartSpec[] {
 
 // Charts live above the grid: the points always come from /chart, so the
 // browser never re-aggregates. Each card can be edited or deleted.
-export function ChartBoard({ path, onDrill }: Props) {
+export function ChartBoard({ path, onDrill, onHighlight }: Props) {
   const [columns, setColumns] = useState<string[]>([]);
   const [charts, setCharts] = useState<ChartSpec[]>(() => loadCharts(path));
   const [data, setData] = useState<Record<string, ChartDataResponse>>({});
@@ -140,7 +141,9 @@ export function ChartBoard({ path, onDrill }: Props) {
               <ChartView
                 chart={chart}
                 data={data[chart.id]}
-                onPick={(value) => onDrill?.(chart.x, value)}
+                onPick={(value, shift) =>
+                  (shift ? onDrill : onHighlight)?.(chart.x, value)
+                }
               />
             </article>
           ))}
@@ -168,7 +171,7 @@ function ChartView({
 }: {
   chart: ChartSpec;
   data?: ChartDataResponse | unknown;
-  onPick?: (value: string) => void;
+  onPick?: (value: string, shift: boolean) => void;
 }) {
   if (!data || typeof data !== "object" || !("series" in data)) {
     return <p className="hint">图表数据不可用</p>;
@@ -208,7 +211,7 @@ function ChartView({
               d={`M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`}
               fill={colors[index % colors.length]}
               style={{ cursor: "pointer" }}
-              onClick={() => onPick?.(response.categories[index] ?? "")}
+              onClick={(event) => onPick?.(response.categories[index] ?? "", event.shiftKey)}
             />
           );
         })}
@@ -244,7 +247,7 @@ function ChartView({
                   height={h}
                   fill={seriesIndex === 0 ? "#2f6fed" : seriesIndex === 1 ? "#1a9c6b" : "#d9842f"}
                   style={{ cursor: "pointer" }}
-                  onClick={() => onPick?.(response.categories[index] ?? "")}
+                  onClick={(event) => onPick?.(response.categories[index] ?? "", event.shiftKey)}
                 />
               );
             }),

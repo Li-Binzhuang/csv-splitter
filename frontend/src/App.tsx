@@ -391,6 +391,11 @@ export function App() {
                       JSON.stringify({ column, value }),
                     )
                   }
+                  onHighlight={(column, value) =>
+                    commands.current?.["chart-highlight"]?.(
+                      JSON.stringify({ column, value }),
+                    )
+                  }
                 />
                 <DataTable
                   path={file}

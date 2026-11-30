@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "4b3c3b0804e531c847c06c837b32772911329474fea142c0bfe08cbf2a4f0526",
+  "batch_id": "5e8abfda65e3376a6baef7fe958b5b01efcf2cea57d5d0ab2b9d63aa9772fdff",
+  "composite_identity": "d806271e40a2ea43cd4518a98e1ed2d2184dfb6e0c2305e356597ecdb1d13196",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "47c7454362fb7616a1c47356070a661d114e328882ddc042e6b656d0fceb0305",
+  "targets": [
+    {
+      "candidate_id": "46db33c07256c4df5d3ca617b14ec367ecafa807c555c2a2f371fa9f8ace46f4",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "b941b95ac1013309ef33ea52221805db7a7420a22d887c8dfc16697db4717f9d",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区Q 日期范围、区O 字典、区N 批注） | R:code:frontend/src/lib/daterange.ts,code:frontend/src/components/DateRangeDialog.tsx,code:frontend/src/lib/dictionary.ts,code:progress.md | A:区Q 已验收：16,670 命中 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "c490144781200494511b7af581932d3763b1698bc23ac46700161c0fe46d1183",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "66f6f0dda0a4d3bd388b69260fa11101b1d5b126d6cf39710c49ddc103601008",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 122 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 daterange 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "3f661954ecf4e9e762de0f67bdf4439649e427e32e8440c8edd585d818468430",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "07dbd06e3b512b986a0e572d2ecfb7fbd86960773e10af8e45c89d9f0213010c",
+      "existing_entry": "App.tsx[AU7L]: F:grid-first 外壳：自动开表、公式、图表、工作簿、合并与跨表引用 | R:code:frontend/src/components/LookupDialog.tsx,code:frontend/src/components/MergeSplitDialog.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/startup.ts | A:lookup 菜单开对话框；生成后 openFile | S:启动不依赖点击；错误公式不入库"
+    },
+    {
+      "candidate_id": "5af0dc7631e51a665489ae439f3d5655697f6461e802e6a94efd3f51f9380f18",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "97f45d69cec784f8ef790e5baa87bbdde0db42d0358187c49b0575440c0a8165",
+      "existing_entry": "ChartBoard.tsx[AU7M]: F:图表板：卡片、增删改、钻取与工作区图表重载 | R:code:frontend/src/lib/charts.ts,code:frontend/src/components/ChartDialog.tsx,code:frontend/src/lib/chartdrill.ts,code:frontend/src/lib/api.ts | A:监听 csvx-charts-changed 重载 CSV 图表 | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "431a676c1e58584d4746e6826450e50b555aaa3760d5e26224452789e8a5f137",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "ab656276d5c6b90b8125bcba1479f92ae741f9cdb37212a3971050a2ae0fe7b5",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/钻取/工作区/日期/批注/字典 | R:code:frontend/src/components/DateRangeDialog.tsx,code:frontend/src/components/DataDictionaryDialog.tsx,code:frontend/src/components/CommentsDialog.tsx,code:frontend/src/lib/chartdrill.ts | A:daterange 命令并入 clauses | S:筛选交后端；数据不动"
+    },
+    {
+      "candidate_id": "a6af63a0f45af506af39341513e486e032a035169f88060680423101415b91c6",
+      "object_ref": "code:frontend/src/lib/chartlink.ts",
+      "path": "frontend/src/lib/chartlink.ts",
+      "change": "create",
+      "source_sha256": "f6558f37489ee6143d776a494ac53419c2c67634082acae30d3f21eb4cdf0025"
+    },
+    {
+      "candidate_id": "d56308592fc3824053ef03cd2d971542b0e6121a7518fc205344b9fad0b1a597",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "64a01e9700387302c72e5e2a9ca340d2e0f9aef342d5339fc930e10b34f5acb2",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：日期范围、字典表格、批注与打印 | R:- | A:.date-range-dialog；打印固定页眉页脚 | S:不遮网格；按需滚动"
+    },
+    {
+      "candidate_id": "c56d9388c3f5c1a7bec85b5e45c94cf9ca3aea867a7465ee7751c3e7bf2a575a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "42628a2e3d5ecbe6cf515e0c05cdd021356d6b523743d76f275b9a3e69421d58",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/Q 已验收；待做 P/R/S/T；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
