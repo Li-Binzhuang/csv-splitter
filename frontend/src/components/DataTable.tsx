@@ -6,6 +6,7 @@ import {
   previewEdit,
   redo,
   rows as fetchRows,
+  rowsByKeys,
   schema as fetchSchema,
   search as fetchSearch,
   setCellOps,
@@ -55,6 +56,9 @@ export function DataTable({ path }: Props) {
   const [matched, setMatched] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHit, setSearchHit] = useState<number | null>(null);
+  const [keyDraft, setKeyDraft] = useState("");
+  const [trackedKey, setTrackedKey] = useState("");
+  const [trackedRow, setTrackedRow] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const refreshWindow = useCallback(
@@ -77,6 +81,18 @@ export function DataTable({ path }: Props) {
         setJournal(journalResult);
         setState("ready");
         setError("");
+        if (trackedKey) {
+          const located = await rowsByKeys(path, trackedKey);
+          const found = located.rowNumbers[0];
+          if (found === undefined) {
+            setNotice(`${trackedKey} is gone (deleted elsewhere)`);
+            setTrackedRow(null);
+          } else if (trackedRow !== null && found - 1 !== trackedRow) {
+            // The row survived but moved: report it instead of silently repainting.
+            setNotice(`${trackedKey} moved from row ${trackedRow + 1} to ${found}`);
+            setTrackedRow(found - 1);
+          }
+        }
         if (query.where) {
           const filtered = await fetchFilter(path, query.where);
           setMatched(filtered.matched);
@@ -89,7 +105,7 @@ export function DataTable({ path }: Props) {
         setMatched(null);
       }
     },
-    [path, query],
+    [path, query, trackedKey, trackedRow],
   );
 
   useEffect(() => {
@@ -110,6 +126,29 @@ export function DataTable({ path }: Props) {
     setSearchTerm("");
     setSearchHit(null);
     setQuery({ where: "", order: "" });
+  };
+
+  const goToKey = async () => {
+    const key = keyDraft.trim();
+    if (!key) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const located = await rowsByKeys(path, key);
+      if (located.missing.length > 0 || located.rowNumbers.length === 0) {
+        setNotice(`${key} is not in this sheet (missing)`);
+      } else {
+        const row = located.rowNumbers[0] - 1;
+        setTrackedKey(key);
+        setTrackedRow(row);
+        setNotice(`${key} is at row ${located.rowNumbers[0]} now`);
+        go(row);
+      }
+    } catch (problem) {
+      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+    } finally {
+      setBusy(false);
+    }
   };
 
   const runSearch = async () => {
@@ -165,6 +204,11 @@ export function DataTable({ path }: Props) {
   };
 
   const beginEdit = (row: number, col: number, current: string) => {
+    const key = window?.rowKeys?.[row - start];
+    if (key) {
+      setTrackedKey(key);
+      setTrackedRow(row);
+    }
     setSelection({ row, col });
     setDraft(current);
     setOriginal(current);
@@ -328,6 +372,21 @@ export function DataTable({ path }: Props) {
         </label>
         <button onClick={() => void runSearch()} disabled={busy || !searchTerm.trim()}>
           find
+        </button>
+        <label>
+          key
+          <input
+            value={keyDraft}
+            placeholder="b:12"
+            onChange={(event) => setKeyDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") void goToKey();
+            }}
+            size={10}
+          />
+        </label>
+        <button onClick={() => void goToKey()} disabled={busy || !keyDraft.trim()}>
+          locate
         </button>
         <span className="matched">
           {matched === null ? "" : `${matched.toLocaleString()} matched`}

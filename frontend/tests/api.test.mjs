@@ -181,6 +181,34 @@ test("expect= makes the write compare-and-set", async () => {
   await call("/edit", { path: rel, action: "undo" }, post);
 });
 
+test("keys= locates a row after the sheet shifts", async () => {
+  const first = await call("/rows", { path: rel, start: 0, count: 3 });
+  assert.ok(Array.isArray(first.rowKeys), "rows carry stable keys");
+  assert.equal(first.rowKeys.length, first.rows.length, "one key per row");
+  assert.match(first.rowKeys[0], /^[bv]:\d+$/);
+
+  const wanted = first.rowKeys[1];
+  const located = await call("/rows", { path: rel, keys: wanted });
+  assert.deepEqual(located.rowKeys, [wanted]);
+  assert.deepEqual(located.rowNumbers, [2], "second row is 1-based row 2");
+  assert.equal(located.rows.length, 1);
+  assert.equal(located.rows[0][0], first.rows[1][0], "key resolves to the same cells");
+
+  // A key that never existed is reported, not invented.
+  const absent = await call("/rows", { path: rel, keys: "b:999999" });
+  assert.deepEqual(absent.missing, ["b:999999"]);
+  assert.deepEqual(absent.rowKeys, []);
+
+  // Delete the first row: the tracked key must now be reported one row earlier,
+  // which is exactly the "where did my selection go?" case the UI handles.
+  await call("/edit", { path: rel, action: "transaction", ops: "delete:1:1" }, post);
+  const afterDelete = await call("/rows", { path: rel, keys: wanted });
+  assert.equal(afterDelete.rowNumbers[0], 1, "row shifted up after a delete");
+  await call("/edit", { path: rel, action: "undo" }, post);
+  const restored = await call("/rows", { path: rel, keys: wanted });
+  assert.equal(restored.rowNumbers[0], 2, "undo restores the original row number");
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

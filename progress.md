@@ -1492,10 +1492,12 @@
 - [x] F5 前端 insights 面板（新能力）：/pivot（rows/values）网格、/chart（x/y/type）柱状、
   /capabilities（engines/reads/writes/limits）；smoke 12/12 pass（pivot berlin 组、chart 4 类别柱、
   capabilities reads 含 /rows）。
-- [ ] F6 前端行键导航（新能力）：插入/删除后用 /rows?keys= 找回选中行，展示 "row moved" 提示；
-  验收：smoke 覆盖 keys 往返与行号漂移。
+- [x] F6 前端行键导航（新能力）：`/rows?keys=` 定位行；删除后提示 b:2「由 row 2 移到 row 1」，
+  缺失时提示 gone；smoke 14/14 pass（keys 往返、b:999999 missing、delete 漂移、undo 复原）。
 - [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
   验收：smoke 断言 /analyze 形状，页面不重复计算。
+- [ ] F9 前端 /ops 与 /spec 面板（新能力）：只读渲染后端操作清单与路由契约，不本地维护副本；
+  验收：smoke 断言 /ops 与 /spec 形状，页面直接展示。
 - [x] F8 前端编辑冲突提示（新能力）：apply 改走 action=set&expect=原值；409 时不写、提示并刷新窗口；
   smoke 13/13 pass（错 expect→409 且 journal 不变，对 expect→写入生效后 undo 复原）。
 - [x] 项1249 表格筛选边界（并入 1247 母项，不占名额）。
@@ -2291,10 +2293,14 @@
 
 - 每一项必须是功能级变更：新函数/新格式能力/新 CLI/API 能力/真实 bug 修复；
 - 已支持函数的纯测试边界变体不再独立立项，归入「边界加固」并一次性收尾；
-- 每轮最多收 1 个功能级项；未完成项恒 ≥3；前端阶段来源是 F1–F8 里程碑，
+- 每轮最多收 1 个功能级项；未完成项恒 ≥3；前端阶段来源是 F1–F9 里程碑，
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1118（F6 前端行键导航，feat, accepted）：
+  api.ts 增 rowsByKeys()；DataTable 增 key 输入/locate、选中行键跟踪与漂移提示；
+  vite build ok（js 159.97 kB / gzip 51.20）；frontend_smoke 14/14 pass。
 
 Round 1117（F8 前端编辑冲突提示，feat, accepted）：
   api.ts 增 setCellWithExpect()；DataTable apply 改比较并置并按 409 回滚提示；

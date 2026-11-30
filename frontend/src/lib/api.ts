@@ -7,6 +7,15 @@ export interface SchemaColumn {
   [key: string]: unknown;
 }
 
+export interface RowsByKeysResponse {
+  columns: string[];
+  rowKeys: string[];
+  /** 1-based logical row numbers for each found key. */
+  rowNumbers: number[];
+  rows: string[][];
+  missing: string[];
+}
+
 export interface SchemaResponse {
   columns: SchemaColumn[];
 }
@@ -23,7 +32,8 @@ export interface RowsResponse {
   columns: string[];
   frozenColumns?: string[];
   rows: string[][];
-  rowKeys?: unknown;
+  /** Stable row ids such as `b:12`, aligned with `rows`. */
+  rowKeys?: string[];
   edited?: boolean;
   operations?: number;
 }
@@ -230,6 +240,11 @@ export function rows(options: {
     where: options.where,
     order: options.order,
   });
+}
+
+// `keys=` answers "where did my selection go?" after inserts/deletes.
+export function rowsByKeys(path: string, keys: string): Promise<RowsByKeysResponse> {
+  return request("/rows", { path, keys });
 }
 
 export function filter(
