@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M67 | 行详情侧栏（点行号列出整行各列值、备注与整行复制） | 已验收 | `rowdetail` 3 条测试（可见顺序/缺失行/摘要）；RowDetailPanel 浮层 + 行号点击；big.csv 第 42 行实测 7 列值对齐；js gzip 83.49 |
 | M63 | 列顺序拖拽（列头拖动换位、按文件记忆、复位到原始顺序） | 已验收 | `columnorder` 3 条测试（归一/移动/文案）；th draggable + 视图菜单复位；chips 跟随顺序；big.csv 7 列实测 amount-first、city→首位、复位；js gzip 82.98 |
 | M65 | 只看这一列（列头菜单一键只留当前列，虚线 chip 一键恢复全部） | 已验收 | `focuscols` 3 条测试（保留/隐藏集合/标签）；ColumnQuickMenu「只看这一列」+ columns 栏恢复 chip；big.csv 7 列实测隐藏 6、恢复 6；js gzip 82.48 |
 | M64 | 筛选条件面包屑（中文描述 chip、单独移除即重查） | 已验收 | `filterchips` 3 条测试（中文标签/无操作符原样/精确移除）；工具栏与筛选栏 chip 改用 describeClause；三条件在 /rows 实测 200（/filter 仅单条，故用 /rows 验证）；js gzip 82.20 |

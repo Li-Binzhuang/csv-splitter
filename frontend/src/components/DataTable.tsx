@@ -74,6 +74,8 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { describeClause, removeClause } from "../lib/filterchips";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
+import { rowDetail } from "../lib/rowdetail";
+import { RowDetailPanel } from "./RowDetailPanel";
 import { loadStyles, saveStyles, setStyle, styleFor, type StyleStore } from "../lib/columnstyle";
 import {
   FROZEN_ROW_OPTIONS,
@@ -265,6 +267,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [hidden, setHidden] = useState<string[]>([]);
   const [order, setOrder] = useState<string[]>([]);
   const [dragColumn, setDragColumn] = useState<string | null>(null);
+  const [detailRow, setDetailRow] = useState<number | null>(null);
   const [filterColumn, setFilterColumn] = useState("");
   const [filterOp, setFilterOp] = useState("=");
   const [filterValue, setFilterValue] = useState("");
@@ -1804,7 +1807,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
                     className="frozen-row"
                     style={{ height: rowHeight, top: frozenTop(headerHeight, rowNumber, rowHeight) }}
                   >
-                    <td className="row-number">{rowNumber + 1}</td>
+                    <td
+                    className="row-number"
+                    title="click to see this whole row"
+                    onClick={() => setDetailRow(rowNumber)}
+                  >
+                    {rowNumber + 1}
+                  </td>
                     {visible.map((columnName, colIndex) => {
                       const originalIndex = columns.indexOf(columnName);
                       const value = row?.[originalIndex];
@@ -2055,6 +2064,33 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onClose={() => setFilterDialog(null)}
         />
       ) : null}
+      {detailRow !== null
+        ? (() => {
+            const block = cacheRef.current.get(Math.floor(detailRow / BLOCK_SIZE));
+            const row = block?.[detailRow % BLOCK_SIZE];
+            const fields = rowDetail(ordered, visible, row, columns);
+            const notes = fields
+              .map((field) => {
+                const address = cellAddress(detailRow, columns.indexOf(field.column));
+                const note = comments[path]?.[address];
+                return note ? `${address}: ${note}` : "";
+              })
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              <RowDetailPanel
+                rowNumber={detailRow}
+                fields={fields}
+                notes={notes}
+                onClose={() => setDetailRow(null)}
+                onCopy={(text) => {
+                  void navigator.clipboard?.writeText(text);
+                  setNotice("row copied as TSV");
+                }}
+              />
+            );
+          })()
+        : null}
       {noteTarget ? (
         <CommentDialog
           row={noteTarget.row}

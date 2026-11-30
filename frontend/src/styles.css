@@ -1599,3 +1599,44 @@ td {
 .grid th.sortable {
   cursor: grab;
 }
+
+.row-detail {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 300px;
+  max-height: 70vh;
+  overflow: auto;
+  z-index: 15;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px 0 0 6px;
+  background: var(--panel);
+  box-shadow: -6px 0 18px rgba(0, 0, 0, 0.12);
+}
+
+.row-detail-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 8px 0;
+}
+
+.row-detail-field {
+  display: flex;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: 12px;
+}
+
+.row-detail-name {
+  min-width: 96px;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.row-detail-value {
+  flex: 1;
+  word-break: break-all;
+}

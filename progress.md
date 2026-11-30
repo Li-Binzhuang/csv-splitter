@@ -1758,7 +1758,10 @@
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
 - [ ] M66 分组/透视结果导出（新能力）：对话框内「导出当前结果 CSV」，经 /export 带聚合结果，不入原表；验收：纯函数 + 实测。
-- [ ] M67 行详情侧栏（新能力）：点击行号在抽屉列出该行全部列值，宽表无需横向滚动；验收：纯函数 + 手工。
+- [x] M67 行详情侧栏（新能力）：`src/lib/rowdetail.ts`（可见顺序取整行/摘要/TSV 复制）；
+  RowDetailPanel 右侧浮层；点击行号打开（含该行备注）；不遮挡表格。
+  验收：npm test rowdetail 3 条；big.csv 第 42 行实测 7 列对齐；build gzip 83.49；smoke 53/53。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2618,6 +2621,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1199（M67 行详情侧栏，feat, accepted）：
+  新增 rowdetail.ts + tests + RowDetailPanel；DataTable 行号入口；样式。
 
 Round 1198（M63 列顺序拖拽，feat, accepted）：
   新增 columnorder.ts + tests；DataTable 拖动/复位/持久化；样式与菜单。
