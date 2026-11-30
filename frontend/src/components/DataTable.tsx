@@ -73,6 +73,7 @@ import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
+import { loadHistory, pushView, saveHistory, viewLabel, type HistoryMap, type ViewEntry } from "../lib/viewhistory";
 import { describeClause, removeClause } from "../lib/filterchips";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
@@ -246,6 +247,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [exportOpen, setExportOpen] = useState(false);
   const [frozenRows, setFrozenRows] = useState(0);
   const [comments, setComments] = useState<CommentStore>(loadComments());
+  const [history, setHistory] = useState<ViewEntry[]>(() => loadHistory()[path] ?? []);
   const [colStyles, setColStyles] = useState<StyleStore>(loadStyles());
   const [noteTarget, setNoteTarget] = useState<{ row: number; col: number } | null>(null);
   const [headerHeight, setHeaderHeight] = useState(28);
@@ -544,6 +546,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   useEffect(() => {
     setManualWidths(storedWidths(loadWidths(), path));
     setManualHeight(loadHeights()[path] ?? null);
+    setHistory(loadHistory()[path] ?? []);
   }, [path]);
 
   useEffect(() => {
@@ -654,6 +657,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       return;
     }
     saveViewStore(setView(store, path, query));
+    setHistory((current) => {
+      const next = pushView(current, query);
+      const map: HistoryMap = { ...loadHistory(), [path]: next };
+      saveHistory(map);
+      return next;
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, query.where, query.order]);
 
@@ -1535,6 +1544,29 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         <button onClick={() => setSortOpen(true)} disabled={busy}>
           sort…
         </button>
+        <label className="view-history" title="recent filter + sort combinations">
+          history
+          <select
+            value=""
+            onChange={(event) => {
+              const index = Number(event.target.value);
+              const entry = history[index];
+              if (!entry) return;
+              setWhereDraft(entry.where);
+              setOrderDraft(entry.order);
+              setQuery({ where: entry.where, order: entry.order });
+              setSort(entry.order ? sortFromOrder(entry.order) : null);
+              setNotice(`view: ${viewLabel(entry)}`);
+            }}
+          >
+            <option value="">{history.length === 0 ? "no saved views" : `${history.length} view(s)`}</option>
+            {history.map((entry, index) => (
+              <option key={`${entry.where}-${entry.order}-${index}`} value={index}>
+                {viewLabel(entry)}
+              </option>
+            ))}
+          </select>
+        </label>
         <button onClick={() => setPivotOpen(true)} disabled={busy || columns.length === 0}>
           group…
         </button>

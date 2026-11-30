@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M72 | 视图历史（每文件最近 5 个筛选+排序组合，下拉一键恢复） | 已验收 | `viewhistory` 3 条测试（去重上浮/上限5+空视图忽略/中文标签）；工具栏 history 下拉；实测 4 次操作去重为 3 条、重选回到顶部；js gzip 85.20 |
 | M71 | 导出行数上限可选（1k/10k/100k，超限显式警告） | 已验收 | `exportlimit` 3 条测试（夹取/文案/警告）；ExportColumnsDialog 下拉 + matched 预警；big.csv 实测三档分别 1,000/10,000/100,000 行；js gzip 84.78 |
 | M70 | 导出列选择（勾选列后链接带 columns，空/全覆盖退回原链接） | 已验收 | `exportcolumns` 3 条测试（顺序/参数/文案）；ExportColumnsDialog；后端 /export 修复忽略 columns（serve 测试 export_honours_the_columns_param；big.csv 实测 city,amount 且 400 拒绝未知列）；js gzip 84.57 |
 | M69 | 筛选结果一键导出（导出链接带 where+order、条件文案、格式菜单） | 已验收 | `filteredexport` 3 条测试（URL/中文文案/无筛选）；DataTable 导出区改为「导出当前筛选结果」+四格式；后端修复 /export 忽略 order（serve 测试 export_honours_the_order_param；smoke 有序导出；big.csv 首行 amount 999.99）；js gzip 84.16 |

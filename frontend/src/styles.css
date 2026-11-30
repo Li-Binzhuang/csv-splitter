@@ -1650,3 +1650,10 @@ td {
 .warning {
   color: #b54708;
 }
+
+.view-history {
+  font-size: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

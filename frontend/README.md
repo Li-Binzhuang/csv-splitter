@@ -131,6 +131,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - `freeze rows` keeps the first 1/2/3/5 rows on screen while the rest scrolls (toolbar select or 视图 → 冻结行); the grid renders those rows once and starts the window after them.
 - 编辑 → 粘贴（TSV） anchors multi-row clipboard text at the selected cell, previews the affected cells and applies one transaction (one undo restores all of it).
 - Selecting a numeric cell shows a sampled sum/mean line in the toolbar (`/stats` sample of 5,000 rows, labelled as a sample).
+- The toolbar 历史 dropdown keeps the last five filter+sort combinations per sheet; picking one restores it (no typing).
 - 导出列… also picks a row cap (1,000 / 10,000 / 100,000) and warns when the current filter exceeds it.
 - 导出列… lets you tick the columns that leave the app; the link adds `columns=` and refuses unknown names (400).
 - The export links carry the filter and order on screen (caption via 中文 clause names), and the backend applies the same order to CSV/xlsx/JSON/NDJSON.

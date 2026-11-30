@@ -1781,7 +1781,10 @@
   ExportColumnsDialog 行数下拉 + matched 预警，链接与文案同步。
   验收：npm test exportlimit 3 条；big.csv 实测 1k/10k/100k 行数精确；build gzip 84.78；smoke 55/55。
 
-- [ ] M72 视图历史（新能力）：每个文件记住最近 5 个筛选/排序组合，工具栏下拉一键回到某个视图；验收：纯函数 + 实测。
+- [x] M72 视图历史（新能力）：`src/lib/viewhistory.ts`（去重上浮/上限 5/空视图忽略/中文标签）；
+  工具栏 history 下拉一键恢复筛选与排序；按文件保存于 `csvx.viewhistory.v1`。
+  验收：npm test viewhistory 3 条；实测 Puebla→Puebla+降序→amount>=500→Puebla 共 3 条且重选上浮；build gzip 85.20。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2641,6 +2644,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1204（M72 视图历史，feat, accepted）：
+  新增 viewhistory.ts + tests；DataTable 历史下拉与写回；样式。
 
 Round 1203（M71 导出行数上限，feat, accepted）：
   新增 exportlimit.ts + tests；ExportColumnsDialog 上限下拉与警告；样式。
