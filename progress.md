@@ -1472,7 +1472,14 @@
 - [x] 项1057 批注作者 CLI 报错路径（按门槛 2 并入 1056 母项，不占名额）。
 - [ ] 项1058 公式函数覆盖盘点（新能力；审计依据：写入区饱和，转 FORMULA_COVERAGE）：`CONCAT/TEXTJOIN` 支持审计并补 1 函数；
   验收：单测 + gate。
-- [ ] 项1103 迷你图清单 JSON 审计（若已有 flag 则关闭并在下一项换区）。
+- [ ] 项1106 公式 INDIRECT 替代审计（新能力）：核对矩阵「不做」项后，补 1 个可静态求值的引用函数（名称随审计定）；
+  验收：单测 + gate。
+- [ ] 项1107 迷你图清单 JSON 已存在 → 新增迷你图坐标轴显示 CLI 审计（若已有则关闭并换区）。
+- [x] 项1105 公式 ADDRESS 函数（新能力）：abs 1–4、R1C1 风格（R2C3 / R[2]C[3]）、越界 #VALUE!；
+  测试 `address_builds_reference_strings`；矩阵同步。
+- [x] 项1104 隐藏行/列 JSON（审计关闭：`--hidden --json` 已输出 rows/columns）。
+  验收：CLI + 单测 + gate。
+- [x] 项1103 迷你图清单 JSON 审计（同上，关闭）。
 - [x] 项1064 数字格式写入区间 CLI（新能力）：`--cell-format "A1:B3=0.00%"`（与 `--cell-font` 共用展开器）；
   测试 `convert_applies_cell_format_to_a_range`（A2/B3 回读 0.00%）。
 - [x] 项1065 表格条纹属性回读（新能力）：`TableInfo` 增 row_stripes/col_stripes，`--list-tables` 输出；
@@ -1481,7 +1488,7 @@
 - [x] 项1067 数字格式写入区间 API（新能力）：`xlsx_set_cell_number_format` 内展开 `A2:B3` token；
   测试 `cell_number_formats_expand_ranges`（4 个单元格均回读 0.00%）。
 - [x] 项1101 CF 规则删除边界（并入 1100 母项，不占名额）。
-- [ ] 项1102 迷你图清单 JSON CLI（新能力）：`--list-sparklines-json` 输出 source/target/kind（若已存在则审计关闭）；
+- [x] 项1102 迷你图清单 JSON（审计关闭：`--list-sparklines-json` 已存在）。
   验收：CLI + 单测 + gate。
 - [x] 项1098 标签色移除边界（并入 1097 母项，不占名额）。
 - [x] 项1099 表格条纹 JSON 边界（并入 1072 母项，不占名额）。
@@ -2045,6 +2052,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1054（item 1105 ADDRESS function, feat, accepted; 1102/1103/1104 审计关闭）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1053（item 1067 number-format range API, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。

@@ -6486,6 +6486,72 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             _ => Value::Error,
         },
         // ---- row position ---------------------------------------------------
+        // ADDRESS(row, column[, abs_num[, a1]]) builds a reference string.
+        "address" => {
+            if !(2..=4).contains(&args.len()) {
+                return Value::Error;
+            }
+            let (Some(row), Some(column)) =
+                (eval(&args[0], ctx).number(), eval(&args[1], ctx).number())
+            else {
+                return Value::Error;
+            };
+            if row < 1.0 || column < 1.0 || row > 1_048_576.0 || column > 16_384.0 {
+                return Value::Error;
+            }
+            let (row, column) = (row as u64, column as u64);
+            let abs_num = if args.len() >= 3 {
+                match eval(&args[2], ctx).number() {
+                    Some(value) if (1.0..=4.0).contains(&value) => value as u8,
+                    _ => return Value::Error,
+                }
+            } else {
+                1
+            };
+            let a1_style = if args.len() >= 4 {
+                match eval(&args[3], ctx) {
+                    Value::Text(text) => !text.trim().eq_ignore_ascii_case("R1C1"),
+                    value => truthy(&value),
+                }
+            } else {
+                true
+            };
+            let column_abs = matches!(abs_num, 1 | 3);
+            let row_abs = matches!(abs_num, 1 | 2);
+            let letters = {
+                let mut letters = String::new();
+                let mut value = column as u32;
+                while value > 0 {
+                    let rem = ((value - 1) % 26) as u8;
+                    letters.insert(0, (b'A' + rem) as char);
+                    value = (value - 1) / 26;
+                }
+                letters
+            };
+            let body = if a1_style {
+                format!(
+                    "{}{}{}{}",
+                    if column_abs { "$" } else { "" },
+                    letters,
+                    if row_abs { "$" } else { "" },
+                    row
+                )
+            } else {
+                let row_part = if row_abs {
+                    format!("R{row}")
+                } else {
+                    format!("R[{row}]")
+                };
+                let col_part = if column_abs {
+                    format!("C{column}")
+                } else {
+                    format!("C[{column}]")
+                };
+                format!("{row_part}{col_part}")
+            };
+            Value::Text(body)
+        }
+
         // COLUMNS/ROWS report the shape of an explicit range. The engine evaluates
         // one row at a time, so a usable range is single-row: COLUMNS counts the
         // spanned columns and ROWS is therefore always 1.

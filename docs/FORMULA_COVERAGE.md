@@ -68,6 +68,7 @@
 | IFNA | 首批补齐 | 只捕获 `#N/A`，不吞 `#VALUE!` |
 | NA | 首批补齐 | 显式 `#N/A` 常量 |
 | ISBLANK / ISNUMBER / ISTEXT | 支持 | 空文本按空白处理 |
+| ADDRESS | 支持（功能级新增） | `ADDRESS(row,col,[abs],[a1])`：abs 1–4、R1C1 风格；越界/非数值 `#VALUE!` |
 | CONVERT | 支持（功能级新增） | 长度/质量/时间/体积/温度；未知单位或跨族 `#VALUE!`；温度按仿射换算 |
 | COLUMNS / ROWS | 支持（功能级新增） | 显式同行区间；COLUMNS=列数、ROWS 恒为 1；跨行/非区间 `#VALUE!` |
 | TYPE | 支持（功能级新增） | 数字=1、文本=2、布尔=4、错误=16；空单元格按数字 |

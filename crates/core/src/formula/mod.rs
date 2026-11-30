@@ -1094,6 +1094,21 @@ mod tests {
     }
 
     #[test]
+    fn address_builds_reference_strings() {
+        assert_eq!(eval_str("ADDRESS(2,3)", &[]), "$C$2");
+        assert_eq!(eval_str("ADDRESS(2,3,2)", &[]), "C$2");
+        assert_eq!(eval_str("ADDRESS(2,3,3)", &[]), "$C2");
+        assert_eq!(eval_str("ADDRESS(2,3,4)", &[]), "C2");
+        assert_eq!(eval_str("ADDRESS(2,3,1,FALSE)", &[]), "R2C3");
+        assert_eq!(eval_str("ADDRESS(2,3,4,FALSE)", &[]), "R[2]C[3]");
+        // Row/column must be positive integers inside Excel's sheet bounds.
+        assert_eq!(eval_str("ADDRESS(0,3)", &[]), "#VALUE!");
+        assert_eq!(eval_str("ADDRESS(2,0)", &[]), "#VALUE!");
+        assert_eq!(eval_str("ADDRESS(2,3,5)", &[]), "#VALUE!");
+        assert_eq!(eval_str("ADDRESS(\"x\",3)", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn columns_and_rows_report_range_shape() {
         let cells = [("a", "1"), ("b", "2"), ("c", "3")];
         assert_eq!(eval_str("COLUMNS(A2:C2)", &cells), "3");
