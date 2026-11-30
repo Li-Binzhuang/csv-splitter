@@ -22,6 +22,7 @@ export function App() {
   const [dir, setDir] = useState(".");
   const [recent, setRecent] = useState<RecentEntry[]>([]);
   const [theme, setTheme] = useState<ThemePreference>("system");
+  const [compare, setCompare] = useState("");
 
   useEffect(() => {
     const preference = loadTheme();
@@ -131,6 +132,17 @@ export function App() {
           </select>
         </label>
         {files.length === 0 ? <span className="hint">no csv/tsv in this folder</span> : null}
+        <label>
+          compare
+          <select value={compare} onChange={(event) => setCompare(event.target.value)}>
+            <option value="">— none —</option>
+            {files.map((candidate) => (
+              <option key={candidate} value={candidate}>
+                {candidate}
+              </option>
+            ))}
+          </select>
+        </label>
         {recent.length > 0 ? (
           <div className="recent">
             <span className="recent-label">recent:</span>
@@ -157,6 +169,12 @@ export function App() {
             <ReportPanel path={file} />
             <InsightsPanel path={file} />
             <StatsPanel path={file} />
+            {compare && compare !== file ? (
+              <div className="pane compare">
+                <h2>{compare}</h2>
+                <DataTable path={compare} />
+              </div>
+            ) : null}
           </>
         )
       ) : (

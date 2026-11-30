@@ -319,6 +319,22 @@ test("stats profiles every column with counts and numeric shape", async () => {
   assert.equal(amount.numeric.count > 0, true);
 });
 
+test("two panes can read different files concurrently", async () => {
+  // The compare pane mounts a second DataTable; both talk to the same serve
+  // without sharing state, so interleaved windows must not leak rows.
+  if (!big) return;
+  const bigRel = big.split("/").pop();
+  const [one, two] = await Promise.all([
+    call("/rows", { path: rel, start: 0, count: 3 }),
+    call("/rows", { path: bigRel, start: 100000, count: 3 }),
+  ]);
+  assert.deepEqual(one.columns.slice(0, 3), ["name", "city", "amount"]);
+  assert.equal(one.total, 6003);
+  assert.equal(two.total, 120000);
+  assert.equal(two.rows.length, 3);
+  assert.ok(!two.rows[0].includes("alpha"), "big file window does not contain the small file's row");
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

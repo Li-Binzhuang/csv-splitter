@@ -525,3 +525,15 @@ button.small {
   padding: 6px 2px 0;
   margin-top: 4px;
 }
+
+.pane.compare {
+  margin-top: 26px;
+  border-top: 2px solid var(--line);
+  padding-top: 12px;
+}
+
+.pane.compare h2 {
+  font-size: 15px;
+  margin: 0 0 6px;
+  color: var(--muted);
+}

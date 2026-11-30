@@ -1513,8 +1513,9 @@
 - [x] M15 主题切换（新能力）：system/light/dark 三态，localStorage 持久化，data-theme 落在 documentElement；
   CSS 将 media query 降为 system 后备，显式 light/dark 覆盖。
   验收：npm test theme 3 条（显式优先、system 跟随、只认三值）；build gzip 55.78；smoke 22/22。
-- [ ] M16 前端分栏对比（新能力）：同屏打开两个文件（各挂 DataTable），可分别筛选/滚动；
-  验收：smoke 断言两次 /rows 交错请求互不干扰，前端 build 通过。
+- [x] M16 分栏对比（新能力）：picker 增 compare 下拉，第二个 DataTable 独立挂载（各自滚动/筛选/编辑）；
+  验收：smoke `two panes can read different files concurrently`（6003 行 vs 120000 行并发窗口互不串；
+  大文件窗口不含小文件行）；build js 175.16 kB / gzip 55.83；smoke 23/23。
 - [ ] M17 前端批量替换预览（新能力）：/search 命中的行生成多格 transaction，一次预览/应用并一步 undo；
   验收：smoke 断言搜索命中数 = 事务 ops 数、undo 全部还原。
 
@@ -2349,6 +2350,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1132（M16 分栏对比，feat, accepted）：
+  App compare 下拉 + 第二 DataTable 挂载；smoke 23/23 交错请求隔离。
 
 Round 1131（M15 主题切换，feat, accepted）：
   新增 src/lib/theme.ts + tests/theme.test.mjs（37 条纯测试总）；App 主题下拉；CSS data-theme。
