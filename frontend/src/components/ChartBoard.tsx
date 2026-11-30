@@ -9,6 +9,7 @@ import {
 } from "../lib/charts";
 import { formatError } from "../lib/errors";
 import { ChartDialog } from "./ChartDialog";
+import { chartPngName, exportChartPng } from "../lib/chartexport";
 
 interface Props {
   path: string;
@@ -33,6 +34,8 @@ function loadCharts(path: string): ChartSpec[] {
 export function ChartBoard({ path, onDrill, onHighlight }: Props) {
   const [columns, setColumns] = useState<string[]>([]);
   const [charts, setCharts] = useState<ChartSpec[]>(() => loadCharts(path));
+  const [exporting, setExporting] = useState("");
+  const [exportError, setExportError] = useState("");
   const [data, setData] = useState<Record<string, ChartDataResponse>>({});
   const [editing, setEditing] = useState<ChartSpec | null>(null);
   const [inserting, setInserting] = useState(false);
@@ -135,9 +138,29 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
               <header>
                 <strong>{chart.title || "未命名图表"}</strong>
                 <span>{chartSummary(chart)}</span>
+                <button
+                  className="button-link"
+                  disabled={exporting === chart.id}
+                  onClick={(event) => {
+                    const svg = event.currentTarget.closest("article")?.querySelector("svg");
+                    if (!svg) {
+                      setExportError("图表还没有渲染完成");
+                      return;
+                    }
+                    setExportError("");
+                    setExporting(chart.id);
+                    void exportChartPng(svg, chartPngName(path, chart.title || chart.x))
+                      .catch((problem) => setExportError(formatError(problem)))
+                      .finally(() => setExporting(""));
+                  }}
+                >
+                  {exporting === chart.id ? "导出中…" : "导出 PNG"}
+                </button>
                 <button className="button-link" onClick={() => setEditing(chart)}>编辑</button>
                 <button className="button-link" onClick={() => remove(chart.id)}>删除</button>
               </header>
+              {exporting === chart.id ? <span className="hint">正在生成 PNG…</span> : null}
+              {exportError ? <span className="error">{exportError}</span> : null}
               <ChartView
                 chart={chart}
                 data={data[chart.id]}

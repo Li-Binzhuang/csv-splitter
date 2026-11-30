@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| 区 R | 图表导出 PNG（SVG viewBox 2× 光栅化下载，标题作文件名） | 已验收（helper） | `chartexport` 2 条测试；620×210→1240×420；未做 e2e 下载字节（无浏览器自动化） |
 | 区 P | 图表联动高亮（单击高亮匹配行、Shift+点击保留筛选钻取、可清除） | 已验收 | `chartlink` 2 条测试；orders.city Puebla 图表 4,038=/filter 4,038；筛选不变；js gzip 107.71 |
 | 区 Q | 日期范围筛选（日期列 + 起止选择器 → >=/<= 子句） | 已验收 | `daterange` 2 条测试；orders 2026-03 /filter matched 16,670/20,120；js gzip 107.46 |
 | 区 O | 数据字典面板（列/类型/空值/去重/采样/常见值，可搜索） | 已验收 | `dictionary` 2 条测试；big.csv 7 列与 /schema+/stats 一致；摘要 7 列 0 空值；js gzip 106.79 |

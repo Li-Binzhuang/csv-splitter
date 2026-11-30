@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6a40daf6449ba68134cf4569643669aa2c79928b0d52aa717d2df61ce6cc135e",
+  "batch_id": "3fcd29ac6958ff48f5c3ccdf1802b56905247c227aa8905b6c81a55d50898b72",
+  "composite_identity": "fd3f0d0b5cad3772124886a34d3ec4f49f18c72c01dd0e3f269bba8492f02ca2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "2b285c9e11a3b3c56ad804d8cf930f80be5a415b6f542682793f786e4caf8a87",
+  "targets": [
+    {
+      "candidate_id": "e6b4214227d8163617b227865cc1efc0501f2291741860861c8c7d436cf92443",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "c8fb5383709969e05b8883048648b1725a73b2687ca4c0028f012f01cbe5ef91",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区P 图表高亮、区Q 日期、区O 字典） | R:code:frontend/src/lib/chartlink.ts,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/lib/daterange.ts,code:progress.md | A:区P 已验收：4,038 高亮一致 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "8d018aa213336f08f9d065c6805b9b7b17a0c0f6af57db8bdb9d60852466f808",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "05f95dc357c80316faf0e65810c68a70e02d782bdf689f6e02399d520eeeee8b",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 124 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 chartlink 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "abd0ab284972fea7658264e6548f310fb3ffca80523e4ab7f918ff58b887bec3",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "590c1aa5a93ea2b70d3840b2fd664ab9524531df49b065326c5d4aa6b36900c7",
+      "existing_entry": "ChartBoard.tsx[AU7M]: F:图表板：卡片、增删改、单击高亮与 Shift 钻取 | R:code:frontend/src/lib/chartlink.ts,code:frontend/src/lib/charts.ts,code:frontend/src/components/ChartDialog.tsx,code:frontend/src/lib/api.ts | A:onPick(value, shift) 分流；图表重载事件 | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "17db304c9d49104e08f8c166545916eef020fd8cd50711df37f16ea1cbf20d75",
+      "object_ref": "code:frontend/src/lib/chartexport.ts",
+      "path": "frontend/src/lib/chartexport.ts",
+      "change": "create",
+      "source_sha256": "cef1d5e6b7cebab58edc512316ce77a9db2fb51a14594a9bae04df9d0e3eb9d0"
+    },
+    {
+      "candidate_id": "8f18e13d50b3c9b2fbf36c54295a0e6d25906b7cb761b03d5cdf0226d155efef",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a36309e2e55ed66acf03ab5386c93d09f4468c7c4839cc60db15fa84281ff506",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q 已验收；待做 R/S/T/U；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
