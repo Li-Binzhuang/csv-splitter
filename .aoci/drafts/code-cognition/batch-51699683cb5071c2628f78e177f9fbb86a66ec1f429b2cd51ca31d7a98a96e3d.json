@@ -1,0 +1,88 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "dc6f36ae76540fa3af79d9c84661835732b7641b345d76c2bdec4ff98bcde91b",
+  "batch_id": "51699683cb5071c2628f78e177f9fbb86a66ec1f429b2cd51ca31d7a98a96e3d",
+  "composite_identity": "5206df9dff75c4e01fb6e9fede07756308dd5a1931d44a3c8fbc51294d5cc8db",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b1e4a7eb147a994cd92c9821cd1f83fe4e790083dee611eff8e3dfe8fa9f5ffa",
+  "targets": [
+    {
+      "candidate_id": "98d6359b04427dd493954a0f43393f44c3273cfb1e6ec6326dc800b92642dbe3",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "3924b1340c3d79f34a141bf9af7e0d83d084aa57eab6a651b0a73d04b19192de",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端 M-UX1/M-UX2 零代码可视化里程碑与 DoD | R:code:frontend/src/lib/menus.ts,code:frontend/src/lib/visual.ts,code:frontend/src/lib/pivotbuild.ts,code:progress.md | A:UX2.1–2.7 已验收；菜单五组 + 单元格右键菜单 | S:产品铁律：普通用户不写表达式；每个菜单项必须是 action 或 dialog；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "ddf90f909edcf7e27bfd4a92c833f086d45c47e6180832c343fc571c082c220a",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "3d286f4756fcd9784a356cbfa48a1b27567a3a35163b48dd859fc5a1a4979e65",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：顶栏菜单、自动选文件、公式栏、可视化筛选/排序/分组与右键菜单 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/menus.ts | A:文件/编辑/视图/数据/格式菜单；右键编辑/按值筛选/排序/复制/详情 | S:前端只渲染后端答案；菜单里没有语法输入"
+    },
+    {
+      "candidate_id": "906048fa35e31478be52b7f3949afc039f5d82aec17e71ed8f2b9d59c5033c3d",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "8f746939e8ffe6977e4e8f4d6563a6d04e391b228148ae339f13ba15c2e185b4",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 35 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 35 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "0c06b3c08e08a68fed38d932b639c47e3933e8464b556e2154b7e0b4284494a5",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "8295618facf7986157f03e37d1ebfdcb3cb8fcd3b63535c86678831b2cd955af",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：可视化筛选/排序/分组/导出/密度/冻结与右键菜单 | R:code:frontend/src/components/PivotDialog.tsx,code:frontend/src/components/FilterDialog.tsx,code:frontend/src/components/SortDialog.tsx,code:frontend/src/components/ContextMenu.tsx,code:frontend/src/lib/visual.ts,code:frontend/src/lib/errors.ts | A:commands 注册 undo/redo/edit/filter/sort/group/density；右键按值筛选 | S:preview 不写；行号 1-based；筛选 total 受 count 限制"
+    },
+    {
+      "candidate_id": "71c168454ea88b3968b0a83464ed69613f4a7bfb5ad6185a161146169139df14",
+      "object_ref": "code:frontend/src/components/GateDialog.tsx",
+      "path": "frontend/src/components/GateDialog.tsx",
+      "change": "create",
+      "source_sha256": "a601a69301011bf5689500a658f45611fb4a0d66ba24756bc2faf9583a0a19ad"
+    },
+    {
+      "candidate_id": "4cd16717c66ab1186cea647abed67e38a8d4234d8b7dfc2a036d127e3d934706",
+      "object_ref": "code:frontend/src/components/ValidateFormDialog.tsx",
+      "path": "frontend/src/components/ValidateFormDialog.tsx",
+      "change": "create",
+      "source_sha256": "e194f5fe4c8a26adccab556f1375cb559c64f06236d2ae90102d4a3d2f090373"
+    },
+    {
+      "candidate_id": "acfe91924a973efa39e8d2982877da0a0149207ca29ce3398a5498a6a8dc07a4",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "b36793026ab4096f7207ef31cb5a7c8a846593ccd9904749dee56a93c7b38643",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：文件/编辑/视图/数据/格式与单元格右键菜单 | R:- | A:MENUS 五组；CELL_MENU 六项；menuById/itemsFor | S:kind 只能是 action/dialog；不得新增手写命令项"
+    },
+    {
+      "candidate_id": "83ada7bcf9683492f9754eb25eb79a4ae770981c1c1e90cb6d2777fd3a6b2d2d",
+      "object_ref": "code:frontend/src/lib/validateform.ts",
+      "path": "frontend/src/lib/validateform.ts",
+      "change": "create",
+      "source_sha256": "6257f033be625e72536e0324651820c5be6fb9f4fb2d4f9c45b22bb1ba549a00"
+    },
+    {
+      "candidate_id": "f8d3a68b012164e0eea7cb32958743a1822f3cf04d6514d34c260b5ecd75e7af",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "0ccd3d4cf09988a4db57dc84bd2a30fa9e0afedd6f512820160fd3f6c565c704",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单栏/下拉、右键菜单、对话框与透视三栏 | R:- | A:.menubar/.menu-list；.context-menu fixed；.pivot-fields | S:菜单高层浮于表格（z-index 60/70）；不挤压主视区"
+    },
+    {
+      "candidate_id": "125398ca70713576a04cad343309c57dea5617c63ab328b8aa4ec0693d256323",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "9e96b32ef63e5c948a9abd1eb3c10cb8f666505137de5ccdec46f51e58caba32",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:UX2.7 已验收；待做 UX2.6/2.8/2.9、M40/M41/F7、排序深偏移优化；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
