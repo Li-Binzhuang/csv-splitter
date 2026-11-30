@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ed89cc7395acb462ddf9958131df05916434c40f6bf1a484bd60c3c4f0cea199",
+  "batch_id": "dd1b9ab61aadebd3f3734a4b4aad2dd2cb9ebf0f4f13374b7f156493285a7b61",
+  "composite_identity": "0e98cce5f74fd3fe61c45790ef8495445f8799b0df259c150548a1b7761f0723",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c1b4faa5a73c8362f4630d6e86aed9604a89403e3dfbe8d0f2a7164a7af3c22e",
+  "targets": [
+    {
+      "candidate_id": "f7cfa49ecceec73128608f6383e3f57aa9fbcab012c9dbaa5e2a86af6ed0169e",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "5d942e2c7ea5ebec39c99550be9119bf25755260d68837d38bb4307ec34197f0",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M9 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/virtual.ts,code:frontend/src/components/XlsxPanel.tsx | A:M1–M5、M8 已具；M6/M7/M9 待做；M4 实测 painted≤50、slowest 8ms；M5 导入器；M8 /export | S:前端不 import Rust；改契约三端同步；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "7140b9907c785307372730b7b6f9fc7109cd82b2446e2a7cedd28d5173654e6f",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "e535a0acae91eedbb454c41e566306f442e0229272423b92cc1f16222f97deec",
+      "existing_entry": "README.md[SG7T]: F:独立前端如何连接 csvx serve、已接端点、虚拟滚动、xlsx 预览、导出与列筛选 | R:code:docs/FRONTEND_MILESTONES.md | A:npm install/dev；VITE_CSVX_API；列筛选 chip 用 `|` AND；xlsx 走 /xlsx+download；筛选链 /export；npm test + smoke | S:前端只渲染后端答案；不内嵌引擎"
+    },
+    {
+      "candidate_id": "c681e87831809202e7a7cb7cef79053faf8aba2b10a394ca5cb0c82058f1da69",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "333cd179369aec4921e9b8fd74af9bf028414007f350eb3178df3483490da964",
+      "existing_entry": "package.json[AG7T]: F:前端独立 npm 工程清单（React 18 + Vite + TS），含虚拟滚动与列筛选测试入口 | R:- | A:test 跑 tests/virtual.test.mjs + tests/filters.test.mjs（Node 直读 .ts）；dev/build/preview | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "29420bfc79983fca31e9c79657d28a477839a4febe7cd12f93d70593ac4fb101",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "1ec2afc9c1c74b771b58df6da925ba5af27119f1edaa27f22ce946ca010161b1",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟滚动表格 + expect 编辑 + 列筛选 chip + keys 跟踪 + 下载/导出 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/virtual.ts,code:frontend/src/lib/filters.ts | A:visibleRange 滚动驱动；WindowCache 64；chip 用 `|` 拼 where；matched 取 /rows total（/filter 仅单 clause）；apply action=set\u0026expect；409 刷新；/rows?keys= 漂移提示 | S:preview 不写；行号 1-based、列用列名；导出由后端生成"
+    },
+    {
+      "candidate_id": "98071c25cdb401e977f2b6ced6af7eeef221268b4f9dbce17ac1e39a92ef6d67",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "5d0b847c0e256e0dc765b305ffc4965da10a13fa641c52bbeece603aba15fe6f",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:apiBase/localStorage；schema/rows/rowsByKeys/listFiles(含 xlsx)/previewEdit/applyEdit/undo/redo/journal/filter/search/gate/reportUrl/capabilities/pivot/chartData/xlsxPreview/fileUrl/exportUrl/setCellWithExpect | S:preview 与 apply 共用 ops；ApiError 带 status；不内嵌引擎"
+    },
+    {
+      "candidate_id": "e855ac9294786cb93643697c8c91cbb7e7555a66c4a0fa5c4651ccc30d565125",
+      "object_ref": "code:frontend/src/lib/ranges.ts",
+      "path": "frontend/src/lib/ranges.ts",
+      "change": "create",
+      "source_sha256": "7494462d80288a4522092dcebbe33731de62368092728b6721fa0bc74d9e0bd2"
+    },
+    {
+      "candidate_id": "aef55dd77cd97e3b26375a46c31ff9eebfa814422a25357851e8194309ed41c8",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "8483e4d0df99980d738cd432d903c9f18a75ae39600a28fac11864ceb9071be6",
+      "existing_entry": "styles.css[AU7M]: F:工作台样式：主题、粘性表头、column-filters/chip、报表与 insights、虚拟滚动与 xlsx 面板 | R:- | A:CSS 变量；.grid-wrap.virtual 62vh；.chip 圆角；report-frame/tabs/chart；.xlsx-panel/.link-button | S:样式不得改变后端语义"
+    },
+    {
+      "candidate_id": "f916e192b8a24dcdec80585ba14c9e2dfb13fa0f3255bec8dfea59343f0bc84a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "69c21de3c719121f5aa320a86e04a84be171c1231ee1c7baaf66b2c1b0e0575b",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M9 为权威；goal rev24 maxRounds8192；Round1123 M9 验收；M6/M7 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
