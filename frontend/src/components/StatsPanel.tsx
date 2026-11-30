@@ -35,6 +35,7 @@ import { samplingCopyText, samplingLabel, samplingText } from "../lib/samplesize
 import { distributionLabel, distributionText, typeDistribution } from "../lib/typedistribution";
 import { uniqueColumnsCopyLabel, uniqueColumnsCopyText } from "../lib/uniquecolumns";
 import { columnNamesCopyLabel, columnNamesText } from "../lib/overviewcopy";
+import { overviewCsv, overviewCsvName } from "../lib/overviewcsv";
 
 interface Props {
   path: string;
@@ -185,6 +186,21 @@ export function StatsPanel({ path, onAction }: Props) {
             {resetLabel({ sort, filter })}
           </button>
         )}
+        <button
+          className="button-link"
+          onClick={() => {
+            const blob = new Blob([overviewCsv(shown)], { type: "text/csv;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = overviewCsvName(path);
+            anchor.click();
+            URL.revokeObjectURL(url);
+          }}
+          title="export the visible overview table as csv"
+        >
+          导出概览 CSV
+        </button>
         <button
           className="button-link"
           onClick={() => {

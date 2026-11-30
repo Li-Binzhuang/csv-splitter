@@ -133,6 +133,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - Selecting a numeric cell shows a sampled sum/mean line in the toolbar (`/stats` sample of 5,000 rows, labelled as a sample).
 - 保存视图… names the current filter+sort; the 视图 dropdown restores it by name and 删除此视图 removes it (`csvx.namedviews.v1`).
 - The overview can copy its type distribution (numeric/text/date/boolean columns with names).
+- The overview can export its visible table as a CSV file (name/kind/counts/ratios).
 - A 常量列 chip keeps columns whose sample has exactly one distinct value.
 - The overview can copy the visible column names in their current order.
 - A 几乎为空 chip keeps columns whose sample is at least half empty.

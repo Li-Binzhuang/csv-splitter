@@ -1757,6 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M116 列头菜单「复制本列空值率」（新能力）：name/empty/sampled/占比；验收：纯函数。
 - [ ] M114 列概览「复制各列空值率」（新能力）：表格多行占比文本；验收：纯函数。
 - [x] M112 常量列 chip（新能力）：`overviewfilter` 增 constant（distinct=1）；
   StatsPanel 第六枚 chip。
@@ -1891,7 +1892,10 @@
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
 - [ ] M115 列概览「复制常量列清单」（新能力）：distinct=1 列名；验收：纯函数。
-- [ ] M113 列概览「只看空值列」（新能力）：empty>0 的列（区别于几乎为空）；验收：纯函数。
+- [x] M113 导出概览 CSV（新能力，原「只看空值列」与有空值 chip 重复，重定路线）：
+  `src/lib/overviewcsv.ts`（7 列、转义、文件名）；StatsPanel 用 Blob 下载。
+  验收：npm test overviewcsv 1 条；orders.csv 实测 7 行/278 B；build gzip 94.13；smoke 60/60。
+
 - [x] M111 复制列名清单（新能力）：`src/lib/overviewcopy.ts`（当前可见顺序/标签）；
   StatsPanel 按钮用 shown（筛选+排序后）。
   验收：npm test overviewcopy 1 条；orders.csv 实测 6 列顺序正确；build gzip 93.76；smoke 60/60。
@@ -2825,6 +2829,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1247（M113 概览 CSV 导出，feat, accepted）：
+  overviewcsv.ts + tests；StatsPanel 导出；路线去重说明。
 
 Round 1246（M112 常量列 chip，feat, accepted）：
   overviewfilter 扩展 + tests；StatsPanel。
