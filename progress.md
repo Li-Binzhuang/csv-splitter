@@ -2471,7 +2471,7 @@
 Round 1160（M-UX1 表格优先重构，feat, accepted）：
   App.tsx 重写为 grid-first：顶栏/公式栏/全高表格/底部 sheet 标签/侧栏抽屉；
   新增 src/lib/grid.ts（A1 地址）与 src/lib/startup.ts（启动自动选文件）；
-  DataTable 增 onActive/commitCell（公式栏提交走 previewEdit）；
+  DataTable 增 onActive/commitCell（公式栏提交走 previewEdit）；compare 改为表格下方叠层保留；
   5,000,000 行 live big.csv 实测：stops 0/250k/1M/2.5M/4M/4.9998M = 10–15ms（冷 32ms）。
 
 Round 1159（M39 冻结列快捷开关，feat, accepted）：

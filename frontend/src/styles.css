@@ -891,3 +891,18 @@ button.small {
   opacity: 1;
   border-color: var(--accent);
 }
+
+.compare-strip {
+  flex: 0 0 34vh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+  padding-top: 4px;
+}
+
+.compare-strip .grid-wrap {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+}

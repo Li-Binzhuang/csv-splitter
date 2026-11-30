@@ -33,6 +33,7 @@ export function App() {
   const [theme, setTheme] = useState<ThemePreference>("system");
   const [helpOpen, setHelpOpen] = useState(false);
   const [drawer, setDrawer] = useState<Drawer>(null);
+  const [compare, setCompare] = useState("");
   const [sheets, setSheets] = useState<BookResponse["sheets"]>([]);
   const [active, setActive] = useState<{ row: number; col: number; value: string } | null>(null);
   const [formula, setFormula] = useState("");
@@ -188,6 +189,18 @@ export function App() {
           <option value="light">light</option>
           <option value="dark">dark</option>
         </select>
+        <select
+          value={compare}
+          onChange={(event) => setCompare(event.target.value)}
+          title="compare against another file"
+        >
+          <option value="">compare: none</option>
+          {files.filter((entry) => entry !== file).map((entry) => (
+            <option key={entry} value={entry}>
+              compare: {entry}
+            </option>
+          ))}
+        </select>
         <nav className="drawer-buttons">
           {panels.map((panel) => (
             <button
@@ -233,7 +246,15 @@ export function App() {
             /\.xlsx$/i.test(file) ? (
               <XlsxPanel path={file} />
             ) : (
-              <DataTable path={file} onActive={reportActive} commitCell={commitCell} />
+              <>
+                <DataTable path={file} onActive={reportActive} commitCell={commitCell} />
+                {compare && compare !== file ? (
+                  <div className="compare-strip">
+                    <span className="recent-label">{compare}</span>
+                    <DataTable path={compare} />
+                  </div>
+                ) : null}
+              </>
             )
           ) : (
             <p className="hint">loading the served folder…</p>
