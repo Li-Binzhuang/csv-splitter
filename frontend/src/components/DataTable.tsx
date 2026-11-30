@@ -49,6 +49,7 @@ import { MultiSummaryDialog } from "./MultiSummaryDialog";
 import { ExportBundleDialog } from "./ExportBundleDialog";
 import { LinkColumnDialog } from "./LinkColumnDialog";
 import { HistogramDialog } from "./HistogramDialog";
+import { TimelineDialog } from "./TimelineDialog";
 import { numericSeries, sparklineLabel, sparklinePoints } from "../lib/sparkline";
 import { CELL_RULES_V1, warningsFor, type CellRuleStore } from "../lib/cellrules";
 import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick } from "../lib/chartlink";
@@ -401,6 +402,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [linksOpen, setLinksOpen] = useState(false);
   const [histogramOpen, setHistogramOpen] = useState(false);
   const [sparklines, setSparklines] = useState(false);
+  const [timelineOpen, setTimelineOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1460,6 +1462,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       "export-bundle": () => setBundleOpen(true),
       links: () => setLinksOpen(true),
       histogram: () => setHistogramOpen(true),
+      timeline: () => setTimelineOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2573,6 +2576,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
           }}
         />
+      ) : null}
+      {timelineOpen ? (
+        <TimelineDialog path={path} onClose={() => setTimelineOpen(false)} />
       ) : null}
       {histogramOpen ? (
         <HistogramDialog path={path} onClose={() => setHistogramOpen(false)} />

@@ -150,6 +150,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 视图 → 批注列表 lists every cell note, filters by text/address and jumps to the cell.
 - Print preview sets header/footer, paper, orientation and rows per page; the header repeats on paper.
 - Conditional-format dialog saves named rule templates and reapplies them to another column.
+- 数据 → 时间线 groups a date column via /groupby and draws one marker per date.
 - 行内趋势 toggles a sparkline per visible row over the visible numeric columns.
 - 数据 → 数值分布 bins one numeric column with a backend SQL GROUP BY and draws the counts.
 - Report preview prints/saves as PDF through a standalone @page A4 iframe.

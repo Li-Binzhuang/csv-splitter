@@ -79,6 +79,7 @@ export const MENUS: MenuGroup[] = [
       { id: "export-bundle", label: "导出视图 ZIP…", kind: "dialog" },
       { id: "links", label: "链接列…", kind: "dialog" },
       { id: "histogram", label: "数值分布…", kind: "dialog" },
+      { id: "timeline", label: "时间线…", kind: "dialog" },
       { id: "gate", label: "发布门禁…", kind: "dialog" },
       { id: "report", label: "生成报表", kind: "dialog" },
       { id: "search", label: "查找", kind: "dialog" },

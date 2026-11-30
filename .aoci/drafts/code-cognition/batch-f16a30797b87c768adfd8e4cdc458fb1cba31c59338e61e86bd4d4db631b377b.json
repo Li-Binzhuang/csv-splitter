@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "cb8cea846a01c0908f3b83f0ae65515162b2c60e8620277f74b53a5f44f417a5",
+  "batch_id": "f16a30797b87c768adfd8e4cdc458fb1cba31c59338e61e86bd4d4db631b377b",
+  "composite_identity": "acede1fcf92b99537f91e0f434d0c784a5b432e055963819fefc7c57208bf04a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "08b5d76e406c3d6bd074f05d9a793023aef9d78af9ac5d6bc1bcc7131acfc375",
+  "targets": [
+    {
+      "candidate_id": "36b23b27c9c114b93c7ce8d687b3f3b395c419624271d574139f6a0526e917b6",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "130cb43aec53d3644195419cceb00f83441f2240266de303b4ce32f8881fd271",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AB 行内趋势、区AA 直方图、区Z 报表 PDF） | R:code:frontend/src/lib/sparkline.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/histogram.ts,code:progress.md | A:区AB 已验收（helper）：1 svg/可见行 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "60c4b5133a64ef959178f73610d21ba8e419ccc914b99c868b7686f00b9ee1b5",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "6d36cd35653bd438c6ecf08dc6ce131be67419c6c88cf65a84df34fea5dcdafb",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：行内趋势、数值分布、报表 PDF 与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/sparkline.ts | A:行号槽 sparkline 开关 | S:仅视图；不改数据"
+    },
+    {
+      "candidate_id": "d7660c28dc75d393b72c71c9fd2743d8de67ed96d82f6bb97b738b10e86a65a8",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "871dc2fe0bbde9bb7b5d52635835c37cba67a1eca5286bce9bab4e277d783d88",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 139 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 sparkline 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "38c6f71ed11214301b15c67f13f384b093d4aef361afb8cfa1d26bce96bb394e",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "48665d767e4c7e147ee827429ff0b24ad84d248a2d644d2ffdd7b017cc43709a",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/高亮/校验/导入/直方图/行内趋势 | R:code:frontend/src/lib/sparkline.ts,code:frontend/src/components/HistogramDialog.tsx,code:frontend/src/components/LinkColumnDialog.tsx,code:frontend/src/lib/chartlink.ts | A:sparklines 开关；每行 svg | S:只绘图；不改数据"
+    },
+    {
+      "candidate_id": "943f7f9bdf9945911acd827591d8cd050c4840586f6110b386936c5efdae43a5",
+      "object_ref": "code:frontend/src/components/TimelineDialog.tsx",
+      "path": "frontend/src/components/TimelineDialog.tsx",
+      "change": "create",
+      "source_sha256": "78e7935b610666f8b15fffe556c8552bcd4d023b0e5b4e8a138a57fc2aaac316"
+    },
+    {
+      "candidate_id": "f531f577cd7cc4baef28842eeba78876f4934d8698cbd27294b28e6595b0d741",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "dbf6a64880a967d4bd4466cb9d8e8427b9ad27f3181c09be4d0b46ef926e820c",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含数值分布/链接列/视图 ZIP/汇总 | R:- | A:data 增 histogram | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "ed72ea605e8d756ceb308e652eb3ef4de696406f07be8290100ee714a41e1862",
+      "object_ref": "code:frontend/src/lib/timeline.ts",
+      "path": "frontend/src/lib/timeline.ts",
+      "change": "create",
+      "source_sha256": "6ba6d26c1fc77e53af82446afdaf4534bdf06b86bcc71a35ea5f3a51cb1e041a"
+    },
+    {
+      "candidate_id": "1532ac0b0a205a2955ec713e46259a8ea2325c0e63ac7d15117e99626a87dd35",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "bdda54f06735cfbfff4609e664cce3cc990ddbae71e53c32938133242f4b163b",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：行内趋势 SVG、直方图与打印 | R:- | A:.sparkline 尺寸；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "21140e31a01a19a3679d1d208f7db497d555986ea5f230dcdb9e0cb89d58c687",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "60d6c514f5c040df82ff76de7efccf9e8360ed9c0dc4436ada98bcd628c01c5c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB 已验收；待做 AC/AD/AE/AF；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
