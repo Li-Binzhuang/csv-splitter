@@ -59,6 +59,7 @@ import { PrintDialog } from "./PrintDialog";
 import { ExportColumnsDialog } from "./ExportColumnsDialog";
 import { PasteDialog } from "./PasteDialog";
 import { ReplaceDialog } from "./ReplaceDialog";
+import { CleanDialog } from "./CleanDialog";
 import { CommentDialog } from "./CommentDialog";
 import { getComment, loadComments, saveComments, setComment, type CommentStore } from "../lib/comments";
 import { cellAddress } from "../lib/grid";
@@ -190,9 +191,11 @@ interface Props {
   commitCell?: CellEditRequest | null;
   /** Shared command registry so the top menu bar can drive this table. */
   commands?: { current: Record<string, (arg?: string) => void> | null };
+  /** Open a derived file produced by a cleaning job. */
+  onOpenFile?: (path: string) => void;
 }
 
-export function DataTable({ path, initialQuery, onActive, commitCell, commands }: Props) {
+export function DataTable({ path, initialQuery, onActive, commitCell, commands, onOpenFile }: Props) {
   const cacheRef = useRef(new WindowCache(64));
   const pendingRef = useRef(new Set<number>());
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -295,6 +298,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const headRef = useRef<HTMLTableSectionElement | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
   const [replaceOpen, setReplaceOpen] = useState(false);
+  const [cleanOpen, setCleanOpen] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [filterMode, setFilterMode] = useState<FilterMode>(() => modeFor(loadFilterModes(), path));
@@ -1329,6 +1333,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       "export-preview": () => void showExportPreview(),
       search: () => void runSearch(),
       replace: () => setReplaceOpen(true),
+      clean: () => setCleanOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2357,6 +2362,22 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {cleanOpen ? (
+        <CleanDialog
+          path={path}
+          columns={columns}
+          onClose={() => setCleanOpen(false)}
+          onSplitApplied={(message) => {
+            setCleanOpen(false);
+            void afterWrite(message);
+            setVersion((value) => value + 1);
+          }}
+          onOpenFile={(next) => {
+            setCleanOpen(false);
+            onOpenFile?.(next);
           }}
         />
       ) : null}

@@ -1893,3 +1893,25 @@ td {
   justify-content: flex-end;
   gap: 8px;
 }
+
+/* Data-cleaning dialog: split / dedupe, both backend jobs or journal edits. */
+.clean-dialog {
+  width: min(520px, 92vw);
+}
+.clean-tabs {
+  display: flex;
+  gap: 6px;
+}
+.clean-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-height: 150px;
+  overflow: auto;
+  font-size: 12px;
+}
+.clean-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

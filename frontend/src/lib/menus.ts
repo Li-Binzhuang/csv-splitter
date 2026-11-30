@@ -69,6 +69,7 @@ export const MENUS: MenuGroup[] = [
       { id: "insert-formula", label: "插入函数列…", kind: "dialog" },
       { id: "go-to", label: "跳转到行…", kind: "dialog" },
       { id: "stats", label: "列概况", kind: "dialog" },
+      { id: "clean", label: "数据清洗…", kind: "dialog" },
       { id: "validate-form", label: "数据校验…", kind: "dialog" },
       { id: "gate", label: "发布门禁…", kind: "dialog" },
       { id: "report", label: "生成报表", kind: "dialog" },

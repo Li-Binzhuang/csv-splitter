@@ -450,6 +450,37 @@ export function xlsxPreview(options: {
   });
 }
 
+export function splitColumn(options: {
+  path: string;
+  column: string;
+  by: string;
+  into: string;
+}): Promise<{ op: string; description: string; operations: number }> {
+  return request(
+    "/edit",
+    {
+      path: options.path,
+      action: "split-column",
+      col: options.column,
+      by: options.by,
+      into: options.into,
+    },
+    post,
+  );
+}
+
+export function startDedupe(options: {
+  path: string;
+  out: string;
+  by: string;
+}): Promise<{ job: string }> {
+  return request(
+    "/dedupe",
+    { path: options.path, out: options.out, by: options.by, "apply-edits": 1 },
+    post,
+  );
+}
+
 export interface ReplaceSample {
   row: number;
   column: string;
@@ -684,6 +715,7 @@ export interface JobResponse {
   elapsed: number;
   output?: string | null;
   error?: string | null;
+  messages?: string[];
 }
 
 export function startParquet(path: string): Promise<{ job: string }> {

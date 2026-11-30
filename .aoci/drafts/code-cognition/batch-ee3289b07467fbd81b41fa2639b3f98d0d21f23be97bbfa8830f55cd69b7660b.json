@@ -1,0 +1,97 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "732d55c271021b787cebc9f5f8dc3952c2405e7c6bb3a43c527456b44c8291e7",
+  "batch_id": "ee3289b07467fbd81b41fa2639b3f98d0d21f23be97bbfa8830f55cd69b7660b",
+  "composite_identity": "d55d687db1ee837677c9ab5617c341ba6d23afbe5d54476fe3f0848da7db8cda",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "0d39aafc40e30f6953a7b28d7d8b52727a57d21abb21b705bb102052457c8a76",
+  "targets": [
+    {
+      "candidate_id": "d7a8a9e26e40f10b61e952a0bdb1e08ea20f561951d4a0fdbd7f9bc95e4a0dca",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "15e38305197db97272878765742a85b154f70c42609169da0b0303df5a4cc1ee",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区B/E 图表、区D 替换、区A 工作簿） | R:code:frontend/src/lib/chartdrill.ts,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/components/ReplaceDialog.tsx,code:progress.md | A:区E 已验收：图表钻取筛选 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "6dcdb57852a43a72480751887e29fb660c954cfbb5b24839a9489d321d4b1999",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "12634a507503e0a313b66ed5ed2526d75f20ad68a15788fe01a5ff4a7b37798d",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、图表钻取、工作簿标签与替换 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/chartdrill.ts | A:点柱/扇区按分类筛网格 | S:后端算点数；前端只发筛选',"
+    },
+    {
+      "candidate_id": "2ca71845841f94671947984b925488fa2cee986cb8f1af1cf764f06caf6b487a",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "5af990b1c41c7a72e72b41dd8e69bc7c1a18a7d7ebc8697996da08246def5a82",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 103 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 chartdrill 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "410c6cfcf35cb2fad628471a10070756e202bd0d860970c46687fc189beb0abf",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "4a2e6de0fdf2545f9424908f9787cd6bb7812cab29d56e5b0d980fb5660a6819",
+      "existing_entry": "App.tsx[AU7L]: F:grid-first 外壳：自动开表、骨架屏、公式、图表板与钻取 | R:code:frontend/src/components/ChartBoard.tsx,code:frontend/src/components/XlsxPanel.tsx,code:frontend/src/lib/startup.ts,code:frontend/src/components/DataTable.tsx | A:onDrill 发 chart-drill 命令；xlsx 派生副本切换 | S:启动不依赖点击；错误公式不入库"
+    },
+    {
+      "candidate_id": "73c16c4f6430e8a8f252dbcab67ddaf19a0c5045cbb9301d3b3e9b72781bb63b",
+      "object_ref": "code:frontend/src/components/CleanDialog.tsx",
+      "path": "frontend/src/components/CleanDialog.tsx",
+      "change": "create",
+      "source_sha256": "4796e7fd6f893eb6241fe4567e81daad8f01dff11e95aa96a9c04f41e895cc95"
+    },
+    {
+      "candidate_id": "28fdc3c6cae987b86b03285f2c05f7ee3915a3ce7645320e0ad58beb1a001091",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "0248f485a5794e84be20c7d32774f2a86a615f172ff154e3bebec7e1f2aa4b38",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/替换/图表钻取命令 | R:code:frontend/src/lib/chartdrill.ts,code:frontend/src/components/ReplaceDialog.tsx,code:frontend/src/lib/duplicates.ts,code:frontend/src/lib/api.ts | A:chart-drill 解析 JSON 并 applyClauses；无分隔符才筛 | S:不做本地替换；筛选走后端"
+    },
+    {
+      "candidate_id": "bc749b7bcabe006a0d60e6a8d7917b8a41f5b94541e9775d9b6fdb86d66d53c2",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "ac13848a9a76f0efaff7da1637581089198e4d4a98ca585ae11fe6cbb7c24234",
+      "existing_entry": "api.ts[AI7L]: F:csvx HTTP 客户端：行、分组、导出、公式、xlsx 与 replace | R:code:docs/API.md | A:replaceCells POST；xlsxEdit 三动作 | S:不内嵌引擎；前端不做替换计算"
+    },
+    {
+      "candidate_id": "4082dacdd3323885f2910b1f49e2f95eb711b99c71788089ee7b6e7b5bdc4412",
+      "object_ref": "code:frontend/src/lib/clean.ts",
+      "path": "frontend/src/lib/clean.ts",
+      "change": "create",
+      "source_sha256": "8ed3fb4a8ae40a5e4a7d3b736c90924294eb02f8563b085df34c9d0721a9f652"
+    },
+    {
+      "candidate_id": "c1acb94fc764e322c3611c97bef34be1455c229bc8920173135d0190eaef77ce",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "e1c11fb79b6c12338ac599a3e99f78148958ede38342866d1083880fa6cadf33",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：右键十项、编辑含查找替换、视图十二项 | R:- | A:edit 增 replace（Ctrl+H）；kind action/dialog | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "3b2a3d40256284874e1ca4e48fefc646811274cc52ba796f3faece6fac6643ba",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "d3e5eb0c3e60d783157bd0de441e18bdc0a96785a868fda6d4966e11714536b7",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：图表板、工作簿标签、替换对话框与打印 | R:- | A:.replace-dialog/.replace-preview；打印只留表格 | S:预览可滚动；不遮网格"
+    },
+    {
+      "candidate_id": "dcdd4996320f369ed2e88f9b7352e67030ad6beb46cf0bc1c9ede2506cc9bf20",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "1dc660ff6311d1ad5211f1cd898315b74240f43c0004e6de3cd54c7831733a49",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/D/E 已验收；待做 C/F/G/H；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

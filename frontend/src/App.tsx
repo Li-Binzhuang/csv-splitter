@@ -390,6 +390,7 @@ export function App() {
                   onActive={reportActive}
                   commitCell={commitCell}
                   commands={commands}
+                  onOpenFile={(next) => openFile(next, dir)}
                 />
                 {compare && compare !== file ? (
                   <div className="compare-strip">
