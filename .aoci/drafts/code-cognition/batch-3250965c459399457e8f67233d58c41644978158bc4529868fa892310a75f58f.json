@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "03f0c64f51542f21065ebbd8ca0dd4dbccdbdf11e2d269878459b7690f0049dc",
+  "batch_id": "3250965c459399457e8f67233d58c41644978158bc4529868fa892310a75f58f",
+  "composite_identity": "4d3a184c64e578984028188fbbbb035c11262932149b4a2354e9d4e8bc6c970d",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f6e835d5145fd4ea26533cf49ac28c42db95615363af116c923a5a1f236ecaa1",
+  "targets": [
+    {
+      "candidate_id": "42c6d3b6ce24a25d9dd9117e895da300b5fb311c0fdfb958935cfaee54f3bc67",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "ae254bc5e48ac1a02297fd1741c30e5bafae176d527eb1d7a09b8136475b50df",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M38 + F9 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/density.ts,code:frontend/src/lib/kinds.ts | A:M1–M38 与 F9 已验收；M38 密度；M4 painted≤50 | S:前端不 import Rust；改契约三端同步；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "afae6a6a4fd7ced54ff845f5c6208f725d23ea369666459129550642054f43df",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "ced42b42b80bea6cb306b9d09e4f7269baebec9b41dfe2fb21c2c2f6c63530fe",
+      "existing_entry": "README.md[SG7S]: F:独立前端端点与面板、四导出、索引、catalog、帮助、journal、cell、key、预览、类型条与密度 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/density.ts | A:compact rows 24↔18px 且虚拟窗口跟随；types 条 | S:前端只渲染后端答案；文本与实现同源"
+    },
+    {
+      "candidate_id": "8a5bf57e3c77da828bcd49a61b3c87935568d3b2c815b8cf67868bad4f80e495",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "a1cf76f5e08a0bf55aad62bfa9492e8b9ff9a11f083ca54621c6bfa900a88647",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：编辑/筛选/事务/键盘/列宽/命中/排序/四导出/预览/密度/类型条 | R:code:frontend/src/lib/virtual.ts,code:frontend/src/lib/ranges.ts,code:frontend/src/lib/density.ts,code:frontend/src/lib/kinds.ts,code:frontend/src/lib/exportview.ts,code:frontend/src/lib/keyloc.ts,code:frontend/src/lib/errors.ts | A:rowHeight 由 density 驱动所有滚动/跳转；compact rows 按钮；其余条共存 | S:preview 不写；行号 1-based；`;` 值被拒"
+    },
+    {
+      "candidate_id": "f26a3a1ed9ad06c849c8edb0ecf499d943cbfdfeaca30e386d1c99563944d630",
+      "object_ref": "code:frontend/src/lib/frozen.ts",
+      "path": "frontend/src/lib/frozen.ts",
+      "change": "update",
+      "source_sha256": "325eeb6c186b091ef5c51449433ead03f2665ff1179a4293b0d4bb3060e2139b",
+      "existing_entry": "frozen.ts[AU7T]: F:冻结列布局：前缀固定、滚动列切分与左侧偏移 | R:- | A:ROW_NUMBER_WIDTH=56、COLUMN_WIDTH=120；frozenLayout 只认前缀；frozenLeft 偏移计算 | S:后端 frozenColumns 决定哪些列冻结；非前缀不固定"
+    },
+    {
+      "candidate_id": "374601899bda0e5d5a0b17e44f11a6bf177f0d24e04bc1c0a3330bcbef79cda3",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "c46ab8058f3d69a6b1f74913f0687bbabafb3eb7460bebb813e8fd78b0accedc",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：kind-filter/kind 配色、导出预览、cell 详情与帮助 | R:- | A:.kind-filter；.kind-number/date/text/empty/mixed；.export-lines | S:样式不得改变后端语义"
+    },
+    {
+      "candidate_id": "8347457590532c4a455b631433783261bdcf4d5a8905b8bb5d8e54e0e9d36a86",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "bf29f01af1cd5cbb8d8bee231ca9b88cb1b20b027786b8e62cbf471863214ee8",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M40 为权威；goal rev24 maxRounds8192；Round1158 M38 验收；F7/M39/M40 待做 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
