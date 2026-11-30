@@ -39,3 +39,13 @@ test("the row-number gutter sticks to both axes", () => {
   const corner = ruleBlock(".grid thead th.row-number");
   assert.match(corner, /z-index:\s*4/);
 });
+
+test("print rules drop the chrome and unstick the header", () => {
+  const at = css.indexOf("@media print");
+  assert.notEqual(at, -1, "missing the print block");
+  const block = css.slice(at, at + 900);
+  assert.match(block, /\.topbar/);
+  assert.match(block, /display:\s*none/);
+  assert.match(block, /\.grid thead th/);
+  assert.match(block, /position:\s*static/);
+});

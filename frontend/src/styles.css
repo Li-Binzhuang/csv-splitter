@@ -1349,3 +1349,65 @@ td {
   align-items: center;
   gap: 6px;
 }
+
+/* Print: only the sheet itself reaches paper or PDF. */
+@media print {
+  .topbar,
+  .toolbar,
+  .column-filters,
+  .notice,
+  .sheet-tabs,
+  .side-drawer,
+  .compare-strip,
+  .dialog-backdrop,
+  .context-menu {
+    display: none !important;
+  }
+
+  .grid-wrap.virtual {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .grid thead th,
+  .grid th.row-number,
+  .grid td.row-number,
+  .grid th.frozen,
+  .grid td.frozen {
+    position: static;
+  }
+
+  .grid thead {
+    display: table-header-group;
+  }
+
+  .workbench {
+    height: auto;
+  }
+
+  body {
+    background: #fff;
+  }
+}
+
+.print-preview-box {
+  border: 1px dashed var(--line);
+  border-radius: 4px;
+  padding: 12px;
+  margin: 8px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #fff;
+  color: #222;
+}
+
+.print-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.print-line {
+  font-size: 12px;
+}

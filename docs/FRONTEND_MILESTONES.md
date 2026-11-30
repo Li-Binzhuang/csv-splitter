@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M43 | 打印/打印预览（浏览器打印当前窗口 + @media print 去壳） | 已验收 | `printview` 3 条测试；PrintDialog + 视图菜单；样式契约：打印块隐藏 topbar/toolbar/抽屉、表头改 static；js gzip 77.45、css 15.90 |
 | M52 | 视图状态持久化（按文件记住筛选/排序，重开恢复） | 已验收 | `viewstate` 3 条测试；DataTable 首挂载/切换文件恢复 where+order，空视图不落库；分享 hash 优先；build gzip 76.91 |
 | M51 | 分享当前视图链接（hash 带 path/where/order，打开即恢复） | 已验收 | `shareview` 4 条测试；视图菜单「复制视图链接」；App 启动按 hash 打开文件并传 initialQuery；smoke `a shared view hash restores the same filter and order`（paris 过滤成立） |
 | M50 | 表头/行号冻结（纵向滚动列头固定、行号 gutter 双向固定） | 已验收 | 样式契约测试 `sticky` 3 条（thead top:0、frozen z3、gutter left:0+z4）；build css 15.50 kB；`.grid-wrap.virtual` 62vh 实测容器 |

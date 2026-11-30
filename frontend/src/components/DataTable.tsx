@@ -54,6 +54,7 @@ import { ConditionalFormatDialog } from "./ConditionalFormatDialog";
 import { colorFor, type FormatRule } from "../lib/conditional";
 import { NumberFormatDialog } from "./NumberFormatDialog";
 import { ConvertDialog } from "./ConvertDialog";
+import { PrintDialog } from "./PrintDialog";
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { isEmptyView, loadStore, setView, viewFor, type ViewStore } from "../lib/viewstate";
@@ -194,6 +195,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [locked, setLocked] = useState(false);
   const [barsOn, setBarsOn] = useState(false);
   const [convertOpen, setConvertOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
@@ -983,6 +985,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       databars: () => setBarsOn((current) => !current),
       convert: () => setConvertOpen(true),
       "share-view": () => void shareView(),
+      print: () => setPrintOpen(true),
       autofit: () => toggleAutofit(),
       prewarm: () => void prewarmCache(),
       "go-to": () => setGoOpen(true),
@@ -1660,6 +1663,15 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {printOpen ? (
+        <PrintDialog
+          path={path}
+          where={query.where}
+          order={query.order}
+          visible={range.to - range.from}
+          onClose={() => setPrintOpen(false)}
         />
       ) : null}
       {convertOpen ? (

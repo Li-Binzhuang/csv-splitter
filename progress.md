@@ -1656,7 +1656,10 @@
   顺带修 /rows 深偏移：超出 200k 缓存前缀时改走 SQL LIMIT/OFFSET（400k 处 60ms，
   原 422 消失），响应新增 totalExact=false，表格显示 ≥ 前缀数。
 
-- [ ] M43 打印/打印预览（新能力）：视图菜单调浏览器打印当前窗口，CSS 分页，无新后端契约；验收：build + 手工快照。
+- [x] M43 打印/打印预览（新能力）：`src/lib/printview.ts`（范围文案/页数估算/标题）；
+  PrintDialog + 视图菜单；@media print 隐藏工具栏/抽屉/菜单并把表头改 static。
+  验收：npm test printview 3 条 + print 样式契约 1 条；build gzip 77.45；smoke 49/49。
+
 - [x] M44 过滤匹配数精确化（新能力）：`src/lib/total.ts` resolveTotal；DataTable 在 totalExact=false
   且无编辑时补一次 /filter 取 matched；显示真实总数。
   验收：npm test total 3 条；smoke `a long filter's real matched count comes from /filter`；
@@ -2559,6 +2562,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1185（M43 打印/打印预览，feat, accepted）：
+  printview.ts + tests；PrintDialog 与打印样式；视图菜单。
 
 Round 1184（M52 视图状态持久化，feat, accepted）：
   新增 viewstate.ts + tests；DataTable 恢复/写回视图；hash 优先。
