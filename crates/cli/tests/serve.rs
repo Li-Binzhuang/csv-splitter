@@ -6298,7 +6298,10 @@ fn xlsx_preview_reads_the_workbook_without_touching_it() {
     assert!(body.contains("\"columns\":[\"id\",\"city\"]"), "{body}");
     assert!(body.contains("\"total\":500"), "{body}");
     assert!(body.contains("\"limit\":3"), "{body}");
-    assert!(body.contains("[[\"0\",\"C0\"],[\"1\",\"C1\"],[\"2\",\"C2\"]]"), "{body}");
+    assert!(
+        body.contains("[[\"0\",\"C0\"],[\"1\",\"C1\"],[\"2\",\"C2\"]]"),
+        "{body}"
+    );
 
     // A CSV must not be silently accepted here; that path belongs to /rows.
     let (status, body) = get(&server.addr, "/xlsx?path=data.csv");

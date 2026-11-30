@@ -5286,11 +5286,7 @@ fn xlsx_endpoint(
     match view {
         Ok(view) => {
             let window = view.window;
-            let cols: Vec<String> = window
-                .columns
-                .iter()
-                .map(|c| json_str(c))
-                .collect();
+            let cols: Vec<String> = window.columns.iter().map(|c| json_str(c)).collect();
             let rows: Vec<String> = window
                 .rows
                 .iter()
@@ -5305,7 +5301,10 @@ fn xlsx_endpoint(
                 &format!(
                     r#"{{"path":{},"sheet":{},"columns":[{}],"rows":[{}],"total":{},"limit":{limit}}}"#,
                     json_str(&rel),
-                    sheet.as_deref().map(json_str).unwrap_or_else(|| "null".into()),
+                    sheet
+                        .as_deref()
+                        .map(json_str)
+                        .unwrap_or_else(|| "null".into()),
                     cols.join(","),
                     rows.join(","),
                     window.total
