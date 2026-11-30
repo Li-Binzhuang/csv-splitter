@@ -316,6 +316,29 @@ export function listFiles(dir: string, limit = 200): Promise<FilesResponse> {
 
 // Preview and apply share one ops payload so the preview cannot describe a
 // different edit than the one that lands in the journal.
+// Compare-and-set single-cell write: the backend refuses with 409 when the cell
+// no longer holds `expect`, and nothing reaches the journal.
+export function setCellWithExpect(options: {
+  path: string;
+  row: number;
+  column: string;
+  value: string;
+  expect: string;
+}): Promise<EditResult> {
+  return request(
+    "/edit",
+    {
+      path: options.path,
+      action: "set",
+      row: options.row + 1,
+      col: options.column,
+      value: options.value,
+      expect: options.expect,
+    },
+    post,
+  );
+}
+
 export function previewEdit(path: string, ops: string): Promise<EditPreview> {
   return request("/edit", { path, action: "transaction", ops, preview: 1 }, post);
 }

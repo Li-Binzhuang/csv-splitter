@@ -29,6 +29,17 @@ async function call(endpoint, params = {}, init = {}) {
 
 const post = { method: "POST" };
 
+async function callRaw(endpoint, params = {}, init = {}) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    query.set(key, String(value));
+  }
+  const response = await fetch(`${base}${endpoint}?${query}`, init);
+  const text = await response.text();
+  return { status: response.status, body: text ? JSON.parse(text) : null };
+}
+
 test("health answers ok", async () => {
   const body = await call("/health");
   assert.equal(body.ok, true);
@@ -142,6 +153,32 @@ test("chart returns categories and numeric series points", async () => {
   assert.ok(chart.series.length >= 1);
   assert.equal(chart.series[0].points.length, chart.categories.length);
   assert.ok(chart.series[0].points.some((point) => typeof point === "number"));
+});
+
+test("expect= makes the write compare-and-set", async () => {
+  const before = await call("/journal", { path: rel });
+  // Wrong expectation: the backend must refuse and leave the journal alone.
+  const stale = await callRaw(
+    "/edit",
+    { path: rel, action: "set", row: 1, col: "name", value: "conflict", expect: "not-alpha" },
+    post,
+  );
+  assert.equal(stale.status, 409, `expected 409, got ${stale.status}: ${JSON.stringify(stale.body)}`);
+  const afterStale = await call("/journal", { path: rel });
+  assert.equal(afterStale.count, before.count, "a refused compare-and-set writes nothing");
+
+  // Right expectation: the same value lands and is visible in the window.
+  const fresh = await callRaw(
+    "/edit",
+    { path: rel, action: "set", row: 1, col: "name", value: "expected-write", expect: "alpha" },
+    post,
+  );
+  assert.equal(fresh.status, 200, `expected 200, got ${fresh.status}: ${JSON.stringify(fresh.body)}`);
+  const window = await call("/rows", { path: rel, start: 0, count: 1 });
+  assert.equal(window.rows[0][0], "expected-write");
+
+  // Put the cell back so the later journal test starts from the same state.
+  await call("/edit", { path: rel, action: "undo" }, post);
 });
 
 test("preview then apply, undo and redo share the journal", async () => {

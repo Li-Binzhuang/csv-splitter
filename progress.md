@@ -1496,8 +1496,8 @@
   验收：smoke 覆盖 keys 往返与行号漂移。
 - [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
   验收：smoke 断言 /analyze 形状，页面不重复计算。
-- [ ] F8 前端编辑冲突提示（新能力）：apply 带 expect 比较并置，冲突时不写、提示后刷新窗口；
-  验收：smoke 用 expect 错值验证 4xx 且 journal 不变。
+- [x] F8 前端编辑冲突提示（新能力）：apply 改走 action=set&expect=原值；409 时不写、提示并刷新窗口；
+  smoke 13/13 pass（错 expect→409 且 journal 不变，对 expect→写入生效后 undo 复原）。
 - [x] 项1249 表格筛选边界（并入 1247 母项，不占名额）。
 - [x] 项1246 表格 JSON 边界（并入 1245 母项，不占名额）。
 - [x] 项1247 表格筛选读取（新能力）：`TableInfo.auto_filter` 解析 `<autoFilter ref>`，JSON 输出；
@@ -2295,6 +2295,10 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1117（F8 前端编辑冲突提示，feat, accepted）：
+  api.ts 增 setCellWithExpect()；DataTable apply 改比较并置并按 409 回滚提示；
+  vite build ok（js 159.01 kB / gzip 50.91）；frontend_smoke 13/13 pass。
 
 Round 1116（F5 前端 insights 面板，feat, accepted）：
   api.ts 增 capabilities()/pivot()/chartData()；InsightsPanel 组件；vite build ok（js 158.72 kB / gzip 50.78）；

@@ -18,7 +18,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (F1–F5):
+What is wired today (F1–F5 + F8):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -38,7 +38,10 @@ What is wired today (F1–F5):
   `passed` / `failures`, without recomputing any verdict;
 - insights panel: `/pivot` (rows/values) as a small grid, `/chart` (x/y/type) as
   bars whose values come from the backend, and `/capabilities` (engines, route
-  counts, limits) — all read-only.
+  counts, limits) — all read-only;
+- edits apply through `POST /edit?action=set&expect=<value seen>`: a cell that
+  changed elsewhere makes the backend answer 409 and nothing is written; the
+  table reloads and says so.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

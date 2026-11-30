@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ApiError,
-  applyEdit,
   filter as fetchFilter,
   journal as fetchJournal,
   previewEdit,
@@ -10,6 +9,7 @@ import {
   schema as fetchSchema,
   search as fetchSearch,
   setCellOps,
+  setCellWithExpect,
   undo,
   type EditPreview,
   type JournalResponse,
@@ -46,6 +46,7 @@ export function DataTable({ path }: Props) {
   const [draft, setDraft] = useState<string | null>(null);
   const [preview, setPreview] = useState<EditPreview | null>(null);
   const [pendingOps, setPendingOps] = useState<string | null>(null);
+  const [original, setOriginal] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [whereDraft, setWhereDraft] = useState("");
@@ -166,6 +167,7 @@ export function DataTable({ path }: Props) {
   const beginEdit = (row: number, col: number, current: string) => {
     setSelection({ row, col });
     setDraft(current);
+    setOriginal(current);
     setPreview(null);
     setPendingOps(null);
     setTimeout(() => inputRef.current?.focus(), 0);
@@ -190,19 +192,35 @@ export function DataTable({ path }: Props) {
   };
 
   const confirmEdit = async () => {
-    if (!pendingOps) return;
+    if (!pendingOps || !selection) return;
     setBusy(true);
     setNotice("");
     try {
-      const result = await applyEdit(path, pendingOps);
+      // Compare-and-set: the value we saw when editing started is the expectation.
+      await setCellWithExpect({
+        path,
+        row: selection.row,
+        column: columns[selection.col] ?? "",
+        value: draft ?? "",
+        expect: original,
+      });
       setPreview(null);
       setPendingOps(null);
       setDraft(null);
       setSelection(null);
-      setNotice(`applied ${result.applied ?? 1} operation(s)`);
+      setNotice("applied 1 cell (compare-and-set ok)");
       await refreshWindow(start);
     } catch (problem) {
-      setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      if (problem instanceof ApiError && problem.status === 409) {
+        setNotice("that cell changed since you opened it — nothing was written; reloaded");
+        setPreview(null);
+        setPendingOps(null);
+        setDraft(null);
+        setSelection(null);
+        await refreshWindow(start);
+      } else {
+        setNotice(problem instanceof ApiError ? problem.message : String(problem));
+      }
     } finally {
       setBusy(false);
     }
