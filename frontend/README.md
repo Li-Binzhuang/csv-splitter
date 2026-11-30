@@ -137,6 +137,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - The overview can copy the list of constant columns (exactly one value in the sample).
 - The overview can copy each visible column's empty count and share.
 - Clicking a chart bar or pie slice filters the grid to that category; clearing the filter chip restores the full sheet.
+- Editing a cell offers this column's most frequent values as a datalist; typing is still allowed.
 - 数据 → 合并 / 拆分文件 merges checked CSVs or partitions the current sheet into a tar of per-value CSVs.
 - 数据 → 分组汇总 supports dragging field chips into rows/columns/values drop zones; values use the aggregate dropdown.
 - 视图 → 冻结列 chooses how many leading columns stay pinned; the choice is remembered per sheet and 不冻结 clears it.

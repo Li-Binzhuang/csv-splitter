@@ -1910,7 +1910,9 @@
   验收：charts 2 条纯测试；big.csv API 实测 bar 114ms / line 53ms / pie 均 8 类 5,000,000 行；dist 含「插入图表」「X 轴标题」；build gzip 96.75；npm test 322。
 - [x] 区 E 图表钻取（结构：联动筛选）：柱条/扇区点击 → `chart-drill` 命令 → 复用筛选子句；筛选条可清除恢复。
   验收：`chartdrill` 1 条测试；big.csv CDMX 柱点击目标 = 625,000 行（/filter matched），清除后恢复 5,000,000；build gzip 98.69。
-- [ ] 区 K 编辑下拉建议（结构：输入辅助）：编辑格时按本列 top 值给下拉候选，可手输；验收：选中列后候选= top 值，应用写 journal。
+- [x] 区 K 编辑下拉建议（结构：输入辅助）：双击单元格编辑时，用本列 /stats 的 top 值作为 datalist 候选（≤20，去空/超长）；选择后仍走原有 preview→apply journal。
+  验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
+- [ ] 区 L 条件格式模板（结构：格式化）：把条件规则存为命名模板，一键套到其他列；验收：套用后规则数/颜色与模板一致。
 - [ ] 区 F 跨表引用列（结构：跨表计算）：目标 sheet 选源 sheet/键列/取值列，后端生成查找列；验收：2-sheet 键匹配率与空值数正确，原始文件只读。
 - [x] 区 G 冻结列（结构：视图）：视图菜单「冻结列…」选前 N 列（0–5），CSS sticky + 左偏移保持可见；按 sheet 存 `csvx.frozencolumns.v1`，重开仍生效，选 0 解除。拆分视图沿用已有 compare 双表区。
   验收：frozenstore 2 条测试；`freezePrefix(["id","city","amount","note"],2)`→id/city；dist 含「冻结列」；sticky CSS 已存在；build gzip 100.37。
@@ -2869,6 +2871,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1262（区 K 编辑建议，feat, accepted）：
+  suggest.ts + datalist；big.csv city 8 / qty 5 候选；1 条纯测试。
 
 Round 1261（区 C2 合并/拆分，feat, accepted）：
   MergeSplitDialog；3 份合 30 行、按 city 拆 15+15 与合并一致。

@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "70e97a1f7cc372655de8b2a73b0f9f7d347b48646d047af39c0d7e63acfc3d35",
+  "batch_id": "4d48fbefe880dd1661a834362882721ff9e717655c3e205e853deb0627366ba6",
+  "composite_identity": "b4a6062ea403a0fb391580a74b502ca7273dcd1d27ac3a1ae807ea154f0c26ec",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "2dbc53e39f645a34acbf1b4afa294179038614be5b5aacd1f02bb49589006a83",
+  "targets": [
+    {
+      "candidate_id": "3c97d449f0f83877c1e4b7ba5603292602e154ce090144674e36068f114207fa",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "8399bbc983be304989a413bcb1a208f44bebbf2c3800dd4f6b77c2e3fb4463cc",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区C2 合并拆分、区H 透视、区G 冻结） | R:code:frontend/src/components/MergeSplitDialog.tsx,code:frontend/src/lib/merge.ts,code:frontend/src/lib/pivotdrop.ts,code:progress.md | A:区C2 已验收：合并/拆分一致 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "520d72d6e7c0ba2d2a73913f231edaff9d5be33bc19d819256737dea42fb8e95",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "ad68a514c10a379794f67ecde7f6b7aa2476fa937b79cb739d9ec811ad28b7ca",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：合并拆分、透视拖放、清洗与冻结 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/MergeSplitDialog.tsx | A:合并多选、按列拆 tar | S:后端作业算；前端只发起"
+    },
+    {
+      "candidate_id": "0bcd502dc632eddbb6c5808ac5ce3b40a3a977727aa56d24cf75978ad3a49c5e",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "429fbbde7262c499ebaf16aad347c050bb638790600413ccd8f1e95cb6285df2",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 108 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 merge 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "3c5bec1d3951558a71b454cc705b4c8bc1e319b6b2d4adb012a443d3fb6a3547",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "975aea44b31f854426efeabf24f7bff02bceeb92ba02fcdef3cb31983dc55537",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/视图/冻结列/替换/钻取/清洗 | R:code:frontend/src/components/FreezeDialog.tsx,code:frontend/src/lib/frozenstore.ts,code:frontend/src/components/CleanDialog.tsx,code:frontend/src/lib/chartdrill.ts | A:pin 命令开冻结；本地店覆盖后端 layout | S:文件不改；仅视图 sticky"
+    },
+    {
+      "candidate_id": "eef5936b0666108828e1ac576c567879f01451afebab96098091d42a8a7881e1",
+      "object_ref": "code:frontend/src/lib/suggest.ts",
+      "path": "frontend/src/lib/suggest.ts",
+      "change": "create",
+      "source_sha256": "ce0ba012f2b924d475be89b6b7a39ff3339751cc0285db15a9d666d2af0d684b"
+    },
+    {
+      "candidate_id": "76f3916faea7b7b75a87c13466a8f393b6829b2e2b65c42975103a63cc5c1299",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "16bec75e2c0004bd7d1aba4cbad03ae337f79c59482ad127eed781c467189e76",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/G/H 已验收；待做 F/I/J/K；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

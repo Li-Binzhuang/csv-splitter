@@ -33,6 +33,7 @@ import {
 } from "../lib/virtual";
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { drillClause, drillMessage } from "../lib/chartdrill";
+import { suggestValues } from "../lib/suggest";
 import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell } from "../lib/keys";
 import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
@@ -2148,6 +2149,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                         }}
                       >
                         {editing ? (
+                          <>
                           <input
                             ref={inputRef}
                             value={draft ?? ""}
@@ -2168,7 +2170,14 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                             onBlur={() => {
                               if (pendingOps === null) void stageEdit();
                             }}
+                            list={`cell-suggest-${originalIndex}`}
                           />
+                          <datalist id={`cell-suggest-${originalIndex}`}>
+                            {suggestValues(sampledColumns, columnName).map((suggestion) => (
+                              <option key={suggestion} value={suggestion} />
+                            ))}
+                          </datalist>
+                          </>
                         ) : (
                           <>
                             {barsOn ? (

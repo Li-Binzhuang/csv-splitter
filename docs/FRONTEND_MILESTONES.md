@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| 区 K | 编辑下拉建议（本列 sampled top 值 datalist，选择仍写 journal） | 已验收 | `suggest` 测试；big.csv city 8 候选、qty 5；dist 含 cell-suggest；js gzip 101.87 |
 | 区 C2 | 合并 / 拆分文件（多选合并、按列拆 tar） | 已验收 | `merge` 测试；3×10 行合并 30；按 city 拆 north 15+south 15=30；js gzip 101.74 |
 | 区 H | 透视字段拖拽（字段 chips → 行/列/值放置区，聚合下拉） | 已验收 | `pivotdrop` 测试；拖 2 行 1 值→rows city,cust_no/values amount:sum；/pivot orders 实测 5 行城市矩阵；js gzip 100.65 |
 | 区 G | 冻结列对话框（前 N 列 sticky，按 sheet 持久化，0 解除） | 已验收 | `frozenstore` 2 条测试；freezePrefix 2→id/city；sticky CSS；dist 含「冻结列」；js gzip 100.37 |
