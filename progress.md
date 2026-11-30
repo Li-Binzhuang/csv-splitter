@@ -1594,8 +1594,10 @@
   另有 download file 走 /download 原文件。验收：smoke `export writes the filtered CSV`（text/csv、attachment、
   header name,city,amount、1 行 alpha；无 where 返回 400）；smoke 18/18；build gzip 52.56。
 
-- [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
-  验收：CLI 测试 + gate。
+- [x] 项1150 导出流内写入 workbook 保护（新能力）：`WorkbookProtectionSpec` 随 `csv_to_xlsx_inner` 写入 workbook.xml，
+  `csv_to_xlsx_with_all_and_protection` 供 CLI 导出使用；`--set-workbook-protection` 不再走第二遍 zip 重写（clear 仍后处理）。
+  验收：core `workbook_protection_is_written_in_the_stream`（lockStructure+lockWindows 读回、非法锁报错）；
+  CLI `convert_writes_workbook_protection_in_the_export_stream`（locked + password hash CC1A 读回 true）；3 个既有 protection 测试不回归；gate passed。
 - [x] 项1250 xlsx 表格 totalsRow 读取（新能力）：`TableInfo` 增 totals_row_shown / totals_row_count，解析 `totalsRowShown`/`totalsRowCount`；
   `--list-tables-json` 输出两字段（缺失 count 为 null）。验收：core `table_totals_row_is_read_back`（true/1）；
   CLI `convert_reports_no_totals_row_for_plain_tables`（false/null）；gate passed。
@@ -2415,6 +2417,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1149（项1150 导出流内 workbook 保护，feat, accepted）：
+  core WorkbookProtectionSpec + workbook_xml/inner 参数 + with_all_and_protection；convert 改用流内写入。
 
 Round 1148（项1250 表格 totalsRow 读取，feat, accepted）：
   core TableInfo 两字段 + xlsx_tables 解析 + CLI JSON 输出 + docs/XLSX.md。
