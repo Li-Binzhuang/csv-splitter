@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "4ec1deb19ca89957efd4656202747aa966a56c5195245dd0086860800bdc7590",
+  "batch_id": "4179e35ec82fea8741d370c04440d19f579ba0963e3e93e848cb794c6d3a7406",
+  "composite_identity": "3c14605ecb200759988cd11ee13deea6759df4b173af9c65c20ccee266d8c946",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ecd2f852366c440c2cac809a25414b539e30dab148848f5186af44547fee880a",
+  "targets": [
+    {
+      "candidate_id": "c02cbfb1a7c4961c34ad697326374502e755adfb503c3268a54e41def5424f85",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "1589cb9c087b15753eb6a398874c30436321b444a3dca8494e323057ddb2a559",
+      "existing_entry": "README.md[SG7T]: F:说明独立前端如何连接 csvx serve，以及 F1–F4 已接的端点与测试命令 | R:- | A:npm install/dev；VITE_CSVX_API 或 serve base；/schema、/rows、preview→apply、/journal、where/order、search；report iframe 与 gate 面板；构建 npm run build，契约测试 ../scripts/frontend_smoke.sh | S:前端只渲染后端答案；不内嵌公式/xlsx 引擎"
+    },
+    {
+      "candidate_id": "2c92723b404ff129b8a8ecb986c103b5ffb1af7091de2f506b4b3bd23ad80e98",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "327ca803873421ab76c603e694b40b1fb3d62b22816f5a292c94bff89514531e",
+      "existing_entry": "App.tsx[AU7T]: F:工作台壳：serve 地址、目录/文件选择、健康状态，选中文件后挂 DataTable + ReportPanel | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/components/ReportPanel.tsx,code:frontend/src/lib/api.ts | A:health/listFiles 只读；base 写 localStorage；文件来自 /files ext=csv,tsv,ndjson | S:页面本身不算数——行列与报表均由后端返回"
+    },
+    {
+      "candidate_id": "150d1de11854015c9cbf6f018eb2a0c36cb1aa917320996727a3d3b80a971fbd",
+      "object_ref": "code:frontend/src/components/InsightsPanel.tsx",
+      "path": "frontend/src/components/InsightsPanel.tsx",
+      "change": "create",
+      "source_sha256": "5e79318208b77566a309dc52fe878721fbadefb54a2800d933e303fc3b1084cc"
+    },
+    {
+      "candidate_id": "513d5b3ca729f368b490a35b47922be7945197e30414e396b819a9e304e21a24",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "7a57e68c87996f2d373d08610756e4e4a9edc7c0b45e62640618952d569262e8",
+      "existing_entry": "api.ts[AI7M]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:apiBase 读 localStorage 或 VITE_CSVX_API；schema/rows/listFiles/previewEdit/applyEdit/undo/redo/journal/filter/search/gate/reportUrl；setCellOps 生成 set:row+1:colname:value | S:preview 与 apply 共用 ops；ApiError(endpoint,status)；不在前端内嵌引擎"
+    },
+    {
+      "candidate_id": "84c383f60bb9637256187c54c4a1732699c8c69d65311a31b7bbcda9840b8304",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "d1df47695e14266a6e4b666266ccc35c249fd9d44969ae4284200e43cb5f42b7",
+      "existing_entry": "styles.css[AU7M]: F:工作台样式：明暗主题、粘性表头/行号、筛选栏、报表 iframe 与 gate 结果 | R:- | A:CSS 变量 --fg/--bg/--line/--accent；.filters/.query-pill/.report-frame/.gate-pass/.gate-fail | S:样式不得改变后端语义（行列/报表均取自后端）"
+    },
+    {
+      "candidate_id": "74ec995d1fc11a214d73ca414ea8a47da4cd2116278676da4ae969feab6b468e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "27b21eceeee7406bcc89fb116d6492ca6152bb6548761409cc097adb4abceabf",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/行动；滚动路线图 ≥3 项，前端以 F1–F7 为源；goal rev23 maxRounds8192；Round1115 F4 验收；F5/F6/F7 待做，1150/1248/1250 后端维护 | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    },
+    {
+      "candidate_id": "ead38a797f6f1c542bfa976c1d9647045b8fdcdece697618680837e0c5f25c48",
+      "object_ref": "code:scripts/frontend_smoke.sh",
+      "path": "scripts/frontend_smoke.sh",
+      "change": "update",
+      "source_sha256": "1faab4b6a4c12d82d7349d324111d48698acf7ee3d840eb26851638f50ff6903",
+      "existing_entry": "frontend_smoke.sh[TQ7T]: F:前端契约冒烟：起真实 csvx serve，跑 Node API 测试，并用 CLI 读回 HTTP apply 的单元格 | R:code:frontend/tests/api.test.mjs,code:frontend/src/lib/api.ts,code:crates/cli/src/serve.rs | A:mktemp 工作区生成 6003 行 CSV；端口 CSVX_SMOKE_PORT 默认 18765；断言 preview 不写 journal、apply/undo/redo 计数、CLI view 读到值；结束时 undo 并停服务 | S:入口需真后端；CLI 读同一 .journal 侧车；start 用 0 不是 1"
+    }
+  ]
+}
