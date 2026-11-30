@@ -1480,6 +1480,7 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [ ] 项1151 公式 ISO 周数复核（并入 1128 母项，不占名额）。
 - [x] 项1148 清除 workbook 保护 CLI（新能力）：`xlsx_clear_workbook_protection` + `--clear-workbook-protection`；
   测试 `workbook_protection_can_be_cleared` + `convert_clears_workbook_protection`。
   验收：API/CLI 测试 + gate。
