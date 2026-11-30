@@ -11511,6 +11511,48 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_freezes_first_rows() {
+    let dir = TempDir::new("freezerows");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--freeze-rows",
+            "2",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let pane = csvx_core::xlsx::xlsx_freeze_pane(&book).unwrap().unwrap();
+    assert_eq!(pane.y_split, 2);
+    assert_eq!(pane.x_split, 0);
+    assert_eq!(pane.top_left_cell, "A3");
+    let conflict = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--freeze-rows",
+            "2",
+            "--freeze-panes",
+            "0:2:A3",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(conflict.code(), Some(2));
+}
+
+#[test]
 fn convert_adds_a_col_break() {
     let dir = TempDir::new("addcolbreak");
     let csv = dir.join("data.csv");
