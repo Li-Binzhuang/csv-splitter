@@ -46,6 +46,7 @@ import { locateResult, parseKeyInput } from "../lib/keyloc";
 import { FilterDialog } from "./FilterDialog";
 import { SortDialog } from "./SortDialog";
 import { PivotDialog } from "./PivotDialog";
+import { ContextMenu } from "./ContextMenu";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
 import { loadDensity, rowHeightFor, saveDensity, type Density } from "../lib/density";
@@ -84,9 +85,11 @@ interface Props {
   onActive?: (active: { row: number; col: number; column: string; value: string }) => void;
   /** A commit typed into the formula bar; applied through preview -> apply. */
   commitCell?: CellEditRequest | null;
+  /** Shared command registry so the top menu bar can drive this table. */
+  commands?: { current: Record<string, () => void> | null };
 }
 
-export function DataTable({ path, onActive, commitCell }: Props) {
+export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const cacheRef = useRef(new WindowCache(64));
   const pendingRef = useRef(new Set<number>());
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -115,6 +118,7 @@ export function DataTable({ path, onActive, commitCell }: Props) {
   const [filterDialog, setFilterDialog] = useState<string | null>(null);
   const [sortOpen, setSortOpen] = useState(false);
   const [pivotOpen, setPivotOpen] = useState(false);
+  const [cellMenu, setCellMenu] = useState<{ x: number; y: number; row: number; col: number } | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [whereDraft, setWhereDraft] = useState("");
   const [orderDraft, setOrderDraft] = useState("");
@@ -1252,6 +1256,17 @@ export function DataTable({ path, onActive, commitCell }: Props) {
                             ? selectCell(rowNumber, originalIndex, true)
                             : beginEdit(rowNumber, originalIndex, value ?? "")
                         }
+                        onContextMenu={(event) => {
+                          event.preventDefault();
+                          setSelection({ row: rowNumber, col: originalIndex });
+                          reportActive(rowNumber, originalIndex, value ?? "");
+                          setCellMenu({
+                            x: event.clientX,
+                            y: event.clientY,
+                            row: rowNumber,
+                            col: originalIndex,
+                          });
+                        }}
                         className={
                           (editing ? "editing " : "") +
                           (inRange(rowNumber, originalIndex) ? "selected " : "") +
@@ -1340,6 +1355,43 @@ export function DataTable({ path, onActive, commitCell }: Props) {
               ))}
           </ul>
         </section>
+      ) : null}
+
+      {commands ? (
+        <ContextMenu
+          menu={cellMenu}
+          onClose={() => setCellMenu(null)}
+          onRun={(id) => {
+            if (!cellMenu) return;
+            const column = columns[cellMenu.col] ?? "";
+            const cellValue = cellText(cellMenu.row, cellMenu.col);
+            if (id === "edit-cell") beginEdit(cellMenu.row, cellMenu.col, cellValue);
+            if (id === "filter-value") {
+              const clause = buildClause(column, "=", cellValue);
+              if (clause) {
+                applyClauses([clause]);
+                setNotice(`filter: ${clause}`);
+              } else {
+                setNotice("this cell is empty; pick a value in the filter dialog");
+                setFilterDialog(column);
+              }
+            }
+            if (id === "sort-asc" || id === "sort-desc") {
+              const dir = id === "sort-asc" ? "asc" : "desc";
+              const order = `${column}:${dir}`;
+              setOrderDraft(order);
+              setSort({ column, direction: dir });
+              setQuery({ where: joinClauses(clauses), order });
+            }
+            if (id === "copy") {
+              void copySelection();
+            }
+            if (id === "inspect-cell") {
+              void inspectCell(cellMenu.row, cellMenu.col);
+            }
+            setCellMenu(null);
+          }}
+        />
       ) : null}
 
       {filterDialog ? (

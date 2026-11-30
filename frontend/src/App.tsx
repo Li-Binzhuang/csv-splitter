@@ -8,8 +8,9 @@ import { ValidatePanel } from "./components/ValidatePanel";
 import { BookPanel } from "./components/BookPanel";
 import { CatalogPanel } from "./components/CatalogPanel";
 import { HelpOverlay } from "./components/HelpOverlay";
+import { MenuBar } from "./components/MenuBar";
 import { isCloseKey, isHelpKey } from "./lib/shortcuts";
-import { apiBase, book, health, listFiles, setApiBase, type BookResponse } from "./lib/api";
+import { apiBase, book, exportUrl, health, listFiles, setApiBase, type BookResponse } from "./lib/api";
 import { cellAddress, parseAddress } from "./lib/grid";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
 import { pickStartFile } from "./lib/startup";
@@ -39,6 +40,7 @@ export function App() {
   const [formula, setFormula] = useState("");
   const [commitCell, setCommitCell] = useState<CellEditRequest | null>(null);
   const nonce = useRef(0);
+  const commands = useRef<Record<string, () => void> | null>(null);
 
   useEffect(() => {
     const preference = loadTheme();
@@ -137,6 +139,27 @@ export function App() {
     setCommitCell({ row: target.row, col: target.col, value: formula, nonce: nonce.current });
   };
 
+  const runCommand = (id: string) => {
+    if (id === "open") {
+      setDrawer("catalog");
+      return;
+    }
+    if (id.startsWith("export-")) {
+      const format = id.slice("export-".length) as "csv" | "xlsx" | "json" | "ndjson";
+      if (file) window.open(exportUrl(file, { limit: 100_000, format }), "_blank");
+      return;
+    }
+    if (id === "theme") {
+      pickTheme(theme === "dark" ? "light" : "dark");
+      return;
+    }
+    if (["stats", "validate", "report", "xlsx", "api"].includes(id)) {
+      setDrawer(id === "api" ? "catalog" : (id as Drawer));
+      return;
+    }
+    commands.current?.[id]?.();
+  };
+
   const panels: { id: Exclude<Drawer, null>; label: string }[] = [
     { id: "stats", label: "profiles" },
     { id: "insights", label: "insights" },
@@ -150,6 +173,7 @@ export function App() {
     <main className="app grid-first">
       <header className="topbar">
         <h1>csvx</h1>
+        <MenuBar onCommand={runCommand} />
         <select value={file} onChange={(event) => openFile(event.target.value, dir)}>
           {files.map((entry) => (
             <option key={entry} value={entry}>
@@ -247,7 +271,7 @@ export function App() {
               <XlsxPanel path={file} />
             ) : (
               <>
-                <DataTable path={file} onActive={reportActive} commitCell={commitCell} />
+                <DataTable path={file} onActive={reportActive} commitCell={commitCell} commands={commands} />
                 {compare && compare !== file ? (
                   <div className="compare-strip">
                     <span className="recent-label">{compare}</span>

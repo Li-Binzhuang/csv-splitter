@@ -1018,3 +1018,91 @@ button.small {
   overflow: auto;
   margin-top: 8px;
 }
+
+.menubar {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.menu {
+  position: relative;
+}
+
+.menu-button {
+  font-size: 12px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu-button:hover,
+.menu-button.open {
+  background: var(--chip);
+  border-color: var(--line);
+}
+
+.menu-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 60;
+  min-width: 190px;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.menu-list button {
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu-list button:hover {
+  background: var(--chip);
+}
+
+.menu-list em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.context-menu {
+  position: fixed;
+  z-index: 70;
+  min-width: 180px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.context-menu button {
+  width: 100%;
+  text-align: left;
+  font-size: 12px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.context-menu button:hover {
+  background: var(--chip);
+}

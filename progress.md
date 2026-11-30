@@ -1622,7 +1622,9 @@
   验收：npm test pivotbuild 4 条；smoke `group by and cross-tab`（columns/rows 形状）；
   5M 行实测 groupby city 216ms、cross-tab city×city 264ms；build gzip 64.58；smoke 39/39。
 - [ ] UX2.6 插入函数向导 + 公式栏补全（公式仍由后端计算）
-- [ ] UX2.7 顶部工具栏（文件/编辑/视图/数据/格式）+ 右键菜单
+- [x] UX2.7 顶部工具栏 + 单元标右键菜单（新能力）：`src/lib/menus.ts` 五组菜单与 CELL_MENU；
+  `MenuBar` 下拉（Esc/外点关闭），`ContextMenu` 六项；菜单命令经 command bus 驱动 DataTable。
+  验收：npm test menus 3 条；smoke 39/39；build gzip 66.15；release smoke 210365 bytes。
 - [ ] UX2.8 转换/xlsx/验证/保护/条件格式/数字格式 表单对话框化
 - [ ] 后端：已排序深偏移暖缓存 ~1.0s 未达性能预算（/rows order 深偏移）
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
@@ -2475,6 +2477,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1163（UX2.7 菜单体系，feat, accepted）：
+  新增 src/lib/menus.ts + MenuBar + ContextMenu；App runCommand；DataTable commands bus 与右键菜单。
 
 Round 1162（UX2.5 透视字段列表，feat, accepted）：
   新增 src/lib/pivotbuild.ts + tests + PivotDialog；api groupBy；DataTable group… 按钮；

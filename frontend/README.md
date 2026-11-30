@@ -123,6 +123,9 @@ What is wired today (M1–M39 + F9 + M-UX1):
   so when the key is gone from the sheet (`src/lib/keyloc.ts`).
 - `preview export` fetches `/export?format=json&limit=100` first and shows the header
   plus the first rows before any download (`src/lib/exportview.ts`).
+- the top bar is 文件/编辑/视图/数据/格式 (`src/lib/menus.ts`): every entry runs an
+  action or opens a dialog; right-clicking a cell offers edit / filter-by-value /
+  sort asc/desc / copy / inspect. No menu asks for a typed expression.
 - `group…` opens a field-list pivot builder: pick row fields, an optional column
   axis, and value fields with an aggregate dropdown; a plain group-by hits
   `/groupby`, a cross-tab hits `/pivot` (`src/lib/pivotbuild.ts`).

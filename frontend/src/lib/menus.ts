@@ -1,0 +1,91 @@
+// The menu bar's model. Every entry is a button or a dialog — there is no text
+// command anywhere in these menus.
+
+export interface MenuItem {
+  id: string;
+  label: string;
+  /** Dialog entries open a visual builder; actions run directly. */
+  kind: "action" | "dialog";
+  hint?: string;
+}
+
+export interface MenuGroup {
+  id: "file" | "edit" | "view" | "data" | "format";
+  label: string;
+  items: MenuItem[];
+}
+
+export const MENUS: MenuGroup[] = [
+  {
+    id: "file",
+    label: "文件",
+    items: [
+      { id: "open", label: "打开表格", kind: "dialog" },
+      { id: "export-csv", label: "导出 CSV", kind: "action" },
+      { id: "export-xlsx", label: "导出 xlsx", kind: "action" },
+      { id: "export-json", label: "导出 JSON", kind: "action" },
+      { id: "export-ndjson", label: "导出 NDJSON", kind: "action" },
+    ],
+  },
+  {
+    id: "edit",
+    label: "编辑",
+    items: [
+      { id: "undo", label: "撤销", kind: "action", hint: "↑ 与 CLI 共享 journal" },
+      { id: "redo", label: "重做", kind: "action" },
+      { id: "edit-cell", label: "编辑选中格", kind: "dialog" },
+      { id: "inspect-cell", label: "单元格详情", kind: "dialog" },
+      { id: "copy", label: "复制选中区域（TSV）", kind: "action" },
+    ],
+  },
+  {
+    id: "view",
+    label: "视图",
+    items: [
+      { id: "density", label: "紧凑 / 舒适行高", kind: "action" },
+      { id: "filter", label: "筛选条件…", kind: "dialog" },
+      { id: "sort", label: "排序…", kind: "dialog" },
+      { id: "theme", label: "主题切换", kind: "action" },
+    ],
+  },
+  {
+    id: "data",
+    label: "数据",
+    items: [
+      { id: "group", label: "分组汇总…", kind: "dialog" },
+      { id: "stats", label: "列概况", kind: "dialog" },
+      { id: "validate", label: "数据校验…", kind: "dialog" },
+      { id: "report", label: "生成报表", kind: "dialog" },
+      { id: "search", label: "查找", kind: "dialog" },
+    ],
+  },
+  {
+    id: "format",
+    label: "格式",
+    items: [
+      { id: "pin", label: "冻结列", kind: "dialog" },
+      { id: "export-preview", label: "导出预览", kind: "dialog" },
+      { id: "xlsx", label: "xlsx 页面设置 / 工作簿", kind: "dialog" },
+      { id: "api", label: "API 契约", kind: "dialog" },
+    ],
+  },
+];
+
+export function menuById(id: string): MenuGroup | null {
+  return MENUS.find((menu) => menu.id === id) ?? null;
+}
+
+/** Items of one menu, or [] when the id is unknown. */
+export function itemsFor(id: string): MenuItem[] {
+  return menuById(id)?.items ?? [];
+}
+
+/** Context menu on a cell: the actions a user reaches for without the toolbar. */
+export const CELL_MENU: MenuItem[] = [
+  { id: "edit-cell", label: "编辑单元格", kind: "dialog" },
+  { id: "filter-value", label: "按此值筛选", kind: "action" },
+  { id: "sort-asc", label: "升序排序", kind: "action" },
+  { id: "sort-desc", label: "降序排序", kind: "action" },
+  { id: "copy", label: "复制选中区域", kind: "action" },
+  { id: "inspect-cell", label: "单元格详情", kind: "dialog" },
+];

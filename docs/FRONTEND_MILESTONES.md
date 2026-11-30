@@ -27,6 +27,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.1 | 筛选改为列头漏斗 + 条件构建器对话框（列/条件/值下拉，前端拼 where） | 已验收 | `FilterDialog`（kind 驱动运算符、实时预览 "amount ≥ 1000"）；`filters.ts` 原语法复用；`visual.ts` 3 条测试；列头 ▼ 打开 |
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
+| UX2.7 | 顶部工具栏（文件/编辑/视图/数据/格式）+ 单元格右键菜单，菜单项全部是按钮/对话框 | 已验收 | `MENUS`/`CELL_MENU` 3 条测试；`MenuBar` 下拉（Esc/外点关闭）；`ContextMenu` 六项（编辑/按值筛选/升降序/复制/详情）；菜单命令经 command bus 调 DataTable |
 | UX2.5 | 透视字段列表对话框（行/列/值 + 聚合下拉，零表达式分组） | 已验收 | `PivotDialog`：add as row / add as value（sum·count·mean·min·max）/ use as column；无列轴走 /groupby，有列轴走 /pivot；`pivotbuild` 4 条测试；5M 行实测 groupby 216ms、cross-tab 264ms |
 | UX2.4 | 5,000,000 行实测（big.csv，serve 8765） | 已验收 | /sheet rows=5000000；筛选 city=Puebla 34ms、amount≥300 21ms；sort amount desc + city asc 131ms；未排序深偏移 start=4,000,000 5 行 10ms；**已排序深偏移暖缓存 ~0.9–1.0s（记入待优化）** |
 
