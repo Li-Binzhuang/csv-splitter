@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "073a9a98eba8d33bd0fbc82b952e2ff0c425e4654117b356384c4b7ee54c6cc3",
+  "batch_id": "a073e9ff3d0332272cb0515e2a24050160dce823eb6c718ecc7e4ee5e99f08f2",
+  "composite_identity": "3459d72fd454d872888c35ac25536d9f1aa325d4cd46eacbc9147656aa3cae51",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "4b405da0176a41a3b3062eea7bef5d3b47cc8a2a1c32a159da51c90028e4feff",
+  "targets": [
+    {
+      "candidate_id": "2010923a05938ff35f9731da6c91f828a7fb99a0e1649fb3b15eaf94afa77c19",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "b386eab206f87950a6f04e43d1649724ba420adc64100d92f3a3d2f479c11b4c",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区I 报表模板、区J 快照、区F 引用） | R:code:frontend/src/lib/reporttemplate.ts,code:frontend/src/components/ReportBuilderDialog.tsx,code:frontend/src/lib/workspace.ts,code:progress.md | A:区I 已验收：报表模板一键重建 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "43e082e9da3a5b5c98ac3c64cd60171e241795499ee11b87876857f7da70ec5d",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "5b0b941bf1b47cd2a7929d5d896b78fa8da3d520c7f1aba22d8370cf87eaa5af",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：报表模板、工作区快照、跨表引用 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/ReportBuilderDialog.tsx | A:报表模板保存/一键刷新 | S:渲染仍由 /report；前端不重算"
+    },
+    {
+      "candidate_id": "a65e21c42dcc5b43d265badcdb00aac58fa68615768acbc3b1f62b096c026e10",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "f9613108b10334459c7d5a6b6eb91df20d5c4c45357f992e3064863d52bb2997",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 114 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 reporttemplate 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "a873e4510ae33a21220cbd3d4ff9451ff4f0eeb58384c8d8240e09271c949e7d",
+      "object_ref": "code:frontend/src/components/ConditionalFormatDialog.tsx",
+      "path": "frontend/src/components/ConditionalFormatDialog.tsx",
+      "change": "update",
+      "source_sha256": "607d9a7b45df287aee5aeb729fb758c202e8e45c35072b3b6809115f742e4770",
+      "existing_entry": "ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：列+比较+值+6 色，规则列表 | R:code:frontend/src/lib/conditional.ts | A:add/remove 规则回写；仅 paint | S:不改数据；仅本地规则"
+    },
+    {
+      "candidate_id": "c97ba1272149b8bd5a5edf79b2eaebe3933d0db0984ab7ff6ad0bc3fe3d6a9c0",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "f684e28335f40074f6fb2661173fa76a5ac5b620ee67ea8c9daea87dd54acea4",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/钻取/工作区快照 | R:code:frontend/src/components/WorkspaceDialog.tsx,code:frontend/src/lib/workspace.ts,code:frontend/src/components/FreezeDialog.tsx,code:frontend/src/lib/chartdrill.ts | A:workspace 命令；恢复写回宽度/冻结/筛选/图表 | S:只改视图；数据不动"
+    },
+    {
+      "candidate_id": "433c60abc5355d8011747dfc6cf395c98b27f5f4c2fbd72e717d16860c2b9577",
+      "object_ref": "code:frontend/src/lib/ruletemplate.ts",
+      "path": "frontend/src/lib/ruletemplate.ts",
+      "change": "create",
+      "source_sha256": "bef53b2ac665265243f9593e231fad5b4ee5224b1626328904a391e9472fec56"
+    },
+    {
+      "candidate_id": "7b2286eff00243811cbe67df6ab52faf72083d2e482a4c66aae5a9ad4c481567",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "e3752723656bee4cda0ad6bd4047800c98d2c45a413cfbae11d2c06504e9bfc4",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：报表模板列表、工作区与打印 | R:- | A:.report-templates/.report-template-item；打印只留表格 | S:列表可滚动；不遮网格"
+    },
+    {
+      "candidate_id": "55f9213e6220a26ee6988e59a24ea2dd0580fe0eebed3b1b66b377c37379927f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "062f880a6bfa513b26336edef842b9ece5f774f9794fc9e39fcbab0470fdc27c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K 已验收；待做 L/M/N/O；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

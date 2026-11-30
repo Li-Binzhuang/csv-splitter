@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { applyRuleTemplate, parseRuleTemplates, removeRuleTemplate, ruleTemplateSummary, ruleTemplatesFor, saveRuleTemplate, RULE_TEMPLATES_V1, type RuleTemplateMap } from "../lib/ruletemplate";
 import {
   RULE_COLORS,
   RULE_OPS,
@@ -8,7 +9,16 @@ import {
   type FormatRule,
 } from "../lib/conditional";
 
+function loadTemplates(): RuleTemplateMap {
+  try {
+    return parseRuleTemplates(localStorage.getItem(RULE_TEMPLATES_V1));
+  } catch {
+    return {};
+  }
+}
+
 interface Props {
+  path: string;
   columns: string[];
   kinds: Map<string, string>;
   rules: FormatRule[];
@@ -18,13 +28,31 @@ interface Props {
 
 // Conditional formatting as a form: column, comparison, value, colour. The list
 // of rules is exactly what the grid paints; nothing is sent to the backend.
-export function ConditionalFormatDialog({ columns, kinds, rules, onChange, onClose }: Props) {
+export function ConditionalFormatDialog({ path, columns, kinds, rules, onChange, onClose }: Props) {
   const [column, setColumn] = useState(columns[0] ?? "");
   const [op, setOp] = useState(">");
   const [value, setValue] = useState("");
   const [color, setColor] = useState(RULE_COLORS[0]?.value ?? "#ffd6d6");
+  const [templates, setTemplates] = useState<RuleTemplateMap>(() => loadTemplates());
+  const [templateName, setTemplateName] = useState("");
   const option = ruleOp(op);
   const needsValue = option?.needsValue ?? true;
+
+  const persistTemplates = (next: RuleTemplateMap) => {
+    setTemplates(next);
+    try {
+      localStorage.setItem(RULE_TEMPLATES_V1, JSON.stringify(next));
+    } catch {
+      // Templates still work for this session.
+    }
+  };
+
+  const saveTemplate = () => {
+    const name = templateName.trim();
+    if (!name || rules.length === 0) return;
+    persistTemplates(saveRuleTemplate(templates, { name, path, rules }));
+    setTemplateName("");
+  };
 
   const add = () => {
     if (!column) return;
@@ -117,6 +145,45 @@ export function ConditionalFormatDialog({ columns, kinds, rules, onChange, onClo
         ) : (
           <p className="hint">no rules yet — matching cells keep their normal colour.</p>
         )}
+        <section className="rule-templates">
+          <div className="rule-template-save">
+            <input
+              value={templateName}
+              placeholder="模板名，如：金额高亮"
+              onChange={(event) => setTemplateName(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") saveTemplate();
+              }}
+            />
+            <button className="button-link" onClick={saveTemplate} disabled={!templateName.trim() || rules.length === 0}>
+              保存模板
+            </button>
+          </div>
+          {ruleTemplatesFor(templates, path).length === 0 ? (
+            <p className="hint">还没有条件格式模板。</p>
+          ) : (
+            ruleTemplatesFor(templates, path).map((template) => (
+              <div className="rule-template-item" key={template.name}>
+                <strong>{template.name}</strong>
+                <span className="hint">{ruleTemplateSummary(template)}</span>
+                <button
+                  className="button-link"
+                  onClick={() => onChange(applyRuleTemplate(rules, template, column))}
+                  disabled={!column}
+                >
+                  套到当前列
+                </button>
+                <button
+                  className="button-link"
+                  onClick={() => persistTemplates(removeRuleTemplate(templates, template.name))}
+                >
+                  删除
+                </button>
+              </div>
+            ))
+          )}
+        </section>
+
         <p className="hint">formatting only paints cells; the stored values never change.</p>
       </section>
     </div>

@@ -2560,6 +2560,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
       {formatOpen ? (
         <ConditionalFormatDialog
+          path={path}
           columns={columns}
           kinds={kinds}
           rules={rules}

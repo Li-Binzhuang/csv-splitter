@@ -1913,7 +1913,8 @@
 - [x] 区 K 编辑下拉建议（结构：输入辅助）：双击单元格编辑时，用本列 /stats 的 top 值作为 datalist 候选（≤20，去空/超长）；选择后仍走原有 preview→apply journal。
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [ ] 区 O 数据字典面板（结构：文档）：列含义/示例值/类型/空值率一屏，可从列菜单打开；验收：7 列字典与 /schema /stats 一致。
-- [ ] 区 L 条件格式模板（结构：格式化）：把条件规则存为命名模板，一键套到其他列；验收：套用后规则数/颜色与模板一致。
+- [x] 区 L 条件格式模板（结构：格式化）：条件格式对话框内命名保存规则集（按 sheet）；「套到当前列」把模板规则重映射到当前列并保留其他列规则；可删除。
+  验收：ruletemplate 2 条纯测试（往返/按表/重映射颜色与计数）；dist 含「套到当前列」；build gzip 105.12。
 - [x] 区 F 跨表引用列（结构：跨表计算）：数据菜单「跨表引用列…」；选本表键列、源表、源键列、带过来的列（多选），POST /lookup 生成 `<sheet>-lookup.csv` 后自动打开。
   验收：lookup 1 条纯测试；target 10 行/ref 2 键实测 8 行填充、2 行 #N/A；两原始文件不变；build gzip 102.60。
 - [x] 区 G 冻结列（结构：视图）：视图菜单「冻结列…」选前 N 列（0–5），CSS sticky + 左偏移保持可见；按 sheet 存 `csvx.frozencolumns.v1`，重开仍生效，选 0 解除。拆分视图沿用已有 compare 双表区。
@@ -1922,6 +1923,7 @@
   验收：pivotdrop 1 条测试；拖 city+cust_no 到行、amount→值结果 rows=[city,cust_no]/values=[amount:sum]；/pivot orders 实测 5 行城市矩阵；build gzip 100.65。
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
+- [ ] 区 P 图表联动高亮（结构：交互）：点图表分类只高亮匹配行而不改筛选；验收：高亮行数=图表值、筛选条件不变。
 - [ ] 区 M 打印分页与页眉页脚（结构：输出）：设置页眉/页脚/分页大小并预览；验收：分页数与页脚文案在打印预览一致。
 - [ ] 区 N 批注列表面板（结构：协作标注）：列出所有备注、跳转行列、按内容筛选；验收：备注数与单元格徽标一致。
 - [x] 区 I 报表模板与一键刷新（结构：报告）：报表对话框内命名保存区块/列/title/format（按 sheet 过滤），「一键刷新」直接重建同一 spec；可删除。
@@ -2877,6 +2879,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1266（区 L 条件格式模板，feat, accepted）：
+  ConditionalFormatDialog 模板保存/套用/删除；2 条纯测试。
 
 Round 1265（区 I 报表模板，feat, accepted）：
   报表对话框模板存取/一键刷新；2 条纯测试；/report 20,120 行一致。

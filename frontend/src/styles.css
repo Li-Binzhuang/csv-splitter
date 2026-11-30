@@ -2024,3 +2024,27 @@ td {
 .report-template-item span {
   margin-right: auto;
 }
+
+/* Conditional-format templates: named rule sets remapped to the current column. */
+.rule-templates {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.rule-template-save {
+  display: flex;
+  gap: 8px;
+}
+.rule-template-save input {
+  flex: 1;
+}
+.rule-template-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.rule-template-item span {
+  margin-right: auto;
+}
