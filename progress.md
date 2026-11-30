@@ -1777,7 +1777,10 @@
   验收：npm test exportcolumns 3 条；cargo test export_honours_the_columns_param；
   big.csv 实测 city,amount 两列 100k 行/首行 Puebla,999.99；未知列 400；smoke 55/55；build gzip 84.57。
 
-- [ ] M71 导出行数上限可选（新能力）：导出对话框提供 1k/10k/100k 上限下拉，文案同步显示，默认 100k。
+- [x] M71 导出行数上限可选（新能力）：`src/lib/exportlimit.ts`（三档白名单/文案/超限警告）；
+  ExportColumnsDialog 行数下拉 + matched 预警，链接与文案同步。
+  验收：npm test exportlimit 3 条；big.csv 实测 1k/10k/100k 行数精确；build gzip 84.78；smoke 55/55。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2637,6 +2640,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1203（M71 导出行数上限，feat, accepted）：
+  新增 exportlimit.ts + tests；ExportColumnsDialog 上限下拉与警告；样式。
 
 Round 1202（M70 导出列选择 + /export columns 修复，feat, accepted）：
   新增 exportcolumns.ts + tests + ExportColumnsDialog；serve.rs SELECT 列校验；smoke。

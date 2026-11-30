@@ -10,18 +10,21 @@ export interface ExportScope {
   order: string;
 }
 
-export const EXPORT_LIMIT = 100_000;
+import { DEFAULT_EXPORT_LIMIT, normalizeExportLimit } from "./exportlimit.ts";
+
+export const EXPORT_LIMIT = DEFAULT_EXPORT_LIMIT;
 
 export function filteredExportUrl(
   scope: ExportScope,
   format?: "csv" | "xlsx" | "json" | "ndjson",
   columns?: string,
+  limit: number = EXPORT_LIMIT,
 ): string {
   return exportUrl(scope.path, {
     where: scope.where || undefined,
     order: scope.order || undefined,
     columns: columns || undefined,
-    limit: EXPORT_LIMIT,
+    limit: normalizeExportLimit(limit),
     format,
   });
 }
@@ -40,7 +43,7 @@ function describeOrder(order: string): string {
 }
 
 /** "筛选：city 等于 Puebla；排序：amount 降序；最多 100,000 行" */
-export function exportCaption(scope: ExportScope): string {
+export function exportCaption(scope: ExportScope, limit: number = EXPORT_LIMIT): string {
   const parts: string[] = [];
   const where = scope.where
     .split("|")
@@ -49,7 +52,7 @@ export function exportCaption(scope: ExportScope): string {
     .map(describeClause);
   if (where.length > 0) parts.push(`筛选：${where.join(" 且 ")}`);
   if (scope.order.trim() !== "") parts.push(`排序：${describeOrder(scope.order)}`);
-  parts.push(`最多 ${EXPORT_LIMIT.toLocaleString()} 行`);
+  parts.push(`最多 ${normalizeExportLimit(limit).toLocaleString()} 行`);
   return parts.join("；");
 }
 

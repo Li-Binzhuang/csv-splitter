@@ -2096,6 +2096,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         <ExportColumnsDialog
           columns={ordered}
           scope={exportScope}
+          matched={matched}
           onClose={() => setExportOpen(false)}
         />
       ) : null}

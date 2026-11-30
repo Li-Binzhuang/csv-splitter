@@ -1646,3 +1646,7 @@ td {
   color: var(--muted);
   white-space: nowrap;
 }
+
+.warning {
+  color: #b54708;
+}
