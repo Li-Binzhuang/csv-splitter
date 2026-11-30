@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/行动；滚动路线图 ≥3 项，前端以 F1–F8 为源；goal rev23 maxRounds8192；Round1117 F8 验收；F6/F7 待做，1150/1248/1250 后端维护 | S:每轮更新；商业化暂缓；push 失败不阻塞
+progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/行动；滚动路线图 ≥3 项，前端以 F1–F9 为源；goal rev23 maxRounds8192；Round1118 F6 验收；F7/F9 待做，1150/1248/1250 后端维护 | S:每轮更新；商业化暂缓；push 失败不阻塞
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -300,7 +300,7 @@ args.rs[XQ7T]: F:MCP 参数助手：布尔类型与整数边界 | R:code:crates/
 concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 | R:code:crates/mcp/src/executor/commands.rs,code:crates/mcp/src/executor/commands/args.rs | A:build；canonicalize；布尔严格；--by-name/--ignore-header | S:paths/dir 互斥；至少两文件；输出限 root
 
 ===/<repository>/frontend/===
-README.md[SG7T]: F:说明独立前端如何连接 csvx serve，以及 F1–F5/F8 已接的端点与测试命令 | R:- | A:npm install/dev；VITE_CSVX_API 或 serve base；/schema、/rows、preview→apply、/journal、where/order、search；report/gate/pivot/chart/capabilities；编辑走 expect 比较并置；契约测试 ../scripts/frontend_smoke.sh | S:前端只渲染后端答案；不内嵌公式/xlsx 引擎
+README.md[SG7T]: F:说明独立前端如何连接 csvx serve，以及 F1–F6/F8 已接的端点与测试命令 | R:- | A:npm install/dev；VITE_CSVX_API 或 serve base；表格/编辑/筛选/报表/gate/insights；expect 比较并置；keys= 行键定位；契约测试 ../scripts/frontend_smoke.sh | S:前端只渲染后端答案；不内嵌公式/xlsx 引擎
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
 package.json[AG7T]: F:前端独立 npm 工程清单：React 18 + Vite + TypeScript 构建 | R:- | A:scripts dev/build/preview/test；dependencies react/react-dom；devDependencies vite、@vitejs/plugin-react、typescript、@types | S:不把 React 或构建工具加进 cargo workspace
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
@@ -312,9 +312,9 @@ main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:fr
 styles.css[AU7M]: F:工作台样式：明暗主题、粘性表头/行号、筛选栏、报表 iframe、gate 结果、insights 图表 | R:- | A:CSS 变量 --fg/--bg/--line/--accent；.filters/.query-pill/.report-frame/.tabs/.chart-box/.bars/.caps | S:样式不得改变后端语义（行列/报表/图表数值均取自后端）
 
 ===/<repository>/frontend/src/components/===
-DataTable.tsx[AU7L]: F:窗口分页表格 + expect 比较并置编辑 + undo/redo + where/order/search 工作台 | R:code:frontend/src/lib/api.ts | A:每页 100；where/order 存 Query 后走 /rows；/filter 给 matched；/search 命中 1-based→0-based start；apply 用 action=set&expect；409 提示后刷新；undo/redo 按 journal 置灰 | S:preview 不写、apply 必带 expect；行号 1-based、列用列名；冲突时不重试写
+DataTable.tsx[AU7L]: F:窗口分页表格 + expect 编辑 + undo/redo + where/order/search + keys 行键定位 | R:code:frontend/src/lib/api.ts | A:每页 100；/rows where/order 与 /filter matched；/search 1-based→0-based；apply 用 action=set&expect；409 提示后刷新；选中行记 key，刷新后 /rows?keys= 比对行号漂移 | S:preview 不写、apply 必带 expect；行号 1-based、列用列名；漂移只提示不自动改数据
 InsightsPanel.tsx[AU7M]: F:只读 insights 面板：pivot 网格、chart 柱、capabilities 摘要 | R:code:frontend/src/lib/api.ts | A:pivot 传 rows/values → /pivot；chart 传 x/y/type → /chart 并把 points 画成柱；capabilities 首次加载与 reload → /capabilities | S:聚合值与图表点全部来自后端；页面不重算、不缓存统计
 ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费后端 /report 与 /gate | R:code:frontend/src/lib/api.ts | A:报表 specText/format 拼 /report URL 放 iframe（后端渲染 HTML）；gate 传 minRows/maxEmpty/unique 并渲染 passed/failures/rows/empty/uniqueValues | S:不重复后端布局与判定；不在前端重算统计
 
 ===/<repository>/frontend/src/lib/===
-api.ts[AI7M]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:apiBase 读 localStorage 或 VITE_CSVX_API；schema/rows/listFiles/previewEdit/applyEdit/undo/redo/journal/filter/search/gate/reportUrl/capabilities/pivot/chartData/setCellWithExpect | S:preview 与 apply 共用 ops；ApiError 带 status（409 判定冲突）；不内嵌引擎
+api.ts[AI7M]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:apiBase 读 localStorage 或 VITE_CSVX_API；schema/rows/rowsByKeys/listFiles/previewEdit/applyEdit/undo/redo/journal/filter/search/gate/reportUrl/capabilities/pivot/chartData/setCellWithExpect | S:preview 与 apply 共用 ops；ApiError 带 status（409）；rowsByKeys 用 keys=；不内嵌引擎
