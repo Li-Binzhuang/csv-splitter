@@ -9,6 +9,8 @@ import {
 } from "../lib/columnmenu";
 import { formatError } from "../lib/errors";
 import { STYLE_COLORS, type ColumnStyle, type ColumnAlign } from "../lib/columnstyle";
+import { countLines, uniquenessHint } from "../lib/columnstat";
+import type { SampledColumn } from "../lib/api";
 
 interface Props {
   path: string;
@@ -19,6 +21,7 @@ interface Props {
   onMore: () => void;
   style: ColumnStyle;
   onStyle: (patch: Partial<ColumnStyle>) => void;
+  sample: SampledColumn | null;
   onFocus: () => void;
   onAlias: () => void;
   onClose: () => void;
@@ -27,7 +30,7 @@ interface Props {
 // The header shortcut menu: filter empty, keep only non-empty, or pick one of the
 // sampled values. Every item produces the same clause the filter dialog would,
 // so nothing here is a second grammar.
-export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onFocus, onAlias, onClose }: Props) {
+export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, sample, onFocus, onAlias, onClose }: Props) {
   const [values, setValues] = useState<QuickValue[]>([]);
   const [error, setError] = useState("");
 
@@ -73,6 +76,14 @@ export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onSt
       onMouseDown={(event) => event.stopPropagation()}
     >
       <li className="menu-note">{column}</li>
+      {sample ? <li className="menu-note">{uniquenessHint(sample)}</li> : null}
+      {sample
+        ? countLines(sample).map((line) => (
+            <li key={line} className="menu-note">
+              {line}
+            </li>
+          ))
+        : null}
       <li>
         <button onClick={() => add(emptyClause(column))}>只显示空值</button>
       </li>

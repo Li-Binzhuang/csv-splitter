@@ -2307,6 +2307,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onAdd={(clause) => void applyClauses([...clauses, clause])}
           onMore={() => setFilterDialog(colMenu.column)}
           style={styleFor(colStyles, path, colMenu.column)}
+          sample={sampledColumns.find((entry) => entry.name === colMenu.column) ?? null}
           onFocus={() => focusOnColumn(colMenu.column)}
           onAlias={() => setAliasTarget(colMenu.column)}
           onStyle={(patch) => {

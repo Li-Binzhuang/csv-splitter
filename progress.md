@@ -1794,7 +1794,10 @@
   NameViewDialog 保存；工具栏视图下拉按名恢复，删除此视图；按文件存储。
   验收：npm test namedviews 3 条；实测保存两条、查找 where+order、删除一条；build gzip 86.34；smoke 55/55。
 
-- [ ] M75 列头统计徽标（新能力）：列头菜单显示该列采样空值/唯一数/数值和，复用 /stats 数据；验收：纯函数 + 实测。
+- [x] M75 列头统计徽标（新能力）：`src/lib/columnstat.ts`（空值/唯一/样本/数值和均值 + 唯一性建议）；
+  ColumnQuickMenu 顶部显示采样统计，复用已加载 /stats 数据，无额外请求。
+  验收：npm test columnstat 3 条；big.csv 实测 id/ city/ amount 三列数值；build gzip 86.62；smoke 55/55。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2654,6 +2657,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1207（M75 列头统计徽标，feat, accepted）：
+  新增 columnstat.ts + tests；ColumnQuickMenu 统计行；DataTable 传 sample。
 
 Round 1206（M74 命名视图，feat, accepted）：
   新增 namedviews.ts + tests + NameViewDialog；DataTable 下拉/删除/保存；样式沿用。

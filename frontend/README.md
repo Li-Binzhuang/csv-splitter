@@ -139,6 +139,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - Ctrl+Shift+F / V / R / C jump straight to find-all, paste, frozen rows and focus-column; the help sheet lists them.
 - Clicking a row number opens a narrow row drawer: every visible column as 列名 → 值, any notes on that row, and a copy-the-row button.
 - Drag a column header onto another to reorder it (remembered per sheet; 视图 → 列顺序复位 returns the sheet's own order). All features still address columns by name.
+- The column menu shows the sampled facts for that column (empties, unique count, numeric sum/mean) and hints when a column is unique-per-row or a good grouping key.
 - 列头菜单 → 设置列别名… shows a business name on the header only; filters, sorts and exports keep the real column name.
 - 列头菜单 → 只看这一列 hides every other column (presentation only); the dashed chip in the columns strip brings them back.
 - Active filters render as Chinese chips (city 等于 Puebla / amount 不小于 500); clicking × removes just that clause and re-queries.
