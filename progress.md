@@ -1480,8 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1189 DBCS 边界（并入 1188 母项，不占名额）。
+- [ ] 项1190 公式 REPLACEB 字节替换（新能力）：按字节区间替换文本；
 - [x] 项1187 PERCENTOF 边界（并入 1186 母项，不占名额）。
-- [ ] 项1188 公式 TEXTSPLIT 列/行分列复核（新能力）：核对现有实现是否支持按列输出；
+- [x] 项1188 TEXTSPLIT 复核（审计关闭：标量引擎按文档返回首行首个片段，矩阵已注明受限）。
+  续 DBCS 母项：新增 `FINDB`/`SEARCHB`（字节位置，全角=2）；测试 `findb_counts_full_width_characters_as_two_bytes`。
 - [x] 项1185 自适应行高边界（并入 1184 母项，不占名额）。
 - [x] 项1186 换行对齐（审计关闭：`--wrap-text` + `xlsx_set_cell_alignment` 已支持 wrapText）。
   改做公式新区：`PERCENTOF`（子集占总量比例，缺参/总和 0 → `#VALUE!`）；测试 `percentof_returns_the_subset_share`，矩阵已补行。
@@ -2185,6 +2188,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1089（item 1188 FINDB/SEARCHB, feat, accepted）；round-start push ok。
 
 Round 1088（item 1186 PERCENTOF, feat, accepted）；全量测试 + clippy + gate/package ok。
 

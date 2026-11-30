@@ -6620,6 +6620,47 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             byte_text(&lower, rendered.as_str(), args.get(1), args.get(2), ctx)
         }
 
+        // FINDB / SEARCHB: byte positions of a substring (full-width counts as 2).
+        "findb" | "searchb" => {
+            if !(2..=3).contains(&args.len()) {
+                return Value::Error;
+            }
+            let needle = eval(&args[0], ctx).text();
+            let haystack = eval(&args[1], ctx).text();
+            if needle.is_empty() {
+                return Value::Error;
+            }
+            let start_num = if args.len() == 3 {
+                match eval(&args[2], ctx).number() {
+                    Some(value) if value >= 1.0 && value.is_finite() => value as usize,
+                    _ => return Value::Error,
+                }
+            } else {
+                1
+            };
+            // Translate a 1-based byte start into a char index.
+            let mut consumed = 0usize;
+            let mut from_char = haystack.chars().count();
+            for (index, ch) in haystack.chars().enumerate() {
+                if consumed + 1 >= start_num {
+                    from_char = index;
+                    break;
+                }
+                consumed += byte_width(ch);
+            }
+            let rest: String = haystack.chars().skip(from_char).collect();
+            let found = if lower == "findb" {
+                rest.find(&needle)
+            } else {
+                rest.to_lowercase().find(&needle.to_lowercase())
+            };
+            let Some(offset) = found else {
+                return Value::Error;
+            };
+            let prefix: usize = rest[..offset].chars().map(byte_width).sum();
+            let before: usize = haystack.chars().take(from_char).map(byte_width).sum();
+            Value::Number((before + prefix + 1) as f64)
+        }
         // ADDRESS(row, column[, abs_num[, a1]]) builds a reference string.
         "address" => {
             if !(2..=4).contains(&args.len()) {

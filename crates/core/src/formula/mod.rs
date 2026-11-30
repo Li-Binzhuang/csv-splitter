@@ -1928,6 +1928,21 @@ mod tests {
     }
 
     #[test]
+    fn findb_counts_full_width_characters_as_two_bytes() {
+        // "中a" : 中 is 2 bytes, so searching "a" starts at byte 3.
+        assert_eq!(eval_str("FINDB(\"a\", \"中a\")", &[]), "3");
+        // "ab中" : "中" begins at byte 3.
+        assert_eq!(eval_str("FINDB(\"中\", \"ab中\")", &[]), "3");
+        // Case-insensitive variant behaves the same for ASCII.
+        assert_eq!(eval_str("SEARCHB(\"B\", \"ab\")", &[]), "2");
+        // Nothing found or empty needle are errors.
+        assert_eq!(eval_str("FINDB(\"z\", \"ab\")", &[]), "#VALUE!");
+        assert_eq!(eval_str("FINDB(\"\", \"ab\")", &[]), "#VALUE!");
+        // Start past the end is an error.
+        assert_eq!(eval_str("FINDB(\"a\", \"ab\", 5)", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn percentof_returns_the_subset_share() {
         assert_eq!(eval_str("PERCENTOF(25, 100)", &[]), "0.25");
         assert_eq!(eval_str("PERCENTOF(0, 100)", &[]), "0");
