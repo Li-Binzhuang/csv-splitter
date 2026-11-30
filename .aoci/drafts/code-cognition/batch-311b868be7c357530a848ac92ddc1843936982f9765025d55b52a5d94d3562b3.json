@@ -1,0 +1,90 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b065e87ae26c04690a2e922708a5dc7120434a1da35d2eade90b3440ef923c92",
+  "batch_id": "311b868be7c357530a848ac92ddc1843936982f9765025d55b52a5d94d3562b3",
+  "composite_identity": "be534faf7752883e41f1fc890f430ce5792d6d6fd24d63230d336882cc161c68",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "bbdfe1ac7b6ed5e30a148284f5d7b870ce89f1696d7b8045b017fbcfe847e08e",
+  "targets": [
+    {
+      "candidate_id": "9fdf461e0372e4b9883ff57bac898dbbe28753c61ada69bfb3dfa01b6bb5710f",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "a23a8e5f6ba13d3b52b06f88650222f7804690200704a2622d27fc46ed3b6248",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、过滤分页与公式求值 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/preview.rs,code:crates/core/src/xlsx.rs | A:/formula 只读求值（A1 范围与整列聚合走 .agg）；/export 应 order/columns；/stats numeric | S:公式求值不写 journal；整列 MIN/MAX 需写范围"
+    },
+    {
+      "candidate_id": "47bf7946c71c3ae12a0ed12dae200acc5411976cbc7333195fcc770cc01a682c",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "f1a2d56910246e4bb4b1eb9ec7a4c89b34102e7aa6f37252b12fd68a14b16c34",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点、参数与状态码契约（导出、公式求值与快路径） | R:code:crates/cli/src/serve.rs | A:/formula 行号为数据行 1-based；坏语法 400/不可计算 422；/export order/columns | S:400 必须带 parameter；公式不得入库"
+    },
+    {
+      "candidate_id": "a097303e130b4a3fe9581fef196559dc9b372a68b2abfeba3dfe1bdf5cf193cd",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "d74007e204ddd41733663f6aedb0bb9db699b664c4c252d828d6cd3fbfaeb265",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（UX1.1/UX2.11/M66） | R:code:frontend/src/lib/pivotcsv.ts,code:frontend/src/App.tsx,code:frontend/src/lib/startup.ts,code:progress.md | A:M66 已验收：汇总可下载/复制 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "ca68e3745903a03d6226f5590b8683cdb7b00d7f72e2fac7656003b5755b8113",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "c628938952c5a5ab8721265c458d5f2afabb1edc2143c3bfcf863b19b11b706b",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式求值、汇总导出与零代码菜单 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/pivotcsv.ts | A:汇总结果导出 CSV/复制；公式栏走后端 | S:前端只渲染后端答案；不重复聚合"
+    },
+    {
+      "candidate_id": "36ffccf9a3c37e9a52f352d1969d4e2b21f573e2b8a38b8f57e1425fb823a29d",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "bc672d063b79edf7499a62262e835603ce4c7718b8993948a27356149e67b8f6",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 79 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 pivotcsv 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "1b1b1554feaaf45fe35833feed1c7d65c5dfe07204e3c1e17dd46348b5ff8268",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "853b6c13b575e09f76c7597396046d1e5a6318eb972e4bb11bf183410a31fa51",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/命名视图/列别名/列类型/列统计/导出列 | R:code:frontend/src/lib/coltype.ts,code:frontend/src/components/ColumnQuickMenu.tsx,code:frontend/src/lib/columnstat.ts,code:frontend/src/lib/namedviews.ts,code:frontend/src/components/NameViewDialog.tsx | A:typeBadge 渲染在表头；badgeTitle 作 tooltip | S:类型来自 /schema；仅显示"
+    },
+    {
+      "candidate_id": "ef12361e20cdad13566c9501c7e2fa8fe8d932fd22ff4eb319ee317eed6abf43",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "d3eae53f374b6078d179a898e9f511dfca9e2bddfb7d59f8eddd0ca09b6cf6e5",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的 HTTP 客户端：行、导出、公式与统计 | R:- | A:evaluateFormula(path,expr,row)；exportUrl 接 order/columns；stats numeric | S:不内嵌引擎；前端不算公式"
+    },
+    {
+      "candidate_id": "459ca03621bde1cd51fc150574d67e873a67bde476fb8e99b10326dc6dbde4a9",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "update",
+      "source_sha256": "247aaba045f4448f5855bf9b4a203c8b141ac5377ba206bf57d39d69f23b9334",
+      "existing_entry": "filteredexport.ts[AU7T]: F:筛选导出：URL 带 where+order+columns+limit、中文文案 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterchips.ts,code:frontend/src/lib/exportlimit.ts | A:filteredExportUrl 接 limit；exportCaption 同步上限 | S:导出由后端完成；截断上限写在文案"
+    },
+    {
+      "candidate_id": "e7a3dc23aab6228174cf89604a7e373114f84497b9a1c05b160a41f462852bc3",
+      "object_ref": "code:frontend/src/lib/filterlogic.ts",
+      "path": "frontend/src/lib/filterlogic.ts",
+      "change": "create",
+      "source_sha256": "e988acf071f727fddeab1d0441509815874776a24eec87733a77d90f4c71b15e"
+    },
+    {
+      "candidate_id": "ed2d04d5f2cabb471aae3d7663161ab01ea1bd2cff746442fc4d4f9bff1e023f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2d9e61e15976623d3531700023d5623c1f152cbe3100c15feec8517512a94023",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M66 已验收；待做 M79/M80/M81；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
