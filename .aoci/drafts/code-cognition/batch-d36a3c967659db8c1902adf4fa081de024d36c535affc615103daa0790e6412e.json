@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3f70abc11fc0efecc4650932c39c8ee1dd4991dbc9d1bac5cf1ab7988dc8e744",
+  "batch_id": "d36a3c967659db8c1902adf4fa081de024d36c535affc615103daa0790e6412e",
+  "composite_identity": "7736e6cd811f6dc47baf9e0d4bc6177145694ce728b32eacec634765888162e9",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "47f5159211964e540238ebb41a845935b4d4303ebb0455f7296f641c3c6b0782",
+  "targets": [
+    {
+      "candidate_id": "69f0f094cd3b92632d526b099569761099f3254488a4b2ae9216070afff8fed6",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "59541f9919350f4dd6dd1a0a2c0d3d864fda95de4f3b9bf9d782bdc17f6b796d",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区R 图表 PNG、区P 高亮、区Q 日期） | R:code:frontend/src/lib/chartexport.ts,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/lib/chartlink.ts,code:progress.md | A:区R 已验收（helper）：620×210→1240×420 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "e60d69e4f659ef4662d83c98449d6a694bbb11e3cceda5448e6fa2790eb2eb33",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "598736fca9c382842c1bd2b54aaf0cbd4d684adeee458f0954bc24f4791e94bc",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：日期范围、数据字典、批注与模板 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/DateRangeDialog.tsx | A:起止日期 → \u003e=/\u003c= 子句 | S:日期比较由后端；前端不解析"
+    },
+    {
+      "candidate_id": "1cb94750b0e8439d276ce4cef960f61c69d6be1936c12265bc7969f13b318134",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "330c0b48f86eb8648435e1438e6dff1f48b9e5a9c5756d9b1d5730b43960ad26",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 126 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 chartexport 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "0a75d2d5931a2a4690d201015b9d80dd4ab1749a892f192d53cd45b6ef5d2da1",
+      "object_ref": "code:frontend/src/components/CellRulesDialog.tsx",
+      "path": "frontend/src/components/CellRulesDialog.tsx",
+      "change": "create",
+      "source_sha256": "d8d746bfb83cd459fdb420e82633d54b0c88fbd5452d8e675cdaf8930ceb54ca"
+    },
+    {
+      "candidate_id": "9fe3b762ec3c6356f628d4ef655feaee6eb913e1c71c74c8f9fe0f083e679413",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "9de15b4955eb4940b3466c3024c9edab2976e6b337942d7645bf12e1c89d05b4",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/高亮/工作区/日期 | R:code:frontend/src/lib/chartlink.ts,code:frontend/src/components/DateRangeDialog.tsx,code:frontend/src/components/DataDictionaryDialog.tsx,code:frontend/src/lib/chartdrill.ts | A:chart-highlight 计数并染行；不动 clauses | S:高亮仅视图；筛选仍后端"
+    },
+    {
+      "candidate_id": "feee4ab8465b491e7407ba6d133024b5b3c190a70425f6be7acb8a5285836eb5",
+      "object_ref": "code:frontend/src/lib/cellrules.ts",
+      "path": "frontend/src/lib/cellrules.ts",
+      "change": "create",
+      "source_sha256": "d05cd50752bdd3f357dc7284ef473a80f321c7542ec227088d72f534c519fa27"
+    },
+    {
+      "candidate_id": "ba3eb7748ee3864b1487e02f1928a8e80d855e470f8dc7f3ac0a19d962eacb79",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "eab32f9f8a4c1aeb5105bbe9e81680df0054a3ac400c72bf7431b0d6a705e76f",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含日期范围/字典/清洗/合并/引用 | R:- | A:data 增 daterange；view 增 dictionary | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "108a7da724de3a14fcbf1e421ec9143db18ed2697e044fcd155fdebcb0efdd03",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "dc5f6bf3fe980a50ce4f84e908e6020e3a6726b7192c9deffb3b5912eb909f41",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：图表高亮行、日期范围、字典与打印 | R:- | A:tr.chart-hit 行底色与内描边 | S:仅视觉；不遮单元格条件色"
+    },
+    {
+      "candidate_id": "5c925d9d722824a11a562e34eb1e6892498d3f5d51ea2de6e024d0b111a3113b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6db80c23444c0babe537a7f6877cc403c4d8b5d1c30182c382efc74d6649e78b",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R 已验收；待做 S/T/U/V；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

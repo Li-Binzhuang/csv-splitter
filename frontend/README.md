@@ -141,6 +141,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 跨表引用列 joins columns by key through /lookup and opens the derived CSV (#N/A marks misses).
 - 数据 → 合并 / 拆分文件 merges checked CSVs or partitions the current sheet into a tar of per-value CSVs.
 - 数据 → 分组汇总 supports dragging field chips into rows/columns/values drop zones; values use the aggregate dropdown.
+- 数据 → 校验规则 saves per-column edit-time checks; violations warn on preview/apply, /validate stays authoritative.
 - 数据 → 日期范围 filters a date-like column with two native date pickers (inclusive).
 - 视图 → 数据字典 shows every column's type, empty/distinct counts and frequent values, searchable.
 - 视图 → 批注列表 lists every cell note, filters by text/address and jumps to the cell.

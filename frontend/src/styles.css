@@ -2132,3 +2132,8 @@ td {
 .grid tbody tr.chart-hit td {
   box-shadow: inset 0 0 0 1px #e6c200;
 }
+
+/* Cell validation rules: edit-time hints saved per sheet. */
+.cellrules-dialog {
+  width: min(520px, 92vw);
+}

@@ -1912,7 +1912,8 @@
   验收：`chartdrill` 1 条测试；big.csv CDMX 柱点击目标 = 625,000 行（/filter matched），清除后恢复 5,000,000；build gzip 98.69。
 - [x] 区 K 编辑下拉建议（结构：输入辅助）：双击单元格编辑时，用本列 /stats 的 top 值作为 datalist 候选（≤20，去空/超长）；选择后仍走原有 preview→apply journal。
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
-- [ ] 区 T 数据校验规则（结构：校验）：数字范围/非空/唯一性规则对话框，编辑时提示；验收：违规格数与规则计数一致。
+- [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
+  验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
 - [ ] 区 U 多表汇总（结构：跨表报表）：选多张同构表做一次 groupby 汇总；验收：汇总行数=各表行数之和。
 - [x] 区 R 图表导出 PNG（结构：图表输出）：图表卡片「导出 PNG」；浏览器把当前 SVG 按 viewBox 尺寸 2× 光栅化为 PNG 下载，白底、文件名取图表标题。
   验收：chartexport 2 条纯测试；620×210 → 1240×420；文件名非法字符清理；build gzip 108.43。说明：未安装浏览器自动化，未做 e2e 下载文件字节断言。
@@ -1929,6 +1930,7 @@
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
 - [ ] 区 V 批注导出 CSV（结构：导出）：把地址/文本/列名导出为文件；验收：导出行数=批注数。
+- [ ] 区 W 图表配色主题（结构：图表格式）：卡片级系列配色选择并持久化；验收：切换后颜色与主题一致。
 - [ ] 区 S 数据导入向导（结构：导入）：选 CSV/XLSX 追加或新建派生表；验收：导入行数与源文件一致且原表不变。
 - [x] 区 P 图表联动高亮（结构：交互）：普通点击图表分类只高亮匹配行（不改 where/筛选 chips），Shift+点击仍走原 E 的钻取筛选；工具栏出现「清除高亮」；高亮只染行背景，不动数据与单元格条件色。
   验收：chartlink 2 条纯测试；orders.city 图表 Puebla=4,038 与 /filter matched=4,038 一致；筛选条件不变；build gzip 107.71。
@@ -2891,6 +2893,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1273（区 T 校验规则，feat, accepted）：
+  CellRulesDialog + cellrules；编辑提示；4 行 3 规则=3 违例。
 
 Round 1272（区 R 图表 PNG，feat, accepted-helper）：
   chartexport + 导出按钮；620×210→1240×420；2 条纯测试。

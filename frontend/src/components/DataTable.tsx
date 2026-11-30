@@ -43,6 +43,8 @@ import { WorkspaceDialog } from "./WorkspaceDialog";
 import { CommentsDialog } from "./CommentsDialog";
 import { DataDictionaryDialog } from "./DataDictionaryDialog";
 import { DateRangeDialog } from "./DateRangeDialog";
+import { CellRulesDialog } from "./CellRulesDialog";
+import { CELL_RULES_V1, warningsFor, type CellRuleStore } from "../lib/cellrules";
 import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick } from "../lib/chartlink";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
 import { columnWidths, leftOffsets } from "../lib/widths";
@@ -180,6 +182,24 @@ interface Query {
 interface Selection {
   row: number;
   col: number;
+}
+
+function loadCellRules(path: string): string[] {
+  try {
+    const store = JSON.parse(localStorage.getItem(CELL_RULES_V1) ?? "{}") as CellRuleStore;
+    return Array.isArray(store[path]) ? store[path] : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCellRules(path: string, rules: string[]): void {
+  try {
+    const store = JSON.parse(localStorage.getItem(CELL_RULES_V1) ?? "{}") as CellRuleStore;
+    localStorage.setItem(CELL_RULES_V1, JSON.stringify({ ...store, [path]: rules }));
+  } catch {
+    // Rules remain active for this session.
+  }
 }
 
 function loadPrintConfig(path: string): PrintConfig {
@@ -367,6 +387,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [dictionaryOpen, setDictionaryOpen] = useState(false);
   const [dateRangeOpen, setDateRangeOpen] = useState(false);
   const [highlight, setHighlight] = useState<HighlightPick | null>(null);
+  const [cellRules, setCellRules] = useState<string[]>(() => loadCellRules(path));
+  const [cellRulesOpen, setCellRulesOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -955,6 +977,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     try {
       setPreview(await previewEdit(path, ops));
       setPendingOps(ops);
+      const warnings = warningsFor(draft, cellRules, columns[selection.col] ?? "");
+      if (warnings.length > 0) {
+        setNotice(`校验提示：${warnings.join("；")}（仍可确认写入）`);
+      }
     } catch (problem) {
       setPreview(null);
       setPendingOps(null);
@@ -989,7 +1015,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         value: draft ?? "",
         expect: original,
       });
-      await afterWrite("applied 1 cell (compare-and-set ok)");
+      const warnings = warningsFor(draft ?? "", cellRules, columns[selection.col] ?? "");
+      await afterWrite(
+        warnings.length > 0
+          ? `已写入 1 格；校验提示：${warnings.join("；")}`
+          : "applied 1 cell (compare-and-set ok)",
+      );
     } catch (problem) {
       if (formatError(problem).includes("reload")) {
         await afterWrite("that cell changed since you opened it — nothing was written; reloaded");
@@ -1411,6 +1442,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       comments: () => setCommentsOpen(true),
       dictionary: () => setDictionaryOpen(true),
       daterange: () => setDateRangeOpen(true),
+      cellrules: () => setCellRulesOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2496,6 +2528,18 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {cellRulesOpen ? (
+        <CellRulesDialog
+          columns={columns}
+          rules={cellRules}
+          onClose={() => setCellRulesOpen(false)}
+          onSave={(next) => {
+            setCellRules(next);
+            saveCellRules(path, next);
+            setNotice(`已保存 ${next.length} 条校验规则`);
           }}
         />
       ) : null}
