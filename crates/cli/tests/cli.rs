@@ -11548,6 +11548,39 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_reports_active_cell_in_sheet_view() {
+    let dir = TempDir::new("viewselect");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--select-cell",
+            "C7",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let output = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--sheet-view", "--json"])
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"active_cell\":\"C7\""), "{stdout}");
+    let text = Command::new(bin())
+        .args(["convert", book.to_str().unwrap(), "--sheet-view"])
+        .output()
+        .unwrap();
+    assert!(String::from_utf8_lossy(&text.stdout).contains("active_cell=C7"));
+}
+
+#[test]
 fn convert_selects_a_cell() {
     let dir = TempDir::new("selectcell");
     let csv = dir.join("data.csv");

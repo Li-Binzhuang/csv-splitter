@@ -4185,6 +4185,7 @@ pub struct SheetViewInfo {
     pub frozen_rows: u64,
     pub frozen_columns: u64,
     pub auto_filter: Option<String>,
+    pub active_cell: Option<String>,
 }
 
 /// Read the active cell recorded in `<sheetView>` for the first worksheet.
@@ -4342,10 +4343,15 @@ fn parse_sheet_view(sheet_xml: &str) -> SheetViewInfo {
         let end = tail.find('>')?;
         tag_attribute(&tail[..=end], "ref")
     });
+    let active_cell = Regex::new(r#"<selection\b[^>]*activeCell=\"([^\"]+)\""#)
+        .unwrap()
+        .captures(sheet_xml)
+        .map(|capture| capture[1].to_string());
     SheetViewInfo {
         frozen_rows,
         frozen_columns,
         auto_filter,
+        active_cell,
     }
 }
 
