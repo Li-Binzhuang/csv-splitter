@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M31 + F9):
+What is wired today (M1–M31 + F9 + M32):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -113,6 +113,8 @@ What is wired today (M1–M31 + F9):
   have a `hide`/`show` toggle that persists in localStorage (`src/lib/panels.ts`).
 - `api catalog` reads `/spec` and `/ops` and renders the route/limited counts and
   write operations grouped by effect — the backend contract, not a copy of it.
+- `?` opens a keyboard help sheet listing the table bindings (`src/lib/shortcuts.ts`);
+  Esc or a click on the backdrop closes it.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

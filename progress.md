@@ -1619,8 +1619,9 @@
   缺失时提示 gone；smoke 14/14 pass（keys 往返、b:999999 missing、delete 漂移、undo 复原）。
 - [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
   验收：smoke 断言 /analyze 形状，页面不重复计算。
-- [ ] M32 前端快捷键帮助（新能力）：按 ? 打开帮助层，列出方向键/Tab/Home/End/Enter/Esc/Shift 选区；
-  验收：npm test 快捷键清单纯函数，帮助层可开合。
+- [x] M32 快捷键帮助层（新能力）：`src/lib/shortcuts.ts` 封闭清单（点击/Shift 选区/方向键/Tab/Home/End/
+  Enter/Esc/行跳转/?），HelpOverlay 用同一常量渲染，`?` 打开、Esc/点背景关闭，输入框内不触发。
+  验收：npm test shortcuts 2 条（每条都有键与动作、?/Esc 判定）；build gzip 59.96；smoke 32/32。
 - [ ] M33 前端变更日志视图（新能力）：/journal operations 列表 + 集中 undo/redo；
   验收：npm test 操作行格式化，smoke 断言 operations 与 canUndo 状态。
 - [x] F9 /ops 与 /spec 只读面板（看板 api catalog）：`src/lib/catalog.ts` 计数与按 effect 分组；
@@ -2426,6 +2427,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1152（M32 快捷键帮助层，feat, accepted）：
+  新增 src/lib/shortcuts.ts + tests/shortcuts.test.mjs + HelpOverlay；App 全局 keydown。
 
 Round 1151（F9 api catalog 面板，feat, accepted）：
   新增 src/lib/catalog.ts + tests/catalog.test.mjs + CatalogPanel；panels 集合加 catalog。

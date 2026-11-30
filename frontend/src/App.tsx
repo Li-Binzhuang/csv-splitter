@@ -7,6 +7,8 @@ import { StatsPanel } from "./components/StatsPanel";
 import { ValidatePanel } from "./components/ValidatePanel";
 import { BookPanel } from "./components/BookPanel";
 import { CatalogPanel } from "./components/CatalogPanel";
+import { HelpOverlay } from "./components/HelpOverlay";
+import { isCloseKey, isHelpKey } from "./lib/shortcuts";
 import { apiBase, health, listFiles, setApiBase } from "./lib/api";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
 import {
@@ -26,6 +28,7 @@ export function App() {
   const [recent, setRecent] = useState<RecentEntry[]>([]);
   const [theme, setTheme] = useState<ThemePreference>("system");
   const [compare, setCompare] = useState("");
+  const [helpOpen, setHelpOpen] = useState(false);
 
   useEffect(() => {
     const preference = loadTheme();
@@ -37,6 +40,26 @@ export function App() {
     query?.addEventListener?.("change", apply);
     return () => query?.removeEventListener?.("change", apply);
   }, []);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      // Ignore "?" while typing into an input or the inline cell editor.
+      const target = event.target as HTMLElement | null;
+      const typing =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target?.isContentEditable;
+      if (isHelpKey(event.key) && !typing) {
+        event.preventDefault();
+        setHelpOpen(true);
+      }
+      if (isCloseKey(event.key) && helpOpen) {
+        setHelpOpen(false);
+      }
+    };
+    globalThis.addEventListener?.("keydown", onKey);
+    return () => globalThis.removeEventListener?.("keydown", onKey);
+  }, [helpOpen]);
 
   const pickTheme = (preference: ThemePreference) => {
     setTheme(preference);
@@ -187,6 +210,7 @@ export function App() {
       ) : (
         <p className="hint">Pick a file above to load /schema + /rows.</p>
       )}
+      {helpOpen ? <HelpOverlay onClose={() => setHelpOpen(false)} /> : null}
     </main>
   );
 }
