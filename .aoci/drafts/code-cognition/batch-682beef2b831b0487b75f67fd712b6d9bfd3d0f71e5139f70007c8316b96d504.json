@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "354d03218fa38b81e1656d4d4424cdd68d48708718329248e4bacac7ff5a1244",
+  "batch_id": "682beef2b831b0487b75f67fd712b6d9bfd3d0f71e5139f70007c8316b96d504",
+  "composite_identity": "4d4f06795ebe83b799f5e206781a39b1412e3ec69ea08d7ab1a82d2ffcb87ec2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "8e5da9822ded05cb2e0e286746f6dc26ef69242328e510f45b5b195f801c73fa",
+  "targets": [
+    {
+      "candidate_id": "1ca162438ae66703cbb48c185e520be20b17b1eebb391010551ff86cfc2cda1f",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "4d08fd40ac45042ca28127363f7212439c503eacba072afd8a9a5d0957c9e678",
+      "existing_entry": "README.md[SG7T]: F:说明独立前端如何连接 csvx serve，以及 F1–F3 已接的端点与测试命令 | R:- | A:npm install/dev；VITE_CSVX_API 或 serve base；/schema、/rows、preview→apply、/journal、where/order 走 /rows、search 走 /search；构建 npm run build，契约测试 ../scripts/frontend_smoke.sh | S:前端只渲染后端答案；不内嵌公式/xlsx 引擎"
+    },
+    {
+      "candidate_id": "c157c47d1aff3e0c7268d1cc6d1f07751b9a32ff39f1b4feba28feba402f64c8",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "9a1263b0359d556d5ab850e28dbb6aa419f18ce378e88e3584b2ede67a7b5fdd",
+      "existing_entry": "App.tsx[AU7T]: F:工作台壳：serve 地址、目录/文件选择、健康状态，选中文件后挂 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/api.ts | A:health/listFiles/schema 只读；base 写 localStorage；文件来自 /files ext=csv,tsv,ndjson | S:页面本身不算数——行列均由后端返回"
+    },
+    {
+      "candidate_id": "6dba02598d5431b0f07d02c171cf8d7c1d4576d6110d22fc6fb53ebfbe9a68b4",
+      "object_ref": "code:frontend/src/components/ReportPanel.tsx",
+      "path": "frontend/src/components/ReportPanel.tsx",
+      "change": "create",
+      "source_sha256": "3b9280eb2b40a83661dd57022a4f63ed50072ef5e5db603cfd04d6d4df54c846"
+    },
+    {
+      "candidate_id": "49b28c0e29065f424df702f1ec90827908a1745175d553f7ae5a160ef80a09fa",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "0ed83a6c328880bb754c9ce7481464597365169584fa16e9af459c226bb02a40",
+      "existing_entry": "api.ts[AI7M]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:apiBase 读 localStorage 或 VITE_CSVX_API；schema/rows/listFiles/previewEdit/applyEdit/undo/redo/journal/filter/search；setCellOps 生成 set:row+1:colname:value | S:preview 与 apply 共用同一 ops；错误统一 ApiError；不内嵌引擎"
+    },
+    {
+      "candidate_id": "0a699143de5c8c12ed5b25c3df835cf9748f6a6695984ef945ce8fd6fc3e1c1a",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "c157734e2ca0b6ad6eb65af34d7a8a0b85c3b152295732ba464a5dcdebf3008c",
+      "existing_entry": "styles.css[AU7S]: F:工作台样式：明暗主题、粘性表头/行号、筛选栏、预览与 journal 面板 | R:- | A:CSS 变量 --fg/--bg/--line/--accent；.filters/.query-pill/.matched；grid 粘性 thead 与 row-number | S:样式不得改变后端语义（行列仍由 /rows 决定）"
+    },
+    {
+      "candidate_id": "b6ac29abdecf4c40b9355ac8df7232f8e47fab43997d2db948f471e4eea938dc",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e4c07dcd478760cd92db7c4d5757a585eae12fd6398b13151cd448de5dc5a24f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md | A:目标/已完成/当前进度/未完成/行动；滚动路线图 ≥3 项，前端以 F1–F6 为源；goal rev23 maxRounds8192；Round1114 F3 验收；F4/F5/F6 待做，1150/1248/1250 后端维护 | S:每轮更新；商业化暂缓；push 失败不阻塞"
+    }
+  ]
+}
