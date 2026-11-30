@@ -50,6 +50,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M32 | 快捷键帮助层（`?` 打开，Esc 关闭） | 已验收 | `npm test` shortcuts 2 条（封闭清单/?、Esc）；HelpOverlay 与 shortcuts 同源；build gzip 59.96 |
 | M33 | 变更日志条（/journal operations + undo/redo 状态） | 已验收 | `npm test` journal 4 条；smoke `journal reports operations`（tag/description、canUndo/canRedo 布尔）；build gzip 60.10 |
 | M34 | 单元格详情条（GET /cell 值/key/total + 越界 404 提示） | 已验收 | `npm test` cell 3 条；smoke `cell detail answers one cell`（1-based、key 形状、total+1→404）；build gzip 60.37 |
+| M35 | 行键定位（b:/v:/裸行号，缺失提示） | 已验收 | `npm test` keyloc 3 条；smoke `keys locate rows`（b:2→file line 3、missing 返回空 rowNumbers）；build gzip 60.50 |
 | F9 | /ops 与 /spec 只读面板（api catalog） | 已验收 | `npm test` catalog 2 条；smoke `spec and ops describe the contract`；build gzip 59.44 |
 
 ## DoD（每项必达）

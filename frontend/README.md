@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M34 + F9):
+What is wired today (M1–M35 + F9):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -119,6 +119,8 @@ What is wired today (M1–M34 + F9):
   the newest descriptions straight from `/journal` (`src/lib/journal.ts`).
 - `inspect cell` reads `GET /cell` for the cursor cell and shows the backend value,
   its row key and the sheet total (`src/lib/cell.ts`).
+- the key box jumps by stable row key: `b:12`, `v:3` or a bare line number, and says
+  so when the key is gone from the sheet (`src/lib/keyloc.ts`).
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

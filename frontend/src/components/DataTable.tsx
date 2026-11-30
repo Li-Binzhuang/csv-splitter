@@ -42,6 +42,7 @@ import { parseRowNumber } from "../lib/goto";
 import { hitIndexes, isHit } from "../lib/hits";
 import { journalSummary, lastOperation, operationLines } from "../lib/journal";
 import { describeCell, displayValue } from "../lib/cell";
+import { locateResult, parseKeyInput } from "../lib/keyloc";
 import {
   hiddenFor,
   loadHidden,
@@ -429,21 +430,22 @@ export function DataTable({ path }: Props) {
   };
 
   const goToKey = async () => {
-    const key = keyDraft.trim();
-    if (!key) return;
+    const key = parseKeyInput(keyDraft);
+    if (!key) {
+      setNotice("keys look like b:12, v:3 or a bare row number");
+      return;
+    }
     setBusy(true);
     setNotice("");
     try {
       const located = await rowsByKeys(path, key);
-      if (located.missing.length > 0 || located.rowNumbers.length === 0) {
-        setNotice(`${key} is not in this sheet (missing)`);
-      } else {
-        const row = located.rowNumbers[0] - 1;
+      const result = locateResult(located, key);
+      setNotice(result.message);
+      if (result.kind === "found") {
         setTrackedKey(key);
-        setTrackedRow(row);
-        setNotice(`${key} is at row ${located.rowNumbers[0]} now`);
-        setStart(row);
-        setSelection({ row, col: 0 });
+        setTrackedRow(result.row);
+        setStart(result.row);
+        setSelection({ row: result.row, col: 0 });
       }
     } catch (problem) {
       setNotice(formatError(problem));
@@ -943,7 +945,7 @@ export function DataTable({ path }: Props) {
           key
           <input
             value={keyDraft}
-            placeholder="b:12"
+            placeholder="b:12 / v:3 / 42"
             onChange={(event) => setKeyDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") void goToKey();

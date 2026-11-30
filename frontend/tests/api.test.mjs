@@ -477,6 +477,17 @@ test("spec and ops describe the contract the panels read", async () => {
   assert.ok(Array.isArray(opsDoc.errorCodes));
 });
 
+test("keys locate rows and report missing ones", async () => {
+  const found = await call("/rows", { path: rel, keys: "b:2", count: 1 });
+  // Base keys count the header, so b:2 sits on file line 3; rowNumbers are file lines.
+  assert.deepEqual(found.rowNumbers, [3], "b:2 is file line 3");
+  assert.equal(found.missing.length, 0);
+  assert.equal(found.rowKeys[0], "b:2");
+  const gone = await call("/rows", { path: rel, keys: "b:9999999", count: 1 });
+  assert.deepEqual(gone.missing, ["b:9999999"]);
+  assert.equal(gone.rowNumbers.length, 0, "a missing key returns no rows");
+});
+
 test("cell detail answers one cell with its key and total", async () => {
   const one = await call("/cell", { path: rel, row: 1, col: "city" });
   assert.equal(one.row, 1, "rows are 1-based");

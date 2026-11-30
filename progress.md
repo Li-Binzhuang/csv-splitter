@@ -1631,8 +1631,10 @@
   验收：npm test cell 3 条（空值/键标签/位置与描述）；smoke `cell detail answers one cell`
   （row=1 1-based、city=berlin、key 匹配 b|v:N、total≥1、total+1 → 404 past the end）；
   build gzip 60.37；smoke 34/34。
-- [ ] M35 前端行键定位面板（新能力）：输入 b:N 键 → /rows?keys= 定位并显示漂移提示；
-  验收：npm test 键解析纯函数，smoke 断言 missing 与 rowNumbers 形状。
+- [x] M35 行键定位（新能力）：`src/lib/keyloc.ts` 解析 b:/v:/裸行号，locateResult 生成 found/missing 文案；
+  DataTable 的 key 输入框改用它（非法输入给格式提示，缺失不跳转）。
+  验收：npm test keyloc 3 条（解析/找到 0-based 行/缺失）；smoke `keys locate rows`
+  （b:2 → rowNumbers [3]（file line）、missing 时 rowNumbers 为空）；build gzip 60.50；smoke 35/35。
 - [ ] M36 导出预览（新能力）：选中范围先以 /export?format=json&limit=100 预览再下载；
   验收：npm test 预览行格式化，smoke 断言 limit 生效与 format=json 形状。
 
@@ -2440,6 +2442,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1155（M35 行键定位，feat, accepted）：
+  新增 src/lib/keyloc.ts + tests/keyloc.test.mjs；DataTable goToKey 重构。
 
 Round 1154（M34 单元格详情条，feat, accepted）：
   新增 src/lib/cell.ts + tests/cell.test.mjs；api cell()；DataTable inspect 条。
