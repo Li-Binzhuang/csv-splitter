@@ -1754,6 +1754,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M66 分组/透视结果导出（新能力）：对话框内「导出当前结果 CSV」，经 /export 带聚合结果，不入原表；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
