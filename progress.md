@@ -1504,10 +1504,13 @@
 - [x] M12 发布打包（新能力）：`npm run release`（build + `scripts/check_dist.mjs` 校验 #root/资产存在/非空/无遥测）；
   `scripts/frontend_release_smoke.sh` 静态托管 dist 并实测 index（200）与 JS（171435 bytes）；README 增发布/托管说明；
   release check 2 asset(s)、172.3 kB、no telemetry。
-- [ ] M13 前端列统计卡片（新能力）：消费 /stats 展示每列均值/空值/最值，只渲染后端统计；
-  验收：smoke 断言 /stats 形状，页面不重复计算。
+- [x] M13 列统计卡片（新能力）：实际数据源为 `/analyze`（rows/empty/distinct/numeric/top）；
+  StatsPanel 卡片 + `src/lib/stats.ts` 格式化（空值比例/紧凑数字/top 3）；
+  验收：npm test stats 4 条；smoke `stats profiles every column`（name/amount、numeric min≤max）；build gzip 55.27；28 条纯测试总。
 - [ ] M14 前端列统计页脚（新能力）：表尾展示 /stats 的 rows/empty/均值（只渲染后端数字）；
   验收：npm test 统计格式化纯函数 + smoke 断言 /stats 字段。
+- [ ] M15 前端主题切换（新能力）：明/暗/跟随系统三态，偏好持久化，纯函数 + 测试；
+  验收：npm test 主题解析/持久化，页面切换不丢状态。
 
 - [x] M7 前端区域选择与批量写入（新能力）：Shift+点击选区（cap 200 格），一次 transaction preview→apply；
   `src/lib/ranges.ts` 纯数学 + npm test 4 条（bounds 归一、row-major 上限、1-based+列名、未知列跳过）；
@@ -2339,6 +2342,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1129（M13 列统计卡片，feat, accepted）：
+  发现 /stats 是采样简版，卡片改消费 /analyze；新增 StatsPanel + src/lib/stats.ts + tests/stats.test.mjs。
 
 Round 1128（M12 发布打包与静态托管验收，feat, accepted）：
   新增 frontend/scripts/check_dist.mjs、scripts/frontend_release_smoke.sh、npm run release。

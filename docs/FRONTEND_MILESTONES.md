@@ -28,6 +28,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M10 | 最近文件工作区（localStorage，上限 5） | 已验收 | `npm test` recent 4 条（去重/上限/脏数据/裁剪） |
 | M11 | 冻结列（`/sheet` frozenColumns → sticky） | 已验收 | `npm test` frozen 4 条；smoke `sheet meta and rows both report frozenColumns` |
 | M12 | 发布打包（dist 校验 + 静态托管） | 已验收 | `npm run release` 2 asset/172.3 kB/no telemetry；`scripts/frontend_release_smoke.sh` index+JS 200（171435 bytes） |
+| M13 | 列统计卡片（/analyze → 卡片） | 已验收 | `npm test` stats 4 条；smoke `stats profiles every column`（name/amount、numeric min≤max、count>0）；build gzip 55.27 |
 
 ## DoD（每项必达）
 

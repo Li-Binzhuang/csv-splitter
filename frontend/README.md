@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M12):
+What is wired today (M1–M13):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -68,6 +68,8 @@ What is wired today (M1–M12):
   path: `src/lib/recent.ts`); the chips above the file picker reopen one in a click.
 - frozen columns: `/sheet` (and every `/rows` window) reports `frozenColumns`; the
   table pins that leading run to the left while the rest scrolls (`src/lib/frozen.ts`).
+- column profiles: `/analyze` returns rows/empty/distinct/numeric/top per column and
+  `StatsPanel` formats them as cards (`src/lib/stats.ts`) — no statistics run here.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

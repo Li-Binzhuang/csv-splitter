@@ -305,6 +305,20 @@ test("sheet meta and rows both report frozenColumns", async () => {
   assert.equal(window.frozenColumns.length, meta.frozenColumns.length);
 });
 
+test("stats profiles every column with counts and numeric shape", async () => {
+  const profile = await call("/analyze", { path: rel, distinctCap: 200 });
+  assert.ok(Array.isArray(profile.columns) && profile.columns.length >= 2);
+  const name = profile.columns.find((column) => column.name === "name");
+  assert.ok(name, "name column must be profiled");
+  assert.equal(typeof name.rows, "number");
+  assert.equal(typeof name.empty, "number");
+  assert.equal(typeof name.distinct, "number");
+  const amount = profile.columns.find((column) => column.name === "amount");
+  assert.ok(amount?.numeric, "amount has a numeric summary");
+  assert.ok(amount.numeric.min <= amount.numeric.max);
+  assert.equal(amount.numeric.count > 0, true);
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

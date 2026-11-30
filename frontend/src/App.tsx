@@ -3,6 +3,7 @@ import { DataTable } from "./components/DataTable";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { ReportPanel } from "./components/ReportPanel";
+import { StatsPanel } from "./components/StatsPanel";
 import { apiBase, health, listFiles, setApiBase } from "./lib/api";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
 
@@ -118,6 +119,7 @@ export function App() {
             <DataTable path={file} />
             <ReportPanel path={file} />
             <InsightsPanel path={file} />
+            <StatsPanel path={file} />
           </>
         )
       ) : (

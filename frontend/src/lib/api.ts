@@ -115,6 +115,10 @@ export interface ChartDataResponse {
   series: ChartSeries[];
 }
 
+export interface StatsResponse {
+  columns: import("./stats").ColumnProfile[];
+}
+
 export interface SheetMeta {
   path: string;
   columns: string[];
@@ -244,6 +248,12 @@ export function health(): Promise<{ ok: boolean }> {
 
 export function schema(path: string): Promise<SchemaResponse> {
   return request("/schema", { path });
+}
+
+// `/analyze` is the full profile (rows/empty/distinct/numeric/top); `/stats`
+// is the cheaper sampled variant and is not what the cards show.
+export function analyze(path: string, distinctCap?: number): Promise<StatsResponse> {
+  return request("/analyze", { path, distinctCap });
 }
 
 export function sheet(path: string): Promise<SheetMeta> {
