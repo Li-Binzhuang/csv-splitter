@@ -6,6 +6,7 @@ export interface OverviewRow {
   kind: string;
   empty: number;
   distinct?: number;
+  sampled?: number;
 }
 
 /** Distinct values at or below this are "low cardinality" (group/filter fodder). */
@@ -16,7 +17,11 @@ export interface OverviewFilter {
   numericOnly: boolean;
   lowDistinct?: boolean;
   highDistinct?: boolean;
+  mostlyEmpty?: boolean;
 }
+
+/** At or above this share the column is "almost empty". */
+export const MOSTLY_EMPTY_SHARE = 0.5;
 
 export const NO_FILTER: OverviewFilter = {
   emptyOnly: false,
@@ -36,6 +41,10 @@ export function applyOverviewFilter<T extends OverviewRow>(rows: readonly T[], f
     if (filter.numericOnly && !isNumericKind(row.kind)) return false;
     if (filter.lowDistinct && (row.distinct ?? 0) > LOW_DISTINCT_MAX) return false;
     if (filter.highDistinct && (row.distinct ?? 0) <= LOW_DISTINCT_MAX) return false;
+    if (filter.mostlyEmpty) {
+      const sampled = row.sampled ?? 0;
+      if (sampled <= 0 || row.empty / sampled < MOSTLY_EMPTY_SHARE) return false;
+    }
     return true;
   });
 }
@@ -46,6 +55,7 @@ export function filterLabel(filter: OverviewFilter): string {
   if (filter.numericOnly) parts.push("数值列");
   if (filter.lowDistinct) parts.push("低唯一");
   if (filter.highDistinct) parts.push("高唯一");
+  if (filter.mostlyEmpty) parts.push("几乎为空");
   return parts.length === 0 ? "全部列" : parts.join(" · ");
 }
 
@@ -54,6 +64,7 @@ export function activeFilters(filter: OverviewFilter): number {
     (filter.emptyOnly ? 1 : 0) +
     (filter.numericOnly ? 1 : 0) +
     (filter.lowDistinct ? 1 : 0) +
-    (filter.highDistinct ? 1 : 0)
+    (filter.highDistinct ? 1 : 0) +
+    (filter.mostlyEmpty ? 1 : 0)
   );
 }

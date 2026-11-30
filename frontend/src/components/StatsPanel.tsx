@@ -142,6 +142,12 @@ export function StatsPanel({ path, onAction }: Props) {
           低唯一
         </button>
         <button
+          className={filter.mostlyEmpty ? "chip active" : "chip"}
+          onClick={() => setFilter((current) => ({ ...current, mostlyEmpty: !current.mostlyEmpty }))}
+        >
+          几乎为空
+        </button>
+        <button
           className={filter.highDistinct ? "chip active" : "chip"}
           onClick={() =>
             setFilter((current) => ({

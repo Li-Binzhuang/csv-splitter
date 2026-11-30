@@ -7,19 +7,20 @@ import {
   filterLabel,
   isNumericKind,
   LOW_DISTINCT_MAX,
+  MOSTLY_EMPTY_SHARE,
   NO_FILTER,
 } from "../src/lib/overviewfilter.ts";
 
 const rows = [
-  { name: "id", kind: "number", empty: 0, distinct: 5000 },
-  { name: "city", kind: "text", empty: 12, distinct: 8 },
-  { name: "amount", kind: "number", empty: 0, distinct: 4800 },
-  { name: "note", kind: "text", empty: 0, distinct: 900 },
+  { name: "id", kind: "number", empty: 0, distinct: 5000, sampled: 5000 },
+  { name: "city", kind: "text", empty: 12, distinct: 8, sampled: 5000 },
+  { name: "amount", kind: "number", empty: 0, distinct: 4800, sampled: 5000 },
+  { name: "note", kind: "text", empty: 4000, distinct: 900, sampled: 5000 },
 ];
 
 test("empty-only keeps columns that actually have gaps", () => {
   const kept = applyOverviewFilter(rows, { emptyOnly: true, numericOnly: false });
-  assert.deepEqual(kept.map((row) => row.name), ["city"]);
+  assert.deepEqual(kept.map((row) => row.name), ["city", "note"]);
 });
 
 test("numeric-only understands the numeric kind family", () => {
@@ -57,5 +58,19 @@ test("high-distinct is the complement of low-distinct", () => {
     applyOverviewFilter(rows, { emptyOnly: false, numericOnly: false, lowDistinct: true, highDistinct: true }).length,
     0,
     "both together match nothing",
+  );
+});
+
+test("mostly-empty keeps columns at or above half empties", () => {
+  const kept = applyOverviewFilter(rows, {
+    emptyOnly: false,
+    numericOnly: false,
+    mostlyEmpty: true,
+  });
+  assert.deepEqual(kept.map((row) => row.name), ["note"]);
+  assert.equal(MOSTLY_EMPTY_SHARE, 0.5);
+  assert.equal(
+    filterLabel({ emptyOnly: false, numericOnly: false, mostlyEmpty: true }),
+    "几乎为空",
   );
 });
