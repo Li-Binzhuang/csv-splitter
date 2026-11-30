@@ -1652,6 +1652,9 @@
   smoke `sheet reports frozen columns`（frozenColumns 数组、columns ≥1）；build gzip 61.43；smoke 38/38。
 - [ ] M40 表格内查找高亮翻页（新能力）：/search 命中列表 + 上/下一个跳转与高亮计数；
   验收：npm test 命中步进纯函数，smoke 断言 /search rows 与 total。
+- [ ] M41 列宽自适应优化（新能力）：按样本值宽自动缩放（后端返回文本），双档自适应开关；
+  验收：npm test 宽度计算纯函数，build 通过。
+
 
 
 
