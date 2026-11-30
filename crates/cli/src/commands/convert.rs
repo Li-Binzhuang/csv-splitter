@@ -757,6 +757,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut custom_prop_bools: Vec<(String, bool)> = Vec::new();
     let mut custom_prop_dates: Vec<(String, String)> = Vec::new();
     let mut default_col_width: Option<f64> = None;
+    let mut default_row_height: Option<f64> = None;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -1193,6 +1194,21 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     eprintln!("error: --add-sheet needs a sheet name");
                     return 2;
                 }
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--default-row-height" => match p.value("--default-row-height") {
+                Ok(v) => match v.trim().parse::<f64>() {
+                    Ok(height) if height.is_finite() && (0.0..=409.0).contains(&height) => {
+                        default_row_height = Some(height)
+                    }
+                    _ => {
+                        eprintln!("error: --default-row-height needs 0-409");
+                        return 2;
+                    }
+                },
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -12961,6 +12977,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 if let Some(width) = default_col_width {
                     if let Err(error) = csvx_core::xlsx::xlsx_set_default_column_width(&out, width)
                     {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(height) = default_row_height {
+                    if let Err(error) = csvx_core::xlsx::xlsx_set_default_row_height(&out, height) {
                         eprintln!("error: {error}");
                         return 1;
                     }

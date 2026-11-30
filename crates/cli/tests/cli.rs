@@ -11511,6 +11511,46 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_sets_default_row_height() {
+    let dir = TempDir::new("defaultrowheight");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "a\n1\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--default-row-height",
+            "18.5",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    assert_eq!(
+        csvx_core::xlsx::xlsx_default_row_height(&book).unwrap(),
+        Some(18.5)
+    );
+    let bad = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--default-row-height",
+            "500",
+        ])
+        .status()
+        .unwrap();
+    assert_eq!(bad.code(), Some(2));
+}
+
+#[test]
 fn convert_sets_default_column_width() {
     let dir = TempDir::new("defaultcolwidth");
     let csv = dir.join("data.csv");

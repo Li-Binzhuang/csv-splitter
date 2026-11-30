@@ -516,7 +516,8 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--custom-prop` 在单文件 xlsx 导出后写自定义文档属性；
 - `--remove-custom-prop NAME`
 - `--custom-prop-date NAME=2026-05-06T00:00:00Z`
-- `--default-col-width 12.5` 写 `sheetFormatPr defaultColWidth`（0–255，越界退 2）； 写日期型自定义属性（`vt:filetime`，非 ISO 8601 退 1）；
+- `--default-col-width 12.5`
+- `--default-row-height 18.5` 写 `sheetFormatPr defaultRowHeight`（0–409，越界退 2）； 写 `sheetFormatPr defaultColWidth`（0–255，越界退 2）； 写日期型自定义属性（`vt:filetime`，非 ISO 8601 退 1）；
 - `--custom-prop-bool NAME=true|false` 写布尔型自定义属性（`vt:bool`，保留既有属性原样）；
 - `--custom-prop-num NAME=42.5` 写数值型自定义属性（`vt:r8`，非数值退 2）；
 - `--custom-props`（可配 `--json`）列出全部自定义属性 name=value，不产出文件； 删除一个自定义属性（属性不存在退 1）；
