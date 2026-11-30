@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "bda99c81009e6ef7b3413e01d8efc8df484c6c4580b47091b086e609188c52cf",
+  "batch_id": "60cb2ca96b1c1f0e60c6da528d5f10cf2c6b9cf8789a48081b33a8e2b5ef07fa",
+  "composite_identity": "7499c8a6b50b29f0125f457152c045897bf0c4ffc58e6554fd545f8754ce3616",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5ca979add7f69e9a67104205d2164f6828862c0df48d735ce8544b19345c8b31",
+  "targets": [
+    {
+      "candidate_id": "9816f5b5835e86fd376daff5cfa7f3c7975ccbbf00699fb51c86fe8e708876ae",
+      "object_ref": "code:crates/cli/src/commands/convert.rs",
+      "path": "crates/cli/src/commands/convert.rs",
+      "change": "update",
+      "source_sha256": "0d119f62e77068a0d0dd320a05f34c44ee7a52a34aa2861953ff000911166963",
+      "existing_entry": "convert.rs[SD7L]: F:CLI convert：转码、xlsx/csv/tsv/ndjson、protect、formats 与检测 | R:code:crates/cli/src/commands/mod.rs,code:crates/core/src/xlsx.rs,code:crates/cli/src/commands/preview.rs | A:导出时把 WorkbookProtectionSpec 交给流式 writer（无二次 zip）；检测 list-tables JSON 含 totals 字段 | S:不覆盖输入；检测仅 xlsx；非法 lock/hash 退 1；后处理仅单文件"
+    },
+    {
+      "candidate_id": "b3511f6f7510b633b466159b5fc177d4d8f88ee28381b8a195ea7aba099ca540",
+      "object_ref": "code:crates/core/src/xlsx.rs",
+      "path": "crates/core/src/xlsx.rs",
+      "change": "update",
+      "source_sha256": "2ba9d651b49855a4555caeed9d9c56961fd67c06871ba201ea135325df553330",
+      "existing_entry": "xlsx.rs[KG7L]: F:最小 OOXML xlsx 导出与只读导入 | R:code:crates/core/src/encoding.rs,code:crates/core/src/csv_reader.rs | A:写出时内联 workbookProtection（WorkbookProtectionSpec + with_all_and_protection）；TableInfo 读 totalsRowShown/Count；后处理仍含 clear/sheet 级操作 | S:不写图表；autofit 仅首表；列表≤255；protection 写入前校验"
+    },
+    {
+      "candidate_id": "ae5c4ee09029c7ad389035bb989e87be62ea9fc9ade82af74a79acc7411aed48",
+      "object_ref": "code:docs/XLSX.md",
+      "path": "docs/XLSX.md",
+      "change": "update",
+      "source_sha256": "6abad487c46e9866c68a9ea1a865ca2e555aa15ad2b5e7ea5e3a9a49f436076b",
+      "existing_entry": "XLSX.md[SD7L]: F:xlsx 互操作现状与边界：导出、多 sheet、导入、检测 flags 与表格元数据 | R:code:crates/core/src/xlsx.rs,code:crates/cli/src/main.rs,code:docs/CAPABILITIES.md | A:convert 流式导出；目录多 sheet；检测 list-tables JSON 含 totals_row_shown/totals_row_count；list-images/charts | S:只写值不写公式；非 xlsx 退 2；密码 1–15 ASCII"
+    },
+    {
+      "candidate_id": "66091b21daed655818a616b5ecedf9779724c7888bfb562be627bf627aa49c50",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "29ab11f0c6b25657ffd46cadd960f0c40f7257703265780932207801e2d6132f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M31 为权威；goal rev24 maxRounds8192；Round1149 项1150 验收；项1248、F7/F9 待做 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
