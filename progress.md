@@ -1596,7 +1596,9 @@
 
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
-- [ ] 项1250 xlsx 表格 totalsRow 读取（后端维护，新能力）：`--list-tables-json` 输出 totalsRowShown/汇总行数；
+- [x] 项1250 xlsx 表格 totalsRow 读取（新能力）：`TableInfo` 增 totals_row_shown / totals_row_count，解析 `totalsRowShown`/`totalsRowCount`；
+  `--list-tables-json` 输出两字段（缺失 count 为 null）。验收：core `table_totals_row_is_read_back`（true/1）；
+  CLI `convert_reports_no_totals_row_for_plain_tables`（false/null）；gate passed。
 - [ ] 项1248 xlsx 页面设置 JSON 扩展（后端维护，新能力）：`--page-setup --json` 增加 paper size 名称；
 - [x] F2 前端单元格编辑闭环（新能力）：preview→apply 两个请求、preview 不写；undo/redo 走 journal；
   验收：`scripts/frontend_smoke.sh` 的 preview/apply/undo/redo 测试 + CLI 读到 HTTP apply 的单元格（Round 1113 已通过）。
@@ -2413,6 +2415,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1148（项1250 表格 totalsRow 读取，feat, accepted）：
+  core TableInfo 两字段 + xlsx_tables 解析 + CLI JSON 输出 + docs/XLSX.md。
 
 Round 1147（M31 面板折叠，feat, accepted）：
   新增 src/lib/panels.ts + tests/panels.test.mjs + CollapsibleSection.tsx；3 个面板接入。
