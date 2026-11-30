@@ -33,6 +33,7 @@ import { frozenLayout, frozenLeft } from "../lib/frozen";
 import { summaryLine } from "../lib/summary";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
 import { parseRowNumber } from "../lib/goto";
+import { hitIndexes, isHit } from "../lib/hits";
 import {
   hiddenFor,
   loadHidden,
@@ -95,6 +96,7 @@ export function DataTable({ path }: Props) {
   const [replaceValue, setReplaceValue] = useState("");
   const [rowDraft, setRowDraft] = useState("");
   const [jumpRow, setJumpRow] = useState<number | null>(null);
+  const [hits, setHits] = useState<number[]>([]);
   const [hidden, setHidden] = useState<string[]>([]);
   const [filterColumn, setFilterColumn] = useState("");
   const [filterOp, setFilterOp] = useState("=");
@@ -421,6 +423,7 @@ export function DataTable({ path }: Props) {
     setNotice("");
     try {
       const result = await fetchSearch({ path, q: term, limit: 5_000 });
+      setHits(hitIndexes(result.rows));
       if (result.matched === 0) {
         setSearchHit(null);
         setNotice(`search "${term}": no matches (${result.scanned} scanned)`);
@@ -815,7 +818,9 @@ export function DataTable({ path }: Props) {
         </button>
         <span className="matched">
           {matched === null ? "" : `${matched.toLocaleString()} matched`}
-          {searchHit !== null ? ` · hit row ${searchHit + 1}` : ""}
+          {searchHit !== null
+            ? ` · ${hits.length} hit row(s), first ${searchHit + 1}`
+            : ""}
         </span>
         <a className="link-button" href={fileUrl(path)}>
           download file
@@ -890,7 +895,10 @@ export function DataTable({ path }: Props) {
                 <tr
                   key={rowNumber}
                   style={{ height: ROW_HEIGHT }}
-                  className={jumpRow === rowNumber ? "jump" : undefined}
+                  className={
+                    (jumpRow === rowNumber ? "jump " : "") +
+                    (isHit(hits, rowNumber) ? "hit" : "")
+                  }
                 >
                   <td className="row-number">{rowNumber + 1}</td>
                   {visible.map((columnName, colIndex) => {

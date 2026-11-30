@@ -555,3 +555,11 @@ button.small {
   opacity: 0.45;
   text-decoration: line-through;
 }
+
+.grid tr.hit td {
+  background: rgba(240, 180, 91, 0.16);
+}
+
+.grid tr.jump td {
+  background: rgba(37, 99, 235, 0.16);
+}

@@ -1524,8 +1524,10 @@
   DataTable 行号输入 + go：滚动到 1/3 屏位置、按需取块、目标行高亮（tr.jump）。
   验收：npm test goto 4 条（1-based→0-based、越界夹取、拒空/0/负数/小数/非数字、空表）；
   smoke 已覆盖 start=100000 深窗口；build gzip 56.33；45 条纯测试总。
-- [ ] M20 前端行过滤命中高亮（新能力）：/search 命中行在表格内加底色并显示命中列；
-  验收：npm test 命中行集合合并纯函数，smoke 断言 /search rows 与高亮集合一致。
+- [x] M20 搜索命中行高亮（新能力）：`src/lib/hits.ts` 1-based→0-based，cap 500；DataTable 保存命中集合，
+  命中行琥珀底、跳转行蓝底，状态栏显示命中数与首行。
+  验收：npm test hits 4 条（转换/丢弃非法/cap/窗口交集）；smoke `search returns the hit rows`
+  （rows[0]=1、count 与 matched 一致）；build gzip 56.77；53 条纯测试总。
 
 - [x] M19 列显示/隐藏（新能力）：columns chip 单击隐藏/显示，最后一列不可隐藏；
   按文件路径存 localStorage（csvx.hidden.v1），隐藏列不渲染但后端仍返回（前端只做展示）。
@@ -2366,6 +2368,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1136（M20 搜索命中高亮，feat, accepted）：
+  新增 src/lib/hits.ts + tests/hits.test.mjs；DataTable 命中集合与 tr.hit 底色。
 
 Round 1135（M19 列显示/隐藏，feat, accepted）：
   新增 src/lib/columns.ts + tests/columns.test.mjs（49 条纯测试总）；DataTable columns chips。

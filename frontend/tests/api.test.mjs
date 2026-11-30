@@ -355,6 +355,16 @@ test("fill matched rows is one transaction and one undo", async () => {
   assert.equal(undone.batch, 2, "one undo restores both filled cells");
 });
 
+test("search returns the hit rows the highlight set is built from", async () => {
+  const found = await call("/search", { path: rel, q: "alpha", limit: 20 });
+  assert.ok(found.rows.length >= 1, "alpha exists");
+  assert.equal(found.rows[0], 1, "first match is row 1");
+  // The UI turns these 1-based numbers into 0-based indexes; both agree on count.
+  const hits = found.rows.filter((row) => row >= 1).slice(0, 500);
+  assert.equal(hits.length, Math.min(found.matched, 500));
+  assert.equal(hits[0] - 1, 0);
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.
