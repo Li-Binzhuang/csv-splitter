@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "release": "npm run build && node scripts/check_dist.mjs",
     "test": "node --test tests/virtual.test.mjs tests/filters.test.mjs tests/ranges.test.mjs tests/keys.test.mjs tests/recent.test.mjs tests/frozen.test.mjs",
     "test:api": "node --test tests/api.test.mjs"
   },

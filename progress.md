@@ -1501,10 +1501,13 @@
 - [x] M11 冻结列（新能力）：`/sheet`/`/rows` 的 frozenColumns → 左侧 sticky 固定（行号 56px + 列 120px 偏移）；
   验收：npm test frozen 4 条（前缀固定/非前缀不固定/空值/偏移）；smoke `sheet meta and rows both report frozenColumns`；
   build js 171.37 kB / gzip 54.80；smoke 21/21。
-- [ ] M12 前端发布打包（新能力）：`frontend/dist` 交给 serve 托管或一键部署脚本 + 快速上手校验；
-  验收：npm run build 产物被脚本/文档引用，smoke 断言静态入口可达。
+- [x] M12 发布打包（新能力）：`npm run release`（build + `scripts/check_dist.mjs` 校验 #root/资产存在/非空/无遥测）；
+  `scripts/frontend_release_smoke.sh` 静态托管 dist 并实测 index（200）与 JS（171435 bytes）；README 增发布/托管说明；
+  release check 2 asset(s)、172.3 kB、no telemetry。
 - [ ] M13 前端列统计卡片（新能力）：消费 /stats 展示每列均值/空值/最值，只渲染后端统计；
   验收：smoke 断言 /stats 形状，页面不重复计算。
+- [ ] M14 前端列统计页脚（新能力）：表尾展示 /stats 的 rows/empty/均值（只渲染后端数字）；
+  验收：npm test 统计格式化纯函数 + smoke 断言 /stats 字段。
 
 - [x] M7 前端区域选择与批量写入（新能力）：Shift+点击选区（cap 200 格），一次 transaction preview→apply；
   `src/lib/ranges.ts` 纯数学 + npm test 4 条（bounds 归一、row-major 上限、1-based+列名、未知列跳过）；
@@ -2336,6 +2339,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1128（M12 发布打包与静态托管验收，feat, accepted）：
+  新增 frontend/scripts/check_dist.mjs、scripts/frontend_release_smoke.sh、npm run release。
 
 Round 1127（M11 冻结列，feat, accepted）：
   新增 src/lib/frozen.ts + tests/frozen.test.mjs（26 条纯测试总）；DataTable 读 /sheet 并 sticky 固定列。

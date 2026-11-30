@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M11):
+What is wired today (M1–M12):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -81,3 +81,17 @@ npm run build            # tsc -b + vite build
 
 `scripts/frontend_smoke.sh` also verifies the CLI sees an HTTP-applied cell, so
 "frontend undo/redo agrees with CLI" is covered by one shared journal file.
+
+## Release a build
+
+```sh
+cd frontend
+npm run release                 # build + scripts/check_dist.mjs
+../scripts/frontend_release_smoke.sh   # static-serve the dist and fetch index + asset
+```
+
+`npm run release` fails if the entry loses its `#root`, references a missing or
+empty asset, or the bundle mentions a telemetry endpoint (the product promise is
+loopback-only). Hosting is deliberately boring: the bundle is static, so serve
+`frontend/dist` with any file server and point it at `csvx serve` via the
+"serve base" field. The backend keeps CORS on and stays on loopback.
