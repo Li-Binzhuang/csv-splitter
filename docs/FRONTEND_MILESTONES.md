@@ -47,6 +47,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M29 | 错误处理统一（describeError 状态→下一步） | 已验收 | `npm test` errors 4 条（409/400/404/504/500/不可达/未知）；六个面板改用 formatError；build gzip 58.42 |
 | M30 | 工作簿索引面板（/book 只读扫描） | 已验收 | `npm test` book 3 条；smoke `book lists the served sheets`（smoke.csv rows 6003、columns/bytes 数字）；build gzip 58.84 |
 | M31 | 面板折叠与状态记忆（localStorage） | 已验收 | `npm test` panels 3 条（toggle/严格判定/封闭 id 集）；CollapsibleSection 应用于 stats/validate/book；build gzip 59.02 |
+| F9 | /ops 与 /spec 只读面板（api catalog） | 已验收 | `npm test` catalog 2 条；smoke `spec and ops describe the contract`；build gzip 59.44 |
 
 ## DoD（每项必达）
 

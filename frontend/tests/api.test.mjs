@@ -463,6 +463,20 @@ test("book lists the served sheets with their shape", async () => {
   assert.equal(typeof smoke.bytes, "number");
 });
 
+test("spec and ops describe the contract the panels read", async () => {
+  const contract = await call("/spec");
+  assert.ok(Array.isArray(contract.reads) && contract.reads.includes("/rows"));
+  assert.ok(Array.isArray(contract.writes) && contract.writes.length > 0);
+  assert.equal(typeof contract.limits.rowsPerRequest, "number");
+  assert.equal(typeof contract.params["/rows"], "object");
+
+  const opsDoc = await call("/ops");
+  assert.ok(Array.isArray(opsDoc.operations) && opsDoc.operations.length >= 5);
+  assert.equal(opsDoc.operations[0].name.length > 0, true);
+  assert.equal(typeof opsDoc.operations[0].effect, "string");
+  assert.ok(Array.isArray(opsDoc.errorCodes));
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

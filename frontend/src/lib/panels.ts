@@ -2,7 +2,14 @@
 // the workspace the way the user left it; the table is never collapsible.
 
 export const PANELS_KEY = "csvx.panels.v1";
-export const COLLAPSIBLE_PANELS = ["stats", "validate", "book", "insights", "report"] as const;
+export const COLLAPSIBLE_PANELS = [
+  "stats",
+  "validate",
+  "book",
+  "insights",
+  "report",
+  "catalog",
+] as const;
 export type PanelId = (typeof COLLAPSIBLE_PANELS)[number];
 
 export interface PanelState {

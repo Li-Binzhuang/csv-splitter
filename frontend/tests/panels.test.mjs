@@ -18,5 +18,12 @@ test("collapsed lookup is strict", () => {
 });
 
 test("the panel ids are a closed set", () => {
-  assert.deepEqual([...COLLAPSIBLE_PANELS], ["stats", "validate", "book", "insights", "report"]);
+  assert.deepEqual([...COLLAPSIBLE_PANELS], [
+    "stats",
+    "validate",
+    "book",
+    "insights",
+    "report",
+    "catalog",
+  ]);
 });

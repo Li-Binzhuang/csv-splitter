@@ -115,6 +115,31 @@ export interface ChartDataResponse {
   series: ChartSeries[];
 }
 
+export interface SpecResponse {
+  version: string;
+  cors: boolean;
+  etag: boolean;
+  reads: string[];
+  writes: string[];
+  pathRequired: string[];
+  limits: { rowsPerRequest: number; queryRows: number; querySeconds: number };
+  params: Record<string, string[]>;
+  fields: Record<string, string[]>;
+  [key: string]: unknown;
+}
+
+export interface OpsResponse {
+  version: string;
+  operations: {
+    name: string;
+    effect: string;
+    summary: string;
+    input: string;
+    output: string;
+  }[];
+  errorCodes: string[];
+}
+
 export interface BookResponse {
   root: string;
   sheets: {
@@ -286,6 +311,14 @@ export function schema(path: string): Promise<SchemaResponse> {
 
 // `/analyze` is the full profile (rows/empty/distinct/numeric/top); `/stats`
 // is the cheaper sampled variant and is not what the cards show.
+export function spec(): Promise<SpecResponse> {
+  return request("/spec");
+}
+
+export function ops(): Promise<OpsResponse> {
+  return request("/ops");
+}
+
 export function book(root?: string, max?: number): Promise<BookResponse> {
   return request("/book", { root, max });
 }

@@ -6,6 +6,7 @@ import { ReportPanel } from "./components/ReportPanel";
 import { StatsPanel } from "./components/StatsPanel";
 import { ValidatePanel } from "./components/ValidatePanel";
 import { BookPanel } from "./components/BookPanel";
+import { CatalogPanel } from "./components/CatalogPanel";
 import { apiBase, health, listFiles, setApiBase } from "./lib/api";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
 import {
@@ -163,6 +164,7 @@ export function App() {
       </section>
 
       <BookPanel onOpen={(name) => openFile(name, dir)} />
+      <CatalogPanel />
 
       {file ? (
         file.toLowerCase().endsWith(".xlsx") ? (

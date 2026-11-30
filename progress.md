@@ -1619,8 +1619,14 @@
   缺失时提示 gone；smoke 14/14 pass（keys 往返、b:999999 missing、delete 漂移、undo 复原）。
 - [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
   验收：smoke 断言 /analyze 形状，页面不重复计算。
-- [ ] F9 前端 /ops 与 /spec 面板（新能力）：只读渲染后端操作清单与路由契约，不本地维护副本；
-  验收：smoke 断言 /ops 与 /spec 形状，页面直接展示。
+- [ ] M32 前端快捷键帮助（新能力）：按 ? 打开帮助层，列出方向键/Tab/Home/End/Enter/Esc/Shift 选区；
+  验收：npm test 快捷键清单纯函数，帮助层可开合。
+- [ ] M33 前端变更日志视图（新能力）：/journal operations 列表 + 集中 undo/redo；
+  验收：npm test 操作行格式化，smoke 断言 operations 与 canUndo 状态。
+- [x] F9 /ops 与 /spec 只读面板（看板 api catalog）：`src/lib/catalog.ts` 计数与按 effect 分组；
+  CatalogPanel 一次读 /spec + /ops，显示 reads/writes/params/limit 与效果分组；不维护本地副本。
+  验收：npm test catalog 2 条（计数/分组）；smoke `spec and ops describe the contract`
+  （reads 含 /rows、operations ≥5、errorCodes 为数组）；build gzip 59.44；smoke 32/32。
 - [x] F8 前端编辑冲突提示（新能力）：apply 改走 action=set&expect=原值；409 时不写、提示并刷新窗口；
   smoke 13/13 pass（错 expect→409 且 journal 不变，对 expect→写入生效后 undo 复原）。
 - [x] 项1249 表格筛选边界（并入 1247 母项，不占名额）。
@@ -2420,6 +2426,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1151（F9 api catalog 面板，feat, accepted）：
+  新增 src/lib/catalog.ts + tests/catalog.test.mjs + CatalogPanel；panels 集合加 catalog。
 
 Round 1150（项1248 paper size 名称，feat, accepted）：
   core paper_size_name + convert JSON 字段 + docs/XLSX.md + 两条测试。
