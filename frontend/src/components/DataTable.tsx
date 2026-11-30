@@ -70,6 +70,7 @@ import {
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
+import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { loadStyles, saveStyles, setStyle, styleFor, type StyleStore } from "../lib/columnstyle";
 import {
   FROZEN_ROW_OPTIONS,
@@ -224,6 +225,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [matched, setMatched] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHit, setSearchHit] = useState<number | null>(null);
+  const [findOpen, setFindOpen] = useState(false);
+  const [hitsTruncated, setHitsTruncated] = useState(false);
   const [goOpen, setGoOpen] = useState(false);
   const [colMenu, setColMenu] = useState<{ column: string; x: number; y: number } | null>(null);
   const [formatOpen, setFormatOpen] = useState(false);
@@ -860,11 +863,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const runSearch = async () => {
     const term = searchTerm.trim();
     if (!term) return;
+    setFindOpen(false);
     setBusy(true);
     setNotice("");
     try {
       const result = await fetchSearch({ path, q: term, limit: 5_000 });
       setHits(hitIndexes(result.rows));
+      setHitsTruncated(result.truncated);
       if (result.matched === 0) {
         setSearchHit(null);
         setNotice(`search "${term}": no matches (${result.scanned} scanned)`);
@@ -1517,6 +1522,41 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         {hits.length > 0 ? (
           <span className="matched">{hitLabel(hitPosition(hits, searchHit))}</span>
         ) : null}
+        <button
+          onClick={() => setFindOpen((open) => !open)}
+          disabled={hits.length === 0}
+          title="list every matched row"
+        >
+          查找全部
+        </button>
+        {findOpen && hits.length > 0
+          ? (() => {
+              const list = findAllList(hits);
+              return (
+                <div className="find-panel">
+                  <span className="hint">{findAllSummary(list, hitsTruncated)}</span>
+                  <div className="find-rows">
+                    {list.rows.map((row) => (
+                      <button
+                        key={row}
+                        className={searchHit === row ? "find-row active" : "find-row"}
+                        onClick={() => {
+                          setSearchHit(row);
+                          setStart(row);
+                          setSelection({ row, col: 0 });
+                        }}
+                      >
+                        {findRowLabel(row)}
+                      </button>
+                    ))}
+                  </div>
+                  {list.omitted > 0 ? (
+                    <span className="hint">其余命中行请用上一个/下一个逐条查看</span>
+                  ) : null}
+                </div>
+              );
+            })()
+          : null}
         <select
           value={replaceColumn}
           onChange={(event) => setReplaceColumn(event.target.value)}

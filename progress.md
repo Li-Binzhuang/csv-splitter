@@ -1741,7 +1741,10 @@
   ColumnQuickMenu 加左/中/右、粗、六色；TD 应用对齐类与文字色；按文件保存。
   验收：npm test columnstyle 3 条；注入式颜色丢弃；build gzip 81.24；smoke 52/52。
 
-- [ ] M62 查找全部结果面板（新能力）：列出全部命中行（/search 已有结果），点击跳转并高亮；验收：纯函数 + 实测。
+- [x] M62 查找全部（新能力）：`src/lib/findall.ts`（前 50 行/截断 ≥ 标注/1-based 标签）；
+  搜索栏「查找全部」面板：命中行按钮点击跳转、当前命中高亮。
+  验收：npm test findall 4 条；big.csv q=puebla 实测 matched 5,000 截断→「≥ 5,000」；build gzip 81.90。
+
 - [ ] M63 列顺序拖拽（新能力）：拖动列头重排列顺序，按文件记忆，所有操作仍按列名寻址；验收：纯函数 + 手工。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
@@ -2602,6 +2605,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1195（M62 查找全部，feat, accepted）：
+  新增 findall.ts + tests；DataTable 查找全部面板；样式。
 
 Round 1194（M60 列概况一键动作，feat, accepted）：
   新增 statsactions.ts + tests；StatsPanel 行内动作；App/DataTable 命令带参。
