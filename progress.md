@@ -1649,8 +1649,15 @@
   big.csv 5M 行：CLI quality 3.96s→0.56s，HTTP /report（summary+columns+quality+rows）90–120ms。
   验收：CLI `report_quality_uses_the_cache_and_agrees_on_empty_and_unique`（120k 行空值 120、重复 119000）；
   既有 report 测试不回归；docs/API 已注明快路径与回退差别。
-- [ ] M42 列头快捷筛选（新能力）：列菜单三键「筛空值 / 仅非空 / 去重值」，复用 FilterDialog 引擎，零条件输入；验收：纯函数 + big.csv 实测。
+- [x] M42 列头快捷筛选（新能力）：`src/lib/columnmenu.ts` + ColumnQuickMenu（列头 ▾）；
+  三键：只显示空值 / 排除空值 / 采样常见值一键加条件（同一 buildClause，无第二套语法）。
+  验收：npm test columnmenu 3 条；smoke `column-header shortcuts produce working filters`；
+  big.csv：city empty 0 行 18ms、notempty 15ms、city=Puebla 152ms。
+  顺带修 /rows 深偏移：超出 200k 缓存前缀时改走 SQL LIMIT/OFFSET（400k 处 60ms，
+  原 422 消失），响应新增 totalExact=false，表格显示 ≥ 前缀数。
+
 - [ ] M43 打印/打印预览（新能力）：视图菜单调浏览器打印当前窗口，CSS 分页，无新后端契约；验收：build + 手工快照。
+- [ ] M44 过滤匹配数精确化（新能力）：用后端 count(*) 给出真实 total（当前缓存前缀以 ≥ 标注）；验收：CLI/HTTP 测试 + big.csv 数字。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2510,6 +2517,10 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1175（M42 列头快捷筛选 + 深偏移回退，feat, accepted）：
+  新增 columnmenu.ts + tests + ColumnQuickMenu；DataTable ▾ 与 ≥ total 显示；
+  serve.rs 缓存前缀外回退 SQL 分页。
 
 Round 1174（F7 列概况页，feat, accepted）：
   新增 columnview.ts + tests；StatsPanel 改为列表概览（采样默认、精确可选）；

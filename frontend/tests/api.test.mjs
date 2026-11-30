@@ -622,6 +622,16 @@ test("validate and gate answer without any typed expression", async () => {
   assert.ok(gateReport.rows >= 100);
 });
 
+test("column-header shortcuts produce working filters", async () => {
+  const empty = await call("/rows", { path: rel, where: "city empty", count: 2 });
+  assert.equal(empty.total, 0, "smoke.csv has no empty cities");
+  const kept = await call("/rows", { path: rel, where: "city notempty", count: 2 });
+  assert.ok(kept.rows.length >= 1);
+  const picked = await call("/rows", { path: rel, where: "city=paris", count: 2 });
+  assert.ok(picked.rows.length >= 1, "a picked value finds its rows");
+  assert.equal(picked.totalExact, true);
+});
+
 test("the sheet preview reads its header from /book and a window from /rows", async () => {
   const book = await call("/book", { max: 50 });
   const sheet = book.sheets.find((entry) => entry.name === rel);

@@ -6661,19 +6661,41 @@ fn respond_rows_from_cache(
     });
     match loaded {
         Ok(cached) => {
-            let (rows, has_more) = match cached.try_window(start as usize, count as usize) {
-                Some(w) => w,
-                None => {
-                    return respond_json(
-                        stream,
-                        422,
-                        &format!(
-                            r#"{{"error":"result is larger than the cache prefix ({} rows); rerun the query or narrow it"}}"#,
-                            cached.total()
-                        ),
-                    )
-                }
-            };
+            // Past the cached prefix the window is not in memory. The statement is
+            // still a valid SELECT, so the engine can answer this one page directly;
+            // refusing the request (the old 422) made deep scrolling impossible on
+            // any result wider than the cache cap.
+            let (rows, has_more, total_exact) =
+                match cached.try_window(start as usize, count as usize) {
+                    Some(w) => (w.0, w.1, cached.total() < cache.row_cap()),
+                    None => {
+                        let paged = format!(
+                            "{statement} LIMIT {} OFFSET {start}",
+                            count.saturating_add(1)
+                        );
+                        match sql::query_with_timeout(
+                            path,
+                            &paged,
+                            count as usize + 1,
+                            delimiter,
+                            query_timeout_ms(),
+                        ) {
+                            Ok(result) => {
+                                let mut fetched = result.rows;
+                                let more = fetched.len() > count as usize;
+                                fetched.truncate(count as usize);
+                                (fetched, more, false)
+                            }
+                            Err(e) => {
+                                return respond_json(
+                                    stream,
+                                    422,
+                                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                                )
+                            }
+                        }
+                    }
+                };
             let projected = match requested_columns(params) {
                 None => (cached.columns.clone(), rows.clone()),
                 Some(wanted) => match project_window(&cached.columns, &rows, &wanted) {
@@ -6713,7 +6735,7 @@ fn respond_rows_from_cache(
                 &format!(
                     // Same fields the plain path reports: a client that reads one window
                     // shape should not need a second parser for the filtered one.
-                    r#"{{"start":{start},"count":{},"requested":{requested},"limit":{MAX_ROWS_PER_REQUEST},"total":{},"hasMore":{},"columns":[{}],"frozenColumns":[{}],"rows":[{}],"edited":{edited},"operations":{operations}}}"#,
+                    r#"{{"start":{start},"count":{},"requested":{requested},"limit":{MAX_ROWS_PER_REQUEST},"total":{},"totalExact":{total_exact},"hasMore":{},"columns":[{}],"frozenColumns":[{}],"rows":[{}],"edited":{edited},"operations":{operations}}}"#,
                     rows.len(),
                     cached.total(),
                     has_more,

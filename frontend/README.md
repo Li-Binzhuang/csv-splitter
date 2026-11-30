@@ -125,6 +125,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
   plus the first rows before any download (`src/lib/exportview.ts`).
 - The “profiles” drawer is a column overview table: kind, empty share, sampled (or exact) distinct, top values, numeric range; “full profile (exact)” asks `/analyze` for the exact numbers (`src/lib/columnview.ts`).
 - The “sheet preview” drawer shows the open sheet's first five rows plus the other sheets in the folder (from `/book` + `/rows`); it never parses a file itself.
+- Every column header has a `▾` shortcut menu: 只显示空值 / 排除空值 / one sampled value — all three produce the same clauses the filter dialog builds (`src/lib/columnmenu.ts`); deep offsets past the cached prefix now page through SQL instead of failing.
 - No expression syntax is exposed anywhere: grouping uses 数据 → 分组汇总 (dialog), validation rules are built from column/rule dropdowns (raw text only inside a closed "advanced" fold), and the row box accepts `42` or `A42` (plus 数据 → 跳转到行…). Internal row keys never reach the UI.
 - `autofit on` widens a column to the text currently on screen (it never shrinks, so the grid stays put); 视图 → 列宽自适应开关 toggles it (`src/lib/autofit.ts`).
 - `find` highlights every hit and `◀ hit` / `hit ▶` step through them with a `k / N` counter (`src/lib/searchnav.ts`).

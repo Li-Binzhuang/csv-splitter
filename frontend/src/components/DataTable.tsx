@@ -47,6 +47,7 @@ import { hitLabel, hitPosition, nextHit, prevHit } from "../lib/searchnav";
 import { journalSummary, lastOperation, operationLines } from "../lib/journal";
 import { describeCell, displayValue } from "../lib/cell";
 import { GoToDialog } from "./GoToDialog";
+import { ColumnQuickMenu } from "./ColumnQuickMenu";
 import { FilterDialog } from "./FilterDialog";
 import { SortDialog } from "./SortDialog";
 import { PivotDialog } from "./PivotDialog";
@@ -111,6 +112,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [detail, setDetail] = useState<CellResponse | null>(null);
   const [exportRows, setExportRows] = useState<Record<string, string>[] | null>(null);
   const [total, setTotal] = useState(0);
+  const [totalExact, setTotalExact] = useState(true);
   const [version, setVersion] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewport, setViewport] = useState(640);
@@ -155,6 +157,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHit, setSearchHit] = useState<number | null>(null);
   const [goOpen, setGoOpen] = useState(false);
+  const [colMenu, setColMenu] = useState<{ column: string; x: number; y: number } | null>(null);
   const [clauses, setClauses] = useState<string[]>([]);
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
   const [focus, setFocus] = useState<Selection | null>(null);
@@ -236,9 +239,11 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
           order: query.order || undefined,
         });
         size = filtered.total;
+        setTotalExact(filtered.totalExact ?? true);
         setMatched(filtered.total);
       } else {
         setMatched(null);
+        setTotalExact(true);
       }
       setTotal(size);
       setState("ready");
@@ -859,7 +864,8 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
           ◀
         </button>
         <span className="range">
-          rows {range.from + 1}–{range.to} / {total.toLocaleString()} · painted {renderedRows}
+          rows {range.from + 1}–{range.to} / {totalExact ? "" : "≥"}
+          {total.toLocaleString()} · painted {renderedRows}
         </span>
         <button onClick={() => setStart(scrollTop / rowHeight + viewport / rowHeight)} disabled={busy}>
           ▶
@@ -928,17 +934,29 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
                   {column}
                 </button>
                 {isHidden ? null : (
-                  <button
-                    className={
-                      frozenLayout(visible, frozenColumns).frozen.includes(column)
-                        ? "pin chip pinned"
-                        : "pin chip"
-                    }
-                    onClick={() => togglePinColumn(column)}
-                    title={pinLabel(visible, frozenColumns, column)}
-                  >
-                    📌
-                  </button>
+                  <>
+                    <button
+                      className={
+                        frozenLayout(visible, frozenColumns).frozen.includes(column)
+                          ? "pin chip pinned"
+                          : "pin chip"
+                      }
+                      onClick={() => togglePinColumn(column)}
+                      title={pinLabel(visible, frozenColumns, column)}
+                    >
+                      📌
+                    </button>
+                    <button
+                      className="pin chip"
+                      title="filter this column"
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setColMenu({ column, x: event.clientX, y: event.clientY });
+                      }}
+                    >
+                      ▾
+                    </button>
+                  </>
                 )}
               </span>
             );
@@ -1474,6 +1492,17 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {colMenu ? (
+        <ColumnQuickMenu
+          path={path}
+          column={colMenu.column}
+          x={colMenu.x}
+          y={colMenu.y}
+          onAdd={(clause) => void applyClauses([...clauses, clause])}
+          onMore={() => setFilterDialog(colMenu.column)}
+          onClose={() => setColMenu(null)}
         />
       ) : null}
       {goOpen ? (

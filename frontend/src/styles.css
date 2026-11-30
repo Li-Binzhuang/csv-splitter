@@ -1247,3 +1247,16 @@ button.small {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.column-menu {
+  max-height: 320px;
+  overflow: auto;
+  min-width: 180px;
+}
+
+.column-menu .menu-note {
+  padding: 3px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  cursor: default;
+}
