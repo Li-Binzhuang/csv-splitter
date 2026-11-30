@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3f63fc48096382dcb6b72a9791a6fed3a9e1c63fb281120c62d7ca02229610a0",
+  "batch_id": "7c5479e417b3ab066f3b1fbeb4d3d88cdba1b104d5d059284d08cbed2c1819b6",
+  "composite_identity": "9b585d495253bff60da53725bee237714fc081e0b8a5c1e020933f4e78ad00f4",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3f5847741aa40d11bf28e3c9757a98d3d48b00acd643a5167c17d35bbfacc2d1",
+  "targets": [
+    {
+      "candidate_id": "1c05b57dbdb8dca908f2aaf0ff1c9b2faf128ea2aa799f781835bf170af7dab8",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "5495aee5a7a35e862b4c461ac38943a5fef3393d2981a6dfac5761fd72d2c158",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（ZC/M-UX3/F7/M42） | R:code:frontend/src/lib/columnmenu.ts,code:frontend/src/lib/columnview.ts,code:frontend/src/lib/goto.ts,code:progress.md | A:M42 已验收：空值 18ms、notempty 15ms；深偏移回退 60ms | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "083bb2b64a0b318a4384823566d49fe280fe0cd06488122299defaaf1ad7537c",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "f12d3a952679a01544cf04f4c99e8992cf070fcce6e0a3f0813491a3d406f897",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、抽屉、列概况与列头快捷筛选 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/columnmenu.ts | A:列头 ▾ 三键；深偏移回退 SQL | S:前端只渲染后端答案；采样与精确分开标注"
+    },
+    {
+      "candidate_id": "5222897db7c78e54233964eaa305a96653691383a67c7696f20c31da5b23067d",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "0d4904988e37fcd6ed9cf1a4f4c05a6048a8d08d65067b377cd49aa6699debb2",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 42 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 columnmenu 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "ccff22ee35c2d5c3250cc35f146f6826cfaf3296416cbf6cd09103c31fdb46a5",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "be48d7e3e8ebcca0816fb67392d13b53c67c61796591bb417b56a92f5a6c3ecb",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/分组/查找/列头快捷/autofit/跳转/报表/右键 | R:code:frontend/src/components/ColumnQuickMenu.tsx,code:frontend/src/components/GoToDialog.tsx,code:frontend/src/lib/goto.ts,code:frontend/src/lib/autofit.ts,code:frontend/src/components/ReportBuilderDialog.tsx | A:列头 ▾ 开菜单；过滤结果 total 不精确时显示 ≥ | S:preview 不写；行号 1-based；内部键不出界面"
+    },
+    {
+      "candidate_id": "16cbd516b8f61eb2573034f9459c0ce013b9725f4be06799779de8e9fa1d3c87",
+      "object_ref": "code:frontend/src/lib/total.ts",
+      "path": "frontend/src/lib/total.ts",
+      "change": "create",
+      "source_sha256": "f479d04f8558005c5792d10baadfa5db61c526ae3a4437e3b5a137bcd6c00384"
+    },
+    {
+      "candidate_id": "be294c86bdbecc3c34c0b0766a168e627140029489daab87d2c5f412da095069",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e2690242f14580c2324320e0e486006327d6763bfb23e91b4b3f2c7d9de20fde",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M42 已验收；待做 M43/M44/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
