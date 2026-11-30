@@ -71,6 +71,7 @@ import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
+import { resolveShortcut } from "../lib/shortcuts";
 import { describeClause, removeClause } from "../lib/filterchips";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
@@ -555,6 +556,40 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       alive = false;
     };
   }, [path, version]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const action = resolveShortcut(event.key, event);
+      if (!action) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+      event.preventDefault();
+      if (action === "find-all") {
+        if (hits.length === 0) setNotice("先搜索，再用查找全部");
+        else setFindOpen(true);
+      }
+      if (action === "paste") {
+        if (!selection) setNotice("select a cell first");
+        else if (!canMutate(!locked)) setNotice(blockedNotice());
+        else setPasteOpen(true);
+      }
+      if (action === "freeze-rows") {
+        const options = [0, 1, 2, 3, 5];
+        const next = options[(options.indexOf(frozenRows) + 1) % options.length] ?? 0;
+        setFrozenRows(next);
+        setNotice(next === 0 ? "frozen rows off" : `frozen rows: ${next}`);
+      }
+      if (action === "focus-column") {
+        const name = selection ? ordered[selection.col] : undefined;
+        if (!name) setNotice("select a cell first");
+        else focusOnColumn(name);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [hits, selection, locked, frozenRows, ordered, canMutate, blockedNotice]);
 
   const beginResize = (column: string, startX: number, startWidth: number) => {
     const onMove = (event: MouseEvent) => {

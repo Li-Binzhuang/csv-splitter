@@ -131,6 +131,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - `freeze rows` keeps the first 1/2/3/5 rows on screen while the rest scrolls (toolbar select or 视图 → 冻结行); the grid renders those rows once and starts the window after them.
 - 编辑 → 粘贴（TSV） anchors multi-row clipboard text at the selected cell, previews the affected cells and applies one transaction (one undo restores all of it).
 - Selecting a numeric cell shows a sampled sum/mean line in the toolbar (`/stats` sample of 5,000 rows, labelled as a sample).
+- Ctrl+Shift+F / V / R / C jump straight to find-all, paste, frozen rows and focus-column; the help sheet lists them.
 - Clicking a row number opens a narrow row drawer: every visible column as 列名 → 值, any notes on that row, and a copy-the-row button.
 - Drag a column header onto another to reorder it (remembered per sheet; 视图 → 列顺序复位 returns the sheet's own order). All features still address columns by name.
 - 列头菜单 → 只看这一列 hides every other column (presentation only); the dashed chip in the columns strip brings them back.

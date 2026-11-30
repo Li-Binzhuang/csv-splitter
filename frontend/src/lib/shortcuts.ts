@@ -15,8 +15,32 @@ export const SHORTCUTS: Shortcut[] = [
   { keys: "Enter", action: "stage the edit preview" },
   { keys: "Esc", action: "cancel the edit, selection and preview" },
   { keys: "Row box + Enter", action: "jump to a 1-based row number" },
+  { keys: "Ctrl+Shift+F", action: "find all（列出命中行）" },
+  { keys: "Ctrl+Shift+V", action: "paste（TSV 一次事务）" },
+  { keys: "Ctrl+Shift+R", action: "cycle frozen rows" },
+  { keys: "Ctrl+Shift+C", action: "只看当前列" },
   { keys: "?", action: "open this help" },
 ];
+
+export type ShortcutAction = "find-all" | "paste" | "freeze-rows" | "focus-column";
+
+const COMBOS: Record<string, ShortcutAction> = {
+  f: "find-all",
+  v: "paste",
+  r: "freeze-rows",
+  c: "focus-column",
+};
+
+/** Ctrl (or Cmd) + Shift + key; everything else is left to the grid. */
+export function resolveShortcut(
+  key: string,
+  modifiers: { ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean; altKey?: boolean } = {},
+): ShortcutAction | null {
+  if (modifiers.altKey) return null;
+  if (!modifiers.shiftKey) return null;
+  if (!modifiers.ctrlKey && !modifiers.metaKey) return null;
+  return COMBOS[key.toLowerCase()] ?? null;
+}
 
 /** "?" is the help key; Esc closes it. Shift+/ arrives as "?" already. */
 export function isHelpKey(key: string): boolean {

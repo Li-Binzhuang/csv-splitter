@@ -1,7 +1,13 @@
 // Help overlay data: a closed list, help opens on "?", Esc closes.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SHORTCUTS, isCloseKey, isHelpKey, shortcutCount } from "../src/lib/shortcuts.ts";
+import {
+  SHORTCUTS,
+  isCloseKey,
+  isHelpKey,
+  resolveShortcut,
+  shortcutCount,
+} from "../src/lib/shortcuts.ts";
 
 test("every shortcut names both keys and an action", () => {
   for (const shortcut of SHORTCUTS) {
@@ -16,4 +22,19 @@ test("help opens on ? and closes on Escape", () => {
   assert.equal(isHelpKey("Shift"), false);
   assert.equal(isCloseKey("Escape"), true);
   assert.equal(isCloseKey("?"), false);
+});
+
+test("new actions resolve only with Ctrl/Cmd + Shift", () => {
+  assert.equal(resolveShortcut("f", { ctrlKey: true, shiftKey: true }), "find-all");
+  assert.equal(resolveShortcut("V", { metaKey: true, shiftKey: true }), "paste");
+  assert.equal(resolveShortcut("r", { ctrlKey: true, shiftKey: true }), "freeze-rows");
+  assert.equal(resolveShortcut("c", { ctrlKey: true, shiftKey: true }), "focus-column");
+  assert.equal(resolveShortcut("f", { ctrlKey: true }), null, "plain Ctrl+F is browser find");
+  assert.equal(resolveShortcut("v", { ctrlKey: true, shiftKey: true, altKey: true }), null);
+  assert.equal(resolveShortcut("x", { ctrlKey: true, shiftKey: true }), null);
+});
+
+test("the help sheet advertises the new bindings", () => {
+  assert.ok(SHORTCUTS.some((item) => item.keys.includes("Ctrl+Shift+F")));
+  assert.ok(SHORTCUTS.some((item) => item.keys.includes("Ctrl+Shift+V")));
 });
