@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "bd8d5b64995c1b712bf0e22a1adb05374cb2973063742982af3d87ac6a646254",
+  "batch_id": "f1ec63967b1e336ad0aab50b644b59b0786c3a439d4875d9f2c4fd1ef5e8d1d1",
+  "composite_identity": "5cb1d61e04843254467d1f0010407600b6d141a584554162a22dea44d7f3f35d",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "77eb56b0a8f466f7fa1995d0a11ef5cdc534e2ea032614300902d83be87ede04",
+  "targets": [
+    {
+      "candidate_id": "598d66c6677fe6122d896e7a110f03aa165bea26418f0223a827a5e5dfba30f1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "83d0d34effd8a98fab1068cbbdf9b406f5e7c32e4363110c489e742fe286762a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M21 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/hits.ts,code:frontend/src/lib/columns.ts | A:M1–M20 已验收；M21 待做；M20 命中高亮 cap 500；M4 painted≤50 | S:前端不 import Rust；改契约三端同步；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "e48ae8ef1ee8279256c466d43cd0001e5cb517484235c97d9660dc839ad00183",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "a44d57157033b96946512bd9ff83357a6835679782d0b90d860e76f7e48289fd",
+      "existing_entry": "README.md[SG7S]: F:独立前端端点清单、主题、对比、填充、跳行、列可见性、命中高亮、测试与发布 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/hits.ts | A:/search 命中前 500 行琥珀底色；npm run release 校验无遥测 | S:前端只渲染后端答案；高亮只在前端展示层"
+    },
+    {
+      "candidate_id": "946ac906734c5a41f8b3a900c0a8428ca1289f83561dbe6e8cb0fc923a0d2a84",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "90c748cb52a687a896b22da3f8fda4d036cbd30e1b68b755a596ffa9d4223c11",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 13 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 13 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "996316856e0d823b066f090b99ccc25b4c8aefac854edd0de1b7bf88e43f77d7",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "b927228c20bbb686257fb4ab7303129103b73d180e71bbfd5258ec37578fa035",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格：编辑/筛选/区域事务/键盘/冻结列/表尾/填充/跳行/列可见性/命中高亮 | R:code:frontend/src/lib/virtual.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/ranges.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/frozen.ts,code:frontend/src/lib/summary.ts,code:frontend/src/lib/replace.ts,code:frontend/src/lib/goto.ts | A:runSearch 存 hits；tr.hit 琥珀、tr.jump 蓝；状态栏显示命中数与首行 | S:preview 不写；行号 1-based、列用列名；`;` 值被拒；命中 cap 500"
+    },
+    {
+      "candidate_id": "22b3732fb160c0ba0a83fcb09b89d51ffac0aaa8095debb725c22d6b1be6e23e",
+      "object_ref": "code:frontend/src/lib/widths.ts",
+      "path": "frontend/src/lib/widths.ts",
+      "change": "create",
+      "source_sha256": "f2a9339c223da7093e03044d87c9c940da2a8fedf41265d249acd4c3b5eba83b"
+    },
+    {
+      "candidate_id": "c348bece3ab823f7093a8b4e07254ffc3ee431fb8e25964a2e56e8a5dffc5f06",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "6b64c2d5a72704efd7fd74dc07e7fad83c90abb8452389221e137d2b89c94232",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：主题、冻结列、分栏、卡片、跳行/命中底色、列 chip 与表尾 | R:- | A:.grid tr.hit td 琥珀；.grid tr.jump td 蓝；:root[data-theme]；.cards | S:样式不得改变后端语义；命中与跳转的底色需可区分"
+    },
+    {
+      "candidate_id": "053690573020134895babfc17631f249f150079da3187987dc71c6c2b1f8f58b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6d478700b40f01d602d1c19bb602789b2d4514a082dd54f0417bfdbc41b1a059",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M21 为权威；goal rev24 maxRounds8192；Round1136 M20 验收；M21 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
