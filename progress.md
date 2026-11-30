@@ -1915,7 +1915,8 @@
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
 - [ ] 区 X 导出当前视图 ZIP（结构：打包导出）：查询结果+报表一起下载；验收：ZIP 内行数与网格一致。
-- [ ] 区 U 多表汇总（结构：跨表报表）：选多张同构表做一次 groupby 汇总；验收：汇总行数=各表行数之和。
+- [x] 区 U 多表汇总（结构：跨表报表）：数据菜单「多表汇总…」勾选 ≥2 张同构表，选分组列/汇总列/聚合，POST /concat 合并后 POST /groupby，展示汇总表与合并行数。
+  验收：multisum 1 条纯测试；3×5 行合并 15 行；按 city count 汇总 north 9 + south 6 = 15；build gzip 111.30。
 - [x] 区 R 图表导出 PNG（结构：图表输出）：图表卡片「导出 PNG」；浏览器把当前 SVG 按 viewBox 尺寸 2× 光栅化为 PNG 下载，白底、文件名取图表标题。
   验收：chartexport 2 条纯测试；620×210 → 1240×420；文件名非法字符清理；build gzip 108.43。说明：未安装浏览器自动化，未做 e2e 下载文件字节断言。
 - [x] 区 O 数据字典面板（结构：文档）：视图菜单「数据字典…」一屏列出列名/类型/空值/去重/采样/常见值，可搜索列名/类型/示例值；数据来自已加载的 /schema + /stats，不发新请求。
@@ -1930,6 +1931,7 @@
   验收：pivotdrop 1 条测试；拖 city+cust_no 到行、amount→值结果 rows=[city,cust_no]/values=[amount:sum]；/pivot orders 实测 5 行城市矩阵；build gzip 100.65。
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
+- [ ] 区 Y 超链接列（结构：链接）：识别 URL 列并提供点击打开/批量复制；验收：打开链接数与 URL 行数一致。
 - [ ] 区 V 批注导出 CSV（结构：导出）：把地址/文本/列名导出为文件；验收：导出行数=批注数。
 - [ ] 区 W 图表配色主题（结构：图表格式）：卡片级系列配色选择并持久化；验收：切换后颜色与主题一致。
 - [x] 区 S CSV 导入追加（结构：导入）：数据菜单「导入追加…」选择文件，按表头兼容性校验（缺列/多列提示），通过 /concat 生成 `<sheet>-imported.csv` 并打开；原表与源表都不变。
@@ -2895,6 +2897,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1275（区 U 多表汇总，feat, accepted）：
+  MultiSummaryDialog；3×5=15，north 9+south 6=15；1 条纯测试。
 
 Round 1274（区 S CSV 导入，feat, accepted）：
   ImportDialog；5+3=8 行；sha256 原表不变；1 条纯测试。

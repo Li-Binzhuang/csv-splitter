@@ -45,6 +45,7 @@ import { DataDictionaryDialog } from "./DataDictionaryDialog";
 import { DateRangeDialog } from "./DateRangeDialog";
 import { CellRulesDialog } from "./CellRulesDialog";
 import { ImportDialog } from "./ImportDialog";
+import { MultiSummaryDialog } from "./MultiSummaryDialog";
 import { CELL_RULES_V1, warningsFor, type CellRuleStore } from "../lib/cellrules";
 import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick } from "../lib/chartlink";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
@@ -391,6 +392,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [cellRules, setCellRules] = useState<string[]>(() => loadCellRules(path));
   const [cellRulesOpen, setCellRulesOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
+  const [multiSummaryOpen, setMultiSummaryOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1446,6 +1448,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       daterange: () => setDateRangeOpen(true),
       cellrules: () => setCellRulesOpen(true),
       "import-csv": () => setImportOpen(true),
+      multisum: () => setMultiSummaryOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2532,6 +2535,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
           }}
+        />
+      ) : null}
+      {multiSummaryOpen ? (
+        <MultiSummaryDialog
+          path={path}
+          files={files}
+          onClose={() => setMultiSummaryOpen(false)}
         />
       ) : null}
       {importOpen ? (

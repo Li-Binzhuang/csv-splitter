@@ -2142,3 +2142,8 @@ td {
 .import-dialog {
   width: min(500px, 92vw);
 }
+
+/* Multi-sheet summary: check files, group columns, one backend aggregate. */
+.multi-dialog {
+  width: min(640px, 94vw);
+}

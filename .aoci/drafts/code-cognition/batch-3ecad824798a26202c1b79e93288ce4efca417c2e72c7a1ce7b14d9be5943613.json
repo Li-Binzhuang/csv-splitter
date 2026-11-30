@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ed0de75611bdfb839f546574d4878ce97b554f2896c3391c4bf19328b15f2171",
+  "batch_id": "3ecad824798a26202c1b79e93288ce4efca417c2e72c7a1ce7b14d9be5943613",
+  "composite_identity": "b4f12d1c0e5757138e2664911e03c2626348515407e6125154e8dacf892de671",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "65023fc7b667a7e890256185500c01f3a65ea159bf4676290ca7569eb2fe2f84",
+  "targets": [
+    {
+      "candidate_id": "765b24508870cd87469c2e9c0180a519a78b2633cba0621482aa9fc1a7df37e2",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "1356f7b6ed6cdca0c8df2c188c2bc966edc0e73d42b3005c22d24d741d4a9f6d",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区S 导入、区T 校验、区R 图表 PNG） | R:code:frontend/src/lib/importfile.ts,code:frontend/src/components/ImportDialog.tsx,code:frontend/src/lib/cellrules.ts,code:progress.md | A:区S 已验收：5+3=8 行 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "56dbb0240cbec9f5e9f72a706cab05800ad76018dcf3b973364067cb4793664a",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "9247057267f333ad59da4fb4a7ffe945508bc5de086ccb22aec0de31f88bc4cf",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：导入追加、校验规则、日期与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/ImportDialog.tsx | A:表头兼容校验后派生追加 | S:原表与源表只读；后端 concat"
+    },
+    {
+      "candidate_id": "e7e499a734b01633916456e1f81d5d1b773fba68aaaf0b6d8970252954a6c2c0",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "830483373c59e97f59c7d05bd49b79acb101ae22a9f101a758548afe515e32f1",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 129 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 importfile 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "10013b03f8472bab0fc1b0bdb09c1825145ddb8e31033052b954892ee7d07ce9",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "878064f14bb41280ca52f2686ce304dc2841fb54835db8077f896b7eed32f884",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/高亮/校验/导入/工作区 | R:code:frontend/src/components/ImportDialog.tsx,code:frontend/src/lib/cellrules.ts,code:frontend/src/components/CellRulesDialog.tsx,code:frontend/src/lib/chartlink.ts | A:import-csv 命令；追加后打开派生文件 | S:数据由后端 concat；前端只校验表头"
+    },
+    {
+      "candidate_id": "1a01de60e25022cf7f50b8ca9d5024aace0b4d254f0286529e533cfbede55e70",
+      "object_ref": "code:frontend/src/components/MultiSummaryDialog.tsx",
+      "path": "frontend/src/components/MultiSummaryDialog.tsx",
+      "change": "create",
+      "source_sha256": "386096323bf921b9392bee63e97d0223ee85f7e0f429a3029e8da70be8df1ba2"
+    },
+    {
+      "candidate_id": "3e1fdcf949ce83712343cf2c3c9e4adb00d5fcfa61608b527e8f32c748fc5eed",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "c2215bb04e28c952bba554bbdf6a5f45fda42f1dc8404d4f1411e7186a158280",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含导入/校验/日期/清洗/合并 | R:- | A:data 增 import-csv | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "56d003daf7bf1eb20197719ae9d10b324983a38d13760fc64da2903940ecff7f",
+      "object_ref": "code:frontend/src/lib/multisum.ts",
+      "path": "frontend/src/lib/multisum.ts",
+      "change": "create",
+      "source_sha256": "4fb437fbab8e16f49d3616f724f5903a30dcddbb2261466ee4175555fe01df49"
+    },
+    {
+      "candidate_id": "71631e91c020d1add680b5b69e9a5945862c06f479a4ec0b017166a0fc820888",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "e64a5e9204e0e0e3f120a4dd5bf2a42209b4a4c9080e6d80e261a35824325d6b",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：导入、校验、图表高亮与打印 | R:- | A:.import-dialog；行高亮与打印 chrome | S:仅视觉；不遮网格"
+    },
+    {
+      "candidate_id": "48192ae0a7d6dc4113d8019c79850ebb4c664cb161ad1c64132bc7bb484dec56",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "582be4a31eded64d2e5ec210e5ad07c92d8c1085cd803d061087bc0ad34ea3b3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T 已验收；待做 U/V/W/X；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
