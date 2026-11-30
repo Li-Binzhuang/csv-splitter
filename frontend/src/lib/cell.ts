@@ -1,0 +1,24 @@
+// `/cell` answers one cell by name: the backend's value, the row key and the
+// sheet total. The drawer only labels those fields.
+
+import type { CellResponse } from "./api";
+
+export function displayValue(cell: CellResponse): string {
+  return cell.value === "" ? "(empty)" : cell.value;
+}
+
+/** "b:12" → "base 12"; "v:3" → "virtual 3"; anything else unchanged. */
+export function keyLabel(key: string): string {
+  if (key.startsWith("b:")) return `base ${key.slice(2)}`;
+  if (key.startsWith("v:")) return `virtual ${key.slice(2)}`;
+  return key === "" ? "(unnamed row)" : key;
+}
+
+/** "row 12 of 6003" — the row is 1-based, exactly as the API requires. */
+export function positionLabel(cell: CellResponse): string {
+  return `row ${cell.row} of ${cell.total}`;
+}
+
+export function describeCell(cell: CellResponse): string {
+  return `${cell.column} · ${positionLabel(cell)} · ${keyLabel(cell.key)}`;
+}

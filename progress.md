@@ -1626,8 +1626,11 @@
   DataTable 在有编辑时显示 journal 条（最近 8 条原文 + last 操作），复用既有 undo/redo 按钮。
   验收：npm test journal 4 条（行格式/redo 分离/摘要/最后一条）；smoke `journal reports operations`
   （tag/description 非空、canUndo/canRedo 布尔）；build gzip 60.10；91 条纯测试总。
-- [ ] M34 单元格详情抽屉（新能力）：GET /cell 取后端权威值/key/total，选中格可查看；
-  验收：npm test 详情格式化纯函数，smoke 断言 /cell 行号 1-based 与 key 形状。
+- [x] M34 单元格详情条（新能力）：`src/lib/cell.ts` 格式化（空值/key 家族/1-based 位置）；
+  DataTable 加 `inspect cell` 按钮，选中格调 GET /cell 显示值+key+total，可关闭。
+  验收：npm test cell 3 条（空值/键标签/位置与描述）；smoke `cell detail answers one cell`
+  （row=1 1-based、city=berlin、key 匹配 b|v:N、total≥1、total+1 → 404 past the end）；
+  build gzip 60.37；smoke 34/34。
 - [ ] M35 前端行键定位面板（新能力）：输入 b:N 键 → /rows?keys= 定位并显示漂移提示；
   验收：npm test 键解析纯函数，smoke 断言 missing 与 rowNumbers 形状。
 
@@ -2434,6 +2437,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1154（M34 单元格详情条，feat, accepted）：
+  新增 src/lib/cell.ts + tests/cell.test.mjs；api cell()；DataTable inspect 条。
 
 Round 1153（M33 变更日志条，feat, accepted）：
   新增 src/lib/journal.ts + tests/journal.test.mjs；DataTable journal 区。

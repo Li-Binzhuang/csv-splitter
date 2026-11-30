@@ -209,6 +209,14 @@ export interface ReportSpec {
   title?: string;
 }
 
+export interface CellResponse {
+  row: number;
+  column: string;
+  value: string;
+  key: string;
+  total: number;
+}
+
 export interface JournalResponse {
   path: string;
   stamp: string;
@@ -356,6 +364,10 @@ export function rows(options: {
 }
 
 // `keys=` answers "where did my selection go?" after inserts/deletes.
+export function cell(path: string, row: number, column: string): Promise<CellResponse> {
+  return request(`/cell?path=${encodeURIComponent(path)}&row=${row}&col=${encodeURIComponent(column)}`);
+}
+
 export function rowsByKeys(path: string, keys: string): Promise<RowsByKeysResponse> {
   return request("/rows", { path, keys });
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  cell,
   applyTransaction,
   exportUrl,
   fileUrl,
@@ -15,6 +16,7 @@ import {
   setCellOps,
   setCellWithExpect,
   undo,
+  type CellResponse,
   type EditPreview,
   type JournalResponse,
   type SchemaResponse,
@@ -39,6 +41,7 @@ import { clauseForValue, countShare, topValues, type TopValue } from "../lib/top
 import { parseRowNumber } from "../lib/goto";
 import { hitIndexes, isHit } from "../lib/hits";
 import { journalSummary, lastOperation, operationLines } from "../lib/journal";
+import { describeCell, displayValue } from "../lib/cell";
 import {
   hiddenFor,
   loadHidden,
@@ -75,6 +78,7 @@ export function DataTable({ path }: Props) {
   const [error, setError] = useState("");
   const [schema, setSchema] = useState<SchemaResponse | null>(null);
   const [journal, setJournal] = useState<JournalResponse | null>(null);
+  const [detail, setDetail] = useState<CellResponse | null>(null);
   const [total, setTotal] = useState(0);
   const [version, setVersion] = useState(0);
   const [scrollTop, setScrollTop] = useState(0);
@@ -396,6 +400,21 @@ export function DataTable({ path }: Props) {
     }
   };
 
+  const inspectCell = async (row: number, col: number) => {
+    const column = columns[col];
+    if (!column) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      setDetail(await cell(path, row + 1, column));
+    } catch (problem) {
+      setDetail(null);
+      setNotice(formatError(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const runHistory = async (direction: "undo" | "redo") => {
     setBusy(true);
     setNotice("");
@@ -686,6 +705,12 @@ export function DataTable({ path }: Props) {
         </button>
         <button onClick={() => void runHistory("redo")} disabled={busy || !journal?.canRedo}>
           ↷ redo
+        </button>
+        <button
+          onClick={() => selection && void inspectCell(selection.row, selection.col)}
+          disabled={busy || !selection}
+        >
+          inspect cell
         </button>
       </header>
 
@@ -1102,6 +1127,16 @@ export function DataTable({ path }: Props) {
           </tbody>
         </table>
       </div>
+
+      {detail ? (
+        <section className="cell-detail">
+          <span className="matched">{describeCell(detail)}</span>
+          <code className="cell-value">{displayValue(detail)}</code>
+          <button className="link-button" onClick={() => setDetail(null)}>
+            close
+          </button>
+        </section>
+      ) : null}
 
       {journal && journal.operations.length > 0 ? (
         <section className="journal-view">

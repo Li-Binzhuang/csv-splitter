@@ -477,6 +477,18 @@ test("spec and ops describe the contract the panels read", async () => {
   assert.ok(Array.isArray(opsDoc.errorCodes));
 });
 
+test("cell detail answers one cell with its key and total", async () => {
+  const one = await call("/cell", { path: rel, row: 1, col: "city" });
+  assert.equal(one.row, 1, "rows are 1-based");
+  assert.equal(one.column, "city");
+  assert.equal(one.value, "berlin");
+  assert.match(one.key, /^(b|v):\d+/);
+  assert.ok(one.total >= 1);
+  const past = await callRaw("/cell", { path: rel, row: one.total + 1, col: "city" });
+  assert.equal(past.status, 404, "a row past the end is a 404");
+  assert.match(past.body.error, /past the end/);
+});
+
 test("journal reports operations and undo/redo availability", async () => {
   const journal = await call("/journal", { path: rel });
   assert.ok(Array.isArray(journal.operations));
