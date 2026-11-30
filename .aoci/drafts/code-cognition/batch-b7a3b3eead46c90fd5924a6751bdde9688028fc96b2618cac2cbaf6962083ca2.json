@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c972ec8617481090c090a300521f7f10cefa9fe44fceb88259cf4bd7c8c67be4",
+  "batch_id": "b7a3b3eead46c90fd5924a6751bdde9688028fc96b2618cac2cbaf6962083ca2",
+  "composite_identity": "cc1d488a05767ba1d1ad6f7a46c5e4289bf1707ef55ce941cfd5f80b3b5944e4",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "bb473f9a1380782a3d0328bd998fc4604697e40ecb25aebb06410a43d4388e9c",
+  "targets": [
+    {
+      "candidate_id": "14a1fab5cef00a2de2e113b17424259f21b6a6c79e92fcd2482c0b7f71ba44a1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "52076e595b3db7fd4438ba5330487165cb0a37094c3b223925806feeba2e35c9",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AI JSON 导出、区AH 收藏、区AG 字典） | R:code:frontend/src/components/ExportColumnsDialog.tsx,code:frontend/src/lib/filterfav.ts,code:frontend/src/lib/dictcsv.ts,code:progress.md | A:区AI 已验收：4038 对象=matched | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "4c78d0e404cf2e4bb684754012af99f11f90e6bfca27f983f31a15303d6b520a",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "f34525734d9d85912eeb4cca5f546a37e12924f76598cbd266aeb97568d676cc",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：JSON/CSV 导出、筛选收藏、字典与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/ExportColumnsDialog.tsx | A:导出列对话框四种格式 | S:导出仍由后端；前端只拼 URL"
+    },
+    {
+      "candidate_id": "ba545614be31e50a6ce24b87f65bda991f5b4e4ea741a0b975babd97ef0a4942",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "c1bf7fde45e1caf7706462d279fa54eec7f1e73278dfb261ebb012c93e8e1085",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 145 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 filterfav 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "fd6879a6fc0fee35a9811ae948ab1893edc63fd708b56b8b6fd634f215307724",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "bad2fb151a6f295c0bc960c1f5e1669a734c8f68435e4d4bf09428b654ddad5e",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/质量/异常值/列分组/收藏/行内趋势 | R:code:frontend/src/components/FilterFavouritesDialog.tsx,code:frontend/src/lib/filterfav.ts,code:frontend/src/components/ColumnGroupsDialog.tsx,code:frontend/src/lib/chartlink.ts | A:filterfav 命令；套用只改 clauses/mode | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "c4313719ef84ed744041bc8d8f97e6690b801de412053c4c40302a3de7140149",
+      "object_ref": "code:frontend/src/lib/markdown.ts",
+      "path": "frontend/src/lib/markdown.ts",
+      "change": "create",
+      "source_sha256": "1edddc50d6f9fa4c7c5e87da13040bc1a6b3c6a187d186ee52e882c3637c0ae6"
+    },
+    {
+      "candidate_id": "35bb34942a695cf5f04f62917b40a1e7eeae9a247f5517fb152599431ceeda3b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6345cc1ca4c4a1fe67aacd8bfd95045800262c69a5522046599f83762e65e780",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI 已验收；待做 AJ/AK/AL/AM；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

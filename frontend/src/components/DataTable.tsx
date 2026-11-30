@@ -58,6 +58,7 @@ import { FILTER_FAV_V1, favLabel, filterFavsFor, parseFilterFavs, removeFilterFa
 import { COL_GROUPS_V1, groupHidden, groupsFor, parseGroups, removeGroup, saveGroup, type ColumnGroupMap } from "../lib/colgroups";
 import { isOutlier, type OutlierBounds } from "../lib/outliers";
 import { numericSeries, sparklineLabel, sparklinePoints } from "../lib/sparkline";
+import { markdownSummary, markdownTable } from "../lib/markdown";
 import { CELL_RULES_V1, warningsFor, type CellRuleStore } from "../lib/cellrules";
 import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick } from "../lib/chartlink";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
@@ -1377,6 +1378,27 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     }
   };
 
+  const copyWindowMarkdown = async () => {
+    setBusy(true);
+    try {
+      const response = await fetchRows({
+        path,
+        start: range.from,
+        count: Math.max(1, range.to - range.from),
+        where: query.where || undefined,
+        order: query.order || undefined,
+        columns: visible.join(",") || undefined,
+      });
+      const text = markdownTable(response.columns, response.rows);
+      await navigator.clipboard?.writeText(text);
+      setNotice(markdownSummary(response.rows.length, response.columns.length));
+    } catch (problem) {
+      setNotice(formatError(problem));
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const copySelection = async () => {
     if (!selection || !focus) return;
     const bounds = {
@@ -1793,6 +1815,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           />
           <button onClick={() => void previewRange()} disabled={busy}>
             preview fill
+          </button>
+          <button onClick={() => void copyWindowMarkdown()} disabled={busy} title="复制当前窗口为 Markdown 表格">
+            复制 MD
           </button>
           <button onClick={() => void copySelection()} disabled={busy}>
             copy
