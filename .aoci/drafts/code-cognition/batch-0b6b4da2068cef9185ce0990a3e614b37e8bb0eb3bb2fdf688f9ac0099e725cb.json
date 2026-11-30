@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ee4c80348a1a6c233e5ba349f7a1ba6f16b5882996d8dbb9279f220e7bffc5f5",
+  "batch_id": "0b6b4da2068cef9185ce0990a3e614b37e8bb0eb3bb2fdf688f9ac0099e725cb",
+  "composite_identity": "460684d02c194ea6680677f0861a56bcab2393a110b2ce1a573ece973aca5d49",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e7312cb5fa80444fa1ddc62cbd35ad722d444e26268620932f0edf88bc291b36",
+  "targets": [
+    {
+      "candidate_id": "0554a5716528b2ef68a602ca9dae9044dd23a595489d362fc59fa99a2c8dcf08",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "b56b8d32a75c76508b8ec7e59e2ffade895d019726e5bfd8416304e61d048f2c",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区Y 链接列、区X 视图 ZIP、区W 配色） | R:code:frontend/src/lib/linkcol.ts,code:frontend/src/components/LinkColumnDialog.tsx,code:frontend/src/lib/zipexport.ts,code:progress.md | A:区Y 已验收：4 URL=4 链接 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "fd339645a9df3274b4ef24df611100d50519b2faf6cf805a0e47270e12f1fe90",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "17fc7c75be0bc0e045e8b0755d22a410687f362069ff2702c35ffedd13ea433e",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：批注导出、多表汇总、导入与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/commentcsv.ts | A:批注 CSV 导出 | S:客户端生成；不改数据"
+    },
+    {
+      "candidate_id": "24fbf3150678f3d05f85ca1574aebe93c35632f44c15281cf26c7b906431f43f",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "5e93928358c3140958130596a4403fbc90f5c00b9804e9333d7b22925c57c736",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 136 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 linkcol 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "76d3f4a047bf82ffead8e0daeb3b10d492175745ecf5fc3805ce606c88d8a899",
+      "object_ref": "code:frontend/src/components/ReportBuilderDialog.tsx",
+      "path": "frontend/src/components/ReportBuilderDialog.tsx",
+      "change": "update",
+      "source_sha256": "dd5fa658b3e6559e437835fde8b8696b7f26e2a57235216d34fbe519303167f8",
+      "existing_entry": "ReportBuilderDialog.tsx[AU7S]: F:报表构建器：sections 勾选、命名模板保存与一键刷新 | R:code:frontend/src/lib/reporttemplate.ts,code:frontend/src/lib/reportspec.ts,code:frontend/src/lib/api.ts | A:模板重放 buildSpecText；应用即重建 | S:不手写 spec；内容由 /report 渲染"
+    },
+    {
+      "candidate_id": "f1a13d74f4303c9ab579b7f21cc580511b43295fcc5e0d806e2f5b5137bfd428",
+      "object_ref": "code:frontend/src/lib/reportpdf.ts",
+      "path": "frontend/src/lib/reportpdf.ts",
+      "change": "create",
+      "source_sha256": "cc7c0ae1f3ae35e7d3c53f696e948c0ed9714e5b083fe1aa13eed3711cd752cd"
+    },
+    {
+      "candidate_id": "174449aa176f90a60087c05fc97a2e41bc5d5bbf0e70047843b52195b7649c92",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f8dca01f770ed3bb5aaa080b6bb08a88162bfb06478b4e67666e3670a29bc401",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y 已验收；待做 Z/AA/AB/AC；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

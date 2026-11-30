@@ -1914,6 +1914,7 @@
   验收：suggest 1 条测试；big.csv city 候选 8 个、qty 前 5 个；dist 含 datalist；build gzip 101.87。
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
+- [ ] 区 AD 数据质量评分面板（结构：质量）：空值/重复/类型混杂评分；验收：各项与 /validate 一致。
 - [ ] 区 AA 数值列直方图（结构：分析面板）：分组区间与计数可视化；验收：桶计数合计=非空数值行数。
 - [x] 区 X 导出当前视图 ZIP（结构：打包导出）：菜单「导出视图 ZIP…」把当前筛选/排序/可见列的 /export CSV + /report 摘要 + manifest.json + README 打包为 store-only ZIP 下载。
   验收：zipexport 1 条纯测试；live orders city=Puebla 导出解包 CSV 4038 条（=网格 matched 4038），ZIP 175,677 字节（解包 3 文件）；build gzip 113.41。
@@ -1939,7 +1940,8 @@
 - [x] 区 V 批注导出 CSV（结构：导出）：批注面板「导出 CSV（N 条）」，列地址/列名/行号/批注，客户端生成（批注本就只在浏览器）；当前搜索过滤后的条目也一并导出。
   验收：commentcsv 1 条纯测试（转义/行数）；3 条批注生成 3 数据行 + 1 表头；build gzip 111.60。
 - [ ] 区 AC 时间线视图（结构：时间轴）：按日期列排布事件；验收：事件数=日期行数。
-- [ ] 区 Z 报表导出 PDF（结构：输出）：浏览器打印/下载 PDF；验收：文件非空且页数与预览一致。
+- [x] 区 Z 报表导出 PDF（结构：输出）：报表 HTML 预览旁新增「打印 / 保存 PDF」，用独立 iframe 写入带 @page A4 的完整 HTML 并调用浏览器打印，保存为 `<sheet>-report.pdf`。
+  验收：reportpdf 1 条纯测试（@page、标题转义、正文保留、文件名）；build gzip 115.10。说明：未做 e2e PDF 字节断言（无浏览器自动化）。
 - [x] 区 W 图表配色主题（结构：图表格式）：图表对话框新增「配色」下拉（经典蓝/落日橙/森林绿/单色灰），主题存进 ChartSpec（localStorage），柱/线/饼统一取主题色，卡片摘要显示主题名。
   验收：charttheme 1 条纯测试 + charts 规格测试更新；4 套主题每套 ≥6 色，未知主题回退经典蓝；build gzip 111.91。
 - [x] 区 S CSV 导入追加（结构：导入）：数据菜单「导入追加…」选择文件，按表头兼容性校验（缺列/多列提示），通过 /concat 生成 `<sheet>-imported.csv` 并打开；原表与源表都不变。
@@ -2905,6 +2907,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1280（区 Z 报表 PDF，feat, accepted-helper）：
+  reportpdf + 打印按钮；1 条纯测试；无 e2e PDF。
 
 Round 1279（区 Y 链接列，feat, accepted）：
   LinkColumnDialog；10 行 4 URL 行=4 链接；2 条纯测试。

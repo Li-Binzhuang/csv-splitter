@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { parseTemplates, removeTemplate, saveTemplate, templateSummary, templatesFor, type ReportTemplate, type TemplateMap, REPORT_TEMPLATES_V1 } from "../lib/reporttemplate";
+import { printReport } from "../lib/reportpdf";
 import { reportUrl } from "../lib/api";
 import { formatError } from "../lib/errors";
 import {
@@ -228,6 +229,19 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
         </section>
 
         <footer className="dialog-actions">
+          {body && format === "html" ? (
+            <button
+              onClick={() => {
+                try {
+                  printReport(body, title || "csvx 报表");
+                } catch (problem) {
+                  setError(formatError(problem));
+                }
+              }}
+            >
+              打印 / 保存 PDF
+            </button>
+          ) : null}
           <button onClick={() => void run()} disabled={busy || selected.length === 0}>
             build report
           </button>

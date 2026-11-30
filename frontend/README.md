@@ -150,6 +150,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 视图 → 批注列表 lists every cell note, filters by text/address and jumps to the cell.
 - Print preview sets header/footer, paper, orientation and rows per page; the header repeats on paper.
 - Conditional-format dialog saves named rule templates and reapplies them to another column.
+- Report preview prints/saves as PDF through a standalone @page A4 iframe.
 - Report dialog saves named templates of sections/title/format and rebuilds them with one click.
 - 视图 → 工作区快照 saves/restores named view states (widths, freeze, filters, charts) per sheet.
 - 视图 → 冻结列 chooses how many leading columns stay pinned; the choice is remembered per sheet and 不冻结 clears it.
