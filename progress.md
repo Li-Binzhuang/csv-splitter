@@ -1480,12 +1480,14 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [ ] 项1213 xlsx 工作表视图读取补充 selection（新能力）：`--sheet-view` 输出 active cell；
+- [ ] 项1214 xlsx 默认列宽读取并入 sheet-format JSON（新能力）：--sheet-format 增加 default_col_width 复核；
 - [x] 项1211 选中单元格边界（并入 1209 母项，不占名额）。
 - [x] 项1212 SHEET 边界记录（并入 1194）。
 - [x] 项1209 重命名（审计关闭：`xlsx_rename_sheet` + `--rename-sheet` 已存在）。
 - [x] 项1210 NETWORKDAYS.INTL 自定义周末（审计关闭：7 位 0/1 字符串已支持）。
   改做视图区缺口：选中单元格写入 `xlsx_set_sheet_selection` + `--select-cell`；测试 `sheet_selection_round_trips` + `convert_selects_a_cell`。
-- [ ] 项1210 公式 NETWORKDAYS.INTL 自定义周末复核（新能力）：核对 7 位 0/1 周末字符串语义；
+- [x] 项1210 NETWORKDAYS.INTL 自定义周末（审计关闭，见上）。
 - [x] 项1207 lockRevision 边界（并入 1205 母项，不占名额）。
 - [x] 项1208 WEEKDAY 边界记录（并入 1202）。
 - [x] 项1205 WORKDAY 审计（关闭：节假日已支持单值或同行区间，`holiday_days` 已实现）。
