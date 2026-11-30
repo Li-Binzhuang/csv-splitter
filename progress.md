@@ -1601,7 +1601,10 @@
 - [x] 项1250 xlsx 表格 totalsRow 读取（新能力）：`TableInfo` 增 totals_row_shown / totals_row_count，解析 `totalsRowShown`/`totalsRowCount`；
   `--list-tables-json` 输出两字段（缺失 count 为 null）。验收：core `table_totals_row_is_read_back`（true/1）；
   CLI `convert_reports_no_totals_row_for_plain_tables`（false/null）；gate passed。
-- [ ] 项1248 xlsx 页面设置 JSON 扩展（后端维护，新能力）：`--page-setup --json` 增加 paper size 名称；
+- [x] 项1248 页面设置 JSON 扩展（新能力）：core `paper_size_name`（1–18 常见 ECMA-376 代码），
+  `--page-setup --json` 输出 `paper_size_name`（未知代码为 null，文本输出不变）。
+  验收：core `paper_size_names_cover_the_common_codes`（Letter/A4/A3/A5、118→None）；
+  CLI `convert_writes_page_setup` 断言 paper_size=9 且 paper_size_name="A4"；gate passed。
 - [x] F2 前端单元格编辑闭环（新能力）：preview→apply 两个请求、preview 不写；undo/redo 走 journal；
   验收：`scripts/frontend_smoke.sh` 的 preview/apply/undo/redo 测试 + CLI 读到 HTTP apply 的单元格（Round 1113 已通过）。
 - [x] F3 前端筛选/搜索/排序（新能力）：where/order 输入接 /rows where+order，/filter 给 matched 计数，
@@ -2417,6 +2420,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1150（项1248 paper size 名称，feat, accepted）：
+  core paper_size_name + convert JSON 字段 + docs/XLSX.md + 两条测试。
 
 Round 1149（项1150 导出流内 workbook 保护，feat, accepted）：
   core WorkbookProtectionSpec + workbook_xml/inner 参数 + with_all_and_protection；convert 改用流内写入。
