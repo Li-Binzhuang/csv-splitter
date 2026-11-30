@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-11-30T15:36:20Z",
+  "updated_at": "2026-11-30T15:40:55Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "f88f933d64e9d365a8e5bb2bf678a4cf1e0c3e0b17f1c2ea7b4ad87c79b6abb6",
-      "size": 107890,
-      "normalized_sha256": "f88f933d64e9d365a8e5bb2bf678a4cf1e0c3e0b17f1c2ea7b4ad87c79b6abb6"
+      "sha256": "392bf9ff51172a50725f3c1cc1a7477e4bbf457ffa32e67a1ec2697edbe96a34",
+      "size": 107938,
+      "normalized_sha256": "392bf9ff51172a50725f3c1cc1a7477e4bbf457ffa32e67a1ec2697edbe96a34"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -1054,9 +1054,9 @@
     },
     "docs/FRONTEND_MILESTONES.md": {
       "role": "index",
-      "sha256": "a13d24e3d0f27e34974c8d01e13d67c9a39055b4a970eee8f3ec43ad6ee1383c",
-      "size": 17424,
-      "normalized_sha256": "a13d24e3d0f27e34974c8d01e13d67c9a39055b4a970eee8f3ec43ad6ee1383c"
+      "sha256": "0c71aa7deeb053a439abf2749fa0191c907669be5aeca57d6105f698d3a53389",
+      "size": 17671,
+      "normalized_sha256": "0c71aa7deeb053a439abf2749fa0191c907669be5aeca57d6105f698d3a53389"
     },
     "docs/GETTING_STARTED.md": {
       "role": "index",
@@ -1266,9 +1266,9 @@
     },
     "frontend/README.md": {
       "role": "index",
-      "sha256": "4b96f26ca6e1eb4fdf7f8295c02d9fa97f12280f6072e14f476b7f1c73fd6e3d",
-      "size": 13347,
-      "normalized_sha256": "4b96f26ca6e1eb4fdf7f8295c02d9fa97f12280f6072e14f476b7f1c73fd6e3d"
+      "sha256": "da0dbb5fc02caaa350b628fa36f3dd1272cd7c415841310b8ffe12c7ed177d17",
+      "size": 13468,
+      "normalized_sha256": "da0dbb5fc02caaa350b628fa36f3dd1272cd7c415841310b8ffe12c7ed177d17"
     },
     "frontend/index.html": {
       "role": "index",
@@ -1284,9 +1284,9 @@
     },
     "frontend/package.json": {
       "role": "index",
-      "sha256": "15d13dba487d409db87a8e3f2192485d4106779756ad247f72c0a32ae53be786",
-      "size": 1669,
-      "normalized_sha256": "15d13dba487d409db87a8e3f2192485d4106779756ad247f72c0a32ae53be786"
+      "sha256": "24a29ac821743b116cb35b7de1c4290f7933f60c2c62564a7c58e0fd08a58a50",
+      "size": 1691,
+      "normalized_sha256": "24a29ac821743b116cb35b7de1c4290f7933f60c2c62564a7c58e0fd08a58a50"
     },
     "frontend/scripts/check_dist.mjs": {
       "role": "index",
@@ -1752,9 +1752,9 @@
     },
     "frontend/src/styles.css": {
       "role": "index",
-      "sha256": "9abae3ba8e3d5eb0accc80897b9060a7ee75bb37304c0a6138cdb2691a8f72b2",
-      "size": 19631,
-      "normalized_sha256": "9abae3ba8e3d5eb0accc80897b9060a7ee75bb37304c0a6138cdb2691a8f72b2"
+      "sha256": "2e85b8a661cb40477ab6f62eb421ab2cc9b89463d44602debd687348ac42c763",
+      "size": 19967,
+      "normalized_sha256": "2e85b8a661cb40477ab6f62eb421ab2cc9b89463d44602debd687348ac42c763"
     },
     "frontend/tests/api.test.mjs": {
       "role": "observe",
@@ -1990,6 +1990,12 @@
       "size": 1399,
       "normalized_sha256": "125942053d421fca731d2d1dddca648d8c4b3e4ffb358ff7c825721cac8096e2"
     },
+    "frontend/tests/sticky.test.mjs": {
+      "role": "observe",
+      "sha256": "1c4c824a217d7a5e40f9106817fce3bcead1a4aae1c087db1bf55d5a5f8f8018",
+      "size": 1540,
+      "normalized_sha256": "1c4c824a217d7a5e40f9106817fce3bcead1a4aae1c087db1bf55d5a5f8f8018"
+    },
     "frontend/tests/summary.test.mjs": {
       "role": "observe",
       "sha256": "69593754752d608adf27b257bb678c9019b6cf4dd8efbebd2675547eb079886b",
@@ -2058,9 +2064,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "d7fc2d763731c8bb506909698491881b562fa7c517a9d87a7037c95233cad932",
-      "size": 454694,
-      "normalized_sha256": "d7fc2d763731c8bb506909698491881b562fa7c517a9d87a7037c95233cad932"
+      "sha256": "d4a578df7ed18ff18f7c06fd9e455845eda8dc7a2cd71bfe9f873f95ca32464f",
+      "size": 455135,
+      "normalized_sha256": "d4a578df7ed18ff18f7c06fd9e455845eda8dc7a2cd71bfe9f873f95ca32464f"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",

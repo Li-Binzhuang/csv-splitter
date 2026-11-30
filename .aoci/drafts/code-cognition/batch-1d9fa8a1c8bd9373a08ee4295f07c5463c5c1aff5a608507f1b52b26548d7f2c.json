@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "786ff8ca97e71a10c72d90546b14a0cec49a81f3cadba50d9e30557ddf95042a",
+  "batch_id": "1d9fa8a1c8bd9373a08ee4295f07c5463c5c1aff5a608507f1b52b26548d7f2c",
+  "composite_identity": "afbffe899e9d59f62ccf24481720592beb73ad20c8be7fe2d0214f8486f17b90",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f88f933d64e9d365a8e5bb2bf678a4cf1e0c3e0b17f1c2ea7b4ad87c79b6abb6",
+  "targets": [
+    {
+      "candidate_id": "d87da6c460dfa167e95e5b34c8d93b9011129ddc06f545e0af9122516c3da68d",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "0c71aa7deeb053a439abf2749fa0191c907669be5aeca57d6105f698d3a53389",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M48/M49） | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/databar.ts,code:frontend/src/lib/protection.ts,code:progress.md | A:M49 已验收：四格式 1,000 行 45–117kB | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "0255e6271eaade9a5624a72a24ddb79551c0b088d92c56c0e78a13ef9199abd5",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "da0dbb5fc02caaa350b628fa36f3dd1272cd7c415841310b8ffe12c7ed177d17",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、抽屉、格式、数据条与转换 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/convert.ts | A:文件→转换…四格式；格式→数字/条件/数据条 | S:前端只渲染后端答案；转换由后端写字节"
+    },
+    {
+      "candidate_id": "cc44621b6da4835159081421f3cb7f7ed3ac9e76236974bf332b1cb6c5879a84",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "24a29ac821743b116cb35b7de1c4290f7933f60c2c62564a7c58e0fd08a58a50",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 48 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 convert 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "2e9bf86fb28df76306c4520f07b805a0126f1b87a7ddd231b3bbfc6e0576bca9",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "2e85b8a661cb40477ab6f62eb421ab2cc9b89463d44602debd687348ac42c763",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、抽屉、格式、数据条与下载按钮 | R:- | A:.button-link/.check-row；.data-bar | S:面板不挤压表格；条不遮文本"
+    },
+    {
+      "candidate_id": "617d70e12781175d150f45a190a5fe3421cc53c40614bdd59a45b01dd257e5a4",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d4a578df7ed18ff18f7c06fd9e455845eda8dc7a2cd71bfe9f873f95ca32464f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M49 已验收；待做 M43/M50/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
