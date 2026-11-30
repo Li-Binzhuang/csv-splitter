@@ -1469,3 +1469,22 @@ td {
   align-items: center;
   gap: 4px;
 }
+
+.note-dot {
+  position: relative;
+  z-index: 1;
+  margin-left: 4px;
+  font-size: 9px;
+  color: var(--accent, #2d6cdf);
+  vertical-align: super;
+}
+
+.comment-box {
+  width: 100%;
+  font-family: inherit;
+  font-size: 13px;
+  margin: 6px 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}

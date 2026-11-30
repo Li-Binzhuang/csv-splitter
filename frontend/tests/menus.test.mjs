@@ -23,4 +23,5 @@ test("the cell context menu covers the frequent cell actions", () => {
   const ids = CELL_MENU.map((item) => item.id);
   assert.ok(ids.includes("edit-cell") && ids.includes("filter-value"));
   assert.ok(ids.includes("sort-desc") && ids.includes("inspect-cell"));
+  assert.ok(ids.includes("add-note"), "a note is one right-click away");
 });

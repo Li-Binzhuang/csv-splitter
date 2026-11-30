@@ -56,6 +56,9 @@ import { NumberFormatDialog } from "./NumberFormatDialog";
 import { ConvertDialog } from "./ConvertDialog";
 import { PrintDialog } from "./PrintDialog";
 import { PasteDialog } from "./PasteDialog";
+import { CommentDialog } from "./CommentDialog";
+import { getComment, loadComments, saveComments, setComment, type CommentStore } from "../lib/comments";
+import { cellAddress } from "../lib/grid";
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
@@ -219,6 +222,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [convertOpen, setConvertOpen] = useState(false);
   const [printOpen, setPrintOpen] = useState(false);
   const [frozenRows, setFrozenRows] = useState(0);
+  const [comments, setComments] = useState<CommentStore>(loadComments());
+  const [noteTarget, setNoteTarget] = useState<{ row: number; col: number } | null>(null);
   const [headerHeight, setHeaderHeight] = useState(28);
   const headRef = useRef<HTMLTableSectionElement | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -1695,7 +1700,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
                           (editing ? "editing " : "") +
                           (inRange(rowNumber, originalIndex) ? "selected " : "") +
                           (frozen.frozen.includes(columnName) ? "frozen " : "") +
-                          (value === undefined ? "loading" : "")
+                          (value === undefined ? "loading" : "") +
+                          (comments[path]?.[cellAddress(rowNumber, originalIndex)] ? "has-note " : "")
                         }
                         style={{
                           width: widths[originalIndex] ?? undefined,
@@ -1740,6 +1746,14 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
                             <span className="cell-text">
                               {formatValue(value ?? "…", ruleFor(numberRules, columnName))}
                             </span>
+                            {comments[path]?.[cellAddress(rowNumber, originalIndex)] ? (
+                              <span
+                                className="note-dot"
+                                title={comments[path]?.[cellAddress(rowNumber, originalIndex)]}
+                              >
+                                ●
+                              </span>
+                            ) : null}
                           </>
                         )}
                       </td>
@@ -1820,6 +1834,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
               setSort({ column, direction: dir });
               setQuery({ where: joinClauses(clauses), order });
             }
+            if (id === "add-note") {
+              setNoteTarget({ row: cellMenu.row, col: cellMenu.col });
+            }
             if (id === "copy") {
               void copySelection();
             }
@@ -1842,6 +1859,20 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {noteTarget ? (
+        <CommentDialog
+          row={noteTarget.row}
+          col={noteTarget.col}
+          value={getComment(comments, path, noteTarget.row, noteTarget.col)}
+          onClose={() => setNoteTarget(null)}
+          onSave={(text) => {
+            const next = setComment(comments, path, noteTarget.row, noteTarget.col, text);
+            setComments(next);
+            saveComments(next);
+            setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
         />
       ) : null}
       {pasteOpen && selection ? (
