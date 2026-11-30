@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a68a631ae240e9d88dcf0947fb71b152ab4d24135471b156e224cf15f590cae7",
+  "batch_id": "d60babae31d5a415eaeaf0c05ea001a5fad560f4238ec9dee4ebdd8c019076f9",
+  "composite_identity": "8d8f9931f6d8771b87579dc7a1a10a52f91ae18658b52d7a8582a4eb22398dce",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "385e2e69feaede6a781b808a73e0fd4d6fb19716e2c2111a3610d49a8887e052",
+  "targets": [
+    {
+      "candidate_id": "237a4fb1362e9db2102ab763c38a61951a5a07cc6ac152a430b7b2440ae8ffb5",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "95fc79dbeedc96f9cd9c00e0dc7bf3c02e8680a3499ddff8a00316efb1ce1d88",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M95/M96/M97） | R:code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/columnvalues.ts,code:frontend/src/lib/emptycopy.ts,code:progress.md | A:M97 已验收：可标记列类型 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "777d3c405e17fe275d873a967facf8f5d75f9c88b2b930e5bcd7e414881483ee",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "6fdccde114b44fe0cd49538de110084c43a58bab529eb44762d7bb90e7c03aec",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型标记与频次 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/typecoverride.ts | A:标记文本/数字仅改徽标；可恢复推断 | S:前端只渲染；不改数据"
+    },
+    {
+      "candidate_id": "0c8c25df2a2702eb52b3b9b7c5d6ba3277ca5d0c08127fc3ba177e6569b44de3",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "c77722c86d19a6b0fdc40c1b59fa4a163216ed143ec7194622ece42ecd8975ab",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 93 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 typecoverride 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "6ed90de694b2c4311242436f4db0f0a01299a96a921e0082af67727089de816d",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "d4cfd68c506adbde13321e040c9f9a125e408d54a4f325002a055acd5ab81c34",
+      "existing_entry": "StatsPanel.tsx[AU7S]: F:列概况表：筛选/排序/重置、top 与空值占比复制 | R:code:frontend/src/lib/emptycopy.ts,code:frontend/src/lib/statscopy.ts,code:frontend/src/lib/overviewreset.ts,code:frontend/src/lib/statsactions.ts | A:空值复制走 clipboard；占比按采样行数 | S:不在前端算统计；只复制后端采样"
+    },
+    {
+      "candidate_id": "a0ac7b84223f37b204ebf6e1848c01bb63f705635b79ada30501297e0b50e751",
+      "object_ref": "code:frontend/src/lib/samplesize.ts",
+      "path": "frontend/src/lib/samplesize.ts",
+      "change": "create",
+      "source_sha256": "724bdfc131b5d9d39c96c17d51ce3350eba0ad1f3db405fad3775f4a2d83b42c"
+    },
+    {
+      "candidate_id": "67e9eefceefcdabec65a731499e6e8735a8594c03235ab16914f4ef51b93fec5",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a189a5ee5cc18cb49391a42b31125e58cd26f605bcd75e756c5c1433723fe094",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M97 已验收；待做 M98/M99/M100；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
