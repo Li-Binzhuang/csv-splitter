@@ -1,0 +1,67 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "96656afdb0b926f6ca49738207f98bafaa89e26285e8056d6d89ad4bdd7c6b84",
+  "batch_id": "6abdd2eb1f50e2001610f9e7a0be3d3a1c85b8b2e95ca672455ce03b19278092",
+  "composite_identity": "7c282ac313b232e6b414f19491e11fc5f4ae54634a2545e59dba4bee15f7c2cd",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6ec67e2d64a4c7eadd4d75ab01662702e9c5771d29a3da12ff8dcbeac9c8292e",
+  "targets": [
+    {
+      "candidate_id": "39735d8a9d2032ba7e6529ed0c61aa70444ad361c68f3f15bab2085c410c5f41",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "4934488fa5e538d8aca0e0f8ed968ece56ba50e244bbfbe625e513b190017ee3",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、job、指标、编辑与只读 xlsx 预览 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/workbook/export.rs,code:crates/core/src/xlsx.rs | A:HTTP 读写/job；/ops；/gate；/rows typed；/edit；/concat；/xlsx 读预览（导入器转临时 CSV 后窗口返回，原文件不改）；MCP 在 csvx-mcp | S:uniqueGlobal 需 unique；gate 目录聚合；report compare 限 root；xlsx 临时文件在 OS temp 且用完删除"
+    },
+    {
+      "candidate_id": "5f79754110f7113fba2fb05bac6d578c4c5027950aab36b88ee36dee6f14b03a",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "67cc5008d96c614b87d6511e30ff723437167562b99e5af27a59bbcd66f29ba0",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点、参数、状态码契约与请求上限（含 /xlsx 只读预览） | R:code:crates/cli/src/serve.rs | A:端点索引与每路由参数；/xlsx 有 path/sheet/limit/delim；/gate 文件或目录 + uniqueGlobal；/report spec 限 root；/edit preview=1；/concat paths/dir | S:文档测试要求列出的路由真实存在；gate 的 200 不等于通过；/xlsx 只收 .xlsx"
+    },
+    {
+      "candidate_id": "88b143563ce2a57de8f091bcc9cb9f8ae2c59f41fd424b2231be41da340e8c46",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "573a489f356f08f45cf73a48df4e34a15726bd687c1c4357561d65e318a9be81",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M27 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/top.ts,code:frontend/src/lib/sort.ts | A:M1–M25 已验收；M26/M27 待做；M25 top chip 一键 where；M4 painted≤50 | S:前端不 import Rust；改契约三端同步；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "f1ae7b8c1749411c8bc53da94f5e5cced991fb466729ab0962368eeb2bfce73d",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "bf93d8f7d03a2412a3d2bb7e92238c14ad70e6ed5a60ad07304ff60d64f75929",
+      "existing_entry": "README.md[SG7S]: F:独立前端端点、主题、对比、填充、跳行、筛选项、命中、列宽、复制、排序、top 值 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/top.ts | A:top chip 点击加 where；npm run release 校验无遥测 | S:前端只渲染后端答案；命中数由 /rows 返回"
+    },
+    {
+      "candidate_id": "441f6bf97dfe8c0140f30898dd94e2d1be05cc7d8d13d4e4dbc042a1faafec17",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "e979d256a64e048ed0ba764f374fb40d21d12a01e13d485b96ae0279145ac2c9",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格全功能壳：编辑/筛选/事务/键盘/冻结列/列宽/复制/命中/排序/top | R:code:frontend/src/lib/virtual.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/ranges.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/frozen.ts,code:frontend/src/lib/summary.ts,code:frontend/src/lib/replace.ts,code:frontend/src/lib/goto.ts | A:top chip 点击应用 clause；loadTop 取 /analyze；toggleSort/copySelection | S:preview 不写；行号 1-based；`;` 值被拒"
+    },
+    {
+      "candidate_id": "886d0719caed485b129cf894658bdea8705e915bf21cdb0d28f2ec1b173558a5",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "b713556257582ffe6b85894e44da7c959036ec73532c27102fa2e7013645ee21",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:新增 analyze()；已有 sheet/stats 命名区分；applyTransaction/schema/rows/xlsxPreview/fileUrl/exportUrl 等 | S:preview 与 apply 共用 ops；ApiError 带 status；不内嵌引擎"
+    },
+    {
+      "candidate_id": "512b17444e770239470751ca35e9041e3b2a117e2c761a945a30c69c8ee80228",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "18ba95ae3ef89be00db00ac86aff38e654e5be1433ed6b3b192df39f326a3f03",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M27 为权威；goal rev24 maxRounds8192；Round1141 M25 验收；M26/M27 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
