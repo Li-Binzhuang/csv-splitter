@@ -5261,7 +5261,7 @@ fn xlsx_endpoint(
         .get("limit")
         .and_then(|v| v.parse().ok())
         .unwrap_or(50)
-        .min(u64::from(MAX_ROWS_PER_REQUEST));
+        .min(MAX_ROWS_PER_REQUEST);
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_nanos())
