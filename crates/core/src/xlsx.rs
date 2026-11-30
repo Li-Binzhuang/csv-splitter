@@ -36274,7 +36274,10 @@ mod tests {
 
         let tables = xlsx_tables(&book, None).unwrap();
         assert_eq!(tables.len(), 1);
-        assert!(tables[0].totals_row_shown, "totalsRowShown=\"1\" reads as shown");
+        assert!(
+            tables[0].totals_row_shown,
+            "totalsRowShown=\"1\" reads as shown"
+        );
         assert_eq!(tables[0].totals_row_count, Some(1));
         std::fs::remove_dir_all(dir).ok();
     }
