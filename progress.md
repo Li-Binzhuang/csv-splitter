@@ -1757,6 +1757,7 @@
   列头菜单「只看这一列」+ 列栏虚线「显示全部列（恢复 N 列）」；仅显示层，不碰数据。
   验收：npm test focuscols 3 条；big.csv 7 列实测隐藏 6、恢复 6；build gzip 82.48；smoke 53/53。
 
+- [ ] M86 筛选 chips 右键「只保留此条件」（新能力）：从多条件中单留一条；验收：纯函数 + 实测。
 - [ ] M84 公式栏「应用到整列」快捷按钮（新能力）：以当前行公式新增计算列并预览；验收：smoke + 实测。
 - [x] M82 筛选模式记忆（新能力）：`filterlogic` 增 isFilterMode/loadFilterModes/modeFor/saveFilterMode；
   DataTable 初值按文件读取、切文件恢复、改模式即存。
@@ -1831,7 +1832,10 @@
   pickStartFile 返回 big.csv；加载期间为骨架屏而非空白文案。
 
 - [ ] M85 列头菜单「固定/取消固定列宽」记忆（新能力）：双击恢复自动宽度并持久化；验收：纯函数 + 实测。
-- [ ] M83 列概览一键恢复默认排序（新能力）：清空排序/筛选回到列顺序；验收：纯函数 + 实测。
+- [x] M83 列概览一键恢复默认排序（新能力）：`src/lib/overviewreset.ts`（isDefaultOverview/resetOverview/resetLabel）；
+  StatsPanel 条件显示按钮，清排序+筛选+搜索。
+  验收：npm test overviewreset 2 条；build gzip 89.36；smoke 58/58。
+
 - [x] M81 列样式批量套用（新能力）：`src/lib/stylebatch.ts`（数值/文本分组、批量写入、文案）；
   ColumnQuickMenu「所有数值列/所有文本列」，DataTable 写本地样式并提示。
   验收：npm test stylebatch 3 条；big.csv 实测 数值 id/amount/qty、文本 cust_no/city/note（date 排除）；build gzip 89.11；smoke 58/58。
@@ -2705,6 +2709,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1217（M83 列概览重置，feat, accepted）：
+  新增 overviewreset.ts + tests；StatsPanel 恢复默认按钮。
 
 Round 1216（M82 筛选模式记忆，feat, accepted）：
   filterlogic 持久化 + DataTable 恢复；测试往返。

@@ -132,6 +132,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 编辑 → 粘贴（TSV） anchors multi-row clipboard text at the selected cell, previews the affected cells and applies one transaction (one undo restores all of it).
 - Selecting a numeric cell shows a sampled sum/mean line in the toolbar (`/stats` sample of 5,000 rows, labelled as a sample).
 - 保存视图… names the current filter+sort; the 视图 dropdown restores it by name and 删除此视图 removes it (`csvx.namedviews.v1`).
+- The overview's 恢复默认顺序 button clears its sort, chips and search in one click.
 - The AND/OR choice is remembered per sheet (`csvx.filtermode.v1`), so reopening a file restores the mode you used.
 - A column's quick menu can copy its presentation style to all numeric columns or all text columns (dates are neither); nothing is written to the sheet.
 - A 全部满足 / 任一满足 dropdown chooses between `where` and `whereAny`; with one clause the hint says the two are identical.

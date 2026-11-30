@@ -14,6 +14,7 @@ import { CollapsibleSection } from "./CollapsibleSection";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
 import { nextSort, sortMarker, sortRows, type OverviewSort } from "../lib/overviewsort";
 import { applyOverviewFilter, filterLabel, NO_FILTER, type OverviewFilter } from "../lib/overviewfilter";
+import { isDefaultOverview, resetLabel, resetOverview } from "../lib/overviewreset";
 
 interface Props {
   path: string;
@@ -113,6 +114,19 @@ export function StatsPanel({ path, onAction }: Props) {
         >
           数值列
         </button>
+        {isDefaultOverview({ sort, filter }) ? null : (
+          <button
+            className="button-link"
+            onClick={() => {
+              const reset = resetOverview();
+              setSort(reset.sort);
+              setFilter(reset.filter);
+              setQuery("");
+            }}
+          >
+            {resetLabel({ sort, filter })}
+          </button>
+        )}
         <button onClick={() => void loadExact()} disabled={busy || exact !== null}>
           {exact ? "exact profile loaded" : busy ? "profiling…" : "full profile (exact)"}
         </button>
