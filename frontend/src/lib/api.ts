@@ -115,6 +115,15 @@ export interface ChartDataResponse {
   series: ChartSeries[];
 }
 
+export interface XlsxPreview {
+  path: string;
+  sheet: string | null;
+  columns: string[];
+  rows: string[][];
+  total: number;
+  limit: number;
+}
+
 export interface GateResponse {
   passed: boolean;
   rows: number;
@@ -269,6 +278,24 @@ export function search(options: {
   });
 }
 
+// The backend converts the workbook with its own importer; this panel only shows
+// the window it returns. No xlsx parsing happens in the browser.
+export function xlsxPreview(options: {
+  path: string;
+  sheet?: string;
+  limit?: number;
+}): Promise<XlsxPreview> {
+  return request("/xlsx", {
+    path: options.path,
+    sheet: options.sheet,
+    limit: options.limit ?? 50,
+  });
+}
+
+export function fileUrl(path: string): string {
+  return `${apiBase()}/download?${new URLSearchParams({ path }).toString()}`;
+}
+
 export function capabilities(): Promise<CapabilitiesResponse> {
   return request("/capabilities");
 }
@@ -325,8 +352,12 @@ export function reportUrl(path: string, spec: ReportSpec): string {
   return `${apiBase()}/report?${query.toString()}`;
 }
 
-export function listFiles(dir: string, limit = 200): Promise<FilesResponse> {
-  return request("/files", { dir, ext: "csv,tsv,ndjson", limit });
+export function listFiles(
+  dir: string,
+  limit = 200,
+  ext = "csv,tsv,ndjson,xlsx",
+): Promise<FilesResponse> {
+  return request("/files", { dir, ext, limit });
 }
 
 // Preview and apply share one ops payload so the preview cannot describe a

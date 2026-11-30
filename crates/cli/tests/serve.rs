@@ -6275,3 +6275,42 @@ fn a_transaction_is_undone_in_one_step_over_http() {
     assert!(rows.contains("\"Z\"") && rows.contains("\"d\""), "{rows}");
     assert!(!rows.contains("\"B\""), "{rows}");
 }
+
+#[test]
+fn xlsx_preview_reads_the_workbook_without_touching_it() {
+    let dir = TempDir::new("xlsxpreview");
+    let file = sample(&dir);
+    let book = dir.join("book.xlsx");
+    let status = Command::new(env!("CARGO_BIN_EXE_csvx"))
+        .args(["convert"])
+        .arg(&file)
+        .args(["--format", "xlsx", "--out"])
+        .arg(&book)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .unwrap();
+    assert!(status.success(), "xlsx export");
+
+    let server = start(&dir.0.clone());
+    let (status, body) = get(&server.addr, "/xlsx?path=book.xlsx&limit=3");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains("\"columns\":[\"id\",\"city\"]"), "{body}");
+    assert!(body.contains("\"total\":500"), "{body}");
+    assert!(body.contains("\"limit\":3"), "{body}");
+    assert!(body.contains("[[\"0\",\"C0\"],[\"1\",\"C1\"],[\"2\",\"C2\"]]"), "{body}");
+
+    // A CSV must not be silently accepted here; that path belongs to /rows.
+    let (status, body) = get(&server.addr, "/xlsx?path=data.csv");
+    assert_eq!(status, 400, "{body}");
+    assert!(body.contains("xlsx"), "{body}");
+
+    // The workbook is read-only input: no preview sidecar is left behind.
+    let leftovers: Vec<_> = std::fs::read_dir(&dir.0)
+        .unwrap()
+        .filter_map(|entry| entry.ok())
+        .map(|entry| entry.file_name().to_string_lossy().to_string())
+        .filter(|name| name.contains("csvx_xlsx_preview"))
+        .collect();
+    assert!(leftovers.is_empty(), "{leftovers:?}");
+}

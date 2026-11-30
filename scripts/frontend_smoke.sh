@@ -29,6 +29,9 @@ PY
 # deep offsets must not scan the whole file.
 python3 -c 'import sys; f=open(sys.argv[1],"w",encoding="utf-8"); f.write("id,name,amount,region\n"); [f.write(f"{i},name{i},{i%1000},{["north","south","east","west"][i%4]}\n") for i in range(120000)]; f.close()' "$work/big.csv"
 
+# M5 needs a real workbook on the served tree: export one with the CLI before start.
+"$ROOT_DIR/target/debug/csvx" convert "$work/smoke.csv" --format xlsx --out "$work/book.xlsx" >/dev/null
+
 port="${CSVX_SMOKE_PORT:-18765}"
 cargo build -q -p csvx-cli --bin csvx
 "$ROOT_DIR/target/debug/csvx" serve --root "$work" --port "$port" >"$work/serve.log" 2>&1 &

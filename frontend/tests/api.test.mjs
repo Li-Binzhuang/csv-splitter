@@ -211,6 +211,21 @@ test("keys= locates a row after the sheet shifts", async () => {
   assert.equal(restored.rowNumbers[0], 2, "undo restores the original row number");
 });
 
+test("xlsx preview is served by the backend importer", async () => {
+  const preview = await call("/xlsx", { path: "book.xlsx", limit: 3 });
+  assert.equal(preview.total, 6003, "workbook row count matches the converted CSV");
+  assert.ok(preview.columns.length >= 2);
+  assert.equal(preview.rows.length, 3);
+  assert.equal(preview.rows[0][0], "alpha");
+  const csvAttempt = await callRaw("/xlsx", { path: rel });
+  assert.equal(csvAttempt.status, 400, "a CSV is rejected here; /rows is its endpoint");
+  assert.match(String(csvAttempt.body.error), /xlsx/);
+  // The panel links to the original file; download must not convert anything.
+  const downloaded = await fetch(`${base}/download?path=book.xlsx`);
+  assert.equal(downloaded.status, 200);
+  assert.match(downloaded.headers.get("content-type") || "", /octet-stream/);
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

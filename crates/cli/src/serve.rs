@@ -483,6 +483,7 @@ fn handle(
         "/analyze" => analyze(&mut stream, root, &params),
         "/edit" => edit_state(&mut stream, root, &params),
         "/sheet" => sheet_meta(&mut stream, root, &params),
+        "/xlsx" => xlsx_endpoint(&mut stream, root, &params),
         "/columns" => columns_endpoint(&mut stream, root, &params),
         "/capabilities" => capabilities_endpoint(&mut stream),
         "/spec" => spec_endpoint(&mut stream),
@@ -653,6 +654,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
     ("/meta", &["path", "delim"]),
     ("/cell", &["path", "row", "col", "delim"]),
     ("/journal", &["path", "delim"]),
+    ("/xlsx", &["path", "sheet", "limit", "delim"]),
     ("/sheet", &["path", "delim"]),
     ("/health", &[]),
     ("/capabilities", &[]),
@@ -887,6 +889,7 @@ const READ_ROUTES: &[&str] = &[
     "/cell",
     "/journal",
     "/sheet",
+    "/xlsx",
     "/capabilities",
     "/spec",
     "/ops",
@@ -922,6 +925,7 @@ const PATH_REQUIRED: &[&str] = &[
     "/cell",
     "/journal",
     "/sheet",
+    "/xlsx",
     "/pivot",
     "/style",
     "/chart",
@@ -5223,6 +5227,97 @@ fn columns_endpoint(
             body.join(",")
         ),
     )
+}
+
+/// Read-only xlsx preview: the workbook is converted by the same importer the CLI
+/// uses, then a window of the resulting CSV is returned. Nothing is written next to
+/// the original file; the intermediate CSV lives in the OS temp dir.
+fn xlsx_endpoint(
+    stream: &mut TcpStream,
+    root: &Path,
+    params: &HashMap<String, String>,
+) -> io::Result<()> {
+    let (path, rel) = match resolve_reason(root, params) {
+        Ok(v) => v,
+        Err(reason) => return bad_path_reason(stream, reason),
+    };
+    if !path
+        .extension()
+        .map(|e| e.eq_ignore_ascii_case("xlsx"))
+        .unwrap_or(false)
+    {
+        return bad_request(
+            stream,
+            "xlsx preview needs an .xlsx file",
+            "path",
+            "path=book.xlsx (CSV files use /rows or /sheet)",
+        );
+    }
+    let sheet = params
+        .get("sheet")
+        .map(|v| v.trim().to_string())
+        .filter(|v| !v.is_empty());
+    let limit: u64 = params
+        .get("limit")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(50)
+        .min(u64::from(MAX_ROWS_PER_REQUEST));
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    let temp = std::env::temp_dir().join(format!("csvx_xlsx_preview_{stamp}.csv"));
+    if let Err(e) = csvx_core::xlsx::read_xlsx_to_csv(&path, &temp, sheet.as_deref()) {
+        let _ = std::fs::remove_file(&temp);
+        return respond_json(
+            stream,
+            422,
+            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+        );
+    }
+    let view = csvx_core::ops::ViewRequest {
+        path: temp.clone(),
+        delimiter: delimiter(params),
+        start: 0,
+        count: limit,
+    }
+    .execute();
+    let _ = std::fs::remove_file(&temp);
+    match view {
+        Ok(view) => {
+            let window = view.window;
+            let cols: Vec<String> = window
+                .columns
+                .iter()
+                .map(|c| json_str(c))
+                .collect();
+            let rows: Vec<String> = window
+                .rows
+                .iter()
+                .map(|row| {
+                    let cells: Vec<String> = row.iter().map(|c| json_str(c)).collect();
+                    format!("[{}]", cells.join(","))
+                })
+                .collect();
+            respond_json(
+                stream,
+                200,
+                &format!(
+                    r#"{{"path":{},"sheet":{},"columns":[{}],"rows":[{}],"total":{},"limit":{limit}}}"#,
+                    json_str(&rel),
+                    sheet.as_deref().map(json_str).unwrap_or_else(|| "null".into()),
+                    cols.join(","),
+                    rows.join(","),
+                    window.total
+                ),
+            )
+        }
+        Err(e) => respond_json(
+            stream,
+            422,
+            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+        ),
+    }
 }
 
 fn sheet_meta(

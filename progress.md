@@ -1490,12 +1490,15 @@
 - [x] M4 大文件虚拟滚动（新能力）：DataTable 虚拟化（只画 visible+overscan，200 行块按需取，WindowCache 上限 64）；
   src/lib/virtual.ts 独立数学 + npm test 5 条；smoke 16/16：24 站点只取 47 块、painted ≤50 行、slowest 11ms；
   perf /rows 120k 行 0:26ms、100000:8ms；build js 162.27 kB / gzip 52.09。
-- [ ] M5 xlsx 交互（新能力）：导入预览（/sheet、/export 或 xlsx 端点）与导出入口；
-  验收：smoke 覆盖导入预览形状 + 导出文件存在，前端独立 build 通过。
+- [x] M5 xlsx 导入预览（新能力）：后端新增只读 `GET /xlsx`（导入器转临时 CSV 后窗口返回，原文件只读）；
+  前端 XlsxPanel 消费它并链到 /download 原文件。验收：`xlsx_preview_reads_the_workbook_without_touching_it`（columns/total 500/limit 3、
+  CSV 退 400、无预览残留）+ smoke `xlsx preview ...`（total 6003、download octet-stream）；build js 164.04 kB / gzip 52.49。
 - [ ] M6 打磨与发布（新能力）：空/慢/错误态、键盘导航、README 快速上手；
   验收：build + smoke 全绿 + 文档步骤可直接复现（含实测命令）。
 - [ ] M7 前端区域选择与批量写入（新能力）：拖选单元格区域，用 transaction 一次预览/应用多格；
   验收：smoke 断言多格 transaction preview→apply 生效且 undo 一步回退，前端 build 通过。
+- [ ] M8 前端导出当前结果为 CSV（新能力）：把 where/order 结果经 /export 下载，后端生成文本；
+  验收：smoke 断言 /export 返回 CSV 文本与行数，前端只提供下载入口。
 
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
@@ -2316,6 +2319,10 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1121（M5 xlsx 导入预览，feat, accepted）：
+  后端新增只读 GET /xlsx（READ_ROUTES/PATH_REQUIRED/SPEC 同步，三端契约测试过）；
+  frontend XlsxPanel + api.xlsxPreview/fileUrl；smoke 17/17（xlsx total 6003、CSV 400、download 原文件）。
 
 Round 1120（M4 大文件虚拟滚动，feat, accepted）：
   新增 src/lib/virtual.ts（ROW_HEIGHT/BLOCK_SIZE/visibleRange/blocksFor/WindowCache）；
