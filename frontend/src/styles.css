@@ -2312,3 +2312,8 @@ td {
 .fav-dialog {
   width: min(600px, 94vw);
 }
+
+/* Size templates: column widths plus one row height. */
+.size-dialog {
+  width: min(560px, 94vw);
+}

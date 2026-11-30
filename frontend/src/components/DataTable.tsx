@@ -54,6 +54,8 @@ import { QualityDialog } from "./QualityDialog";
 import { OutlierDialog } from "./OutlierDialog";
 import { ColumnGroupsDialog } from "./ColumnGroupsDialog";
 import { FilterFavouritesDialog } from "./FilterFavouritesDialog";
+import { SizeTemplatesDialog } from "./SizeTemplatesDialog";
+import { SIZE_TEMPLATES_V1, parseSizeTemplates, removeSizeTemplate, saveSizeTemplate, sizeTemplatesFor, type SizeTemplateMap } from "../lib/sizetemplate";
 import { FILTER_FAV_V1, favLabel, filterFavsFor, parseFilterFavs, removeFilterFav, saveFilterFav, type FilterFavMap } from "../lib/filterfav";
 import { COL_GROUPS_V1, groupHidden, groupsFor, parseGroups, removeGroup, saveGroup, type ColumnGroupMap } from "../lib/colgroups";
 import { isOutlier, type OutlierBounds } from "../lib/outliers";
@@ -197,6 +199,22 @@ interface Query {
 interface Selection {
   row: number;
   col: number;
+}
+
+function loadSizeTemplates(): SizeTemplateMap {
+  try {
+    return parseSizeTemplates(localStorage.getItem(SIZE_TEMPLATES_V1));
+  } catch {
+    return {};
+  }
+}
+
+function persistSizeTemplates(map: SizeTemplateMap): void {
+  try {
+    localStorage.setItem(SIZE_TEMPLATES_V1, JSON.stringify(map));
+  } catch {
+    // Templates remain usable for this session.
+  }
 }
 
 function loadFilterFavs(): FilterFavMap {
@@ -450,6 +468,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [groupsOpen, setGroupsOpen] = useState(false);
   const [favs, setFavs] = useState<FilterFavMap>(() => loadFilterFavs());
   const [favsOpen, setFavsOpen] = useState(false);
+  const [sizes, setSizes] = useState<SizeTemplateMap>(() => loadSizeTemplates());
+  const [sizesOpen, setSizesOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1535,6 +1555,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       outliers: () => setOutlierOpen(true),
       colgroups: () => setGroupsOpen(true),
       filterfav: () => setFavsOpen(true),
+      sizetemplates: () => setSizesOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2665,6 +2686,39 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {sizesOpen ? (
+        <SizeTemplatesDialog
+          templates={sizeTemplatesFor(sizes, path)}
+          widths={manualWidths}
+          height={manualHeight}
+          onClose={() => setSizesOpen(false)}
+          onSave={(name, widths, height) => {
+            const next = saveSizeTemplate(sizes, { name, path, widths, height });
+            setSizes(next);
+            persistSizeTemplates(next);
+            setNotice(`已保存尺寸模板：${name}`);
+          }}
+          onApply={(template) => {
+            setManualWidths(template.widths);
+            saveWidths({ ...loadWidths(), [path]: template.widths });
+            setManualHeight(template.height);
+            const heights = loadHeights();
+            saveHeights(
+              template.height === null
+                ? clearStoredHeight(heights, path)
+                : setStoredHeight(heights, path, template.height),
+            );
+            setSizesOpen(false);
+            setNotice(`已套用尺寸模板：${template.name}`);
+          }}
+          onDelete={(name) => {
+            const next = removeSizeTemplate(sizes, name);
+            setSizes(next);
+            persistSizeTemplates(next);
+            setNotice(`已删除尺寸模板：${name}`);
           }}
         />
       ) : null}

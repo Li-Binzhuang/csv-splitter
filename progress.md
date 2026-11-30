@@ -1915,7 +1915,8 @@
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
-- [ ] 区 AK 行高/列宽模板（结构：视图模板）：保存尺寸组合并按表套用；验收：套用后宽度/行高一致。
+- [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
+  验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
 - [x] 区 AH 筛选收藏夹（结构：筛选组织）：数据菜单「筛选收藏夹…」保存当前 clauses + all/any 模式，一键套用只替换筛选（不影响排序/数据），按 sheet 存 `csvx.filterfav.v1`。
   验收：filterfav 1 条纯测试；live orders where=city=Puebla 两次 /filter matched 均为 4,038；build gzip 120.20。
 - [x] 区 AE 异常值标记（结构：质量分析）：数据菜单「异常值标记…」选数值列，/query 计算 q1/q3 与 IQR 边界，再 COUNT 阈值外行数；「标记到网格」后用红色左边缘标出当前窗口内越界单元格，工具栏可清除。
@@ -1953,6 +1954,7 @@
   验收：linkcol 2 条纯测试；live sites.csv 10 行 4 个 URL 行 → 识别 4 个链接（=URL 行数）；build gzip 114.35。
 - [x] 区 V 批注导出 CSV（结构：导出）：批注面板「导出 CSV（N 条）」，列地址/列名/行号/批注，客户端生成（批注本就只在浏览器）；当前搜索过滤后的条目也一并导出。
   验收：commentcsv 1 条纯测试（转义/行数）；3 条批注生成 3 数据行 + 1 表头；build gzip 111.60。
+- [ ] 区 AO 选中行导出 CSV（结构：导出）：按行选择生成文件；验收：行数=选中数。
 - [ ] 区 AL 列注释批量编辑（结构：文档维护）：给多列设置说明并随字典显示；验收：说明列数=设置列数。
 - [x] 区 AI 导出 JSON 视图（结构：导出）：导出列对话框在 CSV/XLSX 旁新增 JSON / NDJSON，沿用当前筛选、排序、选中列与行数上限。
   验收：live orders city=Puebla：/export format=json 解析 4,038 个对象（=matched 4,038）；ndjson 4,038 行；build gzip 120.22。
@@ -2927,6 +2929,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1291（区 AK 尺寸模板，feat, accepted）：
+  SizeTemplatesDialog；宽度/行高往返；1 条纯测试。
 
 Round 1290（区 AJ MD 复制，feat, accepted）：
   markdownTable + 复制 MD；10 行 3 列=12 行。

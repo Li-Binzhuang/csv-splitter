@@ -84,6 +84,7 @@ export const MENUS: MenuGroup[] = [
       { id: "outliers", label: "异常值标记…", kind: "dialog" },
       { id: "colgroups", label: "列分组…", kind: "dialog" },
       { id: "filterfav", label: "筛选收藏夹…", kind: "dialog" },
+      { id: "sizetemplates", label: "尺寸模板…", kind: "dialog" },
       { id: "gate", label: "发布门禁…", kind: "dialog" },
       { id: "report", label: "生成报表", kind: "dialog" },
       { id: "search", label: "查找", kind: "dialog" },

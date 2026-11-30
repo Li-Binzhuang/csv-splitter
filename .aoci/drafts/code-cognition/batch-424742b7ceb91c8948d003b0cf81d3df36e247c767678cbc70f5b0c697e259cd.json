@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "8cb2eea80b9d3cc4b6a528f3f85c568e435ed15cb504a0d66146bb0ffb59deb7",
+  "batch_id": "424742b7ceb91c8948d003b0cf81d3df36e247c767678cbc70f5b0c697e259cd",
+  "composite_identity": "cac9f2184cc36db0989366c14edfe9e82816b6b117328acd9b1979e567611e61",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3e8444df08e7d6e2ea1723f94da27165e11483ae5b215e3993ef2b1367cb6f66",
+  "targets": [
+    {
+      "candidate_id": "4ea1542c15d19bc4b787a1994339266e53a8a189258a6e07c51fe09b655f8dd2",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "d38a917e1991a9ea0403988c8150c9ff93ea7188e927ee7678f7192256086195",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AJ MD 复制、区AI JSON 导出、区AH 收藏） | R:code:frontend/src/lib/markdown.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/components/ExportColumnsDialog.tsx,code:progress.md | A:区AJ 已验收：10 行→12 行 MD | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "dbd665aa157bf817ea522c5490a492d13b1f4a85c5260ba3326c4dc62c7d3a5a",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "0db4a881f8bee6f8db65e2b5ac24faa862f4757c34abdb1a689d8fc119f82a9f",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：Markdown 复制、JSON 导出、筛选收藏与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/markdown.ts | A:复制 MD 当前窗口 | S:剪贴板本地；不改数据"
+    },
+    {
+      "candidate_id": "188c81b46a4af2f39fa6aac04e57ec45ff5764571fb55031b1297f970279bbc6",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "b50332468b615bb8f266ffe0f397475bb295b5411afcfb6f780ef765ed2296b6",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 146 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 markdown 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "11b4c3d99d2b4c5ed25a4d6f484a8a41be48b1de07e37e1c2abe0f2f89a58d6e",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "4eaef0e407ad8b3e248f6d6c226bc1ba7442d11ff6b5ff42ba7824855863eff6",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/质量/异常值/列分组/收藏/MD 复制/行内趋势 | R:code:frontend/src/lib/markdown.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:frontend/src/lib/filterfav.ts,code:frontend/src/lib/chartlink.ts | A:复制 MD 取当前窗口 /rows；转义与提示 | S:仅剪贴板；不改数据"
+    },
+    {
+      "candidate_id": "49a0c659ee541582bfcc86b4defb6afba9209bfd633f17c203bab5464538dad4",
+      "object_ref": "code:frontend/src/components/SizeTemplatesDialog.tsx",
+      "path": "frontend/src/components/SizeTemplatesDialog.tsx",
+      "change": "create",
+      "source_sha256": "e78ff238dc5b2f1cf7976cc34aefdffe2c51c2bb0cee14c1e32618faee9cd59b"
+    },
+    {
+      "candidate_id": "efdbcc08b3fa97107414a36d0e7521238e0221eb165e3a5ed885b75036ac14ae",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "a6036b579981d0b8f041466b69e07bde933ee6b320d72fa382d3aae21fa06ab3",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含筛选收藏/列分组/质量/异常值 | R:- | A:data 增 filterfav | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "407807b672a98ad976dfb9d66812dc6010dc67a61db40ab4ec90b0a542c3df57",
+      "object_ref": "code:frontend/src/lib/sizetemplate.ts",
+      "path": "frontend/src/lib/sizetemplate.ts",
+      "change": "create",
+      "source_sha256": "ce6232409e5396bee8fe1d3caa22f941bff041499969839f23cee7473d152f58"
+    },
+    {
+      "candidate_id": "817845249a6937ba9b1c05fb2cbf856049391ae378269cff93e6714529c3bef9",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "bd015d595eae43e028068047d54528925d435b731de17085ea8d6d185fea71c3",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：筛选收藏、列分组、异常值与质量 | R:- | A:.fav-dialog；打印 chrome | S:仅视觉；可滚动"
+    },
+    {
+      "candidate_id": "5ab8cc666d1c00c891164136a02996515303950289bb7c5400e052fadd71c5b0",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f9cc06be01287b22528062b8c3851d31dcf58c3b4b793e9859b6520d39beb0c7",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ 已验收；待做 AK/AL/AM/AN；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
