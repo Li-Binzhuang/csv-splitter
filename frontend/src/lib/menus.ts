@@ -81,6 +81,7 @@ export const MENUS: MenuGroup[] = [
       { id: "histogram", label: "数值分布…", kind: "dialog" },
       { id: "timeline", label: "时间线…", kind: "dialog" },
       { id: "quality", label: "数据质量…", kind: "dialog" },
+      { id: "outliers", label: "异常值标记…", kind: "dialog" },
       { id: "gate", label: "发布门禁…", kind: "dialog" },
       { id: "report", label: "生成报表", kind: "dialog" },
       { id: "search", label: "查找", kind: "dialog" },

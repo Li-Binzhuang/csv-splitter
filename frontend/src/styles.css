@@ -2279,3 +2279,11 @@ td {
   padding: 4px 6px;
   text-align: left;
 }
+
+/* IQR outlier marks: a red inset edge on matching numeric cells. */
+.grid td.outlier {
+  box-shadow: inset 3px 0 0 #d14848;
+}
+.outlier-dialog {
+  width: min(520px, 92vw);
+}

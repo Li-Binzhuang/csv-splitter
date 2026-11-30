@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| 区 AE | 异常值标记（/query q1/q3 + COUNT，IQR 红色标记可清除） | 已验收 | `outliers` 测试；10 行 q1 2.25/q3 6.75，边界 -4.5..13.5，COUNT=1；js gzip 118.93 |
 | 区 AD | 数据质量评分面板（/analyze 事实 + /validate 重复/空值，展示性评分） | 已验收 | `quality` 测试；q.csv 空值 2、重复值 8、混类型 1、评分 42；js gzip 118.16 |
 | 区 AC | 时间线视图（日期列 /groupby 计数，点径=行数，忽略非日期键） | 已验收 | `timeline` 测试；orders 336 有效日组、20,100 日期行；js gzip 117.39 |
 | 区 AB | 行内迷你趋势（工具栏开关，每个可见行一个 SVG sparkline） | 已验收（helper） | `sparkline` 2 条测试；dist 含行内趋势；1 svg/行代码路径；未做 DOM 计数 |

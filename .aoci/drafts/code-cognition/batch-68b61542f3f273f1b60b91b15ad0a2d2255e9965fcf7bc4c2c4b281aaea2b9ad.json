@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "703e20961e197ceab298a47f4c2acb2b916fa0c106dac9df1c29796ffefa28b5",
+  "batch_id": "68b61542f3f273f1b60b91b15ad0a2d2255e9965fcf7bc4c2c4b281aaea2b9ad",
+  "composite_identity": "97016e2bcfa7bbc6cb94f724760970d10539b1b49339142e808a628ef2db602f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3b944839085c5222d7c5e90697c6b2507e8fd062d5706ed6a81357b3ed665f43",
+  "targets": [
+    {
+      "candidate_id": "2ed7bb3190d984c7bae8804e94fbff6e32a0b5a5b416dfe7670f90d7cb03491e",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "6c188bb597a9b8b2aff0ca7b0ee55101f4d5d36c0cb2cde333fb27f291fa9c09",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AD 质量、区AC 时间线、区AB 行内趋势） | R:code:frontend/src/lib/quality.ts,code:frontend/src/components/QualityDialog.tsx,code:frontend/src/lib/timeline.ts,code:progress.md | A:区AD 已验收：空2/重8/混1/分42 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "c7a58444dc0886049a59c93ddf83a382a433519092a72ec1d14f1366252504bf",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "51175be605eae6929ba0cd6f8df697534343f3b5b5aaa3df2d32cadd46367d70",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：数据质量、时间线、行内趋势与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/QualityDialog.tsx | A:/analyze 事实 + /validate 重复空值 | S:评分仅展示；数据不动"
+    },
+    {
+      "candidate_id": "2096d6c3892f788aebe40a3c4f6e47defd5305be37c71abce9ff23caef873126",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "a0cd663220313e9fbae1574801b270fa5aa1a4fd0c331e39007b8a58af3804b1",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 141 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 quality 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "55dbb8faa2ab76ea4686dd39f00b0f6d9f5e8af80bc7ae7232b11f06b87cf081",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "57d45df8e870bd825d58a8b28080d43682184037b2206fbf2fafdd299c09cf3b",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/高亮/校验/直方图/时间线/质量/行内趋势 | R:code:frontend/src/components/QualityDialog.tsx,code:frontend/src/components/TimelineDialog.tsx,code:frontend/src/lib/sparkline.ts,code:frontend/src/lib/chartlink.ts | A:quality 命令打开面板 | S:评分基于后端数字；数据不动"
+    },
+    {
+      "candidate_id": "69835d11a7ed03528c4a304b8c74553f643f99e81d2af786f33886c01071225b",
+      "object_ref": "code:frontend/src/components/OutlierDialog.tsx",
+      "path": "frontend/src/components/OutlierDialog.tsx",
+      "change": "create",
+      "source_sha256": "ca957026dd919fb6f40b457f9dc5fa4d1e7f0a2d9adf39a7979915999dd75cd0"
+    },
+    {
+      "candidate_id": "3fa00b0ac433e627d849b7f32fee0386c8060ed892b534a0f89cebfa9363c168",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "5cc9c0f0a7da0d0075c8c22380b3f39c8105d823324f473d8125dc71a8a5ca07",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含质量/时间线/数值分布/链接列 | R:- | A:data 增 quality | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "b81c6c5035a5ff1e75e3d1db49f2e77746aa30fd0e690357b61ffeaaaef48f87",
+      "object_ref": "code:frontend/src/lib/outliers.ts",
+      "path": "frontend/src/lib/outliers.ts",
+      "change": "create",
+      "source_sha256": "bda24ddb8763c7bd9401291a8fe48f5e45363db9cbb3b0211ee70db5a89fd112"
+    },
+    {
+      "candidate_id": "30148fbcce7c2e8c2adc2cd8e42f75a8bd4962f0f1ae5bc279633e3e1c0c2674",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "f9f24097fd577dbaeeda9229e3b9306d865482ab55a1fed82c6ca5c7a2e003bd",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：质量表、时间线、行内趋势与打印 | R:- | A:.quality-table/.quality-score；打印 chrome | S:仅视觉；可滚动"
+    },
+    {
+      "candidate_id": "95673dc6dc29affa21db036c611fe2121ea1db6acdcf32acd27be379d742e205",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e05feff402e0ab23d925a395a5d267f79ca26632bff86b5e7aac5995f1844a1b",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD 已验收；待做 AE/AF/AG/AH；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

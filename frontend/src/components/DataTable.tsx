@@ -51,6 +51,8 @@ import { LinkColumnDialog } from "./LinkColumnDialog";
 import { HistogramDialog } from "./HistogramDialog";
 import { TimelineDialog } from "./TimelineDialog";
 import { QualityDialog } from "./QualityDialog";
+import { OutlierDialog } from "./OutlierDialog";
+import { isOutlier, type OutlierBounds } from "../lib/outliers";
 import { numericSeries, sparklineLabel, sparklinePoints } from "../lib/sparkline";
 import { CELL_RULES_V1, warningsFor, type CellRuleStore } from "../lib/cellrules";
 import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick } from "../lib/chartlink";
@@ -405,6 +407,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [sparklines, setSparklines] = useState(false);
   const [timelineOpen, setTimelineOpen] = useState(false);
   const [qualityOpen, setQualityOpen] = useState(false);
+  const [outlierOpen, setOutlierOpen] = useState(false);
+  const [outlierMark, setOutlierMark] = useState<{ column: string; bounds: OutlierBounds } | null>(null);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1466,6 +1470,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       histogram: () => setHistogramOpen(true),
       timeline: () => setTimelineOpen(true),
       quality: () => setQualityOpen(true),
+      outliers: () => setOutlierOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2049,6 +2054,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             ? ` · ${hits.length} hit row(s), first ${searchHit + 1}`
             : ""}
         </span>
+        {outlierMark ? (
+          <button
+            className="chip active"
+            onClick={() => {
+              setOutlierMark(null);
+              setNotice("已清除异常值标记");
+            }}
+          >
+            异常值 {outlierMark.column} ✕
+          </button>
+        ) : null}
         {highlight ? (
           <button
             className="button-link"
@@ -2315,6 +2331,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                           });
                         }}
                         className={
+                          (outlierMark &&
+                          columnName === outlierMark.column &&
+                          isOutlier(Number(value ?? ""), outlierMark.bounds)
+                            ? "outlier "
+                            : "") +
                           (editing ? "editing " : "") +
                           (inRange(rowNumber, originalIndex) ? "selected " : "") +
                           (frozen.frozen.includes(columnName) ? "frozen " : "") +
@@ -2577,6 +2598,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {outlierOpen ? (
+        <OutlierDialog
+          path={path}
+          onClose={() => setOutlierOpen(false)}
+          onMark={(column, bounds) => {
+            setOutlierMark({ column, bounds });
+            setOutlierOpen(false);
+            setNotice(`已标记 ${column} 的 IQR 异常值`);
           }}
         />
       ) : null}
