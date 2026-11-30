@@ -46,6 +46,7 @@ import { DateRangeDialog } from "./DateRangeDialog";
 import { CellRulesDialog } from "./CellRulesDialog";
 import { ImportDialog } from "./ImportDialog";
 import { MultiSummaryDialog } from "./MultiSummaryDialog";
+import { ExportBundleDialog } from "./ExportBundleDialog";
 import { CELL_RULES_V1, warningsFor, type CellRuleStore } from "../lib/cellrules";
 import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick } from "../lib/chartlink";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
@@ -393,6 +394,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [cellRulesOpen, setCellRulesOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [multiSummaryOpen, setMultiSummaryOpen] = useState(false);
+  const [bundleOpen, setBundleOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1449,6 +1451,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       cellrules: () => setCellRulesOpen(true),
       "import-csv": () => setImportOpen(true),
       multisum: () => setMultiSummaryOpen(true),
+      "export-bundle": () => setBundleOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2535,6 +2538,16 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
           }}
+        />
+      ) : null}
+      {bundleOpen ? (
+        <ExportBundleDialog
+          path={path}
+          where={query.where}
+          order={query.order}
+          columns={visible}
+          windowRows={range.to - range.from}
+          onClose={() => setBundleOpen(false)}
         />
       ) : null}
       {multiSummaryOpen ? (

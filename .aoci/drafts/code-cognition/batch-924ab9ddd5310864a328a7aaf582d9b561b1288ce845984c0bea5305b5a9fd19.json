@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c4e95b8fa1c3e236067511549fb6fd99235d29034a356883b6f0947efa54470e",
+  "batch_id": "924ab9ddd5310864a328a7aaf582d9b561b1288ce845984c0bea5305b5a9fd19",
+  "composite_identity": "aef0a6dbe20f1c719490792f52b95f801dca98df190aa5223f636c25bc3e8e01",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "bd3835fa5816b80c4e33c66bdfbf70b99e3a0740ebbf846a51f570d7a5bebc71",
+  "targets": [
+    {
+      "candidate_id": "64788cc78afef9f57edcbad97ca7b57225ce4c3c49a3d65b5a482dc81cef949d",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "f90fab38c7d95241f5c0fc03f663593171c216ebe1bdac7b5766de2873f478aa",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区W 配色、区V 批注导出、区U 汇总） | R:code:frontend/src/lib/charttheme.ts,code:frontend/src/components/ChartDialog.tsx,code:frontend/src/lib/commentcsv.ts,code:progress.md | A:区W 已验收：4 套主题 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "d2c9c0f5062a97f254e69301f7d943650be32e581c300b9d7d2bd783d99c4677",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "42431dbe11e8d36f7290c3f948895eff87a5ab71e43bbea987411b2d9f898553",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 133 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 charttheme 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "fecd63757feac7935aa03c2bb8006948c64256afd9fbff87bb865c14fb34157f",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "eb6dfed6f42bcb705741c317fef6d9f6b436c2f99ab49ed21ffeeec433de7277",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/冻结/替换/高亮/校验/导入/多表汇总 | R:code:frontend/src/components/MultiSummaryDialog.tsx,code:frontend/src/components/ImportDialog.tsx,code:frontend/src/lib/cellrules.ts,code:frontend/src/lib/chartlink.ts | A:multisum 命令打开对话框 | S:合并/聚合由后端；数据不动"
+    },
+    {
+      "candidate_id": "94ef84466262d8e740d83943c05a6c303ae3b200d76e070db47261d54a55e07b",
+      "object_ref": "code:frontend/src/components/ExportBundleDialog.tsx",
+      "path": "frontend/src/components/ExportBundleDialog.tsx",
+      "change": "create",
+      "source_sha256": "0ae11665f634b74cb44c3276d4243d0c8a80f51cc503cc27c7e11cb6f4b32817"
+    },
+    {
+      "candidate_id": "50f52f92ba0ecf213191a40c71e9e4574b44c2b09a1ff3d30c69caad6112c788",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "9e634090bf258348307d6e2acc491c87dbc83dfe80bda152ac24a451412245a1",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含多表汇总/导入/校验/日期/清洗 | R:- | A:data 增 multisum | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "15a8be258811e7e1d50747a4a24424515b966a6ccca8684116ee9ce62739c832",
+      "object_ref": "code:frontend/src/lib/zipexport.ts",
+      "path": "frontend/src/lib/zipexport.ts",
+      "change": "create",
+      "source_sha256": "0788d9d7898d75cd1a7045eedb7ea046f4e9d90dc23cc3762a014f2605be863c"
+    },
+    {
+      "candidate_id": "b41e12f5adceee53c631fe21ecb2b956fec60b53641af7d825757fd1cf4e5e6e",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "7235c473178bd02d81ed1c12c2aaf817c70476630b27e0abf5cefc7c03abec43",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：多表汇总、导入、校验与打印 | R:- | A:.multi-dialog；打印固定 chrome | S:仅视觉；不遮网格"
+    },
+    {
+      "candidate_id": "70022a9904f6cc7a7b48f95a976f8c3cef3951d3ee44bb155a17be037abbafeb",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6cb828cfc2a2dd4877b21e18b16c9fc1c6ad2f6c8581da02fba14c666f3d0067",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W 已验收；待做 X/Y/Z/AA；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| 区 X | 导出视图 ZIP（data.csv+report.md+manifest+README，store-only） | 已验收 | `zipexport` 测试；city=Puebla 解包 4038 行=matched；ZIP 175,677 B；js gzip 113.41 |
 | 区 W | 图表配色主题（4 套主题，卡片级持久化，柱/线/饼统一取色） | 已验收 | `charttheme` 测试；每套 ≥6 色；未知主题回退；js gzip 111.91 |
 | 区 V | 批注导出 CSV（地址/列/行号/文本，客户端生成） | 已验收 | `commentcsv` 测试；3 批注=3 数据行；js gzip 111.60 |
 | 区 U | 多表汇总（多选同构表 → /concat → /groupby 结果表） | 已验收 | `multisum` 测试；3×5=15 行，north 9+south 6=15；js gzip 111.30 |

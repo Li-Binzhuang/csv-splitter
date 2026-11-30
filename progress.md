@@ -1915,7 +1915,8 @@
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
 - [ ] 区 AA 数值列直方图（结构：分析面板）：分组区间与计数可视化；验收：桶计数合计=非空数值行数。
-- [ ] 区 X 导出当前视图 ZIP（结构：打包导出）：查询结果+报表一起下载；验收：ZIP 内行数与网格一致。
+- [x] 区 X 导出当前视图 ZIP（结构：打包导出）：菜单「导出视图 ZIP…」把当前筛选/排序/可见列的 /export CSV + /report 摘要 + manifest.json + README 打包为 store-only ZIP 下载。
+  验收：zipexport 1 条纯测试；live orders city=Puebla 导出解包 CSV 4038 条（=网格 matched 4038），ZIP 175,677 字节（解包 3 文件）；build gzip 113.41。
 - [x] 区 U 多表汇总（结构：跨表报表）：数据菜单「多表汇总…」勾选 ≥2 张同构表，选分组列/汇总列/聚合，POST /concat 合并后 POST /groupby，展示汇总表与合并行数。
   验收：multisum 1 条纯测试；3×5 行合并 15 行；按 city count 汇总 north 9 + south 6 = 15；build gzip 111.30。
 - [x] 区 R 图表导出 PNG（结构：图表输出）：图表卡片「导出 PNG」；浏览器把当前 SVG 按 viewBox 尺寸 2× 光栅化为 PNG 下载，白底、文件名取图表标题。
@@ -1932,6 +1933,7 @@
   验收：pivotdrop 1 条测试；拖 city+cust_no 到行、amount→值结果 rows=[city,cust_no]/values=[amount:sum]；/pivot orders 实测 5 行城市矩阵；build gzip 100.65。
 - [x] 区 C1 数据清洗向导（结构：转换流程）：数据菜单「数据清洗…」；文本分列（列/分隔符/新列名）走 `POST /edit action=split-column`，去重（键列多选）走 `POST /dedupe` 输出派生 CSV 并自动打开。
   验收：clean 2 条纯测试；10 万行实测分列 8ms、total=100,000、columns id/first/last；去重 kept 100/100000、回读 total=100；build gzip 99.74。
+- [ ] 区 AB 单元格迷你趋势图（结构：分析）：行内 sparkline；验收：绘制数与可见行一致。
 - [ ] 区 Y 超链接列（结构：链接）：识别 URL 列并提供点击打开/批量复制；验收：打开链接数与 URL 行数一致。
 - [x] 区 V 批注导出 CSV（结构：导出）：批注面板「导出 CSV（N 条）」，列地址/列名/行号/批注，客户端生成（批注本就只在浏览器）；当前搜索过滤后的条目也一并导出。
   验收：commentcsv 1 条纯测试（转义/行数）；3 条批注生成 3 数据行 + 1 表头；build gzip 111.60。
@@ -2901,6 +2903,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1278（区 X 视图 ZIP，feat, accepted）：
+  zipexport + ExportBundleDialog；4038 行=matched，175,677 B。
 
 Round 1277（区 W 图表配色，feat, accepted）：
   4 套主题 + ChartSpec theme；1 条纯测试；规格测试更新。
