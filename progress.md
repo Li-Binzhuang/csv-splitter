@@ -2798,7 +2798,7 @@
 
 ## 当前进度
 
-Round 1239（M105 非空列清单，feat, accepted）：
+Round 1239（M105 非空列清单，feat, accepted；gate 首跑 tests-retry 抖动，重跑 passed）：
   emptycopy 扩展 + 按钮。
 
 Round 1238（M104 高唯一 chip，feat, accepted）：
