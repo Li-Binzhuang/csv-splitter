@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "05d6ce606bdf7a56b6c8b3a4ca6cc341dfb895491a9e9a91c7ee5ebcfe11e390",
+  "batch_id": "51b7a23198d29bc308a107c0cebb2c5c0f355fc6cffe3fb4afcb2c2c5ac334f8",
+  "composite_identity": "54d7c5f0f5c1bac45b206b2adcc1d4a86484031763fd2549f3b7f368025ae4cd",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "89631b314266a5471f38e998a8ff4f27b724881dbd084765cee4f42dc26f7aae",
+  "targets": [
+    {
+      "candidate_id": "b6abc6ead69206b86891ef8636776d48f527c4dc7a7f992f583ca59718a3a396",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "2cd13db6dab9f0ce5e58ba81c7a49cff67bdad568bd91deef91fbde44434402b",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M76/M77） | R:code:frontend/src/lib/overviewsort.ts,code:frontend/src/lib/coltype.ts,code:frontend/src/lib/columnstat.ts,code:progress.md | A:M77 已验收：概况表三键排序 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "a349acda8c58cc8c0e7fa4dc25675524ce7db1918b881e5285bcc9922db9ca84",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "782fbd24e0705fd9f7cf936b93664e320b867a4bcf944aed52c93769e1c32393",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、类型徽标、概况排序与命名视图 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/overviewsort.ts | A:概况表头点击排序 ▲▼ | S:前端只渲染后端答案；排序纯视图"
+    },
+    {
+      "candidate_id": "057d1384127fd05525cd06e9e854574ca7bec32bd07f44f20aac74e3b88191fe",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "5acf4a376f1f77053bfe87f11067ec21fe04f6ae7580192d023d9e559f0015f2",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 77 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 overviewsort 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "ebb52343ff6997472c766a55a72b5c80f1b9172430ed9e4df87e28057b4a2876",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "5e8aadc27c97f57df50a33be642db4ee7611443d87c2295b1166cda862ae09b9",
+      "existing_entry": "StatsPanel.tsx[AU7S]: F:列概况表：kind/empty/distinct/top/numeric、行内动作与三键排序 | R:code:frontend/src/lib/columnview.ts,code:frontend/src/lib/overviewsort.ts,code:frontend/src/lib/statsactions.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/CollapsibleSection.tsx | A:表头按钮 setSort；sortRows 应用；动作走命令总线 | S:不在前端算统计；采样值不冒充全列"
+    },
+    {
+      "candidate_id": "cc672aa1e2870e411bcddf30364e13864bdc53b66dc98fa80ba48541b763d91a",
+      "object_ref": "code:frontend/src/lib/overviewfilter.ts",
+      "path": "frontend/src/lib/overviewfilter.ts",
+      "change": "create",
+      "source_sha256": "6db9976733cc499ffac90757f0bc9c2313effe0203fa3bece2224cb402d9f554"
+    },
+    {
+      "candidate_id": "c975f6318fcc8a871da05047937921d1fc20d24120a3fb3a2420115fd35036e2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "fe90afdd4c8556642723788faed74485f49c9ace1b7e51fb9485946e056a7b4e",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M77 已验收；待做 M66/M78/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
