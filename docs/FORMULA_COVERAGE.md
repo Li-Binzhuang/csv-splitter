@@ -30,6 +30,7 @@
 | TEXTBEFORE / TEXTAFTER | 支持（功能级新增） | instance_num 须整数≥1；match_mode 0/1、match_end、if_not_found |
 
 | NUMBERVALUE / FIXED / DOLLAR | 支持（功能级新增） | FIXED/DOLLAR 文本格式化；DOLLAR 小数位 0–4 整数；NUMBERVALUE 空文本报错 |
+| USDOLLAR | 支持（功能级新增） | DOLLAR 的 `$` 本地化别名；负数括号表示；小数位 0–4 整数；非法参数 `#VALUE!` |
 | TEXTSPLIT | 支持（受限，功能级新增） | 标量引擎返回首行首个非空片段；row_delimiter/ignore_empty/pad_with 生效 |
 
 ## 日期与时间

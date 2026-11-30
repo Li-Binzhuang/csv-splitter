@@ -5929,8 +5929,9 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
         },
         // FIXED/DOLLAR are text formatting, not number formatting; they return
         // strings a downstream concatenation can use.
-        "fixed" | "dollar" => {
-            if args.is_empty() || args.len() > if lower == "dollar" { 2 } else { 3 } {
+        "fixed" | "dollar" | "usdollar" => {
+            let currency = lower != "fixed";
+            if args.is_empty() || args.len() > if currency { 2 } else { 3 } {
                 return Value::Error;
             }
             let Some(number) = eval(&args[0], ctx).number() else {
@@ -5943,7 +5944,7 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
             if !number.is_finite() || !decimals.is_finite() {
                 return Value::Error;
             }
-            if lower == "dollar" && (decimals.fract() != 0.0 || !(0.0..=4.0).contains(&decimals)) {
+            if currency && (decimals.fract() != 0.0 || !(0.0..=4.0).contains(&decimals)) {
                 return Value::Error;
             }
             let decimals = decimals.trunc() as i32;
@@ -5955,15 +5956,11 @@ pub(super) fn call(name: &str, args: &[Expr], ctx: &Ctx<'_>) -> Value {
                 .map(|arg| truthy(&eval(arg, ctx)))
                 .unwrap_or(false);
             let body = fixed_body(
-                if lower == "dollar" {
-                    number.abs()
-                } else {
-                    number
-                },
+                if currency { number.abs() } else { number },
                 decimals,
                 no_commas,
             );
-            if lower == "dollar" {
+            if currency {
                 let currency = format!("${body}");
                 return Value::Text(if number < 0.0 {
                     format!("({currency})")

@@ -1928,6 +1928,15 @@ mod tests {
     }
 
     #[test]
+    fn usdollar_formats_currency_like_dollar() {
+        assert_eq!(eval_str("USDOLLAR(1234.567, 2)", &[]), "$1,234.57");
+        assert_eq!(eval_str("USDOLLAR(-1234.5, 1)", &[]), "($1,234.5)");
+        assert_eq!(eval_str("USDOLLAR(0)", &[]), "$0.00");
+        assert_eq!(eval_str("USDOLLAR(1, 5)", &[]), "#VALUE!");
+        assert_eq!(eval_str("USDOLLAR(\"x\")", &[]), "#VALUE!");
+    }
+
+    #[test]
     fn sheet_and_sheets_report_the_single_sheet_model() {
         assert_eq!(eval_str("SHEET()", &[]), "1");
         assert_eq!(eval_str("SHEETS()", &[]), "1");
