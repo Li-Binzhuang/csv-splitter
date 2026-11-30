@@ -11884,6 +11884,45 @@ fn convert_clears_sheet_format_defaults() {
 }
 
 #[test]
+fn convert_lists_sheet_format_for_all_sheets() {
+    let dir = TempDir::new("sheetformatall");
+    let books = dir.join("books");
+    std::fs::create_dir_all(&books).unwrap();
+    std::fs::write(books.join("one.csv"), "a\n1\n").unwrap();
+    std::fs::write(books.join("two.csv"), "b\n2\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            books.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--default-col-width",
+            "12.5",
+            "--default-row-height",
+            "18.5",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success(), "directory export to a workbook");
+    let output = Command::new(bin())
+        .args([
+            "convert",
+            book.to_str().unwrap(),
+            "--sheet-format",
+            "--all-sheets",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("\"sheet\":\"one\""), "{stdout}");
+    assert!(stdout.contains("\"sheet\":\"two\""), "{stdout}");
+}
+
+#[test]
 fn convert_reports_sheet_format_defaults() {
     let dir = TempDir::new("sheetformat");
     let csv = dir.join("data.csv");

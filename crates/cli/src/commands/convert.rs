@@ -8217,22 +8217,55 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --sheet-format cannot be combined with output/conversion flags");
             return 2;
         }
-        let width = csvx_core::xlsx::xlsx_default_column_width_for(&input, sheet.as_deref())
-            .unwrap_or(None);
-        let height =
-            csvx_core::xlsx::xlsx_default_row_height_for(&input, sheet.as_deref()).unwrap_or(None);
-        if formats_json {
-            println!(
-                "{{\"default_col_width\":{},\"default_row_height\":{}}}",
-                width.map_or("null".to_string(), |value| value.to_string()),
-                height.map_or("null".to_string(), |value| value.to_string())
-            );
+        if sheet.is_some() && all_sheets {
+            eprintln!("error: --sheet-format --all-sheets cannot be combined with --sheet");
+            return 2;
+        }
+        let names = if all_sheets {
+            match csvx_core::xlsx::xlsx_sheet_names(&input) {
+                Ok(names) => names,
+                Err(error) => {
+                    eprintln!("error: {error}");
+                    return 1;
+                }
+            }
         } else {
-            println!(
-                "default_col_width={} default_row_height={}",
-                width.map_or("-".to_string(), |value| value.to_string()),
-                height.map_or("-".to_string(), |value| value.to_string())
-            );
+            vec![sheet.clone().unwrap_or_default()]
+        };
+        let mut entries = Vec::new();
+        for name in &names {
+            let sheet_arg = (!name.is_empty()).then_some(name.as_str());
+            let width =
+                csvx_core::xlsx::xlsx_default_column_width_for(&input, sheet_arg).unwrap_or(None);
+            let height =
+                csvx_core::xlsx::xlsx_default_row_height_for(&input, sheet_arg).unwrap_or(None);
+            entries.push((sheet_arg.unwrap_or("").to_string(), width, height));
+        }
+        if formats_json {
+            print!("[");
+            for (index, (sheet_name, width, height)) in entries.iter().enumerate() {
+                if index > 0 {
+                    print!(",");
+                }
+                print!(
+                    "{{\"sheet\":{},\"default_col_width\":{},\"default_row_height\":{}}}",
+                    json_string(sheet_name),
+                    width.map_or("null".to_string(), |value| value.to_string()),
+                    height.map_or("null".to_string(), |value| value.to_string())
+                );
+            }
+            println!("]");
+        } else {
+            for (sheet_name, width, height) in &entries {
+                if all_sheets {
+                    println!("# {sheet_name}");
+                }
+                println!(
+                    "default_col_width={} default_row_height={}",
+                    width.map_or("-".to_string(), |value| value.to_string()),
+                    height.map_or("-".to_string(), |value| value.to_string())
+                );
+            }
         }
         return 0;
     }
