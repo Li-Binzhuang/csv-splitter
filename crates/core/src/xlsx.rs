@@ -23094,6 +23094,51 @@ pub fn xlsx_set_default_row_height(path: &Path, height: f64) -> std::io::Result<
     Ok(())
 }
 
+/// Estimate row heights from the first worksheet's wrapped text and write `ht`.
+///
+/// A row with an explicit height keeps it; other rows get the tallest estimated
+/// line count (characters per 10-column line) times 15, clamped to 15-409.
+pub fn xlsx_autofit_row_heights(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let cell_re = Regex::new(r#"(?s)<c r=\"[A-Z]+([0-9]+)\"[^>]*>(.*?)</c>"#).unwrap();
+    let text_re = Regex::new(r"(?s)<t[^>]*>(.*?)</t>|<v>(.*?)</v>").unwrap();
+    let mut lines: std::collections::BTreeMap<u64, usize> = std::collections::BTreeMap::new();
+    for capture in cell_re.captures_iter(&sheet_xml) {
+        let row: u64 = capture[1].parse().unwrap_or(0);
+        let body = &capture[2];
+        let value = text_re
+            .captures(body)
+            .map(|inner| {
+                xml_unescape(
+                    inner
+                        .get(1)
+                        .or_else(|| inner.get(2))
+                        .map(|m| m.as_str())
+                        .unwrap_or(""),
+                )
+            })
+            .unwrap_or_default();
+        let count = value.chars().count().div_ceil(10).max(1);
+        lines
+            .entry(row)
+            .and_modify(|current| *current = (*current).max(count))
+            .or_insert(count);
+    }
+    let mut heights = Vec::new();
+    for (row, count) in lines {
+        let height = (count as f64 * 15.0).clamp(15.0, 409.0);
+        heights.push((row, height));
+    }
+    xlsx_set_row_heights(path, &heights)
+}
+
 /// Estimate column widths from the first worksheet's values and write `<cols>`.
 ///
 /// Width is the widest visible text length plus padding, clamped to 8-60.
@@ -35397,6 +35442,29 @@ mod tests {
         xlsx_set_default_row_height(&path, 12.0).unwrap();
         assert_eq!(xlsx_default_row_height(&path).unwrap(), Some(12.0));
         assert!(xlsx_set_default_row_height(&path, 500.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn autofit_row_height_counts_wrapped_lines() {
+        let dir = temp_path("autofit rows");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("fitrows.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![
+                vec!["short".into()],
+                vec!["This value is long enough to wrap into several lines".into()],
+            ],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_autofit_row_heights(&path).unwrap();
+        let heights = xlsx_row_heights(&path, None).unwrap();
+        let header = heights.iter().find(|entry| entry.row == 1).unwrap();
+        assert!((header.height - 15.0).abs() < 0.01, "{header:?}");
+        let body = heights.iter().find(|entry| entry.row == 3).unwrap();
+        assert!(body.height > 15.0, "{body:?}");
         std::fs::remove_dir_all(dir).ok();
     }
 

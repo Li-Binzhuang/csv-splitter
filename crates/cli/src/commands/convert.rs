@@ -765,6 +765,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut freeze_rows: Option<u32> = None;
     let mut freeze_cols: Option<u32> = None;
     let mut auto_width = false;
+    let mut auto_row_height = false;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -3177,6 +3178,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 show_freeze = Some(p.value("--show-freeze").ok().map(|v| v.trim().to_string()));
             }
             "--auto-width" => auto_width = true,
+            "--auto-row-height" => auto_row_height = true,
             "--freeze-cols" => match p.value("--freeze-cols") {
                 Ok(v) => match v.trim().parse::<u32>() {
                     Ok(cols) if (1..=16_383).contains(&cols) => freeze_cols = Some(cols),
@@ -13220,6 +13222,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                 }
                 if auto_width {
                     if let Err(error) = csvx_core::xlsx::xlsx_autofit_column_widths(&out) {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if auto_row_height {
+                    if let Err(error) = csvx_core::xlsx::xlsx_autofit_row_heights(&out) {
                         eprintln!("error: {error}");
                         return 1;
                     }

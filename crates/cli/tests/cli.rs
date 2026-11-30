@@ -11511,6 +11511,34 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_auto_heights_rows() {
+    let dir = TempDir::new("autorowheight");
+    let csv = dir.join("data.csv");
+    std::fs::write(
+        &csv,
+        "a\nshort\nThis value is long enough to wrap into several lines\n",
+    )
+    .unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--auto-row-height",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let heights = csvx_core::xlsx::xlsx_row_heights(&book, None).unwrap();
+    let body = heights.iter().find(|entry| entry.row == 3).expect("row 3");
+    assert!(body.height > 15.0, "{body:?}");
+}
+
+#[test]
 fn convert_auto_widths_columns() {
     let dir = TempDir::new("autowidth");
     let csv = dir.join("data.csv");

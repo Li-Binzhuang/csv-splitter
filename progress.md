@@ -1480,8 +1480,11 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1185 自适应行高边界（并入 1184 母项，不占名额）。
+- [ ] 项1186 单元格换行写入 CLI（新能力）：对指定区间写 wrapText 对齐；
 - [x] 项1183 自适应列宽边界（并入 1182 母项，不占名额）。
-- [ ] 项1184 自适应行高 CLI（新能力）：按内容估算行高（多行文本/换行）；
+- [x] 项1184 自适应行高（新能力）：`xlsx_autofit_row_heights` + `--auto-row-height`（按 10 字符/行估算，15–409）；
+  测试 `autofit_row_height_counts_wrapped_lines` + `convert_auto_heights_rows`。
 - [x] 项1180 冻结列边界（并入 1179 母项，不占名额）。
 - [x] 项1181 STOCKHISTORY 明确不做（并入 1151 母项，不占名额）。
 - [x] 项1182 自适应列宽（新能力）：`xlsx_autofit_column_widths` + `--auto-width`（按首表内容估算 8–60）；
@@ -2179,6 +2182,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1087（item 1184 auto row height, feat, accepted）；全量测试 + workspace clippy + full gate/package ok。
 
 Round 1086（item 1182 auto width, feat, accepted）；round-start push ok。
 
