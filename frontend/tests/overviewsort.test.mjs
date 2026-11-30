@@ -1,7 +1,7 @@
 // Overview sorting: toggle, comparators and header markers.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { nextSort, sortMarker, sortRows } from "../src/lib/overviewsort.ts";
+import { nextSort, sortMarker, sortRows, uniqueRate, uniqueRateText } from "../src/lib/overviewsort.ts";
 
 const rows = [
   { name: "city", empty: 12, distinct: 4, sampled: 5000 },
@@ -37,4 +37,19 @@ test("empty rate sorts by share, not raw count", () => {
     ["b", "a", "c"],
   );
   assert.equal(sortMarker({ key: "emptyRate", direction: "asc" }, "emptyRate"), " ▲");
+});
+
+test("unique rate sorts by share and renders a percentage", () => {
+  const rows = [
+    { name: "wide", empty: 0, distinct: 1000, sampled: 1000 },
+    { name: "narrow", empty: 0, distinct: 5, sampled: 1000 },
+    { name: "none", empty: 0, distinct: 0, sampled: 0 },
+  ];
+  assert.deepEqual(
+    sortRows(rows, { key: "uniqueRate", direction: "desc" }).map((row) => row.name),
+    ["wide", "narrow", "none"],
+  );
+  assert.equal(uniqueRateText(rows[0]), "100.00%");
+  assert.equal(uniqueRateText(rows[2]), "—");
+  assert.equal(uniqueRate(rows[2]), null);
 });

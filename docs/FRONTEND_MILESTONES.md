@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M109 | 列概览「按唯一率排序」（distinct/sampled 比例，新增 unique % 列） | 已验收 | `overviewsort` 增 uniqueRate 键、uniqueRate/uniqueRateText（测试 5 条）；StatsPanel unique % 列与表头按钮；big.csv 实测降序 id/note 100% → city 0.16%；js gzip 93.61 |
 | M108 | 列概览「复制唯一值列清单」（distinct>1 的列名<TAB>唯一值数） | 已验收 | `uniquecolumns` 2 条测试（筛选/文本/标签）；StatsPanel 顶部按钮；big.csv 实测 7 列全部唯一值>1（city:8 … ts:84）；js gzip 93.54 |
 | M107 | 列概览「复制空值列清单」（采样中 empty>0 的列名<TAB>空值数，逐行） | 已验收 | `emptycopy` 增 emptyColumns/emptyColumnsCopyText/Label（测试 4 条）；StatsPanel 顶部按钮；orders.csv 实测仅 note 900；js gzip 93.47 |
 | M106 | 列概览「按空值率排序」（empty/sampled 比例，而非原始计数） | 已验收 | `overviewsort` 增 emptyRate 键与比例比较（测试 4 条）；StatsPanel 新增 empty % 列与表头按钮；orders.csv 实测 note 900/20,120 居首；js gzip 93.41 |

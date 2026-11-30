@@ -12,7 +12,13 @@ import { formatNumber } from "../lib/stats";
 import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
-import { nextSort, sortMarker, sortRows, type OverviewSort } from "../lib/overviewsort";
+import {
+  nextSort,
+  sortMarker,
+  sortRows,
+  uniqueRateText,
+  type OverviewSort,
+} from "../lib/overviewsort";
 import { applyOverviewFilter, filterLabel, NO_FILTER, type OverviewFilter } from "../lib/overviewfilter";
 import { isDefaultOverview, resetLabel, resetOverview } from "../lib/overviewreset";
 import { copyTopLabel, topCopyText } from "../lib/statscopy";
@@ -250,6 +256,11 @@ export function StatsPanel({ path, onAction }: Props) {
                   </button>
                 </th>
                 <th>
+                  <button className="button-link" onClick={() => setSort((current) => nextSort(current, "uniqueRate"))}>
+                    unique %{sortMarker(sort, "uniqueRate")}
+                  </button>
+                </th>
+                <th>
                   <button className="button-link" onClick={() => setSort((current) => nextSort(current, "distinct"))}>
                     distinct{sortMarker(sort, "distinct")}
                   </button>
@@ -270,6 +281,7 @@ export function StatsPanel({ path, onAction }: Props) {
                     </td>
                     <td>{emptyLabel(row, totalRows)}</td>
                     <td>{shareText(row.empty, row.sampled)}</td>
+                    <td>{uniqueRateText(row)}</td>
                     <td>{distinctLabel(row)}</td>
                     <td className="top-values">{topLabel(row)}</td>
                     <td>
