@@ -14904,6 +14904,7 @@ fn convert_writes_page_setup() {
     let stdout = String::from_utf8_lossy(&json.stdout);
     assert!(stdout.contains("\"orientation\":\"landscape\""), "{stdout}");
     assert!(stdout.contains("\"paper_size\":9"), "{stdout}");
+    assert!(stdout.contains("\"paper_size_name\":\"A4\""), "{stdout}");
     assert!(stdout.contains("\"scale\":85"), "{stdout}");
 }
 

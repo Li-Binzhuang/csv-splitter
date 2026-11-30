@@ -7364,11 +7364,16 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     Some(value) => value.to_string(),
                     None => "null".to_string(),
                 };
+                let paper_name = match setup.paper_size.and_then(csvx_core::xlsx::paper_size_name) {
+                    Some(name) => json_string(name),
+                    None => "null".to_string(),
+                };
                 print!(
-                    "{{\"sheet\":{},\"orientation\":{},\"paper_size\":{},\"fit_to_width\":{},\"fit_to_height\":{},\"scale\":{}}}",
+                    "{{\"sheet\":{},\"orientation\":{},\"paper_size\":{},\"paper_size_name\":{},\"fit_to_width\":{},\"fit_to_height\":{},\"scale\":{}}}",
                     json_string(sheet_name),
                     orientation,
                     field(setup.paper_size),
+                    paper_name,
                     field(setup.fit_to_width),
                     field(setup.fit_to_height),
                     field(setup.scale)

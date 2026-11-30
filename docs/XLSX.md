@@ -601,7 +601,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--outline` 读取行/列大纲分组层级（outlineLevel/hidden/collapsed）；
 - `--header-footer` 读取页眉页脚文本（odd/even/first），支持 sheet/all-sheets/json；
 - `--print-area` 在单文件 xlsx 导出后写打印区域 definedName；`--print-layout` 读取打印区域与页边距；
-- `--page-setup` 读取页面方向/纸张/缩放，支持 sheet/all-sheets/json；
+- `--page-setup` 读取页面方向/纸张/缩放，支持 sheet/all-sheets/json；`--json` 另给 `paper_size_name`（Letter/A3/A4/A5… 常见 ECMA-376 代码，未知为 null）；
 - `--properties` 读取 docProps/core.xml 标题/作者/创建/修改时间；
 - `--visibility` 读取 workbook 每个 sheet 的 visible/hidden/veryHidden 状态；
 - `--heights` 读取 xlsx 显式行高与 customHeight，支持 sheet/all-sheets/json；

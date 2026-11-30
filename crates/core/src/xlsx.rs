@@ -26454,6 +26454,32 @@ pub struct PageSetupInfo {
     pub scale: Option<u32>,
 }
 
+/// Human name for an ECMA-376 `paperSize` code. Only the codes this writer and
+/// Excel's page setup dialog round-trip are named; anything else is `None`.
+pub fn paper_size_name(code: u32) -> Option<&'static str> {
+    Some(match code {
+        1 => "Letter",
+        2 => "LetterSmall",
+        3 => "Tabloid",
+        4 => "Ledger",
+        5 => "Legal",
+        6 => "Statement",
+        7 => "Executive",
+        8 => "A3",
+        9 => "A4",
+        10 => "A4Small",
+        11 => "A5",
+        12 => "B4",
+        13 => "B5",
+        14 => "Folio",
+        15 => "Quarto",
+        16 => "10x14",
+        17 => "11x17",
+        18 => "Note",
+        _ => return None,
+    })
+}
+
 /// Read `<pageSetup>` for one worksheet.
 pub fn xlsx_page_setup(input: &Path, sheet: Option<&str>) -> std::io::Result<PageSetupInfo> {
     let file = std::fs::File::open(input)?;
@@ -36907,6 +36933,15 @@ mod tests {
         assert_eq!(info.even_header.as_deref(), Some("even"));
         assert_eq!(info.first_header, None);
         std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn paper_size_names_cover_the_common_codes() {
+        assert_eq!(paper_size_name(1), Some("Letter"));
+        assert_eq!(paper_size_name(9), Some("A4"));
+        assert_eq!(paper_size_name(8), Some("A3"));
+        assert_eq!(paper_size_name(11), Some("A5"));
+        assert_eq!(paper_size_name(118), None, "unknown codes stay unnamed");
     }
 
     #[test]
