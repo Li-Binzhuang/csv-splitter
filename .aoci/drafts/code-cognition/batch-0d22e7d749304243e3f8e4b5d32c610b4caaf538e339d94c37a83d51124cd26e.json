@@ -1,0 +1,97 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a1a88545f65ae5d9e213907714a9d9664991d97e76f9f7d0096f010f5a9475c3",
+  "batch_id": "0d22e7d749304243e3f8e4b5d32c610b4caaf538e339d94c37a83d51124cd26e",
+  "composite_identity": "5faf9d577e493c3b75919c488bbdd7f47fb9cd36a2e267c223b296af994525a3",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "dd0a54f7d8c8769dc7c551e2efa8fbadd865bf49c975208685ef0dae307c5ca8",
+  "targets": [
+    {
+      "candidate_id": "cb367445e1899843f7e3bb48eead5d5a0eec2df8a14474ea935c54f386475fab",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "4eac4b8f44d92ca184e8ce7af34e13e09638cfa4994e2c2c1d3209ee8a268033",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、过滤分页与统计快路径 | R:code:crates/cli/src/main.rs,code:crates/cli/src/agent.rs,code:crates/core/src/preview.rs,code:crates/core/src/xlsx.rs | A:/export 现真实应用 order（与 /rows 同 clause）；/stats numeric；整表导出 | S:采样统计非全量；导出不改原文件"
+    },
+    {
+      "candidate_id": "d9d8cc8156f71b050aebe851c7eb326fd09ed85876ab086984fdce9cba0c965f",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "7e31046d50cc3d99964454814d7c090291a58f7cb7c59dbcd66e310e91966e90",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点、参数与状态码契约（导出四格式、统计与快路径） | R:code:crates/cli/src/serve.rs | A:/export order 真实排序四种格式；/stats numeric{count,sum,mean} | S:文档测试要求路由存在；采样统计不声称全量"
+    },
+    {
+      "candidate_id": "5ba739d854ebde15a11fcde2aff217c3eff581e1ba9f5db68a3af878fb391983",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "9cc067970788e1f200e883dd9c6935c839e78a5305ba0a5bf8ec12d7840680ad",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M68/M69） | R:code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/rowdetail.ts,code:progress.md | A:M69 已验收：导出带 where+order、首行 999.99 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "fe245bf04563a61dd7fab72e855bb330cd8519ab0ac27423f59b82262d6fdc68",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "4eb04cb454aa3d94d493c1d48af891e410294778e078b994640ac740ef085a72",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、筛选导出、行详情与快捷键 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/filteredexport.ts | A:导出链接带筛选与排序；四格式同序 | S:前端只渲染后端答案；导出由后端计算"
+    },
+    {
+      "candidate_id": "ef21f4b7e8c69ebfe05e1114465989b1254b1e71cd1147036f24adb04a962bc4",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "fc4d843fa11de52daea78f4a699ee1ab1b0f1d31845f4d13a0ee9ccb99f0b6a2",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 68 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 rowdetail/filteredexport 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "c5de1b8f6083f95f926625d24a63dce871c4648483ced5cd1dfa61404f9b7f76",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "abe4c63c0f35186f21032449da063a2c82edd13f751dfac84355e2cefbeb3356",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/导出/列顺序/行详情/快捷键/转换/冻结行 | R:code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/rowdetail.ts,code:frontend/src/lib/columnorder.ts,code:frontend/src/components/RowDetailPanel.tsx | A:导出区带 exportScope 与中文 caption；四格式 href 同 scope | S:导出由后端计算；上限 100k 明示"
+    },
+    {
+      "candidate_id": "b01b6ac6ee745ced5812a9e3c5980479bc8ffe39eb27e80cef74ac809b856234",
+      "object_ref": "code:frontend/src/components/ExportColumnsDialog.tsx",
+      "path": "frontend/src/components/ExportColumnsDialog.tsx",
+      "change": "create",
+      "source_sha256": "d20918c514f5a3f61c16cd3025a41437fbe6bf5a15e5e6ab855857f15f658575"
+    },
+    {
+      "candidate_id": "dc4b4cee4b5bb72be72179c1ba3456470cedabf65e66a39027bb143c5de22283",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "0bfc050a3478aa475877c3a797ba7cff5e154bcd30c6dc6e899b50822a60b524",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型 | R:- | A:exportUrl 接 order；SampledColumn numeric；stats(sample) | S:不内嵌引擎；前端不做统计"
+    },
+    {
+      "candidate_id": "18a8c68f0533c5ee10598821be9db1341b310518cb821ef7488794e14248202e",
+      "object_ref": "code:frontend/src/lib/exportcolumns.ts",
+      "path": "frontend/src/lib/exportcolumns.ts",
+      "change": "create",
+      "source_sha256": "b970dd928943d5204afa492547ded2f905bd4af1350b477134340b6200a29a9a"
+    },
+    {
+      "candidate_id": "77a54bf7cd84e050a5206ffdb4158f83ed6b1bdea0a3f6e3c2e5b3743773e808",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "update",
+      "source_sha256": "62742d0f3bec44700dc8006bef55510b2f06187df03d9e4928d0fae511522e29",
+      "existing_entry": "filteredexport.ts[AU7T]: F:筛选导出：URL 带 where+order、中文文案与 100k 上限 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterchips.ts | A:filteredExportUrl/exportCaption/hasFilter | S:导出由后端完成；截断上限写在文案里"
+    },
+    {
+      "candidate_id": "8b1bd7670d0aa9c20cc7ab9c1302beb2d5a1b788ff9cf9a7bd5d16fb8e041763",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d30e16582992877beb210cd0b1995f47fa6255cc04706e646c1473dbbe34c296",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M69 已验收；待做 M66/M70/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
