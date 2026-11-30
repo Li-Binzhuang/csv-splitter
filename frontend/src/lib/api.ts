@@ -1,0 +1,199 @@
+// Thin client for the `csvx serve` HTTP API. The frontend owns no computation:
+// every number it shows comes from the backend (formula/xlsx engines stay there).
+
+export interface SchemaColumn {
+  name: string;
+  kind?: string;
+  [key: string]: unknown;
+}
+
+export interface SchemaResponse {
+  columns: SchemaColumn[];
+}
+
+export interface RowsResponse {
+  start: number;
+  count: number;
+  requested: number;
+  limit: number;
+  total: number;
+  totalExact?: boolean;
+  hasMore?: number | boolean;
+  pastEnd?: boolean;
+  columns: string[];
+  frozenColumns?: string[];
+  rows: string[][];
+  rowKeys?: unknown;
+  edited?: boolean;
+  operations?: number;
+}
+
+export interface EditPreview {
+  op: string;
+  operations: number;
+  rows: number;
+  rowsAfter: number;
+  rowDelta: number;
+  affectedRows: number;
+  affectedRanges: [number, number][];
+  journalBytes: number;
+  journalHash: string;
+  atomic: boolean;
+  wouldApply: boolean;
+  applied: number;
+}
+
+export interface EditResult {
+  applied: number;
+  journalHash?: string;
+  [key: string]: unknown;
+}
+
+export interface JournalOp {
+  tag: string;
+  description: string;
+}
+
+export interface JournalResponse {
+  path: string;
+  stamp: string;
+  operations: JournalOp[];
+  count: number;
+  redo: JournalOp[];
+  redoCount: number;
+  canUndo: boolean;
+  canRedo: boolean;
+}
+
+export interface FileEntry {
+  path: string;
+  name?: string;
+  size?: number;
+}
+
+export interface FilesResponse {
+  files: FileEntry[];
+  [key: string]: unknown;
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly endpoint: string,
+  ) {
+    super(message);
+  }
+}
+
+const DEFAULT_BASE = "http://127.0.0.1:8765";
+
+export function apiBase(): string {
+  const stored = globalThis.localStorage?.getItem("csvx.apiBase");
+  const fromEnv = (import.meta as unknown as { env?: Record<string, string> }).env
+    ?.VITE_CSVX_API;
+  return (stored || fromEnv || DEFAULT_BASE).replace(/\/+$/, "");
+}
+
+export function setApiBase(base: string): void {
+  globalThis.localStorage?.setItem("csvx.apiBase", base.trim());
+}
+
+async function request<T>(
+  endpoint: string,
+  params: Record<string, string | number | boolean | undefined> = {},
+  init: RequestInit = {},
+): Promise<T> {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    query.set(key, String(value));
+  }
+  const url = `${apiBase()}${endpoint}?${query.toString()}`;
+  let response: Response;
+  try {
+    response = await fetch(url, init);
+  } catch (error) {
+    throw new ApiError(
+      `cannot reach csvx serve at ${apiBase()} (${String(error)})`,
+      0,
+      endpoint,
+    );
+  }
+  const text = await response.text();
+  let parsed: unknown = null;
+  if (text) {
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      parsed = text;
+    }
+  }
+  if (!response.ok) {
+    const message =
+      parsed && typeof parsed === "object" && "error" in parsed
+        ? String((parsed as { error: unknown }).error)
+        : `HTTP ${response.status}`;
+    throw new ApiError(message, response.status, endpoint);
+  }
+  return parsed as T;
+}
+
+const post = { method: "POST" } as const;
+
+export function health(): Promise<{ ok: boolean }> {
+  return request("/health");
+}
+
+export function schema(path: string): Promise<SchemaResponse> {
+  return request("/schema", { path });
+}
+
+export function rows(options: {
+  path: string;
+  start: number;
+  count: number;
+  where?: string;
+  order?: string;
+}): Promise<RowsResponse> {
+  return request("/rows", {
+    path: options.path,
+    start: options.start,
+    count: options.count,
+    where: options.where,
+    order: options.order,
+  });
+}
+
+export function listFiles(dir: string, limit = 200): Promise<FilesResponse> {
+  return request("/files", { dir, ext: "csv,tsv,ndjson", limit });
+}
+
+// Preview and apply share one ops payload so the preview cannot describe a
+// different edit than the one that lands in the journal.
+export function previewEdit(path: string, ops: string): Promise<EditPreview> {
+  return request("/edit", { path, action: "transaction", ops, preview: 1 }, post);
+}
+
+export function applyEdit(path: string, ops: string): Promise<EditResult> {
+  return request("/edit", { path, action: "transaction", ops }, post);
+}
+
+export function undo(path: string): Promise<EditResult> {
+  return request("/edit", { path, action: "undo" }, post);
+}
+
+export function redo(path: string): Promise<EditResult> {
+  return request("/edit", { path, action: "redo" }, post);
+}
+
+export function journal(path: string): Promise<JournalResponse> {
+  return request("/journal", { path });
+}
+
+// `/edit` addresses rows one-based and columns by name (see
+// crates/core/src/workbook/transaction.rs), while the `/rows` window is zero-based,
+// so callers pass the table index and the header name; we translate here.
+export function setCellOps(tableRow: number, columnName: string, value: string): string {
+  return `set:${tableRow + 1}:${columnName}:${value}`;
+}

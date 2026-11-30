@@ -1,0 +1,85 @@
+import { useEffect, useState } from "react";
+import { DataTable } from "./components/DataTable";
+import { apiBase, health, listFiles, setApiBase } from "./lib/api";
+
+export function App() {
+  const [base, setBase] = useState(apiBase());
+  const [status, setStatus] = useState("checking csvx serve…");
+  const [files, setFiles] = useState<string[]>([]);
+  const [file, setFile] = useState<string>("");
+  const [dir, setDir] = useState(".");
+
+  useEffect(() => {
+    let alive = true;
+    health()
+      .then((result) => {
+        if (alive) setStatus(result.ok ? "serve ok" : "serve replied without ok");
+      })
+      .catch((problem: unknown) => {
+        if (alive) setStatus(String(problem));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [base]);
+
+  useEffect(() => {
+    listFiles(dir)
+      .then((result) => setFiles(result.files.map((entry) => entry.path)))
+      .catch(() => setFiles([]));
+  }, [dir]);
+
+  return (
+    <main className="app">
+      <h1>csvx workbench</h1>
+      <p className="subtitle">
+        Separate frontend. Every row, edit and undo below is the Rust backend's answer —
+        this page computes nothing.
+      </p>
+
+      <section className="connection">
+        <label>
+          serve base
+          <input
+            value={base}
+            onChange={(event) => setBase(event.target.value)}
+            onBlur={() => {
+              setApiBase(base);
+              setStatus("reconnecting…");
+              health()
+                .then(() => setStatus("serve ok"))
+                .catch((problem: unknown) => setStatus(String(problem)));
+            }}
+            size={34}
+          />
+        </label>
+        <span className={status === "serve ok" ? "status ok" : "status"}>{status}</span>
+      </section>
+
+      <section className="picker">
+        <label>
+          folder
+          <input value={dir} onChange={(event) => setDir(event.target.value)} size={20} />
+        </label>
+        <label>
+          file
+          <select value={file} onChange={(event) => setFile(event.target.value)}>
+            <option value="">— pick a file —</option>
+            {files.map((entry) => (
+              <option key={entry} value={entry}>
+                {entry}
+              </option>
+            ))}
+          </select>
+        </label>
+        {files.length === 0 ? <span className="hint">no csv/tsv in this folder</span> : null}
+      </section>
+
+      {file ? (
+        <DataTable path={file} />
+      ) : (
+        <p className="hint">Pick a file above to load /schema + /rows.</p>
+      )}
+    </main>
+  );
+}

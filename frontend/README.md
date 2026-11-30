@@ -1,0 +1,43 @@
+# csvx workbench (separate frontend)
+
+This directory is its own npm project. It builds with Vite and talks to
+`csvx serve` over HTTP only — it never imports Rust code, never runs the
+formula engine locally, and is not part of the cargo workspace.
+
+```sh
+cd frontend
+npm install
+npm run dev      # http://localhost:5173
+```
+
+Point the app at a running backend:
+
+```sh
+csvx serve --root <folder> --port 8765
+# then in the UI set the "serve base" field, or:
+VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
+```
+
+What is wired today (F1 + F2):
+
+- `GET /schema` — column names/kinds for the header;
+- `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
+  backend's windowing (the page never materialises the whole file);
+- `POST /edit?action=transaction&preview=1` then the same ops without
+  `preview` — preview shows operations/affected rows/journal hash and writes
+  nothing until you press apply;
+- `/undo`, `/redo` (via `POST /edit?action=undo|redo`) and `GET /journal` —
+  the same journal the CLI reads (`<file>.journal`).
+
+Frontend-side rule: rows, edits, undo and redo are always the backend's
+答案; this page only renders them.
+
+## Tests
+
+```sh
+npm run build            # tsc -b + vite build
+../scripts/frontend_smoke.sh   # starts csvx serve, runs the API contract tests
+```
+
+`scripts/frontend_smoke.sh` also verifies the CLI sees an HTTP-applied cell, so
+"frontend undo/redo agrees with CLI" is covered by one shared journal file.

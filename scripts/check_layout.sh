@@ -14,7 +14,7 @@ ROOT_ALLOWED=(
   .DS_Store .aoci .codegraph .git .gitattributes .github .gitignore
   AGENTS.md CHANGELOG.md Cargo.lock Cargo.toml LICENSE README.md
   aoci.code.txt aoci.meta.txt aoci.txt
-  crates csvx-demo deploy dist docs examples scripts skills staging target
+  crates csvx-demo deploy dist docs examples frontend scripts skills staging target
   install_skill.sh TRY_CSVX.sh progress.md
 )
 while IFS= read -r entry; do

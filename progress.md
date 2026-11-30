@@ -1480,12 +1480,20 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出流内写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [ ] 项1250 xlsx 表格 totalsRow 读取（后端维护，新能力）：`--list-tables-json` 输出 totalsRowShown/汇总行数；
+- [ ] 项1248 xlsx 页面设置 JSON 扩展（后端维护，新能力）：`--page-setup --json` 增加 paper size 名称；
+- [ ] F2 前端单元格编辑闭环（新能力）：preview→apply 两个请求、失败不写；undo/redo 走 journal；
+  验收：`bash scripts/frontend_smoke.sh` 里 4 个 Node API 测试 + CLI 读到 HTTP apply 的单元格。
+- [ ] F3 前端筛选/搜索/排序工作台（新能力）：把 /filter /search 与 /rows where+order 接进表格视图，
+  保留窗口分页；验收：smoke 增加筛选窗口测试，深偏移仍 ≤limit。
+- [ ] F4 前端报表与门禁页（新能力）：消费 /report?format=html 与 /gate，显示 passed/failures，不重复后端逻辑；
+  验收：smoke 断言 /gate JSON 含 passed，页面只渲染不重算。
+- [ ] F5 前端 pivot/chart/capabilities 面板（新能力）：只读消费 /pivot /chart /capabilities；
+  验收：smoke 覆盖三个端点的形状断言，页面渲染 JSON。
 - [x] 项1249 表格筛选边界（并入 1247 母项，不占名额）。
-- [ ] 项1250 xlsx 表格 totalsRow 读取（新能力）：`--list-tables-json` 输出 totalsRowShown/汇总行数；
 - [x] 项1246 表格 JSON 边界（并入 1245 母项，不占名额）。
 - [x] 项1247 表格筛选读取（新能力）：`TableInfo.auto_filter` 解析 `<autoFilter ref>`，JSON 输出；
   测试 `convert_reports_table_auto_filter`（A1:B3）。
-- [ ] 项1248 xlsx 页面设置 JSON 扩展（新能力）：`--page-setup --json` 增加 paper size 名称；
 - [x] 项1244 图片锚点模式边界（并入 1241 母项，不占名额）。
 - [x] 项1245 表格列清单（新能力）：`--list-tables-json` 增加 `column_count` 与 `columns` 数组；
   测试 `convert_lists_tables_with_columns`（2 列、columns 数组存在）。
@@ -2275,10 +2283,16 @@
 
 - 每一项必须是功能级变更：新函数/新格式能力/新 CLI/API 能力/真实 bug 修复；
 - 已支持函数的纯测试边界变体不再独立立项，归入「边界加固」并一次性收尾；
-- 每轮最多收 1 个功能级项；未完成项恒 ≥3，来源只能是覆盖矩阵缺失或
-  `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
+- 每轮最多收 1 个功能级项；未完成项恒 ≥3；前端阶段来源是 F1–F5 里程碑，
+  后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1113（方向切换：用户裁决做前后端分离前端 → 新建 frontend/ + F1 验收）：
+  frontend/ 独立 npm 工程（Vite+React+TS），npm install / npm run build ok（dist 149.93 kB js）；
+  src/lib/api.ts 只走 HTTP；/schema + /rows 窗口表格；preview→apply；/journal + undo/redo；
+  scripts/frontend_smoke.sh 起真实 csvx serve：4 个 Node 测试 pass，且 CLI 读到 HTTP apply 的单元格；
+  dev server 200（/ 与 /src/main.tsx）；docs/THIN_FRONTEND_PLAN.md 已改为「分离式框架前端」。
 
 Round 1112（item 1247 table auto filter, feat, accepted）；全量测试 + clippy + gate/package ok。
 

@@ -11,6 +11,9 @@ staging/
 *.parquet
 *.agg
 
+# Frontend is its own npm project
+frontend/node_modules/
+
 # MCP SDK demo dependencies
 scripts/mcp_sdk/node_modules/
 

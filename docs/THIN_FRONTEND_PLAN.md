@@ -1,6 +1,8 @@
 # 薄前端方案 / Thin Frontend Plan
 
-状态：**待用户裁决**，未实现。硬约束「无 GUI」与目标里的「薄前端」存在冲突。
+状态：**已裁决（2026-11-30）**：用户选择「分离式独立框架前端」，不是内嵌薄前端。
+实现落在 `frontend/`：自带 `package.json` + Vite/React/TypeScript 构建，只通过 HTTP
+消费 `csvx serve`，不并入 cargo workspace。旧的「无 GUI / 不新建前端」约束就此解除。
 
 ## 现状
 
@@ -44,5 +46,12 @@
 
 ## 决策
 
-见 `docs/NIGHT_QUEUE.md` 的薄前端条目；白天由用户裁决后，再动
-`crates/cli/src/web/index.html` 与对应 HTTP 测试。
+用户 2026-11-30 裁决：选 **分离式独立框架前端**（独立工程/构建，消费后端 HTTP API），
+不走 `serve` 内嵌网页。后端保持稳定，只按需小修。
+
+落地：
+
+- `frontend/`（Vite + React + TS，独立 `npm run build`/`npm test`）；
+- `scripts/frontend_smoke.sh` 起真实 `csvx serve`，用 Node 测试 `/schema`、`/rows`
+  窗口、preview→apply、undo/redo，并验证 CLI 能读到前端 apply 的单元格；
+- 后端不新增前端相关依赖，`crates/cli/src/web/index.html` 保持原样（opt-in viewer）。

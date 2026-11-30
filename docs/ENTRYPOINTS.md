@@ -39,6 +39,18 @@ cli / mcp / api / agent  →  core
 core  →  不允许依赖任何入口
 ```
 
+## 分离式前端（frontend/）
+
+用户 2026-11-30 裁决做前后端分离前端，`frontend/` 是独立的 npm 工程：
+
+- 自带 `package.json` / Vite / TypeScript，`npm run build` 独立构建，不进 cargo workspace；
+- 只通过 HTTP 消费 `csvx serve`（`/schema`、`/rows`、`/edit`、`/journal` 等），
+  不内嵌公式或 xlsx 引擎；
+- 与后端的契约由 `scripts/frontend_smoke.sh` 验证：起真实 `csvx serve`，
+  跑 `frontend/tests/api.test.mjs`，并断言 CLI 能读到前端 apply 的单元格；
+- root 布局检查把 `frontend` 列入允许项，`frontend/node_modules`、`frontend/dist`
+  不提交。
+
 ## 目录纪律
 
 - 根目录只放项目元数据、`crates/`、`docs/`、`examples/`、`scripts/`、`skills/`；
