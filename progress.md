@@ -1480,8 +1480,12 @@
 - [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
 - [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
   验收：CLI 测试 + gate。
+- [x] 项1180 冻结列边界（并入 1179 母项，不占名额）。
+- [x] 项1181 STOCKHISTORY 明确不做（并入 1151 母项，不占名额）。
+- [ ] 项1182 xlsx 自适应列宽 CLI（新能力）：按内容估算列宽并写入 widths；
 - [x] 项1178 冻结行边界（并入 1177 母项，不占名额）。
-- [ ] 项1179 冻结列便捷 flag（新能力）：冻结前 N 列（flag 拼写随实现定）；
+- [x] 项1179 冻结前 N 列（新能力）：`--freeze-cols N`（等价 N:0:字母1，与 --freeze-rows/--freeze-panes 互斥）；
+  测试 `convert_freezes_first_cols`（xSplit=2、topLeftCell=C1、互斥退 2）。
 - [x] 项1176 列分页符边界（并入 1175 母项，不占名额）。
 - [x] 项1177 冻结前 N 行（新能力）：审计发现 `--freeze-panes x:y:cell` 已支持任意窗格，补便捷 flag
   `--freeze-rows N`（等价 0:N:A{N+1}，与 --freeze-panes 互斥）；测试 `convert_freezes_first_rows`。
@@ -2172,6 +2176,8 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1085（item 1179 freeze-cols, feat, accepted）；round-start push ok。
 
 Round 1084（item 1177 freeze-rows, feat, accepted）；round-start push ok。
 

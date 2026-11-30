@@ -519,7 +519,8 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--default-col-width 12.5`
 - `--default-row-height 18.5`
 - `--add-page-break ROW`
-- `--freeze-rows N` 冻结前 N 行（等价 `--freeze-panes 0:N:A{N+1}`；与 --freeze-panes 互斥）；
+- `--freeze-rows N`
+- `--freeze-cols N` 冻结前 N 列（等价 `--freeze-panes N:0:{列字母}1`；与 --freeze-rows/--freeze-panes 互斥）； 冻结前 N 行（等价 `--freeze-panes 0:N:A{N+1}`；与 --freeze-panes 互斥）；
 - `--add-col-break COL` 在既有列分页符上追加一个（重复幂等，0/越界退 2）； 在既有行分页符上追加一个（重复追加幂等，0/越界退 2）；
 - `--clear-sheet-format` 移除 sheetFormatPr 的默认列宽/行高，回落 Excel 默认；
 - `--sheet-format`（可配 `--json`）读取默认列宽/行高，不产出文件； 写 `sheetFormatPr defaultRowHeight`（0–409，越界退 2）； 写 `sheetFormatPr defaultColWidth`（0–255，越界退 2）； 写日期型自定义属性（`vt:filetime`，非 ISO 8601 退 1）；

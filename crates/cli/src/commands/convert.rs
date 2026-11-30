@@ -763,6 +763,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut add_page_breaks: Vec<u32> = Vec::new();
     let mut add_col_breaks: Vec<u32> = Vec::new();
     let mut freeze_rows: Option<u32> = None;
+    let mut freeze_cols: Option<u32> = None;
     let mut remove_tab_colors: Vec<String> = Vec::new();
     let mut clear_tab_colors = false;
     let mut remove_defined_names: Vec<String> = Vec::new();
@@ -3174,6 +3175,19 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             "--show-freeze" => {
                 show_freeze = Some(p.value("--show-freeze").ok().map(|v| v.trim().to_string()));
             }
+            "--freeze-cols" => match p.value("--freeze-cols") {
+                Ok(v) => match v.trim().parse::<u32>() {
+                    Ok(cols) if (1..=16_383).contains(&cols) => freeze_cols = Some(cols),
+                    _ => {
+                        eprintln!("error: --freeze-cols needs 1-16383");
+                        return 2;
+                    }
+                },
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--freeze-rows" => match p.value("--freeze-rows") {
                 Ok(v) => match v.trim().parse::<u32>() {
                     Ok(rows) if (1..1_048_576).contains(&rows) => freeze_rows = Some(rows),
@@ -10149,8 +10163,12 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             eprintln!("error: --clear-sparkline-options applies to single-file xlsx exports");
             return 2;
         }
-        if freeze_rows.is_some() && freeze_panes.is_some() {
-            eprintln!("error: --freeze-rows cannot be combined with --freeze-panes");
+        if (freeze_rows.is_some() || freeze_cols.is_some()) && freeze_panes.is_some() {
+            eprintln!("error: --freeze-rows/--freeze-cols cannot be combined with --freeze-panes");
+            return 2;
+        }
+        if freeze_rows.is_some() && freeze_cols.is_some() {
+            eprintln!("error: --freeze-rows and --freeze-cols cannot be combined");
             return 2;
         }
         if freeze_panes.is_some() && target != "xlsx" {
@@ -10960,6 +10978,10 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             return 2;
         }
 
+        if freeze_cols.is_some() && target != "xlsx" {
+            eprintln!("error: --freeze-cols needs an xlsx output");
+            return 2;
+        }
         if freeze_rows.is_some() && target != "xlsx" {
             eprintln!("error: --freeze-rows needs an xlsx output");
             return 2;
@@ -13198,6 +13220,15 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     let cell = format!("A{}", rows + 1);
                     if let Err(error) =
                         csvx_core::xlsx::xlsx_set_freeze_panes(&out, None, 0, rows, &cell)
+                    {
+                        eprintln!("error: {error}");
+                        return 1;
+                    }
+                }
+                if let Some(cols) = freeze_cols {
+                    let cell = format_cell_ref(cols + 1, 1);
+                    if let Err(error) =
+                        csvx_core::xlsx::xlsx_set_freeze_panes(&out, None, cols, 0, &cell)
                     {
                         eprintln!("error: {error}");
                         return 1;
