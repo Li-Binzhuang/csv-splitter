@@ -1617,6 +1617,11 @@
   capabilities reads 含 /rows）。
 - [x] F6 前端行键导航（新能力）：`/rows?keys=` 定位行；删除后提示 b:2「由 row 2 移到 row 1」，
   缺失时提示 gone；smoke 14/14 pass（keys 往返、b:999999 missing、delete 漂移、undo 复原）。
+- [ ] UX2.5 透视字段列表对话框（行/列/值 + 聚合下拉，零代码分组）
+- [ ] UX2.6 插入函数向导 + 公式栏补全（公式仍由后端计算）
+- [ ] UX2.7 顶部工具栏（文件/编辑/视图/数据/格式）+ 右键菜单
+- [ ] UX2.8 转换/xlsx/验证/保护/条件格式/数字格式 表单对话框化
+- [ ] 后端：已排序深偏移暖缓存 ~1.0s 未达性能预算（/rows order 深偏移）
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [ ] M-UX3 侧栏抽屉内的 sheet 缩略预览（/book + /xlsx 只读）
 - [ ] F7 前端列概况页（新能力）：消费 /analyze，每列显示 kind/distinct/空值，只渲染后端统计；
@@ -2467,6 +2472,13 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1161（M-UX2 零代码可视化第一步，feat, accepted）：
+  产品铁律：零代码、全可视化。新增 src/lib/visual.ts（排序键/子句预览）+ tests；
+  新增 FilterDialog（列/条件/值）与 SortDialog（多键 asc/desc）；列头 ▼ 漏斗；
+  默认 UI 去掉 where/order 文本框（仅 advanced… 内保留）；
+  big.csv 5,000,000 行实测：筛选 21–34ms、多键排序 131ms、未排序深偏移 10ms、
+  已排序深偏移暖 ~0.9–1.0s（后台待优化项）。
 
 Round 1160（M-UX1 表格优先重构，feat, accepted）：
   App.tsx 重写为 grid-first：顶栏/公式栏/全高表格/底部 sheet 标签/侧栏抽屉；

@@ -1,4 +1,4 @@
-# 前端里程碑（M1–M6 + M-UX1）与 DoD
+# 前端里程碑（M1–M6 + M-UX1/M-UX2）与 DoD
 
 PM/架构师 2026-11-30 定稿。前端是 `frontend/` 独立 npm 工程（React 18 + TypeScript +
 Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
@@ -16,6 +16,22 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX1.4 | 列头排序/筛选、冻结窗格、选中与内联编辑共享 journal | 已验收（沿用 M2/M7/M39） | 既有测试不回归；chip 📌 前缀冻结 |
 | UX1.5 | Stats/Insights/Report/Validate/Xlsx 收进侧栏抽屉，不与表格争主视区 | 已验收 | 顶栏 buttons → `side-drawer`（380px），表格 `flex:1`；compare 改为表格下方 34vh 叠层，不再并排占宽 |
 | UX1.6 | 5,000,000 行滚动/深偏移实测 | 已验收 | live serve big.csv：/sheet rows=5000000；stops 0/250k/1M/2.5M/4M/4.9998M 每次 10–15ms（冷启 32ms）；/rows 深偏移 curl 0.01s |
+
+## M-UX2 零代码可视化（PM 2026-11-30 20:24 · 最高产品铁律）
+
+产品铁律：**零代码、全可视化**。所有功能都是菜单/按钮/对话框；普通用户不写表达式，
+表达式只留在「advanced…」可选模式里。
+
+| # | 目标 | 状态 | 证据 |
+| --- | --- | --- | --- |
+| UX2.1 | 筛选改为列头漏斗 + 条件构建器对话框（列/条件/值下拉，前端拼 where） | 已验收 | `FilterDialog`（kind 驱动运算符、实时预览 "amount ≥ 1000"）；`filters.ts` 原语法复用；`visual.ts` 3 条测试；列头 ▼ 打开 |
+| UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
+| UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
+| UX2.4 | 5,000,000 行实测（big.csv，serve 8765） | 已验收 | /sheet rows=5000000；筛选 city=Puebla 34ms、amount≥300 21ms；sort amount desc + city asc 131ms；未排序深偏移 start=4,000,000 5 行 10ms；**已排序深偏移暖缓存 ~0.9–1.0s（记入待优化）** |
+
+后续（路线图）：UX2.5 透视字段列表对话框（行/列/值+聚合下拉）；UX2.6 插入函数向导 + 公式栏补全；
+UX2.7 右键菜单与顶部工具栏（文件/编辑/视图/数据/格式）；UX2.8 转换/xlsx/验证/保护/条件格式/数字格式
+一律表单对话框；UX2.9 报表/门禁按钮化。
 
 ## 架构铁律（任何改动都适用）
 

@@ -43,6 +43,8 @@ import { hitIndexes, isHit } from "../lib/hits";
 import { journalSummary, lastOperation, operationLines } from "../lib/journal";
 import { describeCell, displayValue } from "../lib/cell";
 import { locateResult, parseKeyInput } from "../lib/keyloc";
+import { FilterDialog } from "./FilterDialog";
+import { SortDialog } from "./SortDialog";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
 import { loadDensity, rowHeightFor, saveDensity, type Density } from "../lib/density";
@@ -109,6 +111,9 @@ export function DataTable({ path, onActive, commitCell }: Props) {
   const [pendingRange, setPendingRange] = useState<{ ops: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [filterDialog, setFilterDialog] = useState<string | null>(null);
+  const [sortOpen, setSortOpen] = useState(false);
+  const [advanced, setAdvanced] = useState(false);
   const [whereDraft, setWhereDraft] = useState("");
   const [orderDraft, setOrderDraft] = useState("");
   const [query, setQuery] = useState<Query>({ where: "", order: "" });
@@ -983,37 +988,58 @@ export function DataTable({ path, onActive, commitCell }: Props) {
         </section>
       ) : null}
 
-      <section className="filters">
-        <label>
-          where
-          <input
-            value={whereDraft}
-            placeholder="city=paris, amount>30, name~bet"
-            onChange={(event) => setWhereDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") applyQuery();
-            }}
-            size={30}
-          />
-        </label>
-        <label>
-          order
-          <input
-            value={orderDraft}
-            placeholder="amount:desc"
-            onChange={(event) => setOrderDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") applyQuery();
-            }}
-            size={18}
-          />
-        </label>
-        <button onClick={applyQuery} disabled={busy}>
-          apply
+      <section className="filters visual">
+        <button onClick={() => setFilterDialog(columns[0] ?? "")} disabled={busy}>
+          ＋ filter
         </button>
+        <button onClick={() => setSortOpen(true)} disabled={busy}>
+          sort…
+        </button>
+        {clauses.length > 0 ? (
+          <span className="clause-chips">
+            {clauses.map((clause) => (
+              <button
+                key={clause}
+                className="chip"
+                title="remove this filter"
+                onClick={() => applyClauses(clauses.filter((entry) => entry !== clause))}
+              >
+                {clause} ×
+              </button>
+            ))}
+          </span>
+        ) : null}
         <button onClick={clearQuery} disabled={busy}>
-          clear
+          clear filters
         </button>
+        <button className="link-button" onClick={() => setAdvanced(!advanced)}>
+          {advanced ? "hide advanced" : "advanced…"}
+        </button>
+        {advanced ? (
+          <>
+            <input
+              value={whereDraft}
+              placeholder="where (advanced)"
+              onChange={(event) => setWhereDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") applyQuery();
+              }}
+              size={26}
+            />
+            <input
+              value={orderDraft}
+              placeholder="order (advanced)"
+              onChange={(event) => setOrderDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") applyQuery();
+              }}
+              size={16}
+            />
+            <button onClick={applyQuery} disabled={busy}>
+              apply expression
+            </button>
+          </>
+        ) : null}
         <span className="spacer" />
         <label>
           search
@@ -1169,6 +1195,16 @@ export function DataTable({ path, onActive, commitCell }: Props) {
                     }}
                   >
                     {column}
+                    <button
+                      className="funnel"
+                      title={`filter ${column}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setFilterDialog(column);
+                      }}
+                    >
+                      ▼
+                    </button>
                     {kinds.get(column) ? (
                       <em className={`kind kind-${kindOf(schema?.columns, column)}`}>
                         {kindOf(schema?.columns, column)}
@@ -1299,6 +1335,32 @@ export function DataTable({ path, onActive, commitCell }: Props) {
               ))}
           </ul>
         </section>
+      ) : null}
+
+      {filterDialog ? (
+        <FilterDialog
+          columns={columns}
+          kinds={kinds}
+          initialColumn={filterDialog}
+          onAdd={(clause) => {
+            const next = clauses.includes(clause) ? clauses : [...clauses, clause];
+            applyClauses(next);
+            setNotice(`filter: ${clause}`);
+          }}
+          onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {sortOpen ? (
+        <SortDialog
+          columns={columns}
+          order={query.order}
+          onApply={(order) => {
+            setOrderDraft(order);
+            setSort(sortFromOrder(order));
+            setQuery({ where: joinClauses(clauses), order });
+          }}
+          onClose={() => setSortOpen(false)}
+        />
       ) : null}
 
       <footer className="table-footer">
