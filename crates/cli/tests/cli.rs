@@ -11511,6 +11511,38 @@ fn convert_removes_custom_property() {
 }
 
 #[test]
+fn convert_auto_widths_columns() {
+    let dir = TempDir::new("autowidth");
+    let csv = dir.join("data.csv");
+    std::fs::write(&csv, "id,very_long_header_name\n1,a\n2,bbbbbbbbbbbb\n").unwrap();
+    let book = dir.join("book.xlsx");
+    let status = Command::new(bin())
+        .args([
+            "convert",
+            csv.to_str().unwrap(),
+            "--format",
+            "xlsx",
+            "--out",
+            book.to_str().unwrap(),
+            "--auto-width",
+        ])
+        .status()
+        .unwrap();
+    assert!(status.success());
+    let widths = csvx_core::xlsx::xlsx_column_widths(&book, None).unwrap();
+    let long = widths
+        .iter()
+        .find(|entry| entry.column == "B")
+        .expect("B width");
+    assert!(long.width >= 8.0 && long.width <= 60.0, "{long:?}");
+    let explicit = widths
+        .iter()
+        .find(|entry| entry.column == "A")
+        .expect("A width");
+    assert!(explicit.width >= 8.0, "{explicit:?}");
+}
+
+#[test]
 fn convert_freezes_first_cols() {
     let dir = TempDir::new("freezecols");
     let csv = dir.join("data.csv");

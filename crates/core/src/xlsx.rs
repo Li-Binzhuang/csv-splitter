@@ -23094,6 +23094,90 @@ pub fn xlsx_set_default_row_height(path: &Path, height: f64) -> std::io::Result<
     Ok(())
 }
 
+/// Estimate column widths from the first worksheet's values and write `<cols>`.
+///
+/// Width is the widest visible text length plus padding, clamped to 8-60.
+pub fn xlsx_autofit_column_widths(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    let cell_re = Regex::new(r#"(?s)<c r=\"([A-Z]+)([0-9]+)\"[^>]*>(.*?)</c>"#).unwrap();
+    let text_re = Regex::new(r"(?s)<t[^>]*>(.*?)</t>|<v>(.*?)</v>").unwrap();
+    let mut widest: std::collections::BTreeMap<String, usize> = std::collections::BTreeMap::new();
+    for capture in cell_re.captures_iter(&sheet_xml) {
+        let column = capture[1].to_string();
+        let body = &capture[3];
+        let value = text_re
+            .captures(body)
+            .map(|inner| {
+                xml_unescape(
+                    inner
+                        .get(1)
+                        .or_else(|| inner.get(2))
+                        .map(|m| m.as_str())
+                        .unwrap_or(""),
+                )
+            })
+            .unwrap_or_default();
+        let length = value.chars().count();
+        widest
+            .entry(column)
+            .and_modify(|current| *current = (*current).max(length))
+            .or_insert(length);
+    }
+    let mut cols = String::from("<cols>");
+    for (index, (column, length)) in widest.iter().enumerate() {
+        let width = ((length + 2) as f64).clamp(8.0, 60.0);
+        cols.push_str(&format!(
+            "<col min=\"{}\" max=\"{}\" width=\"{}\" customWidth=\"1\"/>",
+            index + 1,
+            index + 1,
+            width
+        ));
+        let _ = column;
+    }
+    cols.push_str("</cols>");
+    let mut updated = sheet_xml;
+    if let Some(start) = updated.find("<cols>") {
+        if let Some(end) = updated[start..].find("</cols>") {
+            updated.replace_range(start..start + end + "</cols>".len(), &cols);
+        }
+    } else if let Some(data) = updated.find("<sheetData") {
+        updated.insert_str(data, &cols);
+    }
+    let temp = path.with_extension("autofit.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/worksheets/sheet1.xml" {
+            updated.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Read `<sheetFormatPr defaultColWidth>` for the first worksheet.
 pub fn xlsx_default_column_width(input: &Path) -> std::io::Result<Option<f64>> {
     let file = std::fs::File::open(input)?;
@@ -35313,6 +35397,29 @@ mod tests {
         xlsx_set_default_row_height(&path, 12.0).unwrap();
         assert_eq!(xlsx_default_row_height(&path).unwrap(), Some(12.0));
         assert!(xlsx_set_default_row_height(&path, 500.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn autofit_uses_widest_visible_text() {
+        let dir = temp_path("autofit");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("fit.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into(), "long header".into()],
+            rows: vec![
+                vec!["1".into(), "短".into()],
+                vec!["2".into(), "wwwwwwwwwwww".into()],
+            ],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_autofit_column_widths(&path).unwrap();
+        let widths = xlsx_column_widths(&path, None).unwrap();
+        let first = widths.iter().find(|entry| entry.column == "A").unwrap();
+        let second = widths.iter().find(|entry| entry.column == "B").unwrap();
+        assert!((first.width - 8.0).abs() < 0.01, "{first:?}");
+        assert!(second.width >= 12.0, "{second:?}");
         std::fs::remove_dir_all(dir).ok();
     }
 
