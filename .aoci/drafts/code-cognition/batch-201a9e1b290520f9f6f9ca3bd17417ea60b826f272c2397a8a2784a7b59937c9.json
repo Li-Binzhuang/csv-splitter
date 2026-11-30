@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "560edbb3fa0f17a1b612b77f8abc63daab086fa2701788ce62dd14a7dbec6217",
+  "batch_id": "201a9e1b290520f9f6f9ca3bd17417ea60b826f272c2397a8a2784a7b59937c9",
+  "composite_identity": "8ddfe5310859b2fb528bb46e732b87caebd0ae91386a3ac2cd4ccb5c72082ebf",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "21687bd295ba0d47eedeac73831292c595c671f6b375302dc47a742549fe104a",
+  "targets": [
+    {
+      "candidate_id": "be3c3bdc4194840145b8ce8a97caa8d9090b456088ea1af4e149422c7276b504",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "97e9d3750fa3836e45b4a240f460791495a829d653b2e727f0abbedab4c11ee6",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（含 ZC 收口与 M-UX3） | R:code:frontend/src/lib/autofit.ts,code:frontend/src/lib/goto.ts,code:frontend/src/components/SheetPreviewPanel.tsx,code:progress.md | A:M-UX3 已验收：/book 表头+5 行窗口；占位符搜索 0 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "71f65be413daf1149f2bf7946e08a6b205d100a46ec2ad1b99b374a69a41e436",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "14270ad6139243d9f71c1139e77c793960e369a2aef0177dff82861e15eacb7f",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、对话框与 sheet 预览 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/components/SheetPreviewPanel.tsx | A:sheet preview 抽屉；分组→PivotDialog；跳转 42/A42 | S:前端只渲染后端答案；内部键不暴露"
+    },
+    {
+      "candidate_id": "e4a45e083c3805b6f37f8360d7ac4e35289cbf122369c3b95ba0e4dd1cbfcaae",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "191836b996ab27d2263a9e2ec1c86d45527723800aa2a85f3846b3baf9b7a291",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 40 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；keyloc 测试随源删除 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "5c2e1672992de35a27b1b772b8b300ac33edfeab0c6f989310891c4c24c817e6",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "a950790a8414844d4f818b6217083685e788e12753898d75584aba0ed2244c8e",
+      "existing_entry": "StatsPanel.tsx[AU7T]: F:列概档卡片（可折叠）：/analyze 空值/distinct/数值/top | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/stats.ts,code:frontend/src/components/CollapsibleSection.tsx | A:profile 按钮；distinctCap=200；CollapsibleSection id=stats | S:不在前端计算统计；仅格式化后端字段"
+    },
+    {
+      "candidate_id": "e1384aba4b1200392540143d02da3cb566f3f16f9135e730e97ef4c0b1ef9bb3",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "70b1c166457ff3c44b1cc9d215d2015fae36391a4d730f727413a97f40c63e67",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型 | R:- | A:startParquet/job；addFormulaColumn；groupBy/pivot/chart；exportPreview | S:不内嵌引擎；行键仅作为 API 字段"
+    },
+    {
+      "candidate_id": "494cf76f632657459a098605237d31379a1c0d5c2d698706db1ac3a3e2b329a4",
+      "object_ref": "code:frontend/src/lib/columnview.ts",
+      "path": "frontend/src/lib/columnview.ts",
+      "change": "create",
+      "source_sha256": "cf90dccef8864bc994361943a9d85918eceb66787564e4f0a98e7029653cf82b"
+    },
+    {
+      "candidate_id": "ac8ae66fd1e2b8696448bcd6218d2bf5049ff8f528bd2314c9e0344f2fa836a2",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "ffeed58657f63019672a5e19a84cce6d865c332a75549d1fc4af872637241c7c",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、对话框、校验清单、预览与报表 | R:- | A:.mini-grid-wrap 220px 滚动；.preview-grid 省略号；.advanced-fold | S:面板不挤压表格；预览窗口自带滚动"
+    },
+    {
+      "candidate_id": "f94f6645e250556e36ba9dd569d490b0c77681e560c1b14dea4423d666393bb6",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "18fb5b53fbe5be390152aa84df7acd3071abebd96cd3d2ffb6ecc979ea1139db",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M-UX3 已验收；待做 M-UX2/F7；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
