@@ -1,0 +1,88 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f03f7019c646700f20f5c2396277a063d50a085748cb3f5091bb37856ab1faa8",
+  "batch_id": "f96bceab4799f48e41cca870fe920fbc336336c3f57079918f33f58891c6ccc3",
+  "composite_identity": "60b63b88ba86053c9a097da8a1196f2922739ae4b9ef6209f729e1618ef619ce",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "858afbcea3fe19871be6dfb00731aff5a3ad46c9a3e8dbd36ad53223202ae43b",
+  "targets": [
+    {
+      "candidate_id": "5f34d7404896369b4791f6dc19009146beaeee9f354967576052a87d7d08ef5f",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "bf647de230d8c2264dc2e136bf6013811a08da1b722f768b229a421f158107a0",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端 M-UX1/M-UX2 零代码可视化里程碑与 DoD | R:code:frontend/src/lib/visual.ts,code:frontend/src/lib/pivotbuild.ts,code:frontend/src/components/PivotDialog.tsx,code:progress.md | A:UX2.1–2.5 已验收；groupby 216ms；cross-tab 264ms | S:产品铁律：普通用户不写表达式；表达式仅 advanced 可选；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "e2eb0e2a551437c9ea894fe9b5d31f189433f3e1daf7c6aea8a1c8cbfb7fbd57",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "0757c8ca45fd1c015580c546ec708413475a15a6210bfbdfebf56d93bd25a044",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动选文件、公式栏、sheet 标签、可视化筛选/排序/分组、侧栏抽屉 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/pivotbuild.ts | A:group… 字段列表聚合；面板只进侧栏；compare 叠层 | S:前端只渲染后端答案；全程不写表达式"
+    },
+    {
+      "candidate_id": "8deac6becb275d83badb7cea0ff1377ef1b8242129fec245cf825daa9033c1fc",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "022a581465b857098f25befb9b8e8fa6420d060bf8469ffaea7a6f5147f4f308",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 34 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 34 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "8418be329c45c39461ff1df7424c6be384cc6adad3a02e7bb8d23e074d4465ab",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "171a325eb1e9ec922b694a8ec4747dfa48808a7bbf4592c45553742b6cce578e",
+      "existing_entry": "App.tsx[AU7M]: F:grid-first 工作台壳：顶栏/公式栏/全高表格/底部 sheet 标签/侧栏抽屉/compare 叠层 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/grid.ts,code:frontend/src/lib/startup.ts,code:frontend/src/components/StatsPanel.tsx | A:启动 pickStartFile 自动打开；面板按钮只开抽屉；?/Esc 全局 | S:表格占主视区；数据均由后端返回"
+    },
+    {
+      "candidate_id": "872d00ebac1b4d60134719bb4e34fa1e5be12c0cb883c9b0a8b3d8faffd22c00",
+      "object_ref": "code:frontend/src/components/ContextMenu.tsx",
+      "path": "frontend/src/components/ContextMenu.tsx",
+      "change": "create",
+      "source_sha256": "293ef03ba7201e6dce28b50209cf5a75ca97e2380f62c1e814afc17db8dce8ed"
+    },
+    {
+      "candidate_id": "b2ca856c4144c349618268854fc7ab6c8ba9356ccb6b11fca776fa47826f3b8b",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "f5f051f91c7d43cb6060e89ccc285c9e32bb1e6067374bf70f8b0a32996b893c",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：可视化筛选/排序/分组/编辑/导出/密度/冻结 | R:code:frontend/src/components/PivotDialog.tsx,code:frontend/src/components/FilterDialog.tsx,code:frontend/src/components/SortDialog.tsx,code:frontend/src/lib/visual.ts,code:frontend/src/lib/pivotbuild.ts,code:frontend/src/lib/grid.ts,code:frontend/src/lib/errors.ts | A:group… 开 PivotDialog；列头 ▼ 与 sort… 对话框；where/order 仅 advanced | S:preview 不写；行号 1-based；筛选 total 受 count 限制"
+    },
+    {
+      "candidate_id": "553feff504db61bd1e55bb823fb17a509487c1be77db2c5b1ea07721de24ee97",
+      "object_ref": "code:frontend/src/components/MenuBar.tsx",
+      "path": "frontend/src/components/MenuBar.tsx",
+      "change": "create",
+      "source_sha256": "4c3a48c489bfba52280acfda6a7e58f49622a8aab5227db61abdfeb6e372f3ef"
+    },
+    {
+      "candidate_id": "f7011fa08786ec9562a086fe231e29d54b85c0147f586f9ec6351ee012846b44",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "create",
+      "source_sha256": "4a9a3f1355e2127d10f378e650597551ea1998e0b070d075f1238369c32ab7fa"
+    },
+    {
+      "candidate_id": "ed8ef34da15e27fd294477e075df91f7a15aea3bd7c4126a901acad18f691474",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "9efa168864146083861129651d04660f50055db62463ba8d91b0b9a6f62fe730",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：对话框、透视字段三栏与结果表 | R:- | A:.dialog.pivot；.pivot-fields grid；.pivot-result 滚动 | S:结果表不复用主表格虚拟化（≤30 行预览）"
+    },
+    {
+      "candidate_id": "dcda9756d86a0bc3385a50dc2a26edd462e0e8dd14b533596adb368478a74056",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2be76261dbd94e252b4bee3de5aa6d6c7d5852b045c90eff4056fce249cbfa8b",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:UX2.5 已验收；待做 UX2.6–2.9、M40/M41/F7、排序深偏移优化；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
