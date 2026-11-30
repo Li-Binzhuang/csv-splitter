@@ -5,7 +5,6 @@ import {
   startParquet,
   applyTransaction,
   exportPreview,
-  exportUrl,
   fileUrl,
   filter,
   journal as fetchJournal,
@@ -72,6 +71,7 @@ import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
+import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { describeClause, removeClause } from "../lib/filterchips";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
@@ -1269,6 +1269,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const cacheSize = cacheRef.current.size;
   const activeColumn = selection ? columns[selection.col] : undefined;
   const activeLine = lineFor(sampledColumns, activeColumn);
+  const exportScope = { path, where: query.where, order: query.order };
 
   return (
     <section className="workbench">
@@ -1691,34 +1692,21 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
         <a className="link-button" href={fileUrl(path)}>
           download file
         </a>
-        {query.where ? (
-          <>
-            <a
-              className="link-button"
-              href={exportUrl(path, { where: query.where, limit: 100_000 })}
-            >
-              export result (CSV)
-            </a>
-            <a
-              className="link-button"
-              href={exportUrl(path, { where: query.where, limit: 100_000, format: "xlsx" })}
-            >
-              export result (xlsx)
-            </a>
-            <a
-              className="link-button"
-              href={exportUrl(path, { where: query.where, limit: 100_000, format: "json" })}
-            >
-              export result (JSON)
-            </a>
-            <a
-              className="link-button"
-              href={exportUrl(path, { where: query.where, limit: 100_000, format: "ndjson" })}
-            >
-              export result (NDJSON)
-            </a>
-          </>
-        ) : null}
+        <span className="export-note" title={exportCaption(exportScope)}>
+          {hasFilter(exportScope) ? "导出当前筛选结果 ↗" : "导出整表 ↗"}
+        </span>
+        <a className="link-button" href={filteredExportUrl(exportScope)}>
+          CSV
+        </a>
+        <a className="link-button" href={filteredExportUrl(exportScope, "xlsx")}>
+          xlsx
+        </a>
+        <a className="link-button" href={filteredExportUrl(exportScope, "json")}>
+          JSON
+        </a>
+        <a className="link-button" href={filteredExportUrl(exportScope, "ndjson")}>
+          NDJSON
+        </a>
       </section>
 
       {query.where || query.order ? (

@@ -693,6 +693,20 @@ test("a shared view hash restores the same filter and order", async () => {
   assert.ok(rows.rows.every((row) => row[citySlot] === "paris"), "the restored filter holds");
 });
 
+test("an ordered export returns rows in the order the grid shows", async () => {
+  const query = new URLSearchParams({ path: "big.csv", order: "amount:desc", limit: "5" });
+  const response = await fetch(`${base}/export?${query}`);
+  assert.equal(response.status, 200);
+  const body = await response.text();
+  const amounts = body
+    .trim()
+    .split("\n")
+    .slice(1)
+    .map((line) => Number(line.split(",")[2]));
+  assert.deepEqual(amounts, [...amounts].sort((a, b) => b - a));
+  assert.equal(amounts[0], 999, "the padded sheet's largest amount");
+});
+
 test("converting an unfiltered sheet needs no expression", async () => {
   for (const [format, type] of [
     ["csv", "text/csv"],

@@ -1253,6 +1253,26 @@ fn the_api_can_redo_what_it_undid() {
     assert!(body.contains("\"hint\""), "{body}");
 }
 
+#[test]
+fn export_honours_the_order_param() {
+    let dir = TempDir::new("exporder");
+    std::fs::write(
+        dir.join("data.csv"),
+        "city,amount\nCDMX,10\nPuebla,500\nTijuana,20\n",
+    )
+    .unwrap();
+    let server = start(&dir.0.clone());
+
+    // The grid offers "export result" with its current sort; the file must match.
+    let (status, body) = get_raw(&server.addr, "/export?path=data.csv&order=amount:desc");
+    assert_eq!(status, 200);
+    assert_eq!(
+        String::from_utf8_lossy(&body),
+        "city,amount\nPuebla,500\nTijuana,20\nCDMX,10\n",
+        "export order follows the grid"
+    );
+}
+
 /// A paged view shows the same `lag` values an export would.
 #[test]
 fn the_api_agrees_with_export_about_previous_rows() {

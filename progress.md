@@ -1766,7 +1766,12 @@
   DataTable 文档级 keydown（输入框内豁免），帮助面板同步为 13 行。
   验收：npm test shortcuts 2 条新断言；实测 Ctrl+Shift+X 不绑定、Ctrl+F 不抢浏览器；build gzip 83.92；smoke 53/53。
 
-- [ ] M69 筛选结果一键导出（新能力）：工具栏按钮把当前 where/order 作为下载链接（/export），并显示将导出的条件；验收：纯函数 + 实测。
+- [x] M69 筛选结果一键导出（新能力）：`src/lib/filteredexport.ts`（URL 带 where+order、中文条件文案、100k 上限说明）；
+  DataTable 导出区改为「导出当前筛选结果」+ CSV/xlsx/JSON/NDJSON；
+  后端修复 /export 忽略 order（此前文档声称支持但 CSV 仍按文件序），新增 serve 测试。
+  验收：npm test filteredexport 3 条；cargo test export_honours_the_order_param 通过；
+  smoke `an ordered export returns rows in the order the grid shows`；big.csv 有序导出首行 amount 999.99；build gzip 84.16。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2626,6 +2631,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1201（M69 筛选结果一键导出 + /export order 修复，feat, accepted）：
+  新增 filteredexport.ts + tests；serve.rs 应用 ORDER BY；serve 测试与 smoke。
 
 Round 1200（M68 快捷键补齐，feat, accepted）：
   shortcuts.ts resolveShortcut + 帮助条目；DataTable 文档级监听。

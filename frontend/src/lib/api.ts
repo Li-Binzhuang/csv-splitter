@@ -435,10 +435,16 @@ export function xlsxPreview(options: {
 // The backend runs the filter and writes the CSV text; the browser only saves it.
 export function exportUrl(
   path: string,
-  options: { where?: string; limit?: number; format?: "csv" | "xlsx" | "json" | "ndjson" } = {},
+  options: {
+    where?: string;
+    order?: string;
+    limit?: number;
+    format?: "csv" | "xlsx" | "json" | "ndjson";
+  } = {},
 ): string {
   const query = new URLSearchParams({ path });
   if (options.where) query.set("where", options.where);
+  if (options.order) query.set("order", options.order);
   if (options.limit) query.set("limit", String(options.limit));
   if (options.format && options.format !== "csv") query.set("format", options.format);
   return `${apiBase()}/export?${query.toString()}`;

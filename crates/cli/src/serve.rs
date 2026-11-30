@@ -6214,13 +6214,50 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
         .map(|m| m.path().to_path_buf())
         .unwrap_or_else(|| path.clone());
 
-    let statement = match (filter_clause(params), params.get("sql")) {
+    let mut statement = match (filter_clause(params), params.get("sql")) {
         (Some(clause), _) => format!("SELECT * FROM t WHERE {clause}"),
         (None, Some(query)) => query.clone(),
         // No filter and no query means the whole sheet: the export menu's "all rows"
         // case must not require an expression the user never wrote.
         (None, None) => "SELECT * FROM t".to_string(),
     };
+    // `order` was documented but ignored here: a filtered export came back in file
+    // order while the grid showed sorted rows. Apply the same clause /rows uses.
+    if let Some(raw) = params.get("order") {
+        match order_clause(
+            raw,
+            params
+                .get("desc")
+                .map(|v| v == "1" || v == "true")
+                .unwrap_or(false),
+        ) {
+            Ok((clause, used)) => {
+                match known_columns(&path, params) {
+                    Ok(known) => {
+                        if let Some(missing) = used.iter().find(|c| !known.contains(c)) {
+                            return bad_request(
+                                stream,
+                                &format!(
+                                    "cannot order by '{missing}': available columns: {}",
+                                    known.join(", ")
+                                ),
+                                "order",
+                                "order=col[:asc|desc]",
+                            );
+                        }
+                    }
+                    Err(e) => {
+                        return bad_request(stream, &e.to_string(), "order", "order=col[:asc|desc]")
+                    }
+                }
+                if !statement.contains(" ORDER BY ") {
+                    statement.push(' ');
+                    statement.push_str(&clause);
+                }
+            }
+            Err(e) => return bad_request(stream, &e, "order", "order=col[:asc|desc]"),
+        }
+    }
     match sql::query_with(&source, &statement, limit, delimiter(params)) {
         Ok(result) => {
             // JSON shapes first: they need the structured result, not the CSV text.
