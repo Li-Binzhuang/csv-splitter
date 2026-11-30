@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e87754b3da98027f1e5269fdf82900d61ff68e4feb28b7182c775fc4fb348775",
+  "batch_id": "b5517a60ce2c1f44711b65b1596465aaa1fa824a8aa4823b8f00a2cbd3f75b10",
+  "composite_identity": "3688c49fd184a3c49fce191586795c4b8534a02a7f79a8f57be1c628dd0acb9b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "de5afdca8f4fb4f7a8757b6978c3667be32d8e42d8ee0b900a14b363d662e1f0",
+  "targets": [
+    {
+      "candidate_id": "3ebdfdefd127c158a84407cf555ade3071a9212b7d29930be2c2b42b7aa33804",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "3b4629db1fbcab915382584257bbf10347cdfe9f85c18f5d7fc1af61351848ef",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M105/M106/M107） | R:code:frontend/src/lib/emptycopy.ts,code:frontend/src/lib/overviewsort.ts,code:frontend/src/lib/overviewfilter.ts,code:progress.md | A:M107 已验收：空值列清单可复制 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "f5fa245d2c234c35b615b4005663244a68a125582b17eab4c459c6aa864bd6da",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "a93012f4bf81d34b0bf610cda77b50eea265210f62c67af6ad3834ee248185bd",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：自动落地、公式、列复制/类型/空值与空值率 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/emptycopy.ts | A:概览复制空值列清单（含计数） | S:前端只渲染采样；不扫描全表"
+    },
+    {
+      "candidate_id": "532c63950a4258ffc3c55dda23a2d50e555e01ea80ae8eca7165c50bcf68b0b0",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "13fcd0f3f7f23a3778c3ea030d5822483169a02d2fa077b620ddf9921e2dba75",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 96 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 typedistribution 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "a32e087b1753fae8e6615fbe5f5646c6afaac38103459c316cf73b6913dc2293",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "c46d9fa4034e1e5ea62cf8e658443a6acd3824e29263d317ae2693443aef7341",
+      "existing_entry": "StatsPanel.tsx[AU7S]: F:列概况表：四 chip/排序（含空值率）/重置/复制（空值列等） | R:code:frontend/src/lib/emptycopy.ts,code:frontend/src/lib/overviewsort.ts,code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/typedistribution.ts | A:空值列按钮用已加载 empty；标签含数量 | S:不在前端算统计；只过滤已加载行"
+    },
+    {
+      "candidate_id": "9d588b5df55a1fe898d905d15e99e9b184be13bdfd95c071c7f7cbfc143cd6ee",
+      "object_ref": "code:frontend/src/lib/uniquecolumns.ts",
+      "path": "frontend/src/lib/uniquecolumns.ts",
+      "change": "create",
+      "source_sha256": "94637eb418e34e2d870feb0d52932aebf0ce64f3ae72776f9cc816977058a61a"
+    },
+    {
+      "candidate_id": "2e19f27cf90bd02634df8de87ee65622d75f313506454c18f6eec3681c739756",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7d7a1cccf509dd3ba4e31ce7e6e2ad892da5573798a04eb675c9d23cae8dda3c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M107 已验收；待做 M108/M109/M110；goal rev26 | S:每轮更新；DoD 需实测数字；gate 抖动应单测重试"
+    }
+  ]
+}
