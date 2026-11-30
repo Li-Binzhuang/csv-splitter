@@ -1520,8 +1520,13 @@
   DataTable 增 fill column/值/「fill matched」，复用事务预览与一步 undo。
   验收：npm test replace 4 条（1-based/空批次/`;` 拒绝/上限）；smoke `fill matched rows is one transaction and one undo`
   （preview operations=2、apply 2、undo batch=2 全还原）；build gzip 56.13；smoke 24/24。
-- [ ] M18 跳到指定行（新能力）：输入行号定位并高亮，滚动到可见窗口；
-  验收：npm test 行号解析/夹取纯函数，smoke 断言深行窗口返回该行。
+- [x] M18 跳到指定行（新能力）：`src/lib/goto.ts` 解析 1-based 输入并夹取到末行；
+  DataTable 行号输入 + go：滚动到 1/3 屏位置、按需取块、目标行高亮（tr.jump）。
+  验收：npm test goto 4 条（1-based→0-based、越界夹取、拒空/0/负数/小数/非数字、空表）；
+  smoke 已覆盖 start=100000 深窗口；build gzip 56.33；45 条纯测试总。
+- [ ] M20 前端行过滤命中高亮（新能力）：/search 命中行在表格内加底色并显示命中列；
+  验收：npm test 命中行集合合并纯函数，smoke 断言 /search rows 与高亮集合一致。
+
 - [ ] M19 列显示/隐藏（新能力）：多选控制表格列并持久化，隐藏列不请求渲染；
   验收：npm test 可见列计算，刷新后偏好保留。
 
@@ -2357,6 +2362,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1134（M18 跳到指定行，feat, accepted）：
+  新增 src/lib/goto.ts + tests/goto.test.mjs；DataTable row/go 控件与 tr.jump 高亮。
 
 Round 1133（M17 批量替换，feat, accepted）：
   新增 src/lib/replace.ts + tests/replace.test.mjs（41 条纯测试总）；DataTable fill matched 控件。

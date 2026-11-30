@@ -32,6 +32,7 @@ import { moveFor, nextCell } from "../lib/keys";
 import { frozenLayout, frozenLeft } from "../lib/frozen";
 import { summaryLine } from "../lib/summary";
 import { MAX_REPLACE_ROWS, replaceOps } from "../lib/replace";
+import { parseRowNumber } from "../lib/goto";
 
 interface Query {
   where: string;
@@ -84,6 +85,8 @@ export function DataTable({ path }: Props) {
   const [rangeValue, setRangeValue] = useState("");
   const [replaceColumn, setReplaceColumn] = useState("");
   const [replaceValue, setReplaceValue] = useState("");
+  const [rowDraft, setRowDraft] = useState("");
+  const [jumpRow, setJumpRow] = useState<number | null>(null);
   const [filterColumn, setFilterColumn] = useState("");
   const [filterOp, setFilterOp] = useState("=");
   const [filterValue, setFilterValue] = useState("");
@@ -455,6 +458,22 @@ export function DataTable({ path }: Props) {
     return row >= top && row <= bottom && col >= left && col <= right;
   };
 
+  const jumpToRow = (input: string) => {
+    const target = parseRowNumber(input, total);
+    if (!target) {
+      setNotice("type a row number between 1 and " + (total || "?"));
+      return;
+    }
+    setJumpRow(target.row);
+    const node = scrollRef.current;
+    if (node) {
+      const top = target.row * ROW_HEIGHT;
+      node.scrollTop = Math.max(0, top - node.clientHeight / 3);
+    }
+    void ensureBlocks(target.row, target.row + 1);
+    setNotice(`row ${target.shown}`);
+  };
+
   const rangeCells =
     focus && selection ? cellsInRange(selection, focus) : [];
   const rangeSize = focus && selection ? cellCount(selection, focus) : 0;
@@ -720,6 +739,21 @@ export function DataTable({ path }: Props) {
           fill matched
         </button>
         <label>
+          row
+          <input
+            value={rowDraft}
+            placeholder="go to"
+            onChange={(event) => setRowDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") jumpToRow(rowDraft);
+            }}
+            size={6}
+          />
+        </label>
+        <button onClick={() => jumpToRow(rowDraft)} disabled={busy}>
+          go
+        </button>
+        <label>
           key
           <input
             value={keyDraft}
@@ -808,7 +842,11 @@ export function DataTable({ path }: Props) {
               const blockRows = cacheRef.current.get(Math.floor(rowNumber / BLOCK_SIZE));
               const row = blockRows?.[rowNumber % BLOCK_SIZE];
               return (
-                <tr key={rowNumber} style={{ height: ROW_HEIGHT }}>
+                <tr
+                  key={rowNumber}
+                  style={{ height: ROW_HEIGHT }}
+                  className={jumpRow === rowNumber ? "jump" : undefined}
+                >
                   <td className="row-number">{rowNumber + 1}</td>
                   {columns.map((_, colIndex) => {
                     const value = row?.[colIndex];

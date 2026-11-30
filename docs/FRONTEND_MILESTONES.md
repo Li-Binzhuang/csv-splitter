@@ -33,6 +33,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M15 | 主题切换（system/light/dark + 持久化） | 已验收 | `npm test` theme 3 条；CSS data-theme 覆盖 media query；build gzip 55.78 |
 | M16 | 分栏对比（两个文件各自 DataTable） | 已验收 | smoke `two panes can read different files concurrently`（6003 vs 120000 交错窗口互不串行）；build gzip 55.83 |
 | M17 | 批量替换（/search 命中 → 一个事务 → 一步 undo） | 已验收 | `npm test` replace 4 条；smoke `fill matched rows is one transaction and one undo`（preview 2 ops、apply 2、undo batch=2）；build gzip 56.13 |
+| M18 | 跳到指定行（1-based 输入 + 高亮 + 夹取） | 已验收 | `npm test` goto 4 条；深行窗口 smoke 已覆盖；build gzip 56.33 |
 
 ## DoD（每项必达）
 
