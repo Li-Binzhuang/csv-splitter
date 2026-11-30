@@ -4,6 +4,7 @@ import { InsightsPanel } from "./components/InsightsPanel";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { ReportPanel } from "./components/ReportPanel";
 import { apiBase, health, listFiles, setApiBase } from "./lib/api";
+import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
 
 export function App() {
   const [base, setBase] = useState(apiBase());
@@ -11,6 +12,19 @@ export function App() {
   const [files, setFiles] = useState<string[]>([]);
   const [file, setFile] = useState<string>("");
   const [dir, setDir] = useState(".");
+  const [recent, setRecent] = useState<RecentEntry[]>([]);
+
+  useEffect(() => {
+    setRecent(loadRecent());
+  }, []);
+
+  const openFile = (path: string, fromDir: string) => {
+    setDir(fromDir);
+    setFile(path);
+    const next = pushRecent(recent, { path, dir: fromDir });
+    setRecent(next);
+    saveRecent(next);
+  };
 
   useEffect(() => {
     let alive = true;
@@ -66,7 +80,10 @@ export function App() {
         </label>
         <label>
           file
-          <select value={file} onChange={(event) => setFile(event.target.value)}>
+          <select
+            value={file}
+            onChange={(event) => openFile(event.target.value, dir)}
+          >
             <option value="">— pick a file —</option>
             {files.map((entry) => (
               <option key={entry} value={entry}>
@@ -76,6 +93,21 @@ export function App() {
           </select>
         </label>
         {files.length === 0 ? <span className="hint">no csv/tsv in this folder</span> : null}
+        {recent.length > 0 ? (
+          <div className="recent">
+            <span className="recent-label">recent:</span>
+            {recent.map((entry) => (
+              <button
+                key={entry.path}
+                className="chip"
+                title={`${entry.dir}/${entry.path}`}
+                onClick={() => openFile(entry.path, entry.dir)}
+              >
+                {entry.path}
+              </button>
+            ))}
+          </div>
+        ) : null}
       </section>
 
       {file ? (

@@ -435,3 +435,15 @@ button.small {
 .error .small {
   margin-left: 8px;
 }
+
+.recent {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.recent-label {
+  color: var(--muted);
+  font-size: 12px;
+}

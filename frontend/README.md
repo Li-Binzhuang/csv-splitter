@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M10 minus M6-partial):
+What is wired today (M1–M10):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -64,6 +64,8 @@ What is wired today (M1–M10 minus M6-partial):
 - keys: arrows move the cursor cell, Tab/Shift+Tab walk rows, Home/End jump columns,
   Enter stages the preview and Esc cancels (`src/lib/keys.ts`); empty sheets and
   filtered-to-nothing states say so, and a failed load offers retry.
+- recently opened files are kept in localStorage (newest first, max 5, deduped by
+  path: `src/lib/recent.ts`); the chips above the file picker reopen one in a click.
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.
