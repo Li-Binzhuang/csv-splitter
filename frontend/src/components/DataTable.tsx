@@ -53,6 +53,7 @@ import { ColumnQuickMenu } from "./ColumnQuickMenu";
 import { ConditionalFormatDialog } from "./ConditionalFormatDialog";
 import { colorFor, type FormatRule } from "../lib/conditional";
 import { NumberFormatDialog } from "./NumberFormatDialog";
+import { barPercent, scalesFrom } from "../lib/databar";
 import {
   blockedNotice,
   canMutate,
@@ -177,6 +178,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
   const [numberOpen, setNumberOpen] = useState(false);
   const [numberRules, setNumberRules] = useState<NumberRule[]>([]);
   const [locked, setLocked] = useState(false);
+  const [barsOn, setBarsOn] = useState(false);
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
   const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
@@ -404,6 +406,12 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
     const map = setHiddenFor(loadHidden(), path, next);
     saveHidden(map);
   };
+
+  const barScales = useMemo(() => {
+    if (!barsOn) return [];
+    const sample = cacheRef.current.get(0) ?? [];
+    return scalesFrom(columns, sample);
+  }, [barsOn, columns, version]);
 
   const baseWidths = useMemo(() => {
     const sample = cacheRef.current.get(0) ?? [];
@@ -915,6 +923,7 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
       format: () => setFormatOpen(true),
       "number-format": () => setNumberOpen(true),
       "lock-toggle": () => toggleSheetLock(),
+      databars: () => setBarsOn((current) => !current),
       autofit: () => toggleAutofit(),
       prewarm: () => void prewarmCache(),
       "go-to": () => setGoOpen(true),
@@ -978,6 +987,9 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
         </button>
         <button onClick={toggleDensity} title="switch row height">
           {density === "comfortable" ? "compact rows" : "comfortable rows"}
+        </button>
+        <button onClick={() => setBarsOn((current) => !current)} title="show bars behind numeric cells">
+          {barsOn ? "bars on" : "bars off"}
         </button>
         <button onClick={toggleSheetLock} title="lock or unlock edits on this sheet">
           {lockLabel(locked)}
@@ -1475,7 +1487,19 @@ export function DataTable({ path, onActive, commitCell, commands }: Props) {
                             }}
                           />
                         ) : (
-                          formatValue(value ?? "…", ruleFor(numberRules, columnName))
+                          <>
+                            {barsOn ? (
+                              <span
+                                className="data-bar"
+                                style={{
+                                  width: `${barPercent(value ?? "", barScales.find((scale) => scale.column === columnName)) ?? 0}%`,
+                                }}
+                              />
+                            ) : null}
+                            <span className="cell-text">
+                              {formatValue(value ?? "…", ruleFor(numberRules, columnName))}
+                            </span>
+                          </>
                         )}
                       </td>
                     );

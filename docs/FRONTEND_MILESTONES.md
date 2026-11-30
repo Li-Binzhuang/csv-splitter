@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| M48 | 迷你数据条（数值列按采样 min–max 画条，可开关） | 已验收 | `databar` 3 条测试；工具栏 bars 开关 + 格式菜单；big.csv amount 200 行采样 max 998.72/min 2.83，前 10 条 14%/36%/18%/89%…；qty=13 → 2% |
 | M47 | 工作表保护（UI 锁：改值/undo/fill 前拒绝并提示） | 已验收 | `protection` 2 条测试；编辑菜单锁定开关 + 工具栏 🔒 状态；DataTable 在 beginEdit/stageEdit/undo/redo/fill/applyRange 五处守卫；build gzip 75.21 |
 | M46 | 数字格式（列级千分位/固定小数/百分比，仅显示） | 已验收 | `numberformat` 5 条测试；NumberFormatDialog + 格式菜单；DataTable 显示层 formatValue（localStorage per path）；big.csv 8 行实测 amount 145.93 → 千分位 146、固定 2 位不变、qty 百分比 1300% |
 | M45 | 条件格式（列 + 比较 + 值 + 配色 → 单元格高亮） | 已验收 | `conditional` 4 条测试；ConditionalFormatDialog + 格式菜单；DataTable 按规则上色（localStorage per path）；big.csv 20 行实测 amount>300 命中 12、city=Puebla 3 |
