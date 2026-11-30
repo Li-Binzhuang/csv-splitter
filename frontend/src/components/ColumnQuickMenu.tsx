@@ -25,6 +25,7 @@ interface Props {
   widthLocked?: boolean;
   filterText?: string;
   onSort?: (direction: "asc" | "desc") => void;
+  onClearFilter?: () => void;
   onWidthLock?: () => void;
   onWidthReset?: () => void;
   sample: SampledColumn | null;
@@ -36,7 +37,7 @@ interface Props {
 // The header shortcut menu: filter empty, keep only non-empty, or pick one of the
 // sampled values. Every item produces the same clause the filter dialog would,
 // so nothing here is a second grammar.
-export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, filterText, onSort, widthLocked, onWidthLock, onWidthReset, sample, onFocus, onAlias, onClose }: Props) {
+export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onStyle, onBatchStyle, filterText, onSort, onClearFilter, widthLocked, onWidthLock, onWidthReset, sample, onFocus, onAlias, onClose }: Props) {
   const [values, setValues] = useState<QuickValue[]>([]);
   const [error, setError] = useState("");
 
@@ -174,6 +175,18 @@ export function ColumnQuickMenu({ path, column, x, y, onAdd, onMore, style, onSt
         >
           复制本列筛选条件
         </button>
+        {onClearFilter ? (
+          <button
+            className="style-choice"
+            disabled={(filterText ?? "").trim() === ""}
+            onClick={() => {
+              onClearFilter();
+              onClose();
+            }}
+          >
+            清空本列筛选
+          </button>
+        ) : null}
       </li>
       <li className="menu-note">样式（仅显示，不改数据）</li>
       <li className="style-row">

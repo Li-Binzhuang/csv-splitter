@@ -15,6 +15,15 @@ export function clausesForColumn(where: string, column: string): string[] {
     .filter((part) => parseClause(part)?.column === column);
 }
 
+/** Drop every clause that belongs to this column; the rest keep their order. */
+export function clausesWithoutColumn(clauses: readonly string[], column: string): string[] {
+  return clauses.filter((clause) => parseClause(clause.trim())?.column !== column);
+}
+
+export function withoutColumn(where: string, column: string): string {
+  return clausesWithoutColumn(where.split("|").map((part) => part.trim()).filter(Boolean), column).join(" | ");
+}
+
 export function columnFilterText(where: string, column: string): string {
   return clausesForColumn(where, column).join(" | ");
 }

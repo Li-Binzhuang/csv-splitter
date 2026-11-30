@@ -80,7 +80,7 @@ import { NameViewDialog } from "./NameViewDialog";
 import { badgeTitle, typeBadge } from "../lib/coltype";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
-import { columnFilterText } from "../lib/columncopy";
+import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import { loadFilterModes, modeFor, modeHint, modeLabel, modeParam, saveFilterMode, type FilterMode } from "../lib/filterlogic";
 import { focusColumn, focusLabel, restoreLabel } from "../lib/focuscols";
 import { COLUMN_ORDER_KEY, applyOrder, moveColumn } from "../lib/columnorder";
@@ -2369,6 +2369,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
           onFocus={() => focusOnColumn(colMenu.column ?? "")}
           onAlias={() => setAliasTarget(colMenu.column ?? "")}
           filterText={columnFilterText(query.where, colMenu.column ?? "")}
+          onClearFilter={() => {
+            const column = colMenu.column ?? "";
+            const next = clausesWithoutColumn(clauses, column);
+            applyClauses(next);
+            setNotice(`${column}: filter cleared`);
+          }}
           onSort={(direction) => {
             const column = colMenu.column ?? "";
             setQuery({ where: query.where, order: sortOrderFor(column, direction) });
