@@ -45,6 +45,7 @@ import { journalSummary, lastOperation, operationLines } from "../lib/journal";
 import { describeCell, displayValue } from "../lib/cell";
 import { locateResult, parseKeyInput } from "../lib/keyloc";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
+import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
 import {
   hiddenFor,
   loadHidden,
@@ -240,6 +241,13 @@ export function DataTable({ path }: Props) {
   }, [path]);
 
   const visible = useMemo(() => visibleColumns(columns, hidden), [columns, hidden]);
+
+  const toggleKindVisibility = (kind: Kind) => {
+    const next = toggleKind(schema?.columns, columns, hidden, kind);
+    if (next === hidden) return;
+    setHidden(next);
+    saveHidden(setHiddenFor(loadHidden(), path, next));
+  };
 
   const toggleColumnVisibility = (name: string) => {
     const next = toggleVisible(columns, hidden, name);
@@ -738,6 +746,22 @@ export function DataTable({ path }: Props) {
         </button>
       </header>
 
+      {columns.length > 0 && kindCounts(schema?.columns).length > 0 ? (
+        <section className="kind-filter">
+          <span className="recent-label">types:</span>
+          {kindCounts(schema?.columns).map((entry) => (
+            <button
+              key={entry.kind}
+              className={`chip kind-chip kind-${entry.kind}`}
+              onClick={() => toggleKindVisibility(entry.kind)}
+              title={`show/hide every ${entry.kind} column`}
+            >
+              {entry.kind} {entry.count}
+            </button>
+          ))}
+        </section>
+      ) : null}
+
       {columns.length > 0 ? (
         <section className="column-visibility">
           <span className="recent-label">columns:</span>
@@ -1063,7 +1087,11 @@ export function DataTable({ path }: Props) {
                     }}
                   >
                     {column}
-                    {kinds.get(column) ? <em>{kinds.get(column)}</em> : null}
+                    {kinds.get(column) ? (
+                      <em className={`kind kind-${kindOf(schema?.columns, column)}`}>
+                        {kindOf(schema?.columns, column)}
+                      </em>
+                    ) : null}
                     {sortArrow(sort, column)}
                   </th>
                 );

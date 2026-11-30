@@ -728,3 +728,17 @@ button.small {
   white-space: pre;
   font-size: 11px;
 }
+
+.kind-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0 0;
+}
+
+.kind-number { color: #2f6fed; }
+.kind-date { color: #8a5cf6; }
+.kind-text { color: #6b7280; }
+.kind-empty { color: #b58900; }
+.kind-mixed { color: #c2410c; }

@@ -1639,8 +1639,10 @@
   DataTable 加 `preview export` 按钮，按当前 where 调 /export?format=json&limit=100 后展示。
   验收：npm test exportview 3 条（行格式/摘要/边界截断）；smoke `export preview is JSON rows capped by limit`
   （rows ≤ limit、city/amount 为字符串）；build gzip 60.79；smoke 36/36。
-- [ ] M37 列类型徽标（新能力）：/schema kind 在表头显示 number/date/text/mixed 徽标与切换过滤；
-  验收：npm test 徽标映射纯函数，smoke 断言 kind 取值集合。
+- [x] M37 列类型徽标与按类型切换（新能力）：`src/lib/kinds.ts`（normalizeKind/kindCounts/toggleKind，未知→text）；
+  表头徽标着色，`types:` 条按类型整组隐藏/显示（至少保留一列）。
+  验收：npm test kinds 4 条（归一化/计数/整组切换/不隐藏全部）；smoke `schema reports a kind`
+  （kind ∈ 五种、含 number）；build gzip 61.11；smoke 37/37。
 - [ ] M38 视图密度切换（新能力）：紧凑/舒适两档行高，纯 CSS 变量 + 持久化；
   验收：npm test 密度切换纯函数，build 通过。
 
@@ -2451,6 +2453,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1157（M37 列类型徽标，feat, accepted）：
+  新增 src/lib/kinds.ts + tests/kinds.test.mjs；表头 kind 样式与 types 条。
 
 Round 1156（M36 导出预览，feat, accepted）：
   新增 src/lib/exportview.ts + tests/exportview.test.mjs；api exportPreview；DataTable 预览条。

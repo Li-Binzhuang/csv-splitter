@@ -20,7 +20,7 @@ csvx serve --root <folder> --port 8765
 VITE_CSVX_API=http://127.0.0.1:8765 npm run dev
 ```
 
-What is wired today (M1–M36 + F9):
+What is wired today (M1–M37 + F9):
 
 - `GET /schema` — column names/kinds for the header;
 - `GET /rows?start=&count=` — 100-row windows, deep offsets come from the
@@ -123,6 +123,8 @@ What is wired today (M1–M36 + F9):
   so when the key is gone from the sheet (`src/lib/keyloc.ts`).
 - `preview export` fetches `/export?format=json&limit=100` first and shows the header
   plus the first rows before any download (`src/lib/exportview.ts`).
+- header badges and a `types:` bar come from `/schema`'s `kind`; clicking a kind
+  hides/shows every column of that kind (`src/lib/kinds.ts`).
 
 Frontend-side rule: rows, edits, undo and redo are always the backend's
 答案; this page only renders them.

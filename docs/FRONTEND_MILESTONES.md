@@ -52,6 +52,7 @@ Vite），只通过 HTTP 消费 `csvx serve`；后端是唯一事实源。
 | M34 | 单元格详情条（GET /cell 值/key/total + 越界 404 提示） | 已验收 | `npm test` cell 3 条；smoke `cell detail answers one cell`（1-based、key 形状、total+1→404）；build gzip 60.37 |
 | M35 | 行键定位（b:/v:/裸行号，缺失提示） | 已验收 | `npm test` keyloc 3 条；smoke `keys locate rows`（b:2→file line 3、missing 返回空 rowNumbers）；build gzip 60.50 |
 | M36 | 导出预览（format=json&limit=100 先看后下载） | 已验收 | `npm test` exportview 3 条；smoke `export preview is JSON rows capped by limit`（≤5 行、字符串单元格）；build gzip 60.79 |
+| M37 | 列类型徽标与按类型切换（/schema kind） | 已验收 | `npm test` kinds 4 条；smoke `schema reports a kind`（kind ∈ 集合、含 number）；build gzip 61.11 |
 | F9 | /ops 与 /spec 只读面板（api catalog） | 已验收 | `npm test` catalog 2 条；smoke `spec and ops describe the contract`；build gzip 59.44 |
 
 ## DoD（每项必达）

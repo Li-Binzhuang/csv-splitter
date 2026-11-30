@@ -477,6 +477,15 @@ test("spec and ops describe the contract the panels read", async () => {
   assert.ok(Array.isArray(opsDoc.errorCodes));
 });
 
+test("schema reports a kind the badge can name", async () => {
+  const schema = await call("/schema", { path: rel });
+  const allowed = ["number", "date", "text", "empty", "mixed"];
+  for (const column of schema.columns) {
+    assert.ok(allowed.includes(column.kind), `${column.name} -> ${column.kind}`);
+  }
+  assert.ok(schema.columns.some((column) => column.kind === "number"), "smoke.csv has a numeric column");
+});
+
 test("export preview is JSON rows capped by limit", async () => {
   const rows = await call("/export", { path: rel, where: "name>=a", format: "json", limit: 5 });
   assert.ok(Array.isArray(rows));
