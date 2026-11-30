@@ -1,0 +1,82 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "184cee1bb3c75ef3dd876ce503178aa906a1aec8c584b72e43f8c789e44ec37a",
+  "batch_id": "9cbcfe44c96930bc3a29edda8350ecdccc44c5ab731f5c03c6f45fe27c3441f0",
+  "composite_identity": "c1e926bc1f86118552ad8a24e40dc2ea05fc828f9d45a910acf2692cb8d3d9c7",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "bf6b79448607492b80dcd1ce5379cd42b458782c61be464b67afbe881f85a6fd",
+  "targets": [
+    {
+      "candidate_id": "73b09f1dd4c972e25166777f292f20c853ee88ddfcb919507fdd8e6a1b556418",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "f08346bdd13248e00955eee26f566be6b2bd70464b90bb1194057d0e87a7a1ea",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M69/M70） | R:code:frontend/src/lib/exportcolumns.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/shortcuts.ts,code:progress.md | A:M70 已验收：columns 选择与 400 拒绝 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "510a7497265e10dfd5ad5ce11e9f380fb5830551f25443d3ca4aef9d1ca650ed",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "44635d99a747aa43d915e1bafcf40b448885a49f94b6fef7bf335cf5a7e5e71d",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、导出列选择、筛选导出与行详情 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/exportcolumns.ts | A:导出列…勾选；columns= 链接 | S:前端只渲染后端答案；后端校验列名"
+    },
+    {
+      "candidate_id": "616f13c1e96779e53e1c0cd06a0e320f73527f60f545ced0dd22013213e840d8",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "f47b3c5ae10874ee9c7ad6c4ee3e98c29ed08f79dbc50f1d8d66404a043f5375",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 70 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 filteredexport/exportcolumns 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "3a059e27ef975f81f07a9b1b82baefe2b91438c8bb94e0fce3baa7bb19086208",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "06fc9aac35b77c91f01a08c1a5790eaf4da9fd67c20401cee62c9c55a0661684",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/导出列/列顺序/行详情/快捷键/冻结行 | R:code:frontend/src/components/ExportColumnsDialog.tsx,code:frontend/src/lib/exportcolumns.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/shortcuts.ts,code:frontend/src/components/RowDetailPanel.tsx | A:导出列…开对话框；四格式链接同 scope；exportScope | S:导出由后端计算；空选不允许"
+    },
+    {
+      "candidate_id": "8238ceaae50c8a7c48697cc97a74df80165a343628af4b02ca865b7fd920c0e9",
+      "object_ref": "code:frontend/src/components/ExportColumnsDialog.tsx",
+      "path": "frontend/src/components/ExportColumnsDialog.tsx",
+      "change": "update",
+      "source_sha256": "83c2b0fea215bc8879321504c2f1b731f366857d22824a7e16579ddc0e1a6960",
+      "existing_entry": "ExportColumnsDialog.tsx[AU7T]: F:导出列对话框：勾选列与 CSV/xlsx 链接 | R:code:frontend/src/lib/exportcolumns.ts,code:frontend/src/lib/filteredexport.ts | A:全选/全不选；columns 参数 | S:至少一列；导出仍由后端"
+    },
+    {
+      "candidate_id": "789d327b84edfa5292c5da80037ec7bf3e19e7c9b19639c73f1d86d9a27cfd53",
+      "object_ref": "code:frontend/src/lib/exportlimit.ts",
+      "path": "frontend/src/lib/exportlimit.ts",
+      "change": "create",
+      "source_sha256": "b5d087ac6f01328684a100540697e4923020eeccb2a79970eca6c3a87a3726eb"
+    },
+    {
+      "candidate_id": "13cde69cb22914bbcad7f0265e6fff5023ab984014a8a794148e774ab74d93dd",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "update",
+      "source_sha256": "8b2257a145b4fb8ef90f430356abb7daa105fb095f26ce7bd7cb66f70b278fdf",
+      "existing_entry": "filteredexport.ts[AU7T]: F:筛选导出：URL 带 where+order(+columns)、中文文案与 100k 上限 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterchips.ts | A:filteredExportUrl/exportCaption/hasFilter | S:导出由后端完成；截断上限写在文案"
+    },
+    {
+      "candidate_id": "724956a9bcd2234e5ff092319fa1ed858b7849e7c367b92ad63d495b8a8032c3",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "5bf9a873d37f20273f7c32e6f12a8df9b9081e05fc49b976baf80d2e8c2c0b92",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：行详情抽屉、导出说明、可拖列头与打印 | R:- | A:.export-note；.row-detail；@media print | S:说明不换行；纸上只留表格"
+    },
+    {
+      "candidate_id": "499277b43ca3e211fe508c6faf5abced34ad21de3c324ff2c96642ee681c341b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5e0421fb6fb5d87fab9e1a25cafe786ebeab3a66cd2b84e91a8d6c9376a25b97",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M70 已验收；待做 M66/M71/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
