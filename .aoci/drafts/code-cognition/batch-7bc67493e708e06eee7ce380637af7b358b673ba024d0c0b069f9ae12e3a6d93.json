@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f938cc32bd00d74d84b34a0f90b38bad26a5c598aba3830eed6f299aca78a177",
+  "batch_id": "7bc67493e708e06eee7ce380637af7b358b673ba024d0c0b069f9ae12e3a6d93",
+  "composite_identity": "f943340d8e4c4c74f38a7928c6edf9f3e432c4b0e0a9b5539089d2abc3c9398b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e61a97dc42691ececfa90d286f9530e415de45673d8caee211f21cc1b6954f68",
+  "targets": [
+    {
+      "candidate_id": "472ff01b0f31e9a50c56a3fe0bc919b4dbd916c63b6044f075e0b3779451161d",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "aac4dcb73838757fbd21224d85d0213885e567c97c8a3b01106543ab5bd1d5e0",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AG 字典导出、区AF 列分组、区AE 异常值） | R:code:frontend/src/lib/dictcsv.ts,code:frontend/src/components/DataDictionaryDialog.tsx,code:frontend/src/lib/colgroups.ts,code:progress.md | A:区AG 已验收：7 列=7 行 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "a94e30552fca55eb17c16238af46c6178b8219376355d921a43e47e39d437bb1",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "9e56cd4461d329be1e9a1cc5e01635cd6ca7c602970ebe22fe50d4a5c72553b3",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：字典导出、列分组、异常值与打印 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/dictcsv.ts | A:字典 CSV 全部列导出 | S:客户端生成；不改数据"
+    },
+    {
+      "candidate_id": "377cf3985fd03e2fd03dd8bc8d0953bfb032467443d38e92e64162985003c305",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "08c0bc232befc0e3c590dd79247193699c75c5c35f01f39e279263f994daa7bc",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 144 个纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 dictcsv 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "f7935dc457a6e015afd26977657028db56f86824b2ef30c612930e5e4dae237f",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "6e6ac7baacffec7559776c059abb9e71a3a4ed2cd65d9e50d1a3cfcb64a929c9",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/冻结/高亮/质量/异常值/列分组/字典/行内趋势 | R:code:frontend/src/components/DataDictionaryDialog.tsx,code:frontend/src/components/ColumnGroupsDialog.tsx,code:frontend/src/components/OutlierDialog.tsx,code:frontend/src/lib/chartlink.ts | A:dictionary 传 path；导出按钮由对话框持有 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "53c076538887bf699131c663bff15e3dec0e1656001d9f70be592899589ce14a",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "create",
+      "source_sha256": "ec2efdc981cf8f86e042bc5b8d18cc14d21a17c380c4c1f40e981370381cbdaa"
+    },
+    {
+      "candidate_id": "466e7d8be62164d05491cf0114e42495486c0db9512e69b46aafbc98c0a11bd2",
+      "object_ref": "code:frontend/src/lib/filterfav.ts",
+      "path": "frontend/src/lib/filterfav.ts",
+      "change": "create",
+      "source_sha256": "13f80985cb593844d943a0814a972b508c5abbe0d4f08366370982dd0f7900f4"
+    },
+    {
+      "candidate_id": "ae9c91c3261126482d5ce7d47b5c8d47ac1a2e6f3fa33c691f5ba8d216e62299",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "b5f57e2fed7e5157d816397a9bce393b43a7c19d9bb0ca8a4dabe78b6e563875",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含列分组/异常值/质量/时间线 | R:- | A:data 增 colgroups | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "98242ad0717a0669dfa940a0e5584bceaa46fd7c665f213de6a9585a825d2279",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "66d410760dd830b9eda7f0447b0b8e2d28dfbfb3f13852e5e844e283986bd4d9",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：列分组列表、异常值、质量与打印 | R:- | A:.groups-dialog/.group-item；打印 chrome | S:仅视觉；可滚动"
+    },
+    {
+      "candidate_id": "7acb19fde0ae1458a0637792ddac8ae7d080935f220c8dd816c5e5d0bfacf1b6",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "9f3d9d2357b3a2566c407c1b1b1f9d6fab140d9b3855450004951e6e7e39f662",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG 已验收；待做 AH/AI/AJ/AK；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

@@ -28,6 +28,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.2 | 排序改为列头点击 + 多键排序对话框 | 已验收 | `SortDialog`：列+asc/desc 添加、列表可删、应用到后端 `order=a:desc,b:asc`；后端 `order_clause` 支持多键（实测 200） |
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
+| 区 AH | 筛选收藏夹（保存 clauses+模式，一键套用不碰排序/数据） | 已验收 | `filterfav` 测试；city=Puebla /filter matched 4,038 两次一致；js gzip 120.20 |
 | 区 AG | 数据字典 CSV 导出（列/类型/空值/去重/采样/常见值） | 已验收 | `dictcsv` 测试；big.csv 7 列→8 行文件；js gzip 119.67 |
 | 区 AF | 列折叠分组（命名多选组，折叠/展开只动组内列） | 已验收 | `colgroups` 测试；hidden 集合折叠/展开正确；js gzip 119.57 |
 | 区 AE | 异常值标记（/query q1/q3 + COUNT，IQR 红色标记可清除） | 已验收 | `outliers` 测试；10 行 q1 2.25/q3 6.75，边界 -4.5..13.5，COUNT=1；js gzip 118.93 |

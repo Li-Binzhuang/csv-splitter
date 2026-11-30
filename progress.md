@@ -1915,7 +1915,8 @@
 - [x] 区 T 数据校验规则（结构：校验）：数据菜单「校验规则…」按列保存 not-empty/numeric/int/date/unique/范围规则（按 sheet 存 `csvx.cellrules.v1`）；编辑时在预览/写入后提示违例（不阻断，/validate 仍是权威校验）。
   验收：cellrules 2 条纯测试；4 行 × 3 规则实测 3 条违例（空 city 1、amount -3 1、重复 code 1）；build gzip 109.21。
 - [ ] 区 AK 行高/列宽模板（结构：视图模板）：保存尺寸组合并按表套用；验收：套用后宽度/行高一致。
-- [ ] 区 AH 筛选收藏夹（结构：筛选组织）：保存常用筛选组合并一键套用；验收：套用后 matched 与保存时一致。
+- [x] 区 AH 筛选收藏夹（结构：筛选组织）：数据菜单「筛选收藏夹…」保存当前 clauses + all/any 模式，一键套用只替换筛选（不影响排序/数据），按 sheet 存 `csvx.filterfav.v1`。
+  验收：filterfav 1 条纯测试；live orders where=city=Puebla 两次 /filter matched 均为 4,038；build gzip 120.20。
 - [x] 区 AE 异常值标记（结构：质量分析）：数据菜单「异常值标记…」选数值列，/query 计算 q1/q3 与 IQR 边界，再 COUNT 阈值外行数；「标记到网格」后用红色左边缘标出当前窗口内越界单元格，工具栏可清除。
   验收：outliers 1 条纯测试；live o.csv 10 行（0..8 + 1000）：q1=2.25/q3=6.75，边界 -4.5..13.5，后端 COUNT=1（=阈值外行数）；build gzip 118.93。
 - [ ] 区 AJ 复制为 Markdown 表格（结构：文档复制）：当前窗口复制为 MD 表；验收：行数=可见行。
@@ -1949,6 +1950,7 @@
   验收：linkcol 2 条纯测试；live sites.csv 10 行 4 个 URL 行 → 识别 4 个链接（=URL 行数）；build gzip 114.35。
 - [x] 区 V 批注导出 CSV（结构：导出）：批注面板「导出 CSV（N 条）」，列地址/列名/行号/批注，客户端生成（批注本就只在浏览器）；当前搜索过滤后的条目也一并导出。
   验收：commentcsv 1 条纯测试（转义/行数）；3 条批注生成 3 数据行 + 1 表头；build gzip 111.60。
+- [ ] 区 AL 列注释批量编辑（结构：文档维护）：给多列设置说明并随字典显示；验收：说明列数=设置列数。
 - [ ] 区 AI 导出 JSON 视图（结构：导出）：当前查询下载 JSON；验收：对象数=匹配行数。
 - [x] 区 AF 列折叠分组（结构：视图组织）：数据菜单「列分组…」创建命名分组（多选列），折叠把组内列并入 hidden、展开只移除组内列，保留其他隐藏状态；分组按 sheet 存 `csvx.colgroups.v1`。
   验收：colgroups 1 条纯测试（折叠/展开 hidden 集合、按表过滤、摘要）；dist 含「列分组」；build gzip 119.57。
@@ -2921,6 +2923,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1288（区 AH 筛选收藏，feat, accepted）：
+  FilterFavouritesDialog；city=Puebla matched 4,038 两次一致。
 
 Round 1287（区 AG 字典导出，feat, accepted）：
   dictcsv + 导出按钮；big.csv 7 列=7 行；1 条纯测试。

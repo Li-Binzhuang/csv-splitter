@@ -53,6 +53,8 @@ import { TimelineDialog } from "./TimelineDialog";
 import { QualityDialog } from "./QualityDialog";
 import { OutlierDialog } from "./OutlierDialog";
 import { ColumnGroupsDialog } from "./ColumnGroupsDialog";
+import { FilterFavouritesDialog } from "./FilterFavouritesDialog";
+import { FILTER_FAV_V1, favLabel, filterFavsFor, parseFilterFavs, removeFilterFav, saveFilterFav, type FilterFavMap } from "../lib/filterfav";
 import { COL_GROUPS_V1, groupHidden, groupsFor, parseGroups, removeGroup, saveGroup, type ColumnGroupMap } from "../lib/colgroups";
 import { isOutlier, type OutlierBounds } from "../lib/outliers";
 import { numericSeries, sparklineLabel, sparklinePoints } from "../lib/sparkline";
@@ -194,6 +196,22 @@ interface Query {
 interface Selection {
   row: number;
   col: number;
+}
+
+function loadFilterFavs(): FilterFavMap {
+  try {
+    return parseFilterFavs(localStorage.getItem(FILTER_FAV_V1));
+  } catch {
+    return {};
+  }
+}
+
+function persistFilterFavs(map: FilterFavMap): void {
+  try {
+    localStorage.setItem(FILTER_FAV_V1, JSON.stringify(map));
+  } catch {
+    // Favourites remain usable for this session.
+  }
 }
 
 function loadColumnGroups(): ColumnGroupMap {
@@ -429,6 +447,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [outlierMark, setOutlierMark] = useState<{ column: string; bounds: OutlierBounds } | null>(null);
   const [columnGroups, setColumnGroups] = useState<ColumnGroupMap>(() => loadColumnGroups());
   const [groupsOpen, setGroupsOpen] = useState(false);
+  const [favs, setFavs] = useState<FilterFavMap>(() => loadFilterFavs());
+  const [favsOpen, setFavsOpen] = useState(false);
   const [workspaces, setWorkspaces] = useState<WorkspaceMap>(() => loadWorkspaces());
   const [rules, setRules] = useState<FormatRule[]>([]);
   const [clauses, setClauses] = useState<string[]>([]);
@@ -1492,6 +1512,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       quality: () => setQualityOpen(true),
       outliers: () => setOutlierOpen(true),
       colgroups: () => setGroupsOpen(true),
+      filterfav: () => setFavsOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2619,6 +2640,33 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+        />
+      ) : null}
+      {favsOpen ? (
+        <FilterFavouritesDialog
+          clauses={clauses}
+          mode={filterMode}
+          favourites={filterFavsFor(favs, path)}
+          onClose={() => setFavsOpen(false)}
+          onCreate={(name, saved, savedMode) => {
+            const next = saveFilterFav(favs, { name, path, clauses: saved, mode: savedMode });
+            setFavs(next);
+            persistFilterFavs(next);
+            setNotice(`已收藏筛选：${name}`);
+          }}
+          onApply={(fav) => {
+            applyClauses(fav.clauses);
+            setFilterMode(fav.mode);
+            saveFilterMode(path, fav.mode);
+            setFavsOpen(false);
+            setNotice(`已套用筛选：${fav.name}（${favLabel(fav)}）`);
+          }}
+          onDelete={(name) => {
+            const next = removeFilterFav(favs, name);
+            setFavs(next);
+            persistFilterFavs(next);
+            setNotice(`已删除筛选收藏：${name}`);
           }}
         />
       ) : null}
