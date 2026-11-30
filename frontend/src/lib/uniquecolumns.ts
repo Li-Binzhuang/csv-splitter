@@ -18,3 +18,16 @@ export function uniqueColumnsCopyText(rows: readonly ColumnRow[]): string {
 export function uniqueColumnsCopyLabel(rows: readonly ColumnRow[]): string {
   return `复制唯一值列清单（${uniqueColumns(rows).length}）`;
 }
+
+/** Columns whose sample has exactly one value (safe to ignore or drop). */
+export function constantColumns(rows: readonly ColumnRow[]): string[] {
+  return rows.filter((row) => row.distinct === 1).map((row) => row.name);
+}
+
+export function constantColumnsCopyText(rows: readonly ColumnRow[]): string {
+  return constantColumns(rows).join(", ");
+}
+
+export function constantColumnsCopyLabel(rows: readonly ColumnRow[]): string {
+  return `复制常量列清单（${constantColumns(rows).length}）`;
+}

@@ -33,7 +33,12 @@ import {
 } from "../lib/emptycopy";
 import { samplingCopyText, samplingLabel, samplingText } from "../lib/samplesize";
 import { distributionLabel, distributionText, typeDistribution } from "../lib/typedistribution";
-import { uniqueColumnsCopyLabel, uniqueColumnsCopyText } from "../lib/uniquecolumns";
+import {
+  constantColumnsCopyLabel,
+  constantColumnsCopyText,
+  uniqueColumnsCopyLabel,
+  uniqueColumnsCopyText,
+} from "../lib/uniquecolumns";
 import { columnNamesCopyLabel, columnNamesText } from "../lib/overviewcopy";
 import { overviewCsv, overviewCsvName } from "../lib/overviewcsv";
 import { emptyRatesLabel, emptyRatesText } from "../lib/overviewrates";
@@ -187,6 +192,15 @@ export function StatsPanel({ path, onAction }: Props) {
             {resetLabel({ sort, filter })}
           </button>
         )}
+        <button
+          className="button-link"
+          onClick={() => {
+            void navigator.clipboard?.writeText(constantColumnsCopyText(rows));
+          }}
+          title="copy columns whose sample has a single value"
+        >
+          {constantColumnsCopyLabel(rows)}
+        </button>
         <button
           className="button-link"
           onClick={() => {
