@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "35740ee15551de83561a506c815480bbb054646c685652322cf0399396d17f2a",
+  "batch_id": "3993bd28b9b90fb71312e853fa432141e2bcb3c80ce687fcf36b2a0a25a2bbda",
+  "composite_identity": "625b57ec457af097dbb42b15c544d8252004d79cc025fadacdc92a88c4faf232",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "4a391bba3ac444429f7b3239b29d53a50b80578aee94883d91ac2666553af070",
+  "targets": [
+    {
+      "candidate_id": "3c4a219ac0d06f33251f25317fddacc1c95c7f4a1287014cdd7812d8ccdebb00",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "dc7f23d2f0f2d5557f16793ad58e7604cd965b95b2da04f41ca903582c4bbee3",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M17 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/theme.ts,code:frontend/src/App.tsx | A:M1–M16 已验收；M17 待做；M16 两文件并发窗口隔离；M4 painted≤50 | S:前端不 import Rust；改契约三端同步；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "ebf5f8ffd66734a5d50c68b426aa6415c80393e0b82c16bcc3bdde0c01ebd7b2",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "caf458016e6dd7e67a344424e754ea2d51a6f21609aa574beabda7b6cb817ec4",
+      "existing_entry": "README.md[SG7S]: F:独立前端端点清单、主题、对比分栏、测试与发布 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/App.tsx | A:compare 下拉挂第二个 DataTable（各自状态）；npm run release 校验 #root/资产/无遥测 | S:前端只渲染后端答案；两分栏共享但互不干扰同一个 serve"
+    },
+    {
+      "candidate_id": "023f304f58151d010823d14fcdbedf5f9dd36bf94bc83c03996e52e9c47334db",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "b27bde1666dc29ec4967440f83d51d57a52f8bafed31cf9531b99fa60b51bec1",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 9 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 9 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "36c8d3ab298018aa5a7bdf0d0e71294899bb684c21edf22e9fd5d5377d4add1a",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "c61031c4718e74a79478659e52f2ece5834257472920b3786269230b3127fe5c",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格：编辑/筛选/区域事务/键盘/空态/冻结列/表尾汇总 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/virtual.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/ranges.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/frozen.ts,code:frontend/src/lib/summary.ts | A:footer 用 summaryLine(rows/columns/matched/order/journal)；refreshMeta 并行取 /schema /journal /rows /sheet | S:preview 不写；行号 1-based、列用列名；footer 不重算统计"
+    },
+    {
+      "candidate_id": "e7536f9057f3575a13cb4adfd93a9f0e0beafa95eb1db6c9b123ad5af4af8556",
+      "object_ref": "code:frontend/src/lib/replace.ts",
+      "path": "frontend/src/lib/replace.ts",
+      "change": "create",
+      "source_sha256": "c9d05452580a62bce80e41ab717cbbacdec4bb8f0336ac2dde9237608c161bc5"
+    },
+    {
+      "candidate_id": "2e8113f0905d5a2754c3de879547ec8e4b0360b8a8afa2382d601defd1c18db4",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5d459b54d5fdf6f1e7eeec35bdc43a3812f8eda8f0f23990df45e082c3e9eec7",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M17 为权威；goal rev24 maxRounds8192；Round1132 M16 验收；M17 待做，1150/1248/1250 后端维护 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
