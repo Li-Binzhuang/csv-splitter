@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "da14805a2b0bec5046198430d03df9aaa1d4873cbcb0ec10e707fd4500470937",
+  "batch_id": "69e039b1987cc5fee05afeb295670f7b6f0666cd618f373f994ffbd8398fdbe1",
+  "composite_identity": "09268eb0a9efd8257dd18665dd7b5700e39a4a404b8211f8ded88ce8a5d85f1b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "42620c9592d1d0c4571082f033fe8fdf76ea3ff9432647e7e55811120dfd50bc",
+  "targets": [
+    {
+      "candidate_id": "4ccdf199bb506bce7cb15ee3074a5a892141eb640938fd6a8977d11054f66c27",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "074f413183cce03dd51edd7eb12220582a2dc5b896b268c9776cad2b67cfcff7",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（M63/M67） | R:code:frontend/src/lib/rowdetail.ts,code:frontend/src/lib/columnorder.ts,code:frontend/src/lib/focuscols.ts,code:progress.md | A:M67 已验收：行详情 7 列对齐 | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "d1034c253d9469d4cc1143875ffcc3dcf415a24d13c4cbc0a0d3f227e48b9a81",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "3d02eb1b8e08188b60d023c40dae1c4a81e04679b4d45c13e6162c0c821d1c8e",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：零代码菜单、行详情、列顺序与查找全部 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/rowdetail.ts | A:点行号开行抽屉；整行 TSV 复制 | S:前端只渲染后端答案；行详情不重查"
+    },
+    {
+      "candidate_id": "53068cda0968f4019ddcce45138ddc85c2b376aadd8874eb6c8a694e8a1dabfa",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "3696a989a31cd06ce02dce3f6f025f3ea1ffce016463824f93f6a33afd526493",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/排序/列顺序/行详情/只看一列/转换/冻结行/行高 | R:code:frontend/src/lib/rowdetail.ts,code:frontend/src/components/RowDetailPanel.tsx,code:frontend/src/lib/columnorder.ts,code:frontend/src/lib/focuscols.ts,code:frontend/src/lib/filterchips.ts | A:行号点击开 detailRow；读窗口缓存不重查 | S:顺序仅显示层；行详情附备注"
+    },
+    {
+      "candidate_id": "15752fc4960a17f489449a99d4ac4d15b157da9a7875ca272ce53e8bdff4bce9",
+      "object_ref": "code:frontend/src/lib/shortcuts.ts",
+      "path": "frontend/src/lib/shortcuts.ts",
+      "change": "update",
+      "source_sha256": "88692965c902ae9dc4e01c02e4a7bf1fa3a95860448b903fe94e50659c7e88f6",
+      "existing_entry": "shortcuts.ts[AU7T]: F:表格快捷键清单与 ?/Esc 判定 | R:- | A:SHORTCUTS 封闭列表；isHelpKey/isCloseKey；shortcutCount | S:与实际绑定同源；输入框内不触发"
+    },
+    {
+      "candidate_id": "ab8497365ab687617b49432f1eed1b12e866eb5922d87de6ebc267cdf20b9bb2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "814013f63e96759ab7f44787d8b4c3eb291df820650bca982cf61742240fe07c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:M67 已验收；待做 M66/M68/M-UX2；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
