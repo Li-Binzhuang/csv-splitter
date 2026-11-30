@@ -1411,3 +1411,22 @@ td {
 .print-line {
   font-size: 12px;
 }
+
+/* Drag the header's right edge to widen a column; double-click resets it. */
+.grid thead th {
+  position: sticky;
+}
+
+.col-resize {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 5;
+}
+
+.col-resize:hover {
+  background: var(--accent-soft, #cfe3ff);
+}

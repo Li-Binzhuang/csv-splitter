@@ -57,6 +57,14 @@ import { ConvertDialog } from "./ConvertDialog";
 import { PrintDialog } from "./PrintDialog";
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
+import {
+  clearStoredWidth,
+  dragWidth,
+  loadWidths,
+  saveWidths,
+  setStoredWidth,
+  storedWidths,
+} from "../lib/resize";
 import { isEmptyView, loadStore, setView, viewFor, type ViewStore } from "../lib/viewstate";
 import {
   blockedNotice,
@@ -172,6 +180,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   }, [path]);
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; row: number; col: number } | null>(null);
   const [advanced, setAdvanced] = useState(false);
+  const [manualWidths, setManualWidths] = useState<{ [column: string]: number }>(() =>
+    storedWidths(loadWidths(), path),
+  );
   const savedView =
     initialQuery ??
     (() => {
@@ -453,6 +464,40 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   }, [columns, version]);
 
   useEffect(() => {
+    setManualWidths(storedWidths(loadWidths(), path));
+  }, [path]);
+
+  const beginResize = (column: string, startX: number, startWidth: number) => {
+    const onMove = (event: MouseEvent) => {
+      const next = dragWidth(startWidth, event.clientX - startX);
+      setManualWidths((current) => ({ ...current, [column]: next }));
+    };
+    const onUp = () => {
+      document.removeEventListener("mousemove", onMove);
+      document.removeEventListener("mouseup", onUp);
+      setManualWidths((current) => {
+        const width = current[column];
+        if (width === undefined) return current;
+        const store = setStoredWidth(loadWidths(), path, column, width);
+        saveWidths(store);
+        return current;
+      });
+    };
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onUp);
+  };
+
+  const resetColumnWidth = (column: string) => {
+    setManualWidths((current) => {
+      const next = { ...current };
+      delete next[column];
+      return next;
+    });
+    saveWidths(clearStoredWidth(loadWidths(), path, column));
+    setNotice(`${column}: back to autofit width`);
+  };
+
+  useEffect(() => {
     const store = loadStore();
     if (query.where.trim() === "" && query.order.trim() === "") {
       // Keep an explicit "no filter" state out of the store; the sheet simply reopens clean.
@@ -484,11 +529,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   }, [path]);
 
   const widths = useMemo(() => {
-    if (!autofit) return baseWidths;
-    return columns.map((column, index) =>
-      Math.max(baseWidths[index] ?? 80, widthMemory[column] ?? 0),
-    );
-  }, [columns, baseWidths, widthMemory, autofit]);
+    return columns.map((column, index) => {
+      if (manualWidths[column] !== undefined) return manualWidths[column];
+      if (!autofit) return baseWidths[index] ?? 80;
+      return Math.max(baseWidths[index] ?? 80, widthMemory[column] ?? 0);
+    });
+  }, [columns, baseWidths, widthMemory, autofit, manualWidths]);
 
   const offsets = useMemo(() => leftOffsets(widths, 56), [widths]);
 
@@ -985,6 +1031,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
       databars: () => setBarsOn((current) => !current),
       convert: () => setConvertOpen(true),
       "share-view": () => void shareView(),
+      "reset-widths": () => {
+        setManualWidths({});
+        saveWidths({ ...loadWidths(), [path]: {} });
+        setNotice("column widths reset to autofit");
+      },
       print: () => setPrintOpen(true),
       autofit: () => toggleAutofit(),
       prewarm: () => void prewarmCache(),
@@ -1465,6 +1516,20 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
                       </em>
                     ) : null}
                     {sortArrow(sort, column)}
+                    <span
+                      className="col-resize"
+                      title="drag to resize; double-click to reset"
+                      onMouseDown={(event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+                        beginResize(column, event.clientX, widths[columns.indexOf(column)] ?? 80);
+                      }}
+                      onDoubleClick={(event) => {
+                        event.stopPropagation();
+                        resetColumnWidth(column);
+                      }}
+                      onClick={(event) => event.stopPropagation()}
+                    />
                   </th>
                 );
               })}

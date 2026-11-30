@@ -126,6 +126,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - The “profiles” drawer is a column overview table: kind, empty share, sampled (or exact) distinct, top values, numeric range; “full profile (exact)” asks `/analyze` for the exact numbers (`src/lib/columnview.ts`).
 - The “sheet preview” drawer shows the open sheet's first five rows plus the other sheets in the folder (from `/book` + `/rows`); it never parses a file itself.
 - Every column header has a `▾` shortcut menu: 只显示空值 / 排除空值 / one sampled value — all three produce the same clauses the filter dialog builds (`src/lib/columnmenu.ts`); deep offsets past the cached prefix now page through SQL instead of failing.
+- Drag a header's right edge to resize a column; double-click it (or 视图 → 列宽复位) to return to autofit widths (`src/lib/resize.ts`).
 - 视图 → 打印预览… prints the window on screen through the browser; `@media print` drops the chrome and unsticks the header so the sheet alone reaches paper (`src/lib/printview.ts`).
 - Reopening a sheet restores its last filter and sort from `csvx.view.v1`; a shared-link hash takes priority over the saved view.
 - 视图 → 复制视图链接 puts `path/where/order` in the URL hash; opening that link restores the same sheet and filter (`src/lib/shareview.ts`).

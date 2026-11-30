@@ -1702,7 +1702,10 @@
   DataTable 首次打开与切换文件时恢复，分享 hash 优先；写回 localStorage。
   验收：npm test viewstate 3 条；smoke 49/49；build gzip 76.91。
 
-- [ ] M53 列宽拖拽调整（新能力）：表头右缘拖动改宽、双击恢复自适应，宽度记入 view state；验收：纯函数 + 手工。
+- [x] M53 列宽拖拽（新能力）：`src/lib/resize.ts`（80–320 夹取、拖动增量、按 path 存宽）；
+  表头右缘拖动 + 双击复位 + 视图菜单列宽复位。
+  验收：npm test resize 3 条；build gzip 77.97；smoke 49/49。
+
 - [ ] M54 底部汇总行（新能力）：选中数值列显示 sum/mean（来自 /stats 数值统计并标注采样）；验收：纯函数 + 实测。
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
@@ -2563,6 +2566,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1186（M53 列宽拖拽，feat, accepted）：
+  新增 resize.ts + tests；DataTable 拖动/复位/持久化；样式与菜单。
 
 Round 1185（M43 打印/打印预览，feat, accepted）：
   printview.ts + tests；PrintDialog 与打印样式；视图菜单。
