@@ -1498,8 +1498,14 @@
   验收：npm test keys 5 条（clamp/Tab 换行/空表不出界）；smoke 20/20；build gzip 54.26；dev keys.ts 200。
 - [x] M10 最近文件工作区（新能力）：localStorage 最近 5 个（路径去重、脏数据容错），App 最近 chips 一键切换；
   验收：npm test recent 4 条（前插去重、上限 5、脏 JSON、超长列表裁剪）；build gzip 54.61；smoke 20/20。
-- [ ] M11 前端冻结列（新能力）：消费 /sheet 的 frozenColumns，在虚拟滚动中把冻结列锁在左侧；
-  验收：npm test 冻结列索引/偏移计算，smoke 断言 /sheet 返回 frozenColumns。
+- [x] M11 冻结列（新能力）：`/sheet`/`/rows` 的 frozenColumns → 左侧 sticky 固定（行号 56px + 列 120px 偏移）；
+  验收：npm test frozen 4 条（前缀固定/非前缀不固定/空值/偏移）；smoke `sheet meta and rows both report frozenColumns`；
+  build js 171.37 kB / gzip 54.80；smoke 21/21。
+- [ ] M12 前端发布打包（新能力）：`frontend/dist` 交给 serve 托管或一键部署脚本 + 快速上手校验；
+  验收：npm run build 产物被脚本/文档引用，smoke 断言静态入口可达。
+- [ ] M13 前端列统计卡片（新能力）：消费 /stats 展示每列均值/空值/最值，只渲染后端统计；
+  验收：smoke 断言 /stats 形状，页面不重复计算。
+
 - [x] M7 前端区域选择与批量写入（新能力）：Shift+点击选区（cap 200 格），一次 transaction preview→apply；
   `src/lib/ranges.ts` 纯数学 + npm test 4 条（bounds 归一、row-major 上限、1-based+列名、未知列跳过）；
   smoke 20/20 `multi-cell transaction ...`：preview 不写、apply 2 格、undo 一次还原两格；build gzip 53.80。
@@ -2330,6 +2336,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1127（M11 冻结列，feat, accepted）：
+  新增 src/lib/frozen.ts + tests/frozen.test.mjs（26 条纯测试总）；DataTable 读 /sheet 并 sticky 固定列。
 
 Round 1126（M10 最近文件工作区，feat, accepted）：
   新增 src/lib/recent.ts + tests/recent.test.mjs（22 条纯测试总）；App 最近 chips。

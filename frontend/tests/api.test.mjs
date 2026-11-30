@@ -295,6 +295,16 @@ test("multi-cell transaction applies at once and one undo restores all", async (
   );
 });
 
+test("sheet meta and rows both report frozenColumns", async () => {
+  const meta = await call("/sheet", { path: rel });
+  assert.ok(Array.isArray(meta.frozenColumns), "frozenColumns is an array");
+  assert.ok(Array.isArray(meta.columns) && meta.columns.length >= 2);
+  assert.equal(typeof meta.rows, "number");
+  const window = await call("/rows", { path: rel, start: 0, count: 2 });
+  assert.ok(Array.isArray(window.frozenColumns), "window carries frozenColumns");
+  assert.equal(window.frozenColumns.length, meta.frozenColumns.length);
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.

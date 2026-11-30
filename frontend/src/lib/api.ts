@@ -115,6 +115,17 @@ export interface ChartDataResponse {
   series: ChartSeries[];
 }
 
+export interface SheetMeta {
+  path: string;
+  columns: string[];
+  frozenColumns: string[];
+  rows: number;
+  edited: boolean;
+  operations: number;
+  indexed: boolean;
+  [key: string]: unknown;
+}
+
 export interface XlsxPreview {
   path: string;
   sheet: string | null;
@@ -233,6 +244,10 @@ export function health(): Promise<{ ok: boolean }> {
 
 export function schema(path: string): Promise<SchemaResponse> {
   return request("/schema", { path });
+}
+
+export function sheet(path: string): Promise<SheetMeta> {
+  return request("/sheet", { path });
 }
 
 export function rows(options: {

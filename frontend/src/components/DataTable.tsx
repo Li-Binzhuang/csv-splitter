@@ -11,6 +11,7 @@ import {
   rowsByKeys,
   schema as fetchSchema,
   search as fetchSearch,
+  sheet as fetchSheet,
   setCellOps,
   setCellWithExpect,
   undo,
@@ -28,6 +29,7 @@ import {
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell } from "../lib/keys";
+import { frozenLayout, frozenLeft } from "../lib/frozen";
 
 interface Query {
   where: string;
@@ -75,6 +77,7 @@ export function DataTable({ path }: Props) {
   const [searchHit, setSearchHit] = useState<number | null>(null);
   const [keyDraft, setKeyDraft] = useState("");
   const [clauses, setClauses] = useState<string[]>([]);
+  const [frozenColumns, setFrozenColumns] = useState<string[]>([]);
   const [focus, setFocus] = useState<Selection | null>(null);
   const [rangeValue, setRangeValue] = useState("");
   const [filterColumn, setFilterColumn] = useState("");
@@ -125,12 +128,14 @@ export function DataTable({ path }: Props) {
     setState("loading");
     setError("");
     try {
-      const [schemaResult, journalResult, meta] = await Promise.all([
+      const [schemaResult, journalResult, meta, sheetMeta] = await Promise.all([
         fetchSchema(path),
         fetchJournal(path),
         fetchRows({ path, start: 0, count: 1 }),
+        fetchSheet(path).catch(() => null),
       ]);
       setSchema(schemaResult);
+      setFrozenColumns(sheetMeta?.frozenColumns ?? []);
       setJournal(journalResult);
       // A filtered window reports the matched count itself, so a joined
       // `where=a|b` needs no second endpoint (and /filter only takes one clause).
@@ -193,6 +198,11 @@ export function DataTable({ path }: Props) {
     }
     return [];
   }, [schema]);
+
+  const frozen = useMemo(
+    () => frozenLayout(columns, frozenColumns),
+    [columns, frozenColumns],
+  );
 
   const kinds = useMemo(() => {
     const map = new Map<string, string>();
@@ -710,12 +720,20 @@ export function DataTable({ path }: Props) {
           <thead>
             <tr>
               <th className="row-number">#</th>
-              {columns.map((column) => (
-                <th key={column} title={kinds.get(column) || column}>
-                  {column}
-                  {kinds.get(column) ? <em>{kinds.get(column)}</em> : null}
-                </th>
-              ))}
+              {columns.map((column, index) => {
+                const pinned = frozen.frozen.includes(column);
+                return (
+                  <th
+                    key={column}
+                    title={kinds.get(column) || column}
+                    className={pinned ? "frozen" : undefined}
+                    style={pinned ? { left: frozenLeft(index) } : undefined}
+                  >
+                    {column}
+                    {kinds.get(column) ? <em>{kinds.get(column)}</em> : null}
+                  </th>
+                );
+              })}
             </tr>
           </thead>
           <tbody>
@@ -744,7 +762,13 @@ export function DataTable({ path }: Props) {
                         className={
                           (editing ? "editing " : "") +
                           (inRange(rowNumber, colIndex) ? "selected " : "") +
+                          (frozen.frozen.includes(columns[colIndex] ?? "") ? "frozen " : "") +
                           (value === undefined ? "loading" : "")
+                        }
+                        style={
+                          frozen.frozen.includes(columns[colIndex] ?? "")
+                            ? { left: frozenLeft(colIndex) }
+                            : undefined
                         }
                       >
                         {editing ? (
