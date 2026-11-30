@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "18ae02d5d5c245542aa18f1a9d752eb564e869ad4d8710782b4d7c15640e403e",
+  "batch_id": "ef56645bd38d4bdc7932e2cb4251af98f15c7f522c5bfa162b7c3205de103a33",
+  "composite_identity": "35eaf3e2b3b2221ceae22cdae6c74381db1bc7fe8f5e5052e6b2537b286217f7",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "66d1dc227c4d21b453ff244f8b14fb047ebbb5bb3e505c82558616aa251b740c",
+  "targets": [
+    {
+      "candidate_id": "62a3fd2b556de223984c391842fcf5271ac146d3fce4d3a7295620a6c81a4cf6",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "114f2d5cff3e5f543a1aa3c2fffec2d8d533f5af838e9b9229bd801d093013f2",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7T]: F:前端 M1–M31 里程碑、铁律与 DoD/性能预算 | R:code:frontend/README.md,code:progress.md,code:scripts/frontend_smoke.sh,code:frontend/src/lib/panels.ts,code:frontend/src/components/CollapsibleSection.tsx | A:M1–M31 已验收；M31 折叠记忆；M4 painted≤50 | S:前端不 import Rust；改契约三端同步；DoD 要测试名+实测数字+gate"
+    },
+    {
+      "candidate_id": "118872bf9546572d483a22a03dea9ea4a73926c1680df02abb0ccca30574776f",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "abb08603976ec0b5daf4de769fb8d4b886fbe35901f939a70234c6c111b4d825",
+      "existing_entry": "README.md[SG7S]: F:独立前端端点与面板、统一错误、四导出、索引与面板折叠 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/panels.ts | A:secondary 面板可 hide/show 并存 localStorage；导出四格式后端生成 | S:前端只渲染后端答案；不在浏览器造文件"
+    },
+    {
+      "candidate_id": "bf77b17c0edd6e6f868b7e6c83377be4c67b0ca8a7f8ba36e6b36531ca6ff686",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "769217e4578910878a50c37d625d1ce7e96a65d1eb6719fcccec11908ffa042a",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 21 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 21 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "7d9a2d2b0dfed9bb84fa400bff8df615884775856c452eab6aa2e1e63e631f66",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "922f52f318924e3f076251d160a781757836067689f37e7c2921a4444c280309",
+      "existing_entry": "App.tsx[AU7S]: F:工作台壳：serve/目录/文件、主题、对比、工作簿索引与面板组装 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/components/BookPanel.tsx,code:frontend/src/components/ValidatePanel.tsx,code:frontend/src/lib/recent.ts,code:frontend/src/lib/theme.ts | A:BookPanel 在 picker 下方；csv 挂 DataTable/Report/Insights/Stats/Validate；xlsx 分流 | S:文件后缀分流；数据均由后端返回"
+    },
+    {
+      "candidate_id": "874b4f9a493414ceb621067dd277b78782d95cc9f81020407fa92465b1b023f5",
+      "object_ref": "code:frontend/src/components/CatalogPanel.tsx",
+      "path": "frontend/src/components/CatalogPanel.tsx",
+      "change": "create",
+      "source_sha256": "82a42271af5e02e6223d1d1957f22a1d0e8dd47bd35694faba60c5977e73bea1"
+    },
+    {
+      "candidate_id": "66bb11612040e0beb8fbc240424cc459c63e61668e4cbf085b795095045b686e",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "cca1bc914d32c28757be4c903062f2999e6e8aa93268368722dc71fb9dcd475d",
+      "existing_entry": "api.ts[AI7L]: F:csvx serve 的薄 HTTP 客户端与响应类型（无本地计算） | R:- | A:book(root,max)；exportUrl 四格式；validate/analyze/sheet | S:preview 与 apply 共用 ops；ApiError 带 status；不内嵌引擎"
+    },
+    {
+      "candidate_id": "9770e04a1f73810e726df8cf51d519e15532bb9456b90e65ea01e3790b03fd28",
+      "object_ref": "code:frontend/src/lib/catalog.ts",
+      "path": "frontend/src/lib/catalog.ts",
+      "change": "create",
+      "source_sha256": "47865e8a09f695582b3233714a477f2c9dee0bfcca4caef5f91b53b973f3f9d2"
+    },
+    {
+      "candidate_id": "4092d05c5af9296f65fbfb92e182c9291bd9d8294cdde1bbf685d0273a39a4a6",
+      "object_ref": "code:frontend/src/lib/panels.ts",
+      "path": "frontend/src/lib/panels.ts",
+      "change": "update",
+      "source_sha256": "f04fd8550ad7bb54b195a3d271108172cc1f422118eac039b747deac92559fbb",
+      "existing_entry": "panels.ts[AU7T]: F:面板折叠状态：toggle/严格判定/localStorage 读写 | R:- | A:PANELS_KEY=csvx.panels.v1；COLLAPSIBLE_PANELS 封闭集合；仅 true 算折叠 | S:storage 不可用静默降级；表格不可折叠"
+    },
+    {
+      "candidate_id": "0114f5dcf1e4fb19c261cacb85031f11cd9efaf153ff8ad247bce90672ba155d",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7d2f0a87271feba5b14d84c02442cb435c1fa6b4f6c9ad901d54ea375210c9b3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:目标/已完成/当前进度/未完成/行动；路线图 ≥3 项，前端以 M1–M31 为权威；goal rev24 maxRounds8192；Round1150 项1248 验收；F9 待做 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
