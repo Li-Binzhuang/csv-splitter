@@ -13300,8 +13300,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
 
                 if list_page_breaks_json {
                     match (
-                        csvx_core::xlsx::xlsx_row_breaks(&out),
-                        csvx_core::xlsx::xlsx_col_breaks(&out),
+                        csvx_core::xlsx::xlsx_row_breaks_for(&out, sheet.as_deref()),
+                        csvx_core::xlsx::xlsx_col_breaks_for(&out, sheet.as_deref()),
                     ) {
                         (Ok(rows), Ok(cols)) => {
                             let rows_text = rows
@@ -13325,8 +13325,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
 
                 if list_page_breaks {
                     match (
-                        csvx_core::xlsx::xlsx_row_breaks(&out),
-                        csvx_core::xlsx::xlsx_col_breaks(&out),
+                        csvx_core::xlsx::xlsx_row_breaks_for(&out, sheet.as_deref()),
+                        csvx_core::xlsx::xlsx_col_breaks_for(&out, sheet.as_deref()),
                     ) {
                         (Ok(rows), Ok(cols)) => {
                             let rows_text = rows

@@ -22872,14 +22872,12 @@ pub fn xlsx_remove_comment(path: &Path, cell: &str) -> std::io::Result<()> {
 
 /// Read manual row page breaks for the first worksheet.
 pub fn xlsx_row_breaks(input: &Path) -> std::io::Result<Vec<u32>> {
-    let file = std::fs::File::open(input)?;
-    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
-        std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            format!("not a zip/xlsx: {error}"),
-        )
-    })?;
-    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    xlsx_row_breaks_for(input, None)
+}
+
+/// Read manual row page breaks for a named sheet (first when `None`).
+pub fn xlsx_row_breaks_for(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<u32>> {
+    let sheet_xml = read_sheet_xml_for(input, sheet)?;
     let mut rows = Vec::new();
     let block_re = Regex::new(r"(?s)<rowBreaks\b[^>]*>.*?</rowBreaks>").unwrap();
     let block = block_re
@@ -22900,14 +22898,12 @@ pub fn xlsx_row_breaks(input: &Path) -> std::io::Result<Vec<u32>> {
 
 /// Read manual column page breaks for the first worksheet.
 pub fn xlsx_col_breaks(input: &Path) -> std::io::Result<Vec<u32>> {
-    let file = std::fs::File::open(input)?;
-    let mut archive = zip::ZipArchive::new(file).map_err(|error| {
-        std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            format!("not a zip/xlsx: {error}"),
-        )
-    })?;
-    let sheet_xml = read_entry(&mut archive, "xl/worksheets/sheet1.xml")?;
+    xlsx_col_breaks_for(input, None)
+}
+
+/// Read manual column page breaks for a named sheet (first when `None`).
+pub fn xlsx_col_breaks_for(input: &Path, sheet: Option<&str>) -> std::io::Result<Vec<u32>> {
+    let sheet_xml = read_sheet_xml_for(input, sheet)?;
     let block_re = Regex::new(r"(?s)<colBreaks\b[^>]*>.*?</colBreaks>").unwrap();
     let block = block_re
         .find(&sheet_xml)
@@ -23102,7 +23098,7 @@ pub fn xlsx_default_row_height_for(
     input: &Path,
     sheet: Option<&str>,
 ) -> std::io::Result<Option<f64>> {
-    let sheet_xml = read_sheet_format_xml(input, sheet)?;
+    let sheet_xml = read_sheet_xml_for(input, sheet)?;
     Ok(sheet_format_attribute(&sheet_xml, "defaultRowHeight")
         .and_then(|value| value.parse::<f64>().ok()))
 }
@@ -23323,7 +23319,7 @@ pub fn xlsx_autofit_column_widths(path: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-fn read_sheet_format_xml(input: &Path, sheet: Option<&str>) -> std::io::Result<String> {
+fn read_sheet_xml_for(input: &Path, sheet: Option<&str>) -> std::io::Result<String> {
     let file = std::fs::File::open(input)?;
     let mut archive = zip::ZipArchive::new(file).map_err(|error| {
         std::io::Error::new(
@@ -23376,7 +23372,7 @@ pub fn xlsx_default_column_width_for(
     input: &Path,
     sheet: Option<&str>,
 ) -> std::io::Result<Option<f64>> {
-    let sheet_xml = read_sheet_format_xml(input, sheet)?;
+    let sheet_xml = read_sheet_xml_for(input, sheet)?;
     Ok(sheet_format_attribute(&sheet_xml, "defaultColWidth")
         .and_then(|value| value.parse::<f64>().ok()))
 }
@@ -35586,6 +35582,31 @@ mod tests {
         xlsx_set_default_row_height(&path, 12.0).unwrap();
         assert_eq!(xlsx_default_row_height(&path).unwrap(), Some(12.0));
         assert!(xlsx_set_default_row_height(&path, 500.0).is_err());
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn page_breaks_read_per_sheet() {
+        let dir = temp_path("breaks per sheet");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("multi.xlsx");
+        let sheets = vec![
+            Sheet {
+                name: "one".to_string(),
+                headers: vec!["a".into()],
+                rows: vec![vec!["1".into()]],
+            },
+            Sheet {
+                name: "two".to_string(),
+                headers: vec!["b".into()],
+                rows: vec![vec!["2".into()]],
+            },
+        ];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new(), Vec::new()]).unwrap();
+        xlsx_set_row_breaks(&path, &[3]).unwrap();
+        assert_eq!(xlsx_row_breaks_for(&path, Some("one")).unwrap(), vec![3]);
+        assert!(xlsx_row_breaks_for(&path, Some("two")).unwrap().is_empty());
+        assert!(xlsx_row_breaks_for(&path, Some("missing")).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 
