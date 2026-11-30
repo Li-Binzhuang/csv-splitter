@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "91bc208d470944dd8c23fb59ae4b78a1fdd5a00a26d1350f60927765bba494bd",
+  "batch_id": "4cf43a0a3ee8acb3a7ce2f2ca90837b80f6ed78fac281729dfdef5310840a0b5",
+  "composite_identity": "1bdda91c325799e2a61da1bf7167ae439706fd1a69faeb2659bca37f1200052b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ad908227b457300d2b9cf5617a0012a3d5df50ed15bfb0a12662f1d5e4c5c570",
+  "targets": [
+    {
+      "candidate_id": "c945a24600f1e28349e9032fa9068d88a42da626b0c680c8c29f299d5eee2852",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "78e1ce673c748d48ac7d8349bc066b83486f4956ea9b2d73b246b4500999870b",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端 M-UX1/M-UX2 零代码可视化里程碑与 DoD | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/menus.ts,code:frontend/src/components/GateDialog.tsx,code:progress.md | A:UX2.1–2.8 已验收；validate(limit=200) 25ms；gate 4.0s | S:产品铁律：普通用户不写表达式；DoD 要实测数字"
+    },
+    {
+      "candidate_id": "f49df3747c0f81c645351df6227c28f0d25f9d3671ca0fa6d7a277f4819ebd97",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "dc86fa0d8cea098114b486a19b4ce39ca6ea84b69793f63e71bc9d8496816c3f",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：菜单、可视化筛选/排序/分组/校验/门禁与右键菜单 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/validateform.ts | A:数据→校验/门禁表单；菜单里无语法输入 | S:前端只渲染后端答案；校验/门禁由后端计算"
+    },
+    {
+      "candidate_id": "7a9c9401fc0c321f41413f8295be6acfbc6dc798f0505c99333aef41bfd52cd1",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "8f4dbcc2d2d0d79a94f53a39d94353a79af6495ba7ed25a0d23ed2df4310a77f",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含 release 与 36 个纯测试入口 | R:- | A:scripts dev/build/preview/test/test:api/release；test 跑 36 个 .ts 测试文件 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "765d1e970b82d382022e8487f3dff86fa02a0cd2d48f73d21fe6a4bd4105d2db",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "7be8b0a22bdc07883f930b496f4b430858e5e4aeb5c67a89a1bc47d40159b3e1",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：可视化筛选/排序/分组/校验/门禁/导出/密度/冻结与右键菜单 | R:code:frontend/src/components/PivotDialog.tsx,code:frontend/src/components/ValidateFormDialog.tsx,code:frontend/src/components/GateDialog.tsx,code:frontend/src/components/ContextMenu.tsx,code:frontend/src/lib/visual.ts,code:frontend/src/lib/errors.ts | A:commands 增 validate-form/gate；对话框局部挂载 | S:preview 不写；行号 1-based；筛选 total 受 count 限制"
+    },
+    {
+      "candidate_id": "2fc7342b96170e107bf636a06b34502b595c978a07c85efc19c4d15f280412c0",
+      "object_ref": "code:frontend/src/components/ReportBuilderDialog.tsx",
+      "path": "frontend/src/components/ReportBuilderDialog.tsx",
+      "change": "create",
+      "source_sha256": "2b6a045bc63d042c04d345042f5b02bec8f5bb5e002e970c107a7871bb5b535a"
+    },
+    {
+      "candidate_id": "933d0fe8277ddd417a2892cbf814314f28466718d64786daf0693bdceb03516c",
+      "object_ref": "code:frontend/src/lib/reportspec.ts",
+      "path": "frontend/src/lib/reportspec.ts",
+      "change": "create",
+      "source_sha256": "99c0e8aaf087854f1742806dff1c51f7ccda6e654cc37c5e5798afe32d42dc7e"
+    },
+    {
+      "candidate_id": "a4238f2a194862a8c3f65cb71b31efe921260c40d1f7f592a2920cdededff7fd",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "85a11ab9be00708d0590c71f0ec26a59105d0311f4f97baf995181ad48880622",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：菜单、右键菜单、校验清单与报告区 | R:- | A:.check-list/.check-report；.matched.ok；.context-menu | S:菜单浮层不挤压主视区"
+    },
+    {
+      "candidate_id": "05aaf87f6fe8fe62b3e17b61cd21e342de38c553b9787a1336d2c8edccb73933",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3a7a97bc0f8611000f8e36c5230e128ec41633b4c0380a8a8b349d1efb1c50f0",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:UX2.8 已验收；待做 UX2.6/2.9、M40/M41/F7、排序与 gate 深扫优化；goal rev26 | S:每轮更新；DoD 需实测数字；push 失败不阻塞"
+    }
+  ]
+}
