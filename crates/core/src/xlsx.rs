@@ -26280,6 +26280,52 @@ pub fn xlsx_set_workbook_protection(
     Ok(())
 }
 
+/// Remove `<workbookProtection>` from the workbook part.
+pub fn xlsx_clear_workbook_protection(path: &Path) -> std::io::Result<()> {
+    let source = std::fs::File::open(path)?;
+    let mut archive = zip::ZipArchive::new(source).map_err(|error| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("not a zip/xlsx: {error}"),
+        )
+    })?;
+    let workbook = read_entry(&mut archive, "xl/workbook.xml")?;
+    if !workbook.contains("<workbookProtection") {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "workbook has no protection",
+        ));
+    }
+    let protection_re = Regex::new(r#"<workbookProtection\b[^>]*/>"#).unwrap();
+    let updated = protection_re.replace_all(&workbook, "").to_string();
+    let temp = path.with_extension("wbclear.tmp");
+    let target_file = std::fs::File::create(&temp)?;
+    let mut writer = zip::ZipWriter::new(target_file);
+    let options = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated)
+        .large_file(true);
+    for index in 0..archive.len() {
+        let mut entry = archive.by_index(index)?;
+        let name = entry.name().to_string();
+        let mut buffer = Vec::new();
+        std::io::Read::read_to_end(&mut entry, &mut buffer)?;
+        let payload = if name == "xl/workbook.xml" {
+            updated.as_bytes().to_vec()
+        } else {
+            buffer
+        };
+        writer
+            .start_file(&name, options)
+            .map_err(|error| std::io::Error::other(error.to_string()))?;
+        std::io::Write::write_all(&mut writer, &payload)?;
+    }
+    writer
+        .finish()
+        .map_err(|error| std::io::Error::other(error.to_string()))?;
+    std::fs::rename(&temp, path)?;
+    Ok(())
+}
+
 /// Workbook-level protection flags from `xl/workbook.xml`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WorkbookProtection {
@@ -35499,6 +35545,26 @@ mod tests {
             let single = xlsx_sheet_protection(&path, Some(&entry.name)).unwrap();
             assert_eq!(entry.protection, single, "{}", entry.name);
         }
+        std::fs::remove_dir_all(dir).ok();
+    }
+
+    #[test]
+    fn workbook_protection_can_be_cleared() {
+        let dir = temp_path("clear workbook protection");
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("wbclear.xlsx");
+        let sheets = vec![Sheet {
+            name: "one".to_string(),
+            headers: vec!["a".into()],
+            rows: vec![vec!["1".into()]],
+        }];
+        write_sheets_with_formats(&path, &sheets, &[Vec::new()]).unwrap();
+        xlsx_set_workbook_protection(&path, &["lockStructure".to_string()], None).unwrap();
+        assert!(xlsx_workbook_protection(&path).unwrap().lock_structure);
+        xlsx_clear_workbook_protection(&path).unwrap();
+        assert!(!xlsx_workbook_protection(&path).unwrap().protected);
+        // Clearing twice reports the missing element.
+        assert!(xlsx_clear_workbook_protection(&path).is_err());
         std::fs::remove_dir_all(dir).ok();
     }
 

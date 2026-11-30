@@ -599,6 +599,7 @@ csvx convert data.csv --format xlsx -o data.xlsx \
 - `--protect-sheet` 写工作表保护（对象/场景受限，不设密码）；
 - `--number-format-raw` 原样保留任意自定义格式码到 xlsx `formatCode`（不做渲染解释，≤255 字符）；
 - `--number-format` 支持颜色前缀（`[Red]`、`[Blue]` 等 8 色）并写入 formatCode；
+- `--clear-workbook-protection` 移除 workbookProtection（无保护退 1）；
 - `--set-workbook-protection "lockStructure,lockWindows"`（可配 `--workbook-password-hash AABB`）写入 workbookProtection；
 - `--workbook-protection`（可配 `--json`）读取 workbookProtection 的 lock_structure/lock_windows/password_protected；
 - `--protection` 读取 xlsx 的 sheetProtection 四标志（可配 `--all-sheets`、`--json`），不产出文件；

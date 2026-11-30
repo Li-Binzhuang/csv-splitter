@@ -1477,7 +1477,11 @@
 - [x] 项1127 正则捕获组边界（并入 1126 母项，不占名额）。
 - [ ] 项1128 公式 IFS/SWITCH 覆盖审计（新能力）：核对矩阵与实现，补 1 个真实缺口（名称随审计定）；
   验收：单测 + gate。
-- [ ] 项1148 清除 workbook 保护 CLI（新能力）：移除 workbookProtection 元素；
+- [x] 项1149 workbook 保护清除边界（并入 1148 母项，不占名额）。
+- [ ] 项1150 导出时写入 workbook 保护（新能力）：`--set-workbook-protection` 直接作用于导出流而非后处理；
+  验收：CLI 测试 + gate。
+- [x] 项1148 清除 workbook 保护 CLI（新能力）：`xlsx_clear_workbook_protection` + `--clear-workbook-protection`；
+  测试 `workbook_protection_can_be_cleared` + `convert_clears_workbook_protection`。
   验收：API/CLI 测试 + gate。
 - [x] 项1147 workbook 保护边界（并入 1145 母项，不占名额）。
 - [x] 项1143 密码移除边界（并入 1142 母项，不占名额）。
@@ -2118,6 +2122,9 @@
   `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1071（item 1148 clear workbook protection, feat, accepted）；
+targeted tests + workspace clippy + full gate/package ok；round-start push ok。
 
 Round 1070（item 1146 workbook protection write, feat, accepted）；
 targeted tests + workspace clippy + full gate/package ok；round-start push ok。
