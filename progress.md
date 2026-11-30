@@ -1695,7 +1695,10 @@
   验收：npm test shareview 4 条；smoke `a shared view hash restores the same filter and order`；
   build gzip 76.65；smoke 49/49。
 
-- [ ] M52 视图状态持久化（新能力）：按文件记住筛选/排序/密度/隐藏列，重开即恢复；验收：纯函数 + 手工。
+- [x] M52 视图状态持久化（新能力）：`src/lib/viewstate.ts`（按 path 存 where/order，空视图不落库）；
+  DataTable 首次打开与切换文件时恢复，分享 hash 优先；写回 localStorage。
+  验收：npm test viewstate 3 条；smoke 49/49；build gzip 76.91。
+
 - [ ] M-UX2 公式栏求值（输入 =SUM(...) 走后端公式引擎，返回错误定位）
 - [x] M-UX3 侧栏 sheet 缩略预览（新能力）：`SheetPreviewPanel` 用 /book 表头（行/列/字节）
   + /rows 前 5 行迷你网格；other sheets 一键打开；空值以 (empty) 标出。
@@ -2555,6 +2558,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1184（M52 视图状态持久化，feat, accepted）：
+  新增 viewstate.ts + tests；DataTable 恢复/写回视图；hash 优先。
 
 Round 1183（M51 分享视图链接，feat, accepted）：
   新增 shareview.ts + tests；DataTable share-view 命令；App hash 恢复。

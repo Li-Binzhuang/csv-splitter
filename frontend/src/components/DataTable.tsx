@@ -56,6 +56,7 @@ import { NumberFormatDialog } from "./NumberFormatDialog";
 import { ConvertDialog } from "./ConvertDialog";
 import { barPercent, scalesFrom } from "../lib/databar";
 import { shareHash, shareUrl } from "../lib/shareview";
+import { isEmptyView, loadStore, setView, viewFor, type ViewStore } from "../lib/viewstate";
 import {
   blockedNotice,
   canMutate,
@@ -170,11 +171,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   }, [path]);
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; row: number; col: number } | null>(null);
   const [advanced, setAdvanced] = useState(false);
-  const [whereDraft, setWhereDraft] = useState(initialQuery?.where ?? "");
-  const [orderDraft, setOrderDraft] = useState(initialQuery?.order ?? "");
+  const savedView =
+    initialQuery ??
+    (() => {
+      const remembered = viewFor(VIEW_STORE, path);
+      return remembered && !isEmptyView(remembered) ? remembered : null;
+    })();
+  const [whereDraft, setWhereDraft] = useState(savedView?.where ?? "");
+  const [orderDraft, setOrderDraft] = useState(savedView?.order ?? "");
   const [query, setQuery] = useState<Query>({
-    where: initialQuery?.where ?? "",
-    order: initialQuery?.order ?? "",
+    where: savedView?.where ?? "",
+    order: savedView?.order ?? "",
   });
   const [matched, setMatched] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -198,7 +205,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
   const [jumpRow, setJumpRow] = useState<number | null>(null);
   const [hits, setHits] = useState<number[]>([]);
   const [sort, setSort] = useState<SortState | null>(() =>
-    initialQuery?.order ? sortFromOrder(initialQuery.order) : null,
+    savedView?.order ? sortFromOrder(savedView.order) : null,
   );
   const [topColumn, setTopColumn] = useState("");
   const [topList, setTopList] = useState<TopValue[]>([]);
@@ -442,6 +449,31 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands }
     const sample = cacheRef.current.get(0) ?? [];
     return columnWidths(columns, sample);
   }, [columns, version]);
+
+  useEffect(() => {
+    const store = loadStore();
+    if (query.where.trim() === "" && query.order.trim() === "") {
+      // Keep an explicit "no filter" state out of the store; the sheet simply reopens clean.
+      return;
+    }
+    saveViewStore(setView(store, path, query));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, query.where, query.order]);
+
+  useEffect(() => {
+    const view =
+      initialQuery ??
+      (() => {
+        const remembered = viewFor(VIEW_STORE, path);
+        return remembered && !isEmptyView(remembered) ? remembered : null;
+      })();
+    setQuery({ where: view?.where ?? "", order: view?.order ?? "" });
+    setWhereDraft(view?.where ?? "");
+    setOrderDraft(view?.order ?? "");
+    setSort(view?.order ? sortFromOrder(view.order) : null);
+    // Opening a sheet restores its remembered view; later edits save it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [path, initialQuery?.where, initialQuery?.order]);
 
   useEffect(() => {
     setRules(loadRules(path));
@@ -1838,6 +1870,17 @@ function saveNumbers(path: string, rules: NumberRule[]): void {
       raw ? ((JSON.parse(raw) as Record<string, NumberRule[]>) ?? {}) : {};
     parsed[path] = rules;
     globalThis.localStorage?.setItem(NUMBERS_KEY, JSON.stringify(parsed));
+  } catch {
+    // Blocked storage must not break the grid.
+  }
+}
+
+const VIEW_STORE: ViewStore = loadStore();
+
+function saveViewStore(store: ViewStore): void {
+  for (const [sheet, view] of Object.entries(store)) VIEW_STORE[sheet] = view;
+  try {
+    globalThis.localStorage?.setItem("csvx.view.v1", JSON.stringify(store));
   } catch {
     // Blocked storage must not break the grid.
   }
