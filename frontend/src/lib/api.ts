@@ -339,12 +339,12 @@ export function xlsxPreview(options: {
 // The backend runs the filter and writes the CSV text; the browser only saves it.
 export function exportUrl(
   path: string,
-  options: { where?: string; limit?: number; format?: "csv" | "xlsx" } = {},
+  options: { where?: string; limit?: number; format?: "csv" | "xlsx" | "json" | "ndjson" } = {},
 ): string {
   const query = new URLSearchParams({ path });
   if (options.where) query.set("where", options.where);
   if (options.limit) query.set("limit", String(options.limit));
-  if (options.format === "xlsx") query.set("format", "xlsx");
+  if (options.format && options.format !== "csv") query.set("format", options.format);
   return `${apiBase()}/export?${query.toString()}`;
 }
 

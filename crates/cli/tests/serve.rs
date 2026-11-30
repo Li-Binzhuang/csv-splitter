@@ -6307,6 +6307,45 @@ fn a_transaction_is_undone_in_one_step_over_http() {
 }
 
 #[test]
+fn export_can_write_json_and_ndjson() {
+    let dir = TempDir::new("export-json");
+    std::fs::write(
+        dir.0.join("data.csv"),
+        "id,city\n1,berlin\n2,paris\n3,lisbon\n",
+    )
+    .unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, headers, body) = get_bytes(&server.addr, "/export?path=data.csv&where=city%3Dberlin&format=json");
+    assert_eq!(status, 200);
+    assert!(headers
+        .get("content-type")
+        .map(|v| v.contains("application/json"))
+        .unwrap_or(false));
+    let text = String::from_utf8(body).unwrap();
+    assert!(text.starts_with('['), "{text}");
+    assert!(text.contains(r#""id":"1""#), "{text}");
+    assert!(text.contains(r#""city":"berlin""#), "{text}");
+    assert!(!text.contains("paris"), "where is applied");
+
+    let (status, headers, body) = get_bytes(
+        &server.addr,
+        "/export?path=data.csv&where=id%3E%3D1&format=ndjson&limit=2",
+    );
+    assert_eq!(status, 200);
+    assert!(headers
+        .get("content-type")
+        .map(|v| v.contains("ndjson"))
+        .unwrap_or(false));
+    let ndjson = String::from_utf8(body).unwrap();
+    let lines: Vec<&str> = ndjson.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
+    assert_eq!(lines.len(), 2, "{lines:?}");
+    for line in &lines {
+        assert!(line.starts_with('{') && line.ends_with('}'), "{line}");
+    }
+}
+
+#[test]
 fn export_can_write_an_xlsx_of_the_filtered_view() {
     let dir = TempDir::new("export-xlsx");
     std::fs::write(

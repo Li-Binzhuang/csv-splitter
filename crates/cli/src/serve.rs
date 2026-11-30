@@ -6228,6 +6228,44 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
     };
     match sql::query_with(&source, &statement, limit, delimiter(params)) {
         Ok(result) => {
+            // JSON shapes first: they need the structured result, not the CSV text.
+            let format = params
+                .get("format")
+                .map(|v| v.trim().to_ascii_lowercase())
+                .unwrap_or_default();
+            if format == "json" || format == "ndjson" {
+                let object = |row: &[String]| -> String {
+                    let mut fields: Vec<String> = Vec::with_capacity(result.columns.len());
+                    for (index, column) in result.columns.iter().enumerate() {
+                        let value = row.get(index).map(String::as_str).unwrap_or("");
+                        fields.push(format!("{}:{}", json_str(column), json_str(value)));
+                    }
+                    format!("{{{}}}", fields.join(","))
+                };
+                if format == "json" {
+                    let rows: Vec<String> = result.rows.iter().map(|row| object(row)).collect();
+                    let body = format!("[{}]\n", rows.join(",\n"));
+                    return respond_bytes(
+                        stream,
+                        200,
+                        "application/json; charset=utf-8",
+                        "attachment; filename=\"result.json\"",
+                        body.as_bytes(),
+                    );
+                }
+                let mut body = String::with_capacity(result.rows.len() * 48);
+                for row in &result.rows {
+                    body.push_str(&object(row));
+                    body.push('\n');
+                }
+                return respond_bytes(
+                    stream,
+                    200,
+                    "application/x-ndjson; charset=utf-8",
+                    "attachment; filename=\"result.ndjson\"",
+                    body.as_bytes(),
+                );
+            }
             let mut text = String::with_capacity(result.rows.len() * 32);
             text.push_str(&csv_join(&result.columns));
             text.push('\n');

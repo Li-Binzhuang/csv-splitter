@@ -1544,8 +1544,13 @@
   原文件/日志不动）；前端工具栏加 export result (xlsx)。契约三端同步（SPEC 参数、docs/API、serve 测试）。
   验收：serve `export_can_write_an_xlsx_of_the_filtered_view`（spreadsheetml + PK + CLI 读回 1 数据行、无 paris）；
   smoke `xlsx export returns a workbook`（28/28）；build gzip 57.76。
-- [ ] M28 前端 JSON 导出（新能力）：/rows 结果直接下载为 JSON/NDJSON（后端生成）；
-  验收：smoke 断言 content-type 与可解析行数。
+- [x] M28 JSON/NDJSON 导出（新能力）：`/export` 增 format=json（对象数组）与 format=ndjson（逐行对象），
+  后端按列名生成 JSON 并带附件头；前端工具栏加 JSON/NDJSON 链接。
+  验收：serve `export_can_write_json_and_ndjson`（json 数组含 id/city、where 生效；ndjson 2 行对象）；
+  smoke `json and ndjson exports`（30/30）；build gzip 58.14。
+- [ ] M30 前端 NDJSON 快捷导出当前窗口（新能力）：当前可见窗口（非筛选）一键 NDJSON；
+  验收：smoke 断言 start/count 窗口行数。
+
 
 
 
@@ -2401,6 +2406,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1144（M28 JSON/NDJSON 导出，feat, accepted）：
+  serve.rs JSON 分支 + serve 测试；api.exportUrl 支持四种格式；DataTable 新链接。
 
 Round 1143（M27 校验面板，feat, accepted）：
   新增 src/lib/checks.ts + tests/checks.test.mjs + ValidatePanel；App 挂载。

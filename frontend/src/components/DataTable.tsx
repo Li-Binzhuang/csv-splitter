@@ -951,6 +951,18 @@ export function DataTable({ path }: Props) {
             >
               export result (xlsx)
             </a>
+            <a
+              className="link-button"
+              href={exportUrl(path, { where: query.where, limit: 100_000, format: "json" })}
+            >
+              export result (JSON)
+            </a>
+            <a
+              className="link-button"
+              href={exportUrl(path, { where: query.where, limit: 100_000, format: "ndjson" })}
+            >
+              export result (NDJSON)
+            </a>
           </>
         ) : null}
       </section>

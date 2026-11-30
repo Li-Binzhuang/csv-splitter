@@ -429,6 +429,29 @@ test("validate reports ok and violations from the backend", async () => {
   assert.equal(bad.violations[0].column, "amount");
 });
 
+test("json and ndjson exports carry the filtered rows", async () => {
+  const jsonQuery = new URLSearchParams({ path: rel, where: "name=alpha", format: "json", limit: "10" });
+  const json = await fetch(`${base}/export?${jsonQuery}`);
+  assert.equal(json.status, 200);
+  assert.match(json.headers.get("content-type") || "", /application\/json/);
+  const rows = JSON.parse(await json.text());
+  assert.equal(rows.length, 1, "one matching row");
+  assert.equal(rows[0].name, "alpha");
+  assert.equal(typeof rows[0].city, "string");
+
+  const ndQuery = new URLSearchParams({ path: rel, where: "name=alpha", format: "ndjson", limit: "3" });
+  const nd = await fetch(`${base}/export?${ndQuery}`);
+  assert.equal(nd.status, 200);
+  assert.match(nd.headers.get("content-type") || "", /ndjson/);
+  const lines = (await nd.text()).trim().split("\n");
+  assert.ok(lines.length >= 1, "at least the matching row");
+  for (const line of lines) {
+    const object = JSON.parse(line);
+    assert.equal(typeof object.name, "string");
+    assert.equal(object.name, "alpha");
+  }
+});
+
 test("preview then apply, undo and redo share the journal", async () => {
   if (!root) {
     // The writer case needs the real file on disk for the CLI-side check.
