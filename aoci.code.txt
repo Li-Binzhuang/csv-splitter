@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD 已验收，EU 核实为既有；未完成 EY/FE/FF | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD 已验收，EU 核实为既有；未完成 EY/FE/FF；完整 gate 已转绿 | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构；禁止把沙箱引起的假红记为产品缺陷
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -28,7 +28,7 @@ cli_support.rs[EN9L]: F:CLI 通用支持：help 表、参数、输出、报表�
 index.html[EU7M]: F:内置只读浏览页：用 /rows 拉窗口并把结果渲染成表格 | R:code:crates/cli/src/serve.rs | A:单文件 HTML 与内联 JS，无外部依赖；title 与页头的 h1 都是 csvx；实际调用 /files、/meta、/rows、/search、/analyze、/groupby 六个端点 | S:-
 
 ===/<repository>/crates/core/===
-Cargo.toml[FV7T]: F:core crate 清单：解析、压缩、编码与可选 DuckDB | R:code:crates/cli/Cargo.toml | A:包名 csvx-core；sql 是可选 feature，只有 CLI 打开；依赖 memchr、zip、zstd、bzip2、flate2 等流式库；测试与基准同 crate；description 声明 csvx 引擎定位，repository 与 license 从 workspace 继承 | S:gate 必须用 --features sql 跑一次 core 测试，否则 SQL 与 parquet 路径在默认构建里无人验证
+Cargo.toml[FV7T]: F:core crate 清单：解析、压缩、编码与可选 DuckDB | R:code:crates/cli/Cargo.toml | A:包名 csvx-core；sql 是可选 feature，只有 CLI 打开；依赖 memchr、zip、zstd、bzip2、flate2、libc（判活用）等；description 声明 csvx 引擎定位 | S:gate 必须用 --features sql 跑一次 core 测试，否则 SQL 与 parquet 路径在默认构建里无人验证
 
 ===/<repository>/crates/core/benches/===
 throughput.rs[TP5S]: F:criterion 基准：切分与稀疏索引的吞吐 | R:code:crates/core/tests/performance.rs | A:用 criterion_group 注册、临时目录生成夹具后计时；结果仅供人看，不断言；以 csvx_core 名字导入被测模块 | S:共享 CI runner 噪音太大，硬阈值放在 tests/performance.rs；在这里加阈值会让构建随机变红
@@ -53,7 +53,7 @@ index.rs[CP8L]: F:稀疏行索引：把每第 N 条记录的字节偏移存成 s
 jobs.rs[MW8L]: F:后台任务注册表：进度、状态、取消令牌与终态判定 | R:code:crates/cli/src/serve.rs | A:任务在独立线程运行，进度写入共享表，客户端按 id 轮询；只有真正检查取消标志的任务才标为可取消 | S:把状态改成已取消而工作仍在继续，比不提供取消更糟，因此不可取消的任务返回 409
 json.rs[CG5T]: F:唯一的 JSON 字符串转义实现 | R:code:crates/core/src/validate.rs | A:转义引号、反斜杠、换行、制表与低于 0x20 的控制字符 | S:此前三处各自实现且对控制字符处理不一致，同一份数据在不同端点会转义成不同字节
 layout.rs[CU7L]: F:显示元数据 sidecar：列名替换、列宽、数字格式与冻结列 | R:code:crates/core/src/sheet.rs | A:NumberFormat 含 Decimal/Percent/Currency/DateTime/Scientific/Accounting/Fraction/Text/Colored/Custom；日期序列号→ISO；点/斜杠/12 小时；分数；会计对齐；8 色 | S:只影响展示不改值；parse 白名单严格；parse_raw 透传≤255；[h] 属 elapsed
-lib.rs[CG6T]: F:core crate 的模块清单与基础类型再导出 | R:code:crates/core/src/engine.rs,code:crates/core/src/xlsx.rs,code:crates/core/src/contract.rs | A:读取、编辑、分析、查询、SQL、xlsx 导出各模块；scan_parallel；contract/ops；pub use types | S:新增模块必须写进 ARCHITECTURE.md；xlsx 模块不依赖 sql feature
+lib.rs[CG6T]: F:core crate 的模块清单与基础类型再导出 | R:code:crates/core/src/process.rs,code:crates/core/src/engine.rs,code:crates/core/src/contract.rs | A:读取、编辑、分析、查询、SQL、xlsx 导出各模块；process 提供判活；contract/ops；pub use types | S:新增模块必须写进 ARCHITECTURE.md（docs 测试会扫目录比对）；xlsx 模块不依赖 sql feature
 listing.rs[CQ7M]: F:目录列举：在 root 下列出可打开的 CSV 及大小与修改时间 | R:code:crates/core/src/book.rs | A:按扩展名过滤，路径相对 root，一次返回足够渲染文件选择器 | S:-
 lookup.rs[DD8L]: F:跨表查找：引用表加载成映射，主表保持流式 | R:code:crates/core/src/workbook/rows.rs | A:未命中写 #N/A；max_keys 限制引用表规模；key 与 from-key 可用逗号写成复合键，各部分用单元分隔符拼接 | S:单键在 id 重复的参考表上会静默附上第一行，例如把 1,CDMX 配成 1,Puebla 的地区；复合键修的就是这个
 merge.rs[MP7L]: F:把切分产出的分片重新拼回一个文件 | R:code:crates/core/src/splitter.rs,code:crates/core/src/pack.rs | A:保留第一个表头丢弃其余，按文件名排序拼接（names.sort）；可读 tar 与 zip、含压缩分片；跳过 ._ 这类 AppleDouble 旁文件 | S:-
@@ -61,6 +61,7 @@ pack.rs[MP5T]: F:把分片文件装进 tar 或 zip 容器 | R:code:crates/core/s
 partition.rs[KD7M]: F:按列值拆成每个取值一个文件 | R:code:crates/core/src/sort.rs | A:先按该列排序再顺序写出，不为每个取值常驻写入器 | S:按取值直接开写入器会在高基数列上撞开文件数上限，所以排序是前提而不是优化
 pivot.rs[KA8L]: F:透视表：行键 × 列键 × 度量，单遍流式 | R:code:crates/core/src/aggregate.rs,code:crates/core/src/groupby.rs | A:内存随单元格数而非行数增长；列数与单元格数各有上限 | S:超限必须失败并说明，否则按 id 透视会先把机器吃满再报错
 preview.rs[CU6M]: F:终端预览与列统计：前 N 行、唯一/空值/top 与数值采样和 | R:code:crates/core/src/profile.rs | A:reservoir 采样；每列同时累计 numeric_count/sum/mean | S:统计只覆盖采样行；不做全量扫描
+process.rs[CG7T]: F:进程判活：用 libc::kill(pid,0) 判断 PID 是否还存在 | R:- | A:process_alive；pid=0 与 pid>i32::MAX 一律判不存在；EPERM 视为存活、ESRCH 视为已死 | S:pid_t 是有符号的，超过 i32::MAX 会溢出成负数，kill(-1,0) 对所有进程返回成功；不得用 ps（沙箱下不可用）
 profile.rs[DA8L]: F:列画像：单遍流式统计每列取值、空值与类型分布 | R:code:crates/core/src/preview.rs | A:十 GB 文件只读一遍，输出空值/非空、distinct（cap）、top、数值 min/max/sum/mean/median、新增 std_dev 与 reservoir 3σ outliers 估计、mixed_types、shortest/longest | S:distinct 超 cap 后是下界；离群是 reservoir 估计；numeric 仅当所有非空值可解析；ragged 记在第一列
 reshape.rs[DD7M]: F:列整形：保留、删除、改名与重排，写新文件 | R:code:crates/core/src/workbook/rows.rs | A:ReshapeSpec 的三种操作可组合；输出是新文件，源文件不动 | S:-
 schema.rs[CG6T]: F:列集合对比：新增、缺失与移位 | R:code:crates/cli/src/serve.rs | A:same 表示集合相同而非顺序相同，重排单独放在 moved；同一份 JSON 同时供 CLI 与 GET /schema?diff= 使用，避免两处对 same 的定义漂移 | S:把重排判成 schema 变更会让日常调整列顺序看起来像破坏性变更
@@ -98,7 +99,7 @@ transaction.rs[CP8M]: F:CLI 与 HTTP 共用的 transaction 解析、原子写入
 ===/<repository>/docs/===
 ACCEPTANCE.md[SD6M]: F:验收证据：两档性能/能力矩阵 + Operations 契约里程碑与发布复现 | R:code:docs/API.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/smoke_http.py | A:旧篇保留列元数据/行列交前端/写入约束/大文件实测；新增 2026-11-24 Operations 验收：17 操作、typed view/apply、压缩、gate 文件/目录/global、concat 三端、report spec/chart/compare/root、count chart 2M 0.44s/0.48s、smoke_http 7/7；薄前端仍待裁决 | S:文档输出由测试钉住；不把薄前端写成已完成；opt-in viewer 只证明可达
 API.md[SD7L]: F:HTTP 端点契约：/replace、/xlsx 读写、导出、公式 | R:code:crates/cli/src/serve.rs,code:docs/FRONTEND_MILESTONES.md | A:/replace preview/max；一次 undo 整批 | S:400 带 parameter；原文件只读
-ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、读路径与模块地图 | R:code:crates/core/src/lib.rs,code:docs/OPERATIONS.md,code:crates/mcp/src/lib.rs,code:crates/agent/src/lib.rs | A:core 41 模块；磁盘格式/操作契约；入口 CLI/HTTP/MCP/Agent（axum） | S:模块地图测试；侧车可删；journal 丢编辑；入口 crate 独立
+ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、读路径与模块地图 | R:code:crates/core/src/lib.rs,code:docs/OPERATIONS.md,code:crates/mcp/src/lib.rs,code:crates/agent/src/lib.rs | A:core 42 模块（含 process 判活）；磁盘格式/操作契约；入口 CLI/HTTP/MCP/Agent（axum） | S:模块地图测试会扫 core 目录比对，新模块必须登记；侧车可删；journal 丢编辑
 CAPABILITIES.md[SD7L]: F:能力清单：CLI/HTTP/MCP 与边界 | R:code:docs/API.md,code:docs/XLSX.md,code:docs/AGENT_API.md,code:docs/FORMULA_CACHE.md | A:pipeline history/attempt；staleReason；filter；gate；MCP 23 工具；validate --against xlsx 数据验证 | S:history 默认 4MiB 轮转；无 GUI；缓存上限；SSE 轮询
 CI.md[SO6S]: F:CI 结构说明：单 job 流水线、滚动缓存、重试策略与失败注解机制 | R:code:.github/workflows/ci.yml | A:解释为何合并单 job、缓存 key 滚动；新增“偶发失败与一次重试”节：具体案例 reads_stay_consistent_while_edits_land、本地 30 次与两线程全绿、断言未改、两次都红就修测试；本地 gate 的 tests 阶段也重试一次（tests-retry） | S:重试不得用来掩盖真 bug；annotation 保留两次日志；两次都红才是真失败
 DEPLOY.md[SO7M]: F:部署材料：安装、配置、systemd、升级回滚与自检 | R:code:scripts/install_selfcheck.sh,code:scripts/install_offline.sh | A:安装保留 release-manifest；自检比比 sha；升级/演练；无鉴权 | S:必须写明无鉴权/多用户；自检默认审计目录；演练不联网
@@ -230,7 +231,7 @@ lib.rs[EN7T]: F:MCP 入口：run_mcp_stdio、agent manifest、模块重导出 | 
 rmcp_server.rs[EN7M]: F:官方 rmcp 适配器：handler、resource、progress、audit | R:code:crates/mcp/src/rmcp_server/audit.rs,code:crates/mcp/src/rmcp_server/jobs.rs,code:crates/mcp/src/rmcp_server/transport.rs | A:ServerHandler；23 schema；call_tool 记录审计；resource 3 个；progress | S:默认传输；串行保序；审计失败不影响工具结果
 jobs.rs[EN7M]: F:MCP job 提交/状态/取消/列表与 cache 状态 | R:code:crates/mcp/src/rmcp_server.rs,code:crates/mcp/src/cache.rs | A:McpJobRegistry；mcp_start_job；mcp_job_text；prune；输出文件 | S:job 上限 128；进程清理；只提交允许工具
 tools.rs[SD7T]: F:23 个 MCP 工具 schema 单一来源 | R:code:crates/mcp/src/lib.rs,code:crates/mcp/src/rmcp_server.rs | A:mcp_tools JSON；edit_delete 增加 count | S:冻结 23 工具；JSON 必须可解析
-cache.rs[EN7M]: F:MCP 材料化缓存：临时文件、字节/条目上限、命中统计 | R:code:crates/mcp/src/executor.rs,code:crates/mcp/src/jobs.rs | A:CachedMaterialized；MATERIALIZE_*；mcp_materialize；cleanup dead PID | S:缓存进程内；文件旁挂；清理 dead PID
+cache.rs[EN7M]: F:MCP 材料化缓存：临时文件、字节/条目上限、命中统计、死 PID 清理 | R:code:crates/core/src/process.rs,code:crates/mcp/src/executor.rs,code:crates/mcp/src/jobs.rs | A:CachedMaterialized；MATERIALIZE_*；mcp_materialize；cleanup 判活委派 core | S:缓存进程内；文件旁挂；只删非本进程且已死的文件，不得回退到 ps
 executor.rs[EN9T]: F:MCP 工具执行编排：白名单、路径/材料化、子进程 | R:code:crates/mcp/src/executor/commands.rs,code:crates/mcp/src/executor/paths.rs,code:crates/mcp/src/cache.rs | A:mcp_command；mcp_run_tool；调用 commands::build | S:未知工具先报；路径限 root；stdin null；gate 失败取 stdout
 json.rs[EN7M]: F:MCP 极简 JSON：McpJson 值、McpParser 解析 | R:code:crates/mcp/src/lib.rs,code:crates/mcp/src/executor.rs | A:Null/Bool/Number/String/Array/Object；get/as_str/as_u64；递归解析 | S:仅协议信封；错误返回 string；不引第三方 JSON
 tests.rs[TQ7M]: F:MCP 单元测试：job/cache、schema、参数拒绝 | R:code:crates/mcp/src/lib.rs,code:crates/mcp/src/jobs.rs,code:crates/mcp/src/cache.rs | A:8 tests；shutdown/retention；cache LRU；schema 23；非法 count/force | S:cfg(test)；Unix job 测试；不访问网络
@@ -283,7 +284,7 @@ dedupe.rs[SD7S]: F:CLI dedupe 命令：按键去重并报告差异 | R:code:crat
 ops.rs[SD7T]: F:CLI ops 命令：列出操作清单并输出帮助 | R:code:crates/cli/src/commands/mod.rs | A:print_command_help；只读 | S:不读写文件；输出稳定
 schema.rs[EN7M]: F:CLI schema 命令：列类型、顺序与样本 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/report.rs,code:crates/core/src/schema.rs | A:Parser；--has/--sample/--json；serve::json_str；truncate_for_display | S:不覆盖输入；缺列非零；样本限流
 verify.rs[SD7S]: F:CLI verify 命令：split/merge 后校验输出与源一致 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/dedupe.rs,code:crates/core/src/splitter.rs | A:Parser；files_differ；run_split_and_wait；SplitConfig；CompressFormat | S:不覆盖输入；差异报告；失败非零
-pipeline.rs[EN9L]: F:CLI pipeline：DAG/线性执行、watch、状态、锁、历史与 stale 原因 | R:code:crates/cli/src/commands/pipeline_history.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/pipeline | A:run/watch/history/status；staleReason；attempt 事件；DAG 拓扑；进程判活用 libc::kill(pid,0) | S:锁防并发；失败记 pipeline_error；dry-run 不写历史；判活 EPERM 视为存活、ESRCH 视为已死（不依赖 ps）
+pipeline.rs[EN9L]: F:CLI pipeline：DAG/线性执行、watch、状态、锁、历史与 stale 原因 | R:code:crates/cli/src/commands/pipeline_history.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/process.rs | A:run/watch/history/status；staleReason；attempt 事件；DAG 拓扑；process_alive 委派 core | S:锁防并发；失败记 pipeline_error；dry-run 不写历史；判活不得回退到 ps（沙箱下会误判存活）
 pipeline_history.rs[EN7M]: F:Pipeline 历史与尝试记录：JSONL 落盘、轮转、读取 | R:code:crates/cli/src/commands/pipeline.rs,code:crates/cli/src/commands/shared.rs | A:append_run；append_attempt；planHash；attempt/ms/code/retryDelayMs | S:默认 4MiB 可调；.1 轮转；失败仅警告；只记结构化摘要
 mcp_config.rs[EN7T]: F:MCP 客户端配置 JSON 生成 | R:code:crates/cli/src/commands/mcp.rs,code:crates/cli/src/commands/shared.rs | A:dsh/claude/cursor 用 mcpServers；generic 扁平；绝对 path；json_quote | S:未知 client 列出合法值；env 为空；只生成不连网
 mcp_audit.rs[EN7S]: F:MCP 审计 JSONL 查询与过滤 | R:code:crates/cli/src/commands/mcp.rs | A:run；tool/errors/limit 过滤；bytes/rotated；field；parse_limit | S:只读不删；缺文件成功；json 输出纯 JSONL；limit 1-10000

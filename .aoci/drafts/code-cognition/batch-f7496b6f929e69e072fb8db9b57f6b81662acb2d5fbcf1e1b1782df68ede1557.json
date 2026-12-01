@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c42a842cb96ef1c43f6a6846e666ad12b4e4a8b799cc045036b824e35dc54f1c",
+  "batch_id": "f7496b6f929e69e072fb8db9b57f6b81662acb2d5fbcf1e1b1782df68ede1557",
+  "composite_identity": "f558b99c0e087e7cd7e405a3377b2607dea4916bf59ac1941a2ee85c927a7c27",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "37f10dad090faafb4c766f40c6d3d269d7033272c2652b1b5aaff8249c053296",
+  "targets": [
+    {
+      "candidate_id": "296b5a7f73fb1b90d2c2b5402da7a78331dbebd45368fd04b4d48be45248d4cf",
+      "object_ref": "code:crates/cli/src/commands/pipeline.rs",
+      "path": "crates/cli/src/commands/pipeline.rs",
+      "change": "update",
+      "source_sha256": "4fe9d403066c4784a93c67c398c27f9774b8c470d09937d8dc3fb874572e5195",
+      "existing_entry": "pipeline.rs[EN9L]: F:CLI pipeline：DAG/线性执行、watch、状态、锁、历史与 stale 原因 | R:code:crates/cli/src/commands/pipeline_history.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/pipeline | A:run/watch/history/status；staleReason；attempt 事件；DAG 拓扑；进程判活用 libc::kill(pid,0) | S:锁防并发；失败记 pipeline_error；dry-run 不写历史；判活 EPERM 视为存活、ESRCH 视为已死（不依赖 ps）"
+    },
+    {
+      "candidate_id": "819ed4b310b7e0d99165590cf20b62bb28dff61c6072a4816e920dac847c5785",
+      "object_ref": "code:crates/core/Cargo.toml",
+      "path": "crates/core/Cargo.toml",
+      "change": "update",
+      "source_sha256": "6291aa8476c72cf20dd3de5bffe5bea1ecee92ecfc2bbb1c01d508a6a20d1d07",
+      "existing_entry": "Cargo.toml[FV7T]: F:core crate 清单：解析、压缩、编码与可选 DuckDB | R:code:crates/cli/Cargo.toml | A:包名 csvx-core；sql 是可选 feature，只有 CLI 打开；依赖 memchr、zip、zstd、bzip2、flate2 等流式库；测试与基准同 crate；description 声明 csvx 引擎定位，repository 与 license 从 workspace 继承 | S:gate 必须用 --features sql 跑一次 core 测试，否则 SQL 与 parquet 路径在默认构建里无人验证"
+    },
+    {
+      "candidate_id": "3bd9ad46cef3f5ab58b49fe600c0bfb0fa896b61a3f9394fe21f76b8eb66af7a",
+      "object_ref": "code:crates/core/src/lib.rs",
+      "path": "crates/core/src/lib.rs",
+      "change": "update",
+      "source_sha256": "19e777e281bfd2d9e0a3afd23d7c34ed3cd1947109baf1c2f1c06417cc419c7b",
+      "existing_entry": "lib.rs[CG6T]: F:core crate 的模块清单与基础类型再导出 | R:code:crates/core/src/engine.rs,code:crates/core/src/xlsx.rs,code:crates/core/src/contract.rs | A:读取、编辑、分析、查询、SQL、xlsx 导出各模块；scan_parallel；contract/ops；pub use types | S:新增模块必须写进 ARCHITECTURE.md；xlsx 模块不依赖 sql feature"
+    },
+    {
+      "candidate_id": "5fe74967cc384ee9264bbfcd5cdb89a662f160db26c495d7ab96644a889ebe85",
+      "object_ref": "code:crates/core/src/process.rs",
+      "path": "crates/core/src/process.rs",
+      "change": "create",
+      "source_sha256": "2cca8786f38ade7c371162e76b9982572d26a5e3c2af920f372cdb854a961c9b"
+    },
+    {
+      "candidate_id": "eea679e48ce0a262ba263a942e63b1e0bec23d5f66615da0ed32c4bb95638b74",
+      "object_ref": "code:crates/mcp/src/cache.rs",
+      "path": "crates/mcp/src/cache.rs",
+      "change": "update",
+      "source_sha256": "209a38082a9e142ed32f0bacca2d037480013dd810d904534fce3a2b349ba91f",
+      "existing_entry": "cache.rs[EN7M]: F:MCP 材料化缓存：临时文件、字节/条目上限、命中统计 | R:code:crates/mcp/src/executor.rs,code:crates/mcp/src/jobs.rs | A:CachedMaterialized；MATERIALIZE_*；mcp_materialize；cleanup dead PID | S:缓存进程内；文件旁挂；清理 dead PID"
+    },
+    {
+      "candidate_id": "3c289edae0e3d8b1eb3513aba5495a599f2a919f912733506a8bcd2ea71bc7bf",
+      "object_ref": "code:docs/ARCHITECTURE.md",
+      "path": "docs/ARCHITECTURE.md",
+      "change": "update",
+      "source_sha256": "25533cb4b0d9e05ff801e4a0b88dc653680fc105066322d881fd7fcf17e72f76",
+      "existing_entry": "ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、读路径与模块地图 | R:code:crates/core/src/lib.rs,code:docs/OPERATIONS.md,code:crates/mcp/src/lib.rs,code:crates/agent/src/lib.rs | A:core 41 模块；磁盘格式/操作契约；入口 CLI/HTTP/MCP/Agent（axum） | S:模块地图测试；侧车可删；journal 丢编辑；入口 crate 独立"
+    },
+    {
+      "candidate_id": "ddc5a372a1dd84ebcfc6b22445539c9e808baa5861b31596184423f5747236ec",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "b195454af7b032ab4b10b6da869ab69e992be74d0d7f6b6bb67aa8ae277addd9",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD 已验收，EU 核实为既有；未完成 EY/FE/FF | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构"
+    }
+  ]
+}
