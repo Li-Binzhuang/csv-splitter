@@ -27,3 +27,13 @@ export function highlightName(name: string, query: string): NameSegment[] {
 export function highlightCount(query: string): number {
   return query.trim() === "" ? 0 : 1;
 }
+
+/** Number of highlighted name segments across all visible favourites. */
+export function highlightTotal(favs: readonly { name: string }[], query: string): number {
+  if (query.trim() === "") return 0;
+  return favs.reduce((sum, fav) => sum + highlightName(fav.name, query).filter((part) => part.hit).length, 0);
+}
+
+export function highlightTotalLabel(total: number): string {
+  return total === 0 ? "" : `高亮 ${total} 处`;
+}

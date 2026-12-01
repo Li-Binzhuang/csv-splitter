@@ -23,7 +23,7 @@ import { dismissLabel } from "../lib/favdismiss";
 import { errorIcon, successIcon } from "../lib/favnoticeicon";
 import { clearSearchLabel, noResultClearLabel } from "../lib/favsearchclear";
 import { noResultMessage } from "../lib/favnoresult";
-import { highlightName } from "../lib/favhighlight";
+import { highlightName, highlightTotal, highlightTotalLabel } from "../lib/favhighlight";
 import { emptySortNote } from "../lib/favemptysort";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
@@ -137,6 +137,7 @@ export function FilterFavouritesDialog({
         {search.trim() !== "" ? (
           <p className="hint">
             {searchSummary(shown.length, favourites.length, search)}
+            {highlightTotalLabel(highlightTotal(shown, search)) ? `，${highlightTotalLabel(highlightTotal(shown, search))}` : ""}
             <button
               className="button-link"
               onClick={() => {
