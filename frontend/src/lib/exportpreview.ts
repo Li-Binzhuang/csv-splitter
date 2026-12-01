@@ -56,3 +56,12 @@ export function exportProgressLabel(label: string, rows: number | null): string 
   const count = rows && rows > 0 ? `，${rows.toLocaleString()} 行` : "";
   return `正在导出 ${label}${count}…`;
 }
+
+/**
+ * The line shown after an export. `confirmed` is false when the browser opened the
+ * link and we cannot see the bytes arrive — saying "已导出" there would be a guess.
+ */
+export function exportDoneLabel(label: string, rows: number | null, confirmed: boolean): string {
+  const count = rows && rows > 0 ? `，${rows.toLocaleString()} 行` : "";
+  return confirmed ? `已导出 ${label}${count}` : `已开始下载 ${label}${count}`;
+}

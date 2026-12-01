@@ -2186,7 +2186,8 @@
 - [x] 区 FY 导出编码（GBK 等）（结构：后端能力 + 菜单，**已交付**）：`/export&encoding=` 真正转码（charset 随动；纯拷贝快速路径在指定编码时让路）；菜单「导出 CSV（GBK）」走同一 `runExport`。验收：后端 `export_can_write_gbk_for_excel`（`北京→b1 b1 be a9`、`上海→c9 cf ba a3`，默认仍 UTF-8）；`exporturl` **5 条**；E2E **21/21**（六种格式空视图 `opened=0`）；serve 193/193、docs 25/25、layout=ok。
 - [x] 区 FZ 编码不可映射时报 422 并定位（结构：后端健壮性，**已交付**）：`export_unmappable` 逐格检查，命中时返回 422 + `row`/`column` + 人话说明；前端带编码的导出改走 `fetch` 再落盘，422 变成页面提示。验收：后端 `export_refuses_a_character_the_encoding_cannot_hold`（`row:2`、`column:note`、UTF-8 仍 200）；`exporturl` **6 条**（含 `exportRefusalText`）；E2E **22/22**（实测提示「第 2 行的「note」…」）；serve 194/194、docs 25/25、布局 19/19。
 - [x] 区 GA 导出期间的可见进度（结构：前端反馈，**已交付**）：`canStartExport` 1.5 秒闸门 + `exportProgressLabel`；导出期间状态栏显示「正在导出 CSV，200 行…」，闸门内的第二次点击直接忽略并提示。验收：`exportpreview` **7 条**纯测试（含闸门边界与文案）；E2E **24/24**（双击 `opened=1`、状态栏实测 `正在导出 CSV，200 行…`）；布局 19/19、前端 582/582。
-- [ ] 区 GB 导出结束后的确认（结构：前端反馈）：下载发起后没有「已完成」的落点，用户不知道文件去哪了。验收：导出结束后状态栏给出「已导出 CSV（200 行）」，配纯测试与 E2E。
+- [x] 区 GB 导出结束后的确认（结构：前端反馈，**已交付**）：`exportDoneLabel` 区分「已导出」（fetch 路径，确认字节到手）与「已开始下载」（window.open，只能确认链接已打开）；状态栏显示 6 秒后自动消失。验收：`exportpreview` **8 条**纯测试（两种措辞 + 0 行）；E2E **25/25**（双击后实测 `已开始下载 CSV，200 行`）；布局 19/19、layout=ok、前端 583/583。
+- [ ] 区 GC 导出的可复现命令（结构：文档/运维）：用户导出后看不到「这条命令/URL 是什么」，无法在终端复现或交给同事。验收：导出完成后把完整 URL 记进操作记录，并在状态栏提供可复制文案；配纯测试与 E2E。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3221,6 +3222,11 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1439（区 GB 导出结束语的落点，feat, accepted）：
+  exportDoneLabel 区分「已导出」（fetch 路径，字节到手）与「已开始下载」（window.open，只能确认链接已开）；
+  状态栏显示 6 秒；E2E **25/25**（双击后实测 done="已开始下载 CSV，200 行"）。
+
 
 Round 1438（区 GA 导出期间的可见进度与防重复点击，feat, accepted）：
   exportpreview 增 canStartExport（1.5 秒闸门）与 exportProgressLabel；DataTable 在导出期间

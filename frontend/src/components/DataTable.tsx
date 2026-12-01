@@ -149,6 +149,7 @@ import { editCoordinateProblem } from "../lib/editcoords";
 import {
   canStartExport,
   exportBlockedReason,
+  exportDoneLabel,
   exportProgressLabel,
 } from "../lib/exportpreview";
 import { exportRefusalText } from "../lib/api";
@@ -494,6 +495,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // a 5,000,000-row download looks "dead" for a second, and users click again.
   const [exporting, setExporting] = useState<string | null>(null);
   const exportStartedAt = useRef<number | null>(null);
+  // After the download starts (or the bytes arrive) the status bar says so once, so
+  // "did my export work?" has an answer without opening the downloads panel.
+  const [exportDone, setExportDone] = useState<string | null>(null);
+  const exportDoneTimer = useRef<number | null>(null);
   const pendingRef = useRef(new Set<number>());
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -629,7 +634,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     setExporting(exportProgressLabel(label + suffix, total));
     if (!encoding) {
       window.open(url, "_blank");
-      window.setTimeout(() => setExporting(null), 1200);
+      window.setTimeout(() => {
+        setExporting(null);
+        announceExportDone(exportDoneLabel(label + suffix, total, false));
+      }, 1200);
       return;
     }
     // An encoded export can be refused (e.g. GBK cannot hold an emoji). Fetching it
@@ -649,12 +657,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         anchor.download = `${path.split("/").pop() ?? "export"}.${format}`;
         anchor.click();
         setTimeout(() => URL.revokeObjectURL(href), 1000);
+        announceExportDone(exportDoneLabel(label + suffix, total, true));
       } catch (problem) {
         setNotice(`导出失败：${formatError(problem)}`);
       } finally {
         setExporting(null);
       }
     })();
+  };
+
+  const announceExportDone = (line: string) => {
+    setExportDone(line);
+    if (exportDoneTimer.current !== null) window.clearTimeout(exportDoneTimer.current);
+    exportDoneTimer.current = window.setTimeout(() => setExportDone(null), 6000);
   };
 
   const exportBlocked = () => {
@@ -4184,6 +4199,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         {exporting ? (
           <span className="cell-status" title="导出进行中">
             <span className="cell-status-field">{exporting}</span>
+          </span>
+        ) : null}
+        {exportDone ? (
+          <span className="cell-status" title="刚刚完成的导出">
+            <span className="cell-status-field">{exportDone}</span>
           </span>
         ) : null}
         {activity.length > 0 ? (

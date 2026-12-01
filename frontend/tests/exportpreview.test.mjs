@@ -52,3 +52,10 @@ test("a started export blocks a second click for a moment", async () => {
   assert.match(exportProgressLabel("CSV", 49848), /正在导出 CSV，49,848 行…/);
   assert.match(exportProgressLabel("xlsx", 0), /正在导出 xlsx…/);
 });
+
+test("a finished export says how it ended", async () => {
+  const { exportDoneLabel } = await import("../src/lib/exportpreview.ts");
+  assert.equal(exportDoneLabel("CSV", 200, true), "已导出 CSV，200 行");
+  assert.equal(exportDoneLabel("xlsx", 200, false), "已开始下载 xlsx，200 行");
+  assert.equal(exportDoneLabel("JSON", 0, true), "已导出 JSON");
+});

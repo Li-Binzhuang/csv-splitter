@@ -405,6 +405,11 @@ const busyLabel = await evaluate(`([...document.querySelectorAll('.table-footer 
   .find((text) => text.startsWith('正在导出')) ?? '')`);
 await sleep(1400);
 const dupOpened = await evaluate("window.__csvxDupOpened.length");
+const doneLabel = await evaluate(`([...document.querySelectorAll('.table-footer .cell-status-field')]
+  .map((node) => node.textContent.trim())
+  .find((text) => text.startsWith('已开始下载') || text.startsWith('已导出')) ?? '')`);
+console.log(`after export: opened=${dupOpened} done="${doneLabel}"`);
+check("the export ends with a line the user can read", /已开始下载|已导出/.test(doneLabel), doneLabel || "no line");
 await evaluate("window.__csvxRestoreOpen?.()");
 console.log(`double-click: opened=${dupOpened} busy="${busyLabel}"`);
 check("a double click starts one download", dupOpened === 1, String(dupOpened));
