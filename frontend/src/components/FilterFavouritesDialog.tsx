@@ -21,6 +21,7 @@ import { shouldAutoClear } from "../lib/favnoticestate";
 import { favNoticeClass } from "../lib/favnoticeseverity";
 import { dismissLabel } from "../lib/favdismiss";
 import { errorIcon, successIcon } from "../lib/favnoticeicon";
+import { clearSearchLabel } from "../lib/favsearchclear";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
@@ -131,7 +132,18 @@ export function FilterFavouritesDialog({
           />
         </div>
         {search.trim() !== "" ? (
-          <p className="hint">{searchSummary(shown.length, favourites.length, search)}</p>
+          <p className="hint">
+            {searchSummary(shown.length, favourites.length, search)}
+            <button
+              className="button-link"
+              onClick={() => {
+                setSearch("");
+                searchRef.current?.focus();
+              }}
+            >
+              {clearSearchLabel()}
+            </button>
+          </p>
         ) : null}
         <div className="clean-actions">
           <button
