@@ -149,6 +149,7 @@ import { editLines, editSummary, pushEdit, type EditEntry } from "../lib/edithis
 import { isMultiCell, rangeFields, rangeShape } from "../lib/selectionrange";
 import { copyCount, copyHistoryHint, copySummary, pushCopy, type CopyEntry } from "../lib/copyhint";
 import { bumpCancel, cancelNotice, cancelSummary } from "../lib/cancelhint";
+import { resetWidthCount, widthResetNotice } from "../lib/widthreset";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -1749,9 +1750,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         setNotice("column order reset to the sheet's own order");
       },
       "reset-widths": () => {
+        const count = resetWidthCount(loadWidths(), path);
         setManualWidths({});
         saveWidths({ ...loadWidths(), [path]: {} });
-        setNotice("column widths reset to autofit");
+        setNotice(widthResetNotice(count));
       },
       print: () => setPrintOpen(true),
       autofit: () => toggleAutofit(),

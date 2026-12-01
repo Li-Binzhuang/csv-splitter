@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f5b29524d09a865df9576eebe429b6b6c17f5b15a9e85a4d544618094158c983",
+  "batch_id": "73ca3959a9d89a63ca73d562352330d7c8f718866e9d9e5c1a0ad0d5f1a6ece6",
+  "composite_identity": "957fb45520c29cb83f09348d816f0642dccc919b1bdb304c0e132543c4724395",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "a05855518a6f42a2d2783f5f0283fff07c4a854f3434a8b72bd5bbda2211c91a",
+  "targets": [
+    {
+      "candidate_id": "e5cd6f10764be6633de21bca7ea688dc6b0523931d754fd78e80e08247249d5c",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "ffab671b26f8bbddf163d2060ebb2c9801c6c6ed370a20922aba7aff243a565a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BV ESC 提示、区BU 图例分组、区BT 复制提示） | R:code:frontend/src/lib/cancelhint.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/chartgroups.ts,code:progress.md | A:区BV 已验收：取消计数 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "940119e40607a71cdf821ccc2f8d74ded5142a2057857b8ffc0a60e288403756",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "e491933eea4bbddc22e122b6e865f1a9589e7c17e521d3f29bd9869a6a55a3ba",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：ESC 提示、图例分组、复制提示 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/cancelhint.ts | A:取消不写入提示 | S:仅反馈；不改数据"
+    },
+    {
+      "candidate_id": "ac058d7e34f0f885b0022b721d59a2c12898f64471f2efa8e6754e1ff50c6d00",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "90aa9ce0c2a3661212f66bdee567906d360180496716aef86c767a8c9d25899d",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/状态栏/编辑历史/选区/复制提示/取消计数 | R:code:frontend/src/lib/cancelhint.ts,code:frontend/src/lib/copyhint.ts,code:frontend/src/lib/selectionrange.ts,code:frontend/src/lib/edithistory.ts | A:Esc 提示并计数；footer 显示 | S:仅反馈；数据不动"
+    },
+    {
+      "candidate_id": "320e8abc27bef8b39eed46dac64b0fa5d08c464bc1b3ffefca5e9d5d0ee9f9d6",
+      "object_ref": "code:frontend/src/lib/widthreset.ts",
+      "path": "frontend/src/lib/widthreset.ts",
+      "change": "create",
+      "source_sha256": "0d6c7afa654040c8d8958eaf80d2da8a39acfe6bc5995658bd86200cbfda2eda"
+    },
+    {
+      "candidate_id": "6569c386a65c831b2037f760593cb7c19f26f6ba50fc3c460c5894f2c239926c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "34f359b9bf040dbf4875212d4b6cd33c10fb8c364e99e559f9fe2ee4dfcb1056",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV 已验收；待做 AN/AR/BW/BX；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
