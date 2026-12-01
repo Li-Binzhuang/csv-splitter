@@ -2446,3 +2446,8 @@ td {
   border: 1px solid var(--line);
   font-size: 12px;
 }
+
+/* Size reset confirmation. */
+.reset-size-dialog {
+  width: min(480px, 92vw);
+}

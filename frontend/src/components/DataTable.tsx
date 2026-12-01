@@ -136,6 +136,8 @@ import { ExportNameDialog } from "./ExportNameDialog";
 import { ImageColumnDialog } from "./ImageColumnDialog";
 import { ResetViewDialog } from "./ResetViewDialog";
 import { HiddenColumnsDialog } from "./HiddenColumnsDialog";
+import { ResetSizeDialog } from "./ResetSizeDialog";
+import { sizeResetDone } from "../lib/sizeconfirm";
 import { resetSummary } from "../lib/viewreset";
 import { IMAGE_COLUMN_KEY, isImageUrl, parseImageColumns } from "../lib/images";
 import { EXPORT_NAME_KEY, DEFAULT_TEMPLATE, resolveTemplate, sheetStem } from "../lib/exportname";
@@ -546,6 +548,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [imageOpen, setImageOpen] = useState(false);
   const [resetViewOpen, setResetViewOpen] = useState(false);
   const [hiddenPreviewOpen, setHiddenPreviewOpen] = useState(false);
+  const [resetSizeOpen, setResetSizeOpen] = useState(false);
   const rowAnchor = useRef<number | null>(null);
   const [colNotes, setColNotes] = useState<ColumnNoteStore>(() => loadColumnNotes());
   const [notesOpen, setNotesOpen] = useState(false);
@@ -1742,6 +1745,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       exportname: () => setNameOpen(true),
       imagecolumn: () => setImageOpen(true),
       "reset-view": () => setResetViewOpen(true),
+      "reset-size": () => setResetSizeOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2953,6 +2957,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setNotice(`已保存 ${Object.keys(next).length} 列说明`);
           }}
           onClose={() => setNotesOpen(false)}
+        />
+      ) : null}
+      {resetSizeOpen ? (
+        <ResetSizeDialog
+          onClose={() => setResetSizeOpen(false)}
+          onApply={() => {
+            setManualWidths({});
+            saveWidths({ ...loadWidths(), [path]: {} });
+            setManualHeight(null);
+            saveHeights(clearStoredHeight(loadHeights(), path));
+            setResetSizeOpen(false);
+            setNotice(sizeResetDone());
+          }}
         />
       ) : null}
       {hiddenPreviewOpen ? (

@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "25493de983a071045308931bf0d0d68e0069daba10de85e185e6d9e717347722",
+  "batch_id": "1928a081fe1655ec62ad8d46b39d82efb73094345d76ce3c7789307a1a0b7ae7",
+  "composite_identity": "98e24e7cc9ae7ce0d0e8a7e9e6fceaf285f92d51a0cd25fb4cc9c97241033670",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e2b5b0ae0bcef6064035d921b8c65555614a80a951a123bf655aa9cbe96fef9c",
+  "targets": [
+    {
+      "candidate_id": "e48c672aa833135623efa1a0b56fac53cf1bff6915bff70ac15c791be379cef6",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "e8b2a6c4274ca265816b147faba7afa292876da5ac34e95f6d2376890440633a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BI 隐藏列预览、区BH 操作记忆、区BG aria-sort） | R:code:frontend/src/lib/hiddenpreview.ts,code:frontend/src/components/HiddenColumnsDialog.tsx,code:frontend/src/lib/filterop.ts,code:progress.md | A:区BI 已验收：2 隐藏=2 预览 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "87fd2003c00ad5228439b9d56403e5bf586eccd8e8f043bb79acf3ff77d23a39",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "c3db79cd1e2fa458d3f65cca59861123f34e2331b799287bffddb0a65f26bf52",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：隐藏列预览、操作记忆、aria-sort | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/hiddenpreview.ts | A:先列名后恢复 | S:仅视图；不改数据"
+    },
+    {
+      "candidate_id": "0d78d48962040e5b812e7e9d5807fb7feef2eec130d27142bc0521c3d0b28c71",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "da924fa0afcebb5cb79dbcc1155008b27a7d7dafd9583e9e9df886d130f14160",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/高亮/重置视图/拖动提示/aria-sort/隐藏列预览 | R:code:frontend/src/components/HiddenColumnsDialog.tsx,code:frontend/src/lib/hiddenpreview.ts,code:frontend/src/lib/sorta11y.ts,code:frontend/src/lib/resizehint.ts | A:restore chip 先预览 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "b8453ae4cbc4beee99890ecbefa687438ba34b4af9ec482400a360b4ad265d3f",
+      "object_ref": "code:frontend/src/components/ResetSizeDialog.tsx",
+      "path": "frontend/src/components/ResetSizeDialog.tsx",
+      "change": "create",
+      "source_sha256": "483dcfd92ed0e4def24e42852bc567ffc36121bfc17174f30bce01f8973758ab"
+    },
+    {
+      "candidate_id": "0c3188ddbb9109eb910230bdaf522e79bb151ea395df0248b810df2b0ca5a907",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "3e360e893776a7c45402a0b3c481e44e7fcaa17df2fe5317a95b761b5baa7fe7",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：视图含重置全部视图；数据含质量/收藏/图片列 | R:- | A:reset-view 入 view | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "87cb3ef230ef1741ccf3505bf8b8bcf0d446548a96bddd03d9ccd9f207c19a21",
+      "object_ref": "code:frontend/src/lib/sizeconfirm.ts",
+      "path": "frontend/src/lib/sizeconfirm.ts",
+      "change": "create",
+      "source_sha256": "81d01bd2e51c07ef56086b221f715aeee32f68883d2e5668472b00c0403fde5a"
+    },
+    {
+      "candidate_id": "f44cb7502fbe0fcce6f9319a72d1c4bdb7aeae9f08ca24dc53eb04d7714e61f4",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "35d8f816b560521e0db7fc28aca9a0fa9174d92d40246060ffb2543e43bf9323",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：隐藏列清单、拖动浮层、漏斗 focus | R:- | A:.hidden-list；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "5b28efcf6b672e6755a939c67b08edeea543321b396d0d6d354755be6b039b6b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f4f50bf4df1aba58a4a87d39159c79a4f72dc236d89eaeba9b516e6ab2b19cbf",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI 已验收；待做 AN/AR/BJ/BK；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

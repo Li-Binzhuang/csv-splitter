@@ -29,6 +29,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
+| 区 BJ | 尺寸复位确认（列宽/行高 2 项一次清空） | 已验收 | `sizeconfirm` 测试；2 项；view 菜单 14；js gzip 126.37 |
 | 区 BI | 隐藏列恢复预览（先列名后恢复） | 已验收 | `hiddenpreview` 测试；2 隐藏→2 预览名；js gzip 126.16 |
 | 区 BH | 筛选操作符记忆（按列持久化，类型不支持回退） | 已验收 | `filterop` 测试；1 列记忆=1；非法回退；js gzip 125.94 |
 | 区 BG | 列头 aria-sort（逐排序键标注方向） | 已验收 | `sorta11y` 测试；2 键→2 列标注；js gzip 125.85 |
