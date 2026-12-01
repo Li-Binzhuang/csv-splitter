@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d6ffaa40aac233bdfa3eecdaf7eb6603172430b821efdb8d6396f4a7c6beef18",
+  "batch_id": "c3bdf64ecee8a38183ce654d0a42e81e6784dd953dd8e6f5fa85a3fdc1b0ab3c",
+  "composite_identity": "af9c24cf60ed9acd3b58aa8f2935bd6f4f95a1ea70a9fdd975199c384372c231",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "05dd7829cd761b77aa67e0962f4796951b715e3c1492aa598b3601486c15db71",
+  "targets": [
+    {
+      "candidate_id": "4b0eb03c20eb8fec7ca85d27c1710146a68dcfd727c4d46b916bc88f1418e2bd",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "dcd4717cd1ac812d614c122e2fbb6c2705daaf22700489f05c86c3baf4140fa2",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK 提示/双击去重/进度与结束语无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/exportpreview.ts | A:每场景拷贝新表；双击步前清空视图保证有行；结束语在 1.4s 后读 .table-footer | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单必须同步；带编码的导出走 fetch 才能看到 422"
+    },
+    {
+      "candidate_id": "49b710d0fd3f1448521fbdd85837c07bb5d3887cf72f41e49a122ce4a50b1155",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "c8d1f44db5d9f7adc8c7b8c81f391c170b2a03be43127ce73b42249f035d774b",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport（格式+编码+防双击+进度+结束语）、状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/exportpreview.ts | A:window.open 后 1.2s 报「已开始下载」；fetch 成功后报「已导出」；结束语 6s 自动消隐 | S:不能把只能确认「链接已开」的情况说成「已导出」；新增导出只能复用 runExport；空视图必须不下载"
+    },
+    {
+      "candidate_id": "05af1a30d4813a6f5a774868a7fc8142aeb141a7d5f3ed63e3dca8b61755bcdd",
+      "object_ref": "code:frontend/src/lib/activitylog.ts",
+      "path": "frontend/src/lib/activitylog.ts",
+      "change": "update",
+      "source_sha256": "3a83e540a93c2b357669cc33c587d03944ca4662d5476f95a146911da81bd615",
+      "existing_entry": "activitylog.ts[AL7T]: F:最近操作记录：新→旧、上限 20、重复动作折叠，存取容错 | R:code:frontend/src/components/DataTable.tsx | A:record/describe/summary/load/save 纯函数；存 localStorage csvx.activity.v1；脏数据或写入失败静默忽略 | S:记录不得阻塞或抛错影响主流程；日志上限必须固定，否则 localStorage 会长大；kind 限 open/filter/sort/export/edit"
+    },
+    {
+      "candidate_id": "071d6ff3bdfc9c69697dea320c7f8c51e631ad3670fa05a91b1e8a96f28e57b7",
+      "object_ref": "code:frontend/src/lib/exportpreview.ts",
+      "path": "frontend/src/lib/exportpreview.ts",
+      "change": "update",
+      "source_sha256": "66857125324115bdb0406113598caef2c605e4642ec31426395664f034db6ea7",
+      "existing_entry": "exportpreview.ts[XQ7T]: F:导出文案全套：行数四种说法、空视图拦截、1.5 秒防重、进度与结束语 | R:code:frontend/src/App.tsx,code:frontend/src/components/DataTable.tsx | A:exportHintLabel/emptyExportWarning/exportBlockedReason/canStartExport/exportProgressLabel/exportDoneLabel | S:confirmed=false 时只能说「已开始下载」；下界为 0 不得当空表"
+    },
+    {
+      "candidate_id": "f8b3339f7016d0e1a6d38e01a502aa164f9819b6f3048a04bde99feac16ad87f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "004e07e7f837c618c13dbaed9b1348311e8d484377277a09fbcacffe919b520c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…FX/FY/FZ/GA/GB 已验收；未完成 FL2/FL3/FU/GC | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；反馈链要说实话（不确定就写「已开始下载」）"
+    }
+  ]
+}
