@@ -30,6 +30,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
 | 区 CP | 筛选收藏应用提示（名称/条数/模式） | 已验收 | `favapply` 测试；2 条·全部；js gzip 129.44 |
+| 区 CY | 筛选收藏导出条数提示（N=收藏数） | 已验收 | `favexportnotice` 测试；2→2；js gzip 130.55 |
 | 区 CX | 筛选收藏导出文件名（sheet+日期） | 已验收 | `favfilename` 测试；orders/2026-12-01；js gzip 130.49 |
 | 区 CW | 筛选收藏导入冲突提示（重名将跳过） | 已验收 | `favimportpreview` 冲突测试；1 冲突=1；js gzip 130.43 |
 | 区 CV | 筛选收藏导入预览（确认后才合并） | 已验收 | `favimportpreview` 测试；2→2 名称；js gzip 130.33 |

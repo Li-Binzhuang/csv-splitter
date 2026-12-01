@@ -3,6 +3,7 @@ import { favCountLabel, favEmptyHint, favLabel, type FilterFavourite } from "../
 import { parseFavsJson, serializeFavs } from "../lib/favport";
 import { importConflictNames, importConflictSummary, importPreviewNames, importPreviewSummary } from "../lib/favimportpreview";
 import { favExportFilename } from "../lib/favfilename";
+import { favExportNotice } from "../lib/favexportnotice";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -39,6 +40,7 @@ export function FilterFavouritesDialog({
   const [renaming, setRenaming] = useState("");
   const [renameDraft, setRenameDraft] = useState("");
   const [pendingImport, setPendingImport] = useState<FilterFavourite[]>([]);
+  const [exportNote, setExportNote] = useState("");
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -159,6 +161,7 @@ export function FilterFavouritesDialog({
             <button className="button-link" onClick={() => setPendingImport([])}>取消</button>
           </div>
         ) : null}
+        {exportNote ? <p className="hint">{exportNote}</p> : null}
         <div className="clean-actions">
           <button
             onClick={() => {
@@ -166,9 +169,11 @@ export function FilterFavouritesDialog({
               const url = URL.createObjectURL(blob);
               const anchor = document.createElement("a");
               anchor.href = url;
-              anchor.download = favExportFilename(path);
+              const filename = favExportFilename(path);
+              anchor.download = filename;
               anchor.click();
               URL.revokeObjectURL(url);
+              setExportNote(favExportNotice(favourites.length, filename));
             }}
           >
             导出收藏
