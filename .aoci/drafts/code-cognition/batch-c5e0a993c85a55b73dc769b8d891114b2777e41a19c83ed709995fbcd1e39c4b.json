@@ -1,0 +1,72 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b5cc9307cdc129219222a35273d2e37f3070467e0b81aa628af3d01b8bcf59db",
+  "batch_id": "c5e0a993c85a55b73dc769b8d891114b2777e41a19c83ed709995fbcd1e39c4b",
+  "composite_identity": "ce2bc3b1423e9caf06622b4f3344d8443dc01c276812a7a4c2a655095de302d8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "a8788bfa5082b2007088952b7e826f9a05d2cb2d2a93081bbc68f850e09e6b68",
+  "targets": [
+    {
+      "candidate_id": "6332ebdcc0beff352f78ce5cbbd412cfc2119d659b2efb1c92718152d7a2b625",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "21edbedde88cfb96fb978bde753ae3ce12c56273457c3e41b15231fe35b47f8e",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试文件（含 worktabs/snapshotdiff/rulemanager/names） | S:前端只经 HTTP 消费 serve；不进 cargo workspace"
+    },
+    {
+      "candidate_id": "a10119bd5b690195dcd8dd07f597f071941675f2ccc3b2aefc689a4c58d2cc52",
+      "object_ref": "code:frontend/scripts/check_palette_e2e.mjs",
+      "path": "frontend/scripts/check_palette_e2e.mjs",
+      "change": "create",
+      "source_sha256": "5ac4eec042f708da2fd53cee910bbff1dca6e571fa177c643ec042fc30dcde57"
+    },
+    {
+      "candidate_id": "b64df428a634568f76cf40de30e86f2bb6494f45cb6fe48cf5a1674fce98e8db",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "0c451ca069e25698e4b00a3f1016bff81e5918b093692b030fb0c3932b45ede0",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行固定顶栏（7 菜单/5 快速工具/公式栏）、打开工作簿标签状态、面板抽屉与设置齿轮；开表即落表 | R:code:frontend/src/components/WorkTabs.tsx,code:frontend/src/components/SettingsMenu.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/worktabs.ts,code:frontend/src/lib/menus.ts | A:runCommand 分发 panel:/export-/help/tools；strip 单 state 管 tabs+active；标签存 csvx.worktabs.v1 并按目录剪枝 | S:DataTable 以 key={file} 隔离每个工作簿的瞬时筛选与排序；顶栏三行 nowrap，新控件只能进菜单/齿轮/抽屉"
+    },
+    {
+      "candidate_id": "ce377f70241e3da59bbd150b2e342a6fb3bff7edaaacd0c05d2f64639fe2369b",
+      "object_ref": "code:frontend/src/components/CommandPalette.tsx",
+      "path": "frontend/src/components/CommandPalette.tsx",
+      "change": "create",
+      "source_sha256": "0ad98f040d9a79696b0c04f1646dcaf35fbbd1ec09919d89d85e13cf378c7df1"
+    },
+    {
+      "candidate_id": "72f6e4edeb97ce2ba3d9c2da52b311ea1f1eb0ddd1366405eb18b6103a1ca2ba",
+      "object_ref": "code:frontend/src/lib/commandpalette.ts",
+      "path": "frontend/src/lib/commandpalette.ts",
+      "change": "create",
+      "source_sha256": "3bbeb522d2da3b881a6ae4bc0c43c1fc087633b664fcef89ed916781143a2e50"
+    },
+    {
+      "candidate_id": "2aae326c4298af60493481637f0e69fd2e84908d409ea50a9428748f548a8fa1",
+      "object_ref": "code:frontend/src/lib/shortcuts.ts",
+      "path": "frontend/src/lib/shortcuts.ts",
+      "change": "update",
+      "source_sha256": "6ca921231b5db7abb6b1b211ac5fa3148012d55a6179ad15ef2b1e914a0d4bf7",
+      "existing_entry": "shortcuts.ts[AU7T]: F:快捷键清单、?/Esc 判定、组合键解析与帮助搜索 | R:- | A:filterShortcuts 大小写不敏感；SHORTCUTS 13 行 | S:与实际绑定同源；输入框内不触发"
+    },
+    {
+      "candidate_id": "b4448510f61226ecc7603e0c2edecc957107de3f4594e4e9bd9f1c7b58a10542",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "20e60969637a25092b05fdc713f249f9f3d2d4ab6d972902f133cb0fab2e1eef",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行固定顶栏、设置齿轮、工作簿标签条、表格工具抽屉、规则管理器/快照/名称表格、打印隐藏 chrome | R:- | A:三行定高 26px 且 nowrap；.grid-wrap.virtual 用 flex 撑满；.name-create/.name-manager-table；@media print 隐藏顶栏/标签/抽屉 | S:顶栏不得 overflow:hidden（会裁掉下拉）；抽屉是唯一允许换行的容器"
+    },
+    {
+      "candidate_id": "520c45b2b9fc1dc96a895dfd6b5fdc2f0645005c9738a3d5176ea2af6f3ca789",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2ccfc55cefccece0e864c5e6252e8f5f616b9350805f378ff8d3af0edf8035cd",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM 已验收；未完成 ET/EU/EV | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构"
+    }
+  ]
+}
