@@ -2199,7 +2199,8 @@
 - [x] 区 GL 光标格的可见标记（结构：前端样式，**已交付**）：`.grid td.cell-selected` 用 `box-shadow: inset` 画 2px 环并加深底色，与范围选中的 `.selected` 区分；不新增 padding/边框，盒子尺寸不变。验收：E2E **49/49**（`boxShadow="rgb(37, 99, 235) 0px 0px 0px 2px inset"`、行高仍 25px）；布局 **19/19**、`layout=ok`、前端构建通过。
 - [x] 区 GM 冻结格与光标格叠加（结构：前端视觉，**已交付**）：`.grid td.frozen.cell-selected` 组合规则同时给「2px inset 环」与「1px 冻结边缘线」，避免后声明的 box-shadow 整体覆盖前一条。验收：E2E **50/50**（实测 `rgb(37,99,235) 0px 0px 0px 2px inset, rgb(229,231,235) 1px 0px 0px 0px`、`position=sticky`）；布局 19/19、`layout=ok`。
 - [x] 区 GN 横向跟随光标（结构：交互，**已交付**）：`nextScrollLeft(scrollLeft, viewport, left, width)` 只做最小位移，`moveSelection` 用表头 `th` 的 `offsetLeft/offsetWidth` 调整 `scrollLeft`。验收：`keys` **10 条**纯测试（已可见不动、右侧/左侧、负值与 0 视口）；E2E **52/52**（24 列宽表右移后 `scrollLeft=606`、`visible=true`）；布局 19/19、`layout=ok`、前端 598/598。
-- [ ] 区 GO 纵向跟随的末页抖动（结构：交互）：跳到底部时最后一屏的行高可能被 spacer 叠加，导致抖动或回弹。验收：Ctrl+End 后 scrollTop 稳定且末行完整可见，配 E2E 断言。
+- [x] 区 GO 末屏稳定与末行可见（结构：交互，**已交付**）：纵向跟随先扣掉 sticky 表头高度，再改用**实测行高**（实测 24.5 而非配置 25，否则 199 行累积漂移约 100px）；跳末行时交给浏览器 clamp（`scrollTop = scrollHeight`）。验收：E2E **54/54**（`scrollTop=4298→4298` 不抖、`atBottom=true`、`lastBottom=-2` 完整可见）；布局 19/19、`layout=ok`。
+- [ ] 区 GP 行高配置与真实渲染的一致性（结构：前端正确性）：配置 25 / 实测 24.5 的差异仍散落在滚动与选中计算里。验收：统一取实测值并在密度切换后重算，配纯测试与 E2E。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3234,6 +3235,11 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1452（区 GO 末屏稳定与末行可见，fix, accepted）：
+  纵向跟随改用「实测行高 24.5」而非配置值 25（否则累计漂移上百像素），末行改用浏览器自身 clamp；
+  E2E **54/54**：scrollTop 4298→4298（不抖）、atBottom=true、末行底线 lastBottom=-2（完整可见）。
+
 
 Round 1451（区 GN 横向跟随光标，feat, accepted）：
   keys.nextScrollLeft 给出「最小位移把列带进视口」；moveSelection 按表头 th 的 offsetLeft/width 调 scrollLeft。

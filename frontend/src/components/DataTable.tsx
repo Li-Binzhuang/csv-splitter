@@ -1532,10 +1532,22 @@ export function DataTable({
     // cannot see.
     const node = scrollRef.current;
     if (node) {
-      const top = target.row * rowHeight;
-      if (top < node.scrollTop) node.scrollTop = top;
-      else if (top + rowHeight > node.scrollTop + node.clientHeight) {
-        node.scrollTop = top + rowHeight - node.clientHeight;
+      // The sticky header sits inside the scroll box, so the room actually available
+      // for rows is the box minus the header. Ignoring it left the last row clipped.
+      const headHeight = headRef.current?.offsetHeight ?? 0;
+      const room = Math.max(1, node.clientHeight - headHeight);
+      // Borders make the real row shorter than the configured height (24.5 vs 25), and
+      // over a few hundred rows that drift hides the target. Measure one row and use it.
+      const firstRow = node.querySelector(".grid tbody tr:not(.spacer)");
+      const measured = firstRow instanceof HTMLElement ? firstRow.getBoundingClientRect().height : 0;
+      const step = measured > 0 ? measured : rowHeight;
+      const top = target.row * step;
+      if (target.row >= total - 1) {
+        // The last row is the one place where the browser's own clamp is exact.
+        node.scrollTop = node.scrollHeight;
+      } else if (top < node.scrollTop) node.scrollTop = top;
+      else if (top + step > node.scrollTop + room) {
+        node.scrollTop = top + step - room;
       }
       const head = headRef.current;
       if (head) {

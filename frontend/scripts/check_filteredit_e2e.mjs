@@ -503,6 +503,37 @@ check(
   String(selectedLook.shadow),
 );
 
+// Jumping to the end must leave the sheet still: no bounce, last row fully visible.
+await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  wrap.focus();
+  return true;
+})()`);
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "End", code: "End", windowsVirtualKeyCode: 35, modifiers: 2 });
+await sleep(900);
+const endState1 = await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  const last = [...document.querySelectorAll('.grid tbody tr:not(.spacer)')].pop();
+  const rect = last?.getBoundingClientRect();
+  const box = wrap?.getBoundingClientRect();
+  const cells = last ? [...last.children].map((cell) => cell.textContent.trim()) : [];
+  return {
+    scrollTop: Math.round(wrap?.scrollTop ?? -1),
+    atBottom: wrap ? wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 2 : false,
+    lastVisible: Boolean(rect && box && rect.bottom <= box.bottom + 2 && rect.top >= box.top - 2),
+    lastText: cells.slice(0, 2).join("|"),
+    rowHeight: document.querySelector('.grid tbody tr:not(.spacer)')?.getBoundingClientRect().height ?? 0,
+    lastBottom: rect ? Math.round(rect.bottom - (box?.bottom ?? 0)) : null,
+    scrollHeight: wrap?.scrollHeight ?? 0,
+    clientHeight: wrap?.clientHeight ?? 0,
+  };
+})()`);
+await sleep(600);
+const endState2 = await evaluate(`Math.round(document.querySelector('.grid-wrap.virtual')?.scrollTop ?? -1)`);
+console.log(`end: scrollTop=${endState1.scrollTop}->${endState2} atBottom=${endState1.atBottom} last="${endState1.lastVisible}" row="${endState1.lastText}" geometry=${JSON.stringify({ rowHeight: endState1.rowHeight, lastBottom: endState1.lastBottom, scrollHeight: endState1.scrollHeight, clientHeight: endState1.clientHeight })}`);
+check("jumping to the end does not bounce", endState1.scrollTop === endState2, `${endState1.scrollTop} -> ${endState2}`);
+check("the last row is fully visible", endState1.atBottom && endState1.lastVisible, JSON.stringify(endState1));
+
 // Moving right must bring the column into view: a wide sheet is opened on its own
 // file so the grid actually overflows horizontally.
 const wideSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-wide-${Date.now()}.csv`;
