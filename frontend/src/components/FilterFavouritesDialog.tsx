@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { favCountLabel, favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
 import { parseFavsJson, serializeFavs } from "../lib/favport";
 import { importConflictNames, importConflictSummary, importPreviewNames, importPreviewSummary } from "../lib/favimportpreview";
@@ -10,6 +10,7 @@ import { fileTypeError, fileTypeHint, isJsonFile } from "../lib/favfiletype";
 import { clearImportDraft } from "../lib/importcancel";
 import { emptyFileHint, isEmptyImport } from "../lib/favemptyfile";
 import { closePrompt, needsCloseConfirm } from "../lib/favcloseconfirm";
+import { escapeAction, escapeHint } from "../lib/favescape";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -52,6 +53,19 @@ export function FilterFavouritesDialog({
   const [importFileError, setImportFileError] = useState(false);
   const [importEmpty, setImportEmpty] = useState(false);
   const [pendingClose, setPendingClose] = useState(false);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      if (escapeAction(pendingImport.length) === "confirm") {
+        setPendingClose(true);
+      } else {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pendingImport.length, onClose]);
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -195,6 +209,7 @@ export function FilterFavouritesDialog({
         {pendingClose ? (
           <p className="hint">{closePrompt(pendingImport.length)}</p>
         ) : null}
+        <p className="hint">{escapeHint()}</p>
         <div className="clean-actions">
           <button
             disabled={disabledExportCount(favourites.length) > 0}
