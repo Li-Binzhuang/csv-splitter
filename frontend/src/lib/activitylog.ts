@@ -1,0 +1,74 @@
+// A short, honest record of what the user just did — the last export, filter, sort
+// or edit. The grid is the only evidence otherwise, and "did my filter apply?"
+// should not need DevTools. Kept small and pure so it can be asserted from a test.
+
+export type ActivityKind = "open" | "filter" | "sort" | "export" | "edit";
+
+export interface ActivityEntry {
+  kind: ActivityKind;
+  /** One line, already human: `筛选 city=CDMX`, `导出 CSV · 49,848 行`. */
+  detail: string;
+  /** Epoch milliseconds; the UI and tests both read it. */
+  at: number;
+}
+
+export const ACTIVITY_KEY = "csvx.activity.v1";
+export const ACTIVITY_CAP = 20;
+
+/** Newest first, capped. Identical consecutive entries collapse into one. */
+export function record(
+  list: readonly ActivityEntry[],
+  entry: ActivityEntry,
+  cap: number = ACTIVITY_CAP,
+): ActivityEntry[] {
+  const head = list[0];
+  if (head && head.kind === entry.kind && head.detail === entry.detail) {
+    return [{ ...head, at: entry.at }, ...list.slice(1)].slice(0, cap);
+  }
+  return [entry, ...list].slice(0, cap);
+}
+
+export function describe(entry: ActivityEntry): string {
+  const time = new Date(entry.at);
+  const clock = Number.isNaN(time.getTime())
+    ? ""
+    : `${String(time.getHours()).padStart(2, "0")}:${String(time.getMinutes()).padStart(2, "0")}`;
+  return clock ? `${clock} ${entry.detail}` : entry.detail;
+}
+
+/** The last `count` lines, newest first — one string per line for a tooltip. */
+export function summary(list: readonly ActivityEntry[], count = 3): string {
+  return list
+    .slice(0, count)
+    .map(describe)
+    .join("\n");
+}
+
+export function load(storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): ActivityEntry[] {
+  try {
+    const raw = storage?.getItem(ACTIVITY_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is ActivityEntry =>
+        Boolean(item) &&
+        typeof (item as ActivityEntry).detail === "string" &&
+        typeof (item as ActivityEntry).at === "number" &&
+        ["open", "filter", "sort", "export", "edit"].includes((item as ActivityEntry).kind),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function save(
+  entries: readonly ActivityEntry[],
+  storage: Pick<Storage, "setItem"> | undefined = globalThis.localStorage,
+): void {
+  try {
+    storage?.setItem(ACTIVITY_KEY, JSON.stringify(entries));
+  } catch {
+    // A full or blocked storage must not break the edit that triggered the record.
+  }
+}

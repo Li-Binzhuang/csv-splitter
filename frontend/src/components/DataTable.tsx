@@ -146,6 +146,7 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
+import { load as loadActivity, record as recordActivity, save as saveActivity } from "../lib/activitylog";
 import { loadHistory, pushView, saveHistory, viewLabel, type HistoryMap, type ViewEntry } from "../lib/viewhistory";
 import { aliasFor, displayName, loadAliases, saveAliases, setAlias, type AliasMap } from "../lib/colalias";
 import { AliasDialog } from "./AliasDialog";
@@ -575,6 +576,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const sheetLocked = () => isLocked(loadLocked(), path);
   // The file row behind a page row — the identity every write must use.
   const fileRow = (row: number) => rowIdsRef.current.get(row) ?? row;
+
+  // Keep a short record of what just happened: the grid is the only other evidence,
+  // and "did my filter/export apply?" should not require DevTools.
+  const noteActivity = (kind: "open" | "filter" | "sort" | "export" | "edit", detail: string) => {
+    const next = recordActivity(loadActivity(), { kind, detail, at: Date.now() });
+    saveActivity(next);
+  };
   const [barsOn, setBarsOn] = useState(false);
   const [barHidden, setBarHidden] = useState(() => loadBarHidden());
   const [typeOverrides, setTypeOverrides] = useState(() => loadTypeOverrides());
@@ -1374,6 +1382,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   };
 
   const afterWrite = async (message: string) => {
+    noteActivity("edit", message);
     cacheRef.current.clear();
     pendingRef.current.clear();
     rowIdsRef.current.clear();
@@ -1537,12 +1546,15 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     const order = orderFor(next);
     setOrderDraft(order);
     setQuery({ where: query.where, order });
+    noteActivity("sort", order ? `排序 ${order}` : `取消排序 ${column}`);
   };
 
   const applyQuery = () => {
     // Manual where wins and clears the chip filters: one source of truth.
     setClauses([]);
-    setQuery({ where: whereDraft.trim(), order: orderDraft.trim() });
+    const where = whereDraft.trim();
+    noteActivity("filter", where ? `筛选 ${where}` : "清除筛选");
+    setQuery({ where, order: orderDraft.trim() });
     setSort(sortFromOrder(orderDraft));
   };
 
@@ -1870,8 +1882,14 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       "export-columns": () => setExportOpen(true),
       // The menu/quick-bar exports must carry the filter on screen, exactly like the
       // footer links do — otherwise "导出 CSV" silently writes the whole sheet.
-      "export-csv": () => window.open(filteredExportUrl(exportScope), "_blank"),
-      "export-xlsx": () => window.open(filteredExportUrl(exportScope, "xlsx"), "_blank"),
+      "export-csv": () => {
+        noteActivity("export", `导出 CSV · ${exportCaption(exportScope)}`);
+        window.open(filteredExportUrl(exportScope), "_blank");
+      },
+      "export-xlsx": () => {
+        noteActivity("export", `导出 xlsx · ${exportCaption(exportScope)}`);
+        window.open(filteredExportUrl(exportScope, "xlsx"), "_blank");
+      },
       "export-json": () => window.open(filteredExportUrl(exportScope, "json"), "_blank"),
       "export-ndjson": () => window.open(filteredExportUrl(exportScope, "ndjson"), "_blank"),
       "insert-row-above": () => {

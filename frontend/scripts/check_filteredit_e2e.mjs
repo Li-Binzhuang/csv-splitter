@@ -257,6 +257,43 @@ check(
   exported ? "file has the edited value" : "no export captured",
 );
 
+// The page keeps a short record of what just happened; the export above must be in it.
+const activity = await evaluate("localStorage.getItem('csvx.activity.v1') ?? ''");
+let recorded = [];
+try {
+  recorded = JSON.parse(activity || "[]");
+} catch {
+  recorded = [];
+}
+const exportLines = recorded.filter((entry) => entry?.kind === "export");
+console.log(`activity entries=${recorded.length} exports=${exportLines.length} first="${exportLines[0]?.detail ?? ""}"`);
+check(
+  "the export leaves a line in the activity log",
+  exportLines.length > 0 && /导出 CSV/.test(exportLines[0].detail),
+  exportLines[0]?.detail ?? "no entry",
+);
+check(
+  "the log also remembers the edit",
+  recorded.some((entry) => entry?.kind === "edit"),
+  recorded.map((entry) => entry?.kind).join(","),
+);
+
+// Sorting by clicking a column header must leave its own line.
+await evaluate(`(() => {
+  const header = [...document.querySelectorAll('.grid thead th')]
+    .find((node) => node.textContent.trim().startsWith('amount'));
+  if (header) header.click();
+  return true;
+})()`);
+await sleep(800);
+const afterSort = JSON.parse((await evaluate("localStorage.getItem('csvx.activity.v1') ?? '[]'")) || "[]");
+const sortLines = afterSort.filter((entry) => entry?.kind === "sort");
+check(
+  "a header click records the sort",
+  sortLines.length > 0 && /amount/.test(sortLines[0].detail),
+  sortLines[0]?.detail ?? "no sort entry",
+);
+
 // The filter must also work *after* an edit: the sheet now has a journal, so `/rows`
 // answers from a materialised copy — the row ids have to come from there.
 const edited = await (
