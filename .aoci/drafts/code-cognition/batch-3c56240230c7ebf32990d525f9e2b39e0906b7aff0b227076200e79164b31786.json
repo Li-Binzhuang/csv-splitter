@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d141f3b647ed25f0199a4ffe808179768e80cbc563d37888f963af0faea493a2",
+  "batch_id": "3c56240230c7ebf32990d525f9e2b39e0906b7aff0b227076200e79164b31786",
+  "composite_identity": "cd109deeeaae708d2637fdaf947d266874620e5a6eedf0879d44923711c59da7",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "15a31b2a53a7eb470c6b8bc2959ea2548f8d00585bed1ef39a5931a6662210d1",
+  "targets": [
+    {
+      "candidate_id": "486dc15c0d21d2325cd6ae7b75b97ca7161b03efec00faf557d5938582098c4d",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "02163489172f5dffb5f84671114c2f0ac95b5b730d218049b4bdd5e0935aeeff",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BN 折线点、区BM 导出禁用、区BL 图例） | R:code:frontend/src/lib/chartmarkers.ts,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/lib/exportdisable.ts,code:progress.md | A:区BN 已验收：4 点=4 圆点 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "c637c3117fec1974031052bc6b9954cc6887e698d732e3f062d3c521c7e34238",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "4ee594df4bbc59a18b9ef5f4761ab78ced55e85b14d0eff4629ece87a590ac86",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：折线点标、导出禁用、图例折叠 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/chartmarkers.ts | A:每点圆点可关 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "0ba5f4cec64c3daab37b80c9815d00099969e92af045f63bbcb031ba8ba659cd",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "b2d414ca5517cfe9cba3048ce8016f852a6e9ed8645bc626c2ed1780b16dcbb5",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/高亮/重置视图/尺寸复位/锁宽徽标 | R:code:frontend/src/lib/widthlock.ts,code:frontend/src/components/ResetSizeDialog.tsx,code:frontend/src/components/HiddenColumnsDialog.tsx,code:frontend/src/lib/hiddenpreview.ts | A:已存宽度显示 🔒；title 说明 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "94b19a211a220aa053f3c816fa22a0b6595f2fdd248fa71b6df9de166bb55056",
+      "object_ref": "code:frontend/src/lib/columndblclick.ts",
+      "path": "frontend/src/lib/columndblclick.ts",
+      "change": "create",
+      "source_sha256": "b4c0dace9334ec9220944c7f3af9354067cac482bb84325c10ce01ce4fd70c04"
+    },
+    {
+      "candidate_id": "babeac98012c115e9afb8c779815a47900fd2a7b3b4ac4a093fd9b2876fc180d",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "bc825ed84c005ca74e827840d01728afeb8dad22d2fa637610de1416a9ccfde3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN 已验收；待做 AN/AR/BO/BP；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

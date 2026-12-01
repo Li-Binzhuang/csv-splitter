@@ -143,6 +143,7 @@ import { resetSummary } from "../lib/viewreset";
 import { IMAGE_COLUMN_KEY, isImageUrl, parseImageColumns } from "../lib/images";
 import { EXPORT_NAME_KEY, DEFAULT_TEMPLATE, resolveTemplate, sheetStem } from "../lib/exportname";
 import { AUTOFIT_SAMPLE, autofitSummary, autofitWidths } from "../lib/autofit";
+import { columnFitHint } from "../lib/columndblclick";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -954,6 +955,26 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     };
     document.addEventListener("mousemove", onMove);
     document.addEventListener("mouseup", onUp);
+  };
+
+  const fitColumn = async (column: string) => {
+    try {
+      const response = await fetchRows({
+        path,
+        start: range.from,
+        count: AUTOFIT_SAMPLE,
+        where: query.where || undefined,
+        order: query.order || undefined,
+        columns: column,
+      });
+      const width = autofitWidths([column], response.rows)[column];
+      if (width === undefined) return;
+      setManualWidths((current) => ({ ...current, [column]: width }));
+      saveWidths({ ...loadWidths(), [path]: { ...storedWidths(loadWidths(), path), [column]: width } });
+      setNotice(columnFitHint(column, width));
+    } catch (problem) {
+      setNotice(formatError(problem));
+    }
   };
 
   const resetColumnWidth = (column: string) => {
@@ -2540,7 +2561,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                       }}
                       onDoubleClick={(event) => {
                         event.stopPropagation();
-                        resetColumnWidth(column);
+                        void fitColumn(column);
                       }}
                       onClick={(event) => event.stopPropagation()}
                     />
