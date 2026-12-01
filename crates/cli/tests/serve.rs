@@ -549,6 +549,48 @@ fn row_ids_for_a_filtered_page_are_cached_and_stay_correct() {
 }
 
 #[test]
+fn a_sorted_view_reports_the_file_row_of_each_answer() {
+    let dir = TempDir::new("sortedids");
+    // Numbers chosen so a text sort would disagree with the engine's numeric sort.
+    std::fs::write(
+        dir.join("t.csv"),
+        "id,amount\n1,500\n2,1000\n3,250\n4,900\n",
+    )
+    .unwrap();
+    let server = start(&dir.0.clone());
+
+    // The page and its row ids must describe the same rows, in the same order.
+    let body = get(
+        &server.addr,
+        "/rows?path=t.csv&order=amount:desc&start=0&count=4&rowIds=1",
+    )
+    .1;
+    assert!(body.contains(r#""rowIds":[1,3,0,2]"#), "{body}");
+
+    for (position, expected_id) in ["2", "4", "1", "3"].iter().enumerate() {
+        let row_id = [1, 3, 0, 2][position];
+        let single = get(
+            &server.addr,
+            &format!("/rows?path=t.csv&start={row_id}&count=1"),
+        )
+        .1;
+        // The plain read of that file row must carry the id the sorted page showed.
+        assert!(
+            single.contains(&format!("\"{expected_id}\"")),
+            "file row {row_id} should hold id {expected_id}: {single}"
+        );
+    }
+
+    // A later page maps the same way.
+    let page = get(
+        &server.addr,
+        "/rows?path=t.csv&order=amount:desc&start=2&count=2&rowIds=1",
+    )
+    .1;
+    assert!(page.contains(r#""rowIds":[0,2]"#), "{page}");
+}
+
+#[test]
 fn rows_reports_file_row_ids_for_a_filtered_page() {
     let dir = TempDir::new("rowids");
     let mut csv = String::from("id,city\n");

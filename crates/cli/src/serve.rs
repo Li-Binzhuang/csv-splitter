@@ -7317,6 +7317,75 @@ fn store_match_rows(key: MatchKey, rows: std::sync::Arc<Vec<u32>>) {
     }
 }
 
+/// 0-based file rows of one page of a **sorted** view, in display order.
+///
+/// DuckDB cannot report the source line (`file_row_number` is rejected by the bundled
+/// reader), so the sort is redone here with the same comparison rules and the file rows
+/// travel with it. Ties keep file order, which is what the grid shows.
+fn ordered_page_row_ids(
+    source: &Path,
+    params: &HashMap<String, String>,
+    start: u64,
+    count: u64,
+) -> Option<Vec<u64>> {
+    if csvx_core::sheet::has_edits(source) {
+        return None;
+    }
+    let raw = params.get("order")?;
+    let desc = params
+        .get("desc")
+        .map(|v| v == "1" || v == "true")
+        .unwrap_or(false);
+    if params.contains_key("where") || params.contains_key("whereAny") || params.contains_key("sql")
+    {
+        return None;
+    }
+    let known = known_columns(source, params).ok()?;
+    let mut keys: Vec<csvx_core::orderscan::SortKey> = Vec::new();
+    for item in raw.split(',') {
+        let item = item.trim();
+        if item.is_empty() {
+            continue;
+        }
+        let (column, direction) = match item.split_once(':') {
+            Some((column, direction)) => {
+                (column.trim(), Some(direction.trim().to_ascii_lowercase()))
+            }
+            None => (item, None),
+        };
+        let positions: Vec<usize> = known
+            .iter()
+            .enumerate()
+            .filter(|(_, name)| name.as_str() == column)
+            .map(|(index, _)| index)
+            .collect();
+        if positions.len() != 1 {
+            return None;
+        }
+        let descending = match direction.as_deref() {
+            Some("desc") => true,
+            Some("asc") => false,
+            Some(_) => return None,
+            None => desc,
+        };
+        keys.push(csvx_core::orderscan::SortKey {
+            column: positions[0],
+            descending,
+        });
+    }
+    if keys.is_empty() {
+        return None;
+    }
+    csvx_core::orderscan::ordered_rows(
+        source,
+        delimiter(params),
+        &keys,
+        count as usize,
+        start as usize,
+    )
+    .ok()
+}
+
 fn filtered_page_row_ids(
     path: &Path,
     params: &HashMap<String, String>,
@@ -7497,7 +7566,9 @@ fn respond_filtered_page(
         .get("rowIds")
         .is_some_and(|v| v == "1" || v == "true")
     {
-        match filtered_page_row_ids(path, params, start, display_rows.len() as u64) {
+        let ids = filtered_page_row_ids(path, params, start, display_rows.len() as u64)
+            .or_else(|| ordered_page_row_ids(path, params, start, display_rows.len() as u64));
+        match ids {
             Some(ids) => format!(
                 r#","rowIds":[{}]"#,
                 ids.iter()
@@ -7592,7 +7663,9 @@ fn respond_rows_from_cache(
         if !row_ids_param {
             return String::new();
         }
-        match row_ids_for(row_ids_source, params, start, rows_count as u64, false) {
+        let ids = row_ids_for(row_ids_source, params, start, rows_count as u64, false)
+            .or_else(|| ordered_page_row_ids(row_ids_source, params, start, rows_count as u64));
+        match ids {
             Some(ids) => format!(
                 r#","rowIds":[{}]"#,
                 ids.iter()

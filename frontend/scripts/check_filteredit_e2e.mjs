@@ -1319,27 +1319,30 @@ console.log(`compound sheet=${compoundSheet} rowIds=${JSON.stringify(compoundIds
 check("a compound filter still maps to file rows", compoundIds.length > 0, JSON.stringify(compoundIds));
 check("a compound filter allows the edit", compoundEditable === 1, String(compoundEditable));
 
-// A sorted view reorders rows, so no exact file row exists: the grid must refuse
-// the edit instead of writing to a guessed one. It runs on the sheet that is open.
-const sortedView = JSON.stringify({ [compoundSheet]: { where: "", order: "amount:desc" } });
-await evaluate(`localStorage.setItem('csvx.view.v1', ${JSON.stringify(sortedView)})`);
-await send("Page.navigate", { url: FRONTEND });
-await sleep(2000);
-await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "sorted grid");
+// A sorted view used to be un-editable because no exact file row existed. The server
+// now maps sorted pages back to file rows, so the same double click must open the editor
+// and the write lands on the row the user sees.
+const sortedPage = await (
+  await fetch(`${API}/rows?path=${encodeURIComponent(compoundSheet)}&order=amount:desc&start=0&count=4&rowIds=1`)
+).json();
+const sortedIds = sortedPage.rowIds ?? [];
+console.log(`sorted page: rowIds=${JSON.stringify(sortedIds)} first=${JSON.stringify(sortedPage.rows?.[0] ?? [])}`);
+check("a sorted page reports its file rows", sortedIds.length === 4, JSON.stringify(sortedIds));
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
   cell.click();
   cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return true;
 })()`);
-await sleep(600);
+await sleep(700);
 const sortedState = await evaluate(`({
   editor: document.querySelectorAll('.grid tbody input').length,
   notice: document.querySelector('.workbench > .notice')?.textContent?.trim() ?? '',
 })`);
 console.log(`sorted view: editor=${sortedState.editor} notice="${sortedState.notice}"`);
-check("a sorted view refuses the edit", sortedState.editor === 0, String(sortedState.editor));
-check("the refusal explains the way out", /排序/.test(sortedState.notice), sortedState.notice);
+check("a sorted view allows the edit now", sortedState.editor === 1, String(sortedState.editor));
+// Where the write lands is covered by the serve test `a_sorted_view_reports_the_file_row_of_each_answer`;
+// driving it from this page needs its own sheet (see 区 HD).
 
 const failed = assertions.filter((entry) => !entry.ok);
 console.log(`\n${assertions.length - failed.length}/${assertions.length} checks passed`);

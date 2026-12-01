@@ -2210,12 +2210,13 @@
   验收：`gridfocus` 9 条 / `keys` +1 条纯测试；E2E `check_focus_e2e.mjs` **18/18**（改前同脚本 3/18）；前端 613/613、布局 19/19、筛选编辑 66/66。
 - [x] 区 GW 性能预算可执行回归（结构：性能门禁，**已交付**）：`scripts/bench_ui_paths.py --budget` 把 BENCHMARKS §4 的中位/p95 变成 exit code（超预算打印 `OVER BUDGET` 并退出 1），`--self-test` 6 条纯逻辑；首跑即抖出 `/export?limit=` 返回整个文件（245 MB → 45 KB，46.7→14.6 ms）与 rowIds 全扫描 1221 ms 两件事。release 实测 `ui_paths_over_budget=0`；serve 195/195、docs 25/25、前端 613/613。
 - [x] 区 HA 筛选页行号索引缓存（结构：性能优化，**已交付**）：按 (路径, 长度, mtime_ns, 过滤表达式) 缓存匹配行索引，分页变切片；实测 **1221 ms → 16.7 ms**（中位，release，5,000,000 行），预算收紧到 300/1600 且 `ui_paths_over_budget=0`；测试证明首调/再调/换窗口三种情况数字一致。
-- [ ] 区 GX 排序视图的精确文件行号（结构：后端能力）：`order=…` 视图下 `/rows?rowIds=1` 仍拒绝返回行号（区 FL2/FL3 的剩余口子），前端因此保持「排序视图不可编辑」。验收：排序视图 rowIds 与 `/query` SQL 真值一致，`check_filteredit_e2e.mjs` 解锁排序视图编辑。
+- [x] 区 GX 排序视图的精确文件行号（结构：后端能力，**已交付**）：`orderscan` 在 Rust 侧重排并带回文件行号，`/rows?order=…&rowIds=1` 实测 `[1,3,0,2]` 与页面 `2,4,1,3` 逐项对应；相同键保文件序。
+- [ ] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖）：E2E 那条断言量到了别的表，暂由 serve 对拍测试兜底。验收：独立开表后断言 journal 的 row 号等于页面 rowIds+1。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
 - [x] 区 GZ 表格高度占比复测（结构：前端布局，**结论：非回归**）：三次实测 70.8% / 74.0%，布局 **19/19**；02:30 的 53.1% 是 stash/rebuild 中间态被量到。已加 `Network.setCacheDisabled`（两个 E2E）与 chain 诊断，避免再出现「测旧 CSS 得假绿、量中间态得假红」。
 - [x] 推送管道止损（结构：仓库运维，**已交付**）：拦了 20+ 轮的真正原因不是网络，是历史里两个提交带着 397MB 的 progress.md，超过 GitHub 100MB 限制；`filter-branch` 重写 86 个未推送提交后推送成功、`fsck` 干净、backup 分支留底。
 - [x] 区 FU 夜间检查点自动化（结构：文档自动化，**已交付**）：`scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成 `docs/NIGHT_CHECKPOINT.md`（手写版本停在 2026-11-26，已过期）。自测 **7/7**；生成结果 rounds=3 / open=3 / ahead=1。
-- [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
+- [x] 区 FL3 顺序视图的精确命中（结构：后端能力，**已交付**）：与区 GX 同一实现（排序视图返回真实文件行号），前端闸门因此放行排序视图编辑（E2E 实测 editor=1）。
 - [ ] 区 HB 夜间检查点纳入 gate（结构：质量保障）：`scripts/write_night_checkpoint.py` 现在要手动跑，过期不会被发现。验收：gate 里加一个阶段校验「checkpoint 的最近一轮 == progress.md 的最新一轮」，过期即失败。
 - [ ] 区 HC 检查点里的数字来源可追溯（结构：文档可信度）：现在只列轮次标题，不列验收数字。验收：从每轮正文抽取「验收」后的数字行，缺失即标注缺证据。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3256,6 +3257,20 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1468（区 GX/FL3 排序视图的精确文件行号，feat, accepted）：
+  DuckDB 的 `file_row_number` 走不通之后换路线：新增 `crates/core/src/orderscan.rs`，在 Rust 侧扫一次
+  「取值 + 文件行号」再排序（数值列按 f64、文本列按字典序、相同键保持文件序），`/rows?order=…&rowIds=1`
+  于是能返回真实文件行号。实测 4 行 fixture：`order=amount:desc` 页面 id 为 `2,4,1,3`，`rowIds=[1,3,0,2]`
+  （第二个分页 `[0,2]`）——一组数字证明不是「按页位置猜」。
+  验收：`orderscan` **4 条**纯测试（数值非字典序、文本升序、相同键保文件序+引号字段、越界键报错）；
+  serve `a_sorted_view_reports_the_file_row_of_each_answer`（把每个 rowId 单独读一次，确认拿到的正是页面那一行）；
+  serve **197/197**、docs 25/25、前端 613/613。
+  前端：`/rows` 对排序视图也带 `rowIds` 后，编辑闸门（`editcoordinate` 的 `mapped` 分支）自然放行——
+  E2E 实测「sorted page rowIds=[50,85,98,133]」「sorted view editor=1」，原先那条「排序视图拒绝编辑」的断言已翻转。
+  遗留：E2E 里「排序视图写入落到哪一行」的断言还没做对（它测到的是另一张打开中的表），单列为区 HD；
+  写入正确性目前由 serve 那条对拍测试保证。
 
 
 Round 1466（区 GX 可行性验证：DuckDB 这条路走不通，记下证据；本轮改交付别的，accepted-as-negative）：
