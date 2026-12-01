@@ -8755,4 +8755,6 @@ Round 2：`executor.rs` 从 542 行降到 468 行，路径校验拆到 `executor
   `automation_a29ea574-5f4f-47c0-97ae-31a38528c81c`（每 120 分钟、fresh 会话、workspace-write）接管连续轮次。
 - 遗留提醒（AOCI）：`stylepreset.ts`（110 行）与 `docs/ENTRYPOINTS.md` 的 E 档位标注、`scripts/bench_ui_paths.py` 的 T 档标注，
   在其下次变更时一并校正。
+- **push 状态（本轮实测）**：`git push` 被远端拒绝 `GH001: Large files detected`（pre-receive hook declined），
+  与本次改动无关，是仓库里既有的大文件；本地提交已攒在 `e02b466d`，等大文件问题处理后再推，不要反复重试。
 - 纪律照旧：前端独立 build+test、后端改动只 `cargo check`、push 每轮最多一次、夜间静默、永不申请提权。
