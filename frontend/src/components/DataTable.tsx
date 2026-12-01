@@ -69,6 +69,7 @@ import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, sn
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { rowNumberWidth } from "../lib/rownumber";
 import { commitHint } from "../lib/resizecommit";
+import { heightCommitHint } from "../lib/heightcommit";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
 import { summaryLine } from "../lib/summary";
 import { resolveTotal } from "../lib/total";
@@ -1025,6 +1026,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       setManualHeight((current) => {
         if (current === null) return current;
         saveHeights(setStoredHeight(loadHeights(), path, current));
+        setNotice(heightCommitHint(current));
         return current;
       });
     };

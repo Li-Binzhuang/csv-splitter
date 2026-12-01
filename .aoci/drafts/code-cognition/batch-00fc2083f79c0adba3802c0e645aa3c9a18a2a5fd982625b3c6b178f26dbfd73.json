@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ec9563fca653a5dc47a05bb118a574acba9b198c5d20a70bdbf1504eb3ab7778",
+  "batch_id": "00fc2083f79c0adba3802c0e645aa3c9a18a2a5fd982625b3c6b178f26dbfd73",
+  "composite_identity": "e63174ad0cd1bbe6f066e81a44152d4065878f51f69d699a544a5a236876d320",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6d08ee1b525c0e417619ed9b62921f5e467ebcee4d462694d6b2044e361ad8a7",
+  "targets": [
+    {
+      "candidate_id": "8d3a9a4bf7ca06a8711dbca873135c709af89614583069e3e8e2d2912062dff7",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "b941aef41e00805b217be3f1b3b4d05246cac47152022831247fec3c106cf2b6",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CA 拖动保存提示、区BZ 行号列宽、区BY 跳转清除） | R:code:frontend/src/lib/resizecommit.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/rownumber.ts,code:progress.md | A:区CA 已验收：2 commit=2 提示 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "e89d6093d6929687a49516dc13038fb0b3362fe10d5b1a564dbbf5f55fff054b",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "b3be998c8876f2c7962b5a3c7c427bb75132d28f1c968fe9773e8e39815bfb02",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：拖动保存提示、行号列宽、跳转清除 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/resizecommit.ts | A:释放后提示宽度 | S:仅反馈；不改数据"
+    },
+    {
+      "candidate_id": "67439e6f420bd34e0dacaa0b6d35e5efc4650c48831e2082adcff34d9ffaab5a",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "e2b85e706865a118bde28d0a8b56e9468c768f46ebdbefd8e24ca6d7eb3b41a2",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 rownumber/resizecommit 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "82665fbade342890a3154206e7e5e048089239e8e949789f08903aae31fd2941",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "84c18841ef5a83427595a0881b07d4f42cdfb6371850446f8c251e0617bb588d",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/状态栏/行号列宽/拖动保存提示/跳转清除 | R:code:frontend/src/lib/resizecommit.ts,code:frontend/src/lib/rownumber.ts,code:frontend/src/lib/jumpnav.ts,code:frontend/src/lib/freezehint.ts | A:拖动结束提示保存宽度 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "0d563a8abc98dc0f98ddd3c8be364b5513f97e5a427e62d1ea8736c89f8374b5",
+      "object_ref": "code:frontend/src/lib/heightcommit.ts",
+      "path": "frontend/src/lib/heightcommit.ts",
+      "change": "create",
+      "source_sha256": "863f8b79794b487be3bed0d5f128a4becfccf7661679234167df70a4e99f856c"
+    },
+    {
+      "candidate_id": "de6dcd95be57be83ca764a9bf64599c55d00f40e3ed5d124da6231fd45284d14",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2fe8384055a75cf74d5702a7c5e9cd3fefff40e42bcbc32abbfac27f30efcdf2",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA 已验收；待做 AN/AR/CB/CC；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

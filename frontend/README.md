@@ -146,6 +146,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 校验规则 saves per-column edit-time checks; violations warn on preview/apply, /validate stays authoritative.
 - 数据 → 日期范围 filters a date-like column with two native date pickers (inclusive).
 - 视图 → 数据字典 shows every column's type, empty/distinct counts and frequent values, searchable.
+- Releasing a row-height drag reports the saved height once.
 - Releasing a width drag reports the saved width once.
 - The row-number gutter widens with the total row count instead of clipping.
 - Recent jump chips can be cleared with one click.

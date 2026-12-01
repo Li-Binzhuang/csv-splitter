@@ -1988,7 +1988,9 @@
 - [x] 区 CA 列宽拖动结束提示（结构：视图反馈）：拖动列宽松手后提示「列 宽度已保存 · Npx」，每次完成的拖动 1 条提示；拖动中的浮层仍实时显示。
   验收：resizecommit 1 条纯测试；2 次 commit → 2 条（=操作列数）；build gzip 128.32。
 - [ ] 区 CB 图表参考线开关提示（结构：图表布局）：参考线数量提示；验收：提示数=参考线数。
-- [ ] 区 CC 行高拖动结束提示（结构：视图反馈）：显示保存后的 px；验收：提示数=操作次数。
+- [x] 区 CC 行高拖动结束提示（结构：视图反馈）：拖动表头行高松手后提示「行高已保存 · Npx」，每次完成的拖动 1 条提示；拖动中浮层仍实时显示。
+  验收：heightcommit 1 条纯测试；2 次 commit → 2 条（=操作次数）；build gzip 128.35。
+- [ ] 区 CD 行高复位提示（结构：视图反馈）：复位提示 px；验收：提示数=复位次数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3009,6 +3011,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1332（区 CC 行高保存提示，feat, accepted）：
+  heightcommit；2 commit=2 提示。
 
 Round 1331（区 CA 拖动保存提示，feat, accepted）：
   resizecommit；2 commit=2 提示。
