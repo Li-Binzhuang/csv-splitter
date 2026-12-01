@@ -2037,8 +2037,10 @@
   验收：favexportnotice 1 条纯测试；2 条 → 提示 2（=导出条数）；build gzip 130.55。
 - [x] 区 CZ 筛选收藏导出条数回显（结构：导出反馈）：导出后提示条数。（实现与 Milestone 记于区 CY 与导入文件名区 CZ）
   验收：favexportnotice 测试；2 条=2。
-- [ ] 区 DA 筛选收藏导入确认条数（结构：导入反馈）：确认按钮回显 N；验收：条数=文件条数。
+- [x] 区 DA 筛选收藏导入新增/跳过统计（结构：导入反馈）：预览计算并显示「将新增 N 条，跳过 M 条」；N+M 等于文件条数，M 等于重名数。
+  验收：favimportstats 1 条纯测试；3 条含 1 重名 → 新增 2/跳过 1；build gzip 130.67。
 - [ ] 区 DB 筛选收藏导入文件类型提示（结构：导入反馈）：非 JSON 说明；验收：提示数=1。
+- [ ] 区 DC 筛选收藏导入取消清理（结构：导入反馈）：取消后清空文件名/预览；验收：清理字段数=2。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3059,6 +3061,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1355（区 DA 导入统计，feat, accepted）：
+  importStats；3→新增2/跳过1。
 
 Round 1354（区 CZ 导入文件名，feat, accepted）：
   favimportname；来源文件 1 标签。

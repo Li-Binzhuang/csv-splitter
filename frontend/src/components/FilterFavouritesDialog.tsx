@@ -5,6 +5,7 @@ import { importConflictNames, importConflictSummary, importPreviewNames, importP
 import { favExportFilename } from "../lib/favfilename";
 import { favExportNotice } from "../lib/favexportnotice";
 import { importSourceLabel } from "../lib/favimportname";
+import { importStats, importStatsLabel } from "../lib/favimportstats";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -143,6 +144,9 @@ export function FilterFavouritesDialog({
           <div className="hint">
             <p>{importPreviewSummary(pendingImport)}；确认后才会写入。</p>
             <p className="hint">{importSourceLabel(importFileName)}</p>
+            <p className="hint">
+              {importStatsLabel(importStats(pendingImport, favourites.map((fav) => fav.name)))}
+            </p>
             <p className="hint">{importConflictSummary(importConflictNames(pendingImport, favourites.map((fav) => fav.name)))}</p>
             <ul className="reset-view-list">
               {importPreviewNames(pendingImport).map((name) => (
