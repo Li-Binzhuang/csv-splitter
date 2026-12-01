@@ -23,6 +23,7 @@ import { dismissLabel } from "../lib/favdismiss";
 import { errorIcon, successIcon } from "../lib/favnoticeicon";
 import { clearSearchLabel, noResultClearLabel } from "../lib/favsearchclear";
 import { noResultMessage } from "../lib/favnoresult";
+import { highlightName } from "../lib/favhighlight";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
@@ -215,7 +216,11 @@ export function FilterFavouritesDialog({
           <div className="groups-list">
             {shown.map((fav) => (
               <div className="group-item" key={fav.name} title={clausePreview(fav)}>
-                <strong>{fav.name}</strong>
+                <strong>
+                  {highlightName(fav.name, search).map((part, index) =>
+                    part.hit ? <mark key={index}>{part.text}</mark> : <span key={index}>{part.text}</span>,
+                  )}
+                </strong>
                 <span className="hint">{favLabel(fav)}</span>
                 <span className="hint">{clauseCountLabel(fav)}</span>
                 <span className="chip static">{favModeBadge(fav)}</span>
