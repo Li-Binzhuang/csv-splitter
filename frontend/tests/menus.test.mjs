@@ -50,7 +50,7 @@ test("the same section stays together and keeps its order", () => {
   const groups = sectionsFor("data");
   assert.deepEqual(
     groups.map((group) => group.section),
-    ["筛选与排序", "汇总与分析", "清洗与结构", "工作区", "质量", "分析视图", "报表与门禁"],
+    ["筛选与排序", "对比", "汇总与分析", "清洗与结构", "工作区", "质量", "分析视图", "报表与门禁"],
   );
   assert.equal(groups[0].items[0].id, "filter");
 });

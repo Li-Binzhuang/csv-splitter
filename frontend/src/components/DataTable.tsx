@@ -216,6 +216,7 @@ import { PivotDialog } from "./PivotDialog";
 import { ContextMenu } from "./ContextMenu";
 import { ValidateFormDialog } from "./ValidateFormDialog";
 import { GateDialog } from "./GateDialog";
+import { SnapshotCompareDialog } from "./SnapshotCompareDialog";
 import { ReportBuilderDialog } from "./ReportBuilderDialog";
 import { FormulaColumnDialog } from "./FormulaColumnDialog";
 import { ColumnPeekDialog } from "./ColumnPeekDialog";
@@ -466,6 +467,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [pivotOpen, setPivotOpen] = useState(false);
   const [validateOpen, setValidateOpen] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
+  const [snapshotOpen, setSnapshotOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [formulaSeed, setFormulaSeed] = useState<string | null>(null);
@@ -1796,6 +1798,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       "go-to": () => setGoOpen(true),
       "validate-form": () => setValidateOpen(true),
       gate: () => setGateOpen(true),
+      "snapshot-compare": () => setSnapshotOpen(true),
       report: () => setReportOpen(true),
       "insert-formula": () => {
         setFormulaSeed(null);
@@ -2183,7 +2186,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                 onClick={() => {
                   if (!clause) return;
                   applyClauses([clause]);
-                  setNotice(`filter: ${clause}`);
+                  setNotice(`已筛选：${describeClause(clause)}`);
                 }}
               >
                 {entry.value || "(empty)"} ×{entry.count}
@@ -2952,7 +2955,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
               const clause = buildClause(column, "=", cellValue);
               if (clause) {
                 applyClauses([clause]);
-                setNotice(`filter: ${clause}`);
+                setNotice(`已筛选：${describeClause(clause)}`);
               } else {
                 setNotice("this cell is empty; pick a value in the filter dialog");
                 setFilterDialog(column);
@@ -2996,7 +2999,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           onAdd={(clause) => {
             const next = clauses.includes(clause) ? clauses : [...clauses, clause];
             applyClauses(next);
-            setNotice(`filter: ${clause}`);
+            setNotice(`已筛选：${describeClause(clause)}`);
           }}
           onClose={() => setFilterDialog(null)}
         />
@@ -3752,6 +3755,15 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
       {gateOpen ? (
         <GateDialog path={path} columns={columns} onClose={() => setGateOpen(false)} />
+      ) : null}
+      {snapshotOpen ? (
+        <SnapshotCompareDialog
+          path={path}
+          where={query.where}
+          order={query.order}
+          mode={filterMode === "any" ? "any" : "all"}
+          onClose={() => setSnapshotOpen(false)}
+        />
       ) : null}
       {pivotOpen ? (
         <PivotDialog path={path} columns={columns} onClose={() => setPivotOpen(false)} />

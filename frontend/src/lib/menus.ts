@@ -127,6 +127,7 @@ export const MENUS: MenuGroup[] = [
       { id: "filter", label: "筛选条件…", kind: "dialog", section: "筛选与排序" },
       { id: "sort", label: "排序…", kind: "dialog", section: "筛选与排序" },
       { id: "filterfav", label: "筛选收藏夹…", kind: "dialog", section: "筛选与排序" },
+      { id: "snapshot-compare", label: "快照对比…", kind: "dialog", section: "对比" },
       { id: "group", label: "分组汇总…", kind: "dialog", section: "汇总与分析" },
       { id: "multisum", label: "多表汇总…", kind: "dialog", section: "汇总与分析" },
       { id: "insert-formula", label: "插入函数列…", kind: "dialog", section: "汇总与分析" },
