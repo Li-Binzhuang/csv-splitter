@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "88bc7a81c6a929be9105491b47c712373bbf67309bd6f9aec0d8e2997fc923ed",
+  "batch_id": "d37f6aa2df4227532637962c9f6c55f8eba28164ebfc73d0928017da864e3cc0",
+  "composite_identity": "3bdc94586a368be5c9c578f8606fe77d0f0c3057f4877deaf2aab689b89493d1",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "dac876a2611ed549a251c44b9d2159d069b45b41f9b74c88a89135127b8f8bd6",
+  "targets": [
+    {
+      "candidate_id": "2b4139a2c8b360aa62f2435ee31d0b4b05107b02746a47247e598e0fc0181739",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "d84fad5f6b640940f54bdd752d21c225e54344e2af036b1492ca8f55b128e09f",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区DZ 分色、区DY 失败保留、区DX 剪贴板失败） | R:code:frontend/src/lib/favnoticeseverity.ts,code:frontend/src/lib/favnoticestate.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区DZ 已验收：2 态 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "2ee108db6c75c225fbbbd8e8d68a3fba906c95145521296d84030dc3b7ce3c64",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "c975e5d521ce8b9ec5b6f00dc84b79f0ae8416cb4575d4bda6b2cebfe3467dd9",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：成功/失败分色、失败保留、剪贴板失败提示 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favnoticeseverity.ts | A:hint/error 两态 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "7ea0a95c504ef6bccdd23e045464ff871327b1c574d0459ef904a2ccdf51870e",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "c16fd5c5114bd438cab03a0759ce298a5ec23cfaa4c36e52b503249690be6a2e",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favnoticeseverity 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "de2565416c4c7c72c447fc66c40b2e85024f55a852002b0b0aeffd5f80a461d8",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "870f140fb2a3b9090695e8e5b6b177d06249f3ecb4944cf92a568e0dccad5ea7",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：成功/失败分色、失败保留与剪贴板失败提示 | R:code:frontend/src/lib/favnoticeseverity.ts,code:frontend/src/lib/favnoticestate.ts,code:frontend/src/lib/favclipboarderror.ts,code:frontend/src/lib/favnotetimeout.ts | A:favNoticeClass 渲染两态 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "49620c0d078e554f7e341bb964d3eea5082dc226043fc47f777e0072e475ff9a",
+      "object_ref": "code:frontend/src/lib/favdismiss.ts",
+      "path": "frontend/src/lib/favdismiss.ts",
+      "change": "create",
+      "source_sha256": "68b11ee322aaeddfb9782e4412f5176f40985a2d6c6c0a3039d9f3219ce0322d"
+    },
+    {
+      "candidate_id": "baa43a131ddcc7e2646401f573923eee32033f7c269128cf73587437dc7685d2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "da89bdc732cbe8fe4561341c735ae1aaca079e99f24c071ce5a7c2534d61a4fa",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DG/DH/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/DU/DV/DW/DX/DY/DZ 已验收；待做 AN/AR/EA/EB；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

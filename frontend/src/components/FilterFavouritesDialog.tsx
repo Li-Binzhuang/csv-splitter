@@ -19,6 +19,7 @@ import { FAV_NOTICE_MS } from "../lib/favnotetimeout";
 import { clipboardErrorHint } from "../lib/favclipboarderror";
 import { shouldAutoClear } from "../lib/favnoticestate";
 import { favNoticeClass } from "../lib/favnoticeseverity";
+import { dismissLabel } from "../lib/favdismiss";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
@@ -310,7 +311,12 @@ export function FilterFavouritesDialog({
           </div>
         ) : null}
         {copyNote ? <p className={favNoticeClass(false)}>{copyNote}</p> : null}
-        {copyError ? <p className={favNoticeClass(true)}>{copyError}</p> : null}
+        {copyError ? (
+          <p className={favNoticeClass(true)}>
+            {copyError}
+            <button className="button-link" onClick={() => setCopyError("")}>{dismissLabel()}</button>
+          </p>
+        ) : null}
         {exportNote ? <p className="hint">{exportNote}</p> : null}
         {importFileName ? (
           <p className={importFileError ? "error" : "hint"}>{fileTypeHint(importFileName)}</p>
