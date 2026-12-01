@@ -212,6 +212,46 @@ fn filter_endpoint_counts_matches() {
 }
 
 #[test]
+fn aggregates_use_the_journal_like_the_grid_does() {
+    let dir = TempDir::new("aggjournal");
+    let mut csv = String::from("id,city,amount\n");
+    for i in 1..=6 {
+        csv.push_str(&format!(
+            "{i},{},10\n",
+            if i % 2 == 0 { "CDMX" } else { "Puebla" }
+        ));
+    }
+    std::fs::write(dir.join("t.csv"), csv).unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = get(&server.addr, "/groupby?path=t.csv&by=city&agg=amount:sum");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#"["CDMX","30"]"#), "{body}");
+
+    // Move one CDMX row to MOVED: the grid shows it, so the aggregate must too.
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=2&col=city&value=MOVED",
+    );
+    assert_eq!(status, 200, "{body}");
+
+    let (status, body) = get(&server.addr, "/groupby?path=t.csv&by=city&agg=amount:sum");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#"["CDMX","20"]"#), "{body}");
+    assert!(body.contains(r#"["MOVED","10"]"#), "{body}");
+
+    let (status, body) = get(
+        &server.addr,
+        "/chart?path=t.csv&x=city&y=amount:sum&type=bar",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(
+        body.contains("MOVED"),
+        "the chart must show the edited row: {body}"
+    );
+}
+
+#[test]
 fn row_ids_survive_a_journal_on_the_sheet() {
     let dir = TempDir::new("rowidsjournal");
     let mut csv = String::from("id,city\n");
@@ -5503,10 +5543,12 @@ fn the_aggregations_can_apply_edits() {
         !edited.contains(r#""CDMX""#),
         "after the edit no CDMX row remains: {edited}"
     );
+    // The grid already shows the edit, so an aggregate that read the base bytes would
+    // contradict it: edits apply by default, exactly like `/filter` and `/search`.
     let plain = get(&server.addr, "/groupby?path=t.csv&by=city&agg=amount:sum").1;
     assert!(
-        plain.contains(r#""CDMX""#),
-        "without apply-edits the base file still has CDMX: {plain}"
+        !plain.contains(r#""CDMX""#),
+        "an edited sheet must not report the pre-edit groups: {plain}"
     );
 
     // chart: the edited row's city is gone from the categories with the flag.

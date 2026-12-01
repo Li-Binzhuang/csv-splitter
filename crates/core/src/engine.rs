@@ -924,6 +924,24 @@ pub fn convert_format(
             "this build cannot convert formats (no DuckDB feature)",
         ));
     }
+    // A CSV→CSV copy is a copy, not a retyping exercise. Going through DuckDB would
+    // let it rewrite `-12.50` to `-12.5` and `007` to `7`, which silently changes the
+    // user's data; only a real format change needs the engine.
+    if target == "csv" && delimiter == crate::types::Delimiter::Comma {
+        let name = input
+            .file_name()
+            .map(|name| name.to_string_lossy().to_ascii_lowercase())
+            .unwrap_or_default();
+        if name.ends_with(".csv") {
+            let copied = std::fs::copy(input, output)?;
+            tx.send(crate::types::ProgressEvent::PhaseDone {
+                phase: "Converting".into(),
+            })
+            .ok();
+            let _ = copied;
+            return Ok(());
+        }
+    }
     let source = source_expr(input, delimiter)?;
     let options = match target.as_str() {
         "csv" => "(HEADER, DELIMITER ',')",

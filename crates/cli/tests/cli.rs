@@ -467,6 +467,34 @@ fn convert_makes_utf16_files_indexable() {
 }
 
 #[test]
+fn convert_csv_to_csv_keeps_the_original_bytes() {
+    let dir = TempDir::new("convverbatim");
+    let input = dir.join("t.csv");
+    let output = dir.join("copy.csv");
+    let text = "id,amount,code\n1,-12.50,007\n2,1000,A1\n";
+    std::fs::write(&input, text).unwrap();
+
+    let out = Command::new(bin())
+        .args([
+            "convert",
+            input.to_str().unwrap(),
+            "--format",
+            "csv",
+            "--out",
+        ])
+        .arg(&output)
+        .output()
+        .unwrap();
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    // A same-format copy must not be retyped by the engine.
+    assert_eq!(std::fs::read_to_string(&output).unwrap(), text);
+}
+
+#[test]
 fn convert_rejects_unknown_encoding() {
     let status = Command::new(bin())
         .args(["convert", "x.csv", "--from", "klingon"])

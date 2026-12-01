@@ -2165,20 +2165,19 @@
   验收：后端 `rows_reports_file_row_ids_for_a_filtered_page`（偶数列 CDMX → `rowIds=[1,3,5]`，不带 flag 时字段缺席）；真实 Chrome E2E `check_filteredit_e2e.mjs` **5/5**（每次跑用新副本保证幂等）：网格行号显示 `[2,4,7]`＝文件行，点第一行改值 → `/journal` **0→1**，操作描述 `set row 2 'city' = 'Zz-filtered'`（正是用户看到的那一行）。
 - [x] 区 FM 导出保留原始文本（结构：缺陷修复，**HTTP/UI 路径已修**）：`/export` 识别纯拷贝（无 where/whereAny/order/columns/sql、无 apply-edits、csv 格式）时直接原样发文件字节，不经 SQL 重新打字；带筛选/排序/选列的导出仍走 SQL。
   验收：后端 `export_keeps_the_original_text_for_a_plain_copy`（`-12.50`、`007`、整数 `1000` 原样保留；带 where 仍正确过滤）；http 模式保真检查 `http_normalized=0`、`http_mismatches=0`（30 格），并已并入 gate 的 `export-fidelity` 阶段。
-- [ ] 区 FM2 同格式拷贝命令的逐字保真（结构：缺陷修复）：`convert` 同格式输出仍重排数字写法（fixture 实测 5 处归一化），应像 `/export` 一样在无编码/分隔符变更时直接拷贝字节。
+- [x] 区 FM2 同格式拷贝命令的逐字保真（结构：缺陷修复，**已修**）：`engine::convert_format` 在目标为 csv 且输入是逗号分隔 `.csv` 时直接拷贝字节，不再经 DuckDB `COPY` 重打字；xlsx/tsv/parquet 等真实换格式仍走引擎。验收：后端 `convert_csv_to_csv_keeps_the_original_bytes`（`-12.50`、`007`、`1000` 逐字保留）；`check_export_fidelity.py` 拆口径后 **`export_fidelity_csv_normalized=0`**（xlsx 侧 3 处属数字单元格写法，mismatches=0）；`bash scripts/dev.sh gate` **exit=0（含 export-fidelity 阶段）**。
 - [~] 区 FL2 行号映射的三个坑（结构：缺陷修复，**复合+已编辑表已通，排序仍拒**）：单条件、`a|b` 复合、以及**带 journal 的已编辑表**（`/rows` 走物化副本，`RowWindow.source` 让 rowIds 从副本算）都能给出真实 0-based 文件行；`order` 排序视图与 `whereAny` 多子句仍不返回，前端保持拒绝而非猜行。
 （结构：缺陷修复，**复合已通，排序仍拒**）：core 新增 `filter::scan_multi_with_budget`（一行要同时满足全部子句）；`/rows?rowIds=1` 的 `filtered_page_row_ids` 改为解析 `a|b` 全部子句并用多条件扫描，`whereAny` 多子句（OR）与带 `order` 的视图仍不返回（无从精确映射，宁可拒绝）。前端无需改动：拿到映射即解锁编辑。
   验收：后端新增 `rows_reports_file_row_ids_for_a_compound_filter`（`city=CDMX|amount>=400` → `rowIds=[3,5]`），与 `rows_reports_file_row_ids_for_a_filtered_page` 一起 **2/2**；真实 Chrome E2E `check_filteredit_e2e.mjs` **9/9**：复合筛选 `rowIds=[1,3]` 且编辑器可开、单条件筛选 `set row 2` 正确落行、排序视图 `editor=0` 且提示清晰。前端 563/563、布局 19/19、clippy 0。
   剩余：`order` 视图与 `whereAny`(OR) 多子句的精确行号，以及**带 journal 的已编辑表**（`/rows` 走物化副本，映射暂不可用）——这三类目前保持拒绝。
 - [x] 区 FI2 前端读路径基线补全（结构：性能基线）：`scripts/bench_ui_paths.py` 增补「筛选页（带 rowIds）」与「已编辑表（有 journal）」两类窗口，并在旧 serve 拒绝新参数时自动降级重测；数字写入 `docs/BENCHMARKS.md` 第 4 节。验收：big.csv 筛选页中位 **84.0 ms**（p95 144.5）、已编辑页 **7.4 ms**（7.5）；2,000 行带 journal 小表已编辑页 **7.5 ms**；`ui_paths_cases=10 ui_paths_failures=0`。
+- [x] 区 FN 聚合口径与表格一致（结构：数据正确性，**已修**）：编辑过的表上 `/groupby`、`/chart` 过去读原文件，和网格显示矛盾；现在有 journal 时自动按编辑后的表算（`apply-edits=1` 保留兼容），groupby 缓存键含 journal 指纹。验收：后端 `aggregates_use_the_journal_like_the_grid_does`（CDMX 30→20、新增 MOVED 10、chart 含 MOVED）；serve 套件 **189/189**、docs **25/25**。
+- [ ] 区 FO 其余聚合端点仍读原文件（结构：数据正确性）：实测 `/pivot`（编辑后仍 `CDMX 30/Puebla 30`，无 MOVED）、`/stats`、`/analyze` 在带 journal 的表上没有应用编辑，与网格/`/groupby` 口径不一致。验收：三端点编辑后结果与 `/groupby` 同源，且补后端测试。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
 - [x] 区 FJ 导出保真回归（结构：文件比对）：新增 `scripts/check_export_fidelity.py`（纯 stdlib：zip+xml 解析 xlsx、按 A1 引用定位单元格、ISO 日期↔Excel 序列互认、数值等价比较），fixture 专门覆盖**空字段、逗号、双引号、嵌入换行、中文、前导零 `007`、负小数、日期**，对 CSV→xlsx 与 CSV→CSV 两条路径逐格比对。
   验收：`python3 scripts/check_export_fidelity.py` → `export_fidelity_rows=5`、`export_fidelity_cells=30+30`、`xlsx_mismatches=0`、`csv_mismatches=0`、`export_fidelity=ok`；同时如实报出 **5 处写法归一化**（`-12.50→-12.5`、`1000→1000.0`），数值等价但文本不同——记为 区 FM。
-- [ ] 区 FM 导出保留原始文本（结构：缺陷修复）：CSV→CSV / CSV→xlsx 目前把数字重新格式化（`-12.50`→`-12.5`、`1000`→`1000.0`），fixture 实测 5 处；对单号/价格这类「文本即数据」的列是失真。验收：`check_export_fidelity.py` 的 `export_fidelity_normalized=0` 且 mismatch 仍为 0。
-
-
 - [x] 区 FD 图表数据表（结构：图表辅助数据）：`charttable.ts`（每个数据点一行、跳过缺失点、12 行上限、占比＝绝对值占比、数值/占比文案、开关持久化）＋图表板上「显示数据表/隐藏数据表」开关：图形下方列出「分类 × 数值 × 占比」小表，行数受 `TABLE_ROW_LIMIT` 限制并在摘要里说明。
   验收：`charttable` 7 条纯测试（首个用例即「数据表行数＝图表点数」；另覆盖短边截断、缺失点跳过、行上限与摘要、占比语义、数值格式、开关默认关与持久化）；真实 Chrome E2E `check_charttable_e2e.mjs` **6/6**（orders.csv，city×amount:sum 柱图）：默认 0 张表 → 开开关后 **5 行＝/chart 的 5 个数据点**、`data-chart-rows` = 行数、首行分类＝图表首个分类（Puebla）、占比列形如 19.9% → 关掉后表消失且存 `off`；前端 552/552；`npm run build` js 477.17 kB / gzip 147.67；布局回归 19/19。
 - [x] 区 FC 数值区间筛选（结构：区间筛选）：`rangefilter.ts`（列范围来自 `/query` 的 MIN/MAX、边界夹紧与反转归一、只在下界/上界越界时才产生条件、白话描述、SQL 标识符转义）＋「数据 → 筛选与排序 → 数值区间筛选…」：选数值列后自动读取该列真实范围，上下限各配「数字框＋滑杆」，实时显示「amount 介于 1000 与 5000 之间」，可「试算命中」后再应用。
@@ -3207,6 +3206,20 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1424（区 FN 聚合口径与表格一致，fix, accepted）：
+  实测发现：编辑一行后 /groupby 与 /chart 仍报旧值（CDMX 30/30 不变），与网格显示的编辑结果矛盾。
+  修：两者在表有 journal 时自动物化编辑后的表（原 apply-edits 保留兼容），groupby 缓存键加入 journal 指纹；
+  后端 aggregates_use_the_journal_like_the_grid_does（CDMX 30→20、MOVED 10、chart 含 MOVED）；
+  serve 套件 189/189，docs 25/25；余 /pivot、/stats、/analyze 仍读原文件（已记为区 FO）。
+
+
+Round 1423（区 FM2 convert 同格式拷贝逐字保真，fix, accepted）：
+  engine::convert_format 在 csv→csv 且逗号分隔时直接拷贝字节（不经 DuckDB 重打字）；
+  后端 convert_csv_to_csv_keeps_the_original_bytes（-12.50/007/1000 原样）；
+  保真脚本拆成 csv/xlsx 两个口径：csv_normalized=0、xlsx_normalized=3（数字单元格写法差异）；
+  gate 全绿（含 export-fidelity 阶段）。
+
 
 Round 1422（区 FL2 已编辑表也能回写，fix, accepted）：
   `respond_rows_from_cache` 带上物化副本路径（RowWindow.source），筛选页的 rowIds 现在

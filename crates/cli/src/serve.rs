@@ -3770,11 +3770,13 @@ fn chart_endpoint(
     };
     let (tx, rx) = std::sync::mpsc::channel::<ProgressEvent>();
     drop(rx);
-    // `apply-edits=1` charts the edited sheet; the temp file lives until the answer is built.
+    // The grid shows the edited sheet, so a chart that read the base bytes would
+    // disagree with the table it is drawn next to. Apply edits whenever they exist.
     let materialised = if params
         .get("apply-edits")
         .map(|v| v == "1" || v == "true")
         .unwrap_or(false)
+        || csvx_core::sheet::has_edits(&path)
     {
         let read = csvx_core::sheet::ReadOptions {
             delimiter: delimiter(params),
@@ -4101,8 +4103,15 @@ fn group_by(
         .get("apply-edits")
         .map(|v| v == "1" || v == "true")
         .unwrap_or(false);
+    // `/rows` always shows the edited sheet, so an aggregate that ignored the journal
+    // would answer with numbers that contradict the grid. Apply edits whenever the sheet
+    // has them, and put the journal stamp in the cache key so an edit invalidates it.
+    let apply_edits = apply_edits || csvx_core::sheet::has_edits(&path);
+    let stamp = Stamp::journal(&path);
     let sql_key = format!(
-        "groupby|{by}|{agg}|{}|{descending}|{max_groups}|{engine:?}|apply={apply_edits}",
+        "groupby|{by}|{agg}|{}|{descending}|{max_groups}|{engine:?}|apply={apply_edits}|{}:{}",
+        stamp.len,
+        stamp.hash,
         order.clone().unwrap_or_default()
     );
     let delimiter = delimiter(params);

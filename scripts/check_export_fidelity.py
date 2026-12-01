@@ -218,6 +218,10 @@ def main() -> int:
 
     print(f"export_fidelity_rows={len(expected)}")
     print(f"export_fidelity_cells={xlsx_cells}+{csv_cells}")
+    # The two channels have different contracts: a CSV copy must be byte-faithful,
+    # while an xlsx numeric cell legitimately shows the number without trailing zeros.
+    print(f"export_fidelity_csv_normalized={csv_normalized}")
+    print(f"export_fidelity_xlsx_normalized={xlsx_normalized}")
     print(f"export_fidelity_normalized={xlsx_normalized + csv_normalized}")
     if "--http" in sys.argv:
         print(f"export_fidelity_http_cells={http_cells}")
