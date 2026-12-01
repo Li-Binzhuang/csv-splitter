@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3b59da5895d9e8f270bd64266ab27f1bdc4d8694488274b1411211318c080196",
+  "batch_id": "e1fcd618ece1d262b41a9c2f8a867715669ea1eaef8b4cb7b7733562749f69c0",
+  "composite_identity": "ba74e16eca722a21d3a9e2a68eda3732ef6c34d17d9af183146b314b7d36b404",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7f8a40f83ec0e8a183838d5115e06464bd1da0f8478151d7ead356660945bb1e",
+  "targets": [
+    {
+      "candidate_id": "2cf19e1295023a278cb048e30d87ed355e52d5025d443c840624f2ffafc621d4",
+      "object_ref": "code:crates/mcp/src/cache.rs",
+      "path": "crates/mcp/src/cache.rs",
+      "change": "update",
+      "source_sha256": "bef28c8bb55792b755826252aa7bc6fda32aafaee4f8d83e589ff28b0708d417",
+      "existing_entry": "cache.rs[EN7M]: F:MCP 材料化缓存：临时文件、字节/条目上限、命中统计、死 PID 清理 | R:code:crates/core/src/process.rs,code:crates/mcp/src/executor.rs,code:crates/mcp/src/jobs.rs | A:CachedMaterialized；MATERIALIZE_*；mcp_materialize；cleanup 判活委派 core | S:缓存进程内；文件旁挂；只删非本进程且已死的文件，不得回退到 ps"
+    },
+    {
+      "candidate_id": "dbeb5102e58042e9df392c87005c94127a93db44aa5926fdb022b4267be7f0ef",
+      "object_ref": "code:crates/mcp/src/cache_cleanup_tests.rs",
+      "path": "crates/mcp/src/cache_cleanup_tests.rs",
+      "change": "create",
+      "source_sha256": "fc20d3ac21e514196e7644512da1f6e8b9af5c72ff0e143e295f03b8735fdcb6"
+    },
+    {
+      "candidate_id": "a4a10833ae2bab60d0fbcb9a7bcc675656baa7cccd8de70a8022562ccc96d9c0",
+      "object_ref": "code:crates/mcp/src/lib.rs",
+      "path": "crates/mcp/src/lib.rs",
+      "change": "update",
+      "source_sha256": "d4b2eae76d5d72059536534ac09c8c603a8bbdb2fba9cae7ef6ae1769cd34498",
+      "existing_entry": "lib.rs[EN7T]: F:MCP 入口：run_mcp_stdio、agent manifest、模块重导出 | R:code:crates/mcp/src/json.rs,code:crates/mcp/src/executor.rs,code:crates/mcp/src/rmcp_server.rs,code:crates/mcp/src/tests.rs | A:只走 rmcp；McpJson/McpParser 重导出；AGENT_INSTRUCTIONS；测试已拆 | S:路径限 root；stdout 仅 rmcp；schema 在 tools.rs"
+    },
+    {
+      "candidate_id": "81082894d9372b08b4529591a5c07cdae36174b501ebee427ca369d00bb75730",
+      "object_ref": "code:crates/mcp/src/tests.rs",
+      "path": "crates/mcp/src/tests.rs",
+      "change": "update",
+      "source_sha256": "6a861501453335473f76186663dae317bf35fe454a30649c3bbe5bd371b5363a",
+      "existing_entry": "tests.rs[TQ7M]: F:MCP 单元测试：job/cache、schema、参数拒绝 | R:code:crates/mcp/src/lib.rs,code:crates/mcp/src/jobs.rs,code:crates/mcp/src/cache.rs | A:8 tests；shutdown/retention；cache LRU；schema 23；非法 count/force | S:cfg(test)；Unix job 测试；不访问网络"
+    },
+    {
+      "candidate_id": "b5e76c1e6074ca96adfb3e3d061007c1d155863abb24549f22cc1925977a097e",
+      "object_ref": "code:docs/ENTRYPOINTS.md",
+      "path": "docs/ENTRYPOINTS.md",
+      "change": "update",
+      "source_sha256": "0f6c7e2cc8600bc696fece8fa8f0683044ab5a4fb8cda9de47733cecb9f727e8",
+      "existing_entry": "ENTRYPOINTS.md[SG7T]: F:入口层目录、行数规则，并记录分离式前端 frontend/ 的边界 | R:code:docs/ARCHITECTURE.md,code:scripts/check_layout.sh,code:docs/MCP_COMPAT.md,code:scripts/frontend_smoke.sh | A:pipeline 2300；history 250；mcp_config 120；mcp_audit 200；audit 300；frontend/ 独立 npm 工程只走 HTTP | S:rmcp 唯一传输；新模块先文档；超限失败；前端 node_modules/dist 不提交"
+    },
+    {
+      "candidate_id": "bc0e7e8f16bbe4c0f8474b4555cae3947250397adf7d67c184dc399df47633d8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6ca33da056cb60d0cfe4cf015114e7eeba2f6ea9d181e5729b754c9b8259a718",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD 已验收，EU 核实为既有；未完成 EY/FE/FF；完整 gate 已转绿 | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构；禁止把沙箱引起的假红记为产品缺陷"
+    },
+    {
+      "candidate_id": "fb97dc9deba1c18e148fe571497d5ba4bb92f698fb13457bd25a26b6a693d1d2",
+      "object_ref": "code:scripts/check_layout.sh",
+      "path": "scripts/check_layout.sh",
+      "change": "update",
+      "source_sha256": "ea8c34aa990749486fb7351d90a98f457ad5a2822b88aee2452d28268d003e95",
+      "existing_entry": "check_layout.sh[TQ7S]: F:入口层目录与行数规则检查（含 frontend 为合法根目录） | R:code:docs/ENTRYPOINTS.md,code:scripts/dev.sh | A:根白名单含 frontend；CLI/MCP 行数上限；未知模块退出 | S:未知根条目即失败；超行数失败；先改文档再加模块"
+    }
+  ]
+}
