@@ -2163,9 +2163,9 @@
   验收：`protection` 测试新增组合判据 3 条（解锁→可编辑、加锁→拒绝、他人锁不影响本表）；E2E `check_flow_e2e.mjs` 在 big.csv 上：点击单元格**必出编辑器**（`row=1`），Enter 后 `apply` 可点且 `/journal` 由 **1 → 2** 条，提示「applied 1 cell (compare-and-set ok)」。前端 559/559、布局 19/19。
 - [x] 区 FL 筛选状态下的编辑坐标错位（结构：缺陷修复，**已修**）：`/rows` 新增 `rowIds=1`，为「单条件 + 文件序 + 无 journal」的筛选页返回**真实 0-based 文件行号**（`filtered_page_row_ids`，`/filter` 的 1-based 结果在此转 0-based）；前端在筛选/排序时请求它，用 `fileRow(row)` 把显示行映射成文件行，写路径（暂存、确认、行号列）全部走文件行；旧版 serve 拒绝该参数时自动降级重试一次并不再请求（`rowIdsSupported`）。
   验收：后端 `rows_reports_file_row_ids_for_a_filtered_page`（偶数列 CDMX → `rowIds=[1,3,5]`，不带 flag 时字段缺席）；真实 Chrome E2E `check_filteredit_e2e.mjs` **5/5**（每次跑用新副本保证幂等）：网格行号显示 `[2,4,7]`＝文件行，点第一行改值 → `/journal` **0→1**，操作描述 `set row 2 'city' = 'Zz-filtered'`（正是用户看到的那一行）。
-- [~] 区 FL2 复合筛选与排序视图的行号映射（结构：缺陷修复，**安全阀已上，映射未做**）：新增 `editcoords.ts` 判据——页面行没有服务端文件行（排序视图、复合筛选）时**拒绝行内编辑**并说明出路，杜绝「按显示行写入」的错行风险；单条件筛选与无序视图照常可编辑。
-  验收：`editcoords` 4 条纯测试（无序可编辑、有映射可编辑、排序拒绝并提示排序、复合筛选拒绝并提示复合）；E2E `check_filteredit_e2e.mjs` **7/7**：筛选视图 `set row 2` 正确落行、排序视图 `editor=0` 且提示「排序视图下暂不支持直接改单元格…」。
-  剩余：给复合筛选与 `order` 视图也产出 `rowIds`（需要在 core 里做多条件扫描/带序扫描），完成前上述视图保持拒绝而非猜行。
+- [~] 区 FL2 复合筛选与排序视图的行号映射（结构：缺陷修复，**复合已通，排序仍拒**）：core 新增 `filter::scan_multi_with_budget`（一行要同时满足全部子句）；`/rows?rowIds=1` 的 `filtered_page_row_ids` 改为解析 `a|b` 全部子句并用多条件扫描，`whereAny` 多子句（OR）与带 `order` 的视图仍不返回（无从精确映射，宁可拒绝）。前端无需改动：拿到映射即解锁编辑。
+  验收：后端新增 `rows_reports_file_row_ids_for_a_compound_filter`（`city=CDMX|amount>=400` → `rowIds=[3,5]`），与 `rows_reports_file_row_ids_for_a_filtered_page` 一起 **2/2**；真实 Chrome E2E `check_filteredit_e2e.mjs` **9/9**：复合筛选 `rowIds=[1,3]` 且编辑器可开、单条件筛选 `set row 2` 正确落行、排序视图 `editor=0` 且提示清晰。前端 563/563、布局 19/19、clippy 0。
+  剩余：`order` 视图与 `whereAny`(OR) 多子句的精确行号，以及**带 journal 的已编辑表**（`/rows` 走物化副本，映射暂不可用）——这三类目前保持拒绝。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3202,6 +3202,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1418（区 FL2 复合筛选解锁编辑，fix, accepted）：
+  core 新增多条件扫描 `filter::scan_multi_with_budget`；`rowIds` 支持 `a|b` 全部子句；
+  E2E `check_filteredit_e2e.mjs` **9/9**（复合 rowIds=[1,3] 可编辑、单条件落行正确、排序仍拒）；
+  后端 2 条 rowIds 测试通过；前端 563/563、布局 19/19。
+
 
 Round 1417（区 FI 前端读路径性能基线，bench, accepted）：
   `scripts/bench_ui_paths.py` + `docs/BENCHMARKS.md` 第 4 节；big.csv 5,000,000 行 8 个端点中位

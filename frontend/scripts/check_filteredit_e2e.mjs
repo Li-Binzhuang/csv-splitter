@@ -213,14 +213,59 @@ check(
   firstOp,
 );
 
-// A sorted view reorders rows, so no exact file row exists: the grid must refuse
-// the edit instead of writing to a guessed one.
-await evaluate(`(() => {
-  localStorage.setItem('csvx.view.v1', JSON.stringify({ ${'"'}${SHEET}${'"'}: { where: '', order: 'amount:desc' } }));
-  return true;
-})()`);
+// A compound filter must also address the row the user sees. This runs on its own
+// fresh copy: `rowIds` needs the base bytes, and a journal would switch `/rows` to
+// the materialised path where the mapping is not available yet.
+const compoundSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-pair-${Date.now()}.csv`;
+await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${compoundSheet}`);
+const compoundView = JSON.stringify({ [compoundSheet]: { where: "city=CDMX|amount>=100", order: "" } });
+await evaluate(`localStorage.setItem('csvx.view.v1', ${JSON.stringify(compoundView)})`);
 await send("Page.navigate", { url: FRONTEND });
 await sleep(1800);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "compound grid");
+// open the fresh copy
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(compoundSheet)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1500);
+await evaluate(`(() => {
+  if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click();
+  return true;
+})()`);
+await waitFor(
+  `(document.querySelector('.table-footer')?.textContent ?? '').includes('filtered')`,
+  "compound filtered count",
+  30000,
+);
+const compound = await (
+  await fetch(`${API}/rows?path=${encodeURIComponent(compoundSheet)}&where=${encodeURIComponent("city=CDMX|amount>=100")}&start=0&count=2&rowIds=1`)
+).json();
+const compoundIds = compound.rowIds ?? [];
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  return true;
+})()`);
+await sleep(500);
+const compoundEditable = await evaluate("document.querySelectorAll('.grid tbody input').length");
+console.log(`compound sheet=${compoundSheet} rowIds=${JSON.stringify(compoundIds)} editor=${compoundEditable}`);
+check("a compound filter still maps to file rows", compoundIds.length > 0, JSON.stringify(compoundIds));
+check("a compound filter allows the edit", compoundEditable === 1, String(compoundEditable));
+
+// A sorted view reorders rows, so no exact file row exists: the grid must refuse
+// the edit instead of writing to a guessed one. It runs on the sheet that is open.
+const sortedView = JSON.stringify({ [compoundSheet]: { where: "", order: "amount:desc" } });
+await evaluate(`localStorage.setItem('csvx.view.v1', ${JSON.stringify(sortedView)})`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(2000);
 await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "sorted grid");
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];

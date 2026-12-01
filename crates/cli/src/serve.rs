@@ -7004,36 +7004,50 @@ fn filtered_page_row_ids(
     start: u64,
     count: u64,
 ) -> Option<Vec<u64>> {
+    // A sort reorders the page, so the Nth row of the answer is not the Nth match in
+    // the file: no exact mapping exists yet, and a guess must not be returned.
     if params.contains_key("order") || csvx_core::sheet::has_edits(path) {
         return None;
     }
-    let expression = params.get("where")?;
-    let clause = expression.trim();
-    if clause.is_empty() || clause.contains('|') || params.contains_key("whereAny") {
+    let expression = params
+        .get("where")
+        .map(String::as_str)
+        .or_else(|| params.get("whereAny").map(String::as_str))?;
+    let specs: Vec<FilterSpec> = expression
+        .split('|')
+        .map(str::trim)
+        .filter(|clause| !clause.is_empty())
+        .map(FilterSpec::parse)
+        .collect::<Result<_, _>>()
+        .ok()?;
+    if specs.is_empty() {
         return None;
     }
-    let spec = FilterSpec::parse(clause).ok()?;
+    if params.contains_key("whereAny") && specs.len() > 1 {
+        // OR has no single file-order page behind a LIMIT/OFFSET page.
+        return None;
+    }
     let (tx, rx) = std::sync::mpsc::channel::<ProgressEvent>();
     drop(rx);
-    let request = csvx_core::ops::FilterRequest {
-        path: path.to_path_buf(),
-        delimiter: delimiter(params),
-        spec,
-        limit: (start + count) as usize,
-        budget: Some(std::time::Duration::from_millis(query_timeout_ms())),
-    };
-    let (result, _next) = request.execute_page(0).ok()?;
-    let page: Vec<u64> = result
-        .rows
-        .iter()
-        .skip(start as usize)
-        .take(count as usize)
-        // `FilterRequest` reports 1-based rows; `/rows` speaks 0-based offsets, so
-        // convert here or every edit lands one row too low.
-        .map(|row| (*row).saturating_sub(1))
-        .collect();
-    let _ = tx;
-    Some(page)
+    let scanned = csvx_core::filter::scan_multi_with_budget(
+        path,
+        delimiter(params),
+        &specs,
+        (start + count) as usize,
+        Some(std::time::Duration::from_millis(query_timeout_ms())),
+        &tx,
+    )
+    .ok()?;
+    Some(
+        scanned
+            .row_numbers()
+            .into_iter()
+            .skip(start as usize)
+            .take(count as usize)
+            // `FilterRequest` reports 1-based rows; `/rows` speaks 0-based offsets.
+            .map(|row| row.saturating_sub(1))
+            .collect(),
+    )
 }
 
 fn respond_filtered_page(

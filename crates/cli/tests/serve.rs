@@ -212,6 +212,30 @@ fn filter_endpoint_counts_matches() {
 }
 
 #[test]
+fn rows_reports_file_row_ids_for_a_compound_filter() {
+    let dir = TempDir::new("rowidsand");
+    let mut csv = String::from("id,city,amount\n");
+    for i in 1..=6 {
+        // id 1..6: city alternates, amount grows
+        csv.push_str(&format!(
+            "{i},{},{}\n",
+            if i % 2 == 0 { "CDMX" } else { "Puebla" },
+            i * 100
+        ));
+    }
+    std::fs::write(dir.join("t.csv"), csv).unwrap();
+    let server = start(&dir.0.clone());
+
+    // CDMX rows are ids 2,4,6 (0-based 1,3,5); amount>=400 keeps 4 and 6 → 3 and 5.
+    let (status, body) = get(
+        &server.addr,
+        "/rows?path=t.csv&where=city%3DCDMX%7Camount%3E%3D400&start=0&count=5&rowIds=1",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""rowIds":[3,5]"#), "{body}");
+}
+
+#[test]
 fn rows_reports_file_row_ids_for_a_filtered_page() {
     let dir = TempDir::new("rowids");
     let mut csv = String::from("id,city\n");

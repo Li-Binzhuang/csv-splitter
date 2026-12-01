@@ -289,6 +289,98 @@ pub fn scan_with_budget(
     Ok(result)
 }
 
+/// Every clause must match. Same scanner as `scan_with_budget`, but the row has to
+/// satisfy all `specs` — that is what the UI's "all of" filter means, and what
+/// `/rows?rowIds=1` needs to answer for a compound filter.
+pub fn scan_multi_with_budget(
+    path: &Path,
+    delimiter: Delimiter,
+    specs: &[FilterSpec],
+    limit: usize,
+    budget: Option<std::time::Duration>,
+    tx: &ProgressSender,
+) -> io::Result<ScanResult> {
+    let Some(first) = specs.first() else {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "at least one filter clause is required",
+        ));
+    };
+    let deadline = budget.and_then(|b| std::time::Instant::now().checked_add(b));
+    let reader = encoding::open_decoded(path)?;
+    let mut records = RecordReader::new(
+        BufReader::with_capacity(4 * 1024 * 1024, reader),
+        4 * 1024 * 1024,
+    );
+    let delim = delimiter.byte();
+
+    let mut record = Vec::with_capacity(64 * 1024);
+    if !records.next_record(&mut record)? {
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "empty file"));
+    }
+    let headers = parse_csv_record_with(
+        &String::from_utf8_lossy(&record),
+        delim,
+        QuoteStyle::Rfc4180,
+    );
+    let mut targets = Vec::with_capacity(specs.len());
+    for spec in specs {
+        let index = crate::csv_reader::resolve_column(&spec.column, &headers)
+            .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
+        targets.push((index, spec));
+    }
+    tx.send(ProgressEvent::PhaseStart {
+        phase: format!("Filtering {}", first.column),
+        total_bytes: std::fs::metadata(path).map(|m| m.len()).unwrap_or(0),
+    })
+    .ok();
+
+    let mut result = ScanResult::default();
+    let limit = limit.max(1);
+    while records.next_record(&mut record)? {
+        result.scanned += 1;
+        if let Some(deadline) = deadline {
+            if result.scanned % 5_000 == 0 && std::time::Instant::now() >= deadline {
+                return Err(io::Error::new(
+                    io::ErrorKind::TimedOut,
+                    format!(
+                        "the scan stopped after {} rows at its time budget",
+                        result.scanned
+                    ),
+                ));
+            }
+        }
+        let text = String::from_utf8_lossy(&record);
+        let fields = parse_csv_record_with(
+            text.trim_end_matches(['\n', '\r']),
+            delim,
+            QuoteStyle::Rfc4180,
+        );
+        let hit = targets.iter().all(|(index, spec)| {
+            matches(fields.get(*index).map(String::as_str).unwrap_or(""), spec)
+        });
+        if hit {
+            result.matched += 1;
+            if result.rows.len() < limit {
+                result.rows.push(result.scanned - 1);
+            } else {
+                result.truncated = true;
+            }
+        }
+        if result.scanned % 200_000 == 0 {
+            tx.send(ProgressEvent::Progress {
+                bytes: result.scanned,
+            })
+            .ok();
+        }
+    }
+    tx.send(ProgressEvent::PhaseDone {
+        phase: format!("Filtering {}", first.column),
+    })
+    .ok();
+    Ok(result)
+}
+
 /// Resolve the predicate's column against the header, once, before splitting the file.
 fn column_index(path: &Path, delim: u8, spec: &FilterSpec) -> io::Result<usize> {
     let reader = encoding::open_decoded(path)?;

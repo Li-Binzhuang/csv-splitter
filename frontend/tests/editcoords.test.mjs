@@ -16,7 +16,8 @@ test("a sort blocks the edit and says how to fix it", () => {
   assert.ok(reason && reason.includes("排序"));
 });
 
-test("an unmapped compound filter blocks the edit", () => {
+test("an unmapped filter blocks the edit and points at the cause", () => {
   const reason = editCoordinateProblem({ mapped: false, filtered: true, ordered: false });
-  assert.ok(reason && reason.includes("复合"));
+  assert.ok(reason && reason.includes("精确文件行"));
 });
+

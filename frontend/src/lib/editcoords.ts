@@ -18,5 +18,5 @@ export function editCoordinateProblem(state: EditCoordinateState): string | null
   if (state.ordered) {
     return "排序视图下暂不支持直接改单元格：先清除排序（数据 → 清除排序）再编辑。";
   }
-  return "当前筛选是复合条件，暂不支持直接改单元格：改成单条件筛选后再编辑。";
+  return "当前筛选拿不到精确文件行（旧版 serve 或该条件暂不支持）：更新 serve，或清除筛选后再编辑。";
 }
