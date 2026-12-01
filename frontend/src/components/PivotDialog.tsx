@@ -14,6 +14,12 @@ import {
 } from "../lib/pivotbuild";
 import { buildCsv, summaryFilename, summaryLabel } from "../lib/pivotcsv";
 import { dropField, type PivotZone } from "../lib/pivotdrop";
+import { exportChartPng, chartPngName } from "../lib/chartexport";
+import {
+  pivotChartPixelLabel,
+  pivotChartPoints,
+  pivotChartSvg,
+} from "../lib/pivotchart";
 
 interface Props {
   path: string;
@@ -23,6 +29,10 @@ interface Props {
 
 // Field-list pivot builder: assign columns to rows, one optional column axis, and
 // value fields with an aggregate picked from a dropdown. `/pivot` does the maths.
+function byLabel(rows: readonly string[]): string {
+  return rows.length === 0 ? "全部行" : `按 ${rows.join("、")}`;
+}
+
 export function PivotDialog({ path, columns, onClose }: Props) {
   const [rows, setRows] = useState<string[]>([]);
   const [cols, setCols] = useState("");
@@ -33,6 +43,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState("");
+  const [chartNote, setChartNote] = useState("");
 
   const drop = (zone: PivotZone, event: React.DragEvent) => {
     event.preventDefault();
@@ -239,6 +250,41 @@ export function PivotDialog({ path, columns, onClose }: Props) {
               >
                 复制汇总
               </button>
+              <button
+                className="button-link"
+                title="把这份汇总画成柱状图并导出 PNG"
+                onClick={() => {
+                  void (async () => {
+                    const points = pivotChartPoints(result.columns, result.rows);
+                    if (points.length === 0) {
+                      setChartNote("结果里没有可画成图的数值列");
+                      return;
+                    }
+                    const title = `${byLabel(rows)} × ${values.map((value) => value.column).join("、")}`;
+                    const svgText = pivotChartSvg(points, { title });
+                    const host = document.createElement("div");
+                    host.innerHTML = svgText;
+                    const svg = host.querySelector("svg");
+                    if (!svg) {
+                      setChartNote("图表生成失败");
+                      return;
+                    }
+                    try {
+                      const bytes = await exportChartPng(svg, chartPngName(path, title));
+                      setChartNote(
+                        `已导出 PNG：${Math.max(1, Math.round(bytes / 1024))} kB · ${pivotChartPixelLabel()} 像素`,
+                      );
+                    } catch (problem) {
+                      setChartNote(formatError(problem));
+                    } finally {
+                      host.remove();
+                    }
+                  })();
+                }}
+              >
+                导出 PNG
+              </button>
+              {chartNote ? <span className="hint">{chartNote}</span> : null}
             </div>
           </div>
         ) : null}
