@@ -70,6 +70,10 @@ case "${1:-check}" in
     # workspace alone builds core *without* it, so core's own SQL tests — the read-only
     # guard, the query wrapper — used to be skipped by the gate entirely.
     run_stage tests-sql cargo test -p csvx-core --features sql --quiet
+    # Export fidelity: a plain copy must stay byte-faithful, which a retyping engine
+    # silently breaks ( `-12.50` → `-12.5` ). The check builds its own fixture, starts
+    # a serve for the `/export` path and exits non-zero on any cell mismatch.
+    run_stage export-fidelity python3 scripts/check_export_fidelity.py --http
     run_stage mcp-schema python3 scripts/check_mcp_schema.py
     run_stage mcp-sdk bash scripts/check_mcp_sdk.sh
     run_stage install-offline bash scripts/test_install_offline.sh
