@@ -107,6 +107,7 @@ export const MENUS: MenuGroup[] = [
       { id: "tools", label: "表格工具抽屉", kind: "action", section: "表格工具" },
       { id: "prewarm", label: "预热列式缓存（排序提速）", kind: "action", section: "表格工具" },
       { id: "go-to", label: "跳转到行…", kind: "dialog", section: "导航" },
+      { id: "name-manager", label: "单元格名称…", kind: "dialog", section: "导航" },
       { id: "row-first", label: "跳到首行", kind: "action", section: "导航" },
       { id: "row-last", label: "跳到末行", kind: "action", section: "导航" },
       { id: "share-view", label: "复制视图链接", kind: "action", section: "分享与打印" },

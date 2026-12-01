@@ -91,6 +91,8 @@ import { GoToDialog } from "./GoToDialog";
 import { ColumnQuickMenu } from "./ColumnQuickMenu";
 import { ConditionalFormatDialog } from "./ConditionalFormatDialog";
 import { RuleManagerDialog } from "./RuleManagerDialog";
+import { NameManagerDialog } from "./NameManagerDialog";
+import { loadNameStore, saveNameStore, type NameStore } from "../lib/names";
 import { loadRuleStore, rulesFor, saveRuleStore, withRules } from "../lib/rulemanager";
 import { colorFor, type FormatRule } from "../lib/conditional";
 import { NumberFormatDialog } from "./NumberFormatDialog";
@@ -516,6 +518,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [colMenu, setColMenu] = useState<{ column: string; x: number; y: number } | null>(null);
   const [formatOpen, setFormatOpen] = useState(false);
   const [ruleManagerOpen, setRuleManagerOpen] = useState(false);
+  const [nameManagerOpen, setNameManagerOpen] = useState(false);
+  const [nameStore, setNameStore] = useState<NameStore>(() => loadNameStore());
   const [numberOpen, setNumberOpen] = useState(false);
   const [numberRules, setNumberRules] = useState<NumberRule[]>([]);
   const [locked, setLocked] = useState(false);
@@ -837,6 +841,31 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const changeRules = (next: FormatRule[]) => {
     setRules(next);
     saveRules(path, next);
+  };
+
+  // The name manager needs the current rectangle: focus is one corner, the
+  // selection is the other (or the same cell when nothing is dragged).
+  const nameSelection = selection
+    ? {
+        name: "",
+        at: "",
+        startRow: Math.min(selection.row, focus?.row ?? selection.row),
+        startCol: Math.min(selection.col, focus?.col ?? selection.col),
+        endRow: Math.max(selection.row, focus?.row ?? selection.row),
+        endCol: Math.max(selection.col, focus?.col ?? selection.col),
+      }
+    : null;
+
+  const changeNames = (next: NameStore) => {
+    setNameStore(next);
+    saveNameStore(next);
+  };
+
+  const jumpToName = (range: { startRow: number; startCol: number; endRow: number; endCol: number; name: string }) => {
+    setStart(range.startRow);
+    setSelection({ row: range.startRow, col: range.startCol });
+    setFocus({ row: range.endRow, col: range.endCol });
+    setNotice(`已跳转到「${range.name}」`);
   };
 
   const toggleAutofit = () => {
@@ -1762,6 +1791,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       density: () => toggleDensity(),
       format: () => setFormatOpen(true),
       "rule-manager": () => setRuleManagerOpen(true),
+      "name-manager": () => setNameManagerOpen(true),
       "number-format": () => setNumberOpen(true),
       "lock-toggle": () => toggleSheetLock(),
       databars: () => setBarsOn((current) => !current),
@@ -3565,6 +3595,16 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           rules={rules}
           onChange={changeRules}
           onClose={() => setRuleManagerOpen(false)}
+        />
+      ) : null}
+      {nameManagerOpen ? (
+        <NameManagerDialog
+          path={path}
+          selection={nameSelection}
+          store={nameStore}
+          onChange={changeNames}
+          onJump={jumpToName}
+          onClose={() => setNameManagerOpen(false)}
         />
       ) : null}
       {colMenu ? (
