@@ -9,7 +9,7 @@ import { importStats, importStatsLabel } from "../lib/favimportstats";
 import { fileTypeError, fileTypeHint, isJsonFile } from "../lib/favfiletype";
 import { clearImportDraft } from "../lib/importcancel";
 import { emptyFileHint, isEmptyImport } from "../lib/favemptyfile";
-import { disabledExportCount, exportDisabledTitle } from "../lib/favexportdisable";
+import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -193,7 +193,7 @@ export function FilterFavouritesDialog({
         <div className="clean-actions">
           <button
             disabled={disabledExportCount(favourites.length) > 0}
-            title={exportDisabledTitle(favourites.length)}
+            title={exportTitle(favourites.length, favExportFilename(path))}
             onClick={() => {
               const blob = new Blob([serializeFavs(favourites)], { type: "application/json" });
               const url = URL.createObjectURL(blob);
