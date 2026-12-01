@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ffc03c89110ef37b3191ffddca69e75fcc030fff48c98697bd31c4cf61a070ae",
+  "batch_id": "b2e6888209a893ff403bed1cc650912d069b2aac3ffd6770130432f2c08b04ae",
+  "composite_identity": "c9c0f2d74f44ad1bd75cd83eb0c658b01a70d0666250ae5879b38f8c5f9bd2df",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "333de86cf31c0a4757777ef11e99994f6e8af460bfaba593b175cb471af3fbac",
+  "targets": [
+    {
+      "candidate_id": "5cdf0925c85015e1819bbb542756b7cf048d97bef0660b512eeef2124da5acee",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "48b8d6fb8d53f310871f3a4e224167f6947c41dd7435b58b32daf2b1ccd72c51",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出/操作日志/状态栏/导出行数无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts | A:每场景拷贝新表保证幂等；csvx.view.v1 预置 where/order；window.open 点击前包好；导出下拉選 .quick-export \u003e button 再读 [role=menuitem] | S:compare-and-set 要求 expect 与文件一致；导出断言先清筛选；日志断言要真点表头才产生 sort 记录"
+    },
+    {
+      "candidate_id": "ca0e467e0e632b4987a3ba8b4b72393dc4b06f9f54311ac3ea5ceba91dd8a2b7",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "7717918f47ace0797e6f14d06eece382145e749b8519a010e93bb66b49ab6023",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、作用域导出与行数上报、操作记录与状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts | A:beginEdit 先过 editCoordinateProblem；写路径统一 fileRow()；onRows 上报 {rows,exact} 供导出标签 | S:不得在无映射时猜行写入；onRows 的 effect 依赖回调，调用方必须传稳定函数"
+    },
+    {
+      "candidate_id": "7a631a2e1fc51a9c0e5c539d56cedf149fece8ebb78c50537d05ff001d62e6bc",
+      "object_ref": "code:frontend/src/lib/exportpreview.ts",
+      "path": "frontend/src/lib/exportpreview.ts",
+      "change": "update",
+      "source_sha256": "c9ebb53009d69d3b6e023f5ca7a2d6b1e95fe580bb23872c0f56294588098111",
+      "existing_entry": "exportpreview.ts[XQ7T]: F:导出前行数文案：精确/下界/超上限/0 行四种说法 | R:code:frontend/src/App.tsx | A:exportHintLabel(base,hint) 与 emptyExportWarning(hint)；用 toLocaleString 分组 | S:0 行与下界不得写成精确数字（会骗用户）；文案必须能直接看出会不会有文件内容"
+    },
+    {
+      "candidate_id": "1adf54d23fae322843c991ddf3277727d886580415c1faab0b4334de7bdfdd9c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "861f11b69deba5c93c4107cff269c5c406a494e283ee6da0280ffdaf263d17ce",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO/FP/FQ/FR/FR2/FS/FS2/FT 已验收；未完成 FL2/FL3/FU/FV | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；文档里提到非 csvx 旗标必须与含 scripts/ 的行同写"
+    }
+  ]
+}
