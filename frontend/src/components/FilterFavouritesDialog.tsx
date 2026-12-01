@@ -17,6 +17,7 @@ import { clauseSortLabel, clauseSortSummary, sortButtonLabel, sortFavs, sortFavs
 import { initialFocusField } from "../lib/favautofocus";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
+import { sourceSheetLabel } from "../lib/favsourcename";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -99,6 +100,7 @@ export function FilterFavouritesDialog({
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog fav-dialog" onClick={(event) => event.stopPropagation()}>
         <h2>筛选收藏夹 <span className="hint">{favCountLabel(favourites.length)}</span></h2>
+        <p className="hint">{sourceSheetLabel(path)}</p>
         <p className="hint">
           当前 {clauses.length} 条筛选（{mode === "any" ? "任一" : "全部"}）；收藏后只替换筛选，不影响排序与数据。
         </p>

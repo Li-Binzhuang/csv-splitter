@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6a21be8993c0199fd89dc34ebce91df1c143eb12eecc823d54150735761669a0",
+  "batch_id": "18a7c7f5e73f3e32f088acd193dff2411b872cee8f9a900e31cd4ccadafff00d",
+  "composite_identity": "ef5e0e9f90403078fccafe4af29ef0339d624f5eb7ada8b56659bb72becf9605",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "2b9aad7f14767931c7844a4889345781b893086f92b1866db06c4242df9f951a",
+  "targets": [
+    {
+      "candidate_id": "e8d47586e7d4103b1fa999b7e9b499cdaa9fe40373469ade40f6eadd873392f1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "8938d202e5b1535b721bd00b4235099be707472e07a027df7c6592e83b0fcd2b",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区DQ 模式徽标、区DP 条件数标签、区DO 恢复焦点） | R:code:frontend/src/lib/favmodebadge.ts,code:frontend/src/lib/favclauselabel.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区DQ 已验收：all/any | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "d3d47484dcee18b7920851439b302378c8ef6d46aa66dee07b92f472fb64b4d6",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "ff13e28ad191c800aa6fb084be630a147239cd6d605e1da4de7d123ca87a39df",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：模式徽标、条件数标签、恢复焦点 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favmodebadge.ts | A:全部/任一徽标 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "a3bf5c179d846b54aef8eaffc5ae1a697ec7296fab5c60ab356509749e05ffbd",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "9a17fb8500affc4e407bee94dd1414ea9d1dc3e8459ae9ed25c254179340be55",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favmodebadge 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "b40efcdf9a5a9b365f5bbe0f0169291b490270ff948d47947907778f84521a1e",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "afa93444483e937e4f3678936104d3eb187bc5b92ce2d64f52ca6107d06fdaa1",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：模式徽标、条件数标签、自动聚焦与二次确认 | R:code:frontend/src/lib/favmodebadge.ts,code:frontend/src/lib/favclauselabel.ts,code:frontend/src/lib/favsort.ts,code:frontend/src/lib/favautofocus.ts | A:chip static 渲染模式 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "ebcf013fb573b7b4f1d3020f293d05364a66faed4214ee3458e6ab224de47393",
+      "object_ref": "code:frontend/src/lib/favsourcename.ts",
+      "path": "frontend/src/lib/favsourcename.ts",
+      "change": "create",
+      "source_sha256": "e42048511d878b11b002b96977267d8f2b1c4f241257bc8fc9dea8460e5ef8cd"
+    },
+    {
+      "candidate_id": "6e77bab646531314f2452d55ab8f0fa850e1176bad03b190d2a22a8dd3003882",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8ce08f8282b8713e91238faaec824e89fdfe9489dff50ef54865b7dd7cb10f78",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DG/DH/DJ/DK/DL/DM/DN/DO/DP/DQ 已验收；待做 AN/AR/DR/DS；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
