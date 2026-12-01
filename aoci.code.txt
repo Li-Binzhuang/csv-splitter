@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HA/FU/GX/FL3/HB 已验收；未完成 HC/HD/HE；GR/FL2 部分 | S:每轮更新；前端不接 agent；命令行 flag 同行必须带 scripts/ 路径，否则文档守卫会红
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…FU/GX/FL3/HB/HE 已验收；未完成 HC/HD/HF；GR/FL2 部分 | S:每轮更新；前端不接 agent；命令行 flag 同行必须带 scripts/ 路径，否则文档守卫会红
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -21,7 +21,7 @@ Cargo.toml[FV7T]: F:CLI crate 清单与二进制定义 | R:code:crates/core/Carg
 
 ===/<repository>/crates/cli/src/===
 main.rs[SD7S]: F:CLI 进程入口与命令 dispatch | R:code:crates/cli/src/cli_support.rs,code:crates/cli/src/commands/*,code:crates/cli/src/serve.rs | A:main；mod commands/serve/cli_support；cmd_* 分发；ExitCode | S:只做 dispatch；helper 在 cli_support；不直接实现命令
-serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断）、筛选页行号缓存、排序视图行号映射 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:row_ids_for 缓存匹配行索引；ordered_page_row_ids 用 orderscan 重排并带回文件行号；respond_head_lines 按行截断且用 is_empty 判断 | S:排序+筛选组合仍返回 None；缓存键含 mtime_ns；新参数同步 SPEC_PARAMS
+serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断）、筛选页行号缓存、排序与筛选+排序的行号映射 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:ordered_page_row_ids 把 where 解析成 FilterSpec 后交给 orderscan，先过滤再排序；respond_head_lines 按 limit 截断 | S:whereAny 多子句与已编辑表仍返回 None；缓存键含 mtime_ns；新参数同步 SPEC_PARAMS
 cli_support.rs[EN9L]: F:CLI 通用支持：help 表、参数、输出、报表、路径 helper | R:code:crates/cli/src/main.rs,code:crates/cli/src/commands/shared.rs,code:crates/cli/src/commands/pipeline.rs | A:COMMAND_OPTIONS；convert 含 --all-sheets/--highlight/--number-format/--formats/--json；mcp config/audit；Parser | S:commands 通过 crate 重导出引用；不直接读写业务文件
 
 ===/<repository>/crates/cli/src/web/===
@@ -57,7 +57,7 @@ lib.rs[CG6T]: F:core crate 的模块清单与基础类型再导出 | R:code:crat
 listing.rs[CQ7M]: F:目录列举：在 root 下列出可打开的 CSV 及大小与修改时间 | R:code:crates/core/src/book.rs | A:按扩展名过滤，路径相对 root，一次返回足够渲染文件选择器 | S:-
 lookup.rs[DD8L]: F:跨表查找：引用表加载成映射，主表保持流式 | R:code:crates/core/src/workbook/rows.rs | A:未命中写 #N/A；max_keys 限制引用表规模；key 与 from-key 可用逗号写成复合键，各部分用单元分隔符拼接 | S:单键在 id 重复的参考表上会静默附上第一行，例如把 1,CDMX 配成 1,Puebla 的地区；复合键修的就是这个
 merge.rs[MP7L]: F:把切分产出的分片重新拼回一个文件 | R:code:crates/core/src/splitter.rs,code:crates/core/src/pack.rs | A:保留第一个表头丢弃其余，按文件名排序拼接（names.sort）；可读 tar 与 zip、含压缩分片；跳过 ._ 这类 AppleDouble 旁文件 | S:-
-orderscan.rs[OS7M]: F:排序视图的文件行号：扫一次取值+行号，在 Rust 侧重排后返回指定窗口的 0-based 文件行 | R:code:crates/core/src/csv_reader.rs,code:crates/core/src/types.rs | A:compare 数值列按 f64、文本列按字典序，降序反转；相同键保文件序（稳定排序）；空排序键报错 | S:DuckDB 的 file_row_number 在本仓不可用，不能改回引擎取号；混合列必须两边都解析成功才按数值比
+orderscan.rs[OS7M]: F:排序（可叠加过滤）后返回指定窗口的 0-based 文件行，并保持与页面同序 | R:code:crates/core/src/csv_reader.rs,code:crates/core/src/filter.rs,code:crates/core/src/types.rs | A:先按 specs 过滤（全部命中才算），再按 keys 排序；数值列按 f64、文本列按字典序；相同键保文件序 | S:DuckDB 的 file_row_number 在本仓不可用；混合列必须两边都解析成功才按数值比；过滤列不存在时报错而不是静默跳过
 pack.rs[MP5T]: F:把分片文件装进 tar 或 zip 容器 | R:code:crates/core/src/merge.rs | A:容器保留文件名以便 merge 按序还原；tar 与 zip 两种都支持 | S:-
 partition.rs[KD7M]: F:按列值拆成每个取值一个文件 | R:code:crates/core/src/sort.rs | A:先按该列排序再顺序写出，不为每个取值常驻写入器 | S:按取值直接开写入器会在高基数列上撞开文件数上限，所以排序是前提而不是优化
 pivot.rs[KA8L]: F:透视表：行键 × 列键 × 度量，单遍流式 | R:code:crates/core/src/aggregate.rs,code:crates/core/src/groupby.rs | A:内存随单元格数而非行数增长；列数与单元格数各有上限 | S:超限必须失败并说明，否则按 id 透视会先把机器吃满再报错
@@ -99,7 +99,7 @@ transaction.rs[CP8M]: F:CLI 与 HTTP 共用的 transaction 解析、原子写入
 
 ===/<repository>/docs/===
 ACCEPTANCE.md[SD6M]: F:验收证据：两档性能/能力矩阵 + Operations 契约里程碑与发布复现 | R:code:docs/API.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/smoke_http.py | A:旧篇保留列元数据/行列交前端/写入约束/大文件实测；新增 2026-11-24 Operations 验收：17 操作、typed view/apply、压缩、gate 文件/目录/global、concat 三端、report spec/chart/compare/root、count chart 2M 0.44s/0.48s、smoke_http 7/7；薄前端仍待裁决 | S:文档输出由测试钉住；不把薄前端写成已完成；opt-in viewer 只证明可达
-API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds，覆盖排序视图）、/replace、/xlsx、导出五格式与 encoding | R:code:crates/cli/src/serve.rs,code:crates/core/src/orderscan.rs | A:排序视图也返回 rowIds；编码不可表示时 422 带 row/column；纯拷贝按 limit 截断 | S:whereAny 多子句与已编辑表仍不返回 rowIds；文档行里不要提及其他端点路径
+API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds，覆盖单条件/复合/排序/排序+筛选）、/replace、/xlsx、导出五格式与 encoding | R:code:crates/cli/src/serve.rs,code:crates/core/src/orderscan.rs | A:四种情形都返回 rowIds；编码不可表示时 422 带 row/column；纯拷贝按 limit 截断 | S:whereAny 多子句与已编辑表仍不返回 rowIds；文档行里不要提及其他端点路径
 ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、读路径与模块地图 | R:code:crates/core/src/lib.rs,code:docs/OPERATIONS.md | A:core 模块地图含 orderscan（排序视图→文件行号）；磁盘格式与入口 CLI/HTTP/MCP/Agent | S:模块地图测试会扫 core 目录比对，新模块必须登记
 CAPABILITIES.md[SD7L]: F:能力清单：CLI/HTTP/MCP 与边界 | R:code:docs/API.md,code:docs/XLSX.md,code:docs/AGENT_API.md,code:docs/FORMULA_CACHE.md | A:pipeline history/attempt；staleReason；filter；gate；MCP 23 工具；validate --against xlsx 数据验证 | S:history 默认 4MiB 轮转；无 GUI；缓存上限；SSE 轮询
 CI.md[SO6S]: F:CI 结构说明：单 job 流水线、滚动缓存、重试策略与失败注解机制 | R:code:.github/workflows/ci.yml | A:解释为何合并单 job、缓存 key 滚动；新增“偶发失败与一次重试”节：具体案例 reads_stay_consistent_while_edits_land、本地 30 次与两线程全绿、断言未改、两次都红就修测试；本地 gate 的 tests 阶段也重试一次（tests-retry） | S:重试不得用来掩盖真 bug；annotation 保留两次日志；两次都红才是真失败
@@ -124,7 +124,7 @@ RELEASE_CHECKLIST.md[SD7T]: F:4.2.0 离线发布检查清单 | R:code:scripts/pa
 PILOT_INTAKE.md[SD7T]: F:试点 intake 一页：样本、列说明、问题、验收、隐私与排期 | R:code:docs/PILOT.md,code:docs/PILOT_CONFIRMATION.md,code:docs/RELEASE_CHECKLIST.md | A:建议 1–20 GB CSV/TSV/NDJSON/Parquet（可压缩），要求脱敏与删除策略；交付 pipeline/MCP 复现与实测报告；验收含正确性、耗时、RSS、集成、可复现；不达标要明确说 | S:不是报价/SLA；不打 tag；样本用完即删；xlsx 不支持；随离线包分发
 OPERATIONS.md[SG8S]: F:操作契约层 ADR 与运维快照/诊断包 | R:code:crates/core/src/contract.rs,code:scripts/ops_status.sh,code:scripts/ops_bundle.sh | A:17 操作；ops_status；诊断包；include-logs 边界 | S:view 复杂路径未接；journal hash 非 SHA；诊断默认不含日志
 PRODUCT_PLAN.md[SG8T]: F:产品进化计划：定位、三端契约、S0–S7 阶段与验收、硬约束与判断标准 | R:code:docs/OPERATIONS.md,code:docs/ARCHITECTURE.md,code:docs/ROADMAP.md,code:docs/BEYOND_EXCEL.md | A:本地优先 AI 原生 CSV 工作台；S2 typed schema/filter/view（复杂 view 仍 SQL）、S3 三端 preview/apply、S4 压缩/gate/目录、S6 report 三端含 chart/compare；S5 薄前端待做、S7 数据库/xlsx 条件 | S:S5 与无 GUI 冲突需裁决；xlsx/数据库需用户解除；验收以测试与实测为准
-NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段会校验它的最新轮与 progress.md 一致 | S:手改会被下次生成覆盖；过期时 gate 直接红，必须重跑生成器
+NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段校验最新轮与 progress.md 一致 | S:手改会被下次生成覆盖；过期时 gate 直接红，必须重跑生成器
 NIGHT_QUEUE.md[SG8T]: F:夜间静默窗口不自行决定、留到白天的用户决策队列 | R:code:AGENTS.md,code:docs/NIGHT_CHECKPOINT.md,code:docs/XLSX_ENGINE.md | A:列 calamine 迁移依赖/离线、商业化、删除/迁移、界面、goal edit 需人类轮次；xlsx 流式解析已完成 | S:不得把队列项当作已获授权；白天由用户决定后才动作
 THIN_FRONTEND_PLAN.md[SG7T]: F:前端方案已由用户裁决为分离式框架前端，并记录实现落点 | R:code:docs/NIGHT_QUEUE.md,code:crates/cli/src/web/index.html,code:crates/cli/src/serve.rs,code:docs/ACCEPTANCE.md,code:frontend/README.md | A:状态=已裁决（2026-11-30）；保留旧 A/B 两选项作历史；落地点 frontend/ + scripts/frontend_smoke.sh；serve 内嵌 index.html 仍为 opt-in | S:不再当未裁决方案改写；后端不为前端新增依赖
 BIG_PLAN.md[SW7S]: F:xlsx + Agent 原生后端的大计划：工作流、接口、里程碑、非目标 | R:code:docs/PRODUCT_PLAN.md,code:docs/AGENT_API.md,code:docs/XLSX.md,code:docs/FORMULA_CACHE.md | A:M1 xlsx、M2 导入/多 sheet、M3 公式缓存、M4 MCP+HTTP Agent API、M5 runner+skill 已落；apply 5 步 11.75s；M6 整理 | S:不写 GUI/多用户/宏；apply 需审批；SSE 轮询非实时；flag 未实现前不可写帮助

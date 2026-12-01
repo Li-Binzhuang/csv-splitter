@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "df17a8a9a7c44cc5cdef12c0576ca99503d0b60aa047de50bca6ddc39b666627",
+  "batch_id": "ac06997ad3e795a5639cdbca3f2538642dd87a1d0cd52c1ef7379d87000eb5ab",
+  "composite_identity": "471104a26b05208ad883ba109d1622366273d1b25e5683cc7668a5a5d843307f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d6df17ac7b5f377b78096e711a043d6004f117473259d042402eb2eba3348142",
+  "targets": [
+    {
+      "candidate_id": "14196727f5296010fcbab6930b5bef25c273a3d9f6bf328a14d5311d5436b1e2",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "91f839bee11d0f2fed53504ff7c4230dea772812f14fba64e743bc235fa4a0ee",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断）、筛选页行号缓存、排序视图行号映射 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:row_ids_for 缓存匹配行索引；ordered_page_row_ids 用 orderscan 重排并带回文件行号；respond_head_lines 按行截断且用 is_empty 判断 | S:排序+筛选组合仍返回 None；缓存键含 mtime_ns；新参数同步 SPEC_PARAMS"
+    },
+    {
+      "candidate_id": "e81b820bcd4ffa89bbf483997af301fa7bb81f05b7a0b4e5c7c017e2cf2c15d3",
+      "object_ref": "code:crates/core/src/orderscan.rs",
+      "path": "crates/core/src/orderscan.rs",
+      "change": "update",
+      "source_sha256": "7d8fdb7b740b7ae09a5729f6fcd0f9c05d2159c6f64112598354b6d20f6a73c3",
+      "existing_entry": "orderscan.rs[OS7M]: F:排序视图的文件行号：扫一次取值+行号，在 Rust 侧重排后返回指定窗口的 0-based 文件行 | R:code:crates/core/src/csv_reader.rs,code:crates/core/src/types.rs | A:compare 数值列按 f64、文本列按字典序，降序反转；相同键保文件序（稳定排序）；空排序键报错 | S:DuckDB 的 file_row_number 在本仓不可用，不能改回引擎取号；混合列必须两边都解析成功才按数值比"
+    },
+    {
+      "candidate_id": "31758ccadad552dab6fc5b5d5bf4a90944c03a3bead1eea05572ad87b2ae9638",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "af70890f5a29dd9a28b32f227e4cfdf92569dcc27f83a55cf1188ccfacbb1166",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds，覆盖排序视图）、/replace、/xlsx、导出五格式与 encoding | R:code:crates/cli/src/serve.rs,code:crates/core/src/orderscan.rs | A:排序视图也返回 rowIds；编码不可表示时 422 带 row/column；纯拷贝按 limit 截断 | S:whereAny 多子句与已编辑表仍不返回 rowIds；文档行里不要提及其他端点路径"
+    },
+    {
+      "candidate_id": "13201e6638351f7fd724c03a2c394a98c51c4c7eee6dd2aa3e15f4a93ded0815",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "e236a48020ff67410c100b9bbc02e4dfd3ac7b531202bdcc109103cd1d414c09",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段会校验它的最新轮与 progress.md 一致 | S:手改会被下次生成覆盖；过期时 gate 直接红，必须重跑生成器"
+    },
+    {
+      "candidate_id": "c7320414548df43138b911aa169c9db854b2e7f7a843e1a4941bd7163a83817e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "749fb7f331473b7ca412508cc39f8f2f38a73f9be36f3e029cfd645abfe73e1e",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HA/FU/GX/FL3/HB 已验收；未完成 HC/HD/HE；GR/FL2 部分 | S:每轮更新；前端不接 agent；命令行 flag 同行必须带 scripts/ 路径，否则文档守卫会红"
+    }
+  ]
+}
