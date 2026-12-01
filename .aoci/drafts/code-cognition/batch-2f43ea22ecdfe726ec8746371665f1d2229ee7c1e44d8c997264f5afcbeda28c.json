@@ -1,0 +1,65 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "03692dfe6bd5540acf5157dd37070642b33d504b0a9217e8ed6e00b6a8304eda",
+  "batch_id": "2f43ea22ecdfe726ec8746371665f1d2229ee7c1e44d8c997264f5afcbeda28c",
+  "composite_identity": "459b8f03b2cb6041d5669930bf67ff62ecd32a48a9910a01f142533d7da778ec",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7821d51410de50295bde6b0f01262f2bb29c53f8c8dd2ca167093dbc067183c8",
+  "targets": [
+    {
+      "candidate_id": "a343c4d1304d6bbc991d8f087eb76f5f2a96b0403b5d64a30dffa4cb1198fbf6",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "6df22b6996c50e296c00b5212b7d2ebb0c002c63b5fa1a41f30c485c74116c5d",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 stylepreset/pagination 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace"
+    },
+    {
+      "candidate_id": "bd87bc5f849f49089f4bed68c4fb8b3a605b2f363b9e1182dfc94ab6392173b3",
+      "object_ref": "code:frontend/scripts/check_replies_e2e.mjs",
+      "path": "frontend/scripts/check_replies_e2e.mjs",
+      "change": "create",
+      "source_sha256": "108a0d75ec8086c5d2b42b5003a08aa15669256e4e558892d9fdc680471351ad"
+    },
+    {
+      "candidate_id": "2829c02638d5c3cb0988b843620636703f15d55b0ff0868f576282fb79492ff1",
+      "object_ref": "code:frontend/src/components/CommentDialog.tsx",
+      "path": "frontend/src/components/CommentDialog.tsx",
+      "change": "update",
+      "source_sha256": "5f13785086ddf52e0431c5dcc19b6d3c8440fb10a01a0cf2d1c6a872dd8964f0",
+      "existing_entry": "CommentDialog.tsx[AU7T]: F:备注对话框：A1 地址标题与本地保存 | R:code:frontend/src/lib/comments.ts,code:frontend/src/lib/grid.ts | A:onSave 空文本即删除 | S:不碰后端；备注仅浏览器"
+    },
+    {
+      "candidate_id": "8b8c8036446f45ee765c8a0d875849043df08efee3c900fd040c74c966ece826",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "9ff049880f92a187e9b738c96d6a9eb153a40c764b5724cca8d139cf7beed314",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/分组/查找、快照/规则/名称/样式/分页对话框、底部单行状态栏 | R:code:frontend/src/lib/pagination.ts,code:frontend/src/components/PageSetupDialog.tsx,code:frontend/src/lib/stylepreset.ts,code:frontend/src/lib/valuefilter.ts | A:showsPageLines 驱动表格 class 与断点单元格；状态栏常驻「共 N 页」；gridClassName 统一类名 | S:提示一律白话；表格上方不得新增行（新控件进菜单/齿轮/抽屉/状态栏）"
+    },
+    {
+      "candidate_id": "aefcbc58cab45c753b655ae4187be35f073bd9a9f158346e8922b440d618cfe3",
+      "object_ref": "code:frontend/src/lib/replies.ts",
+      "path": "frontend/src/lib/replies.ts",
+      "change": "create",
+      "source_sha256": "4f25ca8fb5beaa6abc374154a145ba87583b7550f58672131562972900468202"
+    },
+    {
+      "candidate_id": "8669749795e9bde7b8ccb0559583d3a5b13f70773bea17b4830327b188e34739",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "974531ffbd4a3196ba5d4f575de8d47977d6a2876e0ae147841451e26b4fd63d",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、齿轮、标签条、工具抽屉、弹窗表格、命令面板、值多选、样式预设、分页虚线、单行状态栏 | R:- | A:.grid.show-page-lines 的虚线边框；.table-footer 定高 22px；.workbench\u003e.notice 浮层 | S:表格上方不得新增行；分页线只用虚线，不改变单元格背景与数据"
+    },
+    {
+      "candidate_id": "020810662d869c0d34dab409bf275bb57be2a4ad63ec1294c966061e10f922fd",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f67c1a47487c9bdff3eb86238af648236240ab42e53e6a8fd76a1d852ff2cef2",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX 已验收；未完成 EU/EY/EZ | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构"
+    }
+  ]
+}
