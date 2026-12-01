@@ -821,7 +821,6 @@ const SPEC_FIELDS: &[(&str, &[&str])] = &[
             "frozenColumns",
             "rows",
             "rowKeys",
-            "rowIds",
             "edited",
             "operations",
         ],
