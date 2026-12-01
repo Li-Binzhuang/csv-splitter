@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "92ebe6823c3445259d652b9302f0ac7b2be4b69506e98dfab06753591ecfd509",
+  "batch_id": "80a9e0dd9f0e5c9fd79f2a4b06f6d29f4fba34c15bbd694bd33365c0f801a425",
+  "composite_identity": "800568a89aeeaf2b82e75efcfedc9cfc1242b4dec61c6073754d30de14cb6ecb",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6b2b7ba213c2901e6c8b34b0926fd2fdcc9ff9ab27a23159fdfaa7a571fc5f36",
+  "targets": [
+    {
+      "candidate_id": "6792cc0d8c31635e03a0112e30a7fb6b307d0510a322a9a447a961e15b505c16",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "f5b538f5c17c84fcf1e369e3c631467aa5dca2baeffb5f265b9c15c3877612d8",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK 提示/双击去重/结束语与可复制命令无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/exportpreview.ts,code:frontend/src/lib/activitylog.ts | A:结束语现在是个 link-button（选择器要含它）；日志里校验 url 含 apply-edits=1；点击后读 notice | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单必须同步；headless 下剪贴板会失败，断言要接受“可手抄”退路"
+    },
+    {
+      "candidate_id": "745420191ec85b39c7043f6227b533104fbda9c40505381ddbd190aa159119ff",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "c2a4ca48e9fbd5e9b1c1e562d2554727e6a2d5249a4a100cc2a692f0920a9f9f",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport（格式+编码+防双击+进度+可复制命令） | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/exportpreview.ts | A:结束语是按钮，点击复制 curl 命令；剪贴板失败时退化为提示里的可手抄文案 | S:不能把只能确认「链接已开」的情况说成「已导出」；导出请求必须进操作记录；新增导出只能复用 runExport"
+    },
+    {
+      "candidate_id": "59c6b9d427f5009ac6efe9bede7e225c2ef4b1d8e988b2539b8cb5cfe15a8319",
+      "object_ref": "code:frontend/src/lib/activitylog.ts",
+      "path": "frontend/src/lib/activitylog.ts",
+      "change": "update",
+      "source_sha256": "3e6698e669fe615e6c173213dd6aead59e9ab9200a2b3ac726fe63d806380a70",
+      "existing_entry": "activitylog.ts[AL7T]: F:最近操作记录：新→旧、上限 20、重复动作折叠、导出可带 url，存取容错 | R:code:frontend/src/components/DataTable.tsx | A:record/describe/summary/load/save 纯函数；url 只存导出请求，摘要不倾倒 URL | S:记录不得阻塞主流程；上限固定；kind 限 open/filter/sort/export/edit"
+    },
+    {
+      "candidate_id": "1c318f4b1e9988abb5c06491b4f2a059c5db5e9ccb2d8094392ad59a17fda576",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "d0897138934385240cd5bc779c14622061a6e0a3a85257551685330fb0eef80d",
+      "existing_entry": "menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口；筛选与排序含数值区间筛选 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8；PANELS/QUICK_TOOLS 供外壳渲染 | S:菜单只发命令 id；零表达式；面板 id 用 panel:\u003cdrawer\u003e 前缀"
+    },
+    {
+      "candidate_id": "3b3916b8f5a8c3afad4a8f8ba97597854e012db1d3f400cf0d2a51bda22dfec3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "808f5e18f169190ca7d897c1bf95e648894b402b45397c22a46f7126665fdca1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…FX/FY/FZ/GA/GB/GC 已验收；未完成 FL2/FL3/FU/GD | S:每轮更新；前端不接 agent、不堆对话框；反馈链要说实话；导出必须可复现"
+    }
+  ]
+}

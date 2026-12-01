@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…FX/FY/FZ/GA/GB/GC 已验收；未完成 FL2/FL3/FU/GD | S:每轮更新；前端不接 agent、不堆对话框；反馈链要说实话；导出必须可复现
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…FX/FY/FZ/GA/GB/GC/GD 已验收；未完成 FL2/FL3/FU/GE | S:每轮更新；前端不接 agent；菜单新增项要同步 section ≤8 与 E2E
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -339,7 +339,7 @@ ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：规则、命名模�
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
 ConvertDialog.tsx[AU7T]: F:转换对话框：格式/行数/当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不带筛选即整表
 DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值/说明表格与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts | A:说明列随导出；搜索只影响显示 | S:不发新请求；不改数据
-DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport（格式+编码+防双击+进度+可复制命令） | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/exportpreview.ts | A:结束语是按钮，点击复制 curl 命令；剪贴板失败时退化为提示里的可手抄文案 | S:不能把只能确认「链接已开」的情况说成「已导出」；导出请求必须进操作记录；新增导出只能复用 runExport
+DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport、清空操作记录（两次点击）、状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts | A:clear-activity 先提示再清；清空同时抹掉状态栏与结束语；剪贴板失败给可手抄文案 | S:清空不得单点生效；写入���失败不得影响主流程；不能把「链接已开」说成「已导出」
 DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts | A:onApply 交 >=/<= 子句 | S:不做前端日期比较
 DeleteViewDialog.tsx[AU7T]: F:删除命名视图确认：显示名称与不可撤销提示 | R:code:frontend/src/lib/viewdelete.ts | A:确认后回调；取消不改存储 | S:仅本地；不碰数据
 ExportBundleDialog.tsx[AU7T]: F:视图 ZIP：/export CSV + /report 摘要 + manifest + README 打包 | R:code:frontend/src/lib/zipexport.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:fetch 两个后端结果后 buildZip 下载 | S:不重算数据；原文件不变
@@ -396,7 +396,7 @@ XlsxPanel.tsx[AU7S]: F:xlsx 工作簿：标签切换/缓存/刷新与增删改�
 
 ===/<repository>/frontend/src/lib/===
 a11y.ts[AU7T]: F:表头无障碍：漏斗标签、带标签计数与键盘提示 | R:- | A:funnelLabel/funnelA11yCount/keyboardHint | S:仅标签；不改行为
-activitylog.ts[AL7T]: F:最近操作记录：新→旧、上限 20、重复动作折叠、导出可带 url，存取容错 | R:code:frontend/src/components/DataTable.tsx | A:record/describe/summary/load/save 纯函数；url 只存导出请求，摘要不倾倒 URL | S:记录不得阻塞主流程；上限固定；kind 限 open/filter/sort/export/edit
+activitylog.ts[AL7T]: F:最近操作记录：新→旧、上限 20、折叠重复、导出可带 url、两次点击可清空 | R:code:frontend/src/components/DataTable.tsx | A:clearPrompt(count)/clearArmed(askedAt) 提供两段式确认（6 秒窗口）；url 只存导出请求 | S:记录与清空都不得阻塞主流程；上限固定；kind 限 open/filter/sort/export/edit
 api.ts[AI6L]: F:csvx HTTP 客户端：行（含 rowIds）、导出（五格式 + encoding）、exportRefusalText、公式/清洗/lookup/query | R:code:docs/API.md | A:exportUrl 有 encoding 才写参数；exportRefusalText(422,body) 取后端一句话或给兑底 | S:不内嵌引擎；导出链接必须保持筛选与上限；422 文案不得丢掉 row/column 信息
 autofit.ts[AU7T]: F:列宽自适应：窗口测量、只增不减记忆与一键 CJK 加权重测 | R:code:frontend/src/lib/widths.ts | A:windowWidths/widen；autofitWidths 每列一个宽度 | S:只影响显示；不改数据
 barbatch.ts[AU7T]: F:每列数据条显隐：按 sheet 隐藏集合、切换与文案 | R:- | A:isColumnBarHidden/toggleColumnBar/columnBarLabel/store v1 | S:仅本地显示；不写数据
@@ -532,7 +532,7 @@ kinds.ts[AU7T]: F:列 kind 归一化、计数与整组可见性切换 | R:code:f
 linkcol.ts[AU7T]: F:链接列识别：http(s) 校验、行位置与列发现 | R:- | A:isHttpUrl/linksInColumn/linkColumns/linkSummary | S:只做文本识别；不请求后端
 lookup.ts[AU7T]: F:跨表引用默认值：派生名、就绪判断与提示 | R:- | A:lookupOutputName/lookupReady/lookupHint | S:匹配不到为 #N/A；只生成名字
 markdown.ts[AU7T]: F:Markdown 表：逐行输出、管道/换行转义与复制提示 | R:- | A:markdownTable/markdownSummary | S:只格式化；数据来自后端窗口
-menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口；筛选与排序含数值区间筛选 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8；PANELS/QUICK_TOOLS 供外壳渲染 | S:菜单只发命令 id；零表达式；面板 id 用 panel:<drawer> 前缀
+menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口；视图菜单含清空操作记录 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8；新项会改变 section 计数 | S:菜单只发命令 id；零表达式；每区不得超过 8 项（新增要先看看 largestSection 测试）
 merge.ts[AU7T]: F:合并拆分默认值：派生文件名、默认三选与提示 | R:- | A:mergedOutputName/partitionArchiveName/defaultMergeSelection/mergeHint | S:只生成名字；不处理文件内容
 multisum.ts[AU7T]: F:多表汇总默认：合并输出名、默认选择、就绪/总数/提示 | R:- | A:summaryFileName/defaultSummaryFiles/summaryReady/totalOf | S:只生成名字与校验；不聚合
 namedviews.ts[AU7T]: F:命名视图：清洗/覆盖/删除、本地存取与保存前提示 | R:- | A:nameHint/canSaveName；csvx.namedviews.v1 | S:仅本地；空名拒绝
@@ -625,7 +625,7 @@ zipexport.ts[AU7S]: F:store-only ZIP 写入：CRC32、local/central 头、EOCD �
 ===/<repository>/frontend/scripts/===
 check_charttable_e2e.mjs[TQ7M]: F:图表数据表无头验收：默认无表→打开开关后行数＝/chart 数据点数、首行分类一致、占比列带百分号→关掉后消失且存 off | R:code:frontend/src/lib/charttable.ts | A:读 .chart-data-table 行数与 data-chart-rows；期望点数来自 /chart | S:须 Chrome + 活 serve；图表来自 localStorage csvx.charts.v1:<sheet>
 check_dist.mjs[TQ7T]: F:构建产物校验：index #root、引用资产存在且非空、无遥测域名 | R:- | A:解析 dist/index.html 的 /assets/*.js|css；缺资产/空文件/含 google-analytics 等即 exit 1；成功打印资产数与 kB | S:必须先 build；只做静态检查不联网
-check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK 提示/双击去重/结束语与可复制命令无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/exportpreview.ts,code:frontend/src/lib/activitylog.ts | A:结束语现在是个 link-button（选择器要含它）；日志里校验 url 含 apply-edits=1；点击后读 notice | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单必须同步；headless 下剪贴板会失败，断言要接受“可手抄”退路
+check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK 提示/双击去重/结束语/清空日志无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/menus.ts | A:清空分两次点击（菜单→项）并断言 loaded 条数不变再变 0；结束语是 link-button | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；headless 下剪贴板会失败
 check_flow_e2e.mjs[TQ7M]: F:big.csv 5,000,000 行主流程闭环无头验收：打开→无筛选时行内改单元格（比对 /journal 条数）→筛选（与 /query SQL 真值比）→导出（文件行数 vs 网格数） | R:code:frontend/src/App.tsx,code:frontend/src/lib/filteredexport.ts | A:抓 window.open 得到导出 URL；改单元格断言 journal 递增而非行内容；每步记耗时 | S:需 Chrome + 可写 big.csv 副本的 serve（默认 127.0.0.1:8802/8803）；大表默认只读，编辑前先确认 data-locked=false；Enter 只暂存，需点 apply 才写 journal；筛选后行号是结果集序号，不可当文件行号用于校验
 check_freeze_e2e.mjs[TQ7M]: F:冻结窗格无头验收：新表 0×0→对话框预览 2 行×3 列且缩略 16 格→应用后 .frozen-row=2、表头 .frozen=3→刷新仍 2×3 | R:code:frontend/src/lib/frozenpane.ts | A:读 .frozen-body/.frozen-row、thead th.frozen 与 .pane-preview-cell.frozen | S:须 Chrome + 活 serve；冻结行与列均按表持久化
 check_layout_e2e.mjs[TQ7M]: F:外壳无头验收：两档分辨率量顶栏高度/表格占比/一级控件数/换行重叠裁切横滚，逐个命中 7 个下拉，并新增「带筛选」档量表格高与状态栏高 | R:code:frontend/scripts/check_tabs_e2e.mjs | A:读 .menubar-row/.quick-tools/.formula-bar/.grid-wrap.virtual/.table-footer；elementFromPoint 验可见 | S:须 Chrome + 活 serve；不并入 npm test；期望值来自构建同一份源码
