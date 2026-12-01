@@ -1,0 +1,34 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "69f68fb868f09c568a7c8f2dae4e74a1f5692e0907fbc47e8f26a0b50094c820",
+  "batch_id": "442f625b441fa6a73f9d7d75eb5ad1cb0ae0e287306c7e8382f783f8d616b884",
+  "composite_identity": "199538143922933fe01a4385b303da65361348456ea02da2aed353708ba3ff7b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "9f3b1494838e79c2969a2c6d8a237fa0a77e9c1ea4f1d47b533d909673cca438",
+  "targets": [
+    {
+      "candidate_id": "ae8fbdd960fb9e1a62885f4978deb23253edeacf035c72761e7864ebcfafbaee",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2bf6d0f0bc1fd956e2c42cd421fed1282db2e98367b62cb387a4c1b341b05f20",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO/FP/FQ 已验收；未完成 FL2/FL3/FR | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；写回前校验 wc -l 防写坏长文件"
+    },
+    {
+      "candidate_id": "ce26089a32897aed6e7e37b9aed4c7810740336f2228043c4f214c561503edaa",
+      "object_ref": "code:scripts/check_write_owner.py",
+      "path": "scripts/check_write_owner.py",
+      "change": "create",
+      "source_sha256": "aa1c01f22f207fa811c58fdec3916fa63078d2eee23fbcadc7b50cb84409e962"
+    },
+    {
+      "candidate_id": "26518f1b8c0bd31c827cc4a3495a5b193f66c87074985f27543a4fc69de56b7c",
+      "object_ref": "code:scripts/dev.sh",
+      "path": "scripts/dev.sh",
+      "change": "update",
+      "source_sha256": "f814423511b8d12f7f52e26d20d94e4d69f343665b0ccf52ea3f51f888b7721e",
+      "existing_entry": "dev.sh[XO5T]: F:开发包装：check、test、clippy 与 gate 阶段编排 | R:code:scripts/check_layout.sh,code:scripts/test_release_manifest.sh,code:scripts/check_export_fidelity.py | A:gate layout/fmt/clippy/tests/sql/export-fidelity/mcp/install/selfcheck/upgrade/ops/bundle/release-docs + negative 阶段 | S:gate 必带 sql；发布清单负例必须在 gate；保真阶段要能自己造数据并起 serve"
+    }
+  ]
+}
