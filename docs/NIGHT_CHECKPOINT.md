@@ -18,11 +18,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `4f2a6ae4 docs(progress): keep a third structural item on the roadmap`
 - `edf923e4 feat(gate): fail when the nightly checkpoint lags the roadmap`
 - `8ee6b9a1 docs(aoci): index the ordered row mapping`
 - `be0bf55c feat(serve): map a sorted page back to its file rows`
@@ -30,7 +31,6 @@
 - `038bbfbc docs(progress): keep three unfinished structural items on the roadmap`
 - `bca35497 feat(scripts): generate the nightly checkpoint instead of typing it`
 - `dd3f4745 docs(progress): record why the DuckDB row-number route does not work`
-- `b9dc5346 docs(aoci): index the matched-row index`
 
 ## 怎么复核
 

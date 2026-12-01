@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5a5c0a75bfb739e15c0ec8cb0909cac438d233bf5216f04dd05b567d05d85b8b",
+  "batch_id": "7c248252683b3cd83057eed477490866afa1f79fe6f5eec1a991118762c01d78",
+  "composite_identity": "1ee50c7b44c59186f84823eb829126336573d636ad3d68a690ccf9eb38174283",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "4b59ae383d86253c9ffd4c4d4b65ac7cc7574c02b3bd6ac4db81f7b83b9cfb17",
+  "targets": [
+    {
+      "candidate_id": "859254e429ce69b25e8e589ffd52f21c71836244d139727bbf423394cf7881a5",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "59adb6228ed9207a8229463de183e5334f56a88f1a3b3ddeeb980ee35babde31",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按行截断）、筛选页行号缓存、排序视图行号映射 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:row_ids_for 缓存匹配行索引，ordered_page_row_ids 用 orderscan 重排并带回文件行号；两者在 rowIds 请求上依次尝试 | S:排序+筛选组合仍返回 None；缓存键含 mtime_ns；新参数同步 SPEC_PARAMS"
+    },
+    {
+      "candidate_id": "aaf97358a138af5675bba33dd1d733d89a4246119d50b856a08b28ccd51de8ca",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "94871179e6fe1b51f4ff0e95054a6eb3142132d797af78726c7e93eb97493532",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:progress.md | A:由脚本从 progress.md 与 git 生成；含最近 3 轮与 open/partial 列表 | S:手改会被下次生成覆盖；只写已验证结果与真实数字"
+    },
+    {
+      "candidate_id": "c89c74eb31459f0cb1614de0fb2747ce33726cbba7522b24ff6afdb9b8673d49",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a0d8f492aad5d64e599388e58b741ec9e4be3484b266d59cd4a6fbc0692c6602",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…GW/HA/FU/GX/FL3 已验收；未完成 HB/HC/HD；GR/FL2 部分 | S:每轮更新；前端不接 agent；命令行 flag 同行必须带 scripts/ 路径，否则文档守卫会红"
+    },
+    {
+      "candidate_id": "185630f8bf62be558d68360fa35f49733659582582ed1484bf70a2692eabec2f",
+      "object_ref": "code:scripts/check_night_checkpoint.py",
+      "path": "scripts/check_night_checkpoint.py",
+      "change": "create",
+      "source_sha256": "41a92d9db948fa0e1293111382173c5fe6efd588e2893fd87a1f8867180a00ea"
+    },
+    {
+      "candidate_id": "f6dc0836be61f1669aa32bb6c4f798b2f3057f45558a30f59d793f6bd69978b1",
+      "object_ref": "code:scripts/dev.sh",
+      "path": "scripts/dev.sh",
+      "change": "update",
+      "source_sha256": "c4d1420f327ca1a361e4f26e7490c99ac7c3011712d1bd98db8a2dc183953286",
+      "existing_entry": "dev.sh[XO5T]: F:开发包装：check、test、clippy 与 gate 阶段编排 | R:code:scripts/check_layout.sh,code:scripts/check_write_owner.py,code:scripts/check_export_fidelity.py | A:gate layout/fmt/clippy/tests/sql/export-fidelity/write-owner/mcp/install/selfcheck/upgrade/ops/bundle/release-docs + negative 阶段 | S:gate 必带 sql；保真阶段要能自己造数据并起 serve；write-owner 阶段必须无环境依赖（只跑 --self-test）"
+    }
+  ]
+}
