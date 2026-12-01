@@ -212,6 +212,47 @@ fn filter_endpoint_counts_matches() {
 }
 
 #[test]
+fn copy_and_sort_write_the_edited_sheet() {
+    let dir = TempDir::new("writesapply");
+    let mut csv = String::from("id,city,amount\n");
+    for i in 1..=6 {
+        csv.push_str(&format!(
+            "{i},{},10\n",
+            if i % 2 == 0 { "CDMX" } else { "Puebla" }
+        ));
+    }
+    std::fs::write(dir.join("t.csv"), csv).unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=2&col=city&value=MOVED",
+    );
+    assert_eq!(status, 200, "{body}");
+
+    // A produced file must match the grid, not the base bytes.
+    let (status, body) = post(&server.addr, "/copy?path=t.csv&out=copy.csv");
+    assert!(status == 200 || status == 202, "copy enqueued: {body}");
+    let id = job_id(&body);
+    let _ = wait_for_job(&server.addr, &id);
+    let copied = std::fs::read_to_string(dir.join("copy.csv")).unwrap();
+    assert!(
+        copied.contains("2,MOVED,10"),
+        "copy must apply the edit: {copied}"
+    );
+
+    let (status, body) = post(&server.addr, "/sort?path=t.csv&by=city&out=sorted.csv");
+    assert!(status == 200 || status == 202, "sort enqueued: {body}");
+    let id = job_id(&body);
+    let _ = wait_for_job(&server.addr, &id);
+    let sorted = std::fs::read_to_string(dir.join("sorted.csv")).unwrap();
+    assert!(
+        sorted.contains("MOVED"),
+        "sort must apply the edit: {sorted}"
+    );
+}
+
+#[test]
 fn every_read_side_agrees_after_an_edit() {
     let dir = TempDir::new("readagree");
     let mut csv = String::from("id,city,amount\n");
@@ -478,6 +519,14 @@ fn post(addr: &str, path: &str) -> (u16, String) {
         .unwrap_or(0);
     let body = raw.split("\r\n\r\n").nth(1).unwrap_or("").to_string();
     (status, body)
+}
+
+fn job_id(body: &str) -> String {
+    body.split(r#""job":""#)
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .unwrap_or_default()
+        .to_string()
 }
 
 fn wait_for_job(addr: &str, id: &str) -> String {

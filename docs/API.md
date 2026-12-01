@@ -432,8 +432,9 @@ curl "/rows?path=t.csv&count=2&start-col=5&count-cols=5"
 
 ### 编辑后的表：聚合与表格同口径
 
-**一张有 journal 的表，所有读端点都按编辑后的值回答**：`/rows`、`/filter`（`source=edited`）、
-`/search`、`/groupby`、`/chart`、`/pivot`、`/stats`、`/analyze`、`/export` 口径一致；
+**一张有 journal 的表，所有读端点与产出文件都按编辑后的值回答**：`/rows`、`/filter`（`source=edited`）、
+`/search`、`/groupby`、`/chart`、`/pivot`、`/stats`、`/analyze`、`/export`，以及写文件的
+`/copy`、`/sort` 口径一致；
 `apply-edits=1` 仍然被接受，只是不再是唯一开关。返回之前请记住这条：客户端不需要
 再为「显示编辑后的表」额外传参。
 

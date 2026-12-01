@@ -1101,9 +1101,12 @@ fn start_copy(
     let Some(out) = resolve_out(root, params, "out") else {
         return bad_out(stream);
     };
+    // The grid shows the edited sheet, so a copy that wrote the base bytes would hand
+    // the user a file that contradicts their screen. `apply-edits=1` stays accepted.
     let apply_edits = params
         .get("apply-edits")
-        .is_some_and(|v| v == "1" || v == "true");
+        .is_some_and(|v| v == "1" || v == "true")
+        || csvx_core::sheet::has_edits(&input);
     let delimiter = delimiter(params);
     let result_path = out.clone();
     let id = jobs.submit("copy", move |tx| {
@@ -4363,12 +4366,14 @@ fn start_sort(
     let by_owned = by.to_string();
     let result_path = out.clone();
 
+    // Same rule as `/copy`: an edited sheet is what the user is looking at, so the
+    // sorted file must be built from it (`apply-edits=1` stays accepted).
     let apply_edits = params
         .get("apply-edits")
-        .is_some_and(|v| v == "1" || v == "true");
+        .is_some_and(|v| v == "1" || v == "true")
+        || csvx_core::sheet::has_edits(&input);
     let id = jobs.submit("sort", move |tx| {
-        // `apply-edits=1` sorts the edited sheet and writes it out: the result is a
-        // flattened view of the edits, not a copy of the base file.
+        // The sorted result is a flattened view of the edits, not a copy of the base file.
         let materialised = if apply_edits {
             let read = csvx_core::sheet::ReadOptions { delimiter };
             match csvx_core::sheet::materialize(&input, &read, &tx) {

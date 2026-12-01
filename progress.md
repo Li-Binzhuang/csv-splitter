@@ -2174,7 +2174,8 @@
 - [x] 区 FN 聚合口径与表格一致（结构：数据正确性，**已修**）：编辑过的表上 `/groupby`、`/chart` 过去读原文件，和网格显示矛盾；现在有 journal 时自动按编辑后的表算（`apply-edits=1` 保留兼容），groupby 缓存键含 journal 指纹。验收：后端 `aggregates_use_the_journal_like_the_grid_does`（CDMX 30→20、新增 MOVED 10、chart 含 MOVED）；serve 套件 **189/189**、docs **25/25**。
 - [x] 区 FO 其余读端点与表格同口径（结构：数据正确性，**已修**）：`/pivot`、`/stats`、`/analyze`、`/export` 在有 journal 时自动按编辑后的表回答（`apply-edits=1` 保留兼容），pivot 缓存键加 journal 指纹。验收：后端 `every_read_side_agrees_after_an_edit`（pivot `["CDMX","20"]` 与 MOVED、stats/analyze top 含 MOVED、export 第 2 行 `2,MOVED,10`）；另翻转两条旧契约断言；serve **190/190**、docs 25/25、gate exit=0。
 - [x] 区 FP 导出与编辑的端到端回归（结构：前端 E2E）：`exportUrl` 总是带 `apply-edits=1`（旧 serve 靠它、新 serve 自己也会应用）；E2E 新增「菜单导出 CSV → 文件必须含编辑值」。验收：`exporturl` **3 条**纯测试；`check_filteredit_e2e.mjs` **12/12**（导出链接含 `apply-edits=1`、文件里出现 `Zz-filtered`）；前端 566/566、布局 19/19。
-- [ ] 区 FQ 写端点仍读原文件（结构：数据正确性）：实测 `/copy` 产出 `2,CDMX,10`（应为 MOVED）、`/sort` 结果里没有 MOVED——与读端点已修的口径不一致。验收：两处按 journal 物化后再写出，并补后端测试（编辑 → copy/sort → 读回文件断言）。
+- [x] 区 FQ 写端点按编辑后的表产出（结构：数据正确性，**已修**）：`/copy`、`/sort` 有 journal 时先物化再写出（`apply-edits=1` 保留兼容）。验收：后端 `copy_and_sort_write_the_edited_sheet`（`copy.csv` 含 `2,MOVED,10`、`sorted.csv` 含 MOVED）；实测同表产出与网格一致；serve **191/191**、docs 25/25、gate exit=0。
+- [ ] 区 FR 夜间自驱的交接与恢复（结构：运维流程）：自动化与 goal 双跑时的互斥、进度对账与失败恢复尚未有脚本化检查（靠 prompt 文字约束）。验收：一条只读脚本能在两者同时活跃时给出「谁该写、谁该退」的判定并写进交接段落。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3208,6 +3209,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1427（区 FQ 写端点也按编辑后的表产出，fix, accepted）：
+  /copy 与 /sort 在表有 journal 时先物化再写出（apply-edits 保留兼容）；
+  实测同一张 6 行小表：copy.csv 第 2 行 = 2,MOVED,10，sorted.csv 里出现 MOVED；
+  后端 copy_and_sort_write_the_edited_sheet；serve 191/191、docs 25/25、gate 全绿。
+
 
 Round 1426（区 FP 编辑→导出端到端，test, accepted）：
   exportUrl 现在总是带 apply-edits=1（新 serve 自己会应用，旧二进制则靠这个参数）；
