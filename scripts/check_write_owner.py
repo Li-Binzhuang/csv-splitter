@@ -65,6 +65,41 @@ def decide(
     return ("automation", f"no commit for {age_minutes:.1f} min, clean tree, no lock")
 
 
+# The same rule, applied to a session that is about to write: a dirty tree only belongs
+# to me if every changed path is one I claimed. Anything else may be another round's
+# work in progress, and the honest answer is to wait, not to write over it.
+DEFAULT_FOREIGN_MINUTES = 20
+
+
+def decide_agent(
+    dirty_paths: list[str],
+    claimed_paths: list[str],
+    newest_foreign_age_minutes: float | None,
+    foreign_limit: float = DEFAULT_FOREIGN_MINUTES,
+) -> tuple[str, str]:
+    """mine / another_writer / orphan / clean, plus a reason."""
+    if not dirty_paths:
+        return ("clean", "the working tree is clean: nothing belongs to anyone yet")
+    claimed = {path.strip() for path in claimed_paths if path.strip()}
+    foreign = [path for path in dirty_paths if path not in claimed]
+    if not foreign:
+        return ("mine", f"all {len(dirty_paths)} dirty paths are in my claim")
+    listed = ", ".join(sorted(foreign)[:3])
+    if newest_foreign_age_minutes is None:
+        return ("another_writer", f"unclaimed changes present ({listed}) and their age is unknown")
+    if newest_foreign_age_minutes < 0:
+        return ("another_writer", f"unclaimed changes ({listed}) are dated in the future: check the clock")
+    if newest_foreign_age_minutes < foreign_limit:
+        return (
+            "another_writer",
+            f"unclaimed changes ({listed}) were touched {newest_foreign_age_minutes:.1f} min ago (< {foreign_limit:.0f}): another round is writing",
+        )
+    return (
+        "orphan",
+        f"unclaimed changes ({listed}) are {newest_foreign_age_minutes:.1f} min old: nobody is writing them now",
+    )
+
+
 def automation_failure(runs_path: str | None) -> str | None:
     """Describe the newest automation run when it failed, else None."""
     if not runs_path:
@@ -115,6 +150,33 @@ def lock_is_fresh(repo: str, limit: float = DEFAULT_LOCK_MINUTES) -> bool:
     return (time.time() - written) / 60.0 < limit
 
 
+def dirty_paths(repo: str) -> list[str]:
+    out = git(repo, "status", "--porcelain")
+    paths = []
+    for line in out.splitlines():
+        raw = line[3:].strip()
+        if " -> " in raw:  # a rename reports both sides
+            raw = raw.split(" -> ", 1)[1]
+        if raw:
+            paths.append(raw.strip('"'))
+    return paths
+
+
+def newest_foreign_age_minutes(repo: str, paths: list[str]) -> float | None:
+    """Age of the most recently touched unclaimed file, in minutes."""
+    if not paths:
+        return None
+    now = time.time()
+    ages = []
+    for path in paths:
+        full = os.path.join(repo, path)
+        try:
+            ages.append((now - os.path.getmtime(full)) / 60.0)
+        except OSError:
+            continue
+    return min(ages) if ages else None
+
+
 def self_test() -> int:
     cases = [
         # (age, dirty, lock, expected owner)
@@ -136,6 +198,21 @@ def self_test() -> int:
         ok = owner == expected
         print(f"{'PASS' if ok else 'FAIL'} age={age} dirty={dirty} lock={lock} → {owner} ({reason})")
         failures += 0 if ok else 1
+    agent_cases = [
+        # (dirty paths, claimed paths, newest foreign age, expected)
+        ([], [], None, "clean"),
+        (["a.py"], ["a.py"], None, "mine"),
+        (["a.py", "b.py"], ["a.py"], 3, "another_writer"),
+        (["a.py", "b.py"], ["a.py"], 45, "orphan"),
+        (["a.py"], ["a.py"], None, "mine"),
+        (["b.py"], [], None, "another_writer"),
+        (["b.py"], [], -5, "another_writer"),
+    ]
+    for dirty, claim, age, expected in agent_cases:
+        owner, reason = decide_agent(dirty, claim, age)
+        ok = owner == expected
+        print(f"{'PASS' if ok else 'FAIL'} agent dirty={dirty} claim={claim} → {owner} ({reason})")
+        failures += 0 if ok else 1
     print(f"write_owner_self_test_failures={failures}")
     return 0 if failures == 0 else 1
 
@@ -143,6 +220,21 @@ def self_test() -> int:
 def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
+    if "--agent" in sys.argv:
+        repo = next((arg for arg in sys.argv[1:] if not arg.startswith("-")), os.getcwd())
+        if "--repo" in sys.argv:
+            at = sys.argv.index("--repo")
+            repo = sys.argv[at + 1]
+        claims = [sys.argv[i + 1] for i, arg in enumerate(sys.argv) if arg == "--claim" and i + 1 < len(sys.argv)]
+        paths = dirty_paths(repo)
+        foreign = [path for path in paths if path not in set(claims)]
+        owner, reason = decide_agent(paths, claims, newest_foreign_age_minutes(repo, foreign))
+        if "--json" in sys.argv:
+            print(json.dumps({"write_owner": owner, "reason": reason, "dirty": paths, "claimed": claims}, ensure_ascii=False))
+        else:
+            print(f"agent_write_owner={owner}")
+            print(f"reason: {reason}")
+        return 0 if owner in ("clean", "mine", "orphan") else 1
     repo = next((arg for arg in sys.argv[1:] if not arg.startswith("-")), os.getcwd())
     age = last_commit_age_minutes(repo)
     dirty = is_dirty(repo)
