@@ -1,0 +1,27 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0903ef83a3fd6b099e4f2023a2379edf873ee8ce8c0e174dde733b3617431e69",
+  "batch_id": "6478a2cd521a53a397c213548f51599cdea3a2e9f1734ef6ff3ff7e0c703cd1f",
+  "composite_identity": "5b5c7bb82f5cc0633844bf43c73dbbf2443947414bb0aa69f92757e87a9c3f9e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "634934d4f40ea8deb03adfe7ed273a65adeb9344baefb48a4f016099e213267c",
+  "targets": [
+    {
+      "candidate_id": "0fca38831c00cf7cb4575fb43d908bcdf131335eda47a816dfed8b2541babbf7",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "e9db213c559bb966c2e349ae331a757dc81131d8156f2a79960e26c161dfed02",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格与冻结/横向跟随/末屏与密度切换无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/keys.ts,code:frontend/src/styles.css | A:密度切换后断言行高与末行可见；末屏断言读 scrollTop 两次、atBottom、末行矩形 | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；几何断言带实测值便于定位漂移"
+    },
+    {
+      "candidate_id": "4e085939e966ea28c2802b1d631638e22d8ea302b4179d02b4e8ffb4523678e1",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ef0ac912be0ef412b16afd714ae3d183a2d8b5680173d5e2f345b3cede046e95",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GN/GO/GP 已验收；未完成 FL2/FL3/FU/GQ | S:每轮更新；前端不接 agent；行高/列宽类修复必须附实测值"
+    }
+  ]
+}
