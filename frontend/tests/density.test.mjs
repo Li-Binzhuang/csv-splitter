@@ -19,3 +19,15 @@ test("the scroll offset shrinks with compact rows", () => {
   assert.equal(scrollOffsetFor(100, "compact"), 1800);
   assert.equal(scrollOffsetFor(-5, "compact"), 0);
 });
+
+test("the measured row height wins over the configured one", async () => {
+  const { effectiveRowHeight, rowOffset } = await import("../src/lib/density.ts");
+  assert.equal(effectiveRowHeight(25, 24.5), 24.5);
+  assert.equal(effectiveRowHeight(25, 0), 25);
+  assert.equal(effectiveRowHeight(25, Number.NaN), 25);
+  assert.equal(effectiveRowHeight(0, 24.5), 24.5);
+  assert.equal(effectiveRowHeight(0, 0), 1);
+  assert.equal(rowOffset(199, 24.5), 4876);
+  assert.equal(rowOffset(-3, 24.5), 0);
+  assert.equal(rowOffset(3, 0), 3);
+});

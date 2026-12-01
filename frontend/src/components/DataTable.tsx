@@ -273,7 +273,13 @@ import { ColumnPeekDialog } from "./ColumnPeekDialog";
 import { isFinished, jobLine, warmed } from "../lib/jobs";
 import { previewLines, previewSummary, previewTruncated } from "../lib/exportview";
 import { kindCounts, kindOf, toggleKind, type Kind } from "../lib/kinds";
-import { loadDensity, rowHeightFor, saveDensity, type Density } from "../lib/density";
+import {
+  effectiveRowHeight,
+  loadDensity,
+  rowHeightFor,
+  saveDensity,
+  type Density,
+} from "../lib/density";
 import {
   hiddenFor,
   loadHidden,
@@ -538,12 +544,32 @@ export function DataTable({
   const [manualHeight, setManualHeight] = useState<number | null>(
     () => loadHeights()[path] ?? null,
   );
-  const rowHeight = manualHeight ?? rowHeightFor(density);
+  // `configuredHeight` is what the style asks for; `rowHeight` is what scroll maths
+  // must use, so a measured row (once rendered) takes over.
+  const configuredHeight = manualHeight ?? rowHeightFor(density);
+  const measuredRow = useRef(0);
+  const [measuredTick, setMeasuredTick] = useState(0);
+  const rowHeight = useMemo(
+    () => effectiveRowHeight(configuredHeight, measuredRow.current),
+    // `measuredRow` is a ref; the tick is what re-runs this after a new measurement.
+    [configuredHeight, density, manualHeight, total, measuredTick],
+  );
   const [selection, setSelection] = useState<Selection | null>(null);
   const [draft, setDraft] = useState<string | null>(null);
   const [original, setOriginal] = useState("");
   const [preview, setPreview] = useState<EditPreview | null>(null);
   const [pendingOps, setPendingOps] = useState<string | null>(null);
+
+  // Keep the measured row height current: density changes and font loads both move it.
+  useEffect(() => {
+    const node = scrollRef.current?.querySelector(".grid tbody tr:not(.spacer)");
+    if (!(node instanceof HTMLElement)) return;
+    const height = node.getBoundingClientRect().height;
+    if (height > 0 && Math.abs(height - measuredRow.current) > 0.01) {
+      measuredRow.current = height;
+      setMeasuredTick((tick) => tick + 1);
+    }
+  }, [configuredHeight, total, scrollTop, density]);
 
   // Staged edits are not in the file yet: the shell asks before a tab is closed.
   useEffect(() => {

@@ -534,6 +534,46 @@ console.log(`end: scrollTop=${endState1.scrollTop}->${endState2} atBottom=${endS
 check("jumping to the end does not bounce", endState1.scrollTop === endState2, `${endState1.scrollTop} -> ${endState2}`);
 check("the last row is fully visible", endState1.atBottom && endState1.lastVisible, JSON.stringify(endState1));
 
+// The density switch changes the real row height; the scroll maths must follow it.
+await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.menubar-row .menu > button')]
+    .find((node) => node.textContent.trim() === '视图');
+  if (button) button.click();
+  return true;
+})()`);
+await sleep(250);
+await evaluate(`(() => {
+  const item = [...document.querySelectorAll('.menu-list .menu-item')]
+    .find((node) => node.textContent.trim().startsWith('紧凑 / 舒适行高'));
+  if (item) item.click();
+  return true;
+})()`);
+await sleep(700);
+const denseState = await evaluate(`(() => {
+  const row = document.querySelector('.grid tbody tr:not(.spacer)');
+  return { height: row ? Math.round(row.getBoundingClientRect().height) : 0 };
+})()`);
+await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  wrap.focus();
+  return true;
+})()`);
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "End", code: "End", windowsVirtualKeyCode: 35, modifiers: 2 });
+await sleep(900);
+const denseEnd = await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  const last = [...document.querySelectorAll('.grid tbody tr:not(.spacer)')].pop();
+  const rect = last?.getBoundingClientRect();
+  const box = wrap?.getBoundingClientRect();
+  return {
+    atBottom: wrap ? wrap.scrollTop + wrap.clientHeight >= wrap.scrollHeight - 2 : false,
+    visible: Boolean(rect && box && rect.bottom <= box.bottom + 2),
+  };
+})()`);
+console.log(`density switch: rowHeight=${denseState.height} atBottom=${denseEnd.atBottom} lastVisible=${denseEnd.visible}`);
+check("the density switch resizes rows", denseState.height > 0, String(denseState.height));
+check("the last row stays visible after a density change", denseEnd.atBottom && denseEnd.visible, JSON.stringify(denseEnd));
+
 // Moving right must bring the column into view: a wide sheet is opened on its own
 // file so the grid actually overflows horizontally.
 const wideSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-wide-${Date.now()}.csv`;

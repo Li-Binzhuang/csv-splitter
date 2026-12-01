@@ -33,3 +33,21 @@ export function saveDensity(density: Density): void {
 export function scrollOffsetFor(row: number, density: Density): number {
   return Math.max(0, row) * rowHeightFor(density);
 }
+
+/**
+ * The height used for scroll maths. The configured number is what CSS asks for; the
+ * rendered row can be a fraction shorter (borders), and over hundreds of rows that
+ * difference decides whether the cursor lands on the row the user sees. Measured wins.
+ */
+export function effectiveRowHeight(configured: number, measured: number): number {
+  if (!Number.isFinite(configured) || configured <= 0) return measured > 0 ? measured : 1;
+  if (!Number.isFinite(measured) || measured <= 0) return configured;
+  return measured;
+}
+
+/** The scroll offset that puts `row` at the top of the viewport. */
+export function rowOffset(row: number, step: number): number {
+  const safeRow = Number.isFinite(row) && row > 0 ? row : 0;
+  const safeStep = Number.isFinite(step) && step > 0 ? step : 1;
+  return Math.round(safeRow * safeStep);
+}
