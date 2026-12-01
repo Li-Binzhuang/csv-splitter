@@ -2224,10 +2224,11 @@
 - [x] 区 FL3 顺序视图的精确命中（结构：后端能力，**已交付**）：与区 GX 同一实现（排序视图返回真实文件行号），前端闸门因此放行排序视图编辑（E2E 实测 editor=1）。
 - [x] 区 HB 检查点纳入 gate（结构：质量保障，**已交付**）：`scripts/check_night_checkpoint.py` 比对「progress.md 最新轮 == 检查点最新轮」并核对未完成项是否列全，过期打印修复命令并退出 1；gate 新增 `night-checkpoint` 阶段（实测 `== night-checkpoint ok ==`），自测 **5/5**，全量 `== gate passed ==`。
 - [x] 区 HC 检查点里的数字来源可追溯（结构：文档可信度，**已交付**）：检查点每轮自动带「证据：」行（从 progress 正文抽取带数字的句子，抽不到就写「无」），guard 校验每轮都有证据行；writer 自测 **10/10**、guard 自测 **6/6**。
-- [ ] 区 HJ 视觉基线的漂移可见性（结构：视觉门禁）：目前基线只在这台机器比，换机器就跳过；没有「基线多久没更新/是否与当前构建同源」的记录。验收：基线文件记录生成时的 commit 与构建产物 hash，过期即提示。
+- [x] 区 HJ 视觉基线的漂移可见性（结构：视觉门禁，**已交付**）：基线记 commit/css/js 哈希，样式表一变就打印新旧哈希，并区分「像素没动（可选择性重定）」与「像素动了（先看 CSS diff）」。
 - [ ] 区 HN 组件内状态逻辑的纯函数化清单（结构：前端可测性）：本轮发现「持久化规则藏在 useEffect」是 bug 温床；没有清单衡量还有多少这类逻辑。验收：列出组件里仍内联的状态规则并逐条抽成 lib 函数，配单测。
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [ ] 区 HK 证据抽取的可核查性（结构：文档可信度）：现在只抽「带数字的句子」，数字与它所声称的测试之间没有绑定。验收：能从 progress 行里认出「测试名 + 数字」并配对展示，抽不到测试名的数字标为待核。
+- [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [x] 区 HE 排序+筛选组合的编排（结构：后端能力+前端语义，**已交付**）：`orderscan` 先按 `where` 过滤再排序，`rowIds` 覆盖该组合（实测 `rowIds=[0,2]`），前端因 `mapped` 放行编辑；serve **198/198**、E2E **67/67**。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3267,6 +3268,16 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1479（区 HJ 视觉基线带构建身份，feat, accepted）：
+  基线文件里记 `build: {commit, css, js}`（git 短 sha + dist 资源哈希）。比对时若样式表变了，
+  先打印 `the stylesheet changed since the baseline (32f0885d… → fb1a9d2e…, baseline from 5511288c)`，
+  再照常比像素，并在结尾区分两种情况：
+    像素没动 → `pixels still match — re-run with frontend/scripts/check_visual_e2e.mjs --update … (optional)`（重定基线才用这个参数）；
+    像素动了 → `pixels moved AND the stylesheet changed — check the CSS diff before updating`。
+  实测三步都跑到了（脚本 `frontend/scripts/check_visual_e2e.mjs`）：无改动 css 哈希不变（2/2 pass）；改一个真实 CSS 值后哈希变、像素仍一致（2/2 pass + 漂移提示）；
+  再叠加「关掉光标环」→ `0.38% FAIL` + `moved AND changed` 提示。改回后哈希回到 32f0885d…、2/2 pass。
 
 
 Round 1478（区 HM 视图持久化规则抽成纯函数，refactor+test, accepted）：

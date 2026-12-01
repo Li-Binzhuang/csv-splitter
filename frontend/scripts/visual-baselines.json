@@ -3,6 +3,11 @@
     "chrome": "Chrome/158.0.8127.37",
     "platform": "darwin"
   },
+  "build": {
+    "commit": "5511288c",
+    "css": "32f0885d17316b00",
+    "js": "78b8f09393fea3e3"
+  },
   "fixture": {
     "sheet": "visual-fixture.csv",
     "sha256": "48011a1f880da6f7"

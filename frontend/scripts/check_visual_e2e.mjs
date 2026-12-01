@@ -111,6 +111,31 @@ await fs.writeFile(`${ROOT}/${SHEET}`, FIXTURE).catch((error) => {
 const sheetHash = crypto.createHash("sha256").update(FIXTURE).digest("hex").slice(0, 16);
 console.log(`visual: fixture ${SHEET} sha=${sheetHash} root=${ROOT}`);
 
+// What was on screen is a *build*, not just a stylesheet: record which one, so a baseline
+// that no longer describes the current bundle can say so instead of looking authoritative.
+async function buildStamp() {
+  const assets = new URL("../dist/assets/", import.meta.url);
+  const names = await fs.readdir(assets).catch(() => []);
+  const pick = (extension) => names.filter((name) => name.endsWith(extension)).sort().join(",") || "none";
+  const digest = async (extension) => {
+    const name = pick(extension);
+    if (name === "none") return "none";
+    const bytes = await fs.readFile(new URL(name, assets));
+    return crypto.createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+  };
+  let commit = "no-git";
+  try {
+    const { execFileSync } = await import("node:child_process");
+    commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
+  } catch {
+    // not a git checkout: the hashes below still identify the bundle
+  }
+  return { commit, css: await digest(".css"), js: await digest(".js") };
+}
+
+const build = await buildStamp();
+console.log(`visual: build ${build.commit} css=${build.css} js=${build.js}`);
+
 const version = await send("Browser.getVersion");
 const stamp = { chrome: version.product, platform: process.platform };
 console.log(`visual: ${stamp.chrome} on ${stamp.platform}`);
@@ -254,6 +279,13 @@ if (previous.fixture && previous.fixture.sha256 !== sheetHash && !UPDATE) {
   ws.close();
   process.exit(0);
 }
+if (previous.build && previous.build.css !== build.css && !UPDATE) {
+  console.log(
+    `visual: the stylesheet changed since the baseline (${previous.build.css} → ${build.css}, ` +
+      `baseline from ${previous.build.commit})`,
+  );
+  console.log("visual: the comparison below is still meaningful — equal pixels mean the change did not move them");
+}
 const mismatchedMachine =
   previous.stamp && (previous.stamp.chrome !== stamp.chrome || previous.stamp.platform !== stamp.platform);
 if (mismatchedMachine && !UPDATE) {
@@ -294,6 +326,7 @@ for (const state of states) {
 if (UPDATE || Object.keys(written).length > 0) {
   const merged = {
     stamp,
+    build,
     fixture: { sheet: SHEET, sha256: sheetHash },
     tolerance: TOLERANCE,
     states: { ...(previous.states ?? {}), ...written },
@@ -305,6 +338,15 @@ if (UPDATE || Object.keys(written).length > 0) {
 
 if (compared === 0 && Object.keys(written).length === 0) {
   check("at least one state was compared", false, "no baselines and not writing any");
+}
+
+if (compared > 0 && !UPDATE && previous.build && previous.build.css !== build.css) {
+  const passed = assertions.every((entry) => entry.ok);
+  console.log(
+    passed
+      ? `visual: pixels still match — re-run with --update to record build ${build.commit} as the baseline (optional)`
+      : "visual: pixels moved AND the stylesheet changed — check the CSS diff before updating",
+  );
 }
 
 const failed = assertions.filter((entry) => !entry.ok);
