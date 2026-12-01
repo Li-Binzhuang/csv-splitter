@@ -1,0 +1,42 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "52671f5295386ec2da94e0352ba822b43160b4fadea940c339ddc8816fea25f5",
+  "batch_id": "0a88563e7db6074055ca4180c200564912c03449ceb27d0929504c597254d29c",
+  "composite_identity": "31e1b710bc9f4835767cfe1be96ef0b7baf5aea5d6f1c733a9afa4f9213413a0",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "29a1688589a945540cb1f2ca36ce166de9c202dde54f3d64094a46555cf1d1e6",
+  "targets": [
+    {
+      "candidate_id": "986a44ca2838868ddf441a90156dcc3fa9dcf741349e068e02b3b050ebdcffed",
+      "object_ref": "code:frontend/scripts/check_flow_e2e.mjs",
+      "path": "frontend/scripts/check_flow_e2e.mjs",
+      "change": "create",
+      "source_sha256": "96313acce76526fd3770d788725d5f6eedf2b7b74dcea6465c3099899ac6f7b4"
+    },
+    {
+      "candidate_id": "fd5a8cc67e383e0819ade57acaf7c7df7fcb7775b27f4c76f4ed1dd5553c1951",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "b9c84978bc128df8eabca0d2f3415cfd3713ee7362a29159c651e59abd02dbf2",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行固定顶栏（7 菜单/5 快速工具/公式栏）、工作簿标签、面板抽屉与设置齿轮、Ctrl+K 命令面板；开表即落表 | R:code:frontend/src/components/CommandPalette.tsx,code:frontend/src/components/WorkTabs.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/worktabs.ts,code:frontend/src/lib/menus.ts | A:runCommand 分发 panel:/export-/help/tools；strip 单 state 管 tabs+active；键盘层处理 ?/Esc/Ctrl+K | S:DataTable 以 key={file} 隔离工作簿瞬时状态；顶栏三行 nowrap，新控件只能进菜单/齿轮/抽屉"
+    },
+    {
+      "candidate_id": "106f746a2355577316dbe8d8af911a8d6d27c90f6e8998f907fac4b7e69c0b40",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "d9b050ef488f1b7ecc826c2278a25de51124fbf79402d55a725b8f02dd067db5",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/分组/查找、快照/规则/名称/样式/分页/冻结/区间/批注对话框、底部单行状态栏 | R:code:frontend/src/lib/rangefilter.ts,code:frontend/src/components/RangeFilterDialog.tsx,code:frontend/src/lib/frozenpane.ts,code:frontend/src/lib/replies.ts | A:numericColumns 只取 number 列；区间对话框应用合并子句；applyFrozenRows 同时改状态与存储 | S:提示一律白话；表格上方不得新增行（新控件进菜单/齿轮/抽屉/状态栏）"
+    },
+    {
+      "candidate_id": "d0c21f1ba2593b0d5faebc8b7be42f21955c0153a5e87d9af2a9cde445c8f585",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "84648c81cafc9f9e4f1b9b57002661344a5217e3658f33a20586c88cc54634da",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY 已验收，EU 为既有；未完成 FH/FI/FJ | S:每轮更新；前端不接 agent、不堆对话框；路线图恒≥3 项且≥2 结构且为实质项；探活类缺陷须同时有 TTL 兜底与回归测试"
+    }
+  ]
+}
