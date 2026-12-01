@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { buildClause, operatorsFor } from "../lib/filters";
 import { clausePreview } from "../lib/visual";
+import { FILTER_OP_KEY, opForColumn, parseFilterOps, rememberOp } from "../lib/filterop";
 
 interface Props {
   columns: string[];
@@ -14,8 +15,28 @@ interface Props {
 // column, picks an operator from that column's kind, and fills in a value.
 export function FilterDialog({ columns, kinds, initialColumn, onAdd, onClose }: Props) {
   const [column, setColumn] = useState(initialColumn ?? columns[0] ?? "");
-  const [op, setOp] = useState(() => operatorsFor(kinds.get(column))[0]?.token ?? "=");
+  const [op, setOp] = useState(() => {
+    const first = initialColumn ?? columns[0] ?? "";
+    const allowed = operatorsFor(kinds.get(first)).map((entry) => entry.token);
+    return opForColumn(loadOps(), first, allowed);
+  });
   const [value, setValue] = useState("");
+
+  function loadOps() {
+    try {
+      return parseFilterOps(localStorage.getItem(FILTER_OP_KEY));
+    } catch {
+      return {};
+    }
+  }
+
+  const persistOp = (forColumn: string, token: string) => {
+    try {
+      localStorage.setItem(FILTER_OP_KEY, JSON.stringify(rememberOp(loadOps(), forColumn, token)));
+    } catch {
+      // Memory is optional; filtering still works for this session.
+    }
+  };
 
   const ops = operatorsFor(kinds.get(column));
   const selectedOp = ops.find((entry) => entry.token === op) ?? ops[0];
@@ -24,8 +45,8 @@ export function FilterDialog({ columns, kinds, initialColumn, onAdd, onClose }: 
 
   const pickColumn = (next: string) => {
     setColumn(next);
-    const first = operatorsFor(kinds.get(next))[0];
-    if (first) setOp(first.token);
+    const allowed = operatorsFor(kinds.get(next)).map((entry) => entry.token);
+    setOp(opForColumn(loadOps(), next, allowed));
   };
 
   return (
@@ -51,7 +72,13 @@ export function FilterDialog({ columns, kinds, initialColumn, onAdd, onClose }: 
           </label>
           <label>
             condition
-            <select value={op} onChange={(event) => setOp(event.target.value)}>
+            <select
+              value={op}
+              onChange={(event) => {
+                setOp(event.target.value);
+                persistOp(column, event.target.value);
+              }}
+            >
               {ops.map((entry) => (
                 <option key={entry.token} value={entry.token}>
                   {entry.label}
@@ -82,6 +109,7 @@ export function FilterDialog({ columns, kinds, initialColumn, onAdd, onClose }: 
           <button
             onClick={() => {
               if (clause) {
+                persistOp(column, op);
                 onAdd(clause);
                 onClose();
               }

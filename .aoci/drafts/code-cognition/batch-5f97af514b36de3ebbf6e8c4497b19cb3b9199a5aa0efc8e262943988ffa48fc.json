@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "487bce43a42d6ee20be648d9c26f179a507cc8e78bcecf31d94c6a82460e8b4c",
+  "batch_id": "5f97af514b36de3ebbf6e8c4497b19cb3b9199a5aa0efc8e262943988ffa48fc",
+  "composite_identity": "12850a019160fca9c04d8a3bf5e10d7c3d109126aeffffd3878fc750406fc004",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6898473ef4b096016612dc1893ff7440443b6ca0245f245617dc28a135b92f0e",
+  "targets": [
+    {
+      "candidate_id": "9f2bfd022ae337dd6ab20bb51f3c0fa1ffb09094bc0af038b2b3de092639dfb5",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "96eca09371a085a2bc5cc410208491f60033ea3dea2260cdf3c8f2eaa4d8445a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BG aria-sort、区BF 拖动提示、区BE 键盘） | R:code:frontend/src/lib/sorta11y.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/resizehint.ts,code:progress.md | A:区BG 已验收：2 键=2 列标注 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "4d072f0013ccebbfe3596ea444207b4ca29740ae9935d948f4310a179994c69b",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "718f0b89240d106c1b7431dcfc506cacc8f6eea179442ffbd6bc858e09a28ef0",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：aria-sort、拖动提示、键盘漏斗 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/sorta11y.ts | A:排序方向对辅助技术可见 | S:仅交互；不改数据"
+    },
+    {
+      "candidate_id": "3424f223e1258be52438c3f6c860ce02efa9140e618159525db3a54d177d4dba",
+      "object_ref": "code:frontend/src/components/FilterDialog.tsx",
+      "path": "frontend/src/components/FilterDialog.tsx",
+      "change": "update",
+      "source_sha256": "051e4ad272a4822352dcb48082ca00066d855427ddcfa487f1c4b49ff4510fae",
+      "existing_entry": "FilterDialog.tsx[AU7T]: F:筛选条件构建器：列/条件/值三控件，实时预览句式 | R:code:frontend/src/lib/filters.ts,code:frontend/src/lib/visual.ts | A:运算符由 kind 决定；无需值算子隐藏输入；回车即添加 | S:用户不写语法；子句拼接由 filters.ts 承担"
+    },
+    {
+      "candidate_id": "2c35d642e12b08a90b9202cf4907b7926272a7b4ccc71200e2b647b3c257a8b2",
+      "object_ref": "code:frontend/src/lib/filterop.ts",
+      "path": "frontend/src/lib/filterop.ts",
+      "change": "create",
+      "source_sha256": "8d9d5e85888fd79060d14aa86af055f858a75e508c526e15914e89b29bf6f3b3"
+    },
+    {
+      "candidate_id": "5d82222337917e3d4bdbeb30facf96ad1a78c61c58893c4426da34db0b6bc326",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "54034db8d54058b4676593a2afbcde05c8d049cc706fcea40fbfc6aef18cf02f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG 已验收；待做 AN/AR/BH/BI；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

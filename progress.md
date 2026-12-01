@@ -1947,8 +1947,10 @@
   验收：resizehint 1 条纯测试；列宽+行高 2 类提示文案（提示数=拖动次数）；build gzip 125.77。
 - [x] 区 BG 列头排序提示（结构：交互提示）：每个 `<th>` 按当前 order 设置 aria-sort（ascending/descending/none），多键排序逐列标注；屏幕阅读器可直接读出排序方向。
   验收：sorta11y 1 条纯测试；order=amount:desc,city:asc → 2 列有 aria-sort（=排序键数）；build gzip 125.85。
-- [ ] 区 BH 筛选操作记忆（结构：筛选交互）：每列记住上次操作符；验收：记忆列数=用过筛选列数。
+- [x] 区 BH 筛选操作记忆（结构：筛选交互）：FilterDialog 按列记住上次操作符（`csvx.filterop.v1`），切换列时优先使用记忆操作符，若该类型不支持则回退首个操作符；添加筛选时再持久化。
+  验收：filterop 1 条纯测试；1 列用过 → 记忆 1 列，非法操作符自动回退；build gzip 125.94。
 - [ ] 区 BI 隐藏列恢复预览（结构：视图恢复）：显示将恢复的列名；验收：预览列数=隐藏列数。
+- [ ] 区 BJ 列宽/行高重置确认（结构：视图安全）：重置前确认；验收：确认项=2。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2969,6 +2971,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1312（区 BH 操作记忆，feat, accepted）：
+  filterop 记忆；1 列=1 记忆。
 
 Round 1311（区 BG aria-sort，feat, accepted）：
   sorta11y；2 键=2 列标注。
