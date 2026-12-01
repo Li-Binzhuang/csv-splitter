@@ -3195,6 +3195,8 @@ Round 1408（缺陷：MCP 缓存「探活失败即放行」→ 改为 TTL 兜底
   运维开关；新增 4 条回归测试（探活不可用仍按 TTL 清理、死属主不等 TTL、开关等价于不可用、启动
   清理隔离到私有目录）。MCP lib 14/14；全仓库已无 `Command::new("ps")`、无 `sandbox_permissions`；
   唯一剩余 `Err(_) => true` 是 `strict_params()` 的 fail-closed 默认，语义正确。
+  测试已拆到 `crates/mcp/src/cache_cleanup_tests.rs`（128 行）以守住单文件上限（layout=ok），
+  完整 `bash scripts/dev.sh gate` → `== gate passed ==`（exit=0）。
 
 
 Round 1407（区 FD 图表数据表 + 后端判活改 kill(0)，feat, accepted）：
