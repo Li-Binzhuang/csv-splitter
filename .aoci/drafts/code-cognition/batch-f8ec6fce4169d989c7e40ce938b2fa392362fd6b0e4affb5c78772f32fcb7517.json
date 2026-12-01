@@ -1,0 +1,102 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9cca1691cbd14f785a4b66eebef9a5f96b3a03e8e2cd1721a47dc14fd0989d28",
+  "batch_id": "f8ec6fce4169d989c7e40ce938b2fa392362fd6b0e4affb5c78772f32fcb7517",
+  "composite_identity": "79b6a3af2e7e461d809a2580190ad359a142e59c3651c7166626c922ee489061",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "872b780c4b4ad94d71a74ecdfdc85acbdcd4b9d56b067916dbca9d2564203055",
+  "targets": [
+    {
+      "candidate_id": "abf8cbf4b3c38323dd861e9a61113fc8da3886cba44e60da04bfa4a21c2e1e1b",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "4566067feef421660cfb62247cdea845c8c5b36ec288a2c562f509cf64ef223b",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favemptytitle 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "3f75eb8536e95661a174621eefc383408654258447861565827185c6e7cb06c8",
+      "object_ref": "code:frontend/scripts/check_layout_e2e.mjs",
+      "path": "frontend/scripts/check_layout_e2e.mjs",
+      "change": "create",
+      "source_sha256": "d6de004753132bef939e183799b1546c00fefbea2d7f22fa8b0261df87e30c00"
+    },
+    {
+      "candidate_id": "10f288fc46776399fcee22f88ceef5f5a672659e0963b1f15f93e3778c6eb873",
+      "object_ref": "code:frontend/scripts/check_tabs_e2e.mjs",
+      "path": "frontend/scripts/check_tabs_e2e.mjs",
+      "change": "create",
+      "source_sha256": "752c4bbf7a6666ede9ef01e22b804b87310a133e60908a9819746f7bdc746315"
+    },
+    {
+      "candidate_id": "f09bc36cddca738c8686b4c9e209bba25eb0e8de9ba10926c3d5949ecd6d2bae",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "c81fa5b7d0e4ff86621a9d17e0bc03d1aa7fe0e3309a72fe31ebb3063673afa3",
+      "existing_entry": "App.tsx[AU7L]: F:grid-first 外壳：自动开表、公式、图表高亮/钻孔、工作簿与引用 | R:code:frontend/src/components/ChartBoard.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/components/LookupDialog.tsx,code:frontend/src/lib/startup.ts | A:onHighlight 发 chart-highlight；onDrill 发 chart-drill | S:启动不依赖点击；错误公式不入库"
+    },
+    {
+      "candidate_id": "1cc437de3db8b83c9b441f4fc49fd5467ed09834db49d889cb4070407bd91285",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "2c085a390f071f595ac6a57654dd0a616999e28ff86105dd26039d5dffaceaeb",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：收藏对话框关闭后 grid 恢复焦点 | R:code:frontend/src/lib/favfocusrestore.ts,code:frontend/src/lib/favport.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:frontend/src/lib/filterfav.ts | A:onClose 调 scrollRef.focus | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "2ac819dcce867f446b7049bcf9a7ab12af3dc6f62f751270eea6953f3f128118",
+      "object_ref": "code:frontend/src/components/MenuBar.tsx",
+      "path": "frontend/src/components/MenuBar.tsx",
+      "change": "update",
+      "source_sha256": "2eb2e03faacb929bbb67836effbe0c029f3c230dc1188f067e69455c1721325a",
+      "existing_entry": "MenuBar.tsx[AU7T]: F:顶部菜单栏：五组下拉，项均为 action/dialog | R:code:frontend/src/lib/menus.ts | A:open 状态单开；Esc/mousedown 外点关闭；选择后回调 runCommand | S:不提供表达式输入框"
+    },
+    {
+      "candidate_id": "5967c60d11e5f505f3c445650d8df83251667e8311e0a06164d0f42fe5088fb7",
+      "object_ref": "code:frontend/src/components/SettingsMenu.tsx",
+      "path": "frontend/src/components/SettingsMenu.tsx",
+      "change": "create",
+      "source_sha256": "d929471de250f42c852ac460d6ace4cbfb69fb9f83b9525bca22248fd40df6a1"
+    },
+    {
+      "candidate_id": "feda9c1e5f58c8829cd7cfe4a5bb73785c0359db4ec5fb060e0aa404eedae45a",
+      "object_ref": "code:frontend/src/components/WorkTabs.tsx",
+      "path": "frontend/src/components/WorkTabs.tsx",
+      "change": "create",
+      "source_sha256": "1c366fc4c5de0a6d529e14c4255b2d17fa5c5ee26bde607ae60ae1876bb631fd"
+    },
+    {
+      "candidate_id": "740c3ae59505403c25468c175e344acebfcf467bfbcbf723469f8fbab401eb3f",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "a2d11c4c6443712ee62f8da14fae4a01da96c8c44573eec086980f13973ad55f",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：视图含重置全部/尺寸复位；数据含质量/收藏 | R:- | A:reset-size 入 view | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "87bc6554d3d2b8de37ef6062cbb59b13271aa06a992e6f0885d23a1c428caab9",
+      "object_ref": "code:frontend/src/lib/worktabs.ts",
+      "path": "frontend/src/lib/worktabs.ts",
+      "change": "create",
+      "source_sha256": "0fc47d969713dc5e320b46a394d0553e3300ef26f323fa839cae808b99f82a03"
+    },
+    {
+      "candidate_id": "63126a38919b0e135a89174a2f60af80577afe5fc8ce957e3b2d402748555a08",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "ac30be0c067807730ae1300452468a982916541f29a12296f301c0431b8ba1b0",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：图例分组序号、单元格状态、锁宽徽标 | R:- | A:.legend-group-index；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "30ff5c5dd1a918e33e1ed757d27be7ad0db3047398cc8e1c3a5a2f6f6cfbddf7",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d17d7a0b29083c64819e103eaf28f4bbca467be3613b5e639996419e87a01f42",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A–Z、AA–AZ、BA–BH、BI–BZ、CA–CZ、DA–EQ 已验收；待做 AN/AR/ER/ES；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
