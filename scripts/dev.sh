@@ -74,6 +74,9 @@ case "${1:-check}" in
     # silently breaks ( `-12.50` → `-12.5` ). The check builds its own fixture, starts
     # a serve for the `/export` path and exits non-zero on any cell mismatch.
     run_stage export-fidelity python3 scripts/check_export_fidelity.py --http
+    # The two writers (goal session and the 2-hour automation) must never overlap; the
+    # rule lives in a script so both ask the same question instead of trusting prose.
+    run_stage write-owner python3 scripts/check_write_owner.py --self-test
     run_stage mcp-schema python3 scripts/check_mcp_schema.py
     run_stage mcp-sdk bash scripts/check_mcp_sdk.sh
     run_stage install-offline bash scripts/test_install_offline.sh
