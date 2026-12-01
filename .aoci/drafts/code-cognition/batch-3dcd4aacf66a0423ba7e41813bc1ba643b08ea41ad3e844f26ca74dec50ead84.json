@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f822cf936256b403b52f7133191107f3861de9a0b771379ab30c93fe58b786d9",
+  "batch_id": "3dcd4aacf66a0423ba7e41813bc1ba643b08ea41ad3e844f26ca74dec50ead84",
+  "composite_identity": "065df186e581e88b13f7a3d9a31f4f0531d9dfb25f29e71a49e3276c76077272",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "8812f63ddc298bd1b9e66d5516ad556cc5c592fbc34dca609951366187c502c1",
+  "targets": [
+    {
+      "candidate_id": "25f6f26e24de88f7c924d06b2d19c949f3d555b4d777bf631b516ddfd2bb4675",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "4703d12dc6d1e1b431c3c8cadbea6845dfe332bcebbcb6c873f81e5805ca2f11",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（纯拷贝字节直发）、xlsx 标签、替换、筛选计数与筛选页真实行号 | R:code:crates/core/src/filter.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/export 无 where/whereAny/order/columns/sql/apply-edits 且 csv 时直发原文件字节；/rows?rowIds=1 支持单条件与 a|b 复合（1-based→0-based） | S:经 SQL 的导出会重写数字写法（-12.50→-12.5），原样下载必须走纯拷贝分支；rowIds 属可选响应，不能写进 /spec 的声明字段（否则 spec 漂移测试会红）"
+    },
+    {
+      "candidate_id": "cb4719a981883e8aba727fa915ef83bbcd164e1f1f8233e8d1b128937ae5afa6",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "d06310b26f5c5098616a1096be69fb944b084b5b4c455a426fe4ce8b7ec35172",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合视图编辑无头验收：rowIds 与行号一致、单条件与复合筛选改值命中所见行、排序视图拒绝并说明出路 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/editcoords.ts | A:每个场景拷贝新表保证幂等；csvx.view.v1 预置 where/order；锁状态看 data-locked | S:compare-and-set 要求 expect 与文件一致；复合场景必须用无 journal 的新副本（有 journal 时 /rows 走物化路径不给 rowIds）"
+    },
+    {
+      "candidate_id": "8f86daf28b616683c424f06c21de0c55ec01fae2d5f952225437b1c8f4a495cd",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7d40a7b9f8b64b634929968331e3497b223a559336eb3076899dab166d97562b",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM 已验收；FL2 复合已通、排序/已编辑表仍拒；未完成 FL2/FL3/FM2 | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；纯拷贝导出必须保字；写回前必须校验 wc -l 以防脚本写坏长文件"
+    }
+  ]
+}
