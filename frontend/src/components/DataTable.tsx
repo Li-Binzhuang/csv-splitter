@@ -146,7 +146,11 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
-import { exportBlockedReason } from "../lib/exportpreview";
+import {
+  canStartExport,
+  exportBlockedReason,
+  exportProgressLabel,
+} from "../lib/exportpreview";
 import { exportRefusalText } from "../lib/api";
 import { EXPORT_LIMIT } from "../lib/filteredexport";
 import {
@@ -486,6 +490,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // The same record the log keeps on disk, mirrored in state so the status bar can
   // show it without a reload.
   const [activity, setActivity] = useState<ActivityEntry[]>(() => loadActivity());
+  // While an export is being prepared the menu shows it, and a second click is ignored:
+  // a 5,000,000-row download looks "dead" for a second, and users click again.
+  const [exporting, setExporting] = useState<string | null>(null);
+  const exportStartedAt = useRef<number | null>(null);
   const pendingRef = useRef(new Set<number>());
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -610,10 +618,18 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     if (exportBlocked()) return;
     const label = format === "csv" ? "CSV" : format === "xlsx" ? "xlsx" : format.toUpperCase();
     const suffix = encoding ? ` · ${encoding.toUpperCase()}` : "";
+    const now = Date.now();
+    if (!canStartExport(exportStartedAt.current, now)) {
+      setNotice("上一次导出还在准备中，请稍等");
+      return;
+    }
+    exportStartedAt.current = now;
     const url = filteredExportUrl(exportScope, format, undefined, undefined, encoding);
     noteActivity("export", `导出 ${label}${suffix} · ${exportCaption(exportScope)}`);
+    setExporting(exportProgressLabel(label + suffix, total));
     if (!encoding) {
       window.open(url, "_blank");
+      window.setTimeout(() => setExporting(null), 1200);
       return;
     }
     // An encoded export can be refused (e.g. GBK cannot hold an emoji). Fetching it
@@ -635,6 +651,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         setTimeout(() => URL.revokeObjectURL(href), 1000);
       } catch (problem) {
         setNotice(`导出失败：${formatError(problem)}`);
+      } finally {
+        setExporting(null);
       }
     })();
   };
@@ -4161,6 +4179,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             <button className="link-button" onClick={clearQuery} disabled={busy}>
               清除
             </button>
+          </span>
+        ) : null}
+        {exporting ? (
+          <span className="cell-status" title="导出进行中">
+            <span className="cell-status-field">{exporting}</span>
           </span>
         ) : null}
         {activity.length > 0 ? (

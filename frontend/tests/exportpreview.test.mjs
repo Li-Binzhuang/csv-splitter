@@ -42,3 +42,13 @@ test("only a known-empty view blocks the export", () => {
   assert.equal(exportBlockedReason({ rows: 3, exact: true, limit: 100000 }), null);
   assert.equal(exportBlockedReason(null), null);
 });
+
+test("a started export blocks a second click for a moment", async () => {
+  const { canStartExport, EXPORT_GUARD_MS, exportProgressLabel } = await import("../src/lib/exportpreview.ts");
+  assert.equal(canStartExport(null, 1000), true);
+  assert.equal(canStartExport(1000, 1000 + EXPORT_GUARD_MS - 1), false);
+  assert.equal(canStartExport(1000, 1000 + EXPORT_GUARD_MS), true);
+  assert.equal(canStartExport(Number.NaN, 2000), true);
+  assert.match(exportProgressLabel("CSV", 49848), /正在导出 CSV，49,848 行…/);
+  assert.match(exportProgressLabel("xlsx", 0), /正在导出 xlsx…/);
+});

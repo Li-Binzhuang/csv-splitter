@@ -40,3 +40,19 @@ export function exportBlockedReason(hint: ExportHint | null): string | null {
   }
   return null;
 }
+
+/** How long a started export blocks a second click, in milliseconds. */
+export const EXPORT_GUARD_MS = 1500;
+
+/** False while an export is being prepared: a second click must not start another one. */
+export function canStartExport(startedAt: number | null, now: number, windowMs = EXPORT_GUARD_MS): boolean {
+  if (startedAt === null) return true;
+  if (!Number.isFinite(startedAt)) return true;
+  return now - startedAt >= windowMs;
+}
+
+/** The status-bar line while an export runs. */
+export function exportProgressLabel(label: string, rows: number | null): string {
+  const count = rows && rows > 0 ? `，${rows.toLocaleString()} 行` : "";
+  return `正在导出 ${label}${count}…`;
+}

@@ -2185,7 +2185,8 @@
 - [x] 区 FX 真实 TSV 导出（结构：前后端一致性，**已交付**）：`/export?format=tsv` 写制表符（`text/tab-separated-values`、`result.tsv`），筛选照样生效；前端「导出 TSV」走同一 `runExport` 闸门。验收：后端 `export_writes_tabs_when_tsv_is_asked_for`（表头 `id\tcity`、筛选后 `2\tPuebla`、CSV 仍是逗号）；`exporturl` **4 条**；E2E **21/21**（五种格式 offered 且空视图 opened=0）；serve 192/192、docs 25/25、layout=ok。
 - [x] 区 FY 导出编码（GBK 等）（结构：后端能力 + 菜单，**已交付**）：`/export&encoding=` 真正转码（charset 随动；纯拷贝快速路径在指定编码时让路）；菜单「导出 CSV（GBK）」走同一 `runExport`。验收：后端 `export_can_write_gbk_for_excel`（`北京→b1 b1 be a9`、`上海→c9 cf ba a3`，默认仍 UTF-8）；`exporturl` **5 条**；E2E **21/21**（六种格式空视图 `opened=0`）；serve 193/193、docs 25/25、layout=ok。
 - [x] 区 FZ 编码不可映射时报 422 并定位（结构：后端健壮性，**已交付**）：`export_unmappable` 逐格检查，命中时返回 422 + `row`/`column` + 人话说明；前端带编码的导出改走 `fetch` 再落盘，422 变成页面提示。验收：后端 `export_refuses_a_character_the_encoding_cannot_hold`（`row:2`、`column:note`、UTF-8 仍 200）；`exporturl` **6 条**（含 `exportRefusalText`）；E2E **22/22**（实测提示「第 2 行的「note」…」）；serve 194/194、docs 25/25、布局 19/19。
-- [ ] 区 GA 导出期间的可见进度（结构：前端反馈）：大表导出（5M 行）期间页面没有任何「正在导出」提示，用户会重复点击。验收：导出开始/结束各有一条状态，配纯测试与 E2E。
+- [x] 区 GA 导出期间的可见进度（结构：前端反馈，**已交付**）：`canStartExport` 1.5 秒闸门 + `exportProgressLabel`；导出期间状态栏显示「正在导出 CSV，200 行…」，闸门内的第二次点击直接忽略并提示。验收：`exportpreview` **7 条**纯测试（含闸门边界与文案）；E2E **24/24**（双击 `opened=1`、状态栏实测 `正在导出 CSV，200 行…`）；布局 19/19、前端 582/582。
+- [ ] 区 GB 导出结束后的确认（结构：前端反馈）：下载发起后没有「已完成」的落点，用户不知道文件去哪了。验收：导出结束后状态栏给出「已导出 CSV（200 行）」，配纯测试与 E2E。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3220,6 +3221,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1438（区 GA 导出期间的可见进度与防重复点击，feat, accepted）：
+  exportpreview 增 canStartExport（1.5 秒闸门）与 exportProgressLabel；DataTable 在导出期间
+  在状态栏显示「正在导出 CSV，200 行…」，1.5 秒内的第二次点击直接忽略并提示；
+  带编码的导出在 fetch 完成后清状态。E2E **24/24**：双击只起一次下载（opened=1）、状态栏可见。
+
 
 Round 1437（区 FZ 编码不可映射时报 422 并定位，fix, accepted）：
   后端 /export 在目标编码写不出某个字符时返回 422（带 row/column 与一句人话），不再给空文件；

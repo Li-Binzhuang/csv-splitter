@@ -368,6 +368,48 @@ check(
   emptyNotice || "no notice",
 );
 
+// The previous step left an empty view; this one needs rows, so clear it first.
+await evaluate(`localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(SHEET)}: { where: '', order: '' } }))`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1800);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid before double click");
+await waitFor(
+  `!(document.querySelector('.table-footer')?.textContent ?? '').includes('共 0 行')`,
+  "rows before double click",
+  20000,
+);
+
+// Double-clicking 导出 must start one download, and the status bar must say it is busy., and the status bar must say it is busy.
+await evaluate(`(() => {
+  window.__csvxDupOpened = [];
+  const opener = window.open;
+  window.open = (url) => { window.__csvxDupOpened.push(String(url ?? "")); return null; };
+  window.__csvxRestoreOpen = () => { window.open = opener; };
+  return true;
+})()`);
+await evaluate(`(() => {
+  const trigger = document.querySelector('.quick-export > button');
+  if (trigger) trigger.click();
+  return true;
+})()`);
+await sleep(250);
+await evaluate(`(() => {
+  const item = [...document.querySelectorAll('.quick-export-list [role=menuitem]')]
+    .find((node) => node.textContent.trim().startsWith('导出 CSV（'));
+  if (item) { item.click(); item.click(); }
+  return true;
+})()`);
+await sleep(400);
+const busyLabel = await evaluate(`([...document.querySelectorAll('.table-footer .cell-status-field')]
+  .map((node) => node.textContent.trim())
+  .find((text) => text.startsWith('正在导出')) ?? '')`);
+await sleep(1400);
+const dupOpened = await evaluate("window.__csvxDupOpened.length");
+await evaluate("window.__csvxRestoreOpen?.()");
+console.log(`double-click: opened=${dupOpened} busy="${busyLabel}"`);
+check("a double click starts one download", dupOpened === 1, String(dupOpened));
+check("the status bar says the export is running", /正在导出/.test(busyLabel), busyLabel || "no label");
+
 // A GBK export must say so when the sheet holds a character it cannot encode.
 const emojiSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-emoji-${Date.now()}.csv`;
 await fs.writeFile(`${root}/${emojiSheet}`, "id,city,note\n1,北京,ok\n2,上海,emoji 😀\n");
