@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "091d25ac1c458f19ae8af9fa5cfa597db891a82fa991c248509a780b55b4a90e",
+  "batch_id": "d57ef0569f40777c0595aa37bb3d74da6db7eceeaebe8aaf6119953f55ec6487",
+  "composite_identity": "e72118a007e5e4cc38092ca9cf7b3c7a5c99f2645c5b50955636bdf31b2c78db",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "1828f1ede41f6ce661c379669de8e298ee5c0fb71ab9ebf49cf37b7961ad2517",
+  "targets": [
+    {
+      "candidate_id": "7af661ce5bd99b01b76645a20cd756f978369fb7904708d162292022cad5034d",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "08eb819a1d2467cc32d9a4c1f039733c5ecbf094146799ecadedf559c5073c01",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段校验最新轮与 progress.md 一致 | S:手改会被下次生成覆盖；过期时 gate 直接红，必须重跑生成器"
+    },
+    {
+      "candidate_id": "385530233d63d345218fa3f669ebeb847706d87e34ab0943f038b509d1ccbdc0",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "6990da55434b74fc2d12f0b53822bd0282f1f54eea6a57ce1013e2d06e676aa2",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/横向跟随/列宽与真实拖拽/溢出箭头/排序页 rowIds 无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/scrollcue.ts,code:frontend/src/styles.css | A:启动时 Network.setCacheDisabled；排序步查接口 rowIds 并断言 editor=1；拖拽用 dispatchMouseEvent 带 buttons:1 | S:不禁缓存就测旧 CSS；合成 MouseEvent 拖不动手柄；排序写入落点断言尚未做对（区 HD）"
+    },
+    {
+      "candidate_id": "73dc52738b8dd42365ffc66e54aede6d3bd49d14b80a62c30d32466faecb027c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d83233ab02148ec86ede7fdd047a904b2dab954a9da1810991c780a6e628ddc2",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…FU/GX/FL3/HB/HE 已验收；未完成 HC/HD/HF；GR/FL2 部分 | S:每轮更新；前端不接 agent；命令行 flag 同行必须带 scripts/ 路径，否则文档守卫会红"
+    }
+  ]
+}

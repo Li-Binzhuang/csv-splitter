@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 05:18）
+# csvx 夜间检查点（2026-12-02 05:19）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -23,6 +23,7 @@
 
 ## 最近提交
 
+- `739d0580 test(export): prove a sorted export starts where the grid starts`
 - `cc19fcd1 docs(aoci): index the filter-then-sort row mapping`
 - `f94ed934 feat(serve): map a filtered and sorted page back to its file rows`
 - `8c17b476 docs(aoci): index the checkpoint guard`
@@ -30,7 +31,6 @@
 - `edf923e4 feat(gate): fail when the nightly checkpoint lags the roadmap`
 - `8ee6b9a1 docs(aoci): index the ordered row mapping`
 - `be0bf55c feat(serve): map a sorted page back to its file rows`
-- `b1d35337 docs(aoci): index the generated nightly checkpoint`
 
 ## 怎么复核
 
