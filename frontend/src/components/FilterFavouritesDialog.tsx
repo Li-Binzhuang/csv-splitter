@@ -9,6 +9,7 @@ import { importStats, importStatsLabel } from "../lib/favimportstats";
 import { fileTypeError, fileTypeHint, isJsonFile } from "../lib/favfiletype";
 import { clearImportDraft } from "../lib/importcancel";
 import { emptyFileHint, isEmptyImport } from "../lib/favemptyfile";
+import { closePrompt, needsCloseConfirm } from "../lib/favcloseconfirm";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -50,6 +51,7 @@ export function FilterFavouritesDialog({
   const [importFileName, setImportFileName] = useState("");
   const [importFileError, setImportFileError] = useState(false);
   const [importEmpty, setImportEmpty] = useState(false);
+  const [pendingClose, setPendingClose] = useState(false);
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -190,6 +192,9 @@ export function FilterFavouritesDialog({
           <p className={importFileError ? "error" : "hint"}>{fileTypeHint(importFileName)}</p>
         ) : null}
         {importEmpty ? <p className="hint">{emptyFileHint()}</p> : null}
+        {pendingClose ? (
+          <p className="hint">{closePrompt(pendingImport.length)}</p>
+        ) : null}
         <div className="clean-actions">
           <button
             disabled={disabledExportCount(favourites.length) > 0}
@@ -233,7 +238,32 @@ export function FilterFavouritesDialog({
               }}
             />
           </label>
-          <button onClick={onClose}>关闭</button>
+          {pendingClose ? (
+            <>
+              <button
+                className="primary"
+                onClick={() => {
+                  setPendingClose(false);
+                  onClose();
+                }}
+              >
+                确认关闭
+              </button>
+              <button className="button-link" onClick={() => setPendingClose(false)}>返回</button>
+            </>
+          ) : (
+            <button
+              onClick={() => {
+                if (needsCloseConfirm(pendingImport.length)) {
+                  setPendingClose(true);
+                } else {
+                  onClose();
+                }
+              }}
+            >
+              关闭
+            </button>
+          )}
         </div>
       </section>
     </div>
