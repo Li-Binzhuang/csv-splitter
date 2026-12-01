@@ -1967,8 +1967,10 @@
   验收：cellstatus 1 条纯测试；恰好 3 个字段；build gzip 127.28。
 - [x] 区 BQ 快捷键帮助可搜索（结构：帮助）：原 ? 帮助面板新增按 keys/action 大小写不敏感搜索，显示「N / 13 条快捷键」；空查询仍列出全部 13 条绑定。
   验收：shortcuts 测试新增搜索用例；空查询 13=绑定数，`Ctrl+Shift+V` 命中 1，`zzz` 命中 0；build gzip 127.42。
-- [ ] 区 BR 单元格编辑历史提示（结构：编辑反馈）：显示最近改动；验收：条目数=改动数。
+- [x] 区 BR 本地编辑历史提示（结构：编辑反馈）：每次 compare-and-set 单元格写入成功后记录地址/新值/时间（最多 5 条），journal 面板显示「最近 N 次单元格写入」，悬停列出明细；不替代后端 undo。
+  验收：edithistory 1 条纯测试；3 次写入 → 3 条（=改动数），上限 5；build gzip 127.57。
 - [ ] 区 BS 选择范围状态提示（结构：状态反馈）：显示选区行列数；验收：字段数=2。
+- [ ] 区 BT 选区复制提示（结构：编辑反馈）：显示复制范围；验收：条目数=复制次数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2989,6 +2991,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1322（区 BR 编辑历史，feat, accepted）：
+  edithistory；3 写入=3 条。
 
 Round 1321（区 BQ 帮助搜索，feat, accepted）：
   filterShortcuts；13 条可搜。

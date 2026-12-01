@@ -145,6 +145,7 @@ import { EXPORT_NAME_KEY, DEFAULT_TEMPLATE, resolveTemplate, sheetStem } from ".
 import { AUTOFIT_SAMPLE, autofitSummary, autofitWidths } from "../lib/autofit";
 import { columnFitHint } from "../lib/columndblclick";
 import { cellStatus, statusFields } from "../lib/cellstatus";
+import { editLines, editSummary, pushEdit, type EditEntry } from "../lib/edithistory";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -545,6 +546,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [jumpHistory, setJumpHistory] = useState<JumpEntry[]>([]);
   const [resizeHint, setResizeHint] = useState<{ label: string; x: number; y: number } | null>(null);
   const [clauseCounts, setClauseCounts] = useState<ClauseCounts>({});
+  const [editHistory, setEditHistory] = useState<EditEntry[]>([]);
   const [nameTemplate, setNameTemplate] = useState<string>(() => loadExportName());
   const [nameOpen, setNameOpen] = useState(false);
   const [imageColumns, setImageColumns] = useState<Record<string, string>>(() => loadImageColumns());
@@ -1234,6 +1236,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         value: draft ?? "",
         expect: original,
       });
+      setEditHistory((current) =>
+        pushEdit(current, {
+          address: cellAddress(selection.row, selection.col),
+          text: draft ?? "",
+          at: new Date().toLocaleTimeString("zh-CN", { hour12: false }),
+        }),
+      );
       const warnings = warningsFor(draft ?? "", cellRules, columns[selection.col] ?? "");
       await afterWrite(
         warnings.length > 0
@@ -2830,6 +2839,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       {journal && journal.operations.length > 0 ? (
         <section className="journal-view">
           <span className="matched">{journalSummary(journal)}</span>
+          {editHistory.length > 0 ? (
+            <span className="hint" title={editLines(editHistory).join("\n")}>
+              {editSummary(editHistory)}
+            </span>
+          ) : null}
           {lastOperation(journal) ? (
             <span className="hint">last: {lastOperation(journal)}</span>
           ) : null}

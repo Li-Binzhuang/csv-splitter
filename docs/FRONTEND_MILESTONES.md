@@ -29,6 +29,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
+| 区 BR | 本地编辑历史提示（成功写入 5 条上限，journal 面板显示） | 已验收 | `edithistory` 测试；3 写入→3 条；js gzip 127.57 |
 | 区 BQ | 快捷键帮助可搜索（空查询=13 条绑定） | 已验收 | shortcuts 搜索测试；13/1/0 命中；js gzip 127.42 |
 | 区 BP | 选中单元格状态栏（地址/值/类型 3 字段） | 已验收 | `cellstatus` 测试；3 字段；js gzip 127.28 |
 | 区 BO | 列头双击单列自适应（200 行采样，只改该列） | 已验收 | `columndblclick` 测试；city 97px 提示；js gzip 127.07 |
