@@ -2201,7 +2201,8 @@
 - [x] 区 GN 横向跟随光标（结构：交互，**已交付**）：`nextScrollLeft(scrollLeft, viewport, left, width)` 只做最小位移，`moveSelection` 用表头 `th` 的 `offsetLeft/offsetWidth` 调整 `scrollLeft`。验收：`keys` **10 条**纯测试（已可见不动、右侧/左侧、负值与 0 视口）；E2E **52/52**（24 列宽表右移后 `scrollLeft=606`、`visible=true`）；布局 19/19、`layout=ok`、前端 598/598。
 - [x] 区 GO 末屏稳定与末行可见（结构：交互，**已交付**）：纵向跟随先扣掉 sticky 表头高度，再改用**实测行高**（实测 24.5 而非配置 25，否则 199 行累积漂移约 100px）；跳末行时交给浏览器 clamp（`scrollTop = scrollHeight`）。验收：E2E **54/54**（`scrollTop=4298→4298` 不抖、`atBottom=true`、`lastBottom=-2` 完整可见）；布局 19/19、`layout=ok`。
 - [x] 区 GP 行高单一来源（结构：前端正确性，**已交付**）：`effectiveRowHeight(configured, measured)` 以实测优先、配置值仅作回退（实测 0/NaN 时才用），`rowOffset(row, step)` 收敛取整；DataTable 在密度/窗口/总行数变化时重测行高并触发重算。验收：`density` **4 条**纯测试（实测优先、0/NaN 回退、负行号夹取）；E2E **56/56**（切密度后 `rowHeight=25`、`atBottom=true`、`lastVisible=true`）；布局 19/19、`layout=ok`、前端 599/599。
-- [ ] 区 GQ 列宽与横向跟随的一致性（结构：前端正确性）：列宽既来自自适应也来自手动拖拽，横向跟随用 th 宽度可能过期。验收：拖拽列宽后横向跟随仍正确，配纯测试与 E2E。
+- [x] 区 GQ 列宽变化后横向跟随（结构：前端正确性，**验证轮已交付**）：实测证明跟随读的是表头 `th` 的实时宽度，「全部列自适应」后仍正确；本轮主要补验证，并修掉测试自身两处坑（步骤顺序、菜单抢走键盘）。验收：E2E **58/58**（`width=126`、`scrollLeft=582`、`visible=true`）；布局 19/19、`layout=ok`。
+- [ ] 区 GR 手动拖拽列宽后的跟随（结构：交互）：自适应已验证，但拖拽手柄（拖动中）期间的跟随尚未覆盖。验收：拖拽结束后光标格仍可见且列宽生效，配 E2E 断言。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3236,6 +3237,11 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1454（区 GQ 列宽变化后横向跟随，验证轮，accepted）：
+  实测确认跟随以表头实时宽度为准：全部列自适应后（宽 338→126）右移仍 scrollLeft=582、光标格可见；
+  本轮主要是补验证与修测试自身（步骤顺序、菜单抢焦点两处坑）。
+
 
 Round 1453（区 GP 行高单一来源，feat, accepted）：
   density.effectiveRowHeight(configured, measured)/rowOffset 收口；DataTable 用实测行高（ResizeObserver 式

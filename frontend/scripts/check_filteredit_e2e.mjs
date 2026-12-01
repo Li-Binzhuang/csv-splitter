@@ -626,6 +626,59 @@ console.log(`wide sheet: scrollLeft=${wideState.scrollLeft} visible=${wideState.
 check("moving right scrolls the column into view", wideState.scrollLeft > 0, String(wideState.scrollLeft));
 check("the cursor cell stays visible", wideState.visible === true, String(wideState.visible));
 
+// Changing column widths must not desync the horizontal follow: the header cells are
+// the source of truth, so re-run the move after a width change and check again.
+await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.menubar-row .menu > button')]
+    .find((node) => node.textContent.trim() === '视图');
+  if (button) button.click();
+  return true;
+})()`);
+await sleep(250);
+const autofitClicked = await evaluate(`(() => {
+  const item = [...document.querySelectorAll('.menu-list .menu-item')]
+    .find((node) => node.textContent.trim().startsWith('全部列自适应'));
+  if (!item) return false;
+  item.click();
+  return true;
+})()`);
+await sleep(900);
+const widthBefore = await evaluate(`Math.round(document.querySelector('.grid thead th:nth-child(3)')?.getBoundingClientRect().width ?? 0)`);
+// the menu may still own the keyboard: close it before handing focus to the grid
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+await sleep(200);
+const focusOk = await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  wrap.focus();
+  wrap.scrollLeft = 0;
+  return document.activeElement === wrap;
+})()`);
+// walk back to the first column, then come forward again
+for (let step = 0; step < 30; step += 1) {
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowLeft", code: "ArrowLeft", windowsVirtualKeyCode: 37 });
+  await sleep(30);
+}
+await sleep(300);
+for (let step = 0; step < 14; step += 1) {
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
+  await sleep(60);
+}
+await sleep(500);
+const afterAutofit = await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  const cell = document.querySelector('.grid td.cell-selected');
+  const rect = cell?.getBoundingClientRect();
+  const box = wrap?.getBoundingClientRect();
+  return {
+    scrollLeft: Math.round(wrap?.scrollLeft ?? -1),
+    visible: Boolean(rect && box && rect.left >= box.left - 1 && rect.right <= box.right + 1),
+    width: Math.round(document.querySelector('.grid thead th:nth-child(3)')?.getBoundingClientRect().width ?? 0),
+  };
+})()`);
+console.log(`width change: autofit=${autofitClicked} focus=${focusOk} width=${widthBefore}->${afterAutofit.width} scrollLeft=${afterAutofit.scrollLeft} visible=${afterAutofit.visible}`);
+check("the width change is applied", afterAutofit.width > 0, String(afterAutofit.width));
+check("the follow still works after a width change", afterAutofit.scrollLeft > 0 && afterAutofit.visible, JSON.stringify(afterAutofit));
+
 // A frozen cell keeps its edge line when the cursor lands on it: the ring must not
 // replace it, or the freeze looks broken.
 const frozenLook = await evaluate(`(() => {
