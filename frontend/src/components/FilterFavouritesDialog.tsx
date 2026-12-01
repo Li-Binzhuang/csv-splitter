@@ -4,6 +4,7 @@ import { parseFavsJson, serializeFavs } from "../lib/favport";
 import { importConflictNames, importConflictSummary, importPreviewNames, importPreviewSummary } from "../lib/favimportpreview";
 import { favExportFilename } from "../lib/favfilename";
 import { favExportNotice } from "../lib/favexportnotice";
+import { importSourceLabel } from "../lib/favimportname";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -41,6 +42,7 @@ export function FilterFavouritesDialog({
   const [renameDraft, setRenameDraft] = useState("");
   const [pendingImport, setPendingImport] = useState<FilterFavourite[]>([]);
   const [exportNote, setExportNote] = useState("");
+  const [importFileName, setImportFileName] = useState("");
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -140,6 +142,7 @@ export function FilterFavouritesDialog({
         {pendingImport.length > 0 ? (
           <div className="hint">
             <p>{importPreviewSummary(pendingImport)}；确认后才会写入。</p>
+            <p className="hint">{importSourceLabel(importFileName)}</p>
             <p className="hint">{importConflictSummary(importConflictNames(pendingImport, favourites.map((fav) => fav.name)))}</p>
             <ul className="reset-view-list">
               {importPreviewNames(pendingImport).map((name) => (
@@ -187,6 +190,7 @@ export function FilterFavouritesDialog({
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
+                setImportFileName(file.name);
                 void file.text().then((raw) => setPendingImport(parseFavsJson(raw, path)));
                 event.target.value = "";
               }}

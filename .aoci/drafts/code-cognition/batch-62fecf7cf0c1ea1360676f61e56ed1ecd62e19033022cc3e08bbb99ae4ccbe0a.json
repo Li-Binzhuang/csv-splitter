@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "63213d073bbf6bfc28b119098c3c73be0ef00ab3bdfa36de4443acd3bb6c0bed",
+  "batch_id": "62fecf7cf0c1ea1360676f61e56ed1ecd62e19033022cc3e08bbb99ae4ccbe0a",
+  "composite_identity": "22237f757ff98158cd12c94dc3cb28b67ae525cef99a37aefc4d216f98147cb0",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "2370e4579e514ed3a28b3275ed21f8dfd83ee9e5f8f6bcf30268741d23c33759",
+  "targets": [
+    {
+      "candidate_id": "bfa5f82af9296d3905c295b5f08bc4f2966dd4546570cd4abeb24838c7415f71",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "ec19b83ca4723ba9556c279183306d7c4f6dd4c32bcf9f01efb06419e896b3f5",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CY 导出提示、区CX 导出文件名、区CW 导入冲突） | R:code:frontend/src/lib/favexportnotice.ts,code:frontend/src/lib/favfilename.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区CY 已验收：2 条=2 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "706bf2b4540dfed404178a61158d52ba2ae8e884b6d2a40ee1f57338c9ff381b",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "e9f630497826717ae6a714ce5aa11879abf81633f81491f66a4d94313993332e",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：导出条数提示、导出文件名、导入冲突 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favexportnotice.ts | A:导出后回显 N 与文件名 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "7481484cf4d226d096d06ae285547ae557ae35f18c7c5665b46317468ba04edf",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "0382617b454e3e92610e52cd5e9ecf4ac9165dfb7c622f6ac6f3857f6dfc0f58",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favexportnotice 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "4fd92d2cd60f74591f1b133a0a9c2bb61754bebec8857bf8dc012bea0c8922e9",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "c45ae8cb69bbf79dcea5c725aa20a110ea493ef6a4a333587abf3636007da2d7",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：导出条数提示、冲突标注、导入预览与二次确认 | R:code:frontend/src/lib/favexportnotice.ts,code:frontend/src/lib/favfilename.ts,code:frontend/src/lib/favimportpreview.ts,code:frontend/src/lib/filterfav.ts | A:导出后显示条数与文件名 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "6689115bebaa47335ea53acd02ac4cf51feed13877967785bed1fd000406a703",
+      "object_ref": "code:frontend/src/lib/favimportname.ts",
+      "path": "frontend/src/lib/favimportname.ts",
+      "change": "create",
+      "source_sha256": "a248bb248c262f4f003bab0ddad472fdc85766093327c536b818e20aa9074890"
+    },
+    {
+      "candidate_id": "5dddb8a91c96327ba2abc14a8646d778bedb0133a5e534b7f70abd18b5010777",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "1bc5f8edc0425d295f2956e89263adaba2c481d0ed341ee73627c0bac6d4f38c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY 已验收；待做 AN/AR/CZ/DA；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
