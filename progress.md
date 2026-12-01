@@ -8336,11 +8336,12 @@ Round 2：`executor.rs` 从 542 行降到 468 行，路径校验拆到 `executor
 - 工作树干净；第2棒已交付 区 AR、LT、AN、CM、NM、ET、EW、EV、EX、EZ、FB、FC、FD；区 EU 核实为既有已交付（拖拽投放区）。
 - 路线图剩余 3 项、3 种结构：区 EY 透视结果导出图（结果导出）、区 FE 打印页眉页脚模板（打印模板）、区 FF 条件格式图标集（图标集）。
 - 前端口径：`npm test` 552/552；`npm run build` js 477.17 kB / gzip 147.67。
-- **后端本轮两处修复**（均已提交 `9499554e`）：
-  - `process_alive` 不再调用 `ps`（沙箱下被拒会误判存活），改用 `libc::kill(pid, 0)`：EPERM 视为存活、ESRCH 视为已死；`pipeline_clears_lock_from_dead_process`、`search_materializes_compressed_input` 由红转绿。
-  - `/filter` 的 `a|b` 多条件按 AND 精确计数（原先把整串当一条 spec）。
-- gate 现状：fmt / clippy（`--all-targets -D warnings`）/ 上述两组测试均绿；**完整 gate 尚未重跑**，下一轮请跑一次 `bash scripts/gate.sh` 确认。
-- **权限纪律**：本环境审批无人应答，任何 sandbox 提权请求都会挂住 turn；禁止 `sandbox_permissions`，测试禁止依赖 `ps` 等外部命令。
+- **完整 gate 已转绿**：`bash scripts/dev.sh gate` → `== gate passed ==`（exit=0），覆盖 layout / fmt / clippy-core / clippy-cli / tests / 各 smoke 与 negative 阶段。为达成绿色本轮修了三类**既有**问题：
+  1. 判活不再调用 `ps`（沙箱下被拒会误判“存活”，锁与缓存永不回收）：新增 `crates/core/src/process.rs`，用 `libc::kill(pid, 0)`——EPERM 视为存活、ESRCH 视为已死，并把 `pid > i32::MAX` 判为不存在（否则 `kill(-1,0)` 会回“全员存活”）；CLI pipeline 与 MCP 缓存两处调用点统一委托它，`/docs/ARCHITECTURE.md` 同步登记。
+  2. `crates/cli/tests/serve.rs` 有 8 处作业断言读的是**入队响应**（`{"job":...}`）而不是 `wait_for_job` 的作业体，这些测试自一次早期重构起一直假红；现统一改为读作业体，并把写新文件的作业断言为 `"state":"done"`（原地编辑才是 `visible`）。
+  3. 清理了 `/var/folders/.../T` 下早期失败运行遗留的 `csvx-materialized-*` 死 PID 文件（MCP 清理测试因此稳定）。
+- **后端另有两处修复**：`/filter` 的 `a|b` 多条件改为按 AND 精确计数（原先整串当一条 spec）；`kill(0)` 判活。
+- **权限纪律**：本环境审批无人应答，任何 sandbox 提权请求都会挂住 turn；禁止 `sandbox_permissions`，测试禁止依赖 `ps` 等外部命令（改用 `kill(pid,0)` 或服务端行为断言）。
 - 十四套真实环境验收（需 Chrome + 活 serve，均不进 gate）：tabs 9/9、layout 19/19、snapshots 5/5、rules 7/7、names 7/7、palette 6/6、values 5/5、presets 7/7、pages 6/6、replies 5/5、freeze 8/8、range 7/7、charttable 6/6、pivotdrop 1/1。
 - 遗留提醒：AOCI 提示 `stylepreset.ts`（110 行）规模档位应为 S，我标了 T；下次该文件变更时一并修正。
 - 纪律照旧：前端独立 build+test、后端改动只 `cargo check` 攒够再统一测、push 每轮最多一次、夜间静默、不因 gate/网络失败停工。
