@@ -8,6 +8,7 @@ import { importSourceLabel } from "../lib/favimportname";
 import { importStats, importStatsLabel } from "../lib/favimportstats";
 import { fileTypeError, fileTypeHint, isJsonFile } from "../lib/favfiletype";
 import { clearImportDraft } from "../lib/importcancel";
+import { emptyFileHint, isEmptyImport } from "../lib/favemptyfile";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -47,6 +48,7 @@ export function FilterFavouritesDialog({
   const [exportNote, setExportNote] = useState("");
   const [importFileName, setImportFileName] = useState("");
   const [importFileError, setImportFileError] = useState(false);
+  const [importEmpty, setImportEmpty] = useState(false);
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -175,6 +177,7 @@ export function FilterFavouritesDialog({
                 setPendingImport(cleared.pending as FilterFavourite[]);
                 setImportFileName(cleared.fileName);
                 setImportFileError(cleared.error);
+                setImportEmpty(false);
               }}
             >
               取消
@@ -185,6 +188,7 @@ export function FilterFavouritesDialog({
         {importFileName ? (
           <p className={importFileError ? "error" : "hint"}>{fileTypeHint(importFileName)}</p>
         ) : null}
+        {importEmpty ? <p className="hint">{emptyFileHint()}</p> : null}
         <div className="clean-actions">
           <button
             onClick={() => {
@@ -212,11 +216,16 @@ export function FilterFavouritesDialog({
                 if (!file) return;
                 setImportFileName(file.name);
                 setImportFileError(fileTypeError(file.name));
+                setImportEmpty(false);
                 if (!isJsonFile(file.name)) {
                   setPendingImport([]);
                   return;
                 }
-                void file.text().then((raw) => setPendingImport(parseFavsJson(raw, path)));
+                void file.text().then((raw) => {
+                  const parsed = parseFavsJson(raw, path);
+                  setPendingImport(parsed);
+                  setImportEmpty(isEmptyImport(parsed.length));
+                });
                 event.target.value = "";
               }}
             />
