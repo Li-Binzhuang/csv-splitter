@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "8f31a6fb733144b5e71beb9f2b79d918d7b29988dd9716ad09476242eb9afe6c",
+  "batch_id": "bec2c5e35bfd5de085bf0bc6f062dac1e5565d2ccd179ab733df464a098348e0",
+  "composite_identity": "4d6df1c3c462669f0a0ecc8de3c351815a30bba2a8941d84dacb5640c898b58d",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6b4ee6aae4c60f83895f1882f469355661f2b4c7b62545e0a81538a14203175c",
+  "targets": [
+    {
+      "candidate_id": "5e5525518fb3ae72d3afd9c5457d7af93894950dd3d79c8d80e3daf09c9dc0a8",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "ef133279e2dd1555b593a51cf8fba118a5fd4bf62c62db0025f49097c860caf5",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位与网格自取键无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/keys.ts,code:frontend/src/lib/sheetstate.ts | A:网格键位步先 focus(.grid-wrap) 再发方向键；导航以 .name-box 读行号（含表头） | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；键位断言不得依赖上一场景焦点"
+    },
+    {
+      "candidate_id": "c1f237531a41b27addbb34df238a577e58a61241b9df15e65a57b1577b3c54cf",
+      "object_ref": "code:frontend/scripts/check_flow_e2e.mjs",
+      "path": "frontend/scripts/check_flow_e2e.mjs",
+      "change": "update",
+      "source_sha256": "83740bc383b7187792c55a3e3eeee4007752002fe5234437b773f6e0f9e67626",
+      "existing_entry": "check_flow_e2e.mjs[TQ7M]: F:big.csv 5,000,000 行主流程闭环无头验收：打开→无筛选时行内改单元格（比对 /journal 条数）→筛选（与 /query SQL 真值比）→导出（文件行数 vs 网格数） | R:code:frontend/src/App.tsx,code:frontend/src/lib/filteredexport.ts | A:抓 window.open 得到导出 URL；改单元格断言 journal 递增而非行内容；每步记耗时 | S:需 Chrome + 可写 big.csv 副本的 serve（默认 127.0.0.1:8802/8803）；大表默认只读，编辑前先确认 data-locked=false；Enter 只暂存，需点 apply 才写 journal；筛选后行号是结果集序号，不可当文件行号用于校验"
+    },
+    {
+      "candidate_id": "742c769749bb0c734e62f821ac0264189f1e6f07d44262afc8f76661ee437213",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "3c7b1125f76dda55b7736715d3cdf7b1b5aba6cfa8b98f98f3c9b55395678972",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、网格自取键位 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/exportpreview.ts,code:frontend/src/lib/sheetstate.ts | A:.grid-wrap tabIndex=0 + onKeyDown，ownsKeys 防抢输入；无选中时 startsSelection 放光标到首格；moveSelection 传 pageRows | S:选中变化会自动打开编辑器（见 GK）；全局键位 effect 必须在 preview/busy/pendingRange 之后"
+    },
+    {
+      "candidate_id": "da6bf255fa8c59e6a8a9c57a4946c2ab19d0a4e2344357d6e19dd36b2689d74a",
+      "object_ref": "code:frontend/src/lib/keys.ts",
+      "path": "frontend/src/lib/keys.ts",
+      "change": "update",
+      "source_sha256": "0f9c5dbcd5f2091bc81780a74c7a223f9302d518e33ca66b589257be9eec7f82",
+      "existing_entry": "keys.ts[AU7T]: F:网格键盘纯函数：方向/Tab/Home/End/Ctrl+Home/Ctrl+End/PageUp/PageDown、边界夹取、startsSelection/ownsKeys | R:code:frontend/src/components/DataTable.tsx | A:moveFor(key,shift,ctrl)；nextCell(...,pageRows) 一屏整行、最小 1 行；startsSelection 决定无选中时哪些键放光标；ownsKeys 排除 INPUT/TEXTAREA/SELECT/contentEditable | S:不依赖 DOM；空表返回原格；翻页夹在行数内"
+    },
+    {
+      "candidate_id": "0c04c06050d2db4d60bf0cda5b61de2b3e201092082ef7fd183bf8c9e2d4e904",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "869807539051b464b99ceaa2971e0b5bcf2842ddc3ad1e9f1df0415f1ef353fd",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GH/GI/GJ 已验收；未完成 FL2/FL3/FU/GK | S:每轮更新；前端不接 agent；键位与导航要有可读断言"
+    }
+  ]
+}

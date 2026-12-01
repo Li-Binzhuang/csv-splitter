@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-01T12:20:01Z",
+  "updated_at": "2026-12-01T12:35:17Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "6b4ee6aae4c60f83895f1882f469355661f2b4c7b62545e0a81538a14203175c",
-      "size": 169125,
-      "normalized_sha256": "6b4ee6aae4c60f83895f1882f469355661f2b4c7b62545e0a81538a14203175c"
+      "sha256": "7f3cf07238c035bc730e83d34ae18fc6557e4a284cf8e75e693e73e62d834708",
+      "size": 168877,
+      "normalized_sha256": "7f3cf07238c035bc730e83d34ae18fc6557e4a284cf8e75e693e73e62d834708"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -1320,15 +1320,15 @@
     },
     "frontend/scripts/check_filteredit_e2e.mjs": {
       "role": "index",
-      "sha256": "5400d8dc6b144d5e8a547d560f9ed0b22fff60a705b84f7ce3f1e830e3288704",
-      "size": 47246,
-      "normalized_sha256": "5400d8dc6b144d5e8a547d560f9ed0b22fff60a705b84f7ce3f1e830e3288704"
+      "sha256": "ef133279e2dd1555b593a51cf8fba118a5fd4bf62c62db0025f49097c860caf5",
+      "size": 48277,
+      "normalized_sha256": "ef133279e2dd1555b593a51cf8fba118a5fd4bf62c62db0025f49097c860caf5"
     },
     "frontend/scripts/check_flow_e2e.mjs": {
       "role": "index",
-      "sha256": "83a90fde0e4135f668bcbb5f0e7046922d205c669e2fbc4baf6c7542d174a13c",
-      "size": 11983,
-      "normalized_sha256": "83a90fde0e4135f668bcbb5f0e7046922d205c669e2fbc4baf6c7542d174a13c"
+      "sha256": "83740bc383b7187792c55a3e3eeee4007752002fe5234437b773f6e0f9e67626",
+      "size": 12052,
+      "normalized_sha256": "83740bc383b7187792c55a3e3eeee4007752002fe5234437b773f6e0f9e67626"
     },
     "frontend/scripts/check_freeze_e2e.mjs": {
       "role": "index",
@@ -1530,9 +1530,9 @@
     },
     "frontend/src/components/DataTable.tsx": {
       "role": "index",
-      "sha256": "35510b52242f641913a7c289162d44f7d44af45e89538597de58321322158d24",
-      "size": 169712,
-      "normalized_sha256": "35510b52242f641913a7c289162d44f7d44af45e89538597de58321322158d24"
+      "sha256": "3c7b1125f76dda55b7736715d3cdf7b1b5aba6cfa8b98f98f3c9b55395678972",
+      "size": 170300,
+      "normalized_sha256": "3c7b1125f76dda55b7736715d3cdf7b1b5aba6cfa8b98f98f3c9b55395678972"
     },
     "frontend/src/components/DateRangeDialog.tsx": {
       "role": "index",
@@ -2652,9 +2652,9 @@
     },
     "frontend/src/lib/keys.ts": {
       "role": "index",
-      "sha256": "b203a95b5078b35777795da5293935c79a4caf855b1d610bd396206f1f36b9bf",
-      "size": 2953,
-      "normalized_sha256": "b203a95b5078b35777795da5293935c79a4caf855b1d610bd396206f1f36b9bf"
+      "sha256": "0f9c5dbcd5f2091bc81780a74c7a223f9302d518e33ca66b589257be9eec7f82",
+      "size": 3132,
+      "normalized_sha256": "0f9c5dbcd5f2091bc81780a74c7a223f9302d518e33ca66b589257be9eec7f82"
     },
     "frontend/src/lib/kinds.ts": {
       "role": "index",
@@ -4032,9 +4032,9 @@
     },
     "frontend/tests/keys.test.mjs": {
       "role": "observe",
-      "sha256": "5b53f945033691f395bd0feb25b887d6f2048dac2038e7503c73333c4d64cbdb",
-      "size": 3139,
-      "normalized_sha256": "5b53f945033691f395bd0feb25b887d6f2048dac2038e7503c73333c4d64cbdb"
+      "sha256": "202f83ab0455abda9ce584ddbaa7d11b44869b010f433a46e33b277cb8e205ee",
+      "size": 3437,
+      "normalized_sha256": "202f83ab0455abda9ce584ddbaa7d11b44869b010f433a46e33b277cb8e205ee"
     },
     "frontend/tests/kinds.test.mjs": {
       "role": "observe",
@@ -4620,9 +4620,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "07417a406631bdc6aecc1693a921f4778403f083f123312517ab8b4405e1f304",
-      "size": 611843,
-      "normalized_sha256": "07417a406631bdc6aecc1693a921f4778403f083f123312517ab8b4405e1f304"
+      "sha256": "869807539051b464b99ceaa2971e0b5bcf2842ddc3ad1e9f1df0415f1ef353fd",
+      "size": 612822,
+      "normalized_sha256": "869807539051b464b99ceaa2971e0b5bcf2842ddc3ad1e9f1df0415f1ef353fd"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",
