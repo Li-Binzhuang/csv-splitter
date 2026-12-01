@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "71ff54afae01f50538a916dd7f7314e8755e82047a4f62400b3ab2146df8e270",
+  "batch_id": "bc4db1a8f01c3bc5d9e9bd4f501fc2af43a7c490fc28dc0ff7740055c35e419a",
+  "composite_identity": "587dee3689f9e2124cdfdd2d04af255babbd71c72458688b5a7749293910f8c8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5019fa928d3a3b7bcbf1659b33d2b06b5193ff5ec694730eacb6f492ea1b2d6f",
+  "targets": [
+    {
+      "candidate_id": "d042802a0f6aefd74e46553db332c6704fa6fa53f4703dbc53301d139843dc52",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "b3ad779f52e1127ed1ed9802a09cc8cdde954ccf09f05031f189fba4df04368d",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区EE 搜索清空、区ED 提示含表名、区EC 成功图标） | R:code:frontend/src/lib/favsearchclear.ts,code:frontend/src/lib/favclipboard.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区EE 已验收：清空1 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "f7ea531c86b42d228bf0dfa11c75aaf861bb6d7f38c46e6a6b059c3cbb507869",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "a254733d444b60ea6f477e19a852493e233bbb27256f33c42e597dbc79281ed4",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：搜索清空、提示含表名、成功图标 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favsearchclear.ts | A:清空并聚焦搜索 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "89e2764cf83226d5bbc0ec5a00c325832985cd4764e618512190beb079fbf510",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "7003e0a18b3d25262d8c9e11de613c6dfc631672712c880280949aa6b809f85b",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：搜索清空、提示含表名、成功图标与错误关闭 | R:code:frontend/src/lib/favsearchclear.ts,code:frontend/src/lib/favclipboard.ts,code:frontend/src/lib/favnoticeicon.ts,code:frontend/src/lib/favdismiss.ts | A:清空按钮重置 search | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "2c0ffbba0a250b3f9098e6c609de88169e8b7142725b4625fb7708eca190e6e8",
+      "object_ref": "code:frontend/src/lib/favsearchclear.ts",
+      "path": "frontend/src/lib/favsearchclear.ts",
+      "change": "update",
+      "source_sha256": "117d5c6d18726bce365fff0395b19d91efd0b514dbd88abc4604500a5754f123",
+      "existing_entry": "favsearchclear.ts[AU7T]: F:搜索清空控件：标签与计数 | R:- | A:clearSearchLabel/clearSearchCount | S:仅 UI；不改存储"
+    },
+    {
+      "candidate_id": "a49a390adfa47a84f9c6954e11c65a1fd688c2f27625f5e2d97f6821db4b5480",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4c66793fc3ba26ad21a16c1315f495811537474156b084d9dec74ab3511224e0",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DG/DH/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/DU/DV/DW/DX/DY/DZ/EA/EB/EC/ED/EE 已验收；待做 AN/AR/EF/EG；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

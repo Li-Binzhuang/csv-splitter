@@ -2098,8 +2098,10 @@
   验收：favclipboard 用例；A（orders.csv）；build gzip 132.39。
 - [x] 区 EE 筛选收藏夹搜索一键清空（结构：筛选交互）：搜索有词时显示「清空」，点击重置 search 并聚焦搜索框；清空控件 1 个。
   验收：favsearchclear 1 条纯测试；清空标签与计数 1；build gzip 132.41。
-- [ ] 区 EF 筛选收藏夹无结果清空入口（结构：筛选管理）：无匹配时可清空；验收：入口数=1。
+- [x] 区 EF 筛选收藏夹无结果清空入口（结构：筛选管理）：无匹配提示内提供「清空搜索」，点击重置并聚焦搜索框；入口 1 个。
+  验收：favsearchclear 无结果用例；清空搜索/1；build gzip 132.41。
 - [ ] 区 EG 筛选收藏夹无结果提示含搜索词（结构：筛选管理）：提示显示当前词；验收：提示词数=1。
+- [ ] 区 EH 筛选收藏夹无结果提示含总数（结构：筛选管理）：提示带 N/M；验收：数字数=2。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3120,6 +3122,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1384（区 EF 无结果清空，feat, accepted）：
+  noResultClearLabel；入口1。
 
 Round 1383（区 EE 搜索清空，feat, accepted）：
   clearSearchLabel；清空1。

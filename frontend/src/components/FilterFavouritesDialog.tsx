@@ -21,7 +21,7 @@ import { shouldAutoClear } from "../lib/favnoticestate";
 import { favNoticeClass } from "../lib/favnoticeseverity";
 import { dismissLabel } from "../lib/favdismiss";
 import { errorIcon, successIcon } from "../lib/favnoticeicon";
-import { clearSearchLabel } from "../lib/favsearchclear";
+import { clearSearchLabel, noResultClearLabel } from "../lib/favsearchclear";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
@@ -198,7 +198,18 @@ export function FilterFavouritesDialog({
         {favourites.length === 0 ? (
           <p className="hint">{favEmptyHint()}</p>
         ) : shown.length === 0 ? (
-          <p className="hint">没有匹配的收藏，换个名称试试。</p>
+          <p className="hint">
+            没有匹配的收藏，换个名称试试。
+            <button
+              className="button-link"
+              onClick={() => {
+                setSearch("");
+                searchRef.current?.focus();
+              }}
+            >
+              {noResultClearLabel()}
+            </button>
+          </p>
         ) : (
           <div className="groups-list">
             {shown.map((fav) => (
