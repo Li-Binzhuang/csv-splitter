@@ -146,7 +146,13 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
-import { load as loadActivity, record as recordActivity, save as saveActivity } from "../lib/activitylog";
+import {
+  load as loadActivity,
+  record as recordActivity,
+  save as saveActivity,
+  summary as activitySummary,
+  type ActivityEntry,
+} from "../lib/activitylog";
 import { loadHistory, pushView, saveHistory, viewLabel, type HistoryMap, type ViewEntry } from "../lib/viewhistory";
 import { aliasFor, displayName, loadAliases, saveAliases, setAlias, type AliasMap } from "../lib/colalias";
 import { AliasDialog } from "./AliasDialog";
@@ -472,6 +478,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // `false` once a serve answers "unknown parameter rowIds" — the grid then keeps
   // working against that binary, just without file-row addressing.
   const rowIdsSupported = useRef(true);
+  // The same record the log keeps on disk, mirrored in state so the status bar can
+  // show it without a reload.
+  const [activity, setActivity] = useState<ActivityEntry[]>(() => loadActivity());
   const pendingRef = useRef(new Set<number>());
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -580,8 +589,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // Keep a short record of what just happened: the grid is the only other evidence,
   // and "did my filter/export apply?" should not require DevTools.
   const noteActivity = (kind: "open" | "filter" | "sort" | "export" | "edit", detail: string) => {
-    const next = recordActivity(loadActivity(), { kind, detail, at: Date.now() });
+    const next = recordActivity(activity, { kind, detail, at: Date.now() });
     saveActivity(next);
+    setActivity(next);
   };
   const [barsOn, setBarsOn] = useState(false);
   const [barHidden, setBarHidden] = useState(() => loadBarHidden());
@@ -4093,6 +4103,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             <button className="link-button" onClick={clearQuery} disabled={busy}>
               清除
             </button>
+          </span>
+        ) : null}
+        {activity.length > 0 ? (
+          <span className="cell-status activity-hint" title={activitySummary(activity, 3)}>
+            <span className="cell-status-field">最近：{activity[0].detail}</span>
           </span>
         ) : null}
         <span className="cell-status" title="这张表的行数">

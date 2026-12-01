@@ -294,6 +294,15 @@ check(
   sortLines[0]?.detail ?? "no sort entry",
 );
 
+// The same record must be visible without DevTools: the status bar shows it.
+const hint = await evaluate(`document.querySelector('.table-footer .activity-hint')?.textContent?.trim() ?? ""`);
+console.log(`status-bar hint="${hint}"`);
+check(
+  "the status bar shows the last action",
+  hint.length > 0 && /最近：/.test(hint),
+  hint || "no hint",
+);
+
 // The filter must also work *after* an edit: the sheet now has a journal, so `/rows`
 // answers from a materialised copy — the row ids have to come from there.
 const edited = await (

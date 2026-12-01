@@ -2178,7 +2178,9 @@
 - [x] 区 FR 写者归属检查脚本化（结构：运维流程，**已交付**）：`scripts/check_write_owner.py`（纯只读）把互斥规则变成可执行判定——脏树 / 最近 90 分钟内有提交 / 新鲜 writer 锁（15 分钟）→ `write_owner=none` 退出 1；否则 `write_owner=automation` 退出 0；`--json` 供脚本消费。验收：`--self-test` **7/7**（边界 89.9/90 分钟、脏树、锁三种拦截）；临时仓库实测三条分支（200 分钟前提交 → automation 退出 0；脏树 → none 退出 1；新鲜锁 → none 退出 1）；已并入 gate 的 `write-owner` 阶段，`bash scripts/dev.sh gate` exit=0。
 - [x] 区 FR2 兜底历史纳入写者判定（结构：运维流程，**已交付**）：`scripts/check_write_owner.py --runs <json>` 读自动化最近运行，最新一次 `failed/skipped` 且仓库超过阈值无写 → `write_owner=needs_attention`、退出码 **2**（区别于 1=别写、0=可写）；另修时钟倒置（提交时间在未来 → 报「check the clock」而非负数）。验收：`--self-test` **9/9**（新增 needs_attention 与 -30 分钟两条）；临时仓库实测 300 分钟无写：run=ok → `automation`/退出 0，run=failed → `needs_attention`/退出 2；gate `write-owner` 阶段仍绿。
 - [x] 区 FS 最近操作记录（结构：前端可观测，**已交付**）：`frontend/src/lib/activitylog.ts`（新→旧、上限 20、重复动作折叠）；DataTable 在筛选/排序/导出/编辑时各记一行，写入 `csvx.activity.v1`。验收：`activitylog` **6 条**纯测试（顺序、上限、折叠、描述、摘要、存取容错）；E2E **15/15**（导出日志「导出 CSV · 最多 100,000 行」、点表头记「排序 amount:asc」、编辑记 edit）；前端 572/572、布局 19/19。
-- [ ] 区 FS2 把操作记录显示到界面（结构：前端 UI）：记录已经存在但用户看不到，只能读 localStorage。验收：状态栏/视图菜单里能看到最近 3 条，且不新增弹窗、不破坏布局 19/19。
+- [x] 区 FS2 状态栏显示最近操作（结构：前端 UI，**已交付**）：状态栏右侧单行显示「最近：<动作>」，悬停给出最近 3 条；CSS 允许收缩省略（max-width 46ch），不换行、不新增弹窗。验收：`check_filteredit_e2e.mjs` **16/16**（实测 `hint="最近：排序 amount:asc"`）；布局 **19/19**、`layout=ok`；前端 572/572。
+- [ ] 区 FT 导出前的行数预告（结构：前端交互）：点「导出 CSV」时不知道会导出多少行（筛选后可能 0 行）。验收：导出菜单项旁显示「将导出 N 行」，N 与实际文件行数一致，并有一条纯测试 + E2E。
+- [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3212,6 +3214,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1431（区 FS2 状态栏显示最近操作，feat, accepted）：
+  DataTable 用 state 镜像 activitylog，底部状态栏右侧显示「最近：<动作>」，悬停给出最近 3 条；
+  CSS 单行可省略（max-width 46ch），不换行、不加弹窗。
+  E2E check_filteredit_e2e.mjs **16/16**（实测 hint="最近：排序 amount:asc"）；布局仍 19/19。
+
 
 Round 1430（区 FS 最近操作记录，feat, accepted）：
   前端新增 activitylog.ts（新→旧、上限 20、重复动作折叠成一条），DataTable 在筛选/排序/
