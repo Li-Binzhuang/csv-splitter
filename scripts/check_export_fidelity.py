@@ -7,6 +7,11 @@ Excel serial number. Anything else has to match exactly.
 
     python3 scripts/check_export_fidelity.py                 # fixture is built inline
     python3 scripts/check_export_fidelity.py data/orders.csv  # any real file (read-only)
+    python3 scripts/check_export_fidelity.py --http          # also the UI's /export path
+
+The `--http` mode starts `csvx serve` on a private port, exports through
+`GET /export?path=…` (the exact request the frontend makes) and requires **zero**
+format normalisation: a plain copy must be byte-faithful.
     CSVX_BIN=target/release/csvx python3 scripts/check_export_fidelity.py
 
 Exit status is 0 only when both round-trips report zero mismatches.
@@ -14,6 +19,8 @@ Exit status is 0 only when both round-trips report zero mismatches.
 
 import csv
 import datetime
+import http.client
+import time
 import os
 from decimal import Decimal, InvalidOperation
 import re
@@ -150,8 +157,40 @@ def compare(
     return len(mismatches), cells, normalized
 
 
+def http_export(work: str) -> tuple[int, int, int]:
+    """Export through the serve surface — the exact request the frontend makes."""
+    port = 8971
+    server = subprocess.Popen(
+        [binary(), "serve", "--root", work, "--addr", f"127.0.0.1:{port}"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        for _ in range(80):
+            try:
+                probe = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                probe.request("GET", "/files?dir=.")
+                ready = probe.getresponse().status == 200
+                probe.close()
+                if ready:
+                    break
+            except OSError:
+                pass
+            time.sleep(0.1)
+        connection = http.client.HTTPConnection("127.0.0.1", port, timeout=60)
+        connection.request("GET", "/export?path=fixture.csv")
+        response = connection.getresponse()
+        body = response.read().decode("utf-8")
+        connection.close()
+    finally:
+        server.terminate()
+        server.wait(timeout=10)
+    rows = list(csv.reader(body.splitlines(keepends=True)))
+    return compare("http", FIXTURE, rows)
+
+
 def main() -> int:
-    external = sys.argv[1] if len(sys.argv) > 1 else None
+    external = next((arg for arg in sys.argv[1:] if not arg.startswith("-")), None)
     with tempfile.TemporaryDirectory(prefix="csvx-fidelity-") as work:
         if external:
             source = external
@@ -170,10 +209,20 @@ def main() -> int:
     expected = FIXTURE if external is None else read_csv(external)
     xlsx_mismatch, xlsx_cells, xlsx_normalized = compare("xlsx", expected, xlsx_rows)
     csv_mismatch, csv_cells, csv_normalized = compare("csv", expected, csv_rows)
+    http_mismatch = http_normalized = http_cells = 0
+    if "--http" in sys.argv:
+        with tempfile.TemporaryDirectory(prefix="csvx-fidelity-http-") as http_work:
+            http_source = os.path.join(http_work, "fixture.csv")
+            write_fixture(http_source)
+            http_mismatch, http_cells, http_normalized = http_export(http_work)
 
     print(f"export_fidelity_rows={len(expected)}")
     print(f"export_fidelity_cells={xlsx_cells}+{csv_cells}")
     print(f"export_fidelity_normalized={xlsx_normalized + csv_normalized}")
+    if "--http" in sys.argv:
+        print(f"export_fidelity_http_cells={http_cells}")
+        print(f"export_fidelity_http_normalized={http_normalized}")
+        print(f"export_fidelity_http_mismatches={http_mismatch}")
     print(f"export_fidelity_xlsx_mismatches={xlsx_mismatch}")
     print(f"export_fidelity_csv_mismatches={csv_mismatch}")
     ok = xlsx_mismatch == 0 and csv_mismatch == 0

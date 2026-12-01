@@ -212,6 +212,33 @@ fn filter_endpoint_counts_matches() {
 }
 
 #[test]
+fn export_keeps_the_original_text_for_a_plain_copy() {
+    let dir = TempDir::new("verbatimexport");
+    std::fs::write(
+        dir.join("t.csv"),
+        "id,amount,code\n1,-12.50,007\n2,1000,A1\n",
+    )
+    .unwrap();
+    let server = start(&dir.0.clone());
+
+    // A plain copy must not be retyped: `-12.50` and `007` survive byte for byte.
+    let (status, body) = get(&server.addr, "/export?path=t.csv");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains("-12.50"), "{body}");
+    assert!(body.contains("007"), "{body}");
+    assert!(
+        body.contains("1000,"),
+        "an integer must not gain a decimal point: {body}"
+    );
+
+    // A filtered export still goes through SQL and answers the filter.
+    let (status, body) = get(&server.addr, "/export?path=t.csv&where=id%3D2");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains("A1"), "{body}");
+    assert!(!body.contains("007"), "{body}");
+}
+
+#[test]
 fn rows_reports_file_row_ids_for_a_compound_filter() {
     let dir = TempDir::new("rowidsand");
     let mut csv = String::from("id,city,amount\n");

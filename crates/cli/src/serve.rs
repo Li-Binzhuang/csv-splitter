@@ -6606,6 +6606,20 @@ fn sql_predicate(spec: &FilterSpec) -> Option<String> {
     Some(sql)
 }
 
+/// `format=csv` (the default) but not xlsx/json/ndjson.
+fn format_is_csv(params: &HashMap<String, String>) -> bool {
+    match params.get("format") {
+        None => true,
+        Some(value) => value.trim().eq_ignore_ascii_case("csv") || value.trim().is_empty(),
+    }
+}
+
+fn file_name_of(path: &Path) -> String {
+    path.file_name()
+        .map(|name| name.to_string_lossy().to_string())
+        .unwrap_or_else(|| "export.csv".to_string())
+}
+
 fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) -> io::Result<()> {
     let (path, _rel) = match resolve_reason(root, params) {
         Ok(v) => v,
@@ -6734,6 +6748,26 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
             Err(e) => return bad_request(stream, &e, "order", "order=col[:asc|desc]"),
         }
     }
+    // A plain CSV copy must be a copy: going through SQL would let the engine retype
+    // the columns (`-12.50` → `-12.5`, `1000` → `1000.0`) and quietly rewrite the
+    // user's data. No filter, no order, no column subset, no journal, no limit hit
+    // means the bytes on disk are exactly the answer.
+    if format_is_csv(params)
+        && !params.contains_key("where")
+        && !params.contains_key("whereAny")
+        && !params.contains_key("order")
+        && !params.contains_key("columns")
+        && !params.contains_key("sql")
+        && materialised.is_none()
+    {
+        return respond_file(
+            stream,
+            &source,
+            "text/csv; charset=utf-8",
+            &format!("attachment; filename=\"{}\"", file_name_of(&source)),
+        );
+    }
+
     match sql::query_with(&source, &statement, limit, delimiter(params)) {
         Ok(result) => {
             // JSON shapes first: they need the structured result, not the CSV text.
