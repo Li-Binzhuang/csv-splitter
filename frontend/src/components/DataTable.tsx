@@ -92,6 +92,8 @@ import { ColumnQuickMenu } from "./ColumnQuickMenu";
 import { ConditionalFormatDialog } from "./ConditionalFormatDialog";
 import { RuleManagerDialog } from "./RuleManagerDialog";
 import { NameManagerDialog } from "./NameManagerDialog";
+import { StylePresetDialog } from "./StylePresetDialog";
+import { gridClassName, loadPresetStore, presetFor, presetLabel, savePresetStore, withPreset } from "../lib/stylepreset";
 import { loadNameStore, saveNameStore, type NameStore } from "../lib/names";
 import { loadRuleStore, rulesFor, saveRuleStore, withRules } from "../lib/rulemanager";
 import { colorFor, type FormatRule } from "../lib/conditional";
@@ -527,6 +529,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [formatOpen, setFormatOpen] = useState(false);
   const [ruleManagerOpen, setRuleManagerOpen] = useState(false);
   const [nameManagerOpen, setNameManagerOpen] = useState(false);
+  const [presetOpen, setPresetOpen] = useState(false);
+  const [presetStore, setPresetStore] = useState(() => loadPresetStore());
   const [nameStore, setNameStore] = useState<NameStore>(() => loadNameStore());
   const [numberOpen, setNumberOpen] = useState(false);
   const [numberRules, setNumberRules] = useState<NumberRule[]>([]);
@@ -1800,6 +1804,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       format: () => setFormatOpen(true),
       "rule-manager": () => setRuleManagerOpen(true),
       "name-manager": () => setNameManagerOpen(true),
+      "style-preset": () => setPresetOpen(true),
       "number-format": () => setNumberOpen(true),
       "lock-toggle": () => toggleSheetLock(),
       databars: () => setBarsOn((current) => !current),
@@ -2590,7 +2595,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
 
       <div className="grid-wrap virtual" ref={scrollRef} tabIndex={-1} onScroll={onScroll}>
-        <table className="grid">
+        <table className={gridClassName(presetFor(presetStore, path))}>
           <thead ref={headRef}>
             <tr>
               <th className="row-number" style={{ width: rowNoWidth, minWidth: rowNoWidth }} title="行号列">
@@ -3623,6 +3628,18 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           onChange={changeNames}
           onJump={jumpToName}
           onClose={() => setNameManagerOpen(false)}
+        />
+      ) : null}
+      {presetOpen ? (
+        <StylePresetDialog
+          current={presetFor(presetStore, path)}
+          onPick={(id) => {
+            const next = withPreset(presetStore, path, id);
+            setPresetStore(next);
+            savePresetStore(next);
+            setNotice(`表格样式：${presetLabel(id)}`);
+          }}
+          onClose={() => setPresetOpen(false)}
         />
       ) : null}
       {colMenu ? (

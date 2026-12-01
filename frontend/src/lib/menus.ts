@@ -95,6 +95,7 @@ export const MENUS: MenuGroup[] = [
     label: "视图",
     items: [
       { id: "density", label: "紧凑 / 舒适行高", kind: "action", section: "行与列" },
+      { id: "style-preset", label: "表格样式…", kind: "dialog", section: "行与列" },
       { id: "autofit", label: "列宽自适应开关", kind: "action", section: "行与列" },
       { id: "autofit-all", label: "全部列自适应", kind: "action", section: "行与列" },
       { id: "reset-widths", label: "列宽复位（自适应）", kind: "action", section: "行与列" },

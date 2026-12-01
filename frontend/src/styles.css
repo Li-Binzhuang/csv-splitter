@@ -3003,3 +3003,100 @@ td {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* Table appearance presets: the grid carries the classes the preset declares. */
+.grid.p-stripes tbody tr:nth-child(even) td {
+  background: rgba(127, 127, 127, 0.07);
+}
+
+.grid.p-grid th,
+.grid.p-grid td {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.grid.p-header thead th {
+  background: var(--chip);
+  font-weight: 700;
+}
+
+.grid.p-hover tbody tr:hover td {
+  background: rgba(37, 99, 235, 0.08);
+}
+
+.preset-dialog {
+  min-width: min(560px, 94vw);
+}
+
+.preset-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preset-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.preset-row.active {
+  border-color: var(--accent);
+  background: var(--chip);
+}
+
+.preset-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  font-size: 13px;
+}
+
+.preset-count {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.preset-mini {
+  display: grid;
+  grid-template-columns: repeat(3, 12px);
+  grid-auto-rows: 9px;
+  gap: 1px;
+  background: var(--line);
+  padding: 1px;
+  border-radius: 2px;
+}
+
+.preset-mini .mini-head {
+  background: var(--chip);
+}
+
+.preset-mini .mini-cell {
+  background: var(--bg);
+}
+
+.preset-mini.p-stripes .mini-cell:nth-child(odd) {
+  background: rgba(127, 127, 127, 0.16);
+}
+
+.preset-mini.p-grid {
+  gap: 0;
+}
+
+.preset-mini.p-header .mini-head {
+  background: var(--accent);
+  opacity: 0.55;
+}
