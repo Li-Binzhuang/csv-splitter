@@ -820,6 +820,14 @@ button.small {
   background: rgba(37, 99, 235, 0.14);
 }
 
+/* A frozen cell carries a 1px edge line; the cursor ring must not swallow it. */
+.grid td.frozen.cell-selected,
+.grid th.frozen.cell-selected {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    1px 0 0 var(--line);
+}
+
 .empty {
   border: 1px dashed var(--line);
   border-radius: 8px;

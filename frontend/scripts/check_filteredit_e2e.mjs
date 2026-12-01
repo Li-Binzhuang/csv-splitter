@@ -503,6 +503,24 @@ check(
   String(selectedLook.shadow),
 );
 
+// A frozen cell keeps its edge line when the cursor lands on it: the ring must not
+// replace it, or the freeze looks broken.
+const frozenLook = await evaluate(`(() => {
+  const cell = document.querySelector('.grid tbody td:not(.row-number)');
+  if (!cell) return null;
+  cell.classList.add('frozen', 'cell-selected');
+  const style = getComputedStyle(cell);
+  const value = { shadow: style.boxShadow, position: style.position };
+  cell.classList.remove('frozen', 'cell-selected');
+  return value;
+})()`);
+console.log(`frozen cursor: ${JSON.stringify(frozenLook)}`);
+check(
+  "a frozen cursor cell keeps the freeze line",
+  frozenLook !== null && /inset/.test(String(frozenLook.shadow)) && /1px/.test(String(frozenLook.shadow)),
+  String(frozenLook?.shadow ?? "no cell"),
+);
+
 // The grid owns its keys: with focus on the sheet and no cell selected, an arrow key
 // puts the cursor on the first cell; the next one moves without opening the editor.
 await evaluate(`(() => {
