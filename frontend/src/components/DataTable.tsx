@@ -146,6 +146,7 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
+import { ownsKeys, startsSelection } from "../lib/keys";
 import { cancelStagedMessage, previewKeyAction } from "../lib/sheetstate";
 import {
   canStartExport,
@@ -2910,8 +2911,23 @@ export function DataTable({
       <div
         className="grid-wrap virtual"
         ref={scrollRef}
-        tabIndex={-1}
+        tabIndex={0}
         onScroll={onScroll}
+        onKeyDown={(event) => {
+          // The grid itself takes navigation keys, so a selected cell can be moved
+          // without opening the editor (F2/Enter still opens it).
+          if (ownsKeys(event.target as HTMLElement)) return;
+          if (!selection) {
+            if (!startsSelection(event.key) || total === 0 || columns.length === 0) return;
+            event.preventDefault();
+            setSelection({ row: 0, col: 0 });
+            reportActive(0, 0);
+            return;
+          }
+          if (moveSelection(event.key, event.shiftKey, event.ctrlKey || event.metaKey)) {
+            event.preventDefault();
+          }
+        }}
         data-locked={sheetLocked() ? "true" : "false"}
       >
         <table

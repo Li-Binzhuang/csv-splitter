@@ -107,3 +107,24 @@ export function nextCell(
   }
   return { row, col };
 }
+
+/** Keys that should put the cursor on the grid when nothing is selected yet. */
+export function startsSelection(key: string): boolean {
+  return [
+    "ArrowUp",
+    "ArrowDown",
+    "ArrowLeft",
+    "ArrowRight",
+    "PageUp",
+    "PageDown",
+    "Home",
+    "End",
+  ].includes(key);
+}
+
+/** True when the key event came from a field that owns its own keys. */
+export function ownsKeys(target: { tagName?: string; isContentEditable?: boolean } | null): boolean {
+  if (!target) return false;
+  if (target.isContentEditable) return true;
+  return ["INPUT", "TEXTAREA", "SELECT"].includes((target.tagName ?? "").toUpperCase());
+}

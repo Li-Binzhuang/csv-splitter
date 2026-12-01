@@ -50,3 +50,14 @@ test("PageUp/PageDown move one page of rows and clamp", () => {
   // A zero-height viewport still moves at least one row, never stays put forever.
   assert.deepEqual(nextCell({ row: 3, col: 0 }, "pagedown", 1000, 3, 0), { row: 4, col: 0 });
 });
+
+test("the grid takes keys itself, but never steals them from a field", async () => {
+  const { startsSelection, ownsKeys } = await import("../src/lib/keys.ts");
+  assert.equal(startsSelection("ArrowDown"), true);
+  assert.equal(startsSelection("PageDown"), true);
+  assert.equal(startsSelection("Enter"), false);
+  assert.equal(ownsKeys({ tagName: "INPUT" }), true);
+  assert.equal(ownsKeys({ tagName: "div", isContentEditable: true }), true);
+  assert.equal(ownsKeys({ tagName: "DIV" }), false);
+  assert.equal(ownsKeys(null), false);
+});

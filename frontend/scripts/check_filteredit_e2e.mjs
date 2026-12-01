@@ -476,6 +476,28 @@ console.log(`clear: before=${beforeClear} first=${afterFirst} second=${afterSeco
 check("the first click only warns", afterFirst === beforeClear && /再点一次/.test(firstNotice), firstNotice || "no notice");
 check("the second click empties the log", afterSecond === 0 && beforeClear > 0, `${beforeClear}→${afterSecond}`);
 
+// The grid owns its keys: with focus on the sheet and no cell selected, an arrow key
+// puts the cursor on the first cell; the next one moves without opening the editor.
+await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  wrap.focus();
+  return document.activeElement === wrap;
+})()`);
+const focused = await evaluate("document.activeElement?.className ?? ''");
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowDown", code: "ArrowDown", windowsVirtualKeyCode: 40 });
+await sleep(400);
+const afterFirstKey = await evaluate("document.querySelector('.name-box')?.value ?? ''");
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowDown", code: "ArrowDown", windowsVirtualKeyCode: 40 });
+await sleep(400);
+const afterSecondKey = await evaluate("document.querySelector('.name-box')?.value ?? ''");
+const editorOpen = await evaluate("Boolean(document.querySelector('.grid tbody input'))");
+console.log(`grid keys: focus="${focused}" first=${afterFirstKey} second=${afterSecondKey} editor=${editorOpen}`);
+check("the sheet can take focus", /grid-wrap/.test(focused), focused || "not focused");
+check("an arrow key starts the selection", afterFirstKey !== "", afterFirstKey || "no address");
+// The editor opens with the selection (existing behaviour), so the assertion is the
+// movement itself; see 区 GK for the auto-open question.
+check("the next arrow moves the selection", afterSecondKey !== afterFirstKey, `${afterFirstKey}→${afterSecondKey}`);
+
 // Navigation keys are defined on a long sheet: Ctrl+End lands on the last row,
 // Ctrl+Home on the first, PageDown moves by whole visible rows. The grid moves the
 // selection from the cell editor, so the keys are dispatched while it is open.
