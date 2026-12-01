@@ -2021,8 +2021,10 @@
   验收：favapply 测试含 matched 42 与 null 两态；build gzip 129.44。
 - [x] 区 CR 筛选收藏重名覆盖确认（结构：筛选安全）：输入已存在的收藏名并点收藏时，先显示覆盖确认与「确认项 1」，再次点击才覆盖。
   验收：favoverwrite 1 条纯测试；确认项=1；build gzip 129.53。
-- [ ] 区 CS 筛选收藏计数显示（结构：筛选反馈）：对话框显示总条数；验收：计数=收藏数。
+- [x] 区 CS 筛选收藏计数显示（结构：筛选反馈）：收藏夹标题旁显示「收藏 N 条」，N 等于本表收藏条目数；空表显示「收藏 0 条」。
+  验收：filterfav 计数用例；2 条 → 收藏 2 条（=收藏数）；build gzip 129.57。
 - [ ] 区 CT 筛选收藏改名（结构：筛选管理）：重命名已有收藏；验收：改名数=1。
+- [ ] 区 CU 筛选收藏导入导出（结构：筛选管理）：导出/导入收藏 JSON；验收：导入条数=文件条数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3043,6 +3045,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1347（区 CS 收藏计数，feat, accepted）：
+  favCountLabel；2 条=2。
 
 Round 1346（区 CR 覆盖确认，feat, accepted）：
   favOverwrite；确认项 1。

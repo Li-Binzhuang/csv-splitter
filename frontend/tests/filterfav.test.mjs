@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   FILTER_FAV_V1,
+  favCountLabel,
   favEmptyHint,
   favLabel,
   filterFavsFor,
@@ -27,4 +28,9 @@ test("filter favourites empty state explains how to save", () => {
   assert.match(favEmptyHint(), /收藏当前筛选/);
   assert.match(favEmptyHint(), /不影响排序/);
   assert.equal(favEmptyHint().length > 0, true);
+});
+
+test("filter favourite count label matches entries", () => {
+  assert.equal(favCountLabel(2), "收藏 2 条");
+  assert.equal(favCountLabel(0), "收藏 0 条");
 });

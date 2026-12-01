@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "422328d14acf717c8c1951ce500793657ab692cea6169782bac6fec423d5eeff",
+  "batch_id": "168b54abbe964d3951e79d6d33c02933ec7773a1b7290a5e2c7602d4eda1d6b6",
+  "composite_identity": "5dfabd7b1b923475540bcdc4b7aabca0f69d142966650553920ab3a249426b1d",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "92f8016ae1f14c3cc48de5ed196e6c941a85818515a7c649ae012111f1031dc5",
+  "targets": [
+    {
+      "candidate_id": "e1c67f2b383a74d2aa98a17a7c397d862bb3f75c3421cdbdc1950337a9999788",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "bbb981f8c878cae7fd8f2411b8265b7687dd7d11634d025f9c0266c093fa8b1a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CR 收藏覆盖确认、区CQ matched、区CP 应用提示） | R:code:frontend/src/lib/favoverwrite.ts,code:frontend/src/lib/favapply.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区CR 已验收：确认项 1 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "6ee4e1b198b0d4f255a45492d5120ee21dd2abf4fe02dbefea720b82e23e30ce",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "37bbfc6298b5eaba45dee67e26620b0357400d219e6b9f064f93d4a12078f372",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：收藏覆盖确认、应用回显、删除确认 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favoverwrite.ts | A:同名收藏先确认 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "e951f4e6e907c3b56444ff7cba96b2365afdec43b5c6acf7081be07fd2abde4b",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "7992fc8b45d1ce92ece01dd9b1a0d614dfc29cd4abd6ccce085b7de0bdc2b240",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：保存、套用、删除/覆盖二次确认与空态 | R:code:frontend/src/lib/filterfav.ts,code:frontend/src/lib/favdelete.ts,code:frontend/src/lib/favoverwrite.ts | A:重名收藏需二次确认 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "84dd9f7aacda8e41c35104f0f4b05cc40e0468731b01c266518f2fb8ab6b4c86",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "225d460e18261d816c335371808b936fd7a63cb0e7003bd4d875d32234c0251a",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR 已验收；待做 AN/AR/CS/CT；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

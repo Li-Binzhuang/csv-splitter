@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
+import { favCountLabel, favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -31,7 +31,7 @@ export function FilterFavouritesDialog({
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog fav-dialog" onClick={(event) => event.stopPropagation()}>
-        <h2>筛选收藏夹</h2>
+        <h2>筛选收藏夹 <span className="hint">{favCountLabel(favourites.length)}</span></h2>
         <p className="hint">
           当前 {clauses.length} 条筛选（{mode === "any" ? "任一" : "全部"}）；收藏后只替换筛选，不影响排序与数据。
         </p>
