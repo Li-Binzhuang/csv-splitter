@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-01T08:24:41Z",
+  "updated_at": "2026-12-01T08:27:46Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "908a8e3553d1b2a534e34fd4f81a94c89edc78e8f54bc1b2bde8c216615e3fdc",
-      "size": 163614,
-      "normalized_sha256": "908a8e3553d1b2a534e34fd4f81a94c89edc78e8f54bc1b2bde8c216615e3fdc"
+      "sha256": "29a1688589a945540cb1f2ca36ce166de9c202dde54f3d64094a46555cf1d1e6",
+      "size": 164096,
+      "normalized_sha256": "29a1688589a945540cb1f2ca36ce166de9c202dde54f3d64094a46555cf1d1e6"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -1195,6 +1195,12 @@
       "sha256": "e4727e389e42e1bf681024c5032a68789c4e9caaa98f974c3ad9886801dcebf4",
       "size": 3549,
       "normalized_sha256": "e4727e389e42e1bf681024c5032a68789c4e9caaa98f974c3ad9886801dcebf4"
+    },
+    "docs/SKILL_RECIPE.md": {
+      "role": "index",
+      "sha256": "f0fc4b111d6e6088450ccc199d9e53d000475ab22cea1044e7b5aa73e418ad65",
+      "size": 5496,
+      "normalized_sha256": "f0fc4b111d6e6088450ccc199d9e53d000475ab22cea1044e7b5aa73e418ad65"
     },
     "docs/SUPPORT_MATRIX.md": {
       "role": "index",
@@ -4548,9 +4554,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "3b1c3c18e5e9b129e6eccc67838abe686ba6d3a93c84edf5153d377d2c41cf28",
-      "size": 575777,
-      "normalized_sha256": "3b1c3c18e5e9b129e6eccc67838abe686ba6d3a93c84edf5153d377d2c41cf28"
+      "sha256": "73b39c4909726f43f2e4b4fc8566b6c9cc64c6006788b08c4d174ebfda7b9d39",
+      "size": 577424,
+      "normalized_sha256": "73b39c4909726f43f2e4b4fc8566b6c9cc64c6006788b08c4d174ebfda7b9d39"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",

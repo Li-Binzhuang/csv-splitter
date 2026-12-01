@@ -1,0 +1,26 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "84844403eb1a7b410f0fcd633f1816d18d4cee66afc07ac002031ea8dc0816f7",
+  "batch_id": "fd87500ee19fd6af9349c04ca3e0b924aa52c2840ee76ddde0ebfb52fea3d5a6",
+  "composite_identity": "99b03ffbe1ed93f041bbde1d7f245f8f16a9c6ba612291172f1498f8680af520",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "908a8e3553d1b2a534e34fd4f81a94c89edc78e8f54bc1b2bde8c216615e3fdc",
+  "targets": [
+    {
+      "candidate_id": "c210f76fb9fa26c3f40b51e9532dc6ad08d439cdca53f54e57c2d1328650f167",
+      "object_ref": "code:docs/SKILL_RECIPE.md",
+      "path": "docs/SKILL_RECIPE.md",
+      "change": "create",
+      "source_sha256": "f0fc4b111d6e6088450ccc199d9e53d000475ab22cea1044e7b5aa73e418ad65"
+    },
+    {
+      "candidate_id": "10a08c7dd07b5107d0d074350f91edfde207f70da200caff2077267cdc7d7cc3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "73b39c4909726f43f2e4b4fc8566b6c9cc64c6006788b08c4d174ebfda7b9d39",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY 已验收，EU 核实为既有；未完成 FE/FF/FG；gate 已绿；goal 被外部置为 paused 需用户 resume | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构；探活类缺陷必须同时有 TTL 兜底与回归测试"
+    }
+  ]
+}
