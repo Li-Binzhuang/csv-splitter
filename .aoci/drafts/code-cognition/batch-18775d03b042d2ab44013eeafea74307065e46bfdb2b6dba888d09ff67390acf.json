@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "62f391a2f30d40b02b1aaf9e5b79c343933b7e257329e00c9fefa7b9e9305093",
+  "batch_id": "18775d03b042d2ab44013eeafea74307065e46bfdb2b6dba888d09ff67390acf",
+  "composite_identity": "72a35454ff9639f76ab7490b957e8291b7a534ba4feb6c7a820d0d0b08611c9b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "0878cdcf3f24b841a5fdb1859c1ef05016a1108ad3dd462a49c75d3b2ac03195",
+  "targets": [
+    {
+      "candidate_id": "65b96ef80a0c003e0a8e78de974b7b98ffbd186241860a0a560d631985c71989",
+      "object_ref": "code:frontend/scripts/check_flow_e2e.mjs",
+      "path": "frontend/scripts/check_flow_e2e.mjs",
+      "change": "update",
+      "source_sha256": "83a90fde0e4135f668bcbb5f0e7046922d205c669e2fbc4baf6c7542d174a13c",
+      "existing_entry": "check_flow_e2e.mjs[TQ7M]: F:big.csv 5,000,000 行主流程闭环无头验收：打开→筛选（与 /query SQL 真值比）→行内改单元格→导出（比对文件行数与网格数） | R:code:frontend/src/App.tsx,code:frontend/src/lib/filteredexport.ts | A:抓 window.open 得到导出 URL；锁状态用 csvx.locked.v1 与菜单切换交替重试；每步记耗时 | S:需 Chrome + 可写 big.csv 副本的 serve（默认 127.0.0.1:8802）；大表默认只读，编辑前必须先解锁；Enter 只暂存，需点 apply 才写 journal"
+    },
+    {
+      "candidate_id": "7d4532bebee038cc539b3936e0c66c4457743154a99e7f8f2ba2f97b8882e713",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "4ef83e6ff7126a3f17c15df753f19ea35ff1bbc3b6bc0ec17cea8e56465b7026",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/分组/查找、作用域导出命令、各对话框、底部单行状态栏 | R:code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/rangefilter.ts,code:frontend/src/lib/frozenpane.ts,code:frontend/src/lib/replies.ts | A:export-csv/xlsx/json/ndjson 用 filteredExportUrl(exportScope) 带上 where/order；区间对话框应用合并子句；applyFrozenRows 同时改状态与存储 | S:提示一律白话；表格上方不得新增行；菜单导出与 footer 导出必须走同一份作用域"
+    },
+    {
+      "candidate_id": "55ebe5b464edae4ec611322e18bb97732403fb6575975ecb79bca0cb803bde6a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "aaac5bc91a738cd24d19673316812ff758efc3bd3f22fcbbe3b5deb476a42cb1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY 已验收；FH 部分（打开/筛选/导出），未完成 FK/FL/FI/FJ | S:每轮更新；前端不接 agent、不堆对话框；路线图恒≥3 项且≥2 结构且为实质项；实测数字必须注明环境"
+    }
+  ]
+}
