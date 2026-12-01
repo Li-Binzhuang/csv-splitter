@@ -2408,3 +2408,9 @@ td {
   background: rgba(0, 0, 0, 0.08);
   font-size: 10px;
 }
+
+/* Keyboard focus ring for header funnels. */
+.grid th .funnel:focus-visible {
+  outline: 2px solid #2f6fed;
+  outline-offset: 1px;
+}

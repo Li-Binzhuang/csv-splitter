@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e358c0911ca13e1a2b5edba343160fe6fee5825f96b518ef19fa61a7d3b08d67",
+  "batch_id": "7dfaeedfac15194a71cd445c7647f72011ab88a963932ffa3f102ed75b7e9655",
+  "composite_identity": "c2f50a535eff6e1c8f31e53d2981e093975e0485766de5b97cbb6ea62e824612",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3f70b4b17b4d848bc64b1990ae22fb4e1ab234a94a3ba3cd74f0029d82622e3c",
+  "targets": [
+    {
+      "candidate_id": "eb3822e681e8a31c8a23e7a668ddce9c3698d9b7785ae95067a54f4668ad7ba9",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "150ce66d5856a83c57eead4e282b7c1bf846f397aa20d2a5703527e6a47e729a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BD 筛选徽标、区BC 图表提示、区BB 重置视图） | R:code:frontend/src/lib/filterbadges.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/charttooltip.ts,code:progress.md | A:区BD 已验收：2 条=4,038/19,927 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "3789edb97b2af4e15214ce2090a529d52cc99978bcf5127977d00ffe410b5d03",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "97f4d3256826fe59579b0a5ecee0d39d70f56bcf88666e7d505de61233b58451",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：筛选徽标、图表提示、重置视图 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/filterbadges.ts | A:每 chip 命中数 | S:计数由后端；仅显示"
+    },
+    {
+      "candidate_id": "0508e531bc8c8722eff8f732282f097115f20a7a4cbd5c2e45da1863afb2e34c",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "6f310d22d24b11c80ef9013ed1ccacad6dbb9ed0ce455d8979079888248a0b70",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/高亮/收藏/图片列/跳转历史/重置视图 | R:code:frontend/src/lib/filterbadges.ts,code:frontend/src/lib/viewreset.ts,code:frontend/src/lib/jumpnav.ts,code:frontend/src/lib/images.ts | A:逐条 /filter 计数；未返回占位 | S:计数由后端；数据不动"
+    },
+    {
+      "candidate_id": "88c86dd2967b2984856753c24244f3e18138dd84e398c190a0ee7784f1ae3dc5",
+      "object_ref": "code:frontend/src/lib/a11y.ts",
+      "path": "frontend/src/lib/a11y.ts",
+      "change": "create",
+      "source_sha256": "4f376fc25253165b7cefa0acba94e50e5ada6be6da72c766873acdced3cf5dd9"
+    },
+    {
+      "candidate_id": "14ae98a72938f51cb639f7f034ccbdbb0dc91ab0d65f127b32f2af28c3451379",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "e0238ff8f6e2b2e3e790b53eda2205d9d5d9dc3fad15263052d9bac125bec3d4",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：筛选计数徽标、重置视图、跳转历史 | R:- | A:.clause-count；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "7722c47be0b04e7494ce1b245a63a4159f39a74c76d396274dfb1db2edda1903",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "301f0e4934714422db224ab1fed375f2714dd7c432b41ce3a7783cf4e73bafbe",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD 已验收；待做 AN/AR/BE/BF；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

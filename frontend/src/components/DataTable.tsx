@@ -127,6 +127,7 @@ import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMa
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { buildFilterCsv } from "../lib/filtercsv";
 import { badgeText, countsFromPairs, type ClauseCounts } from "../lib/filterbadges";
+import { funnelLabel } from "../lib/a11y";
 import { exportSelectionRows, selectedSorted, selectionSummary, toggleRange, toggleRow } from "../lib/rowselection";
 import { buildSelectionCsv } from "../lib/selectioncsv";
 import { ExportNameDialog } from "./ExportNameDialog";
@@ -2487,7 +2488,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                     })()}
                     <button
                       className="funnel"
-                      title={`filter ${column}`}
+                      type="button"
+                      aria-label={funnelLabel(column)}
+                      title={`${funnelLabel(column)}（Tab 聚焦，Enter 或空格打开）`}
                       onClick={(event) => {
                         event.stopPropagation();
                         setFilterDialog(column);
