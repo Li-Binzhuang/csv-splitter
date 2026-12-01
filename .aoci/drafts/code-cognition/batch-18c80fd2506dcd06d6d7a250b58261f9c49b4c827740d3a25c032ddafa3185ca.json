@@ -1,0 +1,72 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3383fa8e9257c17cb5961d04f811e68f12c9d517dfe152ee760f4ffb31d696b3",
+  "batch_id": "18c80fd2506dcd06d6d7a250b58261f9c49b4c827740d3a25c032ddafa3185ca",
+  "composite_identity": "dc8bde634d6dc5efa4222d3b9bbecb1cadb0ae541271c2d0ca7a45587bc7cfc8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7345658150bd5736e99ca4163d1b268c16eba64f3831d3bb957078bf2bee224d",
+  "targets": [
+    {
+      "candidate_id": "3dd4236ab6723d1dcf09075ecb141b281124131362590d52eb1b3578cda56495",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "e9f412adf4df7e534ddf90dd9d7713763432377122761c20927e2e49e7275e55",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试文件（含 worktabs/snapshotdiff） | S:前端只经 HTTP 消费 serve；不进 cargo workspace"
+    },
+    {
+      "candidate_id": "ce7fb89ed826e7d4fab98d0a24cc4dcfbeaec2fcd62bce8f311d13aff8582a20",
+      "object_ref": "code:frontend/scripts/check_rules_e2e.mjs",
+      "path": "frontend/scripts/check_rules_e2e.mjs",
+      "change": "create",
+      "source_sha256": "3e791319631cc02a3731593512760e694517561285acf026344df47d5b1565c8"
+    },
+    {
+      "candidate_id": "39bac919407d5afa41695f0598ca7e54dc70866e2052029e76a281aca4513ad5",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "3e13d0bccde5ea37ad70591dc7cf65173a8aa0602c440226332fbc22bde4b74e",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/分组/查找、快照对比对话框、底部状态栏；原顶部工具区整体在表格工具抽屉 | R:code:frontend/src/lib/snapshotdiff.ts,code:frontend/src/components/SnapshotCompareDialog.tsx,code:frontend/src/lib/filters.ts,code:frontend/src/lib/filterchips.ts | A:commands.current 暴露 undo/redo/filter/sort/tools/snapshot-compare 等；toolsOpen 控制抽屉；底栏显示共 N 行 | S:筛选提示用 describeClause 白话，不对用户回显 where:/clause 语法；风选/排序表达式只由对话框生成"
+    },
+    {
+      "candidate_id": "64a721e499831e1e9826837f30966b2e513277b43efbe51634a7628a7ffd61a4",
+      "object_ref": "code:frontend/src/components/RuleManagerDialog.tsx",
+      "path": "frontend/src/components/RuleManagerDialog.tsx",
+      "change": "create",
+      "source_sha256": "7ed0570fdff297d051d39e8264f5f442af901181885a578ff22da2bbfe79e744"
+    },
+    {
+      "candidate_id": "087dd2fcb304b6039a6fe9a7ee468a4a800eb959d44e1d954aa0098f2edbe849",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "0b8c1aec7a9737673803325f371651e12c0056d9b91f455bdb73acf528bb8aa3",
+      "existing_entry": "menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口、单元格右键菜单；数据菜单含「对比」区 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8；PANELS/QUICK_TOOLS 供外壳渲染 | S:菜单只发命令 id；零表达式；面板 id 用 panel:\u003cdrawer\u003e 前缀"
+    },
+    {
+      "candidate_id": "dec59b9ceb6c1a39f5afac95037962f3f2df9630c6450113155c1ec1fa62a3ef",
+      "object_ref": "code:frontend/src/lib/rulemanager.ts",
+      "path": "frontend/src/lib/rulemanager.ts",
+      "change": "create",
+      "source_sha256": "54b2e3ca2d180fd0487642fcd1dc5da3192c10c367db7ade6cf51b817a9fd222"
+    },
+    {
+      "candidate_id": "6db56e46e01c50a8330e70b76099b31132ba3ffad7e1372d0d10ebfc472eaed0",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "b490f4e6d85011cc133005cd1127a78a8d412ebc0fc9be32ff357d3d7f3a10d3",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行固定顶栏、设置齿轮、工作簿标签条、表格工具抽屉、底部状态栏、打印隐藏 chrome | R:- | A:三行定高 26px 且 nowrap；.grid-wrap.virtual 用 flex 撑满；.menu-list 限高滚动；@media print 隐藏顶栏/标签/抽屉 | S:顶栏不得 overflow:hidden（会裁掉下拉，已加命中测试）；抽屉是唯一允许换行的容器"
+    },
+    {
+      "candidate_id": "85567732bc3b46bba29e9a89a5fbcf70ca8c401548aab23cad44d31dae626562",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "507d4d44c703b4890f275a44675d3619965f4ebc508a99cb4bb9e2e5bca2a0d4",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN 本轮验收；未完成 CM/NM | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构"
+    }
+  ]
+}
