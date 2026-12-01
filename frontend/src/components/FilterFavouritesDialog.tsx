@@ -11,6 +11,7 @@ import { clearImportDraft } from "../lib/importcancel";
 import { emptyFileHint, isEmptyImport } from "../lib/favemptyfile";
 import { closePrompt, needsCloseConfirm } from "../lib/favcloseconfirm";
 import { escapeAction, escapeHint } from "../lib/favescape";
+import { searchFavs, searchSummary } from "../lib/favsearch";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -53,6 +54,7 @@ export function FilterFavouritesDialog({
   const [importFileError, setImportFileError] = useState(false);
   const [importEmpty, setImportEmpty] = useState(false);
   const [pendingClose, setPendingClose] = useState(false);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -67,6 +69,8 @@ export function FilterFavouritesDialog({
     return () => window.removeEventListener("keydown", onKey);
   }, [pendingImport.length, onClose]);
 
+  const shown = searchFavs(favourites, search);
+
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog fav-dialog" onClick={(event) => event.stopPropagation()}>
@@ -74,6 +78,16 @@ export function FilterFavouritesDialog({
         <p className="hint">
           当前 {clauses.length} 条筛选（{mode === "any" ? "任一" : "全部"}）；收藏后只替换筛选，不影响排序与数据。
         </p>
+        <div className="dialog-grid">
+          <input
+            value={search}
+            placeholder="按名称筛选收藏…"
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        {search.trim() !== "" ? (
+          <p className="hint">{searchSummary(shown.length, favourites.length, search)}</p>
+        ) : null}
         <div className="dialog-grid">
           <input value={name} placeholder="收藏名，如：CDMX 大单" onChange={(event) => setName(event.target.value)} />
           <button
@@ -101,9 +115,11 @@ export function FilterFavouritesDialog({
         ) : null}
         {favourites.length === 0 ? (
           <p className="hint">{favEmptyHint()}</p>
+        ) : shown.length === 0 ? (
+          <p className="hint">没有匹配的收藏，换个名称试试。</p>
         ) : (
           <div className="groups-list">
-            {favourites.map((fav) => (
+            {shown.map((fav) => (
               <div className="group-item" key={fav.name}>
                 <strong>{fav.name}</strong>
                 <span className="hint">{favLabel(fav)}</span>
