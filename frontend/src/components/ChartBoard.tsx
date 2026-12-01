@@ -15,6 +15,7 @@ import { clickLabel, historySummary, pushClick, undoClick, type ChartClick } fro
 import { lineY } from "../lib/charts";
 import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "../lib/chartgrid";
 import { formatLabel } from "../lib/chartlabels";
+import { tooltipText } from "../lib/charttooltip";
 
 interface Props {
   path: string;
@@ -305,7 +306,9 @@ function ChartView({
               fill={colors[index % colors.length]}
               style={{ cursor: "pointer" }}
               onClick={(event) => onPick?.(response.categories[index] ?? "", event.shiftKey)}
-            />
+            >
+              <title>{`${tooltipText(response.categories[index] ?? "", point)} · 点击高亮，Shift 下钻`}</title>
+            </path>
           );
         })}
         {response.categories.slice(0, 6).map((category, index) => (
@@ -374,7 +377,9 @@ function ChartView({
                     fill={themeColors(chart.theme)[seriesIndex % themeColors(chart.theme).length]}
                     style={{ cursor: "pointer" }}
                     onClick={(event) => onPick?.(response.categories[index] ?? "", event.shiftKey)}
-                  />
+                  >
+                    <title>{`${tooltipText(response.categories[index] ?? "", value)} · 点击高亮，Shift 下钻`}</title>
+                  </rect>
                   {chart.labels !== false && value !== 0 ? (
                     <text
                       x={left + index * slot + slot / 2 - (barWidth * series.length) / 2 + seriesIndex * barWidth + (barWidth - 1) / 2}

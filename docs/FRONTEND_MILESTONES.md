@@ -29,6 +29,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
+| 区 BC | 图表点击提示（每点 SVG title：分类/数值/操作提示） | 已验收 | `charttooltip` 测试；live 5 点→5 提示；js gzip 125.46 |
 | 区 BB | 重置全部视图（5 项确认后一次清空，数据不动） | 已验收 | `viewreset` 测试；5 项；view 菜单 13 项；js gzip 125.37 |
 | 区 BA | 图表数值标签（非零柱标注，k/M 缩写，默认开） | 已验收 | `chartlabels` 测试；live 5 点→5 标签；js gzip 125.00 |
 | 区 AZ | 批注搜索高亮（命中词 `<mark>`，大小写不敏感） | 已验收 | `commenthighlight` 测试；amount 命中 1/3 条；js gzip 124.81 |

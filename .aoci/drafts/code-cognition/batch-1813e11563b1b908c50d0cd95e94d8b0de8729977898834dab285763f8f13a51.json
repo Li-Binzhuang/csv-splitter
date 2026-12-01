@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ebed5e5bf584a951bf3c4776213189732810cf5d51e316e08bf6d13831738681",
+  "batch_id": "1813e11563b1b908c50d0cd95e94d8b0de8729977898834dab285763f8f13a51",
+  "composite_identity": "705a2956953079d4f2be0b7518e817b01b0488b8bd184b7a7d6abe3b99dd6714",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b6640c13667208172647426b4ba07d73cd8d471b5a5a592e4adc00f84d10c3a0",
+  "targets": [
+    {
+      "candidate_id": "c8eb3039db4c10520e7db4767d277c5ee75a5387a38bff5fab410ad77e87e30f",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "466e43b1b04f2ade211362743bbb7ca44d63a3aa93cfaf5bccba9e6c4b180062",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BB 重置视图、区BA 数值标签、区AZ 批注高亮） | R:code:frontend/src/lib/viewreset.ts,code:frontend/src/components/ResetViewDialog.tsx,code:frontend/src/lib/chartlabels.ts,code:progress.md | A:区BB 已验收：5 项一次清空 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "e6b8d2327909eff01e1e55e46914d036560e79aee983ac59dcfa807f5aebb311",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "afc670e9a68e8c1f5b15b7f9240cca5e73757e1a2732681ce5453253cccef22e",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：重置视图、柱值标签、批注高亮 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/viewreset.ts | A:5 项确认重置 | S:仅视图；数据与 journal 不动"
+    },
+    {
+      "candidate_id": "cefb173686fadc6977e677f27f6d19b18988454cbdf6a540c7aafd533adb6d9c",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "c11f3a6418eec53f7cdf0dc339877cc150ea62e18999007ec784205aba6373a8",
+      "existing_entry": "ChartBoard.tsx[AU7L]: F:图表板：卡片、高亮/钻取、PNG、主题、历史、参考线、网格线与柱值标签 | R:code:frontend/src/lib/chartlabels.ts,code:frontend/src/lib/chartgrid.ts,code:frontend/src/lib/charts.ts,code:frontend/src/lib/chartnav.ts | A:非零柱标 k/M 数值 | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "532b205ec06402bbd88dddc1957a2763d3b768242b3c4553056c8a754b32aa28",
+      "object_ref": "code:frontend/src/lib/charttooltip.ts",
+      "path": "frontend/src/lib/charttooltip.ts",
+      "change": "create",
+      "source_sha256": "c7e7e1676610e6c77ecdbd5de6194c87d4bd7bc09959c8fda86e82ea51c76c43"
+    },
+    {
+      "candidate_id": "ead3ead2e1a690e54d81f93ae8fceb1ff4dae5410c74b93a736ca522badb4337",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "634fab409c8fd086d819836cdfe9d30d9f15516d07975ff54bb88e144c9cd162",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB 已验收；待做 AN/AR/BC/BD；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
