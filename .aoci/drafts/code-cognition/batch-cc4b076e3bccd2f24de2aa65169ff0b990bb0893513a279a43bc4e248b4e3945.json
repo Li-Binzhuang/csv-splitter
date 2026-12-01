@@ -1,0 +1,26 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "fbcca489425cfbe1f169f19751ff772391b333af5f46404fd4d14e129fa53e80",
+  "batch_id": "cc4b076e3bccd2f24de2aa65169ff0b990bb0893513a279a43bc4e248b4e3945",
+  "composite_identity": "a333295971accec9fd9f6d48b7f4f0cb78f5f82369735d2fea59205b25c57fd7",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "66fd359d5b9c6d24ba2633cfbf8112bf7b4463682396f1eea2f8a5b36c5be63d",
+  "targets": [
+    {
+      "candidate_id": "612e6bd27da3777845c99a9d700194bea9539194f9a8604e2e4547f011b02d32",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ec4c8e895919d03daae0e3faea3a9cba079c57c9a788cde52dee6492b5579d18",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FK 已验收；未完成 FL/FI/FJ | S:每轮更新；前端不接 agent、不堆对话框；路线图恒≥3 项且≥2 结构且为实质项；实测数字必须注明环境；锁类判据改动必须同时加组合判据测试"
+    },
+    {
+      "candidate_id": "78dd577da8ef4c9a63bca61a97115f4384be155a1cbb752f2d4c61ba15ecbad0",
+      "object_ref": "code:scripts/check_export_fidelity.py",
+      "path": "scripts/check_export_fidelity.py",
+      "change": "create",
+      "source_sha256": "7150500c3864213a4a641151a3c633507e56d03649025f5097bdae5b6cf5e471"
+    }
+  ]
+}
