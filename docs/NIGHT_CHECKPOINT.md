@@ -1,54 +1,40 @@
-# csvx 阶段检查点（2026-11-26）
+# csvx 夜间检查点（2026-12-02 04:49）
 
-本文件记录当前可验证状态，供白天复盘；不是营销材料。
+本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
-## 已验证
+## 最近几轮（progress.md 记录）
 
-| 项 | 实测 |
-|---|---|
-| MCP 工具 | 23 个，23 条 annotations，23 个 SDK 工具 |
-| Agent HTTP 路由 | 12 条，manifest 与实际路由一致 |
-| Agent 集成测试 | 10 个 |
-| CLI 集成测试 | ≥180 个 |
-| xlsx 定向测试 | 28 个 |
-| HTTP serve 测试 | 174 个 |
-| SSE 首帧 | 1–3ms（demo 断言 < 250ms） |
-| AOCI | 244 entries，aligned |
-| 发布包 | `csvx-4.2.0-darwin-arm64.tar.gz`，SHA256 `21364d20…922e6` |
+- **Round 1467**：区 FU 夜间检查点自动化，feat, accepted
+- **Round 1466**：区 GX 可行性验证：DuckDB 这条路走不通，记下证据；本轮改交付别的，accepted-as-negative
+- **Round 1465**：区 HA 筛选页行号索引缓存，feat, accepted
 
-## 本轮已落地
+## 未完成（结构不同的多项）
 
-- xlsx 导入审计：共享字符串、缓存公式 number/string/boolean、无缓存公式报错、
-  坏共享索引报错、内置/自定义日期时间、1904 日期系统、合并左上值、空行跳过、
-  sheet 大小写、16384 列/1,048,576 数据行上限；
-- xlsx 覆盖矩阵与引擎决策见 `docs/XLSX_ENGINE.md`；
-- xlsx 导入性能：1M×10 导回 8.04 s / 峰值 53 MB（zip entry 流式解析）；
-- `convert --all-sheets` 每张 sheet 一个 CSV，含 hidden；
-- 旧版 `.xls/.xlsb` 输入明确拒绝，提示另存 `.xlsx`；
-- xlsx 严格 ISO 日期单元格 + 内置日期样式导入；
-- xlsx 条件格式 `--highlight "amount>1000:red"`；
-- report `xlsx` / `datecounts[,date[:group]]`；
-- DSH skill `csvx-data-workbench` 安装并在 DSH 中加载；
-- Agent API：session/actions/approvals/events/audit/trace/replay/curl/actions.md/html/runbook.md/JSON；
-- 审批：403 deny、428 missing、428 expired（默认 5 分钟）、剩余 TTL；
-- SSE：审计写入 condvar 唤醒、15s ping、实测首帧毫秒数；
-- 多 session 汇总（不返回 token/内容）；
-- demo 覆盖 CLI、MCP、SDK（可选）、Agent 路由、审批、重放、SSE；
-- 包验收额外回放 runner trace 并检查可见 X；
-- 发布包提供 `TRY_CSVX.sh` 五分钟本地试用。
+- [ ] 区 GX 排序视图的精确文件行号
+- [ ] 区 FL3 顺序视图的精确命中
+- [~] 区 FL2 行号映射的三个坑（部分）
+- [~] 区 GR 手动拖拽列宽后的跟随（部分）
 
-## 已知边界
+## 仓库状态
 
-- 单用户、本机 loopback，无多用户角色；
-- 无 GUI；
-- xlsx 条件格式仅 `cellIs` 规则，不写公式/合并/样式复制；
-- replay 是 CLI 侧执行，HTTP 只有导出；
-- trace/audit 含数据，按敏感文件管理；
-- key 只从环境变量读取，不写入 argv/磁盘/trace。
+- 未推送提交：**1**
+- 工作区：有未提交改动
 
-## 待白天决策
+## 最近提交
 
-- xlsx 读路径是否迁到 calamine（新增依赖/离线 vendor/供应链审查）；
-- `update_goal edit` 演进下一项（需直接人类轮次）；
-- 商业化定价与分发方式；
-- 是否引入多用户权限模型。
+- `dd3f4745 docs(progress): record why the DuckDB row-number route does not work`
+- `b9dc5346 docs(aoci): index the matched-row index`
+- `dfb00a30 docs(progress): keep the budget flags next to their script`
+- `bf9c7d45 perf(serve): index the matched rows once per filter instead of per page`
+- `17f415ab docs(aoci): index the executable budget gate and the export limit fix`
+- `55dd39b8 feat(bench): make the UI budget a gate, and fix an export that shipped the whole file`
+- `bbfbb9a1 docs(aoci): index the layout chain diagnostics`
+- `67d0f857 test(frontend): prove the layout ratio, with the measurement chain on failure`
+
+## 怎么复核
+
+```bash
+python3 scripts/check_write_owner.py --self-test   # 写者互斥规则
+bash scripts/check_layout.sh                       # 外壳布局（速度门禁）
+cd frontend && npm test                            # 前端纯逻辑
+```

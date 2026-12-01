@@ -2214,7 +2214,7 @@
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
 - [x] 区 GZ 表格高度占比复测（结构：前端布局，**结论：非回归**）：三次实测 70.8% / 74.0%，布局 **19/19**；02:30 的 53.1% 是 stash/rebuild 中间态被量到。已加 `Network.setCacheDisabled`（两个 E2E）与 chain 诊断，避免再出现「测旧 CSS 得假绿、量中间态得假红」。
 - [x] 推送管道止损（结构：仓库运维，**已交付**）：拦了 20+ 轮的真正原因不是网络，是历史里两个提交带着 397MB 的 progress.md，超过 GitHub 100MB 限制；`filter-branch` 重写 86 个未推送提交后推送成功、`fsck` 干净、backup 分支留底。
-- [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
+- [x] 区 FU 夜间检查点自动化（结构：文档自动化，**已交付**）：`scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成 `docs/NIGHT_CHECKPOINT.md`（手写版本停在 2026-11-26，已过期）。自测 **7/7**；生成结果 rounds=3 / open=3 / ahead=1。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3248,6 +3248,13 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
+  `scripts/write_night_checkpoint.py` 从 progress.md + git 生成 docs/NIGHT_CHECKPOINT.md（不再手写，文件里写明「不要手改」）；
+  内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
+  自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
+  实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
 
 Round 1466（区 GX 可行性验证：DuckDB 这条路走不通，记下证据；本轮改交付别的，accepted-as-negative）：
   目标：让 `/rows?order=…&rowIds=1` 给出排序视图的精确文件行号（区 FL2 最后一坑）。
