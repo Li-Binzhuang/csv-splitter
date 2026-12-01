@@ -13,6 +13,7 @@ import { chartPngName, exportChartPng } from "../lib/chartexport";
 import { themeColors, themeLabel } from "../lib/charttheme";
 import { clickLabel, historySummary, pushClick, undoClick, type ChartClick } from "../lib/chartnav";
 import { lineY } from "../lib/charts";
+import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "../lib/chartgrid";
 
 interface Props {
   path: string;
@@ -22,6 +23,14 @@ interface Props {
 
 function storageKey(path: string): string {
   return `csvx.charts.v1:${path}`;
+}
+
+function loadGrid(): boolean {
+  try {
+    return parseGrid(localStorage.getItem(CHART_GRID_KEY));
+  } catch {
+    return true;
+  }
 }
 
 function loadCharts(path: string): ChartSpec[] {
@@ -44,6 +53,7 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
   const [inserting, setInserting] = useState(false);
   const [error, setError] = useState("");
   const [history, setHistory] = useState<ChartClick[]>([]);
+  const [grid, setGrid] = useState<boolean>(() => loadGrid());
 
   useEffect(() => {
     setCharts(loadCharts(path));
@@ -148,6 +158,20 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
         >
           撤销上一次
         </button>
+        <button
+          className="button-link"
+          onClick={() => {
+            const next = !grid;
+            setGrid(next);
+            try {
+              localStorage.setItem(CHART_GRID_KEY, serializeGrid(next));
+            } catch {
+              // Preference stays for this session.
+            }
+          }}
+        >
+          {gridLabel(grid)}
+        </button>
         {error ? <span className="chart-board-error">{error}</span> : null}
       </div>
       {history.length > 0 ? (
@@ -197,6 +221,7 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
               {exportError ? <span className="error">{exportError}</span> : null}
               <ChartView
                 chart={chart}
+                grid={grid}
                 data={data[chart.id]}
                 onPick={(value, shift) => {
                   setHistory((current) =>
@@ -231,10 +256,12 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
 
 function ChartView({
   chart,
+  grid,
   data,
   onPick,
 }: {
   chart: ChartSpec;
+  grid: boolean;
   data?: ChartDataResponse | unknown;
   onPick?: (value: string, shift: boolean) => void;
 }) {
@@ -298,6 +325,30 @@ function ChartView({
     <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={chart.title}>
       <line x1={left} y1={top + plotH} x2={left + plotW} y2={top + plotH} stroke="#888" />
       <line x1={left} y1={top} x2={left} y2={top + plotH} stroke="#888" />
+      {grid
+        ? gridTicks(plotW, 4).map((offset, index) => (
+            <line
+              key={`gx-${index}`}
+              x1={left + offset}
+              y1={top}
+              x2={left + offset}
+              y2={top + plotH}
+              stroke="#ececec"
+            />
+          ))
+        : null}
+      {grid
+        ? gridTicks(plotH, 3).map((offset, index) => (
+            <line
+              key={`gy-${index}`}
+              x1={left}
+              y1={top + offset}
+              x2={left + plotW}
+              y2={top + offset}
+              stroke="#ececec"
+            />
+          ))
+        : null}
       {(chart.lines ?? []).map((value, index) => {
         const y = lineY(value, max, top, plotH);
         return (

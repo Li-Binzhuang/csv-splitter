@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9ade97d0b2ff845b8d44687a00b4defa9694b3c4e481592d4debe0fab8dadc9c",
+  "batch_id": "1262b03a9b766530f9317a69959efe2a841eb2e243956b34c39bd98e8684af84",
+  "composite_identity": "acf6ea73b6a8f8c0a4c55bb85ae251e4f05ddb6c536c5de346739ddddfcb443a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "2b5d5eb6babd393295b3cd9ab3f21dc43a67576bd9c650376794226ecdd060ff",
+  "targets": [
+    {
+      "candidate_id": "5bc13a10333d55812dc0ebfd2837f65f809d81a117a2e31bb281d1c0043f0f73",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "803b261babee99efa871d0939ef629b1afa55215123760116bd1e7bf3fa8ee08",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AX 跳转历史、区AW 批注 MD、区AV 图片列） | R:code:frontend/src/lib/jumpnav.ts,code:frontend/src/lib/commentmd.ts,code:frontend/src/lib/images.ts,code:progress.md | A:区AX 已验收：4 跳→3 条 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "fad944531f04324340ade0d1a18d54a80558e7b72dc8839bdc66c67a64238821",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "16ed147d474626007218aa620a66ea055d856d50f87911ae9fbb5d389a22fb14",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：跳转历史、批注导出、图片列 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/jumpnav.ts | A:最近 4 行 chip 回跳 | S:仅导航状态；不改数据"
+    },
+    {
+      "candidate_id": "0711e1492f041c2cfdc179b0b54a3c1242648e7a6ed927b8b8a30625a2883588",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "2d0d1598af28934e073aa7c56e0a7f73ba44e51a3d8f88ec6d5c3c076fa56a8d",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 jumpnav/rowjump 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "f5e8a9dc0ae42e69dc7235c46b772048331903290e398eee83fdb881bfb2fa37",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "f254c830bfe95bdb47d0b2346c0f59e36e13e68e92407b8154a69e496972a405",
+      "existing_entry": "ChartBoard.tsx[AU7M]: F:图表板：卡片、增删改、高亮/钻取、PNG、主题、历史与参考线 | R:code:frontend/src/lib/charts.ts,code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/charttheme.ts,code:frontend/src/lib/chartexport.ts | A:按 Y 比例画参考线；点击历史 | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "b0494a1433c78e99899388682769179328e872a5890dab3c4dd864f769600e5e",
+      "object_ref": "code:frontend/src/lib/chartgrid.ts",
+      "path": "frontend/src/lib/chartgrid.ts",
+      "change": "create",
+      "source_sha256": "1097974cc4ba42591fe3421fadbb4dfd63601ac2708b25d8628d087b946dece8"
+    },
+    {
+      "candidate_id": "ff03b12b60522361b03154c0b3812a5de9b450be92cc0c9fda45bca238d6fad5",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2c69061f8b864cbc921fd5bd78e9a9be262109d25204049267a64ce2bdac34f9",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX 已验收；待做 AN/AR/AY/AZ；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

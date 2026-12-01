@@ -146,6 +146,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 校验规则 saves per-column edit-time checks; violations warn on preview/apply, /validate stays authoritative.
 - 数据 → 日期范围 filters a date-like column with two native date pickers (inclusive).
 - 视图 → 数据字典 shows every column's type, empty/distinct counts and frequent values, searchable.
+- Chart board toggles gridlines and remembers the choice.
 - Row jump keeps the last four visited rows as chips beside the go control.
 - 批注列表 exports the visible notes as CSV with address, column, row and text.
 - 视图 → 批注列表 lists every cell note, filters by text/address and jumps to the cell.
