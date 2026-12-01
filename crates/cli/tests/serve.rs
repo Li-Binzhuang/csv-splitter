@@ -229,7 +229,10 @@ fn filter_endpoint_counts_joined_clauses_as_and() {
     assert!(body.contains("\"matched\":4"), "{body}");
     assert!(body.contains("\"rows\":[]"), "{body}");
 
-    let (status, _) = get(&server.addr, "/filter?path=t.csv&where=amount%3E%3D200%7Cbogus");
+    let (status, _) = get(
+        &server.addr,
+        "/filter?path=t.csv&where=amount%3E%3D200%7Cbogus",
+    );
     assert_eq!(status, 400);
 }
 
@@ -3646,7 +3649,7 @@ fn lookup_copies_columns_by_key() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    let status = wait_for_job(&server.addr, &job);
+    wait_for_job(&server.addr, &job);
     assert!(body.contains(r#""state":"visible""#), "{body}");
 
     let written = std::fs::read_to_string(dir.join("t-lookup.csv")).unwrap();
@@ -3709,7 +3712,7 @@ fn concat_stacks_files_over_http() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    let status = wait_for_job(&server.addr, &job);
+    wait_for_job(&server.addr, &job);
     assert!(body.contains(r#""state":"visible""#), "{body}");
     assert_eq!(
         std::fs::read_to_string(dir.join("all.csv")).unwrap(),
@@ -3742,7 +3745,7 @@ fn concat_stacks_files_over_http() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    let status = wait_for_job(&server.addr, &job);
+    wait_for_job(&server.addr, &job);
     assert!(body.contains(r#""state":"visible""#), "{body}");
     assert_eq!(
         std::fs::read_to_string(dir.join("sub-all.csv")).unwrap(),
@@ -3761,7 +3764,7 @@ fn concat_stacks_files_over_http() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    let status = wait_for_job(&server.addr, &job);
+    wait_for_job(&server.addr, &job);
     assert!(body.contains(r#""state":"visible""#), "{body}");
     assert_eq!(
         std::fs::read_to_string(dir.join("sub/self.csv")).unwrap(),
@@ -3801,7 +3804,7 @@ fn columns_reshape_writes_a_new_file() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    let status = wait_for_job(&server.addr, &job);
+    wait_for_job(&server.addr, &job);
     assert!(body.contains(r#""state":"visible""#), "{body}");
 
     assert_eq!(
@@ -4059,7 +4062,7 @@ fn convert_rewrites_the_encoding() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    let status = wait_for_job(&server.addr, &job);
+    wait_for_job(&server.addr, &job);
     assert!(body.contains(r#""state":"visible""#), "{body}");
     let text = std::fs::read_to_string(dir.join("utf8.csv")).unwrap();
     assert_eq!(text, "id,city\n1,北京\n2,上海\n", "{text}");
@@ -4297,8 +4300,8 @@ fn lookup_over_http_agrees_across_engines() {
         );
         assert_eq!(status, 202, "{engine}: {body}");
         let job = body.split('"').nth(3).unwrap_or_default().to_string();
-        let status = wait_for_job(&server.addr, &job);
-        assert!(status.contains("\"state\":\"done\""), "{engine}: {status}");
+        let state = wait_for_job(&server.addr, &job);
+        assert!(state.contains("\"state\":\"done\""), "{engine}: {state}");
     }
 
     let native = std::fs::read_to_string(dir.join("out-native.csv")).unwrap();
@@ -5642,13 +5645,13 @@ fn sort_can_apply_edits() {
     );
     assert!(status == 200 || status == 202, "{body}");
 
-    let mut state = String::new();
+    let mut state = get(&server.addr, "/jobs?path=t.csv").1;
     for _ in 0..60 {
-        (_, state) = get(&server.addr, "/jobs?path=t.csv");
         if state.contains(r#""state":"done""#) || state.contains(r#""state":"failed""#) {
             break;
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
+        state = get(&server.addr, "/jobs?path=t.csv").1;
     }
     assert!(body.contains(r#""state":"visible""#), "{body}");
 
@@ -6525,7 +6528,7 @@ fn export_can_write_an_xlsx_of_the_filtered_view() {
 #[test]
 fn replace_previews_and_undoes_the_whole_batch() {
     let dir = TempDir::new("replaceapi");
-    let file = sample(&dir);
+    sample(&dir);
     let server = start(&dir.0.clone());
 
     let (status, body) = post(
@@ -6574,7 +6577,11 @@ fn xlsx_sheet_edits_write_a_derived_copy() {
     assert_eq!(status, 200, "{body}");
     assert!(body.contains(r#""path":"book.csvx-edit.xlsx""#), "{body}");
     assert!(body.contains(r#""name":"renamed""#), "{body}");
-    assert_eq!(std::fs::read(&book).unwrap(), original, "original must not move");
+    assert_eq!(
+        std::fs::read(&book).unwrap(),
+        original,
+        "original must not move"
+    );
 
     let (status, body) = post(
         &server.addr,

@@ -658,10 +658,15 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
     ("/meta", &["path", "delim"]),
     ("/cell", &["path", "row", "col", "delim"]),
     ("/journal", &["path", "delim"]),
-    ("/xlsx", &["path", "sheet", "limit", "delim", "action", "value"]),
+    (
+        "/xlsx",
+        &["path", "sheet", "limit", "delim", "action", "value"],
+    ),
     (
         "/replace",
-        &["path", "find", "value", "columns", "case", "exact", "preview", "max", "delim"],
+        &[
+            "path", "find", "value", "columns", "case", "exact", "preview", "max", "delim",
+        ],
     ),
     ("/sheet", &["path", "delim"]),
     ("/health", &[]),
@@ -5389,9 +5394,7 @@ fn replace_endpoint(
         Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => respond_json(
             stream,
             409,
-            &format!(
-                r#"{{"error":"another writer holds the journal","parameter":"action"}}"#
-            ),
+            r#"{"error":"another writer holds the journal","parameter":"action"}"#,
         ),
         Err(error) => respond_json(
             stream,
@@ -5401,14 +5404,24 @@ fn replace_endpoint(
     }
 }
 
-fn replace_text(text: &str, find: &str, replacement: &str, case_sensitive: bool, exact: bool) -> String {
+fn replace_text(
+    text: &str,
+    find: &str,
+    replacement: &str,
+    case_sensitive: bool,
+    exact: bool,
+) -> String {
     if exact {
         let hit = if case_sensitive {
             text == find
         } else {
             text.to_lowercase() == find.to_lowercase()
         };
-        return if hit { replacement.to_string() } else { text.to_string() };
+        return if hit {
+            replacement.to_string()
+        } else {
+            text.to_string()
+        };
     }
     if case_sensitive {
         text.replace(find, replacement)
@@ -5465,7 +5478,12 @@ fn xlsx_mutate(
         .map(|e| e.eq_ignore_ascii_case("xlsx"))
         .unwrap_or(false)
     {
-        return bad_request(stream, "sheet edits need an .xlsx file", "path", "path=book.xlsx");
+        return bad_request(
+            stream,
+            "sheet edits need an .xlsx file",
+            "path",
+            "path=book.xlsx",
+        );
     }
     let action = params.get("action").map(String::as_str).unwrap_or("");
     if !matches!(action, "add" | "rename" | "delete") {
@@ -5478,14 +5496,29 @@ fn xlsx_mutate(
     }
     let sheet = params.get("sheet").map(|v| v.trim()).unwrap_or("");
     if action != "add" && sheet.is_empty() {
-        return bad_request(stream, "sheet is required", "sheet", "sheet=<worksheet name>");
+        return bad_request(
+            stream,
+            "sheet is required",
+            "sheet",
+            "sheet=<worksheet name>",
+        );
     }
     let value = params.get("value").map(|v| v.trim()).unwrap_or("");
     if action == "add" && value.is_empty() && sheet.is_empty() {
-        return bad_request(stream, "a new sheet needs a name", "value", "value=<new name>");
+        return bad_request(
+            stream,
+            "a new sheet needs a name",
+            "value",
+            "value=<new name>",
+        );
     }
     if action == "rename" && value.is_empty() {
-        return bad_request(stream, "rename needs a new name", "value", "value=<new name>");
+        return bad_request(
+            stream,
+            "rename needs a new name",
+            "value",
+            "value=<new name>",
+        );
     }
     let is_derived = rel.to_ascii_lowercase().ends_with(".csvx-edit.xlsx");
     let target = if is_derived {
@@ -5509,8 +5542,8 @@ fn xlsx_mutate(
             );
         }
     }
-    let name = if action == "add" {
-        (!value.is_empty()).then_some(value).unwrap_or(sheet)
+    let name = if action == "add" && !value.is_empty() {
+        value
     } else {
         sheet
     };
@@ -6259,7 +6292,11 @@ fn filter_count_joined(
     params: &HashMap<String, String>,
 ) -> io::Result<()> {
     let mut predicates = Vec::new();
-    for part in expr.split('|').map(str::trim).filter(|part| !part.is_empty()) {
+    for part in expr
+        .split('|')
+        .map(str::trim)
+        .filter(|part| !part.is_empty())
+    {
         let spec = match FilterSpec::parse(part) {
             Ok(spec) => spec,
             Err(error) => {
@@ -6285,16 +6322,18 @@ fn filter_count_joined(
         }
     }
     if predicates.is_empty() {
-        return bad_request(stream, "where has no clauses", "where", "pass where=city=CDMX");
+        return bad_request(
+            stream,
+            "where has no clauses",
+            "where",
+            "pass where=city=CDMX",
+        );
     }
-    let statement = format!("SELECT COUNT(*) FROM t WHERE ({})", predicates.join(" AND "));
-    match sql::query_with_timeout(
-        path,
-        &statement,
-        1,
-        delimiter(params),
-        query_timeout_ms(),
-    ) {
+    let statement = format!(
+        "SELECT COUNT(*) FROM t WHERE ({})",
+        predicates.join(" AND ")
+    );
+    match sql::query_with_timeout(path, &statement, 1, delimiter(params), query_timeout_ms()) {
         Ok(result) => {
             let matched: usize = result
                 .rows
