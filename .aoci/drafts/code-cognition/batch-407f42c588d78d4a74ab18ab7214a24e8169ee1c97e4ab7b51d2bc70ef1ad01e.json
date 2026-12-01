@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e2a392a4f685152c52788915316ef2c5d7c0183360821808a5f6e61e538fb4d2",
+  "batch_id": "407f42c588d78d4a74ab18ab7214a24e8169ee1c97e4ab7b51d2bc70ef1ad01e",
+  "composite_identity": "548bd1456fab5cc8eaef220bcdd1334548b1d55df897edffd5c6232392390827",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "13608500c4407eebbd1f64a0a0bee5adaabd272fee4c077230a05c3d23bd76e0",
+  "targets": [
+    {
+      "candidate_id": "03cb0fb8482593b1349131f324e0f36f17f6be5bce7efb485e28a585e2a104c3",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "c1b3f2b3bbdaf2afce3ea716a81e3dd0041936c5880ec797452b007de3adc2cd",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 sheetstate/exportpreview/activitylog 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则 gate 不跑"
+    },
+    {
+      "candidate_id": "0bb099a749c80371aca65716372220372736c557247702692840d891d2ecc3e1",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "189a99b975a7354e57d3573630dfd52d190532a706b843ab7612263b6dec7989",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格与冻结/横向跟随/列宽真的生效/末屏与密度无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/styles.css,code:frontend/src/lib/keys.ts | A:列宽用 csvx.widths.v1 注入 + 重载；断言实测宽度 ≥200（含边框）而不是读 style | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；宽度断言必须读 getBoundingClientRect"
+    },
+    {
+      "candidate_id": "5ec17e1c118252415bc5293ad2786db47bdba09933780b5de27780c41baae16c",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "27cfec35dffbff9029aad35dcf52b3a7032493fd1058785ae155f63ba2dcea0a",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（单击选中、双击/Enter/F2 进入）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、实测行高 | R:code:frontend/src/lib/density.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/sheetstate.ts | A:rowHeight = effectiveRowHeight(配置, 实测)；measurement effect 在密度/总行数/scrollTop 变化时重测；末行交浏览器 clamp | S:滚动数学必须用实测行高；选中≠编辑；全局键位 effect 在 preview/busy/pendingRange 之后"
+    },
+    {
+      "candidate_id": "5b56a3cbbb5d698c199d58715628423315a4d82a961779a7cd1b81145669e3f5",
+      "object_ref": "code:frontend/src/lib/scrollcue.ts",
+      "path": "frontend/src/lib/scrollcue.ts",
+      "change": "create",
+      "source_sha256": "c73fc6631b68882e4ef345538d922e62d24498fc4e8f1dbaa88dddd238494e1a"
+    },
+    {
+      "candidate_id": "11699afa0d51976a995ce1e0f0596273965c7b8d5fd9b574d4e8dce3ad3cee9a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "83b859b42c1daeb89c23527eeacaa9e50cb85bfb7629d0d895fa36d48d4af345",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GQ/GS 已验收；GR 部分；未完成 FL2/FL3/FU/GT | S:每轮更新；前端不接 agent；布局根因要写清楚（含试过但无效的方案）"
+    }
+  ]
+}
