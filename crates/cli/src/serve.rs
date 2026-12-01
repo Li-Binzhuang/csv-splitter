@@ -6500,7 +6500,7 @@ fn respond_head_lines(
             Ok(line) => line,
             Err(_) => break,
         };
-        if body.len() > 0 {
+        if !body.is_empty() {
             body.push(b'\n');
         }
         body.extend_from_slice(&line);

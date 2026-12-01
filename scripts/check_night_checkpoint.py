@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Is docs/NIGHT_CHECKPOINT.md still describing the current roadmap?
+
+The file is generated (`scripts/write_night_checkpoint.py`), but nothing forces anyone to
+run the generator: an old checkpoint quietly claims the project is where it was days ago.
+This is the stage that catches it — the newest round in progress.md must be the newest
+round in the checkpoint, and every unfinished roadmap item must be listed.
+
+    python3 scripts/check_night_checkpoint.py            # human line + exit code
+    python3 scripts/check_night_checkpoint.py --json     # machine answer
+    python3 scripts/check_night_checkpoint.py --self-test
+
+Exit status: 0 = the checkpoint is current, 1 = it is stale (run the generator).
+"""
+
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROGRESS = os.path.join(ROOT, "progress.md")
+CHECKPOINT = os.path.join(ROOT, "docs", "NIGHT_CHECKPOINT.md")
+
+# progress.md writes `Round 1468（…）`, the checkpoint writes `- **Round 1468**：…`;
+# both are round markers and the guard must read either.
+ROUND = re.compile(r"^(?:- \*\*)?Round (\d+)[（*]")
+OPEN = re.compile(r"^- \[([ ~])\] (区 \S+.*)$")
+
+
+def latest_round(text: str) -> int:
+    best = 0
+    for line in text.splitlines():
+        found = ROUND.match(line.strip())
+        if found:
+            best = max(best, int(found.group(1)))
+    return best
+
+
+def unfinished(text: str) -> list[str]:
+    """Roadmap entries with an empty or partial box, as `区 XX …` titles."""
+    titles: list[str] = []
+    for line in text.splitlines():
+        found = OPEN.match(line.strip())
+        if not found:
+            continue
+        title = found.group(2).split("（", 1)[0].strip()
+        if title not in titles:
+            titles.append(title)
+    return titles
+
+
+def stale_reasons(progress: str, checkpoint: str) -> list[str]:
+    """What the checkpoint is missing. Pure, so --self-test can check it."""
+    reasons: list[str] = []
+    newest = latest_round(progress)
+    if newest == 0:
+        return ["progress.md carries no Round line"]
+    if latest_round(checkpoint) != newest:
+        reasons.append(
+            f"checkpoint shows round {latest_round(checkpoint)} but progress.md is at {newest}"
+        )
+    for title in unfinished(progress):
+        # The checkpoint lists titles the same way; a missing one means the reader would
+        # never learn that item is still open.
+        head = title.split(" 区 ", 1)[-1][:18]
+        if head and head not in checkpoint:
+            reasons.append(f"unfinished item not listed: {title}")
+    return reasons
+
+
+def self_test() -> int:
+    progress = "\n".join(
+        [
+            "Round 1468（区 GX 排序行号，feat, accepted）：",
+            "- [ ] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖）：…",
+            "- [~] 区 GR 手动拖拽（结构：交互）：…",
+            "- [x] 区 GX 排序视图的精确文件行号（结构：后端能力）：…",
+        ]
+    )
+    good = "\n".join(
+        [
+            "## 最近几轮（progress.md 记录）",
+            "- **Round 1468**：区 GX 排序行号",
+            "## 未完成",
+            "- [ ] 区 HD 排序视图写入落点的端到端断言",
+            "- [~] 区 GR 手动拖拽（部分）",
+        ]
+    )
+    stale_round = good.replace("Round 1468", "Round 1460")
+    missing_item = "\n".join(line for line in good.splitlines() if "区 GR" not in line)
+
+    cases = [
+        ("current checkpoint", progress, good, 0),
+        ("older round", progress, stale_round, 1),
+        ("missing open item", progress, missing_item, 1),
+        ("empty progress", "", good, 1),
+    ]
+    failures = 0
+    for name, prog, check, expected in cases:
+        reasons = stale_reasons(prog, check)
+        ok = (len(reasons) == 0) == (expected == 0)
+        print(f"{'PASS' if ok else 'FAIL'} {name} → {len(reasons)} reason(s)")
+        for reason in reasons:
+            print(f"    · {reason}")
+        failures += 0 if ok else 1
+
+    found = unfinished(progress)
+    ok = found == ["区 HD 排序视图写入落点的端到端断言", "区 GR 手动拖拽"]
+    print(f"{'PASS' if ok else 'FAIL'} unfinished items are collected · {found}")
+    failures += 0 if ok else 1
+    print(f"night_checkpoint_guard_self_test_failures={failures}")
+    return 0 if failures == 0 else 1
+
+
+def read(path: str) -> str:
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return handle.read()
+    except OSError:
+        return ""
+
+
+def main() -> int:
+    if "--self-test" in sys.argv:
+        return self_test()
+    reasons = stale_reasons(read(PROGRESS), read(CHECKPOINT))
+    answer = {
+        "progress_round": latest_round(read(PROGRESS)),
+        "checkpoint_round": latest_round(read(CHECKPOINT)),
+        "stale": bool(reasons),
+        "reasons": reasons,
+        "fix": "python3 scripts/write_night_checkpoint.py",
+    }
+    if "--json" in sys.argv:
+        print(json.dumps(answer, ensure_ascii=False))
+    else:
+        if reasons:
+            print("night_checkpoint=stale")
+            for reason in reasons:
+                print(f"  - {reason}")
+            print(f"  fix: {answer['fix']}")
+        else:
+            print(
+                f"night_checkpoint=current round={answer['progress_round']} open={len(unfinished(read(PROGRESS)))}"
+            )
+    return 1 if reasons else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

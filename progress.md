@@ -2217,7 +2217,7 @@
 - [x] 推送管道止损（结构：仓库运维，**已交付**）：拦了 20+ 轮的真正原因不是网络，是历史里两个提交带着 397MB 的 progress.md，超过 GitHub 100MB 限制；`filter-branch` 重写 86 个未推送提交后推送成功、`fsck` 干净、backup 分支留底。
 - [x] 区 FU 夜间检查点自动化（结构：文档自动化，**已交付**）：`scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成 `docs/NIGHT_CHECKPOINT.md`（手写版本停在 2026-11-26，已过期）。自测 **7/7**；生成结果 rounds=3 / open=3 / ahead=1。
 - [x] 区 FL3 顺序视图的精确命中（结构：后端能力，**已交付**）：与区 GX 同一实现（排序视图返回真实文件行号），前端闸门因此放行排序视图编辑（E2E 实测 editor=1）。
-- [ ] 区 HB 夜间检查点纳入 gate（结构：质量保障）：`scripts/write_night_checkpoint.py` 现在要手动跑，过期不会被发现。验收：gate 里加一个阶段校验「checkpoint 的最近一轮 == progress.md 的最新一轮」，过期即失败。
+- [x] 区 HB 检查点纳入 gate（结构：质量保障，**已交付**）：`scripts/check_night_checkpoint.py` 比对「progress.md 最新轮 == 检查点最新轮」并核对未完成项是否列全，过期打印修复命令并退出 1；gate 新增 `night-checkpoint` 阶段（实测 `== night-checkpoint ok ==`），自测 **5/5**，全量 `== gate passed ==`。
 - [ ] 区 HC 检查点里的数字来源可追溯（结构：文档可信度）：现在只列轮次标题，不列验收数字。验收：从每轮正文抽取「验收」后的数字行，缺失即标注缺证据。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3257,6 +3257,15 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1469（区 HB 检查点纳入 gate，feat, accepted）：
+  新增 `scripts/check_night_checkpoint.py`：比对 progress.md 的最新 Round 与 docs/NIGHT_CHECKPOINT.md 的
+  最新 Round、并检查每个未完成/部分项是否出现在检查点里；过期就打印原因 + 修复命令并退出 1。
+  自测 **5/5**（当前/落后 8 轮/漏列未完成项/空 progress/未完成项收集）；
+  `scripts/dev.sh gate` 新增 `night-checkpoint` 阶段，实测 `== night-checkpoint ok ==`。
+  顺带修掉 gate 抓出的一个 clippy 硬伤：`body.len() > 0` → `!body.is_empty()`（区 GW 的 respond_head_lines）。
+  全量 gate：`== gate passed ==`。
 
 
 Round 1468（区 GX/FL3 排序视图的精确文件行号，feat, accepted）：

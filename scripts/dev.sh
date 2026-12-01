@@ -51,6 +51,9 @@ case "${1:-check}" in
       printf '== %s ok ==\n' "$name"
     }
     run_stage layout bash scripts/check_layout.sh
+    # A generated checkpoint that nobody regenerated describes a project that no longer
+    # exists: this stage compares it with progress.md and fails when it lags behind.
+    run_stage night-checkpoint python3 scripts/check_night_checkpoint.py
     run_stage fmt cargo fmt --all -- --check
     # A deliberately failing stage, so the naming can be tested without breaking a build.
     if [ "${GATE_FAIL_TEST:-0}" = "1" ]; then
