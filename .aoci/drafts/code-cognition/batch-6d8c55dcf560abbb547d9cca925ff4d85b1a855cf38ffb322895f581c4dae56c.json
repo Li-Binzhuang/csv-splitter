@@ -1,0 +1,49 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "95b711c872a3259d6af30dd59b2ca0870a7ef132e627765af7176dbb292dd00c",
+  "batch_id": "6d8c55dcf560abbb547d9cca925ff4d85b1a855cf38ffb322895f581c4dae56c",
+  "composite_identity": "0cbfd8e4c73395105e10624447a11408b3e1c418ae9dcd640cb872f98038e8ce",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d27eb12cfd25947a20da5826bdf313d2cc61ac9f2ac23b9cf742124a0094dc3d",
+  "targets": [
+    {
+      "candidate_id": "74e517beba60cddd604bcf2b00568ea1a16d8c7b9dc8fef9776160c808d9ccdb",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "d19e15fd653ddbc421991674bf9ef18a49cef3367e43997e544ac4fa2eb6aab8",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 rangefilter/charttable 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace"
+    },
+    {
+      "candidate_id": "29a544dc285ba7b1c46050ebe5134934d15742f54c6a6afdc5906fc51cacfbdc",
+      "object_ref": "code:frontend/scripts/check_pivotchart_e2e.mjs",
+      "path": "frontend/scripts/check_pivotchart_e2e.mjs",
+      "change": "create",
+      "source_sha256": "975853a241f2fe86690f2fc76c28e4917e4f6d944cfe4d75da771837018067c4"
+    },
+    {
+      "candidate_id": "82c125f6671264990b9e8c91bf24726d145512031ab47df8e4cc341d1f823b25",
+      "object_ref": "code:frontend/src/components/PivotDialog.tsx",
+      "path": "frontend/src/components/PivotDialog.tsx",
+      "change": "update",
+      "source_sha256": "6799e54af9807e512d87e56ffe6fd83792f7e43c8c7463c4ca22a44cc2af14c8",
+      "existing_entry": "PivotDialog.tsx[AU7T]: F:透视：字段 chips 拖入行/列/值放置区、聚合下拉与结果预览 | R:code:frontend/src/lib/pivotdrop.ts,code:frontend/src/lib/pivotbuild.ts,code:frontend/src/lib/api.ts | A:drop 复用 addRowField/addValue；按钮仍可用 | S:聚合由 /pivot 计算；不做本地汇总"
+    },
+    {
+      "candidate_id": "05d3d6b8e02ed6bfc7517df4d82da04931dcc0248f974b0917875781c36d0957",
+      "object_ref": "code:frontend/src/lib/pivotchart.ts",
+      "path": "frontend/src/lib/pivotchart.ts",
+      "change": "create",
+      "source_sha256": "24b6e36b740de605a2424bfe4b503b9275048cee60501e7fdd990e9b01bf745c"
+    },
+    {
+      "candidate_id": "0349fe33b2948fb6aaf69017da277316b342d36570706e576ff161584ac3ad4a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3b1c3c18e5e9b129e6eccc67838abe686ba6d3a93c84edf5153d377d2c41cf28",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD 已验收，EU 核实为既有；未完成 EY/FE/FF；判活缺陷两轮修复已记录 | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构；探活类缺陷必须同时有 TTL 兜底与回归测试"
+    }
+  ]
+}
