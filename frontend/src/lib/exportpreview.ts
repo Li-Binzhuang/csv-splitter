@@ -65,3 +65,9 @@ export function exportDoneLabel(label: string, rows: number | null, confirmed: b
   const count = rows && rows > 0 ? `，${rows.toLocaleString()} 行` : "";
   return confirmed ? `已导出 ${label}${count}` : `已开始下载 ${label}${count}`;
 }
+
+/** The terminal command that repeats an export, for a hand-off or a bug report. */
+export function exportCommandLine(url: string, file: string = "export.csv"): string {
+  const name = file.trim() === "" ? "export.csv" : file.trim();
+  return `curl -o "${name}" "${url}"`;
+}

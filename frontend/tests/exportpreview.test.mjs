@@ -59,3 +59,13 @@ test("a finished export says how it ended", async () => {
   assert.equal(exportDoneLabel("xlsx", 200, false), "已开始下载 xlsx，200 行");
   assert.equal(exportDoneLabel("JSON", 0, true), "已导出 JSON");
 });
+
+test("an export can be repeated from a terminal", async () => {
+  const { exportCommandLine } = await import("../src/lib/exportpreview.ts");
+  const url = "http://127.0.0.1:8765/export?path=t.csv&where=city%3DCDMX&apply-edits=1";
+  assert.equal(
+    exportCommandLine(url, "t.csv"),
+    'curl -o "t.csv" "http://127.0.0.1:8765/export?path=t.csv&where=city%3DCDMX&apply-edits=1"',
+  );
+  assert.match(exportCommandLine(url, "  "), /-o "export\.csv"/);
+});

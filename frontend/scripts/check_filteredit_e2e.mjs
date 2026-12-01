@@ -405,11 +405,35 @@ const busyLabel = await evaluate(`([...document.querySelectorAll('.table-footer 
   .find((text) => text.startsWith('正在导出')) ?? '')`);
 await sleep(1400);
 const dupOpened = await evaluate("window.__csvxDupOpened.length");
-const doneLabel = await evaluate(`([...document.querySelectorAll('.table-footer .cell-status-field')]
+const doneLabel = await evaluate(`([...document.querySelectorAll('.table-footer .cell-status-field, .table-footer .link-button')]
   .map((node) => node.textContent.trim())
   .find((text) => text.startsWith('已开始下载') || text.startsWith('已导出')) ?? '')`);
 console.log(`after export: opened=${dupOpened} done="${doneLabel}"`);
 check("the export ends with a line the user can read", /已开始下载|已导出/.test(doneLabel), doneLabel || "no line");
+
+// The line must carry the request that produced the file, so it can be repeated.
+const stored = JSON.parse((await evaluate("localStorage.getItem('csvx.activity.v1') ?? '[]'")) || "[]");
+const exportEntry = stored.find((entry) => entry?.kind === "export");
+console.log(`export request in log: ${String(exportEntry?.url ?? "").slice(0, 100)}`);
+check(
+  "the log keeps the export request",
+  typeof exportEntry?.url === "string" && exportEntry.url.includes("/export?") && exportEntry.url.includes("apply-edits=1"),
+  String(exportEntry?.url ?? "no url"),
+);
+const copied = await evaluate(`(() => {
+  const node = [...document.querySelectorAll('.table-footer .link-button')]
+    .find((button) => /已开始下载|已导出/.test(button.textContent ?? ''));
+  if (node) { node.click(); return true; }
+  return false;
+})()`);
+await sleep(400);
+const copyNotice = await evaluate(`document.querySelector('.workbench > .notice')?.textContent?.trim() ?? ''`);
+console.log(`copy click=${copied} notice="${copyNotice}"`);
+check(
+  "clicking the line offers the command",
+  copied && /导出命令|复制失败/.test(copyNotice),
+  copyNotice || "no notice",
+);
 await evaluate("window.__csvxRestoreOpen?.()");
 console.log(`double-click: opened=${dupOpened} busy="${busyLabel}"`);
 check("a double click starts one download", dupOpened === 1, String(dupOpened));

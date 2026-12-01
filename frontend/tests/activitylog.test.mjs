@@ -55,3 +55,27 @@ test("saving and loading round-trips, bad payloads are ignored", () => {
   store.set(ACTIVITY_KEY, JSON.stringify([{ kind: "nope", detail: "x", at: 1 }]));
   assert.deepEqual(load(storage), []);
 });
+
+test("an export keeps the request that produced it", () => {
+  const first = record([], {
+    kind: "export",
+    detail: "导出 CSV · 200 行",
+    at: at(1),
+    url: "http://serve/export?path=t.csv",
+  });
+  assert.equal(first[0].url, "http://serve/export?path=t.csv");
+
+  // Repeating the same export refreshes the line and the url, without stacking.
+  const again = record(first, {
+    kind: "export",
+    detail: "导出 CSV · 200 行",
+    at: at(9),
+    url: "http://serve/export?path=t.csv&where=city%3DCDMX",
+  });
+  assert.equal(again.length, 1);
+  assert.equal(again[0].at, at(9));
+  assert.match(again[0].url ?? "", /where=city/);
+
+  // The summary stays a sentence; the url is not dumped into it.
+  assert.doesNotMatch(summary(again, 1), /http/);
+});

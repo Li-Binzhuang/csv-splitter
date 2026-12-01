@@ -149,6 +149,7 @@ import { editCoordinateProblem } from "../lib/editcoords";
 import {
   canStartExport,
   exportBlockedReason,
+  exportCommandLine,
   exportDoneLabel,
   exportProgressLabel,
 } from "../lib/exportpreview";
@@ -498,6 +499,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // After the download starts (or the bytes arrive) the status bar says so once, so
   // "did my export work?" has an answer without opening the downloads panel.
   const [exportDone, setExportDone] = useState<string | null>(null);
+  const [exportCommand, setExportCommand] = useState("");
   const exportDoneTimer = useRef<number | null>(null);
   const pendingRef = useRef(new Set<number>());
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -630,13 +632,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     }
     exportStartedAt.current = now;
     const url = filteredExportUrl(exportScope, format, undefined, undefined, encoding);
-    noteActivity("export", `导出 ${label}${suffix} · ${exportCaption(exportScope)}`);
+    noteActivity("export", `导出 ${label}${suffix} · ${exportCaption(exportScope)}`, url);
     setExporting(exportProgressLabel(label + suffix, total));
     if (!encoding) {
       window.open(url, "_blank");
       window.setTimeout(() => {
         setExporting(null);
-        announceExportDone(exportDoneLabel(label + suffix, total, false));
+        announceExportDone(exportDoneLabel(label + suffix, total, false), url);
       }, 1200);
       return;
     }
@@ -657,7 +659,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         anchor.download = `${path.split("/").pop() ?? "export"}.${format}`;
         anchor.click();
         setTimeout(() => URL.revokeObjectURL(href), 1000);
-        announceExportDone(exportDoneLabel(label + suffix, total, true));
+        announceExportDone(exportDoneLabel(label + suffix, total, true), url);
       } catch (problem) {
         setNotice(`导出失败：${formatError(problem)}`);
       } finally {
@@ -666,10 +668,22 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     })();
   };
 
-  const announceExportDone = (line: string) => {
+  const announceExportDone = (line: string, request: string) => {
     setExportDone(line);
+    setExportCommand(exportCommandLine(request, path.split("/").pop() ?? "export.csv"));
     if (exportDoneTimer.current !== null) window.clearTimeout(exportDoneTimer.current);
     exportDoneTimer.current = window.setTimeout(() => setExportDone(null), 6000);
+  };
+
+  // Copy the repeatable command, not a screenshot of it: this is what gets pasted into
+  // a terminal, a ticket or a message to a colleague.
+  const copyExportCommand = async () => {
+    try {
+      await navigator.clipboard.writeText(exportCommand);
+      setNotice("导出命令已复制，可在终端复现这次导出");
+    } catch {
+      setNotice(`复制失败，可手抄：${exportCommand}`);
+    }
   };
 
   const exportBlocked = () => {
@@ -681,8 +695,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     return reason !== null;
   };
 
-  const noteActivity = (kind: "open" | "filter" | "sort" | "export" | "edit", detail: string) => {
-    const next = recordActivity(activity, { kind, detail, at: Date.now() });
+  const noteActivity = (
+    kind: "open" | "filter" | "sort" | "export" | "edit",
+    detail: string,
+    url?: string,
+  ) => {
+    const next = recordActivity(activity, { kind, detail, at: Date.now(), url });
     saveActivity(next);
     setActivity(next);
   };
@@ -4202,8 +4220,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           </span>
         ) : null}
         {exportDone ? (
-          <span className="cell-status" title="刚刚完成的导出">
-            <span className="cell-status-field">{exportDone}</span>
+          <span className="cell-status" title={`点击复制：${exportCommand}`}>
+            <button className="link-button" onClick={() => void copyExportCommand()}>
+              {exportDone}
+            </button>
           </span>
         ) : null}
         {activity.length > 0 ? (

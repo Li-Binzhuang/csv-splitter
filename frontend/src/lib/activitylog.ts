@@ -10,6 +10,8 @@ export interface ActivityEntry {
   detail: string;
   /** Epoch milliseconds; the UI and tests both read it. */
   at: number;
+  /** The request an export made, so the same export can be repeated or handed off. */
+  url?: string;
 }
 
 export const ACTIVITY_KEY = "csvx.activity.v1";
@@ -23,7 +25,7 @@ export function record(
 ): ActivityEntry[] {
   const head = list[0];
   if (head && head.kind === entry.kind && head.detail === entry.detail) {
-    return [{ ...head, at: entry.at }, ...list.slice(1)].slice(0, cap);
+    return [{ ...head, at: entry.at, url: entry.url ?? head.url }, ...list.slice(1)].slice(0, cap);
   }
   return [entry, ...list].slice(0, cap);
 }
@@ -50,13 +52,17 @@ export function load(storage: Pick<Storage, "getItem"> | undefined = globalThis.
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item): item is ActivityEntry =>
-        Boolean(item) &&
-        typeof (item as ActivityEntry).detail === "string" &&
-        typeof (item as ActivityEntry).at === "number" &&
-        ["open", "filter", "sort", "export", "edit"].includes((item as ActivityEntry).kind),
-    );
+    return parsed
+      .filter(
+        (item): item is ActivityEntry =>
+          Boolean(item) &&
+          typeof (item as ActivityEntry).detail === "string" &&
+          typeof (item as ActivityEntry).at === "number" &&
+          ["open", "filter", "sort", "export", "edit"].includes((item as ActivityEntry).kind),
+      )
+      .map((entry) =>
+        typeof entry.url === "string" && entry.url !== "" ? entry : { ...entry, url: undefined },
+      );
   } catch {
     return [];
   }
