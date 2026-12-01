@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5158d1c55069da3954eade367eb9d7fd5df1c925d6cfab15d7d9a4655307a366",
+  "batch_id": "69f7292213c2efa5c293cad8f09a4f54babd8e4c5c4af1200eeb24022bc89d6a",
+  "composite_identity": "9061e100c46031aa10215db6645ed16e6c96afb51c8e925db38a25258587ae1b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5a9ece8c9187f35888a8e7932266de8410c836a9ef3385b8b9d93a6b475e5bd2",
+  "targets": [
+    {
+      "candidate_id": "1e31c130b739575bf9409f266f9d36ec458432b69a3c4702df66820b966bea09",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "a5ca1d6e2092e230b2a4b2fb8a60a539b6a45e878935ce4f68f160cc00df818f",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/replace、/xlsx 读写、导出、公式 | R:code:crates/cli/src/serve.rs,code:docs/FRONTEND_MILESTONES.md | A:/replace preview/max；一次 undo 整批 | S:400 带 parameter；原文件只读"
+    },
+    {
+      "candidate_id": "1386a8f22d9ac82a6ad4c131a39cfd60567f26d6e827f0a57613d4ad6a79fb5a",
+      "object_ref": "code:docs/BENCHMARKS.md",
+      "path": "docs/BENCHMARKS.md",
+      "change": "update",
+      "source_sha256": "d1673a1fb520f7eb74a5b610f243384bc177377097dc98724eb4991897b84e6e",
+      "existing_entry": "BENCHMARKS.md[SD8M]: F:可复现基准、1GB/100GB 实测、回归比较与前端读路径基线 | R:code:scripts/bench_100gb.py,code:scripts/bench_ui_paths.py,code:scripts/bench_compare.py | A:Apple M5/16GiB；100GB 568.46s；前端 8 端点中位 6.7–91.8ms（big.csv 5M 行）与预算列 | S:未 drop cache；他机必须重跑；预算列是评审阈值，脚本退出码只看请求是否成功"
+    },
+    {
+      "candidate_id": "bfbfc21b5bef4066bc956a66cc046b2eb0b8c4eca09be3267e91220c3e207606",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6a7337148a28276e4710380504dfd62d2b1d18cbe42a10a82b456f9aea8f966f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FJ/FK/FL/FM 已验收；FL2 复合已通、排序/已编辑表仍拒；未完成 FL2/FL3/FM2 | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；纯拷贝导出必须保字；文档里提到非 csvx 的旗标要放在含 scripts/ 的行否则 docs 测试会当成 CLI 选项"
+    },
+    {
+      "candidate_id": "113d3f09872c1ef2dbaeb17c20ea108c15fe516d08c2bbd75fdf0bb614190028",
+      "object_ref": "code:scripts/bench_ui_paths.py",
+      "path": "scripts/bench_ui_paths.py",
+      "change": "update",
+      "source_sha256": "f25c8106adcda9486a7a3dd10189b1a78bbf20c55d6177e2c5a32d1d010825a0",
+      "existing_entry": "bench_ui_paths.py[TQ7S]: F:前端读路径延迟基线：schema/rows 首屏与深页/filter 单与复合/export/groupby/chart 各跑 N 次报中位与 p95 | R:code:docs/BENCHMARKS.md | A:纯 stdlib urllib；CSVX_BENCH_API/SHEET/RUNS 可覆盖；任何请求非 200 或异常即非零退出；--json 输出机器可读 | S:只做只读请求，不写用户数据；数字受 page cache 影响；阈值比较留给文档里的预算列"
+    }
+  ]
+}
