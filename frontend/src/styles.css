@@ -2365,3 +2365,15 @@ td {
 .exportname-dialog {
   width: min(560px, 94vw);
 }
+
+/* Image column: small thumbnails inside cells, rest of the value stays text. */
+.grid .cell-thumb {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+.image-dialog {
+  width: min(520px, 94vw);
+}

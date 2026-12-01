@@ -1923,8 +1923,10 @@
   验收：charts 测试新增参考线用例；`10,20;20 5` → 3 个唯一阈值（=画线数），上限 5；build gzip 123.65。
 - [x] 区 AU 报表模板预览（结构：报表）：报表构建器在 iframe/markdown 预览上方显示「预览 <标题> · N 行」，N 由后端返回正文行数统计；模板「一键刷新」也走同一预览。
   验收：reportpreview 1 条纯测试；live /report（summary+quality，md）返回 16 行 → 标签「预览 验收报表 · 16 行」（=后端行数）；build gzip 123.72。
-- [ ] 区 AV 图片列缩略图（结构：预览）：URL 列显示小图；验收：缩略图数=URL 行数。
+- [x] 区 AV 图片列缩略图（结构：预览）：数据菜单「图片列…」选择 URL 列，单元格对 http(s)/data:image 且常见扩展名的值渲染 28px 缩略图，其余保持文本；按 sheet 存 `csvx.imagecolumn.v1`，可关闭。
+  验收：images 1 条纯测试；样本 4 行（3 个合法图片 URL + 1 普通链接）→ 缩略图 3 个（=URL 行数），普通链接不渲染；build gzip 124.22。
 - [ ] 区 AW 单元格批注导出 CSV（结构：文档导出）：批注清单导出；验收：行数=批注数。
+- [ ] 区 AX 行号跳转输入框（结构：导航）：输入行号直达；验收：跳转后滚动位置=行号。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2945,6 +2947,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1300（区 AV 图片列，feat, accepted）：
+  图片列缩略图；4 行中 3 个 URL→3 图。
 
 Round 1299（区 AU 报表预览，feat, accepted）：
   预览行数标签；summary+quality=16 行。

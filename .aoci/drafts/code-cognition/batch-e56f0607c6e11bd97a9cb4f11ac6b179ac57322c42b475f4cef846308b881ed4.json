@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "11de6fe65a37d6b209b481d69a6017ead9ff0f1cd02406b7ca546b02bfb42551",
+  "batch_id": "e56f0607c6e11bd97a9cb4f11ac6b179ac57322c42b475f4cef846308b881ed4",
+  "composite_identity": "fb4088efe90a0154b19bd73569cc00af697fb7f2c1e6483a2c8d5caaf21a38a2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "455a8f4dfd838ab39177daa541394f451d45eca0900db711ce77a48d3d46acdb",
+  "targets": [
+    {
+      "candidate_id": "837d99bf8962ed6c1db591ccbcdf371092b2a44fe5fbd00235e224a0a8b6bae6",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "1c4bc18fc6a96fa137d364aa2efb57c097b85cc0f1695bb963b255c0c7655822",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AU 报表预览、区AT 参考线、区AS 导出命名） | R:code:frontend/src/lib/reportpreview.ts,code:frontend/src/components/ReportBuilderDialog.tsx,code:frontend/src/lib/charts.ts,code:progress.md | A:区AU 已验收：16 行=后端行数 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "730afc61a98d8048cc6503a627489939f9d82c8eaec10c1ccd34c9521d7cafdc",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "e42a38c5327281645bc75fb976c1aabc7308b1ba5104fc1e7f26f9d933e9e750",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：报表预览行数、图表参考线、导出命名 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/reportpreview.ts | A:预览标签显示后端行数 | S:内容仍由 /report 渲染"
+    },
+    {
+      "candidate_id": "3387b0b277106044d85034c49cf643714a448649474e50e2f73d82ec19f608db",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "3ec823dedb672c42f15dbd54f3c6415d147fe80d3dc0412396da27432a01a41d",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 reportpreview 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "f775057e7d591a9256c77670dca0365ede7f42d2f7cab1c8b58e21c1f9ff0534",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "6536586ae7c57a0aaaf20fac40fe7ae452a340b5526d6e3edbbfd581ff87ad4f",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/高亮/质量/收藏/选中行导出/自适应列宽/导出命名 | R:code:frontend/src/lib/exportname.ts,code:frontend/src/components/ExportNameDialog.tsx,code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/autofit.ts | A:导出名按模板；选中/筛选导出共用 | S:仅视图与文件名；数据不动"
+    },
+    {
+      "candidate_id": "548c815c1871681c5b515267b3775336d8820cbd8e8a7ac1916af6c36806ee74",
+      "object_ref": "code:frontend/src/components/ImageColumnDialog.tsx",
+      "path": "frontend/src/components/ImageColumnDialog.tsx",
+      "change": "create",
+      "source_sha256": "b189f52a0f8bea7c9062a5be19354c70ba77f68a15d27c7d10edd8b9344a1f9b"
+    },
+    {
+      "candidate_id": "93deaf274537ce26af95faeeec21dd7619ba846fa6674ec1f18e8a5e01945cae",
+      "object_ref": "code:frontend/src/lib/images.ts",
+      "path": "frontend/src/lib/images.ts",
+      "change": "create",
+      "source_sha256": "8dd144ffdf3bfd2f85275f9289973c20f69ab7b78f9f65ef12a617a7c218b154"
+    },
+    {
+      "candidate_id": "aeeb940ee5f4f6f4670d7908bbfdaf7c764fbf41098d5eae63d96aef2083ef84",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "320fc778e3b1092cabb9229e52324b9390928ff89bbffc491908c0e222096725",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：导出命名、图表历史、选中行与打印 | R:- | A:.exportname-dialog；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "68b5ef814b7eaa71d1a6adeeec28653dd8a488648d9123e96cfabeb519e6c2d5",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "99661f6be777cd36dfb3b1b8bdd503aca8fb61a69116a7f87d4c5b6bcac24c00",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU 已验收；待做 AN/AR/AV/AW；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

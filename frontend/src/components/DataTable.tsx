@@ -128,6 +128,8 @@ import { buildFilterCsv } from "../lib/filtercsv";
 import { exportSelectionRows, selectedSorted, selectionSummary, toggleRange, toggleRow } from "../lib/rowselection";
 import { buildSelectionCsv } from "../lib/selectioncsv";
 import { ExportNameDialog } from "./ExportNameDialog";
+import { ImageColumnDialog } from "./ImageColumnDialog";
+import { IMAGE_COLUMN_KEY, isImageUrl, parseImageColumns } from "../lib/images";
 import { EXPORT_NAME_KEY, DEFAULT_TEMPLATE, resolveTemplate, sheetStem } from "../lib/exportname";
 import { AUTOFIT_SAMPLE, autofitSummary, autofitWidths } from "../lib/autofit";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
@@ -238,6 +240,22 @@ function persistSizeTemplates(map: SizeTemplateMap): void {
     localStorage.setItem(SIZE_TEMPLATES_V1, JSON.stringify(map));
   } catch {
     // Templates remain usable for this session.
+  }
+}
+
+function loadImageColumns(): Record<string, string> {
+  try {
+    return parseImageColumns(localStorage.getItem(IMAGE_COLUMN_KEY));
+  } catch {
+    return {};
+  }
+}
+
+function persistImageColumns(store: Record<string, string>): void {
+  try {
+    localStorage.setItem(IMAGE_COLUMN_KEY, JSON.stringify(store));
+  } catch {
+    // Image column remains usable for this session.
   }
 }
 
@@ -513,6 +531,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [selectedRows, setSelectedRows] = useState<Set<number>>(() => new Set());
   const [nameTemplate, setNameTemplate] = useState<string>(() => loadExportName());
   const [nameOpen, setNameOpen] = useState(false);
+  const [imageColumns, setImageColumns] = useState<Record<string, string>>(() => loadImageColumns());
+  const [imageOpen, setImageOpen] = useState(false);
   const rowAnchor = useRef<number | null>(null);
   const [colNotes, setColNotes] = useState<ColumnNoteStore>(() => loadColumnNotes());
   const [notesOpen, setNotesOpen] = useState(false);
@@ -1681,6 +1701,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       colnotes: () => setNotesOpen(true),
       "autofit-all": () => void autofitVisible(),
       exportname: () => setNameOpen(true),
+      imagecolumn: () => setImageOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2645,7 +2666,18 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                                   : undefined
                               }
                             >
-                              {formatValue(value ?? "…", ruleFor(numberRules, columnName))}
+                              {imageColumns[path] === columnName && isImageUrl(value ?? "") ? (
+                                <img
+                                  className="cell-thumb"
+                                  src={value}
+                                  alt=""
+                                  loading="lazy"
+                                  referrerPolicy="no-referrer"
+                                  title="图片缩略图"
+                                />
+                              ) : (
+                                formatValue(value ?? "…", ruleFor(numberRules, columnName))
+                              )}
                             </span>
                             {comments[path]?.[cellAddress(rowNumber, originalIndex)] ? (
                               <span
@@ -2859,6 +2891,22 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setNotice(`已保存 ${Object.keys(next).length} 列说明`);
           }}
           onClose={() => setNotesOpen(false)}
+        />
+      ) : null}
+      {imageOpen ? (
+        <ImageColumnDialog
+          columns={columns}
+          current={imageColumns[path] ?? ""}
+          onClose={() => setImageOpen(false)}
+          onApply={(column) => {
+            const next = { ...imageColumns };
+            if (column === "") delete next[path];
+            else next[path] = column;
+            setImageColumns(next);
+            persistImageColumns(next);
+            setImageOpen(false);
+            setNotice(column === "" ? "已关闭图片列" : `已启用图片列：${column}`);
+          }}
         />
       ) : null}
       {nameOpen ? (
