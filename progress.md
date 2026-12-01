@@ -2164,7 +2164,9 @@
 - [ ] 区 FL 筛选状态下的编辑坐标错位（结构：缺陷修复，**已定位未修**）：筛选后网格的行号是「结果集序号」，而 `/edit` 把 row 当文件行号，两者不一致；带 `expect` 时被 compare-and-set 拦下（提示「that cell changed since you opened it — nothing was written」），**没有 expect 时会把值写到错行**。实测：筛选 `amount>=10|amount<=20` 后首行 `cust_no=C416950`，而文件第 1 行是 `C770487`。
   修法方向（需小改后端）：`/rows` 在带 `where` 时同时返回**真实文件行号**（`rowIds`），网格一律用它做编辑坐标与行号列；验收：筛选后编辑必落到被点的那一行，`/journal` 的 `description` 行号与界面一致。
 - [ ] 区 FI 大数据操作性能与正确性（结构：性能基线）：big.csv 上筛选计数、跳页、排序、导出的耗时基线与回归阈值写入 `docs/BENCHMARKS.md`；验收：P95 耗时 ≤ 预算且计数与 `/query` SQL 真值一致。
-- [ ] 区 FJ 导出保真回归（结构：文件比对）：CSV→xlsx / CSV→CSV 导出做逐格比对（含空格、日期、千分位、引号），纳入可复跑脚本；验收：比对 mismatch = 0 且行数一致。
+- [x] 区 FJ 导出保真回归（结构：文件比对）：新增 `scripts/check_export_fidelity.py`（纯 stdlib：zip+xml 解析 xlsx、按 A1 引用定位单元格、ISO 日期↔Excel 序列互认、数值等价比较），fixture 专门覆盖**空字段、逗号、双引号、嵌入换行、中文、前导零 `007`、负小数、日期**，对 CSV→xlsx 与 CSV→CSV 两条路径逐格比对。
+  验收：`python3 scripts/check_export_fidelity.py` → `export_fidelity_rows=5`、`export_fidelity_cells=30+30`、`xlsx_mismatches=0`、`csv_mismatches=0`、`export_fidelity=ok`；同时如实报出 **5 处写法归一化**（`-12.50→-12.5`、`1000→1000.0`），数值等价但文本不同——记为 区 FM。
+- [ ] 区 FM 导出保留原始文本（结构：缺陷修复）：CSV→CSV / CSV→xlsx 目前把数字重新格式化（`-12.50`→`-12.5`、`1000`→`1000.0`），fixture 实测 5 处；对单号/价格这类「文本即数据」的列是失真。验收：`check_export_fidelity.py` 的 `export_fidelity_normalized=0` 且 mismatch 仍为 0。
 
 
 - [x] 区 FD 图表数据表（结构：图表辅助数据）：`charttable.ts`（每个数据点一行、跳过缺失点、12 行上限、占比＝绝对值占比、数值/占比文案、开关持久化）＋图表板上「显示数据表/隐藏数据表」开关：图形下方列出「分类 × 数值 × 占比」小表，行数受 `TABLE_ROW_LIMIT` 限制并在摘要里说明。
@@ -3195,6 +3197,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1414（区 FJ 导出保真回归脚本，test, accepted）：
+  `scripts/check_export_fidelity.py` 用 fixture（空字段/逗号/引号/嵌入换行/中文/前导零/负小数/日期）
+  逐格比对 CSV→xlsx 与 CSV→CSV：**30+30 格、mismatch 0、export_fidelity=ok**；
+  同时报出 5 处数值写法归一化，立为 区 FM。
+
 
 Round 1413（区 FK 修复：行内编辑被锁死 + big.csv 闭环 9/9，fix, accepted）：
   真因是判据极性反了——`canMutate(locked)` 是 `!locked`，调用点却写 `!canMutate(!locked)`，等价于
