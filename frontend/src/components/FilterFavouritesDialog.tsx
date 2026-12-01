@@ -19,6 +19,7 @@ import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
 import { clausePreview } from "../lib/favclausehint";
+import { copyName } from "../lib/favcopy";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -207,6 +208,12 @@ export function FilterFavouritesDialog({
                     改名
                   </button>
                 )}
+                <button
+                  className="button-link"
+                  onClick={() => onCreate(copyName(fav.name, favourites.map((entry) => entry.name)), fav.clauses, fav.mode)}
+                >
+                  复制
+                </button>
                 <button className="button-link" onClick={() => onApply(fav)}>
                   套用
                 </button>

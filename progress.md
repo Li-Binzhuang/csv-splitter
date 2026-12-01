@@ -2074,8 +2074,10 @@
   验收：favsourcename；orders.csv。
 - [x] 区 DS 筛选收藏夹条件预览提示（结构：筛选反馈）：悬停条目显示前 3 条条件并用「+N」标注剩余条数；每条收藏一个提示。
   验收：favclausehint 1 条纯测试；4 条条件 → 3 条+1；build gzip 132.03。
-- [ ] 区 DT 筛选收藏夹另存副本（结构：筛选管理）：复制为新名；验收：新增条数=1。
+- [x] 区 DT 筛选收藏夹另存副本（结构：筛选管理）：条目「复制」以「<名> 副本」创建新收藏，冲突时追加编号；新增条数=1。
+  验收：favcopy 1 条纯测试；A→A 副本→A 副本 2→A 副本 3；build gzip 132.09。
 - [ ] 区 DU 筛选收藏夹复制到剪贴板（结构：筛选共享）：复制条件文本；验收：复制数=1。
+- [ ] 区 DV 筛选收藏夹副本命名提示（结构：筛选反馈）：复制后提示新名；验收：提示数=1。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3096,6 +3098,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1373（区 DT 另存副本，feat, accepted）：
+  copyName；A→A 副本。
 
 Round 1372（区 DS 条件提示，feat, accepted）：
   clausePreview；4→3+1。
