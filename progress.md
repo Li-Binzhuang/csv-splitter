@@ -2176,7 +2176,8 @@
 - [x] 区 FP 导出与编辑的端到端回归（结构：前端 E2E）：`exportUrl` 总是带 `apply-edits=1`（旧 serve 靠它、新 serve 自己也会应用）；E2E 新增「菜单导出 CSV → 文件必须含编辑值」。验收：`exporturl` **3 条**纯测试；`check_filteredit_e2e.mjs` **12/12**（导出链接含 `apply-edits=1`、文件里出现 `Zz-filtered`）；前端 566/566、布局 19/19。
 - [x] 区 FQ 写端点按编辑后的表产出（结构：数据正确性，**已修**）：`/copy`、`/sort` 有 journal 时先物化再写出（`apply-edits=1` 保留兼容）。验收：后端 `copy_and_sort_write_the_edited_sheet`（`copy.csv` 含 `2,MOVED,10`、`sorted.csv` 含 MOVED）；实测同表产出与网格一致；serve **191/191**、docs 25/25、gate exit=0。
 - [x] 区 FR 写者归属检查脚本化（结构：运维流程，**已交付**）：`scripts/check_write_owner.py`（纯只读）把互斥规则变成可执行判定——脏树 / 最近 90 分钟内有提交 / 新鲜 writer 锁（15 分钟）→ `write_owner=none` 退出 1；否则 `write_owner=automation` 退出 0；`--json` 供脚本消费。验收：`--self-test` **7/7**（边界 89.9/90 分钟、脏树、锁三种拦截）；临时仓库实测三条分支（200 分钟前提交 → automation 退出 0；脏树 → none 退出 1；新鲜锁 → none 退出 1）；已并入 gate 的 `write-owner` 阶段，`bash scripts/dev.sh gate` exit=0。
-- [ ] 区 FR2 定时任务与 goal 的对账（结构：运维流程）：`check_write_owner.py` 目前只看仓库状态，还不知道自动化最近一次运行是否失败/被跳过。验收：把 `automation_runs` 的最近结果纳入判定并在交接段落给出结论。
+- [x] 区 FR2 兜底历史纳入写者判定（结构：运维流程，**已交付**）：`scripts/check_write_owner.py --runs <json>` 读自动化最近运行，最新一次 `failed/skipped` 且仓库超过阈值无写 → `write_owner=needs_attention`、退出码 **2**（区别于 1=别写、0=可写）；另修时钟倒置（提交时间在未来 → 报「check the clock」而非负数）。验收：`--self-test` **9/9**（新增 needs_attention 与 -30 分钟两条）；临时仓库实测 300 分钟无写：run=ok → `automation`/退出 0，run=failed → `needs_attention`/退出 2；gate `write-owner` 阶段仍绿。
+- [ ] 区 FS 导出与视图状态的可观测性（结构：前端可观测）：导出/筛选/排序发生时页面上没有可信的「刚才发生了什么」记录，出问题只能靠 DevTools。验收：一条纯逻辑环（记录最近 N 条操作）+ 一个 E2E 断言操作后能看到该记录。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3211,10 +3212,15 @@
 
 ## 当前进度
 
+Round 1429（区 FR2 兜底历史纳入判定，ops, accepted）：
+  scripts/check_write_owner.py 增 --runs（读自动化最近运行），最新一次 failed/skipped 且仓库长期无写 →
+  write_owner=needs_attention 并退出码 2（而不是把树交给一个不产出的兜底）；另加时钟倒置保护。
+
+
 Round 1428（区 FR 写者归属检查脚本化，ops, accepted）：
   scripts/check_write_owner.py 把「谁该写」的规则变成可执行检查（只读）：脏树 / 最近 90 分钟内
   有提交 / 新鲜 writer 锁 → write_owner=none 且退出码 1；否则 write_owner=automation 退出 0。
-  --self-test 7 条判定，已并入 gate 的 write-owner 阶段。
+  scripts/check_write_owner.py --self-test 7 条判定，已并入 gate 的 write-owner 阶段。
 
 
 Round 1427（区 FQ 写端点也按编辑后的表产出，fix, accepted）：

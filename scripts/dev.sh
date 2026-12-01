@@ -76,6 +76,7 @@ case "${1:-check}" in
     run_stage export-fidelity python3 scripts/check_export_fidelity.py --http
     # The two writers (goal session and the 2-hour automation) must never overlap; the
     # rule lives in a script so both ask the same question instead of trusting prose.
+    # `--runs` lets a caller fold in the fallback's last result (exit 2 = needs a look).
     run_stage write-owner python3 scripts/check_write_owner.py --self-test
     run_stage mcp-schema python3 scripts/check_mcp_schema.py
     run_stage mcp-sdk bash scripts/check_mcp_sdk.sh
