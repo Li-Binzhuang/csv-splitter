@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "4aa2cbfc63a1deba9990c8fa7c8563920d61aa538e9f3d64e20109041a163c75",
+  "batch_id": "abf0b4c8333e8a97b5b5b5f74855c69c332d94f7d49c80b3c26378a8771e8121",
+  "composite_identity": "0bcee497f6dc52d9e0146adafd1e1216995ba358287ea2d28f66d383be50f1d7",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "80e8425d6c898f5bf0be3d733ffdba26d33eb556c1d696c30733887115405970",
+  "targets": [
+    {
+      "candidate_id": "c29252f86fbe79138cdfde2cc5c8098d83026e50fd6cd4edb2d0e29d0bad0b19",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "8e1c31b02b6141dfd43127f910eca5b2c716f702d6974e528335fdf993e6ded5",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BL 图例折叠、区BK 锁宽徽标、区BJ 尺寸确认） | R:code:frontend/src/lib/chartlegend.ts,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/lib/widthlock.ts,code:progress.md | A:区BL 已验收：2 序列=2 图例 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "6ce4f7c540d0bd41e1bf74d6f2c16f6feb2eb954386d56ef601a447dcf58efd7",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "2f57e2ae33c63b65a000fe2a9086ef5435864da73668f3ccf4e06e7b44a068d2",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：图例折叠、锁宽徽标、尺寸确认 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/chartlegend.ts | A:每序列图例可折叠 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "673df32b6c19bef0cd9eeb0171044dc0f175990b14e316f796534341848e5a8d",
+      "object_ref": "code:frontend/src/components/ExportColumnsDialog.tsx",
+      "path": "frontend/src/components/ExportColumnsDialog.tsx",
+      "change": "update",
+      "source_sha256": "4793474758cc80e2d3e1486cca10039b0fc529367e4199875faba3004dfd7885",
+      "existing_entry": "ExportColumnsDialog.tsx[AU7T]: F:导出列对话框：勾选列、行数上限与 CSV/XLSX/JSON/NDJSON | R:code:frontend/src/lib/exportcolumns.ts,code:frontend/src/lib/exportlimit.ts,code:frontend/src/lib/filteredexport.ts | A:沿用筛选/排序/列/上限；matched 超限警告 | S:至少一列；导出由后端"
+    },
+    {
+      "candidate_id": "e2f60642520ffff0d91284bba10499144fb60770c51f7d8b61db58b61c34da5f",
+      "object_ref": "code:frontend/src/lib/exportdisable.ts",
+      "path": "frontend/src/lib/exportdisable.ts",
+      "change": "create",
+      "source_sha256": "4471fc30ab2cb5adf828003fe723e23fc4f49927cd031f25b8fd8fc27c255b8f"
+    },
+    {
+      "candidate_id": "b4e285b3213c0c86c3ededfc5f1964c054441807ea91dfc48e42002554974862",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3543c54f1717bdba09a2edaaca483cb77b4e44205471a514bcd8710493454ede",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL 已验收；待做 AN/AR/BM/BN；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

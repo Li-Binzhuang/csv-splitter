@@ -2,6 +2,7 @@ import { useState } from "react";
 import { columnsParam, normalizePick, pickLabel, pickAll } from "../lib/exportcolumns";
 import { exportCaption, filteredExportUrl, type ExportScope } from "../lib/filteredexport";
 import { EXPORT_LIMITS, capWarning, exportLimitLabel, normalizeExportLimit } from "../lib/exportlimit";
+import { canExport, exportDisabledReason } from "../lib/exportdisable";
 
 interface Props {
  columns: string[];
@@ -60,19 +61,26 @@ export function ExportColumnsDialog({ columns, scope, matched, onClose }: Props)
         <div className="report-controls">
           <button onClick={() => setChosen(pickAll(columns).columns)}>全选</button>
           <button onClick={() => setChosen([])}>全不选</button>
-          <a className="button-link" href={filteredExportUrl(scope, undefined, param, limit)}>
-            导出所选（CSV）
-          </a>
-          <a className="button-link" href={filteredExportUrl(scope, "xlsx", param, limit)}>
-            xlsx
-          </a>
-          <a className="button-link" href={filteredExportUrl(scope, "json", param, limit)}>
-            JSON
-          </a>
-          <a className="button-link" href={filteredExportUrl(scope, "ndjson", param, limit)}>
-            NDJSON
-          </a>
-          {picked.length === 0 ? <span className="hint">至少选一列才能导出</span> : null}
+          {canExport(picked) ? (
+            <>
+              <a className="button-link" href={filteredExportUrl(scope, undefined, param, limit)}>
+                导出所选（CSV）
+              </a>
+              <a className="button-link" href={filteredExportUrl(scope, "xlsx", param, limit)}>
+                xlsx
+              </a>
+              <a className="button-link" href={filteredExportUrl(scope, "json", param, limit)}>
+                JSON
+              </a>
+              <a className="button-link" href={filteredExportUrl(scope, "ndjson", param, limit)}>
+                NDJSON
+              </a>
+            </>
+          ) : (
+            <span className="hint export-disabled" aria-disabled="true">
+              {exportDisabledReason(columns, picked)}
+            </span>
+          )}
         </div>
       </section>
     </div>
