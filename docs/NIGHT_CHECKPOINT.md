@@ -1,18 +1,18 @@
-# csvx 夜间检查点（2026-12-02 05:25）
+# csvx 夜间检查点（2026-12-02 05:29）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1474**：区 HG 像素级视觉回归，feat, accepted
 - **Round 1473**：区 HH `whereAny`(OR) 多子句的行号映射，feat, accepted
 - **Round 1472**：区 HD 排序视图写入落点端到端验证 + 区 FL2 闭环，feat, accepted
-- **Round 1471**：区 HF 排序视图的导出与网格同序，验证轮 accepted
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 HG 截图/视觉回归的可执行化
 - [ ] 区 HI 前端「为什么不能编辑」的可操作提示
 - [ ] 区 HC 检查点里的数字来源可追溯
+- [ ] 区 HJ 视觉基线的漂移可见性
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
 
 ## 仓库状态
@@ -22,6 +22,7 @@
 
 ## 最近提交
 
+- `208473c8 docs(aoci): index the any-of row mapping`
 - `5a5997c8 feat(serve): map an any-of filter back to file rows`
 - `49bc54d9 docs(aoci): index the sorted-write coverage`
 - `4c35cad6 test(frontend): prove a sorted edit lands on the row the user saw`
@@ -29,7 +30,6 @@
 - `739d0580 test(export): prove a sorted export starts where the grid starts`
 - `cc19fcd1 docs(aoci): index the filter-then-sort row mapping`
 - `f94ed934 feat(serve): map a filtered and sorted page back to its file rows`
-- `8c17b476 docs(aoci): index the checkpoint guard`
 
 ## 怎么复核
 

@@ -1,0 +1,279 @@
+// Pixel acceptance for the states that CSS assertions cannot see: the focus ring, the
+// frozen-column divider and the overflow arrows are all "is the right pixel lit" questions.
+//
+//   node frontend/scripts/check_visual_e2e.mjs            # compare with the baselines
+//   node frontend/scripts/check_visual_e2e.mjs --update   # rewrite the baselines
+//
+// Comparison happens inside Chrome: both PNGs are drawn onto canvases and the pixels are
+// counted, so this needs no image library in Node. Baselines live in
+// `frontend/scripts/visual-baselines.json` together with the Chrome version and platform
+// that produced them; on a different machine or Chrome the check is skipped rather than
+// failed, because font rasterisation is not portable.
+const FRONTEND = process.env.CSVX_VISUAL_FRONTEND ?? "http://127.0.0.1:4173/";
+const API = process.env.CSVX_VISUAL_API ?? "http://127.0.0.1:8765";
+const CDP = process.env.CSVX_VISUAL_CDP ?? "http://127.0.0.1:9333";
+const BASELINES = new URL("./visual-baselines.json", import.meta.url);
+const UPDATE = process.argv.includes("--update");
+// A thin focus ring is ~440 pixels out of 114,400 (0.38%); the noise floor here is 0, so
+// the budget is deliberately tight — 0.1% still tolerates a stray antialiased edge.
+const TOLERANCE = Number(process.env.CSVX_VISUAL_TOLERANCE ?? "0.001");
+
+const fs = await import("node:fs/promises");
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function connect() {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    try {
+      const list = await (await fetch(`${CDP}/json/list`)).json();
+      const page = list.find((item) => item.type === "page");
+      if (page) {
+        const socket = new WebSocket(page.webSocketDebuggerUrl);
+        await new Promise((resolve, reject) => {
+          socket.onopen = resolve;
+          socket.onerror = reject;
+        });
+        return socket;
+      }
+    } catch {
+      // chrome is still starting
+    }
+    await sleep(250);
+  }
+  throw new Error(`no Chrome page target on ${CDP}`);
+}
+
+const ws = await connect();
+let id = 0;
+const pending = new Map();
+ws.onmessage = (event) => {
+  const message = JSON.parse(event.data);
+  if (message.id && pending.has(message.id)) {
+    const { resolve, reject } = pending.get(message.id);
+    pending.delete(message.id);
+    if (message.error) reject(new Error(JSON.stringify(message.error)));
+    else resolve(message.result);
+  }
+};
+function send(method, params = {}) {
+  id += 1;
+  const mine = id;
+  ws.send(JSON.stringify({ id: mine, method, params }));
+  return new Promise((resolve, reject) => pending.set(mine, { resolve, reject }));
+}
+async function evaluate(expression) {
+  const result = await send("Runtime.evaluate", {
+    expression,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
+  return result.result.value;
+}
+async function waitFor(expression, label, timeoutMs = 30000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    if (await evaluate(expression)) return true;
+    await sleep(120);
+  }
+  throw new Error(`timeout waiting for ${label}`);
+}
+
+const assertions = [];
+function check(name, ok, detail = "") {
+  assertions.push({ name, ok });
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`);
+}
+
+const version = await send("Browser.getVersion");
+const stamp = { chrome: version.product, platform: process.platform };
+console.log(`visual: ${stamp.chrome} on ${stamp.platform}`);
+
+await send("Page.enable");
+await send("Runtime.enable");
+await send("Network.enable");
+await send("Network.setCacheDisabled", { cacheDisabled: true });
+await send("Emulation.setDeviceMetricsOverride", {
+  width: 1280,
+  height: 800,
+  deviceScaleFactor: 1,
+  mobile: false,
+});
+
+/** Draw two PNG data URLs onto canvases and count differing pixels. */
+const DIFF_SCRIPT = `
+async ([a, b]) => {
+  const load = (src) => new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error('decode failed'));
+    image.src = src;
+  });
+  const [left, right] = await Promise.all([load(a), load(b)]);
+  if (left.width !== right.width || left.height !== right.height) {
+    return { width: left.width, height: right.height, differing: -1, total: 0 };
+  }
+  const paint = (image) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext('2d');
+    context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, image.width, image.height).data;
+  };
+  const one = paint(left);
+  const two = paint(right);
+  let differing = 0;
+  for (let i = 0; i < one.length; i += 4) {
+    if (one[i] !== two[i] || one[i + 1] !== two[i + 1] || one[i + 2] !== two[i + 2]) {
+      differing += 1;
+    }
+  }
+  return { width: left.width, height: left.height, differing, total: one.length / 4 };
+}`;
+
+/**
+ * `CSVX_VISUAL_MUTATE` injects a CSS rule before capture. It exists to prove the check
+ * actually bites: a comparison that always passes is worse than none.
+ */
+async function applyMutation() {
+  const css = process.env.CSVX_VISUAL_MUTATE;
+  if (!css) return;
+  await evaluate(`(() => {
+    const style = document.createElement('style');
+    style.textContent = ${JSON.stringify(css)};
+    document.head.appendChild(style);
+    return true;
+  })()`);
+  await sleep(250);
+}
+
+/** Pin the state so the pixels describe the same thing every run. */
+async function openSheet(sheet) {
+  await send("Page.navigate", { url: FRONTEND });
+  await sleep(1500);
+  await waitFor("Boolean(document.querySelector('.settings-button'))", "shell");
+  await evaluate(`(() => {
+    // The app keeps its server base in storage; without it a static build talks to the
+    // default port and shows no sheets at all.
+    localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
+    localStorage.removeItem('csvx.view.v1');
+    localStorage.removeItem('csvx.locked.v1');
+    return true;
+  })()`);
+  await send("Page.navigate", { url: FRONTEND });
+  await sleep(1500);
+  await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+  await sleep(250);
+  await evaluate(`(() => {
+    const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+      .find((node) => node.textContent.includes('打开表格'));
+    const select = row.querySelector('select');
+    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+    setter.call(select, ${JSON.stringify(sheet)});
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  })()`);
+  await sleep(1500);
+  await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
+  await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid");
+  await evaluate(`(() => { document.activeElement?.blur?.(); return true; })()`);
+  await sleep(400);
+}
+
+/** Where the interesting pixels are: the top-left block of the grid. */
+async function gridClip() {
+  const box = await evaluate(`(() => {
+    const shell = document.querySelector('.grid-shell') ?? document.querySelector('.grid-wrap');
+    const rect = shell.getBoundingClientRect();
+    return { x: Math.round(rect.x), y: Math.round(rect.y), width: 520, height: 220 };
+  })()`);
+  return { ...box, scale: 1 };
+}
+
+const states = [
+  {
+    name: "grid-with-cursor",
+    prepare: async () => {
+      await evaluate(`(() => {
+        const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[1].children[2];
+        cell.click();
+        return true;
+      })()`);
+      await sleep(350);
+    },
+  },
+  {
+    name: "frozen-divider",
+    prepare: async () => {
+      await evaluate(`(() => {
+        const frozen = document.querySelector('.grid tbody tr:not(.spacer) td.frozen');
+        if (frozen) frozen.click();
+        return true;
+      })()`);
+      await sleep(350);
+    },
+  },
+];
+
+const previous = UPDATE
+  ? {}
+  : await fs
+      .readFile(BASELINES, "utf8")
+      .then((text) => JSON.parse(text))
+      .catch(() => ({}));
+const mismatchedMachine =
+  previous.stamp && (previous.stamp.chrome !== stamp.chrome || previous.stamp.platform !== stamp.platform);
+if (mismatchedMachine && !UPDATE) {
+  console.log(`visual: baselines came from ${previous.stamp.chrome} on ${previous.stamp.platform}`);
+  console.log("visual: different machine or Chrome — skipping the comparison (re-run with --update to rebase)");
+  ws.close();
+  process.exit(0);
+}
+
+const written = {};
+let compared = 0;
+for (const state of states) {
+  await openSheet(process.env.CSVX_VISUAL_SHEET ?? "t.csv");
+  await state.prepare();
+  await applyMutation();
+  const clip = await gridClip();
+  const shot = await send("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: false });
+  const current = `data:image/png;base64,${shot.data}`;
+  const baseline = previous.states?.[state.name];
+  if (!baseline || UPDATE) {
+    written[state.name] = current;
+    console.log(`visual: captured baseline for ${state.name}`);
+    continue;
+  }
+  const diff = await evaluate(`(${DIFF_SCRIPT})(${JSON.stringify([baseline, current])})`);
+  const ratio = diff.total > 0 && diff.differing >= 0 ? diff.differing / diff.total : 1;
+  console.log(
+    `visual: ${state.name} differing=${diff.differing}/${diff.total} ratio=${(ratio * 100).toFixed(2)}%`,
+  );
+  compared += 1;
+  check(
+    `${state.name} matches its baseline`,
+    ratio <= TOLERANCE,
+    `${(ratio * 100).toFixed(2)}% > ${(TOLERANCE * 100).toFixed(2)}%`,
+  );
+}
+
+if (UPDATE || Object.keys(written).length > 0) {
+  const merged = {
+    stamp,
+    tolerance: TOLERANCE,
+    states: { ...(previous.states ?? {}), ...written },
+    note: "Regenerate with --update on the machine that should own the baseline.",
+  };
+  await fs.writeFile(BASELINES, `${JSON.stringify(merged, null, 2)}\n`);
+  console.log(`visual: wrote ${Object.keys(written).length} baseline(s) to visual-baselines.json`);
+}
+
+if (compared === 0 && Object.keys(written).length === 0) {
+  check("at least one state was compared", false, "no baselines and not writing any");
+}
+
+const failed = assertions.filter((entry) => !entry.ok);
+console.log(`\n${assertions.length - failed.length}/${assertions.length} visual checks passed`);
+ws.close();
+process.exit(failed.length === 0 ? 0 : 1);

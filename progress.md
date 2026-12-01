@@ -2213,7 +2213,7 @@
 - [x] 区 GX 排序视图的精确文件行号（结构：后端能力，**已交付**）：`orderscan` 在 Rust 侧重排并带回文件行号，`/rows?order=…&rowIds=1` 实测 `[1,3,0,2]` 与页面 `2,4,1,3` 逐项对应；相同键保文件序。
 - [x] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖，**已交付**）：自建排序表并显式打开，先比对「网格首行 id == 接口首行 id」，再改值 apply，最后断言 journal 为 `set row 51 'city' = 'sorted-write'`；`check_filteredit_e2e.mjs` **71/71**。
 - [x] 区 HH `whereAny`(OR) 多子句的行号映射（结构：后端能力，**已交付**）：`filter::scan_any_with_budget` + `row_ids_for` 走 OR 分支，实测 `rowIds=[0,1,2,4]`、第二页 `[2,4]`；core/serve 各一条测试，serve **200/200**。
-- [ ] 区 HG 截图/视觉回归的可执行化（结构：视觉门禁）：目前视觉问题（光标环、冻结线、溢出箭头）都靠 computedStyle 断言，没有像素级回归。验收：关键状态截图对比基线，差异超阈值即红。
+- [x] 区 HG 像素级视觉回归（结构：视觉门禁，**已交付**）：`frontend/scripts/check_visual_e2e.mjs` 用 canvas 逐像素比对截图，基线带 Chrome/平台标记（不匹配则跳过）；实测干净重跑 0.00%、关掉光标环 0.38% → FAIL，阈值 0.1%；加 `--update` 可重定基线。
 - [ ] 区 HI 前端「为什么不能编辑」的可操作提示（结构：交互语义）：已编辑表仍是唯一拒绝映射的情形，提示只说明原因、不给路径。验收：提示里带可点击的下一步（如「刷新表」），并有 E2E 断言。
 - [x] 区 HF 排序视图的导出与网格同序（结构：前后端一致性，**已交付**）：后端 serve 测试证明导出首行 = 网格首行（含 order 与 where+order 两种），前端 E2E 抓真实导出 URL 并比对 `gridFirst=51 / exportFirst=51`，check_filteredit **69/69**。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
@@ -2223,6 +2223,7 @@
 - [x] 区 FL3 顺序视图的精确命中（结构：后端能力，**已交付**）：与区 GX 同一实现（排序视图返回真实文件行号），前端闸门因此放行排序视图编辑（E2E 实测 editor=1）。
 - [x] 区 HB 检查点纳入 gate（结构：质量保障，**已交付**）：`scripts/check_night_checkpoint.py` 比对「progress.md 最新轮 == 检查点最新轮」并核对未完成项是否列全，过期打印修复命令并退出 1；gate 新增 `night-checkpoint` 阶段（实测 `== night-checkpoint ok ==`），自测 **5/5**，全量 `== gate passed ==`。
 - [ ] 区 HC 检查点里的数字来源可追溯（结构：文档可信度）：现在只列轮次标题，不列验收数字。验收：从每轮正文抽取「验收」后的数字行，缺失即标注缺证据。
+- [ ] 区 HJ 视觉基线的漂移可见性（结构：视觉门禁）：目前基线只在这台机器比，换机器就跳过；没有「基线多久没更新/是否与当前构建同源」的记录。验收：基线文件记录生成时的 commit 与构建产物 hash，过期即提示。
 - [x] 区 HE 排序+筛选组合的编排（结构：后端能力+前端语义，**已交付**）：`orderscan` 先按 `where` 过滤再排序，`rowIds` 覆盖该组合（实测 `rowIds=[0,2]`），前端因 `mapped` 放行编辑；serve **198/198**、E2E **67/67**。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3262,6 +3263,15 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1474（区 HG 像素级视觉回归，feat, accepted）：
+  新增 `frontend/scripts/check_visual_e2e.mjs`（`npm run test:visual`）：用 CDP 截图两张关键状态
+  （光标所在格、冻结列分隔），把基线与当前 PNG 都画到 canvas 上逐像素比对——**不需要任何图像库**；
+  基线存 `frontend/scripts/visual-baselines.json`，并记 Chrome 版本与平台，换机器/换 Chrome 时**跳过而不是误报**。
+  实测：干净重跑 **differing=0/114400（0.00%）**；关掉光标环（`box-shadow:none`）后 **440 像素（0.38%）→ FAIL**，
+  证明这条比较真的会红。阈值最终定 **0.1%**（第一次设 0.4%，连"关掉光标环"都放过了，等于没测）。
+  `node frontend/scripts/check_visual_e2e.mjs --update` 重写基线；`CSVX_VISUAL_MUTATE=<css>` 专门用来做「这条断言会不会红」的自我验证。
 
 
 Round 1473（区 HH `whereAny`(OR) 多子句的行号映射，feat, accepted）：
