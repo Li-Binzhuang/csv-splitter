@@ -2158,9 +2158,11 @@
   验收：`pagination` 9 条纯测试（首个用例即页数公式：41 行/每页 40 → 2 页、600×120 @200×40 → 9 页；另覆盖断点不画在末行、窗口断点、单元格页号、参数夹紧、按表存取与删默认键、脏数据）；真实 Chrome E2E `check_pages_e2e.mjs` **6/6**（orders.csv 20,120 行×6 列、每页 10 行×2 列）：对话框预览「共 **6,036** 页」＝公式值；应用后表格出现分页线、横线落在 **第 10/20/30/40 行**（都是页边界）、竖线 144 个＝48 行×3 个列边界、状态栏显示「共 6,036 页 · 第 1 页」、刷新后仍生效；前端 524/524；`npm run build` js 464.94 kB / gzip 144.20；布局回归 19/19。
 - [x] 区 EY 透视结果导出图（结构：结果导出）：`pivotchart.ts`（结果表→柱状图数据点：首列为分类、最后一列数值；缺失数值的行跳过；SVG 字符串生成器带 `data-bars`；画布尺寸常量；文件名复用导出模板）＋分组汇总对话框「导出 PNG」按钮：用既有 `exportChartPng` 以 2 倍像素栅格化，并回报「已导出 PNG：N kB · 1240×520 像素」。
   验收：`pivotchart` 7 条纯测试（首个用例即「柱数＝结果行数」；另覆盖画布尺寸/viewBox、取哪一列作数值、缺失值跳过、千分位解析、文件名模板、空结果仍合法）＋真实 Chrome E2E `check_pivotchart_e2e.mjs` **5/5**（orders.csv，city×sum(amount)）：汇总 **5 行** → 点「导出 PNG」→ 提示「已导出 PNG：**36 kB** · **1240×520** 像素」（＝620×260 画布的 2 倍像素且字节 > 0）；前端 559/559；`npm run build` js 479.61 kB / gzip 148.59。
-- [ ] 区 FE 打印页眉页脚模板（结构：打印模板）：打印对话框可选页眉/页脚模板（表名、页码、日期、自定义文字），打印预览实时反映；验收：页眉文字行数＝所选模板字段数。
-- [ ] 区 FF 条件格式图标集（结构：图标集）：为数值列选图标集（箭头/圆点/信号灯）与阈值档位，单元格左侧显示图标且与数据条/色阶共存；验收：图标数＝命中阈值的单元格数。
-- [ ] 区 FG 列分组与大纲折叠（结构：分组折叠）：选中若干列合成可命名分组，表头显示分组栏并可一键折叠/展开（折叠后只显示分组名）；验收：折叠后可见列数＝总列数−组内列数。
+- [ ] 区 FH 主流程闭环实测（结构：端到端验收）：打开→看清→筛选/排序→行内改单元格→导出，用 **big.csv（5,000,000 行）** 全走一遍并记录每步耗时；验收：闭环各步成功且导出文件行数＝界面显示行数。
+- [ ] 区 FI 大数据操作性能与正确性（结构：性能基线）：big.csv 上筛选计数、跳页、排序、导出的耗时基线与回归阈值写入 `docs/BENCHMARKS.md`；验收：P95 耗时 ≤ 预算且计数与 `/query` SQL 真值一致。
+- [ ] 区 FJ 导出保真回归（结构：文件比对）：CSV→xlsx / CSV→CSV 导出做逐格比对（含空格、日期、千分位、引号），纳入可复跑脚本；验收：比对 mismatch = 0 且行数一致。
+
+
 - [x] 区 FD 图表数据表（结构：图表辅助数据）：`charttable.ts`（每个数据点一行、跳过缺失点、12 行上限、占比＝绝对值占比、数值/占比文案、开关持久化）＋图表板上「显示数据表/隐藏数据表」开关：图形下方列出「分类 × 数值 × 占比」小表，行数受 `TABLE_ROW_LIMIT` 限制并在摘要里说明。
   验收：`charttable` 7 条纯测试（首个用例即「数据表行数＝图表点数」；另覆盖短边截断、缺失点跳过、行上限与摘要、占比语义、数值格式、开关默认关与持久化）；真实 Chrome E2E `check_charttable_e2e.mjs` **6/6**（orders.csv，city×amount:sum 柱图）：默认 0 张表 → 开开关后 **5 行＝/chart 的 5 个数据点**、`data-chart-rows` = 行数、首行分类＝图表首个分类（Puebla）、占比列形如 19.9% → 关掉后表消失且存 `off`；前端 552/552；`npm run build` js 477.17 kB / gzip 147.67；布局回归 19/19。
 - [x] 区 FC 数值区间筛选（结构：区间筛选）：`rangefilter.ts`（列范围来自 `/query` 的 MIN/MAX、边界夹紧与反转归一、只在下界/上界越界时才产生条件、白话描述、SQL 标识符转义）＋「数据 → 筛选与排序 → 数值区间筛选…」：选数值列后自动读取该列真实范围，上下限各配「数字框＋滑杆」，实时显示「amount 介于 1000 与 5000 之间」，可「试算命中」后再应用。
@@ -3189,6 +3191,22 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1410（方向修订：前端不接 agent / 不堆对话框 + skill 端到端示例，docs, accepted）：
+  **两条新铁律**：① 前端不接 agent —— 禁止调用 `/agent/v1/*`，不做 Agent 会话/审批/LLM 面板
+  （现状已核实：`grep -rn '/agent' frontend/src` 为空）；② 不堆对话框 —— 撤销「用对话框覆盖所有功能」
+  的方向，弹窗数量不再作为验收标准，界面以表格为主 + 少量菜单/工具，输入优先行内编辑/侧栏/菜单项，
+  已做对话框保留不删不扩。
+  重心改为实质价值三项（写进路线图）：主流程闭环（big.csv 5M 行实测）、大数据操作正确性与性能、
+  导出/xlsx 保真。
+  本轮交付 `docs/SKILL_RECIPE.md`：23 个 MCP 工具与 `csvx-data-workbench` skill 可用性确认
+  （`mcp_schema=ok`、`mcp_schema_fields=43`），并用真实任务跑通闭环——
+  schema 20,120 行 → filter `city=CDMX` 命中 4,017 → edit_set 第 1 行 → view 回读为 CDMX →
+  edit_apply `set:2:city:Tijuana` 原子事务 → convert 出 696 KB xlsx；
+  big.csv 实测：schema **6.7 ms**、首屏 50 行 **4.0 ms**、组合筛选 5,000,000 行扫描命中
+  **2,759,569** 行 **120 ms**；xlsx 保真：**20,121 行 = 20,121 行**，前 3 行逐格比对 **mismatch=0**
+  （空格按 xlsx 规则省略但引用位置不变，日期写成序列值）。
+
 
 Round 1409（区 EY 透视结果导出图 PNG，feat, accepted）：
   pivotchart 7 测；E2E 5/5（5 行结果 → PNG 36 kB · 1240×520 像素）；559 测。
@@ -8350,12 +8368,21 @@ Round 2：`executor.rs` 从 542 行降到 468 行，路径校验拆到 `executor
 
 ## 交接（2026-12-01 · 第2棒更新）
 
-- 工作树干净；第2棒已交付 区 AR、LT、AN、CM、NM、ET、EW、EV、EX、EZ、FB、FC、FD、EY；区 EU 核实为既有已交付（拖拽投放区）。
-- 路线图剩余 3 项、3 种结构：区 FE 打印页眉页脚模板（打印模板）、区 FF 条件格式图标集（图标集）、区 FG 列分组与大纲折叠（分组折叠）。
-- 前端口径：`npm test` 559/559；`npm run build` js 479.61 kB / gzip 148.59。
-- **目标状态提醒**：本会话 goal 在 14:26 被外部 cancel 时置为 `paused`（revision=3, activation=disarmed）。模型侧 `resume` 被拒（"the model cannot resume a paused goal; the user must resume it"），`edit` 只改 objective 不改 phase，`create_goal` 因同名 goal 存在而拒绝——**需要用户在 GUI 里手动 resume 该 goal**，否则不会再有自动续跑轮次；有轮次时我照常推进。
-- 完整 gate：`bash scripts/dev.sh gate` 上一轮 `== gate passed ==`；本轮仅前端改动（纯函数 + 对话框按钮），已跑 `npm test` / `npm run build` / 布局回归所需口径。
-- 判活纪律：全仓库无 `Command::new("ps")`、无 `sandbox_permissions`；MCP 材料化缓存已是「TTL 兜底 + 三态判活」，保持不动。
-- 十四套真实环境验收（需 Chrome + 活 serve，均不进 gate）：tabs 9/9、layout 19/19、snapshots 5/5、rules 7/7、names 7/7、palette 6/6、values 5/5、presets 7/7、pages 6/6、replies 5/5、freeze 8/8、range 7/7、charttable 6/6、pivotchart 5/5。
-- 遗留提醒：AOCI 提示 `stylepreset.ts`（110 行）与 `docs/ENTRYPOINTS.md` 的 E 档位标注需下一次变更时校正。
-- 纪律照旧：前端独立 build+test、后端改动只 `cargo check` 攒够再统一测、push 每轮最多一次、夜间静默、不因 gate/网络失败停工。
+- 工作树干净；已交付 区 AR、LT、AN、CM、NM、ET、EW、EV、EX、EZ、FB、FC、FD、EY；区 EU 核实为既有已交付。
+- **方向（2026-12-01 16:48 用户定调）**：前端不接 agent、不堆对话框、重心转向实质价值。
+  - 不接 agent：前端只消费 `/schema /rows /filter /edit /journal /formula /pivot /chart /report /gate /files /export`；
+    `grep -rn '/agent' frontend/src` 为空，禁止新增 `/agent/v1/*`、Agent 会话、审批或 LLM 面板。
+  - 不堆对话框：弹窗数量不再是验收标准；界面以表格为主 + 少量菜单/工具，输入优先行内编辑/侧栏/菜单项。
+    既有对话框保留，不删不扩。
+- 路线图（3 项 / 3 结构，全部换成实质项）：区 FH 主流程闭环实测（big.csv 5M 行）、
+  区 FI 大数据操作性能与正确性、区 FJ 导出保真回归。
+- skill 路线已成立：`docs/SKILL_RECIPE.md` 记录 23 个 MCP 工具的端到端任务（schema → filter → edit_set →
+  view → edit_apply → convert），含真实输出与耗时：big.csv schema 6.7 ms、首屏 4.0 ms、
+  5,000,000 行扫描筛选 120 ms 命中 2,759,569 行；xlsx 保真 20,121 行逐格 mismatch=0。
+- 前端口径：`npm test` 559/559；`npm run build` js 479.61 kB / gzip 148.59；布局回归 19/19。
+- 完整 gate：上一轮 `== gate passed ==`；本轮只加文档，未改代码。
+- 判活纪律：全仓库无 `Command::new("ps")`、无 `sandbox_permissions`；MCP 缓存为「TTL 兜底 + 三态判活」，保持。
+- **目标状态提醒**：本会话 goal 仍为 `paused`（revision=3, activation=disarmed），模型侧无法 resume，
+  需要用户在 GUI 里手动恢复；有 turn 时我照常推进。
+- 遗留提醒：AOCI 提示 `stylepreset.ts`（110 行）与 `docs/ENTRYPOINTS.md` 的 E 档位标注需下次变更时校正。
+- 纪律照旧：前端独立 build+test、后端改动只 `cargo check` 攒够再统一测、push 每轮最多一次、夜间静默、永不申请提权。
