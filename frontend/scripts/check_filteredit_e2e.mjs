@@ -314,7 +314,51 @@ check(
   exportLabel || "no label",
 );
 
-// The same record must be visible without DevTools// The same record must be visible without DevTools: the status bar shows it.
+// The same record must be visible without DevTools// A filter that matches nothing must refuse the export instead of writing an empty file.
+await evaluate(`localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(SHEET)}: { where: 'city=NoSuchCity', order: '' } }))`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1800);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "empty grid");
+await waitFor(
+  `(document.querySelector('.table-footer')?.textContent ?? '').includes('共 0 行')`,
+  "empty row count",
+  20000,
+);
+await evaluate(`(() => {
+  window.__csvxEmptyOpened = [];
+  const opener = window.open;
+  window.open = (url) => { window.__csvxEmptyOpened.push(String(url ?? "")); return null; };
+  const trigger = document.querySelector('.quick-export > button');
+  if (trigger) trigger.click();
+  return true;
+})()`);
+await sleep(300);
+const emptyLabel = await evaluate(`([...document.querySelectorAll('.quick-export-list [role=menuitem]')]
+  .map((node) => node.textContent.trim())
+  .find((text) => text.startsWith('导出 CSV')) ?? '')`);
+await evaluate(`(() => {
+  const item = [...document.querySelectorAll('.quick-export-list [role=menuitem]')]
+    .find((node) => node.textContent.trim().startsWith('导出 CSV'));
+  if (item) item.click();
+  return true;
+})()`);
+await sleep(600);
+const emptyNotice = await evaluate(`document.querySelector('.workbench > .notice')?.textContent?.trim() ?? ''`);
+const emptyOutcome = { opened: (await evaluate("window.__csvxEmptyOpened.length")) ?? 0, label: emptyLabel };
+await evaluate("(() => { window.__csvxEmptyOpened = []; return true; })()");
+console.log(`empty view: opened=${emptyOutcome.opened} label="${emptyOutcome.label}" notice="${emptyNotice}"`);
+check(
+  "an empty view does not start a download",
+  emptyOutcome.opened === 0,
+  String(emptyOutcome.opened),
+);
+check(
+  "the refusal explains itself",
+  /没有任何行/.test(emptyNotice),
+  emptyNotice || "no notice",
+);
+
+// The same record must be visible without DevTools
 const hint = await evaluate(`document.querySelector('.table-footer .activity-hint')?.textContent?.trim() ?? ""`);
 console.log(`status-bar hint="${hint}"`);
 check(

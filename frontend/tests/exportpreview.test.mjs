@@ -1,7 +1,7 @@
 // The export label says how many rows the file will hold before it is written.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { exportHintLabel, emptyExportWarning } from "../src/lib/exportpreview.ts";
+import { exportHintLabel, emptyExportWarning, exportBlockedReason } from "../src/lib/exportpreview.ts";
 
 test("an exact count is printed as rows", () => {
   assert.equal(
@@ -33,4 +33,12 @@ test("an empty view is called out in the menu itself", () => {
 
 test("no hint keeps the plain label", () => {
   assert.equal(exportHintLabel("导出 JSON", null), "导出 JSON");
+});
+
+test("only a known-empty view blocks the export", () => {
+  assert.match(exportBlockedReason({ rows: 0, exact: true, limit: 100000 }) ?? "", /没有任何行/);
+  // An unknown lower bound of zero is "we have not loaded a page yet", not "empty".
+  assert.equal(exportBlockedReason({ rows: 0, exact: false, limit: 100000 }), null);
+  assert.equal(exportBlockedReason({ rows: 3, exact: true, limit: 100000 }), null);
+  assert.equal(exportBlockedReason(null), null);
 });

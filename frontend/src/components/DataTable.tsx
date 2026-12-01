@@ -146,6 +146,8 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
+import { exportBlockedReason } from "../lib/exportpreview";
+import { EXPORT_LIMIT } from "../lib/filteredexport";
 import {
   load as loadActivity,
   record as recordActivity,
@@ -596,6 +598,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
 
   // Keep a short record of what just happened: the grid is the only other evidence,
   // and "did my filter/export apply?" should not require DevTools.
+  // An export that would write an empty file is refused before the download starts:
+  // "0 行" in the label is a warning, a click that silently downloads is a trap.
+  const exportBlocked = () => {
+    const reason = exportBlockedReason({ rows: total, exact: totalExact, limit: EXPORT_LIMIT });
+    if (reason) {
+      setNotice(reason);
+      noteActivity("export", "导出被拦下：当前筛选 0 行");
+    }
+    return reason !== null;
+  };
+
   const noteActivity = (kind: "open" | "filter" | "sort" | "export" | "edit", detail: string) => {
     const next = recordActivity(activity, { kind, detail, at: Date.now() });
     saveActivity(next);
@@ -1901,10 +1914,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       // The menu/quick-bar exports must carry the filter on screen, exactly like the
       // footer links do — otherwise "导出 CSV" silently writes the whole sheet.
       "export-csv": () => {
+        if (exportBlocked()) return;
         noteActivity("export", `导出 CSV · ${exportCaption(exportScope)}`);
         window.open(filteredExportUrl(exportScope), "_blank");
       },
       "export-xlsx": () => {
+        if (exportBlocked()) return;
         noteActivity("export", `导出 xlsx · ${exportCaption(exportScope)}`);
         window.open(filteredExportUrl(exportScope, "xlsx"), "_blank");
       },

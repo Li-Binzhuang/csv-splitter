@@ -31,3 +31,12 @@ export function emptyExportWarning(hint: ExportHint | null): string | null {
   if (!hint || hint.rows > 0) return null;
   return "当前筛选没有任何行，导出的文件会是空的";
 }
+
+/** Why an export must not start: only a known-empty view is blocked. */
+export function exportBlockedReason(hint: ExportHint | null): string | null {
+  if (!hint) return null;
+  if (hint.exact && hint.rows === 0) {
+    return "当前筛选没有任何行，导出的文件会是空的：先调整筛选再导出。";
+  }
+  return null;
+}
