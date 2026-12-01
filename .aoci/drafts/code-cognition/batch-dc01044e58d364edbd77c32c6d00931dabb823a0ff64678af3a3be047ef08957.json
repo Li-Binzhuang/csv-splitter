@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0b53864a6ce2d68756b4575860016b5ff16da38c7f9300756df056c27246079f",
+  "batch_id": "dc01044e58d364edbd77c32c6d00931dabb823a0ff64678af3a3be047ef08957",
+  "composite_identity": "f3dd703f950c01df9a8dabc61f6eed00d523d67216a58ebebcfbabce6d8a8fda",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ca0c1efd1e8512a3cb29c6f4f8091f55a75b0b8f8ff7a208e9ea1abdcbcd549f",
+  "targets": [
+    {
+      "candidate_id": "498f149ebd3e6f2300d09c80ae12d01b62c7d93a31cf9408a031c25e08d15f3d",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "33dbd83a856dd12798fc4d884f465b76da447b35adfcc97c22e98051e59bc2d8",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区EF 无结果清空、区EE 搜索清空、区ED 提示含表名） | R:code:frontend/src/lib/favsearchclear.ts,code:frontend/src/lib/favclipboard.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区EF 已验收：入口1 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "2d5167a26fec5d976866a088ab4fdc1006bcf4828e55a0daa5c27e98fec7388a",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "409d181752f6079f5adfdd98da7a9311f7120966e689e0da0999efc95aa124c7",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：无结果清空、搜索清空、提示含表名 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favsearchclear.ts | A:无匹配时可清空 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "2482f3e71bace4e1f9b049e3775e9c2e40a5cdc97714182b6b8d14e1ced02b4b",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "4dde7c9803c0213fbaa75b5acbaf3506d52705f498c6e5e724a13c363d0dae67",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favsearchclear 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "597af16dfaf0846231aa22b2bea616654d66c99ec4fa28019abb44283f21fd75",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "440e720d2aff303520b55f3815507ab535ca29dc0a9d19be7f39f37bc75d81c6",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：无结果清空、搜索清空、提示含表名与错误关闭 | R:code:frontend/src/lib/favsearchclear.ts,code:frontend/src/lib/favclipboard.ts,code:frontend/src/lib/favnoticeicon.ts,code:frontend/src/lib/favdismiss.ts | A:noResultClearLabel 按钮 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "171d4b58872b5d3f1338bbbb94894c322e4da96c5f891d854317d64d5066c97e",
+      "object_ref": "code:frontend/src/lib/favnoresult.ts",
+      "path": "frontend/src/lib/favnoresult.ts",
+      "change": "create",
+      "source_sha256": "1279cf61a0bdeb9b2adcbba64adbc8926926d88ceff4766effc6d9781e5601bb"
+    },
+    {
+      "candidate_id": "7cec3940b6a8e3825f415414333bfdcbcee0aa0cc28649f1b0ec9be45a9dc878",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3e8f3adff57c933c09d3fe0c489155438566b3d91dd98ec0737a06b5b9a775bf",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A–Z、AA–AZ、BA–BH、BI–BZ、CA–CZ、DA–EF 已验收；待做 AN/AR/EG/EH；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

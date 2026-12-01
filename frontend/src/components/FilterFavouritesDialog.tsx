@@ -22,6 +22,7 @@ import { favNoticeClass } from "../lib/favnoticeseverity";
 import { dismissLabel } from "../lib/favdismiss";
 import { errorIcon, successIcon } from "../lib/favnoticeicon";
 import { clearSearchLabel, noResultClearLabel } from "../lib/favsearchclear";
+import { noResultMessage } from "../lib/favnoresult";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
@@ -199,7 +200,7 @@ export function FilterFavouritesDialog({
           <p className="hint">{favEmptyHint()}</p>
         ) : shown.length === 0 ? (
           <p className="hint">
-            没有匹配的收藏，换个名称试试。
+            {noResultMessage(search)}
             <button
               className="button-link"
               onClick={() => {
