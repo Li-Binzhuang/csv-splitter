@@ -128,6 +128,7 @@ import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { buildFilterCsv } from "../lib/filtercsv";
 import { badgeText, countsFromPairs, type ClauseCounts } from "../lib/filterbadges";
 import { funnelLabel } from "../lib/a11y";
+import { heightHint, widthHint } from "../lib/resizehint";
 import { exportSelectionRows, selectedSorted, selectionSummary, toggleRange, toggleRow } from "../lib/rowselection";
 import { buildSelectionCsv } from "../lib/selectioncsv";
 import { ExportNameDialog } from "./ExportNameDialog";
@@ -535,6 +536,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [sizesOpen, setSizesOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState<Set<number>>(() => new Set());
   const [jumpHistory, setJumpHistory] = useState<JumpEntry[]>([]);
+  const [resizeHint, setResizeHint] = useState<{ label: string; x: number; y: number } | null>(null);
   const [clauseCounts, setClauseCounts] = useState<ClauseCounts>({});
   const [nameTemplate, setNameTemplate] = useState<string>(() => loadExportName());
   const [nameOpen, setNameOpen] = useState(false);
@@ -929,10 +931,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     const onMove = (event: MouseEvent) => {
       const next = dragWidth(startWidth, event.clientX - startX);
       setManualWidths((current) => ({ ...current, [column]: next }));
+      setResizeHint({ label: widthHint(column, next), x: event.clientX + 12, y: event.clientY - 28 });
     };
     const onUp = () => {
       document.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseup", onUp);
+      setResizeHint(null);
       setManualWidths((current) => {
         const width = current[column];
         if (width === undefined) return current;
@@ -958,11 +962,14 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const beginRowResize = (startY: number) => {
     const start = rowHeight;
     const onMove = (event: MouseEvent) => {
-      setManualHeight(dragRowHeight(start, event.clientY - startY));
+      const next = dragRowHeight(start, event.clientY - startY);
+      setManualHeight(next);
+      setResizeHint({ label: heightHint(next), x: event.clientX + 12, y: event.clientY - 28 });
     };
     const onUp = () => {
       document.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseup", onUp);
+      setResizeHint(null);
       setManualHeight((current) => {
         if (current === null) return current;
         saveHeights(setStoredHeight(loadHeights(), path, current));
@@ -2408,6 +2415,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
 
       {notice ? <div className="notice">{notice}</div> : null}
+      {resizeHint ? (
+        <div className="resize-hint" style={{ left: resizeHint.x, top: resizeHint.y }}>
+          {resizeHint.label}
+        </div>
+      ) : null}
       {state === "error" ? (
         <div className="error">
           {error}

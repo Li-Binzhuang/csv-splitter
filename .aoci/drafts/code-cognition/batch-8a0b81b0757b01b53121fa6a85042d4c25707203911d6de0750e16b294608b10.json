@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "30d31c743fb811edad76b5be23f2e4ec30210b7e10b1e2479c245d8641a12a87",
+  "batch_id": "8a0b81b0757b01b53121fa6a85042d4c25707203911d6de0750e16b294608b10",
+  "composite_identity": "05c080fc7f998d5e88b93a98bf968c7a166431a13e2599617573f6419444bfa5",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "de6c80b30a9f7c36b64616a1c59c193a6f5b5259b34f83ca7cdae17d47cf3f50",
+  "targets": [
+    {
+      "candidate_id": "e112362f7d8ad9bb4c7bcb1d81bd8588747984adb0db0ae43351132a3bdac1ec",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "8fe4ba874eebe6f71ddb5a72ff327ae7b453f357ded74e4a23b1a027b9615b05",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BE 键盘可达、区BD 筛选徽标、区BC 提示） | R:code:frontend/src/lib/a11y.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/filterbadges.ts,code:progress.md | A:区BE 已验收：6 列=6 标签 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "8444bfa080641ece579b0ee4158b838b39a027a5ec09a7b9a7ec18e4af0b1e78",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "e6b128439710da0d666230258ee0d58c669ad8d637b125c9fdeb981cfe719e1a",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：键盘可达漏斗、筛选徽标、图表提示 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/a11y.ts | A:Tab/Enter 打开筛选 | S:仅交互；不改数据"
+    },
+    {
+      "candidate_id": "eeca0b907f1f35dcd9db8358d2e17ab0169a380d4fe79b06612bdc9e2aaf1955",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "43dbd2a6599a38bef3176b234bd4a78400d59a83886f83df5afe1797554f4e58",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/高亮/收藏/图片列/跳转历史/重置视图/无障碍漏斗 | R:code:frontend/src/lib/a11y.ts,code:frontend/src/lib/filterbadges.ts,code:frontend/src/lib/viewreset.ts,code:frontend/src/lib/jumpnav.ts | A:funnel aria-label/type/focus；逐条计数 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "4fdcf293d48f8d80873358e1e5f0d30d59ded02f12d8f0e366da5bd124232ad8",
+      "object_ref": "code:frontend/src/lib/resizehint.ts",
+      "path": "frontend/src/lib/resizehint.ts",
+      "change": "create",
+      "source_sha256": "4d2767fc34abfe0f85bb4ffcd67edc638ecb939cefc461f9b9fa5fe0fbf2fc56"
+    },
+    {
+      "candidate_id": "3e69ee64f43f68359d82346999a8d7e9938fd18bed72e6175a987364055232f2",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "318f4bbea2af15130ce1ee6b99fa27d68521d946673fada2a6625e810bb326e9",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：漏斗 focus 环、筛选徽标、重置视图 | R:- | A:focus-visible outline；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "bce4676c7e8d1ad350969e1503c35b075c256ae542ea961a243e684fa2b12023",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "492868a646dc4a394004b551d5f0d0aac445bb1c3b5a0f531cd16ab16b9a9232",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE 已验收；待做 AN/AR/BF/BG；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

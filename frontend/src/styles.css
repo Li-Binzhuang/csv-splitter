@@ -2414,3 +2414,16 @@ td {
   outline: 2px solid #2f6fed;
   outline-offset: 1px;
 }
+
+/* Live resize badge that follows the pointer. */
+.resize-hint {
+  position: fixed;
+  z-index: 40;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(20, 20, 20, 0.82);
+  color: #fff;
+  font-size: 11px;
+  pointer-events: none;
+  white-space: nowrap;
+}
