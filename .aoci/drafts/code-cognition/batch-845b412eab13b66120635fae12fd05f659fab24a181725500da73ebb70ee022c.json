@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "fb5b0a5bf76b09998f77ca492738c3987d88924d5f07c70b81ea5c6203287223",
+  "batch_id": "845b412eab13b66120635fae12fd05f659fab24a181725500da73ebb70ee022c",
+  "composite_identity": "2abc1fdc67f77f13d9fe0a6e45a0a564869c3fa42d79d9575272f2f018cf1256",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c5d6b3e5b5ef3f5a5726435fd64f0213317d132df68c2c830ae687f7fd290a9b",
+  "targets": [
+    {
+      "candidate_id": "889e8ad94f8d9cfbe372022d673583c756f38625e7061e8e0df0c3bad852c28e",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "e4afa4f8c3bd16a0a5253c97ddf5969edee250140ccbee82849be8306b19f98b",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、xlsx 标签/工作表、替换、筛选计数与筛选页真实行号 | R:code:crates/core/src/filter.rs,code:crates/cli/src/main.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/filter 单条件分页扫描、多条件 SQL AND 精确 COUNT；/rows?rowIds=1 支持单条件与 a|b 复合（走 scan_multi_with_budget），把 1-based 结果转 0-based | S:rowIds 只在精确时提供（排序、whereAny 多子句、已编辑表不给）；新参数必须同步到 /spec 参数表，否则严格校验会拒"
+    },
+    {
+      "candidate_id": "dec68685a854b45f1783598f4f32879fa5a3b08738f99f82d42f5aecb693b7ed",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "b31146ec201272308a99ea04388be7a58a50927d25a9bb522e3b2249ca3be58d",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FJ/FK/FL 已验收；FL2 复合已通、排序/已编辑表仍拒；未完成 FL2/FL3/FM | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；实测数字必须注明环境；路线图恒≥3 项且≥2 结构"
+    },
+    {
+      "candidate_id": "1648950694664519f9bc249ec630e76a8550702737e3f216868f36925e623f30",
+      "object_ref": "code:scripts/check_export_fidelity.py",
+      "path": "scripts/check_export_fidelity.py",
+      "change": "update",
+      "source_sha256": "0732e396511a62a15a2f1a881b2b73ec065f78d7b79a6bd514611f07d02cf17c",
+      "existing_entry": "check_export_fidelity.py[TQ7S]: F:导出保真逐格比对：fixture 覆盖空字段/逗号/双引号/嵌入换行/中文/前导零/负小数/日期，比 CSV→xlsx 与 CSV→CSV 两条路径 | R:code:scripts/check_layout.sh | A:纯 stdlib（zip+xml）按 A1 引用定位单元格；ISO 日期↔Excel 序列互认；数值等价不判失败但单独报 normalized | S:xlsx 省略空单元格属合法（靠引用定位）；数值写法归一化会被称为 export_fidelity_normalized，必须保持 0 才算真正逐字保真"
+    }
+  ]
+}
