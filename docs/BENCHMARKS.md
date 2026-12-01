@@ -187,6 +187,36 @@ csvx index big.csv
 | MCP 深分页 | 2.3 GB / 9500 万行 | 0.02 s（warm）；cold schema 3.11 s |
 | MCP quality | 2.3 GB | 22.25 s |
 
+
+## 4. 前端读路径基线（5,000,000 行 / 282 MB）
+
+前端只消费 HTTP 读端点，所以「打开快不快」由这一组决定。`scripts/bench_ui_paths.py`
+对每个端点跑 N 次取中位数与 p95（本机同一台 Apple M5，serve 常驻、文件已在 page cache）：
+
+```bash
+CSVX_BENCH_RUNS=5 python3 scripts/bench_ui_paths.py            # 默认 127.0.0.1:8765 + big.csv
+CSVX_BENCH_API=http://127.0.0.1:8800 CSVX_BENCH_SHEET=orders.csv python3 scripts/bench_ui_paths.py
+```
+
+实测（2026-12-01，`big.csv` 5,000,000 行，5 次取中位/p95）：
+
+| 端点 | 请求 | 中位 | p95 | 预算（回归阈值） |
+|---|---|---|---|---|
+| `/schema` | `path=big.csv` | **8.7 ms** | 24.1 ms | ≤ 60 ms |
+| `/rows` 首屏 | `start=0&count=100` | **6.7 ms** | 7.8 ms | ≤ 50 ms |
+| `/rows` 深页 | `start=1000000&count=100` | **7.3 ms** | 7.6 ms | ≤ 80 ms |
+| `/filter` 单条件 | `where=city=CDMX` | **69.5 ms** | 105.7 ms | ≤ 300 ms |
+| `/filter` 复合 | `where=amount>=100\|qty>=100` | **91.8 ms** | 105.8 ms | ≤ 400 ms |
+| `/export` 首 1000 行 | `format=csv&limit=1000` | **31.4 ms** | 38.3 ms | ≤ 150 ms |
+| `/groupby` | `by=city&agg=amount:sum` | **7.5 ms** | 57.7 ms | ≤ 200 ms |
+| `/chart` | `x=city&y=amount:sum&type=bar` | **56.5 ms** | 58.2 ms | ≤ 250 ms |
+
+计数正确性同时核对：`/filter` 的 `matched=625000` ＝ `/query` 的 `SELECT COUNT(*) WHERE city='CDMX'` = **625000**。
+
+这套数字的解释：首屏与深页都是个位数毫秒（窗口按块取），筛选是唯一接近百毫秒的动作——
+它本来就要扫完 5,000,000 行；导出与图表都在 60 ms 内。**预算列就是回归阈值**，
+超过就说明有一处退化，`bench_ui_paths.py` 的退出码只用来看请求是否成功，阈值比较留给评审。
+
 ## 3. 已知边界
 
 - 100 GB 文件是重复块，分布不代表真实数据；搜索/过滤按字节/行扫描，结果仍可比较。
