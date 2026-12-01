@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9914f13d7f78406142ed96ea683c5cb16f521665934b751341ba3c799b3eee06",
+  "batch_id": "0a41fc569db81937d9b680959306cde35d25f1f53cb2bb966e8741fd30661e03",
+  "composite_identity": "f2cf23d6f459f1b38bb642627278a490994c0b12c256a81f1f9ab0b6d70fa5be",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "95a43dfd678c8d2044de07f7585c7f53e0b0b56763e45b2c0f3f1a93eab80b80",
+  "targets": [
+    {
+      "candidate_id": "b12a65deb41d764c05cb425c01212a4931eb7e8dbce039819c85f42bfb6e2fb1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "51af3efc8b9f3be57ad82f1090d6b533ff5fe1be7a775dea5c07dfd394e65cfc",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AY 网格线、区AX 跳转历史、区AW 批注 MD） | R:code:frontend/src/lib/chartgrid.ts,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/lib/jumpnav.ts,code:progress.md | A:区AY 已验收：7 个刻度 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "c59806a897825d43979a9d3237827c5dba71af7925077a4026dce3dcb618c3d1",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "04d9875f9056344385546f49172503b24e6f08c4001b2c934e4ca96a1a34ea55",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：图表网格线、跳转历史、批注导出 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/chartgrid.ts | A:网格开关持久化 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "060bc89022411ac23e1302e92945362550b3f1f21e3ce0fc0da0a71c50a3881c",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "d013dcc44acbd3d8ce554f4db0b68a5c821def9d48695d91382bee43bb3da6c1",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 chartgrid 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "1192b74bb7b19514a58e737ee47be0dd21b774d272504097e6902e642888cc4b",
+      "object_ref": "code:frontend/src/components/CommentsDialog.tsx",
+      "path": "frontend/src/components/CommentsDialog.tsx",
+      "change": "update",
+      "source_sha256": "2a1b73495468ebf30e420254102804606ef437cf64f6d9e4b0b49975a0707a9e",
+      "existing_entry": "CommentsDialog.tsx[AU7T]: F:批注列表：搜索/跳转/删除与导出 CSV/Markdown | R:code:frontend/src/lib/commentlist.ts,code:frontend/src/lib/commentcsv.ts,code:frontend/src/lib/commentmd.ts | A:导出行数=当前条目数 | S:不请求后端；仅本地批注"
+    },
+    {
+      "candidate_id": "342b96f850cae6b3e8a8f762b7397118b3b205b9bf94ae4710138ebee6def02f",
+      "object_ref": "code:frontend/src/lib/commenthighlight.ts",
+      "path": "frontend/src/lib/commenthighlight.ts",
+      "change": "create",
+      "source_sha256": "3434b0036fb6ea8925a71f488906c1246066f852e640401918248a56dadbab36"
+    },
+    {
+      "candidate_id": "e3f976ec77b66331f4a64af5d852416730e6fc5e2f933f7c311ce9827ecce8af",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "c954bbcec56277bde5d8133a39715c2a5371abbd8922ff27814f874cdc1435dc",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY 已验收；待做 AN/AR/AZ/BA；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

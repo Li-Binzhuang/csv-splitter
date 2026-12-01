@@ -2,6 +2,7 @@ import { useState } from "react";
 import { commentEntries, filterComments } from "../lib/commentlist";
 import { buildCommentCsv, commentCsvName } from "../lib/commentcsv";
 import { buildCommentMarkdown, commentMdName } from "../lib/commentmd";
+import { highlightParts } from "../lib/commenthighlight";
 
 interface Props {
   path: string;
@@ -39,7 +40,15 @@ export function CommentsDialog({ path, columns, store, onJump, onDelete, onClose
                 <button className="button-link" onClick={() => onJump(entry.row, entry.col)}>
                   {entry.address}
                 </button>
-                <span className="comment-text">{entry.text}</span>
+                <span className="comment-text">
+                  {highlightParts(entry.text, query).map((part, index) =>
+                    part.hit ? (
+                      <mark key={index}>{part.text}</mark>
+                    ) : (
+                      <span key={index}>{part.text}</span>
+                    ),
+                  )}
+                </span>
                 <button className="button-link" onClick={() => onDelete(entry.address)}>
                   删除
                 </button>
