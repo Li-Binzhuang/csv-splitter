@@ -3249,6 +3249,17 @@
 
 ## 当前进度
 
+Round 1466（区 GX 可行性验证：DuckDB 这条路走不通，记下证据；本轮改交付别的，accepted-as-negative）：
+  目标：让 `/rows?order=…&rowIds=1` 给出排序视图的精确文件行号（区 FL2 最后一坑）。
+  最直觉的方案是用 DuckDB 的 `file_row_number` 让引擎自己报行号，实测**两版都不支持**（duckdb v1.20000.1）：
+    read_csv_auto(..., file_row_number=true) → Binder Error: The file_row_number option is not supported by this reader
+    read_csv(..., auto_detect=true, file_row_number=true) → 同样的 Binder Error
+  另一个阻碍：`sql::query_once` 内部会跑 `validate()`，`read_csv*` 一律被拒（"is not allowed in a query"），
+  所以即使选项支持也要另开内部通道。
+  结论：下一步改为「Rust 侧一次扫描 + 与引擎同口径的比较器」并对拍测试（数值列按 f64、文本列按字典序），
+  已撤回本轮试写的代码（`git checkout` 后 `cargo build` 通过），不留半成品。
+
+
 Round 1465（区 HA 筛选页行号索引缓存，feat, accepted）：
   `row_ids_for` 以前每个分页都整文件重扫（5,000,000 行 / 245 MB 实测 1221 ms）；改成按
   (路径, 长度, mtime_ns, 过滤表达式) 缓存匹配行索引（Vec<u32>，最多 6 条，LRU 淘汰），
