@@ -212,6 +212,49 @@ fn filter_endpoint_counts_matches() {
 }
 
 #[test]
+fn every_read_side_agrees_after_an_edit() {
+    let dir = TempDir::new("readagree");
+    let mut csv = String::from("id,city,amount\n");
+    for i in 1..=6 {
+        csv.push_str(&format!(
+            "{i},{},10\n",
+            if i % 2 == 0 { "CDMX" } else { "Puebla" }
+        ));
+    }
+    std::fs::write(dir.join("t.csv"), csv).unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=2&col=city&value=MOVED",
+    );
+    assert_eq!(status, 200, "{body}");
+
+    // pivot / stats / analyze / export must describe the sheet the grid shows.
+    let (_, pivot) = get(
+        &server.addr,
+        "/pivot?path=t.csv&rows=city&values=amount:sum",
+    );
+    assert!(pivot.contains("MOVED"), "pivot must see the edit: {pivot}");
+    assert!(pivot.contains(r#"["CDMX","20"]"#), "{pivot}");
+
+    let (_, stats) = get(&server.addr, "/stats?path=t.csv");
+    assert!(stats.contains("MOVED"), "stats must see the edit: {stats}");
+
+    let (_, analyze) = get(&server.addr, "/analyze?path=t.csv");
+    assert!(
+        analyze.contains("MOVED"),
+        "analyze must see the edit: {analyze}"
+    );
+
+    let (_, export) = get(&server.addr, "/export?path=t.csv");
+    assert!(
+        export.contains("MOVED"),
+        "export must contain the edit: {export}"
+    );
+}
+
+#[test]
 fn aggregates_use_the_journal_like_the_grid_does() {
     let dir = TempDir::new("aggjournal");
     let mut csv = String::from("id,city,amount\n");
@@ -5596,13 +5639,13 @@ fn export_can_apply_edits() {
     let text = String::from_utf8_lossy(&raw).to_string();
     assert!(text.contains("ZZ9"), "the export must see the edit: {text}");
 
-    // Without the flag the base file still answers, and the edited value is absent.
+    // The grid shows the edit, so an export without the flag must show it too.
     let (status, raw) = get_raw(&server.addr, "/export?path=t.csv&where=city%3DZZ9");
     assert_eq!(status, 200);
     let text = String::from_utf8_lossy(&raw).to_string();
     assert!(
-        !text.contains("ZZ9"),
-        "without apply-edits the base file answers: {text}"
+        text.contains("ZZ9"),
+        "an edited sheet must export the edited value without being asked: {text}"
     );
 }
 
@@ -5669,7 +5712,10 @@ fn analyze_and_stats_can_apply_edits() {
     assert_eq!(status, 200, "{body}");
 
     let base = get(&server.addr, "/analyze?path=t.csv").1;
-    assert!(base.contains(r#""amount""#), "{base}");
+    assert!(
+        !base.contains(r#""amount""#),
+        "the grid shows the renamed column, so the profile must too: {base}"
+    );
 
     let edited = get(&server.addr, "/analyze?path=t.csv&apply-edits=1").1;
     assert!(

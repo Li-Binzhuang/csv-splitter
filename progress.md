@@ -2172,7 +2172,8 @@
   剩余：`order` 视图与 `whereAny`(OR) 多子句的精确行号，以及**带 journal 的已编辑表**（`/rows` 走物化副本，映射暂不可用）——这三类目前保持拒绝。
 - [x] 区 FI2 前端读路径基线补全（结构：性能基线）：`scripts/bench_ui_paths.py` 增补「筛选页（带 rowIds）」与「已编辑表（有 journal）」两类窗口，并在旧 serve 拒绝新参数时自动降级重测；数字写入 `docs/BENCHMARKS.md` 第 4 节。验收：big.csv 筛选页中位 **84.0 ms**（p95 144.5）、已编辑页 **7.4 ms**（7.5）；2,000 行带 journal 小表已编辑页 **7.5 ms**；`ui_paths_cases=10 ui_paths_failures=0`。
 - [x] 区 FN 聚合口径与表格一致（结构：数据正确性，**已修**）：编辑过的表上 `/groupby`、`/chart` 过去读原文件，和网格显示矛盾；现在有 journal 时自动按编辑后的表算（`apply-edits=1` 保留兼容），groupby 缓存键含 journal 指纹。验收：后端 `aggregates_use_the_journal_like_the_grid_does`（CDMX 30→20、新增 MOVED 10、chart 含 MOVED）；serve 套件 **189/189**、docs **25/25**。
-- [ ] 区 FO 其余聚合端点仍读原文件（结构：数据正确性）：实测 `/pivot`（编辑后仍 `CDMX 30/Puebla 30`，无 MOVED）、`/stats`、`/analyze` 在带 journal 的表上没有应用编辑，与网格/`/groupby` 口径不一致。验收：三端点编辑后结果与 `/groupby` 同源，且补后端测试。
+- [x] 区 FO 其余读端点与表格同口径（结构：数据正确性，**已修**）：`/pivot`、`/stats`、`/analyze`、`/export` 在有 journal 时自动按编辑后的表回答（`apply-edits=1` 保留兼容），pivot 缓存键加 journal 指纹。验收：后端 `every_read_side_agrees_after_an_edit`（pivot `["CDMX","20"]` 与 MOVED、stats/analyze top 含 MOVED、export 第 2 行 `2,MOVED,10`）；另翻转两条旧契约断言；serve **190/190**、docs 25/25、gate exit=0。
+- [ ] 区 FP 导出与编辑的端到端回归（结构：前端 E2E）：编辑后用菜单导出，文件内容必须含编辑值（后端已同口径，前端尚无 E2E 证明）。验收：`check_flow_e2e.mjs` 增一条「编辑→导出→比对文件行」。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3206,6 +3207,13 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1425（区 FO 全部读端点与表格同口径，fix, accepted）：
+  /pivot、/stats、/analyze、/export 现在有 journal 时自动物化编辑后的表（apply-edits 保留兼容），
+  pivot 缓存键加 journal 指纹；实测 6 行小表把第 2 行改成 MOVED：pivot CDMX 20 / MOVED 10、
+  stats 与 analyze 的 top 含 MOVED、/export 第 2 行= 2,MOVED,10。
+  后端 every_read_side_agrees_after_an_edit；serve 套件 190/190；gate 全绿。
+
 
 Round 1424（区 FN 聚合口径与表格一致，fix, accepted）：
   实测发现：编辑一行后 /groupby 与 /chart 仍报旧值（CDMX 30/30 不变），与网格显示的编辑结果矛盾。

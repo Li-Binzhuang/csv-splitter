@@ -2208,6 +2208,7 @@ fn analyze(
         .get("apply-edits")
         .map(|v| v == "1" || v == "true")
         .unwrap_or(false)
+        || csvx_core::sheet::has_edits(&path)
     {
         let read = csvx_core::sheet::ReadOptions {
             delimiter: delimiter(params),
@@ -3953,13 +3954,20 @@ fn pivot_endpoint(
         Ok(e) => e,
         Err(message) => return bad_request(stream, &message, "engine", "engine=auto|native|sql"),
     };
+    // Same contract as `/groupby` and `/chart`: an edited sheet is what the grid shows,
+    // so the pivot must describe that sheet, and the journal fingerprint keeps an old
+    // answer from being served after an edit.
     let apply_edits = params
         .get("apply-edits")
         .map(|v| v == "1" || v == "true")
-        .unwrap_or(false);
+        .unwrap_or(false)
+        || csvx_core::sheet::has_edits(&path);
+    let stamp = Stamp::journal(&path);
     let cache_key = format!(
-        "pivot|{rows}|{}|{values}|{qualify}|{max_columns}|{max_cells}|{engine:?}|apply={apply_edits}",
-        columns.clone().unwrap_or_default()
+        "pivot|{rows}|{}|{values}|{qualify}|{max_columns}|{max_cells}|{engine:?}|apply={apply_edits}|{}:{}",
+        columns.clone().unwrap_or_default(),
+        stamp.len,
+        stamp.hash
     );
 
     let loaded = cache.get_or_load(&path, &cache_key, delimiter, || {
@@ -6644,13 +6652,15 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
 
     // Either a query, or a `where` alone (which means "SELECT * FROM t WHERE").
     // The latter is the "filter, then keep the result" workflow.
-    // `apply-edits=1` exports the edited sheet: materialise it, then query that.
+    // Export what the user sees: the grid shows the edited sheet, so a sheet with a
+    // journal is materialised before exporting (`apply-edits=1` stays accepted).
     let (edit_tx, edit_rx) = std::sync::mpsc::channel::<ProgressEvent>();
     drop(edit_rx);
     let materialised = if params
         .get("apply-edits")
         .map(|v| v == "1" || v == "true")
         .unwrap_or(false)
+        || csvx_core::sheet::has_edits(&path)
     {
         let read = csvx_core::sheet::ReadOptions {
             delimiter: delimiter(params),
@@ -8140,6 +8150,7 @@ fn stats(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) 
         .get("apply-edits")
         .map(|v| v == "1" || v == "true")
         .unwrap_or(false)
+        || csvx_core::sheet::has_edits(&path)
     {
         let read = csvx_core::sheet::ReadOptions {
             delimiter: delimiter(params),

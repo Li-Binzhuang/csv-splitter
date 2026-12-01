@@ -46,7 +46,7 @@
 | `GET /book` | `max` `root` | 工作簿：响应 `root` `sheets` `hidden` `total` `truncated` `unreadable` |
 | `GET /formula` | `path` `expr` `row` | 只读公式求值：`=SUM(B2:B10)`/`=MIN(B2:B10)` 等 A1 范围（行号为数据行 1-based，与网格一致）、`=SUM(amount)` 整列聚合（走 `.agg` 缓存）、`=B2` 单格；其余表达式交给工作簿公式引擎按列名求值；坏语法 400、不可计算 422，**不写 journal** |
 | `GET /rows`（`whereAny`） | `whereAny` | 与 `where` 同权的 OR 过滤：`whereAny=city=Puebla\|amount>=900` 表示任一条件成立即可，分页与排序同样生效 |
-| `GET /stats` | `path` `sample` `apply-edits` | 采样统计：响应 `columns`（每列 `unique`/`empty`/`sampled`/`top`，数值列另带 `numeric`=`{count,sum,mean}`）；`apply-edits=1` 先物化编辑后的表 |
+| `GET /stats` | `path` `sample` `apply-edits` | 采样统计：响应 `columns`（每列 `unique`/`empty`/`sampled`/`top`，数值列另带 `numeric`=`{count,sum,mean}`）；有 journal 时自动按编辑后的表采样（`apply-edits=1` 仍接受） |
 | `GET /analyze` | `path` `distinctCap` `apply-edits` | 全列画像：响应 `columns`（每列 `name` `rows` `ragged` `empty` `nonEmpty` `distinct` `distinctTruncated` `numeric` `mixedTypes` `top`）|
 | `GET /chart` | `path` `x` `y` `series` `type` `sortByValue` `desc` `maxPoints` `apply-edits` | 图表数据：响应 `type` `rows` `categories` `series`（每项 `name` `points`）；有 journal 时自动按编辑后的表画（`apply-edits=1` 仍接受） |
 | `GET /groupby` | `path` `by` `agg` `order` `desc` `maxGroups` `apply-edits` `engine` | 分组聚合：响应 `columns` `rows` `engine`（实际执行的引擎）；`engine=auto` 按大小自动选、`engine=sql` 在未编译 sql feature 时返回 400；有 journal 时**自动**按编辑后的表聚合（`apply-edits=1` 仍接受，作兼容） |
@@ -432,9 +432,10 @@ curl "/rows?path=t.csv&count=2&start-col=5&count-cols=5"
 
 ### 编辑后的表：聚合与表格同口径
 
-`/groupby`、`/chart` 在一张**有 journal** 的表上会自动按编辑后的值计算，和 `/rows`、
-`/filter`（`source=edited`）、`/search` 一致；`apply-edits=1` 仍然被接受，只是不再是
-唯一开关。剩下的 `/pivot`、`/stats`、`/analyze` 仍读原文件，属于已知缺口。
+**一张有 journal 的表，所有读端点都按编辑后的值回答**：`/rows`、`/filter`（`source=edited`）、
+`/search`、`/groupby`、`/chart`、`/pivot`、`/stats`、`/analyze`、`/export` 口径一致；
+`apply-edits=1` 仍然被接受，只是不再是唯一开关。返回之前请记住这条：客户端不需要
+再为「显示编辑后的表」额外传参。
 
 ## 行身份 / `rowKeys`
 
