@@ -314,7 +314,7 @@ check(
   exportLabel || "no label",
 );
 
-// The same record must be visible without DevTools// A filter that matches nothing must refuse the export instead of writing an empty file.
+// A filter that matches nothing must refuse the export instead of writing an empty file.
 await evaluate(`localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(SHEET)}: { where: 'city=NoSuchCity', order: '' } }))`);
 await send("Page.navigate", { url: FRONTEND });
 await sleep(1800);
@@ -336,12 +336,22 @@ await sleep(300);
 const emptyLabel = await evaluate(`([...document.querySelectorAll('.quick-export-list [role=menuitem]')]
   .map((node) => node.textContent.trim())
   .find((text) => text.startsWith('导出 CSV')) ?? '')`);
-await evaluate(`(() => {
-  const item = [...document.querySelectorAll('.quick-export-list [role=menuitem]')]
-    .find((node) => node.textContent.trim().startsWith('导出 CSV'));
-  if (item) item.click();
-  return true;
+// Every file format must refuse, not just CSV.
+const formats = await evaluate(`(() => {
+  const opened = [];
+  const names = [];
+  for (const label of ['导出 CSV', '导出 xlsx', '导出 JSON', '导出 NDJSON']) {
+    const trigger = document.querySelector('.quick-export > button');
+    if (trigger) trigger.click();
+    const item = [...document.querySelectorAll('.quick-export-list [role=menuitem]')]
+      .find((node) => node.textContent.trim().startsWith(label));
+    if (item) { names.push(label); item.click(); }
+  }
+  return { names, opened: window.__csvxEmptyOpened.length };
 })()`);
+console.log(`empty view formats=${JSON.stringify(formats.names)} opened=${formats.opened}`);
+check("all four file exports are offered", formats.names.length === 4, JSON.stringify(formats.names));
+check("none of the four starts a download on an empty view", formats.opened === 0, String(formats.opened));
 await sleep(600);
 const emptyNotice = await evaluate(`document.querySelector('.workbench > .notice')?.textContent?.trim() ?? ''`);
 const emptyOutcome = { opened: (await evaluate("window.__csvxEmptyOpened.length")) ?? 0, label: emptyLabel };

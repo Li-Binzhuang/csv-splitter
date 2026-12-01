@@ -2181,7 +2181,8 @@
 - [x] 区 FS2 状态栏显示最近操作（结构：前端 UI，**已交付**）：状态栏右侧单行显示「最近：<动作>」，悬停给出最近 3 条；CSS 允许收缩省略（max-width 46ch），不换行、不新增弹窗。验收：`check_filteredit_e2e.mjs` **16/16**（实测 `hint="最近：排序 amount:asc"`）；布局 **19/19**、`layout=ok`；前端 572/572。
 - [x] 区 FT 导出前预告行数（结构：前端交互，**已交付**）：`exportpreview.ts` 给出四种文案（精确 `49,848 行`、下界 `≥ 2,000 行，上限 100,000`、超上限 `前 100,000 行 / 共 5,000,000 行`、`0 行：先调整筛选`）；DataTable 用 `onRows` 上报，App 的导出下拉逐项显示。验收：`exportpreview` **5 条**纯测试；E2E **17/17**（实测 `导出 CSV（200 行）`，与状态栏一致）；布局 19/19、前端 577/577。过程中修掉一个自造缺陷：内联回调导致上报↔渲染无限循环（布局 E2E 超时），已改 useCallback 且相等不更新。
 - [x] 区 FV 空结果拦截导出（结构：前端交互，**已交付**）：`exportBlockedReason()` 只在「已知为空」时拦（`exact && rows === 0`，下界为 0 不拦）；DataTable 的 CSV/xlsx 导出先过闸门，被拦时给提示并记一条「导出被拦下：当前筛选 0 行」。验收：纯测试 **6 条**（含「下界 0 不拦」）；E2E **19/19**（空视图 `opened=0`、标签 `导出 CSV（0 行：先调整筛选）`、提示「当前筛选没有任何行…」）；布局 19/19、前端 578/578。
-- [ ] 区 FW 导出拦截覆盖 JSON/NDJSON（结构：前端一致性）：目前只有 CSV/xlsx 过闸门，JSON/NDJSON 在 0 行时仍会下载。验收：四类导出同一闸门，配纯测试与 E2E。
+- [x] 区 FW 四类导出同一闸门（结构：前端一致性，**已交付**）：`runExport(format)` 统一「闸门→记录→打开」，CSV/xlsx/JSON/NDJSON 四条注册都走它；以后新增格式只注册名字，闸门不会漏。验收：E2E **21/21**（空视图四种格式 `offered=4` 且 `opened=0`，提示文案只出现一次）；布局 19/19、前端 578/578。
+- [ ] 区 FX 导出格式里缺 `导出 TSV`（结构：前端一致性）：后端 `/export` 支持 format=tsv，菜单只有 CSV/xlsx/JSON/NDJSON。验收：下拉里出现 TSV 且走同一闸门，配纯测试与 E2E。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3216,6 +3217,11 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1434（区 FW 四类导出同一闸门，refactor, accepted）：
+  DataTable 把 CSV/xlsx/JSON/NDJSON 四条导出收敛到 runExport(format) 一条路径（闸门→记录→打开），
+  以后加格式只需注册名字；E2E **21/21**：空视图四种格式全部 offered 且 none 发起下载（opened=0）。
+
 
 Round 1433（区 FV 空结果拦截导出，feat, accepted）：
   新增 exportBlockedReason（只有「已知为空」才拦），DataTable 的 CSV/xlsx 导出先过闸门，

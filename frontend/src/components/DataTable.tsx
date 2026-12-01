@@ -600,6 +600,15 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // and "did my filter/export apply?" should not require DevTools.
   // An export that would write an empty file is refused before the download starts:
   // "0 行" in the label is a warning, a click that silently downloads is a trap.
+  // One path for every file export: guard, record, open. Adding a format later means
+  // registering one more name, not re-implementing the guard.
+  const runExport = (format: "csv" | "xlsx" | "json" | "ndjson") => {
+    if (exportBlocked()) return;
+    const label = format === "csv" ? "CSV" : format === "xlsx" ? "xlsx" : format.toUpperCase();
+    noteActivity("export", `导出 ${label} · ${exportCaption(exportScope)}`);
+    window.open(filteredExportUrl(exportScope, format), "_blank");
+  };
+
   const exportBlocked = () => {
     const reason = exportBlockedReason({ rows: total, exact: totalExact, limit: EXPORT_LIMIT });
     if (reason) {
@@ -1912,19 +1921,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       "row-last": () => setStart(Math.max(0, total - Math.floor(viewport / rowHeight))),
       "export-columns": () => setExportOpen(true),
       // The menu/quick-bar exports must carry the filter on screen, exactly like the
-      // footer links do — otherwise "导出 CSV" silently writes the whole sheet.
-      "export-csv": () => {
-        if (exportBlocked()) return;
-        noteActivity("export", `导出 CSV · ${exportCaption(exportScope)}`);
-        window.open(filteredExportUrl(exportScope), "_blank");
-      },
-      "export-xlsx": () => {
-        if (exportBlocked()) return;
-        noteActivity("export", `导出 xlsx · ${exportCaption(exportScope)}`);
-        window.open(filteredExportUrl(exportScope, "xlsx"), "_blank");
-      },
-      "export-json": () => window.open(filteredExportUrl(exportScope, "json"), "_blank"),
-      "export-ndjson": () => window.open(filteredExportUrl(exportScope, "ndjson"), "_blank"),
+      // footer links do — otherwise "导出 CSV" silently writes the whole sheet. All
+      // four formats go through one path so the empty-view guard cannot be forgotten.
+      "export-csv": () => runExport("csv"),
+      "export-xlsx": () => runExport("xlsx"),
+      "export-json": () => runExport("json"),
+      "export-ndjson": () => runExport("ndjson"),
       "insert-row-above": () => {
         if (selection) void runRowOp(insertAboveOp(selection.row), rowOpsLabel("above", selection.row));
       },
