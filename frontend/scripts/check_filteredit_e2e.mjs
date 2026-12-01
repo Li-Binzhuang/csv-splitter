@@ -750,6 +750,43 @@ console.log(`overflow cue: start=${JSON.stringify(cueAtStart)} end=${JSON.string
 check("a wide sheet says the right edge hides columns", cueAtStart.right === "true" && /右侧还有更多列/.test(cueAtStart.hint), JSON.stringify(cueAtStart));
 check("the cue clears when the end is reached", cueAtEnd.right === "false" && cueAtEnd.left === "true", JSON.stringify(cueAtEnd));
 
+// The cue is not just data: an arrow is drawn on the edge that hides columns, and it
+// must not swallow clicks meant for the cell underneath.
+await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  wrap.scrollLeft = 0;
+  return true;
+})()`);
+await sleep(400);
+const cueRight = await evaluate(`(() => {
+  const cue = document.querySelector('.overflow-cue.right');
+  if (!cue) return null;
+  const style = getComputedStyle(cue);
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  const rect = cue.getBoundingClientRect();
+  const box = wrap.getBoundingClientRect();
+  return {
+    text: cue.textContent.trim(),
+    pointer: style.pointerEvents,
+    inside: rect.right <= box.right + 2 && rect.bottom <= box.bottom + 2,
+  };
+})()`);
+await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  wrap.scrollLeft = wrap.scrollWidth;
+  return true;
+})()`);
+await sleep(500);
+const cueAtEndVisual = await evaluate(`(() => ({
+  right: Boolean(document.querySelector('.overflow-cue.right')),
+  left: Boolean(document.querySelector('.overflow-cue.left')),
+}))()`);
+console.log(`cue arrow: ${JSON.stringify(cueRight)} at-end=${JSON.stringify(cueAtEnd)}`);
+check("the right edge shows an arrow", cueRight !== null && cueRight.text.length > 0, JSON.stringify(cueRight));
+check("the arrow does not catch clicks", cueRight?.pointer === "none", String(cueRight?.pointer));
+check("the arrow stays inside the grid", cueRight?.inside === true, JSON.stringify(cueRight));
+check("the arrow goes away at the end", cueAtEndVisual.right === false && cueAtEndVisual.left === true, JSON.stringify(cueAtEnd));
+
 // A frozen cell keeps its edge line when the cursor lands on it: the ring must not
 // replace it, or the freeze looks broken.
 const frozenLook = await evaluate(`(() => {

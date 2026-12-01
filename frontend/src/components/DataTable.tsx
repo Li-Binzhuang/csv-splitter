@@ -2977,6 +2977,7 @@ export function DataTable({
         </div>
       ) : null}
 
+      <div className="grid-shell">
       <div
         className="grid-wrap virtual"
         ref={scrollRef}
@@ -3357,6 +3358,17 @@ export function DataTable({
             </tr>
           </tbody>
         </table>
+      </div>
+      {overflow.right ? (
+        <span className="overflow-cue right" aria-hidden="true" title={overflowHint(overflow)}>
+          ›
+        </span>
+      ) : null}
+      {overflow.left ? (
+        <span className="overflow-cue left" aria-hidden="true" title={overflowHint(overflow)}>
+          ‹
+        </span>
+      ) : null}
       </div>
 
       {exportRows ? (
