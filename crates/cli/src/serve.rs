@@ -633,6 +633,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
             "sql",
             "format",
             "delim",
+            "rowIds",
         ],
     ),
     (
@@ -820,6 +821,7 @@ const SPEC_FIELDS: &[(&str, &[&str])] = &[
             "frozenColumns",
             "rows",
             "rowKeys",
+            "rowIds",
             "edited",
             "operations",
         ],
@@ -6993,6 +6995,47 @@ struct Page {
 ///
 /// `total` is exact only when the page reached the end of the result: a caller that gets
 /// `totalExact: false` knows `total` is "at least this many", not "this many".
+/// 0-based file rows of the requested filtered page, or `None` when the answer
+/// would not be exact (several clauses, an order, or a journal). Callers use it to
+/// address edits at the row they can actually see.
+fn filtered_page_row_ids(
+    path: &Path,
+    params: &HashMap<String, String>,
+    start: u64,
+    count: u64,
+) -> Option<Vec<u64>> {
+    if params.contains_key("order") || csvx_core::sheet::has_edits(path) {
+        return None;
+    }
+    let expression = params.get("where")?;
+    let clause = expression.trim();
+    if clause.is_empty() || clause.contains('|') || params.contains_key("whereAny") {
+        return None;
+    }
+    let spec = FilterSpec::parse(clause).ok()?;
+    let (tx, rx) = std::sync::mpsc::channel::<ProgressEvent>();
+    drop(rx);
+    let request = csvx_core::ops::FilterRequest {
+        path: path.to_path_buf(),
+        delimiter: delimiter(params),
+        spec,
+        limit: (start + count) as usize,
+        budget: Some(std::time::Duration::from_millis(query_timeout_ms())),
+    };
+    let (result, _next) = request.execute_page(0).ok()?;
+    let page: Vec<u64> = result
+        .rows
+        .iter()
+        .skip(start as usize)
+        .take(count as usize)
+        // `FilterRequest` reports 1-based rows; `/rows` speaks 0-based offsets, so
+        // convert here or every edit lands one row too low.
+        .map(|row| (*row).saturating_sub(1))
+        .collect();
+    let _ = tx;
+    Some(page)
+}
+
 fn respond_filtered_page(
     stream: &mut TcpStream,
     path: &Path,
@@ -7087,14 +7130,34 @@ fn respond_filtered_page(
                 .collect()
         })
         .unwrap_or_default();
-    // No `rowKeys` here: a filtered page's rows come from the engine and are not
-    // `start + i` of the base file. Pretending otherwise would hand a client keys that
-    // point at the wrong rows; `/rows` without a filter is where keys are meaningful.
+    // A filtered page's rows are not `start + i` of the base file, so an editor that
+    // addresses cells by page position would write to the wrong row. `rowIds=1` asks
+    // for the real 0-based file rows of exactly these page rows; it is only offered
+    // where the answer is exact — one clause, file order, no journal — and callers
+    // that do not ask pay nothing.
+    let row_ids = if params
+        .get("rowIds")
+        .is_some_and(|v| v == "1" || v == "true")
+    {
+        match filtered_page_row_ids(path, params, start, display_rows.len() as u64) {
+            Some(ids) => format!(
+                r#","rowIds":[{}]"#,
+                ids.iter()
+                    .map(|id| id.to_string())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+            None => String::new(),
+        }
+    } else {
+        String::new()
+    };
+    let _ = &row_ids;
     respond_json(
         stream,
         200,
         &format!(
-            r#"{{"start":{start},"count":{},"requested":{requested},"limit":{MAX_ROWS_PER_REQUEST},"total":{total},"totalExact":{exact},"hasMore":{has_more},"pastEnd":{},"columns":[{}],"frozenColumns":[{}],"rows":[{}],"edited":false,"operations":0}}"#,
+            r#"{{"start":{start},"count":{},"requested":{requested},"limit":{MAX_ROWS_PER_REQUEST},"total":{total},"totalExact":{exact},"hasMore":{has_more},"pastEnd":{},"columns":[{}],"frozenColumns":[{}],"rows":[{}]{row_ids},"edited":false,"operations":0}}"#,
             display_rows.len(),
             exact && total > 0 && start >= total,
             cols.join(","),

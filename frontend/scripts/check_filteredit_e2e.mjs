@@ -1,0 +1,219 @@
+// Headless acceptance for editing inside a filtered view (area FL).
+//
+// With a filter on, a page row is not a file row. `/rows?rowIds=1` returns the real
+// 0-based file rows, the grid shows those numbers and edits the row the user sees.
+//
+// Prerequisites:
+//   node frontend/scripts/check_filteredit_e2e.mjs
+//   CSVX_FE_FRONTEND=http://127.0.0.1:4173/
+//   CSVX_FE_API=http://127.0.0.1:8808      (a writable copy of a small sheet)
+//   CSVX_FE_CDP=http://127.0.0.1:9333
+const FRONTEND = process.env.CSVX_FE_FRONTEND ?? "http://127.0.0.1:4173/";
+const API = process.env.CSVX_FE_API ?? "http://127.0.0.1:8808";
+const CDP = process.env.CSVX_FE_CDP ?? "http://127.0.0.1:9333";
+const BASE_SHEET = process.env.CSVX_FE_SHEET ?? "t.csv";
+// Each run copies the base sheet under a new name: the edit is a compare-and-set,
+// so a reused file would fail on the value a previous run already wrote.
+const SHEET = `${BASE_SHEET.replace(/\.csv$/, "")}-${Date.now()}.csv`;
+const fs = await import("node:fs/promises");
+const root = process.env.CSVX_FE_ROOT ?? "/tmp/csvx-fl";
+await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${SHEET}`);
+await fs.rm(`${root}/${SHEET}.journal`, { force: true });
+const CLAUSE = "city=CDMX";
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function connect() {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    try {
+      const list = await (await fetch(`${CDP}/json/list`)).json();
+      const page = list.find((item) => item.type === "page");
+      if (page) {
+        const socket = new WebSocket(page.webSocketDebuggerUrl);
+        await new Promise((resolve, reject) => {
+          socket.onopen = resolve;
+          socket.onerror = reject;
+        });
+        return socket;
+      }
+    } catch {
+      // chrome still starting
+    }
+    await sleep(250);
+  }
+  throw new Error(`no Chrome page target on ${CDP}`);
+}
+
+const ws = await connect();
+let id = 0;
+const pending = new Map();
+ws.onmessage = (event) => {
+  const message = JSON.parse(event.data);
+  if (message.id && pending.has(message.id)) {
+    const { resolve, reject } = pending.get(message.id);
+    pending.delete(message.id);
+    if (message.error) reject(new Error(JSON.stringify(message.error)));
+    else resolve(message.result);
+  }
+};
+function send(method, params = {}) {
+  id += 1;
+  const mine = id;
+  ws.send(JSON.stringify({ id: mine, method, params }));
+  return new Promise((resolve, reject) => pending.set(mine, { resolve, reject }));
+}
+async function evaluate(expression) {
+  const result = await send("Runtime.evaluate", {
+    expression,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
+  return result.result.value;
+}
+async function waitFor(expression, label, timeoutMs = 30000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    if (await evaluate(expression)) return true;
+    await sleep(120);
+  }
+  throw new Error(`timeout waiting for ${label}`);
+}
+
+const assertions = [];
+const check = (name, ok, detail) => {
+  assertions.push({ name, ok });
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`);
+};
+
+await send("Page.enable");
+await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", {
+  width: 1440,
+  height: 950,
+  deviceScaleFactor: 1,
+  mobile: false,
+});
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1500);
+await evaluate(`(() => {
+  for (const key of Object.keys(localStorage)) if (key.startsWith('csvx.')) localStorage.removeItem(key);
+  localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
+  return true;
+})()`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1200);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid");
+
+// Open the sheet and apply the filter through the filter dialog's clause field.
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(SHEET)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1200);
+await evaluate(`(() => {
+  if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click();
+  return true;
+})()`);
+await sleep(400);
+
+// Apply the filter the way the app remembers it: seed the per-sheet view, reopen.
+await evaluate(`(() => {
+  localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(SHEET)}: { where: ${JSON.stringify(CLAUSE)}, order: '' } }));
+  return true;
+})()`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1800);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "filtered grid");
+await waitFor(
+  `(document.querySelector('.table-footer')?.textContent ?? '').includes('filtered')`,
+  "filtered count",
+  30000,
+);
+
+// The sheet may still be read-only; unlock when the grid says so.
+const lockedNow = await evaluate(`document.querySelector('.grid-wrap')?.dataset.locked`);
+if (lockedNow === "true") {
+  await evaluate(`(() => {
+    [...document.querySelectorAll('.menubar-row .menu > button')]
+      .find((node) => node.textContent.trim() === '编辑').click();
+    return true;
+  })()`);
+  await sleep(200);
+  await evaluate(`(() => {
+    [...document.querySelectorAll('.menu-list .menu-item')]
+      .find((node) => node.textContent.includes('锁定 / 解锁编辑')).click();
+    return true;
+  })()`);
+  await sleep(500);
+}
+
+// Ask the API what the page really is, then check the grid agrees.
+const ids = await (
+  await fetch(`${API}/rows?path=${encodeURIComponent(SHEET)}&where=${encodeURIComponent(CLAUSE)}&start=0&count=3&rowIds=1`)
+).json();
+const expectedIds = ids.rowIds ?? [];
+console.log(`api rowIds=${JSON.stringify(expectedIds)} rows=${JSON.stringify(ids.rows.map((row) => row[0]))}`);
+check("the server reports file rows for a filtered page", expectedIds.length === ids.rows.length && expectedIds.length > 0, `${expectedIds.length} ids`);
+
+const shownNumbers = await evaluate(
+  `[...document.querySelectorAll('.grid tbody tr td.row-number')].slice(0, 3).map((td) => Number(td.textContent.trim()))`,
+);
+console.log(`grid row numbers=${JSON.stringify(shownNumbers)} expected=${JSON.stringify(expectedIds.map((n) => n + 1))}`);
+check(
+  "the grid shows the file row numbers, not the page position",
+  JSON.stringify(shownNumbers) === JSON.stringify(expectedIds.map((n) => n + 1)),
+  JSON.stringify(shownNumbers),
+);
+
+// Edit the first visible row and confirm the write lands on that file row.
+const journalBefore = await (await fetch(`${API}/journal?path=${encodeURIComponent(SHEET)}`)).json();
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.grid tbody input'))", "cell editor", 15000);
+await evaluate(`(() => {
+  const input = document.querySelector('.grid tbody input');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(input, 'Zz-filtered');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.preview-actions button'))", "edit preview", 20000);
+const applyDisabled = await evaluate(
+  `[...document.querySelectorAll('.preview-actions button')].find((b) => b.textContent.trim() === 'apply')?.disabled`,
+);
+await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.preview-actions button')]
+    .find((node) => node.textContent.trim() === 'apply');
+  if (button && !button.disabled) button.click();
+  return true;
+})()`);
+await sleep(1500);
+const journalAfter = await (await fetch(`${API}/journal?path=${encodeURIComponent(SHEET)}`)).json();
+const notice = await evaluate(`document.querySelector('.workbench > .notice')?.textContent?.trim() ?? ''`);
+const firstOp = journalAfter.operations?.[0]?.description ?? "";
+console.log(`apply disabled=${applyDisabled} · journal ${journalBefore.count}→${journalAfter.count} · op="${firstOp}" · notice="${notice}"`);
+
+check("the staged edit passes validation", applyDisabled === false, String(applyDisabled));
+check("the write lands in the journal", Number(journalAfter.count) === Number(journalBefore.count) + 1, `${journalBefore.count}→${journalAfter.count}`);
+check(
+  "the write targets the row the user saw",
+  firstOp.includes(`row ${expectedIds[0] + 1} `) || firstOp.includes(`row ${expectedIds[0] + 1}'`),
+  firstOp,
+);
+
+const failed = assertions.filter((entry) => !entry.ok);
+console.log(`\n${assertions.length - failed.length}/${assertions.length} checks passed`);
+ws.close();
+process.exit(failed.length === 0 ? 0 : 1);

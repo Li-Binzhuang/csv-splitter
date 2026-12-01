@@ -34,6 +34,8 @@ export interface RowsResponse {
   rows: string[][];
   /** Stable row ids, aligned with `rows` (used by the API, not typed by users). */
   rowKeys?: string[];
+  /** Real 0-based file rows of these page rows (only when the page is exact). */
+  rowIds?: number[];
   edited?: boolean;
   operations?: number;
 }
@@ -393,6 +395,7 @@ export function rows(options: {
   whereAny?: string;
   order?: string;
   columns?: string;
+  rowIds?: boolean;
 }): Promise<RowsResponse> {
   return request("/rows", {
     path: options.path,
@@ -402,6 +405,7 @@ export function rows(options: {
     whereAny: options.whereAny,
     order: options.order,
     columns: options.columns,
+    rowIds: options.rowIds ? "1" : undefined,
   });
 }
 

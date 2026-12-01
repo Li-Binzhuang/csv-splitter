@@ -463,6 +463,13 @@ interface Props {
 
 export function DataTable({ path, initialQuery, onActive, commitCell, commands, onOpenFile }: Props) {
   const cacheRef = useRef(new WindowCache(64));
+  // With a filter, a page row is not a file row. `/rows?rowIds=1` answers with the
+  // real 0-based file rows for exactly the rows it returned, so an edit can address
+  // the cell the user sees instead of the Nth row of the file.
+  const rowIdsRef = useRef(new Map<number, number>());
+  // `false` once a serve answers "unknown parameter rowIds" — the grid then keeps
+  // working against that binary, just without file-row addressing.
+  const rowIdsSupported = useRef(true);
   const pendingRef = useRef(new Set<number>());
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -565,6 +572,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // restored while another one toggled), and a drifted mirror refuses edits on an
   // unlocked sheet. Reading it at the gate keeps every mutation honest.
   const sheetLocked = () => isLocked(loadLocked(), path);
+  // The file row behind a page row — the identity every write must use.
+  const fileRow = (row: number) => rowIdsRef.current.get(row) ?? row;
   const [barsOn, setBarsOn] = useState(false);
   const [barHidden, setBarHidden] = useState(() => loadBarHidden());
   const [typeOverrides, setTypeOverrides] = useState(() => loadTypeOverrides());
@@ -682,13 +691,35 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       if (pendingRef.current.has(block)) return;
       pendingRef.current.add(block);
       try {
-        const result = await fetchRows({
-          path,
-          start: block * BLOCK_SIZE,
-          count: BLOCK_SIZE,
-          ...modeParam(query.where, filterMode),
-          order: query.order || undefined,
-        });
+        const start = block * BLOCK_SIZE;
+        const wantsIds =
+          rowIdsSupported.current && (query.where.trim() !== "" || query.order.trim() !== "");
+        let result: Awaited<ReturnType<typeof fetchRows>>;
+        try {
+          result = await fetchRows({
+            path,
+            start,
+            count: BLOCK_SIZE,
+            ...modeParam(query.where, filterMode),
+            order: query.order || undefined,
+            rowIds: wantsIds,
+          });
+        } catch (problem) {
+          if (!wantsIds) throw problem;
+          // An older serve refuses the unknown parameter; keep the grid usable and
+          // stop asking for row ids instead of failing every page.
+          rowIdsSupported.current = false;
+          result = await fetchRows({
+            path,
+            start,
+            count: BLOCK_SIZE,
+            ...modeParam(query.where, filterMode),
+            order: query.order || undefined,
+          });
+        }
+        if (result.rowIds) {
+          result.rowIds.forEach((id, offset) => rowIdsRef.current.set(start + offset, id));
+        }
         // The first block tells us how tall the virtual sheet is.
         setTotal((current) => (current === 0 ? result.total : current));
         cacheRef.current.set(block, result.rows);
@@ -775,6 +806,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   useEffect(() => {
     cacheRef.current.clear();
     pendingRef.current.clear();
+    rowIdsRef.current.clear();
     setStart(0);
     void refreshMeta();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1312,7 +1344,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       setNotice(blockedNotice());
       return;
     }
-    const ops = setCellOps(selection.row, columns[selection.col] ?? "", draft);
+    const ops = setCellOps(fileRow(selection.row), columns[selection.col] ?? "", draft);
     setBusy(true);
     setNotice("");
     try {
@@ -1334,6 +1366,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const afterWrite = async (message: string) => {
     cacheRef.current.clear();
     pendingRef.current.clear();
+    rowIdsRef.current.clear();
     setPreview(null);
     setPendingOps(null);
     setPendingRange(null);
@@ -1351,7 +1384,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     try {
       await setCellWithExpect({
         path,
-        row: selection.row,
+        row: fileRow(selection.row),
         column: columns[selection.col] ?? "",
         value: draft ?? "",
         expect: original,
@@ -2784,7 +2817,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                     title="click to see this whole row"
                     onClick={() => setDetailRow(rowNumber)}
                   >
-                    {rowNumber + 1}
+                    {fileRow(rowNumber) + 1}
                   </td>
                     {visible.map((columnName, colIndex) => {
                       const originalIndex = columns.indexOf(columnName);
@@ -2849,7 +2882,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                       }
                     }}
                   >
-                    {rowNumber + 1}
+                    {fileRow(rowNumber) + 1}
                     {sparklines ? (
                       <svg className="sparkline" viewBox="0 0 44 14" role="img" aria-label="row trend">
                         <polyline

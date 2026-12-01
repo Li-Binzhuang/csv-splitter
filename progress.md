@@ -2161,8 +2161,9 @@
 - [x] 区 FH 主流程闭环实测（结构：端到端验收，big.csv 5,000,000 行 / 295 MB，自建 serve）：`frontend/scripts/check_flow_e2e.mjs` **9/9** —— 打开 **254 ms**（首屏 50 行）、行内改单元格 **1.94 s**（编辑器→预览→apply→`/journal` 1→2）、数值区间筛选 **3.6–9.9 s**（网格 49,848 ＝ `/query` SQL 真值）、导出 **804 ms**（URL 携带 `where`，文件 49,848 数据行＝网格行数）。
 - [x] 区 FK 行内编辑被锁死（结构：缺陷修复，**已修**）：真因不是多实例，而是**判据极性反了**——`canMutate(locked)` 内部是 `!locked`，而调用点写成 `!canMutate(!locked)`，化简后等于「**只有锁定时才允许编辑**」。8 个变更入口（编辑单元格、粘贴、撤销/重做、行操作、填充、区间应用、命令等）全部受影响；同时对锁的读取改为「每次判定都读 `csvx.locked.v1`」这一单一事实源（不再依赖可能漂移的 React 镜像），并在 `.grid-wrap` 上暴露 `data-locked` 供测试断言。
   验收：`protection` 测试新增组合判据 3 条（解锁→可编辑、加锁→拒绝、他人锁不影响本表）；E2E `check_flow_e2e.mjs` 在 big.csv 上：点击单元格**必出编辑器**（`row=1`），Enter 后 `apply` 可点且 `/journal` 由 **1 → 2** 条，提示「applied 1 cell (compare-and-set ok)」。前端 559/559、布局 19/19。
-- [ ] 区 FL 筛选状态下的编辑坐标错位（结构：缺陷修复，**已定位未修**）：筛选后网格的行号是「结果集序号」，而 `/edit` 把 row 当文件行号，两者不一致；带 `expect` 时被 compare-and-set 拦下（提示「that cell changed since you opened it — nothing was written」），**没有 expect 时会把值写到错行**。实测：筛选 `amount>=10|amount<=20` 后首行 `cust_no=C416950`，而文件第 1 行是 `C770487`。
-  修法方向（需小改后端）：`/rows` 在带 `where` 时同时返回**真实文件行号**（`rowIds`），网格一律用它做编辑坐标与行号列；验收：筛选后编辑必落到被点的那一行，`/journal` 的 `description` 行号与界面一致。
+- [x] 区 FL 筛选状态下的编辑坐标错位（结构：缺陷修复，**已修**）：`/rows` 新增 `rowIds=1`，为「单条件 + 文件序 + 无 journal」的筛选页返回**真实 0-based 文件行号**（`filtered_page_row_ids`，`/filter` 的 1-based 结果在此转 0-based）；前端在筛选/排序时请求它，用 `fileRow(row)` 把显示行映射成文件行，写路径（暂存、确认、行号列）全部走文件行；旧版 serve 拒绝该参数时自动降级重试一次并不再请求（`rowIdsSupported`）。
+  验收：后端 `rows_reports_file_row_ids_for_a_filtered_page`（偶数列 CDMX → `rowIds=[1,3,5]`，不带 flag 时字段缺席）；真实 Chrome E2E `check_filteredit_e2e.mjs` **5/5**（每次跑用新副本保证幂等）：网格行号显示 `[2,4,7]`＝文件行，点第一行改值 → `/journal` **0→1**，操作描述 `set row 2 'city' = 'Zz-filtered'`（正是用户看到的那一行）。
+- [ ] 区 FL2 复合筛选与排序视图的行号映射（结构：缺陷修复）：`rowIds` 目前只覆盖单条件、文件序、无 journal 的页；`amount>=10|amount<=20` 这类复合条件与带 `order` 的视图仍只能按显示行编辑。验收：这两类视图也能拿到 `rowIds` 且编辑落到正确行。
 - [ ] 区 FI 大数据操作性能与正确性（结构：性能基线）：big.csv 上筛选计数、跳页、排序、导出的耗时基线与回归阈值写入 `docs/BENCHMARKS.md`；验收：P95 耗时 ≤ 预算且计数与 `/query` SQL 真值一致。
 - [x] 区 FJ 导出保真回归（结构：文件比对）：新增 `scripts/check_export_fidelity.py`（纯 stdlib：zip+xml 解析 xlsx、按 A1 引用定位单元格、ISO 日期↔Excel 序列互认、数值等价比较），fixture 专门覆盖**空字段、逗号、双引号、嵌入换行、中文、前导零 `007`、负小数、日期**，对 CSV→xlsx 与 CSV→CSV 两条路径逐格比对。
   验收：`python3 scripts/check_export_fidelity.py` → `export_fidelity_rows=5`、`export_fidelity_cells=30+30`、`xlsx_mismatches=0`、`csv_mismatches=0`、`export_fidelity=ok`；同时如实报出 **5 处写法归一化**（`-12.50→-12.5`、`1000→1000.0`），数值等价但文本不同——记为 区 FM。
@@ -3197,6 +3198,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1415（区 FL 修复：筛选视图编辑落到正确行 + 行号显示文件行，fix, accepted）：
+  `/rows?rowIds=1` 提供真实 0-based 文件行（1-based → 0-based 在服务端转换，踩过 off-by-one）；
+  前端 `fileRow()` 统一映射写路径与行号列，旧 serve 自动降级。后端测试 1 条、
+  E2E `check_filteredit_e2e.mjs` 5/5（`set row 2` 与所见一致），布局回归 19/19。
+
 
 Round 1414（区 FJ 导出保真回归脚本，test, accepted）：
   `scripts/check_export_fidelity.py` 用 fixture（空字段/逗号/引号/嵌入换行/中文/前导零/负小数/日期）

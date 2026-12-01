@@ -212,6 +212,36 @@ fn filter_endpoint_counts_matches() {
 }
 
 #[test]
+fn rows_reports_file_row_ids_for_a_filtered_page() {
+    let dir = TempDir::new("rowids");
+    let mut csv = String::from("id,city\n");
+    for i in 1..=6 {
+        csv.push_str(&format!(
+            "{i},{}\n",
+            if i % 2 == 0 { "CDMX" } else { "Puebla" }
+        ));
+    }
+    std::fs::write(dir.join("t.csv"), csv).unwrap();
+    let server = start(&dir.0.clone());
+
+    // Even rows are CDMX: 0-based file rows 1, 3, 5.
+    let (status, body) = get(
+        &server.addr,
+        "/rows?path=t.csv&where=city%3DCDMX&start=0&count=3&rowIds=1",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""rowIds":[1,3,5]"#), "{body}");
+
+    // Without the flag the field is absent, so existing clients see no change.
+    let (status, body) = get(
+        &server.addr,
+        "/rows?path=t.csv&where=city%3DCDMX&start=0&count=3",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(!body.contains("rowIds"), "{body}");
+}
+
+#[test]
 fn filter_endpoint_counts_joined_clauses_as_and() {
     let dir = TempDir::new("filterand");
     let mut csv = String::from("id,amount\n");
