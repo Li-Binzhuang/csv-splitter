@@ -3649,8 +3649,8 @@ fn lookup_copies_columns_by_key() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    wait_for_job(&server.addr, &job);
-    assert!(body.contains(r#""state":"visible""#), "{body}");
+    let state = wait_for_job(&server.addr, &job);
+    assert!(state.contains(r#""state":"done""#), "{state}");
 
     let written = std::fs::read_to_string(dir.join("t-lookup.csv")).unwrap();
     assert_eq!(
@@ -3712,8 +3712,8 @@ fn concat_stacks_files_over_http() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    wait_for_job(&server.addr, &job);
-    assert!(body.contains(r#""state":"visible""#), "{body}");
+    let state = wait_for_job(&server.addr, &job);
+    assert!(state.contains(r#""state":"done""#), "{state}");
     assert_eq!(
         std::fs::read_to_string(dir.join("all.csv")).unwrap(),
         "id,city\n1,Puebla\n2,Monterrey\n3,CDMX\n"
@@ -3745,8 +3745,8 @@ fn concat_stacks_files_over_http() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    wait_for_job(&server.addr, &job);
-    assert!(body.contains(r#""state":"visible""#), "{body}");
+    let state = wait_for_job(&server.addr, &job);
+    assert!(state.contains(r#""state":"done""#), "{state}");
     assert_eq!(
         std::fs::read_to_string(dir.join("sub-all.csv")).unwrap(),
         "id,city\n1,Puebla\n2,Monterrey\n"
@@ -3764,8 +3764,8 @@ fn concat_stacks_files_over_http() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    wait_for_job(&server.addr, &job);
-    assert!(body.contains(r#""state":"visible""#), "{body}");
+    let state = wait_for_job(&server.addr, &job);
+    assert!(state.contains(r#""state":"done""#), "{state}");
     assert_eq!(
         std::fs::read_to_string(dir.join("sub/self.csv")).unwrap(),
         "id,city\n1,Puebla\n2,Monterrey\n"
@@ -3804,8 +3804,9 @@ fn columns_reshape_writes_a_new_file() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    wait_for_job(&server.addr, &job);
-    assert!(body.contains(r#""state":"visible""#), "{body}");
+    let state = wait_for_job(&server.addr, &job);
+    // A reshape writes a new file, so the job ends as `done` rather than `visible`.
+    assert!(state.contains(r#""state":"done""#), "{state}");
 
     assert_eq!(
         std::fs::read_to_string(dir.join("res.csv")).unwrap(),
@@ -4062,8 +4063,8 @@ fn convert_rewrites_the_encoding() {
         .and_then(|s| s.split('"').next())
         .expect("job id")
         .to_string();
-    wait_for_job(&server.addr, &job);
-    assert!(body.contains(r#""state":"visible""#), "{body}");
+    let state = wait_for_job(&server.addr, &job);
+    assert!(state.contains(r#""state":"done""#), "{state}");
     let text = std::fs::read_to_string(dir.join("utf8.csv")).unwrap();
     assert_eq!(text, "id,city\n1,北京\n2,上海\n", "{text}");
 
@@ -5653,7 +5654,7 @@ fn sort_can_apply_edits() {
         std::thread::sleep(std::time::Duration::from_millis(100));
         state = get(&server.addr, "/jobs?path=t.csv").1;
     }
-    assert!(body.contains(r#""state":"visible""#), "{body}");
+    assert!(state.contains(r#""state":"done""#), "{state}");
 
     let (_, out) = get(&server.addr, "/rows?path=sorted.csv&start=0&count=5");
     assert!(out.contains("ZZ9"), "the edit is in the sorted file: {out}");
@@ -5824,7 +5825,7 @@ fn merge_over_http_refuses_an_unexpected_chunk_count() {
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
-    assert!(body.contains(r#""state":"visible""#), "{body}");
+    assert!(state.contains(r#""state":"failed""#), "{state}");
     assert!(state.contains("holds 2 chunk(s), not 3"), "{state}");
 }
 
