@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "eb716ac5b6da749e153f8633e6d7f91eb57ce39b42afa911dfa6b7c3ad78587e",
+  "batch_id": "72b41d02797c971545e3d5634325c7d4ed624dfc9d285079b46b9f54b316fbae",
+  "composite_identity": "79223333439e722120175a559dcc7ba361e7d20bc19d9c1042edab93f6ffe0d5",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6197ca2d44a409cec3dc86d975976b5a4c1be131dab9d565e9512d94ed2fba2f",
+  "targets": [
+    {
+      "candidate_id": "1359ca457bcbb1ee981c8ca4948fda21cae2ab2ff2ce19ab3950d60bc9d635fe",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "f39b7e629feb2c0c160ec7ea4783ab90278734d4411b6da9e1d6b2bd5ea867f0",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CK 视图数量、区CJ 覆盖确认、区CI 视图预览） | R:code:frontend/src/lib/viewcount.ts,code:frontend/src/lib/viewdelete.ts,code:frontend/src/components/DataTable.tsx,code:progress.md | A:区CK 已验收：2 选项=2 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "e709bedc8fee76b1a8b55478d6046f295ce2e1905c762d1b6dd39472eaedb7b2",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "182e35ada4b5b168681e35ac783ba92ea7a4096a003bd99549f0c2bb3bd64402",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：视图数量、覆盖确认、视图预览 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/viewcount.ts | A:下拉首项显示 N | S:仅本地；不改数据"
+    },
+    {
+      "candidate_id": "f2a88d975acd09c022f104e8dade5f94707a2334855983448d0271c0897b64ac",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "dfedd417837e7f8e9c4869d4a174fd4fe2adcb4123a0cfa7f06d26b1ec79b171",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 viewcount 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "5953f9119711d2a9790e262826790e20d458b82b0657e8cb92030c2f02df303e",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "c39f5a261bddd41f8ba69ce3f010758686c792c2058addc90c244bd91ed65c7d",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/状态栏/命名视图预览与数量/覆盖确认/删除确认 | R:code:frontend/src/lib/viewcount.ts,code:frontend/src/lib/viewpreview.ts,code:frontend/src/lib/viewdelete.ts,code:frontend/src/components/DeleteViewDialog.tsx | A:下拉与标题显示已存数量 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "909f54ecde94d54f66178ee7b94478a36716d74a6c23c69960e4fb2687cbcbb8",
+      "object_ref": "code:frontend/src/components/NameViewDialog.tsx",
+      "path": "frontend/src/components/NameViewDialog.tsx",
+      "change": "update",
+      "source_sha256": "1d6c44062d4cc670274b9336943f287ef09011ffa5f681239c6339f3cf178801",
+      "existing_entry": "NameViewDialog.tsx[AU7T]: F:命名视图对话框：输入名称、实时提示、空名禁用与覆盖确认 | R:code:frontend/src/lib/namedviews.ts,code:frontend/src/lib/viewdelete.ts | A:同名保存先确认「仍要覆盖」 | S:只存筛选/排序，不存结果"
+    },
+    {
+      "candidate_id": "49bb359b5cd6ff7739638a123d97ebee22d8abf47212393ab5abb16503dc6229",
+      "object_ref": "code:frontend/src/lib/viewdefault.ts",
+      "path": "frontend/src/lib/viewdefault.ts",
+      "change": "create",
+      "source_sha256": "4f257215b00e164492f7e5ccdb246bfc3390ed35c5f358cb93b35c99cee7db8c"
+    },
+    {
+      "candidate_id": "3fa075c403953e2d11e42e90bdf256ae52ffb8a3d199cbdc3f1d9ed28f5f79a6",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d84429c49e86db3e1c8ad4772759813bbb560145c166cdd90a6058e3d8c6af50",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL 已验收；待做 AN/AR/CN/CM；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

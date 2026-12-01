@@ -4,6 +4,7 @@ import { overwriteItemCount, overwriteViewPrompt } from "../lib/viewdelete";
 
 interface Props {
   current: string;
+  suggested?: string;
   existing?: readonly string[];
   onSave: (name: string) => void;
   onClose: () => void;
@@ -11,8 +12,8 @@ interface Props {
 
 // Save the current filter + sort under a name the user types. A duplicate name
 // asks for overwrite confirmation before replacing the saved view.
-export function NameViewDialog({ current, existing = [], onSave, onClose }: Props) {
-  const [name, setName] = useState(current);
+export function NameViewDialog({ current, suggested = "", existing = [], onSave, onClose }: Props) {
+  const [name, setName] = useState(current || suggested);
   const [confirming, setConfirming] = useState(false);
   const clean = cleanName(name);
   const duplicate = existing.includes(clean);

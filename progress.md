@@ -2009,8 +2009,10 @@
   验收：viewdelete 覆盖测试；确认项 1。
 - [x] 区 CL 命名视图数量提示（结构：视图反馈）：下拉首项显示「（N）」，label title 显示已存数量。（实现与 Milestone 记于区 CK）
   验收：viewcount 测试；2 选项=2。
-- [ ] 区 CN 命名视图默认名（结构：视图反馈）：保存时预填建议名；验收：预填数=1。
+- [x] 区 CN 命名视图默认名（结构：视图反馈）：未选中视图时保存对话框预填「视图 N」，N 取该表第一个未占用编号；已有名称不重复。
+  验收：viewdefault 1 条纯测试；空表预填「视图 1」，占用 1/2 后预填「视图 3」；build gzip 129.19。
 - [ ] 区 CM 筛选收藏空态提示（结构：筛选反馈）：收藏为空时说明；验收：提示数=1。
+- [ ] 区 CO 筛选收藏保存提示（结构：筛选反馈）：收藏成功说明；验收：提示数=收藏数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3031,6 +3033,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1342（区 CN 默认名，feat, accepted）：
+  suggestViewName；空表=视图1。
 
 Round 1341（区 CK 视图数量，feat, accepted）：
   viewcount；2 选项=2。

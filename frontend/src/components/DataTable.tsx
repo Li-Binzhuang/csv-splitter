@@ -160,6 +160,7 @@ import { DeleteViewDialog } from "./DeleteViewDialog";
 import { deleteViewDone } from "../lib/viewdelete";
 import { viewPreview } from "../lib/viewpreview";
 import { viewCountLine, viewSelectLabel } from "../lib/viewcount";
+import { suggestViewName } from "../lib/viewdefault";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -2976,6 +2977,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       {nameDialog ? (
         <NameViewDialog
           current={namedSelected}
+          suggested={suggestViewName((named[path] ?? []).map((entry) => entry.name))}
           existing={(named[path] ?? []).map((entry) => entry.name)}
           onClose={() => setNameDialog(false)}
           onSave={(name) => {

@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL 已验收；待做 AN/AR/CN/CM；goal rev26 | S:每轮更新；路线图 4 项 4 结构
+progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN 已验收；待做 AN/AR/CM/CO；goal rev26 | S:每轮更新；路线图 4 项 4 结构
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -102,7 +102,7 @@ ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、�
 CAPABILITIES.md[SD7L]: F:能力清单：CLI/HTTP/MCP 与边界 | R:code:docs/API.md,code:docs/XLSX.md,code:docs/AGENT_API.md,code:docs/FORMULA_CACHE.md | A:pipeline history/attempt；staleReason；filter；gate；MCP 23 工具；validate --against xlsx 数据验证 | S:history 默认 4MiB 轮转；无 GUI；缓存上限；SSE 轮询
 CI.md[SO6S]: F:CI 结构说明：单 job 流水线、滚动缓存、重试策略与失败注解机制 | R:code:.github/workflows/ci.yml | A:解释为何合并单 job、缓存 key 滚动；新增“偶发失败与一次重试”节：具体案例 reads_stay_consistent_while_edits_land、本地 30 次与两线程全绿、断言未改、两次都红就修测试；本地 gate 的 tests 阶段也重试一次（tests-retry） | S:重试不得用来掩盖真 bug；annotation 保留两次日志；两次都红才是真失败
 DEPLOY.md[SO7M]: F:部署材料：安装、配置、systemd、升级回滚与自检 | R:code:scripts/install_selfcheck.sh,code:scripts/install_offline.sh | A:安装保留 release-manifest；自检比比 sha；升级/演练；无鉴权 | S:必须写明无鉴权/多用户；自检默认审计目录；演练不联网
-FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CK 视图数量、区CJ 覆盖确认、区CI 视图预览） | R:code:frontend/src/lib/viewcount.ts,code:frontend/src/lib/viewdelete.ts,code:frontend/src/components/DataTable.tsx,code:progress.md | A:区CK 已验收：2 选项=2 | S:零表达式；DoD 实测数字
+FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CN 默认名、区CK 视图数量、区CJ 覆盖确认） | R:code:frontend/src/lib/viewdefault.ts,code:frontend/src/lib/viewcount.ts,code:frontend/src/components/NameViewDialog.tsx,code:progress.md | A:区CN 已验收：空表预填视图 1 | S:零表达式；DoD 实测数字
 GETTING_STARTED.md[SU6M]: F:十分钟上手：用故意不干净的示例走完整链路 | R:code:crates/core/src/demo.rs | A:逐步骤贴真实输出；preview --number-format 只改显示；命令以 csvx 开头，示例目录 csvx-demo/ | S:-
 HANDOVER.md[SU5M]: F:交接说明：现状、已知债、下一步，以及本仓两层认知层的用法 | R:code:docs/ROADMAP.md,code:aoci.code.txt | A:开头演示；csvx 4.2.0；阶段 1–5；A Pipeline 含 --dry-run（JSON）、--step-timeout、--retries、--clean、DAG/group staging 提交；B MCP 读写+job+pipeline_run/job_cancel/job_list 与官方 SDK；C 100/81 GB 演练达标；压缩输入顺序读；64 GB 自适应；demo/OUTREACH/试点报告/打包；下一步真实客户 | S:.aoci 运行时产物与 .codegraph 不入库，aoci 三卷、baseline、config、gitattributes 与 AGENTS 必须入库；数字取多轮范围
 INTEGRATION.md[SN6S]: F:前端接入走查：从起服务到翻行、改值、多文件的一页纸 | R:code:docs/API.md | A:按 0–7 步给出真实可跑的调用（起服务、打开文件、画一屏、读写单元格含 expect、行身份、写后、多文件）；每条都对应 crates/cli/tests/serve.rs 的测试 | S:-
@@ -302,9 +302,9 @@ args.rs[XQ7T]: F:MCP 参数助手：布尔类型与整数边界 | R:code:crates/
 concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 | R:code:crates/mcp/src/executor/commands.rs,code:crates/mcp/src/executor/commands/args.rs | A:build；canonicalize；布尔严格；--by-name/--ignore-header | S:paths/dir 互斥；至少两文件；输出限 root
 
 ===/<repository>/frontend/===
-README.md[SG7S]: F:grid-first 工作台：视图数量、覆盖确认、视图预览 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/viewcount.ts | A:下拉首项显示 N | S:仅本地；不改数据
+README.md[SG7S]: F:grid-first 工作台：默认视图名、视图数量、覆盖确认 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/viewdefault.ts | A:保存时预填未用名 | S:仅本地；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 viewcount 等测试 | S:不把 React/构建工具加进 cargo workspace
+package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 viewdefault 等测试 | S:不把 React/构建工具加进 cargo workspace
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
@@ -332,7 +332,7 @@ ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：规则、命名模�
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
 ConvertDialog.tsx[AU7T]: F:转换对话框：格式/行数/当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不带筛选即整表
 DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值/说明表格与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts | A:说明列随导出；搜索只影响显示 | S:不发新请求；不改数据
-DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/状态栏/命名视图预览与数量/覆盖确认/删除确认 | R:code:frontend/src/lib/viewcount.ts,code:frontend/src/lib/viewpreview.ts,code:frontend/src/lib/viewdelete.ts,code:frontend/src/components/DeleteViewDialog.tsx | A:下拉与标题显示已存数量 | S:仅视图；数据不动
+DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/状态栏/命名视图预览与数量/默认名/覆盖确认 | R:code:frontend/src/lib/viewdefault.ts,code:frontend/src/lib/viewcount.ts,code:frontend/src/lib/viewpreview.ts,code:frontend/src/lib/viewdelete.ts | A:保存时传入建议名 | S:仅视图；数据不动
 DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts | A:onApply 交 >=/<= 子句 | S:不做前端日期比较
 DeleteViewDialog.tsx[AU7T]: F:删除命名视图确认：显示名称与不可撤销提示 | R:code:frontend/src/lib/viewdelete.ts | A:确认后回调；取消不改存储 | S:仅本地；不碰数据
 ExportBundleDialog.tsx[AU7T]: F:视图 ZIP：/export CSV + /report 摘要 + manifest + README 打包 | R:code:frontend/src/lib/zipexport.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:fetch 两个后端结果后 buildZip 下载 | S:不重算数据；原文件不变
@@ -355,7 +355,7 @@ LookupDialog.tsx[AU7T]: F:跨表引用：本表键、源表/源键、取值多�
 MenuBar.tsx[AU7T]: F:顶部菜单栏：五组下拉，项均为 action/dialog | R:code:frontend/src/lib/menus.ts | A:open 状态单开；Esc/mousedown 外点关闭；选择后回调 runCommand | S:不提供表达式输入框
 MergeSplitDialog.tsx[AU7S]: F:合并/拆分对话框：多选合并轮询打开，按列拆 tar | R:code:frontend/src/lib/merge.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:concatFiles/startPartition 轮询 job | S:前端不拼 CSV；后端作业
 MultiSummaryDialog.tsx[AU7S]: F:多表汇总：同构表多选、分组/汇总/聚合与结果表 | R:code:frontend/src/lib/multisum.ts,code:frontend/src/lib/pivotbuild.ts,code:frontend/src/lib/api.ts | A:concat 轮询后 groupBy；结果前 30 行 | S:不做本地聚合；输入表只读
-NameViewDialog.tsx[AU7T]: F:命名视图对话框：输入名称、实时提示、空名禁用与覆盖确认 | R:code:frontend/src/lib/namedviews.ts,code:frontend/src/lib/viewdelete.ts | A:同名保存先确认「仍要覆盖」 | S:只存筛选/排序，不存结果
+NameViewDialog.tsx[AU7T]: F:命名视图对话框：默认名、实时提示、空名禁用与覆盖确认 | R:code:frontend/src/lib/viewdefault.ts,code:frontend/src/lib/namedviews.ts,code:frontend/src/lib/viewdelete.ts | A:current 为空时预填 suggested | S:只存筛选/排序，不存结果
 NumberFormatDialog.tsx[AU7S]: F:数字格式对话框：列+格式+小数位，可清除 | R:code:frontend/src/lib/numberformat.ts | A:setRule 一列一条；apply/clear | S:仅显示不改值；非数字列原样
 OutlierDialog.tsx[AU7S]: F:异常值对话框：数值列、q1/q3/COUNT 查询与标记 | R:code:frontend/src/lib/outliers.ts,code:frontend/src/lib/api.ts | A:标记交父组件着色 | S:不做本地统计；不改数据
 PasteDialog.tsx[AU7S]: F:粘贴对话框：TSV 计划、preview 与一次事务应用 | R:code:frontend/src/lib/paste.ts,code:frontend/src/lib/api.ts | A:previewEdit 显示 affectedRows；applyTransaction 写入 | S:不改原文件；越界/分号直接拒绝
@@ -539,6 +539,7 @@ typedistribution.ts[AU7T]: F:列类型分布：按数/文/日/是分组、文本
 uniquecolumns.ts[AU7T]: F:唯一值列与常量列清单：distinct 筛选、文本与标签 | R:code:frontend/src/lib/columnview.ts | A:uniqueColumns/constantColumns 及 CopyText/Label | S:仅按采样 distinct；常量=1
 validateform.ts[AU7S]: F:校验规则/门禁字段拼接与白话描述 | R:- | A:RULES 十种；buildCheck/checksText；describeCheck 白话标签；gateBrief | S:只拼后端语法；不执行校验
 viewcount.ts[AU7T]: F:命名视图数量：下拉文案与 label 标题 | R:- | A:viewCountLine/viewSelectLabel | S:仅展示；不读结果数据
+viewdefault.ts[AU7T]: F:命名视图默认名：找第一个未占用的“视图 N” | R:- | A:suggestViewName/hasSuggestedName | S:仅命名；不改视图内容
 viewdelete.ts[AU7T]: F:删除/覆盖确认文案：视图名、单项计数与完成提示 | R:- | A:deleteViewPrompt/overwriteViewPrompt | S:仅文案；不改存储
 viewhistory.ts[AU7T]: F:视图历史：最近 5 个筛选+排序组合，去重上浮与中文标签 | R:code:frontend/src/lib/filterchips.ts | A:pushView/sameView/viewLabel；csvx.viewhistory.v1 | S:空视图忽略；不存结果数据
 viewpreview.ts[AU7T]: F:命名视图预览：筛选/排序摘要与分行明细 | R:code:frontend/src/lib/namedviews.ts | A:viewPreview/viewPreviewLines | S:仅展示已存文本；不执行语法
