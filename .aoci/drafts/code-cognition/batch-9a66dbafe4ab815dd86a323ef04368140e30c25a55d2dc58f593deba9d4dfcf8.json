@@ -1,0 +1,27 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "fa44614629d2db04f3257918158394477a9e57c21932276cc88f3613b7161092",
+  "batch_id": "9a66dbafe4ab815dd86a323ef04368140e30c25a55d2dc58f593deba9d4dfcf8",
+  "composite_identity": "5b7363263dac7a7a6f3d1c36c0bbb00704d7edfb1d112bdde0ef77763bb1d8ae",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "725bd1eb8acf4d8602c6f5a2e48be6a39b1c332c46ff6cabb50de8f978169c62",
+  "targets": [
+    {
+      "candidate_id": "c7b116999853d1195c858b8e0e56b724b1524824fa5c68dd0f9ad2b0a43919c7",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "466e6a2bc26639ca8cdab40331a0a0a4c1b41b310e23ae9631534f32063954fa",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格与冻结/横向跟随/列宽变化/末屏与密度无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/keys.ts,code:frontend/src/styles.css | A:列宽步骤必须在宽表打开之后执行；点完菜单先 Escape 再 focus(.grid-wrap)，否则键盘归属菜单 | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；新增步骤必须确认当前打开的是哪张表"
+    },
+    {
+      "candidate_id": "8fed63c2fb1461cdc015e459688db083e499b15d5fe05e9ba8f319b890044afb",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ca739885cdd46f99e2dfa712672cec3a70cea7a7255aec302548e6cde07e24ac",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GO/GP/GQ 已验收；未完成 FL2/FL3/FU/GR | S:每轮更新；前端不接 agent；验证轮也要给实测数字，并注明只补了验证"
+    }
+  ]
+}
