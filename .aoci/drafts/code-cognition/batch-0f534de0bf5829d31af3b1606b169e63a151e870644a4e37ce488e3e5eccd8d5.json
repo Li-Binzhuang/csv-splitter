@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "28837b2e4c8e652afb335d3e841a4b75b8b9e3fcbd421e4adb5706daf351c109",
+  "batch_id": "0f534de0bf5829d31af3b1606b169e63a151e870644a4e37ce488e3e5eccd8d5",
+  "composite_identity": "178c7656cc4195bf365b5ca746fd8f65d6ff223bbeb7c8a3683d26f6f99925a7",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "307e1bcc6e9e7f688eb7f565184fe32c0434f37e9ada242472d9537e8f41dea4",
+  "targets": [
+    {
+      "candidate_id": "86375806d7cfd15d73f1f6dc94c9b6faa1b046d90d03d0ae981d183e58d4bac1",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "da7329294c3b686c12928174ba2fc88afdc871667b8cefb5a2f14975a31ab2e4",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BT 复制提示、区BS 选区范围、区BR 编辑历史） | R:code:frontend/src/lib/copyhint.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/selectionrange.ts,code:progress.md | A:区BT 已验收：3 复制=3 条 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "172f0801c597763a27660f476e174a070ec20d6d8df0d171bc76b2b6d55e2fab",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "f3bf6c8f44da9c040f3cb6b74b895af45259e1b8d3df1c0b8fd936883e3aefa9",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：复制提示、选区范围、编辑历史 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/copyhint.ts | A:N×M+次数 | S:仅反馈；不改数据"
+    },
+    {
+      "candidate_id": "bb24922ea039a50502cedd61966a138cb3903b9d85df693a12f8c20fd7efb8fd",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "f23febebb890aeeba0029085c0ad2d2161f41d0ad28df78aa9eee1740ee79206",
+      "existing_entry": "ChartBoard.tsx[AU7L]: F:图表板：卡片、高亮/钻取、PNG、主题、历史、参考线、网格线、标签、提示、图例与折线点 | R:code:frontend/src/lib/chartmarkers.ts,code:frontend/src/lib/chartlegend.ts,code:frontend/src/lib/charttooltip.ts,code:frontend/src/lib/chartlabels.ts | A:折线每点圆点 + tooltip | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "784aaf915d7ccd6deae011462db9ae8eff943ce9a96a9c079b6e7f034d117ff1",
+      "object_ref": "code:frontend/src/lib/chartgroups.ts",
+      "path": "frontend/src/lib/chartgroups.ts",
+      "change": "create",
+      "source_sha256": "ee398f0dc8562566245d94abaf4b1a350f2585f3eec01b3c5a5fc25738aa69c4"
+    },
+    {
+      "candidate_id": "00158aa11349fb7e3a1d867e86597c5acc51b5c480949dfa623a978ff18f565d",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "f8b77bf6810843fdf6bf541a31a77a3fb982c8601636693fb27cfe5c6e303cdc",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：单元格状态字段、图例、锁宽徽标 | R:- | A:.cell-status；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "2ebe1978ec0eee8203994371cd33eb6880ca38db317516b68f48f85e9f5164ee",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "0421d0111c0b92a68b00916ce8cd42bd490a85e99b6a93d6715562c2402a0299",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT 已验收；待做 AN/AR/BU/BV；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

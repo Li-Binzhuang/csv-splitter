@@ -16,7 +16,7 @@ import { lineY } from "../lib/charts";
 import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "../lib/chartgrid";
 import { formatLabel } from "../lib/chartlabels";
 import { tooltipText } from "../lib/charttooltip";
-import { legendItems } from "../lib/chartlegend";
+import { legendGroups } from "../lib/chartgroups";
 import { markerRadius } from "../lib/chartmarkers";
 
 interface Props {
@@ -240,13 +240,15 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
               {exportError ? <span className="error">{exportError}</span> : null}
               {chart.legend !== false && data[chart.id] && "series" in data[chart.id] ? (
                 <div className="chart-legend">
-                  {legendItems(
+                  {legendGroups(
                     (data[chart.id] as ChartDataResponse).series,
                     themeColors(chart.theme),
+                    `${chart.y}:${chart.agg}`,
                   ).map((item) => (
-                    <span className="chart-legend-item" key={item.name}>
+                    <span className="chart-legend-item" key={item.index}>
                       <i style={{ background: item.color }} />
-                      {item.name}
+                      <b className="legend-group-index">{item.index}</b>
+                      {item.label}
                     </span>
                   ))}
                 </div>
