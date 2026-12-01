@@ -2068,8 +2068,10 @@
   验收：favfocusrestore 1 条纯测试；目标 grid、恢复数=1；build gzip 131.87。
 - [x] 区 DP 筛选收藏夹条件数标签（结构：筛选反馈）：条目在标签旁显示「N 条条件」，N 等于该收藏 clauses 数；标签数等于收藏条数。
   验收：favclauselabel 1 条纯测试；1/3 条条件 → 1/3 标签；build gzip 131.89。
-- [ ] 区 DQ 筛选收藏夹条件模式徽标（结构：筛选反馈）：显示 all/any；验收：徽标数=条数。
+- [x] 区 DQ 筛选收藏夹条件模式徽标（结构：筛选反馈）：每条收藏显示「全部条件」或「任一条件」徽标，徽标数等于收藏条数。
+  验收：favmodebadge 1 条纯测试；all/any → 全部/任一；build gzip 131.91。
 - [ ] 区 DR 筛选收藏夹工作表名显示（结构：筛选反馈）：显示来源表；验收：表名数=1。
+- [ ] 区 DS 筛选收藏夹条件预览提示（结构：筛选反馈）：悬停显示条件摘要；验收：提示数=条数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3090,6 +3092,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1370（区 DQ 模式徽标，feat, accepted）：
+  favModeBadge；all/any。
 
 Round 1369（区 DP 条件数标签，feat, accepted）：
   clauseCountLabel；1/3。

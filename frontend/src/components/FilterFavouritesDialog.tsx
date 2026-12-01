@@ -16,6 +16,7 @@ import { isSearchShortcut, searchShortcutHint } from "../lib/favshortcut";
 import { clauseSortLabel, clauseSortSummary, sortButtonLabel, sortFavs, sortFavsByClauses, sortSummary, type FavOrder } from "../lib/favsort";
 import { initialFocusField } from "../lib/favautofocus";
 import { clauseCountLabel } from "../lib/favclauselabel";
+import { favModeBadge } from "../lib/favmodebadge";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -173,6 +174,7 @@ export function FilterFavouritesDialog({
                 <strong>{fav.name}</strong>
                 <span className="hint">{favLabel(fav)}</span>
                 <span className="hint">{clauseCountLabel(fav)}</span>
+                <span className="chip static">{favModeBadge(fav)}</span>
                 {renaming === fav.name ? (
                   <>
                     <input
