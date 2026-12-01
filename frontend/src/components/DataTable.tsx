@@ -561,6 +561,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [numberOpen, setNumberOpen] = useState(false);
   const [numberRules, setNumberRules] = useState<NumberRule[]>([]);
   const [locked, setLocked] = useState(false);
+  // The lock's single source of truth is storage: a React mirror can drift (a tab
+  // restored while another one toggled), and a drifted mirror refuses edits on an
+  // unlocked sheet. Reading it at the gate keeps every mutation honest.
+  const sheetLocked = () => isLocked(loadLocked(), path);
   const [barsOn, setBarsOn] = useState(false);
   const [barHidden, setBarHidden] = useState(() => loadBarHidden());
   const [typeOverrides, setTypeOverrides] = useState(() => loadTypeOverrides());
@@ -1039,7 +1043,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       }
       if (action === "paste") {
         if (!selection) setNotice("select a cell first");
-        else if (!canMutate(!locked)) setNotice(blockedNotice());
+        else if (!canMutate(sheetLocked())) setNotice(blockedNotice());
         else setPasteOpen(true);
       }
       if (action === "freeze-rows") {
@@ -1262,7 +1266,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   };
 
   const beginEdit = (row: number, col: number, current: string) => {
-    if (!canMutate(!locked)) {
+    if (!canMutate(sheetLocked())) {
       setNotice(blockedNotice());
       return;
     }
@@ -1304,7 +1308,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
 
   const stageEdit = async () => {
     if (!selection || draft === null) return;
-    if (!canMutate(!locked)) {
+    if (!canMutate(sheetLocked())) {
       setNotice(blockedNotice());
       return;
     }
@@ -1431,7 +1435,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   };
 
   const runHistory = async (direction: "undo" | "redo") => {
-    if (!canMutate(!locked)) {
+    if (!canMutate(sheetLocked())) {
       setNotice(blockedNotice());
       return;
     }
@@ -1567,7 +1571,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   };
 
   const runRowOp = async (ops: string, label: string) => {
-    if (!canMutate(!locked)) {
+    if (!canMutate(sheetLocked())) {
       setNotice(blockedNotice());
       return;
     }
@@ -1614,7 +1618,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   };
 
   const fillMatched = async () => {
-    if (!canMutate(!locked)) {
+    if (!canMutate(sheetLocked())) {
       setNotice(blockedNotice());
       return;
     }
@@ -1787,7 +1791,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
 
   const applyRange = async () => {
     if (!pendingRange) return;
-    if (!canMutate(!locked)) {
+    if (!canMutate(sheetLocked())) {
       setNotice(blockedNotice());
       return;
     }
@@ -1864,7 +1868,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           setNotice("select a cell first");
           return;
         }
-        if (!canMutate(!locked)) {
+        if (!canMutate(sheetLocked())) {
           setNotice(blockedNotice());
           return;
         }
@@ -2649,7 +2653,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         </div>
       ) : null}
 
-      <div className="grid-wrap virtual" ref={scrollRef} tabIndex={-1} onScroll={onScroll}>
+      <div
+        className="grid-wrap virtual"
+        ref={scrollRef}
+        tabIndex={-1}
+        onScroll={onScroll}
+        data-locked={sheetLocked() ? "true" : "false"}
+      >
         <table
           className={
             gridClassName(presetFor(presetStore, path)) +

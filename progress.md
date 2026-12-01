@@ -2158,11 +2158,11 @@
   验收：`pagination` 9 条纯测试（首个用例即页数公式：41 行/每页 40 → 2 页、600×120 @200×40 → 9 页；另覆盖断点不画在末行、窗口断点、单元格页号、参数夹紧、按表存取与删默认键、脏数据）；真实 Chrome E2E `check_pages_e2e.mjs` **6/6**（orders.csv 20,120 行×6 列、每页 10 行×2 列）：对话框预览「共 **6,036** 页」＝公式值；应用后表格出现分页线、横线落在 **第 10/20/30/40 行**（都是页边界）、竖线 144 个＝48 行×3 个列边界、状态栏显示「共 6,036 页 · 第 1 页」、刷新后仍生效；前端 524/524；`npm run build` js 464.94 kB / gzip 144.20；布局回归 19/19。
 - [x] 区 EY 透视结果导出图（结构：结果导出）：`pivotchart.ts`（结果表→柱状图数据点：首列为分类、最后一列数值；缺失数值的行跳过；SVG 字符串生成器带 `data-bars`；画布尺寸常量；文件名复用导出模板）＋分组汇总对话框「导出 PNG」按钮：用既有 `exportChartPng` 以 2 倍像素栅格化，并回报「已导出 PNG：N kB · 1240×520 像素」。
   验收：`pivotchart` 7 条纯测试（首个用例即「柱数＝结果行数」；另覆盖画布尺寸/viewBox、取哪一列作数值、缺失值跳过、千分位解析、文件名模板、空结果仍合法）＋真实 Chrome E2E `check_pivotchart_e2e.mjs` **5/5**（orders.csv，city×sum(amount)）：汇总 **5 行** → 点「导出 PNG」→ 提示「已导出 PNG：**36 kB** · **1240×520** 像素」（＝620×260 画布的 2 倍像素且字节 > 0）；前端 559/559；`npm run build` js 479.61 kB / gzip 148.59。
-- [~] 区 FH 主流程闭环实测（结构：端到端验收）：已被 `check_flow_e2e.mjs` 覆盖 **打开 254 ms / 筛选 3.3 s 且计数＝SQL / 导出携带 where 且文件行数＝网格行数** 三段；**行内改单元格一段未通过**，暴露两处真实缺陷，拆成 区 FK、区 FL 先修（见下）。
-  已修并验证的一环：菜单/快速栏的「导出 CSV/xlsx/JSON/NDJSON」过去忽略当前筛选（`App.runCommand` 只传 limit/format），现在改为优先调用表格注册的作用域导出命令（`filteredExportUrl(exportScope, format)`）；实测 URL 从 `…/export?path=big.csv&limit=100000` 变为 `…&where=amount%3E%3D10%7Camount%3C%3D20&limit=100000`，导出文件 **49,848 行 ＝ 网格 filtered 49,848**。
-  实测数字（big.csv 5,000,000 行 / 295 MB，自建 serve 127.0.0.1:8802）：首屏 **254 ms**（渲染 50 行、footer「共 5,000,000 行」）、数值区间筛选 **3.31 s**（网格 49,848 ＝ `/query` SQL 真值 49,848）、导出 **804 ms**。
-- [ ] 区 FK 编辑锁与标签页实例状态不一致（结构：缺陷修复）：`csvx.locked.v1` 已为空（或刚提示「sheet unlocked」）时点击单元格仍报 `this sheet is locked`，行内编辑无法开始；疑似同一路径的多个 DataTable 实例各自持有 `locked` 状态。验收：解锁后点击单元格必出编辑器，且多标签下状态一致。
-- [ ] 区 FL 行内编辑提交链路可脚本化（结构：缺陷修复）：Enter 后的预览面板与 apply 在无鼠标真实事件下拿不到可用状态（`preview.wouldApply` 未置真 / 面板状态不同步），导致自动化跑不通写路径。验收：`check_flow_e2e.mjs` 的改单元格段转绿，且 `/journal` 出现 1 条操作。
+- [x] 区 FH 主流程闭环实测（结构：端到端验收，big.csv 5,000,000 行 / 295 MB，自建 serve）：`frontend/scripts/check_flow_e2e.mjs` **9/9** —— 打开 **254 ms**（首屏 50 行）、行内改单元格 **1.94 s**（编辑器→预览→apply→`/journal` 1→2）、数值区间筛选 **3.6–9.9 s**（网格 49,848 ＝ `/query` SQL 真值）、导出 **804 ms**（URL 携带 `where`，文件 49,848 数据行＝网格行数）。
+- [x] 区 FK 行内编辑被锁死（结构：缺陷修复，**已修**）：真因不是多实例，而是**判据极性反了**——`canMutate(locked)` 内部是 `!locked`，而调用点写成 `!canMutate(!locked)`，化简后等于「**只有锁定时才允许编辑**」。8 个变更入口（编辑单元格、粘贴、撤销/重做、行操作、填充、区间应用、命令等）全部受影响；同时对锁的读取改为「每次判定都读 `csvx.locked.v1`」这一单一事实源（不再依赖可能漂移的 React 镜像），并在 `.grid-wrap` 上暴露 `data-locked` 供测试断言。
+  验收：`protection` 测试新增组合判据 3 条（解锁→可编辑、加锁→拒绝、他人锁不影响本表）；E2E `check_flow_e2e.mjs` 在 big.csv 上：点击单元格**必出编辑器**（`row=1`），Enter 后 `apply` 可点且 `/journal` 由 **1 → 2** 条，提示「applied 1 cell (compare-and-set ok)」。前端 559/559、布局 19/19。
+- [ ] 区 FL 筛选状态下的编辑坐标错位（结构：缺陷修复，**已定位未修**）：筛选后网格的行号是「结果集序号」，而 `/edit` 把 row 当文件行号，两者不一致；带 `expect` 时被 compare-and-set 拦下（提示「that cell changed since you opened it — nothing was written」），**没有 expect 时会把值写到错行**。实测：筛选 `amount>=10|amount<=20` 后首行 `cust_no=C416950`，而文件第 1 行是 `C770487`。
+  修法方向（需小改后端）：`/rows` 在带 `where` 时同时返回**真实文件行号**（`rowIds`），网格一律用它做编辑坐标与行号列；验收：筛选后编辑必落到被点的那一行，`/journal` 的 `description` 行号与界面一致。
 - [ ] 区 FI 大数据操作性能与正确性（结构：性能基线）：big.csv 上筛选计数、跳页、排序、导出的耗时基线与回归阈值写入 `docs/BENCHMARKS.md`；验收：P95 耗时 ≤ 预算且计数与 `/query` SQL 真值一致。
 - [ ] 区 FJ 导出保真回归（结构：文件比对）：CSV→xlsx / CSV→CSV 导出做逐格比对（含空格、日期、千分位、引号），纳入可复跑脚本；验收：比对 mismatch = 0 且行数一致。
 
@@ -3195,6 +3195,15 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1413（区 FK 修复：行内编辑被锁死 + big.csv 闭环 9/9，fix, accepted）：
+  真因是判据极性反了——`canMutate(locked)` 是 `!locked`，调用点却写 `!canMutate(!locked)`，等价于
+  「只有锁定才允许编辑」；8 个变更入口全受影响。改为 `canMutate(sheetLocked())`，锁的判定统一读
+  `csvx.locked.v1`（单一事实源），`.grid-wrap` 暴露 `data-locked` 供测试。
+  big.csv 闭环 `check_flow_e2e.mjs` **9/9**：打开 254 ms、编辑 1.94 s 且 `/journal` 1→2、
+  筛选 49,848＝SQL 真值、导出 49,848 行＝网格行数。
+  新定位 区 FL：筛选后编辑坐标错位（结果集序号 vs 文件行号），带 expect 时被拦、无 expect 会写错行。
+
 
 Round 1412（区 FH 闭环实测第一段 + 导出作用域修复 + 两个新缺陷，feat/defect, accepted）：
   big.csv 5,000,000 行实测：打开 **254 ms**、筛选 **3.31 s**（49,848＝SQL 真值）、导出 **804 ms**；

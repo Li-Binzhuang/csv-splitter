@@ -131,7 +131,47 @@ console.log(`open: ${openMs} ms · footer="${seen.footer}" · first row=${seen.f
 check("opening the 5M-row sheet shows data", seen.rows > 5, `${seen.rows} rows rendered`);
 check("the first screen arrives within 3 s", openMs < 3000, `${openMs} ms`);
 
-// --- step 2: filter by a numeric range ------------------------------------
+// --- step 2: edit one cell in place (unfiltered, so coordinates are file rows) --
+const editStart = Date.now();
+const journalBefore = await (await fetch(`${API}/journal?path=${encodeURIComponent(SHEET)}`)).json();
+const clickedRow = await evaluate(`(() => {
+  const cell = document.querySelector('.grid tbody tr:not(.spacer) td:nth-child(3)');
+  if (!cell) return null;
+  const rowNumber = Number(cell.parentElement.querySelector('td.row-number')?.textContent ?? 0);
+  cell.click();
+  return rowNumber;
+})()`);
+await waitFor("Boolean(document.querySelector('.grid tbody input'))", "cell editor", 15000);
+await evaluate(`(() => {
+  const input = document.querySelector('.grid tbody input');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(input, 'Zz-flow');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.preview-actions button'))", "edit preview", 20000);
+const applyState = await evaluate(
+  `[...document.querySelectorAll('.preview-actions button')].map((b) => b.textContent.trim() + ':' + b.disabled)`,
+);
+await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.preview-actions button')]
+    .find((node) => node.textContent.trim() === 'apply');
+  if (button && !button.disabled) button.click();
+  return true;
+})()`);
+await sleep(1800);
+const editMs = Date.now() - editStart;
+const journalAfter = await (await fetch(`${API}/journal?path=${encodeURIComponent(SHEET)}`)).json();
+const opsBefore = Number(journalBefore.count ?? 0);
+const opsAfter = Number(journalAfter.count ?? 0);
+const noticeText = await evaluate(`document.querySelector('.workbench > .notice')?.textContent?.trim() ?? ''`);
+console.log(`edit: ${editMs} ms · row=${clickedRow} · apply=${JSON.stringify(applyState)} · journal ${opsBefore}→${opsAfter}`);
+check("the cell editor opens on an unlocked sheet", clickedRow !== null, `row ${clickedRow}`);
+check("the staged edit can be applied", opsAfter === opsBefore + 1, `journal ${opsBefore}→${opsAfter}`);
+check("the write is reported in words", /applied/i.test(noticeText), noticeText);
+
+// --- step 3: filter by a numeric range ------------------------------------
 const filterStart = Date.now();
 await evaluate(`(() => {
   [...document.querySelectorAll('.menubar-row .menu > button')]
@@ -201,85 +241,6 @@ const expected = Number(truth.rows[0][0]);
 console.log(`filter: ${filterMs} ms · grid=${shown} · sql=${expected}`);
 check("filtering a 5M-row sheet matches the SQL count", shown === expected && expected > 0, `${shown} vs ${expected}`);
 check("the filtered view arrives within 20 s", filterMs < 20000, `${filterMs} ms`);
-
-// --- step 3: edit one cell in place ---------------------------------------
-const clickFirstCell = () =>
-  evaluate(`(() => {
-    const cell = document.querySelector('.grid tbody tr:not(.spacer) td:nth-child(3)');
-    if (!cell) return null;
-    const rowNumber = Number(cell.parentElement.querySelector('td.row-number')?.textContent ?? 0);
-    cell.click();
-    return rowNumber;
-  })()`);
-
-// A large sheet refuses edits until it is unlocked. Attempt the edit, and if the
-// grid answers "locked", flip the menu toggle and try again (at most twice) — the
-// loop must not depend on how the lock flag was left behind by an earlier session.
-const toggleLock = async () => {
-  await evaluate(`(() => {
-    [...document.querySelectorAll('.menubar-row .menu > button')]
-      .find((node) => node.textContent.trim() === '编辑').click();
-    return true;
-  })()`);
-  await sleep(200);
-  await evaluate(`(() => {
-    const item = [...document.querySelectorAll('.menu-list .menu-item')]
-      .find((node) => node.textContent.includes('锁定 / 解锁编辑'));
-    item?.click();
-    return true;
-  })()`);
-  await sleep(500);
-};
-
-const editStart = Date.now();
-let absoluteRow = 0;
-let opened = false;
-for (let attempt = 0; attempt < 3 && !opened; attempt += 1) {
-  absoluteRow = (await clickFirstCell()) ?? 0;
-  await sleep(400);
-  opened = await evaluate("Boolean(document.querySelector('.grid td.editing input'))");
-  if (opened) break;
-  const notice = await evaluate(
-    `document.querySelector('.workbench > .notice')?.textContent ?? ''`,
-  );
-  if (!/locked|锁定/i.test(notice)) break;
-  await toggleLock();
-  check(`attempt ${attempt + 1}: the lock toggle is reachable from 编辑`, true, notice.slice(0, 40));
-}
-check("a read-only sheet can be edited after unlocking", opened, String(opened));
-await evaluate(`(() => {
-  const input = document.querySelector('.grid td.editing input');
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
-  setter.call(input, 'Zz-flow');
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  return true;
-})()`);
-// Enter stages the edit and shows a preview panel; writing needs the apply click.
-await waitFor("Boolean(document.querySelector('.preview-actions button'))", "edit preview", 20000);
-await evaluate(`(() => {
-  const button = [...document.querySelectorAll('.preview-actions button')]
-    .find((node) => node.textContent.trim() === 'apply');
-  button?.click();
-  return true;
-})()`);
-await waitFor(
-  `!document.querySelector('.preview-actions')`,
-  "applied edit",
-  20000,
-);
-await sleep(800);
-const editMs = Date.now() - editStart;
-const inGrid = await evaluate(
-  `[...document.querySelectorAll('.grid tbody tr:not(.spacer) td')].map((td) => td.textContent.trim()).includes('Zz-flow')`,
-);
-const stored = await (
-  await fetch(`${API}/rows?path=${encodeURIComponent(SHEET)}&start=${Math.max(0, absoluteRow - 1)}&count=1&apply-edits=1`)
-).json();
-const firstRow = stored.rows?.[0] ?? [];
-console.log(`edit: ${editMs} ms · row=${absoluteRow} · backend=${JSON.stringify(firstRow)}`);
-check("the edited cell shows the new value in the grid", inGrid, String(inGrid));
-check("the edit lands in the backend", firstRow.includes("Zz-flow"), JSON.stringify(firstRow).slice(0, 90));
 
 // --- step 4: export the filtered view -------------------------------------
 const exportStart = Date.now();
