@@ -18,6 +18,7 @@ import { initialFocusField } from "../lib/favautofocus";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
+import { clausePreview } from "../lib/favclausehint";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -172,7 +173,7 @@ export function FilterFavouritesDialog({
         ) : (
           <div className="groups-list">
             {shown.map((fav) => (
-              <div className="group-item" key={fav.name}>
+              <div className="group-item" key={fav.name} title={clausePreview(fav)}>
                 <strong>{fav.name}</strong>
                 <span className="hint">{favLabel(fav)}</span>
                 <span className="hint">{clauseCountLabel(fav)}</span>
