@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB 已验收；未完成 EU/EY/FC | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC 已验收；未完成 EU/EY/FD | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -21,7 +21,7 @@ Cargo.toml[FV7T]: F:CLI crate 清单与二进制定义 | R:code:crates/core/Carg
 
 ===/<repository>/crates/cli/src/===
 main.rs[SD7S]: F:CLI 进程入口与命令 dispatch | R:code:crates/cli/src/cli_support.rs,code:crates/cli/src/commands/*,code:crates/cli/src/serve.rs | A:main；mod commands/serve/cli_support；cmd_* 分发；ExitCode | S:只做 dispatch；helper 在 cli_support；不直接实现命令
-serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、xlsx 标签/工作表、替换 | R:code:crates/cli/src/main.rs,code:crates/core/src/xlsx.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:POST /replace 预览/块写入；/xlsx 写派生副本 | S:原文件不变；替换一次 undo 整批
+serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、xlsx 标签/工作表、替换、筛选计数 | R:code:crates/cli/src/main.rs,code:crates/core/src/xlsx.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/filter 单条件走分页扫描；含 `|` 的多条件改走 SQL `WHERE (a AND b)` 精确 COUNT（filter_count_joined） | S:原文件不变；`where` 内 `|` 一律 AND，OR 用 whereAny；多条件时 rows 为空，分页请走 /rows
 cli_support.rs[EN9L]: F:CLI 通用支持：help 表、参数、输出、报表、路径 helper | R:code:crates/cli/src/main.rs,code:crates/cli/src/commands/shared.rs,code:crates/cli/src/commands/pipeline.rs | A:COMMAND_OPTIONS；convert 含 --all-sheets/--highlight/--number-format/--formats/--json；mcp config/audit；Parser | S:commands 通过 crate 重导出引用；不直接读写业务文件
 
 ===/<repository>/crates/cli/src/web/===
@@ -304,14 +304,14 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 replies/frozenpane 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 frozenpane/rangefilter 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
 App.tsx[AU9L]: F:grid-first 外壳：三行固定顶栏（7 菜单/5 快速工具/公式栏）、工作簿标签、面板抽屉与设置齿轮、Ctrl+K 命令面板；开表即落表 | R:code:frontend/src/components/CommandPalette.tsx,code:frontend/src/components/WorkTabs.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/worktabs.ts,code:frontend/src/lib/menus.ts | A:runCommand 分发 panel:/export-/help/tools；strip 单 state 管 tabs+active；键盘层处理 ?/Esc/Ctrl+K | S:DataTable 以 key={file} 隔离工作簿瞬时状态；顶栏三行 nowrap，新控件只能进菜单/齿轮/抽屉
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[CU8L]: F:工作台样式：三行顶栏、齿轮、标签条、工具抽屉、弹窗表格、命令面板、值多选、样式预设、分页虚线、回复线程、冻结预览、单行状态栏 | R:- | A:.pane-preview-cell.frozen 着色；.table-footer 定高 22px；.workbench>.notice 浮层 | S:表格上方不得新增行；分页线只用虚线，不改背景与数据
+styles.css[CU8L]: F:工作台样式：三行顶栏、齿轮、标签条、工具抽屉、弹窗表格、命令面板、值多选、样式预设、分页虚线、回复线程、冻结/区间预览、单行状态栏 | R:- | A:.range-row 数字框+滑杆布局；.table-footer 定高 22px；.workbench>.notice 浮层 | S:表格上方不得新增行；分页线只用虚线，不改背景与数据
 
 ===/<repository>/frontend/src/components/===
 AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts | A:maxLength 32；清空即回原名 | S:只改显示；不改数据/列名
@@ -333,7 +333,7 @@ ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：规则、命名模�
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
 ConvertDialog.tsx[AU7T]: F:转换对话框：格式/行数/当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不带筛选即整表
 DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值/说明表格与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts | A:说明列随导出；搜索只影响显示 | S:不发新请求；不改数据
-DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/分组/查找、快照/规则/名称/样式/分页/冻结窗格/批注对话框、底部单行状态栏 | R:code:frontend/src/lib/frozenpane.ts,code:frontend/src/components/FreezePaneDialog.tsx,code:frontend/src/lib/replies.ts,code:frontend/src/lib/pagination.ts | A:applyFrozenRows 同时改状态与存储；replyStore 按表+地址存回复；gridClassName 统一类名 | S:提示一律白话；表格上方不得新增行（新控件进菜单/齿轮/抽屉/状态栏）
+DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/分组/查找、快照/规则/名称/样式/分页/冻结/区间/批注对话框、底部单行状态栏 | R:code:frontend/src/lib/rangefilter.ts,code:frontend/src/components/RangeFilterDialog.tsx,code:frontend/src/lib/frozenpane.ts,code:frontend/src/lib/replies.ts | A:numericColumns 只取 number 列；区间对话框应用合并子句；applyFrozenRows 同时改状态与存储 | S:提示一律白话；表格上方不得新增行（新控件进菜单/齿轮/抽屉/状态栏）
 DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts | A:onApply 交 >=/<= 子句 | S:不做前端日期比较
 DeleteViewDialog.tsx[AU7T]: F:删除命名视图确认：显示名称与不可撤销提示 | R:code:frontend/src/lib/viewdelete.ts | A:确认后回调；取消不改存储 | S:仅本地；不碰数据
 ExportBundleDialog.tsx[AU7T]: F:视图 ZIP：/export CSV + /report 摘要 + manifest + README 打包 | R:code:frontend/src/lib/zipexport.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:fetch 两个后端结果后 buildZip 下载 | S:不重算数据；原文件不变
@@ -366,6 +366,7 @@ PasteDialog.tsx[AU7S]: F:粘贴对话框：TSV 计划、preview 与一次事务�
 PivotDialog.tsx[AU7T]: F:透视：字段 chips 拖入行/列/值放置区、聚合下拉与结果预览 | R:code:frontend/src/lib/pivotdrop.ts,code:frontend/src/lib/pivotbuild.ts,code:frontend/src/lib/api.ts | A:drop 复用 addRowField/addValue；按钮仍可用 | S:聚合由 /pivot 计算；不做本地汇总
 PrintDialog.tsx[AU7S]: F:打印预览：页眉页脚、纸张、方向、每页行数与页数估算 | R:code:frontend/src/lib/printview.ts | A:onPrint 交配置；@page 与 chrome 由父渲染 | S:只打印当前窗口；不取全表
 QualityDialog.tsx[AU7S]: F:数据质量：/analyze 事实、按需 /validate 与展示性评分 | R:code:frontend/src/lib/quality.ts,code:frontend/src/lib/api.ts | A:运行前只显示事实；运行后评分 | S:不重扫文件；不改数据
+RangeFilterDialog.tsx[AU8S]: F:数值区间对话框：选数值列→用 /query 取 MIN/MAX→上下限数字框+滑杆→白话条件+试算命中→应用区间/复位 | R:code:frontend/src/lib/rangefilter.ts | A:onApply 回传子句与描述；范围端点不计入条件 | S:用户不输语法；整段范围时禁用应用并说明原因
 ReplaceDialog.tsx[AU7T]: F:查找替换对话框：查找/替换/列范围/大小写/整格/预览 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:replaceCells preview 后 apply；显示样例 | S:零表达式；不本地写 journal
 ReportBuilderDialog.tsx[AU7S]: F:报表构建器：sections/模板/一键刷新/预览行数与打印 PDF | R:code:frontend/src/lib/reportpreview.ts,code:frontend/src/lib/reporttemplate.ts,code:frontend/src/lib/reportpdf.ts,code:frontend/src/lib/api.ts | A:正文上方显示行数标签 | S:内容由 /report 渲染；前端不重算
 ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费 /report 与 /gate | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:reportUrl 拼 specText/format 放 iframe；gate 渲染 passed/failures；错误用 formatError | S:不重复后端布局与判定；不在前端重算统计
@@ -521,7 +522,7 @@ kinds.ts[AU7T]: F:列 kind 归一化、计数与整组可见性切换 | R:code:f
 linkcol.ts[AU7T]: F:链接列识别：http(s) 校验、行位置与列发现 | R:- | A:isHttpUrl/linksInColumn/linkColumns/linkSummary | S:只做文本识别；不请求后端
 lookup.ts[AU7T]: F:跨表引用默认值：派生名、就绪判断与提示 | R:- | A:lookupOutputName/lookupReady/lookupHint | S:匹配不到为 #N/A；只生成名字
 markdown.ts[AU7T]: F:Markdown 表：逐行输出、管道/换行转义与复制提示 | R:- | A:markdownTable/markdownSummary | S:只格式化；数据来自后端窗口
-menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口；视图/冻结含冻结窗格 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8；PANELS/QUICK_TOOLS 供外壳渲染 | S:菜单只发命令 id；零表达式；面板 id 用 panel:<drawer> 前缀
+menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口；筛选与排序含数值区间筛选 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8；PANELS/QUICK_TOOLS 供外壳渲染 | S:菜单只发命令 id；零表达式；面板 id 用 panel:<drawer> 前缀
 merge.ts[AU7T]: F:合并拆分默认值：派生文件名、默认三选与提示 | R:- | A:mergedOutputName/partitionArchiveName/defaultMergeSelection/mergeHint | S:只生成名字；不处理文件内容
 multisum.ts[AU7T]: F:多表汇总默认：合并输出名、默认选择、就绪/总数/提示 | R:- | A:summaryFileName/defaultSummaryFiles/summaryReady/totalOf | S:只生成名字与校验；不聚合
 namedviews.ts[AU7T]: F:命名视图：清洗/覆盖/删除、本地存取与保存前提示 | R:- | A:nameHint/canSaveName；csvx.namedviews.v1 | S:仅本地；空名拒绝
@@ -543,6 +544,7 @@ pivotdrop.ts[AU7T]: F:透视拖放：行列值三区与提示标签 | R:code:fro
 printview.ts[AU7T]: F:打印：范围文案、页数估算、文档标题、页配置与 @page 规则 | R:- | A:PrintConfig/normalize/pageCountFor/printPageRule/printChrome | S:只描述窗口；不拉全表
 protection.ts[AU7T]: F:工作表保护 UI 锁：按 path 持久化与写入门禁 | R:- | A:isLocked/toggleLock；canMutate；blockedNotice；localStorage | S:不向后端写保护状态；解锁不验证口令
 quality.ts[AU7T]: F:质量：评分加权、全列检查文本与 validate 计数汇总 | R:- | A:qualityScore/qualityChecks/validateCounts/qualityBrief | S:基于后端数字；非重扫
+rangefilter.ts[DU7T]: F:数值区间筛选纯逻辑：边界解析、滑块步长、夹紧与反转归一、只在越界时产生子句、白话描述、SQL 标识符转义 | R:- | A:buildRangeFilter/describeRange/clampRange/sliderStep/parseBounds/boundsSql | S:子句数字与滑杆值逐字一致；整段范围不产生任何条件；空/反向边界一律视为无效
 ranges.ts[AU7T]: F:矩形选区数学与 transaction ops 构造 | R:- | A:boundsOf/cellCount/cellsInRange(max 200)/rangeOps；行号 1-based 列用列名；未知列跳过 | S:语法由 transaction.rs 定义；不在此校验语义
 recent.ts[AU7T]: F:最近文件列表：路径去重前插、上限 5、localStorage 读写容错 | R:- | A:pushRecent/parseRecent/loadRecent/saveRecent；RECENT_KEY=csvx.recent.v1；MAX 5 | S:存储不可用不得影响工作台；脏数据返回空列表
 replace.ts[AU7T]: F:/search 命中行→批量 set ops（一个事务） | R:- | A:replaceOps(rows1based,column,value) 以 `;` 连接；MAX_REPLACE_ROWS=500；空命中返回空串 | S:值含 `;` 返回 null；不做搜索或写盘
@@ -617,6 +619,7 @@ check_names_e2e.mjs[TQ7M]: F:单元格名称无头验收：预置 2 名→管理
 check_pages_e2e.mjs[TQ7M]: F:分页预览无头验收：设每页 10 行×2 列→对话框页数=公式值、表格出分页线、横断点落在 10/20/30/40 行、竖断点=行数×列边界数、刷新后仍生效 | R:code:frontend/src/lib/pagination.ts | A:期望页数直接 import 源模型并用 /schema 取行列数 | S:须 Chrome + 活 serve；只画虚线不改数据
 check_palette_e2e.mjs[TQ7S]: F:命令面板无头验收：Ctrl+K 开后行数=去重菜单命令数、搜索行数=模型计数、Enter 执行、Esc 关闭 | R:code:frontend/src/lib/commandpalette.ts | A:直接 import 源模型取期望值；读 [data-palette-row] 与 .palette-summary | S:须 Chrome + 活 serve；期望值来自构建同一份源码
 check_presets_e2e.mjs[TQ7M]: F:表格样式无头验收：新表 0 类→报告风 3 类=声明数→切斑马纹只剩 1 类→刷新仍 1→默认 0 类 | R:code:frontend/src/lib/stylepreset.ts | A:读 [data-preset-row] 与 table.grid 的 p-* 类；期望值直接 import 源模型 | S:须 Chrome + 活 serve；样式仅外观，不动数据
+check_range_e2e.mjs[TQ7M]: F:数值区间筛选无头验收：读列真实范围→设上下限→应用→状态栏「filtered 864」与 `/query` SQL 真值一致，并验证 /filter 多条件 AND 计数 | R:code:frontend/src/lib/rangefilter.ts | A:读 .range-dialog 输入与 .table-footer；期望值来自 SQL COUNT | S:须 Chrome + 活 serve；后端修复需重启 serve 才生效
 check_replies_e2e.mjs[TQ7M]: F:批注回复无头验收：右键开备注→加 2 条回复（列表=存储 2 条）→删 1 剩 1→保存后重开仍 1 条 | R:code:frontend/src/lib/replies.ts | A:读 [data-reply-item] 与 localStorage csvx.replies.v1 | S:须 Chrome + 活 serve；回复只存浏览器，不入 journal
 check_rules_e2e.mjs[TQ7M]: F:条件格式管理器无头验收：预置 3 条规则→管理器行数=存储条数、删 1 剩 2、刷新仍 2、全部清除后 0 | R:code:frontend/src/lib/rulemanager.ts | A:经设置齿轮开表，格式菜单开管理器；读 [data-rule-row] 与 localStorage csvx.rules.v1 | S:须 Chrome + 活 serve；需先清 csvx.* 并预置规则
 check_snapshots_e2e.mjs[TQ7M]: F:快照对比无头验收：清本地视图→保存 A（未筛选）→界面加筛选→保存 B→读对话框差异，与独立拉取两页 API 算的对称差比对 | R:code:frontend/src/lib/snapshotdiff.ts | A:读 .snapshot-summary 与差异行表；校验全量/样本提示；差异行数=min(30,差异) | S:须 Chrome + 活 serve；只有结果≤1000 行才能验证全量差异

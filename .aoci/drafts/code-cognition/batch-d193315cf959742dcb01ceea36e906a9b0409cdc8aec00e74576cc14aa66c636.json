@@ -1,0 +1,80 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "52f7d761ba282706d0b3b55b2bbd0dc8f7803ee86fde9b84224c3d173a71bb21",
+  "batch_id": "d193315cf959742dcb01ceea36e906a9b0409cdc8aec00e74576cc14aa66c636",
+  "composite_identity": "0f235387ce9c3684265fd34882b9114d3474886231296cd96bbbd2dd572b6e02",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "994ece612d32ca543efee37b9ccc8d7c99d3fbc8c1cc167d2814dadc46b3c799",
+  "targets": [
+    {
+      "candidate_id": "4a7cc1ff60891d08f7cd90c82eb0e2b631950c3d423f5ce3b9605cd2622e1637",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "5aef5e95008a8266c4f421af0944fdc43d667aa106a8838fc28e23decd6bf6a2",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、xlsx 标签/工作表、替换 | R:code:crates/cli/src/main.rs,code:crates/core/src/xlsx.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:POST /replace 预览/块写入；/xlsx 写派生副本 | S:原文件不变；替换一次 undo 整批"
+    },
+    {
+      "candidate_id": "697b3b512c7a8573405122205d058017fe1268841ec462a7f6875ba22fbd6280",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "621195de5f2b4cf97748b57bbb0284f0b5a23c8aad06bf33e3f4b21db31c1d54",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 replies/frozenpane 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace"
+    },
+    {
+      "candidate_id": "c8d333d3adee79cf43c54f440b83a3819bc698081c3cf710b669461900bac709",
+      "object_ref": "code:frontend/scripts/check_range_e2e.mjs",
+      "path": "frontend/scripts/check_range_e2e.mjs",
+      "change": "create",
+      "source_sha256": "bd80e83cd000cb9d32a886eca758e78dfa808028e072c1d7d88e8ad3976bb5b7"
+    },
+    {
+      "candidate_id": "89f1bf1bab8fb4f0318de79cbf06e6a9c63267a435dafc0d67b162d2552edba6",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "e92f6fcea256d25a035fc52d3e1e852958261df9043a4ccb4088e148c6194e84",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/分组/查找、快照/规则/名称/样式/分页/冻结窗格/批注对话框、底部单行状态栏 | R:code:frontend/src/lib/frozenpane.ts,code:frontend/src/components/FreezePaneDialog.tsx,code:frontend/src/lib/replies.ts,code:frontend/src/lib/pagination.ts | A:applyFrozenRows 同时改状态与存储；replyStore 按表+地址存回复；gridClassName 统一类名 | S:提示一律白话；表格上方不得新增行（新控件进菜单/齿轮/抽屉/状态栏）"
+    },
+    {
+      "candidate_id": "2c85c1efd53a6e9421781952aa66b540161695324bf27fafd6183b602df5a83d",
+      "object_ref": "code:frontend/src/components/RangeFilterDialog.tsx",
+      "path": "frontend/src/components/RangeFilterDialog.tsx",
+      "change": "create",
+      "source_sha256": "e3989ad00ddb10be8ca84aa2c094cb7d74e61cc1be0f653d943f161a745d55f4"
+    },
+    {
+      "candidate_id": "ee516b7f18620d8cf2826014f50ba9847e745b892c5577ffa6528f3de5615171",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "f164b8e24b6c28dbb7e0ce08c5265f8f5ae9eb3f67b7f7a11cb4388617787b4d",
+      "existing_entry": "menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口；视图/冻结含冻结窗格 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8；PANELS/QUICK_TOOLS 供外壳渲染 | S:菜单只发命令 id；零表达式；面板 id 用 panel:\u003cdrawer\u003e 前缀"
+    },
+    {
+      "candidate_id": "8ea84d39bd5612bad42bc3f5abf4ca9ef4ed3a2c2fbaa8f1ed5b54eea7b5bf1e",
+      "object_ref": "code:frontend/src/lib/rangefilter.ts",
+      "path": "frontend/src/lib/rangefilter.ts",
+      "change": "create",
+      "source_sha256": "7410c9375fe0ae06a51cfcb6c854ecb85087362552e4511b8606fef77992c5c8"
+    },
+    {
+      "candidate_id": "44f45956e4dbe000908d26bd09d1599376bc4c20b295918afd97f27e4ba1d2eb",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "9f22c95976c8f5f88d623048a2fd182f4e4bc59049c2d498070569495e87976d",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、齿轮、标签条、工具抽屉、弹窗表格、命令面板、值多选、样式预设、分页虚线、回复线程、冻结预览、单行状态栏 | R:- | A:.pane-preview-cell.frozen 着色；.table-footer 定高 22px；.workbench\u003e.notice 浮层 | S:表格上方不得新增行；分页线只用虚线，不改背景与数据"
+    },
+    {
+      "candidate_id": "2532991df5272203a2d26da68148207543645b67a77191cf32cc1e35eac8b610",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "cbae2b33164b0e83f00fb259a2bd5db821c16e179968f18be45eb302ab6d6744",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB 已验收；未完成 EU/EY/FC | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构"
+    }
+  ]
+}
