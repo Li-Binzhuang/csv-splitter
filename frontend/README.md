@@ -146,6 +146,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 校验规则 saves per-column edit-time checks; violations warn on preview/apply, /validate stays authoritative.
 - 数据 → 日期范围 filters a date-like column with two native date pickers (inclusive).
 - 视图 → 数据字典 shows every column's type, empty/distinct counts and frequent values, searchable.
+- Deleting a saved filter set asks for confirmation.
 - An empty filter-favourites list explains how to save one.
 - Saving a view without a selection pre-fills an unused "视图 N" name.
 - The saved-view dropdown states how many views exist.

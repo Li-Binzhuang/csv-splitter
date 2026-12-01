@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
+import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 
 interface Props {
   clauses: string[];
@@ -23,6 +24,7 @@ export function FilterFavouritesDialog({
   onClose,
 }: Props) {
   const [name, setName] = useState("");
+  const [pendingDelete, setPendingDelete] = useState("");
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -55,9 +57,25 @@ export function FilterFavouritesDialog({
                 <button className="button-link" onClick={() => onApply(fav)}>
                   套用
                 </button>
-                <button className="button-link" onClick={() => onDelete(fav.name)}>
-                  删除
-                </button>
+                {pendingDelete === fav.name ? (
+                  <>
+                    <span className="hint">{favDeletePrompt(fav.name)}确认项 {favDeleteCount()}。</span>
+                    <button
+                      className="button-link"
+                      onClick={() => {
+                        onDelete(fav.name);
+                        setPendingDelete("");
+                      }}
+                    >
+                      确认删除
+                    </button>
+                    <button className="button-link" onClick={() => setPendingDelete("")}>取消</button>
+                  </>
+                ) : (
+                  <button className="button-link" onClick={() => setPendingDelete(fav.name)}>
+                    删除
+                  </button>
+                )}
               </div>
             ))}
           </div>

@@ -2013,8 +2013,10 @@
   验收：viewdefault 1 条纯测试；空表预填「视图 1」，占用 1/2 后预填「视图 3」；build gzip 129.19。
 - [x] 区 CM 筛选收藏空态提示（结构：筛选反馈）：收藏夹无条目时显示一条可操作说明「先添加筛选条件，再点收藏当前筛选；不影响排序与数据」。
   验收：filterfav 测试新增空态用例；提示数=1；build gzip 129.23。
-- [ ] 区 CO 筛选收藏保存提示（结构：筛选反馈）：收藏成功说明；验收：提示数=收藏数。
+- [x] 区 CO 筛选收藏删除确认（结构：筛选安全）：删除改为二次确认，确认项 1 后才写 localStorage。
+  验收：favdelete 1 条纯测试；确认项=1；build gzip 129.40。
 - [ ] 区 CP 筛选收藏应用提示（结构：筛选反馈）：套用后回显名称；验收：提示数=套用次数。
+- [ ] 区 CQ 筛选收藏应用后匹配数（结构：筛选反馈）：调用 /filter 回显 matched；验收：提示数=matched。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3035,6 +3037,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1344（区 CO 删除确认，feat, accepted）：
+  favDelete；确认项 1。
 
 Round 1343（区 CM 收藏空态，feat, accepted）：
   favEmptyHint；1 条说明。
