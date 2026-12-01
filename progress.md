@@ -2066,8 +2066,10 @@
   验收：favautofocus；name/1。
 - [x] 区 DO 筛选收藏夹关闭恢复焦点（结构：筛选交互）：关闭（含 Esc/确认关闭）后焦点回到表格 grid 容器，可继续方向键导航。
   验收：favfocusrestore 1 条纯测试；目标 grid、恢复数=1；build gzip 131.87。
-- [ ] 区 DP 筛选收藏夹条件数标签（结构：筛选反馈）：条目显示条件数；验收：标签数=条数。
+- [x] 区 DP 筛选收藏夹条件数标签（结构：筛选反馈）：条目在标签旁显示「N 条条件」，N 等于该收藏 clauses 数；标签数等于收藏条数。
+  验收：favclauselabel 1 条纯测试；1/3 条条件 → 1/3 标签；build gzip 131.89。
 - [ ] 区 DQ 筛选收藏夹条件模式徽标（结构：筛选反馈）：显示 all/any；验收：徽标数=条数。
+- [ ] 区 DR 筛选收藏夹工作表名显示（结构：筛选反馈）：显示来源表；验收：表名数=1。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3088,6 +3090,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1369（区 DP 条件数标签，feat, accepted）：
+  clauseCountLabel；1/3。
 
 Round 1368（区 DO 恢复焦点，feat, accepted）：
   restoreFocusTarget；grid/1。
