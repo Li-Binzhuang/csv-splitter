@@ -4388,6 +4388,9 @@ function saveNumbers(path: string, rules: NumberRule[]): void {
 const VIEW_STORE: ViewStore = loadStore();
 
 function saveViewStore(store: ViewStore): void {
+  // Mirror the whole store, not just the entries being written: a sheet whose view was
+  // forgotten on close must not survive in this cache.
+  for (const sheet of Object.keys(VIEW_STORE)) delete VIEW_STORE[sheet];
   for (const [sheet, view] of Object.entries(store)) VIEW_STORE[sheet] = view;
   try {
     globalThis.localStorage?.setItem("csvx.view.v1", JSON.stringify(store));

@@ -476,6 +476,62 @@ console.log(`clear: before=${beforeClear} first=${afterFirst} second=${afterSeco
 check("the first click only warns", afterFirst === beforeClear && /再点一次/.test(firstNotice), firstNotice || "no notice");
 check("the second click empties the log", afterSecond === 0 && beforeClear > 0, `${beforeClear}→${afterSecond}`);
 
+// Closing a tab must take that sheet's view and lock with it.
+const closingSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-close-${Date.now()}.csv`;
+await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${closingSheet}`);
+await evaluate(`(() => {
+  const views = JSON.parse(localStorage.getItem('csvx.view.v1') ?? '{}');
+  views[${JSON.stringify(SHEET)}] = { where: '', order: '' };
+  views[${JSON.stringify(closingSheet)}] = { where: 'city=CDMX', order: '' };
+  localStorage.setItem('csvx.view.v1', JSON.stringify(views));
+  const locks = JSON.parse(localStorage.getItem('csvx.locked.v1') ?? '{}');
+  locks[${JSON.stringify(closingSheet)}] = true;
+  localStorage.setItem('csvx.locked.v1', JSON.stringify(locks));
+  return true;
+})()`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1500);
+// open the sheet via the settings picker so it becomes a tab
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(closingSheet)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1500);
+await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(300);
+const tabsBefore = await evaluate(`(document.querySelectorAll('.work-tabs .work-tab')).length`);
+const closed = await evaluate(`(() => {
+  const tab = [...document.querySelectorAll('.work-tabs .work-tab')]
+    .find((node) => node.textContent.includes(${JSON.stringify(closingSheet)}));
+  if (!tab) return 'no tab';
+  // The first button in a tab is its label; the close button has its own class.
+  const closer = tab.querySelector('.work-tab-close');
+  if (!closer) return 'no closer';
+  closer.click();
+  return 'closed';
+})()`);
+await sleep(500);
+const afterClose = await evaluate(`(() => {
+  const views = JSON.parse(localStorage.getItem('csvx.view.v1') ?? '{}');
+  const locks = JSON.parse(localStorage.getItem('csvx.locked.v1') ?? '{}');
+  return {
+    view: Object.prototype.hasOwnProperty.call(views, ${JSON.stringify(closingSheet)}),
+    lock: Object.prototype.hasOwnProperty.call(locks, ${JSON.stringify(closingSheet)}),
+    keptOther: Object.prototype.hasOwnProperty.call(views, ${JSON.stringify(SHEET)}),
+  };
+})()`);
+console.log(`close tab: tabs=${tabsBefore} result=${closed} view=${afterClose.view} lock=${afterClose.lock} other=${afterClose.keptOther}`);
+check("the sheet is closed", closed === "closed", String(closed));
+check("its view and lock are gone", afterClose.view === false && afterClose.lock === false, JSON.stringify(afterClose));
+check("other sheets keep theirs", afterClose.keptOther === true, String(afterClose.keptOther));
+
 // A GBK export must say so when the sheet holds a character it cannot encode.
 const emojiSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-emoji-${Date.now()}.csv`;
 await fs.writeFile(`${root}/${emojiSheet}`, "id,city,note\n1,北京,ok\n2,上海,emoji 😀\n");

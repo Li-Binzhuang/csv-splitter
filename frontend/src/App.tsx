@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { exportHintLabel, type ExportHint } from "./lib/exportpreview";
 import { EXPORT_LIMIT } from "./lib/filteredexport";
+import { forgetSheet } from "./lib/sheetstate";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ChartBoard } from "./components/ChartBoard";
 import { MergeSplitDialog } from "./components/MergeSplitDialog";
@@ -204,6 +205,9 @@ export function App() {
       return { tabs: result.tabs, active: result.active };
     });
     if (closingLast) setLanding(true);
+    // The sheet's view, lock and view history belong to that sheet: closing the tab
+    // takes them with it instead of leaving them in localStorage forever.
+    forgetSheet(path);
   };
 
   // A cell selection describes one sheet: switching or closing a tab clears the

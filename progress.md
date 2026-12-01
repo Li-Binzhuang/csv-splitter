@@ -2189,7 +2189,8 @@
 - [x] 区 GB 导出结束后的确认（结构：前端反馈，**已交付**）：`exportDoneLabel` 区分「已导出」（fetch 路径，确认字节到手）与「已开始下载」（window.open，只能确认链接已打开）；状态栏显示 6 秒后自动消失。验收：`exportpreview` **8 条**纯测试（两种措辞 + 0 行）；E2E **25/25**（双击后实测 `已开始下载 CSV，200 行`）；布局 19/19、layout=ok、前端 583/583。
 - [x] 区 GC 导出的可复现命令（结构：可交接性，**已交付**）：`activitylog` 条目新增可选 `url`（重复导出刷新同一行，摘要里不倾倒 URL）；导出结束那行变成按钮，点击复制 `curl -o "文件" "URL"`，剪贴板不可用时退化为可手抄文案。验收：`activitylog` **7 条** / `exportpreview` **9 条**纯测试；E2E **27/27**（实测日志 URL 含 `apply-edits=1`、点击后提示「导出命令已复制」或「复制失败，可手抄：curl …」）；布局 19/19、前端 585/585。
 - [x] 区 GD 操作记录可清空（结构：前端可控，**已交付**）：视图菜单「清空操作记录」两次点击生效（6 秒内算确认，第一次说明将删多少条并注明不动表格数据）。验收：`activitylog` **8 条**纯测试（`clearPrompt`/`clearArmed` 边界）；E2E **29/29**（第一次只提示 `5→5`、第二次 `5→0`，提示「再点一次…」）；布局 19/19、layout=ok、前端 586/586。
-- [ ] 区 GE 干净退出：关表时清理该表的本机状态（结构：前端卫生）：`csvx.view.v1`/`csvx.locked.v1` 等按路径累积，关掉表后仍留在 localStorage。验收：关闭标签即清理该路径的视图/锁定记录，配纯测试与 E2E。
+- [x] 区 GE 关表清理本机状态（结构：前端卫生，**已交付**）：`sheetstate.forgetSheet()` 在关闭标签时把该路径从 `csvx.view.v1`、`csvx.locked.v1`、`csvx.viewhistory.v1` 移除，空键整体删除；DataTable 的内存视图缓存改为**整体镜像**（否则被忘掉的视图会被缓存复活）。验收：`sheetstate` **4 条**纯测试（单路径删除、三键清理与空键移除、已干净不写、坏 JSON 跳过）；E2E **32/32**（关表后 `view=false lock=false`，另一表 `other=true`）；布局 19/19、前端 590/590。
+- [ ] 区 GF 关闭标签前的未保存提示（结构：数据安全）：本表有未 apply 的编辑预览时关标签会静默丢弃。验收：有暂存改动时关表给出提示并可取消，配纯测试与 E2E。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3224,6 +3225,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1442（区 GE 关表清理本机状态，feat, accepted）：
+  新增 sheetstate.forgetSheet：关标签时把该路径从 csvx.view.v1 / csvx.locked.v1 /
+  csvx.viewhistory.v1 里删掉（空掉就整个 key 移除）；DataTable 的内存视图缓存改成整体镜像，
+  避免被忘掉的视图又活过来。E2E **32/32**：关表后 view=false lock=false，另一张表不受影响。
+
 
 Round 1441（区 GD 清空操作记录，feat, accepted）：
   视图菜单新增「清空操作记录」，两次点击生效（6 秒内算确认），第一次说明将删多少条；
