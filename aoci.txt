@@ -1,7 +1,7 @@
 #AOCI-ROOT-MANIFEST: 1
 #Format-Version: cognition-volumes/v1
 #Locale: zh-CN
-#Project: csv-splitter
-#Global-Invariants: -
+#Project: csvx：本地优先的 CSV/Excel 数据工作台。Rust 提供 CLI/HTTP/MCP 单一下层引擎（筛选、排序、公式、xlsx、汇总、报表、门禁），React 独立前端消费其 HTTP API。
+#Global-Invariants: 1) 零代码全可视化：所有能力经菜单/按钮/对话框完成，用户不写表达式；2) 后端单一事实源：公式、xlsx、聚合、校验逻辑只在 Rust 端，前端不重复实现；3) CLI/HTTP/MCP 三端契约同步，改契约必同步测试；4) 原始文件不可变，编辑只写 journal sidecar；5) 回环绑定、无遥测、无登录；6) 大文件不阻塞：表格逐窗口分页、深偏移不卡。
 #Volume: id=meta kind=meta path=aoci.meta.txt format=meta-v1 depends=- state=enabled
 #Volume: id=code kind=code path=aoci.code.txt format=object-fras-v2 depends=meta state=enabled

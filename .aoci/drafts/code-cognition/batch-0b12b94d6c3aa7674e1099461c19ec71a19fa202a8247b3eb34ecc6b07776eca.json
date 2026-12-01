@@ -1,0 +1,80 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5ef30ae4cfa1e2ad70b6f510be27c08c5227abc3b13bcba3b24eaa09d9ecb03d",
+  "batch_id": "0b12b94d6c3aa7674e1099461c19ec71a19fa202a8247b3eb34ecc6b07776eca",
+  "composite_identity": "4251df9f5abd3e9d4d35e315cc9a9f8fdb5a2a265aa75f508ab6af30aabd7eec",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b5511357ad99909b3eccc200b0c87c4f26f910f043b3c98f7ecbbd99df9ef80e",
+  "targets": [
+    {
+      "candidate_id": "c172c436ce78940ea710f0d2cc81417def572d2f0d4578c3c0792296b286044e",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "58d84fe8cff517d75e658443debad067135685264a72c6bb14b945282b236c99",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 按文件名逐个列出纯测试，含 worktabs | S:前端只经 HTTP 消费 serve；不进 cargo workspace"
+    },
+    {
+      "candidate_id": "e8e94537640d2b56b4722590e27915e88a7fcb251e613e6a4008c8dd83e5b569",
+      "object_ref": "code:frontend/scripts/check_layout_e2e.mjs",
+      "path": "frontend/scripts/check_layout_e2e.mjs",
+      "change": "update",
+      "source_sha256": "028296c353041a9167a2a2baf5e736c0e88e4eff58204e15c0d4ecd2b78e58c7",
+      "existing_entry": "check_layout_e2e.mjs[TQ7M]: F:三行外壳无头验收：1280×800 与 1440×900 量顶栏高度、表格占比、一级控件数、换行/重叠/裁切/横向滚动 | R:code:frontend/scripts/check_tabs_e2e.mjs | A:读 .menubar-row/.quick-tools/.formula-bar/.grid-wrap.virtual；经视图打开表格工具抽屉；点筛选快速工具 | S:须 Chrome + 活 serve；不并入 npm test"
+    },
+    {
+      "candidate_id": "7de207580c23581a354115e981510ce795364b218b1dfdecc52df59181963e4c",
+      "object_ref": "code:frontend/scripts/check_snapshots_e2e.mjs",
+      "path": "frontend/scripts/check_snapshots_e2e.mjs",
+      "change": "create",
+      "source_sha256": "54c37a80b9ff78f1584c322b7dcdfd08b8c67d48bc15d72e7b2e360033842cae"
+    },
+    {
+      "candidate_id": "e247c03421b1a374646889766047623f91a525460acc75fd660a9b22cb66f8a1",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "a9604c46415e55a3be299865835ab294ec64b05eb1cfbdc2cbbd376d43b434ca",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/分组/查找、底部状态栏；原顶部工具区整体收进表格工具抽屉 | R:code:frontend/src/lib/filters.ts,code:frontend/src/lib/sort.ts,code:frontend/src/lib/grid.ts,code:frontend/src/lib/selectionrange.ts | A:commands.current 暴露 undo/redo/filter/sort/tools/row-first/row-last/export-* 等；toolsOpen 控制抽屉；底栏显示共 N 行与选中统计 | S:筛选与排序表达式只由对话框生成，用户不写语法；抽屉内允许换行，顶栏禁止"
+    },
+    {
+      "candidate_id": "30aa5e1fb8ff5795980768b976d1faf235fed835ec351ad80a558681b53bab8e",
+      "object_ref": "code:frontend/src/components/SnapshotCompareDialog.tsx",
+      "path": "frontend/src/components/SnapshotCompareDialog.tsx",
+      "change": "create",
+      "source_sha256": "dd7881bf4e774df6e229185b51a2321ec7f1a05f3f7759d7b7139527f684a01f"
+    },
+    {
+      "candidate_id": "2fd417c934f8f29d5ba49e46ab0d46d9a0998e2c60f31af8d44532c46ab4766c",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "c516a77ac583fc533d06df951925272b45bbd1f7c28af08fac2f4aeb9a71b55e",
+      "existing_entry": "menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口、单元格右键菜单 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8；PANELS/QUICK_TOOLS 供外壳渲染 | S:菜单只发命令 id；零表达式；面板 id 用 panel:\u003cdrawer\u003e 前缀"
+    },
+    {
+      "candidate_id": "b0090bdbe5b9cd91be7cf3250b32f46dfa092dc2ed382c46575f8dc944e31d6a",
+      "object_ref": "code:frontend/src/lib/snapshotdiff.ts",
+      "path": "frontend/src/lib/snapshotdiff.ts",
+      "change": "create",
+      "source_sha256": "f6d83578c3e3e517c64a35a8ad864596cf54c1e50a15a0fba4e11c1b068cabde"
+    },
+    {
+      "candidate_id": "750225c9a5d64a1a82f10b4dffbd9a5683e5c894eb353967344089775c51e08f",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "beb8830e8baeb2f717a374fb72eed75af69827ec3a4a170e6d01b724c830c73e",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行固定顶栏、设置齿轮、工作簿标签条、表格工具抽屉、底部状态栏、打印隐藏 chrome | R:- | A:.menubar-row/.quick-tools/.formula-bar 定高 26px nowrap；.grid-wrap.virtual 用 flex 撑满；@media print 隐藏顶栏/标签/抽屉 | S:顶栏禁止换行堆叠；抽屉是唯一允许换行的容器"
+    },
+    {
+      "candidate_id": "649b61204f8203308116ed33ef3ffd08c9180f65ee997fad6b20e8f05edf6b51",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "86af4d86c9bd8b396ed5137817510db90c43f872d7a67dbad27c8fdc75fe2f87",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；本轮 AR/LT 验收；未完成 AN/CM/NM | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构"
+    }
+  ]
+}
