@@ -16,6 +16,8 @@ export interface ChartSpec {
   theme: string;
   /** Optional horizontal reference lines (values in the Y axis unit). */
   lines?: number[];
+  /** Whether bars show their value; defaults to true. */
+  labels?: boolean;
 }
 
 export const CHART_KINDS: { id: ChartKind; label: string }[] = [
@@ -72,6 +74,7 @@ export function parseCharts(raw: string | null): ChartSpec[] {
         ...(Array.isArray(chart.lines)
           ? { lines: (chart.lines as unknown[]).filter((line): line is number => typeof line === "number" && Number.isFinite(line)) }
           : {}),
+        ...(typeof chart.labels === "boolean" ? { labels: chart.labels } : {}),
       }));
   } catch {
     return [];

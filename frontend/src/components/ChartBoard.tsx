@@ -14,6 +14,7 @@ import { themeColors, themeLabel } from "../lib/charttheme";
 import { clickLabel, historySummary, pushClick, undoClick, type ChartClick } from "../lib/chartnav";
 import { lineY } from "../lib/charts";
 import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "../lib/chartgrid";
+import { formatLabel } from "../lib/chartlabels";
 
 interface Props {
   path: string;
@@ -364,16 +365,28 @@ function ChartView({
               const value = point ?? 0;
               const h = (Math.abs(value) / max) * plotH;
               return (
-                <rect
-                  key={`${entry.name}-${index}`}
-                  x={left + index * slot + slot / 2 - (barWidth * series.length) / 2 + seriesIndex * barWidth}
-                  y={top + plotH - h}
-                  width={barWidth - 1}
-                  height={h}
-                  fill={themeColors(chart.theme)[seriesIndex % themeColors(chart.theme).length]}
-                  style={{ cursor: "pointer" }}
-                  onClick={(event) => onPick?.(response.categories[index] ?? "", event.shiftKey)}
-                />
+                <g key={`${entry.name}-${index}`}>
+                  <rect
+                    x={left + index * slot + slot / 2 - (barWidth * series.length) / 2 + seriesIndex * barWidth}
+                    y={top + plotH - h}
+                    width={barWidth - 1}
+                    height={h}
+                    fill={themeColors(chart.theme)[seriesIndex % themeColors(chart.theme).length]}
+                    style={{ cursor: "pointer" }}
+                    onClick={(event) => onPick?.(response.categories[index] ?? "", event.shiftKey)}
+                  />
+                  {chart.labels !== false && value !== 0 ? (
+                    <text
+                      x={left + index * slot + slot / 2 - (barWidth * series.length) / 2 + seriesIndex * barWidth + (barWidth - 1) / 2}
+                      y={top + plotH - h - 3}
+                      textAnchor="middle"
+                      fontSize={8}
+                      fill="#444"
+                    >
+                      {formatLabel(value)}
+                    </text>
+                  ) : null}
+                </g>
               );
             }),
           )

@@ -1933,8 +1933,10 @@
   验收：chartgrid 1 条纯测试（解析/序列化/7 个刻度位置/标签）；开关状态持久化；build gzip 124.68。
 - [x] 区 AZ 批注搜索高亮（结构：文档检索）：批注列表搜索词在批注正文内以 `<mark>` 高亮（大小写不敏感、多次命中全部标出）；过滤仍沿用原列表逻辑。
   验收：commenthighlight 1 条纯测试；`amount` 命中 1/3 条批注（=高亮条数）且同条多处命中；build gzip 124.81。
-- [ ] 区 BA 图表数值标签（结构：标注）：柱顶显示数值；验收：标签数=非零柱数。
+- [x] 区 BA 图表数值标签（结构：标注）：图表对话框加「柱顶显示数值标签」开关（默认开）；柱/线图柱顶绘制紧凑数值（k/M 缩写），零值不标；ChartSpec 可选 labels。
+  验收：chartlabels 1 条纯测试；live /chart city×amount 5 点全非零 → 5 个标签（=非零柱数）；零值排除；build gzip 125.00。
 - [ ] 区 BB 列宽全部重置（结构：视图操作）：一键恢复自动宽度；验收：重置列数=可见列数。
+- [ ] 区 BC 图表点击提示（结构：交互提示）：悬停显示分类/数值；验收：提示数=点选图表数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2955,6 +2957,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1305（区 BA 数值标签，feat, accepted）：
+  labels 开关 + 非零柱标注；5 点=5 标签。
 
 Round 1304（区 AZ 批注高亮，feat, accepted）：
   commenthighlight + mark；1/3 命中。
