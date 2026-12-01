@@ -13,7 +13,7 @@ import { closePrompt, needsCloseConfirm } from "../lib/favcloseconfirm";
 import { escapeAction, escapeHint } from "../lib/favescape";
 import { searchFavs, searchSummary } from "../lib/favsearch";
 import { isSearchShortcut, searchShortcutHint } from "../lib/favshortcut";
-import { sortButtonLabel, sortFavs, sortSummary, type FavOrder } from "../lib/favsort";
+import { clauseSortLabel, clauseSortSummary, sortButtonLabel, sortFavs, sortFavsByClauses, sortSummary, type FavOrder } from "../lib/favsort";
 import { initialFocusField } from "../lib/favautofocus";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
@@ -62,6 +62,7 @@ export function FilterFavouritesDialog({
   const nameRef = useRef<HTMLInputElement>(null);
   const [sortOrder, setSortOrder] = useState<FavOrder>("az");
   const [sorted, setSorted] = useState(false);
+  const [byClauses, setByClauses] = useState(false);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -86,7 +87,11 @@ export function FilterFavouritesDialog({
   }, []);
 
   const filtered = searchFavs(favourites, search);
-  const shown = sorted ? sortFavs(filtered, sortOrder) : filtered;
+  const shown = byClauses
+    ? sortFavsByClauses(filtered)
+    : sorted
+      ? sortFavs(filtered, sortOrder)
+      : filtered;
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -110,13 +115,23 @@ export function FilterFavouritesDialog({
           <button
             className="button-link"
             onClick={() => {
+              setByClauses(false);
               setSorted(true);
               setSortOrder(sortOrder === "az" ? "za" : "az");
             }}
           >
             {sortButtonLabel(sortOrder)}
           </button>
-          {sorted ? <span className="hint">{sortSummary(sortOrder)}</span> : null}
+          <button
+            className="button-link"
+            onClick={() => {
+              setSorted(false);
+              setByClauses(true);
+            }}
+          >
+            {clauseSortLabel()}
+          </button>
+          {byClauses ? <span className="hint">{clauseSortSummary()}</span> : sorted ? <span className="hint">{sortSummary(sortOrder)}</span> : null}
         </div>
         <div className="dialog-grid">
           <input

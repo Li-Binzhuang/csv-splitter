@@ -17,3 +17,16 @@ export function sortButtonLabel(order: FavOrder): string {
 export function sortSummary(order: FavOrder): string {
   return order === "az" ? "当前按名称升序" : "当前按名称降序";
 }
+
+/** Most-filtered sets first, ties broken by name. */
+export function sortFavsByClauses(favs: readonly FilterFavourite[]): FilterFavourite[] {
+  return [...favs].sort((a, b) => b.clauses.length - a.clauses.length || a.name.localeCompare(b.name));
+}
+
+export function clauseSortLabel(): string {
+  return "按条件数排序";
+}
+
+export function clauseSortSummary(): string {
+  return "当前按条件数降序";
+}

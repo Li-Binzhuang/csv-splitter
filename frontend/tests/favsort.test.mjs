@@ -1,7 +1,7 @@
 // Favourites sort by name in both directions.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { sortButtonLabel, sortFavs, sortSummary } from "../src/lib/favsort.ts";
+import { clauseSortLabel, clauseSortSummary, sortButtonLabel, sortFavs, sortFavsByClauses, sortSummary } from "../src/lib/favsort.ts";
 
 test("sort saved sets by name", () => {
   const favs = [
@@ -13,4 +13,15 @@ test("sort saved sets by name", () => {
   assert.deepEqual(sortFavs(favs, "za").map((f) => f.name), ["C", "B", "A"]);
   assert.match(sortButtonLabel("az"), /A→Z/);
   assert.match(sortSummary("za"), /降序/);
+});
+
+test("sort saved sets by clause count", () => {
+  const favs = [
+    { name: "one", path: "orders.csv", clauses: ["a=1"], mode: "all" },
+    { name: "three", path: "orders.csv", clauses: ["a=1", "b=2", "c=3"], mode: "all" },
+    { name: "two", path: "orders.csv", clauses: ["a=1", "b=2"], mode: "any" },
+  ];
+  assert.deepEqual(sortFavsByClauses(favs).map((f) => f.name), ["three", "two", "one"]);
+  assert.match(clauseSortLabel(), /条件数/);
+  assert.match(clauseSortSummary(), /条件数/);
 });
