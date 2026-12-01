@@ -2058,8 +2058,10 @@
   验收：favsearch 1 条纯测试；3 条含 1 个 ORD 匹配 → 1（=匹配数）；build gzip 131.40。
 - [x] 区 DK 筛选收藏夹 Ctrl+F 聚焦（结构：筛选交互）：对话框内按 Ctrl+F 或 Cmd+F 阻止默认并聚焦名称搜索框；底部提示快捷键。
   验收：favshortcut 1 条纯测试；Ctrl+F/Cmd+F 均命中、裸 f 不命中；build gzip 131.51。
-- [ ] 区 DL 筛选收藏夹按名称排序（结构：筛选管理）：列表 A→Z；验收：排序后首条=最小名称。
+- [x] 区 DL 筛选收藏夹按名称排序（结构：筛选管理）：按钮在 A→Z / Z→A 间切换，排序后首条为最小/最大名称，并显示当前排序方向。
+  验收：favsort 1 条纯测试；B/A/C → A,B,C 与 C,B,A；build gzip 131.73。
 - [ ] 区 DM 筛选收藏夹自动聚焦名称（结构：筛选交互）：打开即聚焦收藏名；验收：聚焦数=1。
+- [ ] 区 DN 筛选收藏夹打开时聚焦（结构：筛选交互）：自动聚焦搜索框；验收：聚焦数=1。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3080,6 +3082,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1365（区 DL 名称排序，feat, accepted）：
+  sortFavs；B/A/C→A,B,C。
 
 Round 1364（区 DK Ctrl+F，feat, accepted）：
   isSearchShortcut；Ctrl/Cmd+F。

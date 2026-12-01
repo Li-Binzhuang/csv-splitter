@@ -13,6 +13,7 @@ import { closePrompt, needsCloseConfirm } from "../lib/favcloseconfirm";
 import { escapeAction, escapeHint } from "../lib/favescape";
 import { searchFavs, searchSummary } from "../lib/favsearch";
 import { isSearchShortcut, searchShortcutHint } from "../lib/favshortcut";
+import { sortButtonLabel, sortFavs, sortSummary, type FavOrder } from "../lib/favsort";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -57,6 +58,8 @@ export function FilterFavouritesDialog({
   const [pendingClose, setPendingClose] = useState(false);
   const [search, setSearch] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const [sortOrder, setSortOrder] = useState<FavOrder>("az");
+  const [sorted, setSorted] = useState(false);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -76,7 +79,8 @@ export function FilterFavouritesDialog({
     return () => window.removeEventListener("keydown", onKey);
   }, [pendingImport.length, onClose]);
 
-  const shown = searchFavs(favourites, search);
+  const filtered = searchFavs(favourites, search);
+  const shown = sorted ? sortFavs(filtered, sortOrder) : filtered;
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -96,6 +100,18 @@ export function FilterFavouritesDialog({
         {search.trim() !== "" ? (
           <p className="hint">{searchSummary(shown.length, favourites.length, search)}</p>
         ) : null}
+        <div className="clean-actions">
+          <button
+            className="button-link"
+            onClick={() => {
+              setSorted(true);
+              setSortOrder(sortOrder === "az" ? "za" : "az");
+            }}
+          >
+            {sortButtonLabel(sortOrder)}
+          </button>
+          {sorted ? <span className="hint">{sortSummary(sortOrder)}</span> : null}
+        </div>
         <div className="dialog-grid">
           <input value={name} placeholder="收藏名，如：CDMX 大单" onChange={(event) => setName(event.target.value)} />
           <button
