@@ -2,6 +2,7 @@ import { useState } from "react";
 import { favCountLabel, favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
 import { parseFavsJson, serializeFavs } from "../lib/favport";
 import { importConflictNames, importConflictSummary, importPreviewNames, importPreviewSummary } from "../lib/favimportpreview";
+import { favExportFilename } from "../lib/favfilename";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -165,7 +166,7 @@ export function FilterFavouritesDialog({
               const url = URL.createObjectURL(blob);
               const anchor = document.createElement("a");
               anchor.href = url;
-              anchor.download = `csvx-filter-favourites-${path.replace(/[^\w.-]/g, "_")}.json`;
+              anchor.download = favExportFilename(path);
               anchor.click();
               URL.revokeObjectURL(url);
             }}
