@@ -124,9 +124,11 @@ import {
 } from "../lib/typecoverride";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
-import { buildFilterCsv, filterCsvName } from "../lib/filtercsv";
+import { buildFilterCsv } from "../lib/filtercsv";
 import { exportSelectionRows, selectedSorted, selectionSummary, toggleRange, toggleRow } from "../lib/rowselection";
-import { buildSelectionCsv, selectionCsvName } from "../lib/selectioncsv";
+import { buildSelectionCsv } from "../lib/selectioncsv";
+import { ExportNameDialog } from "./ExportNameDialog";
+import { EXPORT_NAME_KEY, DEFAULT_TEMPLATE, resolveTemplate, sheetStem } from "../lib/exportname";
 import { AUTOFIT_SAMPLE, autofitSummary, autofitWidths } from "../lib/autofit";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
@@ -236,6 +238,22 @@ function persistSizeTemplates(map: SizeTemplateMap): void {
     localStorage.setItem(SIZE_TEMPLATES_V1, JSON.stringify(map));
   } catch {
     // Templates remain usable for this session.
+  }
+}
+
+function loadExportName(): string {
+  try {
+    return localStorage.getItem(EXPORT_NAME_KEY) || DEFAULT_TEMPLATE;
+  } catch {
+    return DEFAULT_TEMPLATE;
+  }
+}
+
+function persistExportName(template: string): void {
+  try {
+    localStorage.setItem(EXPORT_NAME_KEY, template);
+  } catch {
+    // Template remains usable for this session.
   }
 }
 
@@ -493,6 +511,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [sizes, setSizes] = useState<SizeTemplateMap>(() => loadSizeTemplates());
   const [sizesOpen, setSizesOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState<Set<number>>(() => new Set());
+  const [nameTemplate, setNameTemplate] = useState<string>(() => loadExportName());
+  const [nameOpen, setNameOpen] = useState(false);
   const rowAnchor = useRef<number | null>(null);
   const [colNotes, setColNotes] = useState<ColumnNoteStore>(() => loadColumnNotes());
   const [notesOpen, setNotesOpen] = useState(false);
@@ -1267,7 +1287,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     const href = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = href;
-    anchor.download = filterCsvName(path);
+    anchor.download = exportName("csv", clauses.length);
     anchor.click();
     setTimeout(() => URL.revokeObjectURL(href), 1000);
     setNotice(`已导出 ${clauses.length} 条筛选`);
@@ -1435,6 +1455,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     }
   };
 
+  const exportName = (ext: string, rows?: number): string => {
+    const now = new Date();
+    const date = now.toISOString().slice(0, 10);
+    const time = now.toTimeString().slice(0, 8);
+    return resolveTemplate(nameTemplate, { sheet: sheetStem(path), date, time, rows, ext });
+  };
+
   const autofitVisible = async () => {
     if (visible.length === 0) return;
     setBusy(true);
@@ -1482,7 +1509,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       const href = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = href;
-      anchor.download = selectionCsvName(path);
+      anchor.download = exportName("csv", picked.length);
       anchor.click();
       setTimeout(() => URL.revokeObjectURL(href), 1000);
       setNotice(`已导出 ${picked.length} 行（选中 ${rows.length} 行）`);
@@ -1653,6 +1680,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       sizetemplates: () => setSizesOpen(true),
       colnotes: () => setNotesOpen(true),
       "autofit-all": () => void autofitVisible(),
+      exportname: () => setNameOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2831,6 +2859,18 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setNotice(`已保存 ${Object.keys(next).length} 列说明`);
           }}
           onClose={() => setNotesOpen(false)}
+        />
+      ) : null}
+      {nameOpen ? (
+        <ExportNameDialog
+          path={path}
+          template={nameTemplate}
+          onClose={() => setNameOpen(false)}
+          onSave={(next) => {
+            setNameTemplate(next);
+            persistExportName(next);
+            setNotice(`导出命名已设为 ${next}`);
+          }}
         />
       ) : null}
       {sizesOpen ? (

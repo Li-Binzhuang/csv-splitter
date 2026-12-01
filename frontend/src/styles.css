@@ -2360,3 +2360,8 @@ td {
   flex-wrap: wrap;
   padding: 4px 2px;
 }
+
+/* Export filename templates. */
+.exportname-dialog {
+  width: min(560px, 94vw);
+}
