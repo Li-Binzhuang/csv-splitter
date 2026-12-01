@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a2530f874dbc3366d9a38c20de42ba6a088964c326ec0e92f6cb6eb390efec45",
+  "batch_id": "1e9f49290d55b054f523de4b0512c3389a173bccca75e71366add8ce9219ad17",
+  "composite_identity": "0ebcc41e510e77ae13a004ad3c8f2fb6dd6f0e5768009b0bcbdde33450f89b6c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "238b553e4a3f98c37b9a18e7216894dfaf967c517f4c354c0ef2bbcc8fae2d2f",
+  "targets": [
+    {
+      "candidate_id": "8ec20d0353547aa5bff09f222f0ec3edec79981bbd0f5890340767cabf5dc90d",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "38a144fdecde1125588e2b03e2775540889bcfee2b835a36e417f894352676f5",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格与冻结/横向跟随无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/styles.css,code:frontend/src/lib/keys.ts | A:横向跟随用自己生成的 24 列宽表，右移后断言 scrollLeft 与矩形可见性 | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；样式断言必须同时证明布局未变"
+    },
+    {
+      "candidate_id": "ea12963bce9861dca435fb5d0c1c5062fc79dc704aba5d665fcdd602a0bb8ef1",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "3aa94ff72be8badb182d341edae793d52e4b0477fab86acc1586e9c819b7655b",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（单击选中、双击/Enter/F2 进入）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/exportpreview.ts,code:frontend/src/lib/sheetstate.ts | A:moveSelection 纵调 scrollTop、横调 scrollLeft（按表头 th 的 offsetLeft/Width，+1 跳过行号列） | S:选中≠编辑；跟随必须是「最小位移」否则会抽搐；全局键位 effect 在 preview/busy/pendingRange 之后"
+    },
+    {
+      "candidate_id": "c605528b91f7a341c74846de6dcd7dec2a45a94ce44fbdbb3ed8689dc6491d8c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e64716f8d34294ccda4734bd95e3a6ff5ebab71fe32ee422779a876d6e37d6ad",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GL/GM/GN 已验收；未完成 FL2/FL3/FU/GO | S:每轮更新；前端不接 agent；跟随/叠加类交互必须给实测数字"
+    }
+  ]
+}
