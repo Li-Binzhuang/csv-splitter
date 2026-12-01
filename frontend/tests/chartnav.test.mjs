@@ -1,7 +1,7 @@
 // Chart history: push keeps one item per click, undo pops, labels.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clearClickNotice, clearClicks, clickLabel, historySummary, pushClick, undoClick } from "../src/lib/chartnav.ts";
+import { clearClickNotice, clearClicks, clickLabel, historySummary, pushClick, undoClick, undoClickNotice } from "../src/lib/chartnav.ts";
 
 test("chart click history keeps count equal to clicks", () => {
   let history = [];
@@ -28,4 +28,10 @@ test("chart click history can be cleared", () => {
   assert.equal(clearClickNotice(history.length), "已清除 3 条点击历史");
   assert.deepEqual(clearClicks(history), []);
   assert.equal(historySummary(clearClicks(history)), "点击历史 0");
+});
+
+test("undo names the clicked point", () => {
+  const click = { chart: "sales", column: "city", value: "Puebla", drill: false };
+  assert.equal(undoClickNotice(click), "已撤销：sales · Puebla");
+  assert.equal(undoClickNotice(null), "没有可撤销的点击");
 });

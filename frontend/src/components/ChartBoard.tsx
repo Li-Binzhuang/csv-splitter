@@ -11,7 +11,7 @@ import { formatError } from "../lib/errors";
 import { ChartDialog } from "./ChartDialog";
 import { chartPngName, exportChartPng } from "../lib/chartexport";
 import { themeColors, themeLabel } from "../lib/charttheme";
-import { clearClickNotice, clickLabel, historySummary, pushClick, undoClick, type ChartClick } from "../lib/chartnav";
+import { clearClickNotice, clickLabel, historySummary, pushClick, undoClick, undoClickNotice, type ChartClick } from "../lib/chartnav";
 import { lineY } from "../lib/charts";
 import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "../lib/chartgrid";
 import { formatLabel } from "../lib/chartlabels";
@@ -169,6 +169,7 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
             const next = undoClick(history);
             const last = history.at(-1);
             setHistory(next);
+            setNote(undoClickNotice(last ?? null));
             const previous = next.at(-1);
             if (previous && !previous.drill) onHighlight?.(previous.column, previous.value);
             else if (last && !last.drill) onHighlight?.("", "");

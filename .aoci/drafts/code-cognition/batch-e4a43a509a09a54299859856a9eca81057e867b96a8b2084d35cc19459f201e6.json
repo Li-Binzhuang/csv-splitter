@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "645d95f02dbb187876546815529e4bf07cf470e1aade720c0e542e206b671f1f",
+  "batch_id": "e4a43a509a09a54299859856a9eca81057e867b96a8b2084d35cc19459f201e6",
+  "composite_identity": "d65b5a6d480859b2bc7afc076fd6aaee002f7054d665f0739f36fe4a9163cdc4",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "35e6cc0ac53d25821003b1e1f70eb23727d7f5c048965bda7566b67aacf47d5a",
+  "targets": [
+    {
+      "candidate_id": "b09ec74f9d18b50fe6794e40a91373d03447614ac311368eba124fb9a1f4f8e9",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "88328ff22d55d0035368d919d379e2bca76446036463c95d1a76a7ce890090f2",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CF 命名提示、区CE 点击清除、区CD 行高复位） | R:code:frontend/src/lib/namedviews.ts,code:frontend/src/components/NameViewDialog.tsx,code:frontend/src/lib/chartnav.ts,code:progress.md | A:区CF 已验收：3 种命名状态 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "41c065ca7dec5941e8db716178f702bf48de4735e2b9e14d46008b409f869923",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "cc2d3215148915015348689a3b58eecf00ba08ae8ef2ab1fc40723a959c4442e",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：命名视图提示、点击历史清除、行高复位 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/namedviews.ts | A:保存前预览名称/覆盖 | S:仅本地；不存结果"
+    },
+    {
+      "candidate_id": "b03b8637eea024b34d4836b83c979bc435370ce74c6f19d49713ece0c67b1bda",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "11565aac66046003500abb407acf8506113ae1021008b36eb6f8b203c6078389",
+      "existing_entry": "ChartBoard.tsx[AU7L]: F:图表板：卡片、高亮/钻取、PNG、历史清除、参考线、网格线、标签、图例分组与折线点 | R:code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/chartgroups.ts,code:frontend/src/lib/chartmarkers.ts | A:清除历史并清高亮 | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "ac1f61b48eb51f737924ccd6faa7bb5476fab5dc8e61b7db37f6149b577a7f33",
+      "object_ref": "code:frontend/src/lib/chartnav.ts",
+      "path": "frontend/src/lib/chartnav.ts",
+      "change": "update",
+      "source_sha256": "006477a0ee97828cb6bb72452cae1a215bbefc970e4362a7cdd4ce21303fef93",
+      "existing_entry": "chartnav.ts[AU7T]: F:图表历史：记录点选、撤销、清空与计数标签 | R:- | A:pushClick/undoClick/clearClicks；上限 20 | S:仅交互状态；不改数据"
+    },
+    {
+      "candidate_id": "dfd8644ac5dd3d36372cd7f6dec97604bb6413ad360e5e14fc9400a063cbe94c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7846f3b39851bfaeeb32a54fd0df5bc2ef6fced983b4307364361f25e2a55818",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF 已验收；待做 AN/AR/CG/CH；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

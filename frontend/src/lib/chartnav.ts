@@ -38,3 +38,8 @@ export function clearClicks(_history: readonly ChartClick[]): ChartClick[] {
 export function clearClickNotice(count: number): string {
   return count === 0 ? "点击历史已为空" : `已清除 ${count} 条点击历史`;
 }
+
+/** Feedback after undo: name the click that was popped. */
+export function undoClickNotice(click: ChartClick | null): string {
+  return click ? `已撤销：${clickLabel(click)}` : "没有可撤销的点击";
+}
