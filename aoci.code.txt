@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FJ/FK/FL 已验收；FL2 安全阀完成、映射待做；未完成 FL2/FL3/FM | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；实测数字必须注明环境；路线图恒≥3 项且≥2 结构
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FJ/FK/FL 已验收；FL2 复合已通、排序/已编辑表仍拒；未完成 FL2/FL3/FM | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；实测数字必须注明环境；路线图恒≥3 项且≥2 结构
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -21,7 +21,7 @@ Cargo.toml[FV7T]: F:CLI crate 清单与二进制定义 | R:code:crates/core/Carg
 
 ===/<repository>/crates/cli/src/===
 main.rs[SD7S]: F:CLI 进程入口与命令 dispatch | R:code:crates/cli/src/cli_support.rs,code:crates/cli/src/commands/*,code:crates/cli/src/serve.rs | A:main；mod commands/serve/cli_support；cmd_* 分发；ExitCode | S:只做 dispatch；helper 在 cli_support；不直接实现命令
-serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、xlsx 标签/工作表、替换、筛选计数与筛选页真实行号 | R:code:crates/cli/src/main.rs,code:crates/core/src/xlsx.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/filter 单条件分页扫描、多条件 SQL AND 精确 COUNT；/rows?rowIds=1 为单条件文件序无 journal 的筛选页返回 0-based 文件行（filtered_page_row_ids，内部把 /filter 的 1-based 转 0-based）；新参数必须同步到 /spec 参数表 | S:rowIds 只在能给出精确答案时提供，否则字段缺席；严格参数校验会拒绝未登记的查询参数
+serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、xlsx 标签/工作表、替换、筛选计数与筛选页真实行号 | R:code:crates/core/src/filter.rs,code:crates/cli/src/main.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/filter 单条件分页扫描、多条件 SQL AND 精确 COUNT；/rows?rowIds=1 支持单条件与 a|b 复合（走 scan_multi_with_budget），把 1-based 结果转 0-based | S:rowIds 只在精确时提供（排序、whereAny 多子句、已编辑表不给）；新参数必须同步到 /spec 参数表，否则严格校验会拒
 cli_support.rs[EN9L]: F:CLI 通用支持：help 表、参数、输出、报表、路径 helper | R:code:crates/cli/src/main.rs,code:crates/cli/src/commands/shared.rs,code:crates/cli/src/commands/pipeline.rs | A:COMMAND_OPTIONS；convert 含 --all-sheets/--highlight/--number-format/--formats/--json；mcp config/audit；Parser | S:commands 通过 crate 重导出引用；不直接读写业务文件
 
 ===/<repository>/crates/cli/src/web/===
@@ -46,7 +46,7 @@ decompress.rs[MD6L]: F:解压或展开归档到输出目录，并拒绝成员路
 dedupe.rs[KD7M]: F:流式去重：保留每个键的首次出现 | R:code:crates/core/src/groupby.rs | A:键哈希成 u128 只保留哈希，一千万键约 160 MB；汇总 kept、removed、scanned | S:-
 demo.rs[RU4S]: F:生成一份故意不干净的示例 CSV，供上手与冒烟使用 | R:code:scripts/smoke.sh | A:两万行、六列，含重复行、空备注、多一个逗号的错位行与带引号换行 | S:干净的示例会教出错误预期，这些瑕疵是刻意保留的，不要为了好看而清掉
 encoding.rs[CL8L]: F:文本编码探测与解码：UTF-8/BOM、GBK、UTF-16、Latin-1，以及压缩 CSV 流 | R:code:crates/core/src/csv_reader.rs,code:crates/core/src/scan_parallel.rs | A:open_decoded 对 .zst/.gz/.bz2/.xz 包装解压 reader 并按 UTF-8+BOM 解码；open_maybe_compressed 提供原始字节流；is_compressed 供 seek 判定 | S:UTF-16 索引/随机跳转拒绝；压缩输入按 UTF-8 假设；压缩流不可 seek，调用方必须降级顺序
-filter.rs[DA8L]: F:整文件的列过滤，返回数据行号供上层分页 | R:code:crates/core/src/index.rs,code:crates/core/src/scan_parallel.rs | A:运算符等于/不等/比较/包含/in/空值/Wildcard；holds_record 单遍；extract 按输入大小自适应并行；压缩输出 .gz/.zst/.bz2/.xz 先写 plain 再压并删中间文件，.zip 明确拒绝；压缩输入强制顺序 | S:并行与顺序行号一致；仅 UTF-8 且 ≤64 spec 分片；输出源字节原样；第二遍字节数必须等于第一遍计数；压缩流无随机访问；summary.bytes 是压缩后大小
+filter.rs[DA8L]: F:整文件的列过滤，返回数据行号供上层分页 | R:code:crates/core/src/index.rs,code:crates/core/src/scan_parallel.rs | A:运算符 等于/不等/比较/包含/in/空值/Wildcard；scan_with_budget 单条件、scan_multi_with_budget 多条件全部命中；extract 按输入大小自适应并行；压缩输出先写 plain 再压 | S:并行与顺序行号一致（scan_multi 也返回 1-based）；仅 UTF-8 且 ≤64 spec 分片；输出源字节原样；压缩流无随机访问
 format.rs[DU7L]: F:条件格式：服务器求值、客户端上色 | R:code:crates/core/src/filter.rs | A:返回 (row,column,style) 结果而不是重绘数据；同一单元格上后面的规则获胜；模式子集与 search 的正则共用 | S:求值成本必须只随窗口行数增长，任何一条规则都不允许触发全文件重扫
 groupby.rs[KA8L]: F:流式分组聚合，内存随组数而非行数增长 | R:code:crates/core/src/aggregate.rs | A:超过 max_groups 直接失败并说明原因；输出一行一组；自身只读文件、不看 journal，HTTP 与 CLI 在调用前用 apply-edits 把公式列物化 | S:默认上限的存在是为了让按 id 分组这类误用尽早暴露，而不是先把机器吃满再报错
 index.rs[CP8L]: F:稀疏行索引：把每第 N 条记录的字节偏移存成 sidecar，任意行跳转与扫描起点无关 | R:code:crates/core/src/workbook/export.rs | A:默认每 1000 条一个检查点，定位后最多再跳过 999 条；checkpoints() 公开检查点偏移，filter/search 的分段并行据此切分并得到每段的起始行号；UTF-16 输入拒绝建索引 | S:索引记的是字节偏移，UTF-16 的逗号与换行是两字节，算出来会是错行号
@@ -449,7 +449,7 @@ density.ts[AU7T]: F:行密度：24/18 两档、持久化与滚动偏移 | R:- | 
 dictcsv.ts[AU7T]: F:数据字典 CSV：表头/逐列行/说明列/转义与命名 | R:code:frontend/src/lib/dictionary.ts | A:buildDictionaryCsv 接受 notes；dictCsvName | S:客户端导出；不代表数据文件
 dictionary.ts[AU7T]: F:数据字典数据：schema+stats 合并、过滤与摘要 | R:code:frontend/src/lib/api.ts | A:dictionaryEntries/filterDictionary/dictionarySummary | S:不改数据；只组合后端统计
 duplicates.ts[AU7T]: F:重复值筛选：count>1 取前 8、OR 子句与文案 | R:- | A:duplicateValues/duplicateClauses/duplicateHint | S:只选后端分组；跳过含分隔符的值
-editcoords.ts[DU7T]: F:编辑坐标判据：页面行能否对应真实文件行，不能时给出人类可读的原因 | R:- | A:editCoordinateProblem({mapped,filtered,ordered})；无序无筛选可编辑、有映射可编辑、排序拒绝、复合筛选拒绝 | S:宁可拒绝也不猜行；提示必须含解除办法（清排序/改单条件）
+editcoords.ts[DU7T]: F:编辑坐标判据：页面行能否对应真实文件行，不能时给出人类可读且可操作的原因 | R:- | A:editCoordinateProblem({mapped,filtered,ordered})；无筛无排序可编辑、有映射可编辑、排序拒绝、无映射筛选拒绝 | S:宁可拒绝也不猜行；提示必须含解除办法（清排序 / 更新 serve 或清筛选）
 edithistory.ts[AU7T]: F:本地编辑历史：成功写入条目、上限 5 与摘要/明细 | R:- | A:pushEdit/editSummary/editLines | S:仅反馈；undo 仍由 journal
 emptycopy.ts[AU7T]: F:空值复制：占比、非空列与空值列清单 | R:code:frontend/src/lib/columnview.ts | A:emptyShare/emptyCopy；nonEmpty/emptyColumns 与文本 | S:仅按采样 empty 判定；不冒充全量
 errors.ts[AU7T]: F:错误文案统一：ApiError 状态→下一步提示，不可达 fetch→serve not reachable | R:- | A:describeError 结构化识别 status；formatError 拼 message/hint；504 提示 limit | S:后端原文优先；不在此判断业务规则
@@ -622,7 +622,7 @@ zipexport.ts[AU7S]: F:store-only ZIP 写入：CRC32、local/central 头、EOCD �
 ===/<repository>/frontend/scripts/===
 check_charttable_e2e.mjs[TQ7M]: F:图表数据表无头验收：默认无表→打开开关后行数＝/chart 数据点数、首行分类一致、占比列带百分号→关掉后消失且存 off | R:code:frontend/src/lib/charttable.ts | A:读 .chart-data-table 行数与 data-chart-rows；期望点数来自 /chart | S:须 Chrome + 活 serve；图表来自 localStorage csvx.charts.v1:<sheet>
 check_dist.mjs[TQ7T]: F:构建产物校验：index #root、引用资产存在且非空、无遥测域名 | R:- | A:解析 dist/index.html 的 /assets/*.js|css；缺资产/空文件/含 google-analytics 等即 exit 1；成功打印资产数与 kB | S:必须先 build；只做静态检查不联网
-check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序视图编辑无头验收：rowIds 与行号一致、筛选视图改值命中用户所见行、排序视图拒绝编辑并说明出路 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/editcoords.ts | A:每次运行拷贝新表保证幂等；锁状态用 data-locked 判定；排序场景用 csvx.view.v1 预置 order | S:compare-and-set 要求 expect 与文件一致；需可写 serve（默认 127.0.0.1:8808、root /tmp/csvx-fl）
+check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合视图编辑无头验收：rowIds 与行号一致、单条件与复合筛选改值命中所见行、排序视图拒绝并说明出路 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/editcoords.ts | A:每个场景拷贝新表保证幂等；csvx.view.v1 预置 where/order；锁状态看 data-locked | S:compare-and-set 要求 expect 与文件一致；复合场景必须用无 journal 的新副本（有 journal 时 /rows 走物化路径不给 rowIds）
 check_flow_e2e.mjs[TQ7M]: F:big.csv 5,000,000 行主流程闭环无头验收：打开→无筛选时行内改单元格（比对 /journal 条数）→筛选（与 /query SQL 真值比）→导出（文件行数 vs 网格数） | R:code:frontend/src/App.tsx,code:frontend/src/lib/filteredexport.ts | A:抓 window.open 得到导出 URL；改单元格断言 journal 递增而非行内容；每步记耗时 | S:需 Chrome + 可写 big.csv 副本的 serve（默认 127.0.0.1:8802/8803）；大表默认只读，编辑前先确认 data-locked=false；Enter 只暂存，需点 apply 才写 journal；筛选后行号是结果集序号，不可当文件行号用于校验
 check_freeze_e2e.mjs[TQ7M]: F:冻结窗格无头验收：新表 0×0→对话框预览 2 行×3 列且缩略 16 格→应用后 .frozen-row=2、表头 .frozen=3→刷新仍 2×3 | R:code:frontend/src/lib/frozenpane.ts | A:读 .frozen-body/.frozen-row、thead th.frozen 与 .pane-preview-cell.frozen | S:须 Chrome + 活 serve；冻结行与列均按表持久化
 check_layout_e2e.mjs[TQ7M]: F:外壳无头验收：两档分辨率量顶栏高度/表格占比/一级控件数/换行重叠裁切横滚，逐个命中 7 个下拉，并新增「带筛选」档量表格高与状态栏高 | R:code:frontend/scripts/check_tabs_e2e.mjs | A:读 .menubar-row/.quick-tools/.formula-bar/.grid-wrap.virtual/.table-footer；elementFromPoint 验可见 | S:须 Chrome + 活 serve；不并入 npm test；期望值来自构建同一份源码

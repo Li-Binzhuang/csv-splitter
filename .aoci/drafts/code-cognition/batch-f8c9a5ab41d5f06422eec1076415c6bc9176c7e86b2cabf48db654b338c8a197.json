@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "fb48a2067cbcfa495c015d0dfb56400715fe5956c693c531b5a123cc551e4379",
+  "batch_id": "f8c9a5ab41d5f06422eec1076415c6bc9176c7e86b2cabf48db654b338c8a197",
+  "composite_identity": "3213ce3a5ba0695c60790d2809202a7fc41bf237bff495efbfbd1ce624548b88",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "54dd24257b8393bd93dd4b0315c73dcebfc5293c81f74c695f3083029d53996f",
+  "targets": [
+    {
+      "candidate_id": "7500e7c4d5084746279f1630b49285efac0fe2a3a3aa05374053143402f50a1e",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "05c966db4b9868e26ebc72a5f14f5c2135ece4acf6cd4be62cb557ccc8b56597",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、xlsx 标签/工作表、替换、筛选计数与筛选页真实行号 | R:code:crates/cli/src/main.rs,code:crates/core/src/xlsx.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/filter 单条件分页扫描、多条件 SQL AND 精确 COUNT；/rows?rowIds=1 为单条件文件序无 journal 的筛选页返回 0-based 文件行（filtered_page_row_ids，内部把 /filter 的 1-based 转 0-based）；新参数必须同步到 /spec 参数表 | S:rowIds 只在能给出精确答案时提供，否则字段缺席；严格参数校验会拒绝未登记的查询参数"
+    },
+    {
+      "candidate_id": "19260e498c4803ea2220dd472c8ee58a1d24c647890fa0695e8d3949fd8cb1d3",
+      "object_ref": "code:crates/core/src/filter.rs",
+      "path": "crates/core/src/filter.rs",
+      "change": "update",
+      "source_sha256": "01e3a79b54a59e7a7b08ce2ea23c3dfd1ce0f2ac3911b005ececa70cea001357",
+      "existing_entry": "filter.rs[DA8L]: F:整文件的列过滤，返回数据行号供上层分页 | R:code:crates/core/src/index.rs,code:crates/core/src/scan_parallel.rs | A:运算符等于/不等/比较/包含/in/空值/Wildcard；holds_record 单遍；extract 按输入大小自适应并行；压缩输出 .gz/.zst/.bz2/.xz 先写 plain 再压并删中间文件，.zip 明确拒绝；压缩输入强制顺序 | S:并行与顺序行号一致；仅 UTF-8 且 ≤64 spec 分片；输出源字节原样；第二遍字节数必须等于第一遍计数；压缩流无随机访问；summary.bytes 是压缩后大小"
+    },
+    {
+      "candidate_id": "6f831536f378a76a1a96afc5620a982c408ae098c2029e0863fd55630d57397e",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "0e20d3885bbac39047e14738cd902cce9aef7b470d1e2bf4f556689942892a9b",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序视图编辑无头验收：rowIds 与行号一致、筛选视图改值命中用户所见行、排序视图拒绝编辑并说明出路 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/editcoords.ts | A:每次运行拷贝新表保证幂等；锁状态用 data-locked 判定；排序场景用 csvx.view.v1 预置 order | S:compare-and-set 要求 expect 与文件一致；需可写 serve（默认 127.0.0.1:8808、root /tmp/csvx-fl）"
+    },
+    {
+      "candidate_id": "f8c278f61bc9a073c6846ba3ce26e95082e099a3f835a02d709e94158fdd689f",
+      "object_ref": "code:frontend/src/lib/editcoords.ts",
+      "path": "frontend/src/lib/editcoords.ts",
+      "change": "update",
+      "source_sha256": "561df49831bf688b1528603c70fe157e26530ba7fd186cb8b2be7cbfd53e03a8",
+      "existing_entry": "editcoords.ts[DU7T]: F:编辑坐标判据：页面行能否对应真实文件行，不能时给出人类可读的原因 | R:- | A:editCoordinateProblem({mapped,filtered,ordered})；无序无筛选可编辑、有映射可编辑、排序拒绝、复合筛选拒绝 | S:宁可拒绝也不猜行；提示必须含解除办法（清排序/改单条件）"
+    },
+    {
+      "candidate_id": "47a56263330000f8684637314b3583a8c19af26bfbd71b05002d64fd23c4bf1a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "af1e2bc5e9dbae89334eee6df9376369b1227f646e5585b9a4324dc5ebbc4deb",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FJ/FK/FL 已验收；FL2 安全阀完成、映射待做；未完成 FL2/FL3/FM | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；实测数字必须注明环境；路线图恒≥3 项且≥2 结构"
+    }
+  ]
+}
