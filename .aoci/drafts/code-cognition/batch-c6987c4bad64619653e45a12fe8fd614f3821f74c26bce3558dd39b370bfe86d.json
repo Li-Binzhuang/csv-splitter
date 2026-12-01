@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f0203848c1ca57bc82c0807090db2f616a34b74e189c5e4063d577e88390d9ac",
+  "batch_id": "c6987c4bad64619653e45a12fe8fd614f3821f74c26bce3558dd39b370bfe86d",
+  "composite_identity": "cfae315a9e591492d05034f415578103e94a6a232219cd136482d54fd4c527b1",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "346e6abc54baebbbed460281fbac8aed9a262831078ac5c0a6c4cf4b596c9efc",
+  "targets": [
+    {
+      "candidate_id": "84539777a28e6e4880672df896d7ce30b3d40d59948ba577d31e56acdb6b1523",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "deb3e8c08162326bdedab734bc19626b1648e60970f6ea25488050d080df20fc",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格与冻结/横向跟随/列宽来源/末屏与密度无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/keys.ts,code:frontend/src/styles.css | A:列宽来源用 csvx.widths.v1 注入 + 重载（headless 无法可靠模拟拖拽）；断言钉住实测优先级（自适应赢过存盘手动宽） | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；新增步骤必须确认当前打开的是哪张表"
+    },
+    {
+      "candidate_id": "5f28d61bb3fceb81499a7c23122d7f9b8fbff0728914f8b52d2530a00981a681",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "e1db22113953ffa97af3f29190f1f1eb7f434fcb0b4fed7bc126913f7da70faf",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、工具抽屉、弹窗表格、命令面板、状态栏、浮层提示、选区/光标格与冻结 | R:- | A:td.cell-selected 用 inset 阴影；td.frozen 自带 1px 边缘线；.frozen.cell-selected 组合规则并列两个 box-shadow | S:表格上方不得新增行；一个元素只能有一条 box-shadow，叠加状态必须写组合规则否则后者覆盖前者"
+    },
+    {
+      "candidate_id": "297f21f006f23987c0dbfa9eecfdc287581dc9f3c18151f4f2d1e05957e2cf6b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "b67b32129a5584e03eb80b0efd87236bce117339ccd1945c6964f0a91e0f7e08",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GP/GQ 已验收；GR 部分；未完成 FL2/FL3/FU/GS | S:每轮更新；前端不接 agent；无法覆盖的路径要写「未覆盖」而非算完成"
+    }
+  ]
+}
