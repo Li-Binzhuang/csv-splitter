@@ -58,7 +58,8 @@ import { SizeTemplatesDialog } from "./SizeTemplatesDialog";
 import { ColumnNotesDialog } from "./ColumnNotesDialog";
 import { COL_NOTES_V1, columnNotesFor, parseColumnNotes, type ColumnNoteStore } from "../lib/colnotes";
 import { SIZE_TEMPLATES_V1, parseSizeTemplates, removeSizeTemplate, saveSizeTemplate, sizeTemplatesFor, type SizeTemplateMap } from "../lib/sizetemplate";
-import { FILTER_FAV_V1, favLabel, filterFavsFor, parseFilterFavs, removeFilterFav, saveFilterFav, type FilterFavMap } from "../lib/filterfav";
+import { FILTER_FAV_V1, filterFavsFor, parseFilterFavs, removeFilterFav, saveFilterFav, type FilterFavMap } from "../lib/filterfav";
+import { favApplyNotice } from "../lib/favapply";
 import { COL_GROUPS_V1, groupHidden, groupsFor, parseGroups, removeGroup, saveGroup, type ColumnGroupMap } from "../lib/colgroups";
 import { isOutlier, type OutlierBounds } from "../lib/outliers";
 import { numericSeries, sparklineLabel, sparklinePoints } from "../lib/sparkline";
@@ -3185,7 +3186,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setFilterMode(fav.mode);
             saveFilterMode(path, fav.mode);
             setFavsOpen(false);
-            setNotice(`已套用筛选：${fav.name}（${favLabel(fav)}）`);
+            setNotice(favApplyNotice(fav, null));
+            const where = joinClauses(fav.clauses);
+            if (where !== "") {
+              fetchRows({ path, start: 0, count: 1, ...modeParam(where, fav.mode) })
+                .then((response) => setNotice(favApplyNotice(fav, response.total)))
+                .catch(() => setNotice(favApplyNotice(fav, null)));
+            }
           }}
           onDelete={(name) => {
             const next = removeFilterFav(favs, name);

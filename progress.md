@@ -2015,8 +2015,12 @@
   验收：filterfav 测试新增空态用例；提示数=1；build gzip 129.23。
 - [x] 区 CO 筛选收藏删除确认（结构：筛选安全）：删除改为二次确认，确认项 1 后才写 localStorage。
   验收：favdelete 1 条纯测试；确认项=1；build gzip 129.40。
-- [ ] 区 CP 筛选收藏应用提示（结构：筛选反馈）：套用后回显名称；验收：提示数=套用次数。
-- [ ] 区 CQ 筛选收藏应用后匹配数（结构：筛选反馈）：调用 /filter 回显 matched；验收：提示数=matched。
+- [x] 区 CP 筛选收藏应用提示（结构：筛选反馈）：套用后提示「已套用筛选「X」：N 条 · 模式」，名称/条数/模式一次回显。
+  验收：favapply 1 条纯测试；回显 2 条 · 全部；build gzip 129.44。
+- [x] 区 CQ 筛选收藏应用后匹配数（结构：筛选反馈）：套用后按 fav 的 all/any 调 /rows 取 total，提示追加「matched N」；取数失败降级为不带数字。
+  验收：favapply 测试含 matched 42 与 null 两态；build gzip 129.44。
+- [ ] 区 CR 筛选收藏重名覆盖确认（结构：筛选安全）：同名收藏前确认；验收：确认项=1。
+- [ ] 区 CS 筛选收藏计数显示（结构：筛选反馈）：对话框显示总条数；验收：计数=收藏数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3037,6 +3041,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1345（区 CP/CQ 应用回显，feat, accepted）：
+  favApplyNotice；matched 回显。
 
 Round 1344（区 CO 删除确认，feat, accepted）：
   favDelete；确认项 1。
