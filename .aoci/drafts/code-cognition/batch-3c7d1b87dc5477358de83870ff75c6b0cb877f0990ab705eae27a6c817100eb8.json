@@ -1,0 +1,75 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7e1b05c28acb41214dc90d5461a77c77fc451495e1b72b71bf4d4a4b1d09cd4a",
+  "batch_id": "3c7d1b87dc5477358de83870ff75c6b0cb877f0990ab705eae27a6c817100eb8",
+  "composite_identity": "e98e59422e0068312c5809bc98fabd853f1716144e2dcad99379f5db85e60879",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "1a88831ed83faa449f30a6b57274978bd0936e7fe6388938fb82c55175103618",
+  "targets": [
+    {
+      "candidate_id": "03ea4bd5fcca83aa5a98554617e8feeebe5d6198361c41ad8d35256251eb78eb",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "ecfd88b51dcd86903b63d9440b75370a37556a1739f3848a25efeba9b0cf4788",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（csv/tsv/xlsx/json/ndjson）、读写端点与表格同口径、筛选页真实行号 | R:code:crates/core/src/filter.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/export 纯拷贝直发字节（仅 csv/缺省）；format=tsv 写制表符并给 tab-separated-values；groupby/chart/pivot/stats/analyze/export/copy/sort 有 journal 时自动物化 | S:经 SQL 的导出会重写数字写法；rowIds 不能写进 /spec 声明字段；任何端点不应用 journal 就会与网格矛盾"
+    },
+    {
+      "candidate_id": "2574a704dddddaa706329823d6ffe9891831464dc9ea4f3230c4ac5312b0c685",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "6e33763d992e5d3d3d9fe69fe8d11c3f1680d112d3d1b1e333385edfde7eabee",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds）、/replace、/xlsx、导出五格式、读写端点同口径 | R:code:crates/cli/src/serve.rs,code:docs/FRONTEND_MILESTONES.md | A:/export?format=tsv 写制表符（text/tab-separated-values、result.tsv）；有 journal 时各端点均按编辑后回答；/rows?rowIds=1 给真实 0-based 行 | S:400 带 parameter；纯拷贝快速路径只对 csv/缺省生效；文档行里不要提及其他端点路径否则字段守卫误选行"
+    },
+    {
+      "candidate_id": "bb2d2a983b2f7a30f952770bd2d3340a92fb642ecb39b2e7ab59943c505f3297",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "4e0f763c9b6a64f624667dcb0397ff2cae0763dd34f7953c77b31f60d2aa732e",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出五格式/日志/状态栏/空视图拦截无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts | A:每场景拷贝新表保证幂等；下拉分两次 evaluate；空视图循环点五种格式断言 opened=0 | S:compare-and-set 要求 expect 与文件一致；导出断言先清筛选；新增导出格式时这里的格式清单必须同步"
+    },
+    {
+      "candidate_id": "18c9d0e8c680e90d9e22de1067ca82fe52ea58ee0943a88b8b2eb1dad795ea42",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "fd424d48428e1cad3172a4a5f4e32e6ad916cc40a87a6ffaa8d567f85e9be4cd",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、工作簿标签、设置齿轮、命令面板、导出下拉（含 TSV、带行数） | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/worktabs.ts,code:frontend/src/lib/menus.ts,code:frontend/src/lib/exportpreview.ts | A:reportRows 用 useCallback 且相等不 setState；ROW_COUNTED 含 csv/tsv/xlsx；导出项由 EXPORT_ITEMS 驱动 | S:DataTable 以 key={file} 隔离瞬时状态；菜单导出必须携带当前筛选；上报回调必须稳定引用"
+    },
+    {
+      "candidate_id": "08fe8e9a5dd3e6295a5ef8aac4be1913d889e22b8d0c4fe417c8aa3adf161b86",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "bf78bd4d612e7ec612e951a24f97500f4358ee7faa05ede2053dd3575450dd3a",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport 处理五种导出、行数上报、操作记录与状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts | A:runExport(format) = 闸门→记录→window.open；csv/tsv/xlsx/json/ndjson 五命令都走它 | S:新增格式只能注册名字复用 runExport；onRows 回调必须稳定；空视图必须不发起下载"
+    },
+    {
+      "candidate_id": "ed5bac6ad224f1e6f434772968ba8decdcc7096703f6221d84d339b21b805eb6",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "833c2bfbb08352560b144f01de4b98df67e04e4bade701efa0da3496289c85b4",
+      "existing_entry": "api.ts[AI6L]: F:csvx HTTP 客户端：行（含 rowIds）、导出（csv/tsv/xlsx/json/ndjson、恒带 apply-edits=1）、公式、清洗、lookup 与 query | R:code:docs/API.md | A:exportUrl 对非 csv 格式显式写 format；rows() 可传 rowIds:true；querySql POST /query | S:不内嵌引擎；不做本地聚合；导出链接必须保持筛选与行上限"
+    },
+    {
+      "candidate_id": "13b51fa9f9da252c6d234cbf8066cefd976a615e7043b3af313702e68023a5db",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "update",
+      "source_sha256": "4e9cf60c389946450785e6330cc04e8ce44042c5964b039b04be8650d005f936",
+      "existing_entry": "filteredexport.ts[AU7T]: F:筛选导出：URL 带 where/whereAny+order+columns+limit 与中文文案，支持 csv/tsv/xlsx/json/ndjson | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterlogic.ts,code:frontend/src/lib/exportlimit.ts | A:mode 选择 where 或 whereAny；format 透传给 exportUrl | S:导出由后端计算；截断上限写在文案里"
+    },
+    {
+      "candidate_id": "7f9b4f5829c1637410e7ef5fc3f2c112a8dab7c13ffb684f74307f8420b171df",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5607a9b70daa56bb7a1258846db7e43c773268e5266457f69d9889e35be5f8fd",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO/FP/FQ/FR/FR2/FS/FS2/FT/FV/FW/FX 已验收；未完成 FL2/FL3/FU/FY | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；文档里提到非 csvx 旗标必须与含 scripts/ 的行同写"
+    }
+  ]
+}
