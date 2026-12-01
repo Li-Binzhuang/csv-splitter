@@ -1965,8 +1965,10 @@
   验收：columndblclick 1 条纯测试；live city 采样宽度 97 → 1 条提示（=操作列数）；build gzip 127.07。
 - [x] 区 BP 选中单元格状态栏（结构：状态反馈）：底部 footer 显示当前选中单元格的地址/值/类型三个字段（地址如 B3，空值显示「（空）」，类型来自 schema/覆盖）；未选中不显示。
   验收：cellstatus 1 条纯测试；恰好 3 个字段；build gzip 127.28。
-- [ ] 区 BQ 快捷键帮助面板（结构：帮助）：列出键盘绑定；验收：条目数=绑定数。
+- [x] 区 BQ 快捷键帮助可搜索（结构：帮助）：原 ? 帮助面板新增按 keys/action 大小写不敏感搜索，显示「N / 13 条快捷键」；空查询仍列出全部 13 条绑定。
+  验收：shortcuts 测试新增搜索用例；空查询 13=绑定数，`Ctrl+Shift+V` 命中 1，`zzz` 命中 0；build gzip 127.42。
 - [ ] 区 BR 单元格编辑历史提示（结构：编辑反馈）：显示最近改动；验收：条目数=改动数。
+- [ ] 区 BS 选择范围状态提示（结构：状态反馈）：显示选区行列数；验收：字段数=2。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2987,6 +2989,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1321（区 BQ 帮助搜索，feat, accepted）：
+  filterShortcuts；13 条可搜。
 
 Round 1320（区 BP 状态栏，feat, accepted）：
   cellstatus 3 字段；footer 显示。

@@ -146,6 +146,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 校验规则 saves per-column edit-time checks; violations warn on preview/apply, /validate stays authoritative.
 - 数据 → 日期范围 filters a date-like column with two native date pickers (inclusive).
 - 视图 → 数据字典 shows every column's type, empty/distinct counts and frequent values, searchable.
+- Keyboard help (?) filters bindings by typing a key or action.
 - The footer shows the selected cell address, value and type.
 - Double-click a column edge to fit that one column to sampled content.
 - Line charts draw one marker per point; the chart dialog can hide them.

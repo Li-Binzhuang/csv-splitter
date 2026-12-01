@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "327732921c5bb4ba21cd6a8c1bda52284deac62d8ae7804177777896fd399002",
+  "batch_id": "38aab21f352392e1725d5a06bd24882a614d251aa2d77071ea09c6371f414d99",
+  "composite_identity": "baf335d94a72ed18fd01c56764257afdc5e6d32ef2825a83b8193d436f523d4e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "df1f9356fdd680213f605487d30e32e04046bf263c2ed635b895e93f5da7b77f",
+  "targets": [
+    {
+      "candidate_id": "20f4df2b1cb99fbeeace5989965d6c780167d02a628847953983a0d8ad37a5fe",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "73f1ee69f0fb91ad6afd91a6550b9bca1493d706f29487c51f715d6315b3f00a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BP 单元格状态栏、区BO 单列自适应、区BN 折线点） | R:code:frontend/src/lib/cellstatus.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/columndblclick.ts,code:progress.md | A:区BP 已验收：3 字段 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "b7b7696820b62399621fcec75347997a0f541bfe33fb6d78e0688da1196770ca",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "f1f2a013e435d28950482072b49bad0096f0e6c09894a6a786a6aab948f09d6a",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：选中单元格状态、单列自适应、折线点标 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/cellstatus.ts | A:footer 地址/值/类型 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "27f11f4e6ec2523a3bf0899b7b29b810ec8bf6cf2b242de394bd679bfa1ee1c6",
+      "object_ref": "code:frontend/src/components/HelpOverlay.tsx",
+      "path": "frontend/src/components/HelpOverlay.tsx",
+      "change": "update",
+      "source_sha256": "bf65bae8ebba9f37c12d494e7bdc3ea63bf9316533ef375098a3e06c6ab08bdf",
+      "existing_entry": "HelpOverlay.tsx[AU7T]: F:快捷键帮助浮层：渲染 SHORTCUTS，Esc/点背景关闭 | R:code:frontend/src/lib/shortcuts.ts | A:backdrop 点击关闭；sheet 阻止冒泡；标题带 close | S:不维护第二份键位文本"
+    },
+    {
+      "candidate_id": "785a9ba5c9fccbc0fc7cd723d9e3e4e4670d36eec37654197c6fa7466b9adb88",
+      "object_ref": "code:frontend/src/lib/shortcuts.ts",
+      "path": "frontend/src/lib/shortcuts.ts",
+      "change": "update",
+      "source_sha256": "0e38cfaf99a957ac8a2f7b16f7a318d229b405e83b10d722afe5d62a677d4e02",
+      "existing_entry": "shortcuts.ts[AU7T]: F:快捷键清单、?/Esc 判定与新组合键解析 | R:- | A:SHORTCUTS 13 行；resolveShortcut 仅 Ctrl/Cmd+Shift+字母 | S:与实际绑定同源；输入框内不触发"
+    },
+    {
+      "candidate_id": "43e5a60eba2b3325b8d5fa36eabcf04b0e47fd4371ea903cb53df67e7eeea92b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "63542a84061266061c44a923e85a30a336f5a7c0ce1d1378a6a9075c8bf42fbd",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP 已验收；待做 AN/AR/BQ/BR；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

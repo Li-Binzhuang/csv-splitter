@@ -3,6 +3,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   SHORTCUTS,
+  filterShortcuts,
+  shortcutSearchLabel,
   isCloseKey,
   isHelpKey,
   resolveShortcut,
@@ -37,4 +39,13 @@ test("new actions resolve only with Ctrl/Cmd + Shift", () => {
 test("the help sheet advertises the new bindings", () => {
   assert.ok(SHORTCUTS.some((item) => item.keys.includes("Ctrl+Shift+F")));
   assert.ok(SHORTCUTS.some((item) => item.keys.includes("Ctrl+Shift+V")));
+});
+
+test("shortcut help is searchable", () => {
+  assert.equal(filterShortcuts("").length, SHORTCUTS.length);
+  assert.equal(filterShortcuts("paste").length >= 1, true);
+  assert.equal(filterShortcuts("Ctrl+Shift+V").length, 1);
+  assert.equal(filterShortcuts("zzz").length, 0);
+  assert.equal(shortcutSearchLabel(2, SHORTCUTS.length), `2 / ${SHORTCUTS.length} 条快捷键`);
+  assert.ok(shortcutCount() > 0);
 });

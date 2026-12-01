@@ -54,3 +54,18 @@ export function isCloseKey(key: string): boolean {
 export function shortcutCount(): number {
   return SHORTCUTS.length;
 }
+
+/** Case-insensitive search across keys and actions; empty query returns all. */
+export function filterShortcuts(query: string, shortcuts: readonly Shortcut[] = SHORTCUTS): Shortcut[] {
+  const needle = query.trim().toLowerCase();
+  if (needle === "") return [...shortcuts];
+  return shortcuts.filter(
+    (shortcut) =>
+      shortcut.keys.toLowerCase().includes(needle) ||
+      shortcut.action.toLowerCase().includes(needle),
+  );
+}
+
+export function shortcutSearchLabel(count: number, total: number): string {
+  return `${count} / ${total} 条快捷键`;
+}
