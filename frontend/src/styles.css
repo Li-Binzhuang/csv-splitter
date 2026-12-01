@@ -812,6 +812,14 @@ button.small {
   background: rgba(37, 99, 235, 0.08);
 }
 
+/* The cell the cursor is on, inside a larger range: a thicker inner ring so the two
+   states never look the same. Drawn with an inset shadow, so no box grows and the
+   layout is untouched. */
+.grid td.cell-selected {
+  box-shadow: inset 0 0 0 2px var(--accent);
+  background: rgba(37, 99, 235, 0.14);
+}
+
 .empty {
   border: 1px dashed var(--line);
   border-radius: 8px;

@@ -2196,7 +2196,8 @@
 - [x] 区 GI 大表导航键定义（结构：交互，**已交付**）：`moveFor(key, shift, ctrl)` 增 `first`/`last`/`pageup`/`pagedown`，`nextCell` 多接 `pageRows`（按 `viewport / rowHeight` 一屏整行，最小 1 行）；DataTable 把 ctrl 与 pageRows 接进网格。验收：`keys` **7 条**纯测试（Ctrl+Home/End、PageDown 上下边界、0 行高仍走一行）；E2E **42/42**（`nav: start=2 total=200 pagedown=30 end=201`）；布局 19/19、前端 595/595。
 - [x] 区 GJ 不编辑也能用键位导航（结构：交互，**已交付**）：`.grid-wrap` 改为可聚焦并挂 `onKeyDown`，`ownsKeys` 保证不抢输入框的键；无选中时 `startsSelection` 决定哪个键把光标放到首格。验收：`keys` **8 条**纯测试（`startsSelection`/`ownsKeys`）；E2E **45/45**（`focus="grid-wrap virtual"`、`first=A2 second=A3`）；布局 19/19、layout=ok、前端 596/596。
 - [x] 区 GK 选中与编辑分离（结构：交互/正确性，**已交付**）：单击仅选中，双击或 Enter/F2 才进入编辑；渲染层 `editing = selected && draft !== null`，被拒绝的编辑不会再显示为打开的输入框；选中另有 `.cell-selected` 类。验收：`keys` **9 条**纯测试（`opensEditor`）；E2E **47/47**（`editor=false`、Enter→`true`、排序视图 `editor=0` 且提示「排序视图下暂不支持直接改单元格」）；`check_flow_e2e` 单击处已改为 click+dblclick；**全量 gate 通过**（`== gate passed ==`）。
-- [ ] 区 GL 单元格选中态的可视区分（结构：前端样式）：`.cell-selected` 已加类但样式未定义，用户看不出光标位置。验收：选中态有明显的边框/底色且不影响布局门禁，配纯测试与 E2E。
+- [x] 区 GL 光标格的可见标记（结构：前端样式，**已交付**）：`.grid td.cell-selected` 用 `box-shadow: inset` 画 2px 环并加深底色，与范围选中的 `.selected` 区分；不新增 padding/边框，盒子尺寸不变。验收：E2E **49/49**（`boxShadow="rgb(37, 99, 235) 0px 0px 0px 2px inset"`、行高仍 25px）；布局 **19/19**、`layout=ok`、前端构建通过。
+- [ ] 区 GM 冻结行/列与光标格的重叠（结构：前端视觉）：冻结区单元格同时命中 frozen 与 cell-selected 时，环的层级不清。验收：重叠时环仍可见且不压住冻结边框，配 E2E 断言。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3231,6 +3232,11 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1449（区 GL 光标格的可见标记，feat, accepted）：
+  .grid td.cell-selected 用 inset 阴影画环（不改盒子尺寸）：headless 实测 boxShadow=
+  rgb(37,99,235) 0px 0px 0px 2px inset、行高仍是 25px；布局门禁 19/19 未受影响。
+
 
 Round 1448（区 GK 选中与编辑分离，fix, accepted）：
   单击=只选中、双击/Enter/F2 才进编辑器；渲染层 editing 改成「选中且有 draft」，

@@ -477,6 +477,32 @@ console.log(`clear: before=${beforeClear} first=${afterFirst} second=${afterSeco
 check("the first click only warns", afterFirst === beforeClear && /再点一次/.test(firstNotice), firstNotice || "no notice");
 check("the second click empties the log", afterSecond === 0 && beforeClear > 0, `${beforeClear}→${afterSecond}`);
 
+// The cursor cell must be visible: a click marks it with its own ring, and the ring
+// is drawn with a shadow so the row height does not change.
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  return true;
+})()`);
+await sleep(400);
+const selectedLook = await evaluate(`(() => {
+  const cell = document.querySelector('.grid td.cell-selected');
+  if (!cell) return { found: false };
+  const style = getComputedStyle(cell);
+  return {
+    found: true,
+    shadow: style.boxShadow,
+    height: Math.round(cell.getBoundingClientRect().height),
+  };
+})()`);
+console.log(`selection look: ${JSON.stringify(selectedLook)}`);
+check("the cursor cell is marked", selectedLook.found === true, JSON.stringify(selectedLook));
+check(
+  "the mark is drawn without changing the box",
+  selectedLook.found === true && /inset/.test(String(selectedLook.shadow)),
+  String(selectedLook.shadow),
+);
+
 // The grid owns its keys: with focus on the sheet and no cell selected, an arrow key
 // puts the cursor on the first cell; the next one moves without opening the editor.
 await evaluate(`(() => {
