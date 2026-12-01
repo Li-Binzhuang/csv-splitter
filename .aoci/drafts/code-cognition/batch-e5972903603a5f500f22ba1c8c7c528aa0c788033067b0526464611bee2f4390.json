@@ -1,0 +1,27 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "79745972957f55178286e96a5a2f847bc387374ef64a61c86953c652b94274fb",
+  "batch_id": "e5972903603a5f500f22ba1c8c7c528aa0c788033067b0526464611bee2f4390",
+  "composite_identity": "f1abce4536a66e389ce1850db1a2740ba352f5b78394bcd82d4230f47232f3d3",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "dea60469d9e358fdc8a70f1ce5a5330eb04f5846a831326b741b7263d68ff4c4",
+  "targets": [
+    {
+      "candidate_id": "fd19c1c1c99d8b1e98f2e510795911ea0520e21bc49d77025c5bc28e1ee4b0d5",
+      "object_ref": "code:frontend/scripts/check_layout_e2e.mjs",
+      "path": "frontend/scripts/check_layout_e2e.mjs",
+      "change": "update",
+      "source_sha256": "49f209843b45a8b24def1691a247721285b4159f7f24df3ea3ecc21e59bbc1a4",
+      "existing_entry": "check_layout_e2e.mjs[TQ7M]: F:外壳无头验收：两档分辨率量顶栏/表格占比/控件数/换行裁切横滚，并量「带筛选」档表格高与状态栏高 | R:code:frontend/scripts/check_tabs_e2e.mjs | A:启动时 Network.setCacheDisabled；读 .menubar-row/.quick-tools/.formula-bar/.grid-wrap.virtual/.table-footer；elementFromPoint 验可见 | S:不禁缓存会量到旧构建；须 Chrome + 活 serve（CSVX_LAYOUT_API）；不并入 npm test"
+    },
+    {
+      "candidate_id": "640f7f934b51225030c9941894763864280b8d4a7d17ccbc5dec8291e07b8fa6",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "27bd3089507613ffb19b48f9a270f0767c7d48194b19e75108b41ed95efd9bf9",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GU/GV/GY 已验收；未完成 GW/GX/GZ/FU/FL3；GR 部分 | S:每轮更新；前端不接 agent；push 被远端钩子拒绝与缓存掩盖的真正回归都必须写进验收记录"
+    }
+  ]
+}
