@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "87630521ce4847fad9940f07f3cae7b63fc85cf24cae74517d772f8b0b02cce4",
+  "batch_id": "c65687c625f036d97185a45d429dd294ccc711c01b95a0d216c1a03ab233ebeb",
+  "composite_identity": "58b83a32dfe8f303b4bf261560d94678d399c992b50fd8dd66a1838969cba49a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "126b1c69a9962d1c6dec265f82ba5eeb68533ed1b8af35596f51178f0b9831ef",
+  "targets": [
+    {
+      "candidate_id": "6cdee8864668eaf8de67d25a15968b04923be33f3056be2d1ff6c0aac10d3cb0",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "5d1bc425f723ad6c0204d661dfc132c761c1e6f16d143fd12a83b6390b6e1c27",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、全部读端点与表格同口径、筛选页真实行号 | R:code:crates/core/src/filter.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/export 纯拷贝直发字节；/groupby、/chart、/pivot、/stats、/analyze、/export 有 journal 时自动物化编辑后的表（apply-edits 保留兼容），groupby 与 pivot 缓存键含 journal 指纹；/rows?rowIds=1 支持单条件、a|b 复合与已编辑表 | S:经 SQL 的导出会重写数字写法；rowIds 属可选响应，不能写进 /spec 声明字段；任何读端点不应用 journal 就会与网格矛盾（已踩三次）"
+    },
+    {
+      "candidate_id": "e1242b4565ee736dc7aba908b2577c68d07ae1fadf63f22a366419791ed60078",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "fcaec07580fb26cab0303c3c0cefb13e372c0b3d5b6686aacae92e99e7b31a84",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds）、/replace、/xlsx 读写、导出与读端点同口径 | R:code:crates/cli/src/serve.rs,code:docs/FRONTEND_MILESTONES.md | A:有 journal 的表上 /rows、/filter、/search、/groupby、/chart、/pivot、/stats、/analyze、/export 均按编辑后的值回答，apply-edits 仅兼容；/rows?rowIds=1 给真实 0-based 文件行 | S:400 带 parameter；原文件只读；文档行里不要提及其他端点路径，否则字段守卫会误选行"
+    },
+    {
+      "candidate_id": "cca10f3af781cb5657e5a6a037fb2672dbe81d8ca04a74ad8608f9ce4e87b970",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5a183c56c82ba873caf05ede75909881af5c3a922f0be20a4d5abdbbac22f441",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO/FP 已验收；未完成 FL2/FL3/FQ | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；写回前校验 wc -l 防写坏长文件"
+    }
+  ]
+}
