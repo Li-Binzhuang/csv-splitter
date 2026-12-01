@@ -22,6 +22,7 @@
 
 ## 最近提交
 
+- `e62b88e0 test(frontend): compare pixels against baselines a machine can own`
 - `208473c8 docs(aoci): index the any-of row mapping`
 - `5a5997c8 feat(serve): map an any-of filter back to file rows`
 - `49bc54d9 docs(aoci): index the sorted-write coverage`
@@ -29,7 +30,6 @@
 - `61bf85aa docs(aoci): index the export-order coverage`
 - `739d0580 test(export): prove a sorted export starts where the grid starts`
 - `cc19fcd1 docs(aoci): index the filter-then-sort row mapping`
-- `f94ed934 feat(serve): map a filtered and sorted page back to its file rows`
 
 ## 怎么复核
 

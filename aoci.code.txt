@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HE/HF/HD/FL2/HH 已验收；未完成 HC/HG/HI；GR 部分 | S:每轮更新；前端不接 agent；浏览器布局脚本的完整档需大数据，小样本会假红
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HD/FL2/HH/HG 已验收；未完成 HC/HI/HJ；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -313,7 +313,7 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 gridfocus/scrollcue/exportpreview 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则 gate 不跑
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test/test:api/test:visual；test 逐个列出纯测试 | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则 gate 不跑；test:visual 需自建 serve + 静态站 + 无头 Chrome
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
@@ -647,3 +647,5 @@ check_rules_e2e.mjs[TQ7M]: F:条件格式管理器无头验收：预置 3 条规
 check_snapshots_e2e.mjs[TQ7M]: F:快照对比无头验收：清本地视图→保存 A（未筛选）→界面加筛选→保存 B→读对话框差异，与独立拉取两页 API 算的对称差比对 | R:code:frontend/src/lib/snapshotdiff.ts | A:读 .snapshot-summary 与差异行表；校验全量/样本提示；差异行数=min(30,差异) | S:须 Chrome + 活 serve；只有结果≤1000 行才能验证全量差异
 check_tabs_e2e.mjs[TQ7M]: F:多工作簿标签栏无头验收：标签数=打开文件数、点标签切表、关闭交接、重载恢复、全关回落地页 | R:code:frontend/scripts/check_layout_e2e.mjs | A:读 /files 逐个打开；读 [data-work-tab] 与 aria-selected | S:经设置齿轮「打开表格」打开文件；不并入 npm test
 check_values_e2e.mjs[TQ7M]: F:值多选筛选无头验收：勾选框列表=/groupby 取值、按钮计数、提示白话、生成 in 子句命中数=被勾值计数之和 | R:code:frontend/src/lib/valuefilter.ts | A:开筛选对话框选列；读 .value-item 与 .notice | S:须 Chrome + 活 serve；不改后端契约（复用 col in a,b）
+check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：CDP 截图光标格与冻结列，把基线与当前 PNG 画到 canvas 逐像素比对 | R:code:frontend/scripts/visual-baselines.json,code:frontend/src/styles.css | A:默认阈值 0.1%；基线带 Chrome/平台标记，不匹配则跳过；加 update 参数重写基线；CSVX_VISUAL_MUTATE 注入 CSS 用于证明断言会红；必须先设 csvx.apiBase | S:不能只看 computedStyle：细环约 440/114400 像素，阈值过松等于没测；换机器必须重定基线
+visual-baselines.json[SB7T]: F:视觉回归基线：Chrome 版本/平台标记 + 各状态截图 PNG 的 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:stamp.chrome/stamp.platform 不匹配时检查跳过；tolerance=0.001 | S:换机或换 Chrome 后用 update 参数在这台机器重生成，不能手改

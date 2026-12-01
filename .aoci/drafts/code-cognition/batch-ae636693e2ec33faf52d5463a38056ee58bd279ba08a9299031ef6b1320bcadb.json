@@ -1,0 +1,49 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "dcacd67a202fd37fcfc10ad58c06b4b921dc82bcdf3ee44ae76bfa2892e8a52d",
+  "batch_id": "ae636693e2ec33faf52d5463a38056ee58bd279ba08a9299031ef6b1320bcadb",
+  "composite_identity": "ec21a9459ad340782aba40356d329fef3e43ba35361ce6d2e36702386cde5fec",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "97a81bb48b4397f76e5e33b1a215bc34dc46d059742ed6e77f557f6712629617",
+  "targets": [
+    {
+      "candidate_id": "6002a3cecfc945581a5f41823ed78702ea2fb1a060b6cccfc2e0a6309765a27a",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "f68fbe46a6f3482bcb3d6e3554866af78010b02b39f6029a1694e835f5fa6b62",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段校验最新轮与 progress.md 一致 | S:手改会被下次生成覆盖；过期时 gate 直接红，必须重跑生成器"
+    },
+    {
+      "candidate_id": "3fc37d3c9b642c9a5deda91fd7c04e2283db6970c52f0348853a175b06864d46",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "5d2fe01d5547b9d5ee785baf377e226ceca2658e8f9ee8d07b2b144c68562ccc",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 gridfocus/scrollcue/exportpreview 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则 gate 不跑"
+    },
+    {
+      "candidate_id": "a0c3d68f9f55548c30d81f4bfa8e1c71469a8ea9e6be70e88af534d5fbb0bd84",
+      "object_ref": "code:frontend/scripts/check_visual_e2e.mjs",
+      "path": "frontend/scripts/check_visual_e2e.mjs",
+      "change": "create",
+      "source_sha256": "fa7889f6f9e51e0252fca94e74df21f5622643291e0735ee072be9b4767b3bc6"
+    },
+    {
+      "candidate_id": "d3dd31f22cf68615b86a4f2801d3752de7e28c8e6abb23cbe181a3c6cdf7c325",
+      "object_ref": "code:frontend/scripts/visual-baselines.json",
+      "path": "frontend/scripts/visual-baselines.json",
+      "change": "create",
+      "source_sha256": "2d200fa243ad2c43cc8d6a15badb8857638bd22c8a1aaee2b70309dbc51ce28c"
+    },
+    {
+      "candidate_id": "e81d67e92a0db67ee737e4a3660f9fd31d3fe8910a7021b07cf478c301249403",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a8c9f3f5918608ff62dfdbb993d77987813188d2963e31b30563f2768e454cf1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HE/HF/HD/FL2/HH 已验收；未完成 HC/HG/HI；GR 部分 | S:每轮更新；前端不接 agent；浏览器布局脚本的完整档需大数据，小样本会假红"
+    }
+  ]
+}
