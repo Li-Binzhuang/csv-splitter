@@ -1,0 +1,34 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3cff9cd16dab79bf0c4153b48883980b66365f2332ee0d2d9b9e44bcb26aab78",
+  "batch_id": "8f6a0857980afe4c7d5f9c30f7f24870ea205b6f37f112e7a3f67c0aa37c4c17",
+  "composite_identity": "d62ce2663c8dcdff2734067f1ddd5b3ab9a8550b50608c12974ea85d04d5eb5a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "fabd1655095f648f53cb4b15cfd3262e1cfb50d8101961336011a3f108a237dc",
+  "targets": [
+    {
+      "candidate_id": "74532df49d23a377b979db6589c7f2765296f0ef58684fb55877655b26ab1305",
+      "object_ref": "code:docs/BENCHMARKS.md",
+      "path": "docs/BENCHMARKS.md",
+      "change": "update",
+      "source_sha256": "2a94332cc2f986823608e76a8d54f44399d80f9b0e044df70dc97e7569d91261",
+      "existing_entry": "BENCHMARKS.md[SD7S]: F:可复现基准、1GB/100GB 实测与回归比较 | R:code:scripts/bench_100gb.py,code:scripts/bench_compare.py | A:Apple M5/16GiB；100GB 568.46s；同数据集/20%；exit 非 0 拒绝 | S:未 drop cache；quality 约 80%；他机重跑；smoke≠100GB"
+    },
+    {
+      "candidate_id": "21822fd35dc04ecad0db60effcec200a6adf3710be574e2642676e5dd4c9c9f2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "9c63f6963a2eb20d0574251a66ba6b1867a132bb4faa49327380b4bf14c4b6ac",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:scripts/check_export_fidelity.py,code:docs/ENTRYPOINTS.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FJ/FK/FL 已验收；FL2 安全阀完成、映射待做；未完成 FL2/FL3/FI/FM | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；路线图恒≥3 项且≥2 结构"
+    },
+    {
+      "candidate_id": "61442b776a40d9a69b71edf7a690132008a41f9c1cee2d838b8def0b5fe3bf67",
+      "object_ref": "code:scripts/bench_ui_paths.py",
+      "path": "scripts/bench_ui_paths.py",
+      "change": "create",
+      "source_sha256": "0f9189f021d43ca097eec5bb89157af91de1820968f2388fc70b92d7151897a5"
+    }
+  ]
+}
