@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "10cc4fde4b26b252a1d1536073525a7626fba9384c4f4358113bcb3201faa1e2",
+  "batch_id": "9f1956d5f219c2401252c13e5241374edd0e5e2e2380dc2b6c842bc4b5113c46",
+  "composite_identity": "8241d883dcd28b4ce58c44c2e3d6d4bb9eac4b91a884e46b248717317182604a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6c7d5688ac5b06af902981574139dd2db98fa342b0686538d18991238949248f",
+  "targets": [
+    {
+      "candidate_id": "21f5e0aa00fd205cdabad91a107f532b0054667ea93aee75ad9ced0a6a736f11",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "2bfc5f5f5cf6268b02cf4de12fe8e6ec24477723917d7876158fdf6712e7d8f6",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 activitylog/editcoords/exporturl 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯逻辑测试必须在此登记否则 gate 不会跑"
+    },
+    {
+      "candidate_id": "7072730d3232feb7dc27b0d3570160acd05b112aa5a814e01d022936d1118a03",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "2f1c460c3f42bf48da83902d7163219a0a74602db3556b28deda7ee5a04287af",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出/操作日志/状态栏无头验收：rowIds 与行号一致、改值命中所见行、排序视图拒绝、导出含编辑值、状态栏显示最近动作 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/activitylog.ts | A:每个场景拷贝新表保证幂等；csvx.view.v1 预置 where/order；window.open 必须在点击前包好；状态栏讀 .table-footer .activity-hint | S:compare-and-set 要求 expect 与文件一致；导出断言要先清掉筛选；日志断言要真点表头才产生 sort 记录"
+    },
+    {
+      "candidate_id": "e1fffc91c3c00cb95aa6e7aa16932884b51610f2e57ee64961380eb71e0ea381",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "e47200995c7bee637d207122056af31659134bce449889ba876b4775a7de31fe",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行固定顶栏（7 菜单/5 快速工具/公式栏）、工作簿标签、面板抽屉与设置齿轮、Ctrl+K 命令面板；开表即落表 | R:code:frontend/src/components/CommandPalette.tsx,code:frontend/src/components/WorkTabs.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/worktabs.ts,code:frontend/src/lib/menus.ts | A:runCommand 先问 commands.current 再落到 panel:/export-/help/tools；strip 单 state 管 tabs+active；导出命令交给表格生成作用域 URL | S:DataTable 以 key={file} 隔离工作簿瞬时状态；菜单导出必须携带当前筛选（否则默默导全表）"
+    },
+    {
+      "candidate_id": "db81d0d47f3dd508281c7efbbe1fc4f50008226aab59961293f990bc1d4e50eb",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "fa0005a23605bfb2ba408b93c708f1310f1350ba5753e230825815dbfc9c5bfb",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确文件行时拒绝）、筛选/排序/查找、作用域导出、操作记录与状态栏展示 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/filteredexport.ts | A:beginEdit 先过 editCoordinateProblem；写路径统一 fileRow()；noteActivity 同时写盘与 setActivity；状态栏右侧显示「最近：…」 | S:不得在无映射时猜行写入；记录失败不得影响主流程；状态栏必须单行（定高 22px）"
+    },
+    {
+      "candidate_id": "adbe5be5538b8e89f1968361b86b389cab75cb26199780146cfea9724bf78899",
+      "object_ref": "code:frontend/src/lib/exportpreview.ts",
+      "path": "frontend/src/lib/exportpreview.ts",
+      "change": "create",
+      "source_sha256": "11b15b731c569aa1db873952fcfd53c0890a81accf5864c534ebd1f92c41982d"
+    },
+    {
+      "candidate_id": "0e55966d95d9b5c94276c8289a16920a68b5629846b382f5be9c1be6bd89802b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "884b1274c36f5d15d4bf14b9d5850abb1146fc269577b5a6058fe4a4293d4812",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO/FP/FQ/FR/FR2/FS/FS2 已验收；未完成 FL2/FL3/FT/FU | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；文档里提到非 csvx 旗标必须与含 scripts/ 的行同写"
+    }
+  ]
+}
