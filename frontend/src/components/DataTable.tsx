@@ -128,6 +128,7 @@ import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { buildFilterCsv } from "../lib/filtercsv";
 import { badgeText, countsFromPairs, type ClauseCounts } from "../lib/filterbadges";
 import { funnelLabel } from "../lib/a11y";
+import { ariaSortFor } from "../lib/sorta11y";
 import { heightHint, widthHint } from "../lib/resizehint";
 import { exportSelectionRows, selectedSorted, selectionSummary, toggleRange, toggleRow } from "../lib/rowselection";
 import { buildSelectionCsv } from "../lib/selectioncsv";
@@ -2479,6 +2480,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                       event.preventDefault();
                       onDropColumn(column);
                     }}
+                    aria-sort={ariaSortFor(column, query.order)}
                     onClick={() => toggleSort(column)}
                     style={{
                       width: widths[columns.indexOf(column)] ?? undefined,

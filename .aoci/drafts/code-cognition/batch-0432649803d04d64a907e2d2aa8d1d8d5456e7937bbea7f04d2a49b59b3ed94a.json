@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "72e35ce0bc70b3522f75b078cda51babb2da01915f0999dc9d72e47af552e4a1",
+  "batch_id": "0432649803d04d64a907e2d2aa8d1d8d5456e7937bbea7f04d2a49b59b3ed94a",
+  "composite_identity": "a846cc870ea2956e5b7ce4ddeacb4e8d8d5c571aa9459cb37079a7b4d4668b95",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "cfb325da59a757451487ed3d4c73ae355360df363e8e4dcceb3656b95dd867fb",
+  "targets": [
+    {
+      "candidate_id": "34f99b3c8de32fe11628af61d14944dd2c9ec55cc924aee86c1b3139776eba34",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "1553be1ae7c6bcd6f452fad89a4ff29c584dfe66a5f76d4a45a7c0345624343b",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BF 拖动提示、区BE 键盘、区BD 徽标） | R:code:frontend/src/lib/resizehint.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/a11y.ts,code:progress.md | A:区BF 已验收：2 类提示 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "186cdde5dc4d804780841038f68774928b0d0a7e9416a577b5b435d58143502c",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "2cd39f595748f85401d858dba9976e05e045971bda54800c02e6f9492d75f8ab",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：拖动提示、键盘漏斗、筛选徽标 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/resizehint.ts | A:指针旁 Npx 浮层 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "6465576a4b72aefea4ccee1c4adbeea74b09bbd9620fcfb2fd1e398df20b804a",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "7ae2282bfb5c85f75b383a2c01df5b5209e05198cdcdadc9eaf30b71564c8d9e",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/高亮/图片列/重置视图/拖动提示/无障碍漏斗 | R:code:frontend/src/lib/resizehint.ts,code:frontend/src/lib/a11y.ts,code:frontend/src/lib/filterbadges.ts,code:frontend/src/lib/viewreset.ts | A:拖动列/行显示浮层；松开清空 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "b9cffdd46d84951b37d94904737e5d6d1275268bf835dec7d5d136ecdcb280b5",
+      "object_ref": "code:frontend/src/lib/sorta11y.ts",
+      "path": "frontend/src/lib/sorta11y.ts",
+      "change": "create",
+      "source_sha256": "8c5d93867a3eb5c53d814c53b043b499a20a2ab5ab482f1e61c4fa450bac5613"
+    },
+    {
+      "candidate_id": "65ff7a4607377d6477a098719afdab21c7933aaa653b460dcac2d34ba32efcc3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4d3a5bb96f65daa27da2f96f7b21c259d9a23a9ea8e8ffb4432b58d0c86fad01",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF 已验收；待做 AN/AR/BG/BH；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
