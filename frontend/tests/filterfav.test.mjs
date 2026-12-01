@@ -9,6 +9,8 @@ import {
   filterFavsFor,
   parseFilterFavs,
   removeFilterFav,
+  renameFilterFav,
+  renameFavNotice,
   saveFilterFav,
 } from "../src/lib/filterfav.ts";
 
@@ -33,4 +35,12 @@ test("filter favourites empty state explains how to save", () => {
 test("filter favourite count label matches entries", () => {
   assert.equal(favCountLabel(2), "收藏 2 条");
   assert.equal(favCountLabel(0), "收藏 0 条");
+});
+
+test("filter favourite rename keeps clauses", () => {
+  const map = { a: { name: "a", path: "orders.csv", clauses: ["city=CDMX"], mode: "all" } };
+  const next = renameFilterFav(map, "a", " b ");
+  assert.equal(next.a, undefined);
+  assert.deepEqual(next.b.clauses, ["city=CDMX"]);
+  assert.equal(renameFavNotice("a", "b"), "已将筛选收藏「a」改名为「b」");
 });

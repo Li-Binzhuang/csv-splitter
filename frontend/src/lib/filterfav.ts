@@ -63,3 +63,19 @@ export function favEmptyHint(): string {
 export function favCountLabel(count: number): string {
   return count === 0 ? "收藏 0 条" : `收藏 ${count} 条`;
 }
+
+/** Rename a saved filter set, refusing empty or colliding names. */
+export function renameFilterFav(map: FilterFavMap, from: string, to: string): FilterFavMap {
+  const clean = to.trim();
+  if (from === "" || clean === "" || clean === from) return map;
+  const entry = map[from];
+  if (!entry) return map;
+  const next = { ...map };
+  delete next[from];
+  next[clean] = { ...entry, name: clean };
+  return next;
+}
+
+export function renameFavNotice(from: string, to: string): string {
+  return `已将筛选收藏「${from}」改名为「${to}」`;
+}

@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ab3351f6b3d7211c4a96bbf2afd99aae843e606a877b5cba69955a4eedffe53a",
+  "batch_id": "bcbbbe50bbd8eee4c1dd65a20c879c71806fdadbc98a1a78763a919cb736ff01",
+  "composite_identity": "9ff4cf5b5b51b3c096c0c25126c1a4373cef7f0239135a0268c08b5cffcd7948",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e783b2b6ae770e2b7676d6ac6834a44b5b37960bc9753d22474be991da2f1569",
+  "targets": [
+    {
+      "candidate_id": "3988d6334a91ef42a887873236f27c56b469c081e4d70666af49b6e01e5e6efd",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "2b10ba90ebbe5f943c91390891f990ce33b4d11b6b6ceff75b12dcb71fbecfac",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CS 收藏计数、区CR 覆盖确认、区CQ matched） | R:code:frontend/src/lib/filterfav.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:frontend/src/lib/favoverwrite.ts,code:progress.md | A:区CS 已验收：2 条=2 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "6e1daee2d30943199403e5eded82db20d6a880a1fbd5472cd988e2b8021b3678",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "c5ba6ae9c07b20e0251f39d9fc0239d7ebd6a5321e1fa0336d6a0c5f2550a4c9",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：收藏计数、收藏覆盖确认、应用回显 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/filterfav.ts | A:标题显示收藏 N 条 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "521b9343951d26da31a714fd0804772523ff7943e5e9f0c74e7f74581f50ef51",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "4f8b515612f6d7750cdc8c551461fe0ffb9d5946fffe5c0a9a12f2c062701731",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选状态/命名视图/收藏应用 matched/删除确认 | R:code:frontend/src/lib/favapply.ts,code:frontend/src/lib/favdelete.ts,code:frontend/src/lib/filterfav.ts,code:frontend/src/components/FilterFavouritesDialog.tsx | A:套用后 /rows total 回显 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "ed89bd7b6a97af72e5204c000ba512bc90075e7a221dbc792e92e7e455f27046",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "b37c00813dc8f2e50a8404008457360f733a3bf8356a2be4757eab928193aff4",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：计数、保存、套用、删除/覆盖二次确认与空态 | R:code:frontend/src/lib/filterfav.ts,code:frontend/src/lib/favdelete.ts,code:frontend/src/lib/favoverwrite.ts | A:标题显示收藏条数 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "6a3fb14f92f3e2ea9f2a87c571d258e697b8e9e18e919cf42f21874c67f01d15",
+      "object_ref": "code:frontend/src/lib/filterfav.ts",
+      "path": "frontend/src/lib/filterfav.ts",
+      "change": "update",
+      "source_sha256": "8938a08e991d1240eb976ba67cfbe49aba9a497fc708ecaf9e20cd037b4386b6",
+      "existing_entry": "filterfav.ts[AU7T]: F:筛选收藏：解析/存取/按表过滤、标签与空态文案 | R:- | A:favEmptyHint/favCountLabel；只存 clauses+mode | S:仅本地；不改排序"
+    },
+    {
+      "candidate_id": "2a71c2c77e6d7a2616ba30ff043d1ad0f823b3a6618b19e79239ce26de0ad7b8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "29a065533b20e82a569832af3683880ff4f5c59e5793659d4b847ba5085c2f76",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS 已验收；待做 AN/AR/CT/CU；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

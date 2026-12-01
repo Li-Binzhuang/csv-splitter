@@ -8,6 +8,7 @@ interface Props {
   mode: "all" | "any";
   favourites: FilterFavourite[];
   onCreate: (name: string, clauses: string[], mode: "all" | "any") => void;
+  onRename: (from: string, to: string) => void;
   onApply: (fav: FilterFavourite) => void;
   onDelete: (name: string) => void;
   onClose: () => void;
@@ -20,6 +21,7 @@ export function FilterFavouritesDialog({
   mode,
   favourites,
   onCreate,
+  onRename,
   onApply,
   onDelete,
   onClose,
@@ -27,6 +29,8 @@ export function FilterFavouritesDialog({
   const [name, setName] = useState("");
   const [pendingDelete, setPendingDelete] = useState("");
   const [pendingOverwrite, setPendingOverwrite] = useState("");
+  const [renaming, setRenaming] = useState("");
+  const [renameDraft, setRenameDraft] = useState("");
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -68,6 +72,35 @@ export function FilterFavouritesDialog({
               <div className="group-item" key={fav.name}>
                 <strong>{fav.name}</strong>
                 <span className="hint">{favLabel(fav)}</span>
+                {renaming === fav.name ? (
+                  <>
+                    <input
+                      value={renameDraft}
+                      size={14}
+                      onChange={(event) => setRenameDraft(event.target.value)}
+                    />
+                    <button
+                      className="button-link"
+                      onClick={() => {
+                        onRename(fav.name, renameDraft);
+                        setRenaming("");
+                      }}
+                    >
+                      保存改名
+                    </button>
+                    <button className="button-link" onClick={() => setRenaming("")}>取消</button>
+                  </>
+                ) : (
+                  <button
+                    className="button-link"
+                    onClick={() => {
+                      setRenaming(fav.name);
+                      setRenameDraft(fav.name);
+                    }}
+                  >
+                    改名
+                  </button>
+                )}
                 <button className="button-link" onClick={() => onApply(fav)}>
                   套用
                 </button>

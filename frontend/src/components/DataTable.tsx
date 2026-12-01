@@ -58,7 +58,7 @@ import { SizeTemplatesDialog } from "./SizeTemplatesDialog";
 import { ColumnNotesDialog } from "./ColumnNotesDialog";
 import { COL_NOTES_V1, columnNotesFor, parseColumnNotes, type ColumnNoteStore } from "../lib/colnotes";
 import { SIZE_TEMPLATES_V1, parseSizeTemplates, removeSizeTemplate, saveSizeTemplate, sizeTemplatesFor, type SizeTemplateMap } from "../lib/sizetemplate";
-import { FILTER_FAV_V1, filterFavsFor, parseFilterFavs, removeFilterFav, saveFilterFav, type FilterFavMap } from "../lib/filterfav";
+import { FILTER_FAV_V1, filterFavsFor, parseFilterFavs, removeFilterFav, renameFilterFav, renameFavNotice, saveFilterFav, type FilterFavMap } from "../lib/filterfav";
 import { favApplyNotice } from "../lib/favapply";
 import { COL_GROUPS_V1, groupHidden, groupsFor, parseGroups, removeGroup, saveGroup, type ColumnGroupMap } from "../lib/colgroups";
 import { isOutlier, type OutlierBounds } from "../lib/outliers";
@@ -3180,6 +3180,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setFavs(next);
             persistFilterFavs(next);
             setNotice(`已收藏筛选：${name}`);
+          }}
+          onRename={(from, to) => {
+            const next = renameFilterFav(favs, from, to);
+            if (next === favs) return;
+            setFavs(next);
+            persistFilterFavs(next);
+            setNotice(renameFavNotice(from, to.trim()));
           }}
           onApply={(fav) => {
             applyClauses(fav.clauses);
