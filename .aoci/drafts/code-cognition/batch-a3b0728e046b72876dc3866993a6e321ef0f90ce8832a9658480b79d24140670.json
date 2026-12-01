@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f7ba5258b96440eee2d64092e63908f5826cb1c758f94679428f3707b460f738",
+  "batch_id": "a3b0728e046b72876dc3866993a6e321ef0f90ce8832a9658480b79d24140670",
+  "composite_identity": "457269780ea19028ab73fa91d450af09e8e723a5ccddc17df55df24ada9cc3f8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7fb098e334cda710891f5eeccdc835846894a86abc97af8895ab242ea3c363f4",
+  "targets": [
+    {
+      "candidate_id": "17a6d08e70820ef00912318c92d7bfd01de031fdc697c3ed15dd544d4df544d8",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "2ad3e66c4471c82a317c644eb5a40cd4c8f0b72a4576f95776000e6ea2a86259",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK 不可映射提示/日志/状态栏/空视图拦截无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/api.ts | A:每场景拷贝新表；GBK 场景写含 emoji 的小表再点导出；下拉分两次 evaluate | S:compare-and-set 要求 expect 与文件一致；新增导出项时这里的格式清单必须同步；带编码的导出走 fetch 才能看到 422"
+    },
+    {
+      "candidate_id": "c1aa0e81db923a9e8138a056b40e9367a34fcb79d3ee261e600c0b32f9aad610",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "5e713699de2d1d4e0debebab17c463d814ccc366d1b7efd062f072fe09420375",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport（格式+编码，带编码先 fetch）、行数上报、状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/exportpreview.ts | A:无编码直接 window.open；有编码先 fetch，422 用 exportRefusalText 变提示，否则 blob 落盘 | S:新增导出只能注册名字复用 runExport；空视图必须不下载；编码失败必须给用户一句话"
+    },
+    {
+      "candidate_id": "ce3858b179d3bc750092402c3ac502a68d38a7dbf74c09b7b3f9a50d57981167",
+      "object_ref": "code:frontend/src/lib/exportpreview.ts",
+      "path": "frontend/src/lib/exportpreview.ts",
+      "change": "update",
+      "source_sha256": "bb1ddec97cac6f329f07c2fabe2151fd5def1f5dcc9c850391f467294ceaae3a",
+      "existing_entry": "exportpreview.ts[XQ7T]: F:导出前行数文案与空结果闸门：精确/下界/超上限/0 行四种说法 + exportBlockedReason | R:code:frontend/src/App.tsx,code:frontend/src/components/DataTable.tsx | A:exportHintLabel/emptyExportWarning/exportBlockedReason；只有 exact \u0026\u0026 rows===0 才拦 | S:下界为 0 不得当空表拦截（页面还没加载）；0 行与下界不得写成精确数字"
+    },
+    {
+      "candidate_id": "e610bd97feb3967dfabf7d6e65948d188402bed8b80d5c99f83375ec51fa40b2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a22e7692c203b7772fb328fc87955c6b1a0645343a0b9b6ad91e07340cb2d17c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…FX/FY/FZ 已验收；未完成 FL2/FL3/FU/GA | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；新增导出项时必须同步 E2E 格式清单"
+    }
+  ]
+}
