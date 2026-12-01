@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { favCountLabel, favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
 import { parseFavsJson, serializeFavs } from "../lib/favport";
-import { importPreviewNames, importPreviewSummary } from "../lib/favimportpreview";
+import { importConflictNames, importConflictSummary, importPreviewNames, importPreviewSummary } from "../lib/favimportpreview";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -137,9 +137,13 @@ export function FilterFavouritesDialog({
         {pendingImport.length > 0 ? (
           <div className="hint">
             <p>{importPreviewSummary(pendingImport)}；确认后才会写入。</p>
+            <p className="hint">{importConflictSummary(importConflictNames(pendingImport, favourites.map((fav) => fav.name)))}</p>
             <ul className="reset-view-list">
               {importPreviewNames(pendingImport).map((name) => (
-                <li key={name}>{name}</li>
+                <li key={name}>
+                  {name}
+                  {favourites.some((fav) => fav.name === name) ? "（重名，将跳过）" : ""}
+                </li>
               ))}
             </ul>
             <button

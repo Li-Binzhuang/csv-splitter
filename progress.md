@@ -2029,8 +2029,10 @@
   验收：favport 往返测试；2 条导出→2 条导入（=文件条数），重复导入 added=0/skipped=2；build gzip 130.20。
 - [x] 区 CV 筛选收藏导入预览（结构：筛选安全）：选择 JSON 后先列出「将导入 N 条收藏」与名称，确认才合并。
   验收：favimportpreview 1 条纯测试；2 条文件 → 预览 2 个名称（=文件条数）；build gzip 130.33。
-- [ ] 区 CW 筛选收藏导入冲突提示（结构：筛选安全）：预览标注重名跳过；验收：冲突数=重名数。
+- [x] 区 CW 筛选收藏导入冲突提示（结构：筛选安全）：导入预览逐条标注重名「（重名，将跳过）」，并显示「N 条重名将跳过」；冲突数等于文件内已存在名称数。
+  验收：favimportpreview 冲突用例；1 个重名 → 冲突 1（=重名数）；build gzip 130.43。
 - [ ] 区 CX 筛选收藏导出文件名（结构：导出反馈）：文件名含表名与日期；验收：文件名数=1。
+- [ ] 区 CY 筛选收藏导出数量提示（结构：导出反馈）：导出后回显条数；验收：提示数=导出条数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3051,6 +3053,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1351（区 CW 导入冲突，feat, accepted）：
+  importConflictNames；1 重名=1。
 
 Round 1350（区 CV 导入预览，feat, accepted）：
   favimportpreview；2 名称=2。
