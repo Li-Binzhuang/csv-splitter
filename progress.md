@@ -2167,7 +2167,8 @@
   验收：`editcoords` 4 条纯测试（无序可编辑、有映射可编辑、排序拒绝并提示排序、复合筛选拒绝并提示复合）；E2E `check_filteredit_e2e.mjs` **7/7**：筛选视图 `set row 2` 正确落行、排序视图 `editor=0` 且提示「排序视图下暂不支持直接改单元格…」。
   剩余：给复合筛选与 `order` 视图也产出 `rowIds`（需要在 core 里做多条件扫描/带序扫描），完成前上述视图保持拒绝而非猜行。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
-- [ ] 区 FI 大数据操作性能与正确性（结构：性能基线）：big.csv 上筛选计数、跳页、排序、导出的耗时基线与回归阈值写入 `docs/BENCHMARKS.md`；验收：P95 耗时 ≤ 预算且计数与 `/query` SQL 真值一致。
+- [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
+  验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
 - [x] 区 FJ 导出保真回归（结构：文件比对）：新增 `scripts/check_export_fidelity.py`（纯 stdlib：zip+xml 解析 xlsx、按 A1 引用定位单元格、ISO 日期↔Excel 序列互认、数值等价比较），fixture 专门覆盖**空字段、逗号、双引号、嵌入换行、中文、前导零 `007`、负小数、日期**，对 CSV→xlsx 与 CSV→CSV 两条路径逐格比对。
   验收：`python3 scripts/check_export_fidelity.py` → `export_fidelity_rows=5`、`export_fidelity_cells=30+30`、`xlsx_mismatches=0`、`csv_mismatches=0`、`export_fidelity=ok`；同时如实报出 **5 处写法归一化**（`-12.50→-12.5`、`1000→1000.0`），数值等价但文本不同——记为 区 FM。
 - [ ] 区 FM 导出保留原始文本（结构：缺陷修复）：CSV→CSV / CSV→xlsx 目前把数字重新格式化（`-12.50`→`-12.5`、`1000`→`1000.0`），fixture 实测 5 处；对单号/价格这类「文本即数据」的列是失真。验收：`check_export_fidelity.py` 的 `export_fidelity_normalized=0` 且 mismatch 仍为 0。
@@ -3201,6 +3202,11 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1417（区 FI 前端读路径性能基线，bench, accepted）：
+  `scripts/bench_ui_paths.py` + `docs/BENCHMARKS.md` 第 4 节；big.csv 5,000,000 行 8 个端点中位
+  6.7–91.8 ms（p95 ≤105.8），并写入回归预算；计数与 SQL 真值 625000 一致。
+
 
 Round 1416（区 FL2 安全阀：不能让错行写入，fix, accepted）：
   `editcoords.ts` 在页面行没有真实文件行时拒绝行内编辑并说明出路（排序/复合筛选两类）；
