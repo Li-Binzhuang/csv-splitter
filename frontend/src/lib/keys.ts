@@ -14,9 +14,13 @@ export type Move =
   | "tab"
   | "backtab"
   | "home"
-  | "end";
+  | "end"
+  | "first"
+  | "last"
+  | "pageup"
+  | "pagedown";
 
-export function moveFor(key: string, shift = false): Move | null {
+export function moveFor(key: string, shift = false, ctrl = false): Move | null {
   switch (key) {
     case "ArrowUp":
       return "up";
@@ -29,9 +33,14 @@ export function moveFor(key: string, shift = false): Move | null {
     case "Tab":
       return shift ? "backtab" : "tab";
     case "Home":
-      return "home";
+      // Ctrl+Home is "first row"; plain Home is "first column of this row" (Excel).
+      return ctrl ? "first" : "home";
     case "End":
-      return "end";
+      return ctrl ? "last" : "end";
+    case "PageUp":
+      return "pageup";
+    case "PageDown":
+      return "pagedown";
     default:
       return null;
   }
@@ -43,6 +52,7 @@ export function nextCell(
   move: Move,
   rowCount: number,
   colCount: number,
+  pageRows = 20,
 ): Cell {
   if (rowCount <= 0 || colCount <= 0) return cell;
   const maxRow = rowCount - 1;
@@ -81,6 +91,18 @@ export function nextCell(
       break;
     case "end":
       col = maxCol;
+      break;
+    case "first":
+      row = 0;
+      break;
+    case "last":
+      row = maxRow;
+      break;
+    case "pageup":
+      row = Math.max(0, row - Math.max(1, pageRows));
+      break;
+    case "pagedown":
+      row = Math.min(maxRow, row + Math.max(1, pageRows));
       break;
   }
   return { row, col };

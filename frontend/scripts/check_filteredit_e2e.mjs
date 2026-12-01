@@ -476,6 +476,66 @@ console.log(`clear: before=${beforeClear} first=${afterFirst} second=${afterSeco
 check("the first click only warns", afterFirst === beforeClear && /再点一次/.test(firstNotice), firstNotice || "no notice");
 check("the second click empties the log", afterSecond === 0 && beforeClear > 0, `${beforeClear}→${afterSecond}`);
 
+// Navigation keys are defined on a long sheet: Ctrl+End lands on the last row,
+// Ctrl+Home on the first, PageDown moves by whole visible rows. The grid moves the
+// selection from the cell editor, so the keys are dispatched while it is open.
+const navSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-nav-${Date.now()}.csv`;
+await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${navSheet}`);
+await evaluate(`localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(navSheet)}: { where: '', order: '' } }))`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1500);
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(navSheet)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1500);
+await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "nav grid");
+// The name box is the app's own report of the selected row: "C1", "C200".
+const selectedRow = async () => {
+  const address = await evaluate("document.querySelector('.name-box')?.value ?? ''");
+  const digits = String(address).replace(/^[A-Z]+/, "");
+  return digits === "" ? -1 : Number(digits);
+};
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.grid tbody input'))", "nav editor", 15000);
+const row0 = await selectedRow();
+const navRows = await (await fetch(`${API}/rows?path=${encodeURIComponent(navSheet)}&start=0&count=1`)).json();
+const navTotal = navRows.total ?? -1;
+// PageDown from the first row must land further down, not on the next row.
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "PageDown", code: "PageDown", windowsVirtualKeyCode: 34 });
+await sleep(700);
+const afterPage = await selectedRow();
+// Ctrl+End must reach the last row of the sheet. A fresh load first: once the editor
+// has closed there is no key target left, so the two keys cannot share one state.
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1500);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "nav grid again");
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.grid tbody input'))", "nav editor again", 15000);
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "End", code: "End", windowsVirtualKeyCode: 35, modifiers: 2 });
+await sleep(900);
+const afterEnd = await selectedRow();
+console.log(`nav: start=${row0} total=${navTotal} pagedown=${afterPage} end=${afterEnd}`);
+check("PageDown moves by more than one row", afterPage >= row0 + 2, `${row0}→${afterPage}`);
+// The name box counts the header as row 1, so the last data row is total + 1.
+check("Ctrl+End reaches the last row", afterEnd === navTotal + 1, `${afterEnd} vs total ${navTotal}`);
+
 // Esc discards a staged edit and Ctrl+Enter writes it, without touching the mouse.
 const keySheet = `${BASE_SHEET.replace(/\.csv$/, "")}-keys-${Date.now()}.csv`;
 await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${keySheet}`);

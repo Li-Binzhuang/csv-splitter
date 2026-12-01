@@ -2193,7 +2193,8 @@
 - [x] 区 GF 关表前保护未应用编辑（结构：数据安全，**已交付**）：`onStaged` 上报暂存编辑数，App 关标签时先弹浮层（`.close-notice`，绝对定位不影响布局），6 秒内再点 × 才丢弃。验收：`sheetstate` **5 条**纯测试（`closeGuardMessage`/`discardArmed` 边界）；E2E **34/34**（第一次 × `2→2` + 提示「还有 1 条未应用的编辑」，第二次 `2→1`）；布局 19/19、layout=ok、前端 591/591。
 - [x] 区 GG 编辑预览的显式放弃（结构：前端交互，**已交付**）：预览面板的 cancel 改为「取消这次编辑」，点击后清预览/暂存/区间并提示「已放弃这次编辑，文件没有改动」，同时记一条 edit 操作。验收：`sheetstate` **6 条**纯测试（`cancelStagedMessage`）；E2E **37/37**（`cancel: label="取消这次编辑" preview=false journal=0→0`）；布局 19/19、layout=ok、前端 592/592。
 - [x] 区 GH 预览面板键盘可达（结构：无障碍，**已交付**）：`previewKeyAction` 定义 Esc=放弃、Ctrl/⌘+Enter=应用（Shift/Alt 组合不触发）；DataTable 在预览打开时挂全局键位，放弃逻辑与按钮共用 `discardStaged`。验收：`sheetstate` **7 条**纯测试（7 种键组合）；E2E **40/40**（Esc 放弃且 journal `0→0`、Ctrl+Enter 应用且 `0→1`、op=`set row 1 'city' = 'ctrl-enter-apply'`）；布局 19/19、layout=ok、前端 593/593。
-- [ ] 区 GI 表格上的方向键/翻页一致性（结构：交互）：Home/End、PageUp/PageDown 在大量行时的行为未定义。验收：补齐并断言跳转后的行号与视口位置，配纯测试与 E2E。
+- [x] 区 GI 大表导航键定义（结构：交互，**已交付**）：`moveFor(key, shift, ctrl)` 增 `first`/`last`/`pageup`/`pagedown`，`nextCell` 多接 `pageRows`（按 `viewport / rowHeight` 一屏整行，最小 1 行）；DataTable 把 ctrl 与 pageRows 接进网格。验收：`keys` **7 条**纯测试（Ctrl+Home/End、PageDown 上下边界、0 行高仍走一行）；E2E **42/42**（`nav: start=2 total=200 pagedown=30 end=201`）；布局 19/19、前端 595/595。
+- [ ] 区 GJ 不编辑也能用键位导航（结构：交互）：选中单元格但未打开编辑器时，方向键/翻页没有接收者（当前只有编辑器 input 处理）。验收：网格容器可聚焦并处理导航键，配纯测试与 E2E。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3228,6 +3229,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1446（区 GI 大表导航键定义，feat, accepted）：
+  keys.ts 增 Ctrl+Home/Ctrl+End（首/末行）与 PageUp/PageDown（一屏整行，viewport/rowHeight）；
+  DataTable 传 ctrl 与 pageRows。E2E **42/42**：PageDown 2→30、Ctrl+End 到 201（= total+1，名称框含表头）。
+  发现：编辑器关闭后没有键位接收者，Ctrl+Home 需重新打开编辑器才能测——记为下一项 GJ。
+
 
 Round 1445（区 GH 预览面板键盘可达，feat, accepted）：
   Esc 放弃、Ctrl/⌘+Enter 应用（仅当可应用）；放弃逻辑抽成 discardStaged 供按钮与键位共用。

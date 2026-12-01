@@ -33,3 +33,20 @@ test("Home/End jump within the row", () => {
 test("an empty sheet never produces an out-of-bounds cell", () => {
   assert.deepEqual(nextCell({ row: 0, col: 0 }, "tab", 0, 0), { row: 0, col: 0 });
 });
+
+test("Ctrl+Home / Ctrl+End jump to the ends of the sheet", () => {
+  assert.equal(moveFor("Home", false, true), "first");
+  assert.equal(moveFor("End", false, true), "last");
+  assert.deepEqual(nextCell({ row: 500, col: 2 }, "first", 1000, 3), { row: 0, col: 2 });
+  assert.deepEqual(nextCell({ row: 5, col: 1 }, "last", 1000, 3), { row: 999, col: 1 });
+});
+
+test("PageUp/PageDown move one page of rows and clamp", () => {
+  assert.equal(moveFor("PageDown"), "pagedown");
+  assert.equal(moveFor("PageUp"), "pageup");
+  assert.deepEqual(nextCell({ row: 10, col: 0 }, "pagedown", 1000, 3, 25), { row: 35, col: 0 });
+  assert.deepEqual(nextCell({ row: 10, col: 0 }, "pageup", 1000, 3, 25), { row: 0, col: 0 });
+  assert.deepEqual(nextCell({ row: 990, col: 0 }, "pagedown", 1000, 3, 25), { row: 999, col: 0 });
+  // A zero-height viewport still moves at least one row, never stays put forever.
+  assert.deepEqual(nextCell({ row: 3, col: 0 }, "pagedown", 1000, 3, 0), { row: 4, col: 0 });
+});

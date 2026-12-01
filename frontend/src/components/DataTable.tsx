@@ -1508,14 +1508,18 @@ export function DataTable({
     setTimeout(() => inputRef.current?.focus(), 0);
   };
 
-  const moveSelection = (key: string, shift: boolean): boolean => {
-    const move = moveFor(key, shift);
+  const moveSelection = (key: string, shift: boolean, ctrl = false): boolean => {
+    const move = moveFor(key, shift, ctrl);
     if (!move || !selection) return false;
+    // One page is however many whole rows the viewport shows: PageDown must land on a
+    // row the user can actually see, not a fixed guess.
+    const pageRows = Math.max(1, Math.floor(viewport / rowHeight));
     const target = nextCell(
       { row: selection.row, col: selection.col },
       move,
       total,
       columns.length,
+      pageRows,
     );
     setSelection(target);
     setDraft(null);
@@ -3172,7 +3176,7 @@ export function DataTable({
                             value={draft ?? ""}
                             onChange={(event) => setDraft(event.target.value)}
                             onKeyDown={(event) => {
-                              if (moveSelection(event.key, event.shiftKey)) {
+                              if (moveSelection(event.key, event.shiftKey, event.ctrlKey || event.metaKey)) {
                                 event.preventDefault();
                                 return;
                               }
