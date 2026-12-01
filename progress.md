@@ -2222,8 +2222,9 @@
 - [x] 区 FU 夜间检查点自动化（结构：文档自动化，**已交付**）：`scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成 `docs/NIGHT_CHECKPOINT.md`（手写版本停在 2026-11-26，已过期）。自测 **7/7**；生成结果 rounds=3 / open=3 / ahead=1。
 - [x] 区 FL3 顺序视图的精确命中（结构：后端能力，**已交付**）：与区 GX 同一实现（排序视图返回真实文件行号），前端闸门因此放行排序视图编辑（E2E 实测 editor=1）。
 - [x] 区 HB 检查点纳入 gate（结构：质量保障，**已交付**）：`scripts/check_night_checkpoint.py` 比对「progress.md 最新轮 == 检查点最新轮」并核对未完成项是否列全，过期打印修复命令并退出 1；gate 新增 `night-checkpoint` 阶段（实测 `== night-checkpoint ok ==`），自测 **5/5**，全量 `== gate passed ==`。
-- [ ] 区 HC 检查点里的数字来源可追溯（结构：文档可信度）：现在只列轮次标题，不列验收数字。验收：从每轮正文抽取「验收」后的数字行，缺失即标注缺证据。
+- [x] 区 HC 检查点里的数字来源可追溯（结构：文档可信度，**已交付**）：检查点每轮自动带「证据：」行（从 progress 正文抽取带数字的句子，抽不到就写「无」），guard 校验每轮都有证据行；writer 自测 **10/10**、guard 自测 **6/6**。
 - [ ] 区 HJ 视觉基线的漂移可见性（结构：视觉门禁）：目前基线只在这台机器比，换机器就跳过；没有「基线多久没更新/是否与当前构建同源」的记录。验收：基线文件记录生成时的 commit 与构建产物 hash，过期即提示。
+- [ ] 区 HK 证据抽取的可核查性（结构：文档可信度）：现在只抽「带数字的句子」，数字与它所声称的测试之间没有绑定。验收：能从 progress 行里认出「测试名 + 数字」并配对展示，抽不到测试名的数字标为待核。
 - [x] 区 HE 排序+筛选组合的编排（结构：后端能力+前端语义，**已交付**）：`orderscan` 先按 `where` 过滤再排序，`rowIds` 覆盖该组合（实测 `rowIds=[0,2]`），前端因 `mapped` 放行编辑；serve **198/198**、E2E **67/67**。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3263,6 +3264,15 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1475（区 HC 检查点里的数字可追溯，feat, accepted）：
+  `write_night_checkpoint.py` 现在从每轮正文里**抽取带数字的句子**作为「证据」，最多 3 条、每条 ≤160 字并去掉尾部标点；
+  抽不到就写「证据：无（本轮正文里没有可核查的数字）」，而不是留白让人误以为没问题。
+  `check_night_checkpoint.py` 新增 `rounds_without_evidence`：检查点里每一轮都必须有「证据：」行，否则打印
+  `round N is listed without evidence` 并退出 1。
+  验收：writer 自测 **10/10**（新增 3 条：证据能抽到、纯「本轮做完了」不算证据、`serve 套件 200/200 通过` 算证据）；
+  guard 自测 **6/6**（新增「轮次没有证据」一档）；实际生成：Round 1474/1473/1472 各带 1–3 条证据，guard `night_checkpoint=current`。
 
 
 Round 1474（区 HG 像素级视觉回归，feat, accepted）：

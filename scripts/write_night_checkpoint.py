@@ -32,26 +32,69 @@ def item_title(line: str) -> str:
     return head
 
 
+# A number counts as evidence only when it is attached to something checkable: a test
+# count, a measured duration, a percentage, a PASS line. "完成了" alone is a claim.
+EVIDENCE = re.compile(
+    r"(\d+\s*/\s*\d+|\d+(?:\.\d+)?\s*(?:ms|s|%|MB|KB|GB)|\d+\s*(?:条|个|项|轮|行|像素)|"
+    r"PASS|passed|rowIds|tests?\b|\d+\s*PASS)",
+    re.IGNORECASE,
+)
+
+
+def evidence_lines(body: list[str], limit: int = 3) -> list[str]:
+    """Sentences inside one round's body that carry a checkable number."""
+    picked: list[str] = []
+    for raw in body:
+        text = raw.strip()
+        if not text or text.startswith("```"):
+            continue
+        # A round body is prose; split on the Chinese full stop so one long paragraph can
+        # still contribute the sentence with the number.
+        for sentence in re.split(r"[。；;]", text):
+            sentence = sentence.strip(" 　-·")
+            if len(sentence) < 6 or not EVIDENCE.search(sentence):
+                continue
+            trimmed = sentence[:160].rstrip("，,、：: 　")
+            if len(sentence) > 160:
+                trimmed += "…"
+            if trimmed and trimmed not in picked:
+                picked.append(trimmed)
+            if len(picked) >= limit:
+                return picked
+    return picked
+
+
 def summarize(text: str, rounds_wanted: int = 3) -> dict:
     """The parts of progress.md the checkpoint needs. Pure, so --self-test can check it."""
     open_items: list[str] = []
     partial_items: list[str] = []
     rounds: list[tuple[int, str]] = []
+    bodies: dict[int, list[str]] = {}
+    current: int | None = None
     for line in text.splitlines():
         stripped = line.strip()
-        if ITEM_OPEN.match(stripped):
-            open_items.append(item_title(ITEM_OPEN.match(stripped).group(1)))
-        elif ITEM_PARTIAL.match(stripped):
-            partial_items.append(item_title(ITEM_PARTIAL.match(stripped).group(1)))
-        else:
-            found = ROUND.match(stripped)
-            if found:
-                rounds.append((int(found.group(1)), found.group(2).strip()))
+        found = ROUND.match(stripped)
+        if found:
+            current = int(found.group(1))
+            rounds.append((current, found.group(2).strip()))
+            bodies[current] = []
+            continue
+        if stripped.startswith("- ["):
+            # Roadmap items close a round body: they are not evidence for the round above.
+            current = None
+            if ITEM_OPEN.match(stripped):
+                open_items.append(item_title(ITEM_OPEN.match(stripped).group(1)))
+            elif ITEM_PARTIAL.match(stripped):
+                partial_items.append(item_title(ITEM_PARTIAL.match(stripped).group(1)))
+            continue
+        if current is not None:
+            bodies[current].append(line)
     rounds.sort(reverse=True)
+    top = rounds[:rounds_wanted]
     return {
         "open": open_items,
         "partial": partial_items,
-        "rounds": rounds[:rounds_wanted],
+        "rounds": [(number, title, evidence_lines(bodies.get(number, []))) for number, title in top],
         "latest_round": rounds[0][0] if rounds else 0,
     }
 
@@ -76,8 +119,14 @@ def render(summary: dict, commits: list[str], ahead: int, dirty: bool, stamp: st
         "",
     ]
     if summary["rounds"]:
-        for number, title in summary["rounds"]:
+        for number, title, evidence in summary["rounds"]:
             lines.append(f"- **Round {number}**：{title}")
+            if evidence:
+                for snippet in evidence:
+                    lines.append(f"  - 证据：{snippet}")
+            else:
+                # Silence would read as "no findings"; say it out loud instead.
+                lines.append("  - 证据：无（本轮正文里没有可核查的数字）")
     else:
         lines.append("- （progress.md 里还没有 Round 记录）")
     lines += ["", "## 未完成（结构不同的多项）", ""]
@@ -113,7 +162,7 @@ def self_test() -> int:
         [
             "# csvx 进度",
             "Round 1465（区 HA 行号索引缓存，feat, accepted）：",
-            "  细节……",
+            "  实测 1221 ms → 16.7 ms；serve 套件 200/200 通过。",
             "Round 1464（区 GW 预算门禁，feat, accepted）：",
             "- [x] 区 GW 已完成",
             "- [ ] 区 GX 排序视图的精确文件行号（结构：后端能力）：…",
@@ -132,8 +181,17 @@ def self_test() -> int:
     check("open items are found", len(summary["open"]) == 2, str(summary["open"]))
     check("partial items are found", len(summary["partial"]) == 1, str(summary["partial"]))
     check("latest round is the highest", summary["latest_round"] == 1465, str(summary["latest_round"]))
-    check("rounds are newest first", [n for n, _ in summary["rounds"]] == [1465, 1464])
+    check("rounds are newest first", [entry[0] for entry in summary["rounds"]] == [1465, 1464])
     check("titles drop the parenthetical", summary["open"][0] == "区 GX 排序视图的精确文件行号", summary["open"][0])
+    evidence = summary["rounds"][0][2]
+    check("evidence is pulled from the round body", len(evidence) >= 1, str(evidence))
+    bare = evidence_lines(["本轮做完了"])
+    check("a bare claim is not evidence", bare == [], str(bare))
+    check(
+        "a number is evidence",
+        len(evidence_lines(["serve 套件 200/200 通过"])) == 1,
+        str(evidence_lines(["serve 套件 200/200 通过"])),
+    )
     body = render(summary, ["abc123 a commit"], 7, True, "2026-12-02")
     check("the report names the unpushed count", "**7**" in body)
     check("the report says the tree is dirty", "有未提交改动" in body)

@@ -50,6 +50,32 @@ def unfinished(text: str) -> list[str]:
     return titles
 
 
+EVIDENCE_LINE = re.compile(r"^\s+- 证据：(.*)$")
+
+
+def rounds_without_evidence(checkpoint: str) -> list[int]:
+    """Rounds the checkpoint lists with neither a snippet nor an explicit "no evidence"."""
+    missing: list[int] = []
+    current: int | None = None
+    seen_evidence = False
+    for line in checkpoint.splitlines() + ["## end"]:
+        found = re.match(r"^- \*\*Round (\d+)\*\*", line.strip())
+        if found:
+            if current is not None and not seen_evidence:
+                missing.append(current)
+            current = int(found.group(1))
+            seen_evidence = False
+            continue
+        evidence = EVIDENCE_LINE.match(line)
+        if evidence and current is not None:
+            seen_evidence = True
+        elif line.startswith("- ") and current is not None and not evidence:
+            if current is not None and not seen_evidence:
+                missing.append(current)
+            current = None
+    return missing
+
+
 def stale_reasons(progress: str, checkpoint: str) -> list[str]:
     """What the checkpoint is missing. Pure, so --self-test can check it."""
     reasons: list[str] = []
@@ -60,6 +86,8 @@ def stale_reasons(progress: str, checkpoint: str) -> list[str]:
         reasons.append(
             f"checkpoint shows round {latest_round(checkpoint)} but progress.md is at {newest}"
         )
+    for number in rounds_without_evidence(checkpoint):
+        reasons.append(f"round {number} is listed without evidence")
     for title in unfinished(progress):
         # The checkpoint lists titles the same way; a missing one means the reader would
         # never learn that item is still open.
@@ -82,6 +110,7 @@ def self_test() -> int:
         [
             "## 最近几轮（progress.md 记录）",
             "- **Round 1468**：区 GX 排序行号",
+            "  - 证据：serve 200/200 通过",
             "## 未完成",
             "- [ ] 区 HD 排序视图写入落点的端到端断言",
             "- [~] 区 GR 手动拖拽（部分）",
@@ -90,8 +119,12 @@ def self_test() -> int:
     stale_round = good.replace("Round 1468", "Round 1460")
     missing_item = "\n".join(line for line in good.splitlines() if "区 GR" not in line)
 
+    no_evidence = "\n".join(
+        line for line in good.splitlines() if not line.strip().startswith("- 证据：")
+    )
     cases = [
         ("current checkpoint", progress, good, 0),
+        ("round without evidence", progress, no_evidence, 1),
         ("older round", progress, stale_round, 1),
         ("missing open item", progress, missing_item, 1),
         ("empty progress", "", good, 1),

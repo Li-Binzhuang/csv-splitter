@@ -1534,7 +1534,6 @@ mod tests {
         assert_eq!(any.rows, vec![0, 1, 2], "CDMX, Puebla, CDMX in file order");
     }
 
-
     fn spec(expr: &str) -> FilterSpec {
         FilterSpec::parse(expr).unwrap()
     }
