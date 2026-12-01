@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "cb9e0470df689112bd270c4028263069202055eec96582e9bbfd820bf74742a6",
+  "batch_id": "e7f70f5a2e6c757a88d2b40e4695cf45c2718537fb5ac73f3dca8d50b8e7bd5d",
+  "composite_identity": "1007f377dc1284080a6acdcf9485cb6104e6cafb1949c51b6a3831cdbb469cc4",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "020eef9e7dae12a06c60d3fb6d140a2aa43d105b12032842e6da7ca42a47439c",
+  "targets": [
+    {
+      "candidate_id": "277f16da0b1e6f8931ec689c8a60f928693b1f72711a241179950a97940f890d",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "5e2bd231b3e42ec4ac1afc708c0d499712061a525b08568797638e27ec892783",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CT 收藏改名、区CS 收藏计数、区CR 覆盖确认） | R:code:frontend/src/lib/filterfav.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:frontend/src/components/DataTable.tsx,code:progress.md | A:区CT 已验收：clauses 保留 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "211ed15565f6180a6c7823a7d515ddd436b72666635704b52a40a323fdaa84fa",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "9649755122150fe94ae6e46956c08dfba28af2b7becd928d4debfb1ba5f48c67",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：收藏改名、收藏计数、收藏覆盖确认 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/filterfav.ts | A:原地改名保留条件 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "9b20769fe661430d6bad81ee44775441df506fe6d5a1c035091207e2b93da7c0",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "fd80e2bb63c3a8496256648358310c33f1ce9f5683a8cca198cff8e1ae1af9ed",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favoverwrite 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "3b658c694c0444306460d2b4fa03350f97706de1282910bf34ecc4afb519132b",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "64e4b5b1d8f1922d1446082504dd2357f5362e5b3472ad058cd413f55a639b14",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选状态/命名视图/收藏应用/改名/删除确认 | R:code:frontend/src/lib/filterfav.ts,code:frontend/src/lib/favapply.ts,code:frontend/src/lib/favdelete.ts,code:frontend/src/components/FilterFavouritesDialog.tsx | A:改名写回并持久化 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "4a30190f35880be0f38532916365f7e98669a6a679efa5eeb8dc572b41ffcf9b",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "7e1bd3a79e44dd8f0557246dbfae3c9f01c719be8b2ca8520cd96a7faf0cdfab",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：计数、保存、改名、套用与删除/覆盖确认 | R:code:frontend/src/lib/filterfav.ts,code:frontend/src/lib/favdelete.ts,code:frontend/src/lib/favoverwrite.ts | A:内联改名；空名不发 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "5a6d71eb72fe008bc96add7548d6413b0b0862c4c403eb1dceeb0dad12dc43a6",
+      "object_ref": "code:frontend/src/lib/favport.ts",
+      "path": "frontend/src/lib/favport.ts",
+      "change": "create",
+      "source_sha256": "0a2fe4fbd33f49ce90044ceddb1002df7ee742a1bb79b1e674bc00d1991ef6d1"
+    },
+    {
+      "candidate_id": "f31deb148d3ca4dd72c22090f0e6f8d270a496cab73e5003e79f4abd1981ce24",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "307aee5f664fcd9c8d9c6e8d32bb19331b7104581241013ff8cdfe45f070dbc6",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT 已验收；待做 AN/AR/CU/CV；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

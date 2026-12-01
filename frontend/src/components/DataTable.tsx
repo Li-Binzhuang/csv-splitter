@@ -59,6 +59,7 @@ import { ColumnNotesDialog } from "./ColumnNotesDialog";
 import { COL_NOTES_V1, columnNotesFor, parseColumnNotes, type ColumnNoteStore } from "../lib/colnotes";
 import { SIZE_TEMPLATES_V1, parseSizeTemplates, removeSizeTemplate, saveSizeTemplate, sizeTemplatesFor, type SizeTemplateMap } from "../lib/sizetemplate";
 import { FILTER_FAV_V1, filterFavsFor, parseFilterFavs, removeFilterFav, renameFilterFav, renameFavNotice, saveFilterFav, type FilterFavMap } from "../lib/filterfav";
+import { importNotice, mergeFavs } from "../lib/favport";
 import { favApplyNotice } from "../lib/favapply";
 import { COL_GROUPS_V1, groupHidden, groupsFor, parseGroups, removeGroup, saveGroup, type ColumnGroupMap } from "../lib/colgroups";
 import { isOutlier, type OutlierBounds } from "../lib/outliers";
@@ -3171,10 +3172,17 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
       {favsOpen ? (
         <FilterFavouritesDialog
+          path={path}
           clauses={clauses}
           mode={filterMode}
           favourites={filterFavsFor(favs, path)}
           onClose={() => setFavsOpen(false)}
+          onImport={(incoming) => {
+            const merged = mergeFavs(favs, incoming);
+            setFavs(merged.map);
+            persistFilterFavs(merged.map);
+            setNotice(importNotice(merged.added, merged.skipped));
+          }}
           onCreate={(name, saved, savedMode) => {
             const next = saveFilterFav(favs, { name, path, clauses: saved, mode: savedMode });
             setFavs(next);

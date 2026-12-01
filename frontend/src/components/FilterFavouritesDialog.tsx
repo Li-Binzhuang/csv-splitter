@@ -1,13 +1,16 @@
 import { useState } from "react";
 import { favCountLabel, favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
+import { parseFavsJson, serializeFavs } from "../lib/favport";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
 interface Props {
+  path: string;
   clauses: string[];
   mode: "all" | "any";
   favourites: FilterFavourite[];
   onCreate: (name: string, clauses: string[], mode: "all" | "any") => void;
+  onImport: (favs: FilterFavourite[]) => void;
   onRename: (from: string, to: string) => void;
   onApply: (fav: FilterFavourite) => void;
   onDelete: (name: string) => void;
@@ -17,10 +20,12 @@ interface Props {
 // Save the current filter set under a name and reapply it later. Ordering and
 // the journal are untouched; only the filter clauses and all/any mode change.
 export function FilterFavouritesDialog({
+  path,
   clauses,
   mode,
   favourites,
   onCreate,
+  onImport,
   onRename,
   onApply,
   onDelete,
@@ -128,6 +133,33 @@ export function FilterFavouritesDialog({
           </div>
         )}
         <div className="clean-actions">
+          <button
+            onClick={() => {
+              const blob = new Blob([serializeFavs(favourites)], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+              const anchor = document.createElement("a");
+              anchor.href = url;
+              anchor.download = `csvx-filter-favourites-${path.replace(/[^\w.-]/g, "_")}.json`;
+              anchor.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            导出收藏
+          </button>
+          <label className="button-link">
+            导入收藏
+            <input
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                void file.text().then((raw) => onImport(parseFavsJson(raw, path)));
+                event.target.value = "";
+              }}
+            />
+          </label>
           <button onClick={onClose}>关闭</button>
         </div>
       </section>
