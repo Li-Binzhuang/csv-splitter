@@ -18,10 +18,7 @@ mod tools;
 #[cfg(test)]
 pub(crate) use cache::mcp_materialize;
 #[cfg(test)]
-pub(crate) use cache::{
-    cache_insert, cache_lookup, cleanup_mcp_materialized, cleanup_stale_mcp_materialized,
-    CachedMaterialized,
-};
+pub(crate) use cache::{cache_insert, cache_lookup, cleanup_mcp_materialized, CachedMaterialized};
 pub(crate) use executor::mcp_command;
 pub use executor::mcp_run_tool;
 pub use jobs::McpJobRegistry;
@@ -52,4 +49,5 @@ pub fn agent_manifest_json() -> String {
 }
 
 #[cfg(test)]
+mod cache_cleanup_tests;
 mod tests;

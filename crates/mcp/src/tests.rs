@@ -101,20 +101,7 @@ mod mcp_job_retention_tests {
 #[cfg(test)]
 mod moved_cache_tests {
     use super::*;
-
-    #[test]
-    fn startup_cleanup_removes_dead_materialized_files() {
-        let dir = std::env::temp_dir();
-        let dead = dir.join("csvx-materialized-4294967295-1.csv");
-        let live = dir.join(format!("csvx-materialized-{}-test.csv", std::process::id()));
-        std::fs::write(&dead, "x").unwrap();
-        std::fs::write(&live, "x").unwrap();
-        let removed = cleanup_stale_mcp_materialized();
-        assert_eq!(removed, 1);
-        assert!(!dead.exists());
-        assert!(live.exists());
-        std::fs::remove_file(live).ok();
-    }
+    use crate::cache::{cleanup_materialized_in, mcp_process_liveness, Liveness, MATERIALIZED_TTL};
 
     #[test]
     fn cache_evicts_lru_when_limit_is_exceeded() {

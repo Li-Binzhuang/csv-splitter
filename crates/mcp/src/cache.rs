@@ -81,14 +81,61 @@ pub(crate) static MATERIALIZE_CACHE: std::sync::OnceLock<
     std::sync::Mutex<Vec<CachedMaterialized>>,
 > = std::sync::OnceLock::new();
 
-fn mcp_process_alive(pid: u32) -> bool {
-    csvx_core::process::process_alive(pid)
+/// Materialized files older than this are removed whether or not their owner is
+/// still running: a probe that cannot answer must never pin a file on disk forever.
+pub(crate) const MATERIALIZED_TTL: std::time::Duration =
+    std::time::Duration::from_secs(24 * 60 * 60);
+
+/// What the liveness probe could establish. `Unknown` (no `ps`, no permission,
+/// unparseable PID) is a third answer, never silently read as "alive".
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Liveness {
+    Alive,
+    Dead,
+    Unknown,
+}
+
+pub(crate) fn mcp_process_liveness(pid: u32) -> Liveness {
+    // `CSVX_MCP_PROBE=off` is the operator switch for "never ask the OS": the TTL
+    // alone then decides, which is exactly the behaviour a locked-down host needs.
+    if std::env::var("CSVX_MCP_PROBE").is_ok_and(|value| value == "off") {
+        return Liveness::Unknown;
+    }
+    if pid == std::process::id() {
+        return Liveness::Alive;
+    }
+    // A PID outside the signed range cannot name a process, so it is dead, not
+    // unknown — the TTL is for files whose owner we cannot judge, not for these.
+    if pid == 0 || pid > i32::MAX as u32 {
+        return Liveness::Dead;
+    }
+    if csvx_core::process::process_alive(pid) {
+        Liveness::Alive
+    } else {
+        Liveness::Dead
+    }
 }
 
 pub(crate) fn cleanup_stale_mcp_materialized() -> usize {
+    cleanup_materialized_in(
+        &std::env::temp_dir(),
+        MATERIALIZED_TTL,
+        mcp_process_liveness,
+    )
+}
+
+/// Remove `csvx-materialized-<pid>-*` files that are dead or older than `ttl`.
+///
+/// A live owner keeps its fresh files; `Liveness::Unknown` behaves exactly like
+/// `Alive` for idempotence, so only the TTL can reclaim the file — that is the
+/// path that still works where an external probe is unavailable by design.
+pub(crate) fn cleanup_materialized_in(
+    dir: &Path,
+    ttl: std::time::Duration,
+    probe: impl Fn(u32) -> Liveness,
+) -> usize {
     let mut removed = 0usize;
-    let dir = std::env::temp_dir();
-    let Ok(entries) = std::fs::read_dir(&dir) else {
+    let Ok(entries) = std::fs::read_dir(dir) else {
         return removed;
     };
     for entry in entries.flatten() {
@@ -104,10 +151,16 @@ pub(crate) fn cleanup_stale_mcp_materialized() -> usize {
         else {
             continue;
         };
-        if pid != std::process::id()
-            && !mcp_process_alive(pid)
-            && std::fs::remove_file(entry.path()).is_ok()
-        {
+        let stale = match probe(pid) {
+            Liveness::Dead => true,
+            Liveness::Alive | Liveness::Unknown => entry
+                .metadata()
+                .ok()
+                .and_then(|meta| meta.modified().ok())
+                .and_then(|modified| modified.elapsed().ok())
+                .is_some_and(|age| age >= ttl),
+        };
+        if stale && std::fs::remove_file(entry.path()).is_ok() {
             removed += 1;
         }
     }

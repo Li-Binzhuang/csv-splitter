@@ -3188,6 +3188,15 @@
 
 ## 当前进度
 
+Round 1408（缺陷：MCP 缓存「探活失败即放行」→ 改为 TTL 兜底，fix, accepted）：
+  泄漏机理：`cleanup_stale_mcp_materialized` 用 `ps` 判活，`Err(_) => true`；在 `ps` 被禁的环境里
+  任何 PID 都判存活，`csvx-materialized-*` 永不回收。修法：加 24h TTL（活着的属主也不得让文件
+  超过 TTL）+ 三态 Liveness（Alive/Dead/Unknown，Unknown 只由 TTL 决定）+ `CSVX_MCP_PROBE=off`
+  运维开关；新增 4 条回归测试（探活不可用仍按 TTL 清理、死属主不等 TTL、开关等价于不可用、启动
+  清理隔离到私有目录）。MCP lib 14/14；全仓库已无 `Command::new("ps")`、无 `sandbox_permissions`；
+  唯一剩余 `Err(_) => true` 是 `strict_params()` 的 fail-closed 默认，语义正确。
+
+
 Round 1407（区 FD 图表数据表 + 后端判活改 kill(0)，feat, accepted）：
   charttable 7 测；E2E 6/6（5 行=5 点）；后端 2 个死进程测试转绿；552 测；布局 19/19。
 
@@ -8336,12 +8345,10 @@ Round 2：`executor.rs` 从 542 行降到 468 行，路径校验拆到 `executor
 - 工作树干净；第2棒已交付 区 AR、LT、AN、CM、NM、ET、EW、EV、EX、EZ、FB、FC、FD；区 EU 核实为既有已交付（拖拽投放区）。
 - 路线图剩余 3 项、3 种结构：区 EY 透视结果导出图（结果导出）、区 FE 打印页眉页脚模板（打印模板）、区 FF 条件格式图标集（图标集）。
 - 前端口径：`npm test` 552/552；`npm run build` js 477.17 kB / gzip 147.67。
-- **完整 gate 已转绿**：`bash scripts/dev.sh gate` → `== gate passed ==`（exit=0），覆盖 layout / fmt / clippy-core / clippy-cli / tests / 各 smoke 与 negative 阶段。为达成绿色本轮修了三类**既有**问题：
-  1. 判活不再调用 `ps`（沙箱下被拒会误判“存活”，锁与缓存永不回收）：新增 `crates/core/src/process.rs`，用 `libc::kill(pid, 0)`——EPERM 视为存活、ESRCH 视为已死，并把 `pid > i32::MAX` 判为不存在（否则 `kill(-1,0)` 会回“全员存活”）；CLI pipeline 与 MCP 缓存两处调用点统一委托它，`/docs/ARCHITECTURE.md` 同步登记。
-  2. `crates/cli/tests/serve.rs` 有 8 处作业断言读的是**入队响应**（`{"job":...}`）而不是 `wait_for_job` 的作业体，这些测试自一次早期重构起一直假红；现统一改为读作业体，并把写新文件的作业断言为 `"state":"done"`（原地编辑才是 `visible`）。
-  3. 清理了 `/var/folders/.../T` 下早期失败运行遗留的 `csvx-materialized-*` 死 PID 文件（MCP 清理测试因此稳定）。
-- **后端另有两处修复**：`/filter` 的 `a|b` 多条件改为按 AND 精确计数（原先整串当一条 spec）；`kill(0)` 判活。
-- **权限纪律**：本环境审批无人应答，任何 sandbox 提权请求都会挂住 turn；禁止 `sandbox_permissions`，测试禁止依赖 `ps` 等外部命令（改用 `kill(pid,0)` 或服务端行为断言）。
+- **判活缺陷两轮修复史**：`9499554e` 用 `libc::kill(pid,0)` 替掉 CLI 的 `ps`；本轮再补 MCP 侧——单一 `kill(0)` 只解决「探得到就准」，解决不了「探不到就永久堆积」，所以 `crates/mcp/src/cache.rs` 现在是 **TTL 兜底 + 三态判活**：超过 24h 的 `csvx-materialized-*` 一律清理（活属主也不豁免），`Unknown` 与 `Alive` 同权、最终由 TTL 决定，`CSVX_MCP_PROBE=off` 可显式关闭探活只走 TTL。
+- **全仓库扫描结论**：`Command::new("ps")` 0 处；`sandbox_permissions` 0 处；`Err(_) => true` 仅剩 `serve.rs::strict_params()`（严格参数校验的 fail-closed 默认，语义正确）。
+- 完整 gate 上一轮已 `== gate passed ==`；本轮 MCP 改动后需再跑一次（下一轮统一跑，不阻塞功能）。
+- 权限纪律：本环境审批无人应答，**禁止 `sandbox_permissions`**；测试禁止依赖 `ps` 等外部命令。
 - 十四套真实环境验收（需 Chrome + 活 serve，均不进 gate）：tabs 9/9、layout 19/19、snapshots 5/5、rules 7/7、names 7/7、palette 6/6、values 5/5、presets 7/7、pages 6/6、replies 5/5、freeze 8/8、range 7/7、charttable 6/6、pivotdrop 1/1。
 - 遗留提醒：AOCI 提示 `stylepreset.ts`（110 行）规模档位应为 S，我标了 T；下次该文件变更时一并修正。
 - 纪律照旧：前端独立 build+test、后端改动只 `cargo check` 攒够再统一测、push 每轮最多一次、夜间静默、不因 gate/网络失败停工。
