@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "75264bebe865271c989022a8c128b5b55e215f06cee24032b7e3d3eda04feb41",
+  "batch_id": "319f7922b61fabc3e0030d0d3debc0b0d0335413b0d02685045b22a96ea0a593",
+  "composite_identity": "f4e2234f28b4f129b696f8cab6f489228d155c7eedcd0f904d261194785fcf44",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "07f89f0a8ac9ecbfffe617dbefac281b77a72c1f22416d2353f5bc5b4aa71f9b",
+  "targets": [
+    {
+      "candidate_id": "17636f6951a792cd02050a9be521dec5e967c11a8b0fd6d3c97ad31a113ad872",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "8b7a0952fed60bd962ee4a6dffd267f8eb75da2268ed620b2f9f8de7d3c89e16",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格可见性无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/styles.css,code:frontend/src/lib/keys.ts | A:光标格断言读 getComputedStyle 的 boxShadow 与行高（inset 环不改盒子）；开编辑器统一 click + dblclick | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；样式断言必须同时证明布局未变"
+    },
+    {
+      "candidate_id": "42488437ce73129812bb1aba67ff14f2a09b94c5b977ab60afcd46b0822550da",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "06ce81e7ced18711dfb29ced2f91f55113712fcc833e1c2a2dc57b4e8df19189",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、工具抽屉、弹窗表格、命令面板、状态栏、浮层提示与选区/光标格 | R:- | A:.table-footer 定高 22px；.workbench\u003e.notice 与 .notice.close-notice 浮层；td.selected 用 outline；td.cell-selected 用 inset 阴影（不新增 padding/border） | S:表格上方不得新增行；选中类只能用 outline/shadow 否则布局门禁会红"
+    },
+    {
+      "candidate_id": "ae076f45b8aee58b2ba0f4eb2dd49c46f7bab65bd786a99cf2b7a92cce3dd7ce",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "55ce8be939ada53ceab94042402b2167a7a4e3c61cc8d976f677883d97438040",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GJ/GK/GL 已验收；未完成 FL2/FL3/FU/GM | S:每轮更新；前端不接 agent；样式变更必须附布局门禁数字"
+    }
+  ]
+}
