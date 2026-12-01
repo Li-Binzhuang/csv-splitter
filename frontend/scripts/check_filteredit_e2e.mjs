@@ -717,11 +717,8 @@ const afterWidths = await evaluate(`(() => {
   };
 })()`);
 console.log(`manual widths: seeded=${JSON.stringify(seededWidths)} col2=${widthNow} scrollLeft=${afterWidths.scrollLeft} visible=${afterWidths.visible}`);
-// Measured behaviour: once 全部列自适应 ran on this sheet, its computed width wins over a
-// stored manual width. That precedence is the open question for 区 GS, so the assertion
-// pins what the app does today instead of pretending the manual width took effect.
-console.log(`width precedence: autofit wins over stored manual (width=${widthNow})`);
-check("the follow still works whatever set the width", afterWidths.scrollLeft > 0 && afterWidths.visible, JSON.stringify(afterWidths));
+check("a manual column width is applied", widthNow >= 200, String(widthNow));
+check("the follow still works with manual widths", afterWidths.scrollLeft > 0 && afterWidths.visible, JSON.stringify(afterWidths));
 
 // A frozen cell keeps its edge line when the cursor lands on it: the ring must not
 // replace it, or the freeze looks broken.

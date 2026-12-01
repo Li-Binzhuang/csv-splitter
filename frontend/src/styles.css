@@ -514,6 +514,10 @@ button:disabled {
   border-collapse: collapse;
   font-size: 13px;
   min-width: 100%;
+  /* `max-content` stops the browser from squeezing a dragged column back to fit the
+     viewport: the header widths are the truth, and a wide sheet scrolls instead. Fixed
+     layout is not an option here — the first row is a spacer with no cells. */
+  width: max-content;
 }
 
 .grid th,
