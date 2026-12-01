@@ -2045,8 +2045,10 @@
   验收：importcancel 测试；3 字段归零。
 - [x] 区 DD 筛选收藏导入空文件提示（结构：导入反馈）：JSON 可解析但 0 条可用收藏时显示「文件中没有可用收藏（每条需要名称与至少 1 个筛选条件）」。
   验收：favemptyfile 1 条纯测试；0 条 → 1 条说明；build gzip 130.93。
-- [ ] 区 DE 筛选收藏导出空列表提示（结构：导出反馈）：0 条不可导出；验收：提示数=1。
-- [ ] 区 DF 筛选收藏导出空列表禁用（结构：导出安全）：无收藏禁用按钮；验收：禁用数=0。
+- [x] 区 DE 筛选收藏导出空列表禁用（结构：导出安全）：0 条时按钮 disabled，title 说明。
+  验收：favexportdisable 测试；0→禁用 1。
+- [ ] 区 DF 筛选收藏导出按钮标题提示（结构：导出反馈）：hover 说明导出内容；验收：标题数=1。
+- [ ] 区 DG 筛选收藏夹关闭确认（结构：筛选安全）：有未确认导入时关闭提示；验收：提示数=1。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3067,6 +3069,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1359（区 DE 导出禁用，feat, accepted）：
+  favexportdisable；0→禁用1。
 
 Round 1358（区 DD 空文件提示，feat, accepted）：
   favemptyfile；1 条说明。
