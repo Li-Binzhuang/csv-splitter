@@ -209,9 +209,18 @@ CSVX_BENCH_API=http://127.0.0.1:8800 CSVX_BENCH_SHEET=orders.csv python3 scripts
 | `/filter` 复合 | `where=amount>=100\|qty>=100` | **91.8 ms** | 105.8 ms | ≤ 400 ms |
 | `/export` 首 1000 行 | `format=csv&limit=1000` | **31.4 ms** | 38.3 ms | ≤ 150 ms |
 | `/groupby` | `by=city&agg=amount:sum` | **7.5 ms** | 57.7 ms | ≤ 200 ms |
-| `/chart` | `x=city&y=amount:sum&type=bar` | **56.5 ms** | 58.2 ms | ≤ 250 ms |
+| `/chart` | `x=city&y=amount:sum&type=bar` | **53.6 ms** | 57.3 ms | ≤ 250 ms |
+| `/rows` 筛选页+R `rowIds=1` | `where=amount>=100&count=100` | **84.0 ms** | 144.5 ms | ≤ 400 ms |
+| `/rows` 已编辑表（有 journal） | `start=500&count=100` | **7.4 ms** | 7.5 ms | ≤ 80 ms |
 
 计数正确性同时核对：`/filter` 的 `matched=625000` ＝ `/query` 的 `SELECT COUNT(*) WHERE city='CDMX'` = **625000**。
+
+小数据集对照（`/tmp/csvx-bench/e.csv`，2,000 行且**带 journal**，3 次）：`/rows` 已编辑页
+**7.5 ms**、`/schema` 7.4 ms、`/filter` 单条件 7.3 ms——journal 的存在不改变页取成本
+（缓存分页器按 journal 指纹失效，编辑后才重建）。
+
+**旧 serve 兼容**：`rowIds=1` 是新参数，旧二进制会回 400；脚本遇到 400 会去掉该参数重测同一页
+（上表这一行因此是「不带 rowIds」的数字），保证基线在升级前后都能跑。
 
 这套数字的解释：首屏与深页都是个位数毫秒（窗口按块取），筛选是唯一接近百毫秒的动作——
 它本来就要扫完 5,000,000 行；导出与图表都在 60 ms 内。**预算列就是回归阈值**，

@@ -437,6 +437,21 @@ file, `v:<id>` for an inserted row. A selection that survives an insert or a del
 a selection by key, never by position.
 
 
+## 筛选页的真实行号 / `rowIds=1`
+
+`/rows?where=…` 的一个「页内第 N 行」不是文件的第 N 行。编辑类客户端需要真实行号时，
+加 `rowIds=1`：
+
+```bash
+curl "/rows?path=t.csv&where=city%3DCDMX&start=0&count=3&rowIds=1"
+{"start":0,"count":3,"rows":[…],"rowIds":[1,3,6],…}
+```
+
+- `rowIds` 与 `rows` 逐项对齐，**0-based**，和 `start` 同一套坐标；
+- 只有能精确回答时才出现：单条件或 `a|b` 复合筛选、文件序、无 journal；
+- 排序（`order=`）、`whereAny` 多子句、以及已编辑的表目前不返回该字段——此时**不要**把页内位置当成文件行去写入；
+- 不传这个参数时响应与以前完全一致。
+
 ## `GET /rows?keys=b:2,b:0` — 按 key 找行 / resolving a selection
 
 `rowKeys` 的反函数。前端保存的是 key，插入/删除之后位置变了，用这个问「它现在在第几行」：

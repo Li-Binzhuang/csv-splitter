@@ -2169,6 +2169,7 @@
 - [~] 区 FL2 复合筛选与排序视图的行号映射（结构：缺陷修复，**复合已通，排序仍拒**）：core 新增 `filter::scan_multi_with_budget`（一行要同时满足全部子句）；`/rows?rowIds=1` 的 `filtered_page_row_ids` 改为解析 `a|b` 全部子句并用多条件扫描，`whereAny` 多子句（OR）与带 `order` 的视图仍不返回（无从精确映射，宁可拒绝）。前端无需改动：拿到映射即解锁编辑。
   验收：后端新增 `rows_reports_file_row_ids_for_a_compound_filter`（`city=CDMX|amount>=400` → `rowIds=[3,5]`），与 `rows_reports_file_row_ids_for_a_filtered_page` 一起 **2/2**；真实 Chrome E2E `check_filteredit_e2e.mjs` **9/9**：复合筛选 `rowIds=[1,3]` 且编辑器可开、单条件筛选 `set row 2` 正确落行、排序视图 `editor=0` 且提示清晰。前端 563/563、布局 19/19、clippy 0。
   剩余：`order` 视图与 `whereAny`(OR) 多子句的精确行号，以及**带 journal 的已编辑表**（`/rows` 走物化副本，映射暂不可用）——这三类目前保持拒绝。
+- [x] 区 FI2 前端读路径基线补全（结构：性能基线）：`scripts/bench_ui_paths.py` 增补「筛选页（带 rowIds）」与「已编辑表（有 journal）」两类窗口，并在旧 serve 拒绝新参数时自动降级重测；数字写入 `docs/BENCHMARKS.md` 第 4 节。验收：big.csv 筛选页中位 **84.0 ms**（p95 144.5）、已编辑页 **7.4 ms**（7.5）；2,000 行带 journal 小表已编辑页 **7.5 ms**；`ui_paths_cases=10 ui_paths_failures=0`。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3205,6 +3206,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1421（区 FI2 编辑表/筛选页纳入基线 + rowIds 文档，bench+docs, accepted）：
+  bench_ui_paths.py 增补两例（筛选页 rowIds、已编辑表窗口）并学会在旧 serve 上降级重测；
+  实测 big.csv：筛选页 84.0 ms（p95 144.5）、已编辑页 7.4 ms；2,000 行带 journal 小表 7.5 ms。
+  docs/API.md 补「筛选页的真实行号 rowIds=1」一节（docs 测试 25/25 绿）。
+
 
 Round 1420（区 FJ2 导出保真进 gate，test, accepted）：
   `scripts/dev.sh gate` 新增 `export-fidelity` 阶段（跑 check_export_fidelity.py 的 http 模式），

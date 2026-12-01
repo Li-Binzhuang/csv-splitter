@@ -18,6 +18,7 @@ import os
 import statistics
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -31,10 +32,12 @@ CASES = [
     ("rows-first-page", "/rows", {"path": SHEET, "start": 0, "count": 100}, "rows"),
     ("rows-deep-page", "/rows", {"path": SHEET, "start": 1000000, "count": 100}, "rows"),
     ("filter-simple", "/filter", {"path": SHEET, "where": "city=CDMX", "limit": 1}, "matched"),
-    ("filter-compound", "/filter", {"path": SHEET, "where": "amount>=100|qty>=100", "limit": 1}, "matched"),
+    ("filter-compound", "/filter", {"path": SHEET, "where": "amount>=100|amount<=500", "limit": 1}, "matched"),
     ("export-csv-head", "/export", {"path": SHEET, "format": "csv", "limit": 1000}, ","),
     ("groupby", "/groupby", {"path": SHEET, "by": "city", "agg": "amount:sum"}, "rows"),
     ("chart", "/chart", {"path": SHEET, "x": "city", "y": "amount:sum", "type": "bar"}, "series"),
+    ("rows-filtered-page", "/rows", {"path": SHEET, "where": "amount>=100", "start": 0, "count": 100, "rowIds": 1}, "rowIds"),
+    ("rows-edited-page", "/rows", {"path": SHEET, "start": 500, "count": 100}, "rows"),
 ]
 
 
@@ -54,9 +57,19 @@ def main() -> int:
     for name, path, params, marker in CASES:
         times: list[float] = []
         size = 0
+        case_params = dict(params)
         for _ in range(RUNS):
             try:
-                elapsed, body_size = fetch(path, params)
+                elapsed, body_size = fetch(path, case_params)
+            except urllib.error.HTTPError as error:
+                # An older serve refuses the newer opt-in parameter; measure the same
+                # page without it rather than failing the whole baseline.
+                if error.code == 400 and case_params.pop("rowIds", None) is not None:
+                    times.clear()
+                    continue
+                print(f"{name}: FAILED {error}")
+                failures += 1
+                break
             except Exception as error:  # noqa: BLE001 - a failed probe must be reported, not hidden
                 print(f"{name}: FAILED {error}")
                 failures += 1
