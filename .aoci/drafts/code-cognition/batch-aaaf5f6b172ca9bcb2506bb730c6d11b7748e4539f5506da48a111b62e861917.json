@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "47575d2b0029077c8c14dfb975c76322d7a526f93eebe85bbc863e62ec40d9c3",
+  "batch_id": "aaaf5f6b172ca9bcb2506bb730c6d11b7748e4539f5506da48a111b62e861917",
+  "composite_identity": "11160db628be4a2998d407acb9cab848678fb70f2811d68d3e24b12c20dcc837",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "9b91d3e4337012d5fa717633c40ab495b8157cda3d1300a0a956bdc070da7326",
+  "targets": [
+    {
+      "candidate_id": "f3d2d0e616c465d74607098e17009928ae1f16c6a98f0021754111cd2ea97dd3",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "74112462a74de52f8cc1b61f0d2403a71c972b1ea8d7be6f2b3754642e1cc5f7",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 exportpreview/activitylog/editcoords 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯逻辑测试必须在此登记否则 gate 不会跑"
+    },
+    {
+      "candidate_id": "a8f479de5ec31781017220c4bc8096c2d38708c968af8d17bdc03d85c4d54ba0",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "3ad84d5ea6ec7e6f9a188083178e2b78a1cbb840f7a162c043f64ba9b0fc425a",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK 提示/双击去重/结束语/清空日志无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/menus.ts | A:清空分两次点击（菜单→项）并断言 loaded 条数不变再变 0；结束语是 link-button | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；headless 下剪贴板会失败"
+    },
+    {
+      "candidate_id": "b759c086e50d9513ef02099f7e9c953ddb278ce5e32517dd7612ccd3e5ea3d8f",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "14675ad75dfe71a5e1d1c7afbab0ef3da030514a02fa337183946dff099b2e9c",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、工作簿标签、设置齿轮、命令面板、导出下拉（CSV/TSV/GBK/xlsx/JSON/NDJSON，带行数） | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/exportpreview.ts,code:frontend/src/lib/worktabs.ts | A:reportRows 稳定引用且相等不 setState；ROW_COUNTED 含 csv/tsv/gbk/xlsx；下拉由 EXPORT_ITEMS 驱动 | S:菜单导出必须携带当前筛选；上报回调必须稳定引用；新增导出项要同步 ROW_COUNTED 与 E2E 清单"
+    },
+    {
+      "candidate_id": "f768b44d13cddb7de3fac69ef3cc9761a93631505414d21d71c2c4bfdb1698d6",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "8847dc6103cfc5fc94ed8ec10a6055e26f8278c7d24d5dcc38cf1979e00f07f1",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport、清空操作记录（两次点击）、状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts | A:clear-activity 先提示再清；清空同时抹掉状态栏与结束语；剪贴板失败给可手抄文案 | S:清空不得单点生效；写入���失败不得影响主流程；不能把「链接已开」说成「已导出」"
+    },
+    {
+      "candidate_id": "98a8553242a35e28200b222643f91de0f6b0d074fc2f13936b1d83c4026cd953",
+      "object_ref": "code:frontend/src/lib/sheetstate.ts",
+      "path": "frontend/src/lib/sheetstate.ts",
+      "change": "create",
+      "source_sha256": "103eaa93ccfa03ddc00263eb2b8ee041e02080896a07017dc118fcf0c246595e"
+    },
+    {
+      "candidate_id": "035b8585948fcbe9bd9c5c97f349fabb3853d58a2db6270f7521dfa60b277def",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "cf07061d6ce3fcd73e133661f7a1c4a0698a7ff8c8c15161e050a749b7450657",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…FX/FY/FZ/GA/GB/GC/GD 已验收；未完成 FL2/FL3/FU/GE | S:每轮更新；前端不接 agent；菜单新增项要同步 section ≤8 与 E2E"
+    }
+  ]
+}
