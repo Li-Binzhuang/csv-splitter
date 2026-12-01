@@ -2208,7 +2208,7 @@
 - [x] 区 GU 溢出提示的可视呈现（结构：前端视觉，**已交付**）：`.grid-shell` 包住滚动盒，两侧溢出时画 `›` / `‹` 箭头（`pointer-events: none`、贴边不盖单元格）；首版漏了 `flex: 1` 导致表格只剩 6.5% 高，被布局门禁当场抓住后修正。验收：E2E **66/66**（`text=›`、`pointer=none`、`inside=true`，滚到底右箭头消失、左箭头出现）；布局 **19/19**、`layout=ok`、前端 602/602、`cargo check` 通过。注：用户自有 serve `127.0.0.1:8765` 本轮实测 **不可达**（curl=000），布局门禁改用临时 serve 8808 验证。
 - [x] 区 GV 焦点环与光标格同源（结构：无障碍/交互，**已交付**）：`gridfocus.ts` 一处判定焦点归属，`.grid-wrap` 暴露 `data-grid-focus` 与 `data-active-cell`（=光标格 id），盒子与格子不再各画一个环；同时修掉 Tab 键盘陷阱（`tabExitsGrid`）与「光标先落在第 0 行而不是你看的那一行」（`firstVisibleRow`）。
   验收：`gridfocus` 9 条 / `keys` +1 条纯测试；E2E `check_focus_e2e.mjs` **18/18**（改前同脚本 3/18）；前端 613/613、布局 19/19、筛选编辑 66/66。
-- [x] 区 GW 性能预算可执行回归（结构：性能门禁，**已交付**）：`bench_ui_paths.py --budget` 把 BENCHMARKS §4 的中位/p95 变成 exit code（超预算打印 `OVER BUDGET` 并退出 1），`--self-test` 6 条纯逻辑；首跑即抖出 `/export?limit=` 返回整个文件（245 MB → 45 KB，46.7→14.6 ms）与 rowIds 全扫描 1221 ms 两件事。release 实测 `ui_paths_over_budget=0`；serve 195/195、docs 25/25、前端 613/613。
+- [x] 区 GW 性能预算可执行回归（结构：性能门禁，**已交付**）：`scripts/bench_ui_paths.py --budget` 把 BENCHMARKS §4 的中位/p95 变成 exit code（超预算打印 `OVER BUDGET` 并退出 1），`--self-test` 6 条纯逻辑；首跑即抖出 `/export?limit=` 返回整个文件（245 MB → 45 KB，46.7→14.6 ms）与 rowIds 全扫描 1221 ms 两件事。release 实测 `ui_paths_over_budget=0`；serve 195/195、docs 25/25、前端 613/613。
 - [x] 区 HA 筛选页行号索引缓存（结构：性能优化，**已交付**）：按 (路径, 长度, mtime_ns, 过滤表达式) 缓存匹配行索引，分页变切片；实测 **1221 ms → 16.7 ms**（中位，release，5,000,000 行），预算收紧到 300/1600 且 `ui_paths_over_budget=0`；测试证明首调/再调/换窗口三种情况数字一致。
 - [ ] 区 GX 排序视图的精确文件行号（结构：后端能力）：`order=…` 视图下 `/rows?rowIds=1` 仍拒绝返回行号（区 FL2/FL3 的剩余口子），前端因此保持「排序视图不可编辑」。验收：排序视图 rowIds 与 `/query` SQL 真值一致，`check_filteredit_e2e.mjs` 解锁排序视图编辑。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
@@ -3260,7 +3260,7 @@ Round 1465（区 HA 筛选页行号索引缓存，feat, accepted）：
 
 Round 1464（区 GW 性能预算变成可执行门禁 + 抖出一个真 bug，feat/fix, accepted）：
   `scripts/bench_ui_paths.py` 增 `--budget`（按 docs/BENCHMARKS.md §4 的中位/p95 判定，超了打印
-  `OVER BUDGET …` 并 exit 1）与 `--self-test`（6 条比较逻辑，不启服务）。
+  `OVER BUDGET …` 并 exit 1），以及 `scripts/bench_ui_paths.py --self-test`（6 条比较逻辑，不启服务）。
   首次在 5,000,000 行 / 245 MB 文件上跑，立刻抖出两个真问题：
   ① `/export?limit=1000` 在纯拷贝路径上返回**整个文件 245 MB**（`bytes=244951494`，预算检查的 bytes 列暴露）；
      修法：`respond_head_lines` 按行截断（保留表头、不走 SQL 以免改写数字），实测 245 MB → **45,004 B / 1001 行**、
