@@ -205,6 +205,53 @@ for (const [width, height] of [
   );
 }
 
+// Every dropdown must fit the viewport: a long menu scrolls instead of clipping.
+const menuFit = [];
+for (const label of ["文件", "编辑", "视图", "数据", "插入", "格式", "帮助"]) {
+  const opened = await evaluate(`(() => {
+    const button = [...document.querySelectorAll('.menubar-row .menu > button')]
+      .find((node) => node.textContent.trim() === ${JSON.stringify("__LABEL__")});
+    if (!button) return false;
+    if (document.querySelector('.menu-list')) document.querySelector('.menubar-row .menu > button').click();
+    button.click();
+    return true;
+  })()`.replace("__LABEL__", label));
+  if (!opened) continue;
+  await sleep(180);
+  const fit = await evaluate(`(() => {
+    const list = document.querySelector('.menu-list');
+    if (!list) return null;
+    const rect = list.getBoundingClientRect();
+    const last = list.lastElementChild;
+    const lastRect = last ? last.getBoundingClientRect() : null;
+    // A rect is not proof of paint: hit-test the middle of the panel, because a
+    // parent with overflow:hidden reports a rect while clipping every pixel.
+    const midX = rect.left + rect.width / 2;
+    const midY = rect.top + Math.min(rect.height / 2, 120);
+    const hit = document.elementFromPoint(midX, midY);
+    return {
+      sections: list.querySelectorAll('.menu-section-label').length,
+      items: list.querySelectorAll('.menu-item').length,
+      inside: rect.right <= window.innerWidth + 1 && rect.bottom <= window.innerHeight + 1 && rect.left >= 0,
+      scrolls: list.scrollHeight > list.clientHeight + 1,
+      lastInside: lastRect ? lastRect.bottom <= window.innerHeight + 1 : true,
+      painted: Boolean(hit && list.contains(hit)),
+    };
+  })()`);
+  if (fit) menuFit.push({ label, ...fit });
+  await evaluate(`(() => { document.querySelector('.menubar-row .menu > button').click(); return true; })()`);
+  await sleep(120);
+}
+console.log(`\nmenus: ${JSON.stringify(menuFit)}`);
+check(
+  "every dropdown fits the viewport (scrolls instead of clipping)",
+  menuFit.length === 7 &&
+    menuFit.every((menu) => menu.inside && menu.lastInside && menu.painted),
+  menuFit
+    .map((menu) => `${menu.label}:${menu.items}项/${menu.sections}区/${menu.painted ? "可见" : "被裁切"}`)
+    .join(" "),
+);
+
 // The table chrome moved into a drawer: open it from 视图 → 表格工具抽屉.
 await send("Emulation.setDeviceMetricsOverride", {
   width: 1440,
