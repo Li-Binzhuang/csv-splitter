@@ -2520,9 +2520,22 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
 
       {query.where || query.order ? (
-        <div className="query-pill">
-          {query.where ? <span>where: {query.where}</span> : null}
-          {query.order ? <span>order: {query.order}</span> : null}
+        <div className="query-pill" aria-label="当前筛选与排序">
+          <span>
+            {query.where
+              ? clauses.length > 0
+                ? `筛选已生效：${clauses.length} 个条件`
+                : "筛选已生效"
+              : ""}
+            {query.where && query.order ? " · " : ""}
+            {query.order ? `排序 ${query.order.split(",").filter(Boolean).length} 个键` : ""}
+          </span>
+          <button className="button-link" onClick={() => setToolsOpen(true)}>
+            查看 / 修改
+          </button>
+          <button className="button-link" onClick={clearQuery} disabled={busy}>
+            清除
+          </button>
         </div>
       ) : null}
 
