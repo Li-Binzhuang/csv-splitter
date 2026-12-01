@@ -3237,3 +3237,29 @@ td {
   flex: 1;
   min-width: 0;
 }
+
+/* Chart data table: the numbers under the graphic, one row per data point. */
+.chart-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.chart-data-table th,
+.chart-data-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 3px 6px;
+  text-align: left;
+}
+
+.chart-data-table th {
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.chart-data-table td.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

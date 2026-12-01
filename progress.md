@@ -2149,15 +2149,18 @@
   验收：`names` 9 条纯测试（首个用例即「管理器行数＝已存名称数」；另覆盖 A1:C5 标签、区域归一、重名大小写、脏数据过滤、空表删键、读写往返）；真实 Chrome E2E `check_names_e2e.mjs` **7/7**（orders.csv 预置 2 个）：2 行＝storage 2 条、A1:F1 与 D2:D41 标签正确、跳转提示「已跳转到「金额列」」、删一条后 1 行＝1 条、`A1` 被拒并给出「不能使用单元格地址（如 A1）作为名称」、用当前选区创建后 2 行＝2 条；前端 489/489；`npm run build` js 452.01 kB / gzip 140.03、css 33.16 kB / gzip 6.76；布局回归 17/17。
 - [x] 区 ET 命令面板（结构：命令检索）：`commandpalette.ts` 把 7 个菜单摊平成「一个命令 id 一行」并去重（同一 id 归到最先出现的菜单），支持按命令名/菜单/分区搜索，命令名前缀优先；`CommandPalette.tsx` 在 Ctrl/⌘+K 打开，↑↓ 环绕选择、Enter 执行并关闭、Esc 关闭，行尾标注「菜单 › 分区」；执行的仍是菜单里同一个命令 id，面板与菜单不会漂移；帮助面板加「Ctrl+K」条目。
   验收：`commandpalette` 10 条纯测试（首个用例即「面板条目数＝去重菜单项数」并双向核对覆盖集合；另覆盖重复 id 归首个菜单、空查询全量、按菜单/分区命中、前缀优先、无匹配、位置标签、环绕步进、Ctrl+K 识别）；真实 Chrome E2E `check_palette_e2e.mjs` **6/6**：面板 **82 行＝82 个去重菜单命令**、摘要「82 个命令」、搜索「筛选」→ **3 行＝模型算出的 3 条**、Enter 执行并打开筛选构建器、Esc 关闭；前端 499/499；`npm run build` js 454.74 kB / gzip 140.98、css 34.18 kB / gzip 6.93；布局回归 17/17、标签栏回归 9/9。
-- [ ] 区 EU 透视字段拖拽区（结构：拖拽配置）：分组汇总对话框改为「字段列表 + 行/列/值三个投放区」，拖入或按钮投放字段，聚合下拉选择；不改后端 /pivot 契约；验收：投放字段数＝请求里的 rows/cols/values 字段数。
+- [x] 区 EU 透视字段拖拽区（结构：拖拽配置）：**本轮核实为既有已交付** —— `pivotdrop.ts` 提供 `dropField(zone, column, op)`，`PivotDialog` 已有字段列表（可拖）＋行/列/值三个投放区（`onDrop`）＋「add as row / add as value / use as column」三个按钮式投放，测试 `pivotdrop`（1 条）与 `pivotbuild` 既有；本轮跑 `node --test tests/pivotdrop.test.mjs` 1/1 通过。不改后端 /pivot 契约。
 - [x] 区 FB 冻结窗格合并设置（结构：窗格）：`frozenpane.ts`（行数吸附到 0/1/2/3/5、列数上限 5、计划＝行数＋前置列、缩略冻结判定、按表持久化冻结行）＋「视图 → 冻结 → 冻结窗格…」：两个下拉一次设定冻结行数与列数、4×5 缩略图实时着色冻结角、摘要「冻结 2 行 × 3 列：id、cust_no、city」、一键「取消冻结」；冻结行随之持久化（此前只存在于会话），刷新后窗格仍在。
   验收：`frozenpane` 7 条纯测试（首个用例即「冻结行×冻结列＝所选」；另覆盖行数吸附、列数随表列数、摘要、缩略着色 16 格、读回计数、冻结行按表持久化）；真实 Chrome E2E `check_freeze_e2e.mjs` **8/8**（orders.csv）：新表 0×0 → 对话框预览「冻结 2 行 × 3 列」且缩略着色 **16 格＝20−2×2** → 应用后表格 `.frozen-row` **2 行**、表头 `.frozen` **3 列**、2×3＝设置值、提示「冻结 2 行 × 3 列」→ 刷新后仍 **2×3**；前端 539/539；`npm run build` js 471.21 kB / gzip 145.86；布局回归 19/19。
 - [x] 区 EV 表格样式预设（结构：样式预设）：`stylepreset.ts`（5 套预设各自声明要加的类名、切换即替换旧类、默认清空、按表存 `csvx.stylepreset.v1`）＋「视图 → 表格样式…」：每行带 3×3 迷你预览、「N 个样式」计数与白话说明，点选立即生效并记住；表格 `<table>` 的类名由 `gridClassName()` 统一生成，旧预设类不会残留。
   验收：`stylepreset` 6 条纯测试（首个用例即「应用后样式类数＝预设声明数」并逐个核对；另覆盖未知 id 回退、切换不残留、摘要文案、按表存取与删默认键、脏数据过滤）；真实 Chrome E2E `check_presets_e2e.mjs` **7/7**：新表 0 个预设类 → 选「报告风」后 **3 个类＝声明的 3 个** → 切「斑马纹」只剩 1 个（p-header 被移除）→ 刷新后仍 1 个 → 选「默认」回到 0 个；前端 515/515；`npm run build` js 461.23 kB / gzip 143.21；布局回归 19/19。
 - [x] 区 EX 分页预览与分页线（结构：打印布局）：`pagination.ts`（页数＝ceil(行/每页行)×ceil(列/每页列)、断点、窗口内断点、单元格所在页、参数夹紧、按表存取）＋「视图 → 分享与打印 → 分页预览…」：每页行数/列数与「在表格里显示分页虚线」，预览实时给出「共 N 页 · 每页 10 行 × 2 列」；应用后表格加 `show-page-lines` 并在页边界画蓝色虚线，底部状态栏常驻「共 N 页 · 第 X 页」。
   验收：`pagination` 9 条纯测试（首个用例即页数公式：41 行/每页 40 → 2 页、600×120 @200×40 → 9 页；另覆盖断点不画在末行、窗口断点、单元格页号、参数夹紧、按表存取与删默认键、脏数据）；真实 Chrome E2E `check_pages_e2e.mjs` **6/6**（orders.csv 20,120 行×6 列、每页 10 行×2 列）：对话框预览「共 **6,036** 页」＝公式值；应用后表格出现分页线、横线落在 **第 10/20/30/40 行**（都是页边界）、竖线 144 个＝48 行×3 个列边界、状态栏显示「共 6,036 页 · 第 1 页」、刷新后仍生效；前端 524/524；`npm run build` js 464.94 kB / gzip 144.20；布局回归 19/19。
-- [ ] 区 EY 数据透视结果导出图（结构：结果导出）：分组/透视结果一键导出为图表 PNG 或 CSV，文件名沿用导出命名模板；验收：导出条目数＝结果列数×结果行数。
-- [ ] 区 FD 图表数据表（结构：图表辅助数据）：图表卡片可在图形下方带出「分类 × 数值」小表，行数＝图表数据点数；验收：数据表行数＝图表点数。
+- [ ] 区 EY 透视结果导出图（结构：结果导出）：透视结果表一键导出为**图表 PNG**（CSV 已有 `pivotcsv`），文件名沿用导出命名模板；验收：导出的 PNG 像素宽高＝图表画布设定值且文件字节 > 0。
+- [ ] 区 FE 打印页眉页脚模板（结构：打印模板）：打印对话框可选页眉/页脚模板（表名、页码、日期、自定义文字），打印预览实时反映；验收：页眉文字行数＝所选模板字段数。
+- [ ] 区 FF 条件格式图标集（结构：图标集）：为数值列选图标集（箭头/圆点/信号灯）与阈值档位，单元格左侧显示图标且与数据条/色阶共存；验收：图标数＝命中阈值的单元格数。
+- [x] 区 FD 图表数据表（结构：图表辅助数据）：`charttable.ts`（每个数据点一行、跳过缺失点、12 行上限、占比＝绝对值占比、数值/占比文案、开关持久化）＋图表板上「显示数据表/隐藏数据表」开关：图形下方列出「分类 × 数值 × 占比」小表，行数受 `TABLE_ROW_LIMIT` 限制并在摘要里说明。
+  验收：`charttable` 7 条纯测试（首个用例即「数据表行数＝图表点数」；另覆盖短边截断、缺失点跳过、行上限与摘要、占比语义、数值格式、开关默认关与持久化）；真实 Chrome E2E `check_charttable_e2e.mjs` **6/6**（orders.csv，city×amount:sum 柱图）：默认 0 张表 → 开开关后 **5 行＝/chart 的 5 个数据点**、`data-chart-rows` = 行数、首行分类＝图表首个分类（Puebla）、占比列形如 19.9% → 关掉后表消失且存 `off`；前端 552/552；`npm run build` js 477.17 kB / gzip 147.67；布局回归 19/19。
 - [x] 区 FC 数值区间筛选（结构：区间筛选）：`rangefilter.ts`（列范围来自 `/query` 的 MIN/MAX、边界夹紧与反转归一、只在下界/上界越界时才产生条件、白话描述、SQL 标识符转义）＋「数据 → 筛选与排序 → 数值区间筛选…」：选数值列后自动读取该列真实范围，上下限各配「数字框＋滑杆」，实时显示「amount 介于 1000 与 5000 之间」，可「试算命中」后再应用。
   验收：`rangefilter` 6 条纯测试（首个用例即「生成条件的上下界＝滑杆值」；另覆盖整段不筛、单侧、夹紧/反转、小数精度与格式化、描述文案、边界解析防御）；真实 Chrome E2E `check_range_e2e.mjs` **7/7**（orders.csv，amount 1000–5000）：对话框显示「范围 103 – 89,998」→ 条件白话 → 应用后提示「已筛选：amount 介于 1000 与 5000 之间」、状态栏「共 864 行 · filtered 864」，与 `/query` 的 SQL 真值 **864 完全一致**。
   同时修掉一个真实后端缺陷：`/filter` 过去把 `a|b` 整串当作**一条** spec 解析（SQL 多条件计数错误）；现改为按 `WHERE (a AND b)` 走 SQL 精确计数、单条件仍走原分页扫描，并新增后端测试 `filter_endpoint_counts_joined_clauses_as_and`（10 行样本 → matched=4，`cargo test -p csvx-cli --test serve filter_endpoint` 2/2 通过）。前端 545/545；布局回归 19/19；`cargo check -p csvx-cli` 通过。**注意：用户常驻的 8765 serve 需重启才会加载该后端修复。**
@@ -3184,6 +3187,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1407（区 FD 图表数据表 + 后端判活改 kill(0)，feat, accepted）：
+  charttable 7 测；E2E 6/6（5 行=5 点）；后端 2 个死进程测试转绿；552 测；布局 19/19。
 
 Round 1406（区 FC 数值区间筛选 + /filter AND 修复，feat, accepted）：
   rangefilter 6 测；E2E 7/7（864=SQL 真值）；后端 test 2/2；545 测；布局 19/19。
@@ -8327,10 +8333,14 @@ Round 2：`executor.rs` 从 542 行降到 468 行，路径校验拆到 `executor
 
 ## 交接（2026-12-01 · 第2棒更新）
 
-- 工作树干净；第2棒已交付 区 AR（多工作簿标签栏）、区 LT（顶栏三行布局）、区 AN（快照对比）、区 CM（条件格式管理器）、区 NM（单元格命名）、区 ET（命令面板）、区 EW（值多选筛选）、区 EV（表格样式预设）、区 EX（分页预览）、区 EZ（批注线程回复）、区 FB（冻结窗格）、区 FC（数值区间筛选）。
-- 路线图剩余 3 项、3 种结构：区 EU 透视字段拖拽区（拖拽配置）、区 EY 透视结果导出（结果导出）、区 FD 图表数据表（图表辅助数据）。
-- 前端口径：`npm test` 545/545；`npm run build` js 475.55 kB / gzip 147.13。
-- **后端本轮有改动**：`/filter` 多条件按 AND 精确计数（原先把 `a|b` 当一条 spec，计数错误）；`cargo check -p csvx-cli` 通过，`cargo test -p csvx-cli --test serve filter_endpoint` 2/2。用户的 8765 serve 需重启才生效；下一轮应跑一次完整 gate（`scripts/gate.sh`）。
-- 十二套真实环境验收（需 Chrome + 活 serve，均不进 gate）：tabs 9/9、layout 19/19（含带筛选档）、snapshots 5/5、rules 7/7、names 7/7、palette 6/6、values 5/5、presets 7/7、pages 6/6、replies 5/5、freeze 8/8、range 7/7。
+- 工作树干净；第2棒已交付 区 AR、LT、AN、CM、NM、ET、EW、EV、EX、EZ、FB、FC、FD；区 EU 核实为既有已交付（拖拽投放区）。
+- 路线图剩余 3 项、3 种结构：区 EY 透视结果导出图（结果导出）、区 FE 打印页眉页脚模板（打印模板）、区 FF 条件格式图标集（图标集）。
+- 前端口径：`npm test` 552/552；`npm run build` js 477.17 kB / gzip 147.67。
+- **后端本轮两处修复**（均已提交 `9499554e`）：
+  - `process_alive` 不再调用 `ps`（沙箱下被拒会误判存活），改用 `libc::kill(pid, 0)`：EPERM 视为存活、ESRCH 视为已死；`pipeline_clears_lock_from_dead_process`、`search_materializes_compressed_input` 由红转绿。
+  - `/filter` 的 `a|b` 多条件按 AND 精确计数（原先把整串当一条 spec）。
+- gate 现状：fmt / clippy（`--all-targets -D warnings`）/ 上述两组测试均绿；**完整 gate 尚未重跑**，下一轮请跑一次 `bash scripts/gate.sh` 确认。
+- **权限纪律**：本环境审批无人应答，任何 sandbox 提权请求都会挂住 turn；禁止 `sandbox_permissions`，测试禁止依赖 `ps` 等外部命令。
+- 十四套真实环境验收（需 Chrome + 活 serve，均不进 gate）：tabs 9/9、layout 19/19、snapshots 5/5、rules 7/7、names 7/7、palette 6/6、values 5/5、presets 7/7、pages 6/6、replies 5/5、freeze 8/8、range 7/7、charttable 6/6、pivotdrop 1/1。
 - 遗留提醒：AOCI 提示 `stylepreset.ts`（110 行）规模档位应为 S，我标了 T；下次该文件变更时一并修正。
-- 纪律照旧：前端独立 build+test、后端改动只 `cargo check`、push 每轮最多一次、夜间静默、不因 gate/网络失败停工。
+- 纪律照旧：前端独立 build+test、后端改动只 `cargo check` 攒够再统一测、push 每轮最多一次、夜间静默、不因 gate/网络失败停工。

@@ -14,6 +14,14 @@ import { themeColors, themeLabel } from "../lib/charttheme";
 import { clearClickNotice, clickLabel, historySummary, pushClick, undoClick, undoClickNotice, type ChartClick } from "../lib/chartnav";
 import { lineY } from "../lib/charts";
 import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "../lib/chartgrid";
+import {
+  loadTable,
+  saveTable,
+  shareLabel,
+  tableLabel,
+  tableRows,
+  valueLabel,
+} from "../lib/charttable";
 import { formatLabel } from "../lib/chartlabels";
 import { tooltipText } from "../lib/charttooltip";
 import { legendGroups } from "../lib/chartgroups";
@@ -60,6 +68,7 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
   const [history, setHistory] = useState<ChartClick[]>([]);
   const [note, setNote] = useState("");
   const [grid, setGrid] = useState<boolean>(() => loadGrid());
+  const [dataTable, setDataTable] = useState<boolean>(() => loadTable());
 
   useEffect(() => {
     setCharts(loadCharts(path));
@@ -202,6 +211,17 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
         >
           {gridLabel(grid)}
         </button>
+        <button
+          className="button-link"
+          onClick={() => {
+            const next = !dataTable;
+            setDataTable(next);
+            saveTable(next);
+          }}
+          title="在图形下方列出图表用的数据点"
+        >
+          {tableLabel(dataTable)}
+        </button>
         {error ? <span className="chart-board-error">{error}</span> : null}
         {note ? <span className="hint">{note}</span> : null}
       </div>
@@ -276,6 +296,7 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
               <ChartView
                 chart={chart}
                 grid={grid}
+                dataTable={dataTable}
                 data={data[chart.id]}
                 onPick={(value, shift) => {
                   setHistory((current) =>
@@ -311,11 +332,13 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
 function ChartView({
   chart,
   grid,
+  dataTable,
   data,
   onPick,
 }: {
   chart: ChartSpec;
   grid: boolean;
+  dataTable?: boolean;
   data?: ChartDataResponse | unknown;
   onPick?: (value: string, shift: boolean) => void;
 }) {
@@ -378,6 +401,7 @@ function ChartView({
   const slot = plotW / groups;
   const barWidth = Math.max(3, Math.min(26, (slot * 0.8) / (series.length || 1)));
   return (
+    <>
     <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={chart.title}>
       <line x1={left} y1={top + plotH} x2={left + plotW} y2={top + plotH} stroke="#888" />
       <line x1={left} y1={top} x2={left} y2={top + plotH} stroke="#888" />
@@ -499,5 +523,32 @@ function ChartView({
         {chart.yTitle || `${chart.y}:${chart.agg}`}
       </text>
     </svg>
+    {dataTable ? (
+      (() => {
+        const rows = tableRows(response.categories, points);
+        if (rows.length === 0) return <p className="hint">这张图没有可列出的数据点。</p>;
+        return (
+          <table className="chart-data-table" data-chart-rows={rows.length}>
+            <thead>
+              <tr>
+                <th>{chart.xTitle || chart.x}</th>
+                <th>{chart.yTitle || `${chart.y}:${chart.agg}`}</th>
+                <th>占比</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.category}>
+                  <td>{row.category}</td>
+                  <td className="num">{valueLabel(row.value)}</td>
+                  <td className="num">{shareLabel(row.share)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        );
+      })()
+    ) : null}
+    </>
   );
 }
