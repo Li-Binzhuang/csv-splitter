@@ -740,6 +740,7 @@ dependencies = [
  "encoding_rs",
  "encoding_rs_io",
  "flate2",
+ "libc",
  "memchr",
  "rand",
  "regex",

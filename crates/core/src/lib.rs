@@ -28,6 +28,7 @@ pub mod pack;
 pub mod partition;
 pub mod pivot;
 pub mod preview;
+pub mod process;
 pub mod profile;
 pub mod reshape;
 pub mod scan_parallel;

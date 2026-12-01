@@ -1690,22 +1690,7 @@ impl Drop for PipelineLock {
 }
 
 pub(crate) fn process_alive(pid: u32) -> bool {
-    // `kill(pid, 0)` asks the kernel without signalling anything: success means the
-    // process exists, EPERM means it exists but belongs to someone else, and ESRCH
-    // means it is gone. This needs no external command, so it also works where `ps`
-    // is unavailable (sandboxes, minimal containers).
-    if pid == 0 {
-        return false;
-    }
-    // SAFETY: signal 0 performs no delivery; it only probes existence.
-    let result = unsafe { libc::kill(pid as libc::pid_t, 0) };
-    if result == 0 {
-        return true;
-    }
-    matches!(
-        std::io::Error::last_os_error().raw_os_error(),
-        Some(libc::EPERM)
-    )
+    csvx_core::process::process_alive(pid)
 }
 
 fn lock_owner_alive(path: &std::path::Path) -> Option<bool> {

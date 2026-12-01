@@ -82,13 +82,7 @@ pub(crate) static MATERIALIZE_CACHE: std::sync::OnceLock<
 > = std::sync::OnceLock::new();
 
 fn mcp_process_alive(pid: u32) -> bool {
-    let output = std::process::Command::new("ps")
-        .args(["-p", &pid.to_string(), "-o", "pid="])
-        .output();
-    match output {
-        Ok(output) => output.status.success() && !output.stdout.is_empty(),
-        Err(_) => true,
-    }
+    csvx_core::process::process_alive(pid)
 }
 
 pub(crate) fn cleanup_stale_mcp_materialized() -> usize {
