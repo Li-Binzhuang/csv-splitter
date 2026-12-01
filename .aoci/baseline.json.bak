@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-01T10:59:25Z",
+  "updated_at": "2026-12-01T11:03:22Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "9f3b1494838e79c2969a2c6d8a237fa0a77e9c1ea4f1d47b533d909673cca438",
-      "size": 167815,
-      "normalized_sha256": "9f3b1494838e79c2969a2c6d8a237fa0a77e9c1ea4f1d47b533d909673cca438"
+      "sha256": "e97e98a030e4999e1af3789143f6d8a214475569e584eed9689b6e7e81a4b06d",
+      "size": 168322,
+      "normalized_sha256": "e97e98a030e4999e1af3789143f6d8a214475569e584eed9689b6e7e81a4b06d"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -4584,9 +4584,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "5a183c56c82ba873caf05ede75909881af5c3a922f0be20a4d5abdbbac22f441",
-      "size": 593979,
-      "normalized_sha256": "5a183c56c82ba873caf05ede75909881af5c3a922f0be20a4d5abdbbac22f441"
+      "sha256": "2bf6d0f0bc1fd956e2c42cd421fed1282db2e98367b62cb387a4c1b341b05f20",
+      "size": 594973,
+      "normalized_sha256": "2bf6d0f0bc1fd956e2c42cd421fed1282db2e98367b62cb387a4c1b341b05f20"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",
@@ -4702,6 +4702,12 @@
       "size": 2642,
       "normalized_sha256": "42f268c9c9e37ed939cb1666ea3653bfac8d7f7a6357e313d1ad4ea9a0a12113"
     },
+    "scripts/check_write_owner.py": {
+      "role": "index",
+      "sha256": "aa1c01f22f207fa811c58fdec3916fa63078d2eee23fbcadc7b50cb84409e962",
+      "size": 4278,
+      "normalized_sha256": "aa1c01f22f207fa811c58fdec3916fa63078d2eee23fbcadc7b50cb84409e962"
+    },
     "scripts/clean.sh": {
       "role": "index",
       "sha256": "4a0e3875a3a111aa2d23eb143fa72ab32f4a174f052f20b06e044997734745e7",
@@ -4722,9 +4728,9 @@
     },
     "scripts/dev.sh": {
       "role": "index",
-      "sha256": "67bcdf49a48ca84a289cc7cfb95b0c36621b774db6fec9ec23372db0faed7c4c",
-      "size": 4431,
-      "normalized_sha256": "67bcdf49a48ca84a289cc7cfb95b0c36621b774db6fec9ec23372db0faed7c4c"
+      "sha256": "f814423511b8d12f7f52e26d20d94e4d69f343665b0ccf52ea3f51f888b7721e",
+      "size": 4679,
+      "normalized_sha256": "f814423511b8d12f7f52e26d20d94e4d69f343665b0ccf52ea3f51f888b7721e"
     },
     "scripts/drill.sh": {
       "role": "index",

@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6a1238b69c11cceef35860f0ddf180b065ab94deb451664ddd8fcd4952d853b7",
+  "batch_id": "1b913c19da2a4d58a8f6678d95ea2ae3dabf6f3c98a5295dad3fced4d2f3f981",
+  "composite_identity": "345a5e852c7fcde74d3001b2b337686b5b42b8de2db7a0d801faf71e076069a8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e97e98a030e4999e1af3789143f6d8a214475569e584eed9689b6e7e81a4b06d",
+  "targets": [
+    {
+      "candidate_id": "76b1e8f96c2f2446341ef5468c66d0e3bdc2e3261c3639785501f035022d484a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "bad76bfa3863633ed25cfdc27d61dfbad77a749b63e924df18aaa7f104252f5c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO/FP/FQ/FR 已验收；未完成 FL2/FL3/FR2 | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；写回前校验 wc -l 防写坏长文件"
+    },
+    {
+      "candidate_id": "baa1ff8c7a6730ae5dd843224d2c7815024c258f43460c62809b29bf7d702649",
+      "object_ref": "code:scripts/check_write_owner.py",
+      "path": "scripts/check_write_owner.py",
+      "change": "update",
+      "source_sha256": "aab466d8cf2526b331be79893f944ed46ebbc235ec0b4fede3cfedc7b79b5cec",
+      "existing_entry": "check_write_owner.py[XQ6T]: F:写者归属判定：脏树/最近提交过新/新鲜锁时拒绝，“无人写且树干净”才交给自动化 | R:code:scripts/dev.sh | A:decide() 纯函数供 --self-test；git status/log 只读探测；--json 输出机器可读；锁文件 .git/csvx-writer.lock 内写 {at} 秒 | S:退出码 0 才允许写（与 gate 的 write-owner 阶段同义）；阈值 90 分钟与自动化 prompt 必须一致；脚本不得加锁/写文件"
+    },
+    {
+      "candidate_id": "d9ad8f556cd908a06e7da86dccd5a19d99eef6b560ecbea13e07e8759689e1dc",
+      "object_ref": "code:scripts/dev.sh",
+      "path": "scripts/dev.sh",
+      "change": "update",
+      "source_sha256": "c12a9782f184a32639f2d6ee688633429e3bc818cf61be069aee705f0b2929ac",
+      "existing_entry": "dev.sh[XO5T]: F:开发包装：check、test、clippy 与 gate 阶段编排 | R:code:scripts/check_layout.sh,code:scripts/check_write_owner.py,code:scripts/check_export_fidelity.py | A:gate layout/fmt/clippy/tests/sql/export-fidelity/write-owner/mcp/install/selfcheck/upgrade/ops/bundle/release-docs + negative 阶段 | S:gate 必带 sql；保真阶段要能自己造数据并起 serve；write-owner 阶段必须无环境依赖（只跑 --self-test）"
+    }
+  ]
+}
