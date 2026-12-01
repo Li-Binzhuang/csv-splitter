@@ -146,6 +146,7 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
+import { cancelStagedMessage } from "../lib/sheetstate";
 import {
   canStartExport,
   exportBlockedReason,
@@ -4335,12 +4336,17 @@ export function DataTable({
             </button>
             <button
               onClick={() => {
+                // Discarding is a real outcome, not a silent close: say the file is
+                // untouched, and keep it in the activity log like any other action.
                 setPreview(null);
                 setPendingOps(null);
+                setPendingRange(null);
+                setNotice(cancelStagedMessage());
+                noteActivity("edit", "放弃这次编辑（文件未改动）");
               }}
               disabled={busy}
             >
-              cancel
+              取消这次编辑
             </button>
           </div>
         </aside>

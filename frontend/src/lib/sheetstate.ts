@@ -79,3 +79,8 @@ export function discardArmed(askedAt: number | null, now: number, windowMs = CLO
   if (askedAt === null || !Number.isFinite(askedAt)) return false;
   return now - askedAt < windowMs;
 }
+
+/** What the user is told when a staged edit is thrown away without writing. */
+export function cancelStagedMessage(): string {
+  return "已放弃这次编辑，文件没有改动";
+}

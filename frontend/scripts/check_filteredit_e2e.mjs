@@ -476,6 +476,60 @@ console.log(`clear: before=${beforeClear} first=${afterFirst} second=${afterSeco
 check("the first click only warns", afterFirst === beforeClear && /再点一次/.test(firstNotice), firstNotice || "no notice");
 check("the second click empties the log", afterSecond === 0 && beforeClear > 0, `${beforeClear}→${afterSecond}`);
 
+// Discarding a staged edit is an explicit choice with its own message.
+const cancelSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-cancel-${Date.now()}.csv`;
+await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${cancelSheet}`);
+await evaluate(`localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(cancelSheet)}: { where: '', order: '' } }))`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1500);
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(cancelSheet)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1500);
+await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "cancel grid");
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.grid tbody input'))", "cancel editor", 15000);
+await evaluate(`(() => {
+  const input = document.querySelector('.grid tbody input');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(input, 'cancel-me');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  return true;
+})()`);
+// Discarding a staged edit is an explicit choice with its own message.
+await waitFor("Boolean(document.querySelector('.preview-actions button'))", "a preview to discard", 20000);
+const journalBeforeCancel = await (await fetch(`${API}/journal?path=${encodeURIComponent(cancelSheet)}`)).json();
+const cancelLabel = await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.preview-actions button')]
+    .find((node) => node.textContent.includes('取消'));
+  if (button) button.click();
+  return button ? button.textContent.trim() : '';
+})()`);
+await sleep(500);
+const afterCancel = await evaluate(`({
+  preview: Boolean(document.querySelector('.preview-actions')),
+  notice: document.querySelector('.workbench > .notice')?.textContent?.trim() ?? '',
+})`);
+const journalAfterCancel = await (await fetch(`${API}/journal?path=${encodeURIComponent(cancelSheet)}`)).json();
+console.log(`cancel: label="${cancelLabel}" preview=${afterCancel.preview} notice="${afterCancel.notice}" journal=${journalBeforeCancel.count}→${journalAfterCancel.count}`);
+check("the preview offers a cancel in the user's language", /取消/.test(cancelLabel), cancelLabel || "no label");
+check("cancelling closes the preview and says the file is untouched", !afterCancel.preview && /文件没有改动/.test(afterCancel.notice), afterCancel.notice || "no notice");
+check("cancelling writes nothing", journalAfterCancel.count === journalBeforeCancel.count, `${journalBeforeCancel.count}→${journalAfterCancel.count}`);
+
 // Closing a tab with a staged edit must warn first, and only close on the second click.
 const stagedSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-staged-${Date.now()}.csv`;
 await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${stagedSheet}`);

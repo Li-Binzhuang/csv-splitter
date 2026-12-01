@@ -53,3 +53,9 @@ test("closing with staged edits warns, and discards only on the second click", a
   assert.equal(discardArmed(1000, 1000 + CLOSE_DISCARD_MS - 1), true);
   assert.equal(discardArmed(1000, 1000 + CLOSE_DISCARD_MS), false);
 });
+
+test("discarding a staged edit says the file did not change", async () => {
+  const { cancelStagedMessage } = await import("../src/lib/sheetstate.ts");
+  assert.match(cancelStagedMessage(), /放弃这次编辑/);
+  assert.match(cancelStagedMessage(), /文件没有改动/);
+});
