@@ -60,6 +60,7 @@ import { COL_NOTES_V1, columnNotesFor, parseColumnNotes, type ColumnNoteStore } 
 import { SIZE_TEMPLATES_V1, parseSizeTemplates, removeSizeTemplate, saveSizeTemplate, sizeTemplatesFor, type SizeTemplateMap } from "../lib/sizetemplate";
 import { FILTER_FAV_V1, filterFavsFor, parseFilterFavs, removeFilterFav, renameFilterFav, renameFavNotice, saveFilterFav, type FilterFavMap } from "../lib/filterfav";
 import { importNotice, mergeFavs } from "../lib/favport";
+import { restoreFocusTarget } from "../lib/favfocusrestore";
 import { favApplyNotice } from "../lib/favapply";
 import { COL_GROUPS_V1, groupHidden, groupsFor, parseGroups, removeGroup, saveGroup, type ColumnGroupMap } from "../lib/colgroups";
 import { isOutlier, type OutlierBounds } from "../lib/outliers";
@@ -2522,7 +2523,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         </div>
       ) : null}
 
-      <div className="grid-wrap virtual" ref={scrollRef} onScroll={onScroll}>
+      <div className="grid-wrap virtual" ref={scrollRef} tabIndex={-1} onScroll={onScroll}>
         <table className="grid">
           <thead ref={headRef}>
             <tr>
@@ -3176,7 +3177,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           clauses={clauses}
           mode={filterMode}
           favourites={filterFavsFor(favs, path)}
-          onClose={() => setFavsOpen(false)}
+          onClose={() => {
+            setFavsOpen(false);
+            if (restoreFocusTarget() === "grid") scrollRef.current?.focus();
+          }}
           onImport={(incoming) => {
             const merged = mergeFavs(favs, incoming);
             setFavs(merged.map);
