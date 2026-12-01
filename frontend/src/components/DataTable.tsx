@@ -521,6 +521,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [printOpen, setPrintOpen] = useState(false);
   const [printConfig, setPrintConfig] = useState<PrintConfig>(() => loadPrintConfig(path));
   const [exportOpen, setExportOpen] = useState(false);
+  // Every control that used to wrap across the top now lives in one drawer, so the
+  // grid keeps its height; the menu bar and quick tools open it.
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [frozenRows, setFrozenRows] = useState(0);
   const [comments, setComments] = useState<CommentStore>(loadComments());
   const [history, setHistory] = useState<ViewEntry[]>(() => loadHistory()[path] ?? []);
@@ -1728,6 +1731,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       },
       undo: () => void runHistory("undo"),
       redo: () => void runHistory("redo"),
+      tools: () => setToolsOpen((value) => !value),
+      "row-first": () => setStart(0),
+      "row-last": () => setStart(Math.max(0, total - Math.floor(viewport / rowHeight))),
+      "export-columns": () => setExportOpen(true),
+      "insert-row-above": () => {
+        if (selection) void runRowOp(insertAboveOp(selection.row), rowOpsLabel("above", selection.row));
+      },
+      "insert-row-below": () => {
+        if (selection) void runRowOp(insertBelowOp(selection.row), rowOpsLabel("below", selection.row));
+      },
+      "delete-row": () => {
+        if (selection) void runRowOp(deleteRowOp(selection.row), rowOpsLabel("delete", selection.row));
+      },
       "edit-cell": () => {
         if (selection) beginEdit(selection.row, selection.col, cellText(selection.row, selection.col));
       },
@@ -1893,7 +1909,16 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       {printChrome(printConfig).footer ? (
         <div className="print-chrome print-chrome-footer">{printChrome(printConfig).footer}</div>
       ) : null}
-      <header className="toolbar">
+      {toolsOpen ? (
+        <aside className="tools-drawer" role="dialog" aria-label="表格工具">
+          <header className="tools-drawer-head">
+            <strong>表格工具</strong>
+            <button className="link-button" onClick={() => setToolsOpen(false)}>
+              关闭
+            </button>
+          </header>
+          <div className="tools-drawer-body">
+      <header className="tools-flow">
         <button onClick={() => setStart(0)} disabled={busy || scrollTop === 0}>
           ⏮ first
         </button>
@@ -2490,6 +2515,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           导出列…
         </button>
       </section>
+          </div>
+        </aside>
+      ) : null}
 
       {query.where || query.order ? (
         <div className="query-pill">
@@ -3728,7 +3756,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         />
       ) : null}
 
-      <footer className="table-footer">
+      <footer className="table-footer" aria-label="状态栏">
+        <span className="cell-status" title="这张表的行数">
+          <span className="cell-status-field">
+            共 {totalExact ? "" : "≥"}
+            {total.toLocaleString()} 行
+          </span>
+        </span>
         {activeCell ? (
           <span className="cell-status">
             {statusFields(activeCell).map((field, index) => (

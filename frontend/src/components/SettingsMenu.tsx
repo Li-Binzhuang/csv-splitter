@@ -1,0 +1,126 @@
+import { useEffect, useRef, useState } from "react";
+import type { ThemePreference } from "../lib/theme";
+
+interface Props {
+  status: string;
+  base: string;
+  onBase: (value: string) => void;
+  dir: string;
+  onDir: (value: string) => void;
+  files: string[];
+  file: string;
+  onOpen: (path: string) => void;
+  compare: string;
+  onCompare: (path: string) => void;
+  theme: ThemePreference;
+  onTheme: (theme: ThemePreference) => void;
+  onReconnect: () => void;
+}
+
+// One gear for everything that is a setting rather than a daily tool: the served
+// folder, the API address, the compare file and the theme. The top bar keeps a
+// single status dot next to it, so nothing wraps.
+export function SettingsMenu({
+  status,
+  base,
+  onBase,
+  dir,
+  onDir,
+  files,
+  file,
+  onOpen,
+  compare,
+  onCompare,
+  theme,
+  onTheme,
+  onReconnect,
+}: Props) {
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (event: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="settings" ref={boxRef}>
+      <button
+        className={open ? "settings-button open" : "settings-button"}
+        aria-label="设置"
+        aria-expanded={open}
+        title="设置：主题、服务地址、目录、对比文件"
+        onClick={() => setOpen((value) => !value)}
+      >
+        ⚙
+      </button>
+      {open ? (
+        <div className="settings-panel" role="dialog" aria-label="设置">
+          <label className="settings-row">
+            <span>服务状态</span>
+            <span className={status === "serve ok" ? "status ok" : "status"}>{status}</span>
+          </label>
+          <label className="settings-row">
+            <span>服务地址</span>
+            <input
+              value={base}
+              size={20}
+              onChange={(event) => onBase(event.target.value)}
+              onBlur={onReconnect}
+            />
+          </label>
+          <label className="settings-row">
+            <span>服务目录</span>
+            <input value={dir} size={10} onChange={(event) => onDir(event.target.value)} />
+          </label>
+          <label className="settings-row">
+            <span>打开表格</span>
+            <select value={file} onChange={(event) => onOpen(event.target.value)}>
+              {files.map((entry) => (
+                <option key={entry} value={entry}>
+                  {entry}
+                </option>
+              ))}
+              {file && !files.includes(file) ? <option value={file}>{file}</option> : null}
+            </select>
+          </label>
+          <label className="settings-row">
+            <span>对比文件</span>
+            <select value={compare} onChange={(event) => onCompare(event.target.value)}>
+              <option value="">不对比</option>
+              {files
+                .filter((entry) => entry !== file)
+                .map((entry) => (
+                  <option key={entry} value={entry}>
+                    {entry}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="settings-row">
+            <span>主题</span>
+            <select
+              value={theme}
+              onChange={(event) => onTheme(event.target.value as ThemePreference)}
+            >
+              <option value="system">跟随系统</option>
+              <option value="light">浅色</option>
+              <option value="dark">深色</option>
+            </select>
+          </label>
+        </div>
+      ) : null}
+    </div>
+  );
+}

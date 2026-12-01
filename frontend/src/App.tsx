@@ -21,7 +21,9 @@ import { BookPanel } from "./components/BookPanel";
 import { CatalogPanel } from "./components/CatalogPanel";
 import { HelpOverlay } from "./components/HelpOverlay";
 import { MenuBar } from "./components/MenuBar";
+import { SettingsMenu } from "./components/SettingsMenu";
 import { WorkTabs } from "./components/WorkTabs";
+import { PANELS, QUICK_TOOLS } from "./lib/menus";
 import { isCloseKey, isHelpKey } from "./lib/shortcuts";
 import {
   activateTab,
@@ -46,6 +48,17 @@ import {
 
 type Drawer = "stats" | "insights" | "preview" | "report" | "validate" | "xlsx" | "catalog" | null;
 
+/** The quick bar's 导出 dropdown: every export path stays one click away. */
+const EXPORT_ITEMS = [
+  { id: "export-csv", label: "导出 CSV" },
+  { id: "export-xlsx", label: "导出 xlsx" },
+  { id: "export-json", label: "导出 JSON" },
+  { id: "export-ndjson", label: "导出 NDJSON" },
+  { id: "export-preview", label: "导出预览…" },
+  { id: "export-columns", label: "导出列…" },
+  { id: "export-bundle", label: "导出视图 ZIP…" },
+];
+
 export function App() {
   const [base, setBase] = useState(apiBase());
   const [status, setStatus] = useState("checking csvx serve…");
@@ -59,6 +72,7 @@ export function App() {
   const tabs = strip.tabs;
   const file = strip.active;
   const [landing, setLanding] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
   const [shared, setShared] = useState<ShareView | null>(() =>
     parseShareHash(globalThis.location?.hash ?? ""),
   );
@@ -279,6 +293,7 @@ export function App() {
   };
 
   const runCommand = (id: string) => {
+    setExportOpen(false);
     if (id === "merge-split") {
       setMergeOpen(true);
       return;
@@ -291,6 +306,19 @@ export function App() {
       setDrawer("catalog");
       return;
     }
+    if (id === "help") {
+      setHelpOpen(true);
+      return;
+    }
+    if (id.startsWith("panel:")) {
+      const panel = id.slice("panel:".length) as Exclude<Drawer, null>;
+      setDrawer((current) => (current === panel ? null : panel));
+      return;
+    }
+    if (id === "export-preview" || id === "export-columns" || id === "export-bundle") {
+      commands.current?.[id]?.();
+      return;
+    }
     if (id.startsWith("export-")) {
       const format = id.slice("export-".length) as "csv" | "xlsx" | "json" | "ndjson";
       if (file) window.open(exportUrl(file, { limit: 100_000, format }), "_blank");
@@ -300,97 +328,101 @@ export function App() {
       pickTheme(theme === "dark" ? "light" : "dark");
       return;
     }
-    if (["stats", "validate", "report", "xlsx", "preview", "api"].includes(id)) {
-      setDrawer(id === "api" ? "catalog" : (id as Drawer));
-      return;
-    }
     commands.current?.[id]?.();
   };
 
-  const panels: { id: Exclude<Drawer, null>; label: string }[] = [
-    { id: "stats", label: "profiles" },
-    { id: "insights", label: "insights" },
-    { id: "preview", label: "sheet preview" },
-    { id: "report", label: "report" },
-    { id: "validate", label: "validate" },
-    { id: "xlsx", label: "xlsx" },
-    { id: "catalog", label: "api" },
-  ];
+  // The export dropdown closes like a menu: Escape or a click anywhere outside.
+  useEffect(() => {
+    if (!exportOpen) return;
+    const onDown = () => setExportOpen(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExportOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [exportOpen]);
 
   return (
     <main className="app grid-first">
-      <header className="topbar">
-        <h1>csvx</h1>
+      {/* Row 1: the seven menus, a status dot and one settings gear. */}
+      <div className="menubar-row">
+        <h1 className="app-title">csvx</h1>
         <MenuBar onCommand={runCommand} />
-        <select
-          value={file}
-          onChange={(event) => openFile(event.target.value, dir)}
-          title="打开另一个表格（会在顶部新增一个标签）"
-          aria-label="打开表格"
-        >
-          {files.map((entry) => (
-            <option key={entry} value={entry}>
-              {entry}
-            </option>
-          ))}
-          {file && !files.includes(file) ? <option value={file}>{file}</option> : null}
-        </select>
-        <input
-          className="dir-input"
-          value={dir}
-          onChange={(event) => setDir(event.target.value)}
-          size={12}
-          title="served folder"
-        />
-        <span className={status === "serve ok" ? "status ok" : "status"}>{status}</span>
-        <input
-          className="base-input"
-          value={base}
-          onChange={(event) => setBase(event.target.value)}
-          onBlur={() => {
-            setApiBase(base);
-            setStatus("reconnecting…");
-            health()
-              .then(() => setStatus("serve ok"))
-              .catch((problem: unknown) => setStatus(String(problem)));
-          }}
-          size={22}
-          title="serve base"
-        />
-        <select
-          value={theme}
-          onChange={(event) => pickTheme(event.target.value as ThemePreference)}
-          title="theme"
-        >
-          <option value="system">system</option>
-          <option value="light">light</option>
-          <option value="dark">dark</option>
-        </select>
-        <select
-          value={compare}
-          onChange={(event) => setCompare(event.target.value)}
-          title="compare against another file"
-        >
-          <option value="">compare: none</option>
-          {files.filter((entry) => entry !== file).map((entry) => (
-            <option key={entry} value={entry}>
-              compare: {entry}
-            </option>
-          ))}
-        </select>
-        <nav className="drawer-buttons">
-          {panels.map((panel) => (
-            <button
-              key={panel.id}
-              className={drawer === panel.id ? "chip active" : "chip"}
-              onClick={() => setDrawer(drawer === panel.id ? null : panel.id)}
-            >
-              {panel.label}
-            </button>
-          ))}
-        </nav>
-      </header>
+        <div className="head-right">
+          <span
+            className={status === "serve ok" ? "status-dot ok" : "status-dot"}
+            title={status}
+            aria-label={`服务状态：${status}`}
+          />
+          <SettingsMenu
+            status={status}
+            base={base}
+            onBase={setBase}
+            dir={dir}
+            onDir={setDir}
+            files={files}
+            file={file}
+            onOpen={(next) => openFile(next, dir)}
+            compare={compare}
+            onCompare={setCompare}
+            theme={theme}
+            onTheme={pickTheme}
+            onReconnect={() => {
+              setApiBase(base);
+              setStatus("reconnecting…");
+              health()
+                .then(() => setStatus("serve ok"))
+                .catch((problem: unknown) => setStatus(String(problem)));
+            }}
+          />
+        </div>
+      </div>
 
+      {/* Row 2: the five quick tools; everything else lives in the menus. */}
+      <div className="quick-tools" role="toolbar" aria-label="快速访问">
+        {QUICK_TOOLS.filter((tool) => tool.id !== "export").map((tool) => (
+          <button
+            key={tool.id}
+            className="quick-tool"
+            title={tool.title}
+            onClick={() => runCommand(tool.id)}
+          >
+            {tool.label}
+          </button>
+        ))}
+        <div className="quick-export">
+          <button
+            className="quick-tool"
+            title="导出 CSV / xlsx / JSON / NDJSON 或预览导出"
+            aria-expanded={exportOpen}
+            onClick={() => setExportOpen((value) => !value)}
+          >
+            导出 ▾
+          </button>
+          {exportOpen ? (
+            <div className="quick-export-list" role="menu">
+              {EXPORT_ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  role="menuitem"
+                  onClick={() => {
+                    setExportOpen(false);
+                    runCommand(item.id);
+                  }}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Row 3: the formula bar — name box, fx, one editing box. */}
       <WorkTabs
         tabs={tabs}
         active={file}
@@ -528,7 +560,7 @@ export function App() {
         {drawer ? (
           <aside className="side-drawer">
             <header className="section-head">
-              <h2>{panels.find((panel) => panel.id === drawer)?.label}</h2>
+              <h2>{PANELS.find((panel) => panel.id === drawer)?.label ?? "面板"}</h2>
               <button className="link-button" onClick={() => setDrawer(null)}>
                 close
               </button>

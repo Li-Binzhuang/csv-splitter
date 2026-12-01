@@ -1,11 +1,27 @@
-// Menu model: five groups, no typed commands, a cell context menu.
+// Menu model: seven sectioned menus, no typed commands, a cell context menu.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { CELL_MENU, MENUS, itemsFor, menuById } from "../src/lib/menus.ts";
+import {
+  CELL_MENU,
+  MENUS,
+  PANELS,
+  QUICK_TOOLS,
+  SECTION_LIMIT,
+  itemsFor,
+  largestSection,
+  menuById,
+  sectionsFor,
+} from "../src/lib/menus.ts";
 
-test("the toolbar has the five product menus", () => {
-  assert.deepEqual(MENUS.map((menu) => menu.id), ["file", "edit", "view", "data", "format"]);
-  assert.deepEqual(MENUS.map((menu) => menu.label), ["文件", "编辑", "视图", "数据", "格式"]);
+test("the menu bar has the seven product menus in order", () => {
+  assert.deepEqual(
+    MENUS.map((menu) => menu.id),
+    ["file", "edit", "view", "data", "insert", "format", "help"],
+  );
+  assert.deepEqual(
+    MENUS.map((menu) => menu.label),
+    ["文件", "编辑", "视图", "数据", "插入", "格式", "帮助"],
+  );
 });
 
 test("every entry is an action or a dialog, never a typed expression", () => {
@@ -13,10 +29,45 @@ test("every entry is an action or a dialog, never a typed expression", () => {
     for (const item of menu.items) {
       assert.ok(["action", "dialog"].includes(item.kind), item.id);
       assert.ok(item.label.trim().length > 0, item.id);
+      assert.ok(!/[=<>]/.test(item.label), `${item.id} label looks like an expression`);
     }
   }
   assert.deepEqual(itemsFor("nope"), []);
-  assert.equal(menuById("view")?.items.length, 14);
+  assert.deepEqual(sectionsFor("nope"), []);
+});
+
+test("no dropdown section holds more than eight entries", () => {
+  assert.ok(largestSection() <= SECTION_LIMIT, `largest section is ${largestSection()}`);
+  for (const menu of MENUS) {
+    for (const group of sectionsFor(menu.id)) {
+      assert.ok(group.items.length <= SECTION_LIMIT, `${menu.id}/${group.section}`);
+      assert.ok(group.section.length > 0, `${menu.id} has an unlabelled section`);
+    }
+  }
+});
+
+test("the same section stays together and keeps its order", () => {
+  const groups = sectionsFor("data");
+  assert.deepEqual(
+    groups.map((group) => group.section),
+    ["筛选与排序", "汇总与分析", "清洗与结构", "工作区", "质量", "分析视图", "报表与门禁"],
+  );
+  assert.equal(groups[0].items[0].id, "filter");
+});
+
+test("the quick bar is five tools and every panel is reachable from a menu", () => {
+  assert.equal(QUICK_TOOLS.length, 5);
+  assert.deepEqual(
+    QUICK_TOOLS.map((tool) => tool.id),
+    ["undo", "redo", "filter", "sort", "export"],
+  );
+  const ids = new Set(MENUS.flatMap((menu) => menu.items.map((item) => `panel:${item.id}`)));
+  const panelIds = MENUS.flatMap((menu) =>
+    menu.items.filter((item) => item.id.startsWith("panel:")).map((item) => item.id),
+  );
+  assert.equal(panelIds.length >= PANELS.length, true, "every panel has a menu entry");
+  for (const panel of PANELS) assert.ok(panelIds.includes(`panel:${panel.id}`), panel.id);
+  assert.equal(ids.size > 0, true);
 });
 
 test("the cell context menu covers the frequent cell actions", () => {

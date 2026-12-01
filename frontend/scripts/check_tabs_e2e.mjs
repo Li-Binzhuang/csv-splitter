@@ -90,20 +90,37 @@ const state = () =>
       headers: [...document.querySelectorAll('.grid thead th .funnel')]
         .map((node) => (node.getAttribute('aria-label') || '').replace('筛选 ', ''))
         .filter((text) => text.length > 0),
-      selectValue: document.querySelector('.topbar select').value,
       landing: Boolean(document.querySelector('.empty-landing')),
       landingText: document.querySelector('.empty-landing .hint')?.textContent?.trim() ?? null,
     };
   })()`);
 
-const openViaDropdown = (path) =>
-  evaluate(`(() => {
-    const select = document.querySelector('.topbar select');
+// Files open from the settings gear (the top bar only keeps menus and tools).
+const openViaDropdown = async (path) => {
+  await evaluate(`(() => {
+    if (!document.querySelector('.settings-panel')) document.querySelector('.settings-button').click();
+    return true;
+  })()`);
+  await sleep(250);
+  const opened = await evaluate(`(() => {
+    const rows = [...document.querySelectorAll('.settings-panel .settings-row')];
+    const row = rows.find((node) => node.textContent.includes('打开表格'));
+    if (!row) return null;
+    const select = row.querySelector('select');
     const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
     setter.call(select, ${JSON.stringify(path)});
     select.dispatchEvent(new Event('change', { bubbles: true }));
     return select.value;
   })()`);
+  await sleep(200);
+  await evaluate(`(() => {
+    const panel = document.querySelector('.settings-panel');
+    if (panel) document.querySelector('.settings-button').click();
+    return true;
+  })()`);
+  await sleep(150);
+  return opened;
+};
 
 const clickTab = (index) =>
   evaluate(`(() => {
@@ -139,7 +156,7 @@ await evaluate(`(() => {
   return true;
 })()`);
 await send("Page.navigate", { url: FRONTEND });
-await sleep(500);
+await sleep(1200);
 await waitFor("document.querySelectorAll('[data-work-tab]').length >= 1", "the first tab");
 
 const first = await state();
@@ -169,7 +186,7 @@ check("one aria-selected tab", three.selectedCount === 1, `selected=${three.sele
 check("tablist role announced", three.roleTablist, "role=tablist aria-label=打开的文件");
 check(
   "the newest file becomes the active tab",
-  three.active === newest && three.selectValue === newest,
+  three.active === newest,
   `active=${three.active} expected=${newest}`,
 );
 check(
