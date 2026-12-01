@@ -146,7 +146,7 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
-import { opensEditor, ownsKeys, startsSelection } from "../lib/keys";
+import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
 import { cancelStagedMessage, previewKeyAction } from "../lib/sheetstate";
 import {
   canStartExport,
@@ -1527,13 +1527,28 @@ export function DataTable({
     setPreview(null);
     setPendingOps(null);
     reportActive(target.row, target.col);
-    // Keep the target row inside the rendered window.
+    // Keep the target cell inside the rendered window, both ways: a cursor that moves
+    // off to the right must bring its column along, or the user types into a cell they
+    // cannot see.
     const node = scrollRef.current;
     if (node) {
       const top = target.row * rowHeight;
       if (top < node.scrollTop) node.scrollTop = top;
       else if (top + rowHeight > node.scrollTop + node.clientHeight) {
         node.scrollTop = top + rowHeight - node.clientHeight;
+      }
+      const head = headRef.current;
+      if (head) {
+        // +1 for the row-number column, which is rendered first.
+        const th = head.querySelectorAll("th")[target.col + 1];
+        if (th instanceof HTMLElement) {
+          node.scrollLeft = nextScrollLeft(
+            node.scrollLeft,
+            node.clientWidth,
+            th.offsetLeft,
+            th.offsetWidth,
+          );
+        }
       }
     }
     return true;

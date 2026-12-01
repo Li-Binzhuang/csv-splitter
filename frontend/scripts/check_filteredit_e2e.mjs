@@ -503,6 +503,58 @@ check(
   String(selectedLook.shadow),
 );
 
+// Moving right must bring the column into view: a wide sheet is opened on its own
+// file so the grid actually overflows horizontally.
+const wideSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-wide-${Date.now()}.csv`;
+const wideHeader = Array.from({ length: 24 }, (_, index) => `col_${index + 1}`).join(",");
+await fs.writeFile(
+  `${root}/${wideSheet}`,
+  `${wideHeader}\n${Array.from({ length: 30 }, () => Array.from({ length: 24 }, (_, i) => `v${i}`).join(",")).join("\n")}\n`,
+);
+await evaluate(`localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(wideSheet)}: { where: '', order: '' } }))`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1500);
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(wideSheet)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1500);
+await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "wide grid");
+await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  wrap.focus();
+  wrap.scrollLeft = 0;
+  return true;
+})()`);
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
+await sleep(300);
+for (let step = 0; step < 16; step += 1) {
+  await send("Input.dispatchKeyEvent", { type: "keyDown", key: "ArrowRight", code: "ArrowRight", windowsVirtualKeyCode: 39 });
+  await sleep(60);
+}
+await sleep(500);
+const wideState = await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  const cell = document.querySelector('.grid td.cell-selected');
+  const rect = cell?.getBoundingClientRect();
+  const box = wrap?.getBoundingClientRect();
+  return {
+    scrollLeft: Math.round(wrap?.scrollLeft ?? -1),
+    visible: Boolean(rect && box && rect.left >= box.left - 1 && rect.right <= box.right + 1),
+  };
+})()`);
+console.log(`wide sheet: scrollLeft=${wideState.scrollLeft} visible=${wideState.visible}`);
+check("moving right scrolls the column into view", wideState.scrollLeft > 0, String(wideState.scrollLeft));
+check("the cursor cell stays visible", wideState.visible === true, String(wideState.visible));
+
 // A frozen cell keeps its edge line when the cursor lands on it: the ring must not
 // replace it, or the freeze looks broken.
 const frozenLook = await evaluate(`(() => {

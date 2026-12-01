@@ -69,3 +69,16 @@ test("only Enter and F2 open the editor", async () => {
   assert.equal(opensEditor("ArrowDown"), false);
   assert.equal(opensEditor("a"), false);
 });
+
+test("a column is scrolled into view with the smallest move", async () => {
+  const { nextScrollLeft } = await import("../src/lib/keys.ts");
+  // already visible: nothing moves
+  assert.equal(nextScrollLeft(100, 500, 200, 80), 100);
+  // to the right of the viewport
+  assert.equal(nextScrollLeft(0, 500, 560, 80), 140);
+  // to the left of it
+  assert.equal(nextScrollLeft(300, 500, 120, 80), 120);
+  // never negative, and a zero viewport is a no-op
+  assert.equal(nextScrollLeft(0, 500, -20, 80), 0);
+  assert.equal(nextScrollLeft(42, 0, 900, 80), 42);
+});

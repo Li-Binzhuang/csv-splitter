@@ -133,3 +133,19 @@ export function ownsKeys(target: { tagName?: string; isContentEditable?: boolean
 export function opensEditor(key: string): boolean {
   return key === "Enter" || key === "F2";
 }
+
+/**
+ * The scrollLeft that brings a column into view: move as little as possible, never
+ * jump when the column is already visible.
+ */
+export function nextScrollLeft(
+  scrollLeft: number,
+  viewport: number,
+  left: number,
+  width: number,
+): number {
+  if (viewport <= 0) return scrollLeft;
+  if (left < scrollLeft) return Math.max(0, left);
+  if (left + width > scrollLeft + viewport) return Math.max(0, left + width - viewport);
+  return scrollLeft;
+}
