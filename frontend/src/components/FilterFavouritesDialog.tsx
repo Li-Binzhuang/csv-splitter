@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { favLabel, type FilterFavourite } from "../lib/filterfav";
+import { favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
 
 interface Props {
   clauses: string[];
@@ -45,7 +45,7 @@ export function FilterFavouritesDialog({
           </button>
         </div>
         {favourites.length === 0 ? (
-          <p className="hint">还没有收藏。</p>
+          <p className="hint">{favEmptyHint()}</p>
         ) : (
           <div className="groups-list">
             {favourites.map((fav) => (

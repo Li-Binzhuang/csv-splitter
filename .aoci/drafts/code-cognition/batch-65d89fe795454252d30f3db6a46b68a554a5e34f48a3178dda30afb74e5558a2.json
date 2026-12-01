@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9d6f5d50211b3e404f6ae9eaf196f5b91bb91b03be64f11a5590035897e81aef",
+  "batch_id": "65d89fe795454252d30f3db6a46b68a554a5e34f48a3178dda30afb74e5558a2",
+  "composite_identity": "41be12bae8a4310fdb5d5963c00b86108d5a37b9efe527f0dd715eedaff79ad1",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "254b1e325353472aa9c2dcb69aaf153411c17e74d3e4880516f1bd284b5753d1",
+  "targets": [
+    {
+      "candidate_id": "76eb303d9d89376b5c12fd49193e45d553b8769e85d3f60a4ad40f9b6c64ca9c",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "1e44c0c81e8da019b16b6298570bac27c146b48a893b1c76c824c77a8e3fef59",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CN 默认名、区CK 视图数量、区CJ 覆盖确认） | R:code:frontend/src/lib/viewdefault.ts,code:frontend/src/lib/viewcount.ts,code:frontend/src/components/NameViewDialog.tsx,code:progress.md | A:区CN 已验收：空表预填视图 1 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "06b5a1a2e93ce40c80986f00a030d652e6782f7fd59c90b658067044038b03cd",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "b639ac9c983bcdd9cbf256d5d4aacf49a1782757492fb9e8512fa5256266f92a",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：默认视图名、视图数量、覆盖确认 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/viewdefault.ts | A:保存时预填未用名 | S:仅本地；不改数据"
+    },
+    {
+      "candidate_id": "22dec52b2a1c48e8217900a80bc2d4879f35980afed779d2af86df3aa39dc5b8",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "4940f19d7a046db8ad1a7300beef53b9ab103232e4118881118c81fafab27e66",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：命名保存、套用与删除 | R:code:frontend/src/lib/filterfav.ts | A:显示条数/模式；交父组件应用 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "e8e94c01c5b0014730ce33dd69b7c65e39ad6a9367438f166a4679ce366e699f",
+      "object_ref": "code:frontend/src/lib/filterfav.ts",
+      "path": "frontend/src/lib/filterfav.ts",
+      "change": "update",
+      "source_sha256": "f7574789174f40b36e6f6af6e595a0f26468cfbaca78f8b510f1cbd0030ad08b",
+      "existing_entry": "filterfav.ts[AU7T]: F:筛选收藏：解析/存取/按表过滤与标签 | R:- | A:parseFilterFavs/saveFilterFav/filterFavsFor/favLabel | S:只存 clauses+mode；不改排序"
+    },
+    {
+      "candidate_id": "feeafda765312e74b47e3cc1f8c76d09f4642dbe4e3e713d768552caa48beb6e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ffc384363ab0bd198ed8ff6c37444efa6b27e7578aa1a7ef39d1af81c8e15b23",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN 已验收；待做 AN/AR/CM/CO；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

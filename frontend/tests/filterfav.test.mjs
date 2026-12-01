@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   FILTER_FAV_V1,
+  favEmptyHint,
   favLabel,
   filterFavsFor,
   parseFilterFavs,
@@ -20,4 +21,10 @@ test("favourites round-trip and stay per sheet", () => {
   assert.equal(parseFilterFavs("junk")["x"], undefined);
   assert.equal(FILTER_FAV_V1, "csvx.filterfav.v1");
   assert.equal(favLabel(fav), "2 条 · 全部");
+});
+
+test("filter favourites empty state explains how to save", () => {
+  assert.match(favEmptyHint(), /收藏当前筛选/);
+  assert.match(favEmptyHint(), /不影响排序/);
+  assert.equal(favEmptyHint().length > 0, true);
 });

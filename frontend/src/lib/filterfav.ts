@@ -54,3 +54,12 @@ export function favLabel(fav: FilterFavourite): string {
   if (fav.clauses.length === 0) return "无筛选";
   return `${fav.clauses.length} 条 · ${fav.mode === "any" ? "任一" : "全部"}`;
 }
+
+/** Empty-state copy: one hint when this sheet has no saved filter sets. */
+export function favEmptyHint(): string {
+  return "本表还没有收藏。先添加筛选条件，再点「收藏当前筛选」；收藏只替换筛选，不影响排序与数据。";
+}
+
+export function favCountLabel(count: number): string {
+  return count === 0 ? "收藏 0 条" : `收藏 ${count} 条`;
+}
