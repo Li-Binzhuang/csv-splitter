@@ -6,8 +6,9 @@ export function favClipboardText(fav: FilterFavourite): string {
   return fav.clauses.join("\n");
 }
 
-export function favClipboardNotice(fav: FilterFavourite): string {
-  return `已复制 ${fav.clauses.length} 条条件：${fav.name}`;
+export function favClipboardNotice(fav: FilterFavourite, sheet = ""): string {
+  const where = sheet === "" ? "" : `（${sheet}）`;
+  return `已复制 ${fav.clauses.length} 条条件：${fav.name}${where}`;
 }
 
 /** Hover title for the copy-clauses button, summarizing what will be copied. */

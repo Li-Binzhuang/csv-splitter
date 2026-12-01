@@ -7,6 +7,7 @@ test("clipboard text lists clauses one per line", () => {
   const fav = { name: "A", path: "orders.csv", clauses: ["city=CDMX", "amount>=1000"], mode: "all" };
   assert.equal(favClipboardText(fav), "city=CDMX\namount>=1000");
   assert.equal(favClipboardNotice(fav), "已复制 2 条条件：A");
+  assert.equal(favClipboardNotice(fav, "orders.csv"), "已复制 2 条条件：A（orders.csv）");
 });
 
 test("copy button title names count and clauses", () => {

@@ -27,6 +27,7 @@ import { sourceSheetLabel } from "../lib/favsourcename";
 import { clausePreview } from "../lib/favclausehint";
 import { copyName } from "../lib/favcopy";
 import { favClipboardNotice, favClipboardText, favClipboardTitle } from "../lib/favclipboard";
+import { sheetNameFromPath } from "../lib/favsourcename";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -237,7 +238,7 @@ export function FilterFavouritesDialog({
                     setCopyNote("");
                     void navigator.clipboard
                       .writeText(favClipboardText(fav))
-                      .then(() => setCopyNote(favClipboardNotice(fav)))
+                      .then(() => setCopyNote(favClipboardNotice(fav, sheetNameFromPath(path))))
                       .catch(() => {
                         setCopyNote("");
                         setCopyError(clipboardErrorHint());

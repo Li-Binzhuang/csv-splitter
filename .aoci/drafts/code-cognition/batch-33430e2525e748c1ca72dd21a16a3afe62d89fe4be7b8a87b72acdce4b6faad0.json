@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b22e013ba372e19f5a569586e5a99280af2f1c04f7157ac69edd1c46b3875ecd",
+  "batch_id": "33430e2525e748c1ca72dd21a16a3afe62d89fe4be7b8a87b72acdce4b6faad0",
+  "composite_identity": "c2fb637b1b2b6280b9e8c38da4e38f23d166b17eaf2ef72609af1b700aeeb619",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "de141f9174c8d307da3925ef17e9be52bdd9b218fed320269fcd8ea52522a02d",
+  "targets": [
+    {
+      "candidate_id": "4328d920f161b65effe4bb70e2cf0329509c3243b8f38bbbe0f9f3e0cef2ff9c",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "6968141926b20ec22fa59648e2a7beafe8e0190bba8730d157fd6da73b3c453c",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区EB 提示图标、区EA 错误可关闭、区DZ 分色） | R:code:frontend/src/lib/favnoticeicon.ts,code:frontend/src/lib/favdismiss.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区EB 已验收：2 图标 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "81b142c93c30a339df1dd02cc23651faf68cacde596ad21024440ff4b5319cfa",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "fafa8b61e025a88c1dc879fd958ffa116bbbdbc6d782b8b28786275063c768b5",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：提示图标、错误可关闭、分色 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favnoticeicon.ts | A:✓/⚠ 前缀 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "caeadb2e47b1ec991facb313f767ab70f73b1e5892e5e935a4fa6267e21fcdca",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "5135a45aabc85b66e39ecd50d7e8b44a1261ce1aa3f36d92ba7d5235d520c042",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：提示图标、错误可关闭与成功/失败分色 | R:code:frontend/src/lib/favnoticeicon.ts,code:frontend/src/lib/favdismiss.ts,code:frontend/src/lib/favnoticeseverity.ts,code:frontend/src/lib/favnoticestate.ts | A:图标前缀渲染 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "bac3724098f3d78ca2a34815ecea02aeac892a3701b74baa2560dcd84e113edf",
+      "object_ref": "code:frontend/src/lib/favclipboard.ts",
+      "path": "frontend/src/lib/favclipboard.ts",
+      "change": "update",
+      "source_sha256": "2baf5a454052f399eaad7529244797915feb909543d48a26597f32cb712d2bff",
+      "existing_entry": "favclipboard.ts[AU7T]: F:条件复制：每条件一行文本、提示与按钮标题 | R:code:frontend/src/lib/filterfav.ts | A:favClipboardText/Notice/Title | S:仅文本；不写剪贴板"
+    },
+    {
+      "candidate_id": "d81076c4b2652392abf5b49b50ac53978d8c4bb97b16d484100af6b7d6448d10",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d98a5affb38ec936af2d1d8ece93b71a8fa6553fcf1249ac5e2ff71beaf1d984",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DG/DH/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/DU/DV/DW/DX/DY/DZ/EA/EB 已验收；待做 AN/AR/EC/ED；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

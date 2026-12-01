@@ -30,6 +30,8 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
 | 区 CP | 筛选收藏应用提示（名称/条数/模式） | 已验收 | `favapply` 测试；2 条·全部；js gzip 129.44 |
+| 区 EC | 筛选收藏夹成功提示图标（随 EB） | 已验收 | successIcon ✓ |
+| 区 ED | 筛选收藏夹复制提示含名与表 | 已验收 | favclipboard 用例；A（orders.csv）；js gzip 132.39 |
 | 区 EB | 筛选收藏夹提示图标（✓/⚠） | 已验收 | `favnoticeicon` 测试；2 图标；js gzip 132.36 |
 | 区 EA | 筛选收藏夹错误提示可关闭（×） | 已验收 | `favdismiss` 测试；关闭1；js gzip 132.35 |
 | 区 DZ | 筛选收藏夹复制成功/失败分色 | 已验收 | `favnoticeseverity` 测试；2 态；js gzip 132.32 |
