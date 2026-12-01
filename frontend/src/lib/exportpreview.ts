@@ -1,0 +1,33 @@
+// What an export is about to write, said before it happens: "导出 CSV（49,848 行）".
+// A filter that matches nothing is the case this exists for — the user should see
+// "0 行" in the menu instead of downloading an empty file and wondering why.
+
+export interface ExportHint {
+  /** How many rows the file will hold. */
+  rows: number;
+  /** False when the grid only knows a lower bound (a page that is not the end). */
+  exact: boolean;
+  /** The per-file cap, so a truncated export says so. */
+  limit: number;
+}
+
+/** The label for one export menu item, e.g. `导出 CSV（49,848 行）`. */
+export function exportHintLabel(base: string, hint: ExportHint | null): string {
+  if (!hint || hint.rows <= 0) {
+    return hint ? `${base}（0 行：先调整筛选）` : base;
+  }
+  const rows = hint.rows.toLocaleString();
+  if (!hint.exact) {
+    return `${base}（≥ ${rows} 行，上限 ${hint.limit.toLocaleString()}）`;
+  }
+  if (hint.rows > hint.limit) {
+    return `${base}（前 ${hint.limit.toLocaleString()} 行 / 共 ${rows} 行）`;
+  }
+  return `${base}（${rows} 行）`;
+}
+
+/** The one-line warning shown when the current view would export nothing. */
+export function emptyExportWarning(hint: ExportHint | null): string | null {
+  if (!hint || hint.rows > 0) return null;
+  return "当前筛选没有任何行，导出的文件会是空的";
+}

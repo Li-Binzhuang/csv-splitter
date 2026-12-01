@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataTable, type CellEditRequest } from "./components/DataTable";
+import { exportHintLabel, type ExportHint } from "./lib/exportpreview";
+import { EXPORT_LIMIT } from "./lib/filteredexport";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ChartBoard } from "./components/ChartBoard";
 import { MergeSplitDialog } from "./components/MergeSplitDialog";
@@ -60,6 +62,9 @@ const EXPORT_ITEMS = [
   { id: "export-bundle", label: "导出视图 ZIP…" },
 ];
 
+/** The two file exports say how many rows they will write; the rest stay plain. */
+const ROW_COUNTED = new Set(["export-csv", "export-xlsx"]);
+
 export function App() {
   const [base, setBase] = useState(apiBase());
   const [status, setStatus] = useState("checking csvx serve…");
@@ -74,6 +79,18 @@ export function App() {
   const file = strip.active;
   const [landing, setLanding] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
+  // How many rows the active view would export; the 导出 dropdown labels itself with it.
+  const [gridRows, setGridRows] = useState<ExportHint | null>(null);
+
+  // Stable identity: the grid reports through an effect, so a fresh function every
+  // render would loop (report → render → report …).
+  const reportRows = useCallback((info: { rows: number; exact: boolean }) => {
+    setGridRows((prev) =>
+      prev && prev.rows === info.rows && prev.exact === info.exact
+        ? prev
+        : { rows: info.rows, exact: info.exact, limit: EXPORT_LIMIT },
+    );
+  }, []);
   const [shared, setShared] = useState<ShareView | null>(() =>
     parseShareHash(globalThis.location?.hash ?? ""),
   );
@@ -428,7 +445,7 @@ export function App() {
                     runCommand(item.id);
                   }}
                 >
-                  {item.label}
+                  {ROW_COUNTED.has(item.id) ? exportHintLabel(item.label, gridRows) : item.label}
                 </button>
               ))}
             </div>
@@ -533,6 +550,7 @@ export function App() {
                   commitCell={commitCell}
                   commands={commands}
                   onOpenFile={(next) => openFile(next, dir)}
+                  onRows={reportRows}
                 />
                 {compare && compare !== file ? (
                   <div className="compare-strip">

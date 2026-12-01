@@ -467,9 +467,11 @@ interface Props {
   commands?: { current: Record<string, (arg?: string) => void> | null };
   /** Open a derived file produced by a cleaning job. */
   onOpenFile?: (path: string) => void;
+  /** Reports how many rows the current view would export, so the menu can say so. */
+  onRows?: (info: { rows: number; exact: boolean }) => void;
 }
 
-export function DataTable({ path, initialQuery, onActive, commitCell, commands, onOpenFile }: Props) {
+export function DataTable({ path, initialQuery, onActive, commitCell, commands, onOpenFile, onRows }: Props) {
   const cacheRef = useRef(new WindowCache(64));
   // With a filter, a page row is not a file row. `/rows?rowIds=1` answers with the
   // real 0-based file rows for exactly the rows it returned, so an edit can address
@@ -585,6 +587,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const sheetLocked = () => isLocked(loadLocked(), path);
   // The file row behind a page row — the identity every write must use.
   const fileRow = (row: number) => rowIdsRef.current.get(row) ?? row;
+
+  // Tell the shell how many rows this view holds: the export menu labels itself with
+  // it, so "0 行" is visible before a file is written.
+  useEffect(() => {
+    onRows?.({ rows: total, exact: totalExact });
+  }, [total, totalExact, onRows]);
 
   // Keep a short record of what just happened: the grid is the only other evidence,
   // and "did my filter/export apply?" should not require DevTools.

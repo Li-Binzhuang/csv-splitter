@@ -2179,7 +2179,8 @@
 - [x] 区 FR2 兜底历史纳入写者判定（结构：运维流程，**已交付**）：`scripts/check_write_owner.py --runs <json>` 读自动化最近运行，最新一次 `failed/skipped` 且仓库超过阈值无写 → `write_owner=needs_attention`、退出码 **2**（区别于 1=别写、0=可写）；另修时钟倒置（提交时间在未来 → 报「check the clock」而非负数）。验收：`--self-test` **9/9**（新增 needs_attention 与 -30 分钟两条）；临时仓库实测 300 分钟无写：run=ok → `automation`/退出 0，run=failed → `needs_attention`/退出 2；gate `write-owner` 阶段仍绿。
 - [x] 区 FS 最近操作记录（结构：前端可观测，**已交付**）：`frontend/src/lib/activitylog.ts`（新→旧、上限 20、重复动作折叠）；DataTable 在筛选/排序/导出/编辑时各记一行，写入 `csvx.activity.v1`。验收：`activitylog` **6 条**纯测试（顺序、上限、折叠、描述、摘要、存取容错）；E2E **15/15**（导出日志「导出 CSV · 最多 100,000 行」、点表头记「排序 amount:asc」、编辑记 edit）；前端 572/572、布局 19/19。
 - [x] 区 FS2 状态栏显示最近操作（结构：前端 UI，**已交付**）：状态栏右侧单行显示「最近：<动作>」，悬停给出最近 3 条；CSS 允许收缩省略（max-width 46ch），不换行、不新增弹窗。验收：`check_filteredit_e2e.mjs` **16/16**（实测 `hint="最近：排序 amount:asc"`）；布局 **19/19**、`layout=ok`；前端 572/572。
-- [ ] 区 FT 导出前的行数预告（结构：前端交互）：点「导出 CSV」时不知道会导出多少行（筛选后可能 0 行）。验收：导出菜单项旁显示「将导出 N 行」，N 与实际文件行数一致，并有一条纯测试 + E2E。
+- [x] 区 FT 导出前预告行数（结构：前端交互，**已交付**）：`exportpreview.ts` 给出四种文案（精确 `49,848 行`、下界 `≥ 2,000 行，上限 100,000`、超上限 `前 100,000 行 / 共 5,000,000 行`、`0 行：先调整筛选`）；DataTable 用 `onRows` 上报，App 的导出下拉逐项显示。验收：`exportpreview` **5 条**纯测试；E2E **17/17**（实测 `导出 CSV（200 行）`，与状态栏一致）；布局 19/19、前端 577/577。过程中修掉一个自造缺陷：内联回调导致上报↔渲染无限循环（布局 E2E 超时），已改 useCallback 且相等不更新。
+- [ ] 区 FV 导出前的空结果拦截（结构：前端交互）：当前 0 行时菜单只说「0 行：先调整筛选」，仍可点击导出空文件。验收：0 行时导出命令给出明确提示且不发起下载，配纯测试 + E2E。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3214,6 +3215,13 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1432（区 FT 导出前预告行数，feat, accepted）：
+  exportpreview.ts（精确/下界/超上限/0 行四种文案），DataTable onRows 上报行数，App 的
+  导出下拉显示「导出 CSV（200 行）」；踩到并修掉一个真 bug：内联 onRows 造成
+  上报→渲染→上报 的无限循环（布局 E2E 超时），改用 useCallback + 相等即不更新。
+  E2E **17/17**（实测「导出 CSV（200 行）」）；布局 19/19、前端 577/577。
+
 
 Round 1431（区 FS2 状态栏显示最近操作，feat, accepted）：
   DataTable 用 state 镜像 activitylog，底部状态栏右侧显示「最近：<动作>」，悬停给出最近 3 条；

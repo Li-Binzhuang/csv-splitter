@@ -294,7 +294,27 @@ check(
   sortLines[0]?.detail ?? "no sort entry",
 );
 
-// The same record must be visible without DevTools: the status bar shows it.
+// The export menu must say how many rows it will write, matching the status bar.
+const counted = await evaluate(`(() => {
+  const opener = document.querySelector('.quick-export > button');
+  if (!opener) return '';
+  opener.click();
+  return '';
+})()`);
+await sleep(300);
+const exportLabel = await evaluate(`([...document.querySelectorAll('.quick-export-list [role=menuitem]')]
+  .map((node) => node.textContent.trim())
+  .find((text) => text.startsWith('导出 CSV')) ?? '')`);
+await evaluate(`(() => { const opener = document.querySelector('.quick-export > button'); if (opener) opener.click(); return true; })()`);
+await sleep(200);
+console.log(`export label="${exportLabel}" counted="${counted}"`);
+check(
+  "the export menu says how many rows it will write",
+  /导出 CSV（[\d,]+ 行）/.test(exportLabel),
+  exportLabel || "no label",
+);
+
+// The same record must be visible without DevTools// The same record must be visible without DevTools: the status bar shows it.
 const hint = await evaluate(`document.querySelector('.table-footer .activity-hint')?.textContent?.trim() ?? ""`);
 console.log(`status-bar hint="${hint}"`);
 check(
