@@ -1,0 +1,34 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d2b3d2c05a5d9e1c551da09c3699bc1323dfcfeac8e3b40793934b33c741b438",
+  "batch_id": "ef8210afc601477220f9d507fbbfd34068e2b295b63a4b5c2624d038aa74d72d",
+  "composite_identity": "2e3561514fa1193f432a006eeb348f12d46e08c55e2f9640b2ff2d277b37bb42",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6bbd1df033f5932acb5b050b0077edb9ec39a66556c55be52edd41afe9a03c20",
+  "targets": [
+    {
+      "candidate_id": "513253ea6f3f27320465560508aa56813b9dc88c6e1b14908d28be71332e40ba",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "50116c80d193e08ae7491485ebd742b99f2eb32a28d21438ba2fb7a48366fadc",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:阶段性可验证状态摘要，供白天复盘 | R:code:AGENTS.md,code:docs/NIGHT_QUEUE.md | A:2026-11-27 记录 ≥180 CLI、28 xlsx、AOCI 244、包 2136；1M 8.04s/53MB；--all-sheets | S:只写已验证结果与真实数字；不把未完成写成完成；不在这里叫醒用户"
+    },
+    {
+      "candidate_id": "bc0b218288d31c8de5a5aa4a1a92d4091711f537c0210e3fbb8348e05b7a7e6e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "9d68d8fbde37666dacb04f20597130ea511dc014f66a4f62dd61b4b6a54b2944",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GZ/GW/HA 已验收；推送积压已清零；未完成 GX/FU/FL3；GR/FL2 部分 | S:每轮更新；前端不接 agent；写命令行 flag 时同行必须带 scripts/ 路径，否则文档守卫会红"
+    },
+    {
+      "candidate_id": "0b754aae26f676e5b01d5e10daa8d749868f0fa2bd9afccd54fd7477c48fb90e",
+      "object_ref": "code:scripts/write_night_checkpoint.py",
+      "path": "scripts/write_night_checkpoint.py",
+      "change": "create",
+      "source_sha256": "921b552d9b92da27cad742ae66023e623f98098331a18e9c0ab8e35c561edb79"
+    }
+  ]
+}
