@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CHART_KINDS, type ChartKind, type ChartSpec } from "../lib/charts";
+import { CHART_KINDS, parseChartLines, type ChartKind, type ChartSpec } from "../lib/charts";
 import { CHART_THEMES } from "../lib/charttheme";
 
 interface Props {
@@ -20,6 +20,7 @@ export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
   const [xTitle, setXTitle] = useState(initial?.xTitle ?? "");
   const [yTitle, setYTitle] = useState(initial?.yTitle ?? "");
   const [theme, setTheme] = useState(initial?.theme ?? "default");
+  const [lines, setLines] = useState((initial?.lines ?? []).join(", "));
 
   return (
     <div className="chart-dialog-backdrop" onClick={onClose}>
@@ -83,6 +84,10 @@ export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
             </select>
           </label>
         </div>
+        <label>
+          参考线（可选，逗号分隔的数值，最多 5 条）
+          <input value={lines} placeholder="例如 5000, 10000" onChange={(event) => setLines(event.target.value)} />
+        </label>
         <div className="chart-dialog-row">
           <label>
             X 轴标题
@@ -98,7 +103,7 @@ export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
           <button
             className="primary"
             disabled={!x || !y}
-            onClick={() => onSave({ title, xTitle, yTitle, x, y, agg, kind, theme })}
+            onClick={() => onSave({ title, xTitle, yTitle, x, y, agg, kind, theme, lines: parseChartLines(lines) })}
           >
             {initial ? "保存图表" : "插入图表"}
           </button>

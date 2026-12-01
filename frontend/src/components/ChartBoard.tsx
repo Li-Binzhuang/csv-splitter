@@ -12,6 +12,7 @@ import { ChartDialog } from "./ChartDialog";
 import { chartPngName, exportChartPng } from "../lib/chartexport";
 import { themeColors, themeLabel } from "../lib/charttheme";
 import { clickLabel, historySummary, pushClick, undoClick, type ChartClick } from "../lib/chartnav";
+import { lineY } from "../lib/charts";
 
 interface Props {
   path: string;
@@ -297,6 +298,15 @@ function ChartView({
     <svg className="chart-svg" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={chart.title}>
       <line x1={left} y1={top + plotH} x2={left + plotW} y2={top + plotH} stroke="#888" />
       <line x1={left} y1={top} x2={left} y2={top + plotH} stroke="#888" />
+      {(chart.lines ?? []).map((value, index) => {
+        const y = lineY(value, max, top, plotH);
+        return (
+          <g key={`line-${index}`}>
+            <line x1={left} y1={y} x2={left + plotW} y2={y} stroke="#d14848" strokeDasharray="4 3" />
+            <text x={left + plotW - 2} y={y - 3} textAnchor="end" fontSize={9} fill="#d14848">{value}</text>
+          </g>
+        );
+      })}
       {chart.kind === "bar"
         ? series.map((entry, seriesIndex) =>
             entry.points.map((point, index) => {

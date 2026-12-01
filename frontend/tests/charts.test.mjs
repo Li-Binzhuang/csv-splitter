@@ -5,6 +5,8 @@ import {
   chartKindLabel,
   chartSummary,
   chartY,
+  lineY,
+  parseChartLines,
   nextChartId,
   parseCharts,
   serializeCharts,
@@ -29,6 +31,12 @@ test("specs round-trip and unknown junk is dropped", () => {
   const legacy = parseCharts(JSON.stringify([{ ...base, xTitle: undefined, yTitle: undefined }]));
   assert.equal(legacy[0].xTitle, "city");
   assert.equal(legacy[0].yTitle, "amount");
+});
+
+test("reference lines parse to a bounded unique list", () => {
+  assert.deepEqual(parseChartLines("10, 20; 20 5"), [5, 10, 20]);
+  assert.deepEqual(parseChartLines("bad"), []);
+  assert.equal(lineY(10, 10, 18, 158), 18);
 });
 
 test("ids never collide and summaries are human-readable", () => {

@@ -14,6 +14,8 @@ export interface ChartSpec {
   kind: ChartKind;
   /** Colour theme id; unknown ids fall back to "default". */
   theme: string;
+  /** Optional horizontal reference lines (values in the Y axis unit). */
+  lines?: number[];
 }
 
 export const CHART_KINDS: { id: ChartKind; label: string }[] = [
@@ -21,6 +23,19 @@ export const CHART_KINDS: { id: ChartKind; label: string }[] = [
   { id: "line", label: "折线图" },
   { id: "pie", label: "饼图" },
 ];
+
+export function parseChartLines(text: string): number[] {
+  const values = text
+    .split(/[,;\s]+/)
+    .map((part) => Number(part))
+    .filter((value) => Number.isFinite(value));
+  return [...new Set(values)].sort((a, b) => a - b).slice(0, 5);
+}
+
+export function lineY(value: number, max: number, top: number, plotHeight: number): number {
+  const scale = Math.abs(value) / Math.max(1, max);
+  return top + plotHeight - scale * plotHeight;
+}
 
 export function chartY(spec: Pick<ChartSpec, "y" | "agg">): string {
   return `${spec.y}:${spec.agg}`;
@@ -54,6 +69,9 @@ export function parseCharts(raw: string | null): ChartSpec[] {
         yTitle: typeof chart.yTitle === "string" ? chart.yTitle : chart.y,
         kind: chart.kind === "line" || chart.kind === "pie" ? chart.kind : "bar",
         theme: typeof chart.theme === "string" ? chart.theme : "default",
+        ...(Array.isArray(chart.lines)
+          ? { lines: (chart.lines as unknown[]).filter((line): line is number => typeof line === "number" && Number.isFinite(line)) }
+          : {}),
       }));
   } catch {
     return [];

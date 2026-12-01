@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "856dff07ddcd5888d193e559571508bb1758d9a8cfd1fa1303bc58e42fe536f6",
+  "batch_id": "7c88cc61ef51dfbd73f3231aee376b5033fc7b89ee03c5e2d4972ad4f126d4a7",
+  "composite_identity": "a55b7cf6467254a997dc452f508e9e4c78952b3b0f2b1a88dd086f55740b8cf1",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "eb43ba51b51f17c8725abc7d72719e43353df513dfed61f936976867713173b1",
+  "targets": [
+    {
+      "candidate_id": "dbc8d3c4b53408bb2389b26feeb83434d97e96c37dbd3964543fff76190b76b0",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "2f6bbfe41de3e893606d7b083ec2c34a051f4ed776a877bd44c6b30292066e4b",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AS 导出命名、区AP 图表历史、区AQ 自适应） | R:code:frontend/src/lib/exportname.ts,code:frontend/src/components/ExportNameDialog.tsx,code:frontend/src/lib/chartnav.ts,code:progress.md | A:区AS 已验收：orders-2026-12-01-3.csv | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "0f7a04c17e37d128c43947187a0a9f47d8bf7e03d2ddcba41b1305bd94b758d7",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "7d7824571dc99d170003dbdb8a8d124d23fa53463cec2347b2f40dc6c7728b04",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：导出命名、图表历史、自适应列宽 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/exportname.ts | A:模板变量生成文件名 | S:客户端命名；不改数据"
+    },
+    {
+      "candidate_id": "bf0e96dc007228887240a10cf2b8739090634ba626ed93d8c83a1294dbf8c3cf",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "d385195980ff05eb8c2622fc1fff6bb9247854b83ab497694750e2f93fb69f60",
+      "existing_entry": "ChartBoard.tsx[AU7M]: F:图表板：卡片、增删改、高亮/钻取、PNG、主题与点击历史 | R:code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/charttheme.ts,code:frontend/src/lib/chartexport.ts,code:frontend/src/lib/api.ts | A:记录点选；撤销/最近 chip | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "bb2ccc5c10461f3f9d40d5335bf7614cb4aaa46c764eaf6a67a675d9714dde4f",
+      "object_ref": "code:frontend/src/components/ChartDialog.tsx",
+      "path": "frontend/src/components/ChartDialog.tsx",
+      "change": "update",
+      "source_sha256": "18be38a7715260059d0e164b2d4784581a8ed7cf8002e5406f302a4b0a848fec",
+      "existing_entry": "ChartDialog.tsx[AU7S]: F:插入/编辑图表：分类/数值/聚合/类型/标题与配色 | R:code:frontend/src/lib/charts.ts,code:frontend/src/lib/charttheme.ts | A:保存规格含 theme；列来自 /schema | S:零表达式；不拉数据"
+    },
+    {
+      "candidate_id": "e7f273c96ca509d8b848764789be0cc37d7782ced6e59460136fe71ab8774a18",
+      "object_ref": "code:frontend/src/lib/charts.ts",
+      "path": "frontend/src/lib/charts.ts",
+      "change": "update",
+      "source_sha256": "d06b751ab9e2d6ad50c35ecf24ab4dd7b9dbb660101397a1cdb5608af7aa1ffe",
+      "existing_entry": "charts.ts[AU7T]: F:图表规格：类型/主题/标题/轴标题、解析与存储文本 | R:- | A:parseCharts 补 theme 默认；chartSummary | S:只存用户选择；点由后端算"
+    },
+    {
+      "candidate_id": "53be89b34140962a03e0d01aa592e06f3f0bebf4bbf056b9034cb47d33e5222a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "54b3dbf6f302bd16444d863353a88b7396e957bf813e7bb67e1427c402935b4c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS 已验收；待做 AN/AR/AT/AU；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
