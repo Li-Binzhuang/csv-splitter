@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ed8c0bd20f637f4e03051251570253f15f1deedbee7169fdbdeea45057463a7b",
+  "batch_id": "9c0df176298f49fbadb341210f254ba7ea2abd5ef527b8ab61dfb248b25d3c6e",
+  "composite_identity": "7ebe7b44efa552065df896fbacc909059affebca894f52bdeaf9fe315c0762e7",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e0d5d17bab00e6787b17d714a9794fd2d19b8c50c674ea66a0b90d4061037bc0",
+  "targets": [
+    {
+      "candidate_id": "008ac30adc4edaad699a99fe1ae6aa7861f4ee4f081d8137b4f172c150ca614b",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "703e5299d71180a36186dac3645ddd6983c7c7f0ba971c176405dc92f9e1ad8c",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CI 视图预览、区CH 删除确认、区CG 撤销提示） | R:code:frontend/src/lib/viewpreview.ts,code:frontend/src/lib/viewdelete.ts,code:frontend/src/lib/chartnav.ts,code:progress.md | A:区CI 已验收：筛选+排序回显 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "7a067a3ccc5ad6d995985e68bad8e15295c3d659155a04c6c057850c14ed960f",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "bc9386276f419337397266d6c801a17dd421defb2fc00cf8c0a6317aaa9aa52a",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：视图预览、删除确认、撤销提示 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/viewpreview.ts | A:恢复前看筛选/排序 | S:仅本地；不改数据"
+    },
+    {
+      "candidate_id": "0ae7a5fd49356594e077dd9f94eff61b1d00edf55e8126e080a8d77d58996d79",
+      "object_ref": "code:frontend/src/components/NameViewDialog.tsx",
+      "path": "frontend/src/components/NameViewDialog.tsx",
+      "change": "update",
+      "source_sha256": "e234226bbaa8de1861d6389b62e9e7b509eb25317eaa169be8bb409490123dd5",
+      "existing_entry": "NameViewDialog.tsx[AU7T]: F:命名视图对话框：输入名称、实时提示与禁用空名 | R:code:frontend/src/lib/namedviews.ts | A:nameHint 显示覆盖/新名/空名 | S:只存筛选/排序，不存结果"
+    },
+    {
+      "candidate_id": "a3c4d568cb0aa4e60ff31e0f390bab4fd9aaade0e26b458682b35a4693f2b881",
+      "object_ref": "code:frontend/src/lib/viewdelete.ts",
+      "path": "frontend/src/lib/viewdelete.ts",
+      "change": "update",
+      "source_sha256": "09ba257a8d609d56abd48e291f0c388834fcf9bf140a2d55648c58813ead4a28",
+      "existing_entry": "viewdelete.ts[AU7T]: F:删除确认文案：视图名、单项计数与完成提示 | R:- | A:deleteViewPrompt/deleteViewItemCount | S:仅文案；不删存储"
+    },
+    {
+      "candidate_id": "ff54bef594f8fa0e574392d890a4d1793f3302ad4b242ac710d5d370876948cf",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5a37ad6b355063a460fbb65e593200081ce4e6c617e73b131fd617310c1d5173",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI 已验收；待做 AN/AR/CJ/CK；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

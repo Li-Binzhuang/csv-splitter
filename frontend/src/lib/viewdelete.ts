@@ -11,3 +11,12 @@ export function deleteViewItemCount(): number {
 export function deleteViewDone(name: string): string {
   return `已删除视图「${name}」`;
 }
+
+/** Confirmation before replacing an existing named view. */
+export function overwriteViewPrompt(name: string): string {
+  return `已存在同名视图「${name}」，继续保存将覆盖它。`;
+}
+
+export function overwriteItemCount(): number {
+  return 1;
+}
