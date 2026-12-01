@@ -16,6 +16,7 @@ import { isSearchShortcut, searchShortcutHint } from "../lib/favshortcut";
 import { clauseSortLabel, clauseSortSummary, sortButtonLabel, sortFavs, sortFavsByClauses, sortSummary, type FavOrder } from "../lib/favsort";
 import { initialFocusField } from "../lib/favautofocus";
 import { FAV_NOTICE_MS } from "../lib/favnotetimeout";
+import { clipboardErrorHint } from "../lib/favclipboarderror";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
@@ -227,7 +228,10 @@ export function FilterFavouritesDialog({
                   className="button-link"
                   title={favClipboardTitle(fav)}
                   onClick={() => {
-                    void navigator.clipboard.writeText(favClipboardText(fav)).then(() => setCopyNote(favClipboardNotice(fav)));
+                    void navigator.clipboard
+                      .writeText(favClipboardText(fav))
+                      .then(() => setCopyNote(favClipboardNotice(fav)))
+                      .catch(() => setCopyNote(clipboardErrorHint()));
                   }}
                 >
                   复制条件

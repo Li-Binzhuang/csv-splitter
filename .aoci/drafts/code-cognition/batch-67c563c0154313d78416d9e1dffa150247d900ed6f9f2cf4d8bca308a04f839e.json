@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "1155db3e128394ea2a4cbecd0203d23e0e74b82fa8ff14af06bc94d870859db1",
+  "batch_id": "67c563c0154313d78416d9e1dffa150247d900ed6f9f2cf4d8bca308a04f839e",
+  "composite_identity": "e61060d12c7fb2ca75121ad061544e3aac603c32f680a6b9511529b1604d9bd4",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5a14989a2db104c8d166331d81ec195beb490b10d24bbe81d7bdef37eaebfeda",
+  "targets": [
+    {
+      "candidate_id": "4d19ed86d8b2a127ce38ccfb403e98e832310b41972285dbd8fa0c6e95d822a4",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "303f7c1d1c605a0cdb9301b2705b7c9b6dbc04bc054a963a035ff52dce5317a7",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区DW 提示自动清除、区DV 复制标题、区DU 复制条件） | R:code:frontend/src/lib/favnotetimeout.ts,code:frontend/src/lib/favclipboard.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区DW 已验收：2999/3000 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "66dd74008fad2b4812a629291483bce46f749a5bfa9f138db6c701ddee18e712",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "6ca33ec740780ad2d736d050a04281a9c6eb18135fe9085abcde6fc89f0502d6",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：提示自动清除、复制标题、复制条件 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favnotetimeout.ts | A:3 秒清空提示 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "ab34f032da24b2ab1545eb121517084bc6c73844c65fccc6fb0d102143792a6b",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "eacd6ff26d3a32339433fb4b2e7b4c0a0d6dea8eb02b1f79137d3cad2a215469",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favnotetimeout 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "08813cc60a62e4ca216ed35a51164a4f7d3ebc0c3efd17f58b0841c212f1f859",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "eb2a4f750b51b42f519024896e058666afb8411a8e03648a9786ba2126caeed7",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：提示自动清除、复制标题、另存副本与二次确认 | R:code:frontend/src/lib/favnotetimeout.ts,code:frontend/src/lib/favclipboard.ts,code:frontend/src/lib/favcopy.ts,code:frontend/src/lib/favclausehint.ts | A:copyNote timer 3s | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "956acaa279b26fb22018fd08abaa768d96c6e357b16e6a6fec95e6a909b9fe5d",
+      "object_ref": "code:frontend/src/lib/favclipboarderror.ts",
+      "path": "frontend/src/lib/favclipboarderror.ts",
+      "change": "create",
+      "source_sha256": "78365475d8bc64f7cdb9c9ecf81bae4e91559b15a4381f4650c3448689315a7a"
+    },
+    {
+      "candidate_id": "15c34d1e5cce3dda3058d32f9da53fe3ec044c75610f0aca77ac1a4e0b0d1872",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ad169d036f665c0b0d1332a3fb9bcbb8ff9fe969b8978a9e59574a2e706a4753",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DG/DH/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/DU/DV/DW 已验收；待做 AN/AR/DX/DY；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

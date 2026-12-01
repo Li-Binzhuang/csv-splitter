@@ -2082,8 +2082,10 @@
   验收：favclipboard 标题用例；2 条 → 复制 2 条条件：city=CDMX · amount>=1000；build gzip 132.17。
 - [x] 区 DW 筛选收藏夹复制提示自动清除（结构：筛选反馈）：复制条件提示出现后 3 秒自动清空，timer 在对话关闭/重复复制时重置。
   验收：favnotetimeout 1 条纯测试；2999ms 未过期、3000ms 过期；build gzip 132.21。
-- [ ] 区 DX 筛选收藏夹剪贴板失败提示（结构：筛选反馈）：写入失败说明；验收：提示数=1。
+- [x] 区 DX 筛选收藏夹剪贴板失败提示（结构：筛选反馈）：clipboard.writeText 失败时显示「无法写入剪贴板，请手动选择条件复制。」。
+  验收：favclipboarderror 1 条纯测试；失败提示 1；build gzip 132.25。
 - [ ] 区 DY 筛选收藏夹复制失败保留提示（结构：筛选反馈）：失败不自动清除；验收：保留数=1。
+- [ ] 区 DZ 筛选收藏夹复制成功/失败分色（结构：筛选反馈）：失败用错误色；验收：颜色态数=2。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3104,6 +3106,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1377（区 DX 剪贴板失败，feat, accepted）：
+  clipboardErrorHint；1 提示。
 
 Round 1376（区 DW 提示自动清除，feat, accepted）：
   FAV_NOTICE_MS=3000；2999/3000。
