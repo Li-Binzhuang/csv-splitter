@@ -128,3 +128,8 @@ export function ownsKeys(target: { tagName?: string; isContentEditable?: boolean
   if (target.isContentEditable) return true;
   return ["INPUT", "TEXTAREA", "SELECT"].includes((target.tagName ?? "").toUpperCase());
 }
+
+/** Keys that open the cell editor on the selected cell (Excel: Enter and F2). */
+export function opensEditor(key: string): boolean {
+  return key === "Enter" || key === "F2";
+}

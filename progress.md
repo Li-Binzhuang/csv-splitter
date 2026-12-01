@@ -2195,7 +2195,8 @@
 - [x] 区 GH 预览面板键盘可达（结构：无障碍，**已交付**）：`previewKeyAction` 定义 Esc=放弃、Ctrl/⌘+Enter=应用（Shift/Alt 组合不触发）；DataTable 在预览打开时挂全局键位，放弃逻辑与按钮共用 `discardStaged`。验收：`sheetstate` **7 条**纯测试（7 种键组合）；E2E **40/40**（Esc 放弃且 journal `0→0`、Ctrl+Enter 应用且 `0→1`、op=`set row 1 'city' = 'ctrl-enter-apply'`）；布局 19/19、layout=ok、前端 593/593。
 - [x] 区 GI 大表导航键定义（结构：交互，**已交付**）：`moveFor(key, shift, ctrl)` 增 `first`/`last`/`pageup`/`pagedown`，`nextCell` 多接 `pageRows`（按 `viewport / rowHeight` 一屏整行，最小 1 行）；DataTable 把 ctrl 与 pageRows 接进网格。验收：`keys` **7 条**纯测试（Ctrl+Home/End、PageDown 上下边界、0 行高仍走一行）；E2E **42/42**（`nav: start=2 total=200 pagedown=30 end=201`）；布局 19/19、前端 595/595。
 - [x] 区 GJ 不编辑也能用键位导航（结构：交互，**已交付**）：`.grid-wrap` 改为可聚焦并挂 `onKeyDown`，`ownsKeys` 保证不抢输入框的键；无选中时 `startsSelection` 决定哪个键把光标放到首格。验收：`keys` **8 条**纯测试（`startsSelection`/`ownsKeys`）；E2E **45/45**（`focus="grid-wrap virtual"`、`first=A2 second=A3`）；布局 19/19、layout=ok、前端 596/596。
-- [ ] 区 GK 选中即弹编辑器的问题（结构：交互）：键盘移动时会自动进入编辑态，方向键第二次就可能改动单元格。验收：移动不进入编辑，只有 Enter/F2/双击才进入，配纯测试与 E2E。
+- [x] 区 GK 选中与编辑分离（结构：交互/正确性，**已交付**）：单击仅选中，双击或 Enter/F2 才进入编辑；渲染层 `editing = selected && draft !== null`，被拒绝的编辑不会再显示为打开的输入框；选中另有 `.cell-selected` 类。验收：`keys` **9 条**纯测试（`opensEditor`）；E2E **47/47**（`editor=false`、Enter→`true`、排序视图 `editor=0` 且提示「排序视图下暂不支持直接改单元格」）；`check_flow_e2e` 单击处已改为 click+dblclick；**全量 gate 通过**（`== gate passed ==`）。
+- [ ] 区 GL 单元格选中态的可视区分（结构：前端样式）：`.cell-selected` 已加类但样式未定义，用户看不出光标位置。验收：选中态有明显的边框/底色且不影响布局门禁，配纯测试与 E2E。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3230,6 +3231,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1448（区 GK 选中与编辑分离，fix, accepted）：
+  单击=只选中、双击/Enter/F2 才进编辑器；渲染层 editing 改成「选中且有 draft」，
+  于是被拒绝的编辑不会再显示成一个打开的输入框（这正是上一轮发现的根因）。
+  E2E 47/47：声明 editor=false、Enter 才打开（true）、排序视图 editor=0；全量 gate 通过。
+
 
 Round 1447（区 GJ 网格自己接管键位，feat, accepted）：
   grid-wrap 可聚焦并处理导航键（输入类元素不抢）；无选中时一个方向键把光标放到首格。

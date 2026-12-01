@@ -61,3 +61,11 @@ test("the grid takes keys itself, but never steals them from a field", async () 
   assert.equal(ownsKeys({ tagName: "DIV" }), false);
   assert.equal(ownsKeys(null), false);
 });
+
+test("only Enter and F2 open the editor", async () => {
+  const { opensEditor } = await import("../src/lib/keys.ts");
+  assert.equal(opensEditor("Enter"), true);
+  assert.equal(opensEditor("F2"), true);
+  assert.equal(opensEditor("ArrowDown"), false);
+  assert.equal(opensEditor("a"), false);
+});

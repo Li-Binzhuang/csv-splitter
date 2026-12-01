@@ -178,6 +178,7 @@ const journalBefore = await (await fetch(`${API}/journal?path=${encodeURICompone
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
   cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return true;
 })()`);
 await waitFor("Boolean(document.querySelector('.grid tbody input'))", "cell editor", 15000);
@@ -494,9 +495,15 @@ const editorOpen = await evaluate("Boolean(document.querySelector('.grid tbody i
 console.log(`grid keys: focus="${focused}" first=${afterFirstKey} second=${afterSecondKey} editor=${editorOpen}`);
 check("the sheet can take focus", /grid-wrap/.test(focused), focused || "not focused");
 check("an arrow key starts the selection", afterFirstKey !== "", afterFirstKey || "no address");
-// The editor opens with the selection (existing behaviour), so the assertion is the
-// movement itself; see 区 GK for the auto-open question.
 check("the next arrow moves the selection", afterSecondKey !== afterFirstKey, `${afterFirstKey}→${afterSecondKey}`);
+check("moving never opens the editor", !editorOpen, String(editorOpen));
+// Enter is the deliberate way into the editor.
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+await sleep(500);
+const enterOpens = await evaluate("Boolean(document.querySelector('.grid tbody input'))");
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+await sleep(300);
+check("Enter opens the editor", enterOpens === true, String(enterOpens));
 
 // Navigation keys are defined on a long sheet: Ctrl+End lands on the last row,
 // Ctrl+Home on the first, PageDown moves by whole visible rows. The grid moves the
@@ -529,6 +536,7 @@ const selectedRow = async () => {
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
   cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return true;
 })()`);
 await waitFor("Boolean(document.querySelector('.grid tbody input'))", "nav editor", 15000);
@@ -547,6 +555,7 @@ await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))"
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
   cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return true;
 })()`);
 await waitFor("Boolean(document.querySelector('.grid tbody input'))", "nav editor again", 15000);
@@ -581,6 +590,7 @@ await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))"
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
   cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return true;
 })()`);
 await waitFor("Boolean(document.querySelector('.grid tbody input'))", "key editor", 15000);
@@ -606,6 +616,7 @@ const journalAfterEsc = await (await fetch(`${API}/journal?path=${encodeURICompo
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
   cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return true;
 })()`);
 await waitFor("Boolean(document.querySelector('.grid tbody input'))", "key editor again", 15000);
@@ -652,6 +663,7 @@ await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))"
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
   cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return true;
 })()`);
 await waitFor("Boolean(document.querySelector('.grid tbody input'))", "cancel editor", 15000);
@@ -707,6 +719,7 @@ await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))"
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
   cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return true;
 })()`);
 await waitFor("Boolean(document.querySelector('.grid tbody input'))", "cell editor", 15000);
@@ -900,6 +913,7 @@ const compoundIds = compound.rowIds ?? [];
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
   cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return true;
 })()`);
 await sleep(500);
@@ -918,6 +932,7 @@ await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))"
 await evaluate(`(() => {
   const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
   cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return true;
 })()`);
 await sleep(600);

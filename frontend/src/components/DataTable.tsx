@@ -146,7 +146,7 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
-import { ownsKeys, startsSelection } from "../lib/keys";
+import { opensEditor, ownsKeys, startsSelection } from "../lib/keys";
 import { cancelStagedMessage, previewKeyAction } from "../lib/sheetstate";
 import {
   canStartExport,
@@ -2924,6 +2924,12 @@ export function DataTable({
             reportActive(0, 0);
             return;
           }
+          if (opensEditor(event.key)) {
+            // A single click only selects; Enter/F2 is the deliberate "edit this cell".
+            event.preventDefault();
+            beginEdit(selection.row, selection.col, cellText(selection.row, selection.col));
+            return;
+          }
           if (moveSelection(event.key, event.shiftKey, event.ctrlKey || event.metaKey)) {
             event.preventDefault();
           }
@@ -3141,16 +3147,18 @@ export function DataTable({
                   {visible.map((columnName, colIndex) => {
                     const originalIndex = columns.indexOf(columnName);
                     const value = row?.[originalIndex];
-                    const editing =
+                    // Selected is not the same as editing: the input only exists while a
+                    // draft does, so a refused edit cannot look like an open editor.
+                    const selected =
                       selection?.row === rowNumber && selection?.col === originalIndex;
+                    const editing = selected && draft !== null;
                     return (
                       <td
                         key={colIndex}
                         onClick={(event) =>
-                          event.shiftKey
-                            ? selectCell(rowNumber, originalIndex, true)
-                            : beginEdit(rowNumber, originalIndex, value ?? "")
+                          selectCell(rowNumber, originalIndex, event.shiftKey)
                         }
+                        onDoubleClick={() => beginEdit(rowNumber, originalIndex, value ?? "")}
                         onContextMenu={(event) => {
                           event.preventDefault();
                           setSelection({ row: rowNumber, col: originalIndex });
@@ -3169,6 +3177,7 @@ export function DataTable({
                             ? "outlier "
                             : "") +
                           (editing ? "editing " : "") +
+                          (selected ? "cell-selected " : "") +
                           (inRange(rowNumber, originalIndex) ? "selected " : "") +
                           (frozen.frozen.includes(columnName) ? "frozen " : "") +
                           (showsPageLines && endsColPage(originalIndex, pageSetup.colsPerPage)

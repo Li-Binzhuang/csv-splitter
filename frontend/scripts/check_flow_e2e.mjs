@@ -139,6 +139,7 @@ const clickedRow = await evaluate(`(() => {
   if (!cell) return null;
   const rowNumber = Number(cell.parentElement.querySelector('td.row-number')?.textContent ?? 0);
   cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   return rowNumber;
 })()`);
 await waitFor("Boolean(document.querySelector('.grid tbody input'))", "cell editor", 15000);
