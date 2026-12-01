@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "99d2f0c067e4ad9e6b3b8d861a9c5866e488e76028ecb46fad361965daea4ea8",
+  "batch_id": "b29972205db7e7f86d45a075e5c65b1f18e3975851e296dba8f99679bb851c56",
+  "composite_identity": "4b65e5c68b1d428f910b42fda2e98a0b1d92929007c8fad07d31ac9855f54373",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e6c8e136a096c4ee33555fc29a3243ff0a9b76e6c8879ac8144f2ee5563292dd",
+  "targets": [
+    {
+      "candidate_id": "aacdfe7423aaa2a302ddb59373146939201fbf81764a205bb07b3b0ff07070c0",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "d13d72f02a343c5e4be0bdc8a9754ca011d8beeb0f2563cf883902a78ad998e7",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式 + 编码 + 不可映射即 422）、读写端点与表格同口径 | R:code:crates/core/src/encoding.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:export_unmappable 逐格检查，命中返 422 + row/column；format=tsv 写制表符；有 journal 时各读写端点自动物化 | S:不可映射不得写入 '?' 或空 body；新参数必须同步 SPEC_PARAMS；经 SQL 的导出会重写数字写法"
+    },
+    {
+      "candidate_id": "c900ff074b38504ce055afee126d4786a1f7b44207a2459221085d7d1c12f7d1",
+      "object_ref": "code:docs/BENCHMARKS.md",
+      "path": "docs/BENCHMARKS.md",
+      "change": "update",
+      "source_sha256": "46c60c794df2638a9ec2c3038a6d992965ad57d0c9610da7f0d59c6e76867d93",
+      "existing_entry": "BENCHMARKS.md[SD8M]: F:可复现基准、1GB/100GB 实测、回归比较与前端读路径基线 | R:code:scripts/bench_100gb.py,code:scripts/bench_ui_paths.py,code:scripts/bench_compare.py | A:Apple M5/16GiB；100GB 568.46s；big.csv 10 例中位 5.4–90.1ms（筛选页 84.0、已编辑页 7.4）与预算列 | S:未 drop cache；他机必须重跑；旧 serve 拒绝 rowIds 时脚本降级重测；预算列是评审阈值而非脚本退出码"
+    },
+    {
+      "candidate_id": "cd79b6338fbd9735370443a8c117e51495a8b48c2a852f3e353c9b0ebb39ac89",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "dce642b2bd42b06869aff251478995736af693acaed5d11d7813b6d823e534df",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GV/GY/GZ 已验收；推送积压已清零；未完成 GW/GX/FU/FL3；GR 部分 | S:每轮更新；前端不接 agent；push 失败必须贴完整错误原文并定位到具体 blob/提交"
+    },
+    {
+      "candidate_id": "50b708506682d8827bd44ebfa88924d157aa7bee2c6ac0a5f57a3b64c67b7b61",
+      "object_ref": "code:scripts/bench_ui_paths.py",
+      "path": "scripts/bench_ui_paths.py",
+      "change": "update",
+      "source_sha256": "cadc3d57e606db3392766bec97cf5f685befd0955e3fbb6ad8675e78ea00e4f7",
+      "existing_entry": "bench_ui_paths.py[TQ7S]: F:前端读路径延迟基线：schema/rows 首屏与深页/已编辑页/筛选页(rowIds)/filter 单与复合/export/groupby/chart 各跑 N 次报中位与 p95 | R:code:docs/BENCHMARKS.md | A:纯 stdlib urllib；CSVX_BENCH_API/SHEET/RUNS 可覆盖；不达 200 即非零退出；旧 serve 回 400 时去掉 rowIds 重测同一页 | S:只做只读请求；数字受 page cache 影响；用例参数必须只引用目标表真实存在的列"
+    }
+  ]
+}

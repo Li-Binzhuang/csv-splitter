@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GV/GY/GZ 已验收；推送积压已清零；未完成 GW/GX/FU/FL3；GR 部分 | S:每轮更新；前端不接 agent；push 失败必须贴完整错误原文并定位到具体 blob/提交
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GV/GY/GZ/GW 已验收；推送积压已清零；未完成 GX/FU/FL3/HA；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径否则文档守卫会红
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -21,7 +21,7 @@ Cargo.toml[FV7T]: F:CLI crate 清单与二进制定义 | R:code:crates/core/Carg
 
 ===/<repository>/crates/cli/src/===
 main.rs[SD7S]: F:CLI 进程入口与命令 dispatch | R:code:crates/cli/src/cli_support.rs,code:crates/cli/src/commands/*,code:crates/cli/src/serve.rs | A:main；mod commands/serve/cli_support；cmd_* 分发；ExitCode | S:只做 dispatch；helper 在 cli_support；不直接实现命令
-serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式 + 编码 + 不可映射即 422）、读写端点与表格同口径 | R:code:crates/core/src/encoding.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:export_unmappable 逐格检查，命中返 422 + row/column；format=tsv 写制表符；有 journal 时各读写端点自动物化 | S:不可映射不得写入 '?' 或空 body；新参数必须同步 SPEC_PARAMS；经 SQL 的导出会重写数字写法
+serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式 + 编码 + 不可映射即 422 + 纯拷贝按行截断）、读写端点与表格同口径 | R:code:crates/core/src/encoding.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:respond_head_lines 在 limit<DEFAULT_LIMIT 时按行截断（保留表头、不走 SQL 以免改写数字）；export_unmappable 逐格检查 | S:纯拷贝路径必须同时顾及 limit/encoding，否则会发出整个文件；新参数必须同步 SPEC_PARAMS
 cli_support.rs[EN9L]: F:CLI 通用支持：help 表、参数、输出、报表、路径 helper | R:code:crates/cli/src/main.rs,code:crates/cli/src/commands/shared.rs,code:crates/cli/src/commands/pipeline.rs | A:COMMAND_OPTIONS；convert 含 --all-sheets/--highlight/--number-format/--formats/--json；mcp config/audit；Parser | S:commands 通过 crate 重导出引用；不直接读写业务文件
 
 ===/<repository>/crates/cli/src/web/===
@@ -111,7 +111,7 @@ ROADMAP.md[SU5T]: F:里程碑路线图复核：已验证能力、边界、缺口
 SKILL_RECIPE.md[SD7S]: F:不用 GUI 也能干活的端到端示例：23 个 MCP 工具的可用性确认 + 真实任务（读表→筛选→改单元格→批量事务→导 xlsx） | R:code:docs/MCP_COMPAT.md,code:docs/DSH_SKILL.md,code:scripts/check_mcp_schema.py | A:给 stdio JSON-RPC 脚本与真实输出；big.csv 5M 行耗时；xlsx 逐格比对结论 | S:前端不接 agent——本文路径替代 GUI 做批处理；写操作经 journal、事务原子；空单元格在 xlsx 中省略但引用位置不变
 TROUBLESHOOTING.md[SO6S]: F:排障：常见症状、原因与处理，以及如何读 CI 失败 | R:code:docs/CI.md | A:含 annotation 读取命令与历史根因（超时测试竞态、mingw 线程模型） | S:-
 BEYOND_EXCEL.md[SZ7T]: F:超越 Excel 的可验证论证与真实缺口 | R:code:docs/CAPABILITIES.md,code:crates/core/src/workbook/export.rs,code:crates/core/src/xlsx.rs | A:已实测优势；真实缺口聚合区间/跨表随机/前端；xlsx 含日期时间与诊断；缓存 0.051ms | S:任何超越必须可测量、有测试、不撒谎；合并不展开
-BENCHMARKS.md[SD8M]: F:可复现基准、1GB/100GB 实测、回归比较与前端读路径基线 | R:code:scripts/bench_100gb.py,code:scripts/bench_ui_paths.py,code:scripts/bench_compare.py | A:Apple M5/16GiB；100GB 568.46s；big.csv 10 例中位 5.4–90.1ms（筛选页 84.0、已编辑页 7.4）与预算列 | S:未 drop cache；他机必须重跑；旧 serve 拒绝 rowIds 时脚本降级重测；预算列是评审阈值而非脚本退出码
+BENCHMARKS.md[SD8M]: F:可复现基准、1GB/100GB 实测、回归比较与前端读路径基线（含可执行预算） | R:code:scripts/bench_100gb.py,code:scripts/bench_ui_paths.py,code:scripts/bench_compare.py | A:Apple M5/16GiB；§4 表格与 bench_ui_paths.py 的 BUDGET_MS 一一对应；`--budget` 超预算即 exit 1 | S:未 drop cache；他机必须重跑；rowIds 行是整文件扫描成本（1221 ms）而非过滤成本
 BUSINESS.md[SD6T]: F:商业化假设与已落地地基 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/SALES.md | A:本地 CSV 工作台；三档候选；MCP/Pipeline/企业/100GB 地基表；不做 SaaS/GUI | S:无 License/遥测；定价人工确认；100GB 非 SLA
 DEMO.md[SD7T]: F:端到端演示说明：pipeline + MCP 客户端 + 官方 SDK | R:code:scripts/demo_end_to_end.sh,code:scripts/mcp_client.py,code:scripts/mcp_sdk/client.mjs | A:一条命令演示版本号、filter/quality、watch JSON、23 个 MCP 工具（23 条 annotations）、edit/preview/apply/concat/report/gate/undo/convert/job；Python/SDK 跑通 progress/cache/gzip；release 旧于 src 时 demo 拒绝 | S:演示本地、无 GUI、无网络、无 xlsx；输出必须与脚本一致；npm 依赖只在 scripts/mcp_sdk；CSVX_DEMO_BUILD=1 可重建；gzip 不存在时跳过压缩段
 SALES.md[SD7T]: F:销售 one-pager：定位、证据、演示话术、4 周试点清单与异议处理 | R:code:docs/DEMO.md,code:docs/BENCHMARKS.md,code:docs/BUSINESS.md,code:docs/PILOT.md,code:docs/PILOT_CONFIRMATION.md,code:docs/PILOT_SAMPLE.md | A:100 GB 三大可卖点；5 分钟 demo 命令；18 个 MCP 工具；客户样本报告与 2.3 GB 样例；交付/分发；免费/Pilot/团队/企业边界候选；异议回应 | S:不是公开承诺，定价/SLA/合同需用户确认；当前无 License 强制、无遥测
@@ -149,7 +149,7 @@ NUMBER_FORMAT_COVERAGE.md[SA7T]: F:数字格式覆盖矩阵与缺口 | R:code:cr
 ===/<repository>/scripts/===
 backend-smoke.sh[TQ7M]: F:后端冒烟：起真服务跑上百项 HTTP 断言 | R:code:scripts/smoke.sh | A:逐项 ok 或 FAIL 计数并以非零退出；覆盖 CORS、ETag、gzip、job、编辑、编码转换、自引用拒绝与请求上限；BIN 默认取 ./target/debug/csvx | S:脚本默认跑 target/debug 的二进制，改了代码只重建 release 会在这里看到旧行为；裸 wait 会连自己起的 server 一起等，必须收集 PID 逐个等待
 bench.sh[TP5T]: F:基准脚本：切分与合并吞吐 | R:code:scripts/smoke.sh | A:生成数据、计时并打印每秒兆字节；先 cargo build --release -p csvx-cli，再用 target/release/csvx 跑 | S:-
-bench_ui_paths.py[TQ7S]: F:前端读路径延迟基线：schema/rows 首屏与深页/已编辑页/筛选页(rowIds)/filter 单与复合/export/groupby/chart 各跑 N 次报中位与 p95 | R:code:docs/BENCHMARKS.md | A:纯 stdlib urllib；CSVX_BENCH_API/SHEET/RUNS 可覆盖；不达 200 即非零退出；旧 serve 回 400 时去掉 rowIds 重测同一页 | S:只做只读请求；数字受 page cache 影响；用例参数必须只引用目标表真实存在的列
+bench_ui_paths.py[TQ7S]: F:前端读路径延迟基线 + 可执行预算门禁：10 个用例跑 N 次报中位/p95，`--budget` 超预算退出 1，`--self-test` 验证比较逻辑 | R:code:docs/BENCHMARKS.md | A:纯 stdlib urllib；CSVX_BENCH_API/SHEET/RUNS 可覆盖；BUDGET_MS 与文档表一一对应；旧 serve 回 400 时去掉 rowIds 重测 | S:只做只读请求；数字受 page cache 与构建类型影响（debug 慢数倍）；用例参数必须只引用目标表真实存在的列
 check_export_fidelity.py[TQ8M]: F:导出保真逐格比对：fixture 覆盖空字段/逗号/双引号/嵌入换行/中文/前导零/负小数/日期，比 CSV→xlsx、CSV→CSV 与 HTTP /export 三条路径 | R:code:scripts/check_layout.sh,code:crates/cli/src/serve.rs,code:crates/core/src/engine.rs | A:纯 stdlib（zip+xml）按 A1 引用定位；ISO 日期↔Excel 序列互认；--http 模式自起 serve 并比对 /export 字节；csv 与 xlsx 归一化分开报 | S:xlsx 省略空单元格属合法；csv_normalized 必须 0，xlsx 的数字写法差异可接受；脚本自有旗标不得传给 csvx 二进制
 check_match_arms.py[XQ5T]: F:检查 serve.rs 里 match 分支标签是否重复 | R:code:crates/cli/src/serve.rs | A:按仓库根解析目标路径，由 regress 调用 | S:按调用者工作目录解析会在临时目录里找不到文件并假失败
 check_write_owner.py[XQ6T]: F:写者归属判定：自动化看脏树/最近提交/锁，会话看自己的 claim 集 | R:code:scripts/dev.sh | A:decide() 供 --self-test（17 条 PASS）；--agent --claim 判 clean/mine/another_writer/orphan；--runs 读运行史 | S:退出码 0=可写、1=别写、2=需人工；阈值 90/15/20 分钟必须与自动化 prompt 一致；脚本不得加锁或写文件
