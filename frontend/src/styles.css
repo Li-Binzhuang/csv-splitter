@@ -3173,3 +3173,38 @@ td {
 .reply-compose input {
   flex: 1;
 }
+
+/* Freeze panes: pick rows and columns together, preview the frozen corner. */
+.freeze-pane-dialog {
+  min-width: min(460px, 94vw);
+}
+
+.pane-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 10px 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  width: fit-content;
+}
+
+.pane-preview-row {
+  display: flex;
+  gap: 2px;
+}
+
+.pane-preview-cell {
+  width: 34px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.pane-preview-cell.frozen {
+  background: var(--accent);
+  opacity: 0.25;
+  border-color: var(--accent);
+}

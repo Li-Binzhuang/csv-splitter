@@ -100,6 +100,7 @@ export const MENUS: MenuGroup[] = [
       { id: "autofit-all", label: "全部列自适应", kind: "action", section: "行与列" },
       { id: "reset-widths", label: "列宽复位（自适应）", kind: "action", section: "行与列" },
       { id: "freeze-rows", label: "冻结行（循环 1/2/3/5）", kind: "action", section: "冻结" },
+      { id: "freeze-pane", label: "冻结窗格…", kind: "dialog", section: "冻结" },
       { id: "pin", label: "冻结列…", kind: "dialog", section: "冻结" },
       { id: "reset-view", label: "重置全部视图…", kind: "dialog", section: "重置视图" },
       { id: "reset-size", label: "列宽/行高复位…", kind: "dialog", section: "重置视图" },

@@ -94,6 +94,15 @@ import { RuleManagerDialog } from "./RuleManagerDialog";
 import { NameManagerDialog } from "./NameManagerDialog";
 import { StylePresetDialog } from "./StylePresetDialog";
 import { PageSetupDialog } from "./PageSetupDialog";
+import { FreezePaneDialog } from "./FreezePaneDialog";
+import {
+  loadRowStore,
+  paneSummary,
+  rowsFor,
+  saveRowStore,
+  withRows,
+  type FreezePanePlan,
+} from "../lib/frozenpane";
 import { addReply, loadReplies, removeReply, repliesFor, saveReplies, type ReplyStore } from "../lib/replies";
 import {
   endsColPage,
@@ -543,6 +552,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [nameManagerOpen, setNameManagerOpen] = useState(false);
   const [presetOpen, setPresetOpen] = useState(false);
   const [pageOpen, setPageOpen] = useState(false);
+  const [freezePaneOpen, setFreezePaneOpen] = useState(false);
   const [pageStore, setPageStore] = useState(() => loadPageSetupStore());
   const [presetStore, setPresetStore] = useState(() => loadPresetStore());
   const [nameStore, setNameStore] = useState<NameStore>(() => loadNameStore());
@@ -560,6 +570,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // grid keeps its height; the menu bar and quick tools open it.
   const [toolsOpen, setToolsOpen] = useState(false);
   const [frozenRows, setFrozenRows] = useState(0);
+  const [frozenRowStore, setFrozenRowStore] = useState(() => loadRowStore());
+
+  // Frozen rows live with the sheet, so a reload restores the pane.
+  useEffect(() => {
+    setFrozenRows(rowsFor(frozenRowStore, path));
+  }, [path, frozenRowStore]);
+
+  const applyFrozenRows = (count: number) => {
+    const next = withRows(frozenRowStore, path, count);
+    setFrozenRowStore(next);
+    saveRowStore(next);
+    setFrozenRows(rowsFor(next, path));
+  };
   const [comments, setComments] = useState<CommentStore>(loadComments());
   const [replyStore, setReplyStore] = useState<ReplyStore>(() => loadReplies());
   const [history, setHistory] = useState<ViewEntry[]>(() => loadHistory()[path] ?? []);
@@ -1821,6 +1844,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       "name-manager": () => setNameManagerOpen(true),
       "style-preset": () => setPresetOpen(true),
       "page-setup": () => setPageOpen(true),
+      "freeze-pane": () => setFreezePaneOpen(true),
       "number-format": () => setNumberOpen(true),
       "lock-toggle": () => toggleSheetLock(),
       databars: () => setBarsOn((current) => !current),
@@ -1841,8 +1865,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         const options = [0, 1, 2, 3, 5];
         const index = options.indexOf(frozenRows);
         const next = options[(index + 1) % options.length] ?? 0;
-        setFrozenRows(next);
-        setNotice(next === 0 ? "frozen rows off" : `frozen rows: ${next}`);
+        applyFrozenRows(next);
+        setNotice(next === 0 ? "已取消冻结行" : `已冻结 ${next} 行`);
       },
       "reset-row-height": () => resetRowHeight(),
       "reset-column-order": () => {
@@ -3704,6 +3728,20 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setPageOpen(false);
           }}
           onClose={() => setPageOpen(false)}
+        />
+      ) : null}
+      {freezePaneOpen ? (
+        <FreezePaneDialog
+          visibleColumns={visible}
+          frozenRows={frozenRows}
+          frozenColumns={frozenColumns}
+          onApply={(plan: FreezePanePlan) => {
+            applyFrozenRows(plan.rows);
+            setFrozenColumns(plan.columns);
+            writeFrozen(path, plan.columns);
+            setNotice(paneSummary(plan.rows, plan.columns.length));
+          }}
+          onClose={() => setFreezePaneOpen(false)}
         />
       ) : null}
       {colMenu ? (
