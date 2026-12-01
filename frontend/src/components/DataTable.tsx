@@ -93,6 +93,17 @@ import { ConditionalFormatDialog } from "./ConditionalFormatDialog";
 import { RuleManagerDialog } from "./RuleManagerDialog";
 import { NameManagerDialog } from "./NameManagerDialog";
 import { StylePresetDialog } from "./StylePresetDialog";
+import { PageSetupDialog } from "./PageSetupDialog";
+import {
+  endsColPage,
+  endsRowPage,
+  loadPageSetupStore,
+  normalizeSetup,
+  pageSummary,
+  savePageSetupStore,
+  setupFor,
+  withSetup,
+} from "../lib/pagination";
 import { gridClassName, loadPresetStore, presetFor, presetLabel, savePresetStore, withPreset } from "../lib/stylepreset";
 import { loadNameStore, saveNameStore, type NameStore } from "../lib/names";
 import { loadRuleStore, rulesFor, saveRuleStore, withRules } from "../lib/rulemanager";
@@ -530,6 +541,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [ruleManagerOpen, setRuleManagerOpen] = useState(false);
   const [nameManagerOpen, setNameManagerOpen] = useState(false);
   const [presetOpen, setPresetOpen] = useState(false);
+  const [pageOpen, setPageOpen] = useState(false);
+  const [pageStore, setPageStore] = useState(() => loadPageSetupStore());
   const [presetStore, setPresetStore] = useState(() => loadPresetStore());
   const [nameStore, setNameStore] = useState<NameStore>(() => loadNameStore());
   const [numberOpen, setNumberOpen] = useState(false);
@@ -1805,6 +1818,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       "rule-manager": () => setRuleManagerOpen(true),
       "name-manager": () => setNameManagerOpen(true),
       "style-preset": () => setPresetOpen(true),
+      "page-setup": () => setPageOpen(true),
       "number-format": () => setNumberOpen(true),
       "lock-toggle": () => toggleSheetLock(),
       databars: () => setBarsOn((current) => !current),
@@ -1942,6 +1956,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const activeColumn = selection ? columns[selection.col] : undefined;
   const activeLine = lineFor(sampledColumns, activeColumn);
   const exportScope = { path, where: query.where, order: query.order, mode: filterMode };
+  const pageSetup = normalizeSetup(setupFor(pageStore, path));
+  const showsPageLines = pageSetup.showLines;
 
   const printNow = (config: PrintConfig) => {
     const next = normalizePrintConfig(config, path);
@@ -2595,7 +2611,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
 
       <div className="grid-wrap virtual" ref={scrollRef} tabIndex={-1} onScroll={onScroll}>
-        <table className={gridClassName(presetFor(presetStore, path))}>
+        <table
+          className={
+            gridClassName(presetFor(presetStore, path)) +
+            (showsPageLines ? " show-page-lines" : "")
+          }
+        >
           <thead ref={headRef}>
             <tr>
               <th className="row-number" style={{ width: rowNoWidth, minWidth: rowNoWidth }} title="行号列">
@@ -2760,7 +2781,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                   className={
                     (jumpRow === rowNumber ? "jump " : "") +
                     (highlighted ? "chart-hit " : "") +
-                    (isHit(hits, rowNumber) ? "hit" : "")
+                    (isHit(hits, rowNumber) ? "hit" : "") +
+                    (showsPageLines && endsRowPage(rowNumber, pageSetup.rowsPerPage)
+                      ? "page-break-bottom"
+                      : "")
                   }
                 >
                   <td
@@ -2828,6 +2852,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                           (editing ? "editing " : "") +
                           (inRange(rowNumber, originalIndex) ? "selected " : "") +
                           (frozen.frozen.includes(columnName) ? "frozen " : "") +
+                          (showsPageLines && endsColPage(originalIndex, pageSetup.colsPerPage)
+                            ? "page-break-right "
+                            : "") +
                           (value === undefined ? "loading" : "") +
                           (comments[path]?.[cellAddress(rowNumber, originalIndex)] ? "has-note " : "")
                         }
@@ -3642,6 +3669,26 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           onClose={() => setPresetOpen(false)}
         />
       ) : null}
+      {pageOpen ? (
+        <PageSetupDialog
+          path={path}
+          totalRows={total}
+          totalCols={columns.length}
+          setup={pageSetup}
+          onApply={(next) => {
+            const store = withSetup(pageStore, path, next);
+            setPageStore(store);
+            savePageSetupStore(store);
+            setNotice(
+              next.showLines
+                ? pageSummary(total, columns.length, next)
+                : `已隐藏分页线（每页 ${next.rowsPerPage} 行 × ${next.colsPerPage} 列）`,
+            );
+            setPageOpen(false);
+          }}
+          onClose={() => setPageOpen(false)}
+        />
+      ) : null}
       {colMenu ? (
         <ColumnQuickMenu
           path={path}
@@ -3869,6 +3916,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
 
       <footer className="table-footer" aria-label="状态栏">
+        {showsPageLines ? (
+          <span className="cell-status" title="分页预览">
+            <span className="cell-status-field">
+              {pageSummary(total, columns.length, pageSetup, 1)}
+            </span>
+          </span>
+        ) : null}
         {query.where || query.order ? (
           <span className="cell-status filter-status" title="当前筛选与排序（在表格工具抽屉里修改）">
             <span className="cell-status-field">

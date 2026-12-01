@@ -113,6 +113,7 @@ export const MENUS: MenuGroup[] = [
       { id: "row-last", label: "跳到末行", kind: "action", section: "导航" },
       { id: "share-view", label: "复制视图链接", kind: "action", section: "分享与打印" },
       { id: "print", label: "打印预览…", kind: "dialog", section: "分享与打印" },
+      { id: "page-setup", label: "分页预览…", kind: "dialog", section: "分享与打印" },
       { id: "panel:stats", label: "统计面板", kind: "dialog", section: "面板（右侧抽屉）" },
       { id: "panel:insights", label: "洞察面板", kind: "dialog", section: "面板（右侧抽屉）" },
       { id: "panel:preview", label: "工作表预览", kind: "dialog", section: "面板（右侧抽屉）" },

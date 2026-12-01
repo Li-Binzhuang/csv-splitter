@@ -3100,3 +3100,20 @@ td {
   background: var(--accent);
   opacity: 0.55;
 }
+
+/* Page preview: dashed lines where a printed page ends. */
+.grid.show-page-lines td.page-break-right {
+  border-right: 2px dashed var(--accent);
+}
+
+.grid.show-page-lines tr.page-break-bottom td {
+  border-bottom: 2px dashed var(--accent);
+}
+
+.page-setup-dialog {
+  min-width: min(520px, 94vw);
+}
+
+.page-setup-dialog input[type="number"] {
+  width: 8ch;
+}
