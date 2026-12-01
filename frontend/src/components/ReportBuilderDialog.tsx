@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { parseTemplates, removeTemplate, saveTemplate, templateSummary, templatesFor, type ReportTemplate, type TemplateMap, REPORT_TEMPLATES_V1 } from "../lib/reporttemplate";
 import { printReport } from "../lib/reportpdf";
+import { previewLineCount, previewSummary } from "../lib/reportpreview";
 import { reportUrl } from "../lib/api";
 import { formatError } from "../lib/errors";
 import {
@@ -185,6 +186,7 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
         <p className="hint">{specBrief(selected)}</p>
         {error ? <div className="error">{error}</div> : null}
 
+        {body ? <p className="hint">{previewSummary(title, previewLineCount(body))}</p> : null}
         {body ? (
           format === "html" ? (
             <iframe className="report-preview" title="report" srcDoc={body} sandbox="" />
