@@ -2731,3 +2731,59 @@ td {
   opacity: 0.75;
   margin-right: 1px;
 }
+
+/* Conditional-format rule manager: one row per stored rule, readable at a glance. */
+.rule-manager-dialog {
+  min-width: min(560px, 92vw);
+}
+
+.rule-manager-table,
+.snapshot-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  margin: 6px 0;
+}
+
+.rule-manager-table th,
+.rule-manager-table td,
+.snapshot-table th,
+.snapshot-table td {
+  text-align: left;
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.rule-manager-table td:nth-child(3),
+.snapshot-rows td:nth-child(2) {
+  white-space: normal;
+}
+
+.rule-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  vertical-align: -1px;
+}
+
+.snapshot-actions {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.snapshot-summary {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 0 2px;
+}
+
+.snapshot-rows {
+  max-height: 32vh;
+  display: block;
+  overflow-y: auto;
+}

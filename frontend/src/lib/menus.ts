@@ -168,6 +168,7 @@ export const MENUS: MenuGroup[] = [
     label: "格式",
     items: [
       { id: "format", label: "条件格式…", kind: "dialog", section: "条件格式" },
+      { id: "rule-manager", label: "条件格式管理器…", kind: "dialog", section: "条件格式" },
       { id: "databars", label: "数据条开关", kind: "action", section: "条件格式" },
       { id: "number-format", label: "数字格式…", kind: "dialog", section: "数字与日期" },
       { id: "daterange", label: "日期范围…", kind: "dialog", section: "数字与日期" },

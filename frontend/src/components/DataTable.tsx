@@ -90,6 +90,8 @@ import { describeCell, displayValue } from "../lib/cell";
 import { GoToDialog } from "./GoToDialog";
 import { ColumnQuickMenu } from "./ColumnQuickMenu";
 import { ConditionalFormatDialog } from "./ConditionalFormatDialog";
+import { RuleManagerDialog } from "./RuleManagerDialog";
+import { loadRuleStore, rulesFor, saveRuleStore, withRules } from "../lib/rulemanager";
 import { colorFor, type FormatRule } from "../lib/conditional";
 import { NumberFormatDialog } from "./NumberFormatDialog";
 import { ConvertDialog } from "./ConvertDialog";
@@ -513,6 +515,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [goOpen, setGoOpen] = useState(false);
   const [colMenu, setColMenu] = useState<{ column: string; x: number; y: number } | null>(null);
   const [formatOpen, setFormatOpen] = useState(false);
+  const [ruleManagerOpen, setRuleManagerOpen] = useState(false);
   const [numberOpen, setNumberOpen] = useState(false);
   const [numberRules, setNumberRules] = useState<NumberRule[]>([]);
   const [locked, setLocked] = useState(false);
@@ -1758,6 +1761,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       group: () => setPivotOpen(true),
       density: () => toggleDensity(),
       format: () => setFormatOpen(true),
+      "rule-manager": () => setRuleManagerOpen(true),
       "number-format": () => setNumberOpen(true),
       "lock-toggle": () => toggleSheetLock(),
       databars: () => setBarsOn((current) => !current),
@@ -3555,6 +3559,14 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           onClose={() => setFormatOpen(false)}
         />
       ) : null}
+      {ruleManagerOpen ? (
+        <RuleManagerDialog
+          path={path}
+          rules={rules}
+          onChange={changeRules}
+          onClose={() => setRuleManagerOpen(false)}
+        />
+      ) : null}
       {colMenu ? (
         <ColumnQuickMenu
           path={path}
@@ -3882,31 +3894,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   );
 }
 
-const RULES_KEY = "csvx.rules.v1";
-
+// One parser for the grid and the rule manager (lib/rulemanager.ts).
 function loadRules(path: string): FormatRule[] {
-  try {
-    const raw = globalThis.localStorage?.getItem(RULES_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object") return [];
-    const entry = (parsed as Record<string, unknown>)[path];
-    return Array.isArray(entry) ? (entry as FormatRule[]) : [];
-  } catch {
-    return [];
-  }
+  return rulesFor(loadRuleStore(), path);
 }
 
 function saveRules(path: string, rules: FormatRule[]): void {
-  try {
-    const raw = globalThis.localStorage?.getItem(RULES_KEY);
-    const parsed: Record<string, FormatRule[]> =
-      raw ? ((JSON.parse(raw) as Record<string, FormatRule[]>) ?? {}) : {};
-    parsed[path] = rules;
-    globalThis.localStorage?.setItem(RULES_KEY, JSON.stringify(parsed));
-  } catch {
-    // Blocked storage must not break the grid.
-  }
+  saveRuleStore(withRules(loadRuleStore(), path, rules));
 }
 
 const NUMBERS_KEY = "csvx.numberformat.v1";
