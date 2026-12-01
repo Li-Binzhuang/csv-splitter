@@ -1,0 +1,75 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f7285909954ae28bcdab85dd50eb929821b4c3fba7c9cab477416ff6614d4935",
+  "batch_id": "6d45928d448deb014339545180cea6f5dfa62431cb42b14fdec78032ca358f8a",
+  "composite_identity": "9fde21a3fd0052fbe481063ae3fb164bcae337b9048a322d9378cb738bd90bd2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b2b01de7958c3c66509cfeed40ca1a6e2aaa4b64b75de11ac77f8e1d2b7a3795",
+  "targets": [
+    {
+      "candidate_id": "d277af40c96cc0199279e80364fa7e57898951a7fb4b895115f94ff9251946b1",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "55299a44e376c44d9bc8c5b398d1678bcaf536221bd90a1db7701b3f43a302b8",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、读写端点均与表格同口径、筛选页真实行号 | R:code:crates/core/src/filter.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/export 纯拷贝直发字节；/groupby、/chart、/pivot、/stats、/analyze、/export 以及写文件的 /copy、/sort 有 journal 时自动物化编辑后的表（apply-edits 保留兼容）；groupby 与 pivot 缓存键含 journal 指纹 | S:经 SQL 的导出会重写数字写法；rowIds 属可选响应不能写进 /spec 声明字段；任何端点不应用 journal 就会与网格矛盾（读、写两类都踩过）"
+    },
+    {
+      "candidate_id": "f23a97605a37ac52402183097067c605c68b7854bd2009895234d8a6dd679ec7",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "587d8537604e83820989b000460a4d1fa8f037c9a893648c5f528b439c153de6",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds）、/replace、/xlsx 读写、读写端点与表格同口径 | R:code:crates/cli/src/serve.rs,code:docs/FRONTEND_MILESTONES.md | A:有 journal 的表上 /rows、/filter、/search、/groupby、/chart、/pivot、/stats、/analyze、/export、/copy、/sort 均按编辑后的值回答，apply-edits 仅兼容；/rows?rowIds=1 给真实 0-based 文件行 | S:400 带 parameter；原文件只读；文档行里不要提及其他端点路径，否则字段守卫会误选行"
+    },
+    {
+      "candidate_id": "b7f58b8465ecd06774774d0ad62e228dcabaa49809d86855b7e91e922d46f5d9",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "c4ec2139565d7e787837cb77c262254f2d76c48be889aa9f228b90967343252a",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出/日志/状态栏/空视图四格式拦截无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts | A:每场景拷贝新表保证幂等；csvx.view.v1 预置 where/order；window.open 点击前包好；四种格式逐个点开下拉再点 | S:compare-and-set 要求 expect 与文件一致；导出断言先清筛选；日志断言要真点表头才产生 sort 记录"
+    },
+    {
+      "candidate_id": "4de25a248b273b523370a1bdd24cee1d34b865ebd095baa4f72ed9f51e091e70",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "e70abbf05d5ec5f30aef5a4a13778947d0d03e6c180a2abc2f83b2f199fe541b",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（7 菜单/5 快速工具/公式栏）、工作簿标签、面板抽屉与设置齿轮、Ctrl+K 命令面板、导出下拉带行数 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/worktabs.ts,code:frontend/src/lib/menus.ts,code:frontend/src/lib/exportpreview.ts | A:runCommand 先问 commands.current 再落 panel:/export-；reportRows 用 useCallback 且相等不 setState（否则上报↔渲染死循环）；导出下拉对 csv/xlsx 显示行数 | S:DataTable 以 key={file} 隔离瞬时状态；菜单导出必须携带当前筛选；任何上报回调必须稳定引用"
+    },
+    {
+      "candidate_id": "c6c9bfd0332247c3f62aaf7eb97795e6dff7aa6f7130b9dbacea9d5878f05238",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "f149faad039a64468ae2f36a6a12ae0167971a1195799b06ad2fb452202d8d6b",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、一条 runExport 处理四种导出、行数上报、操作记录与状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts | A:runExport(format) = 闸门→记录→window.open；csv/xlsx/json/ndjson 四个命令都走它；exportBlocked 先于打开 | S:新增导出格式只能注册名字复用 runExport；onRows 回调必须稳定；空视图必须不发起下载"
+    },
+    {
+      "candidate_id": "c2776815629e641f1f299b50546c385956b06ffc8a8d8be959ef800554f91b38",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "579d0e8dcd37d01e2e1c9a6a9ed0c3b2d0325d2dedbcb52b11f998d5ce9501f0",
+      "existing_entry": "api.ts[AI6L]: F:csvx HTTP 客户端：行（含 rowIds）、导出（恒带 apply-edits=1）、公式、清洗、合并、lookup 与 query | R:code:docs/API.md | A:rows() 可传 rowIds:true；exportUrl 总是带 apply-edits=1（兼容旧 serve）；querySql POST /query | S:不内嵌引擎；不做本地聚合；导出链接必须保持筛选与行上限，否则导出的不是屏幕上看到的数据"
+    },
+    {
+      "candidate_id": "f88a5e7ca4711099234a729d6004189c96ead5a29386ee786fef3fb3aa75ce1d",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "update",
+      "source_sha256": "d09823d1b67553c994ffba5005854075ba157b7d451518c41c18395935db27ad",
+      "existing_entry": "filteredexport.ts[AU7T]: F:筛选导出：URL 带 where/whereAny+order+columns+limit 与中文文案 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterlogic.ts,code:frontend/src/lib/exportlimit.ts | A:mode 选择 where 或 whereAny；文案同步上限 | S:导出由后端计算；截断上限写在文案"
+    },
+    {
+      "candidate_id": "78368d00b193b6c5229d40bbfa261f53497b30cbd74bf1b43c1d858646aa1ba8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "64a09868d43c8f0d9010bf3e09ba5a69341655f68b19741f6d0aef82e0644ea8",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO/FP/FQ/FR/FR2/FS/FS2/FT/FV/FW 已验收；未完成 FL2/FL3/FU/FX | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；文档里提到非 csvx 旗标必须与含 scripts/ 的行同写"
+    }
+  ]
+}
