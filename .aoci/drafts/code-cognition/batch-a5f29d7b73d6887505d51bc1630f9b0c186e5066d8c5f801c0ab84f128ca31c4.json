@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f67c28fc0c1d03b33f5647148e5d75e925fe4c311491cb9279c2e3ad22b5348b",
+  "batch_id": "a5f29d7b73d6887505d51bc1630f9b0c186e5066d8c5f801c0ab84f128ca31c4",
+  "composite_identity": "c0f678b4a4fe1cc102b411e70a9b811cc724df5302a87f186c08e21adec6fabd",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3d02eafabbf5d45631e31d08e867ed99a49a93a71f45c088c61215067aef34f1",
+  "targets": [
+    {
+      "candidate_id": "7d11a071d22d6f4c577da09f422886e1345f6f5a77396cc3d91f87d8bd67db20",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "67d319733c2700b52323307d1b2c7a6a5e2c0a9e430164f975d404addfb5198b",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（纯拷贝字节直发）、xlsx 标签、替换、筛选计数与筛选页真实行号 | R:code:crates/core/src/filter.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/export 在无 where/whereAny/order/columns/sql/apply-edits 且 csv 时直接发原文件字节；否则走 SQL；/rows?rowIds=1 支持单条件与 a|b 复合，1-based→0-based | S:任何经过 SQL 的导出会重新打字（-12.50→-12.5），所以「原样下载」必须走纯拷贝分支；rowIds 只在精确时提供；新参数必须同步到 /spec"
+    },
+    {
+      "candidate_id": "dcc00d2524632903c839e21438e8f5b8a888aeb329e4bda061b75edc86359e32",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "966ca237ab96d95659a21ef3c032185d3da8a8259500b44e18d884cdb931e1a8",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FJ/FK/FL/FM 已验收；FL2 复合已通、排序/已编辑表仍拒；未完成 FL2/FL3/FM2 | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；纯拷贝导出必须保字；路线图恒≥3 项且≥2 结构"
+    },
+    {
+      "candidate_id": "14574d983a8e046de14654e727de7ebb793464ca0f8327abf60192d07f6eacf7",
+      "object_ref": "code:scripts/dev.sh",
+      "path": "scripts/dev.sh",
+      "change": "update",
+      "source_sha256": "67bcdf49a48ca84a289cc7cfb95b0c36621b774db6fec9ec23372db0faed7c4c",
+      "existing_entry": "dev.sh[XO5T]: F:开发包装：check、test、clippy 与 gate | R:code:scripts/check_layout.sh,code:scripts/test_release_manifest.sh | A:gate layout/fmt/clippy/tests/sql/mcp/install/selfcheck/upgrade/ops/bundle/release-docs | S:gate 必带 sql；发布清单负例必须在 gate"
+    }
+  ]
+}

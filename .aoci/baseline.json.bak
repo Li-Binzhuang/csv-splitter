@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-01T10:02:25Z",
+  "updated_at": "2026-12-01T10:02:28Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "c5d6b3e5b5ef3f5a5726435fd64f0213317d132df68c2c830ae687f7fd290a9b",
-      "size": 167013,
-      "normalized_sha256": "c5d6b3e5b5ef3f5a5726435fd64f0213317d132df68c2c830ae687f7fd290a9b"
+      "sha256": "3d02eafabbf5d45631e31d08e867ed99a49a93a71f45c088c61215067aef34f1",
+      "size": 167130,
+      "normalized_sha256": "3d02eafabbf5d45631e31d08e867ed99a49a93a71f45c088c61215067aef34f1"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -406,9 +406,9 @@
     },
     "crates/cli/src/serve.rs": {
       "role": "index",
-      "sha256": "05c966db4b9868e26ebc72a5f14f5c2135ece4acf6cd4be62cb557ccc8b56597",
-      "size": 319996,
-      "normalized_sha256": "05c966db4b9868e26ebc72a5f14f5c2135ece4acf6cd4be62cb557ccc8b56597"
+      "sha256": "e4afa4f8c3bd16a0a5253c97ddf5969edee250140ccbee82849be8306b19f98b",
+      "size": 321236,
+      "normalized_sha256": "e4afa4f8c3bd16a0a5253c97ddf5969edee250140ccbee82849be8306b19f98b"
     },
     "crates/cli/src/web/index.html": {
       "role": "index",
@@ -4578,9 +4578,8 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "af1e2bc5e9dbae89334eee6df9376369b1227f646e5585b9a4324dc5ebbc4deb",
-      "size": 586597,
-      "normalized_sha256": "af1e2bc5e9dbae89334eee6df9376369b1227f646e5585b9a4324dc5ebbc4deb"
+      "sha256": "b31146ec201272308a99ea04388be7a58a50927d25a9bb522e3b2249ca3be58d",
+      "size": 416550552
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",
@@ -4644,9 +4643,9 @@
     },
     "scripts/check_export_fidelity.py": {
       "role": "index",
-      "sha256": "7150500c3864213a4a641151a3c633507e56d03649025f5097bdae5b6cf5e471",
-      "size": 7180,
-      "normalized_sha256": "7150500c3864213a4a641151a3c633507e56d03649025f5097bdae5b6cf5e471"
+      "sha256": "0732e396511a62a15a2f1a881b2b73ec065f78d7b79a6bd514611f07d02cf17c",
+      "size": 9291,
+      "normalized_sha256": "0732e396511a62a15a2f1a881b2b73ec065f78d7b79a6bd514611f07d02cf17c"
     },
     "scripts/check_layout.sh": {
       "role": "index",
