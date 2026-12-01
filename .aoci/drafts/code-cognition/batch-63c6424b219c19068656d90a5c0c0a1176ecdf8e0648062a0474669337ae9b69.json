@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "fae6eda749b564aa71cb2aae8ec81aec0c10506c346888a3849bc1bfef2f21b0",
+  "batch_id": "63c6424b219c19068656d90a5c0c0a1176ecdf8e0648062a0474669337ae9b69",
+  "composite_identity": "da61c372d7a47b4d3630b9e84743e703b79b129d8b1b401c4f960ff16eff6451",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d40ab6dbf2144bf426ff84e1886b0bd68f304c26725b9c5a0812634c89e9f641",
+  "targets": [
+    {
+      "candidate_id": "c9ca796af151e28345f85fa6f96209dc6df146827546af778f4d5c9b79acfbc6",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "c7123fe460cd8c9a2bcff83393c266ceebe55e0c0d74ff4258062c57b5b09ad4",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出/日志/状态栏/空视图拦截无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts | A:每场景拷贝新表保证幂等；csvx.view.v1 预置 where/order；window.open 点击前包好；下拉分两次 evaluate（点开后读 item 再点） | S:compare-and-set 要求 expect 与文件一致；导出断言先清筛选；日志断言要真点表头才产生 sort 记录"
+    },
+    {
+      "candidate_id": "427cf8d4e11912d86e1b759406f6055f549538a35388a5da22d752f93413d829",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "c6c3548cfe98032857e4d63db0a154bd5f9a2d0f146955aad5609dc5a36972b6",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、作用域导出（空视图拦截）、行数上报、操作记录与状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts | A:beginEdit 先过 editCoordinateProblem；写路径统一 fileRow()；exportBlocked 先于 window.open，被拦时记「导出被拦下」 | S:不得在无映射时猜行写入；onRows 回调必须稳定；空视图必须不发起下载"
+    },
+    {
+      "candidate_id": "22b24d7b224692502d6fc779ca5fde35a77073c8d45e87627b38b39b6f2bc1dd",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5198aa4f40025c19e41f8d029552efffb9901f05acb15626d6eb8e29bc8ad43e",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO/FP/FQ/FR/FR2/FS/FS2/FT/FV 已验收；未完成 FL2/FL3/FU/FW | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；文档里提到非 csvx 旗标必须与含 scripts/ 的行同写"
+    }
+  ]
+}
