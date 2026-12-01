@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { favCountLabel, favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
 import { parseFavsJson, serializeFavs } from "../lib/favport";
+import { importPreviewNames, importPreviewSummary } from "../lib/favimportpreview";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -36,6 +37,7 @@ export function FilterFavouritesDialog({
   const [pendingOverwrite, setPendingOverwrite] = useState("");
   const [renaming, setRenaming] = useState("");
   const [renameDraft, setRenameDraft] = useState("");
+  const [pendingImport, setPendingImport] = useState<FilterFavourite[]>([]);
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -132,6 +134,26 @@ export function FilterFavouritesDialog({
             ))}
           </div>
         )}
+        {pendingImport.length > 0 ? (
+          <div className="hint">
+            <p>{importPreviewSummary(pendingImport)}；确认后才会写入。</p>
+            <ul className="reset-view-list">
+              {importPreviewNames(pendingImport).map((name) => (
+                <li key={name}>{name}</li>
+              ))}
+            </ul>
+            <button
+              className="primary"
+              onClick={() => {
+                onImport(pendingImport);
+                setPendingImport([]);
+              }}
+            >
+              确认导入 {pendingImport.length} 条
+            </button>
+            <button className="button-link" onClick={() => setPendingImport([])}>取消</button>
+          </div>
+        ) : null}
         <div className="clean-actions">
           <button
             onClick={() => {
@@ -155,7 +177,7 @@ export function FilterFavouritesDialog({
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
-                void file.text().then((raw) => onImport(parseFavsJson(raw, path)));
+                void file.text().then((raw) => setPendingImport(parseFavsJson(raw, path)));
                 event.target.value = "";
               }}
             />
