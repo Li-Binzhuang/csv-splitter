@@ -8448,3 +8448,4 @@ Round 2：`executor.rs` 从 542 行降到 468 行，路径校验拆到 `executor
   接管连续轮次，不再依赖人工推一下。
 - 遗留提醒：AOCI 提示 `stylepreset.ts`（110 行）与 `docs/ENTRYPOINTS.md` 的 E 档位标注需下次变更时校正。
 - 纪律照旧：前端独立 build+test、后端改动只 `cargo check` 攒够再统一测、push 每轮最多一次、夜间静默、永不申请提权。
+  （AOCI 提示 `scripts/bench_ui_paths.py` 96 行应按 T 档标注，下次该文件变更时一并改。）
