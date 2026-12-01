@@ -31,6 +31,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
 | 区 CP | 筛选收藏应用提示（名称/条数/模式） | 已验收 | `favapply` 测试；2 条·全部；js gzip 129.44 |
 | 区 EC | 筛选收藏夹成功提示图标（随 EB） | 已验收 | successIcon ✓ |
+| 区 EM | 筛选收藏夹高亮计数为零提示 | 已验收 | `favhighlight` 零值用例；高亮0处；js gzip 132.79 |
 | 区 EL | 筛选收藏夹条件数排序说明 | 已验收 | `favemptysort` 条件数用例；说明1；js gzip 132.76 |
 | 区 EK | 筛选收藏夹高亮计数提示 | 已验收 | `favhighlight` 总数用例；高亮2处；js gzip 132.74 |
 | 区 EJ | 筛选收藏夹空结果保留排序说明 | 已验收 | `favemptysort` 测试；A→Z/Z→A；js gzip 132.68 |

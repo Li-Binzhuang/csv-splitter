@@ -137,7 +137,7 @@ export function FilterFavouritesDialog({
         {search.trim() !== "" ? (
           <p className="hint">
             {searchSummary(shown.length, favourites.length, search)}
-            {highlightTotalLabel(highlightTotal(shown, search)) ? `，${highlightTotalLabel(highlightTotal(shown, search))}` : ""}
+            {highlightTotalLabel(highlightTotal(shown, search), search) ? `，${highlightTotalLabel(highlightTotal(shown, search), search)}` : ""}
             <button
               className="button-link"
               onClick={() => {

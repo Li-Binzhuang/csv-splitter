@@ -2112,8 +2112,10 @@
   验收：favhighlight 总数用例；两条含 ord → 高亮 2 处；build gzip 132.74。
 - [x] 区 EL 筛选收藏夹条件数排序说明（结构：筛选管理）：按条件数排序时，空结果提示追加「排序保持不变：按条件数降序。」；说明 1 条。
   验收：favemptysort 条件数用例；true→文案、false→空；build gzip 132.76。
-- [ ] 区 EM 筛选收藏夹高亮计数为零提示（结构：筛选反馈）：0 处显示说明；验收：提示数=1。
+- [x] 区 EM 筛选收藏夹高亮计数为零提示（结构：筛选反馈）：有搜索词且高亮 0 处时显示「高亮 0 处（无命中）」；空查询不显示。
+  验收：favhighlight 零值用例；0/ord → 高亮 0 处（无命中）；build gzip 132.79。
 - [ ] 区 EN 筛选收藏夹排序说明合并（结构：筛选管理）：名称/条件数说明不重复；验收：说明数≤1。
+- [ ] 区 EO 筛选收藏夹排序说明合并展示（结构：筛选管理）：名称/条件数只显示一条；验收：说明数=1。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3134,6 +3136,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1391（区 EM 零高亮，feat, accepted）：
+  highlightTotalLabel 0；高亮0处。
 
 Round 1390（区 EL 条件数排序说明，feat, accepted）：
   emptyClauseSortNote；说明1。

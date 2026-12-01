@@ -19,6 +19,7 @@ test("highlight total counts visible matches", () => {
   const favs = [{ name: "top orders" }, { name: "order cities" }];
   assert.equal(highlightTotal(favs, "ord"), 2);
   assert.equal(highlightTotal(favs, ""), 0);
-  assert.equal(highlightTotalLabel(2), "高亮 2 处");
-  assert.equal(highlightTotalLabel(0), "");
+  assert.equal(highlightTotalLabel(2, "ord"), "高亮 2 处");
+  assert.equal(highlightTotalLabel(0, "ord"), "高亮 0 处（无命中）");
+  assert.equal(highlightTotalLabel(0, ""), "");
 });

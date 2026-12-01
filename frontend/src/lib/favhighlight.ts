@@ -34,6 +34,7 @@ export function highlightTotal(favs: readonly { name: string }[], query: string)
   return favs.reduce((sum, fav) => sum + highlightName(fav.name, query).filter((part) => part.hit).length, 0);
 }
 
-export function highlightTotalLabel(total: number): string {
-  return total === 0 ? "" : `高亮 ${total} 处`;
+export function highlightTotalLabel(total: number, query = ""): string {
+  if (query.trim() === "") return "";
+  return total === 0 ? "高亮 0 处（无命中）" : `高亮 ${total} 处`;
 }
