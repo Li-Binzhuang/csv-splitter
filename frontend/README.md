@@ -146,6 +146,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 校验规则 saves per-column edit-time checks; violations warn on preview/apply, /validate stays authoritative.
 - 数据 → 日期范围 filters a date-like column with two native date pickers (inclusive).
 - 视图 → 数据字典 shows every column's type, empty/distinct counts and frequent values, searchable.
+- Columns with a stored width show a 🔒 width-lock badge.
 - 视图 → 列宽/行高复位 confirms the two size settings before clearing them.
 - 恢复隐藏列 first previews every hidden column name.
 - Filter dialog remembers the last operator used per column.

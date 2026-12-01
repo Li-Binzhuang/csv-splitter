@@ -129,6 +129,7 @@ import { buildFilterCsv } from "../lib/filtercsv";
 import { badgeText, countsFromPairs, type ClauseCounts } from "../lib/filterbadges";
 import { funnelLabel } from "../lib/a11y";
 import { ariaSortFor } from "../lib/sorta11y";
+import { lockBadgeTitle } from "../lib/widthlock";
 import { heightHint, widthHint } from "../lib/resizehint";
 import { exportSelectionRows, selectedSorted, selectionSummary, toggleRange, toggleRow } from "../lib/rowselection";
 import { buildSelectionCsv } from "../lib/selectioncsv";
@@ -2494,6 +2495,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                     }}
                   >
                     {displayName(aliases, path, column)}
+                    {isWidthLocked(loadWidths(), path, column) ? (
+                      <span className="width-lock" title={lockBadgeTitle(column)} aria-label="列宽已锁定">
+                        🔒
+                      </span>
+                    ) : null}
                     {(() => {
                       const forced = overrideFor(typeOverrides, path, column);
                       const badge = typeBadge(effectiveKind(kinds.get(column), forced));

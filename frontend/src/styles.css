@@ -2451,3 +2451,11 @@ td {
 .reset-size-dialog {
   width: min(480px, 92vw);
 }
+
+/* Stored/locked column width badge. */
+.width-lock {
+  margin-left: 3px;
+  font-size: 9px;
+  opacity: 0.85;
+  vertical-align: middle;
+}
