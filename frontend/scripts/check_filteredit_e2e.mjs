@@ -856,6 +856,73 @@ if (dragTarget) {
 console.log(`pointer drag: target=${JSON.stringify(dragTarget)} after=${dragAfter}`);
 check("a real pointer drag widens the column", Boolean(dragTarget) && dragAfter > dragTarget.before + 20, `${dragTarget?.before}->${dragAfter}`);
 
+// What the grid shows first must be what the export writes first: a sorted view that
+// exports in file order would hand the user a different table than the one on screen.
+// Its own sheet, opened explicitly: the tab left over from the previous step is another
+// table, and comparing rows across two sheets proves nothing.
+const exportSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-sortedexport-${Date.now()}.csv`;
+await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${exportSheet}`);
+await evaluate(`(() => {
+  const views = JSON.parse(localStorage.getItem('csvx.view.v1') ?? '{}');
+  views[${JSON.stringify(exportSheet)}] = { where: '', order: 'amount:desc' };
+  localStorage.setItem('csvx.view.v1', JSON.stringify(views));
+  return true;
+})()`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1600);
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(exportSheet)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1600);
+await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "sorted export grid");
+
+const sortedGridFirst = await evaluate(`(() => {
+  const row = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0];
+  return row ? row.children[0].textContent.trim() : '';
+})()`);
+await evaluate(`(() => {
+  window.__csvxExportUrls = [];
+  const opener = window.open;
+  window.open = (url) => { window.__csvxExportUrls.push(String(url ?? "")); return null; };
+  window.__csvxRestoreOpen = () => { window.open = opener; };
+  return true;
+})()`);
+await evaluate(`(() => {
+  const trigger = document.querySelector('.quick-export > button');
+  if (trigger) trigger.click();
+  return true;
+})()`);
+await sleep(300);
+await evaluate(`(() => {
+  const item = [...document.querySelectorAll('.quick-export-list [role=menuitem]')]
+    .find((node) => node.textContent.trim().startsWith('导出 CSV（'));
+  if (item) item.click();
+  return true;
+})()`);
+await sleep(700);
+const sortedExportUrl = await evaluate("window.__csvxExportUrls[0] ?? ''");
+await evaluate("window.__csvxRestoreOpen?.()");
+const sortedExportBody = sortedExportUrl
+  ? await (await fetch(sortedExportUrl)).text()
+  : "";
+const sortedExportFirst = sortedExportBody.split("\n")[1]?.split(",")[0] ?? "";
+console.log(`sorted export: url=${sortedExportUrl.slice(0, 90)} gridFirst=${sortedGridFirst} exportFirst=${sortedExportFirst}`);
+check("the sorted export carries the order", /order=/.test(sortedExportUrl), sortedExportUrl || "no url");
+check(
+  "the export starts where the grid starts",
+  sortedGridFirst !== "" && sortedExportFirst === sortedGridFirst,
+  `${sortedGridFirst} vs ${sortedExportFirst}`,
+);
+
 // A frozen cell keeps its edge line when the cursor lands on it: the ring must not
 // replace it, or the freeze looks broken.
 const frozenLook = await evaluate(`(() => {

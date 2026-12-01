@@ -2212,7 +2212,8 @@
 - [x] 区 HA 筛选页行号索引缓存（结构：性能优化，**已交付**）：按 (路径, 长度, mtime_ns, 过滤表达式) 缓存匹配行索引，分页变切片；实测 **1221 ms → 16.7 ms**（中位，release，5,000,000 行），预算收紧到 300/1600 且 `ui_paths_over_budget=0`；测试证明首调/再调/换窗口三种情况数字一致。
 - [x] 区 GX 排序视图的精确文件行号（结构：后端能力，**已交付**）：`orderscan` 在 Rust 侧重排并带回文件行号，`/rows?order=…&rowIds=1` 实测 `[1,3,0,2]` 与页面 `2,4,1,3` 逐项对应；相同键保文件序。
 - [ ] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖）：E2E 那条断言量到了别的表，暂由 serve 对拍测试兜底。验收：独立开表后断言 journal 的 row 号等于页面 rowIds+1。
-- [ ] 区 HF 排序/筛选视图的导出与网格同序（结构：前后端一致性）：`/export` 已应用 order/where，但导出文案与行数提示是否与排序视图一致未验证。验收：排序视图导出的首行等于网格首行，配 E2E 断言。
+- [ ] 区 HG 截图/视觉回归的可执行化（结构：视觉门禁）：目前视觉问题（光标环、冻结线、溢出箭头）都靠 computedStyle 断言，没有像素级回归。验收：关键状态截图对比基线，差异超阈值即红。
+- [x] 区 HF 排序视图的导出与网格同序（结构：前后端一致性，**已交付**）：后端 serve 测试证明导出首行 = 网格首行（含 order 与 where+order 两种），前端 E2E 抓真实导出 URL 并比对 `gridFirst=51 / exportFirst=51`，check_filteredit **69/69**。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
 - [x] 区 GZ 表格高度占比复测（结构：前端布局，**结论：非回归**）：三次实测 70.8% / 74.0%，布局 **19/19**；02:30 的 53.1% 是 stash/rebuild 中间态被量到。已加 `Network.setCacheDisabled`（两个 E2E）与 chain 诊断，避免再出现「测旧 CSS 得假绿、量中间态得假红」。
 - [x] 推送管道止损（结构：仓库运维，**已交付**）：拦了 20+ 轮的真正原因不是网络，是历史里两个提交带着 397MB 的 progress.md，超过 GitHub 100MB 限制；`filter-branch` 重写 86 个未推送提交后推送成功、`fsck` 干净、backup 分支留底。
@@ -3259,6 +3260,16 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1471（区 HF 排序视图的导出与网格同序，验证轮 accepted）：
+  后端本来就对：新增 serve 测试 `the_export_of_a_sorted_view_starts_where_the_grid_starts`
+  （`order=amount:desc` 时导出首行是 id 2 / 1000；再加 `where=city=CDMX` 时三行按 900→500→250 排）。
+  前端补 E2E：在自己的排序表上点「导出 CSV」，抓 URL 并真的把文件拉回来比对——
+  `sorted export: gridFirst=51 exportFirst=51`、URL 内含 `order=amount%3Adesc`；check_filteredit **69/69**。
+  坑：这条断言第一版跑到了上一段遗留的宽表上（`gridFirst=1` vs `exportFirst=v0`），已改为自建表 + 显式打开。
+  另注：浏览器版布局脚本 `check_layout_e2e.mjs` 的「带筛选」档依赖数据里有匹配行，用 200 行小样本会得到 53.1% 的假红；
+  它不在 `scripts/dev.sh gate` 里（gate 跑的是速度版 `check_layout.sh`），记录以免下次误判为回归。
 
 
 Round 1470（区 HE 排序+筛选组合也返回文件行号，feat, accepted）：

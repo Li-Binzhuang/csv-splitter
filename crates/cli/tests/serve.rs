@@ -549,6 +549,49 @@ fn row_ids_for_a_filtered_page_are_cached_and_stay_correct() {
 }
 
 #[test]
+fn the_export_of_a_sorted_view_starts_where_the_grid_starts() {
+    let dir = TempDir::new("sortedexport");
+    std::fs::write(
+        dir.join("t.csv"),
+        "id,city,amount\n1,CDMX,500\n2,Puebla,1000\n3,CDMX,250\n4,CDMX,900\n",
+    )
+    .unwrap();
+    let server = start(&dir.0.clone());
+
+    // What the grid shows first…
+    let page = get(
+        &server.addr,
+        "/rows?path=t.csv&order=amount:desc&start=0&count=4",
+    )
+    .1;
+    assert!(page.contains("\"1000\""), "{page}");
+
+    // …must be what the export writes first, or "what you see" and "what you get" differ.
+    let exported = get(
+        &server.addr,
+        "/export?path=t.csv&format=csv&order=amount:desc&limit=10",
+    )
+    .1;
+    let first = exported.lines().nth(1).unwrap_or("");
+    assert!(first.contains("1000"), "first exported row was {first:?}");
+    assert!(
+        first.starts_with("2,"),
+        "first exported row should be id 2: {first:?}"
+    );
+
+    // A filter narrows it the same way, and the row order still follows the sort.
+    let filtered = get(
+        &server.addr,
+        "/export?path=t.csv&format=csv&where=city%3DCDMX&order=amount:desc&limit=10",
+    )
+    .1;
+    let rows: Vec<&str> = filtered.lines().skip(1).collect();
+    assert_eq!(rows.len(), 3, "{filtered}");
+    assert!(rows[0].contains("900"), "{filtered}");
+    assert!(rows[2].contains("250"), "{filtered}");
+}
+
+#[test]
 fn a_filtered_and_sorted_view_still_reports_file_rows() {
     let dir = TempDir::new("sortedfiltered");
     std::fs::write(
