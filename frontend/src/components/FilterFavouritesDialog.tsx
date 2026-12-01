@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
+import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
 interface Props {
   clauses: string[];
@@ -25,6 +26,7 @@ export function FilterFavouritesDialog({
 }: Props) {
   const [name, setName] = useState("");
   const [pendingDelete, setPendingDelete] = useState("");
+  const [pendingOverwrite, setPendingOverwrite] = useState("");
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -39,13 +41,25 @@ export function FilterFavouritesDialog({
             className="primary"
             disabled={!name.trim() || clauses.length === 0}
             onClick={() => {
-              onCreate(name.trim(), clauses, mode);
+              const clean = name.trim();
+              if (favourites.some((fav) => fav.name === clean) && pendingOverwrite !== clean) {
+                setPendingOverwrite(clean);
+                return;
+              }
+              onCreate(clean, clauses, mode);
+              setPendingOverwrite("");
               setName("");
             }}
           >
             收藏当前筛选
           </button>
         </div>
+        {pendingOverwrite ? (
+          <div className="hint">
+            {favOverwritePrompt(pendingOverwrite)}确认项 {favOverwriteCount()}。
+            <button className="button-link" onClick={() => setPendingOverwrite("")}>取消</button>
+          </div>
+        ) : null}
         {favourites.length === 0 ? (
           <p className="hint">{favEmptyHint()}</p>
         ) : (
