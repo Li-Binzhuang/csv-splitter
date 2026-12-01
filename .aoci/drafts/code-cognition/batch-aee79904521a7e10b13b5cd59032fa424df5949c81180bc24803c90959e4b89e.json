@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3f02c6a315f08374ec90995aeadf15e423fca20e071334c53654400e4df0f20c",
+  "batch_id": "aee79904521a7e10b13b5cd59032fa424df5949c81180bc24803c90959e4b89e",
+  "composite_identity": "6cbdbf94b3370cf7876edae9b561ae2312139003bfd2ec6c2133369268b86bb8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3b7ffd4a8cdf9234bde9ed3b6d160d73478572853638c7093852ac14a0891d91",
+  "targets": [
+    {
+      "candidate_id": "03094c72ff27187d9b63873a101ecb70bce8cf2608bef6dd1dcd74573df98b76",
+      "object_ref": "code:crates/core/src/filter.rs",
+      "path": "crates/core/src/filter.rs",
+      "change": "update",
+      "source_sha256": "a9e59a6cd20c0fdb352b5f7b04d5b0a04b8c910461cdb32212b9f42a563c8dbb",
+      "existing_entry": "filter.rs[DA8L]: F:整文件的列过滤，返回数据行号供上层分页 | R:code:crates/core/src/index.rs,code:crates/core/src/scan_parallel.rs | A:scan_multi_with_budget 需全部子句命中、scan_any_with_budget 任一命中，两者共用 scan_multi_impl；scan_with_budget 单条件；extract 自适应并行 | S:并行与顺序行号一致（1-based）；仅 UTF-8 且 ≤64 spec 分片；输出源字节原样"
+    },
+    {
+      "candidate_id": "1353ce620625f853a1f91819bda91c1bf96cc89cec5092fdb5e4f669d2b36f53",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "ef246d671cbb8c95986bffeb56a60c95a8fc49671ef543e7440e9218009b13b2",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段校验最新轮与 progress.md 一致 | S:手改会被下次生成覆盖；过期时 gate 直接红，必须重跑生成器"
+    },
+    {
+      "candidate_id": "8763b913bed069fdbfe7f77d939b1af80f27d1316d641838d3fe5ce7f6d6a7bb",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5c245d983c9201413db54e87eea5dc52902711d337beeeb75df749096205036f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HD/FL2/HH/HG 已验收；未完成 HC/HI/HJ；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "cd5aedda6947276b5d45894d6135159a752507f82192a850ec166c60f4b3ad14",
+      "object_ref": "code:scripts/check_night_checkpoint.py",
+      "path": "scripts/check_night_checkpoint.py",
+      "change": "update",
+      "source_sha256": "a2a0e0baf3088bcf9c9644fc113308cc8d5f3ea38c9b72889b4b153fe12c04ef",
+      "existing_entry": "check_night_checkpoint.py[CG7S]: F:校验检查点是否追得上路线图：最新轮次一致、未完成项已列出 | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:stale_reasons 为纯函数（供 self-test 5 条）；同时接受 progress 的 Round N（…）与检查点的 **Round N** 两种写法；过期退出 1 并给修复命令 | S:只读两个文件；轮次标记两种格式都要识别；不自行重写检查点"
+    },
+    {
+      "candidate_id": "9b60c76473aa5e53c01f14cfbec9759493f0c7093fd30ed3b6c5e2aee9adb75e",
+      "object_ref": "code:scripts/write_night_checkpoint.py",
+      "path": "scripts/write_night_checkpoint.py",
+      "change": "update",
+      "source_sha256": "5de897aaa63f2a58eb5b9533fe9da794009f48d3ade697b314ebe493cdd3af77",
+      "existing_entry": "write_night_checkpoint.py[XO7S]: F:从 progress.md 与 git 生成 docs/NIGHT_CHECKPOINT.md，自带解析自测 | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md | A:summarize 为纯函数（开项/部分项/最新轮）；render 拼接报告；`--self-test` 7 条断言，`--print` 只输出不写 | S:只能写 docs/NIGHT_CHECKPOINT.md 一个文件；轮次标题取括号前部分；不得声称 progress.md 里没有的轮次"
+    }
+  ]
+}

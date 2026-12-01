@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 05:30）
+# csvx 夜间检查点（2026-12-02 05:34）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -31,6 +31,7 @@
 
 ## 最近提交
 
+- `ac2104cd docs(checkpoint): every round carries the number that backs it`
 - `0b5a16bf docs(aoci): index the pixel baselines`
 - `e62b88e0 test(frontend): compare pixels against baselines a machine can own`
 - `208473c8 docs(aoci): index the any-of row mapping`
@@ -38,7 +39,6 @@
 - `49bc54d9 docs(aoci): index the sorted-write coverage`
 - `4c35cad6 test(frontend): prove a sorted edit lands on the row the user saw`
 - `61bf85aa docs(aoci): index the export-order coverage`
-- `739d0580 test(export): prove a sorted export starts where the grid starts`
 
 ## 怎么复核
 
