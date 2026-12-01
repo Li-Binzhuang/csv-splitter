@@ -2219,6 +2219,7 @@
 - [x] 区 FL3 顺序视图的精确命中（结构：后端能力，**已交付**）：与区 GX 同一实现（排序视图返回真实文件行号），前端闸门因此放行排序视图编辑（E2E 实测 editor=1）。
 - [x] 区 HB 检查点纳入 gate（结构：质量保障，**已交付**）：`scripts/check_night_checkpoint.py` 比对「progress.md 最新轮 == 检查点最新轮」并核对未完成项是否列全，过期打印修复命令并退出 1；gate 新增 `night-checkpoint` 阶段（实测 `== night-checkpoint ok ==`），自测 **5/5**，全量 `== gate passed ==`。
 - [ ] 区 HC 检查点里的数字来源可追溯（结构：文档可信度）：现在只列轮次标题，不列验收数字。验收：从每轮正文抽取「验收」后的数字行，缺失即标注缺证据。
+- [ ] 区 HE 前端筛选/排序组合的编辑闸门（结构：前端语义）：后端对「排序+筛选」组合仍不返回 rowIds，前端此时会拒绝编辑——需要明确提示或支持。验收：该组合下的提示文案与可用路径明确，配纯测试与 E2E。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
 - [x] 区 FJ 导出保真回归（结构：文件比对）：新增 `scripts/check_export_fidelity.py`（纯 stdlib：zip+xml 解析 xlsx、按 A1 引用定位单元格、ISO 日期↔Excel 序列互认、数值等价比较），fixture 专门覆盖**空字段、逗号、双引号、嵌入换行、中文、前导零 `007`、负小数、日期**，对 CSV→xlsx 与 CSV→CSV 两条路径逐格比对。
