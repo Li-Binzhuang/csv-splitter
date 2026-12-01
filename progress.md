@@ -2212,8 +2212,9 @@
 - [x] 区 HA 筛选页行号索引缓存（结构：性能优化，**已交付**）：按 (路径, 长度, mtime_ns, 过滤表达式) 缓存匹配行索引，分页变切片；实测 **1221 ms → 16.7 ms**（中位，release，5,000,000 行），预算收紧到 300/1600 且 `ui_paths_over_budget=0`；测试证明首调/再调/换窗口三种情况数字一致。
 - [x] 区 GX 排序视图的精确文件行号（结构：后端能力，**已交付**）：`orderscan` 在 Rust 侧重排并带回文件行号，`/rows?order=…&rowIds=1` 实测 `[1,3,0,2]` 与页面 `2,4,1,3` 逐项对应；相同键保文件序。
 - [x] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖，**已交付**）：自建排序表并显式打开，先比对「网格首行 id == 接口首行 id」，再改值 apply，最后断言 journal 为 `set row 51 'city' = 'sorted-write'`；`check_filteredit_e2e.mjs` **71/71**。
-- [ ] 区 HH `whereAny`(OR) 多子句的行号映射（结构：后端能力）：唯一仍拒绝映射的组合，前端只能提示不能编辑。验收：OR 视图也能给出精确文件行号，配对拍测试。
+- [x] 区 HH `whereAny`(OR) 多子句的行号映射（结构：后端能力，**已交付**）：`filter::scan_any_with_budget` + `row_ids_for` 走 OR 分支，实测 `rowIds=[0,1,2,4]`、第二页 `[2,4]`；core/serve 各一条测试，serve **200/200**。
 - [ ] 区 HG 截图/视觉回归的可执行化（结构：视觉门禁）：目前视觉问题（光标环、冻结线、溢出箭头）都靠 computedStyle 断言，没有像素级回归。验收：关键状态截图对比基线，差异超阈值即红。
+- [ ] 区 HI 前端「为什么不能编辑」的可操作提示（结构：交互语义）：已编辑表仍是唯一拒绝映射的情形，提示只说明原因、不给路径。验收：提示里带可点击的下一步（如「刷新表」），并有 E2E 断言。
 - [x] 区 HF 排序视图的导出与网格同序（结构：前后端一致性，**已交付**）：后端 serve 测试证明导出首行 = 网格首行（含 order 与 where+order 两种），前端 E2E 抓真实导出 URL 并比对 `gridFirst=51 / exportFirst=51`，check_filteredit **69/69**。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
 - [x] 区 GZ 表格高度占比复测（结构：前端布局，**结论：非回归**）：三次实测 70.8% / 74.0%，布局 **19/19**；02:30 的 53.1% 是 stash/rebuild 中间态被量到。已加 `Network.setCacheDisabled`（两个 E2E）与 chain 诊断，避免再出现「测旧 CSS 得假绿、量中间态得假红」。
@@ -3261,6 +3262,16 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1473（区 HH `whereAny`(OR) 多子句的行号映射，feat, accepted）：
+  core 新增 `filter::scan_any_with_budget`（与 AND 版共用 `scan_multi_impl`，只把 all 换成 any）；
+  `row_ids_for` 不再对 OR 直接返回 None——OR 的页面同样是「命中的行按文件序」，映射本来就有定义。
+  实测（5 行 fixture）：`whereAny=city=CDMX|city=Puebla` → ids `1,2,3,5`、`rowIds=[0,1,2,4]`，
+  第二个分页 `[2,4]`。
+  验收：core `an_any_of_scan_keeps_rows_matching_either_clause`（AND 为空、OR 为 `[0,1,2]`）；
+  serve `rows_reports_file_row_ids_for_an_any_of_filter`；serve **200/200**、docs 25/25。
+  API.md 已把 rowIds 的适用范围改成「单条件 / 复合 / OR / 排序 / 以及与排序的组合」，只剩已编辑表仍不返回。
 
 
 Round 1472（区 HD 排序视图写入落点端到端验证 + 区 FL2 闭环，feat, accepted）：

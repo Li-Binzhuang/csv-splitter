@@ -7442,10 +7442,9 @@ fn row_ids_for(
     if specs.is_empty() {
         return None;
     }
-    if params.contains_key("whereAny") && specs.len() > 1 {
-        // OR has no single file-order page behind a LIMIT/OFFSET page.
-        return None;
-    }
+    // `whereAny` is OR: the page is still "matches, in file order", so it maps like the
+    // AND case — it just needs the any-clause scan.
+    let any_clause = params.contains_key("whereAny");
     // One scan per (file, filter) instead of one per page: the first call pays for the
     // whole file, every later page is a slice of the cached list.
     let key = match_key(source, expression)?;
@@ -7454,14 +7453,25 @@ fn row_ids_for(
         None => {
             let (tx, rx) = std::sync::mpsc::channel::<ProgressEvent>();
             drop(rx);
-            let scanned = csvx_core::filter::scan_multi_with_budget(
-                source,
-                delimiter(params),
-                &specs,
-                usize::MAX,
-                Some(std::time::Duration::from_millis(query_timeout_ms())),
-                &tx,
-            )
+            let scanned = if any_clause {
+                csvx_core::filter::scan_any_with_budget(
+                    source,
+                    delimiter(params),
+                    &specs,
+                    usize::MAX,
+                    Some(std::time::Duration::from_millis(query_timeout_ms())),
+                    &tx,
+                )
+            } else {
+                csvx_core::filter::scan_multi_with_budget(
+                    source,
+                    delimiter(params),
+                    &specs,
+                    usize::MAX,
+                    Some(std::time::Duration::from_millis(query_timeout_ms())),
+                    &tx,
+                )
+            }
             .ok()?;
             let rows: Vec<u32> = scanned
                 .rows

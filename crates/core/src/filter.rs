@@ -300,6 +300,33 @@ pub fn scan_multi_with_budget(
     budget: Option<std::time::Duration>,
     tx: &ProgressSender,
 ) -> io::Result<ScanResult> {
+    scan_multi_impl(path, delimiter, specs, limit, budget, tx, true)
+}
+
+/// The OR twin of `scan_multi_with_budget`: a row matches when **any** clause does.
+///
+/// `whereAny` is the UI's "any of these" filter; the file order behind it is as well
+/// defined as the AND case, so the row-id mapping can use it instead of refusing.
+pub fn scan_any_with_budget(
+    path: &Path,
+    delimiter: Delimiter,
+    specs: &[FilterSpec],
+    limit: usize,
+    budget: Option<std::time::Duration>,
+    tx: &ProgressSender,
+) -> io::Result<ScanResult> {
+    scan_multi_impl(path, delimiter, specs, limit, budget, tx, false)
+}
+
+fn scan_multi_impl(
+    path: &Path,
+    delimiter: Delimiter,
+    specs: &[FilterSpec],
+    limit: usize,
+    budget: Option<std::time::Duration>,
+    tx: &ProgressSender,
+    require_all: bool,
+) -> io::Result<ScanResult> {
     let Some(first) = specs.first() else {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
@@ -356,9 +383,15 @@ pub fn scan_multi_with_budget(
             delim,
             QuoteStyle::Rfc4180,
         );
-        let hit = targets.iter().all(|(index, spec)| {
-            matches(fields.get(*index).map(String::as_str).unwrap_or(""), spec)
-        });
+        let hit = if require_all {
+            targets.iter().all(|(index, spec)| {
+                matches(fields.get(*index).map(String::as_str).unwrap_or(""), spec)
+            })
+        } else {
+            targets.iter().any(|(index, spec)| {
+                matches(fields.get(*index).map(String::as_str).unwrap_or(""), spec)
+            })
+        };
         if hit {
             result.matched += 1;
             if result.rows.len() < limit {
@@ -1476,6 +1509,31 @@ pub fn read_rows(path: &Path, delimiter: Delimiter, rows: &[u64]) -> io::Result<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_any_of_scan_keeps_rows_matching_either_clause() {
+        let dir = std::env::temp_dir().join(format!("csvs_any_{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("t.csv");
+        std::fs::write(
+            &path,
+            "id,city,amount\n1,CDMX,500\n2,Puebla,1000\n3,CDMX,250\n4,Tijuana,900\n",
+        )
+        .unwrap();
+        let specs = vec![
+            FilterSpec::parse("city=CDMX").unwrap(),
+            FilterSpec::parse("city=Puebla").unwrap(),
+        ];
+        let (tx, rx) = std::sync::mpsc::channel::<ProgressEvent>();
+        drop(rx);
+
+        let and = scan_multi_with_budget(&path, Delimiter::Comma, &specs, 10, None, &tx).unwrap();
+        assert!(and.rows.is_empty(), "no row is both CDMX and Puebla");
+
+        let any = scan_any_with_budget(&path, Delimiter::Comma, &specs, 10, None, &tx).unwrap();
+        assert_eq!(any.rows, vec![0, 1, 2], "CDMX, Puebla, CDMX in file order");
+    }
+
 
     fn spec(expr: &str) -> FilterSpec {
         FilterSpec::parse(expr).unwrap()

@@ -592,6 +592,32 @@ fn the_export_of_a_sorted_view_starts_where_the_grid_starts() {
 }
 
 #[test]
+fn rows_reports_file_row_ids_for_an_any_of_filter() {
+    let dir = TempDir::new("anyids");
+    std::fs::write(
+        dir.join("t.csv"),
+        "id,city,amount\n1,CDMX,500\n2,Puebla,1000\n3,CDMX,250\n4,Tijuana,900\n5,Puebla,100\n",
+    )
+    .unwrap();
+    let server = start(&dir.0.clone());
+
+    // `whereAny` is OR: rows 1, 2, 3 and 5 match, in file order.
+    let body = get(
+        &server.addr,
+        "/rows?path=t.csv&whereAny=city%3DCDMX%7Ccity%3DPuebla&start=0&count=4&rowIds=1",
+    )
+    .1;
+    assert!(body.contains(r#""rowIds":[0,1,2,4]"#), "{body}");
+    // A later page keeps the same file rows.
+    let page = get(
+        &server.addr,
+        "/rows?path=t.csv&whereAny=city%3DCDMX%7Ccity%3DPuebla&start=2&count=2&rowIds=1",
+    )
+    .1;
+    assert!(page.contains(r#""rowIds":[2,4]"#), "{page}");
+}
+
+#[test]
 fn a_filtered_and_sorted_view_still_reports_file_rows() {
     let dir = TempDir::new("sortedfiltered");
     std::fs::write(
