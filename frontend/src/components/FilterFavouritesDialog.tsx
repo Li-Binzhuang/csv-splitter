@@ -24,7 +24,7 @@ import { errorIcon, successIcon } from "../lib/favnoticeicon";
 import { clearSearchLabel, noResultClearLabel } from "../lib/favsearchclear";
 import { noResultMessage } from "../lib/favnoresult";
 import { highlightName, highlightTotal, highlightTotalLabel } from "../lib/favhighlight";
-import { emptyClauseSortNote, emptySortNote } from "../lib/favemptysort";
+import { emptySortSummary } from "../lib/favemptysort";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
@@ -204,8 +204,7 @@ export function FilterFavouritesDialog({
         ) : shown.length === 0 ? (
           <p className="hint">
             {noResultMessage(search, favourites.length)}
-            {emptySortNote(sorted ? sortOrder : null)}
-            {emptyClauseSortNote(byClauses)}
+            {emptySortSummary(sorted ? sortOrder : null, byClauses)}
             <button
               className="button-link"
               onClick={() => {

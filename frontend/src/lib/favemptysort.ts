@@ -19,3 +19,13 @@ export function emptyClauseSortNote(byClauses: boolean): string {
 export function emptyClauseSortCount(byClauses: boolean): number {
   return byClauses ? 1 : 0;
 }
+
+/** One combined sort note so name and clause-count messages never double up. */
+export function emptySortSummary(order: FavOrder | null, byClauses: boolean): string {
+  if (byClauses) return emptyClauseSortNote(true);
+  return emptySortNote(order);
+}
+
+export function emptySortSummaryCount(order: FavOrder | null, byClauses: boolean): number {
+  return emptySortSummary(order, byClauses) === "" ? 0 : 1;
+}
