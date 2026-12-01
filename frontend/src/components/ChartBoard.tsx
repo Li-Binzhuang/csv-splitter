@@ -11,7 +11,7 @@ import { formatError } from "../lib/errors";
 import { ChartDialog } from "./ChartDialog";
 import { chartPngName, exportChartPng } from "../lib/chartexport";
 import { themeColors, themeLabel } from "../lib/charttheme";
-import { clickLabel, historySummary, pushClick, undoClick, type ChartClick } from "../lib/chartnav";
+import { clearClickNotice, clickLabel, historySummary, pushClick, undoClick, type ChartClick } from "../lib/chartnav";
 import { lineY } from "../lib/charts";
 import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "../lib/chartgrid";
 import { formatLabel } from "../lib/chartlabels";
@@ -58,6 +58,7 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
   const [inserting, setInserting] = useState(false);
   const [error, setError] = useState("");
   const [history, setHistory] = useState<ChartClick[]>([]);
+  const [note, setNote] = useState("");
   const [grid, setGrid] = useState<boolean>(() => loadGrid());
 
   useEffect(() => {
@@ -177,6 +178,17 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
         </button>
         <button
           className="button-link"
+          disabled={history.length === 0}
+          onClick={() => {
+            setNote(clearClickNotice(history.length));
+            setHistory([]);
+            onHighlight?.("", "");
+          }}
+        >
+          清除历史
+        </button>
+        <button
+          className="button-link"
           onClick={() => {
             const next = !grid;
             setGrid(next);
@@ -190,6 +202,7 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
           {gridLabel(grid)}
         </button>
         {error ? <span className="chart-board-error">{error}</span> : null}
+        {note ? <span className="hint">{note}</span> : null}
       </div>
       {history.length > 0 ? (
         <div className="chart-history">

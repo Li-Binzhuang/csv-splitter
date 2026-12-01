@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "2d4a492d0c001c5c697dedad6010991f0ac6d57269ce2a56a4424d33f7f1c42a",
+  "batch_id": "5bc63c8323fe530bbc4e116fcfb44814298a73ab84db3c12a8e64f3e2cb70fef",
+  "composite_identity": "21a1e818ecfa7cb6fd9071106a6befc278893a9670030d41747768bddf4adc78",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f57c0cd717044a428c4d829fc230d5dfee3eb5d36f6df052f930ab20f11a7a04",
+  "targets": [
+    {
+      "candidate_id": "e6cc32b445cd282cf0775d53ee660353ae0cc5bfc3283a4c81d74c2632e468b3",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "13ab8bd1ae1b7413855ee00ffa53d5e9d360cd405c9f51781a8a52a93a8f0dce",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CD 行高复位、区CB 参考线、区CC 行高保存） | R:code:frontend/src/lib/heightreset.ts,code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/heightcommit.ts,code:progress.md | A:区CD 已验收：41px 回显 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "9552c40d942e20a833da4ab4b849e426bbb1caccf342f479fc9c8acebc075b5a",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "3cee26f347f9bcf4f78a1bfec070554e5f1307cab95d59c4c97ae0ccc6eb0785",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：行高复位提示、参考线数量、行高保存 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/heightreset.ts | A:复位回显原高度 | S:仅反馈；不改数据"
+    },
+    {
+      "candidate_id": "e4bead2e62d69ba0a31c5abc1757a6573eb9deb1fccb67f988ec1bbafa465bc9",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "58b7a96ad331c5af7a22bdc8ffbb8530e913d483e7bd6c111ddde765f0d78e42",
+      "existing_entry": "ChartBoard.tsx[AU7L]: F:图表板：卡片、高亮/钻取、PNG、历史、参考线、网格线、标签、提示、图例分组与折线点 | R:code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/chartgroups.ts,code:frontend/src/lib/chartmarkers.ts,code:frontend/src/lib/chartlegend.ts | A:参考线数量徽标；图例分组 | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "b9daa17cf789f242fd982e9e6d927a5563c810bc82248ca4e604d7d0d303b5ed",
+      "object_ref": "code:frontend/src/lib/chartnav.ts",
+      "path": "frontend/src/lib/chartnav.ts",
+      "change": "update",
+      "source_sha256": "57a2b5661928ac7ed170aa900e3dcfde026f13deab584d4ddaa1b57a21cbba93",
+      "existing_entry": "chartnav.ts[AU7T]: F:图表历史：记录点选、撤销与计数标签 | R:- | A:pushClick/undoClick/clickLabel；上限 20 | S:仅交互状态；不改数据"
+    },
+    {
+      "candidate_id": "d52742fac76e184fa67b7c298a4c84c824835b3be73780d91f6c27dadfcae97f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f23782715472c6ba7e8f193e70fa7d2b70d27f7c79c60ee1a9dbcf015fa3ded8",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD 已验收；待做 AN/AR/CE/CF；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

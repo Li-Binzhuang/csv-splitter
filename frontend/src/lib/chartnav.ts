@@ -29,3 +29,12 @@ export function clickLabel(click: ChartClick): string {
 export function historySummary(history: readonly ChartClick[]): string {
   return `点击历史 ${history.length}`;
 }
+
+/** Clear the click history; the panel becomes empty. */
+export function clearClicks(_history: readonly ChartClick[]): ChartClick[] {
+  return [];
+}
+
+export function clearClickNotice(count: number): string {
+  return count === 0 ? "点击历史已为空" : `已清除 ${count} 条点击历史`;
+}

@@ -146,6 +146,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 校验规则 saves per-column edit-time checks; violations warn on preview/apply, /validate stays authoritative.
 - 数据 → 日期范围 filters a date-like column with two native date pickers (inclusive).
 - 视图 → 数据字典 shows every column's type, empty/distinct counts and frequent values, searchable.
+- Chart click history has a one-click clear action.
 - Resetting the row height reports the cleared height.
 - Chart cards badge the number of configured reference lines.
 - Releasing a row-height drag reports the saved height once.
