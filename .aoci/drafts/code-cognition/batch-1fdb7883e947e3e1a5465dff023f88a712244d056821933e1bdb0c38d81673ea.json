@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "469ac305ec705d77675379e9fc7a9683e6d2069dd63fe5182f37279ed7a53899",
+  "batch_id": "1fdb7883e947e3e1a5465dff023f88a712244d056821933e1bdb0c38d81673ea",
+  "composite_identity": "aa0871ffd6c82e47c20ebc05bdaaf8925c0707ee9b7d66a49c4418aad3ad7a5b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "9cb2cc8f4a9ce75319ef1411301b77eaa91e231231997a59445e5381afe143da",
+  "targets": [
+    {
+      "candidate_id": "ed892fc1af3097949a6adaceefd568db84d34cc2717639306f9f386832bfac3c",
+      "object_ref": "code:crates/cli/src/commands/pipeline.rs",
+      "path": "crates/cli/src/commands/pipeline.rs",
+      "change": "update",
+      "source_sha256": "f57f4db36e32fbd7f6a55fb5a184a022765b77de6874e1fcc25a4ab9beba52d8",
+      "existing_entry": "pipeline.rs[EN9L]: F:CLI pipeline：DAG/线性执行、watch、状态、锁、历史与 stale 原因 | R:code:crates/cli/src/commands/pipeline_history.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/pipeline | A:run/watch/history/status；staleReason；attempt 事件；DAG 拓扑 | S:锁防并发；失败记 pipeline_error；dry-run 不写历史；stale 只报告"
+    },
+    {
+      "candidate_id": "5f100acd6894a3d25d8e9ba4dc258fd62f8ccbce214652f413efb52767c2771d",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "c871d0bfaf735db103600a8fb59d0afa1d9b3cb6febe5c1410071a4f471c5cff",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出、xlsx 标签/工作表、替换、筛选计数 | R:code:crates/cli/src/main.rs,code:crates/core/src/xlsx.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/filter 单条件走分页扫描；含 `|` 的多条件改走 SQL `WHERE (a AND b)` 精确 COUNT（filter_count_joined） | S:原文件不变；`where` 内 `|` 一律 AND，OR 用 whereAny；多条件时 rows 为空，分页请走 /rows"
+    },
+    {
+      "candidate_id": "9d5428b6bbb1521ef785a0de1314c534588b53376aef1f3f9d131940afff8b8d",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "b2856d75c531677cea51c3e38140d200579c1d95c8770cdd7f8d13a06d23141b",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 frozenpane/rangefilter 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace"
+    },
+    {
+      "candidate_id": "54c5bc04b39b7b17219f44a35230becbc97e5db71913f59fdadfcf01d47fa150",
+      "object_ref": "code:frontend/scripts/check_charttable_e2e.mjs",
+      "path": "frontend/scripts/check_charttable_e2e.mjs",
+      "change": "create",
+      "source_sha256": "4b675b5d56809c401befaa7a0ef55be2b7b25b744a94efe5563dfb7013012772"
+    },
+    {
+      "candidate_id": "417cb5b4b704929537801f5bf4d2d7e69f6c174d2c6dd27fe1749d319efa22e7",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "ba550127a69f78e2d03a78a2a018355fc931d84ee93a758d683faaf262c16a55",
+      "existing_entry": "ChartBoard.tsx[AU7L]: F:图表板：卡片、高亮/钻取、PNG、历史清除/撤销提示、参考线、网格线、标签、图例 | R:code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/chartgroups.ts,code:frontend/src/lib/chartmarkers.ts | A:撤销提示与清除历史 | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "50b2d4d65e8c6c867ba954743f410907456701982ebc8fdad43756bda33f1cc6",
+      "object_ref": "code:frontend/src/lib/charttable.ts",
+      "path": "frontend/src/lib/charttable.ts",
+      "change": "create",
+      "source_sha256": "b80bbc5d0393f951b8110d180315ae635d9850bdb6140228b710dbd97e095937"
+    },
+    {
+      "candidate_id": "b994fb6ad8ce46bd038f5ce7ca41e6ef92cbd37204e50d95fc9f854f90cfdd29",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "ffa68745dd6c173f26f467add49b29a326c8a6a684fa333b45a6b1ade4ddcc2a",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、齿轮、标签条、工具抽屉、弹窗表格、命令面板、值多选、样式预设、分页虚线、回复线程、冻结/区间预览、单行状态栏 | R:- | A:.range-row 数字框+滑杆布局；.table-footer 定高 22px；.workbench\u003e.notice 浮层 | S:表格上方不得新增行；分页线只用虚线，不改背景与数据"
+    },
+    {
+      "candidate_id": "ff4e55b8f165ac35cc7a59329f437da59eeea1fb66a2b0897f48c13e335de37b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "0465ecfb0fcdb30a0a5380e0bc489b37a891baffa7a8bf61ac130613b8fcdb02",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC 已验收；未完成 EU/EY/FD | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构"
+    }
+  ]
+}
