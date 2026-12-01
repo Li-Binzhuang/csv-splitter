@@ -2204,7 +2204,8 @@
 - [x] 区 GQ 列宽变化后横向跟随（结构：前端正确性，**验证轮已交付**）：实测证明跟随读的是表头 `th` 的实时宽度，「全部列自适应」后仍正确；本轮主要补验证，并修掉测试自身两处坑（步骤顺序、菜单抢走键盘）。验收：E2E **58/58**（`width=126`、`scrollLeft=582`、`visible=true`）；布局 19/19、`layout=ok`。
 - [~] 区 GR 手动拖拽列宽后的跟随（结构：交互，**部分交付**）：经存储注入 + 重载验证了「手动宽度参与渲染」，跟随在两种来源下都正确（E2E `scrollLeft=1468`、`visible=true`）；但 headless 无法可靠模拟拖拽手柄本身，真实拖拽仍未经 E2E 覆盖，故保持未完成。
 - [x] 区 GS 列宽真的生效（结构：前端语义/渲染，**已交付**）：找到「宽度写进 style 却被压回」的根因——`.grid` auto 布局被视口挤窄；`table-layout: fixed` 无效（首行是 spacer，浏览器只能均分），最终用 `width: max-content` 让表头宽度成为事实、宽表改为横向滚动。优先级因此明确：**手动/存盘宽度 > 自适应 > 默认**。验收：E2E **60/60**（`col_2` 种子 240 → 实测 257、`scrollLeft=1754`、`visible=true`）；布局 19/19、`layout=ok`、前端 599/599。
-- [ ] 区 GT 宽表在窄窗口下的横向滚动提示（结构：可用性）：表格现在可能显著宽于视口，但没有任何「还有更多列」的提示。验收：出现横向溢出时给一处可读提示或阴影，配 E2E 断言。
+- [x] 区 GT 宽表溢出提示（结构：可用性，**已交付**）：`overflowEdges(scrollLeft, clientWidth, scrollWidth)` 带 2px 容差并对越界/负值夹取，`overflowHint` 给三种人话；`.grid-wrap` 暴露 `data-more-left/right` 与 `data-overflow-hint`，首帧与滚动时都会更新（不靠布局行，布局门禁不受影响）。验收：`scrollcue` **3 条**纯测试；E2E **62/62**（start `right=true`+「右侧还有更多列…」，滚到底 `right=false`/`left=true`）；布局 19/19、`layout=ok`、前端 602/602。
+- [ ] 区 GU 溢出提示的可视呈现（结构：前端视觉）：现在只有 data 属性与 title 文案，屏幕上还没有可见的箭头/阴影。验收：右侧溢出时边缘有可见阴影或箭头，且不遮挡单元格，配 E2E 断言。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3239,6 +3240,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1457（区 GT 宽表溢出提示，feat, accepted）：
+  新增 scrollcue.overflowEdges/overflowHint（2px 容差、负/超界夹取），grid-wrap 暴露
+  data-more-left/right + data-overflow-hint，并在首帧与滚动时更新。
+  E2E **62/62**：start → right=true「右侧还有更多列…」，滚到底 → right=false、left=true。
+
 
 Round 1456（区 GS 列宽真的生效，fix, accepted）：
   根因找到：手拖/存盘列宽写进了 th style（240px）但渲染被压回 126px，因为 .grid 是 auto 布局且

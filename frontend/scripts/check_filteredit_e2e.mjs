@@ -720,6 +720,36 @@ console.log(`manual widths: seeded=${JSON.stringify(seededWidths)} col2=${widthN
 check("a manual column width is applied", widthNow >= 200, String(widthNow));
 check("the follow still works with manual widths", afterWidths.scrollLeft > 0 && afterWidths.visible, JSON.stringify(afterWidths));
 
+// A sheet wider than the viewport must say that more columns exist, and stop saying it
+// once they are on screen.
+const cueStart = await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  wrap.scrollLeft = 0;
+  return {
+    right: wrap.dataset.moreRight,
+    left: wrap.dataset.moreLeft,
+    hint: wrap.dataset.overflowHint ?? '',
+  };
+})()`);
+await sleep(400);
+const cueAtStart = await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  return { right: wrap.dataset.moreRight, left: wrap.dataset.moreLeft, hint: wrap.dataset.overflowHint ?? '' };
+})()`);
+await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  wrap.scrollLeft = wrap.scrollWidth;
+  return true;
+})()`);
+await sleep(500);
+const cueAtEnd = await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  return { right: wrap.dataset.moreRight, left: wrap.dataset.moreLeft, hint: wrap.dataset.overflowHint ?? '' };
+})()`);
+console.log(`overflow cue: start=${JSON.stringify(cueAtStart)} end=${JSON.stringify(cueAtEnd)} (raw=${JSON.stringify(cueStart)})`);
+check("a wide sheet says the right edge hides columns", cueAtStart.right === "true" && /右侧还有更多列/.test(cueAtStart.hint), JSON.stringify(cueAtStart));
+check("the cue clears when the end is reached", cueAtEnd.right === "false" && cueAtEnd.left === "true", JSON.stringify(cueAtEnd));
+
 // A frozen cell keeps its edge line when the cursor lands on it: the ring must not
 // replace it, or the freeze looks broken.
 const frozenLook = await evaluate(`(() => {

@@ -147,6 +147,7 @@ import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
+import { overflowEdges, overflowHint } from "../lib/scrollcue";
 import { cancelStagedMessage, previewKeyAction } from "../lib/sheetstate";
 import {
   canStartExport,
@@ -546,6 +547,10 @@ export function DataTable({
   );
   // `configuredHeight` is what the style asks for; `rowHeight` is what scroll maths
   // must use, so a measured row (once rendered) takes over.
+  // Which edges of the sheet still hide columns: a wide table otherwise just stops,
+  // and the user has no way to know more columns exist.
+  const [overflow, setOverflow] = useState({ left: false, right: false });
+
   const configuredHeight = manualHeight ?? rowHeightFor(density);
   const measuredRow = useRef(0);
   const [measuredTick, setMeasuredTick] = useState(0);
@@ -1434,6 +1439,17 @@ export function DataTable({
       return Math.max(baseWidths[index] ?? 80, widthMemory[column] ?? 0);
     });
   }, [columns, baseWidths, widthMemory, autofit, manualWidths]);
+
+  // Measure the overflow once the grid has rendered: the first paint is also when the
+  // user sees a cut-off table, so waiting for a scroll event would be too late.
+  useEffect(() => {
+    const node = scrollRef.current;
+    if (!node) return;
+    const edges = overflowEdges(node.scrollLeft, node.clientWidth, node.scrollWidth);
+    setOverflow((current) =>
+      current.left === edges.left && current.right === edges.right ? current : edges,
+    );
+  }, [columns, widths, viewport, total]);
 
   const rowNoWidth = useMemo(() => rowNumberWidth(total), [total]);
   const offsets = useMemo(() => leftOffsets(widths, rowNoWidth), [widths, rowNoWidth]);
@@ -2965,7 +2981,17 @@ export function DataTable({
         className="grid-wrap virtual"
         ref={scrollRef}
         tabIndex={0}
-        onScroll={onScroll}
+        onScroll={(event) => {
+          onScroll(event);
+          const node = event.currentTarget;
+          const edges = overflowEdges(node.scrollLeft, node.clientWidth, node.scrollWidth);
+          setOverflow((current) =>
+            current.left === edges.left && current.right === edges.right ? current : edges,
+          );
+        }}
+        data-more-left={overflow.left ? "true" : "false"}
+        data-more-right={overflow.right ? "true" : "false"}
+        data-overflow-hint={overflowHint(overflow)}
         onKeyDown={(event) => {
           // The grid itself takes navigation keys, so a selected cell can be moved
           // without opening the editor (F2/Enter still opens it).
