@@ -2209,7 +2209,7 @@
 - [x] 区 GV 焦点环与光标格同源（结构：无障碍/交互，**已交付**）：`gridfocus.ts` 一处判定焦点归属，`.grid-wrap` 暴露 `data-grid-focus` 与 `data-active-cell`（=光标格 id），盒子与格子不再各画一个环；同时修掉 Tab 键盘陷阱（`tabExitsGrid`）与「光标先落在第 0 行而不是你看的那一行」（`firstVisibleRow`）。
   验收：`gridfocus` 9 条 / `keys` +1 条纯测试；E2E `check_focus_e2e.mjs` **18/18**（改前同脚本 3/18）；前端 613/613、布局 19/19、筛选编辑 66/66。
 - [x] 区 GW 性能预算可执行回归（结构：性能门禁，**已交付**）：`bench_ui_paths.py --budget` 把 BENCHMARKS §4 的中位/p95 变成 exit code（超预算打印 `OVER BUDGET` 并退出 1），`--self-test` 6 条纯逻辑；首跑即抖出 `/export?limit=` 返回整个文件（245 MB → 45 KB，46.7→14.6 ms）与 rowIds 全扫描 1221 ms 两件事。release 实测 `ui_paths_over_budget=0`；serve 195/195、docs 25/25、前端 613/613。
-- [ ] 区 HA 筛选页行号映射的重复扫描（结构：性能优化）：`/rows?where=…&rowIds=1` 每次都整文件扫描（5,000,000 行实测 **1221 ms**，三种过滤都一样），早先文档写 84 ms。验收：缓存匹配行索引（按 path+文件指纹+过滤条件），目标 <300 ms，配基准对比。
+- [x] 区 HA 筛选页行号索引缓存（结构：性能优化，**已交付**）：按 (路径, 长度, mtime_ns, 过滤表达式) 缓存匹配行索引，分页变切片；实测 **1221 ms → 16.7 ms**（中位，release，5,000,000 行），预算收紧到 300/1600 且 `ui_paths_over_budget=0`；测试证明首调/再调/换窗口三种情况数字一致。
 - [ ] 区 GX 排序视图的精确文件行号（结构：后端能力）：`order=…` 视图下 `/rows?rowIds=1` 仍拒绝返回行号（区 FL2/FL3 的剩余口子），前端因此保持「排序视图不可编辑」。验收：排序视图 rowIds 与 `/query` SQL 真值一致，`check_filteredit_e2e.mjs` 解锁排序视图编辑。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
 - [x] 区 GZ 表格高度占比复测（结构：前端布局，**结论：非回归**）：三次实测 70.8% / 74.0%，布局 **19/19**；02:30 的 53.1% 是 stash/rebuild 中间态被量到。已加 `Network.setCacheDisabled`（两个 E2E）与 chain 诊断，避免再出现「测旧 CSS 得假绿、量中间态得假红」。
@@ -3248,6 +3248,15 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1465（区 HA 筛选页行号索引缓存，feat, accepted）：
+  `row_ids_for` 以前每个分页都整文件重扫（5,000,000 行 / 245 MB 实测 1221 ms）；改成按
+  (路径, 长度, mtime_ns, 过滤表达式) 缓存匹配行索引（Vec<u32>，最多 6 条，LRU 淘汰），
+  分页只是切片。实测 release：冷 1.20 s（一次），热 **16.9 / 15.3 ms**，基准 3 次 **中位 16.7 ms / p95 20.4 ms**。
+  预算从 1600/2400 收紧到 **300/1600**（p95 覆盖每个新组合的首次全扫），`ui_paths_over_budget=0`。
+  后端测试 `row_ids_for_a_filtered_page_are_cached_and_stay_correct`（首调 2,6,10 → 再调一致 → 换窗口是切片），
+  serve 套件 **196/196**（连跑三次稳定）、docs 25/25。
+
 
 Round 1464（区 GW 性能预算变成可执行门禁 + 抖出一个真 bug，feat/fix, accepted）：
   `scripts/bench_ui_paths.py` 增 `--budget`（按 docs/BENCHMARKS.md §4 的中位/p95 判定，超了打印

@@ -210,7 +210,7 @@ CSVX_BENCH_API=http://127.0.0.1:8800 CSVX_BENCH_SHEET=orders.csv python3 scripts
 | `/export` 首 1000 行 | `format=csv&limit=1000` | **31.4 ms** | 38.3 ms | ≤ 150 ms |
 | `/groupby` | `by=city&agg=amount:sum` | **7.5 ms** | 57.7 ms | ≤ 200 ms |
 | `/chart` | `x=city&y=amount:sum&type=bar` | **53.6 ms** | 57.3 ms | ≤ 250 ms |
-| `/rows` 筛选页+R `rowIds=1` | `where=amount>=100&count=100` | **1221.0 ms** | 1224.5 ms | ≤ 1600 ms |
+| `/rows` 筛选页+R `rowIds=1` | `where=amount>=100&count=100` | **15.1 ms** | 15.4 ms | ≤ 300 ms |
 | `/rows` 已编辑表（有 journal） | `start=500&count=100` | **7.4 ms** | 7.5 ms | ≤ 80 ms |
 
 这张表的预算**可执行**，不是文档里的数字：
@@ -226,7 +226,9 @@ python3 scripts/bench_ui_paths.py --self-test   # 只验证比较逻辑，不启
 
 `rowIds` 那一行是**整文件扫描**的成本：245 MB 的 5,000,000 行文件上实测 1221 ms
 （`city=CDMX` / `amount>=100` / `qty=1` 三种过滤都是 1.15–1.21 s，说明代价在"把文件行号对出来"而不是过滤本身）。
-早先 84 ms 的数字来自更小的样本；现在的预算按实测重设，并把「把匹配行索引缓存起来」列为优化项（目标 <300 ms）。
+该行现在是**热缓存**的数字：`(file, filter)` 的匹配行索引被缓存，页面只是切一片（1221 ms → **15.1 ms**）。
+每个新的 `(file, filter)` 组合第一次调用仍要整文件扫一遍（约 1.2 s，p95 预算覆盖这一次）；
+文件长度或 mtime 一变缓存即失效。
 
 计数正确性同时核对：`/filter` 的 `matched=625000` ＝ `/query` 的 `SELECT COUNT(*) WHERE city='CDMX'` = **625000**。
 

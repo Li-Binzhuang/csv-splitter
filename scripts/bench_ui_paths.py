@@ -57,9 +57,9 @@ BUDGET_MS: dict[str, tuple[float, float]] = {
     "export-csv-head": (150, 300),
     "groupby": (200, 400),
     "chart": (250, 500),
-    # Measured 1221 ms median on a 245 MB / 5,000,000-row file (release build): the
-    # row-id mapping scans the whole file, so this path costs a full pass by design.
-    "rows-filtered-page": (1600, 2400),
+    # Warm: 15 ms on a 245 MB / 5,000,000-row file (release). The first call for a new
+    # (file, filter) pair still pays one full scan (~1.2 s), which the p95 budget covers.
+    "rows-filtered-page": (300, 1600),
     "rows-edited-page": (80, 160),
 }
 

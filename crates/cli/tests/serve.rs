@@ -511,6 +511,44 @@ fn rows_reports_file_row_ids_for_a_compound_filter() {
 }
 
 #[test]
+fn row_ids_for_a_filtered_page_are_cached_and_stay_correct() {
+    let dir = TempDir::new("rowidcache");
+    // 40 rows, every 4th is paris: rows 2, 6, 10 … in 0-based data coordinates.
+    let body: String = std::iter::once("id,city\n".to_string())
+        .chain((0..40).map(|i| {
+            let city = if i % 4 == 2 { "paris" } else { "berlin" };
+            format!("{i},{city}\n")
+        }))
+        .collect();
+    std::fs::write(dir.join("cities.csv"), body).unwrap();
+    let server = start(&dir.0.clone());
+
+    let page = |start: u64, count: u64| -> String {
+        get(
+            &server.addr,
+            &format!(
+                "/rows?path=cities.csv&where=city%3Dparis&start={start}&count={count}&rowIds=1"
+            ),
+        )
+        .1
+    };
+
+    // First call fills the index, the second must answer from it with the same numbers.
+    let first = page(0, 3);
+    assert!(first.contains(r#""rowIds":[2,6,10]"#), "{first}");
+    let again = page(0, 3);
+    assert_eq!(again, first, "a cached page must not change");
+    // A different window is a slice of the same list, not a rescan that drifts.
+    let later = page(2, 2);
+    assert!(later.contains(r#""rowIds":[10,14]"#), "{later}");
+    let wide = page(0, 10);
+    assert!(
+        wide.contains(r#""rowIds":[2,6,10,14,18,22,26,30,34,38]"#),
+        "{wide}"
+    );
+}
+
+#[test]
 fn rows_reports_file_row_ids_for_a_filtered_page() {
     let dir = TempDir::new("rowids");
     let mut csv = String::from("id,city\n");
