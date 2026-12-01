@@ -6,6 +6,7 @@ import { favExportFilename } from "../lib/favfilename";
 import { favExportNotice } from "../lib/favexportnotice";
 import { importSourceLabel } from "../lib/favimportname";
 import { importStats, importStatsLabel } from "../lib/favimportstats";
+import { fileTypeError, fileTypeHint, isJsonFile } from "../lib/favfiletype";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -44,6 +45,7 @@ export function FilterFavouritesDialog({
   const [pendingImport, setPendingImport] = useState<FilterFavourite[]>([]);
   const [exportNote, setExportNote] = useState("");
   const [importFileName, setImportFileName] = useState("");
+  const [importFileError, setImportFileError] = useState(false);
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -169,6 +171,9 @@ export function FilterFavouritesDialog({
           </div>
         ) : null}
         {exportNote ? <p className="hint">{exportNote}</p> : null}
+        {importFileName ? (
+          <p className={importFileError ? "error" : "hint"}>{fileTypeHint(importFileName)}</p>
+        ) : null}
         <div className="clean-actions">
           <button
             onClick={() => {
@@ -195,6 +200,11 @@ export function FilterFavouritesDialog({
                 const file = event.target.files?.[0];
                 if (!file) return;
                 setImportFileName(file.name);
+                setImportFileError(fileTypeError(file.name));
+                if (!isJsonFile(file.name)) {
+                  setPendingImport([]);
+                  return;
+                }
                 void file.text().then((raw) => setPendingImport(parseFavsJson(raw, path)));
                 event.target.value = "";
               }}

@@ -146,6 +146,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 校验规则 saves per-column edit-time checks; violations warn on preview/apply, /validate stays authoritative.
 - 数据 → 日期范围 filters a date-like column with two native date pickers (inclusive).
 - 视图 → 数据字典 shows every column's type, empty/distinct counts and frequent values, searchable.
+- Import rejects non-JSON files with an explicit message.
 - Import previews show how many entries will be added or skipped.
 - Import previews name the source file.
 - Exporting filter sets reports how many were written and the filename.
