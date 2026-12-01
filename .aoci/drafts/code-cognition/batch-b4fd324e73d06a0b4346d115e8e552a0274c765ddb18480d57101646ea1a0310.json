@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "359cd3862b5a72a11046350bc7a1946ca621e79183849e419825122aa74071b9",
+  "batch_id": "b4fd324e73d06a0b4346d115e8e552a0274c765ddb18480d57101646ea1a0310",
+  "composite_identity": "2642e1c0d727ce5b05306b08241fdaf29e510c4a1ddc2428b6a600b17323a270",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c488eba6bb2554fbd369c644c53a285801259ac9ffb935225c60d5814bbcd83c",
+  "targets": [
+    {
+      "candidate_id": "634a40bedb63c3cbad1e9a46fa5af6a011afe08e71cea44547a512b242d24958",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "f29e33f89595f5823553d40f7daaea2a667f8a7ab9518661f0d33f6a0fbc8ca2",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK 提示/双击去重/结束语/清空日志/关表清理/取消暂存无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts | A:取消测试用自己的副本先 Enter 生成预览再点取消；关表测试走 .work-tab-close | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；新增交互步骤必须自带开表前置（不能依赖上一段状态的残留）"
+    },
+    {
+      "candidate_id": "f0ff27229647532a818c280e311222ba00b86b854e1d32ae3afe8c2f527f9088",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "b5b2d67700150b5726dd57a851c0c0a0890672f2ce0d9b51100a0a1c2c25efe2",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts,code:frontend/src/lib/sheetstate.ts | A:预览面板有「apply」与「取消这次编辑」；取消清预览/暂存/区间并记一条 edit | S:取消不得写文件；暂存计数驱动关表提示；不能把「链接已开」说成「已导出」"
+    },
+    {
+      "candidate_id": "bf61ebdf2269037d2cd2bf849eecb91d76c0232944632085eafbef75a2e997ca",
+      "object_ref": "code:frontend/src/lib/sheetstate.ts",
+      "path": "frontend/src/lib/sheetstate.ts",
+      "change": "update",
+      "source_sha256": "c4cbe054f6462a980af3932ae865e7301c42a307c1583571f621d7465bbbfd46",
+      "existing_entry": "sheetstate.ts[SS7T]: F:关表本机状态与保护：forgetSheet、closeGuardMessage/discardArmed 两段式丢弃、cancelStagedMessage | R:code:frontend/src/App.tsx,code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/protection.ts | A:6 秒窗口内第二次 × 才丢；取消文案说「文件没有改动」 | S:只删本机记录；存储被禁不得抛错；警告必须说清两条路（apply 或丢弃）"
+    },
+    {
+      "candidate_id": "89fe237830c8dc0e6bb7115d7b9792ddb8b30f267a3f552a8f9c50d229503aee",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4a988e9ab6bd9c1ffa661ea41b3af6daab4a3b4d6e813462409185aea257921d",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GE/GF/GG 已验收；未完成 FL2/FL3/FU/GH | S:每轮更新；前端不接 agent；暂存编辑不得静默丢弃"
+    }
+  ]
+}
