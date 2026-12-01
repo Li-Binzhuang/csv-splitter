@@ -368,6 +368,47 @@ check(
   emptyNotice || "no notice",
 );
 
+// A GBK export must say so when the sheet holds a character it cannot encode.
+const emojiSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-emoji-${Date.now()}.csv`;
+await fs.writeFile(`${root}/${emojiSheet}`, "id,city,note\n1,北京,ok\n2,上海,emoji 😀\n");
+await evaluate(`localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(emojiSheet)}: { where: '', order: '' } }))`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1800);
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(emojiSheet)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1500);
+await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "emoji grid");
+await evaluate(`(() => {
+  const trigger = document.querySelector('.quick-export > button');
+  if (trigger) trigger.click();
+  return true;
+})()`);
+await sleep(300);
+await evaluate(`(() => {
+  const item = [...document.querySelectorAll('.quick-export-list [role=menuitem]')]
+    .find((node) => node.textContent.trim().startsWith('导出 CSV（GBK）'));
+  if (item) item.click();
+  return true;
+})()`);
+await sleep(1500);
+const gbkNotice = await evaluate(`document.querySelector('.workbench > .notice')?.textContent?.trim() ?? ''`);
+console.log(`gbk refusal notice="${gbkNotice}"`);
+check(
+  "a GBK export names the cell it cannot encode",
+  /第 2 行的「note」/.test(gbkNotice),
+  gbkNotice || "no notice",
+);
+
 // The same record must be visible without DevTools
 const hint = await evaluate(`document.querySelector('.table-footer .activity-hint')?.textContent?.trim() ?? ""`);
 console.log(`status-bar hint="${hint}"`);

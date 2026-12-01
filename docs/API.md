@@ -438,6 +438,12 @@ curl "/rows?path=t.csv&count=2&start-col=5&count-cols=5"
 `&encoding=` 指定输出编码（`utf-8`、`utf-8-bom`、`gbk`、`utf-16le` …），响应头 `charset` 随之改变；
 中文 Windows 的 Excel 需要 `encoding=gbk`，否则 UTF-8 会显示乱码。
 
+目标编码写不出某个字符时（GBK 装不下 emoji），接口返回 **422** 并指明位置，而不是给一个 0 字节文件：
+
+```json
+{"error":"第 2 行的「note」含有该编码无法表示的字符：换一个编码（如 utf-8），或先改掉这个值","row":2,"column":"note"}
+```
+
 ### 编辑后的表：聚合与表格同口径
 
 **一张有 journal 的表，所有读端点与产出文件都按编辑后的值回答**：`/rows`、`/filter`（`source=edited`）、

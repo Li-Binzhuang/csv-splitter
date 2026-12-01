@@ -818,3 +818,15 @@ export function journal(path: string): Promise<JournalResponse> {
 export function setCellOps(tableRow: number, columnName: string, value: string): string {
   return `set:${tableRow + 1}:${columnName}:${value}`;
 }
+
+/** The sentence to show when an export is refused before a file is written. */
+export function exportRefusalText(status: number, body: string): string | null {
+  if (status !== 422) return null;
+  try {
+    const parsed = JSON.parse(body) as { error?: string; row?: number; column?: string };
+    if (parsed.error) return parsed.error;
+  } catch {
+    // fall through: an unparsable body still means "refused"
+  }
+  return "这个编码写不出表里的某些字符：换一个编码（如 UTF-8）再导出。";
+}

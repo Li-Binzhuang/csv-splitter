@@ -364,6 +364,30 @@ fn row_ids_survive_a_journal_on_the_sheet() {
 }
 
 #[test]
+fn export_refuses_a_character_the_encoding_cannot_hold() {
+    let dir = TempDir::new("gbkrefuse");
+    std::fs::write(
+        dir.join("t.csv"),
+        "id,city,note\n1,北京,ok\n2,上海,emoji 😀\n",
+    )
+    .unwrap();
+    let server = start(&dir.0.clone());
+
+    // GBK cannot hold the emoji: a 422 that names the row and column beats an empty file.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv&encoding=gbk");
+    assert_eq!(status, 422);
+    let text = String::from_utf8_lossy(&raw).to_string();
+    assert!(text.contains(r#""row":2"#), "{text}");
+    assert!(text.contains(r#""column":"note""#), "{text}");
+    assert!(text.contains("无法表示"), "{text}");
+
+    // UTF-8 keeps the same file working.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv");
+    assert_eq!(status, 200);
+    assert!(String::from_utf8_lossy(&raw).contains('😀'));
+}
+
+#[test]
 fn export_can_write_gbk_for_excel() {
     let dir = TempDir::new("gbkexport");
     std::fs::write(dir.join("t.csv"), "id,city\n1,北京\n2,上海\n").unwrap();

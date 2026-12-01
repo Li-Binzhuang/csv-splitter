@@ -6665,6 +6665,32 @@ fn export_encoding_label(params: &HashMap<String, String>) -> &'static str {
 
 /// GBK can lose characters that have no mapping; a partial answer is worse than a
 /// clear one, so an unmappable row fails the export instead of being replaced by '?'.
+/// The first cell the target encoding cannot represent, as (1-based data row, column).
+/// Reported instead of shipping a file where the user's data became '?'.
+fn export_unmappable(
+    columns: &[String],
+    rows: &[Vec<String>],
+    params: &HashMap<String, String>,
+) -> Option<(usize, String)> {
+    let encoding = export_encoding(params);
+    if matches!(encoding, csvx_core::encoding::TextEncoding::Utf8 { .. }) {
+        return None;
+    }
+    for (index, row) in rows.iter().enumerate() {
+        for (position, cell) in row.iter().enumerate() {
+            let (_, _, unmappable) = encoding.encoding().encode(cell);
+            if unmappable {
+                let column = columns
+                    .get(position)
+                    .cloned()
+                    .unwrap_or_else(|| format!("第 {} 列", position + 1));
+                return Some((index + 1, column));
+            }
+        }
+    }
+    None
+}
+
 fn encode_export(text: &str, params: &HashMap<String, String>) -> Vec<u8> {
     let encoding = export_encoding(params);
     match encoding {
@@ -6959,6 +6985,21 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                     &body,
                 )
             } else {
+                if let Some((row, column)) =
+                    export_unmappable(&result.columns, &result.rows, params)
+                {
+                    return respond_json(
+                        stream,
+                        422,
+                        &format!(
+                            r#"{{"error":{},"row":{row},"column":{}}}"#,
+                            json_str(&format!(
+                                "第 {row} 行的「{column}」含有该编码无法表示的字符：换一个编码（如 utf-8），或先改掉这个值"
+                            )),
+                            json_str(&column)
+                        ),
+                    );
+                }
                 let body = encode_export(&text, params);
                 respond_bytes(
                     stream,

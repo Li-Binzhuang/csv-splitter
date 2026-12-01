@@ -37,3 +37,11 @@ test("an encoding rides along with the format", () => {
   // No encoding asked for means no encoding parameter at all.
   assert.equal(new URL(exportUrl("t.csv")).searchParams.get("encoding"), null);
 });
+
+test("a refused export has a sentence for the user", async () => {
+  const { exportRefusalText } = await import("../src/lib/api.ts");
+  const body = JSON.stringify({ error: "第 2 行的「note」含有该编码无法表示的字符：换一个编码（如 utf-8）", row: 2, column: "note" });
+  assert.match(exportRefusalText(422, body) ?? "", /第 2 行的「note」/);
+  assert.equal(exportRefusalText(200, "{}"), null);
+  assert.match(exportRefusalText(422, "not json") ?? "", /编码/);
+});

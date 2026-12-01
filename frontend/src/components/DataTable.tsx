@@ -147,6 +147,7 @@ import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
 import { exportBlockedReason } from "../lib/exportpreview";
+import { exportRefusalText } from "../lib/api";
 import { EXPORT_LIMIT } from "../lib/filteredexport";
 import {
   load as loadActivity,
@@ -609,8 +610,33 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     if (exportBlocked()) return;
     const label = format === "csv" ? "CSV" : format === "xlsx" ? "xlsx" : format.toUpperCase();
     const suffix = encoding ? ` · ${encoding.toUpperCase()}` : "";
+    const url = filteredExportUrl(exportScope, format, undefined, undefined, encoding);
     noteActivity("export", `导出 ${label}${suffix} · ${exportCaption(exportScope)}`);
-    window.open(filteredExportUrl(exportScope, format, undefined, undefined, encoding), "_blank");
+    if (!encoding) {
+      window.open(url, "_blank");
+      return;
+    }
+    // An encoded export can be refused (e.g. GBK cannot hold an emoji). Fetching it
+    // first turns that 422 into a sentence instead of a tab full of JSON.
+    void (async () => {
+      try {
+        const response = await fetch(url);
+        if (!response.ok) {
+          const detail = exportRefusalText(response.status, await response.text());
+          setNotice(detail ?? `导出失败：HTTP ${response.status}`);
+          return;
+        }
+        const blob = await response.blob();
+        const href = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.download = `${path.split("/").pop() ?? "export"}.${format}`;
+        anchor.click();
+        setTimeout(() => URL.revokeObjectURL(href), 1000);
+      } catch (problem) {
+        setNotice(`导出失败：${formatError(problem)}`);
+      }
+    })();
   };
 
   const exportBlocked = () => {
