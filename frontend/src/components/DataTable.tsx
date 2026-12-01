@@ -135,7 +135,8 @@ import {
   setTypeOverride,
 } from "../lib/typecoverride";
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
-import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
+import { describeClause, describeValueList, keepOnly, removeClause } from "../lib/filterchips";
+import { VALUE_OPTIONS, buildValueFilter, sampledValueSource, valueOptions } from "../lib/valuefilter";
 import { buildFilterCsv } from "../lib/filtercsv";
 import { badgeText, countsFromPairs, type ClauseCounts } from "../lib/filterbadges";
 import { funnelLabel } from "../lib/a11y";
@@ -466,6 +467,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [pendingRange, setPendingRange] = useState<{ ops: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+
+  // Feedback is transient: it must neither pile up nor take table height.
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(""), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
   const [filterDialog, setFilterDialog] = useState<string | null>(null);
   const [sortOpen, setSortOpen] = useState(false);
   const [pivotOpen, setPivotOpen] = useState(false);
@@ -2556,26 +2564,6 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         </aside>
       ) : null}
 
-      {query.where || query.order ? (
-        <div className="query-pill" aria-label="当前筛选与排序">
-          <span>
-            {query.where
-              ? clauses.length > 0
-                ? `筛选已生效：${clauses.length} 个条件`
-                : "筛选已生效"
-              : ""}
-            {query.where && query.order ? " · " : ""}
-            {query.order ? `排序 ${query.order.split(",").filter(Boolean).length} 个键` : ""}
-          </span>
-          <button className="button-link" onClick={() => setToolsOpen(true)}>
-            查看 / 修改
-          </button>
-          <button className="button-link" onClick={clearQuery} disabled={busy}>
-            清除
-          </button>
-        </div>
-      ) : null}
-
       {notice ? <div className="notice">{notice}</div> : null}
       {resizeHint ? (
         <div className="resize-hint" style={{ left: resizeHint.x, top: resizeHint.y }}>
@@ -3030,10 +3018,40 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           columns={columns}
           kinds={kinds}
           initialColumn={filterDialog}
+          loadValues={async (column) => {
+            try {
+              const grouped = await groupBy({
+                path,
+                by: column,
+                agg: `${column}:count`,
+                maxGroups: VALUE_OPTIONS,
+                desc: true,
+              });
+              return { options: valueOptions(grouped.rows), sampled: false };
+            } catch {
+              // Very high-cardinality columns exceed the group cap; fall back to
+              // the sampled top values /stats already computed, labelled as sample.
+              const sampled = await fetchStats(path, 5_000);
+              return sampledValueSource(sampled.columns, column);
+            }
+          }}
           onAdd={(clause) => {
             const next = clauses.includes(clause) ? clauses : [...clauses, clause];
             applyClauses(next);
             setNotice(`已筛选：${describeClause(clause)}`);
+          }}
+          onAddValues={(values, column) => {
+            const built = buildValueFilter(column, values);
+            if (built.clauses.length === 0) return;
+            const next = [...clauses];
+            for (const clause of built.clauses) if (!next.includes(clause)) next.push(clause);
+            applyClauses(next);
+            setNotice(
+              `已筛选：${describeValueList(column, values)}${
+                built.skipped.length > 0 ? `（${built.skipped.length} 个值含逗号，未纳入）` : ""
+              }`,
+            );
+            setFilterDialog(null);
           }}
           onClose={() => setFilterDialog(null)}
         />
@@ -3834,6 +3852,25 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
 
       <footer className="table-footer" aria-label="状态栏">
+        {query.where || query.order ? (
+          <span className="cell-status filter-status" title="当前筛选与排序（在表格工具抽屉里修改）">
+            <span className="cell-status-field">
+              {query.where
+                ? clauses.length > 0
+                  ? `筛选已生效：${clauses.length} 个条件`
+                  : "筛选已生效"
+                : ""}
+              {query.where && query.order ? " · " : ""}
+              {query.order ? `排序 ${query.order.split(",").filter(Boolean).length} 个键` : ""}
+            </span>
+            <button className="link-button" onClick={() => setToolsOpen(true)}>
+              查看 / 修改
+            </button>
+            <button className="link-button" onClick={clearQuery} disabled={busy}>
+              清除
+            </button>
+          </span>
+        ) : null}
         <span className="cell-status" title="这张表的行数">
           <span className="cell-status-field">
             共 {totalExact ? "" : "≥"}

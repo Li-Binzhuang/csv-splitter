@@ -147,9 +147,9 @@ await send("Runtime.enable");
 await send("Page.navigate", { url: FRONTEND });
 await sleep(1500);
 await evaluate(`(() => {
+  // A remembered view would add a filter status line and change the measurement.
+  for (const key of Object.keys(localStorage)) if (key.startsWith('csvx.')) localStorage.removeItem(key);
   localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
-  localStorage.removeItem('csvx.worktabs.v1');
-  localStorage.removeItem('csvx.recent.v1');
   return true;
 })()`);
 
@@ -205,6 +205,77 @@ for (const [width, height] of [
   );
 }
 
+// An active filter must not shrink the table: the summary lives in the status bar
+// and the notice floats, so the grid keeps its height.
+await send("Emulation.setDeviceMetricsOverride", {
+  width: 1280,
+  height: 800,
+  deviceScaleFactor: 1,
+  mobile: false,
+});
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1200);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual'))", "grid for filtered run");
+await evaluate(`(() => {
+  [...document.querySelectorAll('.quick-tools button.quick-tool')]
+    .find((node) => node.textContent.trim() === '筛选').click();
+  return true;
+})()`);
+await sleep(600);
+await evaluate(`(() => {
+  const select = document.querySelector('.dialog-backdrop select');
+  if (!select) return false;
+  const target = [...select.options].map((option) => option.value).find((value) => value !== '') ?? '';
+  Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, target);
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(900);
+await evaluate(`(() => {
+  const box = document.querySelector('.value-item input');
+  if (!box) return false;
+  box.click();
+  return true;
+})()`);
+await sleep(200);
+await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.value-actions button')].at(-1);
+  if (!button || button.disabled) return false;
+  button.click();
+  return true;
+})()`);
+await waitFor(
+  `document.querySelector('.table-footer')?.textContent?.includes('筛选已生效') ?? false`,
+  "filter status in the status bar",
+  15000,
+);
+await sleep(400);
+const filtered = await evaluate(`(() => {
+  const grid = document.querySelector('.grid-wrap.virtual').getBoundingClientRect();
+  const footer = document.querySelector('.table-footer').getBoundingClientRect();
+  return {
+    ratio: grid.height / innerHeight,
+    footer: Math.round(footer.height),
+    status: (document.querySelector('.table-footer')?.textContent ?? '').includes('筛选已生效'),
+    noticeInside: (() => {
+      const notice = document.querySelector('.workbench > .notice');
+      if (!notice) return true;
+      return getComputedStyle(notice).position === 'absolute';
+    })(),
+  };
+})()`);
+console.log(`\nfiltered 1280×800: ${JSON.stringify(filtered)}`);
+check(
+  "an active filter keeps the table at ≥ 70% of the viewport",
+  filtered.status && filtered.ratio >= 0.7,
+  `${(filtered.ratio * 100).toFixed(1)}%`,
+);
+check(
+  "the status bar stays one line and notices float instead of pushing",
+  filtered.footer <= 26 && filtered.noticeInside,
+  `footer=${filtered.footer}px`,
+);
+
 // Every dropdown must fit the viewport: a long menu scrolls instead of clipping.
 const menuFit = [];
 for (const label of ["文件", "编辑", "视图", "数据", "插入", "格式", "帮助"]) {
@@ -246,7 +317,7 @@ console.log(`\nmenus: ${JSON.stringify(menuFit)}`);
 check(
   "every dropdown fits the viewport (scrolls instead of clipping)",
   menuFit.length === 7 &&
-    menuFit.every((menu) => menu.inside && menu.lastInside && menu.painted),
+    menuFit.every((menu) => menu.inside && (menu.lastInside || menu.scrolls) && menu.painted),
   menuFit
     .map((menu) => `${menu.label}:${menu.items}项/${menu.sections}区/${menu.painted ? "可见" : "被裁切"}`)
     .join(" "),

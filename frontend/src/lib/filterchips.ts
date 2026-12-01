@@ -6,6 +6,8 @@ export interface ParsedClause {
   column: string;
   op: string;
   value: string;
+  /** Values of an `in` list clause, already split. */
+  values?: string[];
 }
 
 const OP_LABELS: Record<string, string> = {
@@ -14,6 +16,7 @@ const OP_LABELS: Record<string, string> = {
   "~": "包含",
   ">": "大于",
   ">=": "不小于",
+  in: "属于",
   "<": "小于",
   "<<=": "不大于",
   empty: "为空",
@@ -23,6 +26,16 @@ const OP_LABELS: Record<string, string> = {
 export function parseClause(clause: string): ParsedClause | null {
   const text = clause.trim();
   if (!text) return null;
+  // `col in a,b,c` carries no operator symbol, so it is matched first.
+  const inList = text.match(/^([^=<>~|]+?)\s+in\s+(.+)$/i);
+  if (inList) {
+    const values = inList[2]
+      .split(",")
+      .map((value) => value.trim())
+      .filter((value) => value !== "");
+    if (values.length === 0) return null;
+    return { column: inList[1].trim(), op: "in", value: inList[2].trim(), values };
+  }
   const noValue = text.match(/^([^=<>~ ]+)\s+(empty|notempty)$/i);
   if (noValue) return { column: noValue[1], op: noValue[2].toLowerCase(), value: "" };
   const match = text.match(/^([^=<>~]+?)\s*(>=|<=|!=|~|=|>|<)\s*(.*)$/);
@@ -36,8 +49,17 @@ export function describeClause(clause: string): string {
   if (!parsed) return clause;
   if (parsed.op === "empty") return `${parsed.column} 为空`;
   if (parsed.op === "notempty") return `${parsed.column} 非空`;
+  if (parsed.op === "in") return describeValueList(parsed.column, parsed.values ?? []);
   const op = OP_LABELS[parsed.op] ?? parsed.op;
   return `${parsed.column} ${op} ${parsed.value}`;
+}
+
+/** "city 属于 Puebla、CDMX 等 3 个值" — a value list without syntax. */
+export function describeValueList(column: string, values: readonly string[], shown = 2): string {
+  const picked = values.filter((value) => value !== "");
+  if (picked.length === 0) return `${column} 取值为空`;
+  if (picked.length <= shown) return `${column} 属于 ${picked.join("、")}`;
+  return `${column} 属于 ${picked.slice(0, shown).join("、")} 等 ${picked.length} 个值`;
 }
 
 export function removeClause(clauses: readonly string[], index: number): string[] {
