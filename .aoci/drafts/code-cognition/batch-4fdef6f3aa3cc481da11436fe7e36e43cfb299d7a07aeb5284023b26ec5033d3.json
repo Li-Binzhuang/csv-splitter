@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "46045675e0f6c7f2a71a48b83f9f19415e0292ffd73852b19a9e2bf46bd963b7",
+  "batch_id": "4fdef6f3aa3cc481da11436fe7e36e43cfb299d7a07aeb5284023b26ec5033d3",
+  "composite_identity": "9ac39c9ba4641dc1fac34cd18ba3746f8631f7c8b130d1c101f123a2b4dbebd7",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "886a1183f34147526f11ee69ef93710ef1ef4a72d68eceddea5b3cbf0bfa1e96",
+  "targets": [
+    {
+      "candidate_id": "709188b5bf888769877536d57471a7e07ff6145cacd70ff554d81ed503ba7875",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "f6bba39138d0e674100c20c41dcd64c38233e03ada89e5ae012b9e75f2bfc73f",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式 + 编码 + 不可映射即 422 + 纯拷贝按行截断）、读写端点与表格同口径 | R:code:crates/core/src/encoding.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:respond_head_lines 在 limit\u003cDEFAULT_LIMIT 时按行截断（保留表头、不走 SQL 以免改写数字）；export_unmappable 逐格检查 | S:纯拷贝路径必须同时顾及 limit/encoding，否则会发出整个文件；新参数必须同步 SPEC_PARAMS"
+    },
+    {
+      "candidate_id": "e49a757a76c2e86bcc7e960530c3a044049a89885dc11247cc14287c7bcba21a",
+      "object_ref": "code:docs/BENCHMARKS.md",
+      "path": "docs/BENCHMARKS.md",
+      "change": "update",
+      "source_sha256": "b87a3e5df7ac4d730a21b389255751aa63cac9386d1f31b16189b2500a3ec9eb",
+      "existing_entry": "BENCHMARKS.md[SD8M]: F:可复现基准、1GB/100GB 实测、回归比较与前端读路径基线（含可执行预算） | R:code:scripts/bench_100gb.py,code:scripts/bench_ui_paths.py,code:scripts/bench_compare.py | A:Apple M5/16GiB；§4 表格与 bench_ui_paths.py 的 BUDGET_MS 一一对应；`--budget` 超预算即 exit 1 | S:未 drop cache；他机必须重跑；rowIds 行是整文件扫描成本（1221 ms）而非过滤成本"
+    },
+    {
+      "candidate_id": "38037d4188bec771feb64a923f1f99eee6872b14c33442779eaf412be052edea",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "26afb39b3fb54347bedda488be8adcf7ae635a55248e28bb1c3463007d5ee917",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GV/GY/GZ/GW 已验收；推送积压已清零；未完成 GX/FU/FL3/HA；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径否则文档守卫会红"
+    },
+    {
+      "candidate_id": "b3804b12bb4bec237549829d2c4ea500c78c2d6d6fdd6a78a959b50b347c6b10",
+      "object_ref": "code:scripts/bench_ui_paths.py",
+      "path": "scripts/bench_ui_paths.py",
+      "change": "update",
+      "source_sha256": "67e1fcbd2bad557d0c0268b56af05b0661e2264572d149a1a6d28e962eb542b4",
+      "existing_entry": "bench_ui_paths.py[TQ7S]: F:前端读路径延迟基线 + 可执行预算门禁：10 个用例跑 N 次报中位/p95，`--budget` 超预算退出 1，`--self-test` 验证比较逻辑 | R:code:docs/BENCHMARKS.md | A:纯 stdlib urllib；CSVX_BENCH_API/SHEET/RUNS 可覆盖；BUDGET_MS 与文档表一一对应；旧 serve 回 400 时去掉 rowIds 重测 | S:只做只读请求；数字受 page cache 与构建类型影响（debug 慢数倍）；用例参数必须只引用目标表真实存在的列"
+    }
+  ]
+}
