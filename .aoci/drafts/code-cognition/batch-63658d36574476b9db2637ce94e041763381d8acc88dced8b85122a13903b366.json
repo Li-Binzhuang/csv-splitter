@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "00c224ecb64376b03b73b790e731cec10ef3a07bef5ab3eaf1014dfcc816692e",
+  "batch_id": "63658d36574476b9db2637ce94e041763381d8acc88dced8b85122a13903b366",
+  "composite_identity": "2892ab8b92169481dd1c46017537ceab1e309a703df7ecf40dbd485b19b50cea",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d9916dd701176edbec6d37365e971957592da07cc4076738bebcf65e2db8ce40",
+  "targets": [
+    {
+      "candidate_id": "b3bc8d4a483db8c9509342382bb10f623dcdb67ea8d42227fecfe2f984a18c68",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "f42978f1bbd9ed0eb1c69628718b0f64d00be08d393f5e71b3dec06088c1a882",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BS 选区范围、区BR 编辑历史、区BQ 帮助搜索） | R:code:frontend/src/lib/selectionrange.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/edithistory.ts,code:progress.md | A:区BS 已验收：3×2=2 字段 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "cec3baf2bcfe8b4a76db6ba670fde0a79caf60282648af3215f815e64b38344b",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "2efba646ac0baafee813950a663969b3145858ceaf8cd5bc6c53a8f01e8d41d9",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：选区范围、编辑历史、快捷键搜索 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/selectionrange.ts | A:footer 行列数 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "1f3216953349fa8897be3947bfef65ebdc19e73b6a7ed66c360b3dfcf5963570",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "2726bd841c8ebfc3f756b32a69a7892f7424e2e10d380fe734170de490504c25",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/状态栏/编辑历史/选区范围/单列自适应 | R:code:frontend/src/lib/selectionrange.ts,code:frontend/src/lib/edithistory.ts,code:frontend/src/lib/cellstatus.ts,code:frontend/src/lib/columndblclick.ts | A:多格选区显示 N 行/M 列 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "b111e81caaedcc3bc622ffeb4b2b6c5a16b832dd0e5557b77c3f5091ebffeea6",
+      "object_ref": "code:frontend/src/lib/copyhint.ts",
+      "path": "frontend/src/lib/copyhint.ts",
+      "change": "create",
+      "source_sha256": "9a9570cec93cacaaa7bfd3aaaa63cd167038ac65b4b749b6eeaf18911208214b"
+    },
+    {
+      "candidate_id": "0a047a55f575a812e8b6caa9e9fc835e67d1c929734c59ef5c8c10c2549714e8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4deb50ab638186b22b738547e275bf2ca49b877b91115279375c791da5ee83f2",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS 已验收；待做 AN/AR/BT/BU；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

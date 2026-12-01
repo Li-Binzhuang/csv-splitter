@@ -146,6 +146,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 校验规则 saves per-column edit-time checks; violations warn on preview/apply, /validate stays authoritative.
 - 数据 → 日期范围 filters a date-like column with two native date pickers (inclusive).
 - 视图 → 数据字典 shows every column's type, empty/distinct counts and frequent values, searchable.
+- Copying a selection reports N rows × M columns and the session copy count.
 - The footer also shows the selected range as N rows / M columns.
 - Successful cell writes show a local "最近 N 次单元格写入" hint.
 - Keyboard help (?) filters bindings by typing a key or action.

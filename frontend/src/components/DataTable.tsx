@@ -147,6 +147,7 @@ import { columnFitHint } from "../lib/columndblclick";
 import { cellStatus, statusFields } from "../lib/cellstatus";
 import { editLines, editSummary, pushEdit, type EditEntry } from "../lib/edithistory";
 import { isMultiCell, rangeFields, rangeShape } from "../lib/selectionrange";
+import { copyCount, copyHistoryHint, copySummary, pushCopy, type CopyEntry } from "../lib/copyhint";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -548,6 +549,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [resizeHint, setResizeHint] = useState<{ label: string; x: number; y: number } | null>(null);
   const [clauseCounts, setClauseCounts] = useState<ClauseCounts>({});
   const [editHistory, setEditHistory] = useState<EditEntry[]>([]);
+  const [copyHistory, setCopyHistory] = useState<CopyEntry[]>([]);
   const [nameTemplate, setNameTemplate] = useState<string>(() => loadExportName());
   const [nameOpen, setNameOpen] = useState(false);
   const [imageColumns, setImageColumns] = useState<Record<string, string>>(() => loadImageColumns());
@@ -1664,7 +1666,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     const tsv = selectionTsv(columnNames, rows);
     try {
       await navigator.clipboard.writeText(tsv);
-      setNotice(`copied ${rows.length} row(s) as TSV`);
+      const entry = { rows: rows.length, cols: columnNames.length };
+      setCopyHistory((current) => pushCopy(current, entry));
+      setNotice(copySummary(entry, copyCount(copyHistory) + 1));
     } catch {
       setNotice("clipboard is not available in this browser context");
     }
@@ -3656,6 +3660,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                 {["地址", "值", "类型"][index]}：{field}
               </span>
             ))}
+          </span>
+        ) : null}
+        {copyHistory.length > 0 ? (
+          <span className="cell-status" title={copyHistoryHint(copyHistory)}>
+            <span className="cell-status-field">{copyHistoryHint(copyHistory)}</span>
           </span>
         ) : null}
         {isMultiCell(activeShape) ? (
