@@ -1,0 +1,72 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "016f9cf77055894aa0929f801a8c25c368d5279542e26874efd24c0a1a2f4113",
+  "batch_id": "145fc20756bc81cc0d0c6a7c8ba3429ecbc19ed89713f40d33c9f4e268ed25da",
+  "composite_identity": "5d71f7e66a9d35645b96182324014bc54a4bb253caa3790cd911dfa00f13b623",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6ee02270f2fdc5b0b0c00cf6806f9aa78ace1e6e700154bb92c718c7ec09c212",
+  "targets": [
+    {
+      "candidate_id": "9374b22c0e57137dd6c47af203d152b484f68fcceaa51c8393bfe04b701b82ee",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "4388c137ec61bc656d74a36964f7eeee7c4dd584cbe9572a7ca0f97ef51ec685",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 worktabs/snapshotdiff/rulemanager/names/commandpalette/valuefilter） | S:前端只经 HTTP 消费 serve；不进 cargo workspace"
+    },
+    {
+      "candidate_id": "ce05478786dd52eebef63746f886e3163eb4ab989b4c94c9e6f1c811c5a26b6f",
+      "object_ref": "code:frontend/scripts/check_presets_e2e.mjs",
+      "path": "frontend/scripts/check_presets_e2e.mjs",
+      "change": "create",
+      "source_sha256": "eedf81fad4a7a6cc18782d42e9da4707ddd80a637e76880398c005e5079fe508"
+    },
+    {
+      "candidate_id": "0d1817320d92b0aaf29d683d74b71ac2999ef2dc38ddbaab1e0b9749049a5fb6",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "c34ebebd054eef7aa5d682715da834f7e8bf971f04362f4ac0af367125a697ea",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/分组/查找、快照/规则/名称对话框、底部状态栏（含筛选摘要） | R:code:frontend/src/lib/valuefilter.ts,code:frontend/src/components/FilterDialog.tsx,code:frontend/src/lib/names.ts,code:frontend/src/lib/rulemanager.ts | A:loadValues 先 /groupby 再降级 /stats；筛选状态移到底部单行，提示浮层 4 秒自清 | S:筛选提示一律白话；表格上方不得新增行（任何新控件进菜单/齿轮/抽屉/状态栏）"
+    },
+    {
+      "candidate_id": "8a97a48395b5965c63ca6bb0d4249600c9db9fcdaec662865f37b48e0463b370",
+      "object_ref": "code:frontend/src/components/StylePresetDialog.tsx",
+      "path": "frontend/src/components/StylePresetDialog.tsx",
+      "change": "create",
+      "source_sha256": "cc51a5737fa44589c4ff72c066b733a6d02c0d67062505a165dec113da1eabfd"
+    },
+    {
+      "candidate_id": "f8d2fceaf1b0e6ef9faf15155b9081cff4ed099b57cf763047097722159d8d93",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "ebb308142efa386cb71fb769d143b127478c3354743fe231935f3a3d8ae8ce9a",
+      "existing_entry": "menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口；视图/导航含单元格名称 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8；PANELS/QUICK_TOOLS 供外壳渲染 | S:菜单只发命令 id；零表达式；面板 id 用 panel:\u003cdrawer\u003e 前缀"
+    },
+    {
+      "candidate_id": "92f942921fd0a5f2d7787903f7a74f357ac3c5b9d016bdf63a9b93d64f62938b",
+      "object_ref": "code:frontend/src/lib/stylepreset.ts",
+      "path": "frontend/src/lib/stylepreset.ts",
+      "change": "create",
+      "source_sha256": "5d0314971eefb4135aa36a5d125c300a27a12d7ceca78904eeef67f8f0906c64"
+    },
+    {
+      "candidate_id": "c885cd11e2936d779e452c4a32bcdbb7e11a4e094a4bcbb18cf45bc947b60132",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "60af8b4082cddf4244d17f7290a0370521e96136ef70747531e8932924084eb5",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、设置齿轮、工作簿标签条、工具抽屉、各类弹窗表格、命令面板、值多选框、单行状态栏、打印隐藏 chrome | R:- | A:三行定高 26px nowrap；.table-footer 定高 22px 单行；.workbench\u003e.notice 绝对定位浮层；@media print 隐藏顶栏/标签/抽屉 | S:表格上方不得新增行（筛选状态与提示均在底部/浮层）"
+    },
+    {
+      "candidate_id": "d4e996de6658d83026c234163d97aeb745bfca63601dece8112dbfadec156043",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d53b563518cfb81120b2d5a3bf6fa3d27b2ef9805779a8e55fb1beeb470cb0ec",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW 已验收；未完成 EU/EV/EX | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构"
+    }
+  ]
+}
