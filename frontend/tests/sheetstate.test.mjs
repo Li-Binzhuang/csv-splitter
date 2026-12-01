@@ -44,3 +44,12 @@ test("broken json is skipped, not thrown", () => {
   assert.deepEqual(forgetSheet("a.csv", storage), { changed: [], removed: [] });
   assert.deepEqual([...FORGET_KEYS].length, 3);
 });
+
+test("closing with staged edits warns, and discards only on the second click", async () => {
+  const { closeGuardMessage, discardArmed, CLOSE_DISCARD_MS } = await import("../src/lib/sheetstate.ts");
+  assert.match(closeGuardMessage(2), /还有 2 条未应用的编辑/);
+  assert.equal(closeGuardMessage(0), "");
+  assert.equal(discardArmed(null, 1000), false);
+  assert.equal(discardArmed(1000, 1000 + CLOSE_DISCARD_MS - 1), true);
+  assert.equal(discardArmed(1000, 1000 + CLOSE_DISCARD_MS), false);
+});

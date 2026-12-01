@@ -480,9 +480,20 @@ interface Props {
   onOpenFile?: (path: string) => void;
   /** Reports how many rows the current view would export, so the menu can say so. */
   onRows?: (info: { rows: number; exact: boolean }) => void;
+  /** Reports staged-but-unapplied edits, so closing the tab can warn first. */
+  onStaged?: (count: number) => void;
 }
 
-export function DataTable({ path, initialQuery, onActive, commitCell, commands, onOpenFile, onRows }: Props) {
+export function DataTable({
+  path,
+  initialQuery,
+  onActive,
+  commitCell,
+  commands,
+  onOpenFile,
+  onRows,
+  onStaged,
+}: Props) {
   const cacheRef = useRef(new WindowCache(64));
   // With a filter, a page row is not a file row. `/rows?rowIds=1` answers with the
   // real 0-based file rows for exactly the rows it returned, so an edit can address
@@ -531,6 +542,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [original, setOriginal] = useState("");
   const [preview, setPreview] = useState<EditPreview | null>(null);
   const [pendingOps, setPendingOps] = useState<string | null>(null);
+  // Staged edits are not in the file yet: the shell asks before a tab is closed.
+  useEffect(() => {
+    // `pendingOps` holds the staged operation string; one staging round is one edit.
+    onStaged?.(pendingOps ? 1 : 0);
+  }, [pendingOps, onStaged]);
   const [pendingRange, setPendingRange] = useState<{ ops: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");

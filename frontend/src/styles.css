@@ -472,6 +472,23 @@ button:disabled {
   margin-bottom: 8px;
 }
 
+/* The close warning floats over the sheet like the table's own notice: the row layout
+   above the grid must not grow when it appears. */
+.notice.close-notice {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 46;
+  max-width: 70%;
+  margin: 0;
+  padding: 6px 14px;
+  background: var(--panel, #fff);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
 .error {
   font-size: 13px;
   color: #b91c1c;

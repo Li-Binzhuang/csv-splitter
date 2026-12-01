@@ -476,6 +476,66 @@ console.log(`clear: before=${beforeClear} first=${afterFirst} second=${afterSeco
 check("the first click only warns", afterFirst === beforeClear && /再点一次/.test(firstNotice), firstNotice || "no notice");
 check("the second click empties the log", afterSecond === 0 && beforeClear > 0, `${beforeClear}→${afterSecond}`);
 
+// Closing a tab with a staged edit must warn first, and only close on the second click.
+const stagedSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-staged-${Date.now()}.csv`;
+await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${stagedSheet}`);
+await evaluate(`localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(stagedSheet)}: { where: '', order: '' } }))`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1500);
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(stagedSheet)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1500);
+await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "staged grid");
+// stage a cell edit without applying it
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.grid tbody input'))", "cell editor", 15000);
+await evaluate(`(() => {
+  const input = document.querySelector('.grid tbody input');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(input, 'staged-only');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.preview-actions button'))", "staged preview", 20000);
+const tabCountBefore = await evaluate("document.querySelectorAll('.work-tabs .work-tab').length");
+await evaluate(`(() => {
+  const tab = [...document.querySelectorAll('.work-tabs .work-tab')]
+    .find((node) => node.textContent.includes(${JSON.stringify(stagedSheet)}));
+  const closer = tab?.querySelector('.work-tab-close');
+  if (closer) closer.click();
+  return true;
+})()`);
+await sleep(400);
+const stageWarn = await evaluate(`document.querySelector('.close-notice')?.textContent?.trim() ?? ''`);
+const tabsAfterFirst = await evaluate("document.querySelectorAll('.work-tabs .work-tab').length");
+await evaluate(`(() => {
+  const tab = [...document.querySelectorAll('.work-tabs .work-tab')]
+    .find((node) => node.textContent.includes(${JSON.stringify(stagedSheet)}));
+  const closer = tab?.querySelector('.work-tab-close');
+  if (closer) closer.click();
+  return true;
+})()`);
+await sleep(400);
+const tabsAfterSecond = await evaluate("document.querySelectorAll('.work-tabs .work-tab').length");
+console.log(`staged close: before=${tabCountBefore} afterFirst=${tabsAfterFirst} afterSecond=${tabsAfterSecond} notice="${stageWarn}"`);
+check("the first × only warns", tabsAfterFirst === tabCountBefore && /未应用的编辑/.test(stageWarn), stageWarn || "no notice");
+check("the second × closes", tabsAfterSecond === tabCountBefore - 1, `${tabsAfterFirst}→${tabsAfterSecond}`);
+
 // Closing a tab must take that sheet's view and lock with it.
 const closingSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-close-${Date.now()}.csv`;
 await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${closingSheet}`);

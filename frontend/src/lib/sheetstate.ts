@@ -64,3 +64,18 @@ export function forgetSheet(
   }
   return { changed, removed };
 }
+
+/** Closing a tab that still has staged edits says so before dropping them. */
+export const CLOSE_DISCARD_MS = 6000;
+
+export function closeGuardMessage(staged: number): string {
+  return staged > 0
+    ? `这张表还有 ${staged} 条未应用的编辑：再点一次 × 就丢弃，或先点「apply」写进去`
+    : "";
+}
+
+/** The second click on × is the one that discards, and only inside the window. */
+export function discardArmed(askedAt: number | null, now: number, windowMs = CLOSE_DISCARD_MS): boolean {
+  if (askedAt === null || !Number.isFinite(askedAt)) return false;
+  return now - askedAt < windowMs;
+}

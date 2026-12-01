@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { exportHintLabel, type ExportHint } from "./lib/exportpreview";
 import { EXPORT_LIMIT } from "./lib/filteredexport";
-import { forgetSheet } from "./lib/sheetstate";
+import { closeGuardMessage, discardArmed, forgetSheet } from "./lib/sheetstate";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ChartBoard } from "./components/ChartBoard";
 import { MergeSplitDialog } from "./components/MergeSplitDialog";
@@ -84,6 +84,11 @@ export function App() {
   const [exportOpen, setExportOpen] = useState(false);
   // How many rows the active view would export; the 导出 dropdown labels itself with it.
   const [gridRows, setGridRows] = useState<ExportHint | null>(null);
+  // Closing a tab with staged edits would drop them silently: the first × warns, the
+  // second one (within the window) discards.
+  const [stagedEdits, setStagedEdits] = useState(0);
+  const [closeNotice, setCloseNotice] = useState("");
+  const closeAskedAt = useRef<number | null>(null);
 
   // Stable identity: the grid reports through an effect, so a fresh function every
   // render would loop (report → render → report …).
@@ -199,6 +204,13 @@ export function App() {
   };
 
   const closeWorkTab = (path: string) => {
+    if (stagedEdits > 0 && !discardArmed(closeAskedAt.current, Date.now())) {
+      closeAskedAt.current = Date.now();
+      setCloseNotice(closeGuardMessage(stagedEdits));
+      return;
+    }
+    closeAskedAt.current = null;
+    setCloseNotice("");
     const closingLast = tabs.length === 1 && tabs[0]?.path === path;
     setStrip((current) => {
       const result = closeTab(current.tabs, path, current.active);
@@ -466,6 +478,11 @@ export function App() {
         onActivate={activateWorkTab}
         onClose={closeWorkTab}
       />
+      {closeNotice ? (
+        <div className="notice close-notice" role="status">
+          {closeNotice}
+        </div>
+      ) : null}
 
       <div className="formula-bar">
         <input
@@ -557,6 +574,7 @@ export function App() {
                   commands={commands}
                   onOpenFile={(next) => openFile(next, dir)}
                   onRows={reportRows}
+                  onStaged={setStagedEdits}
                 />
                 {compare && compare !== file ? (
                   <div className="compare-strip">
