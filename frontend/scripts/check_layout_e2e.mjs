@@ -144,6 +144,9 @@ const check = (name, ok, detail) => {
 
 await send("Page.enable");
 await send("Runtime.enable");
+// A cached CSS file would make every check here measure the previous build.
+await send("Network.enable");
+await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Page.navigate", { url: FRONTEND });
 await sleep(1500);
 await evaluate(`(() => {

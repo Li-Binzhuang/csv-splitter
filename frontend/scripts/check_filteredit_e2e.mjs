@@ -88,6 +88,10 @@ const check = (name, ok, detail) => {
 
 await send("Page.enable");
 await send("Runtime.enable");
+// Without this the browser serves the previous build's CSS from cache and every
+// style assertion silently tests the old code.
+await send("Network.enable");
+await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Emulation.setDeviceMetricsOverride", {
   width: 1440,
   height: 950,
@@ -786,6 +790,71 @@ check("the right edge shows an arrow", cueRight !== null && cueRight.text.length
 check("the arrow does not catch clicks", cueRight?.pointer === "none", String(cueRight?.pointer));
 check("the arrow stays inside the grid", cueRight?.inside === true, JSON.stringify(cueRight));
 check("the arrow goes away at the end", cueAtEndVisual.right === false && cueAtEndVisual.left === true, JSON.stringify(cueAtEnd));
+
+// A real drag, through the browser's own input pipeline: the synthetic MouseEvent
+// version could not move the handle, so this is the only coverage of the real gesture.
+await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  wrap.scrollLeft = 0;
+  return true;
+})()`);
+await sleep(400);
+const dragTarget = await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  const box0 = wrap.getBoundingClientRect();
+  const heads = [...document.querySelectorAll('.grid thead th')];
+  const index = heads.findIndex((th) => {
+    const handle = th.querySelector('.col-resize');
+    if (!handle) return false;
+    const rect = handle.getBoundingClientRect();
+    return rect.left > box0.left + 40 && rect.right < box0.right - 60;
+  });
+  if (index < 0) return null;
+  const th = heads[index];
+  const handle = th.querySelector('.col-resize');
+  const rect = handle.getBoundingClientRect();
+  const x = Math.round(rect.left + rect.width / 2);
+  const y = Math.round(rect.top + rect.height / 2);
+  const hit = document.elementFromPoint(x, y);
+  const scan = [];
+  for (let dx = -6; dx <= 4; dx += 1) {
+    const node = document.elementFromPoint(Math.round(rect.right) + dx, y);
+    scan.push(String(dx) + ':' + (node ? String(node.className || node.tagName).slice(0, 18) : 'none'));
+  }
+  return {
+    rect: { left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), height: Math.round(rect.height) },
+    scan,
+    index,
+    x,
+    y,
+    before: Math.round(th.getBoundingClientRect().width),
+    hit: hit ? String(hit.tagName + '.' + (hit.className || '')).slice(0, 40) : 'none',
+    isHandle: hit === handle,
+  };
+})()`);
+let dragAfter = null;
+if (dragTarget) {
+  const { x, y } = dragTarget;
+  // `buttons: 1` matters: without it Chrome sends a press with no button held and the
+  // resize handler never sees a drag.
+  await send("Input.dispatchMouseEvent", { type: "mousePressed", x, y, button: "left", buttons: 1, clickCount: 1 });
+  await sleep(120);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + 40, y, button: "left", buttons: 1 });
+  await sleep(120);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + 110, y, button: "left", buttons: 1 });
+  await sleep(120);
+  await send("Input.dispatchMouseEvent", { type: "mouseMoved", x: x + 160, y, button: "left", buttons: 1 });
+  await sleep(120);
+  await send("Input.dispatchMouseEvent", { type: "mouseReleased", x: x + 160, y, button: "left", buttons: 0, clickCount: 1 });
+  await sleep(600);
+  dragAfter = await evaluate(`(() => {
+    const heads = [...document.querySelectorAll('.grid thead th')];
+    const th = heads[${dragTarget.index}];
+    return th ? Math.round(th.getBoundingClientRect().width) : -1;
+  })()`);
+}
+console.log(`pointer drag: target=${JSON.stringify(dragTarget)} after=${dragAfter}`);
+check("a real pointer drag widens the column", Boolean(dragTarget) && dragAfter > dragTarget.before + 20, `${dragTarget?.before}->${dragAfter}`);
 
 // A frozen cell keeps its edge line when the cursor lands on it: the ring must not
 // replace it, or the freeze looks broken.

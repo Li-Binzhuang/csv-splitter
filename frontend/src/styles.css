@@ -509,6 +509,8 @@ button:disabled {
 .grid-shell > .grid-wrap {
   flex: 1;
   min-height: 0;
+  /* the shell owns the height now; a second cap here only shrinks the table */
+  max-height: none;
 }
 
 /* Says "there are more columns this way" without taking space from a cell. */
@@ -1777,11 +1779,14 @@ td {
   position: sticky;
 }
 
+/* The grab zone lives inside its own header cell. It used to hang 3px over the next
+   column, where that column's header painted above it: `elementFromPoint` found the
+   neighbour for 6 of its 7 pixels, so dragging a column edge was nearly impossible. */
 .col-resize {
   position: absolute;
   top: 0;
-  right: -3px;
-  width: 7px;
+  right: 0;
+  width: 9px;
   height: 100%;
   cursor: col-resize;
   z-index: 5;
