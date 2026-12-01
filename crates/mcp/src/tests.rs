@@ -101,7 +101,6 @@ mod mcp_job_retention_tests {
 #[cfg(test)]
 mod moved_cache_tests {
     use super::*;
-    use crate::cache::{cleanup_materialized_in, mcp_process_liveness, Liveness, MATERIALIZED_TTL};
 
     #[test]
     fn cache_evicts_lru_when_limit_is_exceeded() {

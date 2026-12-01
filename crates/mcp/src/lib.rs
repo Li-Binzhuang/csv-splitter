@@ -50,4 +50,5 @@ pub fn agent_manifest_json() -> String {
 
 #[cfg(test)]
 mod cache_cleanup_tests;
+#[cfg(test)]
 mod tests;
