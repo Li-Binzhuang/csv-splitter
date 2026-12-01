@@ -18,7 +18,7 @@ export const EXPORT_LIMIT = DEFAULT_EXPORT_LIMIT;
 
 export function filteredExportUrl(
   scope: ExportScope,
-  format?: "csv" | "xlsx" | "json" | "ndjson",
+  format?: "csv" | "tsv" | "xlsx" | "json" | "ndjson",
   columns?: string,
   limit: number = EXPORT_LIMIT,
 ): string {

@@ -23,3 +23,9 @@ test("csv is the default format, so it is not spelled out", () => {
   const xlsx = new URL(exportUrl("t.csv", { format: "xlsx" })).searchParams;
   assert.equal(xlsx.get("format"), "xlsx");
 });
+
+test("tsv is spelled out in the link, like the other non-csv formats", () => {
+  const query = new URL(exportUrl("t.csv", { format: "tsv" })).searchParams;
+  assert.equal(query.get("format"), "tsv");
+  assert.equal(query.get("apply-edits"), "1");
+});

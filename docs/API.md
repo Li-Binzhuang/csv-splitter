@@ -430,6 +430,11 @@ curl "/rows?path=t.csv&count=2&start-col=5&count-cols=5"
 # columns c4..c8, only those bytes
 ```
 
+### 导出格式：csv / tsv / xlsx / json / ndjson
+
+`/export?format=` 支持五种输出；**`tsv` 写制表符**（`text/tab-separated-values`、文件名 `result.tsv`），
+不再悄悄回一份 CSV。纯拷贝快速路径只对 `format` 缺省或 `csv` 生效（那里要求字节原样）。
+
 ### 编辑后的表：聚合与表格同口径
 
 **一张有 journal 的表，所有读端点与产出文件都按编辑后的值回答**：`/rows`、`/filter`（`source=edited`）、

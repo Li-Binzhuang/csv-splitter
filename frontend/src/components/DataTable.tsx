@@ -602,7 +602,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // "0 行" in the label is a warning, a click that silently downloads is a trap.
   // One path for every file export: guard, record, open. Adding a format later means
   // registering one more name, not re-implementing the guard.
-  const runExport = (format: "csv" | "xlsx" | "json" | "ndjson") => {
+  const runExport = (format: "csv" | "tsv" | "xlsx" | "json" | "ndjson") => {
     if (exportBlocked()) return;
     const label = format === "csv" ? "CSV" : format === "xlsx" ? "xlsx" : format.toUpperCase();
     noteActivity("export", `导出 ${label} · ${exportCaption(exportScope)}`);
@@ -1924,6 +1924,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       // footer links do — otherwise "导出 CSV" silently writes the whole sheet. All
       // four formats go through one path so the empty-view guard cannot be forgotten.
       "export-csv": () => runExport("csv"),
+      "export-tsv": () => runExport("tsv"),
       "export-xlsx": () => runExport("xlsx"),
       "export-json": () => runExport("json"),
       "export-ndjson": () => runExport("ndjson"),

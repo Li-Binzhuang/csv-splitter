@@ -605,7 +605,7 @@ export function exportUrl(
     order?: string;
     columns?: string;
     limit?: number;
-    format?: "csv" | "xlsx" | "json" | "ndjson";
+    format?: "csv" | "tsv" | "xlsx" | "json" | "ndjson";
   } = {},
 ): string {
   const query = new URLSearchParams({ path });

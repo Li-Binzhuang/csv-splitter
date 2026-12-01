@@ -54,6 +54,7 @@ type Drawer = "stats" | "insights" | "preview" | "report" | "validate" | "xlsx" 
 /** The quick bar's 导出 dropdown: every export path stays one click away. */
 const EXPORT_ITEMS = [
   { id: "export-csv", label: "导出 CSV" },
+  { id: "export-tsv", label: "导出 TSV" },
   { id: "export-xlsx", label: "导出 xlsx" },
   { id: "export-json", label: "导出 JSON" },
   { id: "export-ndjson", label: "导出 NDJSON" },
@@ -63,7 +64,7 @@ const EXPORT_ITEMS = [
 ];
 
 /** The two file exports say how many rows they will write; the rest stay plain. */
-const ROW_COUNTED = new Set(["export-csv", "export-xlsx"]);
+const ROW_COUNTED = new Set(["export-csv", "export-tsv", "export-xlsx"]);
 
 export function App() {
   const [base, setBase] = useState(apiBase());

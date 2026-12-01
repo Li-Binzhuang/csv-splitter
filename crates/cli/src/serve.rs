@@ -6834,11 +6834,22 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                     body.as_bytes(),
                 );
             }
+            // `format=tsv` writes tabs; everything else stays comma-separated. The
+            // join helper only handles commas, so swap in the separator the format asks
+            // for instead of silently answering CSV when a client asked for TSV.
+            let separator = if format == "tsv" { '\t' } else { ',' };
+            let join_line = |cells: &[String]| -> String {
+                if separator == ',' {
+                    csv_join(cells)
+                } else {
+                    cells.join("\t")
+                }
+            };
             let mut text = String::with_capacity(result.rows.len() * 32);
-            text.push_str(&csv_join(&result.columns));
+            text.push_str(&join_line(&result.columns));
             text.push('\n');
             for row in &result.rows {
-                text.push_str(&csv_join(row));
+                text.push_str(&join_line(row));
                 text.push('\n');
             }
             // `format=xlsx` hands the same rows to the workbook writer; the CSV is a
@@ -6884,6 +6895,14 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                         &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
                     ),
                 }
+            } else if format == "tsv" {
+                respond_bytes(
+                    stream,
+                    200,
+                    "text/tab-separated-values; charset=utf-8",
+                    "attachment; filename=\"result.tsv\"",
+                    text.as_bytes(),
+                )
             } else {
                 respond_bytes(
                     stream,

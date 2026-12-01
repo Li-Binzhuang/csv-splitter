@@ -364,6 +364,31 @@ fn row_ids_survive_a_journal_on_the_sheet() {
 }
 
 #[test]
+fn export_writes_tabs_when_tsv_is_asked_for() {
+    let dir = TempDir::new("tsvexport");
+    std::fs::write(dir.join("t.csv"), "id,city\n1,CDMX\n2,Puebla\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    // A client that asks for TSV must not silently receive CSV.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv&format=tsv");
+    assert_eq!(status, 200);
+    let text = String::from_utf8_lossy(&raw).to_string();
+    assert!(text.starts_with("id\tcity"), "{text:?}");
+    assert!(text.contains("1\tCDMX"), "{text:?}");
+
+    // The filter still applies to the tab-separated answer.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv&format=tsv&where=id%3D2");
+    assert_eq!(status, 200);
+    let text = String::from_utf8_lossy(&raw).to_string();
+    assert_eq!(text, "id\tcity\n2\tPuebla\n");
+
+    // CSV stays comma-separated.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv");
+    assert_eq!(status, 200);
+    assert!(String::from_utf8_lossy(&raw).starts_with("id,city"));
+}
+
+#[test]
 fn export_keeps_the_original_text_for_a_plain_copy() {
     let dir = TempDir::new("verbatimexport");
     std::fs::write(
