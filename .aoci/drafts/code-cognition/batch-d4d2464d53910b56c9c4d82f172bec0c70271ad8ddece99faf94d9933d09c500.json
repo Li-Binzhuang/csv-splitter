@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b9344e7f5d4a34f1d44dedd2ebd1b77e24a9077c1e7c22efaac7682a198e1a3f",
+  "batch_id": "d4d2464d53910b56c9c4d82f172bec0c70271ad8ddece99faf94d9933d09c500",
+  "composite_identity": "a9c1d8996626b1da201c2974393ea278009e1109df1c6352474215547b41cf3f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d595cdaa02543fd58f2fab39914e6267bde2a3110bae1a0bf8d77b8d82e4add7",
+  "targets": [
+    {
+      "candidate_id": "38f7039277a508ce66bd301b46768fdb5e897430fad4d3a7ff27049953307e40",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "68a0948243dfec796f4b341f9021f65487d76a314adf2f883e0d5cf99c754db7",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/横向跟随/列宽生效/溢出提示/末屏与密度无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/scrollcue.ts,code:frontend/src/styles.css | A:溢出提示通过 .grid-wrap 的 data-more-*/data-overflow-hint 断言，不依赖视觉元素 | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；宽度断言读 getBoundingClientRect"
+    },
+    {
+      "candidate_id": "ebb7fac8f3cc84a459d65986231d294208ca3bea2a3541af5920db1e2ae16960",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "e803186330866ce121f8c6ffb50f24d6515eeeb2bc5f16137d4d71176f77b69f",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（单击选中、双击/Enter/F2 进入）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、实测行高、溢出提示 | R:code:frontend/src/lib/density.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/scrollcue.ts,code:frontend/src/lib/sheetstate.ts | A:overflow 状态由首帧 effect 与 onScroll 共同维护，写到 data-more-* 属性 | S:溢出测量 effect 必须在 widths/columns 声明之后；滚动数学用实测行高；选中≠编辑"
+    },
+    {
+      "candidate_id": "0c71cf5a1d8db686e7b5fcb13d1e7c62ea9b83a9fa91653df60913d60212c0ed",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "9166e4a2ac4dc10f473cf4d252df42c218fcc356aa1e8674ca6b0cf3416500c7",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、工具抽屉、弹窗表格、命令面板、状态栏、浮层提示、选区/光标格、冻结与表格宽度 | R:- | A:.grid 用 width:max-content（不能用 table-layout:fixed：首行是 spacer 无单元格）；td.cell-selected 用 inset 阴影；.frozen.cell-selected 组合两条 box-shadow | S:表格上方不得新增行；列宽必须由表头决定，宽表横向滚动而不是被视口挤压"
+    },
+    {
+      "candidate_id": "dbc3d97710959a6b6ef0c1d44e060f9c1421ed84bd41d3773f4f19e5e086294f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7744cd62f2adc91b3040d9efa4d0acb130eb07e57cc2bbb9c5a2b5a06e61e654",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GS/GT 已验收；GR 部分；未完成 FL2/FL3/FU/GU | S:每轮更新；前端不接 agent；可见性交付要区分「有数据」与「有视觉」"
+    }
+  ]
+}
