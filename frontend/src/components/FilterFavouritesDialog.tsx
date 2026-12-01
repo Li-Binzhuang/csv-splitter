@@ -203,24 +203,26 @@ export function FilterFavouritesDialog({
         {favourites.length === 0 ? (
           <p className="hint">{favEmptyHint()}</p>
         ) : shown.length === 0 ? (
-          <p className="hint">
-            {noResultMessage(search, favourites.length)}
+          <div className="hint">
+            <p>
+              {noResultMessage(search, favourites.length)}
+              <button
+                className="button-link"
+                onClick={() => {
+                  setSearch("");
+                  searchRef.current?.focus();
+                }}
+              >
+                {noResultClearLabel()}
+              </button>
+            </p>
             {emptySortSummary(sorted ? sortOrder : null, byClauses) ? (
-              <>
+              <p>
                 <strong>{emptySortTitle()}：</strong>
                 {emptySortSummary(sorted ? sortOrder : null, byClauses)}
-              </>
+              </p>
             ) : null}
-            <button
-              className="button-link"
-              onClick={() => {
-                setSearch("");
-                searchRef.current?.focus();
-              }}
-            >
-              {noResultClearLabel()}
-            </button>
-          </p>
+          </div>
         ) : (
           <div className="groups-list">
             {shown.map((fav) => (

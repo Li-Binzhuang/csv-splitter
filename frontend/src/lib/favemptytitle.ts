@@ -7,3 +7,8 @@ export function emptySortTitle(): string {
 export function emptySortTitleCount(summary: string): number {
   return summary === "" ? 0 : 1;
 }
+
+/** The sort note renders as its own paragraph when present. */
+export function emptySortParagraphCount(summary: string): number {
+  return summary === "" ? 0 : 1;
+}
