@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d6052b3cd364ae6bc4b57ea49d5bddc5166ca3697493e6886079948479171721",
+  "batch_id": "55ab4a2f0f98b387e8ea3ac00786540a7a250b1ee7cf534f23f46148f3752eac",
+  "composite_identity": "79d9616a2a6947057decc6112a5198af8e21342f07c006ef4e0eafb487f4c9af",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "90b16445355513d12004726f1947a3cb92120dbd883a33b6a5f53a93b2f074d9",
+  "targets": [
+    {
+      "candidate_id": "e2ae512c4db4b901c842b65beeb353c4a35b7ad15e890f0f06462252a4752ddd",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "29b63547e8402f13701d7c92e8ee6cc1ce091a1d375d49c8fbb1a7492d729538",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区DV 复制标题、区DU 复制条件、区DT 另存副本） | R:code:frontend/src/lib/favclipboard.ts,code:frontend/src/lib/favcopy.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区DV 已验收：2 条摘要 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "d1f344fe4a49423656ff54dc720f074e5d780621f32d5f6aeb2b67ca4f315a3e",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "da9542534cf77276e292918ab5d28c4d9331643cd600eccbfd8c430b082aeef4",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：复制标题、复制条件、另存副本 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favclipboard.ts | A:title 含 N 与摘要 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "dbce82cd4cadef96e44fee3f3804443c429af42ae28567649c88f336743f4669",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "b899dc28607543dcc9fa5e2e25962b340d44e6bffc19cce96382515f3397dc62",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favclipboard 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "c32f7cd734d80b028669f7b4965c7a0451be718364db51450f76922ee95c5a79",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "e37146f7e1fbf72ad91ea415f4bd7a7afa1e3b4f3d5a47309d94244cafaf9ab0",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：复制条件标题、另存副本、条件提示与二次确认 | R:code:frontend/src/lib/favclipboard.ts,code:frontend/src/lib/favcopy.ts,code:frontend/src/lib/favclausehint.ts,code:frontend/src/lib/favsourcename.ts | A:title 用 favClipboardTitle | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "b8c1d477f5774252c7993ab78bc0cc239be1ae6fec15f8c8189f5c0ebec20f3c",
+      "object_ref": "code:frontend/src/lib/favnotetimeout.ts",
+      "path": "frontend/src/lib/favnotetimeout.ts",
+      "change": "create",
+      "source_sha256": "5295cf9a5b82254035a1ae085059dc38088e8ba5a1b3a363ea3d43dfde77a23d"
+    },
+    {
+      "candidate_id": "704d72ab78a7883dc2046ab9e209e62a202f6a62e2e4c9234091227a5ecfc039",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "77567c11520fe737bf424e364668551dbd4edc34916c5a795b1f04169dcc2d90",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DG/DH/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/DU/DV 已验收；待做 AN/AR/DW/DX；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

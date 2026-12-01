@@ -15,6 +15,7 @@ import { searchFavs, searchSummary } from "../lib/favsearch";
 import { isSearchShortcut, searchShortcutHint } from "../lib/favshortcut";
 import { clauseSortLabel, clauseSortSummary, sortButtonLabel, sortFavs, sortFavsByClauses, sortSummary, type FavOrder } from "../lib/favsort";
 import { initialFocusField } from "../lib/favautofocus";
+import { FAV_NOTICE_MS } from "../lib/favnotetimeout";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
@@ -92,6 +93,12 @@ export function FilterFavouritesDialog({
   useEffect(() => {
     if (initialFocusField() === "name") nameRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (copyNote === "") return;
+    const timer = window.setTimeout(() => setCopyNote(""), FAV_NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [copyNote]);
 
   const filtered = searchFavs(favourites, search);
   const shown = byClauses
