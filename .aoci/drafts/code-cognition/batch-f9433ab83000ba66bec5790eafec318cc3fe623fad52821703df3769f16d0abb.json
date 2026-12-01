@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f0517e9946e2da9ebcffc60c9585e5db062ea1d44e0ca7524aa627ca2a829054",
+  "batch_id": "f9433ab83000ba66bec5790eafec318cc3fe623fad52821703df3769f16d0abb",
+  "composite_identity": "0dcc537c9119429867aacefce07d2175da9f4119b49d9bcd5eac2ef38d3f0ab1",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b7f708a7bba3336654fbc231f57d05a9039aa0067bf44967e73a647c2e86a5b4",
+  "targets": [
+    {
+      "candidate_id": "645afd4023faf5cfd484d894d6bee272eb7b7f8144b65c9f877915e88a98c643",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "768fecbb4bcf8696fa17c67aa0ce8ceae09f4c3c45fc3366118e0280f8ca87d7",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK 提示/双击去重/结束语/清空日志/关表清理无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/activitylog.ts | A:关表测试要经 .work-tab-close（第一个 button 是标签）；断言 view/lock 键消失而另一表保留 | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；headless 剪贴板会失败"
+    },
+    {
+      "candidate_id": "53af27399109351e92a0cc59bf083498addd0e301be322672e75f0f00398b814",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "180f08a61ebac99169aa8877a01e2302624503c7835b37dba5ff8105739b0502",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、工作簿标签（关闭时清本机状态）、设置齿轮、命令面板、导出下拉带行数 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/exportpreview.ts | A:closeWorkTab 调 forgetSheet(path)；reportRows 稳定引用 | S:菜单导出必须携带当前筛选；关表必须清该表的视图/锁定/历史；上报回调必须稳定引用"
+    },
+    {
+      "candidate_id": "9ce0ce51050029cd9e18c970c118296167fef71e30acbbed23b3f6dbf812b0d3",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "7d8e02c7ccb68944213b1ba53af6e6c9f308fffaddfb88f04f2a0489b2caa0cc",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport、清空日志、状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts,code:frontend/src/lib/viewstate.ts | A:saveViewStore 整体镜像 VIEW_STORE（先清空再写入），否则被 forget 的视图会复活；clear-activity 两次点击 | S:清空不得单点生效；缓存不得比存储活得更长；不能把「链接已开」说成「已导出」"
+    },
+    {
+      "candidate_id": "1fa8e0bee2b2af3a302d13db1a7150150bbac40ceb4749592fd2a9cabf0f4908",
+      "object_ref": "code:frontend/src/lib/sheetstate.ts",
+      "path": "frontend/src/lib/sheetstate.ts",
+      "change": "update",
+      "source_sha256": "0a19dd520c8c38c1d5c8079006b47444d1211fee74fdbed7883db11e73d6735b",
+      "existing_entry": "sheetstate.ts[SS7T]: F:关表时清理该路径的本机状态（view/lock/viewhistory） | R:code:frontend/src/App.tsx,code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/protection.ts | A:forgetSheet 逐键删路径，空对象直接 removeItem；坏 JSON 跳过；返回 changed/removed 供观察 | S:只删本机记录不动表格数据；存储被禁用时不得抛错；不得删其他路径"
+    },
+    {
+      "candidate_id": "2b7cb9466e03b7dadef052306cf312e9d0288d5949878aa43f8fd3489daefd3e",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "41886c5e099ae90119e3dc3d590a6b043124700d65ed07b8e0bbb697eae4b632",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、齿轮、标签条、工具抽屉、弹窗表格、命令面板、值多选、样式预设、分页虚线、回复线程、冻结/区间预览、图表数据表、单行状态栏与最近操作提示 | R:- | A:.table-footer 定高 22px、子项 min-width 0 可省略；.activity-hint max-width 46ch | S:表格上方不得新增行；状态栏只能单行（加东西必须允许收缩省略）"
+    },
+    {
+      "candidate_id": "e935dc1810eaf9e867e45df275a61fc0270ab1dad7a965b37dd583fd9b315d17",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "1031717905dea5c6740051a69c7bee2c12bd42134bfb67baa75a8ece08e08c4f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GC/GD/GE 已验收；未完成 FL2/FL3/FU/GF | S:每轮更新；前端不接 agent；本机状态必须可比增长"
+    }
+  ]
+}
