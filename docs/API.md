@@ -433,7 +433,10 @@ curl "/rows?path=t.csv&count=2&start-col=5&count-cols=5"
 ### 导出格式：csv / tsv / xlsx / json / ndjson
 
 `/export?format=` 支持五种输出；**`tsv` 写制表符**（`text/tab-separated-values`、文件名 `result.tsv`），
-不再悄悄回一份 CSV。纯拷贝快速路径只对 `format` 缺省或 `csv` 生效（那里要求字节原样）。
+不再悄悄回一份 CSV。纯拷贝快速路径只对 `format` 缺省或 `csv` 且未指定 `encoding` 生效（那里要求字节原样）。
+
+`&encoding=` 指定输出编码（`utf-8`、`utf-8-bom`、`gbk`、`utf-16le` …），响应头 `charset` 随之改变；
+中文 Windows 的 Excel 需要 `encoding=gbk`，否则 UTF-8 会显示乱码。
 
 ### 编辑后的表：聚合与表格同口径
 

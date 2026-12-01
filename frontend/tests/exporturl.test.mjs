@@ -29,3 +29,11 @@ test("tsv is spelled out in the link, like the other non-csv formats", () => {
   assert.equal(query.get("format"), "tsv");
   assert.equal(query.get("apply-edits"), "1");
 });
+
+test("an encoding rides along with the format", () => {
+  const query = new URL(exportUrl("t.csv", { format: "csv", encoding: "gbk" })).searchParams;
+  assert.equal(query.get("encoding"), "gbk");
+  assert.equal(query.get("apply-edits"), "1");
+  // No encoding asked for means no encoding parameter at all.
+  assert.equal(new URL(exportUrl("t.csv")).searchParams.get("encoding"), null);
+});

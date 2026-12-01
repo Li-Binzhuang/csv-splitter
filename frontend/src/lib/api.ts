@@ -606,6 +606,8 @@ export function exportUrl(
     columns?: string;
     limit?: number;
     format?: "csv" | "tsv" | "xlsx" | "json" | "ndjson";
+    /** Write the file in this encoding (e.g. `gbk` for Chinese Excel). */
+    encoding?: string;
   } = {},
 ): string {
   const query = new URLSearchParams({ path });
@@ -615,6 +617,7 @@ export function exportUrl(
   if (options.columns) query.set("columns", options.columns);
   if (options.limit) query.set("limit", String(options.limit));
   if (options.format && options.format !== "csv") query.set("format", options.format);
+  if (options.encoding) query.set("encoding", options.encoding);
   // Export what the user sees. A new serve applies edits on its own, but an older
   // binary only does so when asked — and asking is harmless on either.
   query.set("apply-edits", "1");

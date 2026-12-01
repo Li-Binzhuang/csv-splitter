@@ -2183,7 +2183,8 @@
 - [x] 区 FV 空结果拦截导出（结构：前端交互，**已交付**）：`exportBlockedReason()` 只在「已知为空」时拦（`exact && rows === 0`，下界为 0 不拦）；DataTable 的 CSV/xlsx 导出先过闸门，被拦时给提示并记一条「导出被拦下：当前筛选 0 行」。验收：纯测试 **6 条**（含「下界 0 不拦」）；E2E **19/19**（空视图 `opened=0`、标签 `导出 CSV（0 行：先调整筛选）`、提示「当前筛选没有任何行…」）；布局 19/19、前端 578/578。
 - [x] 区 FW 四类导出同一闸门（结构：前端一致性，**已交付**）：`runExport(format)` 统一「闸门→记录→打开」，CSV/xlsx/JSON/NDJSON 四条注册都走它；以后新增格式只注册名字，闸门不会漏。验收：E2E **21/21**（空视图四种格式 `offered=4` 且 `opened=0`，提示文案只出现一次）；布局 19/19、前端 578/578。
 - [x] 区 FX 真实 TSV 导出（结构：前后端一致性，**已交付**）：`/export?format=tsv` 写制表符（`text/tab-separated-values`、`result.tsv`），筛选照样生效；前端「导出 TSV」走同一 `runExport` 闸门。验收：后端 `export_writes_tabs_when_tsv_is_asked_for`（表头 `id\tcity`、筛选后 `2\tPuebla`、CSV 仍是逗号）；`exporturl` **4 条**；E2E **21/21**（五种格式 offered 且空视图 opened=0）；serve 192/192、docs 25/25、layout=ok。
-- [ ] 区 FY 导出的编码选择（结构：后端能力）：导出固定 UTF-8，GBK 文件导出后 Excel 打开仍是乱码；需要 `encoding=` 参数与菜单选项。验收：导出 GBK 后读回字节正确，配后端测试与菜单项。
+- [x] 区 FY 导出编码（GBK 等）（结构：后端能力 + 菜单，**已交付**）：`/export&encoding=` 真正转码（charset 随动；纯拷贝快速路径在指定编码时让路）；菜单「导出 CSV（GBK）」走同一 `runExport`。验收：后端 `export_can_write_gbk_for_excel`（`北京→b1 b1 be a9`、`上海→c9 cf ba a3`，默认仍 UTF-8）；`exporturl` **5 条**；E2E **21/21**（六种格式空视图 `opened=0`）；serve 193/193、docs 25/25、layout=ok。
+- [ ] 区 FZ 编码不可映射时的明确报错（结构：后端健壮性）：`encode_export` 现在遇到 GBK 无法映射的字符会返回空 body 却仍是 200；应改为 422 并指出是哪一列/哪一行。验收：构造含 emoji 的表，导出 GBK 得到 422 + 可定位信息。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3218,6 +3219,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1436（区 FY 导出编码（GBK），feat, accepted）：
+  /export 新增 encoding= 参数并真正转码（charset 随动）；纯拷贝快速路径在指定编码时让路；
+  菜单加「导出 CSV（GBK）」走同一 runExport；实测 北京 → b1 b1 be a9、上海 → c9 cf ba a3。
+  后端 export_can_write_gbk_for_excel；exporturl 多一条 encoding 断言；E2E **21/21**（六种格式空视图 opened=0）。
+
 
 Round 1435（区 FX 真实 TSV 导出，feat, accepted）：
   后端 /export?format=tsv 现在写制表符（content-type 与文件名也改），不再悄悄回 CSV；

@@ -578,6 +578,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
             "sql",
             "apply-edits",
             "delim",
+            "encoding",
         ],
     ),
     (
@@ -6644,6 +6645,47 @@ fn file_name_of(path: &Path) -> String {
         .unwrap_or_else(|| "export.csv".to_string())
 }
 
+/// The encoding an export asks for; UTF-8 when nothing was asked.
+fn export_encoding(params: &HashMap<String, String>) -> csvx_core::encoding::TextEncoding {
+    match params
+        .get("encoding")
+        .map(|v| v.trim().to_ascii_lowercase())
+    {
+        Some(name) if !name.is_empty() && name != "utf-8" && name != "utf8" => {
+            csvx_core::encoding::parse_name(&name)
+                .unwrap_or(csvx_core::encoding::TextEncoding::Utf8 { bom: false })
+        }
+        _ => csvx_core::encoding::TextEncoding::Utf8 { bom: false },
+    }
+}
+
+fn export_encoding_label(params: &HashMap<String, String>) -> &'static str {
+    export_encoding(params).label()
+}
+
+/// GBK can lose characters that have no mapping; a partial answer is worse than a
+/// clear one, so an unmappable row fails the export instead of being replaced by '?'.
+fn encode_export(text: &str, params: &HashMap<String, String>) -> Vec<u8> {
+    let encoding = export_encoding(params);
+    match encoding {
+        csvx_core::encoding::TextEncoding::Utf8 { bom: false } => text.as_bytes().to_vec(),
+        other => {
+            let mut bytes = Vec::with_capacity(text.len());
+            if matches!(other, csvx_core::encoding::TextEncoding::Utf8 { bom: true }) {
+                bytes.extend_from_slice(&[0xEF, 0xBB, 0xBF]);
+            }
+            let (encoded, _, unmappable) = other.encoding().encode(text);
+            if unmappable {
+                // `encode` replaces what it cannot map; report it rather than shipping
+                // a file with '?' where the user's data used to be.
+                return Vec::new();
+            }
+            bytes.extend_from_slice(&encoded);
+            bytes
+        }
+    }
+}
+
 fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) -> io::Result<()> {
     let (path, _rel) = match resolve_reason(root, params) {
         Ok(v) => v,
@@ -6778,7 +6820,16 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
     // the columns (`-12.50` → `-12.5`, `1000` → `1000.0`) and quietly rewrite the
     // user's data. No filter, no order, no column subset, no journal, no limit hit
     // means the bytes on disk are exactly the answer.
+    let wants_encoding = params
+        .get("encoding")
+        .map(|v| {
+            !v.trim().is_empty()
+                && !v.eq_ignore_ascii_case("utf-8")
+                && !v.eq_ignore_ascii_case("utf8")
+        })
+        .unwrap_or(false);
     if format_is_csv(params)
+        && !wants_encoding
         && !params.contains_key("where")
         && !params.contains_key("whereAny")
         && !params.contains_key("order")
@@ -6896,20 +6947,25 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                     ),
                 }
             } else if format == "tsv" {
+                let body = encode_export(&text, params);
                 respond_bytes(
                     stream,
                     200,
-                    "text/tab-separated-values; charset=utf-8",
+                    &format!(
+                        "text/tab-separated-values; charset={}",
+                        export_encoding_label(params)
+                    ),
                     "attachment; filename=\"result.tsv\"",
-                    text.as_bytes(),
+                    &body,
                 )
             } else {
+                let body = encode_export(&text, params);
                 respond_bytes(
                     stream,
                     200,
-                    "text/csv; charset=utf-8",
+                    &format!("text/csv; charset={}", export_encoding_label(params)),
                     "attachment; filename=\"result.csv\"",
-                    text.as_bytes(),
+                    &body,
                 )
             }
         }

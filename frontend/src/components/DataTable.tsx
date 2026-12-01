@@ -602,11 +602,15 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // "0 行" in the label is a warning, a click that silently downloads is a trap.
   // One path for every file export: guard, record, open. Adding a format later means
   // registering one more name, not re-implementing the guard.
-  const runExport = (format: "csv" | "tsv" | "xlsx" | "json" | "ndjson") => {
+  const runExport = (
+    format: "csv" | "tsv" | "xlsx" | "json" | "ndjson",
+    encoding?: string,
+  ) => {
     if (exportBlocked()) return;
     const label = format === "csv" ? "CSV" : format === "xlsx" ? "xlsx" : format.toUpperCase();
-    noteActivity("export", `导出 ${label} · ${exportCaption(exportScope)}`);
-    window.open(filteredExportUrl(exportScope, format), "_blank");
+    const suffix = encoding ? ` · ${encoding.toUpperCase()}` : "";
+    noteActivity("export", `导出 ${label}${suffix} · ${exportCaption(exportScope)}`);
+    window.open(filteredExportUrl(exportScope, format, undefined, undefined, encoding), "_blank");
   };
 
   const exportBlocked = () => {
@@ -1925,6 +1929,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       // four formats go through one path so the empty-view guard cannot be forgotten.
       "export-csv": () => runExport("csv"),
       "export-tsv": () => runExport("tsv"),
+      // Chinese Excel reads GBK as "ANSI"; UTF-8 shows garbled text there.
+      "export-csv-gbk": () => runExport("csv", "gbk"),
       "export-xlsx": () => runExport("xlsx"),
       "export-json": () => runExport("json"),
       "export-ndjson": () => runExport("ndjson"),

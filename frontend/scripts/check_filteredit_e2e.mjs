@@ -340,7 +340,7 @@ const emptyLabel = await evaluate(`([...document.querySelectorAll('.quick-export
 const formats = await evaluate(`(() => {
   const opened = [];
   const names = [];
-  for (const label of ['导出 CSV', '导出 TSV', '导出 xlsx', '导出 JSON', '导出 NDJSON']) {
+  for (const label of ['导出 CSV（GBK）', '导出 CSV', '导出 TSV', '导出 xlsx', '导出 JSON', '导出 NDJSON']) {
     const trigger = document.querySelector('.quick-export > button');
     if (trigger) trigger.click();
     const item = [...document.querySelectorAll('.quick-export-list [role=menuitem]')]
@@ -350,8 +350,8 @@ const formats = await evaluate(`(() => {
   return { names, opened: window.__csvxEmptyOpened.length };
 })()`);
 console.log(`empty view formats=${JSON.stringify(formats.names)} opened=${formats.opened}`);
-check("all five file exports are offered", formats.names.length === 5, JSON.stringify(formats.names));
-check("none of the five starts a download on an empty view", formats.opened === 0, String(formats.opened));
+check("all six file exports are offered", formats.names.length === 6, JSON.stringify(formats.names));
+check("none of the six starts a download on an empty view", formats.opened === 0, String(formats.opened));
 await sleep(600);
 const emptyNotice = await evaluate(`document.querySelector('.workbench > .notice')?.textContent?.trim() ?? ''`);
 const emptyOutcome = { opened: (await evaluate("window.__csvxEmptyOpened.length")) ?? 0, label: emptyLabel };

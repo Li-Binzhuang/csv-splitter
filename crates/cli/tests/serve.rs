@@ -364,6 +364,30 @@ fn row_ids_survive_a_journal_on_the_sheet() {
 }
 
 #[test]
+fn export_can_write_gbk_for_excel() {
+    let dir = TempDir::new("gbkexport");
+    std::fs::write(dir.join("t.csv"), "id,city\n1,北京\n2,上海\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    // GBK bytes, not UTF-8: 北京 is b1 b1 be a9, 上海 is c9 cf ba a3.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv&encoding=gbk");
+    assert_eq!(status, 200);
+    assert!(
+        raw.windows(4).any(|w| w == [0xb1, 0xb1, 0xbe, 0xa9]),
+        "the answer must be GBK-encoded: {raw:?}"
+    );
+    assert!(
+        !String::from_utf8_lossy(&raw).contains('北'),
+        "no UTF-8 bytes expected"
+    );
+
+    // The default stays UTF-8.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv");
+    assert_eq!(status, 200);
+    assert!(String::from_utf8_lossy(&raw).contains('北'));
+}
+
+#[test]
 fn export_writes_tabs_when_tsv_is_asked_for() {
     let dir = TempDir::new("tsvexport");
     std::fs::write(dir.join("t.csv"), "id,city\n1,CDMX\n2,Puebla\n").unwrap();

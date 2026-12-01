@@ -55,6 +55,7 @@ type Drawer = "stats" | "insights" | "preview" | "report" | "validate" | "xlsx" 
 const EXPORT_ITEMS = [
   { id: "export-csv", label: "导出 CSV" },
   { id: "export-tsv", label: "导出 TSV" },
+  { id: "export-csv-gbk", label: "导出 CSV（GBK）" },
   { id: "export-xlsx", label: "导出 xlsx" },
   { id: "export-json", label: "导出 JSON" },
   { id: "export-ndjson", label: "导出 NDJSON" },
@@ -64,7 +65,7 @@ const EXPORT_ITEMS = [
 ];
 
 /** The two file exports say how many rows they will write; the rest stay plain. */
-const ROW_COUNTED = new Set(["export-csv", "export-tsv", "export-xlsx"]);
+const ROW_COUNTED = new Set(["export-csv", "export-tsv", "export-csv-gbk", "export-xlsx"]);
 
 export function App() {
   const [base, setBase] = useState(apiBase());
