@@ -67,3 +67,15 @@ export function saveNamed(map: NamedMap): void {
     // Blocked storage must not break the grid.
   }
 }
+
+/** Live hint before saving: empty, overwrite, or a fresh name. */
+export function nameHint(value: string, existing: readonly string[]): string {
+  const clean = cleanName(value);
+  if (clean === "") return "名称不能为空";
+  if (existing.includes(clean)) return `同名视图「${clean}」将覆盖`;
+  return `将保存为「${clean}」`;
+}
+
+export function canSaveName(value: string): boolean {
+  return cleanName(value) !== "";
+}

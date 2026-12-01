@@ -2957,6 +2957,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       {nameDialog ? (
         <NameViewDialog
           current={namedSelected}
+          existing={(named[path] ?? []).map((entry) => entry.name)}
           onClose={() => setNameDialog(false)}
           onSave={(name) => {
             setNamed((current) => {

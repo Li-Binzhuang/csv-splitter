@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "75bde09a30e6b30811e7e1faddd1b3d1ff8802c41988bdbb942ff92f7fd3dd1a",
+  "batch_id": "fd4cb6ddcef4c482817c6bce91ab5a5935b033e66999daa098e4068a4cb988aa",
+  "composite_identity": "a8295aa896a90250f8fffdf5bbc6d18f2e8dc688c599fbddf8b4b66a9aec31f0",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "511175944812dceeabeaabee04f48e534eebb4b3d4fb1f36d239b07316d8c344",
+  "targets": [
+    {
+      "candidate_id": "54b6a5b8433fcbff0f33db92403e800c5892f11f176a92b36e8395bd0bc88e67",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "18012b440c5db4d44a1ab9070db43ef114bb4adbbb5566204ead12f3524b277e",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CE 点击历史清除、区CD 行高复位、区CB 参考线） | R:code:frontend/src/lib/chartnav.ts,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/lib/heightreset.ts,code:progress.md | A:区CE 已验收：3→0 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "9e0326d015d65c350671c5072807e9f7e2a5357c5ffc61a1eee313e5ab3b3aa7",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "5fbcae778bc1076a0d0737604e11db039466b9b96d76038598778fae6c97891b",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：点击历史清除、行高复位提示、参考线数量 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/chartnav.ts | A:图表历史可清空 | S:仅交互；不改数据"
+    },
+    {
+      "candidate_id": "43e5feb8c769b34c1b2104a837dc26d50a28d02799d45f827bbe5b985897c871",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "d5af50c7e2e58e9f4c7a82de67b6a61427e0202614fa03ef3c25c8f8cfdad8f5",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/状态栏/行号列宽/宽度与行高保存提示/行高复位/跳转清除 | R:code:frontend/src/lib/heightreset.ts,code:frontend/src/lib/heightcommit.ts,code:frontend/src/lib/resizecommit.ts,code:frontend/src/lib/rownumber.ts | A:复位提示原高度 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "5752b6302d90fb3d580e64b9b6f5e3986c726d75780323b3db5340b5f8740dcc",
+      "object_ref": "code:frontend/src/components/NameViewDialog.tsx",
+      "path": "frontend/src/components/NameViewDialog.tsx",
+      "change": "update",
+      "source_sha256": "9fab03cb042e533e4ef546a1ba20021885f2f388c85749cabc41db0df8aaeab9",
+      "existing_entry": "NameViewDialog.tsx[AU7T]: F:命名视图对话框：输入名称与保存 | R:code:frontend/src/lib/namedviews.ts | A:名称 20 字清洗；空名不保存 | S:只存筛选/排序，不存结果数据"
+    },
+    {
+      "candidate_id": "45513c796527dfca1644a76b094af287bd1a0809e3e49f7161f70bedf536d928",
+      "object_ref": "code:frontend/src/lib/namedviews.ts",
+      "path": "frontend/src/lib/namedviews.ts",
+      "change": "update",
+      "source_sha256": "da8abbbe604fecc79858abef3131ac2bf4940c488ef73f96ff1c7e94e682c4e1",
+      "existing_entry": "namedviews.ts[AU7T]: F:命名视图：同名覆盖/上浮、删除、名称清洗与本地存取 | R:- | A:upsertNamed/removeNamed/findNamed；csvx.namedviews.v1 | S:仅本地；空名拒绝"
+    },
+    {
+      "candidate_id": "0494151a22ef7b11df3261a92deed792f832817f7cfca6c8196db2d3f3913b4b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "bce4a994b448555bb259bf9addcc63b1af8f0607d4c940085d770e98a57d7f74",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE 已验收；待做 AN/AR/CF/CG；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
