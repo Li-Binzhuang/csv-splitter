@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e527fe44f205808102a7477a63705f54f9ddbd59c917b58e5d6ef399fec1787c",
+  "batch_id": "17164de39ace62cdb0e478b9e716aa147187e57c98006d15c9a9c16fc5310d0f",
+  "composite_identity": "0649aeebebcb446deffe9a074a8d136d939a890b824ff3a481bce59cc0bb3031",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f223fb37318fecbb59cb29180009e570100fb0a5abd207f148af8c163fe03faf",
+  "targets": [
+    {
+      "candidate_id": "6927d3d4e97c0b74cc169736f845f2fd59b616b4ec11340395f5776cdaadff17",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "0f6c58d8ac19fd6d92c21fe66ef7d6e7c81efdc89261c759e63bc35bc573da1b",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts | A:键位步骤先 blur 编辑器再发 Escape/Ctrl+Enter（输入框自己吃 Esc）；每段自带开表前置 | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；全局键位测试必须先移开焦点"
+    },
+    {
+      "candidate_id": "a5cfad6a3eb8a1fe38e742f73a89dfe57032a4fbd02d93927405bf6ae08fa454",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "5441b3e7baccabfe9ec9bf66986f93aa2cde95ccdd3a29d239639aa931600330",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消与键位 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/exportpreview.ts,code:frontend/src/lib/sheetstate.ts | A:discardStaged 供按钮与 Esc 共用；预览打开时挂全局键位（Ctrl/⌘+Enter 应用，不可应用时给提示） | S:全局键位 effect 必须在 preview/busy/pendingRange 声明之后；编辑器自己的 Esc 优先于面板"
+    },
+    {
+      "candidate_id": "3dccb2a81ac1b6b398aa8d0eae5dff1b869d2979ef8cb0d59a3652fb65a40335",
+      "object_ref": "code:frontend/src/lib/keys.ts",
+      "path": "frontend/src/lib/keys.ts",
+      "change": "update",
+      "source_sha256": "39ba2822fa635bc94fefa9ca81e89c877f9e531c2f2a2f276fb5e6a74c6042a6",
+      "existing_entry": "keys.ts[AU7T]: F:网格键盘移动的纯函数（方向键/Tab/Home/End 与边界夹取） | R:- | A:moveFor 映射；nextCell 在 rowCount/colCount 内 clamp；Tab 末列换行 | S:不依赖 DOM；空表返回原格"
+    },
+    {
+      "candidate_id": "c978d79008536a79d81a893f1f27de530c5c1b29af8f0573bfc2a18862f9f29e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "dff90bff89b3639ccb6a5accb4f900292088a5c45e112422dc6d3b76e9eff207",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GF/GG/GH 已验收；未完成 FL2/FL3/FU/GI | S:每轮更新；前端不接 agent；键盘路径必须可测（先移焦点）"
+    }
+  ]
+}
