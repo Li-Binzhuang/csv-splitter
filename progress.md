@@ -1959,8 +1959,10 @@
   验收：chartlegend 1 条纯测试；2 个 series → 2 个图例项（=序列数）；build gzip 126.77。
 - [x] 区 BM 导出禁用提示（结构：导出反馈）：导出列对话框在未勾选列时不再渲染四个下载链接，只显示原因「至少勾选一列才能导出」；勾选后链接恢复（禁用按钮数 0）。空表另有单独文案。
   验收：exportdisable 1 条纯测试；无选择 disabled=1/有选择=0；build gzip 126.82。
-- [ ] 区 BN 折线图点标记（结构：图表细节）：每个数据点圆点；验收：点数=系列点数。
+- [x] 区 BN 折线图点标记（结构：图表细节）：折线图默认每个数据点绘制圆点（白描边、主题色、内嵌 tooltip），点数多时半径自适应缩小；ChartSpec 可选 markers，对话框「折线显示数据点」开关。
+  验收：chartmarkers 1 条纯测试；4 个点 → 4 个 marker（=系列点数）；build gzip 126.97。
 - [ ] 区 BO 列头双击自适应单列（结构：视图操作）：双击列边恢复该列；验收：提示数=操作列数。
+- [ ] 区 BP 选中单元格状态栏（结构：状态反馈）：显示地址/值/类型；验收：字段数=3。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2981,6 +2983,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1318（区 BN 折线点标，feat, accepted）：
+  markers 开关 + circles；4 点=4 圆点。
 
 Round 1317（区 BM 导出禁用，feat, accepted）：
   exportdisable；无选=1/有选=0。

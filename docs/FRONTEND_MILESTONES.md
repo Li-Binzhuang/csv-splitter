@@ -29,6 +29,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
+| 区 BN | 折线图点标记（每点一圆点 + tooltip，可关） | 已验收 | `chartmarkers` 测试；4 点→4 marker；js gzip 126.97 |
 | 区 BM | 导出禁用提示（未选列只显示原因，无死链） | 已验收 | `exportdisable` 测试；无选择 1/有选择 0；js gzip 126.82 |
 | 区 BL | 图表图例折叠（每序列一项，可显隐） | 已验收 | `chartlegend` 测试；2 序列→2 项；js gzip 126.77 |
 | 区 BK | 列宽锁定提示（🔒 徽标，计数=已存宽度列数） | 已验收 | `widthlock` 测试；2 宽度→2 徽标；js gzip 126.49 |

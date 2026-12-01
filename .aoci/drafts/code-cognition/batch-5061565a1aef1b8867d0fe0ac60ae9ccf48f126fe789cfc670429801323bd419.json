@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6390688b8c46587487bf1e720bc8761b9cb854d97170c0d16872162ce64c9ae6",
+  "batch_id": "5061565a1aef1b8867d0fe0ac60ae9ccf48f126fe789cfc670429801323bd419",
+  "composite_identity": "38c16d0e9653510e9f21fb1a943a1b8d135b847609dc7418238ae60894c652c2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5c02a6d707742ebbe9497f80aff710ed4c4787b5a8986e0c7b9bc0d5a5362351",
+  "targets": [
+    {
+      "candidate_id": "cca2354ec287ddfa6ba451bfeea45961596cf04030da63238e478a4ffd797f9b",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "c40ab51dcad86576d4c9192d7e9c2ea568e7b1ea5a9c0a7b0bf5452a2b443a42",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BM 导出禁用、区BL 图例、区BK 锁宽） | R:code:frontend/src/lib/exportdisable.ts,code:frontend/src/components/ExportColumnsDialog.tsx,code:frontend/src/lib/chartlegend.ts,code:progress.md | A:区BM 已验收：无选=1/有选=0 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "cfa897af0610519eb55e312f3165e3841875bfb18bdcaff96378e079bcf28841",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "7a3cb099a55077ced4814b23dc30cbc0cd4fb37b7906ca02399a7faa107a0017",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：导出禁用提示、图例折叠、锁宽徽标 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/exportdisable.ts | A:无选列隐藏下载 | S:仅交互；不改数据"
+    },
+    {
+      "candidate_id": "33ddbeac6837f40ad31c182bca206fb8eb606c15f7a7db7c8398be707bc14ac5",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "fe29e833a8a90e3231b8043279c213a06a1254293460d1d7006c1fd2aa359268",
+      "existing_entry": "ChartBoard.tsx[AU7L]: F:图表板：卡片、高亮/钻取、PNG、主题、历史、参考线、网格线、标签、提示与图例 | R:code:frontend/src/lib/chartlegend.ts,code:frontend/src/lib/charttooltip.ts,code:frontend/src/lib/chartlabels.ts,code:frontend/src/lib/chartgrid.ts | A:图例每序列一项；折叠开关 | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "7aae2520453a334369961e55ddf8c6eaf2d76cf41df259576f7f392e1059cb38",
+      "object_ref": "code:frontend/src/components/ChartDialog.tsx",
+      "path": "frontend/src/components/ChartDialog.tsx",
+      "change": "update",
+      "source_sha256": "88a87338b165ddb9e7d8e650f80834e0399925fae2bd47dc4cc5bdb2fafb2d53",
+      "existing_entry": "ChartDialog.tsx[AU7S]: F:插入/编辑图表：分类/数值/聚合/类型/标题/配色/参考线/标签与图例开关 | R:code:frontend/src/lib/charts.ts,code:frontend/src/lib/charttheme.ts | A:标签/图例默认开 | S:零表达式；不拉数据"
+    },
+    {
+      "candidate_id": "f0c5bbc1e3b0830329c760eafcade0e81d234e91e1f7f879199e21baee05a7ab",
+      "object_ref": "code:frontend/src/lib/chartmarkers.ts",
+      "path": "frontend/src/lib/chartmarkers.ts",
+      "change": "create",
+      "source_sha256": "9cd00ff9229766f6ab6bf5c437bf02bc436d456ab99f128b7321b279faa6815f"
+    },
+    {
+      "candidate_id": "ebd65127f2b3c7bf5903d9ee6b1da9a1a4aa29ddeba708c1d74a7685c7e54325",
+      "object_ref": "code:frontend/src/lib/charts.ts",
+      "path": "frontend/src/lib/charts.ts",
+      "change": "update",
+      "source_sha256": "caf9426258adfd790d4b7dc2a6061cf414d7dd2ecf417d44994d551c4918167c",
+      "existing_entry": "charts.ts[AU7T]: F:图表规格：类型/主题/标题/轴标题/参考线/标签/图例与解析 | R:- | A:parseChartLines 限 5；labels/legend 可选 | S:只存选择；点由后端算"
+    },
+    {
+      "candidate_id": "6854113d90c876a977586defeed13b94b5104e60db830bf43b24dd412652eb81",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "b3df3cbde8bcb92ebae78239c0241cf2870bc8827620ce2789053b22cf72ed29",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM 已验收；待做 AN/AR/BN/BO；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

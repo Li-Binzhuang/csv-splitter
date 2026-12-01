@@ -17,6 +17,7 @@ import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "
 import { formatLabel } from "../lib/chartlabels";
 import { tooltipText } from "../lib/charttooltip";
 import { legendItems } from "../lib/chartlegend";
+import { markerRadius } from "../lib/chartmarkers";
 
 interface Props {
   path: string;
@@ -424,21 +425,44 @@ function ChartView({
               );
             }),
           )
-        : series.map((entry, seriesIndex) => (
-            <polyline
-              key={entry.name}
-              fill="none"
-              stroke={seriesIndex === 0 ? "#2f6fed" : seriesIndex === 1 ? "#1a9c6b" : "#d9842f"}
-              strokeWidth={2}
-              points={entry.points
-                .map((point, index) => {
-                  const px = left + index * slot + slot / 2;
-                  const py = top + plotH - (Math.abs(point ?? 0) / max) * plotH;
-                  return `${px},${py}`;
-                })
-                .join(" ")}
-            />
-          ))}
+        : series.map((entry, seriesIndex) => {
+            const color = seriesIndex === 0 ? "#2f6fed" : seriesIndex === 1 ? "#1a9c6b" : "#d9842f";
+            return (
+              <g key={entry.name}>
+                <polyline
+                  fill="none"
+                  stroke={color}
+                  strokeWidth={2}
+                  points={entry.points
+                    .map((point, index) => {
+                      const px = left + index * slot + slot / 2;
+                      const py = top + plotH - (Math.abs(point ?? 0) / max) * plotH;
+                      return `${px},${py}`;
+                    })
+                    .join(" ")}
+                />
+                {chart.markers !== false
+                  ? entry.points.map((point, index) => {
+                      const px = left + index * slot + slot / 2;
+                      const py = top + plotH - (Math.abs(point ?? 0) / max) * plotH;
+                      return (
+                        <circle
+                          key={`${entry.name}-${index}`}
+                          cx={px}
+                          cy={py}
+                          r={markerRadius(entry.points.length)}
+                          fill={color}
+                          stroke="#fff"
+                          strokeWidth={1}
+                        >
+                          <title>{tooltipText(response.categories[index] ?? "", point)}</title>
+                        </circle>
+                      );
+                    })
+                  : null}
+              </g>
+            );
+          })}
       {response.categories.map((category, index) =>
         index % Math.max(1, Math.floor(groups / 8)) === 0 ? (
           <text key={category} x={left + index * slot + slot / 2} y={height - 18} textAnchor="middle" fontSize={9} fill="#666">

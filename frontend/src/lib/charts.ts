@@ -20,6 +20,8 @@ export interface ChartSpec {
   labels?: boolean;
   /** Whether the series legend is visible; defaults to true. */
   legend?: boolean;
+  /** Whether line charts show a marker per point; defaults to true. */
+  markers?: boolean;
 }
 
 export const CHART_KINDS: { id: ChartKind; label: string }[] = [
@@ -78,6 +80,7 @@ export function parseCharts(raw: string | null): ChartSpec[] {
           : {}),
         ...(typeof chart.labels === "boolean" ? { labels: chart.labels } : {}),
         ...(typeof chart.legend === "boolean" ? { legend: chart.legend } : {}),
+        ...(typeof chart.markers === "boolean" ? { markers: chart.markers } : {}),
       }));
   } catch {
     return [];
