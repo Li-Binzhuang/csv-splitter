@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-01T21:29:37Z",
+  "updated_at": "2026-12-01T21:42:00Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "3b7ffd4a8cdf9234bde9ed3b6d160d73478572853638c7093852ac14a0891d91",
-      "size": 173030,
-      "normalized_sha256": "3b7ffd4a8cdf9234bde9ed3b6d160d73478572853638c7093852ac14a0891d91"
+      "sha256": "51ed0682ff935c16620c3c2f80124f24908bc75ac1b39911e2d604816ba6fc31",
+      "size": 173082,
+      "normalized_sha256": "51ed0682ff935c16620c3c2f80124f24908bc75ac1b39911e2d604816ba6fc31"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -550,9 +550,9 @@
     },
     "crates/core/src/filter.rs": {
       "role": "index",
-      "sha256": "ab4fed370dc1340baf0becc22c4a0858b0c550ea8609e3c726afecd45c9fae70",
-      "size": 74175,
-      "normalized_sha256": "ab4fed370dc1340baf0becc22c4a0858b0c550ea8609e3c726afecd45c9fae70"
+      "sha256": "a9e59a6cd20c0fdb352b5f7b04d5b0a04b8c910461cdb32212b9f42a563c8dbb",
+      "size": 74174,
+      "normalized_sha256": "a9e59a6cd20c0fdb352b5f7b04d5b0a04b8c910461cdb32212b9f42a563c8dbb"
     },
     "crates/core/src/format.rs": {
       "role": "index",
@@ -1108,9 +1108,9 @@
     },
     "docs/NIGHT_CHECKPOINT.md": {
       "role": "index",
-      "sha256": "f68fbe46a6f3482bcb3d6e3554866af78010b02b39f6029a1694e835f5fa6b62",
-      "size": 1574,
-      "normalized_sha256": "f68fbe46a6f3482bcb3d6e3554866af78010b02b39f6029a1694e835f5fa6b62"
+      "sha256": "ef246d671cbb8c95986bffeb56a60c95a8fc49671ef543e7440e9218009b13b2",
+      "size": 2525,
+      "normalized_sha256": "ef246d671cbb8c95986bffeb56a60c95a8fc49671ef543e7440e9218009b13b2"
     },
     "docs/NIGHT_QUEUE.md": {
       "role": "index",
@@ -3606,9 +3606,9 @@
     },
     "frontend/tests/editcoords.test.mjs": {
       "role": "observe",
-      "sha256": "1d1fa73312adfa67e5bca828438e77eb5ef89048f5be4b6e7fce97ff75b2f1e8",
-      "size": 939,
-      "normalized_sha256": "1d1fa73312adfa67e5bca828438e77eb5ef89048f5be4b6e7fce97ff75b2f1e8"
+      "sha256": "a71dc073914a8676caea22e853504a5811682e3d21ecc1a2b7ca5c2458d80591",
+      "size": 1944,
+      "normalized_sha256": "a71dc073914a8676caea22e853504a5811682e3d21ecc1a2b7ca5c2458d80591"
     },
     "frontend/tests/edithistory.test.mjs": {
       "role": "observe",
@@ -4668,9 +4668,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "a8c9f3f5918608ff62dfdbb993d77987813188d2963e31b30563f2768e454cf1",
-      "size": 642867,
-      "normalized_sha256": "a8c9f3f5918608ff62dfdbb993d77987813188d2963e31b30563f2768e454cf1"
+      "sha256": "5c245d983c9201413db54e87eea5dc52902711d337beeeb75df749096205036f",
+      "size": 644106,
+      "normalized_sha256": "5c245d983c9201413db54e87eea5dc52902711d337beeeb75df749096205036f"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",
@@ -4770,9 +4770,9 @@
     },
     "scripts/check_night_checkpoint.py": {
       "role": "index",
-      "sha256": "41a92d9db948fa0e1293111382173c5fe6efd588e2893fd87a1f8867180a00ea",
-      "size": 5516,
-      "normalized_sha256": "41a92d9db948fa0e1293111382173c5fe6efd588e2893fd87a1f8867180a00ea"
+      "sha256": "a2a0e0baf3088bcf9c9644fc113308cc8d5f3ea38c9b72889b4b153fe12c04ef",
+      "size": 6844,
+      "normalized_sha256": "a2a0e0baf3088bcf9c9644fc113308cc8d5f3ea38c9b72889b4b153fe12c04ef"
     },
     "scripts/check_phase_times.py": {
       "role": "index",
@@ -5046,9 +5046,9 @@
     },
     "scripts/write_night_checkpoint.py": {
       "role": "index",
-      "sha256": "921b552d9b92da27cad742ae66023e623f98098331a18e9c0ab8e35c561edb79",
-      "size": 6783,
-      "normalized_sha256": "921b552d9b92da27cad742ae66023e623f98098331a18e9c0ab8e35c561edb79"
+      "sha256": "5de897aaa63f2a58eb5b9533fe9da794009f48d3ade697b314ebe493cdd3af77",
+      "size": 9366,
+      "normalized_sha256": "5de897aaa63f2a58eb5b9533fe9da794009f48d3ade697b314ebe493cdd3af77"
     },
     "skills/csvx-data/SKILL.md": {
       "role": "index",

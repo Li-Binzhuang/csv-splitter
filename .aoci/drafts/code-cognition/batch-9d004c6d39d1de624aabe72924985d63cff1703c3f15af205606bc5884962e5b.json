@@ -1,0 +1,67 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "2aad41d0bf8f00b9d6946706007f389d4068e76d1f3fd2d2a244c7bf7530cc9c",
+  "batch_id": "9d004c6d39d1de624aabe72924985d63cff1703c3f15af205606bc5884962e5b",
+  "composite_identity": "fcf146942bdac9d476ea49e82a442f8ad3388df2237b4892c54e44eb2e038541",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "51ed0682ff935c16620c3c2f80124f24908bc75ac1b39911e2d604816ba6fc31",
+  "targets": [
+    {
+      "candidate_id": "a3f0c63998b55269f62b6a0a1e446b463b1b8d4706923086f8354a65acddde8c",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "e3516be59b298df3e95ff3eaadecdb20bc1ac46b9a5da718e3a5f83d958afff5",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮（每轮带「证据」行）、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段校验最新轮一致且每轮都有证据行 | S:手改会被下次生成覆盖；抽不到数字就写「无」，不能留白"
+    },
+    {
+      "candidate_id": "a30abfd1c93daf3531a3e86c56502f07ce88f0f919cf9a6937f01dc6aededa1e",
+      "object_ref": "code:frontend/scripts/check_visual_e2e.mjs",
+      "path": "frontend/scripts/check_visual_e2e.mjs",
+      "change": "update",
+      "source_sha256": "6299baa1c8ea28da533216413b91c4ccc3160dba020552977822368f778861b9",
+      "existing_entry": "check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：CDP 截图光标格与冻结列，把基线与当前 PNG 画到 canvas 逐像素比对 | R:code:frontend/scripts/visual-baselines.json,code:frontend/src/styles.css | A:默认阈值 0.1%；基线带 Chrome/平台标记，不匹配则跳过；加 update 参数重写基线；CSVX_VISUAL_MUTATE 注入 CSS 用于证明断言会红；必须先设 csvx.apiBase | S:不能只看 computedStyle：细环约 440/114400 像素，阈值过松等于没测；换机器必须重定基线"
+    },
+    {
+      "candidate_id": "f49836f84ee64172ef3d215c6640f425a24aed17333202c7311e3f86a7579d0c",
+      "object_ref": "code:frontend/scripts/visual-baselines.json",
+      "path": "frontend/scripts/visual-baselines.json",
+      "change": "update",
+      "source_sha256": "886bce440bd371f38e90d67af21f97b815cd4dba075cabde2bb8f3545f0e77b4",
+      "existing_entry": "visual-baselines.json[SB7T]: F:视觉回归基线：Chrome 版本/平台标记 + 各状态截图 PNG 的 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:stamp.chrome/stamp.platform 不匹配时检查跳过；tolerance=0.001 | S:换机或换 Chrome 后用 update 参数在这台机器重生成，不能手改"
+    },
+    {
+      "candidate_id": "23bf9657a9c2b10747a0b9f241db2091ec8514919a4d6fdf10a52c9fcb277a05",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "685b276bf05101c9623407f2a227d83fc09c1c4f618d9f9ef9ff34ec1fd90482",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（单击选中、双击/Enter/F2 进入）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、实测行高、溢出箭头、焦点归属与单元格 id | R:code:frontend/src/lib/density.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/scrollcue.ts,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/gridfocus.ts | A:.grid-shell 包住滚动盒并渲染 › / ‹；gridFocusOwner 由 focusin/focusout 的 target 与 relatedTarget 判定；无光标时首个方向键落在 firstVisibleRow | S:shell 必须 flex:1 否则表格塌缩；选中≠编辑；子控件持焦点时不得抢键，否则 Tab 出不去"
+    },
+    {
+      "candidate_id": "99be67426233d52894f7d1edabf9ae44633fb5048d0a8c55de91a14875aef264",
+      "object_ref": "code:frontend/src/lib/editcoords.ts",
+      "path": "frontend/src/lib/editcoords.ts",
+      "change": "update",
+      "source_sha256": "6de367c28689ec7fa9bfa9b07fbac3b995b5aab5a1b0e7f6bf9bff158834c791",
+      "existing_entry": "editcoords.ts[DU7T]: F:编辑坐标判据：页面行能否对应真实文件行，不能时给出人类可读且可操作的原因 | R:- | A:editCoordinateProblem({mapped,filtered,ordered})；无筛无排序可编辑、有映射可编辑、排序拒绝、无映射筛选拒绝 | S:宁可拒绝也不猜行；提示必须含解除办法（清排序 / 更新 serve 或清筛选）"
+    },
+    {
+      "candidate_id": "66b8adf9553071495154da9d722f731f915e435db0239e53bb7e29b7a69e593e",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "ad2ec67b92e11587f340d10a0685f822e0fc8904ba63844c0150347d85f01d9a",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、工具抽屉、弹窗表格、命令面板、状态栏、浮层提示、选区/光标格、焦点环、冻结、表格宽度、溢出箭头与列宽拖拽手柄 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.col-resize 改为 right:0/width:9px（原先 right:-3px 被下一列表头遮盖） | S:表格上方不得新增行；拖拽手柄必须完全落在自己表头内，否则只有像素级可命中"
+    },
+    {
+      "candidate_id": "b26c40ae41e0da66a8215e0ecd697d099f45438af0561f13cd6270984dc13903",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5368e7aa42d298197210dab481762061429ab7620dd2c89ca377693ad7113dc0",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…FL2/HH/HG/HC 已验收；未完成 HI/HJ/HK；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}

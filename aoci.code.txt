@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…FL2/HH/HG/HC 已验收；未完成 HI/HJ/HK；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HH/HG/HC/HI 已验收；未完成 HJ/HK/HL；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -320,7 +320,7 @@ vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输�
 ===/<repository>/frontend/src/===
 App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签（关闭前检查暂存编辑并清本机状态）、设置齿轮、命令面板、导出下拉带行数；比较条另挂一张 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/exportpreview.ts | A:closeWorkTab 先看 discardArmed，再 forgetSheet；比较条传 scope="compare"，同页两张表不撞单元格 id | S:暂存编辑不得静默丢弃；关表必须清该表视图/锁定；上报回调必须稳定引用
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、工具抽屉、弹窗表格、命令面板、状态栏、浮层提示、选区/光标格、焦点环、冻结、表格宽度、溢出箭头与列宽拖拽手柄 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.col-resize 改为 right:0/width:9px（原先 right:-3px 被下一列表头遮盖） | S:表格上方不得新增行；拖拽手柄必须完全落在自己表头内，否则只有像素级可命中
+styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏、浮层提示与出路按钮、选区/光标格、焦点环、冻结、表格宽度、溢出箭头与列宽拖拽手柄 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.notice 为 flex 行以容纳 .notice-action 按钮 | S:表格上方不得新增行；拖拽手柄必须完全落在自己表头内
 
 ===/<repository>/frontend/src/components/===
 AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts | A:maxLength 32；清空即回原名 | S:只改显示；不改数据/列名
@@ -342,7 +342,7 @@ ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：规则、命名模�
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
 ConvertDialog.tsx[AU7T]: F:转换对话框：格式/行数/当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不带筛选即整表
 DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值/说明表格与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts | A:说明列随导出；搜索只影响显示 | S:不发新请求；不改数据
-DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（单击选中、双击/Enter/F2 进入）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、实测行高、溢出箭头、焦点归属与单元格 id | R:code:frontend/src/lib/density.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/scrollcue.ts,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/gridfocus.ts | A:.grid-shell 包住滚动盒并渲染 › / ‹；gridFocusOwner 由 focusin/focusout 的 target 与 relatedTarget 判定；无光标时首个方向键落在 firstVisibleRow | S:shell 必须 flex:1 否则表格塌缩；选中≠编辑；子控件持焦点时不得抢键，否则 Tab 出不去
+DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（单击选中、双击/Enter/F2 进入）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、溢出箭头与拒绝编辑时的出路按钮 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/gridfocus.ts | A:拒绝编辑时 notice 里渲染 .notice-action 按钮（清除筛选并排序）；gridFocusOwner 由 focusin/focusout 判定 | S:shell 必须 flex:1 否则表格塌缩；选中≠编辑；新增步骤的 E2E 必须自建表并显式打开
 DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts | A:onApply 交 >=/<= 子句 | S:不做前端日期比较
 DeleteViewDialog.tsx[AU7T]: F:删除命名视图确认：显示名称与不可撤销提示 | R:code:frontend/src/lib/viewdelete.ts | A:确认后回调；取消不改存储 | S:仅本地；不碰数据
 ExportBundleDialog.tsx[AU7T]: F:视图 ZIP：/export CSV + /report 摘要 + manifest + README 打包 | R:code:frontend/src/lib/zipexport.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:fetch 两个后端结果后 buildZip 下载 | S:不重算数据；原文件不变
@@ -454,7 +454,7 @@ density.ts[AU7T]: F:行密度与行高：两档密度、持久化、实测优先
 dictcsv.ts[AU7T]: F:数据字典 CSV：表头/逐列行/说明列/转义与命名 | R:code:frontend/src/lib/dictionary.ts | A:buildDictionaryCsv 接受 notes；dictCsvName | S:客户端导出；不代表数据文件
 dictionary.ts[AU7T]: F:数据字典数据：schema+stats 合并、过滤与摘要 | R:code:frontend/src/lib/api.ts | A:dictionaryEntries/filterDictionary/dictionarySummary | S:不改数据；只组合后端统计
 duplicates.ts[AU7T]: F:重复值筛选：count>1 取前 8、OR 子句与文案 | R:- | A:duplicateValues/duplicateClauses/duplicateHint | S:只选后端分组；跳过含分隔符的值
-editcoords.ts[DU7T]: F:编辑坐标判据：页面行能否对应真实文件行，不能时给出人类可读且可操作的原因 | R:- | A:editCoordinateProblem({mapped,filtered,ordered})；无筛无排序可编辑、有映射可编辑、排序拒绝、无映射筛选拒绝 | S:宁可拒绝也不猜行；提示必须含解除办法（清排序 / 更新 serve 或清筛选）
+editcoords.ts[DU7T]: F:编辑坐标判据：页面行能否对应真实文件行，不能时给出原因与下一步 | R:code:frontend/src/components/DataTable.tsx | A:editCoordinateAdvice 返回 {message, fix}（fix 目前只有 clear-filter）；editCoordinateProblem 只取文案，保留给纯文本调用方 | S:宁可拒绝也不猜行；提示必须点名当前视图（排序/筛选/两者）；mapped 时一律放行
 edithistory.ts[AU7T]: F:本地编辑历史：成功写入条目、上限 5 与摘要/明细 | R:- | A:pushEdit/editSummary/editLines | S:仅反馈；undo 仍由 journal
 emptycopy.ts[AU7T]: F:空值复制：占比、非空列与空值列清单 | R:code:frontend/src/lib/columnview.ts | A:emptyShare/emptyCopy；nonEmpty/emptyColumns 与文本 | S:仅按采样 empty 判定；不冒充全量
 errors.ts[AU7T]: F:错误文案统一：ApiError 状态→下一步提示，不可达 fetch→serve not reachable | R:- | A:describeError 结构化识别 status；formatError 拼 message/hint；504 提示 limit | S:后端原文优先；不在此判断业务规则
@@ -647,5 +647,5 @@ check_rules_e2e.mjs[TQ7M]: F:条件格式管理器无头验收：预置 3 条规
 check_snapshots_e2e.mjs[TQ7M]: F:快照对比无头验收：清本地视图→保存 A（未筛选）→界面加筛选→保存 B→读对话框差异，与独立拉取两页 API 算的对称差比对 | R:code:frontend/src/lib/snapshotdiff.ts | A:读 .snapshot-summary 与差异行表；校验全量/样本提示；差异行数=min(30,差异) | S:须 Chrome + 活 serve；只有结果≤1000 行才能验证全量差异
 check_tabs_e2e.mjs[TQ7M]: F:多工作簿标签栏无头验收：标签数=打开文件数、点标签切表、关闭交接、重载恢复、全关回落地页 | R:code:frontend/scripts/check_layout_e2e.mjs | A:读 /files 逐个打开；读 [data-work-tab] 与 aria-selected | S:经设置齿轮「打开表格」打开文件；不并入 npm test
 check_values_e2e.mjs[TQ7M]: F:值多选筛选无头验收：勾选框列表=/groupby 取值、按钮计数、提示白话、生成 in 子句命中数=被勾值计数之和 | R:code:frontend/src/lib/valuefilter.ts | A:开筛选对话框选列；读 .value-item 与 .notice | S:须 Chrome + 活 serve；不改后端契约（复用 col in a,b）
-check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：CDP 截图光标格与冻结列，把基线与当前 PNG 画到 canvas 逐像素比对 | R:code:frontend/scripts/visual-baselines.json,code:frontend/src/styles.css | A:默认阈值 0.1%；基线带 Chrome/平台标记，不匹配则跳过；加 update 参数重写基线；CSVX_VISUAL_MUTATE 注入 CSS 用于证明断言会红；必须先设 csvx.apiBase | S:不能只看 computedStyle：细环约 440/114400 像素，阈值过松等于没测；换机器必须重定基线
-visual-baselines.json[SB7T]: F:视觉回归基线：Chrome 版本/平台标记 + 各状态截图 PNG 的 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:stamp.chrome/stamp.platform 不匹配时检查跳过；tolerance=0.001 | S:换机或换 Chrome 后用 update 参数在这台机器重生成，不能手改
+check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：自己写夹具、CDP 截图光标格与冻结列，把基线与当前 PNG 画到 canvas 逐像素比对 | R:code:frontend/scripts/visual-baselines.json,code:frontend/src/styles.css | A:夹具写入 CSVX_VISUAL_ROOT（默认 /tmp/csvx-visual），基线记夹具 sha256；阈值 0.1%；换 Chrome/换夹具则跳过并提示重定 | S:不能借别人的 t.csv（数据一变就假红）；细环只有 440/114400 像素，阈值过松等于没测
+visual-baselines.json[SB7T]: F:视觉回归基线：Chrome/平台标记 + 夹具 sha256 + 各状态截图 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:stamp 或 fixture.sha256 不匹配时跳过；tolerance=0.001 | S:换机、换 Chrome、换夹具后用脚本自带的重定参数重新生成，不能手改
