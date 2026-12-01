@@ -31,6 +31,7 @@
 
 ## 最近提交
 
+- `37e509d3 test(visual): record which build a pixel baseline came from`
 - `5511288c docs(aoci): index the single view-store rule`
 - `dea8903b refactor(frontend): give the view store one rule instead of a branch in an effect`
 - `28c2b63a docs(aoci): index the isolated old-serve check`
@@ -38,7 +39,6 @@
 - `6269cff2 docs(aoci): index the refusal advice and the owned visual fixture`
 - `ba488f21 feat(frontend): offer the way out of an unmappable view`
 - `717ba19c docs(aoci): index the evidence-carrying checkpoint`
-- `ac2104cd docs(checkpoint): every round carries the number that backs it`
 
 ## 怎么复核
 

@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "bd38c89a5402d0e5e58291b25f26d6aaa909a9c5c405dacf99203db5886f6008",
+  "batch_id": "5dd84bb22542e02a0ec6f2099072d0edde97164516ae896f782fcea9f9774c83",
+  "composite_identity": "aa6a0878f2651d4914f791b2e9edc62e717ccfb1cd56815e8a9c6447ed3e47db",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "89c574529f8ede347fe17a4a7414f0e9399efd65c20bbae30bc6daea9b8136f8",
+  "targets": [
+    {
+      "candidate_id": "3b4dbf9b1032fc3cbf2248a70878e9ba6c1d20c1d4d0c862755c94ca8a9cb40f",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "52d39d51f052f28d7bd47d39f5b3786721455d07bae755d2748842879b5e3223",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮（每轮带「证据」行）、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段校验最新轮一致且每轮都有证据行 | S:手改会被下次生成覆盖；抽不到数字就写「无」，不能留白"
+    },
+    {
+      "candidate_id": "bca556b4631300648a04a370c2e89758b4f08ecb17ea9783aba6185d544bd2ec",
+      "object_ref": "code:frontend/scripts/check_visual_e2e.mjs",
+      "path": "frontend/scripts/check_visual_e2e.mjs",
+      "change": "update",
+      "source_sha256": "0b3f3e3d15a02ed965fe6f43ba1c72f6f3efecdde890b225b1c51ce0169581ce",
+      "existing_entry": "check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：自己写夹具、CDP 截图光标格与冻结列，把基线与当前 PNG 画到 canvas 逐像素比对 | R:code:frontend/scripts/visual-baselines.json,code:frontend/src/styles.css | A:夹具写入 CSVX_VISUAL_ROOT（默认 /tmp/csvx-visual），基线记夹具 sha256；阈值 0.1%；换 Chrome/换夹具则跳过并提示重定 | S:不能借别人的 t.csv（数据一变就假红）；细环只有 440/114400 像素，阈值过松等于没测"
+    },
+    {
+      "candidate_id": "9a51e0c47a6abe74c45a879277db436697abc228a849fffdb523a26d6ea406b0",
+      "object_ref": "code:frontend/scripts/visual-baselines.json",
+      "path": "frontend/scripts/visual-baselines.json",
+      "change": "update",
+      "source_sha256": "e2241c3f02f373b984545e3be1e01f4801316055bbc5d971fc0ddaf34c78a194",
+      "existing_entry": "visual-baselines.json[SB7T]: F:视觉回归基线：Chrome/平台标记 + 夹具 sha256 + 各状态截图 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:stamp 或 fixture.sha256 不匹配时跳过；tolerance=0.001 | S:换机、换 Chrome、换夹具后用脚本自带的重定参数重新生成，不能手改"
+    },
+    {
+      "candidate_id": "ae0631606e483efcb12fde49b2ff8774677c29e69e4624a0a3bb46724884f070",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "033b7421b29037e654f98361463460799e541c0c18a931f6e07ded487c7501dc",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HC/HI/HL/HM 已验收；未完成 HJ/HK/HN；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}
