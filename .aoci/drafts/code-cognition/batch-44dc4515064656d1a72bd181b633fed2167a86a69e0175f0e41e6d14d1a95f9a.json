@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5f53e7b70390ccaa7cea5cb85890b4af54ab6e33a7302dc656bb153af966bb1f",
+  "batch_id": "44dc4515064656d1a72bd181b633fed2167a86a69e0175f0e41e6d14d1a95f9a",
+  "composite_identity": "04d3d522a105d4b78fcd13878cb70007ba73202ae61b5d2d3d5aebda5a908549",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3dc4f8acd2e9749155c5fea671dad6cc3809d5d46439c067d1dd6f6ffce11255",
+  "targets": [
+    {
+      "candidate_id": "c6fbe685b3a5e1bb898f2cf47f876ebfbeebeb647e6a6e74c4ec4228a221a4c6",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "392cc5d97d7ddf03bf1c5cfe827a6e553f7ada0cf41cac83b6906cf1afac0905",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（纯拷贝字节直发）、xlsx 标签、替换、筛选计数与筛选页真实行号 | R:code:crates/core/src/filter.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/export 无 where/whereAny/order/columns/sql/apply-edits 且 csv 时直发原文件字节；/rows?rowIds=1 支持单条件、a|b 复合与带 journal 的已编辑表（RowWindow.source 指向物化副本，row_ids_for(plain_file=false)） | S:经 SQL 的导出会重写数字写法；rowIds 属可选响应，不能写进 /spec 声明字段；已编辑表的 ids 必须从物化副本算（原文件还是旧值）"
+    },
+    {
+      "candidate_id": "dc1e9380fa53da5e2c5c666ef1c0568ed8b59e40e127ef13679307990af3e643",
+      "object_ref": "code:crates/core/src/engine.rs",
+      "path": "crates/core/src/engine.rs",
+      "change": "update",
+      "source_sha256": "6d5ca6b038f9d3f808f8ca732db3884c26cfa9888b95bc1000a056b8904776a0",
+      "existing_entry": "engine.rs[EG8L]: F:引擎选择器：native 与 DuckDB 分析路径的统一入口 | R:code:crates/core/src/sql.rs,code:crates/core/src/groupby.rs,code:crates/core/src/xlsx.rs,code:crates/core/src/pivot.rs | A:Engine Auto/Native/Sql；convert_format 在 sql 检查前分流 xlsx 到 core xlsx，无 DuckDB 构建也支持 xlsx；其余 csv/tsv/ndjson/parquet 走 COPY | S:阈值 8 MB 由实测；convert COPY 超时 600 s；xlsx 不依赖 DuckDB feature；非 CSV 源不能走 CSV 视图预检"
+    },
+    {
+      "candidate_id": "bab52af42193b1f1035a7400ef4146ccd2936e3db64b5180501e837ce33c71be",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "6830b8867bc93247b604c445bd8ab6bfcf04cf934bbd19533f356a73dcff32c7",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds）、/replace、/xlsx 读写、导出与公式 | R:code:crates/cli/src/serve.rs,code:docs/FRONTEND_MILESTONES.md | A:/rows?rowIds=1 给筛选页真实 0-based 文件行（单条件与 a|b 复合、文件序、无 journal）；/replace preview/max；一次 undo 整批 | S:400 带 parameter；原文件只读；排序/whereAny 多子句/已编辑表不返回 rowIds，客户端不得把页内位置当文件行写入"
+    },
+    {
+      "candidate_id": "cb8fb47d2fa3653506c57b1ed9aae6669372c3dd26f3a035600788d3e037073a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "99824f286a4a9d0bd134ebc9b3d014787e00562ff7eaa210c1dcd59ae5a15573",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM 已验收；FL2 复合+已编辑表已通、排序仍拒；未完成 FL2/FL3/FM2 | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；写回前必须校验 wc -l 以防脚本写坏长文件"
+    },
+    {
+      "candidate_id": "45633594131089ce5fe613612549640a9720948a928a1f4eedd812ccc62a8cd5",
+      "object_ref": "code:scripts/check_export_fidelity.py",
+      "path": "scripts/check_export_fidelity.py",
+      "change": "update",
+      "source_sha256": "e0db96ca0bfa07296ccb415315249d90da5ccfa6064c52f6a9767642c1ab4f8d",
+      "existing_entry": "check_export_fidelity.py[TQ8M]: F:导出保真逐格比对：fixture 覆盖空字段/逗号/双引号/嵌入换行/中文/前导零/负小数/日期，比 CSV→xlsx、CSV→CSV 与 HTTP /export 三条路径 | R:code:scripts/check_layout.sh,code:crates/cli/src/serve.rs | A:纯 stdlib（zip+xml）按 A1 引用定位；ISO 日期↔Excel 序列互认；--http 模式自超一个 serve 并比对 /export 字节（要求 normalized=0） | S:xlsx 省略空单元格属合法；convert 路径的数值归一化会报 normalized，HTTP 路径必须为 0；脚本自有旗标不得传给 csvx 二进制"
+    }
+  ]
+}
