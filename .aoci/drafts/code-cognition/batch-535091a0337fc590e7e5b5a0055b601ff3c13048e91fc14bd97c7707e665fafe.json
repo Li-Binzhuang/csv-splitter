@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "57949f4c593e512fb0ba69417b1fe08fdee4215c71a92677d1b6f5f35c7feb7f",
+  "batch_id": "535091a0337fc590e7e5b5a0055b601ff3c13048e91fc14bd97c7707e665fafe",
+  "composite_identity": "059eaa32f329d17ae8f2a5a4cf565dddeb7e6d04f464c1b0210662aec0a19097",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "aeaa489376caf0969456ecc1c548fa5e41dbc37fdb95f859ee317e965a31187f",
+  "targets": [
+    {
+      "candidate_id": "cb63a4d96d35a4e807f30f79de8c18ab076534abbd172000c798e5b98d539914",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "851d00da7c55987c334f753d88bb4ebce3aaf4fd1fda24ace606eb399d6101b4",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断）、筛选页行号缓存、排序与筛选+排序的行号映射 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:ordered_page_row_ids 把 where 解析成 FilterSpec 后交给 orderscan，先过滤再排序；respond_head_lines 按 limit 截断 | S:whereAny 多子句与已编辑表仍返回 None；缓存键含 mtime_ns；新参数同步 SPEC_PARAMS"
+    },
+    {
+      "candidate_id": "e1089257e500accdad635c4c7182132355f6682fc3b12123f08c4c5a4765df5f",
+      "object_ref": "code:crates/core/src/filter.rs",
+      "path": "crates/core/src/filter.rs",
+      "change": "update",
+      "source_sha256": "ab4fed370dc1340baf0becc22c4a0858b0c550ea8609e3c726afecd45c9fae70",
+      "existing_entry": "filter.rs[DA8L]: F:整文件的列过滤，返回数据行号供上层分页 | R:code:crates/core/src/index.rs,code:crates/core/src/scan_parallel.rs | A:运算符 等于/不等/比较/包含/in/空值/Wildcard；scan_with_budget 单条件、scan_multi_with_budget 多条件全部命中；extract 按输入大小自适应并行；压缩输出先写 plain 再压 | S:并行与顺序行号一致（scan_multi 也返回 1-based）；仅 UTF-8 且 ≤64 spec 分片；输出源字节原样；压缩流无随机访问"
+    },
+    {
+      "candidate_id": "3b39fbc318a5b37110481f0c6904fa0881bd637f863ea16bcc2e09d1cc762ddc",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "7582a1cab50ae7f4f0a9aa2ed70c3175c5c70fc47c8189be75edece62258c57c",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds，覆盖单条件/复合/排序/排序+筛选）、/replace、/xlsx、导出五格式与 encoding | R:code:crates/cli/src/serve.rs,code:crates/core/src/orderscan.rs | A:四种情形都返回 rowIds；编码不可表示时 422 带 row/column；纯拷贝按 limit 截断 | S:whereAny 多子句与已编辑表仍不返回 rowIds；文档行里不要提及其他端点路径"
+    },
+    {
+      "candidate_id": "81322dd5fd20f6306a6f2979b31bb61a9ad2196a06083e8b70f11f71a4213885",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "33bcf2ec3f8d15bf070bb8837198c58f8ee33c0ecdd8315b2ef84676d80290fd",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段校验最新轮与 progress.md 一致 | S:手改会被下次生成覆盖；过期时 gate 直接红，必须重跑生成器"
+    },
+    {
+      "candidate_id": "296f6dbd5a4b6eb9a0fcbcb24d678d07a2726af997569ffab6eb805ba37dee27",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "47cff525028ec86694541f7519bd19dd527563ab598d98fb82e5628425446168",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HB/HE/HF/HD/FL2 已验收；未完成 HC/HG/HH；GR 部分 | S:每轮更新；前端不接 agent；浏览器布局脚本的完整档需大数据，小样本会假红"
+    }
+  ]
+}

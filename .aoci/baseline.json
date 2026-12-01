@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-01T21:22:09Z",
+  "updated_at": "2026-12-01T21:24:59Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "aeaa489376caf0969456ecc1c548fa5e41dbc37fdb95f859ee317e965a31187f",
-      "size": 172295,
-      "normalized_sha256": "aeaa489376caf0969456ecc1c548fa5e41dbc37fdb95f859ee317e965a31187f"
+      "sha256": "97a81bb48b4397f76e5e33b1a215bc34dc46d059742ed6e77f557f6712629617",
+      "size": 172146,
+      "normalized_sha256": "97a81bb48b4397f76e5e33b1a215bc34dc46d059742ed6e77f557f6712629617"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -406,9 +406,9 @@
     },
     "crates/cli/src/serve.rs": {
       "role": "index",
-      "sha256": "91f839bee11d0f2fed53504ff7c4230dea772812f14fba64e743bc235fa4a0ee",
-      "size": 337189,
-      "normalized_sha256": "91f839bee11d0f2fed53504ff7c4230dea772812f14fba64e743bc235fa4a0ee"
+      "sha256": "851d00da7c55987c334f753d88bb4ebce3aaf4fd1fda24ace606eb399d6101b4",
+      "size": 337630,
+      "normalized_sha256": "851d00da7c55987c334f753d88bb4ebce3aaf4fd1fda24ace606eb399d6101b4"
     },
     "crates/cli/src/web/index.html": {
       "role": "index",
@@ -442,9 +442,9 @@
     },
     "crates/cli/tests/serve.rs": {
       "role": "observe",
-      "sha256": "68d27d9ebc82923b032eebea00f0506a10d5f865bc6ad54c86545eacae060d33",
-      "size": 262730,
-      "normalized_sha256": "68d27d9ebc82923b032eebea00f0506a10d5f865bc6ad54c86545eacae060d33"
+      "sha256": "3cf81409adf6f6a339bc6a26f666616c49ddfab7f84d27343d3ee4f95660170b",
+      "size": 263564,
+      "normalized_sha256": "3cf81409adf6f6a339bc6a26f666616c49ddfab7f84d27343d3ee4f95660170b"
     },
     "crates/cli/tests/viewer.rs": {
       "role": "observe",
@@ -550,9 +550,9 @@
     },
     "crates/core/src/filter.rs": {
       "role": "index",
-      "sha256": "01e3a79b54a59e7a7b08ce2ea23c3dfd1ce0f2ac3911b005ececa70cea001357",
-      "size": 72127,
-      "normalized_sha256": "01e3a79b54a59e7a7b08ce2ea23c3dfd1ce0f2ac3911b005ececa70cea001357"
+      "sha256": "ab4fed370dc1340baf0becc22c4a0858b0c550ea8609e3c726afecd45c9fae70",
+      "size": 74175,
+      "normalized_sha256": "ab4fed370dc1340baf0becc22c4a0858b0c550ea8609e3c726afecd45c9fae70"
     },
     "crates/core/src/format.rs": {
       "role": "index",
@@ -976,9 +976,9 @@
     },
     "docs/API.md": {
       "role": "index",
-      "sha256": "af70890f5a29dd9a28b32f227e4cfdf92569dcc27f83a55cf1188ccfacbb1166",
-      "size": 38688,
-      "normalized_sha256": "af70890f5a29dd9a28b32f227e4cfdf92569dcc27f83a55cf1188ccfacbb1166"
+      "sha256": "7582a1cab50ae7f4f0a9aa2ed70c3175c5c70fc47c8189be75edece62258c57c",
+      "size": 38743,
+      "normalized_sha256": "7582a1cab50ae7f4f0a9aa2ed70c3175c5c70fc47c8189be75edece62258c57c"
     },
     "docs/ARCHITECTURE.md": {
       "role": "index",
@@ -1108,9 +1108,9 @@
     },
     "docs/NIGHT_CHECKPOINT.md": {
       "role": "index",
-      "sha256": "4b031ff48ae9735e39d6b4e81dfac8e96b36d029b68bb596f3f99bd25c4fadcb",
-      "size": 1586,
-      "normalized_sha256": "4b031ff48ae9735e39d6b4e81dfac8e96b36d029b68bb596f3f99bd25c4fadcb"
+      "sha256": "33bcf2ec3f8d15bf070bb8837198c58f8ee33c0ecdd8315b2ef84676d80290fd",
+      "size": 1603,
+      "normalized_sha256": "33bcf2ec3f8d15bf070bb8837198c58f8ee33c0ecdd8315b2ef84676d80290fd"
     },
     "docs/NIGHT_QUEUE.md": {
       "role": "index",
@@ -4656,9 +4656,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "1e6665e9ac41dc9f67a781a942f06877798976b6a54ac0da338590f713cbc66a",
-      "size": 640497,
-      "normalized_sha256": "1e6665e9ac41dc9f67a781a942f06877798976b6a54ac0da338590f713cbc66a"
+      "sha256": "47cff525028ec86694541f7519bd19dd527563ab598d98fb82e5628425446168",
+      "size": 641619,
+      "normalized_sha256": "47cff525028ec86694541f7519bd19dd527563ab598d98fb82e5628425446168"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",

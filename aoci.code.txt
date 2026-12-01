@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HB/HE/HF/HD/FL2 已验收；未完成 HC/HG/HH；GR 部分 | S:每轮更新；前端不接 agent；浏览器布局脚本的完整档需大数据，小样本会假红
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HE/HF/HD/FL2/HH 已验收；未完成 HC/HG/HI；GR 部分 | S:每轮更新；前端不接 agent；浏览器布局脚本的完整档需大数据，小样本会假红
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -21,7 +21,7 @@ Cargo.toml[FV7T]: F:CLI crate 清单与二进制定义 | R:code:crates/core/Carg
 
 ===/<repository>/crates/cli/src/===
 main.rs[SD7S]: F:CLI 进程入口与命令 dispatch | R:code:crates/cli/src/cli_support.rs,code:crates/cli/src/commands/*,code:crates/cli/src/serve.rs | A:main；mod commands/serve/cli_support；cmd_* 分发；ExitCode | S:只做 dispatch；helper 在 cli_support；不直接实现命令
-serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断）、筛选页行号缓存、排序与筛选+排序的行号映射 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:ordered_page_row_ids 把 where 解析成 FilterSpec 后交给 orderscan，先过滤再排序；respond_head_lines 按 limit 截断 | S:whereAny 多子句与已编辑表仍返回 None；缓存键含 mtime_ns；新参数同步 SPEC_PARAMS
+serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断）、筛选/OR/排序的行号映射 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:row_ids_for 对 where 走 AND 扫描、对 whereAny 走 OR 扫描（scan_any_with_budget）；ordered_page_row_ids 支持筛选+排序 | S:已编辑表仍不返回 rowIds；缓存键含 mtime_ns；新参数同步 SPEC_PARAMS
 cli_support.rs[EN9L]: F:CLI 通用支持：help 表、参数、输出、报表、路径 helper | R:code:crates/cli/src/main.rs,code:crates/cli/src/commands/shared.rs,code:crates/cli/src/commands/pipeline.rs | A:COMMAND_OPTIONS；convert 含 --all-sheets/--highlight/--number-format/--formats/--json；mcp config/audit；Parser | S:commands 通过 crate 重导出引用；不直接读写业务文件
 
 ===/<repository>/crates/cli/src/web/===
@@ -46,7 +46,7 @@ decompress.rs[MD6L]: F:解压或展开归档到输出目录，并拒绝成员路
 dedupe.rs[KD7M]: F:流式去重：保留每个键的首次出现 | R:code:crates/core/src/groupby.rs | A:键哈希成 u128 只保留哈希，一千万键约 160 MB；汇总 kept、removed、scanned | S:-
 demo.rs[RU4S]: F:生成一份故意不干净的示例 CSV，供上手与冒烟使用 | R:code:scripts/smoke.sh | A:两万行、六列，含重复行、空备注、多一个逗号的错位行与带引号换行 | S:干净的示例会教出错误预期，这些瑕疵是刻意保留的，不要为了好看而清掉
 encoding.rs[CL8L]: F:文本编码探测与解码：UTF-8/BOM、GBK、UTF-16、Latin-1，以及压缩 CSV 流 | R:code:crates/core/src/csv_reader.rs,code:crates/core/src/scan_parallel.rs | A:open_decoded 对 .zst/.gz/.bz2/.xz 包装解压 reader 并按 UTF-8+BOM 解码；open_maybe_compressed 提供原始字节流；is_compressed 供 seek 判定 | S:UTF-16 索引/随机跳转拒绝；压缩输入按 UTF-8 假设；压缩流不可 seek，调用方必须降级顺序
-filter.rs[DA8L]: F:整文件的列过滤，返回数据行号供上层分页 | R:code:crates/core/src/index.rs,code:crates/core/src/scan_parallel.rs | A:运算符 等于/不等/比较/包含/in/空值/Wildcard；scan_with_budget 单条件、scan_multi_with_budget 多条件全部命中；extract 按输入大小自适应并行；压缩输出先写 plain 再压 | S:并行与顺序行号一致（scan_multi 也返回 1-based）；仅 UTF-8 且 ≤64 spec 分片；输出源字节原样；压缩流无随机访问
+filter.rs[DA8L]: F:整文件的列过滤，返回数据行号供上层分页 | R:code:crates/core/src/index.rs,code:crates/core/src/scan_parallel.rs | A:scan_multi_with_budget 需全部子句命中、scan_any_with_budget 任一命中，两者共用 scan_multi_impl；scan_with_budget 单条件；extract 自适应并行 | S:并行与顺序行号一致（1-based）；仅 UTF-8 且 ≤64 spec 分片；输出源字节原样
 format.rs[DU7L]: F:条件格式：服务器求值、客户端上色 | R:code:crates/core/src/filter.rs | A:返回 (row,column,style) 结果而不是重绘数据；同一单元格上后面的规则获胜；模式子集与 search 的正则共用 | S:求值成本必须只随窗口行数增长，任何一条规则都不允许触发全文件重扫
 groupby.rs[KA8L]: F:流式分组聚合，内存随组数而非行数增长 | R:code:crates/core/src/aggregate.rs | A:超过 max_groups 直接失败并说明原因；输出一行一组；自身只读文件、不看 journal，HTTP 与 CLI 在调用前用 apply-edits 把公式列物化 | S:默认上限的存在是为了让按 id 分组这类误用尽早暴露，而不是先把机器吃满再报错
 index.rs[CP8L]: F:稀疏行索引：把每第 N 条记录的字节偏移存成 sidecar，任意行跳转与扫描起点无关 | R:code:crates/core/src/workbook/export.rs | A:默认每 1000 条一个检查点，定位后最多再跳过 999 条；checkpoints() 公开检查点偏移，filter/search 的分段并行据此切分并得到每段的起始行号；UTF-16 输入拒绝建索引 | S:索引记的是字节偏移，UTF-16 的逗号与换行是两字节，算出来会是错行号
@@ -99,7 +99,7 @@ transaction.rs[CP8M]: F:CLI 与 HTTP 共用的 transaction 解析、原子写入
 
 ===/<repository>/docs/===
 ACCEPTANCE.md[SD6M]: F:验收证据：两档性能/能力矩阵 + Operations 契约里程碑与发布复现 | R:code:docs/API.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/smoke_http.py | A:旧篇保留列元数据/行列交前端/写入约束/大文件实测；新增 2026-11-24 Operations 验收：17 操作、typed view/apply、压缩、gate 文件/目录/global、concat 三端、report spec/chart/compare/root、count chart 2M 0.44s/0.48s、smoke_http 7/7；薄前端仍待裁决 | S:文档输出由测试钉住；不把薄前端写成已完成；opt-in viewer 只证明可达
-API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds，覆盖单条件/复合/排序/排序+筛选）、/replace、/xlsx、导出五格式与 encoding | R:code:crates/cli/src/serve.rs,code:crates/core/src/orderscan.rs | A:四种情形都返回 rowIds；编码不可表示时 422 带 row/column；纯拷贝按 limit 截断 | S:whereAny 多子句与已编辑表仍不返回 rowIds；文档行里不要提及其他端点路径
+API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds，覆盖单条件/复合/OR/排序/筛选+排序）、/replace、/xlsx、导出五格式与 encoding | R:code:crates/cli/src/serve.rs,code:crates/core/src/orderscan.rs | A:五种情形都返回 rowIds；编码不可表示时 422 带 row/column；纯拷贝按 limit 截断 | S:已编辑表仍不返回 rowIds；文档行里不要提及其他端点路径
 ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、读路径与模块地图 | R:code:crates/core/src/lib.rs,code:docs/OPERATIONS.md | A:core 模块地图含 orderscan（排序视图→文件行号）；磁盘格式与入口 CLI/HTTP/MCP/Agent | S:模块地图测试会扫 core 目录比对，新模块必须登记
 CAPABILITIES.md[SD7L]: F:能力清单：CLI/HTTP/MCP 与边界 | R:code:docs/API.md,code:docs/XLSX.md,code:docs/AGENT_API.md,code:docs/FORMULA_CACHE.md | A:pipeline history/attempt；staleReason；filter；gate；MCP 23 工具；validate --against xlsx 数据验证 | S:history 默认 4MiB 轮转；无 GUI；缓存上限；SSE 轮询
 CI.md[SO6S]: F:CI 结构说明：单 job 流水线、滚动缓存、重试策略与失败注解机制 | R:code:.github/workflows/ci.yml | A:解释为何合并单 job、缓存 key 滚动；新增“偶发失败与一次重试”节：具体案例 reads_stay_consistent_while_edits_land、本地 30 次与两线程全绿、断言未改、两次都红就修测试；本地 gate 的 tests 阶段也重试一次（tests-retry） | S:重试不得用来掩盖真 bug；annotation 保留两次日志；两次都红才是真失败
