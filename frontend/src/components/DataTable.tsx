@@ -148,6 +148,7 @@ import { cellStatus, statusFields } from "../lib/cellstatus";
 import { editLines, editSummary, pushEdit, type EditEntry } from "../lib/edithistory";
 import { isMultiCell, rangeFields, rangeShape } from "../lib/selectionrange";
 import { copyCount, copyHistoryHint, copySummary, pushCopy, type CopyEntry } from "../lib/copyhint";
+import { bumpCancel, cancelNotice, cancelSummary } from "../lib/cancelhint";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -550,6 +551,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [clauseCounts, setClauseCounts] = useState<ClauseCounts>({});
   const [editHistory, setEditHistory] = useState<EditEntry[]>([]);
   const [copyHistory, setCopyHistory] = useState<CopyEntry[]>([]);
+  const [cancelCount, setCancelCount] = useState(0);
   const [nameTemplate, setNameTemplate] = useState<string>(() => loadExportName());
   const [nameOpen, setNameOpen] = useState(false);
   const [imageColumns, setImageColumns] = useState<Record<string, string>>(() => loadImageColumns());
@@ -2753,6 +2755,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                                 setSelection(null);
                                 setPreview(null);
                                 setPendingRange(null);
+                                setCancelCount((current) => bumpCancel(current));
+                                setNotice(cancelNotice());
                               }
                             }}
                             onBlur={() => {
@@ -3660,6 +3664,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                 {["地址", "值", "类型"][index]}：{field}
               </span>
             ))}
+          </span>
+        ) : null}
+        {cancelCount > 0 ? (
+          <span className="cell-status" title={cancelSummary(cancelCount)}>
+            <span className="cell-status-field">{cancelSummary(cancelCount)}</span>
           </span>
         ) : null}
         {copyHistory.length > 0 ? (

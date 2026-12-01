@@ -1975,8 +1975,10 @@
   验收：copyhint 1 条纯测试；3 次复制 → 3 条（=复制次数）；build gzip 127.87。
 - [x] 区 BU 图表图例分组标识（结构：图表布局）：图例每序列一个编号分组，显示序号+色块+「名称 · y:agg」，分组数等于后端 series 数。
   验收：chartgroups 1 条纯测试；2 个序列 → 2 组图例（=序列数）；build gzip 127.94。
-- [ ] 区 BV 单元格编辑 ESC 提示（结构：编辑反馈）：ESC 取消说明；验收：提示数=取消次数。
+- [x] 区 BV 编辑 ESC 提示（结构：编辑反馈）：编辑中按 Esc 清空草稿/选择/预览并提示「已取消编辑，未写入任何内容」；footer 显示「已取消 N 次编辑」，计数随取消递增。
+  验收：cancelhint 1 条纯测试；0→1→3 计数；提示文案；build gzip 128.07。
 - [ ] 区 BW 列宽复位提示（结构：视图反馈）：复位后显示 px；验收：提示数=复位列数。
+- [ ] 区 BX 冻结列提示（结构：视图反馈）：列头显示冻结标识；验收：标识数=冻结列数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2997,6 +2999,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1326（区 BV ESC 提示，feat, accepted）：
+  cancelhint；取消计数。
 
 Round 1325（区 BU 图例分组，feat, accepted）：
   chartgroups；2 序列=2 组。
