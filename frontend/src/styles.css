@@ -154,6 +154,65 @@ body {
   overflow-x: auto;
 }
 
+/* Open workbooks: one tab per file, the active tab is the sheet on screen. */
+.work-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  min-height: 28px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.work-tab {
+  display: flex;
+  align-items: center;
+  max-width: 24ch;
+  border: 1px solid var(--line);
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+  background: transparent;
+}
+
+.work-tab.active {
+  border-color: var(--accent);
+  background: var(--chip);
+  font-weight: 600;
+}
+
+.work-tab-label,
+.work-tab-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.work-tab-label {
+  padding: 4px 4px 4px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.work-tab-close {
+  padding: 0 9px 0 3px;
+  opacity: 0.55;
+}
+
+.work-tab-close:hover,
+.work-tab-close:focus-visible {
+  opacity: 1;
+}
+
+.work-tab-label:focus-visible,
+.work-tab-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
 .tab {
   font-size: 12px;
   padding: 3px 10px;
@@ -1357,6 +1416,7 @@ td {
   .column-filters,
   .notice,
   .sheet-tabs,
+  .work-tabs,
   .side-drawer,
   .compare-strip,
   .dialog-backdrop,

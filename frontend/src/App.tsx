@@ -21,7 +21,17 @@ import { BookPanel } from "./components/BookPanel";
 import { CatalogPanel } from "./components/CatalogPanel";
 import { HelpOverlay } from "./components/HelpOverlay";
 import { MenuBar } from "./components/MenuBar";
+import { WorkTabs } from "./components/WorkTabs";
 import { isCloseKey, isHelpKey } from "./lib/shortcuts";
+import {
+  activateTab,
+  closeTab,
+  loadTabs,
+  openTab,
+  pruneTabs,
+  saveTabs,
+  type WorkTab,
+} from "./lib/worktabs";
 import { apiBase, book, evaluateFormula, exportUrl, health, listFiles, setApiBase, type BookResponse } from "./lib/api";
 import { cellAddress, parseAddress } from "./lib/grid";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
@@ -40,7 +50,15 @@ export function App() {
   const [base, setBase] = useState(apiBase());
   const [status, setStatus] = useState("checking csvx serve…");
   const [files, setFiles] = useState<string[]>([]);
-  const [file, setFile] = useState<string>("");
+  // The tab strip is one state object — the open tabs plus the active path — so an
+  // open, a switch and a close always update together and cannot disagree.
+  const [strip, setStrip] = useState<{ tabs: WorkTab[]; active: string }>(() => ({
+    tabs: loadTabs(),
+    active: "",
+  }));
+  const tabs = strip.tabs;
+  const file = strip.active;
+  const [landing, setLanding] = useState(false);
   const [shared, setShared] = useState<ShareView | null>(() =>
     parseShareHash(globalThis.location?.hash ?? ""),
   );
@@ -115,13 +133,47 @@ export function App() {
   };
 
   const openFile = (path: string, fromDir: string) => {
+    setLanding(false);
     setDir(fromDir);
-    setFile(path);
-    setActive(null);
+    setStrip((current) => ({
+      tabs: openTab(current.tabs, { path, dir: fromDir }),
+      active: path,
+    }));
     const next = pushRecent(recent, { path, dir: fromDir });
     setRecent(next);
     saveRecent(next);
   };
+
+  // One tab per open workbook: the strip is the single place to switch files, so
+  // every open/close path goes through these two handlers.
+  const activateWorkTab = (path: string) => {
+    const target = tabs.find((tab) => tab.path === path);
+    if (!target) return;
+    setLanding(false);
+    if (target.dir !== dir) setDir(target.dir);
+    setStrip((current) => ({
+      tabs: current.tabs,
+      active: activateTab(current.tabs, path, current.active),
+    }));
+  };
+
+  const closeWorkTab = (path: string) => {
+    const closingLast = tabs.length === 1 && tabs[0]?.path === path;
+    setStrip((current) => {
+      const result = closeTab(current.tabs, path, current.active);
+      return { tabs: result.tabs, active: result.active };
+    });
+    if (closingLast) setLanding(true);
+  };
+
+  // A cell selection describes one sheet: switching or closing a tab clears the
+  // selection and the formula draft so nothing from the old workbook lingers.
+  useEffect(() => {
+    setActive(null);
+    setFormula("");
+    setFormulaStatus("");
+    setEvaluatedFormula(null);
+  }, [file]);
 
   useEffect(() => {
     let alive = true;
@@ -155,10 +207,24 @@ export function App() {
       .catch(() => setSheets([]));
   }, [dir]);
 
+  // The strip survives a reload, but a file that left the served folder must not
+  // leave a dead tab behind — prune only tabs belonging to the folder we listed.
+  useEffect(() => {
+    saveTabs(tabs);
+  }, [tabs]);
+
+  useEffect(() => {
+    if (!filesLoaded) return;
+    setStrip((current) => {
+      const pruned = pruneTabs(current.tabs, files, dir);
+      return pruned.length === current.tabs.length ? current : { ...current, tabs: pruned };
+    });
+  }, [filesLoaded, files, dir]);
+
   // Grid-first: land on a table instead of an empty picker. Prefer the last file,
   // then a big sheet the serve already mounts, then whatever the folder has.
   useEffect(() => {
-    if (file || files.length === 0) return;
+    if (file || files.length === 0 || landing) return;
     if (shared) {
       if (files.includes(shared.path)) {
         openFile(shared.path, dir);
@@ -169,7 +235,7 @@ export function App() {
     const pick = pickStartFile(files, recent, dir);
     if (pick) openFile(pick, dir);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [files, file, dir, recent]);
+  }, [files, file, dir, recent, landing]);
 
   const address = useMemo(
     () => (active ? cellAddress(active.row, active.col) : ""),
@@ -256,7 +322,12 @@ export function App() {
       <header className="topbar">
         <h1>csvx</h1>
         <MenuBar onCommand={runCommand} />
-        <select value={file} onChange={(event) => openFile(event.target.value, dir)}>
+        <select
+          value={file}
+          onChange={(event) => openFile(event.target.value, dir)}
+          title="打开另一个表格（会在顶部新增一个标签）"
+          aria-label="打开表格"
+        >
           {files.map((entry) => (
             <option key={entry} value={entry}>
               {entry}
@@ -319,6 +390,13 @@ export function App() {
           ))}
         </nav>
       </header>
+
+      <WorkTabs
+        tabs={tabs}
+        active={file}
+        onActivate={activateWorkTab}
+        onClose={closeWorkTab}
+      />
 
       <div className="formula-bar">
         <input
@@ -398,6 +476,7 @@ export function App() {
                   }
                 />
                 <DataTable
+                  key={file}
                   path={file}
                   initialQuery={
                     shared && shared.path === file
@@ -424,14 +503,16 @@ export function App() {
                   ? `无法读取目录：${loadingError}`
                   : files.length === 0
                     ? "这个文件夹里没有 csv/tsv 文件——请在右上角换一个目录。"
-                    : "正在自动打开文件…"}
+                    : landing
+                      ? "标签已全部关闭——用上方的文件下拉或「文件 → 打开表格」重新打开。"
+                      : "正在自动打开文件…"}
               </p>
               {files.length > 0 ? (
                 <button
                   className="button-link"
                   onClick={() => openFile(pickStartFile(files, recent, dir) ?? files[0], dir)}
                 >
-                  打开第一个文件
+                  {landing ? "重新打开最近的文件" : "打开第一个文件"}
                 </button>
               ) : null}
             </div>
@@ -472,7 +553,11 @@ export function App() {
         ) : null}
       </div>
 
-      <footer className="sheet-tabs">
+      <footer
+        className="sheet-tabs"
+        title="这个目录里的表格；点一个会在顶部为它打开一个标签"
+      >
+        <span className="recent-label">目录</span>
         {(sheets.length > 0 ? sheets : []).map((sheet) => (
           <button
             key={sheet.path}
