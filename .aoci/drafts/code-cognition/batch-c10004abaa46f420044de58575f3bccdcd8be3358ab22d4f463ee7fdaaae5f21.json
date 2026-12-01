@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a7e6940178a1d1d2176cec90ec610ebb931f7842c4b121f091c4fd577bd36e1f",
+  "batch_id": "c10004abaa46f420044de58575f3bccdcd8be3358ab22d4f463ee7fdaaae5f21",
+  "composite_identity": "3db2a88aa6164b3ae87ba36871905bb214e6377a222441ea5e3599073dfac8d3",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "490d2038da04c3a6f1726e702e86fa2725f6e2eeb7bcdd0070e1a38edc1e82dd",
+  "targets": [
+    {
+      "candidate_id": "e2e82452419f8d2471afb7200ab9fdf13c58c8b601c304850dd927f5e79fe1d0",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "d5fe315ea0a88e49712fc504ce9110e4afb47985fa2ab43777e5d7861213e372",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 editcoords/pivotchart 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace"
+    },
+    {
+      "candidate_id": "bdd4ccb7f53fcc4bc91b9ee7273ba7bdce8470f4da8a531dd94e5d498ef32725",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "abcac4ad7fb49a60fcb3f973530d8a1ac2e8c2d08a1934f99ef7b136a1d78488",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑视图编辑无头验收：rowIds 与行号一致、改值命中所见行、排序视图拒绝并说明出路 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/editcoords.ts | A:每个场景拷贝新表保证幂等；csvx.view.v1 预置 where/order；编辑后再查 filtered 页仍要 rowIds | S:compare-and-set 要求 expect 与文件一致；复合场景之前必须用无 journal 副本的历史限制已解除（已编辑表现在也给 rowIds）"
+    },
+    {
+      "candidate_id": "c9351fbbeae3301a861e932746d1b2c3aead1be5a2693f5a45712ee232b681ae",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "e22b672f4d42752a4cea172a554e79b8bd87e8e430f70582643c6f65e5a03231",
+      "existing_entry": "api.ts[AI6L]: F:csvx HTTP 客户端：行（含 rowIds）、导出、公式、清洗、合并、lookup 与 query | R:code:docs/API.md | A:rows() 可传 rowIds:true 转成 rowIds=1；querySql POST /query；分页/直方图可用 | S:不内嵌引擎；不做本地聚合；RowsResponse.rowIds 与 rows 逐项对齐（0-based）"
+    },
+    {
+      "candidate_id": "58cc8bda353d96b23300ec31b8f0bb9236e6b09fe9c0435ccf931b83bdea1475",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d085a250a03ee15d8f5c3845b82fd389d7031cbf69cbf976badcdb68aec8828a",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_export_fidelity.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO 已验收；未完成 FL2/FL3/FP | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；写回前校验 wc -l 防写坏长文件"
+    }
+  ]
+}
