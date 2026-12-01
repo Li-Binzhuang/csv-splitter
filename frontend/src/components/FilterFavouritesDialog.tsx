@@ -20,6 +20,7 @@ import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
 import { clausePreview } from "../lib/favclausehint";
 import { copyName } from "../lib/favcopy";
+import { favClipboardNotice, favClipboardText } from "../lib/favclipboard";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -68,6 +69,7 @@ export function FilterFavouritesDialog({
   const [sortOrder, setSortOrder] = useState<FavOrder>("az");
   const [sorted, setSorted] = useState(false);
   const [byClauses, setByClauses] = useState(false);
+  const [copyNote, setCopyNote] = useState("");
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -214,6 +216,14 @@ export function FilterFavouritesDialog({
                 >
                   复制
                 </button>
+                <button
+                  className="button-link"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(favClipboardText(fav)).then(() => setCopyNote(favClipboardNotice(fav)));
+                  }}
+                >
+                  复制条件
+                </button>
                 <button className="button-link" onClick={() => onApply(fav)}>
                   套用
                 </button>
@@ -279,6 +289,7 @@ export function FilterFavouritesDialog({
             </button>
           </div>
         ) : null}
+        {copyNote ? <p className="hint">{copyNote}</p> : null}
         {exportNote ? <p className="hint">{exportNote}</p> : null}
         {importFileName ? (
           <p className={importFileError ? "error" : "hint"}>{fileTypeHint(importFileName)}</p>
