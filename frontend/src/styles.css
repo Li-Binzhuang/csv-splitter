@@ -2399,3 +2399,12 @@ td {
   margin: 6px 0;
   padding-left: 18px;
 }
+
+/* Filter chip matched-count badge. */
+.clause-count {
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.08);
+  font-size: 10px;
+}

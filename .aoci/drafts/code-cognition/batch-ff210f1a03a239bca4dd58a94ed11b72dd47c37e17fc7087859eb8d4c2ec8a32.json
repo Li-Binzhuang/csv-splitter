@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "429df16f4508e136a693e8843fa07987415dd8af5b90ee8b0e7ae765aa7e82d9",
+  "batch_id": "ff210f1a03a239bca4dd58a94ed11b72dd47c37e17fc7087859eb8d4c2ec8a32",
+  "composite_identity": "dfaa223d751c5a3ef518405431b83c0261782bd6ed714db0119089cad56acda5",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6b523c4b05243bd0d1b7cf1fbf04b6091c09e3b5ac400e6b819a62515f6bf25a",
+  "targets": [
+    {
+      "candidate_id": "970e35bb6561175925b2c5f9c87c4c10c18e1a5cee27f1d892437e600d67cd97",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "946a52807e8428a6f770630f73498f68d56126d4b6f10893f50619e9b8df507b",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BC 图表提示、区BB 重置视图、区BA 标签） | R:code:frontend/src/lib/charttooltip.ts,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/lib/viewreset.ts,code:progress.md | A:区BC 已验收：5 点=5 提示 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "ee110edb64d9e7c342f161db85724738510b30f0ac8d0100a1c7b00b054a2982",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "152dfe3aba700f999b41362e1de6af4d33db9de586c957a367d2de31810e4e6a",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：图表提示、重置视图、柱值标签 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/charttooltip.ts | A:每点 title 悬停提示 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "03e68ee8be243a66b9d5ce424d2dbb7f9b8165a5aca71284ad2de0247cc73d55",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "b66abb84d8927a1781f78b7f15830205c7127799bebccdf8c9beba679d8f1542",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/高亮/收藏/图片列/跳转历史/重置视图 | R:code:frontend/src/lib/viewreset.ts,code:frontend/src/components/ResetViewDialog.tsx,code:frontend/src/lib/jumpnav.ts,code:frontend/src/lib/images.ts | A:reset-view 命令；一次清 5 项 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "fbfb04c3242c3eb1f15a0d829e123e9270a16052ef1b67ef091b32ffa53e3809",
+      "object_ref": "code:frontend/src/lib/filterbadges.ts",
+      "path": "frontend/src/lib/filterbadges.ts",
+      "change": "create",
+      "source_sha256": "42798360ffcbe5ea7943e4e136855c9c4aa5af93f98351a38d00b147e556ec53"
+    },
+    {
+      "candidate_id": "f0ba473c2f36d86860d77969a16f804c111664cdc83159c7e3024170b3434f7b",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "204bba72b69edd2124dca663b4ad361f379394811546e1c34031d3fce7125120",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：重置视图列表、跳转历史、图片缩略图 | R:- | A:.reset-view-dialog；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "daeaec6358b098f1641885120ea0f46d1e384ed29e60a6f83fb6c504f33b81df",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "493417068604729cfdc027edbe7662f6e33bcd0fc463d8d8cc48aa9e5ac3757c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC 已验收；待做 AN/AR/BD/BE；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

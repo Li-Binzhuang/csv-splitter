@@ -1939,8 +1939,10 @@
   验收：viewreset 1 条纯测试；5 项按键完整；菜单项 13；build gzip 125.37。
 - [x] 区 BC 图表点击提示（结构：交互提示）：柱/饼每个数据点内嵌 SVG `<title>`，悬停显示「分类 · 数值 · 点击高亮，Shift 下钻」；数值按后端值格式化，不本地重算。
   验收：charttooltip 1 条纯测试；live /chart 5 点 → tooltipCount=5（=每点一个提示）；build gzip 125.46。
-- [ ] 区 BD 筛选匹配数徽标（结构：筛选反馈）：chips 显示匹配行数；验收：徽标数=筛选条数。
+- [x] 区 BD 筛选匹配数徽标（结构：筛选反馈）：每个筛选 chip 后缀显示该条件单独命中的行数；并行调用 /filter（每条一请求），未返回显示「…」，失败保留占位；计数由后端扫描。
+  验收：filterbadges 1 条纯测试；live 2 条 chips：city=Puebla → 4,038，amount>=1000 → 19,927（2/2 徽标）；build gzip 125.58。
 - [ ] 区 BE 列头漏斗键盘可达（结构：无障碍）：Tab/Enter 打开筛选；验收：可达漏斗数=列数。
+- [ ] 区 BF 列宽拖动提示（结构：视图交互）：拖动时显示像素宽度；验收：提示数=拖动列数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2961,6 +2963,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1308（区 BD 筛选徽标，feat, accepted）：
+  filterbadges；2 条=4,038/19,927。
 
 Round 1307（区 BC 图表提示，feat, accepted）：
   每点 title；5 点=5 提示。

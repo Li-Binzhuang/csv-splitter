@@ -126,6 +126,7 @@ import {
 import { findNamed, loadNamed, removeNamed, saveNamed, upsertNamed, type NamedMap } from "../lib/namedviews";
 import { describeClause, keepOnly, removeClause } from "../lib/filterchips";
 import { buildFilterCsv } from "../lib/filtercsv";
+import { badgeText, countsFromPairs, type ClauseCounts } from "../lib/filterbadges";
 import { exportSelectionRows, selectedSorted, selectionSummary, toggleRange, toggleRow } from "../lib/rowselection";
 import { buildSelectionCsv } from "../lib/selectioncsv";
 import { ExportNameDialog } from "./ExportNameDialog";
@@ -533,6 +534,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [sizesOpen, setSizesOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState<Set<number>>(() => new Set());
   const [jumpHistory, setJumpHistory] = useState<JumpEntry[]>([]);
+  const [clauseCounts, setClauseCounts] = useState<ClauseCounts>({});
   const [nameTemplate, setNameTemplate] = useState<string>(() => loadExportName());
   const [nameOpen, setNameOpen] = useState(false);
   const [imageColumns, setImageColumns] = useState<Record<string, string>>(() => loadImageColumns());
@@ -696,6 +698,26 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     () => visibleRange(scrollTop, viewport, total, rowHeight),
     [scrollTop, viewport, total],
   );
+
+  useEffect(() => {
+    if (clauses.length === 0) {
+      setClauseCounts({});
+      return;
+    }
+    let alive = true;
+    Promise.all(
+      clauses.map((clause) =>
+        filter(path, clause, 1)
+          .then((result) => [clause, result.matched] as const)
+          .catch(() => [clause, null] as const),
+      ),
+    ).then((pairs) => {
+      if (alive) setClauseCounts(countsFromPairs(pairs));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [path, clauses]);
 
   const columns = useMemo(() => {
     if (schema?.columns?.length) {
@@ -2119,7 +2141,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                   title={`remove this filter (${clause})`}
                   onClick={() => applyClauses(removeClause(clauses, index))}
                 >
-                  {describeClause(clause)} ×
+                  {describeClause(clause)}
+                  <span className="clause-count">{badgeText(clauseCounts, clause)}</span> ×
                 </button>
                 {clauses.length > 1 ? (
                   <button
