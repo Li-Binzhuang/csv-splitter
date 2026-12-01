@@ -15,6 +15,7 @@ export const SHORTCUTS: Shortcut[] = [
   { keys: "Enter", action: "stage the edit preview" },
   { keys: "Esc", action: "cancel the edit, selection and preview" },
   { keys: "Row box + Enter", action: "jump to a 1-based row number" },
+  { keys: "Ctrl+K", action: "命令面板（搜命令，不写语法）" },
   { keys: "Ctrl+Shift+F", action: "find all（列出命中行）" },
   { keys: "Ctrl+Shift+V", action: "paste（TSV 一次事务）" },
   { keys: "Ctrl+Shift+R", action: "cycle frozen rows" },
@@ -40,6 +41,11 @@ export function resolveShortcut(
   if (!modifiers.shiftKey) return null;
   if (!modifiers.ctrlKey && !modifiers.metaKey) return null;
   return COMBOS[key.toLowerCase()] ?? null;
+}
+
+/** Ctrl/Cmd + K opens the command palette. */
+export function isPaletteKey(key: string, modifiers: { ctrlKey?: boolean; metaKey?: boolean } = {}): boolean {
+  return key.toLowerCase() === "k" && Boolean(modifiers.ctrlKey || modifiers.metaKey);
 }
 
 /** "?" is the help key; Esc closes it. Shift+/ arrives as "?" already. */

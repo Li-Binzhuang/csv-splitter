@@ -20,11 +20,12 @@ import { ValidatePanel } from "./components/ValidatePanel";
 import { BookPanel } from "./components/BookPanel";
 import { CatalogPanel } from "./components/CatalogPanel";
 import { HelpOverlay } from "./components/HelpOverlay";
+import { CommandPalette } from "./components/CommandPalette";
 import { MenuBar } from "./components/MenuBar";
 import { SettingsMenu } from "./components/SettingsMenu";
 import { WorkTabs } from "./components/WorkTabs";
 import { PANELS, QUICK_TOOLS } from "./lib/menus";
-import { isCloseKey, isHelpKey } from "./lib/shortcuts";
+import { isCloseKey, isHelpKey, isPaletteKey } from "./lib/shortcuts";
 import {
   activateTab,
   closeTab,
@@ -80,6 +81,7 @@ export function App() {
   const [recent, setRecent] = useState<RecentEntry[]>([]);
   const [theme, setTheme] = useState<ThemePreference>("system");
   const [helpOpen, setHelpOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [compare, setCompare] = useState("");
   const [mergeOpen, setMergeOpen] = useState(false);
@@ -118,10 +120,15 @@ export function App() {
         setHelpOpen(true);
       }
       if (isCloseKey(event.key) && helpOpen) setHelpOpen(false);
+      if (isPaletteKey(event.key, event) && !typing) {
+        event.preventDefault();
+        setPaletteOpen(true);
+      }
+      if (isCloseKey(event.key) && paletteOpen) setPaletteOpen(false);
     };
     globalThis.addEventListener?.("keydown", onKey);
     return () => globalThis.removeEventListener?.("keydown", onKey);
-  }, [helpOpen]);
+  }, [helpOpen, paletteOpen]);
 
   const pickTheme = (preference: ThemePreference) => {
     setTheme(preference);
@@ -626,6 +633,9 @@ export function App() {
         />
       ) : null}
       {helpOpen ? <HelpOverlay onClose={() => setHelpOpen(false)} /> : null}
+      {paletteOpen ? (
+        <CommandPalette onRun={runCommand} onClose={() => setPaletteOpen(false)} />
+      ) : null}
     </main>
   );
 }
