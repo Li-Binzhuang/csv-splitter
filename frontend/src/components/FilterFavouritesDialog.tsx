@@ -14,6 +14,7 @@ import { escapeAction, escapeHint } from "../lib/favescape";
 import { searchFavs, searchSummary } from "../lib/favsearch";
 import { isSearchShortcut, searchShortcutHint } from "../lib/favshortcut";
 import { sortButtonLabel, sortFavs, sortSummary, type FavOrder } from "../lib/favsort";
+import { initialFocusField } from "../lib/favautofocus";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -58,6 +59,7 @@ export function FilterFavouritesDialog({
   const [pendingClose, setPendingClose] = useState(false);
   const [search, setSearch] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [sortOrder, setSortOrder] = useState<FavOrder>("az");
   const [sorted, setSorted] = useState(false);
 
@@ -78,6 +80,10 @@ export function FilterFavouritesDialog({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [pendingImport.length, onClose]);
+
+  useEffect(() => {
+    if (initialFocusField() === "name") nameRef.current?.focus();
+  }, []);
 
   const filtered = searchFavs(favourites, search);
   const shown = sorted ? sortFavs(filtered, sortOrder) : filtered;
@@ -113,7 +119,10 @@ export function FilterFavouritesDialog({
           {sorted ? <span className="hint">{sortSummary(sortOrder)}</span> : null}
         </div>
         <div className="dialog-grid">
-          <input value={name} placeholder="收藏名，如：CDMX 大单" onChange={(event) => setName(event.target.value)} />
+          <input
+            ref={nameRef}
+            value={name}
+            placeholder="收藏名，如：CDMX 大单" onChange={(event) => setName(event.target.value)} />
           <button
             className="primary"
             disabled={!name.trim() || clauses.length === 0}

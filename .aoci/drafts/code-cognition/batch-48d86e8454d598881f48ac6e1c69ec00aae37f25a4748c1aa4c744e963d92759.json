@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "8c1ef9ed2869d7e25a148531920455e2bb9167a80304c37765e5e1a49c683c83",
+  "batch_id": "48d86e8454d598881f48ac6e1c69ec00aae37f25a4748c1aa4c744e963d92759",
+  "composite_identity": "88df51763d343a1594d781283f64a04fa357dab4d5a4a557b63e7f128fb98bb6",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e38e6b847a9775f4c8540c29349f128047303ed667642dcb23d39c0026ab90a9",
+  "targets": [
+    {
+      "candidate_id": "1dc56ccc8165c3cee3a4acd4e10b78e24fa600a9a7c7db8d2a7124b749ea2072",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "850dff4bd8caba4a5360361b73a75d9600505426a7d87039acf95f3fbcb372a6",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区DL 名称排序、区DK Ctrl+F、区DJ 名称搜索） | R:code:frontend/src/lib/favsort.ts,code:frontend/src/lib/favshortcut.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区DL 已验收：B/A/C→A,B,C | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "92068652cf9f23634c1a316cf6905f4dbd5e6e7239a546dc0c1d4827ef012cd4",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "4243137c6165ca8c715e630213f5ae6b59efb4dd7c60d0407e38a03265fcb55b",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：名称排序、Ctrl+F 聚焦、名称搜索 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favsort.ts | A:A→Z/Z→A 切换 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "5297d74cd1130e0dcd29480062c50194b559db316d8fa7bd63faebf010e0c067",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "0b7a9ab377f9d5900632f3a88a08842775d537be633209a6a4fc9039f358e15c",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favsort 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "d031eff659562d6ad2642783340428bba33ed6be9cee07f0c76c4817b63f009d",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "fefe3232922cfc07c011c7e4c4396a11f35e980ae0273ec2b18ac0e887b3cacf",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：名称排序、Ctrl+F、名称搜索与二次确认 | R:code:frontend/src/lib/favsort.ts,code:frontend/src/lib/favshortcut.ts,code:frontend/src/lib/favsearch.ts,code:frontend/src/lib/favescape.ts | A:shown 支持排序/过滤 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "17e7ff355feaef9b8781210b0e11760e9c84e1d03e34a25f92c19e72fc288cf5",
+      "object_ref": "code:frontend/src/lib/favautofocus.ts",
+      "path": "frontend/src/lib/favautofocus.ts",
+      "change": "create",
+      "source_sha256": "cfc9bb1c6a7883607c463a579cea3fd8ea3b40bced0eaa93d2511089bfac8a74"
+    },
+    {
+      "candidate_id": "f0e5fe6c3c1472cef853290a537b807ff78c481c9a95e7335c999b2b7a688312",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e66cc590c461386db0c04b3e551306baaa0ad05fb42863b7c23222213658fe22",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DG/DH/DJ/DK/DL 已验收；待做 AN/AR/DM/DN；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
