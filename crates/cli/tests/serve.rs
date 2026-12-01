@@ -437,6 +437,29 @@ fn export_writes_tabs_when_tsv_is_asked_for() {
 }
 
 #[test]
+fn export_honours_limit_on_a_plain_copy() {
+    let dir = TempDir::new("exportlimit");
+    let body: String = std::iter::once("id,amount\n".to_string())
+        .chain((1..=50).map(|i| format!("{i},{i}.50\n")))
+        .collect();
+    std::fs::write(dir.join("t.csv"), &body).unwrap();
+    let server = start(&dir.0.clone());
+
+    // A limit must not ship the whole file, and it must not go through SQL either:
+    // `2.50` would come back as `2.5`.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv&format=csv&limit=3");
+    assert_eq!(status, 200);
+    let text = String::from_utf8(raw).unwrap();
+    assert_eq!(text.lines().count(), 4, "header + 3 rows: {text:?}");
+    assert!(text.contains("1,1.50"), "{text:?}");
+
+    // Without a limit the copy is byte for byte the file.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv&format=csv");
+    assert_eq!(status, 200);
+    assert_eq!(raw, body.as_bytes());
+}
+
+#[test]
 fn export_keeps_the_original_text_for_a_plain_copy() {
     let dir = TempDir::new("verbatimexport");
     std::fs::write(

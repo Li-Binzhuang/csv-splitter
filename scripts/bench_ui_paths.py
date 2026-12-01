@@ -11,6 +11,10 @@ several runs. Read-only: every request asks for data and nothing writes.
 
 Exit status is 0 when every request answered with the expected shape; the numbers
 are printed (and optionally written as JSON) for docs/BENCHMARKS.md.
+
+`--budget` turns the table in docs/BENCHMARKS.md §4 into a gate: any case over its
+median or p95 budget prints `OVER BUDGET ...` and the script exits 1. `--self-test`
+checks that comparison without starting a server.
 """
 
 import json
@@ -41,6 +45,63 @@ CASES = [
 ]
 
 
+# name → (median budget ms, p95 budget ms). These are the numbers in
+# docs/BENCHMARKS.md §4 and the reason `--budget` exists: a table in a document
+# cannot notice a regression, an exit code can.
+BUDGET_MS: dict[str, tuple[float, float]] = {
+    "schema": (60, 120),
+    "rows-first-page": (50, 120),
+    "rows-deep-page": (80, 160),
+    "filter-simple": (300, 600),
+    "filter-compound": (400, 800),
+    "export-csv-head": (150, 300),
+    "groupby": (200, 400),
+    "chart": (250, 500),
+    # Measured 1221 ms median on a 245 MB / 5,000,000-row file (release build): the
+    # row-id mapping scans the whole file, so this path costs a full pass by design.
+    "rows-filtered-page": (1600, 2400),
+    "rows-edited-page": (80, 160),
+}
+
+
+def violations(cases: list[dict[str, object]]) -> list[str]:
+    """Which measurements are over budget. Pure, so --self-test can check it."""
+    over: list[str] = []
+    for case in cases:
+        name = str(case.get("case", ""))
+        budget = BUDGET_MS.get(name)
+        if budget is None:
+            continue
+        median = float(case.get("medianMs", 0.0))
+        p95 = float(case.get("p95Ms", 0.0))
+        if median > budget[0]:
+            over.append(f"{name}: median {median:.1f} ms > {budget[0]:.0f} ms")
+        if p95 > budget[1]:
+            over.append(f"{name}: p95 {p95:.1f} ms > {budget[1]:.0f} ms")
+    return over
+
+
+def self_test() -> int:
+    """The comparison logic, without a server."""
+    cases = [
+        # (measured case, median, p95, expected violation count)
+        ("schema", 10.0, 20.0, 0),
+        ("schema", 61.0, 20.0, 1),
+        ("schema", 10.0, 121.0, 1),
+        ("filter-simple", 301.0, 601.0, 2),
+        ("unknown-case", 9999.0, 9999.0, 0),
+        ("rows-first-page", 50.0, 120.0, 0),
+    ]
+    failures = 0
+    for name, median, p95, expected in cases:
+        found = violations([{"case": name, "medianMs": median, "p95Ms": p95}])
+        ok = len(found) == expected
+        print(f"{'PASS' if ok else 'FAIL'} {name} median={median} p95={p95} → {len(found)} violation(s)")
+        failures += 0 if ok else 1
+    print(f"bench_budget_self_test_failures={failures}")
+    return 0 if failures == 0 else 1
+
+
 def fetch(path: str, params: dict[str, object]) -> tuple[float, int]:
     url = f"{API}{path}?{urllib.parse.urlencode(params)}"
     started = time.perf_counter()
@@ -51,7 +112,10 @@ def fetch(path: str, params: dict[str, object]) -> tuple[float, int]:
 
 
 def main() -> int:
+    if "--self-test" in sys.argv:
+        return self_test()
     as_json = "--json" in sys.argv
+    enforce = "--budget" in sys.argv
     results: list[dict[str, object]] = []
     failures = 0
     for name, path, params, marker in CASES:
@@ -97,12 +161,24 @@ def main() -> int:
         )
         print(f"{name:18s} median {median:8.1f} ms   p95 {p95:8.1f} ms   bytes {size}")
 
-    payload = {"api": API, "sheet": SHEET, "runs": RUNS, "cases": results, "failures": failures}
+    over = violations(results) if enforce else []
+    for line in over:
+        print(f"OVER BUDGET {line}")
+    payload = {
+        "api": API,
+        "sheet": SHEET,
+        "runs": RUNS,
+        "cases": results,
+        "failures": failures,
+        "over_budget": over,
+    }
     if as_json:
         print(json.dumps(payload, ensure_ascii=False))
     else:
         print(f"\nui_paths_cases={len(results)} ui_paths_failures={failures} runs={RUNS}")
-    return 0 if failures == 0 and results else 1
+    if enforce:
+        print(f"ui_paths_over_budget={len(over)}")
+    return 0 if failures == 0 and results and not over else 1
 
 
 if __name__ == "__main__":

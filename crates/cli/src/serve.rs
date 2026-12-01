@@ -6480,6 +6480,54 @@ fn download(
 }
 
 /// Copy a file to the client in bounded chunks instead of buffering it.
+/// A byte-for-byte copy that stops early: `limit` asks for the first N data rows, and
+/// routing that through SQL would let the engine retype the numbers. The header line is
+/// always kept, and a file whose last line has no newline is still terminated.
+fn respond_head_lines(
+    stream: &mut TcpStream,
+    path: &Path,
+    limit: usize,
+    header: bool,
+) -> io::Result<()> {
+    use std::io::{BufRead, BufReader, Write};
+
+    let file = std::fs::File::open(path)?;
+    let reader = BufReader::new(file);
+    let mut body: Vec<u8> = Vec::new();
+    let budget = limit + usize::from(header);
+    for line in reader.split(b'\n') {
+        let line = match line {
+            Ok(line) => line,
+            Err(_) => break,
+        };
+        if body.len() > 0 {
+            body.push(b'\n');
+        }
+        body.extend_from_slice(&line);
+        if budget > 0 {
+            let data_rows = body.iter().filter(|byte| **byte == b'\n').count();
+            if data_rows + 1 >= budget {
+                body.push(b'\n');
+                break;
+            }
+        }
+    }
+    if body.last().copied() != Some(b'\n') {
+        body.push(b'\n');
+    }
+    write!(stream, "HTTP/1.1 200 OK\r\n")?;
+    write!(stream, "Content-Type: text/csv; charset=utf-8\r\n")?;
+    write!(stream, "Content-Length: {}\r\n", body.len())?;
+    write!(
+        stream,
+        "Content-Disposition: attachment; filename=\"{}\"\r\n",
+        file_name_of(path)
+    )?;
+    write!(stream, "Connection: close\r\n\r\n")?;
+    stream.write_all(&body)?;
+    stream.flush()
+}
+
 fn respond_file(
     stream: &mut TcpStream,
     path: &Path,
@@ -6854,8 +6902,28 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                 && !v.eq_ignore_ascii_case("utf8")
         })
         .unwrap_or(false);
+    // `limit` is not a no-op on a plain copy: without this check `/export?limit=1000`
+    // answered with the entire file (245 MB for the 5,000,000-row fixture).
+    let plain_limit: Option<usize> = params
+        .get("limit")
+        .and_then(|v| v.parse::<usize>().ok())
+        .filter(|n| *n < sql::DEFAULT_LIMIT);
+    if let Some(limit) = plain_limit {
+        if format_is_csv(params)
+            && !wants_encoding
+            && !params.contains_key("where")
+            && !params.contains_key("whereAny")
+            && !params.contains_key("order")
+            && !params.contains_key("columns")
+            && !params.contains_key("sql")
+            && materialised.is_none()
+        {
+            return respond_head_lines(stream, &source, limit, true);
+        }
+    }
     if format_is_csv(params)
         && !wants_encoding
+        && !params.contains_key("limit")
         && !params.contains_key("where")
         && !params.contains_key("whereAny")
         && !params.contains_key("order")
