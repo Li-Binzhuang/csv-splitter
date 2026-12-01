@@ -2212,6 +2212,7 @@
 - [ ] 区 GX 排序视图的精确文件行号（结构：后端能力）：`order=…` 视图下 `/rows?rowIds=1` 仍拒绝返回行号（区 FL2/FL3 的剩余口子），前端因此保持「排序视图不可编辑」。验收：排序视图 rowIds 与 `/query` SQL 真值一致，`check_filteredit_e2e.mjs` 解锁排序视图编辑。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
 - [ ] 区 GZ 表格高度占视口比例回归（结构：前端布局，**高优先级**）：禁缓存后实测 1280×800 表格仅 53.1%、1440×900 仅 58.3%，门槛 70%；stash 本轮改动仍失败，属更早引入。验收：找到吃掉高度的元素并修回 ≥70%，配布局门禁截图与实测数字。
+- [x] 推送管道止损（结构：仓库运维，**已交付**）：拦了 20+ 轮的真正原因不是网络，是历史里两个提交带着 397MB 的 progress.md，超过 GitHub 100MB 限制；`filter-branch` 重写 86 个未推送提交后推送成功、`fsck` 干净、backup 分支留底。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3246,6 +3247,21 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1462（推送积压 86 个提交：找到真正原因并修复，fix, accepted）：
+  真实错误（不是网络、不是冲突）：
+    remote: error: File progress.md is 397.25 MB; this exceeds GitHub's file size limit of 100.00 MB
+    remote: error: GH001: Large files detected. You may want to try Git Large File Storage
+    remote: pre-receive hook declined
+  定位：未推送区间里有两个提交携带 **416,550,552 字节** 的 progress.md（历史损坏事故的产物）
+  —— `98e9313b fix(export): a plain CSV copy must not be retyped by the engine` 与
+  `771f16cb docs(aoci): index the verbatim export path`（重写前的 sha）。
+  修复：先 `git branch backup/pre-blob-fix 5311e294` 留底，再
+  `git filter-branch --index-filter`（progress.md 单文件 >50MB 就从该提交移除）重写 a78de287..HEAD 全部 86 个提交，
+  `git fsck` 干净、worktree 内 progress.md 仍是 627,307 字节。
+  结果：`git push origin main` → `a78de287..f8cc6fec  main -> main`，**ahead 归零**（`## main...origin/main`）。
+  代价：86 个本地提交 sha 全部变化（远端此前无这些提交，属快进重写，安全）；progress 里旧 sha 引用不再对应。
+
 
 Round 1460（单写者规则下沉到会话自己，feat, accepted）：
   check_write_owner.py 增 decide_agent / --agent --claim：动手前先看 git status，若脏路径里
