@@ -1425,7 +1425,13 @@ export function DataTable({
   useEffect(() => {
     const store = loadStore();
     if (query.where.trim() === "" && query.order.trim() === "") {
-      // Keep an explicit "no filter" state out of the store; the sheet simply reopens clean.
+      // An empty view is not stored — but it must also *evict* the old one, otherwise
+      // clearing a filter comes back on the next load and the grid reopens filtered.
+      if (store[path]) {
+        const cleared = { ...store };
+        delete cleared[path];
+        saveViewStore(cleared);
+      }
       return;
     }
     saveViewStore(setView(store, path, query));

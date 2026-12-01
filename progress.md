@@ -2215,7 +2215,7 @@
 - [x] 区 HH `whereAny`(OR) 多子句的行号映射（结构：后端能力，**已交付**）：`filter::scan_any_with_budget` + `row_ids_for` 走 OR 分支，实测 `rowIds=[0,1,2,4]`、第二页 `[2,4]`；core/serve 各一条测试，serve **200/200**。
 - [x] 区 HG 像素级视觉回归（结构：视觉门禁，**已交付**）：`frontend/scripts/check_visual_e2e.mjs` 用 canvas 逐像素比对截图，基线带 Chrome/平台标记（不匹配则跳过）；实测干净重跑 0.00%、关掉光标环 0.38% → FAIL，阈值 0.1%；加 `--update` 可重定基线。
 - [x] 区 HI 拒绝编辑时的可操作提示（结构：交互语义，**已交付**）：`editCoordinateAdvice` 点名视图并给 `fix`，网格渲染「清除筛选并排序」按钮；`tests/editcoords.test.mjs` **8/8**、前端 **617/617**。
-- [ ] 区 HL 旧 serve 的 E2E 模拟（结构：验收覆盖）：用 CDP Fetch 改响应剥掉 rowIds 的尝试会污染后续步骤，已撤回。验收：隔离在一个独立页面/会话里做，不共享状态。
+- [x] 区 HL 旧 serve 的隔离 E2E（结构：验收覆盖，**已交付**）：独立 Chrome target + Fetch 剥掉 rowIds，实测 **7/7**，并抖出「清掉的视图刷新后复活」的 bug（已修：空视图要从 store 里删除）。
 - [x] 区 HF 排序视图的导出与网格同序（结构：前后端一致性，**已交付**）：后端 serve 测试证明导出首行 = 网格首行（含 order 与 where+order 两种），前端 E2E 抓真实导出 URL 并比对 `gridFirst=51 / exportFirst=51`，check_filteredit **69/69**。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
 - [x] 区 GZ 表格高度占比复测（结构：前端布局，**结论：非回归**）：三次实测 70.8% / 74.0%，布局 **19/19**；02:30 的 53.1% 是 stash/rebuild 中间态被量到。已加 `Network.setCacheDisabled`（两个 E2E）与 chain 诊断，避免再出现「测旧 CSS 得假绿、量中间态得假红」。
@@ -2225,6 +2225,7 @@
 - [x] 区 HB 检查点纳入 gate（结构：质量保障，**已交付**）：`scripts/check_night_checkpoint.py` 比对「progress.md 最新轮 == 检查点最新轮」并核对未完成项是否列全，过期打印修复命令并退出 1；gate 新增 `night-checkpoint` 阶段（实测 `== night-checkpoint ok ==`），自测 **5/5**，全量 `== gate passed ==`。
 - [x] 区 HC 检查点里的数字来源可追溯（结构：文档可信度，**已交付**）：检查点每轮自动带「证据：」行（从 progress 正文抽取带数字的句子，抽不到就写「无」），guard 校验每轮都有证据行；writer 自测 **10/10**、guard 自测 **6/6**。
 - [ ] 区 HJ 视觉基线的漂移可见性（结构：视觉门禁）：目前基线只在这台机器比，换机器就跳过；没有「基线多久没更新/是否与当前构建同源」的记录。验收：基线文件记录生成时的 commit 与构建产物 hash，过期即提示。
+- [ ] 区 HM 视图持久化的一致性测试（结构：前端状态）：视图写/删 store 的规则现在散在 useEffect 与 forgetSheet 两处，没有纯逻辑测试覆盖「清空即删除」。验收：抽出纯函数并加测试，覆盖空视图、有视图、切换表三种情况。
 - [ ] 区 HK 证据抽取的可核查性（结构：文档可信度）：现在只抽「带数字的句子」，数字与它所声称的测试之间没有绑定。验收：能从 progress 行里认出「测试名 + 数字」并配对展示，抽不到测试名的数字标为待核。
 - [x] 区 HE 排序+筛选组合的编排（结构：后端能力+前端语义，**已交付**）：`orderscan` 先按 `where` 过滤再排序，`rowIds` 覆盖该组合（实测 `rowIds=[0,2]`），前端因 `mapped` 放行编辑；serve **198/198**、E2E **67/67**。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3265,6 +3266,16 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1477（区 HL 旧 serve 的隔离 E2E + 抖出「清掉的视图会复活」的 bug，feat/fix, accepted）：
+  新增 `frontend/scripts/check_oldsrv_e2e.mjs`（`npm run test:oldsrv`）：用 `/json/new` 开**独立 Chrome target**，
+  在该 target 上用 CDP `Fetch` 把 `/rows` 响应里的 `rowIds` 剥掉，模拟旧 serve——这样改写不会泄漏到别的脚本。
+  实测 **7/7**：`stripped rowIds from 2 response(s)` → 拒绝编辑（editor=0）→ 提示点名「筛选」→ 按钮「清除筛选并排序」
+  → 点击后 `where=<none>`、行数 24→40、**刷新后仍是 40 行**、编辑可开。
+  过程中发现真 bug：视图清空时 `useEffect` 直接 return，**旧视图没被清出 store**，刷新会把筛选带回来
+  （按钮等于白按）。改成清空时把该表条目从 `csvx.view.v1` 里删掉。
+  回归：主 E2E 仍 **71/71**、前端 **617/617**。
 
 
 Round 1476（区 HI 拒绝编辑时给出可执行出路 + 视觉基线自带夹具，feat, accepted）：
