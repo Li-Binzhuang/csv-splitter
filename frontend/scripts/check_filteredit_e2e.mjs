@@ -213,6 +213,18 @@ check(
   firstOp,
 );
 
+// The filter must also work *after* an edit: the sheet now has a journal, so `/rows`
+// answers from a materialised copy — the row ids have to come from there.
+const edited = await (
+  await fetch(`${API}/rows?path=${encodeURIComponent(SHEET)}&where=${encodeURIComponent("city=CDMX")}&start=0&count=2&rowIds=1`)
+).json();
+console.log(`after the edit: rowIds=${JSON.stringify(edited.rowIds ?? null)}`);
+check(
+  "a filtered page still names its file rows after an edit",
+  Array.isArray(edited.rowIds) && edited.rowIds.length === edited.rows.length && edited.rowIds.length > 0,
+  JSON.stringify(edited.rowIds ?? null),
+);
+
 // A compound filter must also address the row the user sees. This runs on its own
 // fresh copy: `rowIds` needs the base bytes, and a journal would switch `/rows` to
 // the materialised path where the mapping is not available yet.

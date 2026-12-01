@@ -2166,7 +2166,8 @@
 - [x] 区 FM 导出保留原始文本（结构：缺陷修复，**HTTP/UI 路径已修**）：`/export` 识别纯拷贝（无 where/whereAny/order/columns/sql、无 apply-edits、csv 格式）时直接原样发文件字节，不经 SQL 重新打字；带筛选/排序/选列的导出仍走 SQL。
   验收：后端 `export_keeps_the_original_text_for_a_plain_copy`（`-12.50`、`007`、整数 `1000` 原样保留；带 where 仍正确过滤）；http 模式保真检查 `http_normalized=0`、`http_mismatches=0`（30 格），并已并入 gate 的 `export-fidelity` 阶段。
 - [ ] 区 FM2 同格式拷贝命令的逐字保真（结构：缺陷修复）：`convert` 同格式输出仍重排数字写法（fixture 实测 5 处归一化），应像 `/export` 一样在无编码/分隔符变更时直接拷贝字节。
-- [~] 区 FL2 复合筛选与排序视图的行号映射（结构：缺陷修复，**复合已通，排序仍拒**）：core 新增 `filter::scan_multi_with_budget`（一行要同时满足全部子句）；`/rows?rowIds=1` 的 `filtered_page_row_ids` 改为解析 `a|b` 全部子句并用多条件扫描，`whereAny` 多子句（OR）与带 `order` 的视图仍不返回（无从精确映射，宁可拒绝）。前端无需改动：拿到映射即解锁编辑。
+- [~] 区 FL2 行号映射的三个坑（结构：缺陷修复，**复合+已编辑表已通，排序仍拒**）：单条件、`a|b` 复合、以及**带 journal 的已编辑表**（`/rows` 走物化副本，`RowWindow.source` 让 rowIds 从副本算）都能给出真实 0-based 文件行；`order` 排序视图与 `whereAny` 多子句仍不返回，前端保持拒绝而非猜行。
+（结构：缺陷修复，**复合已通，排序仍拒**）：core 新增 `filter::scan_multi_with_budget`（一行要同时满足全部子句）；`/rows?rowIds=1` 的 `filtered_page_row_ids` 改为解析 `a|b` 全部子句并用多条件扫描，`whereAny` 多子句（OR）与带 `order` 的视图仍不返回（无从精确映射，宁可拒绝）。前端无需改动：拿到映射即解锁编辑。
   验收：后端新增 `rows_reports_file_row_ids_for_a_compound_filter`（`city=CDMX|amount>=400` → `rowIds=[3,5]`），与 `rows_reports_file_row_ids_for_a_filtered_page` 一起 **2/2**；真实 Chrome E2E `check_filteredit_e2e.mjs` **9/9**：复合筛选 `rowIds=[1,3]` 且编辑器可开、单条件筛选 `set row 2` 正确落行、排序视图 `editor=0` 且提示清晰。前端 563/563、布局 19/19、clippy 0。
   剩余：`order` 视图与 `whereAny`(OR) 多子句的精确行号，以及**带 journal 的已编辑表**（`/rows` 走物化副本，映射暂不可用）——这三类目前保持拒绝。
 - [x] 区 FI2 前端读路径基线补全（结构：性能基线）：`scripts/bench_ui_paths.py` 增补「筛选页（带 rowIds）」与「已编辑表（有 journal）」两类窗口，并在旧 serve 拒绝新参数时自动降级重测；数字写入 `docs/BENCHMARKS.md` 第 4 节。验收：big.csv 筛选页中位 **84.0 ms**（p95 144.5）、已编辑页 **7.4 ms**（7.5）；2,000 行带 journal 小表已编辑页 **7.5 ms**；`ui_paths_cases=10 ui_paths_failures=0`。
@@ -3206,6 +3207,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1422（区 FL2 已编辑表也能回写，fix, accepted）：
+  `respond_rows_from_cache` 带上物化副本路径（RowWindow.source），筛选页的 rowIds 现在
+  「先改再筛」也成立；后端新增 row_ids_survive_a_journal_on_the_sheet（编辑后 [3,5]）；
+  E2E check_filteredit_e2e.mjs **10/10**（编辑后 filtered 页仍给 rowIds=[3,6]）；serve 套件 188/188。
+
 
 Round 1421（区 FI2 编辑表/筛选页纳入基线 + rowIds 文档，bench+docs, accepted）：
   bench_ui_paths.py 增补两例（筛选页 rowIds、已编辑表窗口）并学会在旧 serve 上降级重测；

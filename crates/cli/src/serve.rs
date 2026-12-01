@@ -6116,6 +6116,7 @@ fn rows(
             cache,
             RowWindow {
                 path: &path_buf,
+                source: &path_buf,
                 statement: &statement,
                 start,
                 count,
@@ -6177,6 +6178,7 @@ fn rows(
             cache,
             RowWindow {
                 path: &path,
+                source: &path,
                 statement: &query,
                 start,
                 count,
@@ -6203,6 +6205,7 @@ fn rows(
             cache,
             RowWindow {
                 path: &path,
+                source: &path,
                 statement,
                 start,
                 count,
@@ -6901,6 +6904,9 @@ fn csv_join(cells: &[String]) -> String {
 /// The window a caller asked for, plus everything needed to render it.
 struct RowWindow<'a> {
     path: &'a Path,
+    /// Where the answer's rows really live: the same file, or its materialised copy
+    /// when a journal is applied. Row ids are derived from this.
+    source: &'a Path,
     statement: &'a str,
     start: u64,
     count: u64,
@@ -7037,9 +7043,21 @@ fn filtered_page_row_ids(
     start: u64,
     count: u64,
 ) -> Option<Vec<u64>> {
+    row_ids_for(path, params, start, count, true)
+}
+
+/// Same answer, but `source` may already be the materialised copy of an edited sheet
+/// (it carries no journal of its own, so the `has_edits` guard would wrongly refuse).
+fn row_ids_for(
+    source: &Path,
+    params: &HashMap<String, String>,
+    start: u64,
+    count: u64,
+    plain_file: bool,
+) -> Option<Vec<u64>> {
     // A sort reorders the page, so the Nth row of the answer is not the Nth match in
     // the file: no exact mapping exists yet, and a guess must not be returned.
-    if params.contains_key("order") || csvx_core::sheet::has_edits(path) {
+    if params.contains_key("order") || (plain_file && csvx_core::sheet::has_edits(source)) {
         return None;
     }
     let expression = params
@@ -7063,7 +7081,7 @@ fn filtered_page_row_ids(
     let (tx, rx) = std::sync::mpsc::channel::<ProgressEvent>();
     drop(rx);
     let scanned = csvx_core::filter::scan_multi_with_budget(
-        path,
+        source,
         delimiter(params),
         &specs,
         (start + count) as usize,
@@ -7266,12 +7284,32 @@ fn respond_rows_from_cache(
 ) -> io::Result<()> {
     let RowWindow {
         path,
+        source,
         statement,
         start,
         count,
         requested,
     } = window;
     let delimiter = delimiter(params);
+    let row_ids_param = params
+        .get("rowIds")
+        .is_some_and(|value| value == "1" || value == "true");
+    let row_ids_source = source;
+    let row_ids_json = |rows_count: usize| -> String {
+        if !row_ids_param {
+            return String::new();
+        }
+        match row_ids_for(row_ids_source, params, start, rows_count as u64, false) {
+            Some(ids) => format!(
+                r#","rowIds":[{}]"#,
+                ids.iter()
+                    .map(|id| id.to_string())
+                    .collect::<Vec<_>>()
+                    .join(",")
+            ),
+            None => String::new(),
+        }
+    };
     let loaded = cache.get_or_load(path, statement, delimiter, || {
         sql::collect(path, statement, delimiter, cache.row_cap())
     });
@@ -7351,13 +7389,14 @@ fn respond_rows_from_cache(
                 &format!(
                     // Same fields the plain path reports: a client that reads one window
                     // shape should not need a second parser for the filtered one.
-                    r#"{{"start":{start},"count":{},"requested":{requested},"limit":{MAX_ROWS_PER_REQUEST},"total":{},"totalExact":{total_exact},"hasMore":{},"columns":[{}],"frozenColumns":[{}],"rows":[{}],"edited":{edited},"operations":{operations}}}"#,
+                    r#"{{"start":{start},"count":{},"requested":{requested},"limit":{MAX_ROWS_PER_REQUEST},"total":{},"totalExact":{total_exact},"hasMore":{},"columns":[{}],"frozenColumns":[{}],"rows":[{}]{},"edited":{edited},"operations":{operations}}}"#,
                     rows.len(),
                     cached.total(),
                     has_more,
                     cols.join(","),
                     frozen.join(","),
-                    body_rows.join(",")
+                    body_rows.join(","),
+                    row_ids_json(body_rows.len())
                 ),
             )
         }

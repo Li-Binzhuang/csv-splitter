@@ -212,6 +212,34 @@ fn filter_endpoint_counts_matches() {
 }
 
 #[test]
+fn row_ids_survive_a_journal_on_the_sheet() {
+    let dir = TempDir::new("rowidsjournal");
+    let mut csv = String::from("id,city\n");
+    for i in 1..=6 {
+        csv.push_str(&format!(
+            "{i},{}\n",
+            if i % 2 == 0 { "CDMX" } else { "Puebla" }
+        ));
+    }
+    std::fs::write(dir.join("t.csv"), csv).unwrap();
+    let server = start(&dir.0.clone());
+
+    // Edit the first CDMX row away; the surviving ones are 0-based 3 and 5.
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=2&col=city&value=EDIT",
+    );
+    assert_eq!(status, 200, "{body}");
+
+    let (status, body) = get(
+        &server.addr,
+        "/rows?path=t.csv&where=city%3DCDMX&start=0&count=5&rowIds=1",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""rowIds":[3,5]"#), "{body}");
+}
+
+#[test]
 fn export_keeps_the_original_text_for_a_plain_copy() {
     let dir = TempDir::new("verbatimexport");
     std::fs::write(
