@@ -31,6 +31,7 @@
 
 ## 最近提交
 
+- `dea8903b refactor(frontend): give the view store one rule instead of a branch in an effect`
 - `28c2b63a docs(aoci): index the isolated old-serve check`
 - `8562a121 test(frontend): simulate an old serve in its own tab, and clear a view for good`
 - `6269cff2 docs(aoci): index the refusal advice and the owned visual fixture`
@@ -38,7 +39,6 @@
 - `717ba19c docs(aoci): index the evidence-carrying checkpoint`
 - `ac2104cd docs(checkpoint): every round carries the number that backs it`
 - `0b5a16bf docs(aoci): index the pixel baselines`
-- `e62b88e0 test(frontend): compare pixels against baselines a machine can own`
 
 ## 怎么复核
 

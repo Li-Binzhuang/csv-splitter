@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f6a0b75ed5f1c28d1ce4d2b86ce00edaaad9c3bdf06a36dc849b1268a1aca1a7",
+  "batch_id": "550618fafa4646b26aec3fc5e26c9ec8f11ed5d487f2a7c91dd96a7bca836d50",
+  "composite_identity": "2220027fbe6b4dac77039d1deb5fc2d3ed3aa81f1c0c1aeae85fff14afb0fdfb",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "34444af8c66f87c3cfcffc7b69ce4564c346b45c5b50e33d97cf51e1dcfb4219",
+  "targets": [
+    {
+      "candidate_id": "bd7252494bdc5085cd0285cae4315c0090d3e9a1efef172e2cd6423045ee18b8",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "e7af24886af8c482f9c4079a6eaf25a988aa7865d22309db18f8f31085dead5b",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮（每轮带「证据」行）、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段校验最新轮一致且每轮都有证据行 | S:手改会被下次生成覆盖；抽不到数字就写「无」，不能留白"
+    },
+    {
+      "candidate_id": "933c9ccb806bf4c40a31113a6820dcc2c1f37828af506b067110cf98c68abb23",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "09390d1dbe744cc37bb7114f0d07e67e6753664a1207729cf6d613d0f3bdf1c8",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、拒绝编辑时的出路按钮、视图持久化 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/gridfocus.ts | A:空视图要把该表从 csvx.view.v1 里删掉（否则刷新后筛选复活）；拒绝时 notice 渲染 .notice-action | S:shell 必须 flex:1；选中≠编辑；新增 E2E 步骤必须自建表并显式打开"
+    },
+    {
+      "candidate_id": "bc40a97e947ba58ac972e07d8e7094971be2d951d8fda4cab3dd71dbdd16dd00",
+      "object_ref": "code:frontend/src/lib/viewstate.ts",
+      "path": "frontend/src/lib/viewstate.ts",
+      "change": "update",
+      "source_sha256": "3ba1335324509caf50c8026c32750409c692c996a96d00b7172b26f7e50dce72",
+      "existing_entry": "viewstate.ts[AU7T]: F:视图记忆：按 sheet 存 where/order，空视图不存 | R:- | A:loadStore/viewFor/setView/clearView/isEmptyView | S:只存视图不存数据；损坏/空值丢弃"
+    },
+    {
+      "candidate_id": "a7c55fbdc385965c0e6d2baa387ba3e41442130694e00e5e112f0596d6966d71",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "84f0e048b58603fbde0b9cf73f86c3752dc370ffe5f35e5e239557feb9ebf325",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HG/HC/HI/HL 已验收；未完成 HJ/HK/HM；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}
