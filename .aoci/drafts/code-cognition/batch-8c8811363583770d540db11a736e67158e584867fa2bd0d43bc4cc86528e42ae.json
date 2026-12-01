@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "11003ef3c22e165e58ee8f15413b416dffd2e9c92fef6e4af76e27ec3e7d6403",
+  "batch_id": "8c8811363583770d540db11a736e67158e584867fa2bd0d43bc4cc86528e42ae",
+  "composite_identity": "232f03fc73fbf3decf120fb952d98f7fa4aa00716f65faac29b1e2373a390de9",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7b8a94778751196cc4755fe12ec3880064cabc8cae9be52201dcf86bd9bd71a5",
+  "targets": [
+    {
+      "candidate_id": "66ddfaedd0f265fa57b4a3915425342df7277f65db06bc2e46c6812d473900e2",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "9dba00c4b578dc86507cdace31c21ca98c2b506f1489ad9adba019edd9e63e78",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区AV 图片列、区AU 报表预览、区AT 参考线） | R:code:frontend/src/lib/images.ts,code:frontend/src/components/ImageColumnDialog.tsx,code:frontend/src/lib/reportpreview.ts,code:progress.md | A:区AV 已验收：4 行→3 缩略图 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "bc8dccfdc43dcc740a5bfd9a992ecc99a52d56e3385a905a230fc9341ee0bd82",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "42a56fb71fad08d8ef25b4d7cec31dbf8078d4456d3490ae01fde8c2143b597c",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：图片列缩略图、报表预览、图表参考线 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/images.ts | A:仅渲染合法图片 URL | S:浏览器直接加载；不改数据"
+    },
+    {
+      "candidate_id": "6617bd3a86c2548b0bd54d36434947e2594f159c52b071337d3dbd5bb7508c3a",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "5f2b95338b9e4510052968c4af243ab2afd89be16834517a237d0343b5eea426",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 images 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "0fa317c41ded5ddf198c375cf24fb1a7dd373550d8305fbc9942121393b6cdce",
+      "object_ref": "code:frontend/src/components/CommentsDialog.tsx",
+      "path": "frontend/src/components/CommentsDialog.tsx",
+      "change": "update",
+      "source_sha256": "ee80d6c702403de53766bbae7cf05ae95cbb276c696da9ff37c9d0a9735326af",
+      "existing_entry": "CommentsDialog.tsx[AU7T]: F:批注列表：搜索/跳转/删除与导出 CSV | R:code:frontend/src/lib/commentlist.ts,code:frontend/src/lib/commentcsv.ts | A:导出当前过滤后条目；含列名 | S:不请求后端；仅本地批注"
+    },
+    {
+      "candidate_id": "302a7aa89d6ee49393081812488a73e961ad20bf1d83d2c8b691a606dfed8c7d",
+      "object_ref": "code:frontend/src/lib/commentcsv.ts",
+      "path": "frontend/src/lib/commentcsv.ts",
+      "change": "update",
+      "source_sha256": "4e1662de4bfc6e20b4c4642197c734ca966e527e239d1f5e994799be7838596e",
+      "existing_entry": "commentcsv.ts[AU7T]: F:批注 CSV：表头、转义、列名/行号与文件命名 | R:code:frontend/src/lib/commentlist.ts,code:frontend/src/lib/grid.ts | A:buildCommentCsv/commentCsvName | S:客户端导出；不写后端"
+    },
+    {
+      "candidate_id": "f01fcf7adf2caa611a52e2ef27f6ea3f8e786efa43c92567224f632ed3c5219c",
+      "object_ref": "code:frontend/src/lib/commentmd.ts",
+      "path": "frontend/src/lib/commentmd.ts",
+      "change": "create",
+      "source_sha256": "1c2f1d1858f166ed40c056dfbc268dfa445be9d9895a130649c4883eaba05a1f"
+    },
+    {
+      "candidate_id": "d4765c54f8108c9f8bfdcae0856e23bab5ec547ebe7c709e95ab2231f21716ca",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "eab2a068fc80514aba38f84f15c14f0838c49d12ca49e582ff22f493e079ac51",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV 已验收；待做 AN/AR/AW/AX；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

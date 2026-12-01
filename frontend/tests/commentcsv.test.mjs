@@ -12,8 +12,8 @@ test("one data row per note and proper CSV escaping", () => {
   const lines = csv.split("\r\n");
   assert.equal(lines.length, 3);
   assert.equal(lines[0], "地址,列,行号,批注");
-  assert.equal(lines[1], "A2,city,1,plain");
-  assert.match(lines[2], /^B3,amount,2,"has, ""quotes""/);
+  assert.equal(lines[1], "A2,city,2,plain");
+  assert.match(lines[2], /^B3,amount,3,"has, ""quotes""/);
   assert.equal(commentCsvName("data/orders.csv"), "orders-comments.csv");
   assert.equal(commentCsvName(""), "sheet-comments.csv");
 });

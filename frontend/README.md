@@ -150,6 +150,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 视图 → 批注列表 lists every cell note, filters by text/address and jumps to the cell.
 - Print preview sets header/footer, paper, orientation and rows per page; the header repeats on paper.
 - Conditional-format dialog saves named rule templates and reapplies them to another column.
+- 批注列表 exports CSV and Markdown with one row per note.
 - 数据 → 图片列 renders http(s)/data image URLs as small thumbnails.
 - 报表 preview shows the backend body line count above the iframe/markdown.
 - Chart dialog accepts up to five reference-line values, drawn as red dashed lines.

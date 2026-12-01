@@ -23,7 +23,7 @@ export function buildCommentCsv(
     const column = columns[entry.col] ?? "";
     const row = parseAddress(entry.address)?.row;
     lines.push(
-      [entry.address, column, row === undefined ? "" : String(row + 1), entry.text]
+      [entry.address, column, row === undefined ? "" : String(row + 2), entry.text]
         .map(escape)
         .join(","),
     );

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { commentEntries, filterComments } from "../lib/commentlist";
 import { buildCommentCsv, commentCsvName } from "../lib/commentcsv";
+import { buildCommentMarkdown, commentMdName } from "../lib/commentmd";
 
 interface Props {
   path: string;
@@ -62,6 +63,22 @@ export function CommentsDialog({ path, columns, store, onJump, onDelete, onClose
             }}
           >
             导出 CSV（{entries.length} 条）
+          </button>
+          <button
+            disabled={entries.length === 0}
+            onClick={() => {
+              const blob = new Blob([buildCommentMarkdown(entries, columns)], {
+                type: "text/markdown;charset=utf-8",
+              });
+              const href = URL.createObjectURL(blob);
+              const anchor = document.createElement("a");
+              anchor.href = href;
+              anchor.download = commentMdName(path);
+              anchor.click();
+              setTimeout(() => URL.revokeObjectURL(href), 1000);
+            }}
+          >
+            导出 Markdown（{entries.length} 条）
           </button>
           <button onClick={onClose}>关闭</button>
         </div>
