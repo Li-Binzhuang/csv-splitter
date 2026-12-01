@@ -126,6 +126,20 @@ const measure = () =>
       headControls,
       overlaps,
       grid,
+      chain: ['.grid-area', '.grid-shell', '.grid-wrap.virtual', '.grid table'].map((selector) => {
+        const node = document.querySelector(selector);
+        if (!node) return { selector, h: null };
+        const rect = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return {
+          selector,
+          h: Math.round(rect.height),
+          flex: style.flex,
+          minHeight: style.minHeight,
+          display: style.display,
+          maxHeight: style.maxHeight,
+        };
+      }),
       workbench,
       docScrollWidth: document.documentElement.scrollWidth,
       innerWidth: window.innerWidth,
@@ -173,6 +187,7 @@ for (const [width, height] of [
 
   const m = await measure();
   console.log(`\n--- ${width}×${height} ---`);
+  console.log(`chain: ${JSON.stringify(m.chain)}`);
   console.log(JSON.stringify(m.rows));
   console.log(`top=${m.topHeight.toFixed(1)}px grid=${m.grid ? m.grid.h.toFixed(1) : "?"}px ratio=${(m.gridRatio * 100).toFixed(1)}% menus=${m.menuCount} quick=${m.quickCount}`);
 

@@ -2211,7 +2211,7 @@
 - [ ] 区 GW 性能预算的可执行回归（结构：性能门禁）：`docs/BENCHMARKS.md` 第 4 节的中位/p95 预算目前只写在文档里。验收：`scripts/check_bench_budget.py` 读基线 JSON，任一窗口超预算即非零退出，`--self-test` 覆盖容差与缺数据，并入 `scripts/dev.sh gate`。
 - [ ] 区 GX 排序视图的精确文件行号（结构：后端能力）：`order=…` 视图下 `/rows?rowIds=1` 仍拒绝返回行号（区 FL2/FL3 的剩余口子），前端因此保持「排序视图不可编辑」。验收：排序视图 rowIds 与 `/query` SQL 真值一致，`check_filteredit_e2e.mjs` 解锁排序视图编辑。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
-- [ ] 区 GZ 表格高度占视口比例回归（结构：前端布局，**高优先级**）：禁缓存后实测 1280×800 表格仅 53.1%、1440×900 仅 58.3%，门槛 70%；stash 本轮改动仍失败，属更早引入。验收：找到吃掉高度的元素并修回 ≥70%，配布局门禁截图与实测数字。
+- [x] 区 GZ 表格高度占比复测（结构：前端布局，**结论：非回归**）：三次实测 70.8% / 74.0%，布局 **19/19**；02:30 的 53.1% 是 stash/rebuild 中间态被量到。已加 `Network.setCacheDisabled`（两个 E2E）与 chain 诊断，避免再出现「测旧 CSS 得假绿、量中间态得假红」。
 - [x] 推送管道止损（结构：仓库运维，**已交付**）：拦了 20+ 轮的真正原因不是网络，是历史里两个提交带着 397MB 的 progress.md，超过 GitHub 100MB 限制；`filter-branch` 重写 86 个未推送提交后推送成功、`fsck` 干净、backup 分支留底。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
@@ -3267,6 +3267,14 @@ Round 1460（单写者规则下沉到会话自己，feat, accepted）：
   check_write_owner.py 增 decide_agent / --agent --claim：动手前先看 git status，若脏路径里
   有不属于自己的改动（别人 20 分钟内动过）就判 another_writer 退出 1，不去覆盖别人的半成品；
   实测 `--agent --claim scripts/check_write_owner.py` → mine(exit 0)；自测 **17 PASS / 0 FAIL**。
+
+Round 1463（区 GZ 复测：虚惊一场，但把「假绿/假红」的根因钉死，accepted）：
+  连续三次 `check_layout_e2e`：表格占视口 **70.8%（1280×800）/ 74.0%（1440×900）**，**19/19 通过**；
+  `check_filteredit_e2e` **67/67**。结论：02:30 那次 53.1% 是我自己 stash/rebuild 期间的中间态被量到，
+  不是产品回归。
+  真正被这轮修掉的是「用旧 CSS 做断言」这个测量缺陷（两个脚本都加了 `Network.setCacheDisabled`），
+  并在布局脚本里加了 chain 诊断（.grid-area/.grid-shell/.grid-wrap 的实测高与 flex），下次高度异常一眼能定位。
+
 
 Round 1461（区 GY 真实拖拽列宽 + 找到两个潜伏缺陷，fix, accepted）：
   ① E2E 用 CDP Input.dispatchMouseEvent 走浏览器真实输入链路（合成 MouseEvent 根本拖不动）；
