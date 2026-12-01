@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "51ba3fb196d484a29ec2679f767b1c59e321aa6538d9721dbc7f0579ab979c72",
+  "batch_id": "40a43435785092d181e291865f70f4555f6b1fc5d28e9d149109e423ec54829a",
+  "composite_identity": "f116829aa46a3cbb94fea549f2c45c0a2e25057748e3d16fe4cd0fd6055c6900",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "320a06d65e463b5ea24bbdbcada2876725651a5dd080e93d2a1f4bca1dba9ffe",
+  "targets": [
+    {
+      "candidate_id": "0a710913122e85d151e441c546e4263643a3d818902010f849eef0498b395e11",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "7dff85b575035fa5673f9ea300e28ad494fd1427cd5907e464c6a8a2224d98f4",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出/操作日志无头验收：rowIds 与行号一致、改值命中所见行、排序视图拒绝、导出含编辑值、日志有记录 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/activitylog.ts | A:每个场景拷贝新表保证幂等；csvx.view.v1 预置 where/order；window.open 必须在点击前包好、点击后再读 | S:compare-and-set 要求 expect 与文件一致；导出断言要先清掉筛选；日志斷言要真的点表头才会产生 sort 记录"
+    },
+    {
+      "candidate_id": "01595dccfe82aa2b8da719d08f5044d924d55009e665ccce7cf0b9522605db59",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "06dd1f67fa77fcb7d8c8c49b2c32fbb6883196856c09513f0a6d264e3e03b0cf",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确文件行时拒绝）、筛选/排序/查找、作用域导出、操作记录、各对话框、单行状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/filteredexport.ts | A:beginEdit 先过 editCoordinateProblem；写路径统一 fileRow()；noteActivity 在筛选/排序/导出/编辑时记一行；旧 serve 拒绝 rowIds 时降级 | S:不得在无映射时猜行写入；记录失败不得影响主流程；提示必须告诉用户怎么解除限制"
+    },
+    {
+      "candidate_id": "3852d2a6cdbbe2f8fe55f4409b766b1e645e76b48346f9341e9f647668b48240",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "0b4e33316e0a7fdabddc165df3082cd7079c164d0ddb26725b181ad312887e84",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、齿轮、标签条、工具抽屉、弹窗表格、命令面板、值多选、样式预设、分页虚线、回复线程、冻结/区间预览、图表数据表、单行状态栏 | R:- | A:.chart-data-table 分类/数值/占比三列；.table-footer 定高 22px；.workbench\u003e.notice 浮层 | S:表格上方不得新增行；数字列右对齐等宽，不改数据"
+    },
+    {
+      "candidate_id": "224f6de5e9baf6b44fcb4317ca22db56f1d248edf29443689ecc7f181d2fb708",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "bc50bff7afaaa11cbdc18059d6a1005ce1e2eb5a934abcb6404aa7d4efc8202a",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO/FP/FQ/FR/FR2/FS 已验收；未完成 FL2/FL3/FS2 | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；文档里提到非 csvx 旗标必须与含 scripts/ 的行同写"
+    }
+  ]
+}
