@@ -52,3 +52,14 @@ export function clearView(store: ViewStore, path: string): ViewStore {
 export function isEmptyView(view: SavedView): boolean {
   return view.where.trim() === "" && view.order.trim() === "";
 }
+
+/**
+ * The store after `path` is given `view`: an empty view is *removed*, not saved as empty.
+ *
+ * The difference is not cosmetic. Saving `{where:"", order:""}` looks equivalent, but a
+ * stale entry left behind re-applies the old filter on the next load — the reason a
+ * cleared filter used to come back after a refresh.
+ */
+export function nextViewStore(store: ViewStore, path: string, view: SavedView): ViewStore {
+  return isEmptyView(view) ? clearView(store, path) : setView(store, path, view);
+}

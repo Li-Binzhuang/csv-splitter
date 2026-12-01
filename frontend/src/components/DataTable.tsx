@@ -251,7 +251,7 @@ import {
   setStoredWidth,
   storedWidths,
 } from "../lib/resize";
-import { isEmptyView, loadStore, setView, viewFor, type ViewStore } from "../lib/viewstate";
+import { isEmptyView, loadStore, nextViewStore, viewFor, type ViewStore } from "../lib/viewstate";
 import {
   blockedNotice,
   canMutate,
@@ -1427,14 +1427,10 @@ export function DataTable({
     if (query.where.trim() === "" && query.order.trim() === "") {
       // An empty view is not stored — but it must also *evict* the old one, otherwise
       // clearing a filter comes back on the next load and the grid reopens filtered.
-      if (store[path]) {
-        const cleared = { ...store };
-        delete cleared[path];
-        saveViewStore(cleared);
-      }
+      if (store[path]) saveViewStore(nextViewStore(store, path, query));
       return;
     }
-    saveViewStore(setView(store, path, query));
+    saveViewStore(nextViewStore(store, path, query));
     setHistory((current) => {
       const next = pushView(current, query);
       const map: HistoryMap = { ...loadHistory(), [path]: next };
