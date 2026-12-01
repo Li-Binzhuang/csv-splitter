@@ -2078,8 +2078,10 @@
   验收：favcopy 1 条纯测试；A→A 副本→A 副本 2→A 副本 3；build gzip 132.09。
 - [x] 区 DU 筛选收藏夹复制条件到剪贴板（结构：筛选共享）：条目「复制条件」写入剪贴板（每条条件一行），并提示「已复制 N 条条件：<名>」。
   验收：favclipboard 1 条纯测试；2 条条件 → 两行文本 + 提示 2；build gzip 132.16。
-- [ ] 区 DV 筛选收藏夹复制条件按钮标题（结构：筛选反馈）：title 说明；验收：标题数=1。
+- [x] 区 DV 筛选收藏夹复制条件按钮标题（结构：筛选反馈）：title 为「复制 N 条条件：<条件摘要>」，每条收藏一个标题。
+  验收：favclipboard 标题用例；2 条 → 复制 2 条条件：city=CDMX · amount>=1000；build gzip 132.17。
 - [ ] 区 DW 筛选收藏夹复制提示自动清除（结构：筛选反馈）：3 秒后清空；验收：清除数=1。
+- [ ] 区 DX 筛选收藏夹剪贴板失败提示（结构：筛选反馈）：写入失败说明；验收：提示数=1。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3100,6 +3102,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1375（区 DV 复制按钮标题，feat, accepted）：
+  favClipboardTitle；2 条摘要。
 
 Round 1374（区 DU 复制条件，feat, accepted）：
   favClipboardText；2 行。

@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "eb1fe4583e40a15d8214c944874b913621443c470340c3b43ee220a4dddd137e",
+  "batch_id": "121ff1c658eb91adec3a7737f5b3bfb624ec8297c603692bbe829d380a8b2647",
+  "composite_identity": "ff702683a853d940f55de9deae41b535f94aba07b1ed4cca5a6e700935167a02",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "eee8b1b323d9d3d408979445895aae5eafe832da10c6782309dff05491963ea1",
+  "targets": [
+    {
+      "candidate_id": "e8f504b46cbad549927d078cde22ba8bb4d65f139af564c3472f83aaa10ae9c4",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "7d5b410d33628f5eba9da1d250f7dfa424d248f02aa6babc6bf33bdfa8767270",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区DU 复制条件、区DT 另存副本、区DS 条件提示） | R:code:frontend/src/lib/favclipboard.ts,code:frontend/src/lib/favcopy.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区DU 已验收：2 行文本 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "29b8f81cadecd13fcb530842cfdb3933e82e5723ab898e677587344e586278f9",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "29f2fb9a6238e68d911ad48c4bd5747fd663a6c30543b6f2d3b60ef9974f2f2a",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：复制条件、另存副本、条件提示 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favclipboard.ts | A:条件复制到剪贴板 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "cb7a9c10fce8ed2ed424112a2ef3cfde490f3fa7773766a076db68cab1f0b061",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "688cb2d60f239739e3206599609cd1bb512a692cd153208ca76c51e30b4e5e57",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：复制条件、另存副本、条件提示与二次确认 | R:code:frontend/src/lib/favclipboard.ts,code:frontend/src/lib/favcopy.ts,code:frontend/src/lib/favclausehint.ts,code:frontend/src/lib/favsourcename.ts | A:copyNote 反馈 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "19e8f8368bc137aad1b12fab6dff619f58fe8ef9b6121248d151b3d02c043b6d",
+      "object_ref": "code:frontend/src/lib/favclipboard.ts",
+      "path": "frontend/src/lib/favclipboard.ts",
+      "change": "update",
+      "source_sha256": "583f88f1165c2d7dcf8aff36799b2c1adc1924c558f80efe0edd7bcf6c4a4fff",
+      "existing_entry": "favclipboard.ts[AU7T]: F:条件复制文本与提示：每条件一行 | R:code:frontend/src/lib/filterfav.ts | A:favClipboardText/favClipboardNotice | S:仅文本；不写剪贴板"
+    },
+    {
+      "candidate_id": "3305c51d058bd6dafb5c7d7c4877be169cacfac41ad3e9b1f71dec274b584780",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a520c763d8e23a2e901666b78c218a1c1ed20430c26527df0eb63824e195ca00",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DG/DH/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/DU 已验收；待做 AN/AR/DV/DW；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

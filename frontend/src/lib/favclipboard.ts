@@ -9,3 +9,8 @@ export function favClipboardText(fav: FilterFavourite): string {
 export function favClipboardNotice(fav: FilterFavourite): string {
   return `已复制 ${fav.clauses.length} 条条件：${fav.name}`;
 }
+
+/** Hover title for the copy-clauses button, summarizing what will be copied. */
+export function favClipboardTitle(fav: FilterFavourite): string {
+  return `复制 ${fav.clauses.length} 条条件：${fav.clauses.join(" · ")}`;
+}
