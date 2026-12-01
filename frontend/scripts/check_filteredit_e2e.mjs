@@ -856,6 +856,77 @@ if (dragTarget) {
 console.log(`pointer drag: target=${JSON.stringify(dragTarget)} after=${dragAfter}`);
 check("a real pointer drag widens the column", Boolean(dragTarget) && dragAfter > dragTarget.before + 20, `${dragTarget?.before}->${dragAfter}`);
 
+// A sorted view is editable now; the write must land on the file row that was shown,
+// not on page position 0. Own sheet, opened explicitly (see the note in 区 HF).
+const sortedWriteSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-sortedwrite-${Date.now()}.csv`;
+await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${sortedWriteSheet}`);
+await evaluate(`(() => {
+  const views = JSON.parse(localStorage.getItem('csvx.view.v1') ?? '{}');
+  views[${JSON.stringify(sortedWriteSheet)}] = { where: '', order: 'amount:desc' };
+  localStorage.setItem('csvx.view.v1', JSON.stringify(views));
+  return true;
+})()`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1600);
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(sortedWriteSheet)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1600);
+await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "sorted write grid");
+const sortedWritePage = await (
+  await fetch(`${API}/rows?path=${encodeURIComponent(sortedWriteSheet)}&order=amount:desc&start=0&count=3&rowIds=1`)
+).json();
+const sortedWriteIds = sortedWritePage.rowIds ?? [];
+const sortedGridId = await evaluate(`(() => {
+  const row = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0];
+  return row ? row.children[0].textContent.trim() : '';
+})()`);
+console.log(`sorted write: rowIds=${JSON.stringify(sortedWriteIds)} gridId=${sortedGridId} apiId=${sortedWritePage.rows?.[0]?.[0] ?? "?"}`);
+check("the sorted grid shows the same row as the API", sortedGridId === String(sortedWritePage.rows?.[0]?.[0] ?? ""), `${sortedGridId} vs ${sortedWritePage.rows?.[0]?.[0]}`);
+
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.grid tbody input'))", "sorted write editor", 15000);
+await evaluate(`(() => {
+  const input = document.querySelector('.grid tbody input');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(input, 'sorted-write');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.preview-actions button'))", "sorted write preview", 20000);
+await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.preview-actions button')]
+    .find((node) => node.textContent.trim() === 'apply');
+  if (button && !button.disabled) button.click();
+  return true;
+})()`);
+await sleep(1600);
+const sortedWriteJournal = await (await fetch(`${API}/journal?path=${encodeURIComponent(sortedWriteSheet)}`)).json();
+const sortedWriteOps = (sortedWriteJournal.operations ?? []).map((op) => op.description);
+const sortedWriteOp = sortedWriteOps.find((line) => line.includes('sorted-write')) ?? '';
+const expectedSortedRow = (sortedWriteIds[0] ?? 0) + 1;
+console.log(`sorted write journal: op="${sortedWriteOp}" expectedRow=${expectedSortedRow} all=${JSON.stringify(sortedWriteOps)}`);
+check(
+  "the sorted edit lands on the file row that was shown",
+  new RegExp(`row ${expectedSortedRow} `).test(sortedWriteOp),
+  sortedWriteOp || "no op",
+);
+
 // What the grid shows first must be what the export writes first: a sorted view that
 // exports in file order would hand the user a different table than the one on screen.
 // Its own sheet, opened explicitly: the tab left over from the previous step is another

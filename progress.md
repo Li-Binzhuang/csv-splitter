@@ -2166,7 +2166,7 @@
 - [x] 区 FM 导出保留原始文本（结构：缺陷修复，**HTTP/UI 路径已修**）：`/export` 识别纯拷贝（无 where/whereAny/order/columns/sql、无 apply-edits、csv 格式）时直接原样发文件字节，不经 SQL 重新打字；带筛选/排序/选列的导出仍走 SQL。
   验收：后端 `export_keeps_the_original_text_for_a_plain_copy`（`-12.50`、`007`、整数 `1000` 原样保留；带 where 仍正确过滤）；http 模式保真检查 `http_normalized=0`、`http_mismatches=0`（30 格），并已并入 gate 的 `export-fidelity` 阶段。
 - [x] 区 FM2 同格式拷贝命令的逐字保真（结构：缺陷修复，**已修**）：`engine::convert_format` 在目标为 csv 且输入是逗号分隔 `.csv` 时直接拷贝字节，不再经 DuckDB `COPY` 重打字；xlsx/tsv/parquet 等真实换格式仍走引擎。验收：后端 `convert_csv_to_csv_keeps_the_original_bytes`（`-12.50`、`007`、`1000` 逐字保留）；`check_export_fidelity.py` 拆口径后 **`export_fidelity_csv_normalized=0`**（xlsx 侧 3 处属数字单元格写法，mismatches=0）；`bash scripts/dev.sh gate` **exit=0（含 export-fidelity 阶段）**。
-- [~] 区 FL2 行号映射的三个坑（结构：缺陷修复，**复合+已编辑表已通，排序仍拒**）：单条件、`a|b` 复合、以及**带 journal 的已编辑表**（`/rows` 走物化副本，`RowWindow.source` 让 rowIds 从副本算）都能给出真实 0-based 文件行；`order` 排序视图与 `whereAny` 多子句仍不返回，前端保持拒绝而非猜行。
+- [x] 区 FL2 行号映射的三个坑（结构：缺陷修复，**全部闭环**）：单条件、`a|b` 复合、带 journal 的已编辑表、`order` 排序视图、以及**排序+筛选组合**都能给出真实 0-based 文件行号；E2E 实测排序视图里改第一行落到 `set row 51`（页面显示的那一行），不再是 `row 2`。仅 `whereAny`(OR) 多子句仍拒绝（无精确映射，宁可拒绝）。
 （结构：缺陷修复，**复合已通，排序仍拒**）：core 新增 `filter::scan_multi_with_budget`（一行要同时满足全部子句）；`/rows?rowIds=1` 的 `filtered_page_row_ids` 改为解析 `a|b` 全部子句并用多条件扫描，`whereAny` 多子句（OR）与带 `order` 的视图仍不返回（无从精确映射，宁可拒绝）。前端无需改动：拿到映射即解锁编辑。
   验收：后端新增 `rows_reports_file_row_ids_for_a_compound_filter`（`city=CDMX|amount>=400` → `rowIds=[3,5]`），与 `rows_reports_file_row_ids_for_a_filtered_page` 一起 **2/2**；真实 Chrome E2E `check_filteredit_e2e.mjs` **9/9**：复合筛选 `rowIds=[1,3]` 且编辑器可开、单条件筛选 `set row 2` 正确落行、排序视图 `editor=0` 且提示清晰。前端 563/563、布局 19/19、clippy 0。
   剩余：`order` 视图与 `whereAny`(OR) 多子句的精确行号，以及**带 journal 的已编辑表**（`/rows` 走物化副本，映射暂不可用）——这三类目前保持拒绝。
@@ -2211,7 +2211,8 @@
 - [x] 区 GW 性能预算可执行回归（结构：性能门禁，**已交付**）：`scripts/bench_ui_paths.py --budget` 把 BENCHMARKS §4 的中位/p95 变成 exit code（超预算打印 `OVER BUDGET` 并退出 1），`--self-test` 6 条纯逻辑；首跑即抖出 `/export?limit=` 返回整个文件（245 MB → 45 KB，46.7→14.6 ms）与 rowIds 全扫描 1221 ms 两件事。release 实测 `ui_paths_over_budget=0`；serve 195/195、docs 25/25、前端 613/613。
 - [x] 区 HA 筛选页行号索引缓存（结构：性能优化，**已交付**）：按 (路径, 长度, mtime_ns, 过滤表达式) 缓存匹配行索引，分页变切片；实测 **1221 ms → 16.7 ms**（中位，release，5,000,000 行），预算收紧到 300/1600 且 `ui_paths_over_budget=0`；测试证明首调/再调/换窗口三种情况数字一致。
 - [x] 区 GX 排序视图的精确文件行号（结构：后端能力，**已交付**）：`orderscan` 在 Rust 侧重排并带回文件行号，`/rows?order=…&rowIds=1` 实测 `[1,3,0,2]` 与页面 `2,4,1,3` 逐项对应；相同键保文件序。
-- [ ] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖）：E2E 那条断言量到了别的表，暂由 serve 对拍测试兜底。验收：独立开表后断言 journal 的 row 号等于页面 rowIds+1。
+- [x] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖，**已交付**）：自建排序表并显式打开，先比对「网格首行 id == 接口首行 id」，再改值 apply，最后断言 journal 为 `set row 51 'city' = 'sorted-write'`；`check_filteredit_e2e.mjs` **71/71**。
+- [ ] 区 HH `whereAny`(OR) 多子句的行号映射（结构：后端能力）：唯一仍拒绝映射的组合，前端只能提示不能编辑。验收：OR 视图也能给出精确文件行号，配对拍测试。
 - [ ] 区 HG 截图/视觉回归的可执行化（结构：视觉门禁）：目前视觉问题（光标环、冻结线、溢出箭头）都靠 computedStyle 断言，没有像素级回归。验收：关键状态截图对比基线，差异超阈值即红。
 - [x] 区 HF 排序视图的导出与网格同序（结构：前后端一致性，**已交付**）：后端 serve 测试证明导出首行 = 网格首行（含 order 与 where+order 两种），前端 E2E 抓真实导出 URL 并比对 `gridFirst=51 / exportFirst=51`，check_filteredit **69/69**。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
@@ -3260,6 +3261,14 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1472（区 HD 排序视图写入落点端到端验证 + 区 FL2 闭环，feat, accepted）：
+  按上一轮总结的「自建表 + 显式打开」模式补上断言：先比「网格首行 id == 接口首行 id」（51 == 51），
+  再双击改值 apply，最后查 journal —— 实测 `set row 51 'city' = 'sorted-write'`（此前是 `row 2`）。
+  `check_filteredit_e2e.mjs` **71/71**。
+  连带效果：区 FL2 的「排序仍拒」这条坑真正闭环——排序视图既能编辑、也落到正确行；仅 `whereAny`(OR) 多子句仍拒绝，
+  已单列为区 HH。进度表里 区 GR 仍部分（真实拖拽的手柄手势），其余历史坑均已验收。
 
 
 Round 1471（区 HF 排序视图的导出与网格同序，验证轮 accepted）：
