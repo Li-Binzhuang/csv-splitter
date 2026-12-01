@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 05:47）
+# csvx 夜间检查点（2026-12-02 05:48）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -31,6 +31,7 @@
 
 ## 最近提交
 
+- `8562a121 test(frontend): simulate an old serve in its own tab, and clear a view for good`
 - `6269cff2 docs(aoci): index the refusal advice and the owned visual fixture`
 - `ba488f21 feat(frontend): offer the way out of an unmappable view`
 - `717ba19c docs(aoci): index the evidence-carrying checkpoint`
@@ -38,7 +39,6 @@
 - `0b5a16bf docs(aoci): index the pixel baselines`
 - `e62b88e0 test(frontend): compare pixels against baselines a machine can own`
 - `208473c8 docs(aoci): index the any-of row mapping`
-- `5a5997c8 feat(serve): map an any-of filter back to file rows`
 
 ## 怎么复核
 

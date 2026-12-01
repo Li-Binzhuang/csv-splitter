@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "392cfcb61724d4c4b3773cc027aebcfb31a98f10a56153b2a9dd9a73b097e05a",
+  "batch_id": "06fce56d13ccfcd894b357275d4d91d067699be409fdad1234c732bb073d07a0",
+  "composite_identity": "c98596e9040e8ee5a28e9c4400f120b2d4990b85460358da7c7b8fbdf8e02c98",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "353fd478a9237b65ebb3eb095028cb70932dcc25276fe915d22925602baf776f",
+  "targets": [
+    {
+      "candidate_id": "936b76e3bf0ea88054e0b6501b94357bb7d6c7ca9c330b43d6d5baa2d8488086",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "7d056afce378bd3083f468faa7e2c845d3eb7aa36e6e6cdd281695eb525b63ba",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮（每轮带「证据」行）、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段校验最新轮一致且每轮都有证据行 | S:手改会被下次生成覆盖；抽不到数字就写「无」，不能留白"
+    },
+    {
+      "candidate_id": "8a1332e9195f498af0120d82a6cd21bb71faa549d014fc3ba63af7e572db0395",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "92d183f542f7dc513781ae8748fc38692f55ba3300096363f35914fe865ae911",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test/test:api/test:visual；test 逐个列出纯测试 | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则 gate 不跑；test:visual 需自建 serve + 静态站 + 无头 Chrome"
+    },
+    {
+      "candidate_id": "a34da3868d7360e95ddf9e27fe787f95aafa57809f71fa5ff9b85327806d4076",
+      "object_ref": "code:frontend/scripts/check_oldsrv_e2e.mjs",
+      "path": "frontend/scripts/check_oldsrv_e2e.mjs",
+      "change": "create",
+      "source_sha256": "9b16ff2135b03f7c1a1d9f02e0450a2dbf263189be280c3eee3f9fe38255cd7e"
+    },
+    {
+      "candidate_id": "b7e8e56cf03728a476ffa70d35622f4bfb94ea24855d7e713d1a373d2774d7a0",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "351e5052f2b8d8f32f76097a731f583432b52d07bc5996bb3add91619bb2db26",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（单击选中、双击/Enter/F2 进入）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、溢出箭头与拒绝编辑时的出路按钮 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/gridfocus.ts | A:拒绝编辑时 notice 里渲染 .notice-action 按钮（清除筛选并排序）；gridFocusOwner 由 focusin/focusout 判定 | S:shell 必须 flex:1 否则表格塌缩；选中≠编辑；新增步骤的 E2E 必须自建表并显式打开"
+    },
+    {
+      "candidate_id": "6fb7ddd66921fab84a47ac78d4072a90f231cecf955afba2bffd7433068136d8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5d718d5bda83a0d9e59a3407d92266143f4322571c94ce3a4040e00b3e7ee8dd",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HH/HG/HC/HI 已验收；未完成 HJ/HK/HL；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}
