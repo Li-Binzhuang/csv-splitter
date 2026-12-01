@@ -2192,7 +2192,8 @@
 - [x] 区 GE 关表清理本机状态（结构：前端卫生，**已交付**）：`sheetstate.forgetSheet()` 在关闭标签时把该路径从 `csvx.view.v1`、`csvx.locked.v1`、`csvx.viewhistory.v1` 移除，空键整体删除；DataTable 的内存视图缓存改为**整体镜像**（否则被忘掉的视图会被缓存复活）。验收：`sheetstate` **4 条**纯测试（单路径删除、三键清理与空键移除、已干净不写、坏 JSON 跳过）；E2E **32/32**（关表后 `view=false lock=false`，另一表 `other=true`）；布局 19/19、前端 590/590。
 - [x] 区 GF 关表前保护未应用编辑（结构：数据安全，**已交付**）：`onStaged` 上报暂存编辑数，App 关标签时先弹浮层（`.close-notice`，绝对定位不影响布局），6 秒内再点 × 才丢弃。验收：`sheetstate` **5 条**纯测试（`closeGuardMessage`/`discardArmed` 边界）；E2E **34/34**（第一次 × `2→2` + 提示「还有 1 条未应用的编辑」，第二次 `2→1`）；布局 19/19、layout=ok、前端 591/591。
 - [x] 区 GG 编辑预览的显式放弃（结构：前端交互，**已交付**）：预览面板的 cancel 改为「取消这次编辑」，点击后清预览/暂存/区间并提示「已放弃这次编辑，文件没有改动」，同时记一条 edit 操作。验收：`sheetstate` **6 条**纯测试（`cancelStagedMessage`）；E2E **37/37**（`cancel: label="取消这次编辑" preview=false journal=0→0`）；布局 19/19、layout=ok、前端 592/592。
-- [ ] 区 GH 预览面板的键盘可达（结构：无障碍）：Enter/空格确认、Esc 取消目前都没有绑定。验收：Esc 放弃、Ctrl+Enter 应用，配纯测试与 E2E。
+- [x] 区 GH 预览面板键盘可达（结构：无障碍，**已交付**）：`previewKeyAction` 定义 Esc=放弃、Ctrl/⌘+Enter=应用（Shift/Alt 组合不触发）；DataTable 在预览打开时挂全局键位，放弃逻辑与按钮共用 `discardStaged`。验收：`sheetstate` **7 条**纯测试（7 种键组合）；E2E **40/40**（Esc 放弃且 journal `0→0`、Ctrl+Enter 应用且 `0→1`、op=`set row 1 'city' = 'ctrl-enter-apply'`）；布局 19/19、layout=ok、前端 593/593。
+- [ ] 区 GI 表格上的方向键/翻页一致性（结构：交互）：Home/End、PageUp/PageDown 在大量行时的行为未定义。验收：补齐并断言跳转后的行号与视口位置，配纯测试与 E2E。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3227,6 +3228,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1445（区 GH 预览面板键盘可达，feat, accepted）：
+  Esc 放弃、Ctrl/⌘+Enter 应用（仅当可应用）；放弃逻辑抽成 discardStaged 供按钮与键位共用。
+  E2E **40/40**：Esc 放弃（journal 0→0）、Ctrl+Enter 应用（journal 0→1，op=set row 1 'city'）。
+  踩坑：编辑器输入框自己处理 Esc，必须先 blur 才能验到全局键位。
+
 
 Round 1444（区 GG 预览面板可显式放弃，feat, accepted）：
   cancel 按钮改为「取消这次编辑」，点击给出「已放弃这次编辑，文件没有改动」并记一条 edit；

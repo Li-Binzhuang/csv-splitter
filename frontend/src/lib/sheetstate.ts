@@ -84,3 +84,25 @@ export function discardArmed(askedAt: number | null, now: number, windowMs = CLO
 export function cancelStagedMessage(): string {
   return "已放弃这次编辑，文件没有改动";
 }
+
+export type PreviewKeyAction = "apply" | "discard" | null;
+
+/**
+ * The preview panel's keyboard contract: Esc throws the staged edit away, Ctrl/⌘+Enter
+ * writes it. Anything else is left to the caller, so typing still works.
+ */
+export function previewKeyAction(event: {
+  key: string;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+}): PreviewKeyAction {
+  if (event.key === "Escape" && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    return "discard";
+  }
+  if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey) {
+    return "apply";
+  }
+  return null;
+}

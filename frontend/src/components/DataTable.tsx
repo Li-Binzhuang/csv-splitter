@@ -146,7 +146,7 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateProblem } from "../lib/editcoords";
-import { cancelStagedMessage } from "../lib/sheetstate";
+import { cancelStagedMessage, previewKeyAction } from "../lib/sheetstate";
 import {
   canStartExport,
   exportBlockedReason,
@@ -543,6 +543,7 @@ export function DataTable({
   const [original, setOriginal] = useState("");
   const [preview, setPreview] = useState<EditPreview | null>(null);
   const [pendingOps, setPendingOps] = useState<string | null>(null);
+
   // Staged edits are not in the file yet: the shell asks before a tab is closed.
   useEffect(() => {
     // `pendingOps` holds the staged operation string; one staging round is one edit.
@@ -699,6 +700,40 @@ export function DataTable({
 
   // Copy the repeatable command, not a screenshot of it: this is what gets pasted into
   // a terminal, a ticket or a message to a colleague.
+  // Discarding is a real outcome, not a silent close: say the file is untouched, and
+  // keep it in the activity log like any other action.
+  // Esc discards, Ctrl/⌘+Enter applies — the panel is the last step of every edit, so
+  // it should not require a trip to the mouse.
+  useEffect(() => {
+    if (!preview) return;
+    const onKey = (event: KeyboardEvent) => {
+      const action = previewKeyAction(event);
+      if (action === null) return;
+      event.preventDefault();
+      if (action === "discard") {
+        discardStaged();
+        return;
+      }
+      if (busy || !preview.wouldApply) {
+        setNotice("这次编辑还不能应用：先修正提示里的问题");
+        return;
+      }
+      if (pendingRange) void applyRange();
+      else void confirmEdit();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preview, busy, pendingRange]);
+
+  const discardStaged = () => {
+    setPreview(null);
+    setPendingOps(null);
+    setPendingRange(null);
+    setNotice(cancelStagedMessage());
+    noteActivity("edit", "放弃这次编辑（文件未改动）");
+  };
+
   const copyExportCommand = async () => {
     try {
       await navigator.clipboard.writeText(exportCommand);
@@ -4334,18 +4369,7 @@ export function DataTable({
             >
               apply
             </button>
-            <button
-              onClick={() => {
-                // Discarding is a real outcome, not a silent close: say the file is
-                // untouched, and keep it in the activity log like any other action.
-                setPreview(null);
-                setPendingOps(null);
-                setPendingRange(null);
-                setNotice(cancelStagedMessage());
-                noteActivity("edit", "放弃这次编辑（文件未改动）");
-              }}
-              disabled={busy}
-            >
+            <button onClick={discardStaged} disabled={busy}>
               取消这次编辑
             </button>
           </div>

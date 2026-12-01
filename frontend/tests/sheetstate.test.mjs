@@ -59,3 +59,14 @@ test("discarding a staged edit says the file did not change", async () => {
   assert.match(cancelStagedMessage(), /放弃这次编辑/);
   assert.match(cancelStagedMessage(), /文件没有改动/);
 });
+
+test("the preview answers Esc and Ctrl+Enter, and nothing else", async () => {
+  const { previewKeyAction } = await import("../src/lib/sheetstate.ts");
+  assert.equal(previewKeyAction({ key: "Escape" }), "discard");
+  assert.equal(previewKeyAction({ key: "Escape", ctrlKey: true }), null);
+  assert.equal(previewKeyAction({ key: "Enter", ctrlKey: true }), "apply");
+  assert.equal(previewKeyAction({ key: "Enter", metaKey: true }), "apply");
+  assert.equal(previewKeyAction({ key: "Enter", ctrlKey: true, shiftKey: true }), null);
+  assert.equal(previewKeyAction({ key: "Enter" }), null);
+  assert.equal(previewKeyAction({ key: "a" }), null);
+});

@@ -476,6 +476,77 @@ console.log(`clear: before=${beforeClear} first=${afterFirst} second=${afterSeco
 check("the first click only warns", afterFirst === beforeClear && /再点一次/.test(firstNotice), firstNotice || "no notice");
 check("the second click empties the log", afterSecond === 0 && beforeClear > 0, `${beforeClear}→${afterSecond}`);
 
+// Esc discards a staged edit and Ctrl+Enter writes it, without touching the mouse.
+const keySheet = `${BASE_SHEET.replace(/\.csv$/, "")}-keys-${Date.now()}.csv`;
+await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${keySheet}`);
+await evaluate(`localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(keySheet)}: { where: '', order: '' } }))`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1500);
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(keySheet)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1500);
+await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "key grid");
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.grid tbody input'))", "key editor", 15000);
+await evaluate(`(() => {
+  const input = document.querySelector('.grid tbody input');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(input, 'esc-discard');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.preview-actions button'))", "key preview", 20000);
+// the editor input keeps focus after staging; the panel's shortcuts are global, so
+// move focus off the input first (the grid's own Esc would otherwise handle it)
+await evaluate("document.activeElement?.blur?.(); document.body.focus(); true");
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 });
+await sleep(500);
+const afterEsc = await evaluate(`({
+  preview: Boolean(document.querySelector('.preview-actions')),
+  notice: document.querySelector('.workbench > .notice')?.textContent?.trim() ?? '',
+})`);
+const journalAfterEsc = await (await fetch(`${API}/journal?path=${encodeURIComponent(keySheet)}`)).json();
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.grid tbody input'))", "key editor again", 15000);
+await evaluate(`(() => {
+  const input = document.querySelector('.grid tbody input');
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+  setter.call(input, 'ctrl-enter-apply');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.preview-actions button'))", "key preview again", 20000);
+await evaluate("document.activeElement?.blur?.(); document.body.focus(); true");
+await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, modifiers: 2 });
+await sleep(1800);
+const journalAfterApply = await (await fetch(`${API}/journal?path=${encodeURIComponent(keySheet)}`)).json();
+const appliedOp = journalAfterApply.operations?.[0]?.description ?? "";
+console.log(`keys: esc preview=${afterEsc.preview} notice="${afterEsc.notice}" journal=${journalAfterEsc.count}→${journalAfterApply.count} op="${appliedOp}"`);
+check("Esc discards the staged edit", !afterEsc.preview && /文件没有改动/.test(afterEsc.notice), afterEsc.notice || "no notice");
+check("Esc writes nothing", journalAfterEsc.count === 0, String(journalAfterEsc.count));
+check("Ctrl+Enter applies it", journalAfterApply.count === 1 && /ctrl-enter-apply/.test(appliedOp), appliedOp || "no op");
+
+
 // Discarding a staged edit is an explicit choice with its own message.
 const cancelSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-cancel-${Date.now()}.csv`;
 await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${cancelSheet}`);
