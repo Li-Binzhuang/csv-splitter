@@ -95,6 +95,7 @@ import { NameManagerDialog } from "./NameManagerDialog";
 import { StylePresetDialog } from "./StylePresetDialog";
 import { PageSetupDialog } from "./PageSetupDialog";
 import { FreezePaneDialog } from "./FreezePaneDialog";
+import { RangeFilterDialog } from "./RangeFilterDialog";
 import {
   loadRowStore,
   paneSummary,
@@ -553,6 +554,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [presetOpen, setPresetOpen] = useState(false);
   const [pageOpen, setPageOpen] = useState(false);
   const [freezePaneOpen, setFreezePaneOpen] = useState(false);
+  const [rangeOpen, setRangeOpen] = useState(false);
   const [pageStore, setPageStore] = useState(() => loadPageSetupStore());
   const [presetStore, setPresetStore] = useState(() => loadPresetStore());
   const [nameStore, setNameStore] = useState<NameStore>(() => loadNameStore());
@@ -1845,6 +1847,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       "style-preset": () => setPresetOpen(true),
       "page-setup": () => setPageOpen(true),
       "freeze-pane": () => setFreezePaneOpen(true),
+      "range-filter": () => setRangeOpen(true),
       "number-format": () => setNumberOpen(true),
       "lock-toggle": () => toggleSheetLock(),
       databars: () => setBarsOn((current) => !current),
@@ -1982,6 +1985,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const activeColumn = selection ? columns[selection.col] : undefined;
   const activeLine = lineFor(sampledColumns, activeColumn);
   const exportScope = { path, where: query.where, order: query.order, mode: filterMode };
+  const numericColumns = columns.filter((name) => {
+    const kind = kinds.get(name) ?? schema?.columns.find((entry) => entry.name === name)?.kind ?? "";
+    return kind === "number";
+  });
   const pageSetup = normalizeSetup(setupFor(pageStore, path));
   const showsPageLines = pageSetup.showLines;
 
@@ -3742,6 +3749,20 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setNotice(paneSummary(plan.rows, plan.columns.length));
           }}
           onClose={() => setFreezePaneOpen(false)}
+        />
+      ) : null}
+      {rangeOpen ? (
+        <RangeFilterDialog
+          path={path}
+          columns={numericColumns}
+          onApply={(next, message) => {
+            if (next.length === 0) return;
+            const merged = [...clauses];
+            for (const clause of next) if (!merged.includes(clause)) merged.push(clause);
+            applyClauses(merged);
+            setNotice(`已筛选：${message}`);
+          }}
+          onClose={() => setRangeOpen(false)}
         />
       ) : null}
       {colMenu ? (

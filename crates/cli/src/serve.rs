@@ -6249,6 +6249,75 @@ fn rows(
     respond_json(stream, 200, &body)
 }
 
+/// Exact AND count for a `where` with several `|`-joined clauses. Rows are not
+/// returned: callers page the filtered result through `/rows`, which already
+/// applies the same AND semantics.
+fn filter_count_joined(
+    stream: &mut TcpStream,
+    path: &Path,
+    expr: &str,
+    params: &HashMap<String, String>,
+) -> io::Result<()> {
+    let mut predicates = Vec::new();
+    for part in expr.split('|').map(str::trim).filter(|part| !part.is_empty()) {
+        let spec = match FilterSpec::parse(part) {
+            Ok(spec) => spec,
+            Err(error) => {
+                return respond_json(
+                    stream,
+                    400,
+                    &format!(r#"{{"error":{},"parameter":"where"}}"#, json_str(&error)),
+                )
+            }
+        };
+        match sql_predicate(&spec) {
+            Some(predicate) => predicates.push(predicate),
+            None => {
+                return respond_json(
+                    stream,
+                    400,
+                    &format!(
+                        r#"{{"error":{},"parameter":"where"}}"#,
+                        json_str(&format!("cannot express '{}' as a joined clause", part))
+                    ),
+                )
+            }
+        }
+    }
+    if predicates.is_empty() {
+        return bad_request(stream, "where has no clauses", "where", "pass where=city=CDMX");
+    }
+    let statement = format!("SELECT COUNT(*) FROM t WHERE ({})", predicates.join(" AND "));
+    match sql::query_with_timeout(
+        path,
+        &statement,
+        1,
+        delimiter(params),
+        query_timeout_ms(),
+    ) {
+        Ok(result) => {
+            let matched: usize = result
+                .rows
+                .first()
+                .and_then(|row| row.first())
+                .and_then(|cell| cell.trim().parse().ok())
+                .unwrap_or(0);
+            respond_json(
+                stream,
+                200,
+                &format!(
+                    r#"{{"scanned":{matched},"matched":{matched},"truncated":false,"source":"sql","rows":[],"next":null,"partial":false}}"#
+                ),
+            )
+        }
+        Err(error) => respond_json(
+            stream,
+            422,
+            &format!(r#"{{"error":{}}}"#, json_str(&error.to_string())),
+        ),
+    }
+}
+
 fn query(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) -> io::Result<()> {
     let (path, _rel) = match resolve_reason(root, params) {
         Ok(v) => v,
@@ -7393,6 +7462,12 @@ fn filter(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
             ),
         );
     };
+    // Several clauses joined by `|` mean AND (the UI's "all of" mode). The single-spec
+    // scanner below cannot express that, so an exact count comes from the same SQL
+    // predicate builder `/rows` uses; one clause keeps the paging scan.
+    if expr.contains('|') {
+        return filter_count_joined(stream, &path, expr, params);
+    }
     let spec = match FilterSpec::parse(expr) {
         Ok(s) => s,
         Err(e) => return respond_json(stream, 400, &format!(r#"{{"error":{}}}"#, json_str(&e))),

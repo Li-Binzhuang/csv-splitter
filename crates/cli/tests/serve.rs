@@ -212,6 +212,28 @@ fn filter_endpoint_counts_matches() {
 }
 
 #[test]
+fn filter_endpoint_counts_joined_clauses_as_and() {
+    let dir = TempDir::new("filterand");
+    let mut csv = String::from("id,amount\n");
+    for i in 0..10 {
+        csv.push_str(&format!("{},{}\n", i, i * 100));
+    }
+    std::fs::write(dir.join("t.csv"), csv).unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = get(
+        &server.addr,
+        "/filter?path=t.csv&where=amount%3E%3D200%7Camount%3C%3D500",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains("\"matched\":4"), "{body}");
+    assert!(body.contains("\"rows\":[]"), "{body}");
+
+    let (status, _) = get(&server.addr, "/filter?path=t.csv&where=amount%3E%3D200%7Cbogus");
+    assert_eq!(status, 400);
+}
+
+#[test]
 fn query_endpoint_runs_sql_and_hides_writes() {
     let dir = TempDir::new("sql");
     let mut csv = String::from("city,amount\n");
