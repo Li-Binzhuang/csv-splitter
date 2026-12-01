@@ -1,0 +1,25 @@
+// The export link must carry the view and the edited sheet.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { exportUrl } from "../src/lib/api.ts";
+
+test("an export link asks for the edited sheet", () => {
+  const url = exportUrl("t.csv");
+  assert.match(url, /export\?/);
+  assert.match(url, /apply-edits=1/);
+});
+
+test("an export link keeps the filter and the row cap", () => {
+  const url = exportUrl("t.csv", { where: "city=CDMX|amount>=10", limit: 500 });
+  const query = new URL(url).searchParams;
+  assert.equal(query.get("where"), "city=CDMX|amount>=10");
+  assert.equal(query.get("limit"), "500");
+  assert.equal(query.get("apply-edits"), "1");
+});
+
+test("csv is the default format, so it is not spelled out", () => {
+  const query = new URL(exportUrl("t.csv", { format: "csv" })).searchParams;
+  assert.equal(query.get("format"), null);
+  const xlsx = new URL(exportUrl("t.csv", { format: "xlsx" })).searchParams;
+  assert.equal(xlsx.get("format"), "xlsx");
+});

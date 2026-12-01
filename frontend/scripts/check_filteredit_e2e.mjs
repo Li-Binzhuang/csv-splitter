@@ -213,6 +213,50 @@ check(
   firstOp,
 );
 
+// The export command must write the edited value. The edit moved the cell out of the
+// active filter, so this runs with the view cleared — the file must match the grid.
+await evaluate(`localStorage.setItem('csvx.view.v1', JSON.stringify({ ${JSON.stringify(SHEET)}: { where: '', order: '' } }))`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1800);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "unfiltered grid");
+// The command opens the download in a later tick, so the override must be installed
+// before the click and read after it — restoring it inline would swallow the URL.
+await evaluate(`(() => {
+  window.__csvxExportSeen = [];
+  const opener = window.open;
+  window.open = function (url) { window.__csvxExportSeen.push(String(url ?? "")); return null; };
+  window.__csvxExportRestore = () => { window.open = opener; };
+  const button = [...document.querySelectorAll('.menubar-row .menu > button')]
+    .find((node) => node.textContent.trim() === '文件');
+  button.click();
+  return true;
+})()`);
+await sleep(300);
+await evaluate(`(() => {
+  const item = [...document.querySelectorAll('.menu-list .menu-item')]
+    .find((node) => node.textContent.trim().startsWith('导出 CSV'));
+  if (item) item.click();
+  return true;
+})()`);
+await sleep(800);
+const exportUrl = await evaluate("window.__csvxExportSeen[0] ?? null");
+await evaluate("window.__csvxExportRestore?.()");
+let exported = "";
+if (exportUrl) {
+  exported = await (await fetch(exportUrl)).text();
+}
+console.log(`export url=${String(exportUrl).slice(0, 120)} bytes=${exported.length}`);
+check(
+  "the export link asks for the edited sheet",
+  String(exportUrl).includes("apply-edits=1"),
+  String(exportUrl).slice(0, 90),
+);
+check(
+  "the exported file contains the edit",
+  exported.includes("Zz-filtered"),
+  exported ? "file has the edited value" : "no export captured",
+);
+
 // The filter must also work *after* an edit: the sheet now has a journal, so `/rows`
 // answers from a materialised copy — the row ids have to come from there.
 const edited = await (

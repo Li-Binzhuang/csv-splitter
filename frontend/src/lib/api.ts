@@ -615,6 +615,9 @@ export function exportUrl(
   if (options.columns) query.set("columns", options.columns);
   if (options.limit) query.set("limit", String(options.limit));
   if (options.format && options.format !== "csv") query.set("format", options.format);
+  // Export what the user sees. A new serve applies edits on its own, but an older
+  // binary only does so when asked — and asking is harmless on either.
+  query.set("apply-edits", "1");
   return `${apiBase()}/export?${query.toString()}`;
 }
 
