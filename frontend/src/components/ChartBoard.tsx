@@ -17,6 +17,7 @@ import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "
 import { formatLabel } from "../lib/chartlabels";
 import { tooltipText } from "../lib/charttooltip";
 import { legendGroups } from "../lib/chartgroups";
+import { refBadgeLabel, refLineSummary } from "../lib/chartrefs";
 import { markerRadius } from "../lib/chartmarkers";
 
 interface Props {
@@ -212,6 +213,11 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
               <header>
                 <strong>{chart.title || "未命名图表"}</strong>
                 <span>{chartSummary(chart)} · {themeLabel(chart.theme)}</span>
+                {refBadgeLabel(chart.lines) ? (
+                  <span className="hint" title={refLineSummary(chart.lines)}>
+                    {refBadgeLabel(chart.lines)}
+                  </span>
+                ) : null}
                 <button
                   className="button-link"
                   disabled={exporting === chart.id}
