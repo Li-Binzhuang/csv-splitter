@@ -467,9 +467,29 @@ button:disabled {
 }
 
 .notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-size: 13px;
   color: var(--warn);
   margin-bottom: 8px;
+}
+
+/* The refusal is only useful if the way out is next to it. */
+.notice-action {
+  flex: none;
+  font: inherit;
+  font-size: 12px;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.notice-action:hover {
+  background: color-mix(in srgb, currentColor 12%, transparent);
 }
 
 /* The close warning floats over the sheet like the table's own notice: the row layout

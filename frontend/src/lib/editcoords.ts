@@ -1,6 +1,6 @@
 // Where an edit would land. A page row is only a file row when nothing reorders the
-// view: with a filter the server sends the real file rows (`rowIds`), and with a
-// sort nothing does — so that case must refuse instead of writing to a guessed row.
+// view: with a filter or a sort the server sends the real file rows (`rowIds`), so the
+// only refusals left are a server too old to send them and a view shape it cannot map.
 
 export interface EditCoordinateState {
   /** The page row has a server-provided file row. */
@@ -11,12 +11,33 @@ export interface EditCoordinateState {
   ordered: boolean;
 }
 
-/** `null` when the edit can be addressed exactly, otherwise the reason to show. */
-export function editCoordinateProblem(state: EditCoordinateState): string | null {
+/** What the user can do about a refusal, if anything. */
+export type EditCoordinateFix = "reload" | "clear-filter";
+
+export interface EditCoordinateAdvice {
+  /** The sentence to show. */
+  message: string;
+  /** The next step offered as a button; `null` when only prose applies. */
+  fix: EditCoordinateFix | null;
+}
+
+/**
+ * `null` when the edit can be addressed exactly, otherwise what to say and what to offer.
+ *
+ * A refusal that only explains itself leaves the user stuck; naming the one action that
+ * changes the answer turns it into something they can finish.
+ */
+export function editCoordinateAdvice(state: EditCoordinateState): EditCoordinateAdvice | null {
   if (state.mapped) return null;
   if (!state.filtered && !state.ordered) return null;
-  if (state.ordered) {
-    return "排序视图下暂不支持直接改单元格：先清除排序（数据 → 清除排序）再编辑。";
-  }
-  return "当前筛选拿不到精确文件行（旧版 serve 或该条件暂不支持）：更新 serve，或清除筛选后再编辑。";
+  const view = [state.ordered ? "排序" : "", state.filtered ? "筛选" : ""].filter(Boolean).join("+");
+  return {
+    message: `当前${view}视图拿不到精确文件行，直接改会写错行：先清除${view}，或更新 serve（新版会带上行号）。`,
+    fix: "clear-filter",
+  };
+}
+
+/** The sentence only, for callers that do not render a button. */
+export function editCoordinateProblem(state: EditCoordinateState): string | null {
+  return editCoordinateAdvice(state)?.message ?? null;
 }

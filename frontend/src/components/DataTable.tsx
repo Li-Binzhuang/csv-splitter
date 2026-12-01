@@ -146,7 +146,7 @@ import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
-import { editCoordinateProblem } from "../lib/editcoords";
+import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
 import { overflowEdges, overflowHint } from "../lib/scrollcue";
 import { cancelStagedMessage, previewKeyAction } from "../lib/sheetstate";
@@ -591,6 +591,7 @@ export function DataTable({
   const [pendingRange, setPendingRange] = useState<{ ops: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [coordinateFix, setCoordinateFix] = useState<EditCoordinateFix | null>(null);
 
   // Feedback is transient: it must neither pile up nor take table height.
   useEffect(() => {
@@ -1558,15 +1559,18 @@ export function DataTable({
       setNotice(blockedNotice());
       return;
     }
-    const coordinateProblem = editCoordinateProblem({
+    const advice = editCoordinateAdvice({
       mapped: rowIdsRef.current.has(row),
       filtered: query.where.trim() !== "",
       ordered: query.order.trim() !== "",
     });
-    if (coordinateProblem) {
-      setNotice(coordinateProblem);
+    if (advice) {
+      // Offer the step that actually changes the answer, not just the reason.
+      setNotice(advice.fix === "clear-filter" ? `${advice.message} ［清除筛选并排序］` : advice.message);
+      setCoordinateFix(advice.fix);
       return;
     }
+    setCoordinateFix(null);
     setSelection({ row, col });
     reportActive(row, col, current);
     setFocus(null);
@@ -2983,7 +2987,25 @@ export function DataTable({
         </aside>
       ) : null}
 
-      {notice ? <div className="notice">{notice}</div> : null}
+      {notice ? (
+        <div className="notice">
+          <span>{notice}</span>
+          {coordinateFix === "clear-filter" ? (
+            <button
+              type="button"
+              className="notice-action"
+              onClick={() => {
+                // Clearing the view is the one click that makes the row nameable again.
+                setCoordinateFix(null);
+                setNotice("");
+                setQuery({ where: "", order: "" });
+              }}
+            >
+              清除筛选并排序
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {resizeHint ? (
         <div className="resize-hint" style={{ left: resizeHint.x, top: resizeHint.y }}>
           {resizeHint.label}

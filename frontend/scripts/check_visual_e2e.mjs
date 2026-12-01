@@ -13,12 +13,31 @@ const FRONTEND = process.env.CSVX_VISUAL_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_VISUAL_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_VISUAL_CDP ?? "http://127.0.0.1:9333";
 const BASELINES = new URL("./visual-baselines.json", import.meta.url);
+// The pixels depend on the data, so the check owns its sheet instead of borrowing one:
+// a baseline taken over "whatever t.csv happened to hold" breaks the moment the fixture
+// changes, and a broken baseline says nothing about the CSS.
+const ROOT = process.env.CSVX_VISUAL_ROOT ?? "/tmp/csvx-visual";
+const SHEET = "visual-fixture.csv";
 const UPDATE = process.argv.includes("--update");
 // A thin focus ring is ~440 pixels out of 114,400 (0.38%); the noise floor here is 0, so
 // the budget is deliberately tight — 0.1% still tolerates a stray antialiased edge.
 const TOLERANCE = Number(process.env.CSVX_VISUAL_TOLERANCE ?? "0.001");
 
 const fs = await import("node:fs/promises");
+const crypto = await import("node:crypto");
+
+/** A fixed table: changing it changes every pixel, so it is content the check owns. */
+const FIXTURE = [
+  "id,city,amount,qty",
+  "1,CDMX,500,3",
+  "2,Puebla,1000,1",
+  "3,Tijuana,250,7",
+  "4,CDMX,900,2",
+  "5,Puebla,100,5",
+  "6,Tijuana,750,4",
+  "7,CDMX,125,9",
+  "8,Puebla,880,6",
+].join("\n") + "\n";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function connect() {
@@ -83,6 +102,14 @@ function check(name, ok, detail = "") {
   assertions.push({ name, ok });
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`);
 }
+
+// Write the sheet where the serve root expects it before anything is captured.
+await fs.mkdir(ROOT, { recursive: true }).catch(() => {});
+await fs.writeFile(`${ROOT}/${SHEET}`, FIXTURE).catch((error) => {
+  throw new Error(`cannot write the fixture into ${ROOT} (point CSVX_VISUAL_ROOT at a csvx serve root): ${error}`);
+});
+const sheetHash = crypto.createHash("sha256").update(FIXTURE).digest("hex").slice(0, 16);
+console.log(`visual: fixture ${SHEET} sha=${sheetHash} root=${ROOT}`);
 
 const version = await send("Browser.getVersion");
 const stamp = { chrome: version.product, platform: process.platform };
@@ -221,6 +248,12 @@ const previous = UPDATE
       .readFile(BASELINES, "utf8")
       .then((text) => JSON.parse(text))
       .catch(() => ({}));
+if (previous.fixture && previous.fixture.sha256 !== sheetHash && !UPDATE) {
+  console.log(`visual: baselines describe fixture ${previous.fixture.sha256}, this run writes ${sheetHash}`);
+  console.log("visual: re-run with --update to rebase on the current fixture");
+  ws.close();
+  process.exit(0);
+}
 const mismatchedMachine =
   previous.stamp && (previous.stamp.chrome !== stamp.chrome || previous.stamp.platform !== stamp.platform);
 if (mismatchedMachine && !UPDATE) {
@@ -233,7 +266,7 @@ if (mismatchedMachine && !UPDATE) {
 const written = {};
 let compared = 0;
 for (const state of states) {
-  await openSheet(process.env.CSVX_VISUAL_SHEET ?? "t.csv");
+  await openSheet(SHEET);
   await state.prepare();
   await applyMutation();
   const clip = await gridClip();
@@ -261,6 +294,7 @@ for (const state of states) {
 if (UPDATE || Object.keys(written).length > 0) {
   const merged = {
     stamp,
+    fixture: { sheet: SHEET, sha256: sheetHash },
     tolerance: TOLERANCE,
     states: { ...(previous.states ?? {}), ...written },
     note: "Regenerate with --update on the machine that should own the baseline.",

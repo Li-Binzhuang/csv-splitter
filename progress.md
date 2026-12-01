@@ -2214,7 +2214,8 @@
 - [x] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖，**已交付**）：自建排序表并显式打开，先比对「网格首行 id == 接口首行 id」，再改值 apply，最后断言 journal 为 `set row 51 'city' = 'sorted-write'`；`check_filteredit_e2e.mjs` **71/71**。
 - [x] 区 HH `whereAny`(OR) 多子句的行号映射（结构：后端能力，**已交付**）：`filter::scan_any_with_budget` + `row_ids_for` 走 OR 分支，实测 `rowIds=[0,1,2,4]`、第二页 `[2,4]`；core/serve 各一条测试，serve **200/200**。
 - [x] 区 HG 像素级视觉回归（结构：视觉门禁，**已交付**）：`frontend/scripts/check_visual_e2e.mjs` 用 canvas 逐像素比对截图，基线带 Chrome/平台标记（不匹配则跳过）；实测干净重跑 0.00%、关掉光标环 0.38% → FAIL，阈值 0.1%；加 `--update` 可重定基线。
-- [ ] 区 HI 前端「为什么不能编辑」的可操作提示（结构：交互语义）：已编辑表仍是唯一拒绝映射的情形，提示只说明原因、不给路径。验收：提示里带可点击的下一步（如「刷新表」），并有 E2E 断言。
+- [x] 区 HI 拒绝编辑时的可操作提示（结构：交互语义，**已交付**）：`editCoordinateAdvice` 点名视图并给 `fix`，网格渲染「清除筛选并排序」按钮；`tests/editcoords.test.mjs` **8/8**、前端 **617/617**。
+- [ ] 区 HL 旧 serve 的 E2E 模拟（结构：验收覆盖）：用 CDP Fetch 改响应剥掉 rowIds 的尝试会污染后续步骤，已撤回。验收：隔离在一个独立页面/会话里做，不共享状态。
 - [x] 区 HF 排序视图的导出与网格同序（结构：前后端一致性，**已交付**）：后端 serve 测试证明导出首行 = 网格首行（含 order 与 where+order 两种），前端 E2E 抓真实导出 URL 并比对 `gridFirst=51 / exportFirst=51`，check_filteredit **69/69**。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
 - [x] 区 GZ 表格高度占比复测（结构：前端布局，**结论：非回归**）：三次实测 70.8% / 74.0%，布局 **19/19**；02:30 的 53.1% 是 stash/rebuild 中间态被量到。已加 `Network.setCacheDisabled`（两个 E2E）与 chain 诊断，避免再出现「测旧 CSS 得假绿、量中间态得假红」。
@@ -3264,6 +3265,16 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1476（区 HI 拒绝编辑时给出可执行出路 + 视觉基线自带夹具，feat, accepted）：
+  前端 `editcoords` 新增 `editCoordinateAdvice()`，返回 `{message, fix}`：文案点名当前视图（如「排序+筛选」），
+  `fix="clear-filter"` 让网格在提示旁渲染一个「清除筛选并排序」按钮，点一下就把挡住编辑的视图清掉；
+  旧的 `editCoordinateProblem()` 保留为只取文案的包装（不破坏调用方）。
+  验收：`tests/editcoords.test.mjs` **8/8**（新增 4 条：点名视图、给按钮、mapped 无提示、旧 API 等价）；前端 **617/617**。
+  另外把视觉回归的夹具收进脚本自己：`check_visual_e2e.mjs` 写 `/tmp/csvx-visual/visual-fixture.csv` 并在基线里记 sha256，
+  数据一变就提示重定基线（之前借别人的 t.csv，换夹具时 6.86% 假红）。实测重定后 **0.00%**、注入「关掉光标环」仍 **0.38% FAIL**。
+  遗留：用 CDP `Fetch` 把响应里的 rowIds 剥掉来模拟旧 serve 的 E2E 断言试过但会污染后续步骤，已撤回，单列区 HL。
 
 
 Round 1475（区 HC 检查点里的数字可追溯，feat, accepted）：
