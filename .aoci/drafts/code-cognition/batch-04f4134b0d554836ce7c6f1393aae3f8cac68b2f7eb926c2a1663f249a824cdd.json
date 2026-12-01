@@ -1,0 +1,65 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a6e109a730dcf576b91b2025f15d577ead287ad1218b6a16aa533423f2ae5e47",
+  "batch_id": "04f4134b0d554836ce7c6f1393aae3f8cac68b2f7eb926c2a1663f249a824cdd",
+  "composite_identity": "5928581360f26f51621eeea7f4cd7d7f017772342f30375a6840419b65594acf",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6f581f6ffd44126c2a92a4daaae14f9da33961e63af375cc7abf1225fe5537d0",
+  "targets": [
+    {
+      "candidate_id": "c10576e73e8b0d42918fd56b1fbafe9507b123ab164de7e67c99b33485a948c5",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "26187d863568619fa36aaa647b29a4d3a643fd9c8f643fd7d31b415b427a30fa",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BH 操作记忆、区BG aria-sort、区BF 拖动提示） | R:code:frontend/src/lib/filterop.ts,code:frontend/src/components/FilterDialog.tsx,code:frontend/src/lib/sorta11y.ts,code:progress.md | A:区BH 已验收：1 列=1 记忆 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "1195ddb7c52b6850801d008c1be188e03f21686a9621e70530826ae5296b4803",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "ce60d7b08bd5a22bb00414b200f6b2adfa856f43909e5de45a02228d143bf738",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：操作记忆、aria-sort、拖动提示 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/filterop.ts | A:按列记住操作符 | S:仅交互；不改数据"
+    },
+    {
+      "candidate_id": "175d06c02fcfef651a6f6544dfc6edfdae805119b451d840d00b65d9ff4846dc",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "0047112746a637c7559f0406561380b2dee20d2601e4034f5cd04d187d55ecb9",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/高亮/图片列/重置视图/拖动提示/无障碍漏斗/aria-sort | R:code:frontend/src/lib/sorta11y.ts,code:frontend/src/lib/resizehint.ts,code:frontend/src/lib/a11y.ts,code:frontend/src/lib/filterbadges.ts | A:th aria-sort 按 query.order | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "0cd42c6fccfa628c2dc81c6186e24d96bb38f78a49683bfc8a38fd6a9b72b5b9",
+      "object_ref": "code:frontend/src/components/HiddenColumnsDialog.tsx",
+      "path": "frontend/src/components/HiddenColumnsDialog.tsx",
+      "change": "create",
+      "source_sha256": "cc8edaf0cd30fc2b4d6967735b41ec103978c89a3c722c185cb2cb0eda35dbc1"
+    },
+    {
+      "candidate_id": "ec0ea0cd34e4f7a64a03329dd8c53bffc039f740e62a333a71f15975bae6c57b",
+      "object_ref": "code:frontend/src/lib/hiddenpreview.ts",
+      "path": "frontend/src/lib/hiddenpreview.ts",
+      "change": "create",
+      "source_sha256": "ad374b488311ba1f8c7cbd962ef9c50da6891b8cfda39ea97ec4832584e236ff"
+    },
+    {
+      "candidate_id": "c826199bf8334e7ba7bab31719f6b84f9e27869e9295d1b4f7782cdf17fa5a02",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "26174b8628ffd453a4eb32152e42904110498e19e6c649639330158cc9f79d00",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：拖动浮层、漏斗 focus、筛选徽标 | R:- | A:.resize-hint fixed；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "d387cf430fe6ee4b43ac5ed6b7673c2a4739f1996fc73f06b2047fe94217e24a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "c74534ed7691e9c2417165354c789ef5baa2279216666a2a688303aadd97e153",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH 已验收；待做 AN/AR/BI/BJ；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

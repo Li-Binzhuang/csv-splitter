@@ -2427,3 +2427,22 @@ td {
   pointer-events: none;
   white-space: nowrap;
 }
+
+/* Hidden-column restore preview. */
+.hidden-dialog {
+  width: min(480px, 92vw);
+}
+.hidden-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  padding: 4px 0;
+}
+.hidden-list li {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}

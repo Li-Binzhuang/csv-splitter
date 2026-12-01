@@ -135,6 +135,7 @@ import { buildSelectionCsv } from "../lib/selectioncsv";
 import { ExportNameDialog } from "./ExportNameDialog";
 import { ImageColumnDialog } from "./ImageColumnDialog";
 import { ResetViewDialog } from "./ResetViewDialog";
+import { HiddenColumnsDialog } from "./HiddenColumnsDialog";
 import { resetSummary } from "../lib/viewreset";
 import { IMAGE_COLUMN_KEY, isImageUrl, parseImageColumns } from "../lib/images";
 import { EXPORT_NAME_KEY, DEFAULT_TEMPLATE, resolveTemplate, sheetStem } from "../lib/exportname";
@@ -544,6 +545,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [imageColumns, setImageColumns] = useState<Record<string, string>>(() => loadImageColumns());
   const [imageOpen, setImageOpen] = useState(false);
   const [resetViewOpen, setResetViewOpen] = useState(false);
+  const [hiddenPreviewOpen, setHiddenPreviewOpen] = useState(false);
   const rowAnchor = useRef<number | null>(null);
   const [colNotes, setColNotes] = useState<ColumnNoteStore>(() => loadColumnNotes());
   const [notesOpen, setNotesOpen] = useState(false);
@@ -1914,7 +1916,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         <section className="column-visibility">
           <span className="recent-label">columns:</span>
           {hidden.length > 0 ? (
-            <button className="chip restore-chip" onClick={restoreColumns} title="show every column again">
+            <button className="chip restore-chip" onClick={() => setHiddenPreviewOpen(true)} title="预览并恢复全部列">
               {restoreLabel(hidden)}
             </button>
           ) : null}
@@ -2951,6 +2953,16 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setNotice(`已保存 ${Object.keys(next).length} 列说明`);
           }}
           onClose={() => setNotesOpen(false)}
+        />
+      ) : null}
+      {hiddenPreviewOpen ? (
+        <HiddenColumnsDialog
+          hidden={hidden}
+          onClose={() => setHiddenPreviewOpen(false)}
+          onRestore={() => {
+            restoreColumns();
+            setHiddenPreviewOpen(false);
+          }}
         />
       ) : null}
       {resetViewOpen ? (
