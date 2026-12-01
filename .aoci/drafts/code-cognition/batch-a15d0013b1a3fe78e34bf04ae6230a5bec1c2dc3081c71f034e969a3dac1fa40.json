@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "138a83f18f55fd5dd4926d6c1b43fc43f704805ac68fdfc7ecdf750cb5ba5890",
+  "batch_id": "a15d0013b1a3fe78e34bf04ae6230a5bec1c2dc3081c71f034e969a3dac1fa40",
+  "composite_identity": "c2406686238c3d758ab307bfe210688322c6a460fcc695520437d37d04a051a8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "65b269bbd00b95223562b8ba06e94571da6f659eb610fac01e3aa3f1aefee599",
+  "targets": [
+    {
+      "candidate_id": "e39f0343c295a4a1c7b31e6a4c7eb8708cb1469cea25d21e03f2b91661549fab",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "2314b77a22de32af9f4bfd0ec5ecd864c207f32a99199fc80adaad16ef3b0815",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区DX 剪贴板失败、区DW 提示清除、区DV 复制标题） | R:code:frontend/src/lib/favclipboarderror.ts,code:frontend/src/lib/favnotetimeout.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区DX 已验收：1 失败提示 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "b5081379efafbc2aa5e76ce416d337651f0a6d6f3a70f8dc23acc7d387cf51ca",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "14238dc010f90503cdb179218fca62f1fa43bd0c4c94a93a1f405c41830e1d30",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：剪贴板失败提示、提示清除、复制标题 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favclipboarderror.ts | A:失败说明手动复制 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "a0c5ff0bea7c37ed1b7cbb65821b1a261aa099f38e0475a414805f8acf526f8a",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "3f048f669f3d44cfaeb85c650eda8e07d4790560cf580e73e045a550abf61443",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favclipboarderror 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "2f47b553b942f30e6dd48aca1393e04481824cf1bdb876186263ee9476a8cd34",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "e45def403ea7dac9f90a19695ac76b00b5012e4b1f6e813804467a235a93cd5e",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：剪贴板失败提示、提示清除、复制标题与二次确认 | R:code:frontend/src/lib/favclipboarderror.ts,code:frontend/src/lib/favnotetimeout.ts,code:frontend/src/lib/favclipboard.ts,code:frontend/src/lib/favcopy.ts | A:catch 设失败提示 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "484619d179def1aad2afdea38b2dff4916ea0cb39fbc7d524726793860a3280c",
+      "object_ref": "code:frontend/src/lib/favnoticestate.ts",
+      "path": "frontend/src/lib/favnoticestate.ts",
+      "change": "create",
+      "source_sha256": "740a828e9fc38275374d554a5d4e13d8a230376cf3d8807e76270b0d903b806a"
+    },
+    {
+      "candidate_id": "7997ed85c3d501642aed6718ad96d871768cc5895eca75f9723f75ae32cea666",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "17671a4cace7201f03a072a6a38d123d1d4babfa9d9b758fca103c8e156321f7",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DG/DH/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/DU/DV/DW/DX 已验收；待做 AN/AR/DY/DZ；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

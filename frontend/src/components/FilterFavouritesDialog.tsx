@@ -17,6 +17,7 @@ import { clauseSortLabel, clauseSortSummary, sortButtonLabel, sortFavs, sortFavs
 import { initialFocusField } from "../lib/favautofocus";
 import { FAV_NOTICE_MS } from "../lib/favnotetimeout";
 import { clipboardErrorHint } from "../lib/favclipboarderror";
+import { shouldAutoClear } from "../lib/favnoticestate";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
@@ -72,6 +73,7 @@ export function FilterFavouritesDialog({
   const [sorted, setSorted] = useState(false);
   const [byClauses, setByClauses] = useState(false);
   const [copyNote, setCopyNote] = useState("");
+  const [copyError, setCopyError] = useState("");
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -96,7 +98,7 @@ export function FilterFavouritesDialog({
   }, []);
 
   useEffect(() => {
-    if (copyNote === "") return;
+    if (copyNote === "" || !shouldAutoClear(false)) return;
     const timer = window.setTimeout(() => setCopyNote(""), FAV_NOTICE_MS);
     return () => window.clearTimeout(timer);
   }, [copyNote]);
@@ -228,10 +230,15 @@ export function FilterFavouritesDialog({
                   className="button-link"
                   title={favClipboardTitle(fav)}
                   onClick={() => {
+                    setCopyError("");
+                    setCopyNote("");
                     void navigator.clipboard
                       .writeText(favClipboardText(fav))
                       .then(() => setCopyNote(favClipboardNotice(fav)))
-                      .catch(() => setCopyNote(clipboardErrorHint()));
+                      .catch(() => {
+                        setCopyNote("");
+                        setCopyError(clipboardErrorHint());
+                      });
                   }}
                 >
                   复制条件
@@ -302,6 +309,7 @@ export function FilterFavouritesDialog({
           </div>
         ) : null}
         {copyNote ? <p className="hint">{copyNote}</p> : null}
+        {copyError ? <p className="error">{copyError}</p> : null}
         {exportNote ? <p className="hint">{exportNote}</p> : null}
         {importFileName ? (
           <p className={importFileError ? "error" : "hint"}>{fileTypeHint(importFileName)}</p>
