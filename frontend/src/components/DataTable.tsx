@@ -156,6 +156,8 @@ import { bumpCancel, cancelNotice, cancelSummary } from "../lib/cancelhint";
 import { resetWidthCount, widthResetNotice } from "../lib/widthreset";
 import { freezeLabel } from "../lib/freezehint";
 import { clearJumpNotice } from "../lib/jumpnav";
+import { DeleteViewDialog } from "./DeleteViewDialog";
+import { deleteViewDone } from "../lib/viewdelete";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -521,6 +523,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [named, setNamed] = useState<NamedMap>(loadNamed());
   const [namedSelected, setNamedSelected] = useState("");
   const [nameDialog, setNameDialog] = useState(false);
+  const [deleteViewOpen, setDeleteViewOpen] = useState(false);
   const [colStyles, setColStyles] = useState<StyleStore>(loadStyles());
   const [noteTarget, setNoteTarget] = useState<{ row: number; col: number } | null>(null);
   const [headerHeight, setHeaderHeight] = useState(28);
@@ -2422,15 +2425,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           保存视图…
         </button>
         {namedSelected ? (
-          <button className="button-link" onClick={() => {
-            setNamed((current) => {
-              const next = removeNamed(current, path, namedSelected);
-              saveNamed(next);
-              return next;
-            });
-            setNamedSelected("");
-            setNotice(`已删除视图「${namedSelected}」`);
-          }}>
+          <button className="button-link" onClick={() => setDeleteViewOpen(true)}>
             删除此视图
           </button>
         ) : null}
@@ -2952,6 +2947,23 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setNotice(`filter: ${clause}`);
           }}
           onClose={() => setFilterDialog(null)}
+        />
+      ) : null}
+      {deleteViewOpen && namedSelected ? (
+        <DeleteViewDialog
+          name={namedSelected}
+          onClose={() => setDeleteViewOpen(false)}
+          onConfirm={() => {
+            const name = namedSelected;
+            setNamed((current) => {
+              const next = removeNamed(current, path, name);
+              saveNamed(next);
+              return next;
+            });
+            setNamedSelected("");
+            setDeleteViewOpen(false);
+            setNotice(deleteViewDone(name));
+          }}
         />
       ) : null}
       {nameDialog ? (

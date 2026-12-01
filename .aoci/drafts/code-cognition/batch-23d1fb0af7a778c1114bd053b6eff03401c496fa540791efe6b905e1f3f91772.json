@@ -1,0 +1,65 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e6cc222564c98356c83b61f3cda9249e72d38f7df6bafa4d5b161ecaf8e0d5a8",
+  "batch_id": "23d1fb0af7a778c1114bd053b6eff03401c496fa540791efe6b905e1f3f91772",
+  "composite_identity": "7bf7f67e4da8cdfff461fc92abacee6f4ad892c427b0aaf6c279f3708fc67cfb",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e55b668b4f8f19f12ad325f9e5b49e2f502e5bcedfbac327bfdc250715fc7868",
+  "targets": [
+    {
+      "candidate_id": "205959233b1fddfbe5d17dd12e81b18a3a201ea267f4f577766a5617582446f4",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "33db426504028b1fa4af4116bdd39e12f19ee003f47e23a1cb4e845ade99d1fc",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CG 撤销提示、区CF 命名提示、区CE 点击清除） | R:code:frontend/src/lib/chartnav.ts,code:frontend/src/components/ChartBoard.tsx,code:frontend/src/lib/namedviews.ts,code:progress.md | A:区CG 已验收：1 撤销=1 条 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "a5c2aededa3b1e0b1ef6a4fe1f33edeff05aeeb0e2591791809cb4968be88caa",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "87b6374899960920971ac037ceee25384c78f9020285fab549e188b634e8fc91",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：撤销提示、命名视图提示、点击清除 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/chartnav.ts | A:撤销回显被撤销项 | S:仅交互；不改数据"
+    },
+    {
+      "candidate_id": "040e760561d2e2fa79374e76acf3c14e68d93a9a4396a559b69a352998b29a5b",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "7f96370ee8d3acfeaac5241cc0a76e928c7488e7e566f923a782594adfff7bc7",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 rownumber/resizecommit/heightcommit/heightreset/chartrefs 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "53088a15075321b7adeacd4353ef432cb514993777fe761b2a4559feec64db85",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "fbd87d5c681f96252e3b75ca79d9df10e11e475adc78269e222e217d99c5976d",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/状态栏/行号列宽/尺寸提示/命名视图/跳转清除 | R:code:frontend/src/components/NameViewDialog.tsx,code:frontend/src/lib/namedviews.ts,code:frontend/src/lib/heightreset.ts,code:frontend/src/lib/rownumber.ts | A:命名对话框传入已有名称 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "25e0af3c399382acb016556b0ded1c34fbf89291d62656b81fd518d3464cc8d6",
+      "object_ref": "code:frontend/src/components/DeleteViewDialog.tsx",
+      "path": "frontend/src/components/DeleteViewDialog.tsx",
+      "change": "create",
+      "source_sha256": "553a2293e7e73992e2a2269d0a19ade76036089878f81ffdecc7547e54c9aafd"
+    },
+    {
+      "candidate_id": "bab521ac281569825b8e8c43af62fd68775818dcdd8f40245bc41af192a3c4eb",
+      "object_ref": "code:frontend/src/lib/viewdelete.ts",
+      "path": "frontend/src/lib/viewdelete.ts",
+      "change": "create",
+      "source_sha256": "40d2f769065b203e1a8202fc37fbd0495583d9e0e81736d7cb2d3d45396a3ca7"
+    },
+    {
+      "candidate_id": "d5f69071b78373e2641f8e7f349f318fd23cd08c00896f68632f7f6d12081802",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ffd37c7ca7f3905111dac2b4532b74d60d17fb9764ae9e79eaa8965eb9458a18",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG 已验收；待做 AN/AR/CH/CI；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
