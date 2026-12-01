@@ -159,6 +159,7 @@ import { clearJumpNotice } from "../lib/jumpnav";
 import { DeleteViewDialog } from "./DeleteViewDialog";
 import { deleteViewDone } from "../lib/viewdelete";
 import { viewPreview } from "../lib/viewpreview";
+import { viewCountLine, viewSelectLabel } from "../lib/viewcount";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -2398,7 +2399,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             </button>
           </span>
         ) : null}
-        <label className="view-history" title="saved views for this sheet">
+        <label className="view-history" title={`${viewCountLine((named[path] ?? []).length)}（本表）`}>
           视图
           <select
             value={namedSelected}
@@ -2414,7 +2415,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
               setNotice(`视图「${found.name}」已恢复`);
             }}
           >
-            <option value="">{named[path]?.length ? "选择已保存视图" : "无保存视图"}</option>
+            <option value="">{viewSelectLabel((named[path] ?? []).length)}</option>
             {(named[path] ?? []).map((entry) => (
               <option key={entry.name} value={entry.name}>
                 {entry.name}

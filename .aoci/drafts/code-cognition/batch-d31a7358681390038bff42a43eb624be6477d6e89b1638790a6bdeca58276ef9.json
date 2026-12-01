@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "689f6f5579c0f1395322b9555c5b9e21721452a4b55e3dc27b0b969fd0c7132f",
+  "batch_id": "d31a7358681390038bff42a43eb624be6477d6e89b1638790a6bdeca58276ef9",
+  "composite_identity": "d975b317a2042380b5a7bb6c2967fa8bb5046d1b001456fc95e2be337a661927",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ccd3d713557857bebc3b6c88909d9e4ffe057ca9335424fcfc01f57e1d919cfc",
+  "targets": [
+    {
+      "candidate_id": "97d810abcc769ae0721f84d5c2e388e30560c1f2e81765df71416c77616cb2dc",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "d2dc1743b3ac0720dd56f6c3cebb557656b9551e6be3be50e548ae072095d93b",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CJ 覆盖确认、区CI 视图预览、区CH 删除确认） | R:code:frontend/src/lib/viewdelete.ts,code:frontend/src/components/NameViewDialog.tsx,code:frontend/src/lib/viewpreview.ts,code:progress.md | A:区CJ 已验收：确认项 1 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "5be6c30822275f516f563fe227542cc477409cf730953dd70c66cb7a9fd2e78e",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "a2b8517b3f6e31299d01a59b8a6d3b3cc33fbe576ecfec456089422db3404099",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：覆盖确认、视图预览、删除确认 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/viewdelete.ts | A:同名保存二次确认 | S:仅本地；不改数据"
+    },
+    {
+      "candidate_id": "627b22e728b08f00068ad2bd0ac79b38f3e306113c2367fa0f5b0778a78e9460",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "c47dddcf830aebbb87ff78e0486df5cdf0237c855a5eb36223f427c8c5370e8c",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 viewpreview 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "15299e9303bd2e335a259eb2f2fc8defdf83dedd3ada92f9363543aca20b9277",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "75ec2bdd8ad6f1781d2502d3cd9604f4f3ec325b00085b08300431e4bf6bd153",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/状态栏/命名视图预览/删除确认/跳转清除 | R:code:frontend/src/lib/viewpreview.ts,code:frontend/src/lib/viewdelete.ts,code:frontend/src/components/DeleteViewDialog.tsx,code:frontend/src/components/NameViewDialog.tsx | A:选中视图显示筛选/排序摘要 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "108d2b2542f541536458e4416e76376e3d5e343de128d2b790663d19b7cc9e37",
+      "object_ref": "code:frontend/src/lib/viewcount.ts",
+      "path": "frontend/src/lib/viewcount.ts",
+      "change": "create",
+      "source_sha256": "7823fb5e8215edfae334b149433851bd4bbd71148ee0bdcf3c37a1a1fc3d3c72"
+    },
+    {
+      "candidate_id": "5e9c51dc29d2ded899366568e8a699925208e47d3f5f2431c59a115adc778ac8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f056bdc0c7c1daeca9ed6186faa7a83c44903d062dc2f5c887791fea59932e24",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ 已验收；待做 AN/AR/CK/CL；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

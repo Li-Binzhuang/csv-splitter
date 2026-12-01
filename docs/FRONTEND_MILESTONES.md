@@ -29,6 +29,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
+| 区 CK | 命名视图数量提示（下拉 N=已存数） | 已验收 | `viewcount` 测试；2 选项→2；js gzip 129.09 |
 | 区 CJ | 命名视图覆盖确认（同名保存二次确认） | 已验收 | viewdelete 覆盖测试；确认项 1；js gzip 129.05 |
 | 区 CI | 命名视图内容预览（筛选/排序摘要） | 已验收 | `viewpreview` 测试；两段回显；js gzip 128.90 |
 | 区 CH | 命名视图删除确认（1 项确认） | 已验收 | `viewdelete` 测试；确认项 1；js gzip 128.82 |
