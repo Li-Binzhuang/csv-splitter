@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "433f3009c7ed8b2527b0bb90de0cee5a8f2ab358d70da04df5adac856e9c5502",
+  "batch_id": "c247b8fb9c14128a3a33a9fcaa42e9f5bb600442dfff93bba707c5ecaabc748a",
+  "composite_identity": "e53d10c5ce6b6e0ed9eaf4dcb3ad275a7c5b5367efb6e2690d91d5ec9d52a05a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "0381e602b5b72aabb88a6bfdeb9891aeadc88da5b1c64d56c965f0c8bf616204",
+  "targets": [
+    {
+      "candidate_id": "471f3704c46943284120a4ab54647ebd4a8aed7d8ca93eb4ddcd420082fc756d",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "9a4318d65f2921a8de9c1f6d1d89a1383104259040d9f69e540b6f1a2ce6b40d",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK 提示/双击只下一次/状态栏/空视图拦截无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/api.ts,code:frontend/src/lib/exportpreview.ts | A:每场景拷贝新表；双击步前先清空视图保证有行；GBK 场景写含 emoji 小表 | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单必须同步；带编码的导出走 fetch 才能看到 422"
+    },
+    {
+      "candidate_id": "6b27c309b30a76c6173483ad9b3892a2a524623c9bbd5d967a0b8472ae206488",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "d88893753ed74079af84c314b583803a79a08eebfc7542b15aee524d8e82ee5b",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport（格式+编码+防双击+进度）、状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/exportpreview.ts | A:无编码 window.open 后 1.2s 清状态；有编码先 fetch，422 变提示，finally 清状态；canStartExport 拦住 1.5s 内的重复点击 | S:新增导出只能复用 runExport；空视图必须不下载；导出期间必须有可见状态"
+    },
+    {
+      "candidate_id": "a21b3547f324a5dae497de845d5bcf16b0f5c666d2fbd889d1f87bf01551c891",
+      "object_ref": "code:frontend/src/lib/exportpreview.ts",
+      "path": "frontend/src/lib/exportpreview.ts",
+      "change": "update",
+      "source_sha256": "d0e41da1175349d3647e3a413a68c61237144121078d4aa99b96669b6779376d",
+      "existing_entry": "exportpreview.ts[XQ7T]: F:导出前文案与闸门：行数四种说法、空视图拦截、1.5 秒防重、进度文案 | R:code:frontend/src/App.tsx,code:frontend/src/components/DataTable.tsx | A:exportHintLabel/emptyExportWarning/exportBlockedReason/canStartExport/exportProgressLabel | S:下界为 0 不得当空表；防重窗口不得长到让用户以为卡死"
+    },
+    {
+      "candidate_id": "ae5129e6032a7096cc922a308a26b26df8cfdb36849ba6f58d59af53d28246a0",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "1a0b7f00091946777e9d40472e639091f9971623c3dfede43e0932a314722d66",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…FX/FY/FZ/GA 已验收；未完成 FL2/FL3/FU/GB | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；新增导出项时必须同步 E2E 格式清单"
+    }
+  ]
+}
