@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "95d44e62d1910829c9877ea9f96625f7f418d77e82604377e394d303fb582cd7",
+  "batch_id": "242a22f5d95cef58223cb777f7f7ed24b994da5a6c6eeabe4a944a9c9d06324e",
+  "composite_identity": "3f31eb92f41b0a0d5b03d50baab5ade39f0ddd65babad7fed6b703fcb94c19bc",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "03bf204b75f8abecc32d14b14b09fdba506c48c30b45386e7cf8ee9c49b38453",
+  "targets": [
+    {
+      "candidate_id": "0f63277f1f6726c83633d11ba198cf546af8d97ed922542d78a256eb60e29d4a",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "ce98d16960c9ab7d1ed7b4f43c419a8bbc4bb09c274169eb6dc4922154c3dbe5",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区EK 高亮计数、区EJ 空结果排序、区EI 高亮） | R:code:frontend/src/lib/favhighlight.ts,code:frontend/src/lib/favemptysort.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区EK 已验收：高亮2处 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "867547365086ad656c60833783f1e098be1b5abb098fb258bd0078ed7867fa96",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "70aa89cb032be7dc25ffddd94c3e7758d78f75d46d57de5440e2a0a54bf0e418",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：高亮计数、空结果排序、搜索高亮 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favhighlight.ts | A:摘要附高亮 N 处 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "c690f70853d4eadb640057ad41cef45b396ce0d6231d24db4c9e42c342bfa1b3",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "fe91a974da634de5cfc321b33726877ecbf23ad0eec779fbd37756bcab6d8605",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：高亮计数、空结果排序说明与无结果提示 | R:code:frontend/src/lib/favhighlight.ts,code:frontend/src/lib/favemptysort.ts,code:frontend/src/lib/favnoresult.ts,code:frontend/src/lib/favsearchclear.ts | A:highlightTotalLabel 拼接 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "c2718c1d949a3ee5ab66e180d41ab55d5e502356571e3eedca4c28c0d18df849",
+      "object_ref": "code:frontend/src/lib/favemptysort.ts",
+      "path": "frontend/src/lib/favemptysort.ts",
+      "change": "update",
+      "source_sha256": "31e3aa4ee540e1a1f96da0fababc0a456301b2f400370b516cd64e64da36bb50",
+      "existing_entry": "favemptysort.ts[AU7T]: F:空结果排序说明：A→Z/Z→A 与空态 | R:code:frontend/src/lib/favsort.ts | A:emptySortNote | S:仅文案；不改排序"
+    },
+    {
+      "candidate_id": "edd10a7dbe557234598ef5d60fcb34b13de7571600b34243e954ee8c35148b5d",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8e046f7cc85a026f69eef8f7738a2a5f0900e3202dcd1c831e6b5c4be70333e3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A–Z、AA–AZ、BA–BH、BI–BZ、CA–CZ、DA–EK 已验收；待做 AN/AR/EL/EM；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
