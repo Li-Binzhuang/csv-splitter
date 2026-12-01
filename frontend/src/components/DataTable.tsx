@@ -75,6 +75,7 @@ import { selectionTsv } from "../lib/tsv";
 import { nextSort, orderFor, sortArrow, sortFromOrder, sortOrderFor, type SortState } from "../lib/sort";
 import { clauseForValue, countShare, topValues, type TopValue } from "../lib/top";
 import { parseJump } from "../lib/goto";
+import { pushJump, type JumpEntry } from "../lib/jumpnav";
 import { hitIndexes, isHit } from "../lib/hits";
 import { hitLabel, hitPosition, nextHit, prevHit } from "../lib/searchnav";
 import { journalSummary, lastOperation, operationLines } from "../lib/journal";
@@ -529,6 +530,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [sizes, setSizes] = useState<SizeTemplateMap>(() => loadSizeTemplates());
   const [sizesOpen, setSizesOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState<Set<number>>(() => new Set());
+  const [jumpHistory, setJumpHistory] = useState<JumpEntry[]>([]);
   const [nameTemplate, setNameTemplate] = useState<string>(() => loadExportName());
   const [nameOpen, setNameOpen] = useState(false);
   const [imageColumns, setImageColumns] = useState<Record<string, string>>(() => loadImageColumns());
@@ -1365,6 +1367,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     }
     void ensureBlocks(target.row, target.row + 1);
     if (target.col !== null) setSelection({ row: target.row, col: target.col });
+    setJumpHistory((current) => pushJump(current, target.row, `行 ${target.shown}`));
     setNotice(`row ${target.shown}`);
   };
 
@@ -2265,6 +2268,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         <button onClick={() => setGoOpen(true)} disabled={busy} title="jump to a row or cell">
           go to…
         </button>
+        {jumpHistory.length > 0 ? (
+          <span className="jump-history" title="最近跳转">
+            {jumpHistory.slice(-4).map((entry) => (
+              <button
+                key={entry.row}
+                className="chip"
+                onClick={() => jumpToRow(String(entry.row + 1))}
+              >
+                {entry.label}
+              </button>
+            ))}
+          </span>
+        ) : null}
         <label className="view-history" title="saved views for this sheet">
           视图
           <select

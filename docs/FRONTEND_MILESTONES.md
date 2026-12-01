@@ -29,6 +29,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | UX2.3 | 原始 where/order 文本框退出默认 UI，只留在 advanced… | 已验收 | `filters.visual` 工具条：＋filter / sort… / chips / clear；advanced 折叠才有输入框 |
 | UX2.10 | 预热列式缓存（视图菜单，一次点击+轮询任务） | 已验收 | `prewarmCache`（POST /parquet → GET /job 轮询）；`jobs.ts` 3 条测试；5M 行 big.csv：建缓存后已排序深偏移 0.88s → **17–28ms**（cost tier warm） |
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
+| 区 AX | 跳转历史（去重、上限 6、最近 4 条 chip 回跳） | 已验收 | `jumpnav` 测试；4 次→3 条去重；js gzip 124.50 |
 | 区 AW | 批注清单文档导出（CSV + Markdown，行号修正） | 已验收 | `commentmd` 测试；2 条批注→4 行 MD；CSV 行号 3；js gzip 124.36 |
 | 区 AV | 图片列缩略图（URL 白名单/扩展名校验，28px img） | 已验收 | `images` 测试；4 行中 3 个合法 URL→3 缩略图；js gzip 124.22 |
 | 区 AU | 报表模板预览（后端正文行数标签，iframe/markdown 共用） | 已验收 | `reportpreview` 测试；live summary+quality = 16 行；js gzip 123.72 |

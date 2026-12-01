@@ -2377,3 +2377,16 @@ td {
 .image-dialog {
   width: min(520px, 94vw);
 }
+
+/* Row jump: 1-based input that scrolls the target row to the top. */
+.row-jump input {
+  width: 64px;
+  margin-left: 6px;
+}
+
+/* Jump history: recent row chips next to the go control. */
+.jump-history {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
