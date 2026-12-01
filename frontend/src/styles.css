@@ -2479,3 +2479,17 @@ td {
   border-radius: 2px;
   display: inline-block;
 }
+
+/* Selected-cell status fields in the footer. */
+.cell-status {
+  display: inline-flex;
+  gap: 10px;
+  margin-right: 12px;
+  color: var(--muted);
+}
+.cell-status-field {
+  white-space: nowrap;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

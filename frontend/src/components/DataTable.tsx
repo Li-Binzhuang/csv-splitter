@@ -144,6 +144,7 @@ import { IMAGE_COLUMN_KEY, isImageUrl, parseImageColumns } from "../lib/images";
 import { EXPORT_NAME_KEY, DEFAULT_TEMPLATE, resolveTemplate, sheetStem } from "../lib/exportname";
 import { AUTOFIT_SAMPLE, autofitSummary, autofitWidths } from "../lib/autofit";
 import { columnFitHint } from "../lib/columndblclick";
+import { cellStatus, statusFields } from "../lib/cellstatus";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -743,6 +744,14 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   }, [path]);
 
   const ordered = useMemo(() => applyOrder(columns, order), [columns, order]);
+  const activeCell = useMemo(() => {
+    if (!selection) return null;
+    const block = cacheRef.current.get(Math.floor(selection.row / BLOCK_SIZE));
+    const value = block?.[selection.row % BLOCK_SIZE]?.[selection.col];
+    const column = columns[selection.col] ?? "";
+    return cellStatus(selection.row, selection.col, value ?? "", kindOf(schema?.columns, column));
+  }, [selection, columns, schema, version]);
+
   const visible = useMemo(
     () => visibleColumns(ordered, hidden),
     [ordered, hidden],
@@ -3623,6 +3632,15 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       ) : null}
 
       <footer className="table-footer">
+        {activeCell ? (
+          <span className="cell-status">
+            {statusFields(activeCell).map((field, index) => (
+              <span key={index} className="cell-status-field">
+                {["地址", "值", "类型"][index]}：{field}
+              </span>
+            ))}
+          </span>
+        ) : null}
         {summaryLine({
           total,
           columns: columns.length,

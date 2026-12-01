@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "75ffa7c681890cb36b06809a011d6c0f18a2510ce2f5c0257f453957f299e83b",
+  "batch_id": "20d3c951c33593cdf35956273b1732b9041856dbb0dbee1fdcc76a07865b7b77",
+  "composite_identity": "15c9e725ffd1a2b7f919e29541f2af3e986a331a4ca566cd034db9ebf5d047a6",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "274f89fe92d9f6f2a8b9ebceb762dc3ac4218a9b0058e44e2a417d30bf08475b",
+  "targets": [
+    {
+      "candidate_id": "5c2135a9a70d0ae1754cee9cf0edcba13c684cfa0aa35b0adbd7fb8f1d1b18cb",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "3fcb0a48a0bd680aa1d26da3f13edb25db57c9dff7d88cce6e5b3a0aaabfdd07",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BO 单列自适应、区BN 折线点、区BM 导出禁用） | R:code:frontend/src/lib/columndblclick.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/chartmarkers.ts,code:progress.md | A:区BO 已验收：city 97px 提示 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "27ce8b6508bf11dc551381106c034e9bf050c0f8755ad3c1be5906956802a3b3",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "83069f549d7ea303f46783df3caec10c749e1ce93f42805ca214fe752d66ac54",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：单列自适应、折线点标、导出禁用 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/columndblclick.ts | A:双击列边只测该列 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "659b0bfaf5ab8f09e654fa207b43d280ef1b487e260c672aba73c4129daca287",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "cab64164f4cd5ff895f46a9801edad8bbf76088cbd0353376ccc096670f1d184",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/高亮/重置视图/尺寸复位/锁宽徽标/单列自适应 | R:code:frontend/src/lib/columndblclick.ts,code:frontend/src/lib/widthlock.ts,code:frontend/src/components/ResetSizeDialog.tsx,code:frontend/src/lib/autofit.ts | A:双击列边 fitColumn 200 行 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "48f2486574bb576292563bcd6e2473e435b9e58f785429e0d7dd802377dc84b8",
+      "object_ref": "code:frontend/src/lib/cellstatus.ts",
+      "path": "frontend/src/lib/cellstatus.ts",
+      "change": "create",
+      "source_sha256": "3ea50d5c2489b2bfbd79b49ac2ff70e748a48abeb76a5079540ad9dfa62c3b74"
+    },
+    {
+      "candidate_id": "f81944d67bff9b6f042e1e0e6697eca9196700e02a71cfcb677a18ef8c7dac5a",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "d0cdfc79f5ce64fa63c81f7860f854e5909d97242b65489a9a60a61780191e6c",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：图例、锁宽徽标、尺寸复位 | R:- | A:.chart-legend；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "fb2df38305224e3bde31dbbdd71dbf7774c4b4501f76905c4751300e7f259df3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7fdf5cb63be22bd265f8083e2cf7ac1b0789adcea4e5ddf1273f795aaf17ea05",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO 已验收；待做 AN/AR/BP/BQ；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
