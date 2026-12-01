@@ -2163,7 +2163,10 @@
   验收：`protection` 测试新增组合判据 3 条（解锁→可编辑、加锁→拒绝、他人锁不影响本表）；E2E `check_flow_e2e.mjs` 在 big.csv 上：点击单元格**必出编辑器**（`row=1`），Enter 后 `apply` 可点且 `/journal` 由 **1 → 2** 条，提示「applied 1 cell (compare-and-set ok)」。前端 559/559、布局 19/19。
 - [x] 区 FL 筛选状态下的编辑坐标错位（结构：缺陷修复，**已修**）：`/rows` 新增 `rowIds=1`，为「单条件 + 文件序 + 无 journal」的筛选页返回**真实 0-based 文件行号**（`filtered_page_row_ids`，`/filter` 的 1-based 结果在此转 0-based）；前端在筛选/排序时请求它，用 `fileRow(row)` 把显示行映射成文件行，写路径（暂存、确认、行号列）全部走文件行；旧版 serve 拒绝该参数时自动降级重试一次并不再请求（`rowIdsSupported`）。
   验收：后端 `rows_reports_file_row_ids_for_a_filtered_page`（偶数列 CDMX → `rowIds=[1,3,5]`，不带 flag 时字段缺席）；真实 Chrome E2E `check_filteredit_e2e.mjs` **5/5**（每次跑用新副本保证幂等）：网格行号显示 `[2,4,7]`＝文件行，点第一行改值 → `/journal` **0→1**，操作描述 `set row 2 'city' = 'Zz-filtered'`（正是用户看到的那一行）。
-- [ ] 区 FL2 复合筛选与排序视图的行号映射（结构：缺陷修复）：`rowIds` 目前只覆盖单条件、文件序、无 journal 的页；`amount>=10|amount<=20` 这类复合条件与带 `order` 的视图仍只能按显示行编辑。验收：这两类视图也能拿到 `rowIds` 且编辑落到正确行。
+- [~] 区 FL2 复合筛选与排序视图的行号映射（结构：缺陷修复，**安全阀已上，映射未做**）：新增 `editcoords.ts` 判据——页面行没有服务端文件行（排序视图、复合筛选）时**拒绝行内编辑**并说明出路，杜绝「按显示行写入」的错行风险；单条件筛选与无序视图照常可编辑。
+  验收：`editcoords` 4 条纯测试（无序可编辑、有映射可编辑、排序拒绝并提示排序、复合筛选拒绝并提示复合）；E2E `check_filteredit_e2e.mjs` **7/7**：筛选视图 `set row 2` 正确落行、排序视图 `editor=0` 且提示「排序视图下暂不支持直接改单元格…」。
+  剩余：给复合筛选与 `order` 视图也产出 `rowIds`（需要在 core 里做多条件扫描/带序扫描），完成前上述视图保持拒绝而非猜行。
+- [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [ ] 区 FI 大数据操作性能与正确性（结构：性能基线）：big.csv 上筛选计数、跳页、排序、导出的耗时基线与回归阈值写入 `docs/BENCHMARKS.md`；验收：P95 耗时 ≤ 预算且计数与 `/query` SQL 真值一致。
 - [x] 区 FJ 导出保真回归（结构：文件比对）：新增 `scripts/check_export_fidelity.py`（纯 stdlib：zip+xml 解析 xlsx、按 A1 引用定位单元格、ISO 日期↔Excel 序列互认、数值等价比较），fixture 专门覆盖**空字段、逗号、双引号、嵌入换行、中文、前导零 `007`、负小数、日期**，对 CSV→xlsx 与 CSV→CSV 两条路径逐格比对。
   验收：`python3 scripts/check_export_fidelity.py` → `export_fidelity_rows=5`、`export_fidelity_cells=30+30`、`xlsx_mismatches=0`、`csv_mismatches=0`、`export_fidelity=ok`；同时如实报出 **5 处写法归一化**（`-12.50→-12.5`、`1000→1000.0`），数值等价但文本不同——记为 区 FM。
@@ -3198,6 +3201,12 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1416（区 FL2 安全阀：不能让错行写入，fix, accepted）：
+  `editcoords.ts` 在页面行没有真实文件行时拒绝行内编辑并说明出路（排序/复合筛选两类）；
+  `check_filteredit_e2e.mjs` **7/7**（筛选视图仍正确落行、排序视图 editor=0 且提示清晰）；
+  前端 563/563；布局 19/19。
+
 
 Round 1415（区 FL 修复：筛选视图编辑落到正确行 + 行号显示文件行，fix, accepted）：
   `/rows?rowIds=1` 提供真实 0-based 文件行（1-based → 0-based 在服务端转换，踩过 off-by-one）；

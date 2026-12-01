@@ -213,6 +213,29 @@ check(
   firstOp,
 );
 
+// A sorted view reorders rows, so no exact file row exists: the grid must refuse
+// the edit instead of writing to a guessed one.
+await evaluate(`(() => {
+  localStorage.setItem('csvx.view.v1', JSON.stringify({ ${'"'}${SHEET}${'"'}: { where: '', order: 'amount:desc' } }));
+  return true;
+})()`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1800);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "sorted grid");
+await evaluate(`(() => {
+  const cell = document.querySelectorAll('.grid tbody tr:not(.spacer)')[0].children[2];
+  cell.click();
+  return true;
+})()`);
+await sleep(600);
+const sortedState = await evaluate(`({
+  editor: document.querySelectorAll('.grid tbody input').length,
+  notice: document.querySelector('.workbench > .notice')?.textContent?.trim() ?? '',
+})`);
+console.log(`sorted view: editor=${sortedState.editor} notice="${sortedState.notice}"`);
+check("a sorted view refuses the edit", sortedState.editor === 0, String(sortedState.editor));
+check("the refusal explains the way out", /排序/.test(sortedState.notice), sortedState.notice);
+
 const failed = assertions.filter((entry) => !entry.ok);
 console.log(`\n${assertions.length - failed.length}/${assertions.length} checks passed`);
 ws.close();

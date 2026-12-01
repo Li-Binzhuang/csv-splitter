@@ -145,6 +145,7 @@ import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
+import { editCoordinateProblem } from "../lib/editcoords";
 import { loadHistory, pushView, saveHistory, viewLabel, type HistoryMap, type ViewEntry } from "../lib/viewhistory";
 import { aliasFor, displayName, loadAliases, saveAliases, setAlias, type AliasMap } from "../lib/colalias";
 import { AliasDialog } from "./AliasDialog";
@@ -1300,6 +1301,15 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const beginEdit = (row: number, col: number, current: string) => {
     if (!canMutate(sheetLocked())) {
       setNotice(blockedNotice());
+      return;
+    }
+    const coordinateProblem = editCoordinateProblem({
+      mapped: rowIdsRef.current.has(row),
+      filtered: query.where.trim() !== "",
+      ordered: query.order.trim() !== "",
+    });
+    if (coordinateProblem) {
+      setNotice(coordinateProblem);
       return;
     }
     setSelection({ row, col });
