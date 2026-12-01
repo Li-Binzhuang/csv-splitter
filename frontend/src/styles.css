@@ -2459,3 +2459,23 @@ td {
   opacity: 0.85;
   vertical-align: middle;
 }
+
+/* Chart series legend. */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 2px 4px 6px;
+  font-size: 11px;
+}
+.chart-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.chart-legend-item i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}

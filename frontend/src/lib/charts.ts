@@ -18,6 +18,8 @@ export interface ChartSpec {
   lines?: number[];
   /** Whether bars show their value; defaults to true. */
   labels?: boolean;
+  /** Whether the series legend is visible; defaults to true. */
+  legend?: boolean;
 }
 
 export const CHART_KINDS: { id: ChartKind; label: string }[] = [
@@ -75,6 +77,7 @@ export function parseCharts(raw: string | null): ChartSpec[] {
           ? { lines: (chart.lines as unknown[]).filter((line): line is number => typeof line === "number" && Number.isFinite(line)) }
           : {}),
         ...(typeof chart.labels === "boolean" ? { labels: chart.labels } : {}),
+        ...(typeof chart.legend === "boolean" ? { legend: chart.legend } : {}),
       }));
   } catch {
     return [];

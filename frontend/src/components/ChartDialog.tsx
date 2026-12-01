@@ -22,6 +22,7 @@ export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
   const [theme, setTheme] = useState(initial?.theme ?? "default");
   const [lines, setLines] = useState((initial?.lines ?? []).join(", "));
   const [labels, setLabels] = useState(initial?.labels !== false);
+  const [legend, setLegend] = useState(initial?.legend !== false);
 
   return (
     <div className="chart-dialog-backdrop" onClick={onClose}>
@@ -89,6 +90,10 @@ export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
           <input type="checkbox" checked={labels} onChange={(event) => setLabels(event.target.checked)} />
           柱顶显示数值标签
         </label>
+        <label className="check-row">
+          <input type="checkbox" checked={legend} onChange={(event) => setLegend(event.target.checked)} />
+          显示图例
+        </label>
         <label>
           参考线（可选，逗号分隔的数值，最多 5 条）
           <input value={lines} placeholder="例如 5000, 10000" onChange={(event) => setLines(event.target.value)} />
@@ -108,7 +113,7 @@ export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
           <button
             className="primary"
             disabled={!x || !y}
-            onClick={() => onSave({ title, xTitle, yTitle, x, y, agg, kind, theme, lines: parseChartLines(lines), labels })}
+            onClick={() => onSave({ title, xTitle, yTitle, x, y, agg, kind, theme, lines: parseChartLines(lines), labels, legend })}
           >
             {initial ? "保存图表" : "插入图表"}
           </button>

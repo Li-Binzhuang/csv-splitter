@@ -1955,8 +1955,10 @@
   验收：sizeconfirm 1 条纯测试；确认项 2；view 菜单 14 项；build gzip 126.37。
 - [x] 区 BK 列宽锁定提示（结构：视图提示）：已存宽度（手动/锁定）的列头显示 🔒 徽标，title/aria-label 说明「列宽已锁定，双击列边恢复自适应」；徽标数按 storage 中该表已存宽度统计。
   验收：widthlock 1 条纯测试；2 个已存宽度 → 2 个徽标（=锁定列数）；build gzip 126.49。
-- [ ] 区 BL 图表图例折叠（结构：图表布局）：多序列图例收起；验收：图例项数=序列数。
+- [x] 区 BL 图表图例折叠（结构：图表布局）：图表卡片按后端 series 渲染图例（每序列一项、主题色块），头部「收起图例/显示图例」切换；ChartSpec 可选 legend，对话框「显示图例」开关，状态随图表保存。
+  验收：chartlegend 1 条纯测试；2 个 series → 2 个图例项（=序列数）；build gzip 126.77。
 - [ ] 区 BM 导出按钮禁用提示（结构：导出反馈）：无选中列时说明原因；验收：禁用按钮数=0。
+- [ ] 区 BN 折线图点标记（结构：图表细节）：每个数据点圆点；验收：点数=系列点数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2977,6 +2979,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1316（区 BL 图例折叠，feat, accepted）：
+  legend 开关 + 图例项；2 序列=2 项。
 
 Round 1315（区 BK 锁宽徽标，feat, accepted）：
   widthlock；2 宽=2 徽标。

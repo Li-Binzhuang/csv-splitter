@@ -16,6 +16,7 @@ import { lineY } from "../lib/charts";
 import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "../lib/chartgrid";
 import { formatLabel } from "../lib/chartlabels";
 import { tooltipText } from "../lib/charttooltip";
+import { legendItems } from "../lib/chartlegend";
 
 interface Props {
   path: string;
@@ -129,6 +130,18 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
     setInserting(false);
   };
 
+  const toggleLegend = (chart: ChartSpec) => {
+    const next = charts.map((entry) =>
+      entry.id === chart.id ? { ...entry, legend: entry.legend === false } : entry,
+    );
+    setCharts(next);
+    try {
+      localStorage.setItem(storageKey(path), serializeCharts(next));
+    } catch {
+      // Preference stays in this session.
+    }
+  };
+
   const remove = (id: string) => {
     const next = charts.filter((chart) => chart.id !== id);
     setCharts(next);
@@ -216,11 +229,27 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
                 >
                   {exporting === chart.id ? "导出中…" : "导出 PNG"}
                 </button>
+                <button className="button-link" onClick={() => toggleLegend(chart)}>
+                  {chart.legend === false ? "显示图例" : "收起图例"}
+                </button>
                 <button className="button-link" onClick={() => setEditing(chart)}>编辑</button>
                 <button className="button-link" onClick={() => remove(chart.id)}>删除</button>
               </header>
               {exporting === chart.id ? <span className="hint">正在生成 PNG…</span> : null}
               {exportError ? <span className="error">{exportError}</span> : null}
+              {chart.legend !== false && data[chart.id] && "series" in data[chart.id] ? (
+                <div className="chart-legend">
+                  {legendItems(
+                    (data[chart.id] as ChartDataResponse).series,
+                    themeColors(chart.theme),
+                  ).map((item) => (
+                    <span className="chart-legend-item" key={item.name}>
+                      <i style={{ background: item.color }} />
+                      {item.name}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
               <ChartView
                 chart={chart}
                 grid={grid}

@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e1972fcaba5d6bb1322f97f33cf0d7a24761062725700b210ebd04f4fdfe46c0",
+  "batch_id": "bcf18a2ebb32edaf1995685b7523c59fdbe901d90b135f3ec56a1f3f709c988d",
+  "composite_identity": "464b2e5372c4e57f9b367d12a21e04b725aaefa4c54e846627dd4549353bd22b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c81449ac1009b7b7e50775c0f8a6856809ba5b9b298c474a0474e9a9f398a132",
+  "targets": [
+    {
+      "candidate_id": "7b8eec2b309c3cd44d2a99de1e9b5ac1463b5a5f674e1ef00f6db32d3dc51c62",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "890770b610051fe649ae26ce7ef826a6d169ce5ed8ca4b13695caf5184b05b6a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BK 锁宽徽标、区BJ 尺寸确认、区BI 隐藏预览） | R:code:frontend/src/lib/widthlock.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sizeconfirm.ts,code:progress.md | A:区BK 已验收：2 宽=2 徽标 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "cc7c19d2ce762e732d955f6a9872bd96f422d4a707a25547f216670667620392",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "48d647408edcd1fdcc8a9f0dbe3e58bb86d313fe9ac4d60fd0e3dc6c8fb2c0ae",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：锁宽徽标、尺寸确认、隐藏列预览 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/widthlock.ts | A:已存宽度列 🔒 | S:仅显示；不改宽度"
+    },
+    {
+      "candidate_id": "0b14bab174ccef5f5aa0b41df23fcb5414f3d8bb88b67bd1f10a2d3b8dea8c8e",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "6491c01c7418bfe7b5ffaa9b51f4426835b655097f1b537dab51fbe43b7d7783",
+      "existing_entry": "ChartBoard.tsx[AU7L]: F:图表板：卡片、高亮/钻取、PNG、主题、历史、参考线、网格线、标签与提示 | R:code:frontend/src/lib/charttooltip.ts,code:frontend/src/lib/chartlabels.ts,code:frontend/src/lib/chartgrid.ts,code:frontend/src/lib/charts.ts | A:柱/饼内嵌 title；点击高亮提示 | S:只渲染后端点；不本地聚合"
+    },
+    {
+      "candidate_id": "e4d20d4d006bfdb150df630f900ce60c566684f82c0dd58037b58d90ea992d5c",
+      "object_ref": "code:frontend/src/components/ChartDialog.tsx",
+      "path": "frontend/src/components/ChartDialog.tsx",
+      "change": "update",
+      "source_sha256": "88c09f442db7c9bbd76535ac6a0bf86dd9862f0b39248e2dfcfdfce48ab91032",
+      "existing_entry": "ChartDialog.tsx[AU7S]: F:插入/编辑图表：分类/数值/聚合/类型/标题/配色/参考线与数值标签开关 | R:code:frontend/src/lib/charts.ts,code:frontend/src/lib/charttheme.ts | A:标签默认开；阈值最多 5 | S:零表达式；不拉数据"
+    },
+    {
+      "candidate_id": "f61f36734c51bcc4d769b6700c036258c01c0bd25f9908a7fd4f3487b187d4f5",
+      "object_ref": "code:frontend/src/lib/chartlegend.ts",
+      "path": "frontend/src/lib/chartlegend.ts",
+      "change": "create",
+      "source_sha256": "0d4c07928bca8b12084b1a3b4abfcbd7e1895d68147dd3b6d32146f4582e4d8c"
+    },
+    {
+      "candidate_id": "30fa5e7224087a1c9751977775bbacb4fc57b30bd867e2a7a02520acdbce7da2",
+      "object_ref": "code:frontend/src/lib/charts.ts",
+      "path": "frontend/src/lib/charts.ts",
+      "change": "update",
+      "source_sha256": "c2c1cd623c0ba9a1f89df29853e747d546f460b724bbc3db5b783e333adee582",
+      "existing_entry": "charts.ts[AU7T]: F:图表规格：类型/主题/标题/轴标题/参考线/标签开关与解析 | R:- | A:parseChartLines 去重限 5；labels 可选 | S:只存选择；点由后端算"
+    },
+    {
+      "candidate_id": "d8b4f361ce2747ed86c17b9595e5d84f39ec4ef758fce20c55eccadbe5cbc84a",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "2c67f0a7706084ad37d7e55e6abdd78a8598921e839bdd6f7591fb80db51ef69",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：锁宽徽标、尺寸复位、隐藏列清单 | R:- | A:.width-lock；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "65a3ebb8fe7dd5e9eec92d3a6a8dc0832b0dd32594dec5785a86f9bdccd4dbdb",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "76f1886003144ea77d53dd26c6c11e6744278369079ffd810720872f9004f597",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK 已验收；待做 AN/AR/BL/BM；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
