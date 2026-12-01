@@ -2041,8 +2041,10 @@
   验收：favimportstats 1 条纯测试；3 条含 1 重名 → 新增 2/跳过 1；build gzip 130.67。
 - [x] 区 DB 筛选收藏导入文件类型提示（结构：导入反馈）：选择非 .json 文件时显示「不是 JSON 文件，请选择 .json 收藏文件」并阻止预览；合法 JSON 显示读取提示。
   验收：favfiletype 1 条纯测试；CSV 文件名 → 错误提示 1；build gzip 130.79。
-- [ ] 区 DC 筛选收藏导入取消清理（结构：导入反馈）：取消后清空文件名/预览；验收：清理字段数=2。
+- [x] 区 DC 筛选收藏导入取消清理（结构：导入反馈）：取消后清空 pending/文件名/类型错误三字段。
+  验收：importcancel 测试；3 字段归零。
 - [ ] 区 DD 筛选收藏导入空文件提示（结构：导入反馈）：0 条说明；验收：提示数=1。
+- [ ] 区 DE 筛选收藏导出空列表提示（结构：导出反馈）：0 条不可导出；验收：提示数=1。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3063,6 +3065,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1357（区 DC 取消清理，feat, accepted）：
+  clearImportDraft；3 字段归零。
 
 Round 1356（区 DB 类型校验，feat, accepted）：
   favfiletype；CSV→错误。

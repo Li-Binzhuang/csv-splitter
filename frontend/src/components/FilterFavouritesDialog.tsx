@@ -7,6 +7,7 @@ import { favExportNotice } from "../lib/favexportnotice";
 import { importSourceLabel } from "../lib/favimportname";
 import { importStats, importStatsLabel } from "../lib/favimportstats";
 import { fileTypeError, fileTypeHint, isJsonFile } from "../lib/favfiletype";
+import { clearImportDraft } from "../lib/importcancel";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
 
@@ -167,7 +168,17 @@ export function FilterFavouritesDialog({
             >
               确认导入 {pendingImport.length} 条
             </button>
-            <button className="button-link" onClick={() => setPendingImport([])}>取消</button>
+            <button
+              className="button-link"
+              onClick={() => {
+                const cleared = clearImportDraft();
+                setPendingImport(cleared.pending as FilterFavourite[]);
+                setImportFileName(cleared.fileName);
+                setImportFileError(cleared.error);
+              }}
+            >
+              取消
+            </button>
           </div>
         ) : null}
         {exportNote ? <p className="hint">{exportNote}</p> : null}
