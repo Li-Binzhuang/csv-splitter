@@ -68,6 +68,7 @@ import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
 import { columnWidths, leftOffsets } from "../lib/widths";
 import { rowNumberWidth } from "../lib/rownumber";
+import { commitHint } from "../lib/resizecommit";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
 import { summaryLine } from "../lib/summary";
 import { resolveTotal } from "../lib/total";
@@ -972,6 +973,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         if (width === undefined) return current;
         const store = setStoredWidth(loadWidths(), path, column, width);
         saveWidths(store);
+        setNotice(commitHint({ column, width }));
         return current;
       });
     };
