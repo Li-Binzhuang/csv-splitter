@@ -94,6 +94,7 @@ import { RuleManagerDialog } from "./RuleManagerDialog";
 import { NameManagerDialog } from "./NameManagerDialog";
 import { StylePresetDialog } from "./StylePresetDialog";
 import { PageSetupDialog } from "./PageSetupDialog";
+import { addReply, loadReplies, removeReply, repliesFor, saveReplies, type ReplyStore } from "../lib/replies";
 import {
   endsColPage,
   endsRowPage,
@@ -560,6 +561,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [toolsOpen, setToolsOpen] = useState(false);
   const [frozenRows, setFrozenRows] = useState(0);
   const [comments, setComments] = useState<CommentStore>(loadComments());
+  const [replyStore, setReplyStore] = useState<ReplyStore>(() => loadReplies());
   const [history, setHistory] = useState<ViewEntry[]>(() => loadHistory()[path] ?? []);
   const [aliases, setAliases] = useState<AliasMap>(loadAliases());
   const [aliasTarget, setAliasTarget] = useState<string | null>(null);
@@ -3175,12 +3177,27 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
           row={noteTarget.row}
           col={noteTarget.col}
           value={getComment(comments, path, noteTarget.row, noteTarget.col)}
+          replies={repliesFor(replyStore, path, cellAddress(noteTarget.row, noteTarget.col))}
           onClose={() => setNoteTarget(null)}
           onSave={(text) => {
             const next = setComment(comments, path, noteTarget.row, noteTarget.col, text);
             setComments(next);
             saveComments(next);
             setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+          }}
+          onReply={(text) => {
+            const address = cellAddress(noteTarget.row, noteTarget.col);
+            const next = addReply(replyStore, path, address, text);
+            setReplyStore(next);
+            saveReplies(next);
+            setNotice(`已添加回复：${repliesFor(next, path, address).length} 条`);
+          }}
+          onDeleteReply={(index) => {
+            const address = cellAddress(noteTarget.row, noteTarget.col);
+            const next = removeReply(replyStore, path, address, index);
+            setReplyStore(next);
+            saveReplies(next);
+            setNotice(`剩余回复：${repliesFor(next, path, address).length} 条`);
           }}
         />
       ) : null}

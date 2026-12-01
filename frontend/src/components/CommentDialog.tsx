@@ -1,21 +1,36 @@
 import { useState } from "react";
 import { cellAddress } from "../lib/grid";
+import { replyCountLabel, replyTimeLabel, type CellReply } from "../lib/replies";
 
 interface Props {
   row: number;
   col: number;
   value: string;
+  replies: CellReply[];
   onSave: (text: string) => void;
+  onReply: (text: string) => void;
+  onDeleteReply: (index: number) => void;
   onClose: () => void;
 }
 
-// A note is browser-local: it never becomes a journal operation.
-export function CommentDialog({ row, col, value, onSave, onClose }: Props) {
+// A note plus its replies: the note says what the cell means, each reply is one
+// later remark on the same thread. Everything stays in this browser.
+export function CommentDialog({
+  row,
+  col,
+  value,
+  replies,
+  onSave,
+  onReply,
+  onDeleteReply,
+  onClose,
+}: Props) {
   const [text, setText] = useState(value);
+  const [reply, setReply] = useState("");
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog comment-thread-dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
           <h2>note · {cellAddress(row, col)}</h2>
           <button className="link-button" onClick={onClose}>
@@ -27,9 +42,63 @@ export function CommentDialog({ row, col, value, onSave, onClose }: Props) {
           value={text}
           placeholder="a reminder for this cell (kept in this browser only)"
           onChange={(event) => setText(event.target.value)}
-          rows={4}
+          rows={3}
         />
-        <p className="hint">notes are not written to the sheet or its journal; clearing the text removes it.</p>
+
+        <section className="reply-thread" aria-label="回复">
+          <header className="reply-head">
+            <strong>回复</strong>
+            <span className="hint">{replyCountLabel(replies.length)}</span>
+          </header>
+          {replies.length === 0 ? (
+            <p className="hint">还没有回复：把后续结论写在这里，和这条批注一起保存。</p>
+          ) : (
+            <ol className="reply-list">
+              {replies.map((entry, index) => (
+                <li key={`${entry.at}-${index}`} className="reply-item" data-reply-item={index}>
+                  <span className="reply-text">{entry.text}</span>
+                  <span className="reply-meta">
+                    {replyTimeLabel(entry.at)}
+                    <button
+                      className="link-button"
+                      aria-label={`删除第 ${index + 1} 条回复`}
+                      onClick={() => onDeleteReply(index)}
+                    >
+                      删除
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          )}
+          <div className="reply-compose">
+            <input
+              value={reply}
+              placeholder="写一条回复，回车添加"
+              aria-label="回复内容"
+              onChange={(event) => setReply(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter") return;
+                event.preventDefault();
+                if (reply.trim() === "") return;
+                onReply(reply);
+                setReply("");
+              }}
+            />
+            <button
+              onClick={() => {
+                if (reply.trim() === "") return;
+                onReply(reply);
+                setReply("");
+              }}
+              disabled={reply.trim() === ""}
+            >
+              添加回复
+            </button>
+          </div>
+        </section>
+
+        <p className="hint">notes and replies are not written to the sheet or its journal; clearing the text removes the note.</p>
         <footer className="dialog-actions">
           <button
             onClick={() => {
