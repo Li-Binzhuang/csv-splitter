@@ -20,3 +20,12 @@ export function jumpLabel(entry: JumpEntry): string {
 export function jumpSummary(history: readonly JumpEntry[]): string {
   return history.length === 0 ? "无跳转记录" : `最近 ${history.length} 次跳转`;
 }
+
+/** Notice after clearing; the history length becomes zero. */
+export function clearJumpNotice(count: number): string {
+  return count === 0 ? "无跳转记录可清除" : `已清除 ${count} 条跳转记录`;
+}
+
+export function clearJump(_history: readonly JumpEntry[]): JumpEntry[] {
+  return [];
+}

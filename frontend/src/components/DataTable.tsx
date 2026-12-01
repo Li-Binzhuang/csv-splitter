@@ -151,6 +151,7 @@ import { copyCount, copyHistoryHint, copySummary, pushCopy, type CopyEntry } fro
 import { bumpCancel, cancelNotice, cancelSummary } from "../lib/cancelhint";
 import { resetWidthCount, widthResetNotice } from "../lib/widthreset";
 import { freezeLabel } from "../lib/freezehint";
+import { clearJumpNotice } from "../lib/jumpnav";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -2373,6 +2374,16 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                 {entry.label}
               </button>
             ))}
+            <button
+              className="chip jump-clear"
+              title="清除最近跳转"
+              onClick={() => {
+                setNotice(clearJumpNotice(jumpHistory.length));
+                setJumpHistory([]);
+              }}
+            >
+              清除
+            </button>
           </span>
         ) : null}
         <label className="view-history" title="saved views for this sheet">

@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "1e9549c2c993a5c1e975d9bb87185de4380ff926467d074a6b15b67301103b2d",
+  "batch_id": "d10eaecbb24e84a61c39ecf8a22f3ee8c2f436c5b36d701c2509a49f6702169e",
+  "composite_identity": "1846be251dc5111f3e95ac07b9e8ad40e66dc2898414dfd89b9aa2471bae4b46",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "41a4a109fd4fd78bf8470f160ff3a9ccde4b7f5310d55e016444b887e3da6d63",
+  "targets": [
+    {
+      "candidate_id": "6fbc9007ed82becd1e52ede7fee2e50c6b929adb0694503f47586c641638cdf9",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "b0f67f43c38bcaf5d973f77ede719cc1fb884587367999e3e63ee8516a8ce06a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BX 冻结行提示、区BW 列宽提示、区BV ESC 提示） | R:code:frontend/src/lib/freezehint.ts,code:frontend/src/lib/widthreset.ts,code:frontend/src/components/DataTable.tsx,code:progress.md | A:区BX 已验收：2 行=2 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "5e4fe86d4d6d5ac27e6e3fbf26444ff83ec0bea80cf83dd374a051bba4266df7",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "bef1b3b8b54f7663629b90259e9f014c984f62a796344cf520c2176dac84ce80",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：冻结行提示、列宽复位提示、ESC 提示 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/freezehint.ts | A:footer 冻结 N 行 | S:仅反馈；不改数据"
+    },
+    {
+      "candidate_id": "d8da1808a2496215f1a01abece7dbda41b9c611021772f284af51fce6feee87e",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "b0a98c3f5431906cede025c4810e8f2582783dd9558f2cdecf4a9072be74faf4",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/状态栏/取消计数/冻结行提示/列宽复位提示 | R:code:frontend/src/lib/freezehint.ts,code:frontend/src/lib/widthreset.ts,code:frontend/src/lib/cancelhint.ts,code:frontend/src/lib/edithistory.ts | A:冻结行数显示；复位前统计宽度 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "1ff1f4cf2e7e4847a4b97174fb5ec14afe4d793407c6195dddef4403d6a7aace",
+      "object_ref": "code:frontend/src/lib/jumpnav.ts",
+      "path": "frontend/src/lib/jumpnav.ts",
+      "change": "update",
+      "source_sha256": "33594ddaeb84858723580436c427463544656761c2bd6577fc55d941ccc607f1",
+      "existing_entry": "jumpnav.ts[AU7T]: F:跳转历史：去重、上限 6 与标签 | R:- | A:pushJump/jumpSummary | S:仅导航状态；不读数据"
+    },
+    {
+      "candidate_id": "38caf25e3c533470e4a868c886627c68e43c756eacb92efb7db14b23e37e6380",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d8fb593d743be36de4d3de2eb86ccc1d07e5c86da2ce10aaed07e3483b16d4f1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX 已验收；待做 AN/AR/BY/BZ；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}
