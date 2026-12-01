@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "abee0d3a0600ecba19f1fa500227cf58bc52cd6c85b70988bb25a0c0f6bfea9f",
+  "batch_id": "7456eda02459f5832f3f5dfe359152127a1d7043e2d419810d2fd9b9f504196a",
+  "composite_identity": "2fbad75187e4007e0d4d4c94f73d5e4bfd085bcdaa5576c0ee2b73161ee5baf6",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "438b845dfd01e9d6d077a0c9c2f506793a0eaad17ad251aac5dfa4c04afbeee9",
+  "targets": [
+    {
+      "candidate_id": "020eadcd6408367b2e5af859b3cfa052d8d0e2d54f8e44592f374083373c1608",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "dd62c33e42743d59270bfe4b74cf3f5e2f835a99e70842bcd6cc2bb70009285d",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 scrollcue/sheetstate/exportpreview 等） | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则 gate 不跑"
+    },
+    {
+      "candidate_id": "56311fe23f876e51ec03aa873dae45fb4fbc257201fb347226ccc6fa25cf5f07",
+      "object_ref": "code:frontend/scripts/check_focus_e2e.mjs",
+      "path": "frontend/scripts/check_focus_e2e.mjs",
+      "change": "create",
+      "source_sha256": "c58f1d88b5feaccfa3b67c1c30c966703e1500ff8a354473cc0e75404072fa54"
+    },
+    {
+      "candidate_id": "38e96deb340a7c8d040860eea0f0590dfac329297fbef26ad3e34e106edef9ee",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "be47c7c7903e384dc7e161cecfbcce34153f4fbe611897ca42c6a0d2d3647980",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签（关闭前检查暂存编辑并清本机状态）、设置齿轮、命令面板、导出下拉带行数 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/exportpreview.ts | A:closeWorkTab 先看 discardArmed，再 forgetSheet；浮层 .close-notice 绝对定位 | S:暂存编辑不得静默丢弃；关表必须清该表视图/锁定；上报回调必须稳定引用"
+    },
+    {
+      "candidate_id": "c45bfb14ec527ecd1cb0f798cbd03ff9c83de8c800a7387b8d4907bca58478c5",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "f58000100e54f0fffcc9ca914e067763c41e3b4b4b78cbc4afec9e12d6a05f7d",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（单击选中、双击/Enter/F2 进入）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、实测行高、溢出箭头 | R:code:frontend/src/lib/density.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/scrollcue.ts,code:frontend/src/lib/sheetstate.ts | A:.grid-shell 包住滚动盒并用 overflow 状态渲染 › / ‹ | S:shell 必须 flex:1，否则表格塔缩；溢出测量 effect 在 widths/columns 之后；选中≠编辑"
+    },
+    {
+      "candidate_id": "47dc85f21b7e5c47c5820b0fb26b12560369434e164138ff409871c5826398e5",
+      "object_ref": "code:frontend/src/lib/gridfocus.ts",
+      "path": "frontend/src/lib/gridfocus.ts",
+      "change": "create",
+      "source_sha256": "4a83560885a288af12593bc4ffd31f2293ab75a6bac8330b8ee599116b2a5a83"
+    },
+    {
+      "candidate_id": "48937b79fe20d24f8844f5fb62b20ad5b1681ec65e78edbd7ecccc3150967795",
+      "object_ref": "code:frontend/src/lib/keys.ts",
+      "path": "frontend/src/lib/keys.ts",
+      "change": "update",
+      "source_sha256": "eb8dd687073d08528c07ccc7b957153e212b1ebed9173bc1f478e1c96f799dd1",
+      "existing_entry": "keys.ts[AU7T]: F:网格键盘纯函数：移动/Tab/Home/End/Ctrl 版本/翻页、边界夹取、startsSelection/ownsKeys/opensEditor/nextScrollLeft | R:code:frontend/src/components/DataTable.tsx | A:nextScrollLeft 只做最小位移且不为负；nextCell(...,pageRows) 一屏整行；opensEditor 只认 Enter/F2 | S:不依赖 DOM；空表返回原格；翻页夹在行数内"
+    },
+    {
+      "candidate_id": "c2b4c54944d5d33f711d38f5707fc128fbd1b541709c73ca6a8d499dd4224b4d",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "d3857b7cb21242d4d1506d22dabd1f98ad05a7e0619fdef7259dffd0dfc34aaf",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、工具抽屉、弹窗表格、命令面板、状态栏、浮层提示、选区/光标格、冻结、表格宽度与溢出箭头 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1 且 .grid-shell\u003e.grid-wrap 继承；.overflow-cue 绝对定位且 pointer-events:none | S:表格上方不得新增行；包裹层必须维持原有 flex 尺寸，否则布局门禁会红"
+    },
+    {
+      "candidate_id": "dee583dc0232abdfe5c1e1369baff99ee048b602e929dc95155556757e3943d6",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "478c351e523553713be794407f767c689ae1d8cc67ac13ee34a00fa8b0b0f251",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GT/GU 已验收；GR 部分；未完成 FL2/FL3/FU/GV | S:每轮更新；前端不接 agent；环境异常（如用户 serve 不可达）要写进验收记录"
+    }
+  ]
+}
