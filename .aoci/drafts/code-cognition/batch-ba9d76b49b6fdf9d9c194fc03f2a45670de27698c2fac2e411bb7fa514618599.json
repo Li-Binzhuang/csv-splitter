@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a6d5861743ae12f3a6a6692946622764886993026e7507f478756fed9b5686d5",
+  "batch_id": "ba9d76b49b6fdf9d9c194fc03f2a45670de27698c2fac2e411bb7fa514618599",
+  "composite_identity": "9385142d6d09738c75719e12cd2284a71fe9df4b95011691ca04e434064a2de7",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7f3cf07238c035bc730e83d34ae18fc6557e4a284cf8e75e693e73e62d834708",
+  "targets": [
+    {
+      "candidate_id": "da3b0d6e2ebb24b2cd8166e95d73909c452e48fd1ff35ea0b1709cec3b5956c2",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "7c4f23f83dedf507e4b41ab21a3379597363baedc369d7afc066a9829cf5736f",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位与网格自取键无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/keys.ts,code:frontend/src/lib/sheetstate.ts | A:开编辑器处统一 click + dblclick（单击只选中）；网格键位步先 focus(.grid-wrap) | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；键位断言不得依赖上一场景焦点"
+    },
+    {
+      "candidate_id": "514bef254d711dd3880e6a0b675a905fcc9988302a335b1862752c59bfc0e55d",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "daf835802a5a94e4f9ea7cbf093cbb5814233679537a3132d08de14e1f0385e2",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、工具抽屉、弹窗表格、命令面板、状态栏与浮层提示 | R:- | A:.table-footer 定高 22px；.workbench\u003e.notice 与 .notice.close-notice 均绝对定位浮层 | S:表格上方不得新增行；新增提示必须浮层化否则布局门禁会红"
+    },
+    {
+      "candidate_id": "9f63806ea5bdab4c1452bb80fff3f3703b375c903d47a06baeb11f18d004ab07",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ce614fc232c12f7f42e160ae7f98ab52bbf4b10dd95ef2b18be0b59c6590c44f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GI/GJ/GK 已验收；未完成 FL2/FL3/FU/GL | S:每轮更新；前端不接 agent；选中与编辑必须分开"
+    }
+  ]
+}
