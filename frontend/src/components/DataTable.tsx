@@ -130,6 +130,8 @@ import { exportSelectionRows, selectedSorted, selectionSummary, toggleRange, tog
 import { buildSelectionCsv } from "../lib/selectioncsv";
 import { ExportNameDialog } from "./ExportNameDialog";
 import { ImageColumnDialog } from "./ImageColumnDialog";
+import { ResetViewDialog } from "./ResetViewDialog";
+import { resetSummary } from "../lib/viewreset";
 import { IMAGE_COLUMN_KEY, isImageUrl, parseImageColumns } from "../lib/images";
 import { EXPORT_NAME_KEY, DEFAULT_TEMPLATE, resolveTemplate, sheetStem } from "../lib/exportname";
 import { AUTOFIT_SAMPLE, autofitSummary, autofitWidths } from "../lib/autofit";
@@ -535,6 +537,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   const [nameOpen, setNameOpen] = useState(false);
   const [imageColumns, setImageColumns] = useState<Record<string, string>>(() => loadImageColumns());
   const [imageOpen, setImageOpen] = useState(false);
+  const [resetViewOpen, setResetViewOpen] = useState(false);
   const rowAnchor = useRef<number | null>(null);
   const [colNotes, setColNotes] = useState<ColumnNoteStore>(() => loadColumnNotes());
   const [notesOpen, setNotesOpen] = useState(false);
@@ -1705,6 +1708,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       "autofit-all": () => void autofitVisible(),
       exportname: () => setNameOpen(true),
       imagecolumn: () => setImageOpen(true),
+      "reset-view": () => setResetViewOpen(true),
       "chart-drill": (raw?: string) => {
         if (!raw) return;
         try {
@@ -2907,6 +2911,24 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             setNotice(`已保存 ${Object.keys(next).length} 列说明`);
           }}
           onClose={() => setNotesOpen(false)}
+        />
+      ) : null}
+      {resetViewOpen ? (
+        <ResetViewDialog
+          onClose={() => setResetViewOpen(false)}
+          onApply={() => {
+            applyClauses([]);
+            setOrderDraft("");
+            setQuery({ where: "", order: "" });
+            setHidden([]);
+            saveHidden(setHiddenFor(loadHidden(), path, []));
+            setManualWidths({});
+            saveWidths({ ...loadWidths(), [path]: {} });
+            setManualHeight(null);
+            saveHeights(clearStoredHeight(loadHeights(), path));
+            setResetViewOpen(false);
+            setNotice(resetSummary());
+          }}
         />
       ) : null}
       {imageOpen ? (

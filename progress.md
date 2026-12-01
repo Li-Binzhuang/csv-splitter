@@ -1935,8 +1935,10 @@
   验收：commenthighlight 1 条纯测试；`amount` 命中 1/3 条批注（=高亮条数）且同条多处命中；build gzip 124.81。
 - [x] 区 BA 图表数值标签（结构：标注）：图表对话框加「柱顶显示数值标签」开关（默认开）；柱/线图柱顶绘制紧凑数值（k/M 缩写），零值不标；ChartSpec 可选 labels。
   验收：chartlabels 1 条纯测试；live /chart city×amount 5 点全非零 → 5 个标签（=非零柱数）；零值排除；build gzip 125.00。
-- [ ] 区 BB 列宽全部重置（结构：视图操作）：一键恢复自动宽度；验收：重置列数=可见列数。
+- [x] 区 BB 重置全部视图（结构：视图操作）：视图菜单「重置全部视图…」确认框列出 5 项（筛选/排序/隐藏列/列宽/行高），确认后一次清除；数据与 journal 不动；原有单列/列宽复位命令保留。
+  验收：viewreset 1 条纯测试；5 项按键完整；菜单项 13；build gzip 125.37。
 - [ ] 区 BC 图表点击提示（结构：交互提示）：悬停显示分类/数值；验收：提示数=点选图表数。
+- [ ] 区 BD 筛选匹配数徽标（结构：筛选反馈）：chips 显示匹配行数；验收：徽标数=筛选条数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2957,6 +2959,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1306（区 BB 重置视图，feat, accepted）：
+  ResetViewDialog；5 项一次清空。
 
 Round 1305（区 BA 数值标签，feat, accepted）：
   labels 开关 + 非零柱标注；5 点=5 标签。

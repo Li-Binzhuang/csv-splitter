@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "27b3abdefef96e8a679dde74bcf7a6e7ff59869657e8c21018545631d5878af6",
+  "batch_id": "7b719ed85dd3a175612d714ed3fe88066cf4bbdd0f689883976d7be6abd90ca4",
+  "composite_identity": "132d17e7e5da340c3348757960100f5134a8e1981faec3d7093265b4eab96c3e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b0baf05b88d3d6653c4ee32b9eee2f5e3f16aa98bbfdd9e4f2104e8c16aac832",
+  "targets": [
+    {
+      "candidate_id": "382392ca32fb72fdeb558e099995d8151701a7c269656b4a6e9b5fe28d60d096",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "b9e1a78264b2448c4c581d37373b07252a6ac94b475f83a82770492c04c1904a",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BA 数值标签、区AZ 批注高亮、区AY 网格线） | R:code:frontend/src/lib/chartlabels.ts,code:frontend/src/components/ChartDialog.tsx,code:frontend/src/lib/commenthighlight.ts,code:progress.md | A:区BA 已验收：5 点=5 标签 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "7a5bc03589c0fcb14e0fae8cd821443d27898f8974f8d3876f505203a5a0c1aa",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "a63634e45ec4d41a47c80683e7421f32bf13a7c3191bf327cd6602686bef147f",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：柱值标签、批注高亮、图表网格线 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/chartlabels.ts | A:非零柱标注可关 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "8c842590b9ba01d840ae1b70983970dccba13d097f2a99ec9bc6ab5b9427199e",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "b6ed2060660271f5a2d8d854990597905d36bef3ecbbf0bbb1072ebdbbd0fa4c",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/高亮/质量/收藏/图片列/跳转历史 | R:code:frontend/src/lib/jumpnav.ts,code:frontend/src/lib/goto.ts,code:frontend/src/lib/images.ts,code:frontend/src/lib/exportname.ts | A:每次成功跳转压入历史；chip 回跳 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "ea597b7130f176aae26f237c31fda627f94b07bd37cdb6ae3d5c2cdae546324b",
+      "object_ref": "code:frontend/src/components/ResetViewDialog.tsx",
+      "path": "frontend/src/components/ResetViewDialog.tsx",
+      "change": "create",
+      "source_sha256": "88016d0164c0360c8290655a1126118c5963f29e16df33dfef13997f798dcfe7"
+    },
+    {
+      "candidate_id": "e3b8f2194101de587021ff14c5a03ac45af16bdecb391566bde45b8aa059a140",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "fa9341faa9b93895099af4622573379389d4f4070bdee17388ec05436994fce3",
+      "existing_entry": "menus.ts[AU7T]: F:菜单模型：数据含列说明/尺寸模板/筛选收藏/质量 | R:- | A:data 增 colnotes | S:零表达式；菜单只发命令"
+    },
+    {
+      "candidate_id": "cbe88dd1208c7a62f2e1a2e43bd99a0b1f61ca14735a68569fe78e866e1c68d3",
+      "object_ref": "code:frontend/src/lib/viewreset.ts",
+      "path": "frontend/src/lib/viewreset.ts",
+      "change": "create",
+      "source_sha256": "f6d3261b822111300ffa4ae18f036d9cefa5f274491f9a14cccd5feb92e3eb10"
+    },
+    {
+      "candidate_id": "cadfe909b7c5225aa9dc2b38988d5ac531263e38f4efc5f33b9bc03b66364e7a",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "cbdcde74e7638e74c2bc932ce7cd99296b515a814b193043c37e8547c9a0efb3",
+      "existing_entry": "styles.css[AU7L]: F:工作台样式：跳转历史、图片缩略图、导出命名与打印 | R:- | A:.jump-history；打印 chrome | S:仅视觉；不遮内容"
+    },
+    {
+      "candidate_id": "f5ab3a1d08516556a66b9cdee39cfadf0022368ac91c7740befff5cd1a3a29cf",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "2a316c9011d93916b5e2f70fef1bc38567823d70eafbfd694ad7f355622cbcd6",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA 已验收；待做 AN/AR/BB/BC；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

@@ -2390,3 +2390,12 @@ td {
   gap: 4px;
   align-items: center;
 }
+
+/* Reset-view confirmation list. */
+.reset-view-dialog {
+  width: min(520px, 94vw);
+}
+.reset-view-list {
+  margin: 6px 0;
+  padding-left: 18px;
+}
