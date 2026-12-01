@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "35d7e1976cbcb63cd2ab2ec089444dbb12792d5a40fce3bc053a333ef9dfc71d",
+  "batch_id": "a58c097c82efa718e46edfc10da10bf5306c35b5f3000245881b64b6b9336fff",
+  "composite_identity": "b1fb9735a1829aa870242befa7e8d142beda9ee63a0c3b64d5a3d3c42fca19ee",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b81683d3b8b10ad1ed56e6c1fb2d4cd97f7e9bf85dff8a7e6fbaf7dca5a8f3ef",
+  "targets": [
+    {
+      "candidate_id": "a5bb19fbd459a00097ca4fb8cb948ad396a57cfb13bfbebf723c377774e544e1",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "fe16af71da771a3681e038d8e17cb0bd3430d56422228c41f8d23491356ac272",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格与冻结/横向跟随/末屏稳定无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/keys.ts,code:frontend/src/styles.css | A:末屏断言同时读 scrollTop 两次、atBottom 与末行矩形（含 lastBottom） | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；几何断言要打印实测值便于定位漂移"
+    },
+    {
+      "candidate_id": "76ed36aebc69607c776a0e7ab334902a4e39ba63921b18ae8257f0f5c34b74e6",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "9cf14f2484765837607155994224b1a11cbb07477b146c95323818b9ed0c4cca",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（单击选中、双击/Enter/F2 进入）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/exportpreview.ts,code:frontend/src/lib/sheetstate.ts | A:纵向跟随扣表头高度并用实测行高（24.5）；末行交给浏览器 clamp；横向按表头 th 最小位移 | S:配置行高与实测不一致时以实测为准；选中≠编辑；全局键位 effect 在 preview/busy/pendingRange 之后"
+    },
+    {
+      "candidate_id": "b53fcb75d0159e3df382a79c3d65ff52ddb73f5d2f3812bd376c2c400a2397d3",
+      "object_ref": "code:frontend/src/lib/density.ts",
+      "path": "frontend/src/lib/density.ts",
+      "change": "update",
+      "source_sha256": "4ed415184e5cb1e626fd097a7a4ccda1004e70e404710e7e28606ca885aa236f",
+      "existing_entry": "density.ts[AU7T]: F:行密度：24/18 两档、持久化与滚动偏移 | R:- | A:DENSITIES；normalizeDensity/rowHeightFor；load/saveDensity（csvx.density.v1） | S:只影响行高；不改数据或后端调用"
+    },
+    {
+      "candidate_id": "06dc9ca077f3971bb428f947721a3d31457e83f025fcfd0fd9c7be650f688b01",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7cef5fdc7ae4cd0ea7865f97b44946ae8a0e9474792e3da0fa5f735295ae21e1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GM/GN/GO 已验收；未完成 FL2/FL3/FU/GP | S:每轮更新；前端不接 agent；几何/滚动修复必须附实测像素"
+    }
+  ]
+}
