@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "16ee1346c510168e5b0c3e19557e1b6f27fa6a884763853b716a93246600c47c",
+  "batch_id": "f8125542a615cc3fa39f6e1696909cb2d4713236897df20ee75136a4d7d4ccae",
+  "composite_identity": "4d6a65c6b79c196875c644fa7433780d0d089dc1727f4f452bc282441e909e0f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f207e623ce165244fccfdfc6dbd357633b36f9e5b541581aab411628e3b825e0",
+  "targets": [
+    {
+      "candidate_id": "dff77dbaa35ff58504b7bfc79b3e72d7563438554c707ddbd93478971376953b",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "1fae107e680658f4b02e357e730fd8634f4975606b002d78c844abe07dd021ec",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区CB 参考线提示、区CC 行高保存、区CA 拖动保存） | R:code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/heightcommit.ts,code:frontend/src/lib/resizecommit.ts,code:progress.md | A:区CB 已验收：2 线=2 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "2ed96b92cfac5a50250e1a328aaf289d0ed80ede137f31f6f47e74ea047bc7f0",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "b63e8d1739cfb9bd64cbaec8467b38cba1e7e3f41c91384fef17adcbc4b47729",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：参考线数量、行高保存、拖动保存 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/chartrefs.ts | A:参考线 N 徽标 | S:仅显示；不改数据"
+    },
+    {
+      "candidate_id": "ab33e4d9a7c739d00fae3ce62609058272ce0573ca71edeb8a81b0722c025d1a",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "166f096edb9ded350bfb7ca5ff9d977224a158029afae0354913f031fb26fecc",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 rownumber/resizecommit/heightcommit/chartrefs 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "704cdb2a82e7e2e8ce6c462a21e15b2c5f1f25b53fe9f99bf50fd6a9616b19a2",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "79bb9b11700489eafe0f29ba14294ca92cab9e7b3f467f7c06bb189315751598",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/状态栏/行号列宽/宽度与行高保存提示/跳转清除 | R:code:frontend/src/lib/heightcommit.ts,code:frontend/src/lib/resizecommit.ts,code:frontend/src/lib/rownumber.ts,code:frontend/src/lib/jumpnav.ts | A:两种拖动均提示保存值 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "14ec5af8f776912c37c7617598c14ad8ac7da6d4e9f2b4f039499c0614b5caee",
+      "object_ref": "code:frontend/src/lib/heightreset.ts",
+      "path": "frontend/src/lib/heightreset.ts",
+      "change": "create",
+      "source_sha256": "3546913789b5e14abc01349f42e208e0f55643d805abe62e14f8072313b9ccb7"
+    },
+    {
+      "candidate_id": "c377aee77d93d2efb6c78392a6636913d1e01041fefc6c4fe4a8beb2301c83f2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "fb5cd0566d39283674eb41e4b8540308ff57a80094542031d7e3cc588aeed5d5",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC 已验收；待做 AN/AR/CD/CE；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

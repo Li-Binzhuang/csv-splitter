@@ -70,6 +70,7 @@ import { columnWidths, leftOffsets } from "../lib/widths";
 import { rowNumberWidth } from "../lib/rownumber";
 import { commitHint } from "../lib/resizecommit";
 import { heightCommitHint } from "../lib/heightcommit";
+import { heightResetNotice } from "../lib/heightreset";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
 import { summaryLine } from "../lib/summary";
 import { resolveTotal } from "../lib/total";
@@ -1035,9 +1036,10 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   };
 
   const resetRowHeight = () => {
+    const previous = manualHeight;
     setManualHeight(null);
     saveHeights(clearStoredHeight(loadHeights(), path));
-    setNotice("row height back to the density default");
+    setNotice(heightResetNotice(previous));
   };
 
   useEffect(() => {
