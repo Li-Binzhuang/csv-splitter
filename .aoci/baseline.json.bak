@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-01T10:43:10Z",
+  "updated_at": "2026-12-01T10:50:03Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "3dc4f8acd2e9749155c5fea671dad6cc3809d5d46439c067d1dd6f6ffce11255",
-      "size": 167639,
-      "normalized_sha256": "3dc4f8acd2e9749155c5fea671dad6cc3809d5d46439c067d1dd6f6ffce11255"
+      "sha256": "7f894fc2dd31a6cd821057079b4c93cc40e4fde866ac4fd446c4b4234494546c",
+      "size": 167521,
+      "normalized_sha256": "7f894fc2dd31a6cd821057079b4c93cc40e4fde866ac4fd446c4b4234494546c"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -406,9 +406,9 @@
     },
     "crates/cli/src/serve.rs": {
       "role": "index",
-      "sha256": "4703d12dc6d1e1b431c3c8cadbea6845dfe332bcebbcb6c873f81e5805ca2f11",
-      "size": 322595,
-      "normalized_sha256": "4703d12dc6d1e1b431c3c8cadbea6845dfe332bcebbcb6c873f81e5805ca2f11"
+      "sha256": "392cc5d97d7ddf03bf1c5cfe827a6e553f7ada0cf41cac83b6906cf1afac0905",
+      "size": 323134,
+      "normalized_sha256": "392cc5d97d7ddf03bf1c5cfe827a6e553f7ada0cf41cac83b6906cf1afac0905"
     },
     "crates/cli/src/web/index.html": {
       "role": "index",
@@ -442,9 +442,9 @@
     },
     "crates/cli/tests/serve.rs": {
       "role": "observe",
-      "sha256": "fc63d0f6d7f2caf644252b999dc44ad58c4cb59248f19a428ce2f316c0bce5a0",
-      "size": 250997,
-      "normalized_sha256": "fc63d0f6d7f2caf644252b999dc44ad58c4cb59248f19a428ce2f316c0bce5a0"
+      "sha256": "6e2e48b03c9c0ac05050608e942a2575d9f189f37a64d99e3f846689d71be7e4",
+      "size": 252454,
+      "normalized_sha256": "6e2e48b03c9c0ac05050608e942a2575d9f189f37a64d99e3f846689d71be7e4"
     },
     "crates/cli/tests/viewer.rs": {
       "role": "observe",
@@ -544,9 +544,9 @@
     },
     "crates/core/src/engine.rs": {
       "role": "index",
-      "sha256": "150c0ba1da88948847a4d39076186981eca6511a8fbe717f162a882d8e8369b5",
-      "size": 56535,
-      "normalized_sha256": "150c0ba1da88948847a4d39076186981eca6511a8fbe717f162a882d8e8369b5"
+      "sha256": "6d5ca6b038f9d3f808f8ca732db3884c26cfa9888b95bc1000a056b8904776a0",
+      "size": 57300,
+      "normalized_sha256": "6d5ca6b038f9d3f808f8ca732db3884c26cfa9888b95bc1000a056b8904776a0"
     },
     "crates/core/src/filter.rs": {
       "role": "index",
@@ -970,9 +970,9 @@
     },
     "docs/API.md": {
       "role": "index",
-      "sha256": "a5ca1d6e2092e230b2a4b2fb8a60a539b6a45e878935ce4f68f160cc00df818f",
-      "size": 36926,
-      "normalized_sha256": "a5ca1d6e2092e230b2a4b2fb8a60a539b6a45e878935ce4f68f160cc00df818f"
+      "sha256": "6830b8867bc93247b604c445bd8ab6bfcf04cf934bbd19533f356a73dcff32c7",
+      "size": 37391,
+      "normalized_sha256": "6830b8867bc93247b604c445bd8ab6bfcf04cf934bbd19533f356a73dcff32c7"
     },
     "docs/ARCHITECTURE.md": {
       "role": "index",
@@ -4578,9 +4578,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "7d40a7b9f8b64b634929968331e3497b223a559336eb3076899dab166d97562b",
-      "size": 589643,
-      "normalized_sha256": "7d40a7b9f8b64b634929968331e3497b223a559336eb3076899dab166d97562b"
+      "sha256": "99824f286a4a9d0bd134ebc9b3d014787e00562ff7eaa210c1dcd59ae5a15573",
+      "size": 591442,
+      "normalized_sha256": "99824f286a4a9d0bd134ebc9b3d014787e00562ff7eaa210c1dcd59ae5a15573"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",
@@ -4644,9 +4644,9 @@
     },
     "scripts/check_export_fidelity.py": {
       "role": "index",
-      "sha256": "0732e396511a62a15a2f1a881b2b73ec065f78d7b79a6bd514611f07d02cf17c",
-      "size": 9291,
-      "normalized_sha256": "0732e396511a62a15a2f1a881b2b73ec065f78d7b79a6bd514611f07d02cf17c"
+      "sha256": "e0db96ca0bfa07296ccb415315249d90da5ccfa6064c52f6a9767642c1ab4f8d",
+      "size": 9587,
+      "normalized_sha256": "e0db96ca0bfa07296ccb415315249d90da5ccfa6064c52f6a9767642c1ab4f8d"
     },
     "scripts/check_layout.sh": {
       "role": "index",
