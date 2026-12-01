@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b6372ff5cc87f6027d5ac2f804a28d9e48f8492258c48a135f049269952deb7d",
+  "batch_id": "7b4bfb8012cc04ef9a8eb5bee4f7cab814c165dab32cff283bba6c3ea9ec2667",
+  "composite_identity": "623706aaf5e06c7708dc0fdbc6923c06ae81f97d14a606140f315f19604b32fd",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d0789c72f31c1c4b736b73d7be2b421213e695ed7191d7448593f0dddb66ad01",
+  "targets": [
+    {
+      "candidate_id": "0609ae7fb90454b9d92939d9730bf3cdae48ceacb38c10713b90682820a85c85",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "5400d8dc6b144d5e8a547d560f9ed0b22fff60a705b84f7ce3f1e830e3288704",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位与导航无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/keys.ts,code:frontend/src/lib/sheetstate.ts | A:导航步骤以 .name-box 读行号（含表头，末行 = total+1）；Ctrl+End 与新量前先重新加载（编辑器关闭后无键位接收者） | S:compare-and-set 要求 expect 与文件一致；新增导出项时格式清单同步；键位断言不能依赖上一个场景的焦点"
+    },
+    {
+      "candidate_id": "8f9dd4b46f785ac94571154b4985bd1df0342d84960644259046e4ed6562b693",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "35510b52242f641913a7c289162d44f7d44af45e89538597de58321322158d24",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport、清空日志、onStaged、预览取消与键位导航 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/keys.ts,code:frontend/src/lib/exportpreview.ts,code:frontend/src/lib/sheetstate.ts | A:moveSelection(key, shift, ctrl) 传 pageRows=viewport/rowHeight；丢弃逻辑 discardStaged 供按钮与 Esc 共用 | S:键位只在编辑器 input 上处理，关闭后无接收者（见 GJ）；全局键位 effect 必须在 preview/busy/pendingRange 之后"
+    },
+    {
+      "candidate_id": "d527cb17b17ab23a52bd0077b8c7e46d56ab7907ccc47dea93f17cb934d1c96a",
+      "object_ref": "code:frontend/src/lib/keys.ts",
+      "path": "frontend/src/lib/keys.ts",
+      "change": "update",
+      "source_sha256": "b203a95b5078b35777795da5293935c79a4caf855b1d610bd396206f1f36b9bf",
+      "existing_entry": "keys.ts[AU7T]: F:网格键盘移动的纯函数：方向/Tab/Home/End/Ctrl+Home/Ctrl+End/PageUp/PageDown 与边界夹取 | R:code:frontend/src/components/DataTable.tsx | A:moveFor(key,shift,ctrl) 映射；nextCell(...,pageRows) 一屏整行、最小 1 行；Home/End 是本行首列/末列，Ctrl 版本才是首行/末行 | S:不依赖 DOM；空表返回原格；翻页必须夹在行数内"
+    },
+    {
+      "candidate_id": "19b78fa869ef374fa45e362472b8628b715b68b953d62e90015702b066972438",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "07417a406631bdc6aecc1693a921f4778403f083f123312517ab8b4405e1f304",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；…GG/GH/GI 已验收；未完成 FL2/FL3/FU/GJ | S:每轮更新；前端不接 agent；导航断言以名称框为准（含表头）"
+    }
+  ]
+}
