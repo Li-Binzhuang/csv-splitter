@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "356db5d6039ab028bd664c826e001dd1adf2f734f736b50c2df337202c326f89",
+  "batch_id": "3f6038abda52e5aebddd025b54caf062de414891f97a302faff0b603a5d416c0",
+  "composite_identity": "181797f3e5e57a0bd93e1afffcad2027bbf0bd74b50a4b81e75cfc5efab2329b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "417c03b9272c674e6cdbd2bc2f1e61fd522d7384c3c37a27bf13fd7c075431c2",
+  "targets": [
+    {
+      "candidate_id": "cacb793085e6cb0d1a92b2f817f313b7b89f176f4d9bbbc369aeb5885eeae9a3",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "62bafcbced6cc9e824fb2f69c5b7f08a856bb52a92984c235348791edf05f2df",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区EN 排序说明合并、区EM 零高亮、区EL 条件数排序说明） | R:code:frontend/src/lib/favemptysort.ts,code:frontend/src/lib/favhighlight.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区EN 已验收：说明1 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "fd8946ac70d5460884e26013664ce5205a35bacfc24af186b74bc2caf474b152",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "15d8ec725b9fcf3d9ff412879b547dfb6c169e259fa75e2d5fb22d3b958bbff2",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：排序说明合并、零高亮提示、条件数排序说明 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptysort.ts | A:同一时刻一条说明 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "13347e43fe2d3de4927319ff71ec50af3907ae71bb9fd10832e26729649425f5",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "073a2cddbbf92c11af85ab6a9c3b631d0524c12d8a7f844a4f1c1a1177b2e900",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favemptysort 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "253fb16f3b9df5309f5bdd543aa3b2c65d0162c7db9238616ca4026417290c77",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "78a74c312a64ab58d9c55a2262dba3e32842304c1f78c84970e3613234d8af81",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：排序说明合并、零高亮提示与高亮计数 | R:code:frontend/src/lib/favemptysort.ts,code:frontend/src/lib/favhighlight.ts,code:frontend/src/lib/favnoresult.ts,code:frontend/src/lib/favsearchclear.ts | A:渲染 emptySortSummary | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "7c694f54d3b049aad7fe8c502b57183175a9aba14f7648f4fd4987ca3597ae37",
+      "object_ref": "code:frontend/src/lib/favemptytitle.ts",
+      "path": "frontend/src/lib/favemptytitle.ts",
+      "change": "create",
+      "source_sha256": "13dd93e7ab9bdc8611fb713a9ecc51627ced13eb2eeb81294ecd8982c379a33e"
+    },
+    {
+      "candidate_id": "d35995c1ef2b94b3792d78133a4a32558a4104d91455edd472bcc2a091262e29",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "af0715a4e80f3a2ed05f3252e114b5f0d6894f6076fe9acaaea43ddc7e3397bb",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A–Z、AA–AZ、BA–BH、BI–BZ、CA–CZ、DA–EN 已验收；待做 AN/AR/EO/EP；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

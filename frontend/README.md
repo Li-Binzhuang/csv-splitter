@@ -146,6 +146,7 @@ What is wired today (M1–M39 + F9 + M-UX1):
 - 数据 → 校验规则 saves per-column edit-time checks; violations warn on preview/apply, /validate stays authoritative.
 - 数据 → 日期范围 filters a date-like column with two native date pickers (inclusive).
 - 视图 → 数据字典 shows every column's type, empty/distinct counts and frequent values, searchable.
+- The empty-result sort note carries a title.
 - Sort notes are merged so only one shows at a time.
 - A zero match count is called out explicitly.
 - Clause-count sorting is also reported when results are empty.
