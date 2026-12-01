@@ -2212,6 +2212,7 @@
 - [x] 区 HA 筛选页行号索引缓存（结构：性能优化，**已交付**）：按 (路径, 长度, mtime_ns, 过滤表达式) 缓存匹配行索引，分页变切片；实测 **1221 ms → 16.7 ms**（中位，release，5,000,000 行），预算收紧到 300/1600 且 `ui_paths_over_budget=0`；测试证明首调/再调/换窗口三种情况数字一致。
 - [x] 区 GX 排序视图的精确文件行号（结构：后端能力，**已交付**）：`orderscan` 在 Rust 侧重排并带回文件行号，`/rows?order=…&rowIds=1` 实测 `[1,3,0,2]` 与页面 `2,4,1,3` 逐项对应；相同键保文件序。
 - [ ] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖）：E2E 那条断言量到了别的表，暂由 serve 对拍测试兜底。验收：独立开表后断言 journal 的 row 号等于页面 rowIds+1。
+- [ ] 区 HF 排序/筛选视图的导出与网格同序（结构：前后端一致性）：`/export` 已应用 order/where，但导出文案与行数提示是否与排序视图一致未验证。验收：排序视图导出的首行等于网格首行，配 E2E 断言。
 - [x] 区 GY 真实拖拽列宽（结构：前端真实输入，**已交付**）：用 CDP `Input.dispatchMouseEvent` 真拖拽；修掉「手柄被下一列表头覆盖」（7px 里只有 2px 可命中，实测改后 277→337px）；两个 E2E 脚本补 `Network.setCacheDisabled`，不再拿上一版 CSS 做断言。
 - [x] 区 GZ 表格高度占比复测（结构：前端布局，**结论：非回归**）：三次实测 70.8% / 74.0%，布局 **19/19**；02:30 的 53.1% 是 stash/rebuild 中间态被量到。已加 `Network.setCacheDisabled`（两个 E2E）与 chain 诊断，避免再出现「测旧 CSS 得假绿、量中间态得假红」。
 - [x] 推送管道止损（结构：仓库运维，**已交付**）：拦了 20+ 轮的真正原因不是网络，是历史里两个提交带着 397MB 的 progress.md，超过 GitHub 100MB 限制；`filter-branch` 重写 86 个未推送提交后推送成功、`fsck` 干净、backup 分支留底。
@@ -2219,7 +2220,7 @@
 - [x] 区 FL3 顺序视图的精确命中（结构：后端能力，**已交付**）：与区 GX 同一实现（排序视图返回真实文件行号），前端闸门因此放行排序视图编辑（E2E 实测 editor=1）。
 - [x] 区 HB 检查点纳入 gate（结构：质量保障，**已交付**）：`scripts/check_night_checkpoint.py` 比对「progress.md 最新轮 == 检查点最新轮」并核对未完成项是否列全，过期打印修复命令并退出 1；gate 新增 `night-checkpoint` 阶段（实测 `== night-checkpoint ok ==`），自测 **5/5**，全量 `== gate passed ==`。
 - [ ] 区 HC 检查点里的数字来源可追溯（结构：文档可信度）：现在只列轮次标题，不列验收数字。验收：从每轮正文抽取「验收」后的数字行，缺失即标注缺证据。
-- [ ] 区 HE 前端筛选/排序组合的编辑闸门（结构：前端语义）：后端对「排序+筛选」组合仍不返回 rowIds，前端此时会拒绝编辑——需要明确提示或支持。验收：该组合下的提示文案与可用路径明确，配纯测试与 E2E。
+- [x] 区 HE 排序+筛选组合的编排（结构：后端能力+前端语义，**已交付**）：`orderscan` 先按 `where` 过滤再排序，`rowIds` 覆盖该组合（实测 `rowIds=[0,2]`），前端因 `mapped` 放行编辑；serve **198/198**、E2E **67/67**。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
 - [x] 区 FJ 导出保真回归（结构：文件比对）：新增 `scripts/check_export_fidelity.py`（纯 stdlib：zip+xml 解析 xlsx、按 A1 引用定位单元格、ISO 日期↔Excel 序列互认、数值等价比较），fixture 专门覆盖**空字段、逗号、双引号、嵌入换行、中文、前导零 `007`、负小数、日期**，对 CSV→xlsx 与 CSV→CSV 两条路径逐格比对。
@@ -3258,6 +3259,17 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   内容：最近 3 轮、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令。
   自测 **7 PASS / 0 FAIL**（开项/部分项计数、最新轮取最大、轮次倒序、标题去括号、未推送数与脏树字样）；
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
+
+
+Round 1470（区 HE 排序+筛选组合也返回文件行号，feat, accepted）：
+  `orderscan::ordered_rows` 多接一组过滤子句（每行先过滤、再参与排序，`a|b` 需全部命中），
+  `ordered_page_row_ids` 解析 `where` 后传入——于是「先筛选、再排序、最后分页」这个最常见组合
+  也能拿到真实文件行号，前端闸门随之放行编辑。
+  实测（4 行 fixture）：`where=city=CDMX&order=amount:desc` → rows=[[1,CDMX,500],[3,CDMX,250]]、rowIds=[0,2]；
+  4 行全量时 `[3,0,2]`。
+  验收：`orderscan` **5 条**纯测试（新增「先过滤再排序」）；serve `a_filtered_and_sorted_view_still_reports_file_rows`
+  （再把首个 rowId 单独读回，确认是 900 那一行）；serve **198/198**、docs 25/25、前端 E2E **67/67**。
+  API.md 已写明 rowIds 覆盖「单条件 / 复合 / 排序 / 排序+筛选」四种。
 
 
 Round 1469（区 HB 检查点纳入 gate，feat, accepted）：

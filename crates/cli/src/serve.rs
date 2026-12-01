@@ -7336,9 +7336,27 @@ fn ordered_page_row_ids(
         .get("desc")
         .map(|v| v == "1" || v == "true")
         .unwrap_or(false);
-    if params.contains_key("where") || params.contains_key("whereAny") || params.contains_key("sql")
-    {
+    if params.contains_key("whereAny") || params.contains_key("sql") {
         return None;
+    }
+    // A `where` runs before the sort, which is exactly what the grid shows: filter, then
+    // sort, then page. Every `|` clause must match, as in `/filter`.
+    let mut specs: Vec<csvx_core::filter::FilterSpec> = Vec::new();
+    if let Some(expression) = params.get("where") {
+        let clauses: Vec<&str> = expression
+            .split('|')
+            .map(str::trim)
+            .filter(|clause| !clause.is_empty())
+            .collect();
+        if clauses.is_empty() {
+            return None;
+        }
+        for clause in clauses {
+            match csvx_core::filter::FilterSpec::parse(clause) {
+                Ok(spec) => specs.push(spec),
+                Err(_) => return None,
+            }
+        }
     }
     let known = known_columns(source, params).ok()?;
     let mut keys: Vec<csvx_core::orderscan::SortKey> = Vec::new();
@@ -7380,6 +7398,7 @@ fn ordered_page_row_ids(
         source,
         delimiter(params),
         &keys,
+        &specs,
         count as usize,
         start as usize,
     )

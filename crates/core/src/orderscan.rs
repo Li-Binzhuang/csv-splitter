@@ -11,7 +11,8 @@ use std::cmp::Ordering;
 use std::fs::File;
 use std::io::{self, BufReader};
 
-use crate::csv_reader::{parse_csv_record_with, RecordReader};
+use crate::csv_reader::{parse_csv_record_with, resolve_column, RecordReader};
+use crate::filter::{matches, FilterSpec};
 use crate::types::Delimiter;
 
 /// One sort key: the column's position in the header and its direction.
@@ -61,6 +62,7 @@ pub fn ordered_rows(
     path: &std::path::Path,
     delimiter: Delimiter,
     keys: &[SortKey],
+    specs: &[FilterSpec],
     limit: usize,
     offset: usize,
 ) -> io::Result<Vec<u64>> {
@@ -93,6 +95,19 @@ pub fn ordered_rows(
         positions.push(key.column);
     }
 
+    // Filter columns resolve once: a `where` clause and an `order` clause may name
+    // different columns, and both index into the same header.
+    let mut filters: Vec<(usize, &FilterSpec)> = Vec::with_capacity(specs.len());
+    for spec in specs {
+        let index = resolve_column(&spec.column, &header).map_err(|_| {
+            io::Error::new(
+                io::ErrorKind::InvalidInput,
+                format!("unknown filter column {:?}", spec.column),
+            )
+        })?;
+        filters.push((index, spec));
+    }
+
     let mut rows: Vec<(Vec<Sortable>, u64)> = Vec::new();
     let mut line: u64 = 0;
     while reader.next_record(&mut record)? {
@@ -103,6 +118,14 @@ pub fn ordered_rows(
             continue;
         }
         let cells = parse_csv_record_with(text, delim, crate::csv_reader::QuoteStyle::Rfc4180);
+        // Every clause must match, the same rule `/filter` uses for `a|b`.
+        if !filters
+            .iter()
+            .all(|(index, spec)| matches(cells.get(*index).map(String::as_str).unwrap_or(""), spec))
+        {
+            line += 1;
+            continue;
+        }
         let mut values = Vec::with_capacity(positions.len());
         for position in &positions {
             values.push(sortable(
@@ -155,6 +178,7 @@ mod tests {
                 column: 1,
                 descending: true,
             }],
+            &[],
             4,
             0,
         )
@@ -167,6 +191,7 @@ mod tests {
                 column: 1,
                 descending: true,
             }],
+            &[],
             2,
             2,
         )
@@ -184,6 +209,7 @@ mod tests {
                 column: 1,
                 descending: false,
             }],
+            &[],
             3,
             0,
         )
@@ -201,6 +227,7 @@ mod tests {
                 column: 1,
                 descending: false,
             }],
+            &[],
             3,
             0,
         )
@@ -213,6 +240,29 @@ mod tests {
     }
 
     #[test]
+    fn a_filter_narrows_the_rows_before_the_sort() {
+        let path = fixture(
+            "filtered",
+            "id,city,amount\n1,CDMX,500\n2,Puebla,1000\n3,CDMX,250\n4,CDMX,900\n",
+        );
+        let spec = FilterSpec::parse("city=CDMX").unwrap();
+        let rows = ordered_rows(
+            &path,
+            Delimiter::Comma,
+            &[SortKey {
+                column: 2,
+                descending: true,
+            }],
+            &[spec],
+            3,
+            0,
+        )
+        .unwrap();
+        // Puebla is dropped, the rest sort by amount: 900 (row 3), 500 (row 0), 250 (row 2).
+        assert_eq!(rows, vec![3, 0, 2]);
+    }
+
+    #[test]
     fn a_key_outside_the_header_is_refused() {
         let path = fixture("bad", "id,city\n1,a\n");
         let error = ordered_rows(
@@ -222,6 +272,7 @@ mod tests {
                 column: 5,
                 descending: false,
             }],
+            &[],
             1,
             0,
         );

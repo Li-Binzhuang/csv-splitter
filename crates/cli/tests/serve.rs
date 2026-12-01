@@ -549,6 +549,28 @@ fn row_ids_for_a_filtered_page_are_cached_and_stay_correct() {
 }
 
 #[test]
+fn a_filtered_and_sorted_view_still_reports_file_rows() {
+    let dir = TempDir::new("sortedfiltered");
+    std::fs::write(
+        dir.join("t.csv"),
+        "id,city,amount\n1,CDMX,500\n2,Puebla,1000\n3,CDMX,250\n4,CDMX,900\n",
+    )
+    .unwrap();
+    let server = start(&dir.0.clone());
+
+    // "filter, then sort, then page": Puebla is dropped, the rest sort by amount.
+    let body = get(
+        &server.addr,
+        "/rows?path=t.csv&where=city%3DCDMX&order=amount:desc&start=0&count=3&rowIds=1",
+    )
+    .1;
+    assert!(body.contains(r#""rowIds":[3,0,2]"#), "{body}");
+    // The first answer is the 900 row, which is file row 3 (0-based).
+    let single = get(&server.addr, "/rows?path=t.csv&start=3&count=1").1;
+    assert!(single.contains("\"900\""), "{single}");
+}
+
+#[test]
 fn a_sorted_view_reports_the_file_row_of_each_answer() {
     let dir = TempDir::new("sortedids");
     // Numbers chosen so a text sort would disagree with the engine's numeric sort.
