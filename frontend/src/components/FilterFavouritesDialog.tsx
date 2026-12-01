@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { favCountLabel, favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
 import { parseFavsJson, serializeFavs } from "../lib/favport";
 import { importConflictNames, importConflictSummary, importPreviewNames, importPreviewSummary } from "../lib/favimportpreview";
@@ -12,6 +12,7 @@ import { emptyFileHint, isEmptyImport } from "../lib/favemptyfile";
 import { closePrompt, needsCloseConfirm } from "../lib/favcloseconfirm";
 import { escapeAction, escapeHint } from "../lib/favescape";
 import { searchFavs, searchSummary } from "../lib/favsearch";
+import { isSearchShortcut, searchShortcutHint } from "../lib/favshortcut";
 import { disabledExportCount, exportTitle } from "../lib/favexportdisable";
 import { favDeleteCount, favDeletePrompt } from "../lib/favdelete";
 import { favOverwriteCount, favOverwritePrompt } from "../lib/favoverwrite";
@@ -55,9 +56,15 @@ export function FilterFavouritesDialog({
   const [importEmpty, setImportEmpty] = useState(false);
   const [pendingClose, setPendingClose] = useState(false);
   const [search, setSearch] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (isSearchShortcut(event.key, event.ctrlKey, event.metaKey)) {
+        event.preventDefault();
+        searchRef.current?.focus();
+        return;
+      }
       if (event.key !== "Escape") return;
       if (escapeAction(pendingImport.length) === "confirm") {
         setPendingClose(true);
@@ -80,6 +87,7 @@ export function FilterFavouritesDialog({
         </p>
         <div className="dialog-grid">
           <input
+            ref={searchRef}
             value={search}
             placeholder="按名称筛选收藏…"
             onChange={(event) => setSearch(event.target.value)}
@@ -226,6 +234,7 @@ export function FilterFavouritesDialog({
           <p className="hint">{closePrompt(pendingImport.length)}</p>
         ) : null}
         <p className="hint">{escapeHint()}</p>
+        <p className="hint">{searchShortcutHint()}</p>
         <div className="clean-actions">
           <button
             disabled={disabledExportCount(favourites.length) > 0}
