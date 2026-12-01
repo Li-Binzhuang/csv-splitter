@@ -1969,8 +1969,10 @@
   验收：shortcuts 测试新增搜索用例；空查询 13=绑定数，`Ctrl+Shift+V` 命中 1，`zzz` 命中 0；build gzip 127.42。
 - [x] 区 BR 本地编辑历史提示（结构：编辑反馈）：每次 compare-and-set 单元格写入成功后记录地址/新值/时间（最多 5 条），journal 面板显示「最近 N 次单元格写入」，悬停列出明细；不替代后端 undo。
   验收：edithistory 1 条纯测试；3 次写入 → 3 条（=改动数），上限 5；build gzip 127.57。
-- [ ] 区 BS 选择范围状态提示（结构：状态反馈）：显示选区行列数；验收：字段数=2。
+- [x] 区 BS 选区范围状态（结构：状态反馈）：footer 在选区超过 1 格时显示「N 行 / M 列」两个字段（按 cursor 与 anchor 的闭区间计算）；未选择或多格选择时行为明确。
+  验收：selectionrange 1 条纯测试；3×2 选区 → 2 个字段（=字段数 2）；build gzip 127.73。
 - [ ] 区 BT 选区复制提示（结构：编辑反馈）：显示复制范围；验收：条目数=复制次数。
+- [ ] 区 BU 图表图例分组标识（结构：图表布局）：图例按序列分组；验收：分组数=序列数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -2991,6 +2993,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1323（区 BS 选区范围，feat, accepted）：
+  selectionrange；3×2=2 字段。
 
 Round 1322（区 BR 编辑历史，feat, accepted）：
   edithistory；3 写入=3 条。

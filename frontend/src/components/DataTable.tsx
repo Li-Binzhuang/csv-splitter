@@ -146,6 +146,7 @@ import { AUTOFIT_SAMPLE, autofitSummary, autofitWidths } from "../lib/autofit";
 import { columnFitHint } from "../lib/columndblclick";
 import { cellStatus, statusFields } from "../lib/cellstatus";
 import { editLines, editSummary, pushEdit, type EditEntry } from "../lib/edithistory";
+import { isMultiCell, rangeFields, rangeShape } from "../lib/selectionrange";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -753,6 +754,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     const column = columns[selection.col] ?? "";
     return cellStatus(selection.row, selection.col, value ?? "", kindOf(schema?.columns, column));
   }, [selection, columns, schema, version]);
+
+  const activeShape = useMemo(() => rangeShape(selection, focus), [selection, focus]);
 
   const visible = useMemo(
     () => visibleColumns(ordered, hidden),
@@ -3652,6 +3655,13 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
               <span key={index} className="cell-status-field">
                 {["地址", "值", "类型"][index]}：{field}
               </span>
+            ))}
+          </span>
+        ) : null}
+        {isMultiCell(activeShape) ? (
+          <span className="cell-status selection-range">
+            {rangeFields(activeShape).map((field) => (
+              <span key={field} className="cell-status-field">{field}</span>
             ))}
           </span>
         ) : null}
