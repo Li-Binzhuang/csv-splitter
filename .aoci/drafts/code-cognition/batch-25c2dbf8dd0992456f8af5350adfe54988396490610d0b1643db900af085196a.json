@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0179ec0ae8b4381359d8b5a3b3ed6c2eadab0261c36e4bf3c28cd5229de5e677",
+  "batch_id": "25c2dbf8dd0992456f8af5350adfe54988396490610d0b1643db900af085196a",
+  "composite_identity": "e669e33def79605a7d32990d6c1c79872e830cf3f386b5214a8f5795d8708597",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "a22b9ce732488c3ef00d99e3c388a7638f72bde9f1b7ac11f0ab7a4e940c8b9c",
+  "targets": [
+    {
+      "candidate_id": "886ee84f0612226c2835654b3661004747d33657a2de2264794bda6bc42fbc8e",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "2ce79879eb3396fa9f9a5329969f0466abca9344103cdc5bc89a6170bbb08dbe",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式 + 编码 + 不可映射即 422 + 纯拷贝按行截断）、筛选页行号索引缓存、读写端点与表格同口径 | R:code:crates/core/src/filter.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:row_ids_for 按 (路径,len,mtime_ns,表达式) 缓存匹配行索引（Vec\u003cu32\u003e，上限 6 条 LRU），分页只切片；respond_head_lines 按行截断 | S:缓存键必须含 mtime_ns 与长度否则写后读到旧结果；纯拷贝路径必须同时顾及 limit/encoding；新参数同步 SPEC_PARAMS"
+    },
+    {
+      "candidate_id": "ed453668b72044e1ed903050e2d96b962bfded3a826b7f8fab52d6af4302c44c",
+      "object_ref": "code:crates/core/src/lib.rs",
+      "path": "crates/core/src/lib.rs",
+      "change": "update",
+      "source_sha256": "7e9a1e7636cb637017b145471aae557015abfc1867f311a288a2eb68272043a2",
+      "existing_entry": "lib.rs[CG6T]: F:core crate 的模块清单与基础类型再导出 | R:code:crates/core/src/process.rs,code:crates/core/src/engine.rs,code:crates/core/src/contract.rs | A:读取、编辑、分析、查询、SQL、xlsx 导出各模块；process 提供判活；contract/ops；pub use types | S:新增模块必须写进 ARCHITECTURE.md（docs 测试会扫目录比对）；xlsx 模块不依赖 sql feature"
+    },
+    {
+      "candidate_id": "e8c306e4c9f3c781cbcf9e46f1adb4ea8399f64bf2821631b8e6e26ee8979f15",
+      "object_ref": "code:crates/core/src/orderscan.rs",
+      "path": "crates/core/src/orderscan.rs",
+      "change": "create",
+      "source_sha256": "43cedd6ac86f42f4c66715afb265b034f9ad0a89605e03d5c3573d5add6bcba4"
+    },
+    {
+      "candidate_id": "bf4b5c4c39555609c1ca605d06f658caaa77ff6307c2bce0e0a6b6e1c3117d62",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "b130e36cf1d8dbaf2760b0c049fc21e8c5033af0800b30e12f05a79d95e18734",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds）、/replace、/xlsx、导出五格式与 encoding（失败 422） | R:code:crates/cli/src/serve.rs,code:docs/FRONTEND_MILESTONES.md | A:encoding 不可表示时 422 带 row/column；tsv 写制表符；有 journal 时各端点均按编辑后回答 | S:400 带 parameter；纯拷贝只对 csv/缺省且无 encoding 生效；文档行里不要提及其他端点路径"
+    },
+    {
+      "candidate_id": "21ec06a4642c939f448fab91695d6ea070732cded74997702f7e748e2d2eb92f",
+      "object_ref": "code:docs/ARCHITECTURE.md",
+      "path": "docs/ARCHITECTURE.md",
+      "change": "update",
+      "source_sha256": "2dd3bafcff87ea389755f529688228e5124834a06e53f93319a1ece37c2ebdda",
+      "existing_entry": "ARCHITECTURE.md[SD6S]: F:架构说明：分层、磁盘格式、编辑模型、读路径与模块地图 | R:code:crates/core/src/lib.rs,code:docs/OPERATIONS.md,code:crates/mcp/src/lib.rs,code:crates/agent/src/lib.rs | A:core 42 模块（含 process 判活）；磁盘格式/操作契约；入口 CLI/HTTP/MCP/Agent（axum） | S:模块地图测试会扫 core 目录比对，新模块必须登记；侧车可删；journal 丢编辑"
+    },
+    {
+      "candidate_id": "bd951d34f6a7a56df94cc0aa82c736dea52f7b2b956ec5c65981ceda2f21ae06",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "a0452535b738d312f482deedc4665ec4281dc9e2de19b2cce2f224ee1a922318",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:progress.md | A:内容由脚本从 progress.md 与 git 生成，文件自述「不要手改」；含最近 3 轮与 open/partial 列表 | S:手改会被下次生成覆盖；只写已验证结果与真实数字"
+    },
+    {
+      "candidate_id": "b6bf893853981cf9db222d55b62534568e48525cdb0f83c8c69daa9150d5be99",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "5195d4a9f034a3f66653f672dab7c54f9c4d30643d9508f5209585d54f22f0cc",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/横向跟随/列宽生效与真实拖拽/溢出箭头/末屏与密度无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/scrollcue.ts,code:frontend/src/styles.css | A:启动时 Network.setCacheDisabled；拖拽用 Input.dispatchMouseEvent 并带 buttons:1；用 elementFromPoint 验手柄可命中 | S:不禁缓存就会拿上一版 CSS 断言；合成 MouseEvent 拖不动手柄；布局门禁需 CSVX_LAYOUT_API 指向可用 serve"
+    },
+    {
+      "candidate_id": "e27cc8d744160671eaa811b2c1a8d17d4f7e50c940fc64cad682e6d707428903",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7a16d3bd6baafef71a765d87142dba6881016ce50dc3e1f65fb3d289aacbf1d4",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…GW/HA/FU 已验收；未完成 GX/FL3/HB/HC；GR/FL2 部分 | S:每轮更新；前端不接 agent；写命令行 flag 时同行必须带 scripts/ 路径，否则文档守卫会红"
+    }
+  ]
+}
