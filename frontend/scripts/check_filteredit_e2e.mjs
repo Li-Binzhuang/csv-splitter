@@ -439,6 +439,43 @@ console.log(`double-click: opened=${dupOpened} busy="${busyLabel}"`);
 check("a double click starts one download", dupOpened === 1, String(dupOpened));
 check("the status bar says the export is running", /正在导出/.test(busyLabel), busyLabel || "no label");
 
+// Clearing the log is two clicks: the first explains, the second empties it.
+const beforeClear = await evaluate("(JSON.parse(localStorage.getItem('csvx.activity.v1') ?? '[]')).length");
+await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.menubar-row .menu > button')]
+    .find((node) => node.textContent.trim() === '视图');
+  if (button) button.click();
+  return true;
+})()`);
+await sleep(250);
+await evaluate(`(() => {
+  const item = [...document.querySelectorAll('.menu-list .menu-item')]
+    .find((node) => node.textContent.trim().startsWith('清空操作记录'));
+  if (item) item.click();
+  return true;
+})()`);
+await sleep(300);
+const firstNotice = await evaluate(`document.querySelector('.workbench > .notice')?.textContent?.trim() ?? ''`);
+const afterFirst = await evaluate("(JSON.parse(localStorage.getItem('csvx.activity.v1') ?? '[]')).length");
+await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.menubar-row .menu > button')]
+    .find((node) => node.textContent.trim() === '视图');
+  if (button) button.click();
+  return true;
+})()`);
+await sleep(250);
+await evaluate(`(() => {
+  const item = [...document.querySelectorAll('.menu-list .menu-item')]
+    .find((node) => node.textContent.trim().startsWith('清空操作记录'));
+  if (item) item.click();
+  return true;
+})()`);
+await sleep(400);
+const afterSecond = await evaluate("(JSON.parse(localStorage.getItem('csvx.activity.v1') ?? '[]')).length");
+console.log(`clear: before=${beforeClear} first=${afterFirst} second=${afterSecond} notice="${firstNotice}"`);
+check("the first click only warns", afterFirst === beforeClear && /再点一次/.test(firstNotice), firstNotice || "no notice");
+check("the second click empties the log", afterSecond === 0 && beforeClear > 0, `${beforeClear}→${afterSecond}`);
+
 // A GBK export must say so when the sheet holds a character it cannot encode.
 const emojiSheet = `${BASE_SHEET.replace(/\.csv$/, "")}-emoji-${Date.now()}.csv`;
 await fs.writeFile(`${root}/${emojiSheet}`, "id,city,note\n1,北京,ok\n2,上海,emoji 😀\n");

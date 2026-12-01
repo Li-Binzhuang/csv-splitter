@@ -156,6 +156,8 @@ import {
 import { exportRefusalText } from "../lib/api";
 import { EXPORT_LIMIT } from "../lib/filteredexport";
 import {
+  clearArmed,
+  clearPrompt,
   load as loadActivity,
   record as recordActivity,
   save as saveActivity,
@@ -496,6 +498,9 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
   // a 5,000,000-row download looks "dead" for a second, and users click again.
   const [exporting, setExporting] = useState<string | null>(null);
   const exportStartedAt = useRef<number | null>(null);
+  // `清空操作记录` is armed by the first click and only fires on the second: the log
+  // holds file paths and filters, so it should not disappear by a mis-click.
+  const clearAskedAt = useRef<number | null>(null);
   // After the download starts (or the bytes arrive) the status bar says so once, so
   // "did my export work?" has an answer without opening the downloads panel.
   const [exportDone, setExportDone] = useState<string | null>(null);
@@ -1998,6 +2003,19 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       undo: () => void runHistory("undo"),
       redo: () => void runHistory("redo"),
       tools: () => setToolsOpen((value) => !value),
+      "clear-activity": () => {
+        const now = Date.now();
+        if (clearArmed(clearAskedAt.current, now)) {
+          clearAskedAt.current = null;
+          saveActivity([]);
+          setActivity([]);
+          setExportDone(null);
+          setNotice("操作记录已清空（表格数据没有动）");
+          return;
+        }
+        clearAskedAt.current = now;
+        setNotice(clearPrompt(activity.length));
+      },
       "row-first": () => setStart(0),
       "row-last": () => setStart(Math.max(0, total - Math.floor(viewport / rowHeight))),
       "export-columns": () => setExportOpen(true),

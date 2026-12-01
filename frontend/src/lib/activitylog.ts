@@ -78,3 +78,18 @@ export function save(
     // A full or blocked storage must not break the edit that triggered the record.
   }
 }
+
+/** "Clear the history" is two clicks: the first one says what will happen. */
+export function clearPrompt(count: number): string {
+  return count > 0
+    ? `再点一次「清空操作记录」确认：将删除最近 ${count} 条（只删本机记录，不动表格数据）`
+    : "操作记录已经是空的";
+}
+
+/** A pending clear stays armed for this long between the two clicks. */
+export const CLEAR_CONFIRM_MS = 6000;
+
+export function clearArmed(askedAt: number | null, now: number, windowMs = CLEAR_CONFIRM_MS): boolean {
+  if (askedAt === null || !Number.isFinite(askedAt)) return false;
+  return now - askedAt < windowMs;
+}

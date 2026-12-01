@@ -79,3 +79,12 @@ test("an export keeps the request that produced it", () => {
   // The summary stays a sentence; the url is not dumped into it.
   assert.doesNotMatch(summary(again, 1), /http/);
 });
+
+test("clearing the history needs a second click", async () => {
+  const { clearPrompt, clearArmed, CLEAR_CONFIRM_MS } = await import("../src/lib/activitylog.ts");
+  assert.match(clearPrompt(3), /将删除最近 3 条/);
+  assert.match(clearPrompt(0), /已经是空的/);
+  assert.equal(clearArmed(null, 1000), false);
+  assert.equal(clearArmed(1000, 1000 + CLEAR_CONFIRM_MS - 1), true);
+  assert.equal(clearArmed(1000, 1000 + CLEAR_CONFIRM_MS), false);
+});

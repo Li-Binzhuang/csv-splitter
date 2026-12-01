@@ -112,6 +112,7 @@ export const MENUS: MenuGroup[] = [
       { id: "name-manager", label: "单元格名称…", kind: "dialog", section: "导航" },
       { id: "row-first", label: "跳到首行", kind: "action", section: "导航" },
       { id: "row-last", label: "跳到末行", kind: "action", section: "导航" },
+      { id: "clear-activity", label: "清空操作记录", kind: "action", section: "分享与打印" },
       { id: "share-view", label: "复制视图链接", kind: "action", section: "分享与打印" },
       { id: "print", label: "打印预览…", kind: "dialog", section: "分享与打印" },
       { id: "page-setup", label: "分页预览…", kind: "dialog", section: "分享与打印" },
