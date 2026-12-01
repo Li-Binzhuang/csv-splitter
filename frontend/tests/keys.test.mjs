@@ -1,7 +1,7 @@
 // Grid keyboard movement: clamped, wrapping only where Tab should wrap.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { moveFor, nextCell } from "../src/lib/keys.ts";
+import { moveFor, nextCell, tabExitsGrid } from "../src/lib/keys.ts";
 
 test("maps keys to moves, Shift+Tab reverses", () => {
   assert.equal(moveFor("ArrowUp"), "up");
@@ -81,4 +81,19 @@ test("a column is scrolled into view with the smallest move", async () => {
   // never negative, and a zero viewport is a no-op
   assert.equal(nextScrollLeft(0, 500, -20, 80), 0);
   assert.equal(nextScrollLeft(42, 0, 900, 80), 42);
+});
+
+test("Tab leaves the sheet when it cannot move the cursor", () => {
+  // The edge cases, which are the whole point: swallowing Tab there traps the keyboard.
+  const last = { row: 9, col: 2 };
+  const first = { row: 0, col: 0 };
+  assert.equal(tabExitsGrid("tab", last, nextCell(last, "tab", 10, 3)), true);
+  assert.equal(tabExitsGrid("backtab", first, nextCell(first, "backtab", 10, 3)), true);
+  // Inside the sheet Tab still moves the cursor, so it must not escape.
+  const middle = { row: 4, col: 1 };
+  assert.equal(tabExitsGrid("tab", middle, nextCell(middle, "tab", 10, 3)), false);
+  assert.equal(tabExitsGrid("backtab", middle, nextCell(middle, "backtab", 10, 3)), false);
+  // Arrows never escape, even at the edges.
+  assert.equal(tabExitsGrid("down", last, nextCell(last, "down", 10, 3)), false);
+  assert.equal(tabExitsGrid("left", first, nextCell(first, "left", 10, 3)), false);
 });

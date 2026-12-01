@@ -35,7 +35,8 @@ import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { drillClause, drillMessage } from "../lib/chartdrill";
 import { suggestValues } from "../lib/suggest";
 import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
-import { moveFor, nextCell } from "../lib/keys";
+import { moveFor, nextCell, tabExitsGrid } from "../lib/keys";
+import { activeCellId, cellDomId, firstVisibleRow, focusIndicator } from "../lib/gridfocus";
 import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
 import { FROZEN_STORE_V1, freezePrefix, frozenFor, parseFrozenStore, setFrozenFor } from "../lib/frozenstore";
 import { FreezeDialog } from "./FreezeDialog";
@@ -491,6 +492,8 @@ interface Props {
   onRows?: (info: { rows: number; exact: boolean }) => void;
   /** Reports staged-but-unapplied edits, so closing the tab can warn first. */
   onStaged?: (count: number) => void;
+  /** Prefix for cell ids; the compare strip passes its own so ids stay unique. */
+  scope?: string;
 }
 
 export function DataTable({
@@ -502,6 +505,7 @@ export function DataTable({
   onOpenFile,
   onRows,
   onStaged,
+  scope = "cell",
 }: Props) {
   const cacheRef = useRef(new WindowCache(64));
   // With a filter, a page row is not a file row. `/rows?rowIds=1` answers with the
@@ -560,6 +564,9 @@ export function DataTable({
     [configuredHeight, density, manualHeight, total, measuredTick],
   );
   const [selection, setSelection] = useState<Selection | null>(null);
+  // Who owns the keyboard focus: the box itself, one of its controls (header funnel,
+  // cell editor…), or nobody. The ring is only for the first case.
+  const [gridFocusOwner, setGridFocusOwner] = useState<"grid" | "child" | "none">("none");
   const [draft, setDraft] = useState<string | null>(null);
   const [original, setOriginal] = useState("");
   const [preview, setPreview] = useState<EditPreview | null>(null);
@@ -1101,6 +1108,25 @@ export function DataTable({
     [ordered, hidden],
   );
 
+  // One decision for the focus ring: the cell when the box has focus and the cursor is
+  // painted, the box when there is nothing to point at, nothing when the editor owns it.
+  const gridFocus = focusIndicator({
+    focused: gridFocusOwner === "grid",
+    editing: draft !== null,
+    selection,
+    rendered: { from: range.from, to: range.to },
+    columns: columns.length,
+    scope,
+  });
+  const gridActiveCell = activeCellId({
+    focused: gridFocusOwner === "grid",
+    editing: draft !== null,
+    selection,
+    rendered: { from: range.from, to: range.to },
+    columns: columns.length,
+    scope,
+  });
+
   const persistOrder = (next: string[]) => {
     setOrder(next);
     const map = loadOrderMap();
@@ -1564,6 +1590,11 @@ export function DataTable({
       columns.length,
       pageRows,
     );
+    if (tabExitsGrid(move, { row: selection.row, col: selection.col }, target)) {
+      // At the last (or first) cell Tab cannot move the cursor. Swallowing it there
+      // would trap the keyboard on the sheet, so the browser gets to move focus out.
+      return false;
+    }
     setSelection(target);
     setDraft(null);
     setPreview(null);
@@ -2982,6 +3013,17 @@ export function DataTable({
         className="grid-wrap virtual"
         ref={scrollRef}
         tabIndex={0}
+        data-grid-focus={gridFocus}
+        data-active-cell={gridActiveCell ?? undefined}
+        onFocus={(event) => {
+          // Focus landing on a child control is not "the sheet has focus": a ring on the
+          // box would then sit around a control the user is not looking at.
+          setGridFocusOwner(event.target === event.currentTarget ? "grid" : "child");
+        }}
+        onBlur={(event) => {
+          const next = event.relatedTarget as Node | null;
+          setGridFocusOwner(next && event.currentTarget.contains(next) ? "child" : "none");
+        }}
         onScroll={(event) => {
           onScroll(event);
           const node = event.currentTarget;
@@ -2995,13 +3037,19 @@ export function DataTable({
         data-overflow-hint={overflowHint(overflow)}
         onKeyDown={(event) => {
           // The grid itself takes navigation keys, so a selected cell can be moved
-          // without opening the editor (F2/Enter still opens it).
+          // without opening the editor (F2/Enter still opens it). Keys pressed while a
+          // child control (header funnel, editor input…) owns the focus are its own:
+          // swallowing Tab there would trap the tab order inside the sheet.
           if (ownsKeys(event.target as HTMLElement)) return;
+          if (event.target !== event.currentTarget) return;
           if (!selection) {
             if (!startsSelection(event.key) || total === 0 || columns.length === 0) return;
             event.preventDefault();
-            setSelection({ row: 0, col: 0 });
-            reportActive(0, 0);
+            // Start where the user is looking, not at A1: a cursor the ring cannot
+            // point at (because the row is off-screen) is the same lie as a second ring.
+            const row = firstVisibleRow(scrollTop, rowHeight, total);
+            setSelection({ row, col: 0 });
+            reportActive(row, 0);
             return;
           }
           if (opensEditor(event.key)) {
@@ -3235,6 +3283,7 @@ export function DataTable({
                     return (
                       <td
                         key={colIndex}
+                        id={cellDomId(rowNumber, originalIndex, scope)}
                         onClick={(event) =>
                           selectCell(rowNumber, originalIndex, event.shiftKey)
                         }

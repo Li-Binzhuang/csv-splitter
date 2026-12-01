@@ -872,6 +872,38 @@ button.small {
     1px 0 0 var(--line);
 }
 
+/* The focus ring is the cursor cell, not a box around the whole sheet: the browser's
+   own outline sits on the scroll box while the cursor sits on one cell, so it answers
+   a question the user did not ask. One indicator at a time. */
+.grid-wrap:focus,
+.grid-wrap:focus-visible {
+  outline: none;
+}
+
+/* Nothing to point at yet: the box keeps a ring, so a keyboard user still sees where
+   focus landed (an invisible focus position is its own trap). */
+.grid-wrap[data-grid-focus="wrap"]:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Focused sheet: the cursor cell gains an outer ring on top of its inset one, so a
+   keyboard cursor never looks like a mouse selection. Drawn as a shadow: no box grows. */
+.grid-wrap[data-grid-focus="cell"] .grid td.cell-selected {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 0 0 1px var(--accent);
+}
+
+/* ...and a frozen cursor cell still keeps its freeze line under the extra ring. */
+.grid-wrap[data-grid-focus="cell"] .grid td.frozen.cell-selected,
+.grid-wrap[data-grid-focus="cell"] .grid th.frozen.cell-selected {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    1px 0 0 var(--line),
+    0 0 0 1px var(--accent);
+}
+
 .empty {
   border: 1px dashed var(--line);
   border-radius: 8px;

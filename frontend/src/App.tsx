@@ -579,7 +579,7 @@ export function App() {
                 {compare && compare !== file ? (
                   <div className="compare-strip">
                     <span className="recent-label">{compare}</span>
-                    <DataTable path={compare} />
+                    <DataTable path={compare} scope="compare" />
                   </div>
                 ) : null}
               </>

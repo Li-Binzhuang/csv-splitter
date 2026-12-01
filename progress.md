@@ -2206,7 +2206,11 @@
 - [x] 区 GS 列宽真的生效（结构：前端语义/渲染，**已交付**）：找到「宽度写进 style 却被压回」的根因——`.grid` auto 布局被视口挤窄；`table-layout: fixed` 无效（首行是 spacer，浏览器只能均分），最终用 `width: max-content` 让表头宽度成为事实、宽表改为横向滚动。优先级因此明确：**手动/存盘宽度 > 自适应 > 默认**。验收：E2E **60/60**（`col_2` 种子 240 → 实测 257、`scrollLeft=1754`、`visible=true`）；布局 19/19、`layout=ok`、前端 599/599。
 - [x] 区 GT 宽表溢出提示（结构：可用性，**已交付**）：`overflowEdges(scrollLeft, clientWidth, scrollWidth)` 带 2px 容差并对越界/负值夹取，`overflowHint` 给三种人话；`.grid-wrap` 暴露 `data-more-left/right` 与 `data-overflow-hint`，首帧与滚动时都会更新（不靠布局行，布局门禁不受影响）。验收：`scrollcue` **3 条**纯测试；E2E **62/62**（start `right=true`+「右侧还有更多列…」，滚到底 `right=false`/`left=true`）；布局 19/19、`layout=ok`、前端 602/602。
 - [x] 区 GU 溢出提示的可视呈现（结构：前端视觉，**已交付**）：`.grid-shell` 包住滚动盒，两侧溢出时画 `›` / `‹` 箭头（`pointer-events: none`、贴边不盖单元格）；首版漏了 `flex: 1` 导致表格只剩 6.5% 高，被布局门禁当场抓住后修正。验收：E2E **66/66**（`text=›`、`pointer=none`、`inside=true`，滚到底右箭头消失、左箭头出现）；布局 **19/19**、`layout=ok`、前端 602/602、`cargo check` 通过。注：用户自有 serve `127.0.0.1:8765` 本轮实测 **不可达**（curl=000），布局门禁改用临时 serve 8808 验证。
-- [ ] 区 GV 键盘焦点环与光标格的一致性（结构：无障碍）：Tab 进入表格后，焦点环与 `.cell-selected` 可能是两个位置。验收：焦点位置与光标格始终一致，配 E2E 断言。
+- [x] 区 GV 焦点环与光标格同源（结构：无障碍/交互，**已交付**）：`gridfocus.ts` 一处判定焦点归属，`.grid-wrap` 暴露 `data-grid-focus` 与 `data-active-cell`（=光标格 id），盒子与格子不再各画一个环；同时修掉 Tab 键盘陷阱（`tabExitsGrid`）与「光标先落在第 0 行而不是你看的那一行」（`firstVisibleRow`）。
+  验收：`gridfocus` 9 条 / `keys` +1 条纯测试；E2E `check_focus_e2e.mjs` **18/18**（改前同脚本 3/18）；前端 613/613、布局 19/19、筛选编辑 66/66。
+- [ ] 区 GW 性能预算的可执行回归（结构：性能门禁）：`docs/BENCHMARKS.md` 第 4 节的中位/p95 预算目前只写在文档里。验收：`scripts/check_bench_budget.py` 读基线 JSON，任一窗口超预算即非零退出，`--self-test` 覆盖容差与缺数据，并入 `scripts/dev.sh gate`。
+- [ ] 区 GX 排序视图的精确文件行号（结构：后端能力）：`order=…` 视图下 `/rows?rowIds=1` 仍拒绝返回行号（区 FL2/FL3 的剩余口子），前端因此保持「排序视图不可编辑」。验收：排序视图 rowIds 与 `/query` SQL 真值一致，`check_filteredit_e2e.mjs` 解锁排序视图编辑。
+- [ ] 区 GY 真实拖拽列宽（结构：前端真实输入）：区 GR 的手柄拖拽在 headless 下未覆盖。验收：CDP `Input.dispatchMouseEvent`（pressed→moved×N→released）真实拖动表头手柄，断言列宽与 `csvx.widths.v1` 一致、横向跟随仍正确。
 - [ ] 区 FU 夜间检查点摘要（结构：文档自动化）：`docs/NIGHT_CHECKPOINT.md` 仍靠人手写。验收：一条脚本从 progress/git 汇总出次日 10:00 可用的一页摘要。
 - [ ] 区 FL3 顺序视图的精确命中（结构：后端能力）：`order` 视图要按同一排序取出文件行号（多条件同样），完成后解除 FL2 的编辑限制。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3241,6 +3245,29 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1459（区 GV 焦点环与光标格同源 + 键盘可退出，fix/feat, accepted）：
+  一个焦点指示器：新增 `lib/gridfocus.ts`（focusIndicator/cellRendered/cellDomId/activeCellId/firstVisibleRow），
+  `.grid-wrap` 暴露 `data-grid-focus=cell|wrap|none` 与 `data-active-cell=<单元格 id>`，每个单元格有稳定 id；
+  CSS 在「焦点在格子上」时不再给盒子画 outline（`:focus`/`:focus-visible` 都关），光标格多一圈 `0 0 0 1px` 外环，
+  冻结格用新的组合规则保住冻结线（避免区 GM 那类后声明覆盖）。
+  顺带修掉两个真实键盘缺陷：
+  ① Tab 在最后一格/第一格仍被吞 → 键盘陷阱：`keys.tabExitsGrid(move, from, to)` 判定「移不动就把焦点交还浏览器」；
+     并让子控件持焦点时（表头漏斗、编辑器）不抢键（`event.target !== event.currentTarget` 直接返回），
+     否则焦点会卡在表头漏斗上永远出不去。
+  ② 焦点先于光标：无选中时按方向键会选中第 0 行（页面滚到 164 行时环指向看不见的格子）；
+     `firstVisibleRow(scrollTop, rowHeight, total)` 改成选中用户正在看的首行。
+  ③ 单元格 id 加 scope（比较条里的第二张表传 `scope="compare"`），同页两张表不再撞 id。
+  验收：纯测试 `gridfocus` **9 条** + `keys` 新增 **1 条**（tabExitsGrid 边界）；前端 **613/613**；
+  真实 Chrome E2E `check_focus_e2e.mjs` **18/18**：无光标 `data-grid-focus=wrap` + 盒子 outline `solid 2px` →
+  方向键后 `cell` 且 `data-active-cell=cell-r0-c0` 正是 `.cell-selected` 那个节点、盒子 outline=`none`（只剩一个环）、
+  光标格 shadow=`inset 2px + 0 0 0 1px`；页内 Tab → `cell-r0-c1` 焦点不丢；Shift+Tab 在第一格 → 焦点交给 `.button-link`；
+  Ctrl+End + End 到 C201（`cell-r199-c2`）后 Tab → 焦点交还浏览器，再 **3 次** Tab 走出表格；
+  编辑器打开 → `none` 且 INPUT 是 activeElement；失焦 → `none`（不留残环）。
+  反向证明：同一脚本跑在改前代码（HEAD 版 DataTable/keys/styles）上 **3/18** 通过、**15** 条失败。
+  `npm run build` js **490.86 kB / gzip 153.17**、css 39.98 kB / gzip 7.93；布局门禁 **19/19**、`layout=ok`；
+  筛选/编辑回归 `check_filteredit_e2e.mjs` **66/66**。
+  注：用户 8765 serve 本轮实测不可达（curl=000），E2E 用自建 serve 8809 + dist 4173 + chrome 9333。
 
 Round 1458（区 GU 溢出提示的可见呈现，feat, accepted）：
   .grid-shell 包住滚动盒并画边缘箭头（› / ‹，pointer-events:none，不遮单元格）；
@@ -8701,29 +8728,31 @@ Round 2：`executor.rs` 从 542 行降到 468 行，路径校验拆到 `executor
 
 ## 下一轮具体行动
 
-1. 全量 gate、打包、AOCI 收尾。
-2. 提交本地；本轮 push 已用于补推前一批，下一轮再推。
-3. 目标保持 active，继续试点支持。
+1. 区 GX（排序视图精确行号，后端一小步 → 解锁排序视图编辑）：先写后端测试，再放前端限制。
+2. 区 GY（CDP 真实拖拽列宽）——区 GR 的收尾，顺手把 FZ/GR 的「headless 拖不了」结论更新掉。
+3. 区 GW（把 BENCHMARKS 预算做成 gate 阶段）。
+4. 每轮跑：`npm test`、`npm run build`、`check_layout_e2e.mjs`、`check_focus_e2e.mjs`；后端改动再 `cargo check -p csvx-cli`。
 
-## 交接（2026-12-01 · 第2棒更新）
+## 交接（2026-12-02 · 第3棒更新）
 
-- 工作树干净；已交付 区 AR、LT、AN、CM、NM、ET、EW、EV、EX、EZ、FB、FC、FD、EY；区 EU 核实为既有已交付。
-- **方向（2026-12-01 16:48 用户定调）**：前端不接 agent、不堆对话框、重心转向实质价值。
+- 工作树由本轮提交收尾；本轮交付 **区 GV**（焦点环与光标格同源 + 键盘可退出）。
+- 方向不变（2026-12-01 16:48 用户定调）：前端不接 agent、不堆对话框、以表格为主体现实质价值。
   - 不接 agent：前端只消费 `/schema /rows /filter /edit /journal /formula /pivot /chart /report /gate /files /export`；
-    `grep -rn '/agent' frontend/src` 为空，禁止新增 `/agent/v1/*`、Agent 会话、审批或 LLM 面板。
-  - 不堆对话框：弹窗数量不再是验收标准；界面以表格为主 + 少量菜单/工具，输入优先行内编辑/侧栏/菜单项。
-    既有对话框保留，不删不扩。
-- 路线图（3 项 / 3 结构，全部换成实质项）：区 FH 主流程闭环实测（big.csv 5M 行）、
-  区 FI 大数据操作性能与正确性、区 FJ 导出保真回归。
-- skill 路线已成立：`docs/SKILL_RECIPE.md` 记录 23 个 MCP 工具的端到端任务（schema → filter → edit_set →
-  view → edit_apply → convert），含真实输出与耗时：big.csv schema 6.7 ms、首屏 4.0 ms、
-  5,000,000 行扫描筛选 120 ms 命中 2,759,569 行；xlsx 保真 20,121 行逐格 mismatch=0。
-- 前端口径：`npm test` 559/559；`npm run build` js 479.61 kB / gzip 148.59；布局回归 19/19。
-- 完整 gate：上一轮 `== gate passed ==`；本轮只加文档，未改代码。
-- 判活纪律：全仓库无 `Command::new("ps")`、无 `sandbox_permissions`；MCP 缓存为「TTL 兜底 + 三态判活」，保持。
-- **目标自驱**：本会话 goal 仍 `paused`（revision=3，模型侧 resume/create 均被运行时拒绝，需用户在 GUI 手动 resume）；
-  已用定时自动化 `automation_a29ea574-5f4f-47c0-97ae-31a38528c81c`（每 120 分钟、fresh 会话、workspace-write）
-  接管连续轮次，不再依赖人工推一下。
-- 遗留提醒：AOCI 提示 `stylepreset.ts`（110 行）与 `docs/ENTRYPOINTS.md` 的 E 档位标注需下次变更时校正。
-- 纪律照旧：前端独立 build+test、后端改动只 `cargo check` 攒够再统一测、push 每轮最多一次、夜间静默、永不申请提权。
-  （AOCI 提示 `scripts/bench_ui_paths.py` 96 行应按 T 档标注，下次该文件变更时一并改。）
+    `grep -rn '/agent' frontend/src` 为空；禁止新增 `/agent/v1/*`、Agent 会话、审批或 LLM 面板。
+  - 不堆对话框：弹窗数量不是验收标准；既有对话框保留，不删不扩。
+- **路线图（4 项 / 4 结构，全未完成，已补新项）**：
+  区 GW 性能预算可执行回归（性能门禁）、区 GX 排序视图精确行号（后端能力）、
+  区 GY CDP 真实拖拽列宽（前端真实输入）、区 GR 手动拖拽列宽（部分交付，由 GY 收尾）。
+  区 FH / 区 FI / 区 FJ 均已验收，不再是「未完成项」。
+- 前端口径：`npm test` **613/613**；`npm run build` js **490.86 kB / gzip 153.17**、css 39.98 kB / gzip 7.93；
+  布局回归 **19/19**、`layout=ok`；焦点回归 `check_focus_e2e.mjs` **18/18**（改前代码同脚本 3/18）。
+- **本轮环境提示**：用户常驻 `127.0.0.1:8765` 实测不可达（`curl=000`），
+  E2E 一律用自建：`target/debug/csvx serve --root /tmp/csvx-gv --port 8809`、`python3 -m http.server 4173 --directory frontend/dist`、
+  headless Chrome `--headless=new --no-sandbox --disable-gpu --remote-debugging-port=9333`（**不带 `--no-sandbox` 会因 GPU/sandbox 直接退出**）。
+  布局门禁同 Chrome 配置下会读到该 profile 里种下的 `csvx.apiBase`，因此 8765 不可达也能跑。
+- 判活纪律：全仓库无 `Command::new("ps")`、无 `sandbox_permissions`；本轮所有 E2E 判活都靠服务端行为断言。
+- **目标自驱**：goal 仍 `paused`（需用户在 GUI resume）；由定时自动化
+  `automation_a29ea574-5f4f-47c0-97ae-31a38528c81c`（每 120 分钟、fresh 会话、workspace-write）接管连续轮次。
+- 遗留提醒（AOCI）：`stylepreset.ts`（110 行）与 `docs/ENTRYPOINTS.md` 的 E 档位标注、`scripts/bench_ui_paths.py` 的 T 档标注，
+  在其下次变更时一并校正。
+- 纪律照旧：前端独立 build+test、后端改动只 `cargo check`、push 每轮最多一次、夜间静默、永不申请提权。

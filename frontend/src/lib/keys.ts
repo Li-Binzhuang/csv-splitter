@@ -108,6 +108,16 @@ export function nextCell(
   return { row, col };
 }
 
+/**
+ * Tab is Excel's "next cell", but it must not become a keyboard trap: once it cannot
+ * move the cursor (last cell / first cell), the browser has to take focus out of the
+ * sheet instead of swallowing the key forever.
+ */
+export function tabExitsGrid(move: Move, from: Cell, to: Cell): boolean {
+  if (move !== "tab" && move !== "backtab") return false;
+  return from.row === to.row && from.col === to.col;
+}
+
 /** Keys that should put the cursor on the grid when nothing is selected yet. */
 export function startsSelection(key: string): boolean {
   return [
