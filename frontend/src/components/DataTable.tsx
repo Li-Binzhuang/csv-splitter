@@ -1821,6 +1821,12 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
       "row-first": () => setStart(0),
       "row-last": () => setStart(Math.max(0, total - Math.floor(viewport / rowHeight))),
       "export-columns": () => setExportOpen(true),
+      // The menu/quick-bar exports must carry the filter on screen, exactly like the
+      // footer links do — otherwise "导出 CSV" silently writes the whole sheet.
+      "export-csv": () => window.open(filteredExportUrl(exportScope), "_blank"),
+      "export-xlsx": () => window.open(filteredExportUrl(exportScope, "xlsx"), "_blank"),
+      "export-json": () => window.open(filteredExportUrl(exportScope, "json"), "_blank"),
+      "export-ndjson": () => window.open(filteredExportUrl(exportScope, "ndjson"), "_blank"),
       "insert-row-above": () => {
         if (selection) void runRowOp(insertAboveOp(selection.row), rowOpsLabel("above", selection.row));
       },

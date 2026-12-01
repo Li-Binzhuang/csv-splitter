@@ -327,6 +327,13 @@ export function App() {
       return;
     }
     if (id.startsWith("export-")) {
+      // The table owns the live filter/order, so it builds the URL; the generic path
+      // below is only the fallback for an export with no table mounted.
+      const scoped = commands.current?.[id];
+      if (scoped) {
+        scoped();
+        return;
+      }
       const format = id.slice("export-".length) as "csv" | "xlsx" | "json" | "ndjson";
       if (file) window.open(exportUrl(file, { limit: 100_000, format }), "_blank");
       return;
