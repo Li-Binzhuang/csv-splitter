@@ -1,0 +1,81 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "29962cc931de65bb16b75fec706b15abcdd1e5c6fd8a8866539d0ce79b1634ed",
+  "batch_id": "8ad1115490cbc8d24027c41f640faa8226a442034bcc8cdda5a6dd1e9a0ba85c",
+  "composite_identity": "0bb5f554e46c4a17af4138965e5d6c87e0d5998054fed969f03a1ae727458270",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e559a957e23ad4569dd20dea465495be9a83055cc58179fc07c3dd5b3310d837",
+  "targets": [
+    {
+      "candidate_id": "cd27364a4c001f45ce04e636fb576f9cf3e0dea4552f5f36b514c96b4e03d04e",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "b2f242d0f801441d2035e931d2d1ed3c2172ebbb6629dd175e9ed8acfb10cabd",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test；test 逐个列出纯测试（含 worktabs/snapshotdiff/rulemanager/names/commandpalette） | S:前端只经 HTTP 消费 serve；不进 cargo workspace"
+    },
+    {
+      "candidate_id": "2811abda2a5512e7859af9b7293590e611d5c4f4854392894a213476061422e4",
+      "object_ref": "code:frontend/scripts/check_layout_e2e.mjs",
+      "path": "frontend/scripts/check_layout_e2e.mjs",
+      "change": "update",
+      "source_sha256": "37dbbe33e55aef2c70f3f21df03307a8b2e78c99a3410b33fae65bdba2b9034c",
+      "existing_entry": "check_layout_e2e.mjs[TQ7M]: F:三行外壳无头验收：两档分辨率量顶栏高度、表格占比、一级控件数、换行/重叠/裁切/横向滚动，并对 7 个下拉逐个做命中测试 | R:code:frontend/scripts/check_tabs_e2e.mjs | A:读 .menubar-row/.quick-tools/.formula-bar/.grid-wrap.virtual；elementFromPoint 验下拉可见；开抽屉与筛选对话框 | S:须 Chrome + 活 serve；不并入 npm test"
+    },
+    {
+      "candidate_id": "4458347760483b5a2a97bd43aafc265ed8d5ded6fca4e40e53d2071726cb7d81",
+      "object_ref": "code:frontend/scripts/check_values_e2e.mjs",
+      "path": "frontend/scripts/check_values_e2e.mjs",
+      "change": "create",
+      "source_sha256": "b830bdf4e740088757e160ce3a5e69249ee49ee0f28db8a3e32e7bb6351e0aef"
+    },
+    {
+      "candidate_id": "1518a21060844b39cfda9891a17efb82d3a91ce3dbce9198799add46e3f945af",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "f5cfd67e3fefd4ebd909ae435881f4fc97d45af23e7d60927134416413d552ff",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/分组/查找、快照对比、条件格式管理器、单元格名称与底栏 | R:code:frontend/src/lib/names.ts,code:frontend/src/components/NameManagerDialog.tsx,code:frontend/src/lib/rulemanager.ts,code:frontend/src/lib/snapshotdiff.ts | A:commands.current 暴露 undo/redo/filter/sort/tools/snapshot-compare/rule-manager/name-manager；jumpToName 用 setStart+setSelection+setFocus | S:名称/规则/快照只存本地，不改文件；提示不回显原始语法"
+    },
+    {
+      "candidate_id": "5b892a7d6876d3ac05fa51dabd0f506439043c6f91d4385ecf6a265c394bc344",
+      "object_ref": "code:frontend/src/components/FilterDialog.tsx",
+      "path": "frontend/src/components/FilterDialog.tsx",
+      "change": "update",
+      "source_sha256": "51dc4dd770bb7227ebd82a942db3403cf9b434aed9299fb1f5e1cbf92533036c",
+      "existing_entry": "FilterDialog.tsx[AU7T]: F:筛选条件构建器：列/条件/值三控件、实时预览与操作符记忆 | R:code:frontend/src/lib/filters.ts,code:frontend/src/lib/filterop.ts,code:frontend/src/lib/visual.ts | A:按列恢复上次算子；不支持回退 | S:用户不写语法；子句由 filters.ts 拼接"
+    },
+    {
+      "candidate_id": "302952ecf8e772b0a0b0830e50b62674c8c671960c9f70ab6bbd99f87143dc8d",
+      "object_ref": "code:frontend/src/lib/filterchips.ts",
+      "path": "frontend/src/lib/filterchips.ts",
+      "change": "update",
+      "source_sha256": "8a65b77fd08107e4bb1b9a1c69e41b3f4ba3971e182ec206699e84e9210dd68d",
+      "existing_entry": "filterchips.ts[AU7T]: F:筛选面包屑：clause 解析、中文描述、单条移除与只留此条 | R:- | A:parseClause/describeClause/removeClause/keepOnly；不可解析原样 | S:不改写 clause；仅供后端解析"
+    },
+    {
+      "candidate_id": "85d7aa7e2c8acf002048eb5c84da7ff44c4c02d87e2c409d17917944a797f9e4",
+      "object_ref": "code:frontend/src/lib/valuefilter.ts",
+      "path": "frontend/src/lib/valuefilter.ts",
+      "change": "create",
+      "source_sha256": "f3c9378dbe006c431699e092e0345562b0792f120e890a7f262b20c9c5902a82"
+    },
+    {
+      "candidate_id": "7ec30045007abbe4278dca5afc9ff5293e114bab1d5561ad913e0949bf0d285f",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "5ce1d5a43440c8bb8886038cdbf64866666401efeca2744997e0cfd1083fccee",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、设置齿轮、工作簿标签条、表格工具抽屉、各类弹窗表格、Ctrl+K 命令面板、打印隐藏 chrome | R:- | A:三行定高 26px 且 nowrap；.palette-row.active 高亮；@media print 隐藏顶栏/标签/抽屉 | S:顶栏不得 overflow:hidden（会裁掉下拉）；抽屉是唯一允许换行的容器"
+    },
+    {
+      "candidate_id": "57456793bd2e3b38225cef717f1869841f90745a6887926da6a414a3f49c6943",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f31cf22243e8e61abc99ea2f757cd8301f1977fe25a386c3d08b477273dd6bc3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与交接说明 | R:code:docs/ENTRYPOINTS.md,code:docs/AGENT_API.md,code:docs/MCP_COMPAT.md | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET 已验收；未完成 EU/EV/EW | S:每轮更新；验收带测试名或实测数字；路线图恒≥3 项且≥2 结构"
+    }
+  ]
+}
