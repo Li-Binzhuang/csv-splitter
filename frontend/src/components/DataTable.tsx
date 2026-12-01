@@ -158,6 +158,7 @@ import { freezeLabel } from "../lib/freezehint";
 import { clearJumpNotice } from "../lib/jumpnav";
 import { DeleteViewDialog } from "./DeleteViewDialog";
 import { deleteViewDone } from "../lib/viewdelete";
+import { viewPreview } from "../lib/viewpreview";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -2421,6 +2422,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
             ))}
           </select>
         </label>
+        {namedSelected ? (
+          <span className="hint" title={viewPreview(findNamed(named, path, namedSelected))}>
+            {viewPreview(findNamed(named, path, namedSelected))}
+          </span>
+        ) : null}
         <button className="button-link" onClick={() => setNameDialog(true)}>
           保存视图…
         </button>
