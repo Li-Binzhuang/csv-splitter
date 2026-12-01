@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7e4fbb529026ca896a30c0917542840879e289b148233bcc4083ae907774d030",
+  "batch_id": "c2649dd15a69c71cd011aa01e41b1a504d7b997a1a3f48592df8e5f3d14334c3",
+  "composite_identity": "257ea89a7b0cb113d72aec8674bad5adae84c90a7034d9763862adaff3ff8e6a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5807d79c5e0c83f64e1da1c8c2faaadaa237cc3cc33932ac6eee6832e9984068",
+  "targets": [
+    {
+      "candidate_id": "59532d24547919eab712be94e4736e740b43674734e3ce2baf223b15f27017c7",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "5d44434d3530626e303d59927fd3f913d1019a56f296f73cc254f6ccb7111f16",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区EA 错误可关闭、区DZ 分色、区DY 失败保留） | R:code:frontend/src/lib/favdismiss.ts,code:frontend/src/lib/favnoticeseverity.ts,code:frontend/src/components/FilterFavouritesDialog.tsx,code:progress.md | A:区EA 已验收：关闭1 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "14d731ee867514f52b2f170ca6e3f5eb42e46065bb58dcc7884f7821017448db",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "7cbce8e8fa9a70b07933e7e9bd3436bd38c3b4397e7a04d69659c00f474f5b7b",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：错误可关闭、分色、失败保留 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favdismiss.ts | A:× 清除错误 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "3783c2a9e1b5152470a66c842e0c4354830aa282f81bd76e5288fbd80433d0ed",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "9343ab2592fe14f0937d85760a0e677e0266978647979c3b2c1582daeaf568dc",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 favdismiss 等测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "defc8db872415666f4cafbdc397d10e58e729fe380925fc1e7033aa6aa1d0a91",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "406845ffce84079e379624ad43c2f6ca71b77ffb222e3c1b254a71035f8f3317",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：错误可关闭、成功/失败分色与失败保留 | R:code:frontend/src/lib/favdismiss.ts,code:frontend/src/lib/favnoticeseverity.ts,code:frontend/src/lib/favnoticestate.ts,code:frontend/src/lib/favclipboarderror.ts | A:× 按钮清 copyError | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "526b5a60a1d58ccb507f2c050689f685db4c852ad48b51ec36b907be6d74ef73",
+      "object_ref": "code:frontend/src/lib/favnoticeicon.ts",
+      "path": "frontend/src/lib/favnoticeicon.ts",
+      "change": "create",
+      "source_sha256": "1eda35f707ca709df1990e5a6fa36e7900db913ec1f004e491a498e0581c19e9"
+    },
+    {
+      "candidate_id": "5644a268c5034db777e39c520af6ac220b235ff5cac0b51d8e002ee76bb58088",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d902a68f195a7c594985433d80337c1026671e8dd8974aac5cf4112589bcb165",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY/BZ/CA/CB/CC/CD/CE/CF/CG/CH/CI/CJ/CK/CL/CN/CM/CO/CP/CQ/CR/CS/CT/CU/CV/CW/CX/CY/CZ/DA/DB/DC/DD/DE/DF/DG/DH/DJ/DK/DL/DM/DN/DO/DP/DQ/DR/DS/DT/DU/DV/DW/DX/DY/DZ/EA 已验收；待做 AN/AR/EB/EC；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

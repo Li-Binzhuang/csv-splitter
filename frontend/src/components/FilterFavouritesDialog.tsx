@@ -20,6 +20,7 @@ import { clipboardErrorHint } from "../lib/favclipboarderror";
 import { shouldAutoClear } from "../lib/favnoticestate";
 import { favNoticeClass } from "../lib/favnoticeseverity";
 import { dismissLabel } from "../lib/favdismiss";
+import { errorIcon, successIcon } from "../lib/favnoticeicon";
 import { clauseCountLabel } from "../lib/favclauselabel";
 import { favModeBadge } from "../lib/favmodebadge";
 import { sourceSheetLabel } from "../lib/favsourcename";
@@ -310,10 +311,10 @@ export function FilterFavouritesDialog({
             </button>
           </div>
         ) : null}
-        {copyNote ? <p className={favNoticeClass(false)}>{copyNote}</p> : null}
+        {copyNote ? <p className={favNoticeClass(false)}>{successIcon()} {copyNote}</p> : null}
         {copyError ? (
           <p className={favNoticeClass(true)}>
-            {copyError}
+            {errorIcon()} {copyError}
             <button className="button-link" onClick={() => setCopyError("")}>{dismissLabel()}</button>
           </p>
         ) : null}
