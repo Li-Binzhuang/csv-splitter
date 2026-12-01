@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "36b8671af729eddcee3beb9312d82af76647353affa39236f655dc2bdc327444",
+  "batch_id": "d99402839509f6446af0b330d923b4df083f9cd638844b8a3c6789f13737399a",
+  "composite_identity": "4bed70da451f8c156b32b9a9baf97a7ecf1f7c80c9266e8580c829ce0f48a143",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "a369075a62087cc0713ab824105aeb03a51a917cc32f35994245bc031b1aa4d6",
+  "targets": [
+    {
+      "candidate_id": "aa692e62b5d56629c6bc49cabb614209df1e4e92942c1d033b34aaa3c0badf9b",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "ccc02e1d4b6f2465f81e4f9a2c383015b01273a97016e5ccdfe319f49b42cbc1",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BW 列宽提示、区BV ESC 提示、区BU 图例分组） | R:code:frontend/src/lib/widthreset.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/cancelhint.ts,code:progress.md | A:区BW 已验收：2 宽度=2 列提示 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "979ef00d1005481d3bc1f9aedfa6c71dfbb8f0065c64f6f834016be49f76a0fb",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "ea4fbc58b0a6200d38260bddc7225399730bff21a503a99db8eb912f3776d841",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：列宽复位提示、ESC 提示、图例分组 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/widthreset.ts | A:N 列回自适应提示 | S:仅反馈；不改数据"
+    },
+    {
+      "candidate_id": "ed30ea253a2d9fa84fc342dad6a23bce9a23a805d1877403dc3b718f74b0aa21",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "16a9e8ad182ffea513ffdd0b0700e3b3743d41ca50946ea3b7f604a9d478b17c",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/状态栏/取消计数/列宽复位提示/单列自适应 | R:code:frontend/src/lib/widthreset.ts,code:frontend/src/lib/cancelhint.ts,code:frontend/src/lib/copyhint.ts,code:frontend/src/lib/edithistory.ts | A:复位前统计已存宽度并提示 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "f75b4444f3c6a40aacd4815452d948a53b7169b2b5c5c2107c37241cfd78748a",
+      "object_ref": "code:frontend/src/lib/freezehint.ts",
+      "path": "frontend/src/lib/freezehint.ts",
+      "change": "create",
+      "source_sha256": "082c041832c47a2187c54aa5d687bc04ae4b44197fafe67bbfa4970846d3ff13"
+    },
+    {
+      "candidate_id": "a2544977834ff121e6f7d504a69393567c587cfa839caadbf7d1c5a02af70644",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f8f5ac434c70869595eca2e856abdc846c7f8636506e9be03fc7dc942eae0f04",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW 已验收；待做 AN/AR/BX/BY；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

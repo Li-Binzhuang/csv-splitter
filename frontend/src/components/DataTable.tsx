@@ -150,6 +150,7 @@ import { isMultiCell, rangeFields, rangeShape } from "../lib/selectionrange";
 import { copyCount, copyHistoryHint, copySummary, pushCopy, type CopyEntry } from "../lib/copyhint";
 import { bumpCancel, cancelNotice, cancelSummary } from "../lib/cancelhint";
 import { resetWidthCount, widthResetNotice } from "../lib/widthreset";
+import { freezeLabel } from "../lib/freezehint";
 import { duplicateClauses, duplicateHint, duplicateValues } from "../lib/duplicates";
 import { clausesWithoutColumn, columnFilterText } from "../lib/columncopy";
 import {
@@ -3666,6 +3667,11 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                 {["地址", "值", "类型"][index]}：{field}
               </span>
             ))}
+          </span>
+        ) : null}
+        {frozenRows > 0 ? (
+          <span className="cell-status" title="顶部行已冻结">
+            <span className="cell-status-field">{freezeLabel(frozenRows)}</span>
           </span>
         ) : null}
         {cancelCount > 0 ? (
