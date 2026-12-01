@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7292c3934ead81eefecbbc4296d5fb223ab50cb31ac651ea5fa5eab7cc62a1f7",
+  "batch_id": "f66f2d2890ea6ce815da085ed57cf9f6feaae4eaa728e52dda5f2c365d90d3d6",
+  "composite_identity": "f5276c5ef6b4113293e08ad5b97768a9329afea8dd2e1570a6e623555f2ef487",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "12861a7974f26bdd63548efdbcbe2c68e334dde6daa5b753a9e7a3aba0f16383",
+  "targets": [
+    {
+      "candidate_id": "f97449b3bfcd6ea6c46447d8d6c067f8fb2f2b16d9b587f24cf27a35b733bfad",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "33d93c80b8315becd98b579763f5c674319fc9889cfabb4a12775aaf62eca120",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式 + 编码）、读写端点与表格同口径、筛选页真实行号 | R:code:crates/core/src/encoding.rs,code:crates/core/src/sheet.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/export 支持 format=csv/tsv/xlsx/json/ndjson 与 encoding=（charset 随动）；纯拷贝快速路径仅 csv/缺省且未指定编码时生效；有 journal 时各读写端点自动物化 | S:经 SQL 的导出会重写数字写法；rowIds 不能写进 /spec 声明字段；新参数必须同步到 SPEC_PARAMS 否则严格校验回 400"
+    },
+    {
+      "candidate_id": "9cc7e9c92fc03d7296319ed62ed97ca87ec92fd231520eeaf90823eb136fea2f",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "38d9a5d01249d6d02aa6fb2acd487b83958a5258adb9119d45a553ecc099ac81",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds）、/replace、/xlsx、导出五格式与 encoding、读写端点同口径 | R:code:crates/cli/src/serve.rs,code:docs/FRONTEND_MILESTONES.md | A:/export?format=tsv 写制表符；\u0026encoding=gbk 真转码且 charset 随动；有 journal 时各端点均按编辑后回答；rowIds=1 给真实 0-based 行 | S:400 带 parameter；纯拷贝只对 csv/缺省且无 encoding 生效；文档行里不要提及其他端点路径否则字段守卫误选行"
+    },
+    {
+      "candidate_id": "62dbbf14e053e6401e51dfe4a2eeae04beda2acc1115705a4668866fbfa8c6b3",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "a33056be2502870cd959beb53287c09b3298f0435cdc793d6d4892379333502e",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式（含 GBK）/日志/状态栏/空视图拦截无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/exportpreview.ts | A:每场景拷贝新表保证幂等；下拉分两次 evaluate；空视图循环点六种格式断言 opened=0 | S:compare-and-set 要求 expect 与文件一致；导出断言先清筛选；新增导出项时这里的格式清单必须同步"
+    },
+    {
+      "candidate_id": "41e2089bf402b1a135a57bb4b04191720deb137b7da705ff625fc87eca5c36d7",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "f3d285c4291f8178859222d997a98b74cd3a113cb01b516fe2daabf128926e9f",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑（无精确行时拒绝）、筛选/排序/查找、runExport（格式+编码）、行数上报、操作记录与状态栏 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/exportpreview.ts | A:runExport(format, encoding?) = 闸门→记录→window.open；六种导出命令都走它 | S:新增导出只能注册名字复用 runExport；空视图必须不发起下载；编码要进记录文案"
+    },
+    {
+      "candidate_id": "357e4ed3f6864f17f2f40c0d0a65bc9e59381dd1bc20df2b780d82d5034726fc",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "4f97bc2ca9a5a60e97e5b197c15cdb90586d092ec9d238b9aad6629fc2153921",
+      "existing_entry": "api.ts[AI6L]: F:csvx HTTP 客户端：行（含 rowIds）、导出（五格式 + encoding、恒带 apply-edits=1）、公式、清洗、lookup 与 query | R:code:docs/API.md | A:exportUrl 对非 csv 格式显式写 format；encoding 有值才写；rows() 可传 rowIds:true | S:不内嵌引擎；不做本地聚合；导出链接必须保持筛选与行上限"
+    },
+    {
+      "candidate_id": "e6636a8a08892e83fdaf1d03bc09f76f3f7a14012eca676e1ac60b7627278ee5",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "c63d784db59972ea86611dd7e910a9ada06f7b0fcf4493bf57c27bd27359d1aa",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/check_write_owner.py | A:区A–Z/AA–EQ 已验收；AR/LT/AN/CM/NM/ET/EW/EV/EX/EZ/FB/FC/FD/EY/FH/FI/FI2/FJ/FK/FL/FM/FM2/FN/FO/FP/FQ/FR/FR2/FS/FS2/FT/FV/FW/FX/FY 已验收；未完成 FL2/FL3/FU/FZ | S:每轮更新；前端不接 agent、不堆对话框；宁可拒绝也不猜行；新增导出项时必须同步 E2E 格式清单"
+    }
+  ]
+}
