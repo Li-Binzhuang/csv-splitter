@@ -31,6 +31,7 @@ Excel 级电子表格工作台，不是面板集合；暂停铺新面板，先�
 | 区 AJ | 复制窗口为 Markdown 表格（/rows 当前窗口 + 转义 + 剪贴板） | 已验收 | `markdown` 测试；10 行 3 列→12 行 MD；js gzip 120.49 |
 | 区 CP | 筛选收藏应用提示（名称/条数/模式） | 已验收 | `favapply` 测试；2 条·全部；js gzip 129.44 |
 | 区 EC | 筛选收藏夹成功提示图标（随 EB） | 已验收 | successIcon ✓ |
+| 区 EH | 筛选收藏夹无结果提示含总数 | 已验收 | `favnoresult` 总数用例；ORD/3；js gzip 132.47 |
 | 区 EG | 筛选收藏夹无结果提示含搜索词 | 已验收 | `favnoresult` 测试；ORD 提示；js gzip 132.44 |
 | 区 EF | 筛选收藏夹无结果清空入口 | 已验收 | `favsearchclear` 无结果用例；清空搜索/1；js gzip 132.41 |
 | 区 EE | 筛选收藏夹搜索一键清空 | 已验收 | `favsearchclear` 测试；清空1；js gzip 132.41 |

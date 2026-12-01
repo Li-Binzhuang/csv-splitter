@@ -200,7 +200,7 @@ export function FilterFavouritesDialog({
           <p className="hint">{favEmptyHint()}</p>
         ) : shown.length === 0 ? (
           <p className="hint">
-            {noResultMessage(search)}
+            {noResultMessage(search, favourites.length)}
             <button
               className="button-link"
               onClick={() => {

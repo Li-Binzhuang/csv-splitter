@@ -2102,8 +2102,10 @@
   验收：favsearchclear 无结果用例；清空搜索/1；build gzip 132.41。
 - [x] 区 EG 筛选收藏夹无结果提示含搜索词（结构：筛选管理）：无匹配提示显示「没有匹配「<词>」的收藏，换个名称试试。」；空查询退回通用文案；提示词 1 个。
   验收：favnoresult 1 条纯测试；ORD → 提示含 ORD；build gzip 132.44。
-- [ ] 区 EH 筛选收藏夹无结果提示含总数（结构：筛选管理）：提示带 N/M；验收：数字数=2。
+- [x] 区 EH 筛选收藏夹无结果提示含总数（结构：筛选管理）：无结果文案追加「共 N 条收藏。」，N 为当前表收藏总数；提示含 2 个数字相关文本。
+  验收：favnoresult 总数用例；ORD/3 → 提示含 ORD 与 3；build gzip 132.47。
 - [ ] 区 EI 筛选收藏夹搜索结果高亮（结构：筛选反馈）：命中词高亮；验收：高亮数=1。
+- [ ] 区 EJ 筛选收藏夹空结果保留排序（结构：筛选管理）：排序态不丢；验收：排序态数=1。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3124,6 +3126,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1386（区 EH 无结果含总数，feat, accepted）：
+  noResultMessage total；ORD/3。
 
 Round 1385（区 EG 无结果含词，feat, accepted）：
   noResultMessage；ORD 提示。
