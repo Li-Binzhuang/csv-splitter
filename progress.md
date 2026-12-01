@@ -1983,8 +1983,10 @@
   验收：freezehint 1 条纯测试；冻结 2 行 → 提示 2 行（=冻结行数）；build gzip 128.15。
 - [x] 区 BY 跳转历史清除（结构：导航）：最近跳转 chips 增加「清除」按钮，点击清空会话内跳转记录并提示「已清除 N 条跳转记录」；清空后条数=0。
   验收：jumpnav 测试新增清空用例；3 条 → 0 条，提示 3 条；build gzip 128.21。
-- [ ] 区 BZ 行号列固定显示（结构：视图布局）：冻结行号；验收：行号数=显示行数。
+- [x] 区 BZ 行号列宽自适应（结构：视图布局）：行号列宽按总行数位数计算（最少 56px，5,000,000 行 → 92px），并用于 header/body/frozen 三处与横向偏移，避免大文件行号被裁切。
+  验收：rownumber 1 条纯测试；5M 行 → 92px > 56；npm test 387/387；build gzip 128.29。
 - [ ] 区 CA 列宽双击自适应提示（结构：视图反馈）：显示自适应后 px；验收：提示数=操作列数。
+- [ ] 区 CB 图表参考线开关提示（结构：图表布局）：参考线数量提示；验收：提示数=参考线数。
 - [ ] 区 AN 双版本快照对比（结构：对比）：保存两个筛选结果并列出差异行；验收：差异数=对称差。
 - [x] 区 AK 行高/列宽模板（结构：视图模板）：数据菜单「尺寸模板…」保存当前列宽映射 + 行高，按 sheet 列出；套用写回 widths/heights store（自动行高会清除存储），可删除；`csvx.sizetemplates.v1`。
   验收：sizetemplate 1 条纯测试（widths/height 往返、摘要、按表过滤）；dist 含「尺寸模板」；build gzip 120.98。
@@ -3005,6 +3007,9 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1330（区 BZ 行号列宽，feat, accepted）：
+  rownumber；5M=92px。
 
 Round 1329（区 BY 跳转清除，feat, accepted）：
   clearJump；3→0。

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-01T00:48:08Z",
+  "updated_at": "2026-12-01T00:49:54Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "41a4a109fd4fd78bf8470f160ff3a9ccde4b7f5310d55e016444b887e3da6d63",
-      "size": 139058,
-      "normalized_sha256": "41a4a109fd4fd78bf8470f160ff3a9ccde4b7f5310d55e016444b887e3da6d63"
+      "sha256": "050e00733188461abe32e0bc22978bcb74774e9ee40252f77d68d0339b3d3340",
+      "size": 139067,
+      "normalized_sha256": "050e00733188461abe32e0bc22978bcb74774e9ee40252f77d68d0339b3d3340"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -1054,9 +1054,9 @@
     },
     "docs/FRONTEND_MILESTONES.md": {
       "role": "index",
-      "sha256": "ccc02e1d4b6f2465f81e4f9a2c383015b01273a97016e5ccdfe319f49b42cbc1",
-      "size": 52488,
-      "normalized_sha256": "ccc02e1d4b6f2465f81e4f9a2c383015b01273a97016e5ccdfe319f49b42cbc1"
+      "sha256": "b0f67f43c38bcaf5d973f77ede719cc1fb884587367999e3e63ee8516a8ce06a",
+      "size": 52606,
+      "normalized_sha256": "b0f67f43c38bcaf5d973f77ede719cc1fb884587367999e3e63ee8516a8ce06a"
     },
     "docs/GETTING_STARTED.md": {
       "role": "index",
@@ -1266,9 +1266,9 @@
     },
     "frontend/README.md": {
       "role": "index",
-      "sha256": "ea4fbc58b0a6200d38260bddc7225399730bff21a503a99db8eb912f3776d841",
-      "size": 28234,
-      "normalized_sha256": "ea4fbc58b0a6200d38260bddc7225399730bff21a503a99db8eb912f3776d841"
+      "sha256": "bef1b3b8b54f7663629b90259e9f014c984f62a796344cf520c2176dac84ce80",
+      "size": 28285,
+      "normalized_sha256": "bef1b3b8b54f7663629b90259e9f014c984f62a796344cf520c2176dac84ce80"
     },
     "frontend/index.html": {
       "role": "index",
@@ -1410,9 +1410,9 @@
     },
     "frontend/src/components/DataTable.tsx": {
       "role": "index",
-      "sha256": "16a9e8ad182ffea513ffdd0b0700e3b3743d41ca50946ea3b7f604a9d478b17c",
-      "size": 142209,
-      "normalized_sha256": "16a9e8ad182ffea513ffdd0b0700e3b3743d41ca50946ea3b7f604a9d478b17c"
+      "sha256": "b0a98c3f5431906cede025c4810e8f2582783dd9558f2cdecf4a9072be74faf4",
+      "size": 142567,
+      "normalized_sha256": "b0a98c3f5431906cede025c4810e8f2582783dd9558f2cdecf4a9072be74faf4"
     },
     "frontend/src/components/DateRangeDialog.tsx": {
       "role": "index",
@@ -2184,9 +2184,9 @@
     },
     "frontend/src/lib/jumpnav.ts": {
       "role": "index",
-      "sha256": "bb86ec3bda1ac6fa9acf7dc8a64725e55f3a5cbc73a9ed6e2c35a33104967f93",
-      "size": 734,
-      "normalized_sha256": "bb86ec3bda1ac6fa9acf7dc8a64725e55f3a5cbc73a9ed6e2c35a33104967f93"
+      "sha256": "33594ddaeb84858723580436c427463544656761c2bd6577fc55d941ccc607f1",
+      "size": 1036,
+      "normalized_sha256": "33594ddaeb84858723580436c427463544656761c2bd6577fc55d941ccc607f1"
     },
     "frontend/src/lib/keyloc.ts": {
       "role": "index",
@@ -3412,6 +3412,12 @@
       "size": 665,
       "normalized_sha256": "f7d9ba82539cb5c419d532dfcf1515979e728b5056295ffb456c0502d04e8c43"
     },
+    "frontend/tests/rownumber.test.mjs": {
+      "role": "observe",
+      "sha256": "03e3c42fee2829db27406b716040692d8f784802288f1aaec6d5cd7360703be0",
+      "size": 593,
+      "normalized_sha256": "03e3c42fee2829db27406b716040692d8f784802288f1aaec6d5cd7360703be0"
+    },
     "frontend/tests/rowops.test.mjs": {
       "role": "observe",
       "sha256": "c832b94f0309873df51567af309daae85bb34576206e883ddb908dc1b9ee225a",
@@ -3678,9 +3684,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "f8f5ac434c70869595eca2e856abdc846c7f8636506e9be03fc7dc942eae0f04",
-      "size": 525903,
-      "normalized_sha256": "f8f5ac434c70869595eca2e856abdc846c7f8636506e9be03fc7dc942eae0f04"
+      "sha256": "d8fb593d743be36de4d3de2eb86ccc1d07e5c86da2ce10aaed07e3483b16d4f1",
+      "size": 526300,
+      "normalized_sha256": "d8fb593d743be36de4d3de2eb86ccc1d07e5c86da2ce10aaed07e3483b16d4f1"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",

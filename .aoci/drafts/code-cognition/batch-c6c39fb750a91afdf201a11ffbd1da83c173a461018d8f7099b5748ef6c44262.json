@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c6c800f4235c80b419907b4c61c5f94d94bb6abd86d2b2053afa55c18b97c99c",
+  "batch_id": "c6c39fb750a91afdf201a11ffbd1da83c173a461018d8f7099b5748ef6c44262",
+  "composite_identity": "ef24155a29ffabfa9ce33e937e075a47a6d3fefa2ba718735a54e5e9e5b9cbb9",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "050e00733188461abe32e0bc22978bcb74774e9ee40252f77d68d0339b3d3340",
+  "targets": [
+    {
+      "candidate_id": "ac33fed4b300c5d1717a278a086f2bb4c0fbaf84457a23d71058b014e01b279f",
+      "object_ref": "code:docs/FRONTEND_MILESTONES.md",
+      "path": "docs/FRONTEND_MILESTONES.md",
+      "change": "update",
+      "source_sha256": "80ded316e75cb526a9ad9dc445fd60ad9aa90b0ae3263730be2ac10331f317ef",
+      "existing_entry": "FRONTEND_MILESTONES.md[SG7S]: F:前端零代码里程碑与 DoD（区BY 跳转清除、区BX 冻结提示、区BW 列宽提示） | R:code:frontend/src/lib/jumpnav.ts,code:frontend/src/lib/freezehint.ts,code:frontend/src/components/DataTable.tsx,code:progress.md | A:区BY 已验收：3→0 | S:零表达式；DoD 实测数字"
+    },
+    {
+      "candidate_id": "c795e49bc416e0f1ed8883d39a5d441284e1899857c829f4e95cdbc0152bd56d",
+      "object_ref": "code:frontend/README.md",
+      "path": "frontend/README.md",
+      "change": "update",
+      "source_sha256": "5b9368b29fc55147fdbeafa08f8e5888dea5e47b2baf2e8896e27fa5968906a7",
+      "existing_entry": "README.md[SG7S]: F:grid-first 工作台：跳转清除、冻结行提示、列宽复位提示 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/jumpnav.ts | A:最近跳转可清除 | S:仅导航；不改数据"
+    },
+    {
+      "candidate_id": "ef290ed68589baee407b9f84506332426ce07d74176c9bed490bd9d5e062ff8f",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "d445ebe0d7d4f2fed63c4679e46b15105089ee42fa9bcde4280ab439e6841b5a",
+      "existing_entry": "package.json[AV7T]: F:前端 npm 工程清单，含全部纯测试入口 | R:- | A:dev/build/preview/test/test:api/release；新增 chartlabels 测试 | S:不把 React/构建工具加进 cargo workspace"
+    },
+    {
+      "candidate_id": "3c3f2c25d4cad296202f14248aeb3f6342a76bc2748340e426795aed2bd4cb5f",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "1bd3889b9abf62b0c696aeb76482a6362c49e9fb1f8116fda083182257d20dba",
+      "existing_entry": "DataTable.tsx[AU7L]: F:虚拟表格壳：筛选/徽标/状态栏/冻结提示/列宽复位/跳转清除 | R:code:frontend/src/lib/jumpnav.ts,code:frontend/src/lib/freezehint.ts,code:frontend/src/lib/widthreset.ts,code:frontend/src/lib/cancelhint.ts | A:跳转 chips 带清除；footer 显示状态 | S:仅视图；数据不动"
+    },
+    {
+      "candidate_id": "a4255bbd5fd02c1f8fcb9db77ad5509ce9dce78976bb4dd61670da05c77dad2a",
+      "object_ref": "code:frontend/src/lib/rownumber.ts",
+      "path": "frontend/src/lib/rownumber.ts",
+      "change": "create",
+      "source_sha256": "934d03873272cd483ba5681ee566a3831879bf5712a839ee377eb29ca0d62f89"
+    },
+    {
+      "candidate_id": "79c3572271918f15ebd1f3674437866156c80f53e0696c667a075b9646f7eeb1",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e12779ec42fc9b1f493d91e01b058447c5f3a3091f14209ad163a998dfab8a99",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度与下一轮行动 | R:code:docs/ENTRYPOINTS.md,code:docs/MCP_COMPAT.md,code:docs/AGENT_API.md,code:docs/FRONTEND_MILESTONES.md | A:区A/B/C/D/E/F/G/H/I/J/K/L/M/N/O/P/Q/R/S/T/U/V/W/X/Y/Z/AA/AB/AC/AD/AE/AF/AG/AH/AI/AJ/AK/AL/AM/AO/AP/AQ/AS/AT/AU/AV/AW/AX/AY/AZ/BA/BB/BC/BD/BE/BF/BG/BH/BI/BJ/BK/BL/BM/BN/BO/BP/BQ/BR/BS/BT/BU/BV/BW/BX/BY 已验收；待做 AN/AR/BZ/CA；goal rev26 | S:每轮更新；路线图 4 项 4 结构"
+    }
+  ]
+}

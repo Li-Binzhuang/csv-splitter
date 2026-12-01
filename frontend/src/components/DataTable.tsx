@@ -67,6 +67,7 @@ import { CELL_RULES_V1, warningsFor, type CellRuleStore } from "../lib/cellrules
 import { clearHighlightMessage, highlightMessage, rowMatches, type HighlightPick } from "../lib/chartlink";
 import { WORKSPACE_STORE_V1, parseWorkspaces, saveWorkspace, removeWorkspace, snapshotsFor, type WorkspaceMap } from "../lib/workspace";
 import { columnWidths, leftOffsets } from "../lib/widths";
+import { rowNumberWidth } from "../lib/rownumber";
 import { grew, widen, windowWidths, type WidthMemory } from "../lib/autofit";
 import { summaryLine } from "../lib/summary";
 import { resolveTotal } from "../lib/total";
@@ -1080,7 +1081,8 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
     });
   }, [columns, baseWidths, widthMemory, autofit, manualWidths]);
 
-  const offsets = useMemo(() => leftOffsets(widths, 56), [widths]);
+  const rowNoWidth = useMemo(() => rowNumberWidth(total), [total]);
+  const offsets = useMemo(() => leftOffsets(widths, rowNoWidth), [widths, rowNoWidth]);
 
   useEffect(() => {
     if (!autofit || columns.length === 0) return;
@@ -2513,7 +2515,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
         <table className="grid">
           <thead ref={headRef}>
             <tr>
-              <th className="row-number">
+              <th className="row-number" style={{ width: rowNoWidth, minWidth: rowNoWidth }} title="行号列">
                 #
                 <span
                   className="row-resize"
@@ -2625,6 +2627,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                   >
                     <td
                     className="row-number"
+                    style={{ width: rowNoWidth }}
                     title="click to see this whole row"
                     onClick={() => setDetailRow(rowNumber)}
                   >
@@ -2679,6 +2682,7 @@ export function DataTable({ path, initialQuery, onActive, commitCell, commands, 
                 >
                   <td
                     className={"row-number" + (selectedRows.has(rowNumber) ? " row-selected" : "")}
+                    style={{ width: rowNoWidth }}
                     title="点击选择此行，Shift+点击选择连续范围"
                     onClick={(event) => {
                       if (event.shiftKey && rowAnchor.current !== null) {
