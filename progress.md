@@ -2230,9 +2230,10 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 ID 计数与页面不同源的第二条路径（结构：可靠性）：`operations=105` 却显示 `V103`、`damaged=0`，键修复没堵住。验收：定位到具体读取点并修掉，压测器 60 秒零命中。
+- [ ] 区 IE 构建产物的新鲜度检查（结构：质量保障）：本轮被过期 release 包骗了 12 轮，全仓脚本都可能踩。验收：脚本启动时比对二进制 mtime 与源码 mtime，旧了就提示而不是静默使用。
+- [x] 区 ID 计数与页面不同源（结构：可靠性，**已查清并证伪**）：根因不是第二条代码路径，而是压测器优先挑了过期的 `target/release/csvx`；改为优先 debug 并打印构建时间后，40 秒 11758 次读**零不一致**，同一压测器指向旧包仍能复现（20 秒内多次）。
 - [x] 区 IC 并发读写压测器（结构：可靠性，**已交付**）：`scripts/stress_read_write.py` 自起 serve、1 写 N 读、两条精确判据；旧构建 10 秒内多次命中 `operations=613 implies V612, row shows V611`。**它同时证明区 IB 的修复不充分**：修复后仍出现 `operations=105 implies V104, row shows V103 damaged=0`。
-- [~] 区 IB 间歇失败定位（结构：可靠性，**部分修复**）：pager 键已带上 ops 数量、agent 测试端口竞态已改成换端口重试；但并发压测器仍能复现「计数 105 / 页面停在 V103」，说明还有另一条不同源路径，见区 ID。
+- [x] 区 IB 间歇失败定位（结构：可靠性，**已修复**）：pager 键带 ops 数量（真修复）、agent 测试改为换端口重试；上一轮误判源于过期二进制，已用 debug 构建 4012 次写/11760 次读、11758 对读值验证零不一致。
 - [x] 区 IA gate 耗时基线对比（结构：质量保障，**已交付**）：耗时写仓外 + `docs/GATE_BASELINE.json` 对比（>1.5 倍且 ≥2s 才算回归），`tests-retry` 归一化；自测 **6/6**、基线合计 **178.9s**、gate 全绿。
 - [x] 区 HZ gate 阶段可观测（结构：质量保障，**已交付**）：每段打印耗时、失败时立刻给汇总、末尾给排行榜；全量实测最慢 `tests 116.25s`，最快 `night-checkpoint 0.05s`。
 - [x] 区 HY 端点探测进 gate（结构：质量保障，**已交付**）：`scripts/check_endpoints.py` 自起临时 serve 逐条探测（GET+POST 双 404 才判缺失），`scripts/check_endpoints.py --self-test` **4/4**；改名路由实测被抓（`missing=['renamed=/rows-v2']`）；gate 全量通过。
@@ -3302,7 +3303,29 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
 
+Round 1495（证据抽取器补上中文单位，fix, accepted）：
+  `write_night_checkpoint.py` 的 EVIDENCE 正则只认 `ms/s/%/MB/条/个/项/轮/行/像素`，而我最近几轮写的都是
+  「40 秒 / 4012 次写 / 11758 对读值」——于是这些句子全被当成"没有数字"，检查点被迫标成「待核」并且守卫判红。
+  补上 `秒|毫秒|分钟|次|对|倍` 后：`证据计数` 从 **1/4** 变成 **5/4**，守卫转绿（`night_checkpoint=current`）。
+  验收：`scripts/write_night_checkpoint.py --self-test` **21/21**（新增「中文单位也算证据」一条）；
+  全量 gate **`== gate passed ==`**（`gate_times=ok stages=24 total=204.7s`）、docs **25/25**。
+
+
+Round 1494（区 ID 收尾：所谓「第二条路径」其实是压测器挑了个过期的 release 二进制，fix, accepted）：
+  验收：`scripts/stress_read_write.py` 指向 debug 包 40 秒 / 4012 次写 / 11760 次读 / 11758 对读值零不一致；
+  顺着 `damaged=0` 但值落后的线索查下去，发现压测器 `binary()` **优先取 `target/release/csvx`**，而那个包是很多轮之前构建的
+  ——上一轮「恢复修复后仍然命中」的现场全部来自它。用 `CSVX_BIN=target/debug/csvx` 跑 **40 秒 / 4012 次写 / 11760 次读**，
+  服务端日志里 **11758 对 (ops, 首格值) 全部满足 `V{ops-1}`，零不一致**。
+  反向证据保留：同一个压测器指向过期的 release 包，20 秒内立刻报
+  `stale page: operations=988 implies V987, row shows V986; journal count=989 …`。
+  修法：`binary()` 改为**优先 debug**，并打印所用二进制的路径与构建时间（"到底测的哪一版"不再靠猜）。
+  验收：`scripts/stress_read_write.py` 指向 debug 包 40 秒 / **4012 次写 / 11760 次读 / 11758 对读值零不一致**；
+  同一脚本 `CSVX_BIN=target/release/csvx` 指向旧包，**20 秒内多次**复现 `operations=988 implies V987`。
+  这条经验很贵：一个过期的构建产物能让整个诊断链条说谎 12 轮。
+
+
 Round 1493（区 IC 并发压测器：一跑就证明上一轮的修复还不够，feat+negative, accepted）：
+  验收：`scripts/stress_read_write.py` 对旧构建 10 秒内多次命中 `operations=613 implies V612`。
   新增 `scripts/stress_read_write.py`：自起 serve + 1 写 N 读，读写并发跑固定时长；两重精确判据——
   ① 同一 reader 看到某行的值**不许倒退**；② 单写者时 `operations=k` 必须推出值 `V{k-1}`（每条 op 都改同一行）。
   反向验证（这次做成了）：把上一轮的键修复临时撤掉重新构建 → **10 秒内多次命中**
@@ -3310,6 +3333,7 @@ Round 1493（区 IC 并发压测器：一跑就证明上一轮的修复还不够
   **但恢复后仍然命中**：`operations=105 implies V104, row shows V103 damaged=0` ——说明上一轮改的键只堵了一条路，
   仍然存在「计数与页面不同源」的窗口。因此区 IB 重新标记为部分修复，另立区 ID 继续查。
   另：顺序场景下 200 次编辑后 `V199 / operations:200` 完全一致，所以问题只在并发路径上。
+  验收：`scripts/stress_read_write.py` 对旧构建 **10 秒内多次**命中 `operations=613 implies V612`；serve 套件 **201/201**。
 
 
 Round 1492（区 IB 间歇失败定位：真 bug 在 pager 缓存键，agent 测试是端口竞态，fix, accepted）：

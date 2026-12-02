@@ -40,7 +40,7 @@ def item_title(line: str) -> str:
 # A number counts as evidence only when it is attached to something checkable: a test
 # count, a measured duration, a percentage, a PASS line. "完成了" alone is a claim.
 EVIDENCE = re.compile(
-    r"(\d+\s*/\s*\d+|\d+(?:\.\d+)?\s*(?:ms|s|%|MB|KB|GB)|\d+\s*(?:条|个|项|轮|行|像素)|"
+    r"(\d+\s*/\s*\d+|\d+(?:\.\d+)?\s*(?:ms|s|%|MB|KB|GB)|\d+\s*(?:条|个|项|轮|行|像素|秒|毫秒|分钟|次|对|倍)|"
     r"PASS|passed|rowIds|tests?\b|\d+\s*PASS)",
     re.IGNORECASE,
 )
@@ -277,6 +277,11 @@ def self_test() -> int:
     check("titles drop the parenthetical", summary["open"][0] == "区 GX 排序视图的精确文件行号", summary["open"][0])
     evidence = summary["rounds"][0][2]
     check("evidence is pulled from the round body", len(evidence) >= 1, str(evidence))
+    check(
+        "Chinese units count as evidence too",
+        evidence_kind("`scripts/stress_read_write.py` 40 秒 4012 次写零不一致") == "named",
+        str(evidence_kind("`scripts/stress_read_write.py` 40 秒 4012 次写零不一致")),
+    )
     check(
         "a named test counts as checkable",
         evidence_kind("`row_ids_for_a_filtered_page` 通过 200/200") == "named",

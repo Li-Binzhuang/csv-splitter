@@ -28,14 +28,29 @@ DEFAULTS = {"seconds": 30.0, "writers": 1, "readers": 2, "edits": 2000}
 
 
 def binary() -> str:
+    """The binary to stress, preferring the one a developer just built.
+
+    This used to prefer `target/release/csvx`, and a stale release binary made the harness
+    report a bug that had already been fixed — a whole round was spent chasing it. The
+    timestamp is printed too, so "which build was that?" is never a question again.
+    """
     override = os.environ.get("CSVX_BIN")
     if override:
         return override
-    for candidate in ("target/release/csvx", "target/debug/csvx"):
-        path = os.path.join(ROOT, candidate)
+    candidates = ["target/debug/csvx", "target/release/csvx"]
+    for relative in candidates:
+        path = os.path.join(ROOT, relative)
         if os.access(path, os.X_OK):
             return path
     raise SystemExit("no csvx binary: build one or set CSVX_BIN")
+
+
+def describe(path: str) -> str:
+    try:
+        built = os.path.getmtime(path)
+        return f"{path} (built {time.strftime('%Y-%m-%d %H:%M', time.localtime(built))})"
+    except OSError:
+        return path
 
 
 def free_port() -> int:
@@ -69,10 +84,19 @@ def wait_ready(port: int, attempts: int = 100) -> bool:
 
 def main() -> int:
     options = dict(DEFAULTS)
-    for flag, key in (("--seconds", "seconds"), ("--writers", "writers"), ("--readers", "readers")):
+    for flag, key in (
+        ("--seconds", "seconds"),
+        ("--writers", "writers"),
+        ("--readers", "readers"),
+        ("--edits", "edits"),
+    ):
         if flag in sys.argv:
             options[key] = type(DEFAULTS[key])(sys.argv[sys.argv.index(flag) + 1])
     strict = "--strict" in sys.argv
+    # Contention matters: the race needs a write to land inside a read's window, and on an
+    # idle machine that rarely happens. `--load N` spins N busy threads to make the window
+    # as wide as it is on a loaded CI box.
+    load = int(sys.argv[sys.argv.index("--load") + 1]) if "--load" in sys.argv else 0
 
     work = tempfile.mkdtemp(prefix="csvx-stress-")
     rows = 4
@@ -81,11 +105,18 @@ def main() -> int:
         for index in range(rows):
             handle.write(f"R{index},1\n")
 
+    print(f"stress: binary {describe(binary())}")
     port = free_port()
+    # `--debug` keeps the server's stderr so a violation can be read back to the request
+    # that produced it, instead of guessing which layer lost the operation.
+    debug = "--debug" in sys.argv
+    log = open(os.path.join(work, "server.log"), "w") if debug else subprocess.DEVNULL
+    env = dict(os.environ, CSVX_DEBUG_ROWS="1") if debug else None
     server = subprocess.Popen(
         [binary(), "serve", "--root", work, "--addr", f"127.0.0.1:{port}"],
         stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
+        stderr=log,
+        env=env,
     )
     stop = threading.Event()
     violations: list[str] = []
@@ -150,13 +181,28 @@ def main() -> int:
                         )
                 last_seen[index] = value
                 if options["writers"] == 1 and index == 0 and value != operations - 1:
+                    # Ask the journal what it actually holds, so the finding says whether
+                    # the count is wrong or the page is: guessing wastes a whole round.
+                    _, journal_body = call(port, "/journal?path=t.csv")
+                    try:
+                        journal = json.loads(journal_body)
+                    except ValueError:
+                        journal = {}
+                    count = journal.get("count")
+                    last = (journal.get("operations") or [""])[-1]
                     with lock:
                         violations.append(
                             f"stale page: operations={operations} implies V{operations - 1}, "
-                            f"row shows V{value} damaged={payload.get('damaged')} — {body[:220]}"
+                            f"row shows V{value}; journal count={count} last={last!r} "
+                            f"damaged={payload.get('damaged')}"
                         )
 
+    def burner() -> None:
+        while not stop.is_set():
+            sum(index * index for index in range(20_000))
+
     threads = [threading.Thread(target=writer, args=(slot,), daemon=True) for slot in range(options["writers"])]
+    threads += [threading.Thread(target=burner, daemon=True) for _ in range(load)]
     threads += [threading.Thread(target=reader, daemon=True) for _ in range(options["readers"])]
     started = time.time()
     try:
@@ -176,6 +222,8 @@ def main() -> int:
         server.terminate()
         server.wait(timeout=10)
 
+    if debug:
+        print(f"stress: server log at {os.path.join(work, 'server.log')}")
     elapsed = time.time() - started
     print(
         f"stress: {counts['writes']} writes, {counts['reads']} reads in {elapsed:.1f}s "
