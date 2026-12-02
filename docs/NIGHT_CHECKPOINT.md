@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 16:42）
+# csvx 夜间检查点（2026-12-02 16:43）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `cea1989b feat(ui): a slow load says how long it has been going`
 - `98eb94b5 docs(aoci): index the delimiter picker`
 - `72aa3bbb feat(ui): a semicolon file is no longer one tall column`
 - `2276384b docs(aoci): index the empty states`
@@ -44,7 +45,6 @@
 - `bccc8370 docs(aoci): index the language sweep`
 - `3781d1c2 fix(ui): the convert dialog and 14 stray buttons stop speaking English`
 - `1cb490ae docs(aoci): index the encoding badge and path fix`
-- `68e914b4 feat(ui): show what a file is encoded as, and make the folder tabs actually open`
 
 ## 怎么复核
 

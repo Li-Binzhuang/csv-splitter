@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "4a593df6a306edd5d70c12a068d6e75e2aa554ab5c1741433c0c0e70952bd0c4",
+  "batch_id": "d01b3b021a36d084478cf59fd2b495fe76c7cc1c380cd1cfee8cd104502de993",
+  "composite_identity": "b9e07aa7f8918f9a679dfed791b288137f1b1fa8452a2bc18f0012137f8f4793",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "2226afe15294e5280a37d0e456658c94622236b6441bd7bd87c7d01f87d2d9d3",
+  "targets": [
+    {
+      "candidate_id": "d261ed1003f9b3d5b80252747e29c4a40ce0fed9b7eaee8b5a4eac3d3d53379b",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "b286912be170dc4ff4f4dd8fbf732e159aee3ba74afaa4a496480ad3ddce6e28",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "2403893850141efaa83ba1400b12adf529357642f6f10245d30be5f9778bd6b0",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "2346f12e0979f26d334f28d5811778b392ad3598fe3af0ce0cb69b25cc9d5aab",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "6e0823f040609b4858328eedd058b4a0a944e67b6f3c999c96c047e8cc014ca7",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "37d3b1dfae3b796f7ef898a721a470e718e9e630bc5bd0d0aba82990aaba16d2",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、sourceencoding、emptysheet、delimiter 都因此被补登）"
+    },
+    {
+      "candidate_id": "1aef3758fd7bd47b4d2150cba533066d0d290686ab3f6a2ca8569af60fcce5a7",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "d280da354041f965edc0b5b3808e40e7d31c5097fb9cffbd22e4ea3c8cbfbd4f",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、预览块、首次引导条、列头提示与漏斗、分卷导出、编码药丸、空表状态、分隔符选择 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/delimiter.ts,code:frontend/src/lib/emptysheet.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/sourceencoding.ts | A:分隔符选择按表记住（localStorage），变更后立即重读；rows/schema/sheet 三处都带 delim | S:loading 失败时只留错误块一处；按钮不得出现单词英文；delim 必须同时传给三个接口，只传一个会得到列数与行内容不一致"
+    },
+    {
+      "candidate_id": "d21af589199c87cf0fe112c8e3af9c55dc1bd4851ea08a77543434832d8f8bf0",
+      "object_ref": "code:frontend/src/lib/loadprogress.ts",
+      "path": "frontend/src/lib/loadprogress.ts",
+      "change": "create",
+      "source_sha256": "6f9c557650ae2db50a466d995c6eea6989ddfee283be290349f57afb939f8958"
+    },
+    {
+      "candidate_id": "df938d0bad46647b1e43fd8008108fdafc8908e6d354bf78b6bd63cf751ff3dc",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "a44eeb8145bc3d68234af0fef69bb8c94dda2005c75ff86c19df7a9e6767bf02",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏、提示条、首次引导条、列头漏斗、分卷列表、编码药丸、分隔符选择 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.delimiter-pick 小字号 | S:引导条只在未干活时出现；拖拽手柄必须完全落在自己表头内"
+    },
+    {
+      "candidate_id": "6ac78dae12615774cca150434c53bc1a2d52ed76a53983a2234b390b73cf4263",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "cd26225eea28ea27cc7d94ec76e910b9a7e1c6698a3e968fc23520cbe9f421b3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1524 加了分隔符选择（分号/Tab 文件不再挤成一列）；未完成 HP/HS/IN/IQ/JG；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
