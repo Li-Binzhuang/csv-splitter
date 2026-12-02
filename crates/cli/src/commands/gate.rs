@@ -26,6 +26,29 @@ fn gate_csv_files(dir: &Path, output: Option<&Path>) -> std::io::Result<Vec<Path
     Ok(files)
 }
 
+/// One entry of the aggregate `reports` array.
+///
+/// A child that printed nothing used to contribute an empty string, which made the whole
+/// document `"reports":[,{…}]` — invalid JSON, and silently one report short. Under a full
+/// parallel test run that happened often enough to flake a test and nobody could see why,
+/// because the child's own words were dropped. Always emit a JSON value, and keep the
+/// child's stderr so the next failure explains itself.
+fn report_slot(stdout: &str, stderr: &str, success: bool) -> String {
+    let text = stdout.trim();
+    if text.starts_with('{') && text.ends_with('}') {
+        return text.to_string();
+    }
+    let detail = if stderr.trim().is_empty() {
+        format!("no report (exit {})", if success { "ok" } else { "failed" })
+    } else {
+        stderr.trim().replace('"', "'")
+    };
+    format!(
+        "{{\"passed\":false,\"error\":\"{}\"}}",
+        detail.replace('\\', "\\\\")
+    )
+}
+
 fn json_number(text: &str, key: &str) -> Option<u64> {
     let needle = format!("\"{key}\":");
     let rest = text.split(&needle).nth(1)?;
@@ -87,7 +110,12 @@ fn gate_directory(
                 return 2;
             }
         };
-        let text = String::from_utf8_lossy(&output.stdout).trim().to_string();
+        let raw = String::from_utf8_lossy(&output.stdout);
+        let text = report_slot(
+            &raw,
+            &String::from_utf8_lossy(&output.stderr),
+            output.status.success(),
+        );
         let stderr = String::from_utf8_lossy(&output.stderr);
         if !output.status.success() {
             failed += 1;
@@ -468,7 +496,11 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
         if unique_duplicate {
             failures.push("unique column has duplicates".to_string());
         } else {
-            failures.push("unique column could not be proven unique".to_string());
+            // "could not be proven unique" appeared in parallel test runs with no way to
+            // tell why. Carry the counts: they are the whole diagnosis.
+            failures.push(format!(
+                "unique column could not be proven unique: {unique_values} distinct value(s) over {total} row(s)"
+            ));
         }
     }
     let failures_json = failures
@@ -587,4 +619,37 @@ fn gate_fast_metrics(
         None => (0, false),
     };
     Some((empty, unique_values, duplicate))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::report_slot;
+
+    #[test]
+    fn a_real_report_is_kept_verbatim() {
+        let text = r#"{"passed":true,"rows":2}"#;
+        assert_eq!(report_slot(text, "", true), text);
+    }
+
+    #[test]
+    fn a_silent_child_still_produces_a_json_value() {
+        // Under load a child once printed nothing; the empty string made the aggregate
+        // `"reports":[,{…}]`, which is not JSON at all.
+        let slot = report_slot("", "", false);
+        assert!(slot.starts_with('{') && slot.ends_with('}'), "{slot}");
+        assert!(slot.contains("\"passed\":false"), "{slot}");
+        assert!(slot.contains("exit failed"), "{slot}");
+    }
+
+    #[test]
+    fn a_failing_child_keeps_its_reason() {
+        let slot = report_slot("  ", "cannot read parts/a.csv", false);
+        assert!(slot.contains("cannot read parts/a.csv"), "{slot}");
+    }
+
+    #[test]
+    fn quotes_in_the_reason_do_not_break_the_document() {
+        let slot = report_slot("", "bad \"value\"", false);
+        assert_eq!(slot.matches('"').count() % 2, 0, "{slot}");
+    }
 }

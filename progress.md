@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IX 反复出现的负载抖动测试（结构：可靠性）：`gate_directory_can_require_global_uniqueness`、`gate_accepts_a_directory_of_csv_files` 等在并行跑时偶发失败、单跑必过，每轮 gate 都要靠重试。验收：定位共享资源（临时目录/端口/环境变量）并消除竞争。
+- [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON 已修（`report_slot` + 4 单测）、失败自解释（打印聚合原文、唯一性失败带 N/M 数字）；根因（排序临时文件只读到 1 行）待定位，10 次连跑未复现。
+- [ ] 区 IY 目录 gate 的唯一性排序临时文件（结构：后端可靠性）：`csvx-gate-{pid}-{name}-{stamp}.csv` 在同机并发下可能被别的进程删掉或读到半成品，导致 unique 只数到 1 行。验收：临时文件名不可碰撞（目录级唯一）+ 读前校验行数，异常时回退直接扫描。
 - [x] 区 IW 面板/提示/库文案的语言一致性（结构：用户界面，**已交付**）：守卫扩到全部 .tsx、title/aria-label 与 lib 字符串，据此修好 40 条悬停提示、整页键盘帮助、错误提示语、行详情与门禁摘要、17 条库级提示；守卫 **2/2**。
 - [x] 区 IV 对话框语言一致性（结构：用户界面，**已交付**）：13 个组件约 60 处英文文案中文化，并加静态守卫 `ui-language.test.mjs` 防复发（纯英文句子与大写标签一律判红）。
 - [x] 区 IU 多列排序说得清（结构：用户界面，**已交付**）：能力已存在（后端 order 多键），本轮把排序对话框整体中文化、方向用「升序/降序」、键列表与页脚都写人话；`visual.test.mjs` **4/4**。
@@ -3321,6 +3322,20 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1516（区 IX 负载抖动：先修掉「输出非法 JSON」，再让失败自己说明原因, fix, partial）：
+  验收：`cargo test -p csvx-cli --bin csvx gate::` **4/4**（新增 report_slot 四条）、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（含 fmt 修正；连跑 10 次 `--test cli` 全绿）。
+  查到的真问题：目录模式 `gate` 的 `reports` 数组**会写出空串**——一次抖动中聚合输出是
+  `"reports":[,{"passed":true,…}]`，这不是合法 JSON，而且少了一份报告。根因是一个子进程没吐 stdout 时
+  `reports.push(text)` 推了空串，而子进程自己的错误信息被丢掉了。
+  改后：新增 `report_slot()`——子进程输出不是 JSON 对象时，生成 `{"passed":false,"error":"<子进程原话或退出状态>"}`，
+  聚合文档永远是合法 JSON 且**保留失败原因**；实测用一个失败子任务验证 `json.load` 可解析、`failed:1`、`reports` 两项都是对象。
+  测试侧：`gate_directory_can_require_global_uniqueness` 断言失败时现在会打印聚合原文（原来只有 `left: Some(1)`），
+  下一次抖动直接可读。另把 “unique column could not be proven unique” 升级为带数字的
+  `…: N distinct value(s) over M row(s)`——上一轮抓到的 payload 显示 `uniqueValues:1` 而 `rows:2`，据此下一步可定位「排序后的临时文件只读到 1 行」。
+  未完成：根因未定位（10 次连跑未复现），保留为后续项。
+
 
 Round 1515（区 IW 把语言守卫扩到面板、提示与库文案，feat, accepted）：
   验收：`frontend/tests/ui-language.test.mjs` **2/2**、前端全套 **641/641**、

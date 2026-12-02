@@ -22648,8 +22648,12 @@ fn gate_directory_can_require_global_uniqueness() {
         ])
         .output()
         .unwrap();
-    assert_eq!(local.status.code(), Some(0));
     let text = String::from_utf8_lossy(&local.stdout);
+    assert_eq!(
+        local.status.code(),
+        Some(0),
+        "two files with their own unique ids must pass locally: {text}"
+    );
     assert!(text.contains(r#""passed":true"#), "{text}");
 
     let report = dir.join("global.json");
