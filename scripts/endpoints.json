@@ -1,0 +1,11 @@
+{
+  "note": "Every HTTP path the test harnesses call; verified against the live server.",
+  "endpoints": {
+    "listFiles": "/files",
+    "rows": "/rows",
+    "export": "/export",
+    "journal": "/journal",
+    "meta": "/meta",
+    "health": "/health"
+  }
+}

@@ -6,6 +6,8 @@
 // into one line you can act on.
 import { access } from "node:fs/promises";
 
+import { loadEndpoints, unadvertised } from "./endpoints.mjs";
+
 async function reachable(url) {
   try {
     const response = await fetch(url, { signal: AbortSignal.timeout(3000) });
@@ -24,9 +26,17 @@ async function reachable(url) {
 export async function check({ api, root, sheet, cdp }) {
   const problems = [];
   if (api) {
-    const sheetsUrl = `${api.replace(/\/$/, "")}/files`;
+    const endpoints = await loadEndpoints().catch(() => ({}));
+    const sheetsUrl = `${api.replace(/\/$/, "")}${endpoints.listFiles ?? "/files"}`;
     const result = await reachable(sheetsUrl);
     if (!result.ok) problems.push(`no serve at ${sheetsUrl} (${result.status})`);
+    else {
+      // The server publishes its routes; a path it does not list is a typo we made, not a
+      // server that is down.
+      for (const missing of await unadvertised(api, endpoints)) {
+        problems.push(`the server does not advertise ${missing} (see scripts/endpoints.json)`);
+      }
+    }
   }
   if (cdp) {
     const versionUrl = `${cdp.replace(/\/$/, "")}/json/version`;
@@ -75,8 +85,15 @@ if (process.argv[1] && import.meta.url === `file://${process.argv[1]}` && proces
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
 
+  const { loadEndpoints } = await import("./endpoints.mjs");
+  const known = Object.values(await loadEndpoints());
   const server = createServer((request, response) => {
-    if (request.url === "/files" || request.url === "/json/version") {
+    if (request.url.startsWith("/__preflight_unknown__")) {
+      response.writeHead(404, { "content-type": "application/json" });
+      response.end(JSON.stringify({ endpoints: known }));
+      return;
+    }
+    if (known.includes(request.url) || request.url === "/json/version") {
       response.writeHead(200, { "content-type": "application/json" });
       response.end("{}");
       return;
@@ -107,6 +124,13 @@ if (process.argv[1] && import.meta.url === `file://${process.argv[1]}` && proces
   }
   const down = await check({ api: deadPort });
   const namesUrl = down.join(" ").includes(`http://127.0.0.1:9/files`);
+
+  // A path the server does not list must be reported before anything times out.
+  const { unadvertised: unadvertisedForTest } = await import("./endpoints.mjs");
+  const wrong = await unadvertisedForTest(base, { madeUp: "/made-up-path" });
+  const wrongOk = wrong.length === 1 && wrong[0].includes("/made-up-path");
+  console.log(`${wrongOk ? "PASS" : "FAIL"} an invented path is caught · ${JSON.stringify(wrong)}`);
+  failures += wrongOk ? 0 : 1;
   console.log(`${namesUrl ? "PASS" : "FAIL"} the failure names the URL it tried`);
   failures += namesUrl ? 0 : 1;
   server.close();

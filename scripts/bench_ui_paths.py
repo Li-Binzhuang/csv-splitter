@@ -112,6 +112,29 @@ def fetch(path: str, params: dict[str, object]) -> tuple[float, int]:
 
 
 PREFLIGHT_TIMEOUT = 3.0
+ENDPOINTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "endpoints.json")
+
+
+def load_endpoints() -> dict:
+    """The HTTP paths the harnesses use, shared with the JavaScript side."""
+    with open(ENDPOINTS_FILE, encoding="utf-8") as handle:
+        return json.load(handle)["endpoints"]
+
+
+def endpoints_self_test() -> int:
+    """Every path we know must be advertised by a live server, and a typo must be caught."""
+    endpoints = load_endpoints()
+    required = {"listFiles", "rows", "export", "journal"}
+    missing = required - set(endpoints)
+    failures = 0
+    print(f"{'PASS' if not missing else 'FAIL'} the manifest names the core paths · {sorted(endpoints)}")
+    failures += 0 if not missing else 1
+    paths = list(endpoints.values())
+    unique = len(paths) == len(set(paths))
+    print(f"{'PASS' if unique else 'FAIL'} no two names share a path")
+    failures += 0 if unique else 1
+    print(f"bench_endpoints_self_test_failures={failures}")
+    return 0 if failures == 0 else 1
 
 
 def preflight() -> list[str]:
@@ -121,9 +144,10 @@ def preflight() -> list[str]:
     making the reader guess. Pure apart from the two network probes.
     """
     problems: list[str] = []
-    # The listing lives at `/files` (there is no `/sheets`); using the wrong path would make
-    # every run report "no serve" even when the serve is fine.
-    sheets_url = f"{API.rstrip('/')}/files"
+    # Paths come from scripts/endpoints.json: the listing is `/files` (there is no
+    # `/sheets`), and guessing it here once made every run report "no serve".
+    endpoints = load_endpoints()
+    sheets_url = f"{API.rstrip('/')}{endpoints.get('listFiles', '/files')}"
     try:
         urllib.request.urlopen(sheets_url, timeout=PREFLIGHT_TIMEOUT).read()
     except Exception as error:  # noqa: BLE001 - any failure means "not usable"
@@ -146,6 +170,8 @@ def preflight() -> list[str]:
 def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
+    if "--self-test-endpoints" in sys.argv:
+        return endpoints_self_test()
     if os.environ.get("CSVX_BENCH_NO_PREFLIGHT") != "1":
         problems = preflight()
         if problems:

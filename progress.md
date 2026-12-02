@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 HW 端点常量集中定义（结构：前后端一致性）：本轮因 `/sheets` 猜错白跑一次，说明端点名字散在各脚本里。验收：测试脚本从一处读取端点清单，猜错立刻报未知端点。
+- [ ] 区 HX 前端源码里的端点常量（结构：前后端一致性）：`frontend/src/lib/api.ts` 里仍散落着 `/rows`、`/export` 等字面量，清单只覆盖测试脚本。验收：源码也读同一份清单（构建期内联），改端点只改一处。
+- [x] 区 HW 端点清单集中定义（结构：前后端一致性，**已交付**）：`scripts/endpoints.json` 为唯一真源，JS/Python 两侧共用；预检拿服务端公布的端点表校验，杜撰路径当场被抓；自测 **7/7**（JS）+ **2/2**（Python）。
 - [x] 区 HV 预检推广 + 预检自测（结构：质量保障，**已交付**）：`check()`/`preflight()` 拆分，`npm run test:preflight` **6/6**；`scripts/bench_ui_paths.py` 同样预检（缺表时列出已有文件）；顺带修正错误端点 `/sheets`→`/files`。
 - [x] 区 HU E2E 夹具根/端口预检（结构：验收覆盖，**已交付**）：`frontend/scripts/lib/preflight.mjs` 五条脚本共用，缺 serve/Chrome/夹具时打印具体 URL 并 exit 2；实测三种情形，回归 71/71、4/4、7/7。
 - [x] 区 HT 提示条行为的时间断言（结构：验收覆盖，**已交付**）：`frontend/scripts/check_notice_e2e.mjs` 两次同句提示间隔 3.3 秒，0.9 秒后仍在、4.2 秒后清空；修复版 **4/4**、旧版 **3/4**（红的正是那条）。
@@ -3294,6 +3295,17 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1487（区 HW 端点清单集中定义并对照服务端校验，feat, accepted）：
+  新增 `scripts/endpoints.json`（listFiles/rows/export/journal/meta/health）作为唯一真源；JS 侧
+  `frontend/scripts/lib/endpoints.mjs` 提供 `loadEndpoints`/`endpointPath`（未知名字直接抛错）/`unadvertised`
+  ——后者拿服务端自己在 404 响应里公布的端点表逐条对照。预检接入后，**猜错路径会在超时之前被点名**：
+  临时往清单塞 `bogus=/made-up` → `the server does not advertise bogus=/made-up (see scripts/endpoints.json)`。
+  Python 侧 `scripts/bench_ui_paths.py` 也读同一份清单，并新增端点自检模式（**2 条**：核心路径齐、路径不重复），入口是 `scripts/bench_ui_paths.py --self-test-endpoints`。
+  回归：`node frontend/scripts/lib/preflight.mjs --self-test` **7/7**（新增「杜撰路径被抓」）；`scripts/bench_ui_paths.py --self-test` 仍 0 失败；
+  `scripts/bench_ui_paths.py` 在 t.csv 上跑预算档 `ui_paths_over_budget=0`；`check_filteredit_e2e` **71/71**。
+  开头先补推上一轮两个提交：`25e1d8e8..0915d65f`。
+
 
 Round 1486（区 HV 预检推广到 benchmark + 预检自带自测，feat, accepted）：
   `frontend/scripts/lib/preflight.mjs` 拆成可测的 `check()`（返回问题列表）与负责退出的 `preflight()`，
