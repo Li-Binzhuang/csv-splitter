@@ -29,6 +29,7 @@ import {
 import { encodingBadge } from "../lib/sourceencoding";
 import { emptySheetState } from "../lib/emptysheet";
 import { busyMessage, loadingMessage } from "../lib/loadprogress";
+import { lastRowIndex, rowCountChip } from "../lib/statusbar";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
@@ -1995,7 +1996,7 @@ export function DataTable({
   const jumpToRow = (input: string) => {
     const target = parseJump(input, total, columns.length);
     if (!target) {
-      setNotice(`type a row between 1 and ${total || "?"}, or a cell like A42`);
+      setNotice(`请输入 1 到 ${total || "?"} 之间的行号，或像 A42 这样的单元格`);
       return;
     }
     setJumpRow(target.row);
@@ -2006,8 +2007,8 @@ export function DataTable({
     }
     void ensureBlocks(target.row, target.row + 1);
     if (target.col !== null) setSelection({ row: target.row, col: target.col });
-    setJumpHistory((current) => pushJump(current, target.row, `行 ${target.shown}`));
-    setNotice(`row ${target.shown}`);
+    setJumpHistory((current) => pushJump(current, target.row, `第 ${target.shown} 行`));
+    setNotice(`已跳到第 ${target.shown.toLocaleString()} 行`);
   };
 
   const runRowOp = async (ops: string, label: string) => {
@@ -4737,11 +4738,27 @@ export function DataTable({
             <span className="cell-status-field">最近：{activity[0].detail}</span>
           </span>
         ) : null}
-        <span className="cell-status" title="这张表的行数">
-          <span className="cell-status-field">
-            共 {totalExact ? "" : "≥"}
-            {total.toLocaleString()} 行
-          </span>
+        <span className="cell-status" title={rowCountChip(total, matched).title}>
+          {rowCountChip(total, matched).clickable ? (
+            // The count is a place, not just a number: clicking it goes to the last row, and
+            // Home brings you straight back — nothing to undo.
+            <button
+              className="link-button cell-status-field row-count-button"
+              onClick={() => {
+                const last = lastRowIndex(total);
+                if (last === null) return;
+                jumpToRow(String(last + 1));
+              }}
+            >
+              共 {totalExact ? "" : "≥"}
+              {total.toLocaleString()} 行
+            </button>
+          ) : (
+            <span className="cell-status-field">
+              共 {totalExact ? "" : "≥"}
+              {total.toLocaleString()} 行
+            </span>
+          )}
         </span>
         {activeCell ? (
           <span className="cell-status">

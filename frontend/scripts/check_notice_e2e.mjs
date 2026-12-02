@@ -118,12 +118,12 @@ async function startExportOnce() {
     if (item) item.click();
     return Boolean(item);
   })()`);
-  await waitFor("Boolean(document.querySelector('.cell-status .link-button'))", "export status");
+  await waitFor("Boolean(document.querySelector('.cell-status[title^=\"点击复制\"] .link-button'))", "export status");
 }
 
 async function copyCommandOnce() {
   await evaluate(`(() => {
-    const button = document.querySelector('.cell-status .link-button');
+    const button = document.querySelector('.cell-status[title^="点击复制"] .link-button');
     if (button) button.click();
     return Boolean(button);
   })()`);
