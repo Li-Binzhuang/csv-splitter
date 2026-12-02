@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 15:57）
+# csvx 夜间检查点（2026-12-02 15:58）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -35,6 +35,7 @@
 
 ## 最近提交
 
+- `9586ea41 fix(export): a GBK sheet you can read is a sheet you can export`
 - `ca565cfc docs(aoci): index the volume format options`
 - `490ced1f feat(export): each volume can be xlsx or GBK, and the UI stops offering impossible pairs`
 - `a667ea48 docs(aoci): index the split export`
@@ -42,7 +43,6 @@
 - `8b4ee9dc docs(aoci): index the isolated gate work dir`
 - `f319bc04 fix(gate): every uniqueness sort owns its own directory and proves its row count`
 - `63538bcb docs(aoci): index the gate report slot`
-- `75c9d93d docs: keep the round note free of bare flags`
 
 ## 怎么复核
 
