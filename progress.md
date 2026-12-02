@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IH 一份「跑 E2E 的三条命令」脚本（结构：可用性）：现在要先起 serve/静态/Chrome，参数分散在四个脚本里。验收：`npm run e2e:up` 起好并打印各 E2E 可直接用的变量组合，`npm run e2e:down` 收尾。
+- [ ] 区 II E2E 栈的复用与清理（结构：可靠性）：`e2e:up` 若被 Ctrl-C 打断会留下孤儿进程。验收：栈文件记录 pid 并能识别「已经不是我的进程」，`down` 清理端口占用者时先确认再杀。
+- [x] 区 IH 一条命令起停 E2E（结构：可用性，**已交付**）：`scripts/e2e_stack.mjs` 的 up/status/down，自动建夹具、打印四组变量组合、拒绝陈旧 dist；实测 notice E2E **4/4**，down 后三项全 down。
 - [x] 区 IG E2E 预检可照做（结构：可用性，**已交付**）：错误名 ECONNREFUSED 而不是 TypeError、建议按问题裁剪、每个 E2E 声明自己的环境变量；自测 **10/10**，notice E2E 传变量后 **4/4**。
 - [x] 区 IF 前端产物新鲜度（结构：质量保障，**已交付**）：`distFreshness` 比对 src 与 dist 的 mtime，四个 E2E 的预检都带 dist: true，`npm run check:dist` 可单跑；自测 **9/9**、notice E2E **4/4**。
 - [x] 区 IE 构建产物新鲜度检查（结构：质量保障，**已交付**）：`scripts/lib/build_freshness.py` + CLI 自测 **4/4**；压测器/基准/端点探测都会在用过旧包时报警，压测器还可选择直接拒跑；debug 与 release 均已重建并验证为 fresh。
@@ -3305,6 +3306,13 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1499（区 IH 一条命令起停 E2E 三件套，feat, accepted）：
+  验收：`frontend/scripts/e2e_stack.mjs` 的 `up/status/down` 实跑通过——`up` **started: serve, static, chrome**（自动建夹具 `t.csv`），
+  打印四组可直接复制的变量组合；用其中一组跑 `npm run test:notice` **4/4**；`down` 逐个停进程后 `status` 三项全 down。
+  接上 npm 快捷方式 `e2e:up` / `e2e:down` / `e2e:status`；`up` 会先做 dist 新鲜度检查
+  （`touch src/App.tsx` 后 `e2e:up` 直接拒绝并提示 `run npm run build`；构建后再次 `up` 正常启动）。
+
 
 Round 1498（区 IG 预检把话说到能照着做，feat, accepted）：
   验收：`node scripts/lib/preflight.mjs --self-test` **10/10**（新增「连接被拒要说人话」一条）。
