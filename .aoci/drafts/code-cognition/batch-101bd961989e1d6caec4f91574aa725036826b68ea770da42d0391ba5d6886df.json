@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9470ecd2e7fbbfa6aa75806290155611e280f7229b21086e5eec54dd2381d443",
+  "batch_id": "101bd961989e1d6caec4f91574aa725036826b68ea770da42d0391ba5d6886df",
+  "composite_identity": "0bd650fba679f226172b2590e7a961a96bec1074163a3a597fa21a9c6089160c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "1f90715760deabafb4ec88d70b156e186ad5e51ffc239febb20d2c13a4743221",
+  "targets": [
+    {
+      "candidate_id": "0200bf1b702632c0ec1ab6644a8f032ce97f38bde37f275ea2448c70b0603861",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "084fe4ce1e4f1dff2d9ea0db46b4c2a86e77677920b235e5fd42494a93a4263e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；抽不到数字就写「无」，不能留白"
+    },
+    {
+      "candidate_id": "63f12244273a234b3b09a5e8a92d785db43ceeb5ca8005ff54ece60f630fd287",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "b4766305c12f8c31022caccf333aa9718762108bf7a6cccf1c1dc5a61def5a94",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字；趋势只能基于这份文件"
+    },
+    {
+      "candidate_id": "bdebd852a262913a0aed04b4103a3f82198878e73d648d7d32094ea6584b499f",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "2fcb08a3eb2827406dd6a9844bf598dd5dcd1dba05969a99c4399bd6463b8b05",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test/test:api/test:visual/test:oldsrv；test 逐个列出纯测试 | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记；三条 E2E 脚本各自需要 serve + 静态站 + 无头 Chrome"
+    },
+    {
+      "candidate_id": "8f00483df051f394b3d8f304ff6800b43a0fde8054758b68401d572d39e13a28",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "bbac848b2bd76fc31bb442a74d4ff24dd3ac35b3fab98ad1c8c3f945bfaa5078",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、拒绝编辑时的出路按钮 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/gridfocus.ts | A:视图持久化一律走 nextViewStore（组件里不再有「空则删」分支）；拒绝时 notice 渲染 .notice-action | S:shell 必须 flex:1；选中≠编辑；状态规则要放 lib 而不是 useEffect，否则回归只能靠 E2E 拓"
+    },
+    {
+      "candidate_id": "1c5d27351c1d42e344324a069d421d05cda6cc63a41cf01de459523f88826bc0",
+      "object_ref": "code:frontend/src/lib/notice.ts",
+      "path": "frontend/src/lib/notice.ts",
+      "change": "create",
+      "source_sha256": "9bf4ea3c41f1b6957e6b35d34a028431789e5a79b4d33aea4c2f87cc20859f5e"
+    },
+    {
+      "candidate_id": "164a2c117d84b52d8f75e33f395d7e957715a149ff5bdb082ca0ecc0995de4b8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "352f7a2c7996f2eb476efc23dc993d9190480c62fd28885b4cd8800230c18a07",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HK/HQ/HR 已验收；未完成 HN/HP/HS；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}

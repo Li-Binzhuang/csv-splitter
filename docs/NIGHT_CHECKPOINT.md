@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 10:18）
+# csvx 夜间检查点（2026-12-02 10:19）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -34,6 +34,7 @@
 
 ## 最近提交
 
+- `4f930850 fix(frontend): restart the notice countdown when the same line is shown again`
 - `75c22e74 docs(aoci): index the evidence history`
 - `ba101901 docs(checkpoint): keep the evidence counts so the trend is visible`
 - `2befb8f2 docs(progress): note the tcp-ok but ssh-timeout retest`
@@ -41,7 +42,6 @@
 - `01a257c5 docs(progress): record the timed-out push verbatim`
 - `8bdb5ddd docs(checkpoint): count the evidence that names a test, and fail when most does not`
 - `1297709c docs(aoci): index the named-evidence rule`
-- `650e1bcf docs(checkpoint): separate evidence that names a test from a number alone`
 
 ## 怎么复核
 
