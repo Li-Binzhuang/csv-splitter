@@ -3634,3 +3634,21 @@ td {
   font-size: 11px;
   color: var(--muted);
 }
+
+/* Sticky cue at the bottom of a drawer whose content continues below the fold. */
+.drawer-cue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 10px;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+  background: linear-gradient(to top, var(--surface, #fff) 65%, transparent);
+  pointer-events: none;
+}
+
+.drawer-cue.hidden {
+  display: none;
+}

@@ -4,6 +4,7 @@ import { exportCapHint, exportHintLabel, type ExportHint } from "./lib/exportpre
 import { sheetPathInRoot } from "./lib/sourceencoding";
 import { landingPlan } from "./lib/firstscreen";
 import { loadDrawerWidth, resetDrawerWidth, resizeFromDrag, saveDrawerWidth } from "./lib/drawerwidth";
+import { verticalCue } from "./lib/scrollcue";
 import { EXPORT_LIMIT } from "./lib/filteredexport";
 import { closeGuardMessage, discardArmed, forgetSheet } from "./lib/sheetstate";
 import { InsightsPanel } from "./components/InsightsPanel";
@@ -88,6 +89,11 @@ export function App() {
   const [settingsSignal, setSettingsSignal] = useState(0);
   // One width for seven panels: drag the edge once, and it stays where you put it.
   const [drawerWidth, setDrawerWidth] = useState(() => loadDrawerWidth());
+  const [drawerCue, setDrawerCue] = useState<{ below: boolean; above: boolean; hint: string }>({
+    below: false,
+    above: false,
+    hint: "",
+  });
   const drawerDrag = useRef<{ startX: number; startWidth: number } | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   // How many rows the active view would export; the 导出 dropdown labels itself with it.
@@ -305,6 +311,18 @@ export function App() {
     if (pick) openFile(pick, dir);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [files, file, dir, recent, landing]);
+
+  // The cue must also appear when a panel opens already-too-tall, not only after a scroll.
+  useEffect(() => {
+    if (!drawer) return;
+    const measure = () => {
+      const node = document.querySelector(".side-drawer");
+      if (node) setDrawerCue(verticalCue(node.scrollTop, node.clientHeight, node.scrollHeight));
+    };
+    measure();
+    const timer = window.setTimeout(measure, 400);
+    return () => window.clearTimeout(timer);
+  }, [drawer, drawerWidth]);
 
   const address = useMemo(
     () => (active ? cellAddress(active.row, active.col) : ""),
@@ -644,7 +662,15 @@ export function App() {
           )}
         </section>
         {drawer ? (
-          <aside className="side-drawer" style={{ width: drawerWidth }}>
+          <aside
+            className="side-drawer"
+            style={{ width: drawerWidth }}
+            onScroll={(event) => {
+              const node = event.currentTarget;
+              // The drawer scrolls on its own; the cue keeps the rest from looking missing.
+              setDrawerCue(verticalCue(node.scrollTop, node.clientHeight, node.scrollHeight));
+            }}
+          >
             <span
               className="drawer-resize"
               title="拖动改宽度，双击恢复默认"
@@ -692,6 +718,10 @@ export function App() {
                 <BookPanel onOpen={(name) => openFile(sheetPathInRoot(name, bookRoot), dir)} />
               </>
             ) : null}
+            {/* Says how much of this panel is still below the fold. */}
+            <div className={drawerCue.below ? "drawer-cue" : "drawer-cue hidden"} aria-hidden={!drawerCue.below}>
+              {drawerCue.below ? drawerCue.hint : ""}
+            </div>
           </aside>
         ) : null}
       </div>
