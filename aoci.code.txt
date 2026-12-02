@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1535 抽屉底部加了“还有多少没看到”的提示；未完成 HP/HS/IN/IQ/JR；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1536 图表区可收起/可拖高；未完成 HP/HS/IN/IQ/JS；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -323,21 +323,21 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、sourceencoding、emptysheet、delimiter、loadprogress、statusbar、cellmenu、dialogkeys、firstscreen、settingsgroups、drawerwidth 都因此被补登）
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、emptysheet、delimiter、loadprogress、statusbar、cellmenu、dialogkeys、firstscreen、settingsgroups、drawerwidth、chartpane 均被补登）
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
 App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（含「搜索命令」药丸）、标签、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉与滚动提示 | R:code:frontend/src/lib/firstscreen.ts,code:frontend/src/lib/drawerwidth.ts,code:frontend/src/lib/scrollcue.ts,code:frontend/src/components/SettingsMenu.tsx | A:抽屉宽度 inline style + saveDrawerWidth；drawerCue 在打开面板时与 scroll 时都重算（内容一打开就可能超高） | S:/book 给绝对路径而 API 只收相对路径；空目录不得成为无按钮的死路；滚动提示不能只监听 scroll
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条、弹窗、状态栏、提示条、引导条、首屏 landing、设置分组、抽屉宽度与拖手柄、抽屉滚动提示、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.side-drawer 宽度由 inline style 给；.drawer-cue 绝对定位在底部、渐隐、pointer-events:none；.drawer-cue.hidden 不占位 | S:提示必须放在内容末尾才粘得住；转圈不得用阻塞式遮罩
+styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条、弹窗、状态栏、提示条、引导条、首屏 landing、设置分组、抽屉宽度与拖手柄与滚动提示、图表区收起与拖手柄、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.side-drawer 宽度由 inline style 给；.chart-board.collapsed 隐藏 .chart-cards/.chart-history；.chart-resize 绝对定位在底边 | S:提示必须放在内容末尾才粘得住；收起必须真藏内容；转圈不得用阻塞式遮罩
 
 ===/<repository>/frontend/src/components/===
 AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts,code:frontend/src/components/DialogKeys.tsx | A:maxLength 32；清空即回原名；Esc 关闭与首焦点由 DialogKeys 提供 | S:只改显示；不改数据/列名
 BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表（表/行数/列数/大小/状态），套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/components/CollapsibleSection.tsx | A:按钮「扫描根目录」；最多 50 行；表头全中文 | S:只读展示；不自行扫描目录
 CatalogPanel.tsx[AU7T]: F:接口目录：一次读 /spec+/ops，展示计数与按 effect 分组 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/catalog.ts | A:Promise.all 两请求；计数卡片；可折叠；标题「接口目录」 | S:后端契约原文展示；不维护本地副本
 CellRulesDialog.tsx[AU7T]: F:校验规则对话框：列/规则/值、规则列表与保存 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/cellrules.ts,code:frontend/src/components/DialogKeys.tsx | A:保存 checks 到本地；描述用 describeCheck；Esc/首焦点由 DialogKeys | S:只提示；不阻断写入
-ChartBoard.tsx[AU8L]: F:图表板：卡片、高亮/钻取、PNG、历史、参考线、网格线、标签、图例、数据表开关 | R:code:frontend/src/lib/charttable.ts,code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/chartgroups.ts,code:frontend/src/lib/errors.ts | A:板头控件由 boardHead 决定；图表加载失败时，若是「无表头」类整表读不出，就不再重复报错（表格区已在说） | S:只渲染后端点；不本地聚合；不得在两个地方同时喊同一句失败
+ChartBoard.tsx[AU8L]: F:图表板：卡片、高亮/钻取、PNG、历史、参考线、网格线、标签、图例、数据表开关、收起/拖高 | R:code:frontend/src/lib/chartpane.ts,code:frontend/src/lib/charttable.ts,code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/errors.ts | A:高度只在「有图表、未收起、未在插入中」时才固定，否则跟着内容走；拖下边缘改高、双击复位、变更即 saveChartPane | S:收起必须同时隐藏 .chart-cards（只靠 height:auto 删不掉高度）；空图不能预留高度；不得在两处同时喊同一句失败
 ChartDialog.tsx[AU7S]: F:插入/编辑图表：分类/数值/聚合/类型/标题/配色/参考线/标签/图例/折线点开关 | R:code:frontend/src/lib/charts.ts,code:frontend/src/lib/charttheme.ts | A:标签/图例/点标默认开 | S:零表达式；不拉数据
 CleanDialog.tsx[AU7S]: F:数据清洗：文本分列与按键去重，去重轮询 job 并打开输出 | R:code:frontend/src/lib/clean.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts,code:frontend/src/components/DialogKeys.tsx | A:splitColumn 走 /edit；startDedupe 走 /dedupe | S:不做本地分列/去重；后端作业
 CollapsibleSection.tsx[AU7T]: F:可折叠面板壳：标题 + 展开/收起，状态存 localStorage | R:code:frontend/src/lib/panels.ts | A:初始读 loadPanels；切换时 togglePanel+savePanels；aria-expanded | S:不影响表格主区；状态仅布尔
@@ -430,6 +430,7 @@ chartlegend.ts[AU7T]: F:图表图例：每序列项、主题色与计数摘要 |
 chartlink.ts[AU7T]: F:图表高亮：行匹配、计数提示与清除文案 | R:- | A:rowMatches/highlightMessage/clearHighlightMessage | S:只做视图叠加；不改筛选/数据
 chartmarkers.ts[AU7T]: F:折线点标：每点计数、半径与系列摘要 | R:- | A:markerCount/markerRadius/markerSummary | S:仅绘制；点由后端算
 chartnav.ts[AU7T]: F:图表历史：点选、撤销、清空、撤销提示、计数，以及板头控件可见性 | R:- | A:undoClickNotice/clearClicks；boardHead(chartCount,historyCount,columnCount) 返回四个布尔；上限 20 | S:仅交互状态；不改数据；可见性规则要可单测，不埋在 JSX 里
+chartpane.ts[CP7T]: F:图表区的高度与收起：夹紧、拖拽方向、开关与记忆 | R:- | A:clampChartHeight(120–620，非数字回默认)；resizeChartFromDrag 下拖变高；toggleChartPane 只改 collapsed 不动 height；chartPaneLabel 说的是“点了会发生什么” | S:收起不等于删除数据；存储键 csvx.chartpane.v1 存 {collapsed,height}；默认高度不得把表格挤没
 chartrefs.ts[AU7T]: F:参考线徽标：数量、摘要与空态 | R:- | A:refLineCount/refLineSummary/refBadgeLabel | S:仅展示；不改点
 charts.ts[AU7T]: F:图表规格：类型/主题/标题/轴标题/参考线/标签/图例/折线点与解析 | R:- | A:parseChartLines 限 5；labels/legend/markers 可选 | S:只存选择；点由后端算
 charttable.ts[DU7T]: F:图表数据表纯逻辑：每点一行、缺失点跳过、12 行上限、占比＝|值|/总和、数值与占比文案、开关存取 | R:- | A:tableRows/tableSummary/shareLabel/valueLabel/parseTable | S:行数恒等于可画的数据点数；零总量时占比为 0；存储键 csvx.charttable.v1
