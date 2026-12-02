@@ -523,11 +523,11 @@ export function App() {
               submitFormula();
             }
           }}
-          placeholder={active ? "edit the cell and press Enter (preview → apply)" : "select a cell"}
+          placeholder={active ? "输入新内容，回车预览（再确认才写入）" : "选中一个单元格"}
           disabled={!active}
         />
         <button onClick={submitFormula} disabled={!active}>
-          {formula.trim().startsWith("=") ? "计算并预览" : "preview edit"}
+          {formula.trim().startsWith("=") ? "计算并预览" : "预览编辑"}
         </button>
         {evaluatedFormula ? (
           <button

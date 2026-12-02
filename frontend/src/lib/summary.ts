@@ -1,5 +1,9 @@
 // Footer text for the table. Everything here is a label for numbers the backend
 // already returned; nothing is recalculated.
+//
+// Chinese, like the rest of the interface. The row/column counts already appear in the
+// line above ("共 625,000 行"), so repeating them here in English only added noise and a
+// language switch in the middle of a sentence.
 
 export interface SummaryInput {
   total: number;
@@ -11,18 +15,16 @@ export interface SummaryInput {
   edited: boolean;
 }
 
+/** "已筛选 625,000 行 · 已排序 amount▼ · 2 次编辑" — empty for a plain, untouched sheet. */
 export function summaryLine(input: SummaryInput): string {
-  const parts: string[] = [
-    `${input.total.toLocaleString()} rows`,
-    `${input.columns} column${input.columns === 1 ? "" : "s"}`,
-  ];
+  const parts: string[] = [];
   if (input.where) {
     const matched = input.matched === null ? "?" : input.matched.toLocaleString();
-    parts.push(`filtered ${matched}`);
+    parts.push(`已筛选 ${matched} 行`);
   }
-  if (input.order) parts.push(`order ${input.order}`);
+  if (input.order) parts.push(`已排序 ${input.order}`);
   if (input.edited && input.operations > 0) {
-    parts.push(`${input.operations} edit${input.operations === 1 ? "" : "s"} in journal`);
+    parts.push(`${input.operations} 次编辑`);
   }
   return parts.join(" · ");
 }

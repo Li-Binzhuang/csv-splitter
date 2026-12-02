@@ -2230,6 +2230,7 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
+- [ ] 区 IO 导出超上限说明（结构：用户界面）：导出菜单只给「前 10 万行 / 共 62.5 万行」，用户不知道剩下 52.5 万行去哪了。验收：超上限时明确写「将导出前 N 行，其余 M 行可选分卷」，并给一键继续。
 - [ ] 区 IN 视觉基线的「谁该更新」判据（结构：质量保障）：目前样式变了只能靠人看图决定重定基线。验收：把 CSS 哈希与像素差异结合，CSS 未变而像素变了时报「可疑」，而不是简单提示重跑 `frontend/scripts/check_visual_e2e.mjs --update`。
 - [x] 区 IM 视觉基线进 gate（结构：质量保障，**已交付**）：`scripts/check_visual_gate.sh` 自带 serve root、陈旧包先建、判不了则记录跳过；实测 `ui-visual ok (12.3s)`、**2/2** 通过；基线已按「看图确认后重定」的流程更新。
 - [x] 区 IL 跳过要留痕（结构：质量保障，**已交付**）：`gate_skips` 记录跳过事件（阶段/原因/时间，限 50 条），检查点显示 `跳过：ui-e2e ×N`；自测 **7/7**，真跑不计数、清空即消失。
@@ -3311,6 +3312,20 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1505（用户视角走查 big.csv + 修掉前 3 个痛点，fix, accepted）：
+  验收：`frontend/tests/summary.test.mjs` **4/4**、前端全套 **628/628**、`check_notice_e2e` **4/4**、
+  `check_filteredit_e2e` **71/71**、全量 gate **`== gate passed ==`**（`ui-e2e ok (16.2s)`、`ui-visual ok (12.3s)`、26 段 204.5s）。
+  走查方式：起静态站 + headless Chrome，用 CDP 真点真打字走完「打开 500 万行 → 筛选 → 排序 → 改格 → 撤销 → 导出 xlsx/GBK」。
+  **痛点 1（阻断）**：带筛选时点任何导出都弹「当前筛选没有任何行」，可导出菜单同时写着「前 100,000 行 / 共 625,000 行」。
+  根因：命令表 useEffect 的依赖里没有 `total`/`totalExact`，`runExport` 闭包停在挂载时的 0 行。
+  改前：用户看到 625,000 行却拿不到文件；改后：点导出正常产出，页脚记录「导出 xlsx · 筛选：city 等于 Puebla；最多 100,000 行」。
+  **痛点 2（看不懂）**：中文界面里混着 `preview edit`、`select a cell`、`filter rows / column / condition / value / add filter / close`、表头 `number/text/date`。
+  改前：一个对话框里中英各半（`按值多选` 挨着 `add filter`）；改后：筛选行/列/条件/值/添加筛选/关闭、预览编辑/选中一个单元格、表头 `数字列/文本列/日期列`。
+  **痛点 3（噪音）**：页脚 `共 625,000 行` 下一行又写 `625,000 rows · 7 columns · filtered 625,000`（重复＋英文＋可疑问号）。
+  改前：同一件事说两遍还换语言；改后：`共 625,000 行 | 已筛选 625,000 行`，无筛选时不显示多余文字。
+  说明：按 PM 指示未去动 GBK 读入（后端确实已正确）；视觉基线因本次文案变更按流程逐帧看图后重定，gate 的 `ui-visual` 阶段先红后绿即为证据。
+
 
 Round 1504（区 IM 像素基线进 gate，feat, accepted）：
   验收：全量 gate 新增 `ui-visual` 阶段实测 **`== ui-visual ok (12.3s) ==`**，`2/2 visual checks passed`，整轮 **`== gate passed ==`**；

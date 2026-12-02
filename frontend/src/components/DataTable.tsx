@@ -173,7 +173,7 @@ import { loadHistory, pushView, saveHistory, viewLabel, type HistoryMap, type Vi
 import { aliasFor, displayName, loadAliases, saveAliases, setAlias, type AliasMap } from "../lib/colalias";
 import { AliasDialog } from "./AliasDialog";
 import { NameViewDialog } from "./NameViewDialog";
-import { badgeTitle, typeBadge, typeCopyLabel, typeCopyText } from "../lib/coltype";
+import { badgeTitle, kindLabel, typeBadge, typeCopyLabel, typeCopyText } from "../lib/coltype";
 import {
   effectiveKind,
   loadTypeOverrides,
@@ -1328,7 +1328,7 @@ export function DataTable({
         else setFindOpen(true);
       }
       if (action === "paste") {
-        if (!selection) setNotice("select a cell first");
+        if (!selection) setNotice("请先选中一个单元格");
         else if (!canMutate(sheetLocked())) setNotice(blockedNotice());
         else setPasteOpen(true);
       }
@@ -1340,7 +1340,7 @@ export function DataTable({
       }
       if (action === "focus-column") {
         const name = selection ? ordered[selection.col] : undefined;
-        if (!name) setNotice("select a cell first");
+        if (!name) setNotice("请先选中一个单元格");
         else focusOnColumn(name);
       }
     };
@@ -2234,7 +2234,7 @@ export function DataTable({
       "share-view": () => void shareView(),
       paste: () => {
         if (!selection) {
-          setNotice("select a cell first");
+          setNotice("请先选中一个单元格");
           return;
         }
         if (!canMutate(sheetLocked())) {
@@ -2351,7 +2351,11 @@ export function DataTable({
     };
     // Handlers close over the latest state through the component render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [commands, busy, selection, columns.length, visible.length, query.where, query.order]);
+    // `total`/`totalExact` belong here: `runExport` closes over them, and with a saved
+    // filter the query never changes after mount, so a missing dependency left the export
+    // guard reading 0 rows forever — the menu promised 625,000 rows and the click said
+    // "当前筛选没有任何行".
+  }, [commands, busy, selection, columns.length, visible.length, query.where, query.order, total, totalExact]);
 
   const freezeCount = clampFrozenRows(frozenRows, total);
   const split = rowSplit(range.from, range.to, freezeCount);
@@ -2555,7 +2559,7 @@ export function DataTable({
             {columns.map((column) => (
               <option key={column} value={column}>
                 {column}
-                {kinds.get(column) ? ` · ${kinds.get(column)}` : ""}
+                {kinds.get(column) ? ` · ${kindLabel(kinds.get(column))}` : ""}
               </option>
             ))}
           </select>
@@ -3177,9 +3181,11 @@ export function DataTable({
                     >
                       ▼
                     </button>
+                    {/* Chinese, like every other label: "number" in a Chinese header read
+                        as a stray word from another application. */}
                     {kinds.get(column) ? (
                       <em className={`kind kind-${kindOf(schema?.columns, column)}`}>
-                        {kindOf(schema?.columns, column)}
+                        {kindLabel(kindOf(schema?.columns, column))}
                       </em>
                     ) : null}
                     {sortArrow(sort, column)}

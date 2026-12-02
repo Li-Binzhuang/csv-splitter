@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { kindLabel } from "../lib/coltype";
 import { buildClause, operatorsFor } from "../lib/filters";
 import {
   selectAllValues,
@@ -105,25 +106,25 @@ export function FilterDialog({
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>filter rows</h2>
+          <h2>筛选行</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
         <div className="dialog-grid">
           <label>
-            column
+            列
             <select value={column} onChange={(event) => pickColumn(event.target.value)}>
               {columns.map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
-                  {kinds.get(entry) ? ` (${kinds.get(entry)})` : ""}
+                  {kinds.get(entry) ? `（${kindLabel(kinds.get(entry))}）` : ""}
                 </option>
               ))}
             </select>
           </label>
           <label>
-            condition
+            条件
             <select
               value={op}
               onChange={(event) => {
@@ -140,7 +141,7 @@ export function FilterDialog({
           </label>
           {needsValue ? (
             <label>
-              value
+              值
               <input
                 value={value}
                 autoFocus
@@ -212,7 +213,7 @@ export function FilterDialog({
             }}
             disabled={!clause}
           >
-            add filter
+            添加筛选
           </button>
         </footer>
       </section>

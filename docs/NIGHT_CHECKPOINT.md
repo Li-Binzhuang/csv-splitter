@@ -1,27 +1,28 @@
-# csvx 夜间检查点（2026-12-02 12:27）
+# csvx 夜间检查点（2026-12-02 12:55）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1505**：用户视角走查 big.csv + 修掉前 3 个痛点，fix, accepted
+  - 证据：验收：`frontend/tests/summary.test.mjs` **4/4**、前端全套 **628/628**、`check_notice_e2e` **4/4**
+  - 证据：`check_filteredit_e2e` **71/71**、全量 gate **`== gate passed ==`**（`ui-e2e ok (16.2s)`、`ui-visual ok (12.3s)`、26 段 204.5s）
+  - 证据（待核）：**痛点 1（阻断）**：带筛选时点任何导出都弹「当前筛选没有任何行」，可导出菜单同时写着「前 100,000 行 / 共 625,000 行」
 - **Round 1504**：区 IM 像素基线进 gate，feat, accepted
   - 证据：`scripts/check_visual_e2e.mjs --update` 重定基线，复跑 **2/2** 通过、`frozen-divider` 差异 **0.01%**
   - 证据（待核）：验收：全量 gate 新增 `ui-visual` 阶段实测 **`== ui-visual ok (12.3s) ==`**，`2/2 visual checks passed`，整轮 **`== gate passed ==`**
   - 证据（待核）：报 8.54% / 6.65% 的"回归"
 - **Round 1503**：区 IL 跳过要留痕，feat, accepted
   - 证据：验收：`python3 scripts/lib/gate_skips.py --self-test` **7/7**（记录/分阶段统计/一行摘要/历史上限 50）
-- **Round 1502**：区 IK 阶段集合变了，基线自己说怎么办，fix, accepted
-  - 证据：验收：`python3 scripts/check_gate_times.py --self-test` **9/9**
-  - 证据：现在输出 `added: ui-e2e (17.64s)` / `gone: …`，并直接给出更新命令
-  - 证据：`skipped-stage` 再跑 `python3 scripts/check_gate_times.py --update`，`ui-e2e` 被记录、`skipped-stage` 仍保留（26 条），证明跳过的阶段不会丢基线
 
-证据计数：可核查 5 条 / 待核 2 条
-证据趋势：当前 29%，上次 0% ↑，近 24 次最高 44%
+证据计数：可核查 4 条 / 待核 3 条
+证据趋势：当前 43%，上次 29% ↑，近 25 次最高 44%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
+- [ ] 区 IO 导出超上限说明
 - [ ] 区 IN 视觉基线的「谁该更新」判据
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
 
@@ -32,6 +33,7 @@
 
 ## 最近提交
 
+- `b7522d98 docs(aoci): index the pixel gate stage`
 - `a4ccfb13 test(gate): compare pixels against a baseline the gate owns`
 - `0e6c8218 docs(aoci): index the skip ledger`
 - `1c1cf0b0 test(gate): a skipped stage leaves a trace`
@@ -39,7 +41,6 @@
 - `7b9b1aaf chore(gate): tell a new stage apart from a slower one`
 - `c868d174 docs(aoci): index the browser gate stage`
 - `014f87a2 test(gate): open a browser before calling the gate passed`
-- `c955b1ed docs(aoci): index the guarded stack cleanup`
 
 ## 怎么复核
 

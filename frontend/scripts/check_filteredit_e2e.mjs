@@ -141,7 +141,7 @@ await send("Page.navigate", { url: FRONTEND });
 await sleep(1800);
 await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "filtered grid");
 await waitFor(
-  `(document.querySelector('.table-footer')?.textContent ?? '').includes('filtered')`,
+  `(document.querySelector('.table-footer')?.textContent ?? '').includes('已筛选')`,
   "filtered count",
   30000,
 );
@@ -1441,7 +1441,7 @@ await evaluate(`(() => {
   return true;
 })()`);
 await waitFor(
-  `(document.querySelector('.table-footer')?.textContent ?? '').includes('filtered')`,
+  `(document.querySelector('.table-footer')?.textContent ?? '').includes('已筛选')`,
   "compound filtered count",
   30000,
 );

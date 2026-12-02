@@ -26,6 +26,11 @@ export function typeBadge(kind: string | undefined): TypeBadge {
   }
 }
 
+/** The kind in Chinese, for places that used to print the raw backend word. */
+export function kindLabel(kind: string | undefined): string {
+  return typeBadge(kind).label.split("：")[0];
+}
+
 export function badgeTitle(column: string, kind: string | undefined): string {
   return `${column} · ${typeBadge(kind).label}`;
 }
