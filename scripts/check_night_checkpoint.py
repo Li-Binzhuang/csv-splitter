@@ -21,6 +21,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGRESS = os.path.join(ROOT, "progress.md")
 CHECKPOINT = os.path.join(ROOT, "docs", "NIGHT_CHECKPOINT.md")
+HISTORY = os.path.join(ROOT, "docs", "NIGHT_EVIDENCE.json")
 
 # progress.md writes `Round 1468（…）`, the checkpoint writes `- **Round 1468**：…`;
 # both are round markers and the guard must read either.
@@ -95,7 +96,12 @@ def evidence_ratio(checkpoint: str) -> tuple[int, int] | None:
 MAX_PENDING_SHARE = 0.5
 
 
-def stale_reasons(progress: str, checkpoint: str) -> list[str]:
+def stale_reasons(
+    progress: str,
+    checkpoint: str,
+    history: list | None = None,
+    history_error: str | None = None,
+) -> list[str]:
     """What the checkpoint is missing. Pure, so --self-test can check it."""
     reasons: list[str] = []
     newest = latest_round(progress)
@@ -116,6 +122,19 @@ def stale_reasons(progress: str, checkpoint: str) -> list[str]:
             reasons.append(
                 f"most evidence is unverified: {pending} of {named + pending} lines name no test"
             )
+    # The trend is only honest if the history was written together with the checkpoint.
+    # A caller that does not pass history gets the file read from disk.
+    if history is None and history_error is None:
+        try:
+            with open(HISTORY, encoding="utf-8") as handle:
+                history = json.load(handle)
+        except (OSError, ValueError):
+            history_error = "evidence history is missing or unreadable"
+    if history_error:
+        reasons.append(history_error)
+    elif isinstance(history, list) and history:
+        if int(history[-1].get("round", -1)) != latest_round(checkpoint):
+            reasons.append(f"evidence history is behind: last entry is round {history[-1].get('round')}")
     for title in unfinished(progress):
         # The checkpoint lists titles the same way; a missing one means the reader would
         # never learn that item is still open.
@@ -167,13 +186,32 @@ def self_test() -> int:
         ("empty progress", "", good, 1),
     ]
     failures = 0
+
+    def report(name: str, ok: bool, detail: str = "") -> None:
+        nonlocal failures
+        print(f"{'PASS' if ok else 'FAIL'} {name}{' — ' + detail if detail else ''}")
+        failures += 0 if ok else 1
+
     for name, prog, check, expected in cases:
-        reasons = stale_reasons(prog, check)
+        reasons = stale_reasons(prog, check, history=[])
         ok = (len(reasons) == 0) == (expected == 0)
         print(f"{'PASS' if ok else 'FAIL'} {name} → {len(reasons)} reason(s)")
         for reason in reasons:
             print(f"    · {reason}")
         failures += 0 if ok else 1
+
+    behind = stale_reasons(progress, good, history=[{"round": 1460, "named": 1, "pending": 0}])
+    report(
+        "history behind the checkpoint is reported",
+        any("evidence history is behind" in reason for reason in behind),
+        str(behind),
+    )
+    missing = stale_reasons(progress, good, history_error="evidence history is missing or unreadable")
+    report(
+        "a missing history is reported",
+        any("missing" in reason for reason in missing),
+        str(missing),
+    )
 
     found = unfinished(progress)
     ok = found == ["区 HD 排序视图写入落点的端到端断言", "区 GR 手动拖拽"]

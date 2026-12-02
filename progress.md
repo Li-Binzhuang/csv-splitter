@@ -2226,10 +2226,11 @@
 - [x] 区 HC 检查点里的数字来源可追溯（结构：文档可信度，**已交付**）：检查点每轮自动带「证据：」行（从 progress 正文抽取带数字的句子，抽不到就写「无」），guard 校验每轮都有证据行；writer 自测 **10/10**、guard 自测 **6/6**。
 - [x] 区 HJ 视觉基线的漂移可见性（结构：视觉门禁，**已交付**）：基线记 commit/css/js 哈希，样式表一变就打印新旧哈希，并区分「像素没动（可选择性重定）」与「像素动了（先看 CSS diff）」。
 - [ ] 区 HN 组件内状态逻辑的纯函数化清单（结构：前端可测性）：本轮发现「持久化规则藏在 useEffect」是 bug 温床；没有清单衡量还有多少这类逻辑。验收：列出组件里仍内联的状态规则并逐条抽成 lib 函数，配单测。
+- [ ] 区 HS 证据历史纳入 gate 产物（结构：质量保障）：`docs/NIGHT_EVIDENCE.json` 目前只在本地生成，CI 不校验也不留档。验收：CI 跑一次生成器并对比历史是否单调可解释（允许波动，但需留档）。
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 HR 证据计数的时间趋势（结构：文档可信度）：现在只有当前快照，看不出「待核在变多还是变少」。验收：检查点保留最近 N 轮的计数并画出趋势（纯文本即可）。
+- [x] 区 HR 证据计数的时间趋势（结构：文档可信度，**已交付**）：`docs/NIGHT_EVIDENCE.json` 每轮一条、检查点给趋势行、守卫校验历史不落后；`scripts/write_night_checkpoint.py --self-test` **18/18**、`scripts/check_night_checkpoint.py --self-test` **11/11**。
 - [x] 区 HQ 待核证据的收敛指标（结构：文档可信度，**已交付**）：检查点顶部给「可核查/待核」计数，待核占比 >50% 即红（首跑 4/5 红 → 修文案后 7/2 绿）；writer **14/14**、guard **9/9**。
 - [x] 区 HE 排序+筛选组合的编排（结构：后端能力+前端语义，**已交付**）：`orderscan` 先按 `where` 过滤再排序，`rowIds` 覆盖该组合（实测 `rowIds=[0,2]`），前端因 `mapped` 放行编辑；serve **198/198**、E2E **67/67**。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -3284,6 +3285,21 @@ and the repository exists.
 `Could not read from remote repository`；重新尝试时超时出现在密钥交换之后，判断为 GitHub SSH 在 443 上的
 间歇性限流/抖动，**不是凭证或仓库问题**。按「每轮最多一次 push」的约定，本轮不再重试，提交留在本地
 （`## main...origin/main [ahead 3]`）。下一轮开头第一件事就是重试推送。
+
+Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuang! You've successfully authenticated`，
+随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
+不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
+「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1482（区 HR 证据计数的趋势，feat, accepted）：
+  生成器把每次的「可核查/待核」写进 `docs/NIGHT_EVIDENCE.json`（每轮一条、重复运行只更新、最多 30 条），
+  检查点里多一行趋势：`证据趋势：当前 33%，上次 22% ↑，近 5 次最高 55%`。
+  守卫新增两项：历史落后于检查点（`evidence history is behind: last entry is round N`）、历史缺失。
+  验收：`scripts/write_night_checkpoint.py --self-test` **18/18**（新增趋势上升/下降/首条/重复轮更新 4 条）；
+  `scripts/check_night_checkpoint.py --self-test` **11/11**（新增历史落后/历史缺失 2 条，且不再依赖真实文件）；
+  真实生成：`证据计数：可核查 6 条 / 待核 3 条`、`证据趋势：当前 33%，近 1 次最高 33%`、`night_checkpoint=current`。
+  开头先补推：`ssh -T -p 443` 成功后 `git push` 通过（`1297709c..2befb8f2`）。
+
 
 Round 1481（区 HQ 待核证据的收敛指标，feat, accepted）：
   检查点顶部多一行指标 `证据计数：可核查 N 条 / 待核 M 条`；`check_night_checkpoint.py` 解析它，

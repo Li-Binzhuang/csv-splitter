@@ -12,6 +12,7 @@ summary cannot claim work that is not recorded.
 Read-only apart from the one file it owns.
 """
 
+import json
 import os
 import re
 import subprocess
@@ -20,6 +21,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGRESS = os.path.join(ROOT, "progress.md")
 TARGET = os.path.join(ROOT, "docs", "NIGHT_CHECKPOINT.md")
+# The counts alone say nothing about direction: a snapshot of "2 pending" looks the same
+# whether it used to be 0 or 9. Keep a short history so the trend is visible.
+HISTORY = os.path.join(ROOT, "docs", "NIGHT_EVIDENCE.json")
+HISTORY_LIMIT = 30
 
 ITEM_OPEN = re.compile(r"^- \[ \] (区 \S+.*)$")
 ITEM_PARTIAL = re.compile(r"^- \[~\] (区 \S+.*)$")
@@ -124,6 +129,51 @@ def summarize(text: str, rounds_wanted: int = 3) -> dict:
     }
 
 
+def pending_share(named: int, pending: int) -> float:
+    total = named + pending
+    return pending / total if total else 0.0
+
+
+def load_history() -> list[dict]:
+    try:
+        with open(HISTORY, encoding="utf-8") as handle:
+            loaded = json.load(handle)
+        return loaded if isinstance(loaded, list) else []
+    except (OSError, ValueError):
+        return []
+
+
+def remember(history: list[dict], round_number: int, named: int, pending: int, stamp: str) -> list[dict]:
+    """One entry per round; re-running the generator updates instead of appending."""
+    kept = [entry for entry in history if entry.get("round") != round_number]
+    kept.append(
+        {
+            "round": round_number,
+            "named": named,
+            "pending": pending,
+            "share": round(pending_share(named, pending), 3),
+            "at": stamp,
+        }
+    )
+    kept.sort(key=lambda entry: entry.get("round", 0))
+    return kept[-HISTORY_LIMIT:]
+
+
+def trend_line(history: list[dict]) -> str:
+    if not history:
+        return "证据趋势：还没有历史（本次是第一条）"
+    shares = [float(entry.get("share", 0.0)) for entry in history]
+    current = shares[-1]
+    previous = shares[-2] if len(shares) > 1 else None
+    peak = max(shares)
+    parts = [f"当前 {current * 100:.0f}%"]
+    if previous is not None:
+        arrow = "↓" if current < previous else ("↑" if current > previous else "→")
+        parts.append(f"上次 {previous * 100:.0f}% {arrow}")
+    parts.append(f"近 {len(shares)} 次最高 {peak * 100:.0f}%")
+    return "证据趋势：" + "，".join(parts)
+
+
 def git(*args: str) -> str:
     try:
         out = subprocess.run(
@@ -134,7 +184,14 @@ def git(*args: str) -> str:
     return out.stdout.strip() if out.returncode == 0 else ""
 
 
-def render(summary: dict, commits: list[str], ahead: int, dirty: bool, stamp: str) -> str:
+def render(
+    summary: dict,
+    commits: list[str],
+    ahead: int,
+    dirty: bool,
+    stamp: str,
+    trend: str = "",
+) -> str:
     lines = [
         f"# csvx 夜间检查点（{stamp}）",
         "",
@@ -161,7 +218,10 @@ def render(summary: dict, commits: list[str], ahead: int, dirty: bool, stamp: st
                 lines.append("  - 证据：无（本轮正文里没有可核查的数字）")
     else:
         lines.append("- （progress.md 里还没有 Round 记录）")
-    lines += ["", f"证据计数：可核查 {named} 条 / 待核 {pending} 条", "", "## 未完成（结构不同的多项）", ""]
+    lines += ["", f"证据计数：可核查 {named} 条 / 待核 {pending} 条"]
+    if trend:
+        lines.append(trend)
+    lines += ["", "## 未完成（结构不同的多项）", ""]
     for title in summary["open"]:
         lines.append(f"- [ ] {title}")
     for title in summary["partial"]:
@@ -247,6 +307,13 @@ def self_test() -> int:
         str([line for line in body.splitlines() if line.startswith("证据计数")]),
     )
     check("the report says the tree is dirty", "有未提交改动" in body)
+    rising = [{"round": 1, "share": 0.1}, {"round": 2, "share": 0.3}]
+    falling = [{"round": 1, "share": 0.5}, {"round": 2, "share": 0.2}]
+    check("the trend says which way it moved", "↑" in trend_line(rising), trend_line(rising))
+    check("the trend notices an improvement", "↓" in trend_line(falling), trend_line(falling))
+    check("one entry is not a trend", "还没有历史" in trend_line([]), trend_line([]))
+    kept = remember([{"round": 9, "share": 0.0}], 9, 3, 1, "now")
+    check("re-running a round updates its entry", len(kept) == 1 and kept[0]["named"] == 3, str(kept))
     print(f"night_checkpoint_self_test_failures={failures}")
     return 0 if failures == 0 else 1
 
@@ -261,6 +328,8 @@ def main() -> int:
         print(f"cannot read progress.md: {error}")
         return 1
     summary = summarize(text)
+    named = sum(1 for _, _, evidence in summary["rounds"] for snippet in evidence if evidence_kind(snippet) == "named")
+    pending = sum(1 for _, _, evidence in summary["rounds"] for snippet in evidence if evidence_kind(snippet) != "named")
     commits = git("log", "--oneline", "-8").splitlines()
     status = git("status", "--porcelain")
     dirty = status != ""
@@ -269,10 +338,15 @@ def main() -> int:
     stamp = subprocess.run(
         ["date", "+%Y-%m-%d %H:%M"], capture_output=True, text=True, check=False
     ).stdout.strip() or "unknown"
-    body = render(summary, commits, ahead, dirty, stamp)
+    history = remember(load_history(), summary["latest_round"], named, pending, stamp)
+    trend = trend_line(history)
+    body = render(summary, commits, ahead, dirty, stamp, trend)
     if "--print" in sys.argv:
         print(body)
         return 0
+    with open(HISTORY, "w", encoding="utf-8") as handle:
+        json.dump(history, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
     with open(TARGET, "w", encoding="utf-8") as handle:
         handle.write(body)
     print(f"wrote {TARGET}: rounds={len(summary['rounds'])} open={len(summary['open'])} ahead={ahead}")
