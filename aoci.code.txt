@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1552 帮助里新增「会先问你一句的动作」并由 guards.ts 驱动；未完成 HP/HS/IN/IQ/KI；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1553 帮助浮层自己滚动、标题固定；未完成 HP/HS/IN/IQ/KJ；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -330,7 +330,7 @@ vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输�
 ===/<repository>/frontend/src/===
 App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉、帮助带入口查询、关标签确认（唯一条） | R:code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/HelpOverlay.tsx | A:× 先过 closeGuard(tabMarks[path].staged)，确认后直接 closeWorkTab(path)——不再有 confirmed 参数与旧的提示条 | S:不要再生出第二套关闭守卫（R1550 的教训）；插 prop 前先看真实属性顺序（key 在 path 前）
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标签标记、弹窗、状态栏、提示条与关闭按钮、导出警告、首屏 landing、设置分组、抽屉与图表区、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.work-tab-mark 小字灰、margin-left 4px；.notice-close 推到最右；.export-warn 小字红 | S:标记不得与文件名粘连（分隔符在组件里给）；收起必须真藏内容；危险按钮必须有可区分的颜色
+styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗、状态栏、提示条、导出警告、帮助浮层与内部滚动、首屏 landing、设置分组、抽屉与图表区、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.help-sheet flex 列 + max-height 84vh + overflow hidden；.help-body overflow auto、min-height 0；.work-tab-mark 小字灰 | S:布局保证要用结构断言钉住；标记不得与文件名粘连；危险按钮必须有可区分的颜色
 
 ===/<repository>/frontend/src/components/===
 AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts,code:frontend/src/components/DialogKeys.tsx | A:maxLength 32；清空即回原名；Esc 关闭与首焦点由 DialogKeys 提供 | S:只改显示；不改数据/列名
@@ -366,7 +366,7 @@ FreezeDialog.tsx[AU7T]: F:冻结列对话框：前 N 列选择与预览、0 解�
 FreezePaneDialog.tsx[AU8S]: F:冻结窗格对话框：冻结行数与列数两个下拉、4×5 缩略图实时着色冻结角、摘要与「取消冻结/应用冻结」 | R:code:frontend/src/lib/frozenpane.ts,code:frontend/src/components/DialogKeys.tsx | A:onApply 回传 {rows, columns}，由 DataTable 持久化 | S:列数上限 5 且不超过可见列；取消冻结是一键而不是循环点击
 GateDialog.tsx[AU7T]: F:发布门禁表单：最少行数/最多空单元格/唯一列，显示校验结果 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/loadprogress.ts,code:frontend/src/components/DialogKeys.tsx | A:按钮文案走时钟；结果行「校验通过 · N 行 · K 个空值」 | S:全表扫描 500 万行约 4s；结果文案不得出现 passed/rows/empty
 GoToDialog.tsx[AU7T]: F:跳转到行/单元格对话框 | R:code:frontend/src/lib/goto.ts,code:frontend/src/components/DialogKeys.tsx | A:parseJump 校验与预览；错误提示中文；首焦点落在行号输入框 | S:只收行号与单元格地址；不询问内部键
-HelpOverlay.tsx[AU7T]: F:帮助浮层：快捷键表 + 「界面上这几个按钮」 + 「会先问你一句的动作」，三张表共用同一个搜索框 | R:code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/helptips.ts,code:frontend/src/lib/guards.ts,code:frontend/src/components/DialogKeys.tsx | A:第三张表直接遍历 GUARD_PATHS（label/cost），不另写文案；initialQuery 仅作初值 | S:不得把守卫标签硬写进组件（测试会查）；不维护第二份键位文本
+HelpOverlay.tsx[AU7T]: F:帮助浮层：标题栏固定，下面是一个可滚动的 help-body（搜索框 + 快捷键表 + 按钮表 + 守卫表） | R:code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/helptips.ts,code:frontend/src/lib/guards.ts,code:frontend/src/components/DialogKeys.tsx | A:三张表共用一个搜索框；第三张遍历 GUARD_PATHS；标题必须在 .help-body 之前（DOM 顺序由测试钉住） | S:不得把守卫标签硬写进组件；标题不得放进滚动区，否则会跟着滚走
 HiddenColumnsDialog.tsx[AU7T]: F:隐藏列预览：列出列名并确认恢复全部 | R:code:frontend/src/lib/hiddenpreview.ts,code:frontend/src/components/DialogKeys.tsx | A:取消不改视图；0 列禁用；Esc 等同取消 | S:仅视图；不改数据
 HistogramDialog.tsx[AU7S]: F:数值分布：选列/桶数、/analyze 范围、/query 桶计数条形 | R:code:frontend/src/lib/histogram.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts,code:frontend/src/components/DialogKeys.tsx | A:SQL 在服务端执行；显示合计对比 | S:前端不做聚合；不改数据
 ImageColumnDialog.tsx[AU7T]: F:图片列：选择 URL 列或关闭 | R:code:frontend/src/components/DialogKeys.tsx | A:只改视图选择；Esc 可关 | S:不改数据；不下载图片
