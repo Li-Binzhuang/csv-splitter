@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { exportCapHint, exportHintLabel, type ExportHint } from "./lib/exportpreview";
+import { sheetPathInRoot } from "./lib/sourceencoding";
 import { EXPORT_LIMIT } from "./lib/filteredexport";
 import { closeGuardMessage, discardArmed, forgetSheet } from "./lib/sheetstate";
 import { InsightsPanel } from "./components/InsightsPanel";
@@ -112,6 +113,8 @@ export function App() {
   const [mergeOpen, setMergeOpen] = useState(false);
   const [lookupOpen, setLookupOpen] = useState(false);
   const [sheets, setSheets] = useState<BookResponse["sheets"]>([]);
+  // `/book` reports absolute paths; the API only accepts paths relative to this root.
+  const [bookRoot, setBookRoot] = useState("");
   const [active, setActive] = useState<{ row: number; col: number; value: string } | null>(null);
   const [formula, setFormula] = useState("");
   const [formulaStatus, setFormulaStatus] = useState("");
@@ -259,7 +262,10 @@ export function App() {
         setLoadingError(String(problem));
       });
     book(dir)
-      .then((result) => setSheets(result.sheets))
+      .then((result) => {
+        setSheets(result.sheets);
+        setBookRoot(result.root ?? "");
+      })
       .catch(() => setSheets([]));
   }, [dir]);
 
@@ -627,7 +633,7 @@ export function App() {
             ) : null}
             {drawer === "insights" && file ? <InsightsPanel path={file} /> : null}
             {drawer === "preview" && file ? (
-              <SheetPreviewPanel path={file} sheets={sheets} onOpen={(name) => openFile(name, dir)} />
+              <SheetPreviewPanel path={file} sheets={sheets} onOpen={(name) => openFile(sheetPathInRoot(name, bookRoot), dir)} />
             ) : null}
             {drawer === "report" && file ? <ReportPanel path={file} /> : null}
             {drawer === "validate" && file ? <ValidatePanel path={file} /> : null}
@@ -635,7 +641,7 @@ export function App() {
             {drawer === "catalog" ? (
               <>
                 <CatalogPanel />
-                <BookPanel onOpen={(name) => openFile(name, dir)} />
+                <BookPanel onOpen={(name) => openFile(sheetPathInRoot(name, bookRoot), dir)} />
               </>
             ) : null}
           </aside>
@@ -651,8 +657,8 @@ export function App() {
           <button
             key={sheet.path}
             className={sheet.path === file ? "tab active" : "tab"}
-            onClick={() => openFile(sheet.path, dir)}
-            title={`${sheet.rows ?? "?"} rows · ${sheet.columns ?? "?"} columns`}
+            onClick={() => openFile(sheetPathInRoot(sheet.path, bookRoot), dir)}
+            title={`${sheet.rows ?? "?"} 行 · ${sheet.columns ?? "?"} 列`}
           >
             {sheet.name}
           </button>

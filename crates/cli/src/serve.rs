@@ -5702,6 +5702,16 @@ fn xlsx_endpoint(
     }
 }
 
+/// The encoding the reader detected for this file, in the same words `/meta` uses.
+///
+/// The grid shows decoded text; without this the interface cannot tell a user why a GBK
+/// file opens correctly or which encoding an export will start from.
+fn source_encoding_label(path: &Path) -> &'static str {
+    csvx_core::encoding::detect(path)
+        .map(|encoding| encoding.label())
+        .unwrap_or("utf-8")
+}
+
 fn sheet_meta(
     stream: &mut TcpStream,
     root: &Path,
@@ -5782,12 +5792,13 @@ fn sheet_meta(
         stream,
         200,
         &format!(
-            r#"{{"path":{},"stamp":{},"columns":[{}],"frozenColumns":[{}],"rows":{},"edited":{},"operations":{},"lastOperation":{},"capabilities":[{}],"layout":{},"journal":{},"indexed":{},"indexBytes":{},"parquet":{{"fresh":{},"bytes":{}}},"cost":{}}}"#,
+            r#"{{"path":{},"stamp":{},"columns":[{}],"frozenColumns":[{}],"rows":{},"encoding":{},"edited":{},"operations":{},"lastOperation":{},"capabilities":[{}],"layout":{},"journal":{},"indexed":{},"indexBytes":{},"parquet":{{"fresh":{},"bytes":{}}},"cost":{}}}"#,
             json_str(&params.get("path").cloned().unwrap_or_default()),
             json_str(&journal_stamp(&path)),
             cols.join(","),
             frozen_names.join(","),
             rows,
+            json_str(source_encoding_label(&path)),
             !sheet.is_pristine(),
             sheet.op_count(),
             last_op,

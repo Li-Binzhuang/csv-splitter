@@ -178,6 +178,8 @@ export interface StatsResponse {
 
 export interface SheetMeta {
   path: string;
+  /** Encoding the reader detected: `gbk`, `utf-8`, … */
+  encoding?: string;
   columns: string[];
   frozenColumns: string[];
   rows: number;

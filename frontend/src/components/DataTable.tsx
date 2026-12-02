@@ -24,7 +24,9 @@ import {
   type EditPreview,
   type JournalResponse,
   type SchemaResponse,
+  sheet,
 } from "../lib/api";
+import { encodingBadge } from "../lib/sourceencoding";
 import {
   BLOCK_SIZE,
   WindowCache,
@@ -590,6 +592,26 @@ export function DataTable({
     }
   }, [configuredHeight, total, scrollTop, density]);
 
+  // One cheap request per sheet: the file's own encoding, for the status line.
+  useEffect(() => {
+    if (!path) {
+      setSourceEncoding("");
+      return;
+    }
+    let alive = true;
+    sheet(path)
+      .then((meta) => {
+        if (alive) setSourceEncoding(meta.encoding ?? "");
+      })
+      .catch(() => {
+        // The grid already works; a missing badge is not worth a banner.
+        if (alive) setSourceEncoding("");
+      });
+    return () => {
+      alive = false;
+    };
+  }, [path]);
+
   // Staged edits are not in the file yet: the shell asks before a tab is closed.
   useEffect(() => {
     // `pendingOps` holds the staged operation string; one staging round is one edit.
@@ -657,6 +679,9 @@ export function DataTable({
     order: savedView?.order ?? "",
   });
   const [matched, setMatched] = useState<number | null>(null);
+  // What the file itself is encoded as: the grid shows decoded text, so without this a GBK
+  // sheet and a UTF-8 one look identical right up to the moment someone else opens the copy.
+  const [sourceEncoding, setSourceEncoding] = useState<string>("");
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHit, setSearchHit] = useState<number | null>(null);
   const [findOpen, setFindOpen] = useState(false);
@@ -4685,6 +4710,11 @@ export function DataTable({
             {rangeFields(activeShape).map((field) => (
               <span key={field} className="cell-status-field">{field}</span>
             ))}
+          </span>
+        ) : null}
+        {encodingBadge(sourceEncoding).show ? (
+          <span className="encoding-chip" title={encodingBadge(sourceEncoding).hint}>
+            编码 {encodingBadge(sourceEncoding).text}
           </span>
         ) : null}
         {summaryLine({
