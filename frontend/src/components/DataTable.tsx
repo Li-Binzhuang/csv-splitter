@@ -500,6 +500,8 @@ interface Props {
   initialQuery?: { where: string; order: string };
   /** Reports the selected cell so a formula bar can show its address and text. */
   onActive?: (active: { row: number; col: number; column: string; value: string }) => void;
+  /** Opens the help overlay on a search, for the screens where people get stuck. */
+  onHelp?: (query: string) => void;
   /** A commit typed into the formula bar; applied through preview -> apply. */
   commitCell?: CellEditRequest | null;
   /** Shared command registry so the top menu bar can drive this table. */
@@ -523,6 +525,7 @@ export function DataTable({
   onOpenFile,
   onRows,
   onStaged,
+  onHelp,
   scope = "cell",
 }: Props) {
   const cacheRef = useRef(new WindowCache(64));
@@ -3258,12 +3261,26 @@ export function DataTable({
         </div>
       ) : null}
       {state === "ready" && total === 0 ? (
-        <div className="empty">
-          <strong>{emptySheetState({ total, columnCount: columns.length, hasFilter: query.where !== "", sheetError }).title}</strong>
-          <span className="hint">
-            {emptySheetState({ total, columnCount: columns.length, hasFilter: query.where !== "", sheetError }).hint}
-          </span>
-        </div>
+        (() => {
+          const empty = emptySheetState({
+            total,
+            columnCount: columns.length,
+            hasFilter: query.where !== "",
+            sheetError,
+          });
+          return (
+            <div className="empty">
+              <strong>{empty.title}</strong>
+              <span className="hint">{empty.hint}</span>
+              {/* The stuck screens are exactly where help needs a door, not a shortcut. */}
+              {empty.helpQuery ? (
+                <button className="link-button" onClick={() => onHelp?.(empty.helpQuery)}>
+                  看看「{empty.helpQuery}」怎么弄
+                </button>
+              ) : null}
+            </div>
+          );
+        })()
       ) : null}
 
       {firstRunVisible ? (

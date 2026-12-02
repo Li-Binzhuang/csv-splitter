@@ -33,6 +33,16 @@ export const USAGE_TIPS: readonly UsageTip[] = [
     source: "lib/chartpane.ts",
   },
   {
+    label: "导入追加",
+    where: "文件菜单里——把另一张表的数据接在当前表后面，列名对不上时会先告诉你差在哪。",
+    source: "lib/menus.ts",
+  },
+  {
+    label: "分隔符",
+    where: "底部状态栏——整张表挤成一列时就是它认错了，换成分号或制表符即可。",
+    source: "components/DataTable.tsx",
+  },
+  {
     label: "全部清除",
     where: "条件格式管理器底部——清空前会先问一句，只为显示颜色服务，数据不动。",
     source: "components/RuleManagerDialog.tsx",

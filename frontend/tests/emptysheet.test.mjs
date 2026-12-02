@@ -36,3 +36,20 @@ test("rows present means nothing to explain", () => {
   assert.equal(state.kind, "none");
   assert.equal(state.title, "");
 });
+
+test("every empty state can hand the user the right help", async () => {
+  const { filterShortcuts } = await import("../src/lib/shortcuts.ts");
+  const { filterTips } = await import("../src/lib/helptips.ts");
+  const states = [
+    emptySheetState({ total: 0, columnCount: 3, hasFilter: true }),
+    emptySheetState({ total: 0, columnCount: 3, hasFilter: false }),
+    emptySheetState({ total: 0, columnCount: 0, hasFilter: false }),
+    emptySheetState({ total: 0, columnCount: 0, hasFilter: false, sheetError: "no header row" }),
+  ];
+  for (const state of states) {
+    // The query must land on at least one row of the help, or the button opens nothing.
+    const hits = filterShortcuts(state.helpQuery).length + filterTips(state.helpQuery).length;
+    assert.ok(hits > 0, `${state.kind}/${state.title}: 帮助里搜不到「${state.helpQuery}」`);
+  }
+  assert.equal(emptySheetState({ total: 5, columnCount: 3, hasFilter: false }).helpQuery, "");
+});

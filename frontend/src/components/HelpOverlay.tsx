@@ -4,8 +4,15 @@ import { filterTips } from "../lib/helptips";
 
 // A modal list of the table bindings. It renders the same constant the table's
 // handlers are written against, so the help cannot drift from the behaviour.
-export function HelpOverlay({ onClose }: { onClose: () => void }) {
-  const [query, setQuery] = useState("");
+export function HelpOverlay({
+  onClose,
+  initialQuery = "",
+}: {
+  onClose: () => void;
+  /** An empty table points here with the words that match its own situation. */
+  initialQuery?: string;
+}) {
+  const [query, setQuery] = useState(initialQuery);
   const shown = filterShortcuts(query);
   return (
     <div className="help-backdrop" onClick={onClose}>

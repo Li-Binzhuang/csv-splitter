@@ -7,6 +7,7 @@ import { USAGE_TIPS, filterTips } from "../src/lib/helptips.ts";
 test("every tip names a label that the interface actually renders", () => {
   for (const tip of USAGE_TIPS) {
     const body = readFileSync(new URL(`../src/${tip.source}`, import.meta.url), "utf8");
+    // Menu labels carry an ellipsis; the tip names the words, not the punctuation.
     assert.ok(body.includes(tip.label), `${tip.label} is not in ${tip.source}`);
   }
 });
@@ -20,7 +21,8 @@ test("every tip explains where the thing is, in a full sentence", () => {
 
 test("searching finds a tip by its button or by its words", () => {
   assert.deepEqual(filterTips("恢复").map((tip) => tip.label), ["恢复这次筛选"]);
-  assert.deepEqual(filterTips("状态栏").map((tip) => tip.label), ["恢复这次筛选"]);
+  assert.ok(filterTips("状态栏").some((tip) => tip.label === "恢复这次筛选"));
+  assert.ok(filterTips("状态栏").some((tip) => tip.label === "分隔符"));
   assert.equal(filterTips("").length, USAGE_TIPS.length);
   assert.deepEqual(filterTips("没有这个东西"), []);
 });

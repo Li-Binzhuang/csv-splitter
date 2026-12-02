@@ -120,6 +120,8 @@ export function App() {
   const [recent, setRecent] = useState<RecentEntry[]>([]);
   const [theme, setTheme] = useState<ThemePreference>("system");
   const [helpOpen, setHelpOpen] = useState(false);
+  // Opened from an empty table: start on the help for that situation.
+  const [helpQuery, setHelpQuery] = useState("");
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [compare, setCompare] = useState("");
@@ -620,6 +622,10 @@ export function App() {
                   onOpenFile={(next) => openFile(next, dir)}
                   onRows={reportRows}
                   onStaged={setStagedEdits}
+                  onHelp={(query) => {
+                    setHelpQuery(query);
+                    setHelpOpen(true);
+                  }}
                 />
                 {compare && compare !== file ? (
                   <div className="compare-strip">
@@ -766,7 +772,15 @@ export function App() {
           }}
         />
       ) : null}
-      {helpOpen ? <HelpOverlay onClose={() => setHelpOpen(false)} /> : null}
+      {helpOpen ? (
+        <HelpOverlay
+          initialQuery={helpQuery}
+          onClose={() => {
+            setHelpOpen(false);
+            setHelpQuery("");
+          }}
+        />
+      ) : null}
       {paletteOpen ? (
         <CommandPalette onRun={runCommand} onClose={() => setPaletteOpen(false)} />
       ) : null}
