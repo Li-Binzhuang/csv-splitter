@@ -6,7 +6,7 @@ import { tabLabelWidth, tabMark } from "../src/lib/tabmarks.ts";
 const plain = { where: "", order: "", journalCount: 0, staged: 0 };
 
 test("a plain tab says nothing", () => {
-  assert.deepEqual(tabMark(plain), { label: "", title: "" });
+  assert.deepEqual(tabMark(plain), { label: "", title: "", staged: 0 });
 });
 
 test("a filter and an edit both show, filter first", () => {

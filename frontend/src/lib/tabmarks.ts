@@ -16,6 +16,8 @@ export interface TabMark {
   label: string;
   /** The same information in a sentence, for the tooltip. */
   title: string;
+  /** How many previewed edits are still unwritten; the close button guards on this. */
+  staged: number;
 }
 
 export function tabMark(facts: TabFacts): TabMark {
@@ -37,8 +39,8 @@ export function tabMark(facts: TabFacts): TabMark {
     bits.push(`已改 ${facts.journalCount}`);
     says.push(`已经写入 ${facts.journalCount} 处改动`);
   }
-  if (bits.length === 0) return { label: "", title: "" };
-  return { label: bits.join(" · "), title: says.join("；") };
+  if (bits.length === 0) return { label: "", title: "", staged: facts.staged };
+  return { label: bits.join(" · "), title: says.join("；"), staged: facts.staged };
 }
 
 /** A tab whose label carries a mark needs a wider label so the text is not clipped. */

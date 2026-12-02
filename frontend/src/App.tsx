@@ -3,6 +3,8 @@ import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { exportCapHint, exportHintLabel, type ExportHint } from "./lib/exportpreview";
 import { sheetPathInRoot } from "./lib/sourceencoding";
 import { landingPlan } from "./lib/firstscreen";
+import { closeGuard } from "./lib/closeguard";
+import { DialogKeys } from "./components/DialogKeys";
 import { loadDrawerWidth, resetDrawerWidth, resizeFromDrag, saveDrawerWidth } from "./lib/drawerwidth";
 import { verticalCue } from "./lib/scrollcue";
 import { EXPORT_LIMIT } from "./lib/filteredexport";
@@ -123,7 +125,11 @@ export function App() {
   // Opened from an empty table: start on the help for that situation.
   const [helpQuery, setHelpQuery] = useState("");
   // What each open tab has behind it: a filter, an order, unwritten edits.
-  const [tabMarks, setTabMarks] = useState<Record<string, { label: string; title: string }>>({});
+  const [tabMarks, setTabMarks] = useState<
+    Record<string, { label: string; title: string; staged?: number }>
+  >({});
+  // A tab with unwritten edits asks before it disappears.
+  const [closeAsk, setCloseAsk] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [compare, setCompare] = useState("");
@@ -223,8 +229,9 @@ export function App() {
     }));
   };
 
-  const closeWorkTab = (path: string) => {
-    if (stagedEdits > 0 && !discardArmed(closeAskedAt.current, Date.now())) {
+  const closeWorkTab = (path: string, options: { confirmed?: boolean } = {}) => {
+    // The × asks in a dialog first; this two-click guard only covers callers that skip it.
+    if (!options.confirmed && stagedEdits > 0 && !discardArmed(closeAskedAt.current, Date.now())) {
       closeAskedAt.current = Date.now();
       setCloseNotice(closeGuardMessage(stagedEdits));
       return;
@@ -526,7 +533,14 @@ export function App() {
         active={file}
         marks={tabMarks}
         onActivate={activateWorkTab}
-        onClose={closeWorkTab}
+        onClose={(next) => {
+          const guard = closeGuard({ name: next.split("/").pop() ?? next, staged: tabMarks[next]?.staged ?? 0 });
+          if (guard.ask) {
+            setCloseAsk(next);
+            return;
+          }
+          closeWorkTab(next);
+        }}
       />
       {closeNotice ? (
         <div className="notice close-notice" role="status">
@@ -781,6 +795,39 @@ export function App() {
             openFile(next, dir);
           }}
         />
+      ) : null}
+      {closeAsk ? (
+        (() => {
+          const guard = closeGuard({
+            name: closeAsk.split("/").pop() ?? closeAsk,
+            staged: tabMarks[closeAsk]?.staged ?? 0,
+          });
+          return (
+            <div className="dialog-backdrop" onClick={() => setCloseAsk(null)}>
+              <section className="dialog danger-dialog" onClick={(event) => event.stopPropagation()}>
+                <DialogKeys onClose={() => setCloseAsk(null)} />
+                <h2>关掉这个标签？</h2>
+                <p className="hint">{guard.question}</p>
+                <p className="hint">{guard.keeps}</p>
+                <div className="dialog-actions">
+                  <button
+                    className="danger"
+                    onClick={() => {
+                      const target = closeAsk;
+                      setCloseAsk(null);
+                      if (target) closeWorkTab(target, { confirmed: true });
+                    }}
+                  >
+                    {guard.confirm}
+                  </button>
+                  <button className="link-button" onClick={() => setCloseAsk(null)}>
+                    取消
+                  </button>
+                </div>
+              </section>
+            </div>
+          );
+        })()
       ) : null}
       {helpOpen ? (
         <HelpOverlay
