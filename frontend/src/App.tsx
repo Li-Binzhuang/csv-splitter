@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { exportCapHint, exportHintLabel, type ExportHint } from "./lib/exportpreview";
 import { sheetPathInRoot } from "./lib/sourceencoding";
+import { landingPlan } from "./lib/firstscreen";
 import { EXPORT_LIMIT } from "./lib/filteredexport";
 import { closeGuardMessage, discardArmed, forgetSheet } from "./lib/sheetstate";
 import { InsightsPanel } from "./components/InsightsPanel";
@@ -82,6 +83,8 @@ export function App() {
   const tabs = strip.tabs;
   const file = strip.active;
   const [landing, setLanding] = useState(false);
+  // Bumped when the landing screen asks for the settings panel (directory field).
+  const [settingsSignal, setSettingsSignal] = useState(0);
   const [exportOpen, setExportOpen] = useState(false);
   // How many rows the active view would export; the 导出 dropdown labels itself with it.
   const [gridRows, setGridRows] = useState<ExportHint | null>(null);
@@ -426,6 +429,7 @@ export function App() {
             aria-label={`服务状态：${status}`}
           />
           <SettingsMenu
+            openSignal={settingsSignal}
             status={status}
             base={base}
             onBase={setBase}
@@ -605,23 +609,26 @@ export function App() {
             )
           ) : filesLoaded ? (
             <div className="empty-landing">
-              <p className="hint">
-                {loadingError
-                  ? `无法读取目录：${loadingError}`
-                  : files.length === 0
-                    ? "这个文件夹里没有 csv/tsv 文件——请在右上角换一个目录。"
-                    : landing
-                      ? "标签已全部关闭——用上方的文件下拉或「文件 → 打开表格」重新打开。"
-                      : "正在自动打开文件…"}
-              </p>
-              {files.length > 0 ? (
-                <button
-                  className="button-link"
-                  onClick={() => openFile(pickStartFile(files, recent, dir) ?? files[0], dir)}
-                >
-                  {landing ? "重新打开最近的文件" : "打开第一个文件"}
-                </button>
-              ) : null}
+              <p className="hint">{landingPlan({ loadError: loadingError, fileCount: files.length, landing, hasRecent: recent.length > 0 }).text}</p>
+              {(() => {
+                const plan = landingPlan({ loadError: loadingError, fileCount: files.length, landing, hasRecent: recent.length > 0 });
+                if (plan.action === "none") return null;
+                return (
+                  <button
+                    className="button-link"
+                    onClick={() => {
+                      if (plan.action === "choose-folder") {
+                        // The directory field lives in the settings panel; open it for them.
+                        setSettingsSignal((value) => value + 1);
+                        return;
+                      }
+                      openFile(pickStartFile(files, recent, dir) ?? files[0], dir);
+                    }}
+                  >
+                    {plan.label}
+                  </button>
+                );
+              })()}
             </div>
           ) : (
             <div className="skeleton-grid" aria-label="正在加载表格">

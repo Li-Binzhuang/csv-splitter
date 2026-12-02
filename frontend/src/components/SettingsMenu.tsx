@@ -7,6 +7,8 @@ interface Props {
   onBase: (value: string) => void;
   dir: string;
   onDir: (value: string) => void;
+  /** Changes when the landing screen asks for the panel; 0 means "not asked". */
+  openSignal?: number;
   files: string[];
   file: string;
   onOpen: (path: string) => void;
@@ -26,6 +28,7 @@ export function SettingsMenu({
   onBase,
   dir,
   onDir,
+  openSignal = 0,
   files,
   file,
   onOpen,
@@ -35,7 +38,15 @@ export function SettingsMenu({
   onTheme,
   onReconnect,
 }: Props) {
+  const lastSignal = useRef(0);
   const [open, setOpen] = useState(false);
+  // The landing screen points here: "换一个目录" has to open the panel that holds it.
+  useEffect(() => {
+    if (openSignal && openSignal !== lastSignal.current) {
+      lastSignal.current = openSignal;
+      setOpen(true);
+    }
+  }, [openSignal]);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {

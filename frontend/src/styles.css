@@ -2109,10 +2109,26 @@ td {
 }
 
 .empty-landing {
-  padding: 16px;
+  padding: 32px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: 520px;
+}
+
+/* One obvious action, the size of a button rather than the width of the window. */
+.empty-landing .button-link {
+  border: 1px solid var(--accent, #2563eb);
+  border-radius: 6px;
+  padding: 6px 14px;
+  color: var(--accent, #2563eb);
+  background: var(--surface, #fff);
+}
+
+.empty-landing .button-link:hover {
+  background: var(--accent, #2563eb);
+  color: #fff;
 }
 
 .formula-history {
