@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 10:42）
+# csvx 夜间检查点（2026-12-02 10:43）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -34,6 +34,7 @@
 
 ## 最近提交
 
+- `2ba15da7 refactor(frontend): name the API paths once, from the shared manifest`
 - `6cf73169 docs(aoci): index the endpoint manifest`
 - `48f4cfaf test(scripts): keep every HTTP path in one manifest the server can confirm`
 - `0915d65f docs(aoci): index the self-testing preflight`
@@ -41,7 +42,6 @@
 - `25e1d8e8 test(scripts): let the preflight test itself, and point it at the real listing`
 - `f652e1f1 docs(aoci): index the harness preflight`
 - `1bb22bc2 test(frontend): check the harness wiring before waiting thirty seconds for it`
-- `4b82dd85 docs(aoci): index the notice timing check`
 
 ## 怎么复核
 

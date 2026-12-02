@@ -1,0 +1,96 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c616febfadb49024ad6bc72f53aeac8c9b760f8865c815ead5107ea2b5daaf08",
+  "batch_id": "51202e53bff50a7b7d649a9fcc41894ec8071bd7c0061c266cf630fe722b8acf",
+  "composite_identity": "8be786edeaf132d801430e3a3083bb91eedfeaa27b324f01495c750cff786976",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ecb4dcbbadcde9a4bd0eccd63b6c908f4d09eea49b86a3c5888072d1902684c2",
+  "targets": [
+    {
+      "candidate_id": "1cc6d74c60f6886389a44fc65d2f6e045939cf48a2fe1047495707814fb24066",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "6b6b4d99da63164e902fad393155eb7292cbe8974b4d511bf581fd43bfc6ba25",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "ca80b6410c027858ad4a4a46ac3b69325ddf1b9f907abfb39c36f2945d841b7d",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "6c0daf8552dd936def1b67bc0998ea4cc227cc6681ade7d5874864f955e5902a",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "1d4078dd37e61095c6f86ccc3a8f49eb466bd306819e73d463371e8deb8052d8",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "8f513e489a38138156d2376ae7198d01c78d152623aa7b2a8a3a63ca0cd010e3",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight；test 逐个列出纯测试 | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则不跑"
+    },
+    {
+      "candidate_id": "f5133fc2200ce470d234fb94738551f5244f00cd5d589527b415101610688443",
+      "object_ref": "code:frontend/scripts/lib/endpoints.mjs",
+      "path": "frontend/scripts/lib/endpoints.mjs",
+      "change": "update",
+      "source_sha256": "612486e8bc37192e7290ae6db12b0dee027a5b2fa0ff2654c4eaece59e20b33f",
+      "existing_entry": "endpoints.mjs[EP7T]: F:端点清单的 JS 入口：读 scripts/endpoints.json，按名字取路径，并拿服务端公布的端点表对照 | R:code:scripts/endpoints.json,code:frontend/scripts/lib/preflight.mjs | A:loadEndpoints/endpointPath（未知名字抛错）/unadvertised（请求一个不存在的路径拿到端点表） | S:不要在脚本里写端点字面量；服务端不公布的路径一定是我们写错了"
+    },
+    {
+      "candidate_id": "31fedbc4f799b7471b1a35ce8f8f5cf95f51e1792dcdb80963ddf4a7ef1234f8",
+      "object_ref": "code:frontend/scripts/lib/preflight.mjs",
+      "path": "frontend/scripts/lib/preflight.mjs",
+      "change": "update",
+      "source_sha256": "2fc0a3fd24bcc723fbd4ad52b41feb6063bdec12d2fb9421a0e819e70bd6281a",
+      "existing_entry": "preflight.mjs[PG7T]: F:E2E 预检：探测 serve 列目录、Chrome /json/version、夹具文件，并对照服务端公布的端点表；自带自测 | R:code:frontend/scripts/lib/endpoints.mjs,code:frontend/scripts/check_filteredit_e2e.mjs | A:check() 返回问题列表；preflight() 负责退出；self-test 共 7 条断言（含「杜撰路径被抓」） | S:清单里的路径必须存在（/sheets 从未存在）；只做只读探测，不代替重试"
+    },
+    {
+      "candidate_id": "58408e0fe25887180f5808f007f25870033ec00c2f8de5fecdef064c9e568125",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "d899e82ce7a486731c5fdf982279d972914a7ac94f31481476ac0c9e175c10ff",
+      "existing_entry": "api.ts[AI6L]: F:csvx HTTP 客户端：行（含 rowIds）、导出（五格式 + encoding）、exportRefusalText、公式/清洗/lookup/query | R:code:docs/API.md | A:exportUrl 有 encoding 才写参数；exportRefusalText(422,body) 取后端一句话或给兑底 | S:不内嵌引擎；导出链接必须保持筛选与上限；422 文案不得丢掉 row/column 信息"
+    },
+    {
+      "candidate_id": "189eb42cdb279fba733cb47ccb3e9a8365db8b02e055416be7a2146ce75040c6",
+      "object_ref": "code:frontend/src/lib/endpoints.generated.ts",
+      "path": "frontend/src/lib/endpoints.generated.ts",
+      "change": "create",
+      "source_sha256": "48c754e00ac1ccc3f3c1a0ef5d5f31e5c196893e48e951dac20e4652aa14668b"
+    },
+    {
+      "candidate_id": "945c8e5939efdd840f88fa5d9b2fd842300689ff109fe6f35be9b691d30fd174",
+      "object_ref": "code:frontend/src/lib/paths.ts",
+      "path": "frontend/src/lib/paths.ts",
+      "change": "create",
+      "source_sha256": "e01b59860887bcb27949c3124b47987f7ab91693f4a01a8ff9764bfad8df644b"
+    },
+    {
+      "candidate_id": "3bc20a2eafd0f50f507591183d3e63e8c0936b477b4996a4d4ee6d10485f0e71",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d1105812f4b7d2c25d42b3946b66d3b620780758e205939b4968b476a3ee549d",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HU/HV/HW 已验收；未完成 HP/HS/HX；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "fd209aa13a5b3a4b1a56cf0106cffae1da32c634edae17cc17a83b127f3a0dbe",
+      "object_ref": "code:scripts/endpoints.json",
+      "path": "scripts/endpoints.json",
+      "change": "update",
+      "source_sha256": "0ceaed7b06aeb07f71100ef180b516bcb53fea0bb3037006b57eb9b622b5d3a7",
+      "existing_entry": "endpoints.json[EN7T]: F:测试脚本用到的 HTTP 路径唯一真源（listFiles/rows/export/journal/meta/health） | R:code:frontend/scripts/lib/endpoints.mjs,code:scripts/bench_ui_paths.py | A:JS 与 Python 两侧共用；新增路径先与 serve 公布的端点表核对 | S:不能写服务端没有的路径（/sheets 就是这样被猜出来的）；改路径只改这里"
+    },
+    {
+      "candidate_id": "7195bf5c12cd337adf5f9af813c9e2ced8cef5e44f3510cd1f78bc246e799430",
+      "object_ref": "code:scripts/sync_endpoints.mjs",
+      "path": "scripts/sync_endpoints.mjs",
+      "change": "create",
+      "source_sha256": "8111db918a28e373b4c69d60755633a740ccadfb0c1e4337e5a22cf31588255b"
+    }
+  ]
+}
