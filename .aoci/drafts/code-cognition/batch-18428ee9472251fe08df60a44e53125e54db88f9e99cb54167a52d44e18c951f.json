@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f1ca6e6cf215452094afa2eebd7ae0fb08d7258c1ea289f1aaa896f9e6026708",
+  "batch_id": "18428ee9472251fe08df60a44e53125e54db88f9e99cb54167a52d44e18c951f",
+  "composite_identity": "e9b29db7f7c9301b5bbd7eead2a9c9cbd5429357ef2f3e9ed0818ad1bfc54944",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6480205a1055d7bdc67cee456957e3fb13b44dc77646bad277968589526dfac4",
+  "targets": [
+    {
+      "candidate_id": "33c0d80e883412f413c8da6511ca1e89c24fcc41898b434882c65dd07c41e394",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "93feef88589b3f24ec842be643dde8c27635f9f5aaa653a0c6a83a46a78cf759",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写「证据计数：可核查 N / 待核 M」；gate 的 night-checkpoint 阶段校验轮次一致、每轮有证据、且待核占比不超 50% | S:手改会被下次生成覆盖；抽不到数字就写「无」，不能留白"
+    },
+    {
+      "candidate_id": "d67b9b9e090ee9f73a922b49d4201faa3bd396e5163c9312601cdf56d44a19b8",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "create",
+      "source_sha256": "b7d1e5b0ae65ca0909bbb534d6ffc4da8b90b1dac6764714586a8e7b1ef34d50"
+    },
+    {
+      "candidate_id": "cf76ed6a0245968b23b6e1635a9892bd7108e629ae76ac59570af22582d05205",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "19e3fb2124f47635591ce2615569d3ef21960993668071ef915dda0b3d7e883d",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HJ/HK/HQ 已验收；未完成 HN/HP/HR；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "c74d67fb61137a003383734a54d57c8d68f8c09e6ac1f11722b7551d38059f30",
+      "object_ref": "code:scripts/check_night_checkpoint.py",
+      "path": "scripts/check_night_checkpoint.py",
+      "change": "update",
+      "source_sha256": "fb5692e290cae2d9e8c2cda4401fefbfc5e22f29786d0b6602ebc341531caed7",
+      "existing_entry": "check_night_checkpoint.py[CG7S]: F:校验检查点是否追得上路线图：轮次一致、未完成项已列出、证据里至少一条点名、待核占比不超半数 | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:stale_reasons 为纯函数（self-test 9 条）；rounds_without_evidence 带 named_only 开关；evidence_ratio 解析顶部计数并判 50% 阀值 | S:只读两个文件；不自行重写检查点；计数行缺失时不报比例（旧格式兼容）"
+    },
+    {
+      "candidate_id": "b86e83deb0f9e355a8abd8a49720f8b3d4cc591afa5d2a0c49d0c79a5b26951c",
+      "object_ref": "code:scripts/write_night_checkpoint.py",
+      "path": "scripts/write_night_checkpoint.py",
+      "change": "update",
+      "source_sha256": "d59615fbcd019439531268b867ee9c834d85083955d22a78e27b0160144dc477",
+      "existing_entry": "write_night_checkpoint.py[XO7S]: F:从 progress.md 与 git 生成 docs/NIGHT_CHECKPOINT.md，证据优先选能点名的、并统计待核数 | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/check_night_checkpoint.py | A:evidence_lines 先收点名句再拿裸数字补（≤3 条、≤160 字）；evidence_kind 用 NAMED 正则判定；render 写「证据计数」行；self-test 14 条 | S:只能写 docs/NIGHT_CHECKPOINT.md；纯「做完了」不算证据；不得声称 progress 里没有的轮次"
+    }
+  ]
+}

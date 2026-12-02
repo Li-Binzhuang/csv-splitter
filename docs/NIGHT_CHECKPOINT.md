@@ -34,6 +34,7 @@
 
 ## 最近提交
 
+- `ba101901 docs(checkpoint): keep the evidence counts so the trend is visible`
 - `2befb8f2 docs(progress): note the tcp-ok but ssh-timeout retest`
 - `6ca8e47f docs(aoci): index the evidence counter`
 - `01a257c5 docs(progress): record the timed-out push verbatim`
@@ -41,7 +42,6 @@
 - `1297709c docs(aoci): index the named-evidence rule`
 - `650e1bcf docs(checkpoint): separate evidence that names a test from a number alone`
 - `8b6b1f51 docs(aoci): index the build-stamped baselines`
-- `37e509d3 test(visual): record which build a pixel baseline came from`
 
 ## 怎么复核
 
