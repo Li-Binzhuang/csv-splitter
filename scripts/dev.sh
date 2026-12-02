@@ -127,6 +127,9 @@ PY_TIMES
     run_stage ops-bundle bash scripts/test_ops_bundle.sh
     run_stage release-docs bash scripts/test_release_manifest.sh
     run_stage bench-smoke bash scripts/test_bench_100gb.sh
+    # Every other stage runs Rust or node code; this one opens a browser. Without it a
+    # broken bundle could pass the whole gate.
+    run_stage ui-e2e bash scripts/check_ui_e2e.sh
     run_stage pilot-kit-smoke bash scripts/test_pilot_kit.sh
     run_stage pilot-intake-smoke bash scripts/test_pilot_intake.sh
     VERIFY_BIN=target/release/csvx

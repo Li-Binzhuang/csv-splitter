@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IJ 前端 E2E 跑进 gate（结构：质量保障）：目前 E2E 只能人手跑，gate 不覆盖浏览器行为。验收：gate 新增可选阶段，用 `e2e:up` 起栈后跑 notice E2E，失败即红。
+- [ ] 区 IK 基线随 gate 变化更新（结构：质量保障）：`ui-e2e` 这类新阶段第一次出现会被报成「new stage」，基线需要人记得更新。验收：gate 提示如何更新，或在阶段集合变化时自动追加并说明。
+- [x] 区 IJ 浏览器 E2E 进 gate（结构：质量保障，**已交付**）：`scripts/check_ui_e2e.sh` 起栈→跑 notice E2E→必拆栈，实测 `ui-e2e ok (17.6s)`、notice **4/4**、结束后三项全 down；可用 `CSVX_SKIP_UI_E2E=1` 跳过。
 - [x] 区 II 栈不留下说不清的进程（结构：可靠性，**已交付**）：pid 带启动时间指纹、reused pid 拒绝杀、`status` 报端口占用者、`reclaim` 只清「看起来是我们自己的」；自测 **5/5**，全流程 up→E2E 4/4→down 通过。
 - [x] 区 IH 一条命令起停 E2E（结构：可用性，**已交付**）：`scripts/e2e_stack.mjs` 的 up/status/down，自动建夹具、打印四组变量组合、拒绝陈旧 dist；实测 notice E2E **4/4**，down 后三项全 down。
 - [x] 区 IG E2E 预检可照做（结构：可用性，**已交付**）：错误名 ECONNREFUSED 而不是 TypeError、建议按问题裁剪、每个 E2E 声明自己的环境变量；自测 **10/10**，notice E2E 传变量后 **4/4**。
@@ -3307,6 +3308,15 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1501（区 IJ 浏览器 E2E 进 gate，feat, accepted）：
+  验收：全量 gate 新增 `ui-e2e` 阶段实测 **`== ui-e2e ok (17.6s) ==`**，整轮 **`== gate passed ==`**（exit=0），
+  耗时表里它排第二（`111.04s tests` 之后、`17.64s ui-e2e`）。
+  `scripts/check_ui_e2e.sh` 自己判断包是否陈旧（陈旧就先 `npm run build`）、用 `e2e_stack.mjs up` 起栈、
+  跑 `test:notice`（**4/4**）、`trap` 里无论成败都 `down`——实测结束后三项全 down，不留进程。
+  可跳过：`CSVX_SKIP_UI_E2E=1` 时打印 `ui-e2e: skipped` 并 exit 0（没有 node/python3 时同样跳过，绝不假装跑过）。
+  意义：在此之前**整个 gate 没有任何一步打开过浏览器**，坏掉的 bundle 可以一路绿灯。
+
 
 Round 1500（区 II 让栈不留下说不清的进程，feat, accepted）：
   验收：`node frontend/scripts/e2e_stack.mjs --self-test` **5/5**（csvx serve / 静态服务 / 我们的 Chrome 判为「是我们的」，`nc`、`postgres` 判为不是）。
