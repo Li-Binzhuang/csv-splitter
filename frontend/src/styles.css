@@ -1209,7 +1209,12 @@ button.small {
   overflow: hidden;
 }
 
-/* Everything below the close button scrolls; the title and the close stay put. */
+/* The search decides what is listed, so it stays with the title, outside the scroller. */
+.help-search {
+  margin: 8px 0 0;
+}
+
+/* Everything below the search scrolls; the title, close and search stay put. */
 .help-body {
   overflow: auto;
   min-height: 0;

@@ -28,11 +28,16 @@ export function HelpOverlay({
             关闭（Esc）
           </button>
         </header>
-        <div className="help-body">
-        <label className="hint">
+        {/* The search decides what the list shows, so it stays put like the title. */}
+        <label className="hint help-search">
           搜索快捷键
-          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="例如 paste / Ctrl+Shift" />
+          <input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="例如 撤销 / Ctrl+Shift"
+          />
         </label>
+        <div className="help-body">
         <p className="hint">{shortcutSearchLabel(shown.length, SHORTCUTS.length)}</p>
         <table className="book-table">
           <tbody>

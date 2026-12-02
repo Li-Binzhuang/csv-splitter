@@ -59,6 +59,9 @@ test("the help keeps its title fixed while the body scrolls", () => {
   const headerAt = body.indexOf('className="section-head"');
   const bodyAt = body.indexOf('className="help-body"');
   assert.ok(headerAt > 0 && bodyAt > headerAt, "标题应在滚动区之外");
+  // The search decides what is listed; scrolling must not hide it.
+  const searchAt = body.indexOf('className="hint help-search"');
+  assert.ok(searchAt > headerAt && searchAt < bodyAt, "搜索框应固定在标题之下、滚动区之上");
   assert.match(sheet, /\.help-body\s*{[^}]*overflow:\s*auto/s);
   assert.match(sheet, /\.help-sheet\s*{[^}]*max-height/s);
 });
