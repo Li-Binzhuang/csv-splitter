@@ -65,3 +65,14 @@ test("the help keeps its title fixed while the body scrolls", () => {
   assert.match(sheet, /\.help-body\s*{[^}]*overflow:\s*auto/s);
   assert.match(sheet, /\.help-sheet\s*{[^}]*max-height/s);
 });
+
+test("no dialog may grow past the window — small screens included", () => {
+  const sheet = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.match(sheet, /\.dialog\s*{[^}]*max-height:\s*\d+vh/s, "对话框需要限高，否则小屏会把按钮顶出窗外");
+  assert.match(sheet, /\.dialog\s*{[^}]*overflow:\s*auto/s, "超出的内容要在框内滚动");
+  // The narrow-screen floor: a fixed 340px min-width would overflow a 320px phone.
+  assert.match(sheet, /\.dialog\s*{[^}]*min-width:\s*min\(/s);
+  // Without border-box the padding lands outside the cap and the top goes off screen.
+  assert.match(sheet, /\.dialog\s*{[^}]*box-sizing:\s*border-box/s);
+  assert.match(sheet, /\.help-sheet\s*{[^}]*box-sizing:\s*border-box/s);
+});

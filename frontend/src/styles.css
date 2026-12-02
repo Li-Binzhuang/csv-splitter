@@ -1195,6 +1195,7 @@ button.small {
 }
 
 .help-sheet {
+  box-sizing: border-box;
   background: var(--bg);
   color: var(--fg);
   border: 1px solid var(--line);
@@ -1346,13 +1347,19 @@ button.small {
 }
 
 .dialog {
+  /* Padding must be inside the max-height, or a short window pushes the top off screen. */
+  box-sizing: border-box;
   background: var(--bg);
   color: var(--fg);
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 14px 18px;
-  min-width: 340px;
+  min-width: min(340px, 92vw);
   max-width: 92vw;
+  /* A long dialog must not grow past the window: the content scrolls inside it, so the
+     action buttons stay reachable on a 1024×600 laptop or at 150% browser zoom. */
+  max-height: 90vh;
+  overflow: auto;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
 }
 
