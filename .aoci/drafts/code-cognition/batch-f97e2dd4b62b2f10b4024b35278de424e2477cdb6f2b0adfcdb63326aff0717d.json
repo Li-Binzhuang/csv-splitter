@@ -1,0 +1,82 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "afb0d0f4aa0fd74df2ce5995d305dd89e5a8e836b2ff1b02cadd653487c2a9dd",
+  "batch_id": "f97e2dd4b62b2f10b4024b35278de424e2477cdb6f2b0adfcdb63326aff0717d",
+  "composite_identity": "ffabc59b5ebb08c3b0aa91ae7f1ca33765a794f6764a654e73ded17492b5bfd2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "977776ea794a295e874802cb0fb768a1424c8b3aab8bc441b1a6d814b2d56ad9",
+  "targets": [
+    {
+      "candidate_id": "aa1977e721c4f65540e45d937039cbdf8f24fb1f239ed7bf45867999547da6a9",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "61a1402520f82dda7251da6482e988c43b3ebda4f15cfdfa8da49617c829b3e1",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；抽不到数字就写「无」，不能留白"
+    },
+    {
+      "candidate_id": "83c7f16f2abd99d8b7e884c92bbf3e1a5e2add82cd4f44eabde86e5c484134d1",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "75daf8f0877aea163714f14f92a757660b3b01c008fa048dba2d1fe23426f17c",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "5aa38ab8c49e6ee6538c40f1919e49d3d8d53feb5794f6d8019464e46d072fc8",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "57510b67226510a1786f185707a593eb1e7a3c6ce1ddaf510f83cb1f9c8f3180",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/横向跟随/列宽与真实拖拽/溢出箭头/排序页 rowIds 与导出同序/排序写入落点无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/scrollcue.ts,code:frontend/src/styles.css | A:排序写入步先比「网格首行 id == 接口首行 id」再改值并断言 journal 行号（实测 `set row 51`） | S:不禁缓存就测旧 CSS；新步骤必须自建表并显式打开，否则会量到上一段的表"
+    },
+    {
+      "candidate_id": "af76517f8acf2c7d99f9c6fba72b51c099910fb14242f7ef69edc69ba245f22e",
+      "object_ref": "code:frontend/scripts/check_layout_e2e.mjs",
+      "path": "frontend/scripts/check_layout_e2e.mjs",
+      "change": "update",
+      "source_sha256": "e64fddd54eb200de8020b902e26fd255a9ff4623836a210130644e7d2be72789",
+      "existing_entry": "check_layout_e2e.mjs[TQ7M]: F:外壳无头验收：两档分辨率量顶栏高/表格占比/一级控件数/换行裁切横滚，并量「带筛选」档表格高与状态栏高 | R:code:frontend/scripts/check_tabs_e2e.mjs | A:启动时 Network.setCacheDisabled；每次打印 chain（.grid-area/.grid-shell/.grid-wrap 的实测高与 flex）供定位；实测 70.8%/74.0% | S:不禁缓存会量到旧构建；须 Chrome + 活 serve（CSVX_LAYOUT_API）；不并入 npm test"
+    },
+    {
+      "candidate_id": "f1c1a78a9552ac727495891eb966e412315b4806a7efcb8005c6d2bacbd230fc",
+      "object_ref": "code:frontend/scripts/check_notice_e2e.mjs",
+      "path": "frontend/scripts/check_notice_e2e.mjs",
+      "change": "update",
+      "source_sha256": "b2b4cafcb3ea1b9ac6d6b9180d0463aeaa4b58dbbeb965ab76d88b401c22864d",
+      "existing_entry": "check_notice_e2e.mjs[SC7S]: F:提示条计时规则的端到端观察：两次同句提示相隔 3.3 秒，断言第二次后 0.9 秒仍显示、再 4.2 秒自动清掉 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/notice.ts | A:自开 Chrome target；用「导出 CSV → 点状态栏复制命令」做稳定可重入提示源；旧版实现下此脚本 3/4 | S:选择器 `.row-number` 首个命中的是表头 th，要写 `tbody td.row-number`；行号格只是选择行不会打开行详情"
+    },
+    {
+      "candidate_id": "2a22cd22361948a45c5405e7a5e3738a2cbac2facfd35e1c0d4a29cb6f8e51c5",
+      "object_ref": "code:frontend/scripts/check_oldsrv_e2e.mjs",
+      "path": "frontend/scripts/check_oldsrv_e2e.mjs",
+      "change": "update",
+      "source_sha256": "bc02f1a27cd28ed72fb79b7c18029907fca46bcdeab5fa275503e0331657ccfa",
+      "existing_entry": "check_oldsrv_e2e.mjs[OS7M]: F:旧 serve 兼容路径的验收：新开 Chrome target，用 Fetch 剥掉 /rows 的 rowIds，验证拒绝编辑→提示→「清除筛选并排序」按钮→刷新不复现 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/components/DataTable.tsx | A:必须用 /json/new 开独立 target，否则改写会污染其它脚本的页面；点数据格用 children[1]（children[0] 是行号列）；实测 7/7 | S:不要在共享 target 里改响应；localStorage 按 origin 共享，新 target 也看到同一份视图"
+    },
+    {
+      "candidate_id": "967e0a1e8b213c21ad2a28d9ea0c0eb17d377f4adbb27d1905fff95a4a32ae93",
+      "object_ref": "code:frontend/scripts/check_visual_e2e.mjs",
+      "path": "frontend/scripts/check_visual_e2e.mjs",
+      "change": "update",
+      "source_sha256": "31fb7c7c81a5b34f64d8f53b28c6c1646c9f391b6a4f7115e07dd7ee6e474799",
+      "existing_entry": "check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：自己写夹具，CDP 截图后画到 canvas 逐像素比对；基线带 Chrome/平台/夹具/构建身份 | R:code:frontend/scripts/visual-baselines.json,code:frontend/src/styles.css | A:buildStamp 记 commit+css/js 哈希；样式表变了先报新旧哈希再比像素，并区分「像素没动」与「像素动了」；阈值 0.1% | S:不能借别人的 t.csv；注释不改变产物哈希（minifier 会删），验证漂移要用真实值；细环只有 440/114400 像素"
+    },
+    {
+      "candidate_id": "b74645238af7536bcc7911559c182d649986a9d2272e0e5f0e1b475a8cbf115c",
+      "object_ref": "code:frontend/scripts/lib/preflight.mjs",
+      "path": "frontend/scripts/lib/preflight.mjs",
+      "change": "create",
+      "source_sha256": "151d5983dc43b66abc006eab8ca903046b0849f0bd3072dd684d2cec28873ba9"
+    },
+    {
+      "candidate_id": "12a599608ac2d136eed01e70886da786306fdcd45d2b80ea6db2157abe2b51f7",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "03648168ee71286fedac1df4e3065d9b7b5d8f86048446b81ee887116f4acfa0",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HR/HN/HT 已验收；未完成 HP/HS/HU；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}

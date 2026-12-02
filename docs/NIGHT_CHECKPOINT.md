@@ -32,6 +32,7 @@
 
 ## 最近提交
 
+- `1bb22bc2 test(frontend): check the harness wiring before waiting thirty seconds for it`
 - `4b82dd85 docs(aoci): index the notice timing check`
 - `e41bb12a test(frontend): watch the notice survive being repeated, and prove the check bites`
 - `b4234c4b docs(aoci): index the notice rules`
@@ -39,7 +40,6 @@
 - `75c22e74 docs(aoci): index the evidence history`
 - `ba101901 docs(checkpoint): keep the evidence counts so the trend is visible`
 - `2befb8f2 docs(progress): note the tcp-ok but ssh-timeout retest`
-- `6ca8e47f docs(aoci): index the evidence counter`
 
 ## 怎么复核
 
