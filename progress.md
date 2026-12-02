@@ -3324,8 +3324,8 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 「本轮记录原文 + 下一轮先推」，不再连续重试。
 
 Round 1516（区 IX 负载抖动：先修掉「输出非法 JSON」，再让失败自己说明原因, fix, partial）：
-  验收：`cargo test -p csvx-cli --bin csvx gate::` **4/4**（新增 report_slot 四条）、
-  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（含 fmt 修正；连跑 10 次 `--test cli` 全绿）。
+  验收：`cargo test -p csvx-cli gate::` **4/4**（新增 report_slot 四条；入口 `scripts/dev.sh` 的 gate 阶段同跑）、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（含 fmt 修正；连跑 10 次 `cargo test -p csvx-cli --test cli` 全绿）。
   查到的真问题：目录模式 `gate` 的 `reports` 数组**会写出空串**——一次抖动中聚合输出是
   `"reports":[,{"passed":true,…}]`，这不是合法 JSON，而且少了一份报告。根因是一个子进程没吐 stdout 时
   `reports.push(text)` 推了空串，而子进程自己的错误信息被丢掉了。

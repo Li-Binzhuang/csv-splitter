@@ -1,13 +1,13 @@
-# csvx 夜间检查点（2026-12-02 15:21）
+# csvx 夜间检查点（2026-12-02 15:22）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
 - **Round 1516**：区 IX 负载抖动：先修掉「输出非法 JSON」，再让失败自己说明原因, fix, partial
-  - 证据：验收：`cargo test -p csvx-cli --bin csvx gate::` **4/4**（新增 report_slot 四条）
+  - 证据：验收：`cargo test -p csvx-cli gate::` **4/4**（新增 report_slot 四条
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（含 fmt 修正
-  - 证据：连跑 10 次 `--test cli` 全绿）
+  - 证据：连跑 10 次 `cargo test -p csvx-cli --test cli` 全绿）
 - **Round 1515**：区 IW 把语言守卫扩到面板、提示与库文案，feat, accepted
   - 证据：验收：`frontend/tests/ui-language.test.mjs` **2/2**、前端全套 **641/641**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 223.3s
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `d60c1627 fix(gate): never emit an empty report slot, and make the failure say why`
 - `6503b6d1 docs(aoci): index the translated notices`
 - `6d641d8c feat(ui): tooltips, keyboard help and error hints speak Chinese too`
 - `61d41756 docs(aoci): index the translated dialogs`
@@ -44,7 +45,6 @@
 - `01610bb7 docs(aoci): index the multi-key sort wording`
 - `b9e4a518 feat(ui): the multi-key sort dialog speaks the same language as the app`
 - `0590a449 docs(aoci): index the human sort label`
-- `b7a3c5c9 feat(ui): say the sort in words and give it a way out`
 
 ## 怎么复核
 
