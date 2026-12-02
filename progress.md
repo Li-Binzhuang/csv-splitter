@@ -2225,11 +2225,12 @@
 - [x] 区 HB 检查点纳入 gate（结构：质量保障，**已交付**）：`scripts/check_night_checkpoint.py` 比对「progress.md 最新轮 == 检查点最新轮」并核对未完成项是否列全，过期打印修复命令并退出 1；gate 新增 `night-checkpoint` 阶段（实测 `== night-checkpoint ok ==`），自测 **5/5**，全量 `== gate passed ==`。
 - [x] 区 HC 检查点里的数字来源可追溯（结构：文档可信度，**已交付**）：检查点每轮自动带「证据：」行（从 progress 正文抽取带数字的句子，抽不到就写「无」），guard 校验每轮都有证据行；writer 自测 **10/10**、guard 自测 **6/6**。
 - [x] 区 HJ 视觉基线的漂移可见性（结构：视觉门禁，**已交付**）：基线记 commit/css/js 哈希，样式表一变就打印新旧哈希，并区分「像素没动（可选择性重定）」与「像素动了（先看 CSS diff）」。
-- [ ] 区 HN 组件内状态逻辑的纯函数化清单（结构：前端可测性）：本轮发现「持久化规则藏在 useEffect」是 bug 温床；没有清单衡量还有多少这类逻辑。验收：列出组件里仍内联的状态规则并逐条抽成 lib 函数，配单测。
+- [x] 区 HN 组件内状态逻辑的纯函数化（结构：前端可测性，**已交付**）：提示条计时规则抽出为 `frontend/src/lib/notice.ts`（序号驱动，171 处调用零改动），修掉「同一句话第二次提示被提前清掉」；`tests/notice.test.mjs` **4/4**、`npm test` **625/625**、E2E **71/71**。
 - [ ] 区 HS 证据历史纳入 gate 产物（结构：质量保障）：`docs/NIGHT_EVIDENCE.json` 目前只在本地生成，CI 不校验也不留档。验收：CI 跑一次生成器并对比历史是否单调可解释（允许波动，但需留档）。
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
+- [ ] 区 HT 提示条行为的时间断言（结构：验收覆盖）：序号机制只有单测，没有端到端观察「同句重复能撑满 4 秒」。验收：E2E 用两次相隔 3 秒的同一提示，断言第二次仍在（需要控制时钟或等待）。
 - [x] 区 HR 证据计数的时间趋势（结构：文档可信度，**已交付**）：`docs/NIGHT_EVIDENCE.json` 每轮一条、检查点给趋势行、守卫校验历史不落后；`scripts/write_night_checkpoint.py --self-test` **18/18**、`scripts/check_night_checkpoint.py --self-test` **11/11**。
 - [x] 区 HQ 待核证据的收敛指标（结构：文档可信度，**已交付**）：检查点顶部给「可核查/待核」计数，待核占比 >50% 即红（首跑 4/5 红 → 修文案后 7/2 绿）；writer **14/14**、guard **9/9**。
 - [x] 区 HE 排序+筛选组合的编排（结构：后端能力+前端语义，**已交付**）：`orderscan` 先按 `where` 过滤再排序，`rowIds` 覆盖该组合（实测 `rowIds=[0,2]`），前端因 `mapped` 放行编辑；serve **198/198**、E2E **67/67**。
@@ -3290,6 +3291,17 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1483（区 HN 提示条的状态规则抽出 + 修「同一句话第二次提示会被提前清掉」，feat/fix, accepted）：
+  `notice` 原来只有文本 state，计时器依赖文本：React 对相同值会跳过更新，于是**重复同一句提示不会重置倒计时**
+  （1 秒后再说「已复制」，它可能在 0.2 秒后就消失）。新增 `frontend/src/lib/notice.ts`（`NOTICE_MS`、
+  `noticeStartsTimer`、`nextNoticeSeq`），组件改成 `notice` + `noticeSeq` 双 state，计时器键在序号上——
+  调用点 171 处全部零改动。
+  验收：`tests/notice.test.mjs` **4/4**（同文本序号必增、空文本不启动倒计时、时长在 3–10 秒内）；`npm test` **625/625**；
+  `check_filteredit_e2e.mjs` **71/71**。
+  插曲：本轮新造夹具放在 /tmp/csvx-hn，而 E2E 的 `CSVX_FE_ROOT` 默认 /tmp/csvx-fl，serve 指错根导致 E2E 找不到复制出来的表，
+  报 `timeout waiting for filtered count`；把 serve 指回 /tmp/csvx-fl 后 71/71。这与代码无关，是夹具根不一致。
+
 
 Round 1482（区 HR 证据计数的趋势，feat, accepted）：
   生成器把每次的「可核查/待核」写进 `docs/NIGHT_EVIDENCE.json`（每轮一条、重复运行只更新、最多 30 条），

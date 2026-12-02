@@ -147,6 +147,7 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
+import { NOTICE_MS, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
 import { overflowEdges, overflowHint } from "../lib/scrollcue";
 import { cancelStagedMessage, previewKeyAction } from "../lib/sheetstate";
@@ -590,15 +591,22 @@ export function DataTable({
   }, [pendingOps, onStaged]);
   const [pendingRange, setPendingRange] = useState<{ ops: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [notice, setNoticeText] = useState("");
+  // A counter separate from the text: showing the same sentence twice must still restart
+  // the countdown, and React would skip the effect if only the text were watched.
+  const [noticeSeq, setNoticeSeq] = useState(0);
+  const setNotice = useCallback((text: string) => {
+    setNoticeText(text);
+    setNoticeSeq((previous) => nextNoticeSeq(previous));
+  }, []);
   const [coordinateFix, setCoordinateFix] = useState<EditCoordinateFix | null>(null);
 
   // Feedback is transient: it must neither pile up nor take table height.
   useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(""), 4000);
+    if (!noticeStartsTimer(notice)) return;
+    const timer = setTimeout(() => setNoticeText(""), NOTICE_MS);
     return () => clearTimeout(timer);
-  }, [notice]);
+  }, [notice, noticeSeq]);
   const [filterDialog, setFilterDialog] = useState<string | null>(null);
   const [sortOpen, setSortOpen] = useState(false);
   const [pivotOpen, setPivotOpen] = useState(false);
