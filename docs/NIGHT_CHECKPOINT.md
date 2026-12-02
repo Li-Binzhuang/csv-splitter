@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 12:23）
+# csvx 夜间检查点（2026-12-02 12:27）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -32,6 +32,7 @@
 
 ## 最近提交
 
+- `a4ccfb13 test(gate): compare pixels against a baseline the gate owns`
 - `0e6c8218 docs(aoci): index the skip ledger`
 - `1c1cf0b0 test(gate): a skipped stage leaves a trace`
 - `c850f81b docs(aoci): index the structural timing report`
@@ -39,7 +40,6 @@
 - `c868d174 docs(aoci): index the browser gate stage`
 - `014f87a2 test(gate): open a browser before calling the gate passed`
 - `c955b1ed docs(aoci): index the guarded stack cleanup`
-- `2fcb4c18 test(frontend): never kill a pid that is no longer the one we started`
 
 ## 怎么复核
 

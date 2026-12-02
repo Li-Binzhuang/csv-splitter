@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "d50ab98182f19ea4d876c4e2970d9642a0379ea11f744389824ceb2e98a1980c",
+  "batch_id": "207c591eea34eea3d52e991bfce5cd22b1254060b3dd370ca52518d8d277df51",
+  "composite_identity": "b647047261c9cfaaccf58173aff3f57e126e195de9e6582ce96e7811a7e3200b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "0eb6511f7b17016b41b622cce26c47e4f47cf7ed169d6b1357597103009cf529",
+  "targets": [
+    {
+      "candidate_id": "2cf0e6e49190d3f92e3a0533c1adf235a003225210c7cc1440211804d8d1a8ae",
+      "object_ref": "code:docs/GATE_BASELINE.json",
+      "path": "docs/GATE_BASELINE.json",
+      "change": "update",
+      "source_sha256": "f7926d2db910e134ccbf43f8838971a7b5a2fed18483f5841711a90a6ddb56aa",
+      "existing_entry": "GATE_BASELINE.json[SC7T]: F:gate 各阶段耗时的基线（本机：Apple M5 debug），供回归比较 | R:code:scripts/check_gate_times.py | A:25 段、合计 195.0s，最慢 tests 111.04s；含 ui-e2e 17.64s；tests-retry 已归一化 | S:用 `python3 scripts/check_gate_times.py --update` 重生成（合并保留本轮未跑的阶段），不能手改"
+    },
+    {
+      "candidate_id": "57e29ceb4e53a7f1d92d11077e66ab52d8155f89823671d2b049deee25d25d30",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "7313f3e9b0578038dfda1be91d2553b6880c912be4f3955815672201bec469ba",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "fdd8a09baeb900c2ac178c516384fc85ee129904c9c3f21c5ad40182e0f21943",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "9f550a67b6b24948d273f515be5b3fc31265132e5aa6ff1d80d0cb26f8c026b4",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "b5d55013254a15d211c579bd37f5abcccf889ea0162b07c8027e5d7ffe0d1967",
+      "object_ref": "code:frontend/scripts/check_visual_e2e.mjs",
+      "path": "frontend/scripts/check_visual_e2e.mjs",
+      "change": "update",
+      "source_sha256": "4d412980bfc4f8658c8e2f7a4de2742aeca20582d6ca31ee0d54546efbe91bba",
+      "existing_entry": "check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：自己写夹具，CDP 截图后画到 canvas 逐像素比对；基线带 Chrome/平台/夹具/构建身份 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/visual-baselines.json | A:开头调 preflight（含 dist，并声明 CSVX_VISUAL_API）；buildStamp 记 commit+css/js 哈希；样式表变了先报新旧哈希再比像素；阈值 0.1% | S:不能借别人的 t.csv；注释不改变产物哈希；细环只有 440/114400 像素"
+    },
+    {
+      "candidate_id": "0c6d99ebcc33fe5faf27d77d39e606cc1cd677c4c09f69cd3fd2db2784f6b3e0",
+      "object_ref": "code:frontend/scripts/visual-baselines.json",
+      "path": "frontend/scripts/visual-baselines.json",
+      "change": "update",
+      "source_sha256": "b12257c550c2295a8df910bfc037f6039e130077ee133d6bdf085fe3c779ac73",
+      "existing_entry": "visual-baselines.json[SB7T]: F:视觉回归基线：Chrome/平台标记 + 构建身份（commit/css/js）+ 夹具 sha256 + 截图 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:build.css 变化时打印漂移提示但仍继续比对；tolerance=0.001 | S:换机、换 Chrome、换夹具或想认新构建时用脚本的 update 参数重生成，不能手改"
+    },
+    {
+      "candidate_id": "59db89b576b112c5bfe30160918dc4bb721e09f864758f1017282e091040c37b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d83dbcd1a5026be0d70cfd8d25658d1b0b73ddf1180c60d8ecf02125b997c447",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… IJ/IK/IL 已验收；未完成 HP/HS/IM；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "443f268d89437ad468a7ce0912c9370faf6cafd884288d2663251c851ea5fdb7",
+      "object_ref": "code:scripts/check_visual_gate.sh",
+      "path": "scripts/check_visual_gate.sh",
+      "change": "create",
+      "source_sha256": "e844982dba1d49e00d31d4b594ff3c1c1a6560394c683105df7b86a547b0a513"
+    },
+    {
+      "candidate_id": "6a30053fff0f7877ad34fa016aac62320de195e419c6a9ae67d9bc7a521f23c4",
+      "object_ref": "code:scripts/dev.sh",
+      "path": "scripts/dev.sh",
+      "change": "update",
+      "source_sha256": "fa9a8af84ca482869ce9285eb38b6dcd7347ba317baa30ddaab883ac59701806",
+      "existing_entry": "dev.sh[XO5S]: F:开发包装：check、test、clippy 与 gate 阶段编排；每段计时、写仓外耗时文件、末尾排行榜与基线对比 | R:code:scripts/check_endpoints.py,code:scripts/check_gate_times.py,code:scripts/check_ui_e2e.sh | A:run_stage 用数组存毫秒；GATE_TIMES_JSON 默认 ${TMPDIR}/csvx-gate-times.json；gate 末尾跑 gate-times 阶段；ui-e2e 是唯一的浏览器阶段 | S:时间用 python3 取；产物不得落在仓库根；跳过必须在日志里看得见"
+    }
+  ]
+}
