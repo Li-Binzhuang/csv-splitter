@@ -1,0 +1,28 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ea7705dc1928209eb0197103019fc1084652f6199fcec91e0afba611869463ad",
+  "batch_id": "4dbd32337e09feec0cc25b9e8075fa83366d4fa1f11a32a0c6af4a4a6a2bce49",
+  "composite_identity": "aeed24b132dae9bd7edaf21b132340e37c016cfcc9fde5cd44ac3191060e6513",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f04b5e2d011d0325e9b10d4cab57b6ce5e40e06ca5a7d86746b49a8f84e6a308",
+  "targets": [
+    {
+      "candidate_id": "a9671a41aed8c1a2cdeb079a3358d7e88ec9b6948185ffb6ae6542bdf8bf77e7",
+      "object_ref": "code:frontend/src/lib/pivotcsv.ts",
+      "path": "frontend/src/lib/pivotcsv.ts",
+      "change": "update",
+      "source_sha256": "1543bbe2a3545f8f40c34469b8be69c4706a3c95e2419d3f27020aa950406933",
+      "existing_entry": "pivotcsv.ts[AU7T]: F:汇总导出：CSV 转义、表头/行组装与文件名 | R:- | A:csvCell/buildCsv/summaryFilename/summaryLabel | S:只组装已取数据；不在浏览器聚合"
+    },
+    {
+      "candidate_id": "87d0af0233dfa75a95dd4d4de9dc206362bb888e5c495a868784108a37b17ad3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "691e79e6a78ef7e8ca61cd58ff8a8d20b9894077eeebe7bbffd4577f30e56def",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1513 把多键排序对话框中文化（能力本已存在）；未完成 HP/HS/IN/IQ/IV；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ],
+  "logical_plan": "df8d4effb59f3cd80dbebe1f37f95e9c22a8c0bb6d17ed5d30393421651f66a1"
+}

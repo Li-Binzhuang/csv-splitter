@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1513 把多键排序对话框中文化（能力本已存在）；未完成 HP/HS/IN/IQ/IV；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1514 把 13 个组件的英文文案中文化并加静态守卫；未完成 HP/HS/IN/IQ/IW；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -323,7 +323,7 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则不跑（cellstatus 曾因此一直未运行）
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language 都因此被补登）
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
@@ -333,9 +333,9 @@ main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:fr
 styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏与清除按钮、提示条、首次引导条、列头漏斗、选区与冻结 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.first-run 一行可换行；.state-clear 紧跟状态文字 | S:引导条只在未干活时出现；拖拽手柄必须完全落在自己表头内
 
 ===/<repository>/frontend/src/components/===
-AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts | A:maxLength 32；清空即回原名 | S:只改显示；不改数据/列名
-BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/lib/errors.ts,code:frontend/src/components/CollapsibleSection.tsx | A:scan root；最多 50 行；可折叠 | S:只读展示；不自行扫描目录
-CatalogPanel.tsx[AU7T]: F:api catalog：一次读 /spec+/ops，展示计数与按 effect 分组 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/catalog.ts,code:frontend/src/components/CollapsibleSection.tsx | A:Promise.all 两请求；counts cards；可折叠（id=catalog） | S:后端契约原文展示；不维护本地副本
+AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts | A:maxLength 32；清空即回原名；文案全中文（保存别名、表头显示的别名） | S:只改显示；不改数据/列名
+BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/components/CollapsibleSection.tsx | A:扫描根目录按钮；最多 50 行；可折叠 | S:只读展示；不自行扫描目录
+CatalogPanel.tsx[AU7T]: F:api catalog：一次读 /spec+/ops，展示计数与按 effect 分组 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/catalog.ts | A:Promise.all 两请求；counts cards；可折叠 | S:后端契约原文展示；不维护本地副本
 CellRulesDialog.tsx[AU7T]: F:校验规则对话框：列/规则/值、规则列表与保存 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/cellrules.ts | A:保存 checks 到本地；描述用 describeCheck | S:只提示；不阻断写入
 ChartBoard.tsx[AU8L]: F:图表板：卡片、高亮/钻取、PNG、历史、参考线、网格线、标签、图例、数据表开关 | R:code:frontend/src/lib/charttable.ts,code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/chartgroups.ts | A:板头显示哪些控件由 boardHead 决定（无图表无历史时只留「插入图表…」与一句提示） | S:只渲染后端点；不本地聚合；不得展示不可用的死按钮（禁用态按钮与「点击历史 0」占地方）
 ChartDialog.tsx[AU7S]: F:插入/编辑图表：分类/数值/聚合/类型/标题/配色/参考线/标签/图例/折线点开关 | R:code:frontend/src/lib/charts.ts,code:frontend/src/lib/charttheme.ts | A:标签/图例/点标默认开 | S:零表达式；不拉数据
@@ -343,16 +343,16 @@ CleanDialog.tsx[AU7S]: F:数据清洗：文本分列与按键去重，去重轮�
 CollapsibleSection.tsx[AU7T]: F:可折叠面板壳：标题 + hide/show，状态存 localStorage | R:code:frontend/src/lib/panels.ts | A:初始读 loadPanels；切换时 togglePanel+savePanels；aria-expanded | S:不影响表格主区；状态仅布尔
 ColumnGroupsDialog.tsx[AU7T]: F:列分组：命名多选创建、折叠/展开与删除 | R:code:frontend/src/lib/colgroups.ts | A:交父组件改 hidden | S:只改视图；数据不动
 ColumnNotesDialog.tsx[AU7T]: F:列说明：批量输入每列说明并保存 | R:code:frontend/src/lib/colnotes.ts | A:空文本移除；显示有说明列数 | S:仅文档；不改数据
-ColumnPeekDialog.tsx[AU7T]: F:单列采样预览：前 100 行表格、非空/最长摘要与复制 | R:code:frontend/src/lib/columnpeek.ts,code:frontend/src/lib/api.ts | A:rows(columns=col,count=100)；只读渲染 | S:不展示其他列；不计算值
+ColumnPeekDialog.tsx[AU7T]: F:单列采样预览：前 100 行表格、非空/最长摘要与复制 | R:code:frontend/src/lib/columnpeek.ts,code:frontend/src/lib/api.ts | A:rows(columns=col,count=100)；加载时显示「正在读取前几行…」 | S:不展示其他列；不计算值
 ColumnQuickMenu.tsx[AU7S]: F:列头菜单：排序/筛选/复制/频次/唯一值/空值率/类型 | R:code:frontend/src/lib/columnstat.ts,code:frontend/src/lib/duplicates.ts,code:frontend/src/lib/typecoverride.ts,code:frontend/src/lib/columnvalues.ts | A:sample 时显示空值率与唯一值按钮 | S:不拉数据；不重算
 CommandPalette.tsx[AU8S]: F:Ctrl+K 命令面板：搜索菜单命令、↑↓ 环绕选择、Enter 执行、Esc 关闭，行尾标「菜单 › 分区」 | R:code:frontend/src/lib/commandpalette.ts | A:onRun 把命令 id 交回 App 的 runCommand，与菜单同一入口 | S:只发命令 id，不直接改表状态；无匹配时给提示而非报错
-CommentDialog.tsx[AU7S]: F:批注对话框：A1 标题、批注正文、回复线程（逐条正文+时间+删除）、输入框回车或按钮追加回复、保存批注 | R:code:frontend/src/lib/replies.ts,code:frontend/src/lib/comments.ts,code:frontend/src/lib/grid.ts | A:onReply 追加一条；onDeleteReply 按下标删；onSave 空文本即删除备注 | S:不碰后端；备注与回复都只在本浏览器
+CommentDialog.tsx[AU7S]: F:批注对话框：A1 标题、批注正文、回复线程、保存备注 | R:code:frontend/src/lib/replies.ts,code:frontend/src/lib/comments.ts,code:frontend/src/lib/grid.ts | A:onReply 追加；onDeleteReply 按下标删；onSave 空文本即删除 | S:不碰后端；备注与回复都只在本浏览器
 CommentsDialog.tsx[AU7T]: F:批注列表：搜索/高亮/跳转/删除与导出 CSV/Markdown | R:code:frontend/src/lib/commenthighlight.ts,code:frontend/src/lib/commentlist.ts,code:frontend/src/lib/commentcsv.ts,code:frontend/src/lib/commentmd.ts | A:搜索词 mark；导出行数=条目数 | S:不请求后端；仅本地批注
-ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：规则、命名模板保存与套到当前列 | R:code:frontend/src/lib/conditional.ts,code:frontend/src/lib/ruletemplate.ts | A:模板重映射所有规则到目标列；可删除 | S:不改数据；仅本地规则
+ConditionalFormatDialog.tsx[AU8S]: F:条件格式对话框：规则、命名模板保存与套到当前列 | R:code:frontend/src/lib/conditional.ts,code:frontend/src/lib/ruletemplate.ts | A:模板重映射所有规则到目标列；空态提示「还没有规则——单元格保持原样」 | S:不改数据；文案必须说清「只改显示不动值」
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
-ConvertDialog.tsx[AU7T]: F:转换对话框：格式/行数/当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不带筛选即整表
+ConvertDialog.tsx[AU7T]: F:转换对话框：目标格式/行数上限/保留当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不保留筛选即整表
 DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值/说明表格与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts | A:说明列随导出；搜索只影响显示 | S:不发新请求；不改数据
-DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次引导条、列头提示与漏斗 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/a11y.ts,code:frontend/src/lib/summary.ts | A:状态行旁直接给「清除排序 / 清除筛选」；列头 title 用 headerHint；筛选入口是描边漏斗 SVG | S:shell 必须 flex:1；漏斗不得再用 ▼；清除操作必须与它清除的状态同行，不另开入口
+DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次引导条、列头提示与漏斗 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/a11y.ts,code:frontend/src/lib/summary.ts | A:按钮与占位文案全中文（查看单元格/预览导出/冻结行/查找内容…）；状态行旁给「清除排序 / 清除筛选」 | S:漏斗不得再用 ▼；预览块不得写实现词汇；清除操作必须与它清除的状态同行
 DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts | A:onApply 交 >=/<= 子句 | S:不做前端日期比较
 DeleteViewDialog.tsx[AU7T]: F:删除命名视图确认：显示名称与不可撤销提示 | R:code:frontend/src/lib/viewdelete.ts | A:确认后回调；取消不改存储 | S:仅本地；不碰数据
 ExportBundleDialog.tsx[AU7T]: F:视图 ZIP：/export CSV + /report 摘要 + manifest + README 打包 | R:code:frontend/src/lib/zipexport.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:fetch 两个后端结果后 buildZip 下载 | S:不重算数据；原文件不变
@@ -360,17 +360,17 @@ ExportColumnsDialog.tsx[AU7T]: F:导出列对话框：勾选列、上限与 CSV/
 ExportNameDialog.tsx[AU7T]: F:导出命名：模板输入、变量提示与预览 | R:code:frontend/src/lib/exportname.ts | A:恢复默认；保存模板 | S:只命名；不改数据
 FilterDialog.tsx[AU8M]: F:筛选构建器：列/条件/值三控件 + 「按值多选」勾选该列真实取值（含计数、全选/清空、采样降级标注） | R:code:frontend/src/lib/valuefilter.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/filterop.ts,code:frontend/src/lib/coltype.ts | A:按列自行调用 loadValues；onAdd 单条件、onAddValues 多值一次成子句；列类型括号内用中文（数值/文本/日期） | S:用户不写语法；高基数列降级为样本时明确标注样本行数；界面文案必须与外壳同为中文
 FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：排序说明换行、说明标题与零高亮 | R:code:frontend/src/lib/favemptytitle.ts,code:frontend/src/lib/favemptysort.ts,code:frontend/src/lib/favhighlight.ts,code:frontend/src/lib/favnoresult.ts | A:独立 p 渲染排序说明 | S:仅筛选状态；不改数据
-FormulaColumnDialog.tsx[AU7T]: F:函数列向导与公式栏种子模式（只填列名） | R:code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/api.ts | A:seedFormula 优先于向导；addFormulaColumn 提交后端 | S:列名须字母开头；种子公式原样传后端
+FormulaColumnDialog.tsx[AU7T]: F:函数列向导与公式栏种子模式（只填列名） | R:code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/api.ts | A:seedFormula 优先于向导；列类型分组用 wizardGroupLabel（聚合/数学/文本/日期/逻辑） | S:列名须字母开头；公式 token（sum(col)）原样保留不翻译
 FreezeDialog.tsx[AU7T]: F:冻结列对话框：前 N 列选择与预览、0 解除 | R:code:frontend/src/lib/frozenstore.ts | A:应用向父传前缀列名；不写后端 | S:仅视图；不隐藏列
 FreezePaneDialog.tsx[AU8S]: F:冻结窗格对话框：冻结行数与列数两个下拉、4×5 缩略图实时着色冻结角、摘要与「取消冻结/应用冻结」 | R:code:frontend/src/lib/frozenpane.ts | A:onApply 回传 {rows, columns}，由 DataTable 持久化 | S:列数上限 5 且不超过可见列；取消冻结是一键而不是循环点击
-GateDialog.tsx[AU7T]: F:发布门禁表单：minRows/maxEmpty/唯一列多选，显示 pass/fail | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts | A:gateBrief 预览；结果含 rows/empty/failures | S:全表扫描，5M 行约 4s；唯一列以逗号传
-GoToDialog.tsx[AU7T]: F:跳转到行/单元格对话框（行号或 A42） | R:code:frontend/src/lib/goto.ts | A:parseJump 校验与预览；onGo 回传 row/col/shown | S:只收行号与单元格地址；不询问内部键
+GateDialog.tsx[AU7T]: F:发布门禁表单：最少行数/最多空单元格/唯一列，显示通过与否 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts | A:gateBrief 预览；结果含 rows/empty/failures | S:全表扫描，500 万行约 4s；唯一列以逗号传
+GoToDialog.tsx[AU7T]: F:跳转到行/单元格对话框（行号或 A42） | R:code:frontend/src/lib/goto.ts | A:parseJump 校验与预览；onGo 回传 row/col/shown；文案全中文（行号或单元格、跳转） | S:只收行号与单元格地址；不询问内部键
 HelpOverlay.tsx[AU7T]: F:快捷键帮助浮层：渲染/搜索 SHORTCUTS，Esc/点背景关闭 | R:code:frontend/src/lib/shortcuts.ts | A:空查询列出全部；显示 N/13 | S:不维护第二份键位文本
 HiddenColumnsDialog.tsx[AU7T]: F:隐藏列预览：列出列名并确认恢复全部 | R:code:frontend/src/lib/hiddenpreview.ts | A:取消不改视图；0 列禁用 | S:仅视图；不改数据
 HistogramDialog.tsx[AU7S]: F:数值分布：选列/桶数、/analyze 范围、/query 桶计数条形 | R:code:frontend/src/lib/histogram.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:SQL 在服务端执行；显示合计对比 | S:前端不做聚合；不改数据
 ImageColumnDialog.tsx[AU7T]: F:图片列：选择 URL 列或关闭 | R:- | A:只改视图选择 | S:不改数据；不下载图片
 ImportDialog.tsx[AU7S]: F:导入追加：源文件选择、表头兼容检查、行数汇总与 /concat | R:code:frontend/src/lib/importfile.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:concatFiles 轮询后 onOpenFile | S:不做本地拼接；XLSX 未支持
-InsightsPanel.tsx[AU7M]: F:insights 仅图表与 capabilities（分组归 PivotDialog） | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:列/度量/聚合/类型下拉→/chart；capabilities 字段化展示 | S:图表点全来自后端；本页不拼用户语法
+InsightsPanel.tsx[AU7M]: F:insights 仅图表与 capabilities（分组归 PivotDialog） | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:列/度量/聚合/类型下拉→/chart；分类列/数值列/画图等按钮中文化；capabilities 字段化展示 | S:图表点全来自后端；本页不拼用户语法
 LinkColumnDialog.tsx[AU7S]: F:链接列：扫描样本、列出 URL、单条打开与批量复制/打开 | R:code:frontend/src/lib/linkcol.ts,code:frontend/src/lib/api.ts | A:打开全部计数；复制全部 | S:只读样本；不改数据
 LookupDialog.tsx[AU7T]: F:跨表引用：本表键、源表/源键、取值多选与作业轮询 | R:code:frontend/src/lib/lookup.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:startLookup 后打开派生 CSV | S:不做本地连接；#N/A 为未命中
 MenuBar.tsx[AU8T]: F:七菜单栏：每个下拉按 section 分区渲染，每区不超过 8 项；项均为 action/dialog | R:code:frontend/src/lib/menus.ts | A:open 单开；Esc 与外点关闭；选择后回调 runCommand；data-largest-section 暴露分区上限 | S:不为表达式提供输入框；菜单只发命令 id，不直接改表状态
@@ -378,31 +378,31 @@ MergeSplitDialog.tsx[AU7S]: F:合并/拆分对话框：多选合并轮询打开�
 MultiSummaryDialog.tsx[AU7S]: F:多表汇总：同构表多选、分组/汇总/聚合与结果表 | R:code:frontend/src/lib/multisum.ts,code:frontend/src/lib/pivotbuild.ts,code:frontend/src/lib/api.ts | A:concat 轮询后 groupBy；结果前 30 行 | S:不做本地聚合；输入表只读
 NameManagerDialog.tsx[AU8S]: F:单元格名称对话框：用当前选区创建、列出名称/区域/格数、跳转与删除，拒绝 A1 式地址与重名 | R:code:frontend/src/lib/names.ts | A:onChange 回写 store；onJump 让 DataTable 滚到首格并选中区域 | S:只输入名称，不输入地址；跳转只改视图不动数据
 NameViewDialog.tsx[AU7T]: F:命名视图对话框：默认名、实时提示、空名禁用与覆盖确认 | R:code:frontend/src/lib/viewdefault.ts,code:frontend/src/lib/namedviews.ts,code:frontend/src/lib/viewdelete.ts | A:current 为空时预填 suggested | S:只存筛选/排序，不存结果
-NumberFormatDialog.tsx[AU7S]: F:数字格式对话框：列+格式+小数位，可清除 | R:code:frontend/src/lib/numberformat.ts | A:setRule 一列一条；apply/clear | S:仅显示不改值；非数字列原样
+NumberFormatDialog.tsx[AU7S]: F:数字格式对话框：列+格式+小数位，可清除 | R:code:frontend/src/lib/numberformat.ts | A:setRule 一列一条；apply/clear；标签为列/格式/小数位/应用到此列 | S:仅显示不改值；非数字列原样
 OutlierDialog.tsx[AU7S]: F:异常值对话框：数值列、q1/q3/COUNT 查询与标记 | R:code:frontend/src/lib/outliers.ts,code:frontend/src/lib/api.ts | A:标记交父组件着色 | S:不做本地统计；不改数据
 PageSetupDialog.tsx[AU8S]: F:分页预览对话框：每页行数/列数、是否显示分页虚线，实时预览页数与「应用并显示/隐藏分页线」 | R:code:frontend/src/lib/pagination.ts | A:输入即重算页数；两个按钮分别强制 showLines 开/关 | S:只影响预览与打印分页，不改数据；行列数按字典范围夹紧
-PasteDialog.tsx[AU7S]: F:粘贴对话框：TSV 计划、preview 与一次事务应用 | R:code:frontend/src/lib/paste.ts,code:frontend/src/lib/api.ts | A:previewEdit 显示 affectedRows；applyTransaction 写入 | S:不改原文件；越界/分号直接拒绝
-PivotDialog.tsx[AU8M]: F:透视：字段 chips 拖入行/列/值放置区、聚合下拉、结果预览、CSV/复制/PNG 导出 | R:code:frontend/src/lib/pivotchart.ts,code:frontend/src/lib/chartexport.ts,code:frontend/src/lib/pivotdrop.ts,code:frontend/src/lib/pivotbuild.ts | A:导出 PNG 把结果行映射成数据点后用 exportChartPng 栅格化；drop 复用 addRowField/addValue；按钮仍可用 | S:聚合由 /pivot 计算；不做本地汇总；缺数值列时降级为提示而不是空图
-PrintDialog.tsx[AU7S]: F:打印预览：页眉页脚、纸张、方向、每页行数与页数估算 | R:code:frontend/src/lib/printview.ts | A:onPrint 交配置；@page 与 chrome 由父渲染 | S:只打印当前窗口；不取全表
+PasteDialog.tsx[AU7S]: F:粘贴对话框：TSV 计划、preview 与一次事务应用 | R:code:frontend/src/lib/paste.ts,code:frontend/src/lib/api.ts | A:"一次提交：撤销一次就能还原所有粘贴的单元格"说明用事务语义；预览/确认写入 | S:不改原文件；越界/分号直接拒绝
+PivotDialog.tsx[AU8M]: F:透视：字段 chips 拖入行/列/值放置区、聚合下拉、结果预览、CSV/复制/PNG 导出 | R:code:frontend/src/lib/pivotchart.ts,code:frontend/src/lib/chartexport.ts,code:frontend/src/lib/pivotdrop.ts,code:frontend/src/lib/pivotbuild.ts | A:放置区写作 行/列/值（拖入），聚合下拉走 aggOpLabel（求和/计数/平均/最小值/最大值） | S:聚合由 /pivot 计算；不做本地汇总；界面不出现 ROWS/VALUES 这类大写标签
+PrintDialog.tsx[AU7S]: F:打印预览：页眉页脚、纸张、方向、每页行数与页数估算 | R:code:frontend/src/lib/printview.ts | A:onPrint 交配置；@page 与 chrome 由父渲染；主按钮写「打印当前视图」 | S:只打印当前窗口；不取全表
 QualityDialog.tsx[AU7S]: F:数据质量：/analyze 事实、按需 /validate 与展示性评分 | R:code:frontend/src/lib/quality.ts,code:frontend/src/lib/api.ts | A:运行前只显示事实；运行后评分 | S:不重扫文件；不改数据
 RangeFilterDialog.tsx[AU8S]: F:数值区间对话框：选数值列→用 /query 取 MIN/MAX→上下限数字框+滑杆→白话条件+试算命中→应用区间/复位 | R:code:frontend/src/lib/rangefilter.ts | A:onApply 回传子句与描述；范围端点不计入条件 | S:用户不输语法；整段范围时禁用应用并说明原因
 ReplaceDialog.tsx[AU7T]: F:查找替换对话框：查找/替换/列范围/大小写/整格/预览 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:replaceCells preview 后 apply；显示样例 | S:零表达式；不本地写 journal
-ReportBuilderDialog.tsx[AU7S]: F:报表构建器：sections/模板/一键刷新/预览行数与打印 PDF | R:code:frontend/src/lib/reportpreview.ts,code:frontend/src/lib/reporttemplate.ts,code:frontend/src/lib/reportpdf.ts,code:frontend/src/lib/api.ts | A:正文上方显示行数标签 | S:内容由 /report 渲染；前端不重算
-ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费 /report 与 /gate | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:reportUrl 拼 specText/format 放 iframe；gate 渲染 passed/failures；错误用 formatError | S:不重复后端布局与判定；不在前端重算统计
+ReportBuilderDialog.tsx[AU7S]: F:报表构建器：sections/模板/一键刷新/预览行数与打印 PDF | R:code:frontend/src/lib/reportpreview.ts,code:frontend/src/lib/reporttemplate.ts,code:frontend/src/lib/reportpdf.ts,code:frontend/src/lib/api.ts | A:标题与按钮为「生成报表」「生成」；正文上方显示行数标签 | S:内容由 /report 渲染；前端不重算
+ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费 /report 与 /gate | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:reportUrl 拼 specText/format 放 iframe；gate 渲染 passed/failures；按钮「渲染」「运行门禁」 | S:不重复后端布局与判定；不在前端重算统计
 ResetSizeDialog.tsx[AU7T]: F:尺寸复位确认：列宽/行高 2 项一次清空 | R:code:frontend/src/lib/sizeconfirm.ts | A:取消不改视图；提示再次自适应 | S:不改数据与 journal
 ResetViewDialog.tsx[AU7T]: F:重置视图确认：列出 5 项并一次应用 | R:code:frontend/src/lib/viewreset.ts | A:确认后清筛选/排序/隐藏/宽/高 | S:不改数据与 journal
 RowDetailPanel.tsx[AU7T]: F:行详情抽屉：列名→值列表与整行复制 | R:code:frontend/src/lib/rowdetail.ts | A:detailSummary 标题；copyableRow TSV | S:只读；不含隐藏列
 RuleManagerDialog.tsx[AU8T]: F:条件格式管理器：逐行列出列/条件/值/颜色（含色块），单条删除与全部清除，空态给指引 | R:code:frontend/src/lib/rulemanager.ts | A:onChange 把新规则列表回传 DataTable 并落存储 | S:只管现有规则，新增仍走条件格式对话框；不改文件
 SettingsMenu.tsx[AU7S]: F:设置齿轮下拉：服务状态/服务地址/服务目录/打开表格/对比文件/主题 | R:code:frontend/src/lib/theme.ts | A:onBase 失焦重连；onOpen 打开服务目录里的任一表；Esc 与外点关闭 | S:顶栏唯一设置入口；打开文件也走这里
-SheetPreviewPanel.tsx[AU7S]: F:sheet 缩略预览：/book 表头与 /rows 前 5 行 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts | A:相对/绝对路径归一匹配；other sheets 一键打开；空值 (empty) | S:不在前端解析文件；预览只读且限 5 行
+SheetPreviewPanel.tsx[AU7S]: F:sheet 缩略预览：/book 表头与 /rows 前 5 行 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts | A:相对/绝对路径归一匹配；其他表一键打开；空值显示（空） | S:不在前端解析文件；预览只读且限 5 行
 SizeTemplatesDialog.tsx[AU7T]: F:尺寸模板：保存当前列宽+行高、列表套用/删除 | R:code:frontend/src/lib/sizetemplate.ts | A:自动行高显示；交父组件写 store | S:仅视图；不改数据
 SnapshotCompareDialog.tsx[AU8S]: F:快照对比对话框：保存 A/B、交换、清除、差异汇总（仅A/仅B/差异）与逐行「只在 A/B」列表 | R:code:frontend/src/lib/snapshotdiff.ts | A:按当前 where/order/mode 取前 1000 行，行指纹多重集对比；差异=对称差 | S:超过 1000 行时明确提示差异只对样本成立；只读，不改文件
 SortDialog.tsx[AU7T]: F:多键排序对话框：选列与方向逐条加入、可逐条移除、应用后生成 order 串 | R:code:frontend/src/lib/visual.ts | A:sortKeysFrom/withSortKey/withoutSortKey/apply；列表与页脚均用「升序/降序」；空态提示先点列头单列快排 | S:后端 order 支持 a:desc,b:asc；不得向用户展示 asc/desc token
-StatsPanel.tsx[AU7S]: F:列概况表：七 chip/排序/重置/复制（唯一率/空值率/CSV） | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewrates.ts,code:frontend/src/lib/uniquecolumns.ts,code:frontend/src/lib/overviewcsv.ts | A:有重复值 chip 可叠加 | S:不在前端算统计；只格式化已加载行
+StatsPanel.tsx[AU7L]: F:列概况表：七 chip/排序/重置/复制（唯一率/空值率/CSV） | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewrates.ts,code:frontend/src/lib/uniquecolumns.ts,code:frontend/src/lib/overviewcsv.ts | A:有重复值 chip 可叠加；标题「最常见取值」、提示「后端抽样前几行之后才会出现列信息」 | S:不在前端算统计；只格式化已加载行
 StylePresetDialog.tsx[AU8T]: F:表格样式对话框：5 套预设各带 3×3 迷你预览、白话说明与「N 个样式」计数，点选立即生效 | R:code:frontend/src/lib/stylepreset.ts | A:onPick 回传预设 id，DataTable 写入 store 并重置表格类名 | S:只改外观；预览与真实 class 同源（appliedClasses）
 TimelineDialog.tsx[AU7S]: F:时间线：日期列选择、/groupby 计数与点径标记 | R:code:frontend/src/lib/timeline.ts,code:frontend/src/lib/daterange.ts,code:frontend/src/lib/api.ts | A:事件合计对比表行数 | S:前端不聚合；仅展示
-ValidateFormDialog.tsx[AU7T]: F:校验表单：列+规则下拉构建 checks，可设 limit | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/checks.ts | A:chips 去重可删；报告显示 checked/violations | S:规则文本由后端解析；不重复扫描数据
-ValidatePanel.tsx[AU7S]: F:可视化校验面板：列/规则下拉加列表，语法仅高级折叠 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/CollapsibleSection.tsx | A:describeCheck 列表；advanced-fold 默认关闭；/validate | S:校验在后端；普通路径不出现规则文本
+ValidateFormDialog.tsx[AU7S]: F:校验表单：列+规则下拉构建 checks，可设 limit | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/checks.ts | A:chips 去重可删；报告显示 checked/violations；标题「检查数据」、主按钮「开始检查」 | S:规则文本由后端解析；不重复扫描数据
+ValidatePanel.tsx[AU7S]: F:可视化校验面板：列/规则下拉加列表，语法仅高级折叠 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/CollapsibleSection.tsx | A:describeCheck 列表；advanced-fold 默认关闭；高级入口写「高级：直接编辑规则文本」 | S:校验在后端；普通路径不出现规则文本
 WorkTabs.tsx[AU8T]: F:打开工作簿标签条：每个文件一个标签，点标签切换、× 关闭、左右方向键环绕 | R:code:frontend/src/lib/worktabs.ts,code:frontend/src/App.tsx | A:role=tablist/tab 与 aria-selected；关闭回调交 App 决定下一个活动标签 | S:关闭只关标签不动文件；标签数恒等于打开文件数
 WorkspaceDialog.tsx[AU7T]: F:工作区快照对话框：命名保存、列表恢复/删除 | R:code:frontend/src/lib/workspace.ts | A:显示摘要；仅交状态给父组件 | S:不写 data；不解析图表
 XlsxPanel.tsx[AU7S]: F:xlsx 工作簿：标签切换/缓存/刷新与增删改名对话框 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:xlsxEdit 三动作；改名/新增后刷新缓存 | S:不解析工作簿；写派生副本
@@ -523,7 +523,7 @@ findall.ts[AU7T]: F:查找全部：上限 50、截断 ≥ 摘要与 1-based 标�
 firstrun.ts[FR7T]: F:首次使用引导的规则与三条可点击下一步 | R:code:frontend/src/components/DataTable.tsx | A:showFirstRun({hasSheet,hasFilter,hasOrder,editCount,dismissed})；FIRST_RUN_STEPS 固定 filter/panel:stats/export-sample；dismiss 存 localStorage csvx.firstrun.dismissed | S:用户一旦筛选/排序/编辑过就不再显示；关闭后不得反复出现
 focuscols.ts[AU7T]: F:只看一列：保留当前列、隐藏集合与中文标签 | R:- | A:focusColumn/hiddenByFocus/focusLabel/restoreLabel | S:不隐藏全部；不碰数据
 formulahistory.ts[AU7T]: F:每文件最近公式：仅 = 、去重上移、5 条上限与标签 | R:- | A:pushFormula/historyLabel/load/save（localStorage v1） | S:浏览器本地存储；不参与计算
-formulawizard.ts[AU7T]: F:公式形态目录与槽位拼接；列名括号规则 | R:- | A:SHAPES 12 种；buildFormula；columnRef；validColumnName | S:只拼后端语法；不计算值
+formulawizard.ts[AU7T]: F:公式形态目录与槽位拼接；列名括号规则；分类中文名 | R:- | A:SHAPES 12 种；buildFormula；validColumnName；wizardGroupLabel（聚合/数学/文本/日期/逻辑） | S:只拼后端语法；不计算值；分类 id（aggregate 等）不得直接展示
 freezehint.ts[AU7T]: F:冻结行反馈：行数标签与计数 | R:- | A:freezeLabel/freezeField/freezeCount | S:仅反馈；不改变滚动
 frozen.ts[AU7T]: F:冻结列：前缀布局、偏移与 chip 切换 | R:- | A:ROW_NUMBER_WIDTH=56/COLUMN_WIDTH=120；togglePin（连续前缀）；pinLabel | S:后端 frozenColumns 为初始值；非前缀不固定
 frozenpane.ts[DU8S]: F:冻结窗格纯逻辑：行数吸附到 0/1/2/3/5、列数上限、冻结计划、缩略判定、读回计数、冻结行按表持久化 | R:code:frontend/src/lib/frozenrows.ts | A:freezePanePlan/paneSummary/paneCellFrozen/frozenCounts/withRows | S:冻结行×冻结列恒等于所选；存储键 csvx.frozenrows.v1；默认值删键
@@ -566,9 +566,9 @@ pagination.ts[DU8S]: F:分页纯逻辑：页数=ceil(行/每页行)×ceil(列/�
 panels.ts[AU7T]: F:面板折叠状态：封闭集合含 catalog，localStorage 持久化 | R:- | A:PANELS_KEY=csvx.panels.v1；COLLAPSIBLE_PANELS 6 项；仅 true 算折叠 | S:storage 不可用静默降级；表格不可折叠
 paste.ts[AU7T]: F:TSV 粘贴计划：锚点展开、形状与不可能值拒绝 | R:code:frontend/src/lib/api.ts | A:parseTsv/pasteShape/buildPastePlan；set:row:column:value | S:值含分号不可表示则整批不写；不越过末行/末列
 paths.ts[PA7T]: F:前端端点名字入口：PATHS（按名取路径）与 KNOWN_PATHS | R:code:frontend/src/lib/endpoints.generated.ts | A:重新导出 EndpointName 供类型使用 | S:相对导入必须带 .ts 扩展名，否则 node --test 找不到模块
-pivotbuild.ts[AU7T]: F:透视字段状态与聚合规格拼接 | R:- | A:aggSpec 内部 wire；pivotBrief 只显示 sum(amount) 白话；addValue/addRowField | S:摘要不展示 col:op 语法
+pivotbuild.ts[AU7T]: F:透视字段状态、聚合规格拼接与中文摘要 | R:- | A:aggSpec 内部 wire；pivotBrief 输出「行：city · 值：求和(amount)」；aggOpLabel 把 sum 等译成中文名 | S:摘要不得出现 col:op 语法或 rows=/values= 这类英文键名
 pivotchart.ts[DU7S]: F:结果表→柱状图纯逻辑：首列标签、末列数值、缺失行跳过、SVG 字符串带 data-bars、画布尺寸、文件名模板 | R:code:frontend/src/lib/chartexport.ts | A:pivotChartPoints/pivotChartSvg/pivotChartName/pivotChartPixelLabel；PIVOT_CHART_SIZE=620×260 | S:柱数恒等于有效结果行数；不引入 DOM（SVG 以字符串生成，由组件插入后再栅格化）
-pivotcsv.ts[AU7T]: F:汇总导出：CSV 转义、表头/行组装与文件名 | R:- | A:csvCell/buildCsv/summaryFilename/summaryLabel | S:只组装已取数据；不在浏览器聚合
+pivotcsv.ts[AU7T]: F:汇总导出：CSV 转义、表头/行组装与文件名，摘要用中文行列数 | R:- | A:csvCell/buildCsv/summaryFilename/summaryLabel（N 行 × M 列） | S:只组装已取数据；不在浏览器聚合
 pivotdrop.ts[AU7T]: F:透视拖放：行列值三区与提示标签 | R:code:frontend/src/lib/pivotbuild.ts | A:dropField/dropLabel；空字段不动作 | S:只改草案；不请求后端
 printview.ts[AU7T]: F:打印：范围文案、页数估算、文档标题、页配置与 @page 规则 | R:- | A:PrintConfig/normalize/pageCountFor/printPageRule/printChrome | S:只描述窗口；不拉全表
 protection.ts[AU7T]: F:工作表保护 UI 锁：按 path 持久化与写入门禁 | R:- | A:isLocked/toggleLock；canMutate；blockedNotice；localStorage | S:不向后端写保护状态；解锁不验证口令

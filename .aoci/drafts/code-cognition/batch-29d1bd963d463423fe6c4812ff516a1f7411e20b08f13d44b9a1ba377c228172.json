@@ -1,0 +1,139 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "2a8622070ab312b1c5d1bc6e9bbad89bd31842f186bf68302fb84bdca15a4618",
+  "batch_id": "29d1bd963d463423fe6c4812ff516a1f7411e20b08f13d44b9a1ba377c228172",
+  "composite_identity": "dbeb2e491cae9598ff00b1d82543cd57b810e5bad3106b2bb671c5a68d0c478d",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c365379f6cbaba9ffc92ff57a0093d0802c7b52b86ec055a08298120d4500e11",
+  "targets": [
+    {
+      "candidate_id": "a377e8bd4832bfe0ff53a43383b87dea76a83fead6adcc96eee0594a2d03e0c0",
+      "object_ref": "code:frontend/src/components/GoToDialog.tsx",
+      "path": "frontend/src/components/GoToDialog.tsx",
+      "change": "update",
+      "source_sha256": "18d11063e185df29693138b26792b742f97d8bb3bf00b41ed762898e9fa1db71",
+      "existing_entry": "GoToDialog.tsx[AU7T]: F:跳转到行/单元格对话框（行号或 A42） | R:code:frontend/src/lib/goto.ts | A:parseJump 校验与预览；onGo 回传 row/col/shown | S:只收行号与单元格地址；不询问内部键"
+    },
+    {
+      "candidate_id": "db35df40a6f20637b1d1d677af907c7d310d199ffe01b4dcc959ecdb58f36d31",
+      "object_ref": "code:frontend/src/components/InsightsPanel.tsx",
+      "path": "frontend/src/components/InsightsPanel.tsx",
+      "change": "update",
+      "source_sha256": "235ba3ae662e432ea6a818b87ef9addc4f8f73d9106fc4c26e2b9e6d4f3aa131",
+      "existing_entry": "InsightsPanel.tsx[AU7M]: F:insights 仅图表与 capabilities（分组归 PivotDialog） | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:列/度量/聚合/类型下拉→/chart；capabilities 字段化展示 | S:图表点全来自后端；本页不拼用户语法"
+    },
+    {
+      "candidate_id": "1e699269e342dd3ea73aa2371f32325c05338b18c21f2f21f6fa1d93784e5395",
+      "object_ref": "code:frontend/src/components/NumberFormatDialog.tsx",
+      "path": "frontend/src/components/NumberFormatDialog.tsx",
+      "change": "update",
+      "source_sha256": "675dec45947e83542d8f5f967c8de1f9df07fbc4e6e2d22455f6cf2e9bf57aac",
+      "existing_entry": "NumberFormatDialog.tsx[AU7S]: F:数字格式对话框：列+格式+小数位，可清除 | R:code:frontend/src/lib/numberformat.ts | A:setRule 一列一条；apply/clear | S:仅显示不改值；非数字列原样"
+    },
+    {
+      "candidate_id": "9279e7b3e0a0e498cac8bf840f2bcc5723dd2531c6f3b7ea5fa3fff5193a4cf8",
+      "object_ref": "code:frontend/src/components/PasteDialog.tsx",
+      "path": "frontend/src/components/PasteDialog.tsx",
+      "change": "update",
+      "source_sha256": "6e07dc8f48f8d52d351884598c431a56901b5a376ff2b1044965c07b5aee3ae2",
+      "existing_entry": "PasteDialog.tsx[AU7S]: F:粘贴对话框：TSV 计划、preview 与一次事务应用 | R:code:frontend/src/lib/paste.ts,code:frontend/src/lib/api.ts | A:previewEdit 显示 affectedRows；applyTransaction 写入 | S:不改原文件；越界/分号直接拒绝"
+    },
+    {
+      "candidate_id": "8006f5adcdce78e86b9e17eadc8f53754ec020376953a78fbfb3c75415e22fd9",
+      "object_ref": "code:frontend/src/components/PivotDialog.tsx",
+      "path": "frontend/src/components/PivotDialog.tsx",
+      "change": "update",
+      "source_sha256": "8f988ca877e20749659d1994cf6a24aa55ce1e642f8c8351251ce07e94f204c0",
+      "existing_entry": "PivotDialog.tsx[AU8M]: F:透视：字段 chips 拖入行/列/值放置区、聚合下拉、结果预览、CSV/复制/PNG 导出 | R:code:frontend/src/lib/pivotchart.ts,code:frontend/src/lib/chartexport.ts,code:frontend/src/lib/pivotdrop.ts,code:frontend/src/lib/pivotbuild.ts | A:导出 PNG 把结果行映射成数据点后用 exportChartPng 栅格化；drop 复用 addRowField/addValue；按钮仍可用 | S:聚合由 /pivot 计算；不做本地汇总；缺数值列时降级为提示而不是空图"
+    },
+    {
+      "candidate_id": "6c1ca463424306c52f39b05587fe73b748e223c4b48e1c4930d774babbd46637",
+      "object_ref": "code:frontend/src/components/PrintDialog.tsx",
+      "path": "frontend/src/components/PrintDialog.tsx",
+      "change": "update",
+      "source_sha256": "d67b474b1aadbd556ed88dc680869967f384b73550848ec0c7f2ef2c5043e96c",
+      "existing_entry": "PrintDialog.tsx[AU7S]: F:打印预览：页眉页脚、纸张、方向、每页行数与页数估算 | R:code:frontend/src/lib/printview.ts | A:onPrint 交配置；@page 与 chrome 由父渲染 | S:只打印当前窗口；不取全表"
+    },
+    {
+      "candidate_id": "c9e2b3e5da4d7a908b207c3963a053a8d30f1a5ec4b45095af0d69a7f368280e",
+      "object_ref": "code:frontend/src/components/ReportBuilderDialog.tsx",
+      "path": "frontend/src/components/ReportBuilderDialog.tsx",
+      "change": "update",
+      "source_sha256": "f100275437e2d418c097d4024f436fd9fd96460a0f27ff5ba4dfbb27842bfb70",
+      "existing_entry": "ReportBuilderDialog.tsx[AU7S]: F:报表构建器：sections/模板/一键刷新/预览行数与打印 PDF | R:code:frontend/src/lib/reportpreview.ts,code:frontend/src/lib/reporttemplate.ts,code:frontend/src/lib/reportpdf.ts,code:frontend/src/lib/api.ts | A:正文上方显示行数标签 | S:内容由 /report 渲染；前端不重算"
+    },
+    {
+      "candidate_id": "799a23d8ac0018154342be2ed81803a0d0bb52ee20600e46163d1d92ac5614c1",
+      "object_ref": "code:frontend/src/components/ReportPanel.tsx",
+      "path": "frontend/src/components/ReportPanel.tsx",
+      "change": "update",
+      "source_sha256": "6ed9be84adeb04eefb95737d1df63808e2589821848456bcc41f9237cc42e6f6",
+      "existing_entry": "ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费 /report 与 /gate | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:reportUrl 拼 specText/format 放 iframe；gate 渲染 passed/failures；错误用 formatError | S:不重复后端布局与判定；不在前端重算统计"
+    },
+    {
+      "candidate_id": "70a5b5d2e4842c9309c6e62451205d25cc848c4f134884760f3163440270c023",
+      "object_ref": "code:frontend/src/components/SheetPreviewPanel.tsx",
+      "path": "frontend/src/components/SheetPreviewPanel.tsx",
+      "change": "update",
+      "source_sha256": "4e750386ef2a5536e2a52d2832a10f561a41e91b4edb42f44dca07d5950f42bc",
+      "existing_entry": "SheetPreviewPanel.tsx[AU7S]: F:sheet 缩略预览：/book 表头与 /rows 前 5 行 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts | A:相对/绝对路径归一匹配；other sheets 一键打开；空值 (empty) | S:不在前端解析文件；预览只读且限 5 行"
+    },
+    {
+      "candidate_id": "07b88b6161570c52eda4f3cf25fbce28100639817b85851d8907950c465392c0",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "4be31da5bc75dcf25b3b06a70e871a881ccef411dcf594fc89f0f89853260547",
+      "existing_entry": "StatsPanel.tsx[AU7S]: F:列概况表：七 chip/排序/重置/复制（唯一率/空值率/CSV） | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewrates.ts,code:frontend/src/lib/uniquecolumns.ts,code:frontend/src/lib/overviewcsv.ts | A:有重复值 chip 可叠加 | S:不在前端算统计；只格式化已加载行"
+    },
+    {
+      "candidate_id": "ccd29c812767fbc483e12c9f521bebd46f5a0be8b2d272522a0998f1a927fee1",
+      "object_ref": "code:frontend/src/components/ValidateFormDialog.tsx",
+      "path": "frontend/src/components/ValidateFormDialog.tsx",
+      "change": "update",
+      "source_sha256": "c7f4cd2c0453a18c54feb172d8664069c239009c06c4c7a01ce94d8f48cf01ea",
+      "existing_entry": "ValidateFormDialog.tsx[AU7T]: F:校验表单：列+规则下拉构建 checks，可设 limit | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/checks.ts | A:chips 去重可删；报告显示 checked/violations | S:规则文本由后端解析；不重复扫描数据"
+    },
+    {
+      "candidate_id": "17541a7e67be3fcf74ab83ad1d5aec9fd19aff9be78ab9fcd4686d34718c205b",
+      "object_ref": "code:frontend/src/components/ValidatePanel.tsx",
+      "path": "frontend/src/components/ValidatePanel.tsx",
+      "change": "update",
+      "source_sha256": "4c1263fd71e47535128f998ef45117f983bb8918177679f268d70e515613c3e8",
+      "existing_entry": "ValidatePanel.tsx[AU7S]: F:可视化校验面板：列/规则下拉加列表，语法仅高级折叠 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/CollapsibleSection.tsx | A:describeCheck 列表；advanced-fold 默认关闭；/validate | S:校验在后端；普通路径不出现规则文本"
+    },
+    {
+      "candidate_id": "07e26d5c95f0724a574661a55ccbf46aa00b01692d10274caa5d7ac0f7c13b01",
+      "object_ref": "code:frontend/src/lib/formulawizard.ts",
+      "path": "frontend/src/lib/formulawizard.ts",
+      "change": "update",
+      "source_sha256": "6746241599c2ce228c9223a90e1a0165e314b52a251885047e3dd7882b879b96",
+      "existing_entry": "formulawizard.ts[AU7T]: F:公式形态目录与槽位拼接；列名括号规则 | R:- | A:SHAPES 12 种；buildFormula；columnRef；validColumnName | S:只拼后端语法；不计算值"
+    },
+    {
+      "candidate_id": "c58aad6ab0ff315269a0143ce39dde96643452688f96d9c59c038a400b879ed7",
+      "object_ref": "code:frontend/src/lib/pivotbuild.ts",
+      "path": "frontend/src/lib/pivotbuild.ts",
+      "change": "update",
+      "source_sha256": "a06f8995ee95862040a04efc5a3673201ed8d489908000d22ced2237a23e094d",
+      "existing_entry": "pivotbuild.ts[AU7T]: F:透视字段状态与聚合规格拼接 | R:- | A:aggSpec 内部 wire；pivotBrief 只显示 sum(amount) 白话；addValue/addRowField | S:摘要不展示 col:op 语法"
+    },
+    {
+      "candidate_id": "3c5ec9cc70e7e655d6ff1cf4271cfcfd4b0298db8270edfa1d02e7963a0cbc8a",
+      "object_ref": "code:frontend/src/lib/pivotcsv.ts",
+      "path": "frontend/src/lib/pivotcsv.ts",
+      "change": "update",
+      "source_sha256": "1543bbe2a3545f8f40c34469b8be69c4706a3c95e2419d3f27020aa950406933",
+      "existing_entry": "pivotcsv.ts[AU7T]: F:汇总导出：CSV 转义、表头/行组装与文件名 | R:- | A:csvCell/buildCsv/summaryFilename/summaryLabel | S:只组装已取数据；不在浏览器聚合"
+    },
+    {
+      "candidate_id": "520ef5b49db33cfdd124110feca12e44644844987a0db94a35237302899c96e4",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "691e79e6a78ef7e8ca61cd58ff8a8d20b9894077eeebe7bbffd4577f30e56def",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1513 把多键排序对话框中文化（能力本已存在）；未完成 HP/HS/IN/IQ/IV；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ea7705dc1928209eb0197103019fc1084652f6199fcec91e0afba611869463ad",
+  "batch_id": "2cf40a04b945b3eee8479a8a49e2aa6fab96a255846193237db00ea05d89bc3f",
+  "composite_identity": "aeed24b132dae9bd7edaf21b132340e37c016cfcc9fde5cd44ac3191060e6513",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f04b5e2d011d0325e9b10d4cab57b6ce5e40e06ca5a7d86746b49a8f84e6a308",
+  "targets": [
+    {
+      "candidate_id": "c6fb72b601de04ce0c7dd18898d361b2e4ffa0eafcdc944038b5f9f1e5281b66",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "02171997b9e9e547d69f33d752b11af2f46ddec377770ee29b96d0b1e698369d",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "ac8244b9da0528921015d84f2ad0953fa2dffe088aef309933f2eec8ed8ec44d",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "9fb49d164a3efa6e8bed18634043fb1047f5727d8a90abf1d4499ddb9b538356",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "c27584d64cc3d42f91b4cae181416140c040b1d22e54dc7f3e6b5ebf148b77fa",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "f5adf4d8325c3c4151ea13fa586b0761c5c227ce537738d4c62a5bf3f2feb04f",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则不跑（cellstatus 曾因此一直未运行）"
+    },
+    {
+      "candidate_id": "d6a7eb8713be602927897271faedfcc055e37bce2cd6f6b820f0ce853b1b52bd",
+      "object_ref": "code:frontend/src/components/AliasDialog.tsx",
+      "path": "frontend/src/components/AliasDialog.tsx",
+      "change": "update",
+      "source_sha256": "0c9968845b4aca38f019422a9bc72a3ece9bbcfc3022c458a90361b4d978750c",
+      "existing_entry": "AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts | A:maxLength 32；清空即回原名 | S:只改显示；不改数据/列名"
+    },
+    {
+      "candidate_id": "ed5845242b0aad82764a08086c649ded23d6725fab8146109a47bd5489659292",
+      "object_ref": "code:frontend/src/components/BookPanel.tsx",
+      "path": "frontend/src/components/BookPanel.tsx",
+      "change": "update",
+      "source_sha256": "7e6277a49aa61cafc7a95004768cb94c00632c4b5bbdc4788e41ca25e18ee260",
+      "existing_entry": "BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/lib/errors.ts,code:frontend/src/components/CollapsibleSection.tsx | A:scan root；最多 50 行；可折叠 | S:只读展示；不自行扫描目录"
+    },
+    {
+      "candidate_id": "16af463a418ff628cddd394623f53928f70b724a4e535a8053d4636c8afb3145",
+      "object_ref": "code:frontend/src/components/CatalogPanel.tsx",
+      "path": "frontend/src/components/CatalogPanel.tsx",
+      "change": "update",
+      "source_sha256": "fb4dfd0eeee7358e4ad60bc194e91be59ae0f548f8957f27bd072b1e9ccdb99a",
+      "existing_entry": "CatalogPanel.tsx[AU7T]: F:api catalog：一次读 /spec+/ops，展示计数与按 effect 分组 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/catalog.ts,code:frontend/src/components/CollapsibleSection.tsx | A:Promise.all 两请求；counts cards；可折叠（id=catalog） | S:后端契约原文展示；不维护本地副本"
+    },
+    {
+      "candidate_id": "12b3282880c7ea906b26bf83b3f6cf1c79fdcc317cb0162460dbd0039fbb7062",
+      "object_ref": "code:frontend/src/components/ColumnPeekDialog.tsx",
+      "path": "frontend/src/components/ColumnPeekDialog.tsx",
+      "change": "update",
+      "source_sha256": "450122d5524851a02adfb961aa551f292c27c83bf2e329f0ec8f7b77d8ccca7c",
+      "existing_entry": "ColumnPeekDialog.tsx[AU7T]: F:单列采样预览：前 100 行表格、非空/最长摘要与复制 | R:code:frontend/src/lib/columnpeek.ts,code:frontend/src/lib/api.ts | A:rows(columns=col,count=100)；只读渲染 | S:不展示其他列；不计算值"
+    },
+    {
+      "candidate_id": "8ba29a018f163235e81a4d0616989d1150779f95930859437249223d7afe13d9",
+      "object_ref": "code:frontend/src/components/CommentDialog.tsx",
+      "path": "frontend/src/components/CommentDialog.tsx",
+      "change": "update",
+      "source_sha256": "a4b18e48cde6e133fed466b8e6038ce10e66dc8972f73a9219cb795017bb3f5a",
+      "existing_entry": "CommentDialog.tsx[AU7S]: F:批注对话框：A1 标题、批注正文、回复线程（逐条正文+时间+删除）、输入框回车或按钮追加回复、保存批注 | R:code:frontend/src/lib/replies.ts,code:frontend/src/lib/comments.ts,code:frontend/src/lib/grid.ts | A:onReply 追加一条；onDeleteReply 按下标删；onSave 空文本即删除备注 | S:不碰后端；备注与回复都只在本浏览器"
+    },
+    {
+      "candidate_id": "4f1da7671c5b94594a131079dbc563942d9d15f5143a2b8ed5b1447633f6ba37",
+      "object_ref": "code:frontend/src/components/ConditionalFormatDialog.tsx",
+      "path": "frontend/src/components/ConditionalFormatDialog.tsx",
+      "change": "update",
+      "source_sha256": "8cbc6255ae153ed8fca1868de6f547f9741a1398b772d8de5f01412946c4b6b4",
+      "existing_entry": "ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：规则、命名模板保存与套到当前列 | R:code:frontend/src/lib/conditional.ts,code:frontend/src/lib/ruletemplate.ts | A:模板重映射所有规则到目标列；可删除 | S:不改数据；仅本地规则"
+    },
+    {
+      "candidate_id": "6efdeecc4382e60494e3fedbcef4e83493e5723a18a9b8e2700bb1745ec9c6a4",
+      "object_ref": "code:frontend/src/components/ConvertDialog.tsx",
+      "path": "frontend/src/components/ConvertDialog.tsx",
+      "change": "update",
+      "source_sha256": "a8fe94e12897b575ece9530ca3ab6e5c31d955da10abce28e1831514ad8b0ad8",
+      "existing_entry": "ConvertDialog.tsx[AU7T]: F:转换对话框：格式/行数/当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不带筛选即整表"
+    },
+    {
+      "candidate_id": "19df78d6261cf8d00195f6dde5d5ead68d6f979336a159c79848a13174077c26",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "8a8cdfcf826dad6fea644f27c51e4e992f82df42e868a20b0b853adf293a3a04",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次引导条、列头提示与漏斗 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/a11y.ts,code:frontend/src/lib/summary.ts | A:状态行旁直接给「清除排序 / 清除筛选」；列头 title 用 headerHint；筛选入口是描边漏斗 SVG | S:shell 必须 flex:1；漏斗不得再用 ▼；清除操作必须与它清除的状态同行，不另开入口"
+    },
+    {
+      "candidate_id": "97fa2d0c2a937c5f0b22003a37116527297e6d4f088c8c62dc7649604fce3d7a",
+      "object_ref": "code:frontend/src/components/FormulaColumnDialog.tsx",
+      "path": "frontend/src/components/FormulaColumnDialog.tsx",
+      "change": "update",
+      "source_sha256": "f36f741f8e95b4ec9127fa5abb4b454228a2b1c15c8d0bc64bd8419af3a12860",
+      "existing_entry": "FormulaColumnDialog.tsx[AU7T]: F:函数列向导与公式栏种子模式（只填列名） | R:code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/api.ts | A:seedFormula 优先于向导；addFormulaColumn 提交后端 | S:列名须字母开头；种子公式原样传后端"
+    },
+    {
+      "candidate_id": "145458c9f0620f59e690c16e6db463155ac04352a6c80a00393c7562e112a1a3",
+      "object_ref": "code:frontend/src/components/GateDialog.tsx",
+      "path": "frontend/src/components/GateDialog.tsx",
+      "change": "update",
+      "source_sha256": "706e9feb59427b36d1e5a6026c863c9c192d0fdb4593952f2f378ccfb893cbca",
+      "existing_entry": "GateDialog.tsx[AU7T]: F:发布门禁表单：minRows/maxEmpty/唯一列多选，显示 pass/fail | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts | A:gateBrief 预览；结果含 rows/empty/failures | S:全表扫描，5M 行约 4s；唯一列以逗号传"
+    }
+  ],
+  "logical_plan": "df8d4effb59f3cd80dbebe1f37f95e9c22a8c0bb6d17ed5d30393421651f66a1"
+}
