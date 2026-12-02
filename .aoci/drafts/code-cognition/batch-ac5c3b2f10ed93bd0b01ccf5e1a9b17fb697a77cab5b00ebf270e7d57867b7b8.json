@@ -1,0 +1,107 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "332c05a28cd324aced62ff2d6f3dd7a56fb301fae24ecd806bf1540158b12ed3",
+  "batch_id": "ac5c3b2f10ed93bd0b01ccf5e1a9b17fb697a77cab5b00ebf270e7d57867b7b8",
+  "composite_identity": "fd375cd2293a113869e76d36f8728bc54d2b539e405b5963d6f67a64ed2b841c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5b29060356430ae73c92b64503f530ec06e91a4d8c057965c4eefe8078f78c5a",
+  "targets": [
+    {
+      "candidate_id": "77ef7c41cd2edcac60ac8dcabfce4b11db6c4c477dc0f80a83cde6933366f2a8",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "71c305b8f9f2889d1f3a70f52da51f99d88eb196d58494e5f51e9696e9f9b349",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "f35022d22add7005b443a13af830bd0caa49c6306671a4c96cecc8327347392d",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "1620927dfe7e71abbce4c6cd1fce1960b5438af75d1ce1f8308e3e7d4ac3a4fd",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "e589082a7bc8dc51a3e502afafe85789047cdf4cd5f834fe835c16f88aed15e9",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "b353370438cfeed96920ecd6d964a635479e330a55f3eda3d8997a697a48c1d8",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出/预览/引导条/分卷/编码药丸/空表状态/分隔符选择/加载进度 | R:code:frontend/src/lib/loadprogress.ts,code:frontend/src/lib/delimiter.ts,code:frontend/src/lib/emptysheet.ts,code:frontend/src/lib/sourceencoding.ts | A:加载时每 500ms 重算一句 loadingMessage 并显示转圈；state 不是 loading 就停表 | S:加载计时器必须在 state 变化时停，否则后台永远在 setState；分隔符必须同时传给 rows/schema/sheet"
+    },
+    {
+      "candidate_id": "9a1e9eedffedd5df636c7e50cfd877721b1fc39cd4e6b0ee04327a65e6679004",
+      "object_ref": "code:frontend/src/components/GateDialog.tsx",
+      "path": "frontend/src/components/GateDialog.tsx",
+      "change": "update",
+      "source_sha256": "184715e2f87092db13dc96ad01b1256e9ec85f11ef4d464b13fa06d63fc06d5e",
+      "existing_entry": "GateDialog.tsx[AU7T]: F:发布门禁表单：最少行数/最多空单元格/唯一列，显示通过与否 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts | A:gateBrief 预览（中文摘要）；结果含 rows/empty/failures | S:全表扫描，500 万行约 4s；唯一列以逗号传"
+    },
+    {
+      "candidate_id": "778ed5c261515841683b14cd3825225430093b6545509598b2c471ee61cbc596",
+      "object_ref": "code:frontend/src/components/GoToDialog.tsx",
+      "path": "frontend/src/components/GoToDialog.tsx",
+      "change": "update",
+      "source_sha256": "15c3fe7eb380ab3d0cdfcf57be61ad14b309ee050672d6cdc467da395332bbaf",
+      "existing_entry": "GoToDialog.tsx[AU7T]: F:跳转到行/单元格对话框（行号或 A42） | R:code:frontend/src/lib/goto.ts | A:parseJump 校验与预览；onGo 回传 row/col/shown；文案全中文（行号或单元格、跳转） | S:只收行号与单元格地址；不询问内部键"
+    },
+    {
+      "candidate_id": "33c30975aaf3a9f1157b579b73740be6ebf260e51ea09bd6f2505e6a212b2109",
+      "object_ref": "code:frontend/src/components/ReportPanel.tsx",
+      "path": "frontend/src/components/ReportPanel.tsx",
+      "change": "update",
+      "source_sha256": "5b4c86c1d998f531908a6d6e86d2efa31cda63ba42e457b3ec5178e24a007f44",
+      "existing_entry": "ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费 /report 与 /gate | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:标题「报表与门禁」；按钮「渲染」「运行门禁」 | S:不重复后端布局与判定；不在前端重算统计"
+    },
+    {
+      "candidate_id": "4c3ea2f2c917acc2f5b3e95f834086c10c9d28f0576113688ab249bba5f0ef7c",
+      "object_ref": "code:frontend/src/components/ValidateFormDialog.tsx",
+      "path": "frontend/src/components/ValidateFormDialog.tsx",
+      "change": "update",
+      "source_sha256": "ec9eb5618f44b659079dca1789044d67ec11ebb101ff0bddaa1ce413d6f0e747",
+      "existing_entry": "ValidateFormDialog.tsx[AU7S]: F:校验表单：列+规则下拉构建 checks，可设 limit | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/checks.ts | A:chips 去重可删；报告显示 checked/violations；标题「检查数据」、主按钮「开始检查」 | S:规则文本由后端解析；不重复扫描数据"
+    },
+    {
+      "candidate_id": "e8e0d971930bd150f173842449fcf565ee45ebe28b898d39f351fc1bb4be9ea1",
+      "object_ref": "code:frontend/src/components/ValidatePanel.tsx",
+      "path": "frontend/src/components/ValidatePanel.tsx",
+      "change": "update",
+      "source_sha256": "b3b03920f24e5c9065915f3f79a9fabaca1f53f225a355aa33efc6bffe71f4df",
+      "existing_entry": "ValidatePanel.tsx[AU7S]: F:可视化校验面板：列/规则下拉加列表，语法仅高级折叠 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/CollapsibleSection.tsx | A:describeCheck 列表；advanced-fold 默认关闭；按钮「添加规则/移除/使用这份列表」全中文 | S:校验在后端；普通路径不出现规则文本"
+    },
+    {
+      "candidate_id": "5875f4ca0ccddb247c3d76bcd056b56af38af9979694f5229b87777945da087b",
+      "object_ref": "code:frontend/src/lib/cell.ts",
+      "path": "frontend/src/lib/cell.ts",
+      "change": "update",
+      "source_sha256": "1e7e5a616f94c8ab5509c8341b5e29577e92592fc9d9c6c626d3fd7bd4b74e69",
+      "existing_entry": "cell.ts[AU7T]: F:/cell 详情标签：空值、行键白话与位置 | R:- | A:displayValue/keyLabel/positionLabel/describeCell | S:字段来自后端；键显示为普通词，不展示 b:/v:"
+    },
+    {
+      "candidate_id": "9e2c980d734a8623e6aee130e7263e9059538b081219c0649f8f6325b5e5f543",
+      "object_ref": "code:frontend/src/lib/loadprogress.ts",
+      "path": "frontend/src/lib/loadprogress.ts",
+      "change": "update",
+      "source_sha256": "1012cd5f73e26b39fbcdfed25000650d16c71a2b14bdc7be363ea88cebe44277",
+      "existing_entry": "loadprogress.ts[LP7T]: F:加载中那句文案随时钟递进 | R:- | A:loadingMessage({elapsedMs,total,name}) → text/spinning/slow；\u003c1.5s 只写“正在打开”；1.5-6s 报秒数；≥6s 解释大文件慢；≥10s slow=true | S:文案不得静止（否则与卡死无异）；没有名字或行数时也要成句，不得出现 undefined"
+    },
+    {
+      "candidate_id": "e291fa00572dd2d5cef3466ce2e971d6c0f8177801ee256a25fe6c953f95f7be",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "7489f0841f4d1c20df3cf3dbcd5a32541454d33be06c0ecb61bdc726841aa826",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏、标签条、弹窗、状态栏、提示条、引导条、列头漏斗、分卷列表、编码药丸、分隔符选择、加载行与转圈 | R:- | A:.grid width:max-content；.grid-shell flex:1；.loading-line 带 spinner，slow 时变色 | S:转圈不得用阻塞式遮罩；拖拽手柄必须完全落在自己表头内"
+    },
+    {
+      "candidate_id": "6346127611943e4d2beeef4766ef42f1549814543bbb6a4f57a4680c7cfe8c23",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "c09a142df08fe0a073c4e53e1d8b0237df37f9760a88a70cbe5a8656fb8aede1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1525 加了随时钟递进的加载文案；未完成 HP/HS/IN/IQ/JH；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

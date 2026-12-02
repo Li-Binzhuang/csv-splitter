@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `5d9d8771 feat(ui): long operations say how long they have been running`
 - `5a513156 docs(aoci): index the loading message`
 - `cea1989b feat(ui): a slow load says how long it has been going`
 - `98eb94b5 docs(aoci): index the delimiter picker`
@@ -44,7 +45,6 @@
 - `2276384b docs(aoci): index the empty states`
 - `6cf7565c feat(ui): four kinds of empty no longer read as one`
 - `bccc8370 docs(aoci): index the language sweep`
-- `3781d1c2 fix(ui): the convert dialog and 14 stray buttons stop speaking English`
 
 ## 怎么复核
 
