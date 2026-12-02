@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 13:24）
+# csvx 夜间检查点（2026-12-02 13:25）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `67357e02 fix(export): say how many rows did not make it, and stop saving orders.csv.csv`
 - `c87b669a docs(aoci): index the export naming rule`
 - `d5d82301 fix(export): name downloads after the sheet, not result.xlsx every time`
 - `42e47825 docs(aoci): index the readable write confirmation`
@@ -43,7 +44,6 @@
 - `d7bf4fae docs(aoci): index the walkthrough fixes`
 - `3e6eb9f1 fix(ui): exports no longer lie about an empty filtered view, and the chrome speaks one language`
 - `b7522d98 docs(aoci): index the pixel gate stage`
-- `a4ccfb13 test(gate): compare pixels against a baseline the gate owns`
 
 ## 怎么复核
 
