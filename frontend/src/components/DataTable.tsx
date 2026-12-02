@@ -2895,7 +2895,7 @@ export function DataTable({
         ) : null}
         <span className="spacer" />
         <label>
-          search
+          查找
           <input
             value={searchTerm}
             placeholder="查找内容"

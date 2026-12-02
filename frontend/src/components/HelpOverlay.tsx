@@ -14,9 +14,9 @@ export function HelpOverlay({ onClose }: { onClose: () => void }) {
         aria-label="键盘快捷键"
       >
         <header className="section-head">
-          <h2>keyboard</h2>
+          <h2>键盘快捷键</h2>
           <button className="link-button" onClick={onClose}>
-            close (Esc)
+            关闭（Esc）
           </button>
         </header>
         <label className="hint">

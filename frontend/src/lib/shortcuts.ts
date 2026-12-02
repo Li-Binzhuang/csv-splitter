@@ -7,20 +7,21 @@ export interface Shortcut {
 }
 
 export const SHORTCUTS: Shortcut[] = [
-  { keys: "点击", action: "选中单元格 / 进入编辑" },
+  { keys: "点击", action: "选中单元格（双击才开始编辑）" },
   { keys: "Shift+点击", action: "扩大选区" },
+  { keys: "双击", action: "直接编辑这个单元格" },
   { keys: "↑ ↓ ← →", action: "移动当前单元格" },
   { keys: "Tab / Shift+Tab", action: "下一个 / 上一个单元格（换行）" },
   { keys: "Home / End", action: "跳到本行第一列 / 最后一列" },
-  { keys: "Enter", action: "暂存修改并显示预览" },
-  { keys: "Esc", action: "取消编辑、选区与预览" },
+  { keys: "Enter", action: "开始编辑；编辑中再按提交并显示预览" },
+  { keys: "Esc", action: "取消编辑（不写入任何内容），并清掉选区与预览" },
   { keys: "行号框 + Enter", action: "跳到指定行（从 1 开始）" },
   { keys: "Ctrl+K", action: "命令面板（搜命令，不写语法）" },
   { keys: "Ctrl+Shift+F", action: "列出全部命中行" },
   { keys: "Ctrl+Shift+V", action: "粘贴（一次提交）" },
   { keys: "Ctrl+Shift+R", action: "切换冻结行数" },
   { keys: "Ctrl+Shift+C", action: "只看当前列" },
-  { keys: "?", action: "打开这份帮助" },
+  { keys: "?", action: "打开这份帮助（输入框里不会被吞掉）" },
 ];
 
 export type ShortcutAction = "find-all" | "paste" | "freeze-rows" | "focus-column";

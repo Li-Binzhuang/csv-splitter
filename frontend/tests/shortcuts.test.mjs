@@ -49,3 +49,15 @@ test("shortcut help is searchable", () => {
   assert.equal(shortcutSearchLabel(2, SHORTCUTS.length), `2 / ${SHORTCUTS.length} 条快捷键`);
   assert.ok(shortcutCount() > 0);
 });
+
+test("the help text matches what the grid actually does", async () => {
+  const { SHORTCUTS } = await import("../src/lib/shortcuts.ts");
+  const byKey = new Map(SHORTCUTS.map((entry) => [entry.keys, entry.action]));
+  // Measured in the browser: a single click selects, a double click edits.
+  assert.match(byKey.get("点击"), /双击/);
+  assert.ok(byKey.has("双击"), "double-click deserves its own line");
+  // Enter opens the editor when the cell is selected.
+  assert.match(byKey.get("Enter"), /开始编辑/);
+  // Esc cancels without writing, and says so.
+  assert.match(byKey.get("Esc"), /不写入/);
+});

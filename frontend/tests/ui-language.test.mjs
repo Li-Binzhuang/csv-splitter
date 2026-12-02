@@ -94,12 +94,14 @@ test("single-word English buttons are leaks too", () => {
   const words = new Set([
     "download", "preview", "apply", "close", "save", "remove", "cancel", "render",
     "refresh", "reload", "copy", "add", "run", "build", "open", "clear", "reset",
+    "keyboard", "shortcuts", "help", "settings", "search", "filter",
   ]);
   const root = new URL("../src/", import.meta.url).pathname;
   const offenders = [];
   for (const file of tsxFiles(root)) {
     const body = readFileSync(file, "utf8");
-    for (const match of body.matchAll(/>\s*([A-Za-z]+)(?:\s+\{[^}]*\})?\s*</g)) {
+    // `search: () => …` is a command id, not a label: skip map entries.
+  for (const match of body.matchAll(/>\s*([A-Za-z]+)(?:\s+\{[^}]*\})?\s*</g)) {
       if (words.has(match[1].toLowerCase())) offenders.push(`${file.slice(root.length)}: ${match[1]}`);
     }
   }
