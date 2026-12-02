@@ -1,6 +1,7 @@
 // Selected-cell status line: address, displayed value and effective type.
 // Three fields, all derived from the grid's current selection and row cache.
 
+import { kindLabel } from "./coltype.ts";
 import { cellAddress } from "./grid.ts";
 
 export interface CellStatus {
@@ -13,7 +14,9 @@ export function cellStatus(row: number, col: number, value: string, type: string
   return {
     address: cellAddress(row, col),
     value: value === "" ? "（空）" : value,
-    type: type || "text",
+    // The status line is read in a Chinese interface; "number" there was the last
+    // leftover of the backend's vocabulary.
+    type: kindLabel(type) || "文本列",
   };
 }
 

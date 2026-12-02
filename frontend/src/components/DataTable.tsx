@@ -4557,15 +4557,22 @@ export function DataTable({
       </footer>
 
       {preview ? (
+        // The block the user reads before letting a write happen: it used to say
+        // "operations 1 · delta 0 · journal +0 bytes · atomic", which is our vocabulary,
+        // not theirs. Say what changes, and put the outcome on the button.
         <aside className="preview">
-          <h3>preview · nothing written yet</h3>
+          <h3>预览 · 还没有写入</h3>
           <p>
-            operations {preview.operations} · rows {preview.rows} → {preview.rowsAfter} ·
-            delta {preview.rowDelta} · affected rows {preview.affectedRows}
+            {preview.operations === 1 ? "1 处修改" : `${preview.operations} 处修改`} · 共{" "}
+            {preview.rows.toLocaleString()} 行 →{" "}
+            {preview.rowsAfter.toLocaleString()} 行
+            {preview.rowDelta !== 0
+              ? `（${preview.rowDelta > 0 ? "+" : ""}${preview.rowDelta}）`
+              : "（行数不变）"}{" "}
+            · 影响 {preview.affectedRows} 行
           </p>
           <p>
-            journal +{preview.journalBytes} bytes · hash{" "}
-            <code>{preview.journalHash.slice(0, 12)}</code> · atomic
+            写入后可用「撤销」还原 · 记录 +{preview.journalBytes} 字节 · 要么全成要么不改
           </p>
           <div className="preview-actions">
             <button
@@ -4574,7 +4581,7 @@ export function DataTable({
               }
               disabled={busy || !preview.wouldApply}
             >
-              apply
+              确认写入
             </button>
             <button onClick={discardStaged} disabled={busy}>
               取消这次编辑

@@ -200,11 +200,11 @@ await evaluate(`(() => {
 })()`);
 await waitFor("Boolean(document.querySelector('.preview-actions button'))", "edit preview", 20000);
 const applyDisabled = await evaluate(
-  `[...document.querySelectorAll('.preview-actions button')].find((b) => b.textContent.trim() === 'apply')?.disabled`,
+  `[...document.querySelectorAll('.preview-actions button')].find((b) => b.textContent.trim() === '确认写入')?.disabled`,
 );
 await evaluate(`(() => {
   const button = [...document.querySelectorAll('.preview-actions button')]
-    .find((node) => node.textContent.trim() === 'apply');
+    .find((node) => node.textContent.trim() === '确认写入');
   if (button && !button.disabled) button.click();
   return true;
 })()`);
@@ -915,7 +915,7 @@ await evaluate(`(() => {
 await waitFor("Boolean(document.querySelector('.preview-actions button'))", "sorted write preview", 20000);
 await evaluate(`(() => {
   const button = [...document.querySelectorAll('.preview-actions button')]
-    .find((node) => node.textContent.trim() === 'apply');
+    .find((node) => node.textContent.trim() === '确认写入');
   if (button && !button.disabled) button.click();
   return true;
 })()`);
