@@ -54,6 +54,9 @@ case "${1:-check}" in
     # A generated checkpoint that nobody regenerated describes a project that no longer
     # exists: this stage compares it with progress.md and fails when it lags behind.
     run_stage night-checkpoint python3 scripts/check_night_checkpoint.py
+    # A renamed route breaks the app in a way that only shows up as a UI timeout; this
+    # stage asks a real serve about every path the app and the harnesses use.
+    run_stage endpoints python3 scripts/check_endpoints.py
     run_stage fmt cargo fmt --all -- --check
     # A deliberately failing stage, so the naming can be tested without breaking a build.
     if [ "${GATE_FAIL_TEST:-0}" = "1" ]; then
