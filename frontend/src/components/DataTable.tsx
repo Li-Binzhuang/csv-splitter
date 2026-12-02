@@ -159,6 +159,7 @@ import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../lib/filteredexport";
+import { exportEdge, partCount, partWarning } from "../lib/exportedges";
 import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead } from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
@@ -3168,6 +3169,10 @@ export function DataTable({
         <span className="export-note" title={exportCaption(exportScope)}>
           {hasFilter(exportScope) ? "导出当前筛选结果 ↗" : "导出整表 ↗"}
         </span>
+        {(() => {
+          const edge = exportEdge({ matched, hasFilter: hasFilter(exportScope) });
+          return edge.warn ? <span className="export-warn">{edge.warn}</span> : null;
+        })()}
         <a className="link-button" href={filteredExportUrl(exportScope)}>
           CSV
         </a>
@@ -3757,6 +3762,17 @@ export function DataTable({
               </button>
             </header>
             <p className="hint">{partsLead(matched && matched > 0 ? matched : total)}</p>
+            {(() => {
+              const rows = matched && matched > 0 ? matched : total;
+              const edge = exportEdge({ matched: rows, hasFilter: hasFilter(exportScope) });
+              const warning = partWarning(partCount(rows));
+              return (
+                <>
+                  {edge.warn || warning ? <p className="export-warn">{edge.warn || warning}</p> : null}
+                  {edge.blocked ? <p className="hint">{edge.blocked}</p> : null}
+                </>
+              );
+            })()}
             <div className="parts-options">
               <label>
                 格式

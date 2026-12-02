@@ -3733,3 +3733,10 @@ button.danger:disabled {
 .notice-close:hover {
   color: #b23;
 }
+
+/* A warning about the file you are about to download. */
+.export-warn {
+  margin: 0;
+  font-size: 12px;
+  color: #b23;
+}
