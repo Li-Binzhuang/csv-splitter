@@ -44,7 +44,7 @@ export function ColumnPeekDialog({ path, column, onClose }: Props) {
         <header className="section-head">
           <h2>{peekTitle(column)}</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
         {error ? <div className="error">{error}</div> : null}

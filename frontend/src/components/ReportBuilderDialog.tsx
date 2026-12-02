@@ -103,7 +103,7 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
         <header className="section-head">
           <h2>生成报表</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
 

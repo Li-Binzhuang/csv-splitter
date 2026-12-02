@@ -177,7 +177,7 @@ export function InsightsPanel({ path }: Props) {
               </p>
             </div>
           ) : (
-            <p className="hint">pick columns and draw; the backend computes the points.</p>
+            <p className="hint">选好列再画图；数据点由后端计算。</p>
           )}
         </>
       ) : null}
@@ -186,7 +186,7 @@ export function InsightsPanel({ path }: Props) {
         <>
           <div className="report-controls">
             <button onClick={() => void loadCaps()} disabled={busy}>
-              reload
+              重新加载
             </button>
           </div>
           {caps ? (

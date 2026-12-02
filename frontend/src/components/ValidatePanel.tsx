@@ -125,7 +125,7 @@ export function ValidatePanel({ path }: Props) {
             <li key={check}>
               <span>{describe(check)}</span>
               <button className="link-button" onClick={() => setChecks(removeCheck(checks, check))}>
-                remove
+                移除
               </button>
             </li>
           ))}

@@ -69,14 +69,14 @@ export function ConvertDialog({ path, where, onClose }: Props) {
         <p className="hint">{info?.hint ?? ""}</p>
         <p className="hint">
           {name}
-          {rows ? ` · first ${rows.toLocaleString()} row(s)` : " · all rows"}
+          {rows ? ` · 前 ${rows.toLocaleString()} 行` : " · 全部行"}
           {filtered && where ? ` · filter ${where}` : ""}
         </p>
-        <p className="hint">the backend writes the bytes; the original file is never changed.</p>
+        <p className="hint">由后端写出文件；原文件不会被改动。</p>
 
         <footer className="dialog-actions">
           <a className="button-link" href={href} download={name} onClick={() => setTimeout(onClose, 0)}>
-            download {name}
+            下载 {name}
           </a>
         </footer>
       </section>

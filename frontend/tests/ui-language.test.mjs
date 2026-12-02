@@ -16,7 +16,7 @@ const ALLOWED = new Set([
 
 function isSentence(text) {
   // Code fragments leak through a regex scan (`loadGrid());`); they are not UI text.
-  if (/[(){}\[\]=;<>$]|=>|\?/.test(text)) return false;
+  if (/[(){}\[\]=<>$]|=>|\?/.test(text)) return false;
   const words = text.match(/[A-Za-z][A-Za-z'-]*/g) ?? [];
   if (words.length < 2) return false;
   // Mixed text is fine when the Chinese carries it — but "ROWS（拖入）" still shouts at
@@ -83,6 +83,24 @@ test("library notices are not plain English either", () => {
       if (words.some((word) => !ALLOWED.has(word.toLowerCase()))) {
         offenders.push(`${name}: ${text}`);
       }
+    }
+  }
+  assert.deepEqual(offenders, [], offenders.join("\n"));
+});
+
+test("single-word English buttons are leaks too", () => {
+  // "download {name}" passed every earlier check: one word, no sentence, mixed with a
+  // template. Buttons and links that say one English verb are the same bug.
+  const words = new Set([
+    "download", "preview", "apply", "close", "save", "remove", "cancel", "render",
+    "refresh", "reload", "copy", "add", "run", "build", "open", "clear", "reset",
+  ]);
+  const root = new URL("../src/", import.meta.url).pathname;
+  const offenders = [];
+  for (const file of tsxFiles(root)) {
+    const body = readFileSync(file, "utf8");
+    for (const match of body.matchAll(/>\s*([A-Za-z]+)(?:\s+\{[^}]*\})?\s*</g)) {
+      if (words.has(match[1].toLowerCase())) offenders.push(`${file.slice(root.length)}: ${match[1]}`);
     }
   }
   assert.deepEqual(offenders, [], offenders.join("\n"));

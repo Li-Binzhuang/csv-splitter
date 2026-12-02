@@ -51,7 +51,7 @@ export function GateDialog({ path, columns, onClose }: Props) {
         <header className="section-head">
           <h2>发布门禁</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
 

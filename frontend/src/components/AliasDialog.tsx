@@ -18,7 +18,7 @@ export function AliasDialog({ column, value, onSave, onClose }: Props) {
         <header className="section-head">
           <h2>列别名 · {column}</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
         <input

@@ -46,7 +46,7 @@ export function ReportPanel({ path }: Props) {
 
   return (
     <section className="report-panel">
-      <h2>report &amp; gate</h2>
+      <h2>报表与门禁</h2>
       {error ? <div className="error">{error}</div> : null}
 
       <div className="report-controls">
@@ -73,7 +73,7 @@ export function ReportPanel({ path }: Props) {
           </select>
         </label>
         <button onClick={renderReport} disabled={busy}>
-          render
+          渲染
         </button>
       </div>
 

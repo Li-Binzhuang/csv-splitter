@@ -34,7 +34,7 @@ export function CommentDialog({
         <header className="section-head">
           <h2>note · {cellAddress(row, col)}</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
         <textarea

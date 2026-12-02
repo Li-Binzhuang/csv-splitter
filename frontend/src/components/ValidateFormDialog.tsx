@@ -59,7 +59,7 @@ export function ValidateFormDialog({ path, columns, onClose }: Props) {
         <header className="section-head">
           <h2>检查数据</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
 
@@ -112,7 +112,7 @@ export function ValidateFormDialog({ path, columns, onClose }: Props) {
             <li key={entry}>
               <span>{entry}</span>
               <button className="link-button" onClick={() => setChecks(removeCheck(checks, entry))}>
-                remove
+                移除
               </button>
             </li>
           ))}

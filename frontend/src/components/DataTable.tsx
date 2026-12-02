@@ -2667,7 +2667,7 @@ export function DataTable({
             </>
           ) : null}
           <button onClick={() => void copySelection()} disabled={busy}>
-            copy
+            复制
           </button>
           <button
             onClick={() => {
@@ -3632,7 +3632,7 @@ export function DataTable({
             <span className="hint">文件里的行数比这里显示的多</span>
           ) : null}
           <button className="link-button" onClick={() => setExportRows(null)}>
-            close
+            关闭
           </button>
           <pre className="export-lines">{previewLines(exportRows).join("\n")}</pre>
         </section>
@@ -3643,7 +3643,7 @@ export function DataTable({
           <span className="matched">{describeCell(detail)}</span>
           <code className="cell-value">{displayValue(detail)}</code>
           <button className="link-button" onClick={() => setDetail(null)}>
-            close
+            关闭
           </button>
         </section>
       ) : null}

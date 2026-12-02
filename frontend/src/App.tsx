@@ -625,7 +625,7 @@ export function App() {
             <header className="section-head">
               <h2>{PANELS.find((panel) => panel.id === drawer)?.label ?? "面板"}</h2>
               <button className="link-button" onClick={() => setDrawer(null)}>
-                close
+                关闭
               </button>
             </header>
             {drawer === "stats" && file ? (

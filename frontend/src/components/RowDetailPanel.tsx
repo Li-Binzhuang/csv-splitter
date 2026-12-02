@@ -16,7 +16,7 @@ export function RowDetailPanel({ rowNumber, fields, notes, onClose, onCopy }: Pr
       <header className="section-head">
         <h2>{detailSummary(rowNumber, fields)}</h2>
         <button className="link-button" onClick={onClose}>
-          close
+          关闭
         </button>
       </header>
       {notes ? <p className="hint">{notes}</p> : null}

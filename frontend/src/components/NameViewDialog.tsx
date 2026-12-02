@@ -48,7 +48,7 @@ export function NameViewDialog({ current, suggested = "", existing = [], onSave,
         <header className="section-head">
           <h2>保存命名视图</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
         <input
@@ -75,7 +75,7 @@ export function NameViewDialog({ current, suggested = "", existing = [], onSave,
               onClose();
             }}
           >
-            save
+            保存
           </button>
         </footer>
       </section>

@@ -24,7 +24,7 @@ export function ExportColumnsDialog({ columns, scope, matched, onClose }: Props)
         <header className="section-head">
           <h2>导出列</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
         <p className="hint">
