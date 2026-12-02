@@ -160,6 +160,7 @@ import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { exportEdge, partCount, partWarning } from "../lib/exportedges";
+import { downloadNote, partFacts } from "../lib/downloadnote";
 import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead } from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
@@ -3173,16 +3174,48 @@ export function DataTable({
           const edge = exportEdge({ matched, hasFilter: hasFilter(exportScope) });
           return edge.warn ? <span className="export-warn">{edge.warn}</span> : null;
         })()}
-        <a className="link-button" href={filteredExportUrl(exportScope)}>
+        <a
+          className="link-button"
+          href={filteredExportUrl(exportScope)}
+          onClick={() => {
+            const name = exportFileName(path, "csv");
+            noteActivity("export", `导出 CSV · ${name}`);
+            setNotice(downloadNote({ name }));
+          }}
+        >
           CSV
         </a>
-        <a className="link-button" href={filteredExportUrl(exportScope, "xlsx")}>
+        <a
+          className="link-button"
+          href={filteredExportUrl(exportScope, "xlsx")}
+          onClick={() => {
+            const name = exportFileName(path, "xlsx");
+            noteActivity("export", `导出 xlsx · ${name}`);
+            setNotice(downloadNote({ name }));
+          }}
+        >
           xlsx
         </a>
-        <a className="link-button" href={filteredExportUrl(exportScope, "json")}>
+        <a
+          className="link-button"
+          href={filteredExportUrl(exportScope, "json")}
+          onClick={() => {
+            const name = exportFileName(path, "json");
+            noteActivity("export", `导出 JSON · ${name}`);
+            setNotice(downloadNote({ name }));
+          }}
+        >
           JSON
         </a>
-        <a className="link-button" href={filteredExportUrl(exportScope, "ndjson")}>
+        <a
+          className="link-button"
+          href={filteredExportUrl(exportScope, "ndjson")}
+          onClick={() => {
+            const name = exportFileName(path, "ndjson");
+            noteActivity("export", `导出 NDJSON · ${name}`);
+            setNotice(downloadNote({ name }));
+          }}
+        >
           NDJSON
         </a>
         <button className="button-link" onClick={() => setExportOpen(true)}>
@@ -3830,6 +3863,16 @@ export function DataTable({
                       part.index,
                       partsEncoding === "utf-8" ? undefined : partsEncoding,
                     )}
+                    onClick={() => {
+                      const name = partFileName(
+                        path,
+                        partsFormat,
+                        part.index,
+                        partsEncoding === "utf-8" ? undefined : partsEncoding,
+                      );
+                      const parts = partCount(matched && matched > 0 ? matched : total);
+                      setNotice(downloadNote(partFacts(part.index, parts, name)));
+                    }}
                   >
                     下载这一卷
                   </a>
