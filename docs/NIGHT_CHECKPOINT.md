@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 18:35）
+# csvx 夜间检查点（2026-12-02 18:36）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `eb035100 feat(ui): the notice bar carries the undo it promises`
 - `6389d0bd docs(aoci): index the danger prompts`
 - `ba65e1e8 feat(ui): destructive clicks ask the same question everywhere`
 - `249895e0 docs(aoci): index the chart delete guard`
@@ -43,7 +44,6 @@
 - `fa266d16 docs(aoci): index the chart pane`
 - `cedb516c feat(ui): the chart strip folds away and trades height with the table`
 - `b9c94419 docs(aoci): index the drawer scroll cue`
-- `c7f27ac5 feat(ui): the drawer says how much of it is still below the fold`
 
 ## 怎么复核
 

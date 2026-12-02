@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0a455656925c2e593673a8c44999931cffcb0d26d68b591677e458b11be24fef",
+  "batch_id": "a8f55681614a26bffe870cb1a6b78c2ba066c86e2d89ad2b28da3a6255cd60c4",
+  "composite_identity": "94047d276b0ada4defaf58f754f0657c58380cffd004c913626479f851618eaa",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ae2a6bd6ece9fd49cfe433d3d934af3e75b58d9b30c047d0a8d58a8fe7d55c50",
+  "targets": [
+    {
+      "candidate_id": "14d5978a862b2ef7ee72a76f1ff5be76db321ca976102a3861ef0c9c560bc3ca",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "321d2bebb02fe72917dc5720a9b5381d084dda0a00fd7e455329849e729482e3",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "96a3ce6f6a7dec733d8e9e32908ad954b7f5bf96c4def525976ffcdf2d98304d",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "dbf8a88718c31fd81ce692cc8046994ec91c42d8ceeb780f4bce90130f08f441",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "457398afb0b8ed7fdb1d651c32291890f6d0f4707145e20b00ceee6e2d762650",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "1a6925056ecfc9f62504629f1f82b1c7c61fe204c691d5be6c440d844ed2514e",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、chartpane、danger 等多次因漏登被补）"
+    },
+    {
+      "candidate_id": "00940d70213c4aa24d62b469c2f55b9512aa42ae23da8892fc0df524dca431e8",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "0367957050abe4e14274bfdd6ef5cd242161b7e5ef35cd69bf9957759703f97a",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出/预览/引导条/分卷/编码药丸/空表状态/分隔符/加载与长操作进度/可点的行数/右键菜单/删行确认 | R:code:frontend/src/lib/cellmenu.ts,code:frontend/src/lib/danger.ts,code:frontend/src/lib/statusbar.ts,code:frontend/src/lib/loadprogress.ts | A:右键「删除本行」先开 danger-dialog 问一句再走 runRowOp；确认文案来自 dangerPrompt | S:计时器必须清掉；按钮与结果行不得英文；危险操作不得静默生效"
+    },
+    {
+      "candidate_id": "e0c3b49a49ab81c0388c50927e3a383a660d26df423535944652cca4f49d7f58",
+      "object_ref": "code:frontend/src/lib/rowops.ts",
+      "path": "frontend/src/lib/rowops.ts",
+      "change": "update",
+      "source_sha256": "d7aca9b461dfc170f2d0ebf4a177162dec956fbef1aee1025b2c56e44661083c",
+      "existing_entry": "rowops.ts[AU7T]: F:行操作：1-based 插上/插下/删除与白话标签 | R:- | A:insertAboveOp/insertBelowOp/deleteRowOp；rowOpsLabel | S:空行由后端填充；只拼 transaction 语法"
+    },
+    {
+      "candidate_id": "5c310e2f958075f368aeec78a6018e454d88ec3e59fb37947d32ec02a8225142",
+      "object_ref": "code:frontend/src/lib/undoaction.ts",
+      "path": "frontend/src/lib/undoaction.ts",
+      "change": "create",
+      "source_sha256": "96b5ab65547fe404a0931b508455ab1de084479c5921ab119ad06079c2b30ba8"
+    },
+    {
+      "candidate_id": "8cd5bffdcec24e1aa3b187d62b35faf3cfdc964177e88c51f9076ca78b5beb19",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6eaaa1cc6337d25a6896c1c210518758de1ebc3dc2b0ec7aaa003142c6c3d95f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1538 危险操作统一确认；未完成 HP/HS/IN/IQ/JU；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
