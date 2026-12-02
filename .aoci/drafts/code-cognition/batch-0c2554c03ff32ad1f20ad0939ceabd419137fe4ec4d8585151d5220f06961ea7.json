@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0801aefb4cd1f7a5991ccfd85fc86bbfff848239faf797169bfea2b753334b3a",
+  "batch_id": "0c2554c03ff32ad1f20ad0939ceabd419137fe4ec4d8585151d5220f06961ea7",
+  "composite_identity": "c5492e4dc05224919deab08c84dcd71263e760da127870b9ac46b1f7bfcef5e3",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "a5c13efb540ae524e2a2f16f0e3f36d0456139cacc69f42b13345752d980be91",
+  "targets": [
+    {
+      "candidate_id": "bc2f2dc84da32661eb2bc030732f222a693c1e2b74db6426b26c4073e6b4d0f3",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "07ff26929187dab9339e0a8f6670637fe08c00ee0d3a4cb583e5d43fbd1086a9",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "0dded4f98a5d18d7e5926dc86ce948f472eb38bd21d1eb6342cad1ea3b8262e1",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "f3497847248b9263a27eb66c4bbfc831ed95bb00498a52ec45efff7f60e7a9a7",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "9db0958fdab088b7b276a676f0475f73c65dd3c97066ddf202911de6ca5dfa4c",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "d5918f06d4ee0f2223a9ec5c64239b51023018db116a62a87233d4296e6d9174",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则不跑"
+    },
+    {
+      "candidate_id": "2a931f4592117aeb69b7d5c0ce15ceb650e91a65beabd95666bbbc7df88e06c5",
+      "object_ref": "code:frontend/scripts/e2e_stack.mjs",
+      "path": "frontend/scripts/e2e_stack.mjs",
+      "change": "update",
+      "source_sha256": "035e40854ee92b702ac3b6711bb87546011064b7c4fa53d2b6bd48e66a3cd46f",
+      "existing_entry": "e2e_stack.mjs[ES7S]: F:一条命令起停 E2E 三件套（serve + 静态服务 + headless Chrome）并打印可直接复制的变量组合 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/package.json | A:up 先查 dist 新鲜度再建夹具 t.csv；端口默认 8808/4173/9333（可用 CSVX_E2E_* 覆盖）；down 按记录的 pid 停并复查端口 | S:pid 存在 /tmp/csvx-e2e-stack.json；被 Ctrl-C 打断会留孤儿进程（见区 II）；不得在 dist 陈旧时启动"
+    },
+    {
+      "candidate_id": "e8958b6804a3a0a5102754f760664a729a2a68a7d17ff3c0a309caaa371ea528",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "0e6f7ba6040a86c4dba4096a36459dd07c113e259418d97a9f5e4403a4eb2213",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… IF/IG/IH 已验收；未完成 HP/HS/II；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}
