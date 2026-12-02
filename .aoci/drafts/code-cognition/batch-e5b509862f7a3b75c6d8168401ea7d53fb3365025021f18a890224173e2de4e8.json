@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "287b2135b6eb9c865223530e55b82eec07c64026c7502a910796d8d91bb665e8",
+  "batch_id": "e5b509862f7a3b75c6d8168401ea7d53fb3365025021f18a890224173e2de4e8",
+  "composite_identity": "1987008b355a3f8b6066077e59717dbc48c9267d2a6d40ec090c7d6b4f86a24f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "457396b31585c05e43fb3c0a3e443d4c8f1415e347b752abb0d8fe10f3909ed5",
+  "targets": [
+    {
+      "candidate_id": "95ae4dc6e85aa9e3404307126ac0bf25aae3d703b94c9679f02936b2d51e9aa4",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "e7247ed31f037b0f2c9da981ad9df34d17dce7f4be1b515de8bf336a25efb0cb",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "0647d4a5f6a3de48c9a55f8fed0cdd337c7d73464069f7e08f3f85a35765346b",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "41adb9dd0b6f7bb945bc097d9da46acffd865aa5f2db8ccacce6e40004d3a9b7",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "68a73667ebba698093e1957690f592f8434d1ed24b1541b2345cbfc635d1795d",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "69e378d2626b7d3761d1bc95f53a29b37f52ded3e91aa4a177f3d1a18297665f",
+      "existing_entry": "StatsPanel.tsx[AU7L]: F:列概况表：七 chip/排序/重置/复制（唯一率/空值率/CSV）与精确统计 | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewrates.ts,code:frontend/src/lib/uniquecolumns.ts,code:frontend/src/lib/samplesize.ts | A:有重复值 chip 可叠加；「精确统计全表」按钮会扫每行；样本与精确两种视图都标明目前是哪种 | S:不在前端算统计；只格式化已加载行"
+    },
+    {
+      "candidate_id": "7cb09fb72149ddaae31c59b6462c8c258e97afba09d431bdb521cc20154ce291",
+      "object_ref": "code:frontend/src/lib/scrollcue.ts",
+      "path": "frontend/src/lib/scrollcue.ts",
+      "change": "update",
+      "source_sha256": "ddca5d003bbcea491a402715da96cdb416075db8175f5f10d47427339617e411",
+      "existing_entry": "scrollcue.ts[SC7T]: F:滚动溢出提示的纯函数：横向哪边还藏着列，纵向下方还剩几屏，各自的人话文案 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/App.tsx | A:overflowEdges 带 2px 容差并对越界/负值夹取；verticalCue 按 clientHeight 算“几屏”，不足一屏说“一点内容”；非数字/零高度一律不提示 | S:不读 DOM；容差不可去掉；除不尽时宁可说“一点内容”也不要四舍五入到 0 屏"
+    },
+    {
+      "candidate_id": "d203936b3daabbd65528afdb3b10b8a9ebe2e2ba3552d9dff8193d42a8963d4e",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "c796a359ee2636a52f284cfe94b337b8f31b6cbe47e2460f50ea8cfd45d52041",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗与小屏限高、状态栏、提示条、导出警告与分卷选列/批量/失败列表、帮助浮层、首屏 landing、设置分组、抽屉与图表区（含窄屏浮层与遮罩）、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.drawer-scrim fixed inset 0 z-index 39 rgba(0,0,0,.28)；@media(max-width:999px) .side-drawer fixed + border-box + min(420px,92vw)；.dialog/.help-sheet border-box + max-height | S:限高与限宽必须含内边距；z-index 必须低于抽屉（40）"
+    },
+    {
+      "candidate_id": "45f5e74ec0febf289586514ad0624c8ee4a96ddc210c549117d4876eb196c827",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "857db28f560592f5d479f0a6261aeb1ee176c681a215ed8c9ee562b2c94a078c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1558 浮层抽屉可点遮罩/Esc 退出且让位给对话框；未完成 HP/HS/IN/KL/KO；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
