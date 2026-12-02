@@ -33,6 +33,7 @@ import { busyMessage, loadingMessage } from "../lib/loadprogress";
 import { lastRowIndex, rowCountChip } from "../lib/statusbar";
 import { cellMenuItems, menuIdFor } from "../lib/cellmenu";
 import { dangerPrompt } from "../lib/danger";
+import { UndoSubject, undoAvailable, undoNotice, undoOffer } from "../lib/undoaction";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
@@ -937,6 +938,8 @@ export function DataTable({
   const [noteTarget, setNoteTarget] = useState<{ row: number; col: number } | null>(null);
   // Row deletes are journalled (so undoable) but still deserve one question.
   const [pendingDeleteRow, setPendingDeleteRow] = useState<number | null>(null);
+  // Which journalled change the notice is talking about, so it can offer that undo.
+  const [noticeUndo, setNoticeUndo] = useState<UndoSubject | null>(null);
   const [headerHeight, setHeaderHeight] = useState(28);
   const headRef = useRef<HTMLTableSectionElement | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -1772,8 +1775,9 @@ export function DataTable({
     }
   };
 
-  const afterWrite = async (message: string) => {
+  const afterWrite = async (message: string, subject: UndoSubject | null = null) => {
     noteActivity("edit", message);
+    setNoticeUndo(subject);
     cacheRef.current.clear();
     pendingRef.current.clear();
     rowIdsRef.current.clear();
@@ -1783,7 +1787,7 @@ export function DataTable({
     setDraft(null);
     setSelection(null);
     setFocus(null);
-    setNotice(message);
+    setNotice(subject ? undoNotice(subject, message) : message);
     await refreshMeta();
   };
 
@@ -1886,7 +1890,8 @@ export function DataTable({
     setNotice("");
     try {
       const result = direction === "undo" ? await undo(path) : await redo(path);
-      await afterWrite(`${direction}: ${result.applied ?? 0} operation(s)`);
+      const done = direction === "undo" ? "已撤销上一步" : "已重做";
+      await afterWrite(`${done} · ${result.applied ?? 0} 处改动`);
     } catch (problem) {
       setNotice(formatError(problem));
     } finally {
@@ -2016,7 +2021,7 @@ export function DataTable({
     setNotice(`已跳到第 ${target.shown.toLocaleString()} 行`);
   };
 
-  const runRowOp = async (ops: string, label: string) => {
+  const runRowOp = async (ops: string, label: string, subject: UndoSubject | null = null) => {
     if (!canMutate(sheetLocked())) {
       setNotice(blockedNotice());
       return;
@@ -2026,7 +2031,10 @@ export function DataTable({
     try {
       const preview = await previewEdit(path, ops);
       const result = await applyTransaction(path, ops);
-      await afterWrite(`${label} · ${result.applied ?? 0} op(s), rows ${preview.rows} → ${preview.rowsAfter}`);
+      await afterWrite(
+        `${label} · ${result.applied ?? 0} 处改动，${preview.rows} → ${preview.rowsAfter} 行`,
+        subject,
+      );
     } catch (problem) {
       setNotice(formatError(problem));
     } finally {
@@ -2311,10 +2319,10 @@ export function DataTable({
       "export-json": () => runExport("json"),
       "export-ndjson": () => runExport("ndjson"),
       "insert-row-above": () => {
-        if (selection) void runRowOp(insertAboveOp(selection.row), rowOpsLabel("above", selection.row));
+        if (selection) void runRowOp(insertAboveOp(selection.row), rowOpsLabel("above", selection.row), "insert-row");
       },
       "insert-row-below": () => {
-        if (selection) void runRowOp(insertBelowOp(selection.row), rowOpsLabel("below", selection.row));
+        if (selection) void runRowOp(insertBelowOp(selection.row), rowOpsLabel("below", selection.row), "insert-row");
       },
       "delete-row": () => {
         if (selection) void runRowOp(deleteRowOp(selection.row), rowOpsLabel("delete", selection.row));
@@ -3122,6 +3130,18 @@ export function DataTable({
       {notice && state !== "error" ? (
         <div className="notice">
           <span>{notice}</span>
+          {noticeUndo && undoAvailable(noticeUndo) ? (
+            <button
+              type="button"
+              className="notice-action"
+              onClick={() => {
+                setNoticeUndo(null);
+                void runHistory("undo");
+              }}
+            >
+              {undoOffer(noticeUndo).label}
+            </button>
+          ) : null}
           {coordinateFix === "clear-filter" ? (
             <button
               type="button"
@@ -3964,7 +3984,7 @@ export function DataTable({
                 onClick={() => {
                   const row = pendingDeleteRow;
                   setPendingDeleteRow(null);
-                  if (row !== null) void runRowOp(deleteRowOp(row), rowOpsLabel("delete", row));
+                  if (row !== null) void runRowOp(deleteRowOp(row), rowOpsLabel("delete", row), "delete-row");
                 }}
               >
                 {dangerPrompt("delete-row", 0).confirm}

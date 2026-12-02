@@ -15,7 +15,7 @@ export function deleteRowOp(row: number, count = 1): string {
 
 export function rowOpsLabel(kind: "above" | "below" | "delete", row: number): string {
   const shown = Math.max(0, row) + 1;
-  if (kind === "above") return `insert a blank row above row ${shown}`;
-  if (kind === "below") return `insert a blank row below row ${shown}`;
-  return `delete row ${shown}`;
+  if (kind === "above") return `在第 ${shown} 行上方插入空行`;
+  if (kind === "below") return `在第 ${shown} 行下方插入空行`;
+  return `删除第 ${shown} 行`;
 }
