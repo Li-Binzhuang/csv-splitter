@@ -1,13 +1,13 @@
-# csvx 夜间检查点（2026-12-02 10:31）
+# csvx 夜间检查点（2026-12-02 10:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
 - **Round 1486**：区 HV 预检推广到 benchmark + 预检自带自测，feat, accepted
-  - 证据：并加 `--self-test`（`npm run test:preflight`）：按需起一个临时 HTTP 服务模拟 serve/Chrome，跑 6 条断言
+  - 证据：自测入口：`node frontend/scripts/lib/preflight.mjs --self-test`
+  - 证据：并加自测入口（`npm run test:preflight`，即 `scripts/lib/preflight.mjs --self-test`）：按需起临时 HTTP 服务模拟 serve/Chrome，跑 6 条断言
   - 证据：`check_filteredit_e2e` **71/71**
-  - 证据（待核）：（全齐 / serve 挂 / Chrome 挂 / 夹具缺 / 未配置 / 报错信息含 URL），实测 **6/6**
 - **Round 1485**：区 HU E2E 夹具根/端口的预检，feat, accepted
   - 证据：回归：`check_filteredit_e2e.mjs` **71/71**、`check_notice_e2e.mjs` **4/4**、`check_oldsrv_e2e.mjs` **7/7**（三条都先打印 preflight ok）
 - **Round 1484**：区 HT 提示条计时规则的端到端观察，feat, accepted
@@ -15,8 +15,8 @@
   - 证据：验收：`npm run test:notice` **4/4**（修复版）/ **3/4**（旧版）
   - 证据：`npm test` **625/625**
 
-证据计数：可核查 6 条 / 待核 1 条
-证据趋势：当前 14%，上次 0% ↑，近 6 次最高 33%
+证据计数：可核查 7 条 / 待核 0 条
+证据趋势：当前 0%，上次 0% →，近 6 次最高 33%
 
 ## 未完成（结构不同的多项）
 
@@ -32,6 +32,7 @@
 
 ## 最近提交
 
+- `25e1d8e8 test(scripts): let the preflight test itself, and point it at the real listing`
 - `f652e1f1 docs(aoci): index the harness preflight`
 - `1bb22bc2 test(frontend): check the harness wiring before waiting thirty seconds for it`
 - `4b82dd85 docs(aoci): index the notice timing check`
@@ -39,7 +40,6 @@
 - `b4234c4b docs(aoci): index the notice rules`
 - `4f930850 fix(frontend): restart the notice countdown when the same line is shown again`
 - `75c22e74 docs(aoci): index the evidence history`
-- `ba101901 docs(checkpoint): keep the evidence counts so the trend is visible`
 
 ## 怎么复核
 

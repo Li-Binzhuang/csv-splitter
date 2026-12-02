@@ -3297,7 +3297,8 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 
 Round 1486（区 HV 预检推广到 benchmark + 预检自带自测，feat, accepted）：
   `frontend/scripts/lib/preflight.mjs` 拆成可测的 `check()`（返回问题列表）与负责退出的 `preflight()`，
-  并加 `--self-test`（`npm run test:preflight`）：按需起一个临时 HTTP 服务模拟 serve/Chrome，跑 6 条断言
+  自测入口：`node frontend/scripts/lib/preflight.mjs --self-test`；
+  并加自测入口（`npm run test:preflight`，即 `scripts/lib/preflight.mjs --self-test`）：按需起临时 HTTP 服务模拟 serve/Chrome，跑 6 条断言
   （全齐 / serve 挂 / Chrome 挂 / 夹具缺 / 未配置 / 报错信息含 URL），实测 **6/6**。
   `scripts/bench_ui_paths.py` 也加预检：探测 `/files` 并在缺表时打印现有前几个文件名，`CSVX_BENCH_NO_PREFLIGHT=1` 可跳过。
   踩坑：预检第一版探的是 `/sheets`——serve 根本没有这个端点（真名是 `/files`），于是「serve 明明活着」也报 no serve；
