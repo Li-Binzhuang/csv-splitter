@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "73f7f6b7ff55fd161934e22de91677c4f24f736f655f4b0286f1720414671f3e",
+  "batch_id": "3eaec62d77023f9758b78c10e7b2e09d31f37c9eaae3e6855e21b6f5d487d2e0",
+  "composite_identity": "ee42a5340888300e766f1d8ff9f1be17a8439a50f4fd696ead29df100e6ed67a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "6bf15216bfef45435aa84f91617fcc798497ea8c53334854e9489d5bbee92a18",
+  "targets": [
+    {
+      "candidate_id": "4ee1c391e69cf69f263b7e13ce9be1102e27ebd105b62cc1fa7001915dd230d5",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "85dada68c927d021f23a913e09f7c9f5d25929166a8c3cc124e9b8e3a770503d",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "15c30220eb655f2dc573abb1d8b69f4558c0d098f2e0b077c96bd6ae53304cb9",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "e80254377f9e22f360190c2021d59f1cd3745d90cd6d1e2fcc297cea80029a5d",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "ec0bef4570319be924d694338a7b7ad88c8d8ae0edaa7df07380a28156eec000",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "7a41e84de6400a722244d3b577d030d662f22b7c18592c831099f4aafe176064",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次引导条、列头提示与漏斗、分卷导出对话框 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/a11y.ts,code:frontend/src/lib/summary.ts,code:frontend/src/lib/exportparts.ts | A:“分卷导出…”列出每一卷（起始行号、行数、下载链接）；行数取 matched 或 total | S:漏斗不得再用 ▼；分卷列表必须按真实行数生成，不得预先假设卷数；提示文案不得双语言"
+    },
+    {
+      "candidate_id": "c08c36234c65cef30b9ac1fd49ff504469195b22d8abd608373544226988ee64",
+      "object_ref": "code:frontend/src/lib/exportparts.ts",
+      "path": "frontend/src/lib/exportparts.ts",
+      "change": "update",
+      "source_sha256": "9679648abb58ffef62961c1d45a5aa38be08faa3af652c14b005d9ad988fcb08",
+      "existing_entry": "exportparts.ts[EP7T]: F:分卷导出的切分规则与卷标 | R:code:frontend/src/lib/filteredexport.ts | A:exportParts(total,limit) 给出每卷 start/count/label；partsLead 一句话说明要分几次；partFileName 带 -partN 与编码后缀 | S:只在浏览器算几何，不查后端；卷数必须由真实行数推导，不得写死"
+    },
+    {
+      "candidate_id": "d711afc377633d2d38f20f632093ca8e490905d43a1e15d0dc765be95f81a2e4",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "c7d0ffe6f371777644af7f1c292a23044cc2cb5e7ea9c80f96ad0e874ff15387",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏与清除按钮、提示条、首次引导条、列头漏斗、分卷列表 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.first-run 一行可换行；.export-parts 每卷一行、下载在右 | S:引导条只在未干活时出现；拖拽手柄必须完全落在自己表头内"
+    },
+    {
+      "candidate_id": "e8256fdbc394b03b1b6d7dc68eed9efe6352b2b20ff9d52597b8b07ff7c3b7c8",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3a0df6f74d3ce783fd0103261afbb1412ba6c46dc2a4343f3dd5526c41141ab3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1518 做了分卷导出（500 万行 → 50 卷，字节对齐）；未完成 HP/HS/IN/IQ/JA；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

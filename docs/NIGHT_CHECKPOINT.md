@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `490ced1f feat(export): each volume can be xlsx or GBK, and the UI stops offering impossible pairs`
 - `a667ea48 docs(aoci): index the split export`
 - `4d65fc8b feat(export): split a sheet too big for one file into volumes you can actually download`
 - `8b4ee9dc docs(aoci): index the isolated gate work dir`
@@ -43,7 +44,6 @@
 - `63538bcb docs(aoci): index the gate report slot`
 - `75c9d93d docs: keep the round note free of bare flags`
 - `d60c1627 fix(gate): never emit an empty report slot, and make the failure say why`
-- `6503b6d1 docs(aoci): index the translated notices`
 
 ## 怎么复核
 
