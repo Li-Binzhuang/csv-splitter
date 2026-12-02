@@ -87,7 +87,7 @@ export function ValidatePanel({ path }: Props) {
         <label>
           column
           <select value={column} onChange={(event) => setColumn(event.target.value)}>
-            <option value="">pick a column</option>
+            <option value="">选择列</option>
             {columns.map((entry) => (
               <option key={entry} value={entry}>
                 {entry}
@@ -115,7 +115,7 @@ export function ValidatePanel({ path }: Props) {
       <div className="report-controls">
         <span className="hint">{preview || "pick a column and rule to preview"}</span>
         <button onClick={add} disabled={!column}>
-          add rule
+          添加规则
         </button>
       </div>
 
@@ -131,7 +131,7 @@ export function ValidatePanel({ path }: Props) {
           ))}
         </ul>
       ) : (
-        <p className="hint">no rules yet — add one above</p>
+        <p className="hint">还没有规则——先在上面加一条</p>
       )}
 
       <div className="report-controls">
@@ -165,10 +165,10 @@ export function ValidatePanel({ path }: Props) {
         open={advanced}
         onToggle={(event) => setAdvanced((event.target as HTMLDetailsElement).open)}
       >
-        <summary>advanced: edit the rule text</summary>
+        <summary>高级：直接编辑规则文本</summary>
         <textarea
           value={advancedText}
-          placeholder="add rules with the form above; this fold is for power users"
+          placeholder="先用上面的表单加规则；这一块是给熟练用户直接写规则的"
           onChange={(event) => setAdvancedText(event.target.value)}
           rows={3}
         />
@@ -179,9 +179,9 @@ export function ValidatePanel({ path }: Props) {
               setAdvancedText("");
             }}
           >
-            use this list
+            使用这份列表
           </button>
-          <button onClick={() => setAdvancedText(checksText(checks))}>load current rules</button>
+          <button onClick={() => setAdvancedText(checksText(checks))}>载入当前规则</button>
         </div>
       </details>
     </CollapsibleSection>

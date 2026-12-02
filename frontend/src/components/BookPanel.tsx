@@ -28,7 +28,7 @@ export function BookPanel({ onOpen }: { onOpen?: (path: string) => void }) {
     <CollapsibleSection id="book" title="workbook index" className="book-panel">
       <div className="report-controls">
         <button onClick={() => void load()} disabled={busy}>
-          scan root
+          扫描根目录
         </button>
         {scan ? <span className="matched">{summarizeBook(scan)}</span> : null}
       </div>
@@ -69,7 +69,7 @@ export function BookPanel({ onOpen }: { onOpen?: (path: string) => void }) {
           </tbody>
         </table>
       ) : (
-        <p className="hint">scan lists every sheet the backend can read under its root.</p>
+        <p className="hint">扫描会列出后端在其根目录下能读到的所有表。</p>
       )}
     </CollapsibleSection>
   );

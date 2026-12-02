@@ -101,7 +101,7 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog report-builder" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>build a report</h2>
+          <h2>生成报表</h2>
           <button className="link-button" onClick={onClose}>
             close
           </button>
@@ -152,7 +152,7 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
                 ) : null}
                 {on && section.arg === "column" ? (
                   <select value={choices[section.id] ?? ""} onChange={(event) => setArg(section.id, event.target.value)}>
-                    <option value="">pick a column</option>
+                    <option value="">选择列</option>
                     {columns.map((column) => (
                       <option key={column} value={column}>
                         {column}
@@ -164,13 +164,13 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
                   <input
                     value={choices[section.id] ?? ""}
                     onChange={(event) => setArg(section.id, event.target.value)}
-                    placeholder="e.g. 10"
+                    placeholder="例如：10"
                     size={6}
                   />
                 ) : null}
                 {on && section.arg === "file" ? (
                   <select value={choices[section.id] ?? ""} onChange={(event) => setArg(section.id, event.target.value)}>
-                    <option value="">pick a file</option>
+                    <option value="">选择文件</option>
                     {files.map((file) => (
                       <option key={file} value={file}>
                         {file}
@@ -245,7 +245,7 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
             </button>
           ) : null}
           <button onClick={() => void run()} disabled={busy || selected.length === 0}>
-            build report
+            生成
           </button>
         </footer>
       </section>

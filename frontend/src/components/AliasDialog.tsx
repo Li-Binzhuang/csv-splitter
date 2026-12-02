@@ -24,7 +24,7 @@ export function AliasDialog({ column, value, onSave, onClose }: Props) {
         <input
           value={alias}
           maxLength={ALIAS_MAX}
-          placeholder="business name for the header (blank = real name)"
+          placeholder="表头显示的别名（留空＝用真名）"
           onChange={(event) => setAlias(event.target.value)}
           size={28}
         />
@@ -36,7 +36,7 @@ export function AliasDialog({ column, value, onSave, onClose }: Props) {
               onClose();
             }}
           >
-            save alias
+            保存别名
           </button>
         </footer>
       </section>

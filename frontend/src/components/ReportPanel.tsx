@@ -54,7 +54,7 @@ export function ReportPanel({ path }: Props) {
           spec
           <input
             value={specText}
-            placeholder="summary / columns,b / quality;summary"
+            placeholder="例如：summary / columns,b / quality"
             onChange={(event) => setSpecText(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") renderReport();
@@ -112,7 +112,7 @@ export function ReportPanel({ path }: Props) {
           />
         </label>
         <button onClick={() => void runGate()} disabled={busy}>
-          run gate
+          运行门禁
         </button>
         {gateResult ? (
           <span className={gateResult.passed ? "gate-pass" : "gate-fail"}>

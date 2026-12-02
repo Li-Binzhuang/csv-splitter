@@ -22,9 +22,9 @@ export function PrintDialog({ path, where, order, visible, config, onPrint, onCl
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>print preview</h2>
+          <h2>打印预览</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
 
@@ -99,7 +99,7 @@ export function PrintDialog({ path, where, order, visible, config, onPrint, onCl
             onClick={() => onPrint(normalizePrintConfig(draft, path))}
             disabled={visible === 0}
           >
-            print this window
+            打印当前视图
           </button>
         </footer>
       </section>

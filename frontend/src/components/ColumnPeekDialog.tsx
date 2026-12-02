@@ -48,7 +48,7 @@ export function ColumnPeekDialog({ path, column, onClose }: Props) {
           </button>
         </header>
         {error ? <div className="error">{error}</div> : null}
-        {busy ? <p className="hint">reading the first rows…</p> : null}
+        {busy ? <p className="hint">正在读取前几行…</p> : null}
         {!busy && !error ? (
           <>
             <p className="hint">{peekSummaryLine(summary)}</p>

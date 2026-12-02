@@ -67,9 +67,9 @@ export function PasteDialog({ path, row, col, columns, total, onClose, onApplied
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>paste</h2>
+          <h2>粘贴</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
         <p className="hint">
@@ -78,16 +78,16 @@ export function PasteDialog({ path, row, col, columns, total, onClose, onApplied
         <textarea
           className="paste-box"
           value={text}
-          placeholder="paste rows from a spreadsheet here (tab-separated)"
+          placeholder="从电子表格粘贴行（制表符分隔）"
           onChange={(event) => setText(event.target.value)}
           rows={6}
         />
         <div className="report-controls">
           <button onClick={() => void doPreview()} disabled={busy || text.trim() === ""}>
-            preview
+            预览
           </button>
           <button onClick={() => void apply()} disabled={busy || text.trim() === ""}>
-            apply
+            确认写入
           </button>
           {plan && !plan.error ? (
             <span className="matched">
@@ -98,7 +98,7 @@ export function PasteDialog({ path, row, col, columns, total, onClose, onApplied
         {preview ? <p className="hint">{preview}</p> : null}
         {error ? <div className="error">{error}</div> : null}
         <p className="hint">
-          one transaction: a single undo restores every pasted cell.
+          一次提交：撤销一次就能还原所有粘贴的单元格。
         </p>
       </section>
     </div>

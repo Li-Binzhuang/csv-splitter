@@ -71,17 +71,17 @@ export function ConditionalFormatDialog({ path, columns, kinds, rules, onChange,
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>conditional formatting</h2>
+          <h2>条件格式</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
 
         <div className="dialog-grid">
           <label>
-            column
+            列
             <select value={column} onChange={(event) => setColumn(event.target.value)}>
-              <option value="">pick a column</option>
+              <option value="">选择列</option>
               {columns.map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
@@ -91,7 +91,7 @@ export function ConditionalFormatDialog({ path, columns, kinds, rules, onChange,
             </select>
           </label>
           <label>
-            when the value is
+            当值满足
             <select value={op} onChange={(event) => setOp(event.target.value)}>
               {RULE_OPS.map((entry) => (
                 <option key={entry.token} value={entry.token}>
@@ -102,7 +102,7 @@ export function ConditionalFormatDialog({ path, columns, kinds, rules, onChange,
           </label>
           {needsValue ? (
             <label>
-              value
+              值
               <input
                 value={value}
                 onChange={(event) => setValue(event.target.value)}
@@ -124,7 +124,7 @@ export function ConditionalFormatDialog({ path, columns, kinds, rules, onChange,
             />
           ))}
           <button onClick={add} disabled={!column || (needsValue && value.trim() === "")}>
-            add rule
+            添加规则
           </button>
         </div>
 
@@ -137,13 +137,13 @@ export function ConditionalFormatDialog({ path, columns, kinds, rules, onChange,
                   {rule.column} {rule.op} {rule.value === "" ? "—" : rule.value}
                 </span>
                 <button className="link-button" onClick={() => onChange(removeRule(rules, rule.id))}>
-                  remove
+                  移除
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="hint">no rules yet — matching cells keep their normal colour.</p>
+          <p className="hint">还没有规则——单元格保持原样。</p>
         )}
         <section className="rule-templates">
           <div className="rule-template-save">
@@ -184,7 +184,7 @@ export function ConditionalFormatDialog({ path, columns, kinds, rules, onChange,
           )}
         </section>
 
-        <p className="hint">formatting only paints cells; the stored values never change.</p>
+        <p className="hint">条件格式只改变显示，不改动存储的值。</p>
       </section>
     </div>
   );

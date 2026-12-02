@@ -38,6 +38,8 @@ test("row fields stay unique and ordered", () => {
 
 test("the brief is human-readable, never a wire expression", () => {
   assert.equal(pivotBrief(["city"], "qty", [{ column: "amount", op: "sum" }]),
-    "rows=city · cols=qty · values=sum(amount)");
-  assert.equal(pivotBrief([], "", []), "rows=— · values=—");
+    "行：city · 列：qty · 值：求和(amount)");
+  assert.equal(pivotBrief([], "", []), "行：— · 值：—");
+  assert.equal(pivotBrief(["city", "amount"], "", [{ column: "qty", op: "mean" }]),
+    "行：city、amount · 值：平均(qty)");
 });

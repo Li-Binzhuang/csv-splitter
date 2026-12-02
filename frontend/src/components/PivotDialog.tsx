@@ -10,6 +10,7 @@ import {
   removeRowField,
   removeValue,
   type AggOp,
+  aggOpLabel,
   type ValueField,
 } from "../lib/pivotbuild";
 import { buildCsv, summaryFilename, summaryLabel } from "../lib/pivotcsv";
@@ -86,9 +87,9 @@ export function PivotDialog({ path, columns, onClose }: Props) {
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog pivot" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>group &amp; summarize</h2>
+          <h2>分组汇总</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
 
@@ -117,17 +118,17 @@ export function PivotDialog({ path, columns, onClose }: Props) {
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => drop("rows", event)}
           >
-            <h3>rows（拖入）</h3>
+            <h3>行（拖入）</h3>
             <ul>
               {rows.map((entry) => (
                 <li key={entry}>
                   <span>{entry}</span>
                   <button className="link-button" onClick={() => setRows(removeRowField(rows, entry))}>
-                    remove
+                    移除
                   </button>
                 </li>
               ))}
-              {rows.length === 0 ? <li className="hint">pick a field below</li> : null}
+              {rows.length === 0 ? <li className="hint">下面挑一个字段</li> : null}
             </ul>
           </section>
           <section
@@ -135,9 +136,9 @@ export function PivotDialog({ path, columns, onClose }: Props) {
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => drop("columns", event)}
           >
-            <h3>columns（拖入）</h3>
+            <h3>列（拖入）</h3>
             <select value={cols} onChange={(event) => setCols(event.target.value)}>
-              <option value="">(none)</option>
+              <option value="">（不分组）</option>
               {columns.map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
@@ -150,7 +151,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => drop("values", event)}
           >
-            <h3>values（拖入按当前聚合）</h3>
+            <h3>值（拖入后按当前方式汇总）</h3>
             <ul>
               {values.map((entry) => (
                 <li key={entry.column}>
@@ -161,18 +162,18 @@ export function PivotDialog({ path, columns, onClose }: Props) {
                     className="link-button"
                     onClick={() => setValues(removeValue(values, entry.column))}
                   >
-                    remove
+                    移除
                   </button>
                 </li>
               ))}
-              {values.length === 0 ? <li className="hint">no value fields yet</li> : null}
+              {values.length === 0 ? <li className="hint">还没有值字段</li> : null}
             </ul>
           </section>
         </div>
 
         <div className="dialog-grid">
           <label>
-            field
+            字段
             <select value={column} onChange={(event) => setColumn(event.target.value)}>
               {columns.map((entry) => (
                 <option key={entry} value={entry}>
@@ -182,23 +183,23 @@ export function PivotDialog({ path, columns, onClose }: Props) {
             </select>
           </label>
           <label>
-            summarize
+            汇总
             <select value={op} onChange={(event) => setOp(event.target.value as AggOp)}>
               {AGG_OPS.map((entry) => (
                 <option key={entry} value={entry}>
-                  {entry}
+                  {aggOpLabel(entry)}
                 </option>
               ))}
             </select>
           </label>
           <button onClick={() => setRows(addRowField(rows, column))} disabled={!column}>
-            add as row
+            加为行
           </button>
           <button onClick={() => setValues(addValue(values, column, op))} disabled={!column}>
-            add as value
+            加为值
           </button>
           <button onClick={() => setCols(column)} disabled={!column}>
-            use as column
+            用为列
           </button>
         </div>
 
@@ -291,7 +292,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
 
         <footer className="dialog-actions">
           <button onClick={() => void run()} disabled={busy}>
-            summarize
+            汇总
           </button>
         </footer>
       </section>

@@ -28,17 +28,17 @@ export function GoToDialog({ total, columns, onClose, onGo }: Props) {
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>go to</h2>
+          <h2>跳转到</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
         <div className="dialog-grid">
           <label>
-            row or cell
+            行号或单元格
             <input
               value={text}
-              placeholder="42 or A42"
+              placeholder="42 或 A42"
               onChange={(event) => {
                 setText(event.target.value);
                 setError("");
@@ -58,7 +58,7 @@ export function GoToDialog({ total, columns, onClose, onGo }: Props) {
         {error ? <div className="error">{error}</div> : null}
         <footer className="dialog-actions">
           <button onClick={go} disabled={!target}>
-            go
+            跳转
           </button>
         </footer>
       </section>

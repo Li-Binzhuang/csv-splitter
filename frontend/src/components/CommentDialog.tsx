@@ -40,7 +40,7 @@ export function CommentDialog({
         <textarea
           className="comment-box"
           value={text}
-          placeholder="a reminder for this cell (kept in this browser only)"
+          placeholder="给这个单元格留个提醒（只存在本机浏览器）"
           onChange={(event) => setText(event.target.value)}
           rows={3}
         />
@@ -106,7 +106,7 @@ export function CommentDialog({
               onClose();
             }}
           >
-            save note
+            保存备注
           </button>
         </footer>
       </section>

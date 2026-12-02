@@ -39,17 +39,17 @@ export function NumberFormatDialog({ columns, kinds, rules, onChange, onClose }:
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>number format</h2>
+          <h2>数字格式</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
 
         <div className="dialog-grid">
           <label>
-            column
+            列
             <select value={column} onChange={(event) => setColumn(event.target.value)}>
-              <option value="">pick a column</option>
+              <option value="">选择列</option>
               {columns.map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
@@ -59,7 +59,7 @@ export function NumberFormatDialog({ columns, kinds, rules, onChange, onClose }:
             </select>
           </label>
           <label>
-            format
+            格式
             <select value={style} onChange={(event) => setStyle(event.target.value)}>
               {NUMBER_STYLES.map((entry) => (
                 <option key={entry.id} value={entry.id}>
@@ -70,7 +70,7 @@ export function NumberFormatDialog({ columns, kinds, rules, onChange, onClose }:
           </label>
           {option?.needsDecimals ? (
             <label>
-              decimals
+              小数位
               <input
                 value={decimals}
                 onChange={(event) => setDecimals(event.target.value)}
@@ -89,14 +89,14 @@ export function NumberFormatDialog({ columns, kinds, rules, onChange, onClose }:
 
         <div className="dialog-actions">
           <button onClick={apply} disabled={!column}>
-            apply to column
+            应用到此列
           </button>
           {current ? (
             <button
               className="link-button"
               onClick={() => onChange(setRule(rules, { column, style: "plain", decimals: 0 }))}
             >
-              clear this column
+              清除此列格式
             </button>
           ) : null}
         </div>
@@ -113,7 +113,7 @@ export function NumberFormatDialog({ columns, kinds, rules, onChange, onClose }:
                   className="link-button"
                   onClick={() => onChange(setRule(rules, { column: rule.column, style: "plain", decimals: 0 }))}
                 >
-                  remove
+                  移除
                 </button>
               </li>
             ))}

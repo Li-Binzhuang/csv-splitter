@@ -49,7 +49,7 @@ export function GateDialog({ path, columns, onClose }: Props) {
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>release gate</h2>
+          <h2>发布门禁</h2>
           <button className="link-button" onClick={onClose}>
             close
           </button>
@@ -57,7 +57,7 @@ export function GateDialog({ path, columns, onClose }: Props) {
 
         <div className="dialog-grid">
           <label>
-            minimum rows
+            最少行数
             <input
               value={minRows}
               onChange={(event) => setMinRows(event.target.value)}
@@ -65,7 +65,7 @@ export function GateDialog({ path, columns, onClose }: Props) {
             />
           </label>
           <label>
-            maximum empty cells
+            最多空单元格
             <input
               value={maxEmpty}
               onChange={(event) => setMaxEmpty(event.target.value)}
@@ -74,7 +74,7 @@ export function GateDialog({ path, columns, onClose }: Props) {
           </label>
         </div>
 
-        <p className="hint">unique columns</p>
+        <p className="hint">唯一列</p>
         <div className="clause-chips">
           {columns.map((column) => (
             <button
@@ -108,7 +108,7 @@ export function GateDialog({ path, columns, onClose }: Props) {
 
         <footer className="dialog-actions">
           <button onClick={() => void run()} disabled={busy}>
-            run gate
+            运行门禁
           </button>
         </footer>
       </section>

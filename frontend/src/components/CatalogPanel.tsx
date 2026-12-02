@@ -35,7 +35,7 @@ export function CatalogPanel() {
     <CollapsibleSection id="catalog" title="api catalog" className="catalog-panel">
       <div className="report-controls">
         <button onClick={() => void load()} disabled={busy}>
-          read /spec + /ops
+          读取接口与运维信息
         </button>
         {specDoc ? (
           <span className="matched">

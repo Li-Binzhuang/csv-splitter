@@ -18,5 +18,5 @@ test("the CSV starts with the backend's header and keeps every row", () => {
 test("filenames and labels describe the summary", () => {
   assert.equal(summaryFilename("dir/big.csv"), "big.summary.csv");
   assert.equal(summaryFilename("orders.tsv"), "orders.summary.csv");
-  assert.equal(summaryLabel(12, 3), "12 row(s) × 3 column(s)");
+  assert.equal(summaryLabel(12, 3), "12 行 × 3 列");
 });

@@ -57,7 +57,7 @@ export function ValidateFormDialog({ path, columns, onClose }: Props) {
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>check the data</h2>
+          <h2>检查数据</h2>
           <button className="link-button" onClick={onClose}>
             close
           </button>
@@ -94,14 +94,14 @@ export function ValidateFormDialog({ path, columns, onClose }: Props) {
             onClick={() => check && setChecks(addCheck(checks, check))}
             disabled={!check}
           >
-            add rule
+            添加规则
           </button>
           <label>
             limit rows (optional)
             <input
               value={limit}
               onChange={(event) => setLimit(event.target.value)}
-              placeholder="e.g. 200"
+              placeholder="例如：200"
               size={8}
             />
           </label>
@@ -116,7 +116,7 @@ export function ValidateFormDialog({ path, columns, onClose }: Props) {
               </button>
             </li>
           ))}
-          {checks.length === 0 ? <li className="hint">no rules yet</li> : null}
+          {checks.length === 0 ? <li className="hint">还没有规则</li> : null}
         </ul>
 
         {error ? <div className="error">{error}</div> : null}
@@ -138,7 +138,7 @@ export function ValidateFormDialog({ path, columns, onClose }: Props) {
 
         <footer className="dialog-actions">
           <button onClick={() => void run()} disabled={busy || checks.length === 0}>
-            run checks
+            开始检查
           </button>
         </footer>
       </section>

@@ -20,5 +20,5 @@ export function summaryFilename(path: string): string {
 }
 
 export function summaryLabel(rows: number, columns: number): string {
-  return `${rows.toLocaleString()} row(s) × ${columns.toLocaleString()} column(s)`;
+  return `${rows.toLocaleString()} 行 × ${columns.toLocaleString()} 列`;
 }

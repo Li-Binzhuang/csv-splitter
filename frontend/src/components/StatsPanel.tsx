@@ -127,7 +127,7 @@ export function StatsPanel({ path, onAction }: Props) {
       <div className="report-controls">
         <input
           value={query}
-          placeholder="find a column"
+          placeholder="查找列"
           onChange={(event) => setQuery(event.target.value)}
           size={14}
         />
@@ -344,7 +344,7 @@ export function StatsPanel({ path, onAction }: Props) {
                     distinct{sortMarker(sort, "distinct")}
                   </button>
                 </th>
-                <th>top values</th>
+                <th>最常见取值</th>
                 <th>numeric</th>
                 <th>actions</th>
               </tr>
@@ -420,7 +420,7 @@ export function StatsPanel({ path, onAction }: Props) {
           </table>
         </div>
       ) : (
-        <p className="hint">columns appear after the backend samples the first rows.</p>
+        <p className="hint">后端抽样前几行之后，这里才会出现列信息。</p>
       )}
       <p className="hint">
         kind/empty/unique come from the backend sample; “full profile” scans every row and adds exact

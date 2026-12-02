@@ -33,15 +33,15 @@ export function ConvertDialog({ path, where, onClose }: Props) {
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>convert</h2>
+          <h2>转换格式</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
 
         <div className="dialog-grid">
           <label>
-            target format
+            目标格式
             <select value={format} onChange={(event) => setFormat(event.target.value as ConvertFormat)}>
               {CONVERT_FORMATS.map((entry) => (
                 <option key={entry.id} value={entry.id}>
@@ -51,7 +51,7 @@ export function ConvertDialog({ path, where, onClose }: Props) {
             </select>
           </label>
           <label>
-            row limit (blank = all rows)
+            行数上限（留空＝全部行）
             <input value={limit} onChange={(event) => setLimit(event.target.value)} size={8} />
           </label>
           {where ? (
@@ -61,7 +61,7 @@ export function ConvertDialog({ path, where, onClose }: Props) {
                 checked={filtered}
                 onChange={(event) => setFiltered(event.target.checked)}
               />
-              keep the current filter
+              保留当前筛选
             </label>
           ) : null}
         </div>

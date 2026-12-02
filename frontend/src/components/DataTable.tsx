@@ -2445,10 +2445,10 @@ export function DataTable({
           onClick={() => selection && void inspectCell(selection.row, selection.col)}
           disabled={busy || !selection}
         >
-          inspect cell
+          查看单元格
         </button>
         <button onClick={() => void showExportPreview()} disabled={busy}>
-          preview export
+          预览导出
         </button>
         <button onClick={toggleDensity} title="switch row height">
           {density === "comfortable" ? "compact rows" : "comfortable rows"}
@@ -2464,7 +2464,7 @@ export function DataTable({
           自适应列宽
         </button>
         <label className="freeze-rows" title="keep the first rows on screen while scrolling">
-          freeze rows
+          冻结行
           <select
             value={freezeCount}
             onChange={(event) => setFrozenRows(Number(event.target.value))}
@@ -2593,7 +2593,7 @@ export function DataTable({
             disabled={filterOp === "empty" || filterOp === "notempty"}
           />
           <button onClick={addColumnFilter} disabled={busy || !filterColumn}>
-            add filter
+            添加筛选
           </button>
           {clauses.map((clause, index) => (
             <button
@@ -2615,12 +2615,12 @@ export function DataTable({
           </span>
           <input
             value={rangeValue}
-            placeholder="value for every cell"
+            placeholder="填入每个单元格的值"
             onChange={(event) => setRangeValue(event.target.value)}
             size={18}
           />
           <button onClick={() => void previewRange()} disabled={busy}>
-            preview fill
+            预览填充
           </button>
           <button onClick={() => void copyWindowMarkdown()} disabled={busy} title="复制当前窗口为 Markdown 表格">
             复制 MD
@@ -2646,7 +2646,7 @@ export function DataTable({
             }}
             disabled={busy}
           >
-            clear selection
+            取消选择
           </button>
         </section>
       ) : null}
@@ -2662,7 +2662,7 @@ export function DataTable({
             ))}
           </select>
           <button onClick={() => void loadTop()} disabled={busy || !topColumn}>
-            top values
+            最常见取值
           </button>
           {topList.map((entry) => {
             const clause = clauseForValue(topColumn, entry.value);
@@ -2765,7 +2765,7 @@ export function DataTable({
           </button>
         ) : null}
         <button onClick={clearQuery} disabled={busy}>
-          clear filters
+          清除筛选
         </button>
         <button className="link-button" onClick={() => setAdvanced(!advanced)}>
           {advanced ? "hide advanced" : "advanced…"}
@@ -2774,7 +2774,7 @@ export function DataTable({
           <>
             <input
               value={whereDraft}
-              placeholder="where (advanced)"
+              placeholder="筛选条件（高级）"
               onChange={(event) => setWhereDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") applyQuery();
@@ -2783,7 +2783,7 @@ export function DataTable({
             />
             <input
               value={orderDraft}
-              placeholder="order (advanced)"
+              placeholder="排序（高级）"
               onChange={(event) => setOrderDraft(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key === "Enter") applyQuery();
@@ -2791,7 +2791,7 @@ export function DataTable({
               size={16}
             />
             <button onClick={applyQuery} disabled={busy}>
-              apply expression
+              应用公式
             </button>
           </>
         ) : null}
@@ -2800,7 +2800,7 @@ export function DataTable({
           search
           <input
             value={searchTerm}
-            placeholder="find text"
+            placeholder="查找内容"
             onChange={(event) => setSearchTerm(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") void runSearch();
@@ -2868,7 +2868,7 @@ export function DataTable({
         </select>
         <input
           value={replaceValue}
-          placeholder="fill matched rows with"
+          placeholder="给匹配的行填入"
           onChange={(event) => setReplaceValue(event.target.value)}
           size={18}
         />
@@ -2877,13 +2877,13 @@ export function DataTable({
           disabled={busy || !searchTerm.trim() || !replaceColumn}
           title="search hits become one transaction; undo restores them all"
         >
-          fill matched
+          填充匹配行
         </button>
         <label>
           row
           <input
             value={rowDraft}
-            placeholder="42 or A42"
+            placeholder="42 或 A42"
             onChange={(event) => setRowDraft(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") jumpToRow(rowDraft);
@@ -2895,7 +2895,7 @@ export function DataTable({
           go
         </button>
         <button onClick={() => setGoOpen(true)} disabled={busy} title="jump to a row or cell">
-          go to…
+          跳转到…
         </button>
         {jumpHistory.length > 0 ? (
           <span className="jump-history" title="最近跳转">
@@ -2986,7 +2986,7 @@ export function DataTable({
           </button>
         ) : null}
         <a className="link-button" href={fileUrl(path)}>
-          download file
+          下载文件
         </a>
         <span className="export-note" title={exportCaption(exportScope)}>
           {hasFilter(exportScope) ? "导出当前筛选结果 ↗" : "导出整表 ↗"}
@@ -3044,7 +3044,7 @@ export function DataTable({
         </div>
       ) : null}
       {state === "loading" && total === 0 ? (
-        <div className="hint">loading the sheet…</div>
+        <div className="hint">正在加载这张表…</div>
       ) : null}
       {state === "ready" && total === 0 ? (
         <div className="empty">
@@ -3519,7 +3519,7 @@ export function DataTable({
         <section className="export-preview">
           <span className="matched">{previewSummary(exportRows, PREVIEW_LIMIT)}</span>
           {previewTruncated(exportRows, PREVIEW_LIMIT) ? (
-            <span className="hint">more rows in the file than shown</span>
+            <span className="hint">文件里的行数比这里显示的多</span>
           ) : null}
           <button className="link-button" onClick={() => setExportRows(null)}>
             close

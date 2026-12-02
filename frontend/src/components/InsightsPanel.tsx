@@ -102,7 +102,7 @@ export function InsightsPanel({ path }: Props) {
         <>
           <div className="dialog-grid">
             <label>
-              category column
+              分类列
               <select value={chartX} onChange={(event) => setChartX(event.target.value)}>
                 {columns.map((column) => (
                   <option key={column} value={column}>
@@ -112,7 +112,7 @@ export function InsightsPanel({ path }: Props) {
               </select>
             </label>
             <label>
-              measure column
+              数值列
               <select value={chartMeasure} onChange={(event) => setChartMeasure(event.target.value)}>
                 {columns.map((column) => (
                   <option key={column} value={column}>
@@ -144,7 +144,7 @@ export function InsightsPanel({ path }: Props) {
           </div>
           <div className="report-controls">
             <button onClick={() => void runChart()} disabled={busy || !chartX || !chartMeasure}>
-              draw chart
+              画图
             </button>
             <span className="hint">
               grouping and aggregation live in 数据 → 分组汇总 (the pivot dialog)
@@ -195,7 +195,7 @@ export function InsightsPanel({ path }: Props) {
               <dd>{caps.version}</dd>
               <dt>duckdb</dt>
               <dd>{caps.duckdb ? "available" : "absent"}</dd>
-              <dt>strict params</dt>
+              <dt>严格参数</dt>
               <dd>{caps.strictParams ? "yes" : "no"}</dd>
               <dt>engines</dt>
               <dd>{caps.engines.join(", ") || "—"}</dd>
@@ -203,13 +203,13 @@ export function InsightsPanel({ path }: Props) {
               <dd>{caps.reads.join(", ") || "—"}</dd>
               <dt>writes</dt>
               <dd>{caps.writes.join(", ") || "—"}</dd>
-              <dt>edit actions</dt>
+              <dt>编辑操作</dt>
               <dd>{caps.editActions.join(", ") || "—"}</dd>
               <dt>limits</dt>
               <dd>{JSON.stringify(caps.limits)}</dd>
             </dl>
           ) : (
-            <p className="hint">capabilities come from /capabilities.</p>
+            <p className="hint">能力清单来自后端的能力接口。</p>
           )}
         </>
       ) : null}

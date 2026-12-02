@@ -42,7 +42,7 @@ export function SheetPreviewPanel({ path, sheets, onOpen }: Props) {
 
   return (
     <section className="sheet-preview">
-      <h2>sheet preview</h2>
+      <h2>工作表预览</h2>
       <p className="hint">
         {current
           ? `${current.name} · ${formatCount(current.rows)} rows · ${formatCount(current.columns)} columns · ${formatBytes(current.bytes)}`
@@ -85,7 +85,7 @@ export function SheetPreviewPanel({ path, sheets, onOpen }: Props) {
 
       {sheets.length > 1 && onOpen ? (
         <div className="preview-sheets">
-          <span className="hint">other sheets in this folder</span>
+          <span className="hint">这个目录里的其他表</span>
           <ul>
             {sheets
               .filter((sheet) => (sheet.path.split("/").pop() ?? sheet.path) !== relative)

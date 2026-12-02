@@ -6,6 +6,7 @@ import {
   buildFormula,
   shapeById,
   validColumnName,
+  wizardGroupLabel,
 } from "../lib/formulawizard";
 
 interface Props {
@@ -60,9 +61,9 @@ export function FormulaColumnDialog({ path, columns, seedFormula, onClose, onApp
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>insert a function column</h2>
+          <h2>插入函数列</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
 
@@ -71,16 +72,16 @@ export function FormulaColumnDialog({ path, columns, seedFormula, onClose, onApp
         ) : null}
         <div className={seeded !== "" ? "dialog-grid hidden" : "dialog-grid"}>
           <label>
-            new column
+            新列名
             <input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="e.g. total"
+              placeholder="例如：合计"
               size={16}
             />
           </label>
           <label>
-            function
+            函数
             <select
               value={shapeId}
               onChange={(event) => {
@@ -90,7 +91,7 @@ export function FormulaColumnDialog({ path, columns, seedFormula, onClose, onApp
             >
               {SHAPES.map((entry) => (
                 <option key={entry.id} value={entry.id}>
-                  {entry.group} · {entry.label}
+                  {wizardGroupLabel(entry.group)} · {entry.label}
                 </option>
               ))}
             </select>
@@ -103,7 +104,7 @@ export function FormulaColumnDialog({ path, columns, seedFormula, onClose, onApp
               <label key={index}>
                 column {index + 1}
                 <select value={args[index] ?? ""} onChange={(event) => setArg(index, event.target.value)}>
-                  <option value="">pick a column</option>
+                  <option value="">选择列</option>
                   {columns.map((column) => (
                     <option key={column} value={column}>
                       {column}
@@ -127,13 +128,13 @@ export function FormulaColumnDialog({ path, columns, seedFormula, onClose, onApp
         <p className="hint">
           {formula ? `${name.trim() || "(name)"} = ${formula}` : "fill every slot to see the formula"}
         </p>
-        {name && !nameOk ? <div className="error">the column name must start with a letter</div> : null}
+        {name && !nameOk ? <div className="error">列名必须以字母开头</div> : null}
         {error ? <div className="error">{error}</div> : null}
         <p className="hint">the backend evaluates this per row; one undo removes the column.</p>
 
         <footer className="dialog-actions">
           <button onClick={() => void apply()} disabled={busy || !ready}>
-            add column
+            添加列
           </button>
         </footer>
       </section>

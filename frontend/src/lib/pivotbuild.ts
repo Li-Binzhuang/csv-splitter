@@ -17,14 +17,14 @@ export function aggSpec(values: ValueField[]): string {
     .join(",");
 }
 
-/** "rows=city · values=sum(amount)" — the dialog's one-line summary. */
+/** "行：city·amount · 值：求和(amount)" — the dialog's one-line summary. */
 export function pivotBrief(rows: string[], cols: string, values: ValueField[]): string {
-  const parts = [`rows=${rows.length > 0 ? rows.join(",") : "—"}`];
-  if (cols) parts.push(`cols=${cols}`);
+  const parts = [`行：${rows.length > 0 ? rows.join("、") : "—"}`];
+  if (cols) parts.push(`列：${cols}`);
   const shown = values
     .filter((value) => value.column.trim() !== "")
-    .map((value) => `${value.op}(${value.column})`);
-  parts.push(`values=${shown.length > 0 ? shown.join(", ") : "—"}`);
+    .map((value) => `${aggOpLabel(value.op)}(${value.column})`);
+  parts.push(`值：${shown.length > 0 ? shown.join("，") : "—"}`);
   return parts.join(" · ");
 }
 
@@ -47,4 +47,20 @@ export function addRowField(rows: string[], column: string): string[] {
 
 export function removeRowField(rows: string[], column: string): string[] {
   return rows.filter((entry) => entry !== column);
+}
+
+/** `sum`/`count`/… are what the backend understands; these are what a person reads. */
+export function aggOpLabel(op: AggOp): string {
+  switch (op) {
+    case "sum":
+      return "求和";
+    case "count":
+      return "计数";
+    case "mean":
+      return "平均";
+    case "min":
+      return "最小值";
+    case "max":
+      return "最大值";
+  }
 }

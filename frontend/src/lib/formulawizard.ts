@@ -60,3 +60,19 @@ export function buildFormula(shapeId: string, args: string[]): string | null {
 export function validColumnName(name: string): boolean {
   return /^[A-Za-z_][A-Za-z0-9_ ]*$/.test(name.trim()) && name.trim().length <= 40;
 }
+
+/** The category in Chinese; `aggregate`/`math`/… are internal ids, not labels. */
+export function wizardGroupLabel(group: FormulaShape["group"]): string {
+  switch (group) {
+    case "aggregate":
+      return "聚合";
+    case "math":
+      return "数学";
+    case "text":
+      return "文本";
+    case "date":
+      return "日期";
+    case "logic":
+      return "逻辑";
+  }
+}
