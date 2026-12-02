@@ -1,28 +1,28 @@
-# csvx 夜间检查点（2026-12-02 10:28）
+# csvx 夜间检查点（2026-12-02 10:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1486**：区 HV 预检推广到 benchmark + 预检自带自测，feat, accepted
+  - 证据：并加 `--self-test`（`npm run test:preflight`）：按需起一个临时 HTTP 服务模拟 serve/Chrome，跑 6 条断言
+  - 证据：`check_filteredit_e2e` **71/71**
+  - 证据（待核）：（全齐 / serve 挂 / Chrome 挂 / 夹具缺 / 未配置 / 报错信息含 URL），实测 **6/6**
 - **Round 1485**：区 HU E2E 夹具根/端口的预检，feat, accepted
   - 证据：回归：`check_filteredit_e2e.mjs` **71/71**、`check_notice_e2e.mjs` **4/4**、`check_oldsrv_e2e.mjs` **7/7**（三条都先打印 preflight ok）
 - **Round 1484**：区 HT 提示条计时规则的端到端观察，feat, accepted
   - 证据：新增 `frontend/scripts/check_notice_e2e.mjs`（`npm run test:notice`），在独立 Chrome target 里走真实路径
   - 证据：验收：`npm run test:notice` **4/4**（修复版）/ **3/4**（旧版）
   - 证据：`npm test` **625/625**
-- **Round 1483**：区 HN 提示条的状态规则抽出 + 修「同一句话第二次提示会被提前清掉」，feat/fix, accepted
-  - 证据：验收：`tests/notice.test.mjs` **4/4**（同文本序号必增、空文本不启动倒计时、时长在 3–10 秒内）
-  - 证据：`npm test` **625/625**
-  - 证据：`check_filteredit_e2e.mjs` **71/71**
 
-证据计数：可核查 7 条 / 待核 0 条
-证据趋势：当前 0%，上次 0% →，近 5 次最高 33%
+证据计数：可核查 6 条 / 待核 1 条
+证据趋势：当前 14%，上次 0% ↑，近 6 次最高 33%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 HV 预检覆盖其它入口
+- [ ] 区 HW 端点常量集中定义
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
 
 ## 仓库状态
@@ -32,6 +32,7 @@
 
 ## 最近提交
 
+- `f652e1f1 docs(aoci): index the harness preflight`
 - `1bb22bc2 test(frontend): check the harness wiring before waiting thirty seconds for it`
 - `4b82dd85 docs(aoci): index the notice timing check`
 - `e41bb12a test(frontend): watch the notice survive being repeated, and prove the check bites`
@@ -39,7 +40,6 @@
 - `4f930850 fix(frontend): restart the notice countdown when the same line is shown again`
 - `75c22e74 docs(aoci): index the evidence history`
 - `ba101901 docs(checkpoint): keep the evidence counts so the trend is visible`
-- `2befb8f2 docs(progress): note the tcp-ok but ssh-timeout retest`
 
 ## 怎么复核
 

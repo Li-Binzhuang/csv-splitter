@@ -16,15 +16,15 @@ async function reachable(url) {
 }
 
 /**
- * @param {{name: string, api?: string, root?: string, sheet?: string, cdp?: string}} options
+ * The reasons this configuration cannot work.
+ *
  * `root`/`sheet` are only checked when both are given: a script that writes its own
  * fixture does not own a serve root.
  */
-export async function preflight({ name, api, root, sheet, cdp }) {
-  if (process.env.CSVX_E2E_NO_PREFLIGHT === "1") return;
+export async function check({ api, root, sheet, cdp }) {
   const problems = [];
   if (api) {
-    const sheetsUrl = `${api.replace(/\/$/, "")}/sheets`;
+    const sheetsUrl = `${api.replace(/\/$/, "")}/files`;
     const result = await reachable(sheetsUrl);
     if (!result.ok) problems.push(`no serve at ${sheetsUrl} (${result.status})`);
   }
@@ -41,6 +41,13 @@ export async function preflight({ name, api, root, sheet, cdp }) {
       problems.push(`fixture missing: ${path} (does that serve root hold the sheet?)`);
     }
   }
+  return problems;
+}
+
+/** `check()` plus the way out: print what is wrong, then exit with a distinct code. */
+export async function preflight({ name, api, root, sheet, cdp }) {
+  if (process.env.CSVX_E2E_NO_PREFLIGHT === "1") return;
+  const problems = await check({ api, root, sheet, cdp });
   if (problems.length > 0) {
     console.error(`\n${name}: preflight failed`);
     for (const problem of problems) console.error(`  - ${problem}`);
@@ -58,4 +65,51 @@ export async function preflight({ name, api, root, sheet, cdp }) {
       sheet ? ` sheet=${sheet}` : ""
     }${cdp ? ` cdp=${cdp}` : ""}`,
   );
+}
+
+// `node scripts/lib/preflight.mjs --self-test`: prove the checks report the right thing
+// without needing a real serve. A checker that silently passes would be worse than none.
+if (process.argv[1] && import.meta.url === `file://${process.argv[1]}` && process.argv.includes("--self-test")) {
+  const { createServer } = await import("node:http");
+  const { mkdtemp, writeFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+
+  const server = createServer((request, response) => {
+    if (request.url === "/files" || request.url === "/json/version") {
+      response.writeHead(200, { "content-type": "application/json" });
+      response.end("{}");
+      return;
+    }
+    response.writeHead(404);
+    response.end("no");
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const dir = await mkdtemp(join(tmpdir(), "preflight-"));
+  await writeFile(join(dir, "t.csv"), "id\n1\n");
+  const deadPort = base.replace(/:\d+$/, ":9");
+
+  const cases = [
+    ["everything present", { api: base, cdp: base, root: dir, sheet: "t.csv" }, 0],
+    ["serve down", { api: deadPort }, 1],
+    ["chrome down", { cdp: deadPort }, 1],
+    ["fixture missing", { root: dir, sheet: "nope.csv" }, 1],
+    ["nothing configured", {}, 0],
+  ];
+  let failures = 0;
+  for (const [name, options, expected] of cases) {
+    const problems = await check(options);
+    const ok = problems.length === expected;
+    console.log(`${ok ? "PASS" : "FAIL"} ${name} → ${problems.length} problem(s)`);
+    for (const problem of problems) console.log(`    · ${problem}`);
+    failures += ok ? 0 : 1;
+  }
+  const down = await check({ api: deadPort });
+  const namesUrl = down.join(" ").includes(`http://127.0.0.1:9/files`);
+  console.log(`${namesUrl ? "PASS" : "FAIL"} the failure names the URL it tried`);
+  failures += namesUrl ? 0 : 1;
+  server.close();
+  console.log(`preflight_self_test_failures=${failures}`);
+  process.exit(failures === 0 ? 0 : 1);
 }

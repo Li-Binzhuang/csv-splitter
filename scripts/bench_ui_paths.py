@@ -111,9 +111,49 @@ def fetch(path: str, params: dict[str, object]) -> tuple[float, int]:
     return (time.perf_counter() - started) * 1000.0, len(body) if status == 200 else -len(body)
 
 
+PREFLIGHT_TIMEOUT = 3.0
+
+
+def preflight() -> list[str]:
+    """Reasons the benchmark cannot run, checked before 30 timed requests fail one by one.
+
+    Same idea as `frontend/scripts/lib/preflight.mjs`: name the URL and the file instead of
+    making the reader guess. Pure apart from the two network probes.
+    """
+    problems: list[str] = []
+    # The listing lives at `/files` (there is no `/sheets`); using the wrong path would make
+    # every run report "no serve" even when the serve is fine.
+    sheets_url = f"{API.rstrip('/')}/files"
+    try:
+        urllib.request.urlopen(sheets_url, timeout=PREFLIGHT_TIMEOUT).read()
+    except Exception as error:  # noqa: BLE001 - any failure means "not usable"
+        problems.append(f"no serve at {sheets_url} ({type(error).__name__})")
+        return problems
+    try:
+        listing = json.loads(urllib.request.urlopen(sheets_url, timeout=PREFLIGHT_TIMEOUT).read())
+    except Exception:  # noqa: BLE001
+        listing = {}
+    names = [
+        entry.get("path")
+        for entry in (listing.get("files") or listing.get("sheets") or [])
+        if isinstance(entry, dict)
+    ]
+    if names and SHEET not in names:
+        problems.append(f"sheet {SHEET!r} is not in {sheets_url} (has {names[:6]})")
+    return problems
+
+
 def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
+    if os.environ.get("CSVX_BENCH_NO_PREFLIGHT") != "1":
+        problems = preflight()
+        if problems:
+            print("bench preflight failed")
+            for problem in problems:
+                print(f"  - {problem}")
+            print(f"  fix: start a serve whose root holds {SHEET}, e.g. ./target/debug/csvx serve --root <dir> --addr {API.split('//')[-1]}")
+            return 2
     as_json = "--json" in sys.argv
     enforce = "--budget" in sys.argv
     results: list[dict[str, object]] = []

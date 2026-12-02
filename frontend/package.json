@@ -12,7 +12,8 @@
     "test:api": "node --test tests/api.test.mjs",
     "test:visual": "node scripts/check_visual_e2e.mjs",
     "test:oldsrv": "node scripts/check_oldsrv_e2e.mjs",
-    "test:notice": "node scripts/check_notice_e2e.mjs"
+    "test:notice": "node scripts/check_notice_e2e.mjs",
+    "test:preflight": "node scripts/lib/preflight.mjs --self-test"
   },
   "dependencies": {
     "react": "^18.3.1",
