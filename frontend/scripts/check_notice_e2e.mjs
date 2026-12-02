@@ -10,6 +10,9 @@
 const FRONTEND = process.env.CSVX_NOTICE_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_NOTICE_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_NOTICE_CDP ?? "http://127.0.0.1:9333";
+
+const { preflight } = await import("./lib/preflight.mjs");
+await preflight({ name: "check_notice_e2e", api: API, cdp: CDP });
 const SHEET = process.env.CSVX_NOTICE_SHEET ?? "t.csv";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

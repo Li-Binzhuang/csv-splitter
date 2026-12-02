@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 HU 三条 E2E 的夹具根与端口约定（结构：验收覆盖）：本轮又因 serve 根与脚本默认根不一致浪费了一轮。验收：脚本启动时自检夹具存在并打印根/端口，不一致立即报错退出。
+- [ ] 区 HV 预检覆盖其它入口（结构：质量保障）：`preflight.mjs` 目前只接了五条 E2E，bench/布局/导出脚本仍是裸跑。验收：其余脚本也走同一预检，且预检本身有自测。
+- [x] 区 HU E2E 夹具根/端口预检（结构：验收覆盖，**已交付**）：`frontend/scripts/lib/preflight.mjs` 五条脚本共用，缺 serve/Chrome/夹具时打印具体 URL 并 exit 2；实测三种情形，回归 71/71、4/4、7/7。
 - [x] 区 HT 提示条行为的时间断言（结构：验收覆盖，**已交付**）：`frontend/scripts/check_notice_e2e.mjs` 两次同句提示间隔 3.3 秒，0.9 秒后仍在、4.2 秒后清空；修复版 **4/4**、旧版 **3/4**（红的正是那条）。
 - [x] 区 HR 证据计数的时间趋势（结构：文档可信度，**已交付**）：`docs/NIGHT_EVIDENCE.json` 每轮一条、检查点给趋势行、守卫校验历史不落后；`scripts/write_night_checkpoint.py --self-test` **18/18**、`scripts/check_night_checkpoint.py --self-test` **11/11**。
 - [x] 区 HQ 待核证据的收敛指标（结构：文档可信度，**已交付**）：检查点顶部给「可核查/待核」计数，待核占比 >50% 即红（首跑 4/5 红 → 修文案后 7/2 绿）；writer **14/14**、guard **9/9**。
@@ -3292,6 +3293,14 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1485（区 HU E2E 夹具根/端口的预检，feat, accepted）：
+  新增 `frontend/scripts/lib/preflight.mjs`，五条 E2E 脚本开头各调一次：探测 serve `/sheets`、Chrome `/json/version`、
+  夹具文件是否存在；任一不满足就打印**具体 URL 与缺失路径**并立刻 exit 2，不再等 30 秒的 `timeout waiting for …`。
+  实测三条：serve 未起 → 两条 URL 报错；serve 起但 `CSVX_FE_ROOT=/tmp/does-not-exist` → `fixture missing: /tmp/does-not-exist/t.csv`；
+  配置正确 → `preflight ok api=… root=/tmp/csvx-fl sheet=t.csv cdp=…` 然后照常跑。
+  回归：`check_filteredit_e2e.mjs` **71/71**、`check_notice_e2e.mjs` **4/4**、`check_oldsrv_e2e.mjs` **7/7**（三条都先打印 preflight ok）。
+
 
 Round 1484（区 HT 提示条计时规则的端到端观察，feat, accepted）：
   新增 `frontend/scripts/check_notice_e2e.mjs`（`npm run test:notice`），在独立 Chrome target 里走真实路径：

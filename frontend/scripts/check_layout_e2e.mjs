@@ -16,6 +16,9 @@ const FRONTEND = process.env.CSVX_LAYOUT_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_LAYOUT_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_LAYOUT_CDP ?? "http://127.0.0.1:9333";
 
+const { preflight } = await import("./lib/preflight.mjs");
+await preflight({ name: "check_layout_e2e", api: API, cdp: CDP });
+
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function connect() {

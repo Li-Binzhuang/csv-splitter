@@ -12,6 +12,9 @@
 const FRONTEND = process.env.CSVX_OLD_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_OLD_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_OLD_CDP ?? "http://127.0.0.1:9333";
+
+const { preflight } = await import("./lib/preflight.mjs");
+await preflight({ name: "check_oldsrv_e2e", api: API, cdp: CDP });
 const SHEET = process.env.CSVX_OLD_SHEET ?? "t.csv";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

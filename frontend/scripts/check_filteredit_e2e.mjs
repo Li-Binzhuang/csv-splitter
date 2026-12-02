@@ -15,8 +15,12 @@ const BASE_SHEET = process.env.CSVX_FE_SHEET ?? "t.csv";
 // Each run copies the base sheet under a new name: the edit is a compare-and-set,
 // so a reused file would fail on the value a previous run already wrote.
 const SHEET = `${BASE_SHEET.replace(/\.csv$/, "")}-${Date.now()}.csv`;
+
 const fs = await import("node:fs/promises");
 const root = process.env.CSVX_FE_ROOT ?? "/tmp/csvx-fl";
+
+const { preflight } = await import("./lib/preflight.mjs");
+await preflight({ name: "check_filteredit_e2e", api: API, cdp: CDP, root, sheet: BASE_SHEET });
 await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${SHEET}`);
 await fs.rm(`${root}/${SHEET}.journal`, { force: true });
 const CLAUSE = "city=CDMX";
