@@ -1,0 +1,98 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b36be4138a6cd0fe53b96d022fe17bf9292524a9a71669f017c002894f95dcd6",
+  "batch_id": "8453c1214211e24b3c05a3051c6f98c719eb787f2611e6ff899b077d1c41a23d",
+  "composite_identity": "97b4ff66da53c9e43edf026f82c5f6598a1fe62293ba3f21317d57091f68dbd3",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f603bac88d5538fd4f4c647ac815ff7897d19438cb73bf70d5cfa0c36e886f69",
+  "targets": [
+    {
+      "candidate_id": "e5eec4beb43b933a42046ecf2cc2649eb0ecfed4a5f53dadf95502a129f64dd7",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "47a654a723aabe1275dbf5a9e3e663b8999ef9339676dba38fd08eb213bde9de",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断）、筛选/OR/排序的行号映射、pager 缓存 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:导出文件名由 export_file_name/export_disposition 按表名生成（orders-cn.xlsx、orders-cn-gbk.csv）；pager_key 把 ops 数量写进分隔符位 | S:缓存键不得只靠另一次读到的 stamp；导出不得再叫 result.xlsx/result.csv（下载夹里认不出表）；已编辑表仍不返回 rowIds"
+    },
+    {
+      "candidate_id": "73e5ab9e029981d571843d3f2df51b041d35c8c6ddfc748397ccc9c23a8a6f71",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "de9b09ac75394cb471f9442c9ed739910cfd7900cf9ba116cc616a76964161fa",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "39e31809948e4b56254623d606318ccfb1163078ef004df0d737835c1942f87b",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "f01dbae07f53b06db977e8251e189ae4d6c49113012c9500bc6b939f7aad0be6",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "231fae0e10b1559744819296654fd601fdbf3229566bceceb47a6eae86b310f8",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "6d7ff7f3fd08eb3f3d59b12c6f7b08ff2f9c2fdd6d5082ed996614cc15708cf4",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language 都因此被补登）"
+    },
+    {
+      "candidate_id": "1794d64a71499b39f11b163b8eb0cd87c210d7914b3ac9a614c2b9586d182a2f",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "b41976e7566754f209b6cbcd4ab92553d1ccb9ba302a9858e0a42e24f11b4760",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次引导条、列头提示与漏斗 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/a11y.ts,code:frontend/src/lib/summary.ts | A:全部 title/aria-label 中文化（拖动改列宽、双击恢复 / 滚动时固定前几行 / 上一个匹配…）；状态行旁给清除筛选/排序 | S:漏斗不得再用 ▼；提示文案不得双语言；预览块不写实现词汇"
+    },
+    {
+      "candidate_id": "b436e39a6e465e2a34de3a7ed59e1212e1cf1554e7fc380cecf0bfa4cbb27aef",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "64f8509a78738256d348a951b87df34140cd047cd7ca3f7216738b69a165a090",
+      "existing_entry": "api.ts[AI6L]: F:csvx HTTP 客户端：行（含 rowIds）、导出（五格式 + encoding）、exportRefusalText、公式/清洗/lookup/query；所有路径走 PATHS | R:code:docs/API.md,code:frontend/src/lib/paths.ts | A:exportUrl 有 encoding 才写参数；exportRefusalText(422,body) 取后端一句话 | S:不内嵌引擎；不得写端点字面量（一律 PATHS.*）；422 文案不得丢 row/column 信息"
+    },
+    {
+      "candidate_id": "2f4c18de6fb04520ecbd286353b0cc1b4788d3a28fc73f3aaf1c001f42c5c0ff",
+      "object_ref": "code:frontend/src/lib/exportparts.ts",
+      "path": "frontend/src/lib/exportparts.ts",
+      "change": "create",
+      "source_sha256": "c622adc8d8999c233ae66a14bdb2f4452cefebd65d6d9ca2d112ce4e9c69c1a0"
+    },
+    {
+      "candidate_id": "f8065f5c3567a8264a6eff52a819015a275ff67f6f48ac2653a74b696b9568e4",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "update",
+      "source_sha256": "501641fe98e1a3ba71dd03881726a4ce2ebd11019c39674d2b6bb82c6024aaad",
+      "existing_entry": "filteredexport.ts[AU7T]: F:筛选导出：URL 带 where/whereAny+order+columns+limit+encoding，并提供下载文件名规则 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterlogic.ts,code:frontend/src/lib/exportlimit.ts | A:mode 选择 where 或 whereAny；exportFileName(path,format,encoding) 与服务端同一规则（orders-gbk.csv） | S:导出由后端计算；截断上限写在文案里；下载名不得双扩展名"
+    },
+    {
+      "candidate_id": "c28731eb5ed33598aae326a0b5dcd78ab73e5cb7039301588fa14dfadd1e8eaa",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "17957110e2dd7f93030477a39d117d8821bed644d96372249d8d889143da4f31",
+      "existing_entry": "menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口；视图菜单含清空操作记录 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8；新项会改变 section 计数 | S:菜单只发命令 id；零表达式；每区不得超过 8 项（新增要先看看 largestSection 测试）"
+    },
+    {
+      "candidate_id": "22aeb42e58f02e9c9ff79382e50753e91ddccc9bfa083a223e33f6e0975194a2",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "932aa918fa1cf76b9ba371cab09f6822ad38133625c8d11fbe44718947be5745",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏与清除按钮、提示条、首次引导条、列头漏斗、选区与冻结 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.first-run 一行可换行；.state-clear 紧跟状态文字 | S:引导条只在未干活时出现；拖拽手柄必须完全落在自己表头内"
+    },
+    {
+      "candidate_id": "1d5240af381efde1e83e165eb5310b4738132c2abe72e6983ea0c611a4fec619",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "035603c87ebb5e384d08445682e0545e390c2c97a9405a0614a601bba310baae",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1517 让目录 gate 的唯一性排序独占工作目录并核对行数；未完成 HP/HS/IN/IQ/IZ；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

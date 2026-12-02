@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `4d65fc8b feat(export): split a sheet too big for one file into volumes you can actually download`
 - `8b4ee9dc docs(aoci): index the isolated gate work dir`
 - `f319bc04 fix(gate): every uniqueness sort owns its own directory and proves its row count`
 - `63538bcb docs(aoci): index the gate report slot`
@@ -44,7 +45,6 @@
 - `d60c1627 fix(gate): never emit an empty report slot, and make the failure say why`
 - `6503b6d1 docs(aoci): index the translated notices`
 - `6d641d8c feat(ui): tooltips, keyboard help and error hints speak Chinese too`
-- `61d41756 docs(aoci): index the translated dialogs`
 
 ## 怎么复核
 
