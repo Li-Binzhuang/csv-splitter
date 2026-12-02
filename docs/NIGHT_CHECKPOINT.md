@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 17:12）
+# csvx 夜间检查点（2026-12-02 17:13）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `caa2ca7e fix(ui): the cell menu says why an action is unavailable, and can copy a whole row`
 - `797889d6 docs(aoci): index the clickable row count`
 - `544a7bfb feat(ui): the row count is a place you can jump to`
 - `02d59ffe docs(aoci): index the busy clock and result lines`
@@ -44,7 +45,6 @@
 - `5a513156 docs(aoci): index the loading message`
 - `cea1989b feat(ui): a slow load says how long it has been going`
 - `98eb94b5 docs(aoci): index the delimiter picker`
-- `72aa3bbb feat(ui): a semicolon file is no longer one tall column`
 
 ## 怎么复核
 
