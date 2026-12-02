@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { DialogKeys } from "./DialogKeys";
+import { dangerPrompt } from "../lib/danger";
 import type { FormatRule } from "../lib/conditional";
 import { dropRule, ruleRows, rulesSummary } from "../lib/rulemanager";
 
@@ -13,6 +15,8 @@ interface Props {
 // words, and one button to drop it. Adding a rule stays in 条件格式…
 export function RuleManagerDialog({ path, rules, onChange, onClose }: Props) {
   const rows = ruleRows(rules);
+  // Clearing every rule at once is the one action here that cannot be undone by hand.
+  const [confirmClear, setConfirmClear] = useState(false);
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -67,13 +71,31 @@ export function RuleManagerDialog({ path, rules, onChange, onClose }: Props) {
         )}
 
         <footer className="dialog-actions">
-          <button
-            onClick={() => onChange([])}
-            disabled={rules.length === 0}
-            title="删除这张表上的全部条件格式规则"
-          >
-            全部清除
-          </button>
+          {confirmClear && rules.length > 0 ? (
+            <>
+              <span className="danger-question">{dangerPrompt("clear-rules", rules.length).question}</span>
+              <button
+                className="danger"
+                onClick={() => {
+                  onChange([]);
+                  setConfirmClear(false);
+                }}
+              >
+                {dangerPrompt("clear-rules", rules.length).confirm}
+              </button>
+              <button className="link-button" onClick={() => setConfirmClear(false)}>
+                取消
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={() => setConfirmClear(true)}
+              disabled={rules.length === 0}
+              title="删除这张表上的全部条件格式规则"
+            >
+              全部清除
+            </button>
+          )}
           <button className="link-button" onClick={onClose}>
             完成
           </button>

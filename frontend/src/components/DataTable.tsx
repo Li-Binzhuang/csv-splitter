@@ -32,6 +32,7 @@ import { emptySheetState } from "../lib/emptysheet";
 import { busyMessage, loadingMessage } from "../lib/loadprogress";
 import { lastRowIndex, rowCountChip } from "../lib/statusbar";
 import { cellMenuItems, menuIdFor } from "../lib/cellmenu";
+import { dangerPrompt } from "../lib/danger";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
@@ -934,6 +935,8 @@ export function DataTable({
   const [deleteViewOpen, setDeleteViewOpen] = useState(false);
   const [colStyles, setColStyles] = useState<StyleStore>(loadStyles());
   const [noteTarget, setNoteTarget] = useState<{ row: number; col: number } | null>(null);
+  // Row deletes are journalled (so undoable) but still deserve one question.
+  const [pendingDeleteRow, setPendingDeleteRow] = useState<number | null>(null);
   const [headerHeight, setHeaderHeight] = useState(28);
   const headRef = useRef<HTMLTableSectionElement | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -3797,7 +3800,8 @@ export function DataTable({
               void runRowOp(insertBelowOp(cellMenu.row), rowOpsLabel("below", cellMenu.row));
             }
             if (id === "delete-row") {
-              void runRowOp(deleteRowOp(cellMenu.row), rowOpsLabel("delete", cellMenu.row));
+              setPendingDeleteRow(cellMenu.row);
+              setCellMenu(null);
             }
             if (id === "add-note") {
               setNoteTarget({ row: cellMenu.row, col: cellMenu.col });
@@ -3945,6 +3949,33 @@ export function DataTable({
             );
           })()
         : null}
+      {pendingDeleteRow !== null ? (
+        <div className="dialog-backdrop" onClick={() => setPendingDeleteRow(null)}>
+          <section className="dialog danger-dialog" onClick={(event) => event.stopPropagation()}>
+            <DialogKeys onClose={() => setPendingDeleteRow(null)} />
+            <h2>删除整行</h2>
+            <p className="hint">
+              {dangerPrompt("delete-row", pendingDeleteRow + 1, { cols: columns.length }).question}
+            </p>
+            <p className="hint">{dangerPrompt("delete-row", 0).recovery}</p>
+            <div className="dialog-actions">
+              <button
+                className="danger"
+                onClick={() => {
+                  const row = pendingDeleteRow;
+                  setPendingDeleteRow(null);
+                  if (row !== null) void runRowOp(deleteRowOp(row), rowOpsLabel("delete", row));
+                }}
+              >
+                {dangerPrompt("delete-row", 0).confirm}
+              </button>
+              <button className="link-button" onClick={() => setPendingDeleteRow(null)}>
+                取消
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
       {noteTarget ? (
         <CommentDialog
           row={noteTarget.row}
