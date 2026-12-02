@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `fef02d36 fix(ui): one write now reports the same numbers in the notice, the log and the journal`
 - `751f2933 docs(aoci): index the notice lifetime`
 - `adf084cf feat(ui): notices carrying an undo no longer fade away`
 - `d60e3961 docs(aoci): index the notice-bar undo`
@@ -44,7 +45,6 @@
 - `6389d0bd docs(aoci): index the danger prompts`
 - `ba65e1e8 feat(ui): destructive clicks ask the same question everywhere`
 - `249895e0 docs(aoci): index the chart delete guard`
-- `b6b018f9 feat(ui): deleting a chart asks first and can be undone`
 
 ## 怎么复核
 

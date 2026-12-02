@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "2ee2807950ee6cfb6d138bd4f6887adb249f5215508998176e5d36f36998a21e",
+  "batch_id": "08d4e801fc68b3562a9f36203e95f8e8b866586bd237e92051c6833dcbc7b2eb",
+  "composite_identity": "fa598f88359d5fc8bd04fcf7b41c3026ca638f9f2b74da62a938e192c90cbd64",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "9df190c7bd299237798c3289b4d4a6bb232b0b9348f8ad7e9da5e1c33e30bfc5",
+  "targets": [
+    {
+      "candidate_id": "43f9614b8a6a09c69119c6a4241db17140b0ed2ef811baca4f1a91474b0e51d0",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "c949d49bab4d165e7e6914bceec4ce8e9d430abe08d534c2a426692e4c72e668",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "23bed9f71eaf19ebf99e77edfc228fb8f490da0621f8f57ca829d459158e6bf8",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "31c42ea177960ee11c79b6ef7c95e7f6f931fa37fcf795ceb28a31df62a91676",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "b9da7324aa67fa79c5cc1c7151f7b3772e2ea36c2fa1cf6e16f89dc44915f244",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "b67013d69603373fd0f4775ce6d541b8f8578314108a1e37a9ce73e5f69ce521",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、chartpane、danger、noticetime 等多次因漏登被补）"
+    },
+    {
+      "candidate_id": "07a67ffce4d9d02099029c236e5a342adff6fd0f00d55bcdf07a5b76ede8d0dd",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "71a8e61000a5a0dba0cd1e1dc8f6883ae53ee28a2356e88e93976296f3be4417",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出/预览/引导条/分卷/编码药丸/空表状态/分隔符/加载与长操作进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭 | R:code:frontend/src/lib/noticetime.ts,code:frontend/src/lib/notice.ts,code:frontend/src/lib/undoaction.ts,code:frontend/src/lib/danger.ts | A:提示条只有**一条**定时器，它问 noticeLife(hasUndo/isError/busy) 决定去留；每条提示都有 × | S:不要再另写一个淡出定时器（与既有那条打架）；计时器必须清掉；没有日志依据的动作不能给撤销按钮"
+    },
+    {
+      "candidate_id": "bf8cc59d9383bebc9684789f2d903e75db15e5d430084900a150e6207cbe4c66",
+      "object_ref": "code:frontend/src/lib/receipt.ts",
+      "path": "frontend/src/lib/receipt.ts",
+      "change": "create",
+      "source_sha256": "dcb7d6f8dee2228c3c2497e2f6bd5e3b4d57b2ed48c4c0724144dcb2bec8cc6b"
+    },
+    {
+      "candidate_id": "675fb6ccb79c7e6f65d05ac7c99c9d2f7ebd7756bb19521a6a7155d32f88b74a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "fb433738eeddd2b05ad9abe70c627c1e31352ec89fe44e75845c9e0e41afe4e2",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1540 提示条去留策略（带撤销的不淡出）；未完成 HP/HS/IN/IQ/JW；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
