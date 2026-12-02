@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `b11828bf feat(ui): undo now rewrites the notice and marks the history row`
 - `be8889bb docs(aoci): index the write receipt`
 - `fef02d36 fix(ui): one write now reports the same numbers in the notice, the log and the journal`
 - `751f2933 docs(aoci): index the notice lifetime`
@@ -44,7 +45,6 @@
 - `d60e3961 docs(aoci): index the notice-bar undo`
 - `eb035100 feat(ui): the notice bar carries the undo it promises`
 - `6389d0bd docs(aoci): index the danger prompts`
-- `ba65e1e8 feat(ui): destructive clicks ask the same question everywhere`
 
 ## 怎么复核
 
