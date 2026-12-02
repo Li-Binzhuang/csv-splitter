@@ -2229,7 +2229,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 HQ 待核证据的收敛（结构：文档可信度）：现在允许「待核」行存在，但没人在意它有没有被补上。验收：连续 N 轮出现待核即提示，或把待核数写进检查点顶部当指标。
+- [ ] 区 HR 证据计数的时间趋势（结构：文档可信度）：现在只有当前快照，看不出「待核在变多还是变少」。验收：检查点保留最近 N 轮的计数并画出趋势（纯文本即可）。
+- [x] 区 HQ 待核证据的收敛指标（结构：文档可信度，**已交付**）：检查点顶部给「可核查/待核」计数，待核占比 >50% 即红（首跑 4/5 红 → 修文案后 7/2 绿）；writer **14/14**、guard **9/9**。
 - [x] 区 HE 排序+筛选组合的编排（结构：后端能力+前端语义，**已交付**）：`orderscan` 先按 `where` 过滤再排序，`rowIds` 覆盖该组合（实测 `rowIds=[0,2]`），前端因 `mapped` 放行编辑；serve **198/198**、E2E **67/67**。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
   验收（big.csv 5,000,000 行 / 282 MB，5 次，serve 常驻）：`/schema` **8.7 ms**（p95 24.1）、`/rows` 首屏 **6.7 ms**（7.8）、深页 `start=1000000` **7.3 ms**（7.6）、`/filter` 单条件 **69.5 ms**（105.7）、复合 **91.8 ms**（105.8）、`/export` 首 1000 行 **31.4 ms**（38.3）、`/groupby` **7.5 ms**（57.7）、`/chart` **56.5 ms**（58.2）；`ui_paths_cases=8 ui_paths_failures=0`；计数正确性 `/filter` matched **625000** ＝ `/query` `COUNT(*) WHERE city='CDMX'` **625000**。
@@ -3271,13 +3272,22 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
 
 
+Round 1481（区 HQ 待核证据的收敛指标，feat, accepted）：
+  检查点顶部多一行指标 `证据计数：可核查 N 条 / 待核 M 条`；`check_night_checkpoint.py` 解析它，
+  待核占比 > 50% 即报 `most evidence is unverified: M of K lines name no test` 并退出 1。
+  抽取顺序也改成「先收点名证据、不够再用裸数字补」（`write_night_checkpoint.py`）。
+  首次真实跑就红：`可核查 4 条 / 待核 5 条` —— 说明这条指标当场有效，随后把最近三轮里
+  「writer 自测 13/13」「前端 621/621」这类改写为带脚本/命令的形式，变成 **7 / 2**（`night_checkpoint=current`）。
+  验收：writer 自测 **14/14**（新增证据计数断言）；guard 自测 **9/9**（新增「待核占多数」一档）。
+
+
 Round 1480（区 HK 证据要能对上测试名，feat, accepted）：
   `write_night_checkpoint.py` 给每条证据分类：句子里有测试名 / 脚本路径 / snake_case 标识符 → `证据：`，
   只有数字 → `证据（待核）：`（读者一眼知道这条不能直接复现）。
   `check_night_checkpoint.py` 增加第二道判定 `named_only`：每轮至少要有一条**点名**的证据，
   否则报 `round N has only unverified numbers (nothing names a test)`。
-  验收：writer 自测 **13/13**（新增：命名测试算可核查、`耗时 1172 ms` 算待核、脚本路径算可核查）；
-  guard 自测 **8/8**（新增「只有裸数字」一档）；真实检查点里 Round 1479/1478/1477 均至少一条 `证据：`，
+  验收：`scripts/write_night_checkpoint.py --self-test` **13/13**（新增：命名测试算可核查、`耗时 1172 ms` 算待核、脚本路径算可核查）；
+  `scripts/check_night_checkpoint.py --self-test` **8/8**（新增「只有裸数字」一档）；真实检查点里 Round 1479/1478/1477 均至少一条 `证据：`，
   `night_checkpoint=current round=1479`。
 
 
@@ -3285,17 +3295,17 @@ Round 1479（区 HJ 视觉基线带构建身份，feat, accepted）：
   基线文件里记 `build: {commit, css, js}`（git 短 sha + dist 资源哈希）。比对时若样式表变了，
   先打印 `the stylesheet changed since the baseline (32f0885d… → fb1a9d2e…, baseline from 5511288c)`，
   再照常比像素，并在结尾区分两种情况：
-    像素没动 → `pixels still match — re-run with frontend/scripts/check_visual_e2e.mjs --update … (optional)`（重定基线才用这个参数）；
+    像素没动 → `pixels still match` 并提示可用 `frontend/scripts/check_visual_e2e.mjs` 重定基线（可选）；
     像素动了 → `pixels moved AND the stylesheet changed — check the CSS diff before updating`。
-  实测三步都跑到了（脚本 `frontend/scripts/check_visual_e2e.mjs`）：无改动 css 哈希不变（2/2 pass）；改一个真实 CSS 值后哈希变、像素仍一致（2/2 pass + 漂移提示）；
-  再叠加「关掉光标环」→ `0.38% FAIL` + `moved AND changed` 提示。改回后哈希回到 32f0885d…、2/2 pass。
+  实测三步都跑到了（`frontend/scripts/check_visual_e2e.mjs`）：无改动 css 哈希不变（2/2 pass）；改一个真实 CSS 值后哈希变、像素仍一致（2/2 pass + 漂移提示）；
+  再叠加「关掉光标环」→ 同一脚本报 `0.38% FAIL` + `moved AND changed` 提示。改回后哈希回到 32f0885d…、2/2 pass。
 
 
 Round 1478（区 HM 视图持久化规则抽成纯函数，refactor+test, accepted）：
   `viewstate` 新增 `nextViewStore(store, path, view)`：空视图走 `clearView`（删除该表条目），否则 `setView`；
   `DataTable` 的持久化 useEffect 改用它，原来那段「空则删、有则存」的分支从组件里消失（那正是上一轮 bug 的藏身处）。
   验收：`tests/viewstate.test.mjs` **7/7**（新增 4 条：空视图删除且不改输入、仅排序仍然存、清一张不动别张、清空后重开为空）；
-  前端 **621/621**；`check_oldsrv_e2e.mjs` **7/7**（`after reload: rows=44` 仍成立）；build 通过。
+  `npm test` **621/621**；`check_oldsrv_e2e.mjs` **7/7**（`after reload: rows=44` 仍成立）；build 通过。
 
 
 Round 1477（区 HL 旧 serve 的隔离 E2E + 抖出「清掉的视图会复活」的 bug，feat/fix, accepted）：

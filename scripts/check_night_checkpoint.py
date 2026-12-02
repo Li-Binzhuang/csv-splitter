@@ -82,6 +82,19 @@ def rounds_without_evidence(checkpoint: str, named_only: bool = False) -> list[i
     return missing
 
 
+COUNT_LINE = re.compile(r"^证据计数：可核查 (\d+) 条 / 待核 (\d+) 条$", re.MULTILINE)
+
+
+def evidence_ratio(checkpoint: str) -> tuple[int, int] | None:
+    """(named, pending) as the checkpoint states them at the top, when it says so."""
+    found = COUNT_LINE.search(checkpoint)
+    return (int(found.group(1)), int(found.group(2))) if found else None
+
+
+# Above this share of "待核" lines the evidence stops being a record and becomes a rumour.
+MAX_PENDING_SHARE = 0.5
+
+
 def stale_reasons(progress: str, checkpoint: str) -> list[str]:
     """What the checkpoint is missing. Pure, so --self-test can check it."""
     reasons: list[str] = []
@@ -96,6 +109,13 @@ def stale_reasons(progress: str, checkpoint: str) -> list[str]:
         reasons.append(f"round {number} is listed without evidence")
     for number in rounds_without_evidence(checkpoint, named_only=True):
         reasons.append(f"round {number} has only unverified numbers (nothing names a test)")
+    counts = evidence_ratio(checkpoint)
+    if counts:
+        named, pending = counts
+        if named + pending > 0 and pending / (named + pending) > MAX_PENDING_SHARE:
+            reasons.append(
+                f"most evidence is unverified: {pending} of {named + pending} lines name no test"
+            )
     for title in unfinished(progress):
         # The checkpoint lists titles the same way; a missing one means the reader would
         # never learn that item is still open.
@@ -119,6 +139,8 @@ def self_test() -> int:
             "## 最近几轮（progress.md 记录）",
             "- **Round 1468**：区 GX 排序行号",
             "  - 证据：serve 200/200 通过",
+            "",
+            "证据计数：可核查 1 条 / 待核 0 条",
             "## 未完成",
             "- [ ] 区 HD 排序视图写入落点的端到端断言",
             "- [~] 区 GR 手动拖拽（部分）",
@@ -134,6 +156,12 @@ def self_test() -> int:
         ("current checkpoint", progress, good, 0),
         ("round without evidence", progress, no_evidence, 1),
         ("round with only a bare number", progress, good.replace("- 证据：serve 200/200 通过", "- 证据（待核）：耗时 1172 ms"), 1),
+        (
+            "mostly unverified evidence",
+            progress,
+            good.replace("证据计数：可核查 1 条 / 待核 0 条", "证据计数：可核查 1 条 / 待核 3 条"),
+            1,
+        ),
         ("older round", progress, stale_round, 1),
         ("missing open item", progress, missing_item, 1),
         ("empty progress", "", good, 1),

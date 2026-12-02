@@ -58,7 +58,10 @@ def evidence_kind(snippet: str) -> str:
 
 def evidence_lines(body: list[str], limit: int = 3) -> list[str]:
     """Sentences inside one round's body that carry a checkable number."""
-    picked: list[str] = []
+    # Named evidence wins: a sentence that says *what* it measured is worth more than one
+    # that only reports a number, and the reader should see the checkable ones first.
+    named: list[str] = []
+    bare: list[str] = []
     for raw in body:
         text = raw.strip()
         if not text or text.startswith("```"):
@@ -72,11 +75,17 @@ def evidence_lines(body: list[str], limit: int = 3) -> list[str]:
             trimmed = sentence[:160].rstrip("，,、：: 　")
             if len(sentence) > 160:
                 trimmed += "…"
-            if trimmed and trimmed not in picked:
-                # Keep the kind with the text so the renderer cannot lose it.
-                picked.append(trimmed)
-            if len(picked) >= limit:
-                return picked
+            if not trimmed:
+                continue
+            bucket = named if evidence_kind(trimmed) == "named" else bare
+            if trimmed not in bucket:
+                bucket.append(trimmed)
+    picked = named[:limit]
+    for snippet in bare:
+        if len(picked) >= limit:
+            break
+        if snippet not in picked:
+            picked.append(snippet)
     return picked
 
 
@@ -134,19 +143,25 @@ def render(summary: dict, commits: list[str], ahead: int, dirty: bool, stamp: st
         "## 最近几轮（progress.md 记录）",
         "",
     ]
+    named = 0
+    pending = 0
     if summary["rounds"]:
         for number, title, evidence in summary["rounds"]:
             lines.append(f"- **Round {number}**：{title}")
             if evidence:
                 for snippet in evidence:
-                    mark = "证据" if evidence_kind(snippet) == "named" else "证据（待核）"
-                    lines.append(f"  - {mark}：{snippet}")
+                    if evidence_kind(snippet) == "named":
+                        named += 1
+                        lines.append(f"  - 证据：{snippet}")
+                    else:
+                        pending += 1
+                        lines.append(f"  - 证据（待核）：{snippet}")
             else:
                 # Silence would read as "no findings"; say it out loud instead.
                 lines.append("  - 证据：无（本轮正文里没有可核查的数字）")
     else:
         lines.append("- （progress.md 里还没有 Round 记录）")
-    lines += ["", "## 未完成（结构不同的多项）", ""]
+    lines += ["", f"证据计数：可核查 {named} 条 / 待核 {pending} 条", "", "## 未完成（结构不同的多项）", ""]
     for title in summary["open"]:
         lines.append(f"- [ ] {title}")
     for title in summary["partial"]:
@@ -179,7 +194,7 @@ def self_test() -> int:
         [
             "# csvx 进度",
             "Round 1465（区 HA 行号索引缓存，feat, accepted）：",
-            "  实测 1221 ms → 16.7 ms；serve 套件 200/200 通过。",
+            "  实测 1221 ms → 16.7 ms；`row_ids_for_a_filtered_page` 200/200 通过。",
             "Round 1464（区 GW 预算门禁，feat, accepted）：",
             "- [x] 区 GW 已完成",
             "- [ ] 区 GX 排序视图的精确文件行号（结构：后端能力）：…",
@@ -226,6 +241,11 @@ def self_test() -> int:
     )
     body = render(summary, ["abc123 a commit"], 7, True, "2026-12-02")
     check("the report names the unpushed count", "**7**" in body)
+    check(
+        "the report counts named and pending evidence",
+        "证据计数：可核查 1 条 / 待核 1 条" in body,
+        str([line for line in body.splitlines() if line.startswith("证据计数")]),
+    )
     check("the report says the tree is dirty", "有未提交改动" in body)
     print(f"night_checkpoint_self_test_failures={failures}")
     return 0 if failures == 0 else 1
