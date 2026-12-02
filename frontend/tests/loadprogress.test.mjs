@@ -1,7 +1,7 @@
 // The loading line has to move, or it is indistinguishable from a hang.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadingMessage } from "../src/lib/loadprogress.ts";
+import { busyMessage, loadingMessage } from "../src/lib/loadprogress.ts";
 
 test("first moment: just the file name", () => {
   const message = loadingMessage({ elapsedMs: 120, name: "big.csv" });
@@ -32,4 +32,15 @@ test("no name, no size: still a sentence", () => {
   const message = loadingMessage({ elapsedMs: 7000 });
   assert.match(message.text, /还在读/);
   assert.ok(!message.text.includes("undefined"));
+});
+
+test("a button that was pressed says it is working", () => {
+  assert.equal(busyMessage("export", 200), "正在导出…");
+  assert.match(busyMessage("export", 2500), /已经 2\.5 秒/);
+  assert.match(busyMessage("gate", 9000), /扫完整张表/);
+  assert.match(busyMessage("write", 8000), /别关页面/);
+  // Never a bare number without the verb: the point is to say what is happening.
+  for (const op of ["export", "write", "gate"]) {
+    assert.match(busyMessage(op, 7000), /正在/);
+  }
 });

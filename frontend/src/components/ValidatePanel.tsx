@@ -151,7 +151,7 @@ export function ValidatePanel({ path }: Props) {
           {report.violations.slice(0, 20).map((violation) => (
             <li key={`${violation.row}-${violation.column}-${violation.rule}`}>
               row {violation.row} · {violation.column} · {violation.rule} ·{" "}
-              {violation.value === "" ? "(empty)" : violation.value}
+              {violation.value === "" ? "（空）" : violation.value}
             </li>
           ))}
           {report.violations.length > 20 ? (

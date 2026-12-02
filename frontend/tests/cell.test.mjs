@@ -7,7 +7,7 @@ const cell = { row: 2, column: "city", value: "berlin", key: "b:1", total: 6003 
 
 test("empty cells are labelled, not blank", () => {
   assert.equal(displayValue(cell), "berlin");
-  assert.equal(displayValue({ ...cell, value: "" }), "(empty)");
+  assert.equal(displayValue({ ...cell, value: "" }), "（空）");
 });
 
 test("row keys name their family", () => {

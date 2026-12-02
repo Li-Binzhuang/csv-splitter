@@ -3548,3 +3548,12 @@ td {
     transform: rotate(360deg);
   }
 }
+
+/* Long-operation line: spinner plus a sentence that moves. */
+.busy-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--line);
+}

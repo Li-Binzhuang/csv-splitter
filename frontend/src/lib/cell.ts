@@ -4,7 +4,7 @@
 import type { CellResponse } from "./api";
 
 export function displayValue(cell: CellResponse): string {
-  return cell.value === "" ? "(empty)" : cell.value;
+  return cell.value === "" ? "（空）" : cell.value;
 }
 
 /** Internal row key → plain words ("base 12"); anything else unchanged. */

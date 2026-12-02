@@ -116,9 +116,9 @@ export function ReportPanel({ path }: Props) {
         </button>
         {gateResult ? (
           <span className={gateResult.passed ? "gate-pass" : "gate-fail"}>
-            {gateResult.passed ? "passed" : `failed (${gateResult.failures.length})`} · rows{" "}
-            {gateResult.rows} · empty {gateResult.empty} · unique{" "}
-            {gateResult.uniqueValues}
+            {gateResult.passed ? "通过" : `未通过（${gateResult.failures.length} 项）`} ·{" "}
+            {gateResult.rows.toLocaleString()} 行 · {gateResult.empty.toLocaleString()} 个空值 ·{" "}
+            {gateResult.uniqueValues.toLocaleString()} 个不同值
           </span>
         ) : null}
       </div>

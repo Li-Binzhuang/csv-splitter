@@ -28,7 +28,7 @@ import {
 } from "../lib/api";
 import { encodingBadge } from "../lib/sourceencoding";
 import { emptySheetState } from "../lib/emptysheet";
-import { loadingMessage } from "../lib/loadprogress";
+import { busyMessage, loadingMessage } from "../lib/loadprogress";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
@@ -696,6 +696,7 @@ export function DataTable({
   const [detectedDelimiter, setDetectedDelimiter] = useState("");
   // How long the current load has been going: the loading line moves with it, so a slow
   // first paint does not look like a hang.
+  const [busyStartedAt, setBusyStartedAt] = useState(0);
   const [loadStartedAt, setLoadStartedAt] = useState(() => Date.now());
   const [nowTick, setNowTick] = useState(() => Date.now());
   // A semicolon or tab file that guessed wrong shows up as one tall column; this is the
@@ -705,6 +706,20 @@ export function DataTable({
     setDelim(loadDelimiter(path));
   }, [path]);
   const delimParam = delim === "auto" ? undefined : delim;
+
+  // A dimmed button is not feedback: the clock says the click landed and the backend is
+  // still working.
+  useEffect(() => {
+    if (!busy) {
+      setBusyStartedAt(0);
+      return;
+    }
+    const started = Date.now();
+    setBusyStartedAt(started);
+    setNowTick(started);
+    const timer = setInterval(() => setNowTick(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [busy]);
 
   useEffect(() => {
     if (state !== "loading") return;
@@ -1409,7 +1424,7 @@ export function DataTable({
         const options = [0, 1, 2, 3, 5];
         const next = options[(options.indexOf(frozenRows) + 1) % options.length] ?? 0;
         setFrozenRows(next);
-        setNotice(next === 0 ? "frozen rows off" : `frozen rows: ${next}`);
+        setNotice(next === 0 ? "已取消冻结行" : `冻结 ${next} 行`);
       }
       if (action === "focus-column") {
         const name = selection ? ordered[selection.col] : undefined;
@@ -2515,7 +2530,7 @@ export function DataTable({
           预览导出
         </button>
         <button onClick={toggleDensity} title="切换行高">
-          {density === "comfortable" ? "compact rows" : "comfortable rows"}
+          {density === "comfortable" ? "紧凑行高" : "舒适行高"}
         </button>
         <button
           className={sparklines ? "chip active" : "chip"}
@@ -2742,7 +2757,7 @@ export function DataTable({
                   setNotice(`已筛选：${describeClause(clause)}`);
                 }}
               >
-                {entry.value || "(empty)"} ×{entry.count}
+                {entry.value || "（空）"} ×{entry.count}
                 {topSampled > 0 ? ` (${countShare(entry.count, topSampled)})` : ""}
               </button>
             );
@@ -3075,6 +3090,13 @@ export function DataTable({
         </aside>
       ) : null}
 
+      {busy && busyStartedAt > 0 ? (
+        <div className="hint busy-line">
+          <span className="spinner" aria-hidden="true" />
+          {busyMessage("export", nowTick - busyStartedAt)}
+        </div>
+      ) : null}
+
       {notice && state !== "error" ? (
         <div className="notice">
           <span>{notice}</span>
@@ -3297,7 +3319,7 @@ export function DataTable({
                         setFilterDialog(column);
                       }}
                     >
-                      {/* A funnel, not ▼: a triangle in a header reads as "sort down",
+                      {/* A funnel, not ▼: a triangle in a header reads as 降序,
                           which is what the header click already does. */}
                       <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
                         <path

@@ -17,7 +17,7 @@ export function GoToDialog({ total, columns, onClose, onGo }: Props) {
 
   const go = () => {
     if (!target) {
-      setError(total > 0 ? `enter a row between 1 and ${total}, or a cell like A42` : "the sheet has no rows");
+      setError(total > 0 ? `请输入 1 到 ${total} 之间的行号，或像 A42 这样的单元格` : "这张表没有数据行");
       return;
     }
     onGo(target.row, target.col, target.shown);
@@ -52,7 +52,7 @@ export function GoToDialog({ total, columns, onClose, onGo }: Props) {
           </label>
         </div>
         <p className="hint">
-          {total > 0 ? `${total.toLocaleString()} data rows` : "no rows"}
+          {total > 0 ? `共 ${total.toLocaleString()} 行数据` : "没有数据行"}
           {columns.length > 0 ? ` · ${columns.length} columns` : ""}
         </p>
         {error ? <div className="error">{error}</div> : null}

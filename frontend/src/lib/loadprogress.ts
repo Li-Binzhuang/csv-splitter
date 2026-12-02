@@ -40,3 +40,30 @@ export function loadingMessage(input: LoadingInput): LoadingMessage {
       : `还在读${who}：大文件第一次打开会慢一些`;
   return { text: `${text}，已 ${Math.round(ms / 1000)} 秒`, spinning, slow: ms >= 10000 };
 }
+
+/** The long operations that show a button dimmed and nothing else. */
+export type LongOp = "export" | "write" | "gate";
+
+const OP_LEAD: Record<LongOp, string> = {
+  export: "正在导出",
+  write: "正在写入",
+  gate: "正在校验整张表",
+};
+
+/**
+ * The same clock as `loadingMessage`, for work a button kicked off. A disabled button is
+ * not feedback: the user cannot tell "working" from "the click missed".
+ */
+export function busyMessage(op: LongOp, elapsedMs: number): string {
+  const ms = Math.max(0, Math.floor(elapsedMs));
+  const lead = OP_LEAD[op];
+  if (ms < 1200) return `${lead}…`;
+  if (ms < 6000) return `${lead}…已经 ${(ms / 1000).toFixed(1)} 秒`;
+  const why =
+    op === "gate"
+      ? "要扫完整张表"
+      : op === "export"
+        ? "后端在生成文件，行数越多越久"
+        : "后端在写文件，别关页面";
+  return `${lead}（${why}），已 ${Math.round(ms / 1000)} 秒`;
+}

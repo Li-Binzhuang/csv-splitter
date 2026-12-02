@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { gate, type GateResponse } from "../lib/api";
 import { formatError } from "../lib/errors";
+import { busyMessage } from "../lib/loadprogress";
 import { gateBrief } from "../lib/validateform";
 
 interface Props {
@@ -17,6 +18,20 @@ export function GateDialog({ path, columns, onClose }: Props) {
   const [result, setResult] = useState<GateResponse | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [startedAt, setStartedAt] = useState(0);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (!busy) {
+      setStartedAt(0);
+      return;
+    }
+    const started = Date.now();
+    setStartedAt(started);
+    setTick(started);
+    const timer = setInterval(() => setTick(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [busy]);
 
   const toggleUnique = (column: string) => {
     setUnique((current) =>
@@ -93,8 +108,8 @@ export function GateDialog({ path, columns, onClose }: Props) {
         {result ? (
           <div className="check-report">
             <p className={result.passed ? "matched ok" : "error"}>
-              {result.passed ? "gate passed" : "gate failed"} · rows {result.rows} · empty{" "}
-              {result.empty}
+              {result.passed ? "校验通过" : "校验未通过"} · {result.rows.toLocaleString()} 行 ·{" "}
+              {result.empty.toLocaleString()} 个空值
             </p>
             {result.failures?.length ? (
               <ul className="check-list">
@@ -108,7 +123,7 @@ export function GateDialog({ path, columns, onClose }: Props) {
 
         <footer className="dialog-actions">
           <button onClick={() => void run()} disabled={busy}>
-            运行门禁
+            {busy && startedAt > 0 ? busyMessage("gate", tick - startedAt) : "运行门禁"}
           </button>
         </footer>
       </section>

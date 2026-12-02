@@ -128,7 +128,7 @@ export function ValidateFormDialog({ path, columns, onClose }: Props) {
                 {report.violations.slice(0, 20).map((violation, index) => (
                   <li key={index}>
                     row {violation.row} · {violation.column} · {violation.rule} ·{" "}
-                    <code>{violation.value || "(empty)"}</code>
+                    <code>{violation.value || "（空）"}</code>
                   </li>
                 ))}
               </ul>

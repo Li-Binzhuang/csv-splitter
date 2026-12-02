@@ -105,3 +105,27 @@ test("single-word English buttons are leaks too", () => {
   }
   assert.deepEqual(offenders, [], offenders.join("\n"));
 });
+
+test("result lines are not English either", () => {
+  // These live inside JSX expressions, where the text-node scan cannot see them — and a
+  // result line is exactly what a user reads to make a decision.
+  const words = ["passed", "failed", "rows", "empty", "unique", "columns", "matches", "sort"];
+  const root = new URL("../src/", import.meta.url).pathname;
+  const offenders = [];
+  for (const file of tsxFiles(root)) {
+    const body = readFileSync(file, "utf8");
+    for (const line of body.split("\n")) {
+      if (/^\s*(import|export)\b/.test(line)) continue;
+      if (/^\s*(\/\/|\*|\/\*)/.test(line)) continue;
+      if (!line.includes("·") && !line.includes(" {") && !line.includes("{")) continue;
+      const quoted = line.match(/"[^"]*"/g) ?? [];
+      for (const literal of quoted) {
+        const inner = literal.slice(1, -1).trim();
+        if (!inner || /^[a-z-]+$/.test(inner) || /^\{[^}]*\}$/.test(inner)) continue;
+        const hit = words.find((word) => new RegExp(`\\b${word}\\b`, "i").test(inner));
+        if (hit && !/[\u4e00-\u9fff]/.test(inner)) offenders.push(`${file.slice(root.length)}: ${inner}`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], offenders.join("\n"));
+});
