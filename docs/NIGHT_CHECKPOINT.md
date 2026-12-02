@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 20:36）
+# csvx 夜间检查点（2026-12-02 20:37）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `0a254d20 feat(export): split export gains column choice, one-click delivery, progress and per-volume retry`
 - `88d4bd70 docs(aoci): index the pinned help search`
 - `5bfb6a2a fix(ui): the help search stays put while the list scrolls`
 - `b2b43cb2 docs(aoci): index the help scroll structure`
@@ -44,7 +45,6 @@
 - `63dfca36 docs(aoci): index the guard self-description`
 - `f5f4496d feat(ui): the help names the actions that ask before they act`
 - `78bb2c0a docs(aoci): index the guard paths`
-- `a6b6d3e1 refactor(ui): one guard per dangerous click, indexed in one file`
 
 ## 怎么复核
 

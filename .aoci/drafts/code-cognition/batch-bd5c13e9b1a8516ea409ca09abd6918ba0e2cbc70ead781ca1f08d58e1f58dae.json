@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7fb1376360ab2ae9885425f1363d004c85e0523bf3ce3f92a1432fb52efb4644",
+  "batch_id": "bd5c13e9b1a8516ea409ca09abd6918ba0e2cbc70ead781ca1f08d58e1f58dae",
+  "composite_identity": "2e0ac1287dfe83d37b94811cd655341ec37ebbf23682169ce73fd021e59bbf00",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "86e4b74c575ddb92b15d43f9cfc8c3bc113179f387c078b105ccfc7909bad03d",
+  "targets": [
+    {
+      "candidate_id": "5e681d260b4fb21778930293b7b1149d143739c36202c059ce864c332df6f2f8",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "ac9f9d90d1a8a7401edfbb204c54292371db0effe6f68548c0869749ccbbf291",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "f4ea9a987345cffcc0664e58650ab97aa4a08ac07aa15ded5eddcb16aa2a56e2",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "3757248ce207a856c87da1abab42a8460154b4e12e332265f4045ea7d03d2cc3",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "df67382056dad2ebd8a193ff0aea219aa14a2e50810c421151ea74d3dae5e238",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "282150a2d9d8b01d000d8b8a9d0f43b90dcbac8d92def9bbeddc7d4659c68877",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出边界与下载说明/预览/引导条/分卷/编码药丸/空表状态与帮助入口/分隔符/加载与长操作进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭/活动记录回放/标签状态上报 | R:code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/downloadnote.ts,code:frontend/src/lib/exportedges.ts,code:frontend/src/lib/replay.ts | A:tabMark({where,order,journalCount,pendingOps?1:0}) 经 onMark 上报，依赖只看 label/title 避免抖动 | S:待提交数用 pendingOps 而不是拼字符串；卷号不得再加一；撤销要先标记再记录"
+    },
+    {
+      "candidate_id": "01a9091bca84c8f2bee3c547f051ba52c025d50814c4ca285a72e987da11f491",
+      "object_ref": "code:frontend/src/lib/exportparts.ts",
+      "path": "frontend/src/lib/exportparts.ts",
+      "change": "update",
+      "source_sha256": "1c691b993af986c8892b84ba3155e53ab5f7826c67178e9d02ec5058b9e31a07",
+      "existing_entry": "exportparts.ts[EP7T]: F:分卷导出的切分规则、卷标与可选项 | R:code:frontend/src/lib/filteredexport.ts | A:exportParts(total,limit) 给出每卷 start/count/label；partsLead 一句话；partFileName 带 -partN 与编码后缀；PART_FORMATS/encodingOptionsFor 决定哪些格式能选编码 | S:只在浏览器算几何，不查后端；卷数与可选项必须由真实数据推导，不得写死"
+    },
+    {
+      "candidate_id": "7004a9c0fac864993bc9455cef1662b8b8b13a20150d7c852c0ac6c686519eb0",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "3e7fdd124ce7e39a385c68b041fe00cd391f36a6b9cc20781b1613ccc1623ecb",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗、状态栏、提示条、导出警告、帮助浮层（固定标题+固定搜索+内部滚动）、首屏 landing、设置分组、抽屉与图表区、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.help-sheet flex 列 + max-height 84vh；.help-search 在滚动区之外；.help-body overflow auto | S:布局保证要用结构断言钉住；标记不得与文件名粘连；危险按钮必须有可区分的颜色"
+    },
+    {
+      "candidate_id": "d69b6edfa69336d9a63b5d140a62810fa6e3bedcfdc2f94d66c8eb9f007ededb",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f2be5b236bc25e4ada7ca861d8ddf4d853fbc261286e3149639e5cf6f40823cc",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1554 帮助搜索框随标题固定；未完成 HP/HS/IN/IQ/KK；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

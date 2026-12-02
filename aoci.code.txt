@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1554 帮助搜索框随标题固定；未完成 HP/HS/IN/IQ/KK；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1555 分卷导出收口（选列/打包/进度/单卷重试，实测 50 卷 36.0s/5,000,000 行）；未完成 HP/HS/IN/KK/KL；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -330,7 +330,7 @@ vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输�
 ===/<repository>/frontend/src/===
 App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉、帮助带入口查询、关标签确认（唯一条） | R:code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/HelpOverlay.tsx | A:× 先过 closeGuard(tabMarks[path].staged)，确认后直接 closeWorkTab(path)——不再有 confirmed 参数与旧的提示条 | S:不要再生出第二套关闭守卫（R1550 的教训）；插 prop 前先看真实属性顺序（key 在 path 前）
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗、状态栏、提示条、导出警告、帮助浮层（固定标题+固定搜索+内部滚动）、首屏 landing、设置分组、抽屉与图表区、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.help-sheet flex 列 + max-height 84vh；.help-search 在滚动区之外；.help-body overflow auto | S:布局保证要用结构断言钉住；标记不得与文件名粘连；危险按钮必须有可区分的颜色
+styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗、状态栏、提示条、导出警告与分卷选列/批量/失败列表、帮助浮层（固定标题+固定搜索+内部滚动）、首屏 landing、设置分组、抽屉与图表区、危险确认、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.parts-columns 折叠区、.parts-batch 横排、.parts-failed 红字小号；.help-sheet flex 列 + max-height 84vh | S:布局保证要用结构断言钉住；失败列表必须可点重试
 
 ===/<repository>/frontend/src/components/===
 AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts,code:frontend/src/components/DialogKeys.tsx | A:maxLength 32；清空即回原名；Esc 关闭与首焦点由 DialogKeys 提供 | S:只改显示；不改数据/列名
@@ -352,7 +352,7 @@ ConditionalFormatDialog.tsx[AU8S]: F:条件格式对话框：规则、命名模�
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU（含复制整行），Esc/外点关闭，支持禁用态 | R:code:frontend/src/lib/menus.ts,code:frontend/src/lib/cellmenu.ts | A:fixed 定位；disabled[id] 给出不可用原因并作为 title；禁用的按钮仍有 title 便于解释 | S:菜单项与工具栏同源，不另建一套；不得让不可用的动作静默无效
 ConvertDialog.tsx[AU7T]: F:转换对话框：目标格式/行数上限/保留筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/DialogKeys.tsx | A:exportUrl 组 href；下载名由 convertName 生成；文案全中文 | S:不改原文件；不保留筛选即整表
 DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值/说明表格与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/DialogKeys.tsx | A:说明列随导出；搜索只影响显示；Esc/首焦点由 DialogKeys | S:不发新请求；不改数据
-DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出边界与下载说明/预览/引导条/分卷/编码药丸/空表状态与帮助入口/分隔符/加载与长操作进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭/活动记录回放/标签状态上报 | R:code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/downloadnote.ts,code:frontend/src/lib/exportedges.ts,code:frontend/src/lib/replay.ts | A:tabMark({where,order,journalCount,pendingOps?1:0}) 经 onMark 上报，依赖只看 label/title 避免抖动 | S:待提交数用 pendingOps 而不是拼字符串；卷号不得再加一；撤销要先标记再记录
+DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与分卷（选列/一键交付/进度/单卷重试）/预览/引导条/编码药丸/空表状态与帮助入口/分隔符/进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭/活动记录回放/标签状态上报 | R:code:frontend/src/lib/exportparts.ts,code:frontend/src/lib/exportedges.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/replay.ts | A:deliverParts 逐卷 fetch + 隐藏链接触发 + 250ms 间隔；进度由 batchProgress 算；失败只标记该卷 | S:卷号不得再加一；一键交付必须逐卷可归因；列选择必须进到每卷 URL
 DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts,code:frontend/src/components/DialogKeys.tsx | A:onApply 交 >=/<= 子句；Esc/首焦点由 DialogKeys | S:不做前端日期比较
 DeleteViewDialog.tsx[AU7T]: F:删除命名视图确认：显示名称与不可撤销提示 | R:code:frontend/src/lib/viewdelete.ts,code:frontend/src/components/DialogKeys.tsx | A:确认后回调；取消不改存储；Esc 等同取消 | S:仅本地；不碰数据
 DialogKeys.tsx[DU7T]: F:对话框统一的键盘契约：Esc 关闭、挂载时把焦点放到第一个可输入控件、Tab/Shift+Tab 在框内循环 | R:- | A:用 useRef 定位最近的 .dialog；focusable() 过滤隐藏/禁用；Esc 停传播后调 onClose | S:必须放进每个 .dialog 内（有 dialogkeys 守卫检查）；不得抢网页内首个 input 的焦点
@@ -484,7 +484,7 @@ exportdisable.ts[AU7T]: F:导出禁用：至少一列判定、原因文案与禁
 exportedges.ts[DU7T]: F:导出前该说的话：0 行意味着只有表头，分卷太多会一次性下很多文件 | R:code:frontend/src/lib/filteredexport.ts | A:exportEdge({matched,hasFilter}) 给 warn/blocked；partCount 取上整；partWarning 分 20/200 两档 | S:0 行导出实际是 HTTP 200 + 只有表头（实测 39 字节），不得写成“导出失败”；matched 未知(null) 时不得猜
 exportlimit.ts[AU7T]: F:导出行数上限：三档白名单、文案与超限警告 | R:- | A:normalizeExportLimit 白名单；exportLimitLabel；capWarning | S:未知值回落 100k；警告不阻止导出
 exportname.ts[AU7T]: F:导出命名：模板变量解析、扩展名单一化与非法字符清洗 | R:- | A:resolveTemplate/sanitizeFilename/sheetStem | S:只生成文件名；不改内容
-exportparts.ts[EP7T]: F:分卷导出的切分规则、卷标与可选项 | R:code:frontend/src/lib/filteredexport.ts | A:exportParts(total,limit) 给出每卷 start/count/label；partsLead 一句话；partFileName 带 -partN 与编码后缀；PART_FORMATS/encodingOptionsFor 决定哪些格式能选编码 | S:只在浏览器算几何，不查后端；卷数与可选项必须由真实数据推导，不得写死
+exportparts.ts[EP7T]: F:分卷导出：切分与卷标、格式与编码选项、选列参数、批量进度与单卷重试 | R:code:frontend/src/lib/filteredexport.ts | A:exportParts 给每卷 start/count/label；partsColumnsParam 全选时返回 undefined；BatchState 记录 done/failed/rowsDelivered；nextPart 先补未完成的卷 | S:只在浏览器算几何；已完成卷不得因某卷失败而被清空；选列顺序即产物列序
 exportpreview.ts[XQ7T]: F:导出文案全套：行数与上限的四种说法、空视图拦截、防重、进度与结束语、可复现命令、上限说明 | R:code:frontend/src/App.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/filteredexport.ts | A:exportDoneLabel(label,rows,confirmed,limit) 超上限时写「前 N 行（共 M 行，其余 K 行未包含）」；exportCapHint 给出拿全表的命令行 | S:完成文案不得把总行数说成已写入行数；命令提示必须指向真实存在的子命令（csvx edit export -o）
 exportview.ts[AU7T]: F:导出预览：header+前 N 行、摘要与截断判定 | R:- | A:previewLines（tab 分隔，默认 5 行）；previewSummary；previewTruncated（≥limit） | S:数据由 /export 生成；不在前端重排大文件
 favapply.ts[AU7T]: F:筛选收藏套用回显：名称/条数/模式与 matched | R:code:frontend/src/lib/filterfav.ts | A:favApplyNotice；matched null 降级 | S:仅提示；不改筛选结果
