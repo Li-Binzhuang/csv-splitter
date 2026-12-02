@@ -307,6 +307,10 @@ for (const state of states) {
   const clip = await gridClip();
   const shot = await send("Page.captureScreenshot", { format: "png", clip, captureBeyondViewport: false });
   const current = `data:image/png;base64,${shot.data}`;
+  if (process.env.CSVX_VISUAL_DUMP) {
+    // Keep the frame: a 8% difference means nothing until somebody looks at it.
+    await fs.writeFile(`${process.env.CSVX_VISUAL_DUMP}/${state.name}.png`, Buffer.from(shot.data, "base64")).catch(() => {});
+  }
   const baseline = previous.states?.[state.name];
   if (!baseline || UPDATE) {
     written[state.name] = current;

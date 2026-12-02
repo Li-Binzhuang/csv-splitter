@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IM 视觉基线进 gate（结构：质量保障）：`frontend/scripts/check_visual_e2e.mjs` 仍需人手跑 --update。验收：样式未变时基线稳定、样式变了先报差异再决定是否更新，并接进 gate 的可选阶段。
+- [ ] 区 IN 视觉基线的「谁该更新」判据（结构：质量保障）：目前样式变了只能靠人看图决定重定基线。验收：把 CSS 哈希与像素差异结合，CSS 未变而像素变了时报「可疑」，而不是简单提示重跑 `frontend/scripts/check_visual_e2e.mjs --update`。
+- [x] 区 IM 视觉基线进 gate（结构：质量保障，**已交付**）：`scripts/check_visual_gate.sh` 自带 serve root、陈旧包先建、判不了则记录跳过；实测 `ui-visual ok (12.3s)`、**2/2** 通过；基线已按「看图确认后重定」的流程更新。
 - [x] 区 IL 跳过要留痕（结构：质量保障，**已交付**）：`gate_skips` 记录跳过事件（阶段/原因/时间，限 50 条），检查点显示 `跳过：ui-e2e ×N`；自测 **7/7**，真跑不计数、清空即消失。
 - [x] 区 IK 基线随阶段集合变化（结构：质量保障，**已交付**）：新增/消失的阶段与「变慢」分开报并给出更新命令，新阶段不计入 slowdown；`scripts/check_gate_times.py --update` 合并保留未运行的阶段；自测 **9/9**。
 - [x] 区 IJ 浏览器 E2E 进 gate（结构：质量保障，**已交付**）：`scripts/check_ui_e2e.sh` 起栈→跑 notice E2E→必拆栈，实测 `ui-e2e ok (17.6s)`、notice **4/4**、结束后三项全 down；可用 `CSVX_SKIP_UI_E2E=1` 跳过。
@@ -3310,6 +3311,17 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1504（区 IM 像素基线进 gate，feat, accepted）：
+  验收：全量 gate 新增 `ui-visual` 阶段实测 **`== ui-visual ok (12.3s) ==`**，`2/2 visual checks passed`，整轮 **`== gate passed ==`**；
+  该阶段已记入耗时基线（26 段）。
+  `scripts/check_visual_gate.sh` 自己带起 serve（**root 固定 `/tmp/csvx-visual`**，端口 8811）、陈旧包先重建、
+  判不了时（无 node / 无 debug 包 / 显式跳过）**记录跳过而���是假失败**。
+  过程中真的抓到一次「假失败」：我先用 `/tmp/csvx-fl` 的 serve 去跑，脚本打开的是另一张表，
+  报 8.54% / 6.65% 的"回归"；换成正确 root 后降到 1.99% / 2.01%，逐帧看图确认布局正常后才
+  `scripts/check_visual_e2e.mjs --update` 重定基线，复跑 **2/2** 通过、`frozen-divider` 差异 **0.01%**。
+  另给 E2E 加了 `CSVX_VISUAL_DUMP` 导出当前帧，肉眼可查。
+
 
 Round 1503（区 IL 跳过要留痕，feat, accepted）：
   验收：`python3 scripts/lib/gate_skips.py --self-test` **7/7**（记录/分阶段统计/一行摘要/历史上限 50）。

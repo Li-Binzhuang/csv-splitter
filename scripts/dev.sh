@@ -130,6 +130,9 @@ PY_TIMES
     # Every other stage runs Rust or node code; this one opens a browser. Without it a
     # broken bundle could pass the whole gate.
     run_stage ui-e2e bash scripts/check_ui_e2e.sh
+    # Pixels: owns its serve root, rebuilds a stale bundle, skips (recorded) when it cannot
+    # judge instead of failing for the wrong reason.
+    run_stage ui-visual bash scripts/check_visual_gate.sh
     run_stage pilot-kit-smoke bash scripts/test_pilot_kit.sh
     run_stage pilot-intake-smoke bash scripts/test_pilot_intake.sh
     VERIFY_BIN=target/release/csvx
