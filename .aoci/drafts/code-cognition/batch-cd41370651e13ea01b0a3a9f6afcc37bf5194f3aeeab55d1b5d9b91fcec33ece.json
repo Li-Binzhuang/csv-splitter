@@ -1,0 +1,90 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "20f3a6e4adc627669edd910bb34368fdd8668edd937ce3ad3490e42325077b8f",
+  "batch_id": "cd41370651e13ea01b0a3a9f6afcc37bf5194f3aeeab55d1b5d9b91fcec33ece",
+  "composite_identity": "2c91e4db8aa06a0ab4285bcc083e445309df36f877a84062b5057e336797af08",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5c2edcf2992fb7bae73c2edd0285349cc0b13c2d9a2c572e2acfac2022909011",
+  "targets": [
+    {
+      "candidate_id": "c5c2aebd3e7f3919291d566fc268575cd51636eca0b4fc9cae8bd5c3ed646622",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "538ba316ce00a4f1b487d3b933c8bd4e48cefada8a3438c471594ad69e7805f4",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "83a4c30df73a8fa0e9fc3ff71aba9758e0959a95ba696958a0c73587509e51e4",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "b58eca5946747881ffa4234a70e4b03a4a6bb4ffd4d6a260e5803c2b9899ed97",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "739df38bbd7b171a76cda14550589d16883aa06b73655c4346ebb7e8dc9c2c27",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "cd472db2092ad44adec00376399c7c37a4448f6c0ba01b5a5ef922cd54cd830f",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、sourceencoding、emptysheet、delimiter、loadprogress、statusbar、cellmenu、dialogkeys、firstscreen、settingsgroups 都因此被补登）"
+    },
+    {
+      "candidate_id": "668b6b1e207cf37b56203054cd44a5fa7ac7f6c0daee5c3495cab8b2eb35c78d",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "62ff9f8ac11c128e17b84f35f5b2f1f70b5842b64a6d8f39213ecd65350693f4",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（含「搜索命令」药丸）、标签、设置齿轮、命令面板、导出下拉、首屏四种状态 | R:code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/SettingsMenu.tsx,code:frontend/src/lib/sourceencoding.ts | A:首屏动作由 landingPlan 决定；「选择文件夹…」用 settingsSignal 打开设置面板 | S:/book 给绝对路径而 API 只收相对路径；空目录不得成为无按钮的死路"
+    },
+    {
+      "candidate_id": "65e972c71cfb1916aa97fb6bb7aa1685cda38a0ef5aac7ceb5ca2a1f7bf35505",
+      "object_ref": "code:frontend/src/components/BookPanel.tsx",
+      "path": "frontend/src/components/BookPanel.tsx",
+      "change": "update",
+      "source_sha256": "202e7cb872b7b2448287b8a3bafa7e6e58b0c5cd6acf920fc7beefd39ae09935",
+      "existing_entry": "BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/components/CollapsibleSection.tsx | A:按钮「扫描根目录」与说明句均为中文；最多 50 行；可折叠 | S:只读展示；不自行扫描目录"
+    },
+    {
+      "candidate_id": "c5625596b2da1df582294672446fb280aabc7fab54f2e1376b4f27af2bae6f0c",
+      "object_ref": "code:frontend/src/components/CollapsibleSection.tsx",
+      "path": "frontend/src/components/CollapsibleSection.tsx",
+      "change": "update",
+      "source_sha256": "5659530916cd01ec81e57c789cc028d5ab6c4fd078003b1afa0813d7b7bc9e06",
+      "existing_entry": "CollapsibleSection.tsx[AU7T]: F:可折叠面板壳：标题 + hide/show，状态存 localStorage | R:code:frontend/src/lib/panels.ts | A:初始读 loadPanels；切换时 togglePanel+savePanels；aria-expanded | S:不影响表格主区；状态仅布尔"
+    },
+    {
+      "candidate_id": "a0ca41daf0812647d09d9ba69b4c8f83175c7648671d4ed69f09c701a9e18702",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "d6b562f741031789a3f78a858b40695af16d58e6135481677087820b60064171",
+      "existing_entry": "StatsPanel.tsx[AU7L]: F:列概况表：七 chip/排序/重置/复制（唯一率/空值率/CSV） | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewrates.ts,code:frontend/src/lib/uniquecolumns.ts,code:frontend/src/lib/overviewcsv.ts | A:有重复值 chip 可叠加；标题「列概况」；15 条复制/筛选提示全部中文 | S:不在前端算统计；只格式化已加载行"
+    },
+    {
+      "candidate_id": "7dbd29b00e598256dfd9f176450516614112ff8fe2981b3c6fd5a15bf7652da3",
+      "object_ref": "code:frontend/src/lib/drawerwidth.ts",
+      "path": "frontend/src/lib/drawerwidth.ts",
+      "change": "create",
+      "source_sha256": "f52739b81a53600798942c80a0ac7c987bad4af28e6277d14fbfacf42a9e069b"
+    },
+    {
+      "candidate_id": "40cb5dfc9a3f1c2f6c662bb2b2db0deeca0c4c29a6ee3442cb4d25d9f585c786",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "d18c0340842c8c0b839f266f9b03cb679d3378fed16293f71849184718ea05ed",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条、弹窗、状态栏、提示条、引导条、首屏 landing、设置分组、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.grid width:max-content；.grid-shell flex:1；.settings-group 顶部细线分隔、标题小字灰色；.empty-landing 左对齐 | S:转圈不得用阻塞式遮罩；拖拽手柄必须完全落在自己表头内"
+    },
+    {
+      "candidate_id": "825fa23cf34ecc5a5b050db0c433c3ff8cbdd7d2de2d69548320db22a6def65b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8d1d2037c62d5d2c3c47fe84e098d7bf63eddf27f6bb431cb836095ee56a67a8",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1533 把设置面板分成三组并收拢行顺序；未完成 HP/HS/IN/IQ/JP；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 18:00）
+# csvx 夜间检查点（2026-12-02 18:01）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -34,6 +34,7 @@
 
 ## 最近提交
 
+- `bd33ceb0 feat(ui): the side drawer can be dragged wider and remembers it`
 - `d74d02af docs(aoci): index the settings groups`
 - `ab1aa833 feat(ui): the settings panel says what each group is for`
 - `5d7a6c74 docs(aoci): index the landing plan`
@@ -41,7 +42,6 @@
 - `8679439f docs(aoci): index the palette entry`
 - `06ed574e feat(ui): the command palette gets a door, not just a shortcut`
 - `329d6b7e docs(aoci): index the measured help text`
-- `595cbddb fix(ui): the keyboard help now says what the grid actually does`
 
 ## 怎么复核
 
