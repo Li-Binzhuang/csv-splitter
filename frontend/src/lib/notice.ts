@@ -6,7 +6,7 @@
 // can vanish immediately. Every notice therefore carries a sequence number that always
 // moves, and the timer keys on that instead of on the text.
 
-/** How long a notice stays before it clears itself. */
+/** How long a plain notice stays before it clears itself. */
 export const NOTICE_MS = 4000;
 
 /** `true` when showing `text` should (re)start the countdown. */

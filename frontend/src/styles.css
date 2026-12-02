@@ -3717,3 +3717,19 @@ button.danger:disabled {
   opacity: 0.5;
   cursor: default;
 }
+
+/* A notice can always be dismissed, so a stale line never sits in the way. */
+.notice-close {
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.notice-close:hover {
+  color: #b23;
+}

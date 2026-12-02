@@ -34,6 +34,7 @@ import { lastRowIndex, rowCountChip } from "../lib/statusbar";
 import { cellMenuItems, menuIdFor } from "../lib/cellmenu";
 import { dangerPrompt } from "../lib/danger";
 import { UndoSubject, undoAvailable, undoNotice, undoOffer } from "../lib/undoaction";
+import { noticeLife } from "../lib/noticetime";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
@@ -159,7 +160,7 @@ import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../
 import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead } from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
-import { NOTICE_MS, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
+import { nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
 import { overflowEdges, overflowHint } from "../lib/scrollcue";
 import { cancelStagedMessage, previewKeyAction } from "../lib/sheetstate";
@@ -633,6 +634,8 @@ export function DataTable({
   const [pendingRange, setPendingRange] = useState<{ ops: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNoticeText] = useState("");
+  // Which journalled change the notice is talking about, so it can offer that undo.
+  const [noticeUndo, setNoticeUndo] = useState<UndoSubject | null>(null);
   // A counter separate from the text: showing the same sentence twice must still restart
   // the countdown, and React would skip the effect if only the text were watched.
   const [noticeSeq, setNoticeSeq] = useState(0);
@@ -642,12 +645,15 @@ export function DataTable({
   }, []);
   const [coordinateFix, setCoordinateFix] = useState<EditCoordinateFix | null>(null);
 
-  // Feedback is transient: it must neither pile up nor take table height.
+  // Feedback is transient: it must neither pile up nor take table height. A line that
+  // carries an undo, an error or progress is not transient — it waits for the user.
   useEffect(() => {
     if (!noticeStartsTimer(notice)) return;
-    const timer = setTimeout(() => setNoticeText(""), NOTICE_MS);
+    const life = noticeLife({ hasUndo: noticeUndo !== null, isError: state === "error", busy });
+    if (life.autoDismissMs === null) return;
+    const timer = setTimeout(() => setNoticeText(""), life.autoDismissMs);
     return () => clearTimeout(timer);
-  }, [notice, noticeSeq]);
+  }, [notice, noticeSeq, noticeUndo, busy, state]);
   const [filterDialog, setFilterDialog] = useState<string | null>(null);
   const [sortOpen, setSortOpen] = useState(false);
   const [pivotOpen, setPivotOpen] = useState(false);
@@ -938,8 +944,7 @@ export function DataTable({
   const [noteTarget, setNoteTarget] = useState<{ row: number; col: number } | null>(null);
   // Row deletes are journalled (so undoable) but still deserve one question.
   const [pendingDeleteRow, setPendingDeleteRow] = useState<number | null>(null);
-  // Which journalled change the notice is talking about, so it can offer that undo.
-  const [noticeUndo, setNoticeUndo] = useState<UndoSubject | null>(null);
+
   const [headerHeight, setHeaderHeight] = useState(28);
   const headRef = useRef<HTMLTableSectionElement | null>(null);
   const [pasteOpen, setPasteOpen] = useState(false);
@@ -3130,6 +3135,18 @@ export function DataTable({
       {notice && state !== "error" ? (
         <div className="notice">
           <span>{notice}</span>
+          <button
+            type="button"
+            className="notice-close"
+            aria-label="关闭提示"
+            title="关掉这条提示"
+            onClick={() => {
+              setNoticeUndo(null);
+              setNotice("");
+            }}
+          >
+            ×
+          </button>
           {noticeUndo && undoAvailable(noticeUndo) ? (
             <button
               type="button"
