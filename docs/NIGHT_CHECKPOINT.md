@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 14:10）
+# csvx 夜间检查点（2026-12-02 14:11）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -35,6 +35,7 @@
 
 ## 最近提交
 
+- `b9e4a518 feat(ui): the multi-key sort dialog speaks the same language as the app`
 - `0590a449 docs(aoci): index the human sort label`
 - `b7a3c5c9 feat(ui): say the sort in words and give it a way out`
 - `b1d075db docs(aoci): index the header hint and the self-contained visual stage`
@@ -42,7 +43,6 @@
 - `296b7732 docs(aoci): index the first-run guidance`
 - `7a16bcb6 feat(ui): tell a first-time user three things that actually work`
 - `dfac1418 docs(aoci): index the decluttered chart row`
-- `891a6236 feat(ui): the chart row stops showing buttons that cannot be pressed`
 
 ## 怎么复核
 

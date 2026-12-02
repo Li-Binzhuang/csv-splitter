@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ed28379b2cd494ac6760aeed4847c00d900e51a0c1ae3e6260fa591e9aeea334",
+  "batch_id": "3f3f6b60f733df37c4eb0577afa88e28bcaf5c586f623fda2f1cc08b608a8d44",
+  "composite_identity": "edfc6233108623db52bb3211c3ecb5cc37b6bc51121daa8a735260196606ad36",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e966c5db8e4b79c6dc966bbe410c09a0b985738fb54842195d81fb60b6c42494",
+  "targets": [
+    {
+      "candidate_id": "21f74585cbe15524c579714213c30cd14b498c17b9df4ae014b7978e2ab53955",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "e2835e7fd177c8793b97046993bb7ee215aa72ea4fe73c23d44bcd6798315c0a",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "e6b2b935502c130c8bce9589e88a0dab6f013c8a874a0e95b15a567750c7d310",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "1a017c1eb6a4163eb65ae9a30a31d8d1c79e44000c7ac68d1b3dd6c5e4b50e86",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "e4fb0515feb8a2e4f645d276a8b1987407f57fa7f2519fe8f8c4f5d0ea52d600",
+      "object_ref": "code:frontend/src/components/SortDialog.tsx",
+      "path": "frontend/src/components/SortDialog.tsx",
+      "change": "update",
+      "source_sha256": "ef5c0a032ad4e3c1bf3310a71cd57c1767883e1cb2f3df8e3a15ec89520fcc06",
+      "existing_entry": "SortDialog.tsx[AU7T]: F:多键排序对话框：列+asc/desc 添加、列表可删、应用生成 order | R:code:frontend/src/lib/visual.ts | A:sortKeysFrom/withSortKey/withoutSortKey；空列表可清除排序 | S:后端 order 支持 a:desc,b:asc；不手写表达式"
+    },
+    {
+      "candidate_id": "dc44b1900e756057ea6b7766570cf92a259891d93dbe67fb2d863b2798e34632",
+      "object_ref": "code:frontend/src/lib/visual.ts",
+      "path": "frontend/src/lib/visual.ts",
+      "change": "update",
+      "source_sha256": "5bf0725430b157daa4c56a48dab0c279b3ec88f1a25731b6214feee1a519494c",
+      "existing_entry": "visual.ts[AU7T]: F:可视化语法：排序键与子句预览，输出后端已有字符串 | R:code:frontend/src/lib/filters.ts | A:sortOrder/sortKeysFrom/withSortKey；clausePreview；operatorOptions | S:只拼后端理解的 order/where；不实现计算"
+    },
+    {
+      "candidate_id": "50ea1ceee3e7fafecf205c161c93f1c473d7cc17ee0a25b780ba293af8129ffc",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3e98db92b3278faeb3cb7d1eec72f788964a6ccd3bccb163b112e5faabecb48b",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1512 把排序状态说成人话并加一键清除；未完成 HP/HS/IN/IQ/IU；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
