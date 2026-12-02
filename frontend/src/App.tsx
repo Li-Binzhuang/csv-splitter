@@ -342,6 +342,10 @@ export function App() {
 
   const runCommand = (id: string) => {
     setExportOpen(false);
+    if (id === "palette") {
+      setPaletteOpen(true);
+      return;
+    }
     if (id === "merge-split") {
       setMergeOpen(true);
       return;
@@ -408,6 +412,14 @@ export function App() {
         <h1 className="app-title">csvx</h1>
         <MenuBar onCommand={runCommand} />
         <div className="head-right">
+          {/* Ctrl+K opens this, but nobody discovers a keyboard shortcut by accident. */}
+          <button
+            className="palette-button"
+            title="搜索命令（Ctrl+K）：所有菜单命令都在这里，打字就能找到"
+            onClick={() => setPaletteOpen(true)}
+          >
+            搜索命令
+          </button>
           <span
             className={status === "serve ok" ? "status-dot ok" : "status-dot"}
             title={status}

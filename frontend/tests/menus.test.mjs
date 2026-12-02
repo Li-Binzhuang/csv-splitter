@@ -77,3 +77,13 @@ test("the cell context menu covers the frequent cell actions", () => {
   assert.ok(ids.includes("add-note"), "a note is one right-click away");
   assert.ok(ids.includes("insert-row-above") && ids.includes("delete-row"));
 });
+
+test("a dialog label that already ends in … is not decorated twice", async () => {
+  const { MENUS } = await import("../src/lib/menus.ts");
+  const body = await import("node:fs").then((fs) =>
+    fs.readFileSync(new URL("../src/components/MenuBar.tsx", import.meta.url), "utf8"),
+  );
+  // The renderer decides; this asserts the guard exists, since a duplicate reads as a typo.
+  assert.match(body, /label\.endsWith\("…"\)/);
+  assert.ok(MENUS.flatMap((menu) => menu.items).some((item) => item.label.endsWith("…")));
+});

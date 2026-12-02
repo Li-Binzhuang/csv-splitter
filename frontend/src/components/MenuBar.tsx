@@ -60,7 +60,8 @@ export function MenuBar({ onCommand }: Props) {
                       onClick={() => run(item)}
                     >
                       {item.label}
-                      {item.kind === "dialog" ? <em> …</em> : null}
+                      {/* Labels already ending in … ("分卷导出…") must not get a second one. */}
+                      {item.kind === "dialog" && !item.label.endsWith("…") ? <em> …</em> : null}
                     </button>
                   ))}
                 </div>

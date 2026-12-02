@@ -189,6 +189,7 @@ export const MENUS: MenuGroup[] = [
     id: "help",
     label: "帮助",
     items: [
+      { id: "palette", label: "搜索命令…", kind: "dialog", section: "帮助" },
       { id: "help", label: "快捷键与用法…", kind: "dialog", section: "帮助" },
       { id: "panel:catalog", label: "API 契约", kind: "dialog", section: "开发者" },
     ],

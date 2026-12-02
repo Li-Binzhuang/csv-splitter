@@ -90,3 +90,21 @@ test("every menu is represented in the palette", () => {
   const menus = new Set(commands.map((row) => row.menu));
   assert.deepEqual([...menus].sort(), MENUS.map((menu) => menu.label).sort());
 });
+
+test("the palette can find every menu command, and has a visible way in", async () => {
+  const { paletteCommands, filterCommands } = await import("../src/lib/commandpalette.ts");
+  const { MENUS } = await import("../src/lib/menus.ts");
+  const commands = paletteCommands();
+  const ids = new Set(commands.map((row) => row.id));
+  const menuIds = MENUS.flatMap((menu) => menu.items.map((item) => item.id));
+  const missing = menuIds.filter((id) => !ids.has(id));
+  assert.deepEqual(missing, [], `menu items the palette cannot find: ${missing.join(", ")}`);
+
+  // Typing a Chinese word has to reach the same command the menu would.
+  const found = filterCommands(commands, "分卷");
+  assert.ok(found.some((row) => row.id === "export-parts"), found.map((row) => row.id).join(","));
+
+  // And the palette itself is reachable from the menu, not only from Ctrl+K.
+  const help = MENUS.find((menu) => menu.id === "help");
+  assert.ok(help.items.some((item) => item.id === "palette"), "帮助 菜单里要有搜索命令的入口");
+});

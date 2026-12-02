@@ -14,10 +14,16 @@ const ALLOWED = new Set([
   "sql", "duckdb", "parquet", "excel", "csvx", "row", "b3", "a42", "lookup", "preview",
 ]);
 
+/** Key combos are names, not words: drop them before judging the text. */
+function withoutKeyCombos(text) {
+  return text.replace(/\b(Ctrl|Cmd|Shift|Alt|Fn)\+[A-Za-z0-9]+\b/g, "");
+}
+
 function isSentence(text) {
   // Code fragments leak through a regex scan (`loadGrid());`); they are not UI text.
   if (/[(){}\[\]=<>$]|=>|\?/.test(text)) return false;
-  const words = text.match(/[A-Za-z][A-Za-z'-]*/g) ?? [];
+  const cleaned = withoutKeyCombos(text);
+  const words = cleaned.match(/[A-Za-z][A-Za-z'-]*/g) ?? [];
   if (words.length < 2) return false;
   // Mixed text is fine when the Chinese carries it — but "ROWS（拖入）" still shouts at
   // the reader in a second language, so uppercase labels are flagged too.
