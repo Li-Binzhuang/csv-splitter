@@ -50,3 +50,15 @@ test("the help renders that list from the same table, not a copy", () => {
     assert.ok(!body.includes(`>${guard.label}<`), `${guard.label} 被硬写进了组件`);
   }
 });
+
+test("the help keeps its title fixed while the body scrolls", () => {
+  const body = readFileSync(new URL("../src/components/HelpOverlay.tsx", import.meta.url), "utf8");
+  const sheet = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.ok(body.includes('className="help-body"'), "帮助正文需要独立的滚动容器");
+  // The header must sit outside that container, or it scrolls away with the content.
+  const headerAt = body.indexOf('className="section-head"');
+  const bodyAt = body.indexOf('className="help-body"');
+  assert.ok(headerAt > 0 && bodyAt > headerAt, "标题应在滚动区之外");
+  assert.match(sheet, /\.help-body\s*{[^}]*overflow:\s*auto/s);
+  assert.match(sheet, /\.help-sheet\s*{[^}]*max-height/s);
+});

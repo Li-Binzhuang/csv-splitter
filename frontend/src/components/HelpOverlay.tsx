@@ -28,6 +28,7 @@ export function HelpOverlay({
             关闭（Esc）
           </button>
         </header>
+        <div className="help-body">
         <label className="hint">
           搜索快捷键
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="例如 paste / Ctrl+Shift" />
@@ -70,6 +71,7 @@ export function HelpOverlay({
           </tbody>
         </table>
 
+        </div>
       </section>
     </div>
   );

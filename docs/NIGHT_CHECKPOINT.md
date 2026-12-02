@@ -1,9 +1,12 @@
-# csvx 夜间检查点（2026-12-02 20:14）
+# csvx 夜间检查点（2026-12-02 20:19）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1553**：区 KI 帮助浮层自己会滚，标题不跟着走, fix, accepted
+  - 证据：验收：`frontend/tests/guards.test.mjs` **8/8**（新增一条结构断言）、前端全套 **762/762**、`check_notice_e2e` **4/4**
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 249.2s）
 - **Round 1552**：区 KH 帮助里说清楚：这三个动作会先问你, feat, accepted
   - 证据：验收：`frontend/tests/guards.test.mjs` **7/7**、前端全套 **762/762**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段，`gate-times` 报 `tests` 本机 1.5× 变慢，其余正常）
@@ -12,18 +15,15 @@
   - 证据：验收：`frontend/tests/guards.test.mjs` **5/5**、前端全套 **760/760**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 223.2s）
   - 证据：**删掉它们的测试**（sheetstate.test.mjs 里那条），因为功能已不存在——留着测试就是在给死代码续命
-- **Round 1550**：区 KF 有待提交改动时，关标签要问一句, feat, accepted
-  - 证据：验收：`frontend/tests/closeguard.test.mjs` **3/3**、前端全套 **756/756**、`check_notice_e2e` **4/4**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 226.7s）
 
 证据计数：可核查 7 条 / 待核 1 条
-证据趋势：当前 12%，上次 0% ↑，近 30 次最高 33%
+证据趋势：当前 12%，上次 12% →，近 30 次最高 33%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 KI 帮助浮层的可滚动性
+- [ ] 区 KJ 浮层里的搜索框
 - [ ] 区 IQ 分卷导出
 - [ ] 区 IN 视觉基线的「谁该更新」判据
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `63dfca36 docs(aoci): index the guard self-description`
 - `f5f4496d feat(ui): the help names the actions that ask before they act`
 - `78bb2c0a docs(aoci): index the guard paths`
 - `a6b6d3e1 refactor(ui): one guard per dangerous click, indexed in one file`
@@ -43,7 +44,6 @@
 - `2954eba4 feat(ui): closing a tab with unwritten edits asks first`
 - `5e01b0b4 docs(aoci): index the tab marks`
 - `7fbc4b61 feat(ui): a tab now says whether it has a filter or unwritten edits`
-- `55150fa9 docs(aoci): index the download notes`
 
 ## 怎么复核
 
