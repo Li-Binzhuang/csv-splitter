@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 10:50）
+# csvx 夜间检查点（2026-12-02 10:51）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -33,6 +33,7 @@
 
 ## 最近提交
 
+- `a3134421 test(gate): ask a real serve about every path the app uses`
 - `4b78a4a1 docs(aoci): index the shared path names`
 - `2ba15da7 refactor(frontend): name the API paths once, from the shared manifest`
 - `6cf73169 docs(aoci): index the endpoint manifest`
@@ -40,7 +41,6 @@
 - `0915d65f docs(aoci): index the self-testing preflight`
 - `c6e455d2 docs(progress): name the script next to its self-test flag`
 - `25e1d8e8 test(scripts): let the preflight test itself, and point it at the real listing`
-- `f652e1f1 docs(aoci): index the harness preflight`
 
 ## 怎么复核
 
