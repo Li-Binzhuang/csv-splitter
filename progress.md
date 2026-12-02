@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 HZ gate 阶段耗时可观测（结构：质量保障）：新增阶段越来越多，但没人知道哪一段最慢。验收：gate 每段打印耗时，末尾给汇总，慢段可被识别。
+- [ ] 区 IA gate 耗时进基线（结构：质量保障）：现在只看得到单次耗时，没有历史对比。验收：把每段耗时写进一份基线文件，回归超过阈值（如 1.5 倍）即提示。
+- [x] 区 HZ gate 阶段可观测（结构：质量保障，**已交付**）：每段打印耗时、失败时立刻给汇总、末尾给排行榜；全量实测最慢 `tests 116.25s`，最快 `night-checkpoint 0.05s`。
 - [x] 区 HY 端点探测进 gate（结构：质量保障，**已交付**）：`scripts/check_endpoints.py` 自起临时 serve 逐条探测（GET+POST 双 404 才判缺失），`scripts/check_endpoints.py --self-test` **4/4**；改名路由实测被抓（`missing=['renamed=/rows-v2']`）；gate 全量通过。
 - [x] 区 HX 前端源码也用同一份端点清单（结构：前后端一致性，**已交付**）：生成 `endpoints.generated.ts` + `PATHS`，`api.ts` 的 27 处字面量清零；`frontend/tests/paths.test.mjs` **3/3**、前端 **628/628**、E2E **71/71**。
 - [x] 区 HW 端点清单集中定义（结构：前后端一致性，**已交付**）：`scripts/endpoints.json` 为唯一真源，JS/Python 两侧共用；预检拿服务端公布的端点表校验，杜撰路径当场被抓；自测 **7/7**（JS）+ **2/2**（Python）。
@@ -3297,6 +3298,15 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1490（区 HZ gate 阶段计时，feat, accepted）：
+  `scripts/dev.sh` 的 `run_stage` 现在记录每段毫秒数（用 python3 取时间，不依赖 GNU date），
+  成功时打印 `== name ok (1.2s) ==`，失败时打印耗时**并立刻输出汇总**再退出；gate 末尾给「慢的先」排行榜。
+  实测全量 gate（exit=0）最慢三段：**tests 116.25s**、install-offline 9.34s、install-selfcheck 8.51s；
+  最快是 layout 0.10s / night-checkpoint 0.05s；失败路径也验过（`GATE_FAIL_TEST=1` 时打印
+  `== stage selftest failed after 0.0s ==` + 已跑段耗时表）。
+  修了一个实现坑：第一版把耗时拼成字符串（内含字面 `\n`），汇总只打出第一行；改成 bash 数组后正常。
+
 
 Round 1489（区 HY 端点探测进 gate，feat, accepted）：
   新增 `scripts/check_endpoints.py`：自己起一个临时 serve（随机端口、内联夹具、结束即 kill），

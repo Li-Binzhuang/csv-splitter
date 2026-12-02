@@ -40,15 +40,31 @@ case "${1:-check}" in
     # Every stage names itself when it starts and again when it ends. A gate that only
     # prints "passed" leaves the next person grepping logs to find out which of five
     # commands failed; the failing stage can say so itself.
+    # Milliseconds without depending on GNU date: python3 is already required by
+    # several stages, and it is the only portable clock on this machine.
+    now_ms() { python3 -c 'import time; print(int(time.time() * 1000))'; }
+    GATE_TIMES=()
+    print_stage_times() {
+      [ "${#GATE_TIMES[@]}" -gt 0 ] || return 0
+      printf '== gate timings (slowest first) ==\n'
+      printf '%s\n' "${GATE_TIMES[@]}" | sort -k2 -nr | awk '{ printf "   %7.2fs  %s\n", $2 / 1000, $1 }'
+    }
     run_stage() {
       local name="$1"
       shift
       printf '== %s ==\n' "$name"
+      local started finished
+      started="$(now_ms)"
       if ! "$@"; then
-        printf '== stage %s failed ==\n' "$name" >&2
+        finished="$(now_ms)"
+        GATE_TIMES+=("$name $((finished - started))")
+        printf '== stage %s failed after %ss ==\n' "$name" "$(awk -v ms=$((finished - started)) 'BEGIN { printf "%.1f", ms / 1000 }')" >&2
+        print_stage_times >&2
         return 1
       fi
-      printf '== %s ok ==\n' "$name"
+      finished="$(now_ms)"
+      GATE_TIMES+=("$name $((finished - started))")
+      printf '== %s ok (%ss) ==\n' "$name" "$(awk -v ms=$((finished - started)) 'BEGIN { printf "%.1f", ms / 1000 }')"
     }
     run_stage layout bash scripts/check_layout.sh
     # A generated checkpoint that nobody regenerated describes a project that no longer
@@ -104,6 +120,7 @@ case "${1:-check}" in
     else
       printf '== verify-negative skipped: no release/debug binary ==\n'
     fi
+    print_stage_times
     echo "== gate passed =="
     ;;
   *)
