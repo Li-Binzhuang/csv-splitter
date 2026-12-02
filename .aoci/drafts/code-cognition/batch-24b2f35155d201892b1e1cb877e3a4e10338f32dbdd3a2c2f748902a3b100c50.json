@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b6b31172456798db9bfcbbe30e68825bf33d954523e2a21fbc3f692a01966bba",
+  "batch_id": "24b2f35155d201892b1e1cb877e3a4e10338f32dbdd3a2c2f748902a3b100c50",
+  "composite_identity": "703fe0440823eb2fd0dd3fb01b6b673eb1a5dbe98ffdb3896af4efda52616c7c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "569d6babaa39e30d9d2989f328449800cc200dcd6f061af37790e88e878be02a",
+  "targets": [
+    {
+      "candidate_id": "011382606e6508f18811db61f287185553dcd69115ae5b84e6b8eb4bf348592b",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "0adcee96fb4eaa542c53532a2987d3288258d5dc5d12f92db78ab026e9fd4d7e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "ac2df1073de6269d5aa943734cb78589ae3136fae98bccf66de5721b7bcb0d6a",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "e613b4c697df23cc6369e215f762883869a8e9527b30dc9e3ae5c32ecb3564a2",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "01f50c5f7c1701ecd9cce1197156c6dbe878b783a703e9f53f9ea2f96d67b0c9",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "98d1cf7f3ef19cd57f1849ee30372794f70323c9842233e6a5e78d0f42fea69c",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges、downloadnote、tabmarks、closeguard、guards 等多次因漏登被补）"
+    },
+    {
+      "candidate_id": "3cd9f0e25867645ced03a1811d45582d88bd0b28d18cce83d77d3fc799e6e756",
+      "object_ref": "code:frontend/src/lib/drawerlayout.ts",
+      "path": "frontend/src/lib/drawerlayout.ts",
+      "change": "create",
+      "source_sha256": "ff31e782a84f8a25622328f5e1a82ad7f9783b41ed9b807c8b234df567856bff"
+    },
+    {
+      "candidate_id": "3604ebaa822a380ff42e92008845910a9dc1c4c5b958af70a6473f30fb5a77ab",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "15d998730299a1ff9976bfd6fc8305d6b92d3f93cac7e936ab4b16e6f5a28642",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗与小屏限高、状态栏、提示条、导出警告与分卷选列/批量/失败列表、帮助浮层（固定标题+固定搜索+内部滚动）、首屏 landing、设置分组、抽屉与图表区、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.dialog 与 .help-sheet 均 box-sizing:border-box + max-height + overflow:auto；.dialog min-width: min(340px,92vw)；.parts-batch/.parts-failed | S:限高必须含内边距（border-box），否则小屏顶边出窗；布局保证要用结构断言钉住"
+    },
+    {
+      "candidate_id": "17338f629f972c4170c5ddc2d4699e9b0f586a4ff05f92cf15a2abdfa5c84d69",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "978b3a715ed6b8e99b3a07a06fc1fd784421d6cfb960a40c35f5dff3110b7572",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1556 小屏适配（对话框 border-box + 90vh + 内部滚动，实测三档视口）；未完成 HP/HS/IN/KL/KM；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

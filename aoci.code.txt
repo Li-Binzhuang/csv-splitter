@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1556 小屏适配（对话框 border-box + 90vh + 内部滚动，实测三档视口）；未完成 HP/HS/IN/KL/KM；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1557 窄屏抽屉改浮层（表格宽度不变）；未完成 HP/HS/IN/KL/KN；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -323,14 +323,14 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges、downloadnote、tabmarks、closeguard、guards 等多次因漏登被补）
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、danger、noticetime、replay、helptips、exportedges、downloadnote、tabmarks、guards、drawerlayout 等多次因漏登被补）
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
 App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉、帮助带入口查询、关标签确认（唯一条） | R:code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/HelpOverlay.tsx | A:× 先过 closeGuard(tabMarks[path].staged)，确认后直接 closeWorkTab(path)——不再有 confirmed 参数与旧的提示条 | S:不要再生出第二套关闭守卫（R1550 的教训）；插 prop 前先看真实属性顺序（key 在 path 前）
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗与小屏限高、状态栏、提示条、导出警告与分卷选列/批量/失败列表、帮助浮层（固定标题+固定搜索+内部滚动）、首屏 landing、设置分组、抽屉与图表区、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.dialog 与 .help-sheet 均 box-sizing:border-box + max-height + overflow:auto；.dialog min-width: min(340px,92vw)；.parts-batch/.parts-failed | S:限高必须含内边距（border-box），否则小屏顶边出窗；布局保证要用结构断言钉住
+styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗与小屏限高、状态栏、提示条、导出警告与分卷选列/批量/失败列表、帮助浮层（固定标题+固定搜索+内部滚动）、首屏 landing、设置分组、抽屉与图表区（含窄屏浮层）、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.dialog 与 .help-sheet 均 border-box + max-height + overflow:auto；@media(max-width:999px) .side-drawer 改 position:fixed + border-box + min(420px,92vw) | S:限高必须含内边距（border-box），否则小屏顶边出窗；断点与 drawerlayout.ts 一致
 
 ===/<repository>/frontend/src/components/===
 AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts,code:frontend/src/components/DialogKeys.tsx | A:maxLength 32；清空即回原名；Esc 关闭与首焦点由 DialogKeys 提供 | S:只改显示；不改数据/列名
@@ -471,6 +471,7 @@ density.ts[AU7T]: F:行密度与行高：两档密度、持久化、实测优先
 dictcsv.ts[AU7T]: F:数据字典 CSV：表头/逐列行/说明列/转义与命名 | R:code:frontend/src/lib/dictionary.ts | A:buildDictionaryCsv 接受 notes；dictCsvName | S:客户端导出；不代表数据文件
 dictionary.ts[AU7T]: F:数据字典数据：schema+stats 合并、过滤与摘要 | R:code:frontend/src/lib/api.ts | A:dictionaryEntries/filterDictionary/dictionarySummary | S:不改数据；只组合后端统计
 downloadnote.ts[DU7T]: F:下载之后的说法：文件名、分卷卷号与“默认进下载文件夹” | R:code:frontend/src/lib/exportparts.ts | A:downloadNote 拼“第 N/M 卷 · 已交给浏览器下载：X——…以你选的为准”；partFacts 原样传 1-based 卷号；canAnnounce 过滤空名 | S:不得编造具体路径（macOS/Safari、自定义下载位置各不相同）；卷号不得 +1
+drawerlayout.ts[DL7T]: F:抽屉在窄屏改成浮层的断点与宽度 | R:code:frontend/src/styles.css,code:frontend/src/App.tsx | A:DRAWER_OVERLAY_BREAKPOINT=1000；drawerOverlays(viewport)；overlayDrawerWidth 封顶 420 且不低于 240 | S:断点必须与 CSS 的 @media (max-width: 999px) 一致（测试会核对）；浮层宽度必须含内边距
 drawerwidth.ts[DW7T]: F:侧边抽屉的宽度：夹紧、拖动方向、记忆与复位 | R:- | A:clampDrawerWidth(280–900，非数字回默认)；resizeFromDrag 左拖变宽；load/saveDrawerWidth 存 csvx.drawerwidth.v1；resetDrawerWidth 双击手柄用 | S:不得让抽屉窄到看不见表格；拖完才写存储，不能每帧写
 duplicates.ts[AU7T]: F:重复值筛选：count>1 取前 8、OR 子句与文案 | R:- | A:duplicateValues/duplicateClauses/duplicateHint | S:只选后端分组；跳过含分隔符的值
 editcoords.ts[DU7T]: F:编辑坐标判据：页面行能否对应真实文件行，不能时给出原因与下一步 | R:code:frontend/src/components/DataTable.tsx | A:editCoordinateAdvice 返回 {message, fix}（fix 目前只有 clear-filter）；editCoordinateProblem 只取文案，保留给纯文本调用方 | S:宁可拒绝也不猜行；提示必须点名当前视图（排序/筛选/两者）；mapped 时一律放行

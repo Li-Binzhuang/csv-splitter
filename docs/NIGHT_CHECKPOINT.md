@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 20:52）
+# csvx 夜间检查点（2026-12-02 20:53）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -38,6 +38,7 @@
 
 ## 最近提交
 
+- `7dd128c0 feat(ui): on narrow screens the drawer floats instead of squeezing the table`
 - `65caf88e docs(aoci): index the small-screen dialog cap`
 - `c922b0bf fix(ui): dialogs are capped to the window on small screens`
 - `eaf540d2 docs(aoci): index the split export batch`
@@ -45,7 +46,6 @@
 - `88d4bd70 docs(aoci): index the pinned help search`
 - `5bfb6a2a fix(ui): the help search stays put while the list scrolls`
 - `b2b43cb2 docs(aoci): index the help scroll structure`
-- `37d0f8ac fix(ui): the help sheet scrolls inside itself and keeps its title`
 
 ## 怎么复核
 
