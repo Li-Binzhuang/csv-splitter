@@ -575,6 +575,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
             "order",
             "desc",
             "limit",
+            "start",
             "sql",
             "apply-edits",
             "delim",
@@ -6491,9 +6492,15 @@ fn download(
 /// A byte-for-byte copy that stops early: `limit` asks for the first N data rows, and
 /// routing that through SQL would let the engine retype the numbers. The header line is
 /// always kept, and a file whose last line has no newline is still terminated.
-fn respond_head_lines(
+/// A byte-for-byte copy of the first `start + limit` rows, header included.
+///
+/// A paged export used to fall through to SQL, which retypes the columns (`11.50` →
+/// `11.5`): the first volume was a copy and the second was not. Volumes must be pieces of
+/// the same file, so the window is taken from the bytes on disk.
+fn respond_window_lines(
     stream: &mut TcpStream,
     path: &Path,
+    start: usize,
     limit: usize,
     header: bool,
 ) -> io::Result<()> {
@@ -6503,15 +6510,27 @@ fn respond_head_lines(
     let reader = BufReader::new(file);
     let mut body: Vec<u8> = Vec::new();
     let budget = limit + usize::from(header);
+    let mut seen = 0usize;
     for line in reader.split(b'\n') {
         let line = match line {
             Ok(line) => line,
             Err(_) => break,
         };
+        // The first line is the header; then rows are skipped until `start`.
+        if header && seen == 0 {
+            seen = 1;
+            body.extend_from_slice(&line);
+            continue;
+        }
+        if seen.saturating_sub(1) < start {
+            seen += 1;
+            continue;
+        }
         if !body.is_empty() {
             body.push(b'\n');
         }
         body.extend_from_slice(&line);
+        seen += 1;
         if budget > 0 {
             let data_rows = body.iter().filter(|byte| **byte == b'\n').count();
             if data_rows + 1 >= budget {
@@ -6821,6 +6840,22 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
         .and_then(|v| v.parse().ok())
         .unwrap_or(sql::DEFAULT_LIMIT)
         .min(100_000);
+    // Splitting a 5,000,000-row export into 100,000-row volumes needs the first row of
+    // each volume, not just its size. Without `start` the only advice was "use the CLI".
+    let start: usize = match params.get("start") {
+        None => 0,
+        Some(raw) => match raw.parse::<usize>() {
+            Ok(value) => value,
+            Err(_) => {
+                return bad_request(
+                    stream,
+                    "start must be a whole number",
+                    "start",
+                    "start=100000",
+                )
+            }
+        },
+    };
 
     // Either a query, or a `where` alone (which means "SELECT * FROM t WHERE").
     // The latter is the "filter, then keep the result" workflow.
@@ -6969,7 +7004,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
             && !params.contains_key("sql")
             && materialised.is_none()
         {
-            return respond_head_lines(stream, &source, limit, true);
+            return respond_window_lines(stream, &source, start, limit, true);
         }
     }
     if format_is_csv(params)
@@ -6980,6 +7015,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
         && !params.contains_key("order")
         && !params.contains_key("columns")
         && !params.contains_key("sql")
+        && start == 0
         && materialised.is_none()
     {
         return respond_file(
@@ -6990,6 +7026,11 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
         );
     }
 
+    if start > 0 {
+        // `query_with` wraps this in `SELECT * FROM (…) LIMIT n`, and DuckDB accepts an
+        // inner OFFSET, so the offset costs no extra memory here.
+        statement.push_str(&format!(" OFFSET {start}"));
+    }
     match sql::query_with(&source, &statement, limit, delimiter(params)) {
         Ok(result) => {
             // JSON shapes first: they need the structured result, not the CSV text.

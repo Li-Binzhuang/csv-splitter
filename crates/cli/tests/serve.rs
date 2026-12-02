@@ -459,6 +459,55 @@ fn export_honours_limit_on_a_plain_copy() {
     assert_eq!(raw, body.as_bytes());
 }
 
+/// A 5,000,000-row sheet cannot leave in one file; `start` is what makes the second
+/// volume possible, and it must page the same stream the limit pages.
+#[test]
+fn export_pages_with_start() {
+    let dir = TempDir::new("exportstart");
+    let body: String = std::iter::once("id,amount\n".to_string())
+        .chain((1..=50).map(|i| format!("{i},{i}.50\n")))
+        .collect();
+    std::fs::write(dir.join("t.csv"), &body).unwrap();
+    let server = start(&dir.0.clone());
+
+    // Rows 11..13: the header plus the offset, no row repeated and none skipped.
+    let (status, raw) = get_raw(
+        &server.addr,
+        "/export?path=t.csv&format=csv&limit=3&start=10",
+    );
+    assert_eq!(status, 200);
+    let text = String::from_utf8(raw).unwrap();
+    assert_eq!(text.lines().count(), 4, "header + 3 rows: {text:?}");
+    assert!(text.contains("11,11.50"), "{text:?}");
+    assert!(!text.contains("10,10.50"), "{text:?}");
+
+    // Volumes tile the file: the last row of one is followed by the first of the next.
+    let (_, first) = get_raw(&server.addr, "/export?path=t.csv&limit=2");
+    let (_, second) = get_raw(&server.addr, "/export?path=t.csv&limit=2&start=2");
+    let first_text = String::from_utf8(first).unwrap();
+    let second_text = String::from_utf8(second).unwrap();
+    assert!(
+        first_text.contains("1,1.50") && first_text.contains("2,2.50"),
+        "{first_text:?}"
+    );
+    assert!(
+        second_text.contains("3,3.50") && second_text.contains("4,4.50"),
+        "{second_text:?}"
+    );
+
+    // Past the end is empty, not an error.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv&limit=5&start=999");
+    assert_eq!(status, 200);
+    let tail = String::from_utf8(raw).unwrap();
+    assert_eq!(tail.trim(), "id,amount", "header only: {tail:?}");
+
+    // A start that is not a number is a client error with a hint, like the other params.
+    let (status, raw) = get_raw(&server.addr, "/export?path=t.csv&start=abc");
+    assert_eq!(status, 400);
+    let text = String::from_utf8(raw).unwrap();
+    assert!(text.contains("start"), "{text:?}");
+}
+
 #[test]
 fn export_keeps_the_original_text_for_a_plain_copy() {
     let dir = TempDir::new("verbatimexport");

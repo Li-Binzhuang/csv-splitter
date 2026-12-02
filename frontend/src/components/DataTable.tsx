@@ -146,6 +146,7 @@ import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../lib/filteredexport";
+import { exportParts, partFileName, partsLead } from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
 import { NOTICE_MS, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
@@ -542,6 +543,8 @@ export function DataTable({
   const [journal, setJournal] = useState<JournalResponse | null>(null);
   const [detail, setDetail] = useState<CellResponse | null>(null);
   const [exportRows, setExportRows] = useState<Record<string, string>[] | null>(null);
+  // "The endpoint stops at 100,000 rows — then what?" answered with the volumes themselves.
+  const [partsOpen, setPartsOpen] = useState(false);
   const [total, setTotal] = useState(0);
   const [totalExact, setTotalExact] = useState(true);
   const [version, setVersion] = useState(0);
@@ -2288,6 +2291,7 @@ export function DataTable({
         setFormulaOpen(true);
       },
       "export-preview": () => void showExportPreview(),
+      "export-parts": () => setPartsOpen(true),
       search: () => void runSearch(),
       replace: () => setReplaceOpen(true),
       clean: () => setCleanOpen(true),
@@ -3514,6 +3518,36 @@ export function DataTable({
         </span>
       ) : null}
       </div>
+
+      {partsOpen ? (
+        // Every volume as a real download, in order. The count comes from the sheet, not
+        // from a guess, so "50 volumes" is the number of files the user will actually get.
+        <div className="dialog-backdrop" onClick={() => setPartsOpen(false)}>
+          <section className="dialog" onClick={(event) => event.stopPropagation()}>
+            <header className="section-head">
+              <h2>分卷导出</h2>
+              <button className="link-button" onClick={() => setPartsOpen(false)}>
+                关闭
+              </button>
+            </header>
+            <p className="hint">{partsLead(matched && matched > 0 ? matched : total)}</p>
+            <ul className="export-parts">
+              {exportParts(matched && matched > 0 ? matched : total).map((part) => (
+                <li key={part.index}>
+                  <span>{part.label}</span>
+                  <a
+                    className="link-button"
+                    href={filteredExportUrl(exportScope, "csv", undefined, part.count, undefined, part.start)}
+                    download={partFileName(path, "csv", part.index)}
+                  >
+                    下载这一卷
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      ) : null}
 
       {exportRows ? (
         <section className="export-preview">

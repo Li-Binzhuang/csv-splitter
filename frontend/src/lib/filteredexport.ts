@@ -22,6 +22,7 @@ export function filteredExportUrl(
   columns?: string,
   limit: number = EXPORT_LIMIT,
   encoding?: string,
+  start?: number,
 ): string {
   const clause = modeParam(scope.where, scope.mode ?? "all");
   return exportUrl(scope.path, {
@@ -29,6 +30,7 @@ export function filteredExportUrl(
     order: scope.order || undefined,
     columns: columns || undefined,
     limit: normalizeExportLimit(limit),
+    start,
     format,
     encoding,
   });

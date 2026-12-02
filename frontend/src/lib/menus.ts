@@ -64,6 +64,7 @@ export const MENUS: MenuGroup[] = [
       { id: "export-json", label: "导出 JSON", kind: "action", section: "导出" },
       { id: "export-ndjson", label: "导出 NDJSON", kind: "action", section: "导出" },
       { id: "export-preview", label: "导出预览…", kind: "dialog", section: "导出" },
+      { id: "export-parts", label: "分卷导出…", kind: "dialog", section: "导出" },
       { id: "export-columns", label: "导出列…", kind: "dialog", section: "导出" },
       { id: "convert", label: "格式转换…", kind: "dialog", section: "文件操作" },
       { id: "merge-split", label: "合并 / 拆分文件…", kind: "dialog", section: "文件操作" },

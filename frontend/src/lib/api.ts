@@ -606,6 +606,8 @@ export function exportUrl(
     order?: string;
     columns?: string;
     limit?: number;
+    /** Skip this many rows first: one volume of a split export. */
+    start?: number;
     format?: "csv" | "tsv" | "xlsx" | "json" | "ndjson";
     /** Write the file in this encoding (e.g. `gbk` for Chinese Excel). */
     encoding?: string;
@@ -617,6 +619,7 @@ export function exportUrl(
   if (options.order) query.set("order", options.order);
   if (options.columns) query.set("columns", options.columns);
   if (options.limit) query.set("limit", String(options.limit));
+  if (options.start) query.set("start", String(options.start));
   if (options.format && options.format !== "csv") query.set("format", options.format);
   if (options.encoding) query.set("encoding", options.encoding);
   // Export what the user sees. A new serve applies edits on its own, but an older
