@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 19:37）
+# csvx 夜间检查点（2026-12-02 19:38）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `5177c4a8 feat(ui): export says what it will produce before the click`
 - `a2fe6b16 docs(aoci): index the empty-state help door`
 - `b2d7e30f feat(ui): a stuck empty table now opens the help that answers it`
 - `43d7e216 docs(aoci): index the help tips`
@@ -44,7 +45,6 @@
 - `5c106343 docs(aoci): index replay persistence`
 - `c0c08adc feat(ui): a saved filter can be replayed after a reload, and refuses across sheets`
 - `55f28e71 docs(aoci): index the replay rules`
-- `c09f5575 feat(ui): a filter in the activity bar can be brought back with one click`
 
 ## 怎么复核
 
