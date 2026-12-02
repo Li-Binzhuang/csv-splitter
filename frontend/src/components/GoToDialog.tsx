@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { parseJump } from "../lib/goto";
 
@@ -27,6 +28,7 @@ export function GoToDialog({ total, columns, onClose, onGo }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>跳转到</h2>
           <button className="link-button" onClick={onClose}>

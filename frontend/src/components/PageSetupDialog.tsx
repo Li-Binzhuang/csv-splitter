@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import {
   COL_RANGE,
@@ -32,6 +33,7 @@ export function PageSetupDialog({ path, totalRows, totalCols, setup, onApply, on
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog page-setup-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>分页预览</h2>
           <button className="link-button" onClick={onClose}>

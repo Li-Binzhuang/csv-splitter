@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { rows as fetchRows, type RowsResponse } from "../lib/api";
 import { linkColumns, linkSummary, linksInColumn } from "../lib/linkcol";
@@ -63,6 +64,7 @@ export function LinkColumnDialog({ path, columns, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog link-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>链接列</h2>
         {busy ? <p className="hint">读取样本窗口…</p> : null}
         {sample ? (

@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import {
   NAME_MAX,
@@ -47,6 +48,7 @@ export function NameManagerDialog({ path, selection, store, onChange, onJump, on
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog name-manager-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>单元格名称</h2>
           <button className="link-button" onClick={onClose}>

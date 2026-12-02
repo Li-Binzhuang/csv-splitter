@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { rows } from "../lib/api";
 import { PEEK_LIMIT, peekSummary, peekSummaryLine, peekTitle } from "../lib/columnpeek";
@@ -41,6 +42,7 @@ export function ColumnPeekDialog({ path, column, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog peek" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>{peekTitle(column)}</h2>
           <button className="link-button" onClick={onClose}>

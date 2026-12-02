@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { analyze, querySql, type StatsResponse } from "../lib/api";
 import { boundsLabel, iqrBounds, outlierCountSql, quartileSql, type OutlierBounds } from "../lib/outliers";
@@ -62,6 +63,7 @@ export function OutlierDialog({ path, onMark, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog outlier-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>异常值标记</h2>
         {numericColumns.length === 0 && profile ? <p className="hint">没有识别出数值列。</p> : null}
         {numericColumns.length > 0 ? (

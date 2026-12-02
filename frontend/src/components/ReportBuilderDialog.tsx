@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { parseTemplates, removeTemplate, saveTemplate, templateSummary, templatesFor, type ReportTemplate, type TemplateMap, REPORT_TEMPLATES_V1 } from "../lib/reporttemplate";
 import { printReport } from "../lib/reportpdf";
@@ -100,6 +101,7 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog report-builder" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>生成报表</h2>
           <button className="link-button" onClick={onClose}>

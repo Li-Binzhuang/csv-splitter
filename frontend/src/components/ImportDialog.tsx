@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { concatFiles, job, sheet as sheetMeta } from "../lib/api";
 import { headerCheck, importHint, importOutputName, importSummary } from "../lib/importfile";
@@ -86,6 +87,7 @@ export function ImportDialog({ path, files, onClose, onOpenFile }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog import-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>导入追加</h2>
         <label>
           选择要导入的 CSV

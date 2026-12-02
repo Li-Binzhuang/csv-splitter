@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { analyze, querySql, type StatsResponse } from "../lib/api";
 import { binEdges, histogramLabel, histogramSql, sumCounts } from "../lib/histogram";
@@ -61,6 +62,7 @@ export function HistogramDialog({ path, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog histogram-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>数值分布</h2>
         {numericColumns.length === 0 && profile ? (
           <p className="hint">没有识别出数值列。</p>

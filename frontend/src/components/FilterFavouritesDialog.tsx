@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useRef, useState } from "react";
 import { favCountLabel, favEmptyHint, favLabel, type FilterFavourite } from "../lib/filterfav";
 import { parseFavsJson, serializeFavs } from "../lib/favport";
@@ -122,6 +123,7 @@ export function FilterFavouritesDialog({
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog fav-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>筛选收藏夹 <span className="hint">{favCountLabel(favourites.length)}</span></h2>
         <p className="hint">{sourceSheetLabel(path)}</p>
         <p className="hint">

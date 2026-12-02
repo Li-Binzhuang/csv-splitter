@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { hiddenPreview, previewSummary, restoreAllLabel } from "../lib/hiddenpreview";
 
 interface Props {
@@ -13,6 +14,7 @@ export function HiddenColumnsDialog({ hidden, onRestore, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog hidden-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>隐藏列预览</h2>
         <p className="hint">{previewSummary(preview)}</p>
         <ul className="hidden-list">

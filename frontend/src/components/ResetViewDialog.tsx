@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { resetConfirm, resetSummary, VIEW_RESET_ITEMS } from "../lib/viewreset";
 
 interface Props {
@@ -11,6 +12,7 @@ export function ResetViewDialog({ onApply, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog reset-view-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>重置全部视图</h2>
         <p className="hint">{resetConfirm()}</p>
         <ul className="reset-view-list">

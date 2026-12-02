@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { columnsParam, normalizePick, pickLabel, pickAll } from "../lib/exportcolumns";
 import { exportCaption, filteredExportUrl, type ExportScope } from "../lib/filteredexport";
@@ -21,6 +22,7 @@ export function ExportColumnsDialog({ columns, scope, matched, onClose }: Props)
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>导出列</h2>
           <button className="link-button" onClick={onClose}>

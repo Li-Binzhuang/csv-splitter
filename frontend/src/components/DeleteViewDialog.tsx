@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { deleteViewItemCount, deleteViewPrompt } from "../lib/viewdelete";
 
 interface Props {
@@ -11,6 +12,7 @@ export function DeleteViewDialog({ name, onConfirm, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>删除命名视图</h2>
         <p className="hint">{deleteViewPrompt(name)}</p>
         <ul className="reset-view-list">

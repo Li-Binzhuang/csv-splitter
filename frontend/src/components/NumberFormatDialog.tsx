@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import {
   NUMBER_STYLES,
@@ -38,6 +39,7 @@ export function NumberFormatDialog({ columns, kinds, rules, onChange, onClose }:
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>数字格式</h2>
           <button className="link-button" onClick={onClose}>

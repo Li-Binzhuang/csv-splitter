@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { analyze, validate, type StatsResponse, type ValidateResponse } from "../lib/api";
 import { qualityBrief, qualityChecks, qualityScore, validateCounts } from "../lib/quality";
@@ -53,6 +54,7 @@ export function QualityDialog({ path, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog quality-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>数据质量</h2>
         {profile ? (
           <>

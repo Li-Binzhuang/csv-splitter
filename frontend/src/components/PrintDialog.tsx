@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { defaultPrintConfig, normalizePrintConfig, pageCountFor, printSummary, printTitle, type PrintConfig } from "../lib/printview";
 
@@ -21,6 +22,7 @@ export function PrintDialog({ path, where, order, visible, config, onPrint, onCl
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>打印预览</h2>
           <button className="link-button" onClick={onClose}>

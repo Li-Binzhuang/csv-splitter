@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { dateColumns, dateRangeClauses, rangeHint, type DateColumn } from "../lib/daterange";
 
@@ -20,6 +21,7 @@ export function DateRangeDialog({ columns, onApply, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog date-range-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>日期范围筛选</h2>
         {options.length === 0 ? (
           <p className="hint">这张表没有识别出日期列；可先在「列类型」里把列标为日期。</p>

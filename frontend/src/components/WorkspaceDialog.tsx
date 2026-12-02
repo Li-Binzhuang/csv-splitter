@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { snapshotSummary, type WorkspaceSnapshot } from "../lib/workspace";
 
@@ -25,6 +26,7 @@ export function WorkspaceDialog({
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog workspace-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>工作区快照</h2>
         <label>
           保存当前视图为

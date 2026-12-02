@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   cell,
@@ -3631,6 +3632,7 @@ export function DataTable({
         // from a guess, so "50 volumes" is the number of files the user will actually get.
         <div className="dialog-backdrop" onClick={() => setPartsOpen(false)}>
           <section className="dialog" onClick={(event) => event.stopPropagation()}>
+            <DialogKeys onClose={() => setPartsOpen(false)} />
             <header className="section-head">
               <h2>分卷导出</h2>
               <button className="link-button" onClick={() => setPartsOpen(false)}>

@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-02 17:13）
+# csvx 夜间检查点（2026-12-02 17:21）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1529**：区 JK 对话框的键盘契约：Esc 必关、焦点必在框内、Tab 不跑出去, feat, accepted
+  - 证据：验收：`frontend/tests/dialogkeys.test.mjs` **1/1**、前端全套 **678/678**
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 211.7s，`ui-e2e ok (17.8s)`）
+  - 证据（待核）：漏掉了带附加类的（`dialog pivot`），补插 38 个，最后靠守卫抓出漏网的第二个弹层（Nam​eViewDialog 的覆盖确认）
 - **Round 1528**：区 JJ 右键菜单：先纠正口径，再补「不能点的要说为什么」, fix, accepted
   - 证据：验收：`frontend/tests/cellmenu.test.mjs` **4/4**、前端全套 **677/677**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 219.2s，`ui-e2e ok (18.2s)`）
@@ -12,10 +16,6 @@
   - 证据：验收：`frontend/tests/statusbar.test.mjs` **4/4**、前端全套 **673/673**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 221.7s，`ui-e2e ok (18.0s)`）
   - 证据（待核）：状态栏那行字里，行数是最像"地点"的一个：现在 `共 5,000,000 行` 是按钮，点一下直接跳到**最后一行**
-- **Round 1526**：区 JH 长操作也有进行中文案，并清掉结果行里的英文, feat, accepted
-  - 证据：验收：`frontend/tests/loadprogress.test.mjs` **6/6**、`frontend/tests/ui-language.test.mjs` **4/4**
-  - 证据：前端全套 **669/669**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 232.2s）
-  - 证据（待核）：① 长操作复用同一套时钟：`busyMessage(op, ms)`（export/write/gate）——`正在导出…` → `已经 2.5 秒` → `正在校验整张表（要扫完整张表），已 9 秒`
 
 证据计数：可核查 6 条 / 待核 3 条
 证据趋势：当前 33%，上次 33% →，近 30 次最高 44%
@@ -24,7 +24,7 @@
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 JK 对话框的键盘可达性
+- [ ] 区 JL 表格本身的键盘操作说明
 - [ ] 区 IQ 分卷导出
 - [ ] 区 IN 视觉基线的「谁该更新」判据
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `d1a55879 docs(aoci): index the cell menu rules`
 - `caa2ca7e fix(ui): the cell menu says why an action is unavailable, and can copy a whole row`
 - `797889d6 docs(aoci): index the clickable row count`
 - `544a7bfb feat(ui): the row count is a place you can jump to`
@@ -44,7 +45,6 @@
 - `5d9d8771 feat(ui): long operations say how long they have been running`
 - `5a513156 docs(aoci): index the loading message`
 - `cea1989b feat(ui): a slow load says how long it has been going`
-- `98eb94b5 docs(aoci): index the delimiter picker`
 
 ## 怎么复核
 

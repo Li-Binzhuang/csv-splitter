@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { applyTransaction, previewEdit } from "../lib/api";
 import { formatError } from "../lib/errors";
@@ -66,6 +67,7 @@ export function PasteDialog({ path, row, col, columns, total, onClose, onApplied
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>粘贴</h2>
           <button className="link-button" onClick={onClose}>

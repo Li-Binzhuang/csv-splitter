@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { groupSummary, type ColumnGroup } from "../lib/colgroups";
 
@@ -19,6 +20,7 @@ export function ColumnGroupsDialog({ columns, groups, onCreate, onToggle, onDele
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog groups-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>列分组</h2>
         <label>
           组名

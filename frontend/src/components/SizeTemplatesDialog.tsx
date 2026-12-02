@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { sizeSummary, type SizeTemplate } from "../lib/sizetemplate";
 
@@ -27,6 +28,7 @@ export function SizeTemplatesDialog({
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog size-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>尺寸模板</h2>
         <p className="hint">
           当前 {Object.keys(widths).length} 列宽 · 行高 {height === null ? "自动" : `${height}px`}

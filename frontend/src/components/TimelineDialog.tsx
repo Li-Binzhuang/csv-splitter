@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { groupBy, schema, sheet as sheetMeta, type PivotResponse } from "../lib/api";
 import { dateColumns } from "../lib/daterange";
@@ -65,6 +66,7 @@ export function TimelineDialog({ path, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog timeline-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>时间线</h2>
         <div className="dialog-grid">
           <label>

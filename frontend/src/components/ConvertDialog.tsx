@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { exportUrl } from "../lib/api";
 import {
@@ -32,6 +33,7 @@ export function ConvertDialog({ path, where, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>转换格式</h2>
           <button className="link-button" onClick={onClose}>

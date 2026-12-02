@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { groupBy, pivot, type PivotResponse } from "../lib/api";
 import { formatError } from "../lib/errors";
@@ -86,6 +87,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog pivot" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>分组汇总</h2>
           <button className="link-button" onClick={onClose}>

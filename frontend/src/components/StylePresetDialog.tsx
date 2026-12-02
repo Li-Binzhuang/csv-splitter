@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { STYLE_PRESETS, appliedClasses, presetSummary, type StylePreset } from "../lib/stylepreset";
 
 interface Props {
@@ -12,6 +13,7 @@ export function StylePresetDialog({ current, onPick, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog preset-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>表格样式</h2>
           <button className="link-button" onClick={onClose}>

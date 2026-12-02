@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { canSaveName, cleanName, nameHint, NAME_MAX } from "../lib/namedviews";
 import { overwriteItemCount, overwriteViewPrompt } from "../lib/viewdelete";
@@ -22,6 +23,7 @@ export function NameViewDialog({ current, suggested = "", existing = [], onSave,
     return (
       <div className="dialog-backdrop" onClick={onClose}>
         <section className="dialog" onClick={(event) => event.stopPropagation()}>
+          <DialogKeys onClose={onClose} />
           <h2>覆盖命名视图</h2>
           <p className="hint">{overwriteViewPrompt(clean)}</p>
           <p className="hint">确认项：{overwriteItemCount()}</p>
@@ -45,6 +47,7 @@ export function NameViewDialog({ current, suggested = "", existing = [], onSave,
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>保存命名视图</h2>
           <button className="link-button" onClick={onClose}>

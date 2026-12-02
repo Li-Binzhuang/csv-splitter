@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { cellAddress } from "../lib/grid";
 import { replyCountLabel, replyTimeLabel, type CellReply } from "../lib/replies";
@@ -31,6 +32,7 @@ export function CommentDialog({
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog comment-thread-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>note · {cellAddress(row, col)}</h2>
           <button className="link-button" onClick={onClose}>

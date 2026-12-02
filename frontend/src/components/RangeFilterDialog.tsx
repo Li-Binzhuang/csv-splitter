@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { filter, querySql } from "../lib/api";
 import { formatError } from "../lib/errors";
@@ -89,6 +90,7 @@ export function RangeFilterDialog({ path, columns, onApply, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog range-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>数值区间筛选</h2>
           <button className="link-button" onClick={onClose}>

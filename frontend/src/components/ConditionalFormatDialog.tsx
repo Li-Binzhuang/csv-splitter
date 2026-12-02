@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { applyRuleTemplate, parseRuleTemplates, removeRuleTemplate, ruleTemplateSummary, ruleTemplatesFor, saveRuleTemplate, RULE_TEMPLATES_V1, type RuleTemplateMap } from "../lib/ruletemplate";
 import {
@@ -70,6 +71,7 @@ export function ConditionalFormatDialog({ path, columns, kinds, rules, onChange,
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>条件格式</h2>
           <button className="link-button" onClick={onClose}>

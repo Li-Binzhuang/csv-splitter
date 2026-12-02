@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { DEFAULT_TEMPLATE, sheetStem, templatePreview } from "../lib/exportname";
 
@@ -16,6 +17,7 @@ export function ExportNameDialog({ path, template, onSave, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog exportname-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>导出命名</h2>
         <label>
           文件名模板

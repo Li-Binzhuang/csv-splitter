@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { ALIAS_MAX, cleanAlias } from "../lib/colalias";
 
@@ -15,6 +16,7 @@ export function AliasDialog({ column, value, onSave, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>列别名 · {column}</h2>
           <button className="link-button" onClick={onClose}>

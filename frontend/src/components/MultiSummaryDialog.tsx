@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { concatFiles, groupBy, job, schema, sheet as sheetMeta, type PivotResponse } from "../lib/api";
 import { AGG_OPS, type AggOp } from "../lib/pivotbuild";
@@ -87,6 +88,7 @@ export function MultiSummaryDialog({ path, files, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog multi-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>多表汇总</h2>
         <label>
           选择同构表（≥2）

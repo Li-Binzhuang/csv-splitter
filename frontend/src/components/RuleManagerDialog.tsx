@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import type { FormatRule } from "../lib/conditional";
 import { dropRule, ruleRows, rulesSummary } from "../lib/rulemanager";
 
@@ -16,6 +17,7 @@ export function RuleManagerDialog({ path, rules, onChange, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog rule-manager-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>条件格式管理器</h2>
           <button className="link-button" onClick={onClose}>

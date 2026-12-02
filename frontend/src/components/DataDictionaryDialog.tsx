@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { dictionaryEntries, dictionarySummary, filterDictionary } from "../lib/dictionary";
 import type { SampledColumn, SchemaColumn } from "../lib/api";
@@ -20,6 +21,7 @@ export function DataDictionaryDialog({ path, schema, sampled, notes, onClose }: 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog dictionary-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>数据字典</h2>
         <label>
           搜索列名、类型或示例值

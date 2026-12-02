@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import {
   MAX_FREEZE_COLS,
@@ -30,6 +31,7 @@ export function FreezePaneDialog({ visibleColumns, frozenRows, frozenColumns, on
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog freeze-pane-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>冻结窗格</h2>
           <button className="link-button" onClick={onClose}>

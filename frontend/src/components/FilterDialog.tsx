@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { kindLabel } from "../lib/coltype";
 import { buildClause, operatorsFor } from "../lib/filters";
@@ -105,6 +106,7 @@ export function FilterDialog({
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>筛选行</h2>
           <button className="link-button" onClick={onClose}>

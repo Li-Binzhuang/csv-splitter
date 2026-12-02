@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { job, schema, startLookup } from "../lib/api";
 import { lookupHint, lookupOutputName, lookupReady } from "../lib/lookup";
@@ -95,6 +96,7 @@ export function LookupDialog({ path, files, onClose, onOpenFile }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog lookup-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>跨表引用列</h2>
         <label>
           本表的键列

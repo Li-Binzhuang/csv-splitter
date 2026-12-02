@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 
 interface Props {
@@ -14,6 +15,7 @@ export function ImageColumnDialog({ columns, current, onApply, onClose }: Props)
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog image-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>图片列</h2>
         <p className="hint">只渲染 http(s)/data 图片 URL；其他值保持文本。图片由浏览器直接加载。</p>
         <label>

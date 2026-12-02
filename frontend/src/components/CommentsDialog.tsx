@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { commentEntries, filterComments } from "../lib/commentlist";
 import { buildCommentCsv, commentCsvName } from "../lib/commentcsv";
@@ -21,6 +22,7 @@ export function CommentsDialog({ path, columns, store, onJump, onDelete, onClose
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog comments-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>批注列表</h2>
         <label>
           搜索批注或地址

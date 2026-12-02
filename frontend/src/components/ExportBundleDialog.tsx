@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { exportUrl, reportUrl } from "../lib/api";
 import { buildZip, bundleName, viewManifest, type ZipEntry } from "../lib/zipexport";
@@ -74,6 +75,7 @@ export function ExportBundleDialog({ path, where, order, columns, windowRows, on
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog bundle-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>导出视图 ZIP</h2>
         <p className="hint">
           当前视图 {windowRows.toLocaleString()} 行 · {columns.length} 列；

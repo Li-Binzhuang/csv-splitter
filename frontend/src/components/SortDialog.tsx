@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useState } from "react";
 import { sortDirLabel, sortKeysFrom, sortOrder, sortSummary, withSortKey, withoutSortKey, type SortDir } from "../lib/visual";
 
@@ -18,6 +19,7 @@ export function SortDialog({ columns, order, onApply, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>排序</h2>
           <button className="link-button" onClick={onClose}>

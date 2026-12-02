@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { SIZE_RESET_ITEMS, sizeResetConfirm, sizeResetDone, sizeResetSummary } from "../lib/sizeconfirm";
 
 interface Props {
@@ -10,6 +11,7 @@ export function ResetSizeDialog({ onApply, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog reset-size-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>尺寸复位</h2>
         <p className="hint">{sizeResetConfirm()}</p>
         <ul className="reset-view-list">

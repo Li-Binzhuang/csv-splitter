@@ -1,3 +1,4 @@
+import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { job, splitColumn, startDedupe } from "../lib/api";
 import { dedupeOutputName, defaultDedupeKeys, splitNameHints } from "../lib/clean";
@@ -92,6 +93,7 @@ export function CleanDialog({
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog clean-dialog" onClick={(event) => event.stopPropagation()}>
+        <DialogKeys onClose={onClose} />
         <h2>数据清洗</h2>
         <div className="clean-tabs">
           <button className={tab === "split" ? "chip active" : "chip"} onClick={() => setTab("split")}>
