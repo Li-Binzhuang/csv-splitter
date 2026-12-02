@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a9751a58712b07e7a8cf192cc8e9bf5c6265778aecab8515ed637f44086a4485",
+  "batch_id": "ca64579d51594880c3f6e0307967fa5291ab9512abc92d6a2a012f555db38320",
+  "composite_identity": "8cc0d14727ae671b0b01d694cbf27811df653dcc593cc8462f598fae2205285a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "630a4992e71eae84e7361f67488d8d9472e684ea5be24db9f72aa29392406124",
+  "targets": [
+    {
+      "candidate_id": "7dd887f0541e276bd9a99ff801441d88e5575ce8a19aa25597e8216e8c3ea845",
+      "object_ref": "code:docs/GATE_BASELINE.json",
+      "path": "docs/GATE_BASELINE.json",
+      "change": "update",
+      "source_sha256": "4e96be6ae23d09c2fb8793fc55dd53aa6dade22d227e1a39e3950457862700c4",
+      "existing_entry": "GATE_BASELINE.json[SC7T]: F:gate 各阶段耗时的基线（本机：Apple M5 debug），供回归比较 | R:code:scripts/check_gate_times.py | A:24 段、合计 178.9s，最慢 tests 111.17s；tests-retry 已归一化 | S:换机器或有意改变耗时后用 `python3 scripts/check_gate_times.py --update` 重生成，不能手改"
+    },
+    {
+      "candidate_id": "86fe847377e28ceba7403af60a786d61a10e46b2650909534a3f6cbce79623f8",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "3dfb2b7571ddbe366af592b20c957c5408c81e41af218797f2ad1e69e84d1847",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "a796b5c58a80ba7b51dc915180a03235d54d8ed2fddfe1402ffad298b165f606",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "f4faa5a44df7471a9803e5b4ac981693fec0b979cac3d927c44011cd67bd7697",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "b528def21d1e330e590b16cd57b438a9e4624c1ae8fc3f7e9d2c9e34a01d4d04",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ea036ed740b67fd8bda0789594990fe7d587dc60c207086cf08a299faf30dc70",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… IH/II/IJ 已验收；未完成 HP/HS/IK；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "7f6bf731f8ae09cd643cf2189531f853253c6540e492d8b9392cb2625ecedf89",
+      "object_ref": "code:scripts/check_gate_times.py",
+      "path": "scripts/check_gate_times.py",
+      "change": "update",
+      "source_sha256": "17953fa64d48fe03215ba42799a290767d5f0975b945599aedc221db77c7e3ad",
+      "existing_entry": "check_gate_times.py[CS7S]: F:把最近一次 gate 的各阶段耗时与基线比较，报出变慢的阶段 | R:code:docs/GATE_BASELINE.json,code:scripts/dev.sh | A:regressions 纯函数（\u003e1.5 倍且基线≥2s）；normalize 把 tests-retry 归并为 tests；--update 重定基线；--strict 才让 gate 变红 | S:耗时文件在仓外（${TMPDIR}/csvx-gate-times.json），写进仓库根会被布局门禁打回"
+    }
+  ]
+}

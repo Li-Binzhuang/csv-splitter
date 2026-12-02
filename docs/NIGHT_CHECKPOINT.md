@@ -33,6 +33,7 @@
 
 ## 最近提交
 
+- `7b9b1aaf chore(gate): tell a new stage apart from a slower one`
 - `c868d174 docs(aoci): index the browser gate stage`
 - `014f87a2 test(gate): open a browser before calling the gate passed`
 - `c955b1ed docs(aoci): index the guarded stack cleanup`
@@ -40,7 +41,6 @@
 - `e58f4699 docs(aoci): index the E2E stack controller`
 - `8315ca94 test(frontend): one command brings the E2E stack up and down`
 - `6210cd10 docs(aoci): index the preflight advice`
-- `2f2a2f47 test(frontend): make the E2E preflight say what to actually run`
 
 ## 怎么复核
 
