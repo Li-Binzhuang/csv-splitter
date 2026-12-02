@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 11:04）
+# csvx 夜间检查点（2026-12-02 11:05）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -28,11 +28,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `7d8e04c5 docs(progress): name the script next to its strict flag`
 - `0d64352b chore(gate): compare stage durations with a recorded baseline`
 - `a8a84fe6 docs(aoci): index the timed gate`
 - `a03e0c3b chore(gate): time every stage and print the slow ones first`
@@ -40,7 +41,6 @@
 - `a3134421 test(gate): ask a real serve about every path the app uses`
 - `4b78a4a1 docs(aoci): index the shared path names`
 - `2ba15da7 refactor(frontend): name the API paths once, from the shared manifest`
-- `6cf73169 docs(aoci): index the endpoint manifest`
 
 ## 怎么复核
 
