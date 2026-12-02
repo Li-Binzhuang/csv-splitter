@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `544a7bfb feat(ui): the row count is a place you can jump to`
 - `02d59ffe docs(aoci): index the busy clock and result lines`
 - `5d9d8771 feat(ui): long operations say how long they have been running`
 - `5a513156 docs(aoci): index the loading message`
@@ -44,7 +45,6 @@
 - `98eb94b5 docs(aoci): index the delimiter picker`
 - `72aa3bbb feat(ui): a semicolon file is no longer one tall column`
 - `2276384b docs(aoci): index the empty states`
-- `6cf7565c feat(ui): four kinds of empty no longer read as one`
 
 ## 怎么复核
 
