@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 11:46）
+# csvx 夜间检查点（2026-12-02 11:49）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -32,6 +32,7 @@
 
 ## 最近提交
 
+- `2f2a2f47 test(frontend): make the E2E preflight say what to actually run`
 - `a38daba7 docs(aoci): index the bundle freshness check`
 - `549a5ab7 test(frontend): refuse to test a bundle older than its sources`
 - `66affe49 docs(aoci): index the freshness checks`
@@ -39,7 +40,6 @@
 - `13bca82f docs(aoci): index the stress harness and the unit-aware extractor`
 - `537d48f9 fix(scripts): count Chinese units as evidence, and stress the build that was just made`
 - `1d484fb7 docs(aoci): index the stress harness and the reopened race`
-- `d5c51b27 test(serve): a stress harness that reproduces the lost-edit race`
 
 ## 怎么复核
 

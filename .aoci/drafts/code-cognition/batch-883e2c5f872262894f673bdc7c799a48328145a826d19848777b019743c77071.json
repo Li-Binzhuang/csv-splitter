@@ -1,0 +1,75 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9a292c5862135a285f41732e456ee55f9e031bc0568db693ac8a4b9d6f127f13",
+  "batch_id": "883e2c5f872262894f673bdc7c799a48328145a826d19848777b019743c77071",
+  "composite_identity": "aa298e4289a3d321a7d3cdd5afc771b02e4c4a3be8584f49aad77afc4f7fcaf9",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f76c654c7a041e496767fd969e2718bdcf1c6242c65e97a1c75cd627775a939d",
+  "targets": [
+    {
+      "candidate_id": "4f1aaa697ddf1e557ddc3355211c3538518c56e68b953caff39e4f2d9dc5cb73",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "6654ed5d1e7746d8c2689879abe875d5a329fe5698d568866c53a8328cec459f",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "b59fd958b6d8d061847050864bd600541b2aca08b9761515ec4cfbea782aed88",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "d53a1574bea2d82444038c8addfcd282be364b169b404f62954bebb90ee0999e",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "a4fbfdc06742d887776ffded11850814206639d99e9273c4962f3351ec4c9547",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "c74e5249f154e56611d12b80d436562f568d051cbd01a0665f6c3a50b4da55fe",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/横向跟随/列宽与真实拖拽/溢出箭头/排序页 rowIds 与导出同序/排序写入落点无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/scrollcue.ts | A:开头调 preflight（api/cdp/root/sheet/dist）；排序写入步先比「网格首行 id == 接口首行 id」再改值 | S:不禁缓存就测旧 CSS；新步骤必须自建表并显式打开；root 必须与 serve 的 --root 一致"
+    },
+    {
+      "candidate_id": "c4134f5beaf1bb355e362f9b8412f6c6bebb7f03e3c74b3d48a67a3a9bd067a1",
+      "object_ref": "code:frontend/scripts/check_notice_e2e.mjs",
+      "path": "frontend/scripts/check_notice_e2e.mjs",
+      "change": "update",
+      "source_sha256": "ce110c9c0af0f177440b46bc492327752f19b24a7a019b08db81f2bd2d88b72f",
+      "existing_entry": "check_notice_e2e.mjs[SC7S]: F:提示条计时规则的端到端观察：两次同句提示相隔 3.3 秒，断言第二次后 0.9 秒仍显示、再 4.2 秒自动清掉 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/notice.ts | A:开头调 preflight（含 dist 新鲜度）；自开 Chrome target；API 默认 8765，自建服务时用 CSVX_NOTICE_API 指过去 | S:`.row-number` 首个命中的是表头 th，要写 `tbody td.row-number`；行号格只是选择行"
+    },
+    {
+      "candidate_id": "49b10f1cb50b7d86cc7c64e806b9b5de71a5d8de3851f5a7c4cffcac8447bc06",
+      "object_ref": "code:frontend/scripts/check_oldsrv_e2e.mjs",
+      "path": "frontend/scripts/check_oldsrv_e2e.mjs",
+      "change": "update",
+      "source_sha256": "0207de3f06a1605f86730dc6164852783aa8415ecea4ab7298a4e5c4b110b88e",
+      "existing_entry": "check_oldsrv_e2e.mjs[OS7M]: F:旧 serve 兼容路径的验收：新开 Chrome target，用 Fetch 剥掉 /rows 的 rowIds，验证拒绝编辑→提示→按钮→刷新不复现 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/editcoords.ts | A:开头调 preflight（含 dist）；必须用 /json/new 开独立 target；点数据格用 children[1]；实测 7/7 | S:不要在共享 target 里改响应；localStorage 按 origin 共享"
+    },
+    {
+      "candidate_id": "7ad38aa14e1c59b1acb74f7f4fc014c5a14d66a4c2fcdb4fb5981e781d7ecd91",
+      "object_ref": "code:frontend/scripts/check_visual_e2e.mjs",
+      "path": "frontend/scripts/check_visual_e2e.mjs",
+      "change": "update",
+      "source_sha256": "a83b93d522fee7659d53646e8b3b6c1ff8fcbb0840a7ce573116c8bfddd43234",
+      "existing_entry": "check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：自己写夹具，CDP 截图后画到 canvas 逐像素比对；基线带 Chrome/平台/夹具/构建身份 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/visual-baselines.json | A:开头调 preflight（含 dist）；buildStamp 记 commit+css/js 哈希；样式表变了先报新旧哈希再比像素；阈值 0.1% | S:不能借别人的 t.csv；注释不改变产物哈希；细环只有 440/114400 像素"
+    },
+    {
+      "candidate_id": "da98ac4ad3eb400a74c25cb23c68e7f498c6b92cd393f15e899327b2e08e4e55",
+      "object_ref": "code:frontend/scripts/lib/preflight.mjs",
+      "path": "frontend/scripts/lib/preflight.mjs",
+      "change": "update",
+      "source_sha256": "1457d0d88fc748b97beee2201889bd59e9309bb8aeaafe455a8bac7ab980ab17",
+      "existing_entry": "preflight.mjs[PG7T]: F:E2E 预检：探测 serve、Chrome、夹具、清单里的每条路由，以及 dist 是否比 src 新 | R:code:frontend/scripts/lib/endpoints.mjs,code:frontend/scripts/check_filteredit_e2e.mjs | A:distFreshness(base) 比 mtime 并给出「run npm run build」；check() 返回问题列表；self-test 9 条 | S:测旧包等于测旧代码；清单里的路径必须真实存在；只做只读探测"
+    },
+    {
+      "candidate_id": "e5de0312be6ea67c31700ed9389bd77eedd61f9c460f6d971acaa4df3f511061",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "cbd362285dd6f008db58a3369f90d1ab3bf6d16e20177033d3117cf1f2492ad6",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… ID/IE/IF 已验收；未完成 HP/HS/IG；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}
