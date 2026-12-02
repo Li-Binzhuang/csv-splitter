@@ -12,6 +12,11 @@ export interface ActivityEntry {
   at: number;
   /** The request an export made, so the same export can be repeated or handed off. */
   url?: string;
+  /**
+   * Set when this change was taken back with 撤销. The row stays — "我做过这件事，后来撤销了"
+   * is history worth keeping — but it stops looking like a live change.
+   */
+  withdrawnAt?: number;
 }
 
 export const ACTIVITY_KEY = "csvx.activity.v1";
@@ -35,7 +40,25 @@ export function describe(entry: ActivityEntry): string {
   const clock = Number.isNaN(time.getTime())
     ? ""
     : `${String(time.getHours()).padStart(2, "0")}:${String(time.getMinutes()).padStart(2, "0")}`;
-  return clock ? `${clock} ${entry.detail}` : entry.detail;
+  const line = clock ? `${clock} ${entry.detail}` : entry.detail;
+  return entry.withdrawnAt ? `${line}（已撤回）` : line;
+}
+
+/**
+ * Marks the newest entry that has not already been withdrawn. Undo takes back the last
+ * change, so exactly one row gets the mark — not the whole history of similar edits.
+ */
+export function markWithdrawn(list: readonly ActivityEntry[], at: number): ActivityEntry[] {
+  const index = list.findIndex((entry) => !entry.withdrawnAt && entry.kind === "edit");
+  if (index < 0) return [...list];
+  const next = [...list];
+  next[index] = { ...next[index], withdrawnAt: at };
+  return next;
+}
+
+/** True when there is a live edit that a single undo would take back. */
+export function hasLiveEdit(list: readonly ActivityEntry[]): boolean {
+  return list.some((entry) => entry.kind === "edit" && !entry.withdrawnAt);
 }
 
 /** The last `count` lines, newest first — one string per line for a tooltip. */

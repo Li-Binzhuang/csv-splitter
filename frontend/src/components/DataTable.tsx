@@ -178,6 +178,8 @@ import {
   clearArmed,
   clearPrompt,
   load as loadActivity,
+  hasLiveEdit,
+  markWithdrawn,
   record as recordActivity,
   save as saveActivity,
   summary as activitySummary,
@@ -1781,14 +1783,18 @@ export function DataTable({
     }
   };
 
+  // What the last write did, so 撤销 can name it instead of saying "一步".
+  const lastWriteRef = useRef<Receipt | null>(null);
   const afterWrite = async (
     message: string,
     subject: UndoSubject | null = null,
     receipt: Receipt | null = null,
+    skipActivity = false,
   ) => {
+    lastWriteRef.current = receipt;
     // The activity list repeats the same facts, phrased for reading rather than for a
     // toolbar: one write must not say different numbers in two places.
-    noteActivity("edit", receipt ? receipt.activity : message);
+    if (!skipActivity) noteActivity("edit", receipt ? receipt.activity : message);
     setNoticeUndo(subject);
     cacheRef.current.clear();
     pendingRef.current.clear();
@@ -1902,8 +1908,27 @@ export function DataTable({
     setNotice("");
     try {
       const result = direction === "undo" ? await undo(path) : await redo(path);
-      const done = direction === "undo" ? "已撤销上一步" : "已重做";
-      await afterWrite(`${done} · ${result.applied ?? 0} 处改动`);
+      if (direction === "undo") {
+        // The row stays in the list, struck as withdrawn: undo is history, not erasure.
+        const taken = lastWriteRef.current;
+        lastWriteRef.current = null;
+        const line = taken
+          ? `已撤销：${taken.activity} · 日志剩 ${result.applied ?? 0} 条`
+          : `已撤销上一步 · 日志剩 ${result.applied ?? 0} 条`;
+        // Mark first, then record on top of the marked list — recording against the old
+        // array would drop the 已撤回 mark.
+        const marked = recordActivity(markWithdrawn(activity, Date.now()), {
+          kind: "edit",
+          detail: line,
+          at: Date.now(),
+        });
+        saveActivity(marked);
+        setActivity(marked);
+        await afterWrite(line, null, null, true);
+        setNoticeUndo(null);
+        return;
+      }
+      await afterWrite(`已重做 · 日志剩 ${result.applied ?? 0} 条`);
     } catch (problem) {
       setNotice(formatError(problem));
     } finally {
@@ -2562,7 +2587,11 @@ export function DataTable({
           journal {journal?.count ?? 0} · cache {cacheSize} · scroll {renderMs}ms
         </span>
         {activeLine ? <span className="stat-line">{statLine(activeLine)}</span> : null}
-        <button onClick={() => void runHistory("undo")} disabled={busy || !journal?.canUndo}>
+        <button
+          onClick={() => void runHistory("undo")}
+          disabled={busy || !journal?.canUndo}
+          title={hasLiveEdit(activity) ? "撤销上一次改动" : "没有可撤销的改动了"}
+        >
           ↶ undo
         </button>
         <button onClick={() => void runHistory("redo")} disabled={busy || !journal?.canRedo}>
