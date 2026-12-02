@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "8216fd05d7790727b2fc9fa5ab3af2ddc5f28cfd4e64c9e5e217b14b064593dc",
+  "batch_id": "c0dbf4bad507fb7990f2e38294816bb715c3e78d363d132d011fd2d6665fec30",
+  "composite_identity": "d3bfbf1ad63100d9b5862d93bcc8c09aa14e9569fc18125011a179251e09851a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ddc73d4cc08624d2fd2c7667559527c2303ba6ee80360354d618b6367aa4865b",
+  "targets": [
+    {
+      "candidate_id": "e9611d0bb82e4c7ab1c409e42692a3379124cbe7f13d191e67c5e66c3c9fd8b2",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "a9e3bfb35c75886d55e56e27cbb2a8b3dae1089dbc93bf546cec59708ec3ca2e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "83dd966bc9e77eb95f3eb98b5221c25286b34105999d0615aa7e806ba5996c77",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "bbbb45acd8b8ce196a7315652f6ad3a9efbf94223524e0689a585a9e10313fd7",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "fe7fcd2455eda683398819e274654e8e0edf2b4dd00b95aee895005718e48b78",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "6b7e1c623943be6f54774e20a939b1712b51fe0d3340e3b02a792d5a77bab4ce",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出/预览/引导条/分卷/编码药丸/空表状态/分隔符/加载与长操作进度/可点的行数/右键菜单可用性 | R:code:frontend/src/lib/cellmenu.ts,code:frontend/src/lib/statusbar.ts,code:frontend/src/lib/loadprogress.ts,code:frontend/src/components/DialogKeys.tsx | A:内联的分卷导出弹层自己接 DialogKeys（onClose 指向 setPartsOpen(false)）；右键菜单用 cellMenuItems 算不可用原因 | S:计时器必须清掉；按钮与结果行不得英文；新增状态栏按钮必须给类名"
+    },
+    {
+      "candidate_id": "f4f4b27ce1f7e86ef578d6dfed284b94fa3ba7947fed72b7bcb614cae606df56",
+      "object_ref": "code:frontend/src/components/HelpOverlay.tsx",
+      "path": "frontend/src/components/HelpOverlay.tsx",
+      "change": "update",
+      "source_sha256": "3fe55e4358ea7fbc298876e8d1ef40b6980e9e466a545e43d6445341973ade04",
+      "existing_entry": "HelpOverlay.tsx[AU7T]: F:快捷键帮助浮层：渲染/搜索 SHORTCUTS，Esc/点背景关闭 | R:code:frontend/src/lib/shortcuts.ts | A:空查询列出全部；显示 N/13；动作描述全部中文（选中单元格/暂存修改并显示预览…） | S:不维护第二份键位文本；搜索要能中英文两边命中"
+    },
+    {
+      "candidate_id": "111b32f3ba7f73c654757bf5ce57f69b9c0eb7c5091f1f96958df6fa7d7ec820",
+      "object_ref": "code:frontend/src/lib/shortcuts.ts",
+      "path": "frontend/src/lib/shortcuts.ts",
+      "change": "update",
+      "source_sha256": "428d8db3b3ac71ea9b91c88a68adc7383a795e3151732c6519e2ff7b5ad8ed7e",
+      "existing_entry": "shortcuts.ts[AU7T]: F:快捷键帮助文本与 Ctrl+Shift 解析，确保帮助与实际绑定一致 | R:- | A:SHORTCUTS 13 条（动作描述全中文）；resolveShortcut 只认 Ctrl/Cmd+Shift 且不支持 alt | S:不维护第二份键位；新增绑定必须同时改这里"
+    },
+    {
+      "candidate_id": "368df053241e1017a42ce05007c4b820a36c87817806283f4140f0a3a4582af7",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "75553e0d53a4487375d91f66591a9737c5b883822b325f54182c8585e76bcd5f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1529 为全部对话框接入统一键盘契约（Esc/首焦点/Tab 循环）；未完成 HP/HS/IN/IQ/JL；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
