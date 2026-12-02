@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 12:03）
+# csvx 夜间检查点（2026-12-02 12:04）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -31,6 +31,7 @@
 
 ## 最近提交
 
+- `014f87a2 test(gate): open a browser before calling the gate passed`
 - `c955b1ed docs(aoci): index the guarded stack cleanup`
 - `2fcb4c18 test(frontend): never kill a pid that is no longer the one we started`
 - `e58f4699 docs(aoci): index the E2E stack controller`
@@ -38,7 +39,6 @@
 - `6210cd10 docs(aoci): index the preflight advice`
 - `2f2a2f47 test(frontend): make the E2E preflight say what to actually run`
 - `a38daba7 docs(aoci): index the bundle freshness check`
-- `549a5ab7 test(frontend): refuse to test a bundle older than its sources`
 
 ## 怎么复核
 
