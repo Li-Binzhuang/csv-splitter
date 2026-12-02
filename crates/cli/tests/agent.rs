@@ -61,7 +61,21 @@ impl Drop for Server {
     }
 }
 
+/// Starts the agent server, retrying on a fresh address if the spawn loses a race.
+///
+/// `free_addr()` binds a port, learns it and drops the listener: another test binary on a
+/// loaded machine can take that port before the child binds it, and the child then exits
+/// with "address in use" — a flaky failure under a full workspace run, never in isolation.
 fn start(root: &std::path::Path, addr: &str) -> Server {
+    if let Some(server) = try_start(root, addr) {
+        return server;
+    }
+    let retry = free_addr();
+    eprintln!("agent server could not take {addr}; retrying on {retry}");
+    try_start(root, &retry).unwrap_or_else(|| panic!("agent server did not start on {retry}"))
+}
+
+fn try_start(root: &std::path::Path, addr: &str) -> Option<Server> {
     let child = Command::new(bin())
         .args([
             "agent",
@@ -79,13 +93,19 @@ fn start(root: &std::path::Path, addr: &str) -> Server {
     let mut child = child;
     while Instant::now() < deadline {
         if TcpStream::connect(addr).is_ok() {
-            return Server { child };
+            return Some(Server { child });
+        }
+        // A child that already exited will never bind: give up early so the retry can pick
+        // another port instead of waiting the whole ten seconds.
+        if let Ok(Some(_)) = child.try_wait() {
+            let _ = child.wait();
+            return None;
         }
         std::thread::sleep(Duration::from_millis(50));
     }
     let _ = child.kill();
     let _ = child.wait();
-    panic!("agent server did not start on {addr}");
+    None
 }
 
 #[test]

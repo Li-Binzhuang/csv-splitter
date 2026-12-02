@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IB agent 测试的间歇失败（结构：可靠性）：gate 里 `agent_api_creates_session_actions_approves_and_audits` 两次在负载下失败、单独跑必过。验收：定位断言依赖的时序/端口，改成确定性的，或在 gate 里显式隔离。
+- [ ] 区 IC 并发读写的可复现夹具（结构：可靠性）：本轮竞态只能靠日志现场确认，没有可一键重放的复现器。验收：提供压力脚本（多写多读，固定 seed），能在旧代码上稳定复现。
+- [x] 区 IB 间歇失败定位（结构：可靠性，**已修复**）：pager 缓存键与实际 ops 脱钩导致「声称 40 次编辑却看到第 39 次」，键改为带 ops 数量；agent 测试的端口竞态改为换端口重试。serve **201/201**、agent **10/10**、gate 全绿。
 - [x] 区 IA gate 耗时基线对比（结构：质量保障，**已交付**）：耗时写仓外 + `docs/GATE_BASELINE.json` 对比（>1.5 倍且 ≥2s 才算回归），`tests-retry` 归一化；自测 **6/6**、基线合计 **178.9s**、gate 全绿。
 - [x] 区 HZ gate 阶段可观测（结构：质量保障，**已交付**）：每段打印耗时、失败时立刻给汇总、末尾给排行榜；全量实测最慢 `tests 116.25s`，最快 `night-checkpoint 0.05s`。
 - [x] 区 HY 端点探测进 gate（结构：质量保障，**已交付**）：`scripts/check_endpoints.py` 自起临时 serve 逐条探测（GET+POST 双 404 才判缺失），`scripts/check_endpoints.py --self-test` **4/4**；改名路由实测被抓（`missing=['renamed=/rows-v2']`）；gate 全量通过。
@@ -3299,6 +3300,19 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1492（区 IB 间歇失败定位：真 bug 在 pager 缓存键，agent 测试是端口竞态，fix, accepted）：
+  从 gate 日志里挖到两条不同的注意力：`reads_stay_consistent_while_edits_land` 报「最后一次编辑不可见」——
+  响应里 `operations:40` 但 rows 还是 `W38`。根因：`cached_pager` 用 `Stamp::journal(path)` 做键，而 ops 是**另一次读**拿到的；
+  写落在两次读之间时，用 39 条 ops 建的 pager 被存进「40 条」的键，下一个请求命中它 → 声称 40 次编辑却看到第 39 次的值。
+  修法：缓存键带上**实际建 pager 用的 ops 数量**（`delimiter#ops`），两者不可能再对不上。
+  另一条 `agent_api_…` 的失败是 `free_addr()` 的 bind-then-drop 竞态：负载下端口被别的测试抢走，子进程 "address in use" 直接退出；
+  `start()` 改为失败时换端口重试一次，并提前感知子进程已退出（不再白等 10 秒）。
+  验收：serve **201/201**（新增 `a_cached_pager_never_outlives_its_operations`）、agent **10/10**；
+  全量 gate **`== gate passed ==`**（`gate_times=ok stages=24 total=196.2s`）。
+  诚实记录：新测试在**顺序**场景下无法复现该竞态（窗口太窄），所以没做成「撤掉修复就变红」的反向证明；
+  它作为不变量存在，真正的证据是修复前后 `operations`/`rows` 不一致的现场。
+
 
 Round 1491（区 IA gate 耗时基线对比，feat, accepted）：
   `scripts/dev.sh gate` 把每段耗时写到 **仓外**（`${TMPDIR}/csvx-gate-times.json`），末尾新增 `gate-times` 阶段跑

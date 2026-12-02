@@ -4716,12 +4716,20 @@ fn pager_cache() -> &'static PagerCache {
 /// Keep the cache small: an editor opens a handful of files, not hundreds.
 const MAX_CACHED_PAGERS: usize = 8;
 
-fn pager_key(path: &Path, journal: Stamp, delimiter: &str) -> PagerKey {
+/// The cache key for a pager, pinned to the operations that pager was built from.
+///
+/// `stamp` is read from the journal file at a slightly different moment than the
+/// operations themselves. When a write lands between the two reads, keying on the stamp
+/// alone stored a pager built from 39 operations under the "40 operations" key, and the
+/// next request served that stale page — an edited value appeared to be missing while the
+/// response claimed 40 operations. The operation count in the key comes from the same
+/// slice the pager is built from, so the two cannot disagree.
+fn pager_key(path: &Path, journal: Stamp, delimiter: &str, ops: usize) -> PagerKey {
     PagerKey {
         path: path.to_string_lossy().to_string(),
         journal,
         base: Stamp::base(path),
-        delimiter: delimiter.to_string(),
+        delimiter: format!("{delimiter}#{ops}"),
     }
 }
 
@@ -4731,7 +4739,7 @@ fn cached_pager(
     delimiter: csvx_core::types::Delimiter,
     delimiter_name: &str,
 ) -> io::Result<std::sync::Arc<workbook::Pager>> {
-    let key = pager_key(path, Stamp::journal(path), delimiter_name);
+    let key = pager_key(path, Stamp::journal(path), delimiter_name, ops.len());
     {
         let guard = pager_cache()
             .lock()

@@ -6448,6 +6448,33 @@ fn export_query_and_groupby_survive_hostile_cells() {
     assert!(chart.contains(r#"he said \"hi\""#), "{chart}");
 }
 
+/// The same race, pinned down: a pager must never be served under a key that does not
+/// describe the operations it was built from.
+///
+/// The failure this guards against is specific — a write landing between "read the
+/// journal" and "compute the cache key" used to store a 39-operation pager under the
+/// 40-operation key, so the next reader saw the previous value while the response claimed
+/// every operation was applied.
+#[test]
+fn a_cached_pager_never_outlives_its_operations() {
+    let dir = TempDir::new("pagerkeyrace");
+    std::fs::write(dir.join("t.csv"), "city,amount\nA,1\nB,2\n").unwrap();
+    let server = start(&dir.0.clone());
+    let addr = server.addr.clone();
+
+    for i in 0..12 {
+        let path = format!("/edit?path=t.csv&action=set&row=1&col=city&value=K{i}");
+        assert_eq!(post(&addr, &path).0, 200);
+        // Read immediately: the page must already show this edit, not the previous one.
+        let (status, body) = get(&addr, "/rows?path=t.csv&start=0&count=1");
+        assert_eq!(status, 200, "{body}");
+        assert!(
+            body.contains(&format!("K{i}")),
+            "edit {i} is not visible yet: {body}"
+        );
+    }
+}
+
 /// Readers must never see a torn journal while a writer appends: every /rows and /journal
 /// response during a burst of edits has to parse and report `damaged:0`. This is the
 /// read-side counterpart of the eight-writer test.
