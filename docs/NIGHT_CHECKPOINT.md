@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `111ad4fb fix(ui): an empty folder offers the one button it was missing`
 - `8679439f docs(aoci): index the palette entry`
 - `06ed574e feat(ui): the command palette gets a door, not just a shortcut`
 - `329d6b7e docs(aoci): index the measured help text`
@@ -43,7 +44,6 @@
 - `db56066e docs(aoci): index the shared dialog keyboard contract`
 - `34841fe7 feat(ui): every dialog closes on Escape and keeps focus inside`
 - `d1a55879 docs(aoci): index the cell menu rules`
-- `caa2ca7e fix(ui): the cell menu says why an action is unavailable, and can copy a whole row`
 
 ## 怎么复核
 
