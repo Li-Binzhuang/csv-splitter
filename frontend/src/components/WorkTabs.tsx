@@ -4,6 +4,8 @@ import { stepTab, tabAriaLabel, tabSlots, type WorkTab } from "../lib/worktabs";
 interface Props {
   tabs: WorkTab[];
   active: string;
+  /** Per-path marks: which sheets have a filter, an order or unwritten edits. */
+  marks?: Record<string, { label: string; title: string }>;
   onActivate: (path: string) => void;
   onClose: (path: string) => void;
 }
@@ -11,7 +13,7 @@ interface Props {
 // One tab per open workbook: click the label to switch, × to close the tab (the
 // file itself is never touched). Arrow keys move along the strip, so the whole
 // navigation is point-and-press — the user never types a file query.
-export function WorkTabs({ tabs, active, onActivate, onClose }: Props) {
+export function WorkTabs({ tabs, active, marks = {}, onActivate, onClose }: Props) {
   const slots = tabSlots(tabs, active);
   if (slots.length === 0) return null;
 
@@ -40,10 +42,14 @@ export function WorkTabs({ tabs, active, onActivate, onClose }: Props) {
             aria-selected={slot.active}
             aria-label={tabAriaLabel(slot)}
             className="work-tab-label"
-            title={slot.path}
+            title={marks[slot.path]?.title ? `${slot.path}——${marks[slot.path].title}` : slot.path}
             onClick={() => onActivate(slot.path)}
           >
             {slot.label}
+            {marks[slot.path]?.label ? (
+              // The dot keeps the mark from reading as part of the file name.
+              <span className="work-tab-mark"> · {marks[slot.path].label}</span>
+            ) : null}
           </button>
           <button
             className="work-tab-close"

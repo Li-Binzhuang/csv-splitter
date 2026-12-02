@@ -161,6 +161,7 @@ import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { exportEdge, partCount, partWarning } from "../lib/exportedges";
 import { downloadNote, partFacts } from "../lib/downloadnote";
+import { tabMark } from "../lib/tabmarks";
 import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead } from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
@@ -504,6 +505,8 @@ interface Props {
   onActive?: (active: { row: number; col: number; column: string; value: string }) => void;
   /** Opens the help overlay on a search, for the screens where people get stuck. */
   onHelp?: (query: string) => void;
+  /** Reports what the tab should say about this sheet (筛选 / 已改 N). */
+  onMark?: (mark: { label: string; title: string }) => void;
   /** A commit typed into the formula bar; applied through preview -> apply. */
   commitCell?: CellEditRequest | null;
   /** Shared command registry so the top menu bar can drive this table. */
@@ -528,6 +531,7 @@ export function DataTable({
   onRows,
   onStaged,
   onHelp,
+  onMark,
   scope = "cell",
 }: Props) {
   const cacheRef = useRef(new WindowCache(64));
@@ -1165,6 +1169,19 @@ export function DataTable({
     void refreshMeta();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, query]);
+
+  // One place computes what the tab should say; the strip only renders it.
+  const tabMarkNow = tabMark({
+    where: query.where,
+    order: query.order,
+    journalCount: journal?.count ?? 0,
+    staged: pendingOps ? 1 : 0,
+  });
+  useEffect(() => {
+    onMark?.(tabMarkNow);
+    // The mark is derived from exactly these three things.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabMarkNow.label, tabMarkNow.title]);
 
   const setStart = (next: number) => {
     const node = scrollRef.current;

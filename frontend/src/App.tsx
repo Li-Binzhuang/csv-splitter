@@ -122,6 +122,8 @@ export function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   // Opened from an empty table: start on the help for that situation.
   const [helpQuery, setHelpQuery] = useState("");
+  // What each open tab has behind it: a filter, an order, unwritten edits.
+  const [tabMarks, setTabMarks] = useState<Record<string, { label: string; title: string }>>({});
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawer, setDrawer] = useState<Drawer>(null);
   const [compare, setCompare] = useState("");
@@ -522,6 +524,7 @@ export function App() {
       <WorkTabs
         tabs={tabs}
         active={file}
+        marks={tabMarks}
         onActivate={activateWorkTab}
         onClose={closeWorkTab}
       />
@@ -625,6 +628,13 @@ export function App() {
                   onHelp={(query) => {
                     setHelpQuery(query);
                     setHelpOpen(true);
+                  }}
+                  onMark={(mark) => {
+                    setTabMarks((current) => {
+                      const before = current[file];
+                      if (before && before.label === mark.label && before.title === mark.title) return current;
+                      return { ...current, [file]: mark };
+                    });
                   }}
                 />
                 {compare && compare !== file ? (
