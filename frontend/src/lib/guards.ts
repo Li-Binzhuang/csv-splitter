@@ -12,6 +12,10 @@ export interface GuardPath {
   decides: string;
   /** What the user sees before the click when the guard is silent. */
   silent: string;
+  /** The words the help uses for this action. */
+  label: string;
+  /** What a careless click would cost, in one clause. */
+  cost: string;
 }
 
 export const GUARD_PATHS: readonly GuardPath[] = [
@@ -20,18 +24,24 @@ export const GUARD_PATHS: readonly GuardPath[] = [
     module: "components/DataTable.tsx",
     decides: "dangerPrompt",
     silent: "没有待删除的行时，删除按钮不该出现",
+    label: "删除整行",
+    cost: "那一行的所有单元格，删掉后可以用「撤销删除」找回",
   },
   {
     id: "clear-rules",
     module: "components/RuleManagerDialog.tsx",
     decides: "dangerPrompt",
     silent: "规则为 0 条时「全部清除」是禁用的",
+    label: "清空条件格式规则",
+    cost: "全部着色规则，数据本身不动",
   },
   {
     id: "close-tab",
     module: "lib/closeguard.ts",
     decides: "closeGuard",
     silent: "没有未提交的预览时，关标签不问",
+    label: "关掉标签",
+    cost: "还没提交的预览改动，已经写进文件的改动不受影响",
   },
 ];
 

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { SHORTCUTS, filterShortcuts, shortcutSearchLabel } from "../lib/shortcuts";
 import { filterTips } from "../lib/helptips";
+import { GUARD_PATHS } from "../lib/guards";
 
 // A modal list of the table bindings. It renders the same constant the table's
 // handlers are written against, so the help cannot drift from the behaviour.
@@ -55,6 +56,20 @@ export function HelpOverlay({
             ))}
           </tbody>
         </table>
+        {/* Driven by guards.ts: the list cannot drift from what the app actually asks. */}
+        <h3>会先问你一句的动作</h3>
+        <p className="hint">这些点下去有东西会没，所以都会先弹一句、等你确认。</p>
+        <table className="book-table">
+          <tbody>
+            {GUARD_PATHS.filter((guard) => guard.label.includes(query.trim()) || query.trim() === "").map((guard) => (
+              <tr key={guard.id}>
+                <td className="help-keys">{guard.label}</td>
+                <td>{guard.cost}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
       </section>
     </div>
   );

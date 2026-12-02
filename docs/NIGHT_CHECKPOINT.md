@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-02 20:06）
+# csvx 夜间检查点（2026-12-02 20:13）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1552**：区 KH 帮助里说清楚：这三个动作会先问你, feat, accepted
+  - 证据：验收：`frontend/tests/guards.test.mjs` **7/7**、前端全套 **762/762**、`check_notice_e2e` **4/4**
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段，`gate-times` 报 `tests` 本机 1.5× 变慢，其余正常）
+  - 证据（待核）：浏览器实测：浮层里三张表依次是「快捷键 15 条」「界面上这几个按钮」「会先问你一句的动作」
 - **Round 1551**：区 KG 危险操作的守卫收敛成一条路, fix, accepted
   - 证据：验收：`frontend/tests/guards.test.mjs` **5/5**、前端全套 **760/760**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 223.2s）
@@ -11,18 +15,15 @@
 - **Round 1550**：区 KF 有待提交改动时，关标签要问一句, feat, accepted
   - 证据：验收：`frontend/tests/closeguard.test.mjs` **3/3**、前端全套 **756/756**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 226.7s）
-- **Round 1549**：区 KE 标签上写清楚这张表背后有什么, feat, accepted
-  - 证据：验收：`frontend/tests/tabmarks.test.mjs` **5/5**、前端全套 **753/753**、`check_notice_e2e` **4/4**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 224.4s）
 
-证据计数：可核查 7 条 / 待核 0 条
-证据趋势：当前 0%，上次 14% ↓，近 30 次最高 33%
+证据计数：可核查 7 条 / 待核 1 条
+证据趋势：当前 12%，上次 0% ↑，近 30 次最高 33%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 KH 帮助与守卫的联动
+- [ ] 区 KI 帮助浮层的可滚动性
 - [ ] 区 IQ 分卷导出
 - [ ] 区 IN 视觉基线的「谁该更新」判据
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
@@ -35,6 +36,7 @@
 
 ## 最近提交
 
+- `78bb2c0a docs(aoci): index the guard paths`
 - `a6b6d3e1 refactor(ui): one guard per dangerous click, indexed in one file`
 - `cae933b8 docs(aoci): index the close guard`
 - `2954eba4 feat(ui): closing a tab with unwritten edits asks first`
@@ -42,7 +44,6 @@
 - `7fbc4b61 feat(ui): a tab now says whether it has a filter or unwritten edits`
 - `55150fa9 docs(aoci): index the download notes`
 - `0d96ab3a feat(ui): a download says which file it handed to the browser`
-- `a726484e docs(aoci): index the export edges`
 
 ## 怎么复核
 

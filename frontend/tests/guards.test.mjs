@@ -33,3 +33,20 @@ test("the old two-click close guard is gone, not merely bypassed", () => {
 test("duplicateGuards reports the repeated id once", () => {
   assert.deepEqual(duplicateGuards(["a", "b", "a", "a"]), ["a"]);
 });
+
+test("each guard can explain itself in the help", () => {
+  for (const guard of GUARD_PATHS) {
+    assert.ok(guard.label.length > 1, guard.id);
+    assert.ok(guard.cost.length > 8, `${guard.id} needs to say what a careless click costs`);
+  }
+});
+
+test("the help renders that list from the same table, not a copy", () => {
+  const body = readFileSync(new URL("../src/components/HelpOverlay.tsx", import.meta.url), "utf8");
+  assert.ok(body.includes("GUARD_PATHS"), "帮助必须从 guards.ts 读取，不能另写一份");
+  assert.ok(body.includes("会先问你一句的动作"), "缺少这一节标题");
+  // A hardcoded label would mean two lists to keep in step.
+  for (const guard of GUARD_PATHS) {
+    assert.ok(!body.includes(`>${guard.label}<`), `${guard.label} 被硬写进了组件`);
+  }
+});
