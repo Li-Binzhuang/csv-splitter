@@ -28,11 +28,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**2**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `01a257c5 docs(progress): record the timed-out push verbatim`
 - `8bdb5ddd docs(checkpoint): count the evidence that names a test, and fail when most does not`
 - `1297709c docs(aoci): index the named-evidence rule`
 - `650e1bcf docs(checkpoint): separate evidence that names a test from a number alone`
@@ -40,7 +41,6 @@
 - `37e509d3 test(visual): record which build a pixel baseline came from`
 - `5511288c docs(aoci): index the single view-store rule`
 - `dea8903b refactor(frontend): give the view store one rule instead of a branch in an effect`
-- `28c2b63a docs(aoci): index the isolated old-serve check`
 
 ## 怎么复核
 
