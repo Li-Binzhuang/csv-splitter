@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 16:16）
+# csvx 夜间检查点（2026-12-02 16:17）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `3781d1c2 fix(ui): the convert dialog and 14 stray buttons stop speaking English`
 - `1cb490ae docs(aoci): index the encoding badge and path fix`
 - `68e914b4 feat(ui): show what a file is encoded as, and make the folder tabs actually open`
 - `af9c554d docs(aoci): index the export transcode`
@@ -43,7 +44,6 @@
 - `ca565cfc docs(aoci): index the volume format options`
 - `490ced1f feat(export): each volume can be xlsx or GBK, and the UI stops offering impossible pairs`
 - `a667ea48 docs(aoci): index the split export`
-- `4d65fc8b feat(export): split a sheet too big for one file into volumes you can actually download`
 
 ## 怎么复核
 

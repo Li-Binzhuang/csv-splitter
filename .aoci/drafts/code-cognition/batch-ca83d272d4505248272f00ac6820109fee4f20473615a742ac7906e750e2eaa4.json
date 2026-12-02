@@ -1,0 +1,155 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "686c625deab83d0d04ba749e557a938f2f782d092cecb0796bda6d3e12f2b870",
+  "batch_id": "ca83d272d4505248272f00ac6820109fee4f20473615a742ac7906e750e2eaa4",
+  "composite_identity": "96f6e29c5f87a7b752bfbbfbb281478c2c6e4945c1b2df0e6e1abb61ee00068d",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "674f64c241227145993003ca1149752460247613b6a094975f019d893c2f2bd8",
+  "targets": [
+    {
+      "candidate_id": "c1d2bae4010a5a148497f257f670d2a58050ace52d0b15df36fc320237057078",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "d4f0ba1968460fa2b4b151d8d58d333369ac061f5c5135f703dbe1653432597e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "b5a162ea4929c292455e72c35c0b0c0e525a2713ee34062b363e9a7bf6680d60",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "5c1ca5f20f9623c9c6adeda50e3752ac0dc93298df811c6c11d9533bc75609e2",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "2d4404bb178f21bfc3514931ed7389596ba4e5641a1c96037c67905aa178aa7e",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "532b8854a076c809ec63b22be52362056aef2626bb2566757e4453be8ca2f6a2",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签、设置齿轮、命令面板、导出下拉带行数与上限说明；比较条另挂一张 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/sourceencoding.ts | A:记住 /book 的 root，开表前用 sheetPathInRoot 剥成相对路径；底部目录标签条与工作簿/预览面板共用这条路径 | S:/book 给绝对路径而 API 只收相对路径——直接用它开表会得到 0 行；暂存编辑不得静默丢弃"
+    },
+    {
+      "candidate_id": "e7c5cddfbc8fdd7bbd3e8df8b84fb345ac8fedd19c44d7d51ee2ede367a5c79b",
+      "object_ref": "code:frontend/src/components/AliasDialog.tsx",
+      "path": "frontend/src/components/AliasDialog.tsx",
+      "change": "update",
+      "source_sha256": "d788894be92a79c24f2c9396be277fc2405592c18528bda54fb4374d410cd313",
+      "existing_entry": "AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts | A:maxLength 32；清空即回原名；文案全中文（保存别名、表头显示的别名） | S:只改显示；不改数据/列名"
+    },
+    {
+      "candidate_id": "d3a9a008ace3c9b57750afe13cde9fdb2105a55edf2355a442ada0ddc6feb40d",
+      "object_ref": "code:frontend/src/components/ColumnPeekDialog.tsx",
+      "path": "frontend/src/components/ColumnPeekDialog.tsx",
+      "change": "update",
+      "source_sha256": "359ec13beeb000da8eb3327f83c75622c8c1457fd0b7591526857f79dec295c9",
+      "existing_entry": "ColumnPeekDialog.tsx[AU7T]: F:单列采样预览：前 100 行表格、非空/最长摘要与复制 | R:code:frontend/src/lib/columnpeek.ts,code:frontend/src/lib/api.ts | A:rows(columns=col,count=100)；加载时显示「正在读取前几行…」 | S:不展示其他列；不计算值"
+    },
+    {
+      "candidate_id": "6523626de98ee2d74e0bdcf8a10760692bf6ebd0df614daeb7d6e5422159b371",
+      "object_ref": "code:frontend/src/components/CommentDialog.tsx",
+      "path": "frontend/src/components/CommentDialog.tsx",
+      "change": "update",
+      "source_sha256": "f3ee3d145d2be005e61de83dc5f1fdbc6decfaee38723909eb4932eb9c4cdbaf",
+      "existing_entry": "CommentDialog.tsx[AU7S]: F:批注对话框：A1 标题、批注正文、回复线程、保存备注 | R:code:frontend/src/lib/replies.ts,code:frontend/src/lib/comments.ts,code:frontend/src/lib/grid.ts | A:onReply 追加；onDeleteReply 按下标删；onSave 空文本即删除 | S:不碰后端；备注与回复都只在本浏览器"
+    },
+    {
+      "candidate_id": "a5ff94e1a7204cf158562a666bff4e89c132f809504a8b3363730c4320b0e02c",
+      "object_ref": "code:frontend/src/components/ConvertDialog.tsx",
+      "path": "frontend/src/components/ConvertDialog.tsx",
+      "change": "update",
+      "source_sha256": "8a7c26d4b1d1e4729530280c99269e1dc9c07e71d9b1a1d5b3bfac91c2f09c3c",
+      "existing_entry": "ConvertDialog.tsx[AU7T]: F:转换对话框：目标格式/行数上限/保留当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不保留筛选即整表"
+    },
+    {
+      "candidate_id": "694e6eacacc07cb0049176f3e54dc113723adbd3c9ff3158b5e1ff658134bb8c",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "6f152c97c1e14802a58be6909a7b431d0a96a8ddb2d67ac56903db64b8bace3f",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次引导条、列头提示与漏斗、分卷导出对话框（格式+编码）、状态栏编码药丸 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/sourceencoding.ts,code:frontend/src/lib/exportparts.ts | A:开表后单独拉一次 /sheet 拿 encoding；非 UTF-8 时在页脚显示「编码 GBK」，悬停说明解码与导出关系 | S:漏斗不得再用 ▼；编码药丸只在非 UTF-8 时出现；拉取失败不得弹横幅（网格已可用）"
+    },
+    {
+      "candidate_id": "1fb4cfed8c228ee3ec83749b3d37e1d22b277920d7d0cb9ac0da44b4d5d6cffe",
+      "object_ref": "code:frontend/src/components/ExportColumnsDialog.tsx",
+      "path": "frontend/src/components/ExportColumnsDialog.tsx",
+      "change": "update",
+      "source_sha256": "72733fe0d6adfccf1dd5e516836ce679ec2bf24508faf42a423c347a6f37ea00",
+      "existing_entry": "ExportColumnsDialog.tsx[AU7T]: F:导出列对话框：勾选列、上限与 CSV/XLSX/JSON/NDJSON（无选列只显示原因） | R:code:frontend/src/lib/exportdisable.ts,code:frontend/src/lib/exportcolumns.ts,code:frontend/src/lib/filteredexport.ts | A:canExport 才渲染链接 | S:至少一列；导出由后端"
+    },
+    {
+      "candidate_id": "fc0c2f61b0811cf34f9016f46ceaff668232b34c789c8c089fd61d05d3c00377",
+      "object_ref": "code:frontend/src/components/GateDialog.tsx",
+      "path": "frontend/src/components/GateDialog.tsx",
+      "change": "update",
+      "source_sha256": "e3568b17f1510611a2a053f860204e45154d3b3161862b9fb436623ee9b2a2e4",
+      "existing_entry": "GateDialog.tsx[AU7T]: F:发布门禁表单：最少行数/最多空单元格/唯一列，显示通过与否 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts | A:gateBrief 预览；结果含 rows/empty/failures | S:全表扫描，500 万行约 4s；唯一列以逗号传"
+    },
+    {
+      "candidate_id": "b1264635adbf1831bb36abc188cc020f46f4322dd40afb07eec6cfceb363b82e",
+      "object_ref": "code:frontend/src/components/InsightsPanel.tsx",
+      "path": "frontend/src/components/InsightsPanel.tsx",
+      "change": "update",
+      "source_sha256": "9cc7d9a145162c5fe3888b58136f2cffee2fbafa47e0e7674f5100442511b7af",
+      "existing_entry": "InsightsPanel.tsx[AU7M]: F:insights 仅图表与 capabilities（分组归 PivotDialog） | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:列/度量/聚合/类型下拉→/chart；分类列/数值列/画图等按钮中文化；capabilities 字段化展示 | S:图表点全来自后端；本页不拼用户语法"
+    },
+    {
+      "candidate_id": "4582e49f0c302455faa5ab354031ff5eb47c7d633ea8d073de8b4070532bb577",
+      "object_ref": "code:frontend/src/components/NameViewDialog.tsx",
+      "path": "frontend/src/components/NameViewDialog.tsx",
+      "change": "update",
+      "source_sha256": "cddd6ad9cf55dade63db703d3a313a17ac6f5e98fdc23079b77a9b8427b85690",
+      "existing_entry": "NameViewDialog.tsx[AU7T]: F:命名视图对话框：默认名、实时提示、空名禁用与覆盖确认 | R:code:frontend/src/lib/viewdefault.ts,code:frontend/src/lib/namedviews.ts,code:frontend/src/lib/viewdelete.ts | A:current 为空时预填 suggested | S:只存筛选/排序，不存结果"
+    },
+    {
+      "candidate_id": "ed129d84b5bf8db9245d052c6ac3308c9d2002c9cb7308f958b7ae0bb02d4542",
+      "object_ref": "code:frontend/src/components/ReportBuilderDialog.tsx",
+      "path": "frontend/src/components/ReportBuilderDialog.tsx",
+      "change": "update",
+      "source_sha256": "ad79f5db5cc8b33addcd3063c6435d0523d359d1304ed7a34a285bc01ae51d86",
+      "existing_entry": "ReportBuilderDialog.tsx[AU7S]: F:报表构建器：sections/模板/一键刷新/预览行数与打印 PDF | R:code:frontend/src/lib/reportpreview.ts,code:frontend/src/lib/reporttemplate.ts,code:frontend/src/lib/reportpdf.ts,code:frontend/src/lib/api.ts | A:标题与按钮为「生成报表」「生成」；正文上方显示行数标签 | S:内容由 /report 渲染；前端不重算"
+    },
+    {
+      "candidate_id": "6f743059fcca62998620422bb2ad863e23df5282694a9990d21f8b9b1d9f32d8",
+      "object_ref": "code:frontend/src/components/ReportPanel.tsx",
+      "path": "frontend/src/components/ReportPanel.tsx",
+      "change": "update",
+      "source_sha256": "42df47c65b11c5956116cef6f55b97cd3bfdb9b58244ccec5c64145e2e669ba8",
+      "existing_entry": "ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费 /report 与 /gate | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:reportUrl 拼 specText/format 放 iframe；按钮「渲染」「运行门禁」；标题「csvx 报表」 | S:不重复后端布局与判定；不在前端重算统计"
+    },
+    {
+      "candidate_id": "88384020c983c83d2180590639675d484405546b10f39c4b64801eca511c02e9",
+      "object_ref": "code:frontend/src/components/RowDetailPanel.tsx",
+      "path": "frontend/src/components/RowDetailPanel.tsx",
+      "change": "update",
+      "source_sha256": "0431092e723c143d0e0165077e5910f73736bebbc594b1a038b525b1148e7fa1",
+      "existing_entry": "RowDetailPanel.tsx[AU7T]: F:行详情抽屉：列名→值列表与整行复制 | R:code:frontend/src/lib/rowdetail.ts | A:detailSummary 标题（第 42 行 · 7 列 · 1 个空值）；copyableRow TSV | S:只读；不含隐藏列"
+    },
+    {
+      "candidate_id": "03b5831206b40c5ca16a4ffd0ff6902f74949353b9506c75702bdaec6d14c208",
+      "object_ref": "code:frontend/src/components/ValidateFormDialog.tsx",
+      "path": "frontend/src/components/ValidateFormDialog.tsx",
+      "change": "update",
+      "source_sha256": "bae9b67171340a5095ee714ec81139f1cc88d3318d848021d7869e12ca0a47e2",
+      "existing_entry": "ValidateFormDialog.tsx[AU7S]: F:校验表单：列+规则下拉构建 checks，可设 limit | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/checks.ts | A:chips 去重可删；报告显示 checked/violations；标题「检查数据」、主按钮「开始检查」 | S:规则文本由后端解析；不重复扫描数据"
+    },
+    {
+      "candidate_id": "c4ae9fa2b6e8751b29d68047c03933a061609c3f0a7ac266901edd455c97399c",
+      "object_ref": "code:frontend/src/components/ValidatePanel.tsx",
+      "path": "frontend/src/components/ValidatePanel.tsx",
+      "change": "update",
+      "source_sha256": "71d4b9583e7a8292ad58ef4617764646e8d89c917d83b2f6a9fa49241f59d9b3",
+      "existing_entry": "ValidatePanel.tsx[AU7S]: F:可视化校验面板：列/规则下拉加列表，语法仅高级折叠 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/CollapsibleSection.tsx | A:describeCheck 列表；advanced-fold 默认关闭；高级入口写「高级：直接编辑规则文本」 | S:校验在后端；普通路径不出现规则文本"
+    },
+    {
+      "candidate_id": "7b5dacc252b3d034631bc0aed0d661587bf7f774f780c51b6fe768bd201333b5",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5cc4fda5ee3b406868aa2e20885ed16a79e7a040c8e832f2bf2c8d84857439d0",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1521 加编码药丸并修好目录标签打不开；未完成 HP/HS/IN/IQ/JD；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
