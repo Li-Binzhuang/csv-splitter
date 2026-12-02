@@ -35,6 +35,7 @@ import { cellMenuItems, menuIdFor } from "../lib/cellmenu";
 import { dangerPrompt } from "../lib/danger";
 import { UndoSubject, undoAvailable, undoNotice, undoOffer } from "../lib/undoaction";
 import { noticeLife } from "../lib/noticetime";
+import { Receipt, writeReceipt } from "../lib/receipt";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
@@ -1780,8 +1781,14 @@ export function DataTable({
     }
   };
 
-  const afterWrite = async (message: string, subject: UndoSubject | null = null) => {
-    noteActivity("edit", message);
+  const afterWrite = async (
+    message: string,
+    subject: UndoSubject | null = null,
+    receipt: Receipt | null = null,
+  ) => {
+    // The activity list repeats the same facts, phrased for reading rather than for a
+    // toolbar: one write must not say different numbers in two places.
+    noteActivity("edit", receipt ? receipt.activity : message);
     setNoticeUndo(subject);
     cacheRef.current.clear();
     pendingRef.current.clear();
@@ -2036,10 +2043,16 @@ export function DataTable({
     try {
       const preview = await previewEdit(path, ops);
       const result = await applyTransaction(path, ops);
-      await afterWrite(
-        `${label} · ${result.applied ?? 0} 处改动，${preview.rows} → ${preview.rowsAfter} 行`,
-        subject,
-      );
+      const receipt = writeReceipt({
+        label,
+        rowsBefore: preview.rows,
+        rowsAfter: preview.rowsAfter,
+        // `applied` from the backend is the journal's total after the write, not this
+        // batch; the batch is what the ops string asked for.
+        applied: ops.split(";").filter((part) => part !== "").length,
+        journalCount: result.applied ?? 0,
+      });
+      await afterWrite(receipt.notice, subject, receipt);
     } catch (problem) {
       setNotice(formatError(problem));
     } finally {
