@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "897954b4a44dd4cbad3ccba6eb5cc285d06e7451fef861667cc97a7acdee7b39",
+  "batch_id": "8071d1d3bd4eb27521b221b3eaf78b437eee2cb0877e4e1321a138c48d87fd11",
+  "composite_identity": "fc8b267144e15a6a433f6d7b0e832b40b588bde0a304209a7ea28795d88b8d54",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "615f254db37c5e64a08efbde52a1ba8580b4e95e88cd1abbb9e2bdcbe92c1e61",
+  "targets": [
+    {
+      "candidate_id": "432d572dcfdd05d486e2147567932df8bd64d675aea7e9a59ee38fe558be5743",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "de15c3b9a48c61fa08706a33d06d32ac9504ccfc2647e04b4938e2f0870727d9",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；抽不到数字就写「无」，不能留白"
+    },
+    {
+      "candidate_id": "9698c00dccd801165d79f7a6d47c32cec402ef783bb3451f8844cc668735a002",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "671bbc559ea71aef8ac893ddc0310118a389c7050aa5495f34833db2c0ac0f35",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "a8eba8005851b3187031f66dd8b40bbbed6a2ac56b5e809188a6edaf84d50e9a",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "12df41dc43c041d781adf443d5a90a5cefd8255ce2ec39bc71c1c2ccfa17a622",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test/test:api/test:visual/test:oldsrv/test:notice；test 逐个列出纯测试 | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则不跑；四条 E2E 脚本各自需要 serve + 静态站 + 无头 Chrome"
+    },
+    {
+      "candidate_id": "17ce1bef757903babb588ef79f08d69de30380a75cbf77f8a7d658583b989a54",
+      "object_ref": "code:frontend/scripts/lib/preflight.mjs",
+      "path": "frontend/scripts/lib/preflight.mjs",
+      "change": "update",
+      "source_sha256": "82f339362b0cf330a22774feeed33665a4d76a5ce133f0785a5a6ddcb4a66c8c",
+      "existing_entry": "preflight.mjs[PG7T]: F:E2E 预检：探测 serve /sheets、Chrome /json/version、夹具文件，任一缺失就打印具体 URL/路径并 exit 2 | R:code:frontend/scripts/check_filteredit_e2e.mjs,code:frontend/scripts/check_notice_e2e.mjs | A:fetch 超时 3 秒；root/sheet 两者都给才检查；CSVX_E2E_NO_PREFLIGHT=1 可跳过；通过时打印一行 ok 含 api/root/sheet/cdp | S:只做只读探测；不能代替真正的等待（serve 正在启动时仍应重试）"
+    },
+    {
+      "candidate_id": "3e4e5649026ecaac926a772c733107e03808219cccf69d987fad73a17ed8e04b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "35ea6674a3b15b1acd931aa8f5a7e4b5e7c815f9f4619f534831fb986a110128",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HN/HT/HU 已验收；未完成 HP/HS/HV；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "42dd93ec94a314f8b1fa8ed868ccd7a4e49e4483d7f6c18d2d462916336ab2ba",
+      "object_ref": "code:scripts/bench_ui_paths.py",
+      "path": "scripts/bench_ui_paths.py",
+      "change": "update",
+      "source_sha256": "57a50d1949546ece4ba1ca4819b56ff528e8eef9410b529afe07677374ef02e4",
+      "existing_entry": "bench_ui_paths.py[TQ7S]: F:前端读路径延迟基线 + 可执行预算门禁：10 个用例跑 N 次报中位/p95，超预算退出 1，并自带比较逻辑自测 | R:code:docs/BENCHMARKS.md | A:纯 stdlib urllib；CSVX_BENCH_API/SHEET/RUNS 可覆盖；BUDGET_MS 与文档表一一对应；rowIds 预算 300/1600（覆盖首次冷扫） | S:只做只读请求；数字受 page cache 与 debug/release 影响；用例参数必须只引用真实列"
+    }
+  ]
+}

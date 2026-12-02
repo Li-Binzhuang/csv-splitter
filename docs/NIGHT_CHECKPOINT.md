@@ -27,11 +27,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `c6e455d2 docs(progress): name the script next to its self-test flag`
 - `25e1d8e8 test(scripts): let the preflight test itself, and point it at the real listing`
 - `f652e1f1 docs(aoci): index the harness preflight`
 - `1bb22bc2 test(frontend): check the harness wiring before waiting thirty seconds for it`
@@ -39,7 +40,6 @@
 - `e41bb12a test(frontend): watch the notice survive being repeated, and prove the check bites`
 - `b4234c4b docs(aoci): index the notice rules`
 - `4f930850 fix(frontend): restart the notice countdown when the same line is shown again`
-- `75c22e74 docs(aoci): index the evidence history`
 
 ## 怎么复核
 
