@@ -3766,3 +3766,38 @@ button.danger:disabled {
   color: var(--muted);
   font-weight: 400;
 }
+
+/* IQ: the split-export panel — column choice, one batch button, a progress line. */
+.parts-columns {
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.parts-columns summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.parts-column-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-height: 120px;
+  overflow: auto;
+  margin-top: 4px;
+}
+
+.parts-batch {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+
+.parts-failed {
+  margin: 4px 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: #b23;
+}

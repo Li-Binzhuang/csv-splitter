@@ -83,3 +83,72 @@ export function encodingOptionsFor(format: string): PartEncoding[] {
   const entry = PART_FORMATS.find((candidate) => candidate.id === format);
   return entry?.encodable ? [UTF8, GBK] : [UTF8];
 }
+
+// --- IQ: 选列 + 打包 + 进度 + 单卷重试 ---------------------------------------
+
+/** `columns=` for the export request: undefined means "every column, as the sheet has them". */
+export function partsColumnsParam(selected: readonly string[], all: readonly string[]): string | undefined {
+  const picked = selected.filter((name) => all.includes(name));
+  if (picked.length === 0 || picked.length === all.length) return undefined;
+  return picked.join(",");
+}
+
+/** Which columns a volume will actually contain, in the order asked for. */
+export function partsColumnOrder(selected: readonly string[], all: readonly string[]): string[] {
+  const picked = selected.filter((name) => all.includes(name));
+  return picked.length === 0 ? [...all] : picked;
+}
+
+export interface BatchState {
+  /** Volumes finished, in any order. */
+  done: number[];
+  /** Volume that failed, with the reason, so only it is retried. */
+  failed: { index: number; reason: string }[];
+  /** Rows already handed to the browser. */
+  rowsDelivered: number;
+}
+
+/** The minimum a batch step needs; `ExportPart` satisfies it. */
+export interface PartRow {
+  index: number;
+  count: number;
+  start: number;
+}
+
+export function emptyBatch(): BatchState {
+  return { done: [], failed: [], rowsDelivered: 0 };
+}
+
+/** The next volume to deliver: the first that is neither done nor waiting on a retry. */
+export function nextPart(parts: readonly PartRow[], state: BatchState): PartRow | null {
+  return parts.find((part) => !state.done.includes(part.index)) ?? null;
+}
+
+export function recordPartDone(state: BatchState, part: PartRow): BatchState {
+  if (state.done.includes(part.index)) return state;
+  return {
+    done: [...state.done, part.index].sort((a, b) => a - b),
+    failed: state.failed.filter((entry) => entry.index !== part.index),
+    rowsDelivered: state.rowsDelivered + part.count,
+  };
+}
+
+export function recordPartFailed(state: BatchState, part: PartRow, reason: string): BatchState {
+  return {
+    ...state,
+    failed: [...state.failed.filter((entry) => entry.index !== part.index), { index: part.index, reason }],
+  };
+}
+
+/** "卷 3/50 · 已交付 200,000 行" — the number the user can check against the sheet. */
+export function batchProgress(parts: readonly PartRow[], state: BatchState): string {
+  const total = parts.length;
+  if (total === 0) return "";
+  const finished = state.done.length;
+  return `卷 ${finished}/${total} · 已交付 ${state.rowsDelivered.toLocaleString()} 行`;
+}
+
+/** Volumes still to deliver, in order — the retry list reuses this. */
+export function pendingParts(parts: readonly PartRow[], state: BatchState): PartRow[] {
+  return parts.filter((part) => !state.done.includes(part.index));
+}

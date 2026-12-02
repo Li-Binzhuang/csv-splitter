@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-02 20:25）
+# csvx 夜间检查点（2026-12-02 20:36）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1555**：区 IQ 分卷导出收口：选列 + 一键打包 + 进度 + 单卷重试, feat, accepted
+  - 证据：验收：`frontend/tests/exportparts.test.mjs` **10/10**（新增 3 条：选列→`columns=`、批量计数不重复、失败只重试该卷且不清空已完成）
+  - 证据：前端全套 **766/766**、`check_notice_e2e` **4/4**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 234.3s）
+  - 证据（待核）：② **打包下载**：`全部下载（按序）` 一个按钮串行交付全部卷（每卷一次 fetch + 隐藏链接触发 + 250ms 间隔），不再点 50 次
 - **Round 1554**：区 KJ 搜索框跟着标题一起固定, fix, accepted
   - 证据：验收：`frontend/tests/guards.test.mjs` **8/8**（新增搜索框位置的断言）、前端全套 **763/763**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 236.5s）
@@ -11,18 +15,15 @@
 - **Round 1553**：区 KI 帮助浮层自己会滚，标题不跟着走, fix, accepted
   - 证据：验收：`frontend/tests/guards.test.mjs` **8/8**（新增一条结构断言）、前端全套 **762/762**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 249.2s）
-- **Round 1552**：区 KH 帮助里说清楚：这三个动作会先问你, feat, accepted
-  - 证据：验收：`frontend/tests/guards.test.mjs` **7/7**、前端全套 **762/762**、`check_notice_e2e` **4/4**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段，`gate-times` 报 `tests` 本机 1.5× 变慢，其余正常）
-  - 证据（待核）：浏览器实测：浮层里三张表依次是「快捷键 15 条」「界面上这几个按钮」「会先问你一句的动作」
 
 证据计数：可核查 6 条 / 待核 2 条
-证据趋势：当前 25%，上次 12% ↑，近 30 次最高 33%
+证据趋势：当前 25%，上次 25% →，近 30 次最高 33%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
+- [ ] 区 KL 分卷导出的打包 ZIP
 - [ ] 区 KK 浮层的小屏适配
 - [ ] 区 IQ 分卷导出
 - [ ] 区 IN 视觉基线的「谁该更新」判据
@@ -36,14 +37,14 @@
 
 ## 最近提交
 
+- `88d4bd70 docs(aoci): index the pinned help search`
+- `5bfb6a2a fix(ui): the help search stays put while the list scrolls`
 - `b2b43cb2 docs(aoci): index the help scroll structure`
 - `37d0f8ac fix(ui): the help sheet scrolls inside itself and keeps its title`
 - `63dfca36 docs(aoci): index the guard self-description`
 - `f5f4496d feat(ui): the help names the actions that ask before they act`
 - `78bb2c0a docs(aoci): index the guard paths`
 - `a6b6d3e1 refactor(ui): one guard per dangerous click, indexed in one file`
-- `cae933b8 docs(aoci): index the close guard`
-- `2954eba4 feat(ui): closing a tab with unwritten edits asks first`
 
 ## 怎么复核
 

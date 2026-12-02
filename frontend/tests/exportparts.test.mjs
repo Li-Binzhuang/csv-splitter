@@ -63,3 +63,52 @@ test("every format names its volumes distinctly", () => {
     "big-part2.ndjson",
   ]);
 });
+
+// --- IQ: column choice, batch progress, single-volume retry -----------------
+test("choosing a subset of columns becomes a columns= request", async () => {
+  const { partsColumnsParam, partsColumnOrder } = await import("../src/lib/exportparts.ts");
+  const all = ["id", "city", "amount"];
+  assert.equal(partsColumnsParam(all, all), undefined, "全部选中就不必带参数");
+  assert.equal(partsColumnsParam(["city", "amount"], all), "city,amount");
+  // Order is what the user picked, not what the sheet has.
+  assert.equal(partsColumnsParam(["amount", "city"], all), "amount,city");
+  assert.deepEqual(partsColumnOrder(["amount", "city"], all), ["amount", "city"]);
+  assert.equal(partsColumnsParam([], all), undefined, "一个不选等于整表");
+});
+
+test("a batch delivers each volume once and counts the rows it handed over", async () => {
+  const { emptyBatch, nextPart, pendingParts, recordPartDone, recordPartFailed, batchProgress } = await import(
+    "../src/lib/exportparts.ts"
+  );
+  const parts = [
+    { index: 1, count: 100_000, start: 0 },
+    { index: 2, count: 100_000, start: 100_000 },
+    { index: 3, count: 50_000, start: 200_000 },
+  ];
+  let state = emptyBatch();
+  assert.equal(nextPart(parts, state).index, 1);
+  state = recordPartDone(state, parts[0]);
+  assert.equal(batchProgress(parts, state), "卷 1/3 · 已交付 100,000 行");
+  state = recordPartDone(state, parts[0]);
+  assert.equal(state.rowsDelivered, 100_000, "同一卷不会重复计数");
+  assert.deepEqual(pendingParts(parts, state).map((p) => p.index), [2, 3]);
+});
+
+test("a failed volume is retried alone, and finished ones stay finished", async () => {
+  const { emptyBatch, nextPart, recordPartDone, recordPartFailed, batchProgress } = await import(
+    "../src/lib/exportparts.ts"
+  );
+  const parts = [
+    { index: 1, count: 10, start: 0 },
+    { index: 2, count: 10, start: 10 },
+    { index: 3, count: 10, start: 20 },
+  ];
+  let state = recordPartDone(emptyBatch(), parts[0]);
+  state = recordPartFailed(state, parts[1], "网络中断");
+  assert.deepEqual(state.failed.map((f) => f.index), [2]);
+  assert.deepEqual(state.done, [1], "已完成的卷不被清空");
+  assert.equal(nextPart(parts, state).index, 2, "下一步重试的就是失败的那一卷");
+  state = recordPartDone(state, parts[1]);
+  assert.deepEqual(state.failed, []);
+  assert.equal(batchProgress(parts, state), "卷 2/3 · 已交付 20 行");
+});

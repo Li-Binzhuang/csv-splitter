@@ -162,7 +162,22 @@ import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../
 import { exportEdge, partCount, partWarning } from "../lib/exportedges";
 import { downloadNote, partFacts } from "../lib/downloadnote";
 import { tabMark } from "../lib/tabmarks";
-import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead } from "../lib/exportparts";
+import {
+  PART_FORMATS,
+  batchProgress,
+  emptyBatch,
+  encodingOptionsFor,
+  exportParts,
+  nextPart,
+  partFileName,
+  partsColumnOrder,
+  partsColumnsParam,
+  partsLead,
+  pendingParts,
+  recordPartDone,
+  recordPartFailed,
+  type BatchState,
+} from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
 import { nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
@@ -569,6 +584,10 @@ export function DataTable({
   const [exportRows, setExportRows] = useState<Record<string, string>[] | null>(null);
   // "The endpoint stops at 100,000 rows — then what?" answered with the volumes themselves.
   const [partsOpen, setPartsOpen] = useState(false);
+  // IQ: which columns go in every volume, and how the batch is going.
+  const [partsColumns, setPartsColumns] = useState<string[] | null>(null);
+  const [batch, setBatch] = useState<BatchState>(emptyBatch());
+  const [batchRunning, setBatchRunning] = useState(false);
   const [partsFormat, setPartsFormat] = useState<"csv" | "tsv" | "xlsx" | "json" | "ndjson">("csv");
   const [partsEncoding, setPartsEncoding] = useState("utf-8");
   const [total, setTotal] = useState(0);
@@ -1928,6 +1947,56 @@ export function DataTable({
     } finally {
       setBusy(false);
     }
+  };
+
+
+  /**
+   * Delivers the remaining volumes one after another. Browsers throttle a burst of
+   * downloads, so each volume is a separate click on a hidden link with a short gap; a
+   * failure only marks that volume, and the done list is never cleared.
+   */
+  const deliverParts = async (from: number) => {
+    const rows = matched && matched > 0 ? matched : total;
+    const parts = exportParts(rows);
+    const columnsParam = partsColumnsParam(partsColumns ?? columns, columns);
+    const queue = pendingParts(parts, batch).filter((part) => part.index >= from);
+    if (queue.length === 0) return;
+    setBatchRunning(true);
+    for (const part of queue) {
+      const url = filteredExportUrl(
+        exportScope,
+        partsFormat,
+        columnsParam,
+        part.count,
+        partsEncoding === "utf-8" ? undefined : partsEncoding,
+        part.start,
+      );
+      const name = partFileName(
+        path,
+        partsFormat,
+        part.index,
+        partsEncoding === "utf-8" ? undefined : partsEncoding,
+      );
+      try {
+        // One request per volume, so a failure is attributable to that volume.
+        const response = await fetch(url);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const blob = await response.blob();
+        const href = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.download = name;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(href);
+        setBatch((current) => recordPartDone(current, part));
+      } catch (problem) {
+        setBatch((current) => recordPartFailed(current, part, formatError(problem)));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    setBatchRunning(false);
   };
 
   const runHistory = async (direction: "undo" | "redo") => {
@@ -3860,6 +3929,74 @@ export function DataTable({
                 </select>
               </label>
             </div>
+            {/* IQ 1: which columns go into every volume, in the order picked. */}
+            <details className="parts-columns">
+              <summary>
+                选列（当前 {partsColumnOrder(partsColumns ?? columns, columns).length} / {columns.length} 列）
+              </summary>
+              <div className="parts-column-list">
+                {columns.map((column) => {
+                  const picked = partsColumnOrder(partsColumns ?? columns, columns);
+                  return (
+                    <label key={column}>
+                      <input
+                        type="checkbox"
+                        checked={picked.includes(column)}
+                        onChange={(event) => {
+                          const current = partsColumnOrder(partsColumns ?? columns, columns);
+                          const next = event.target.checked
+                            ? [...current, column]
+                            : current.filter((name) => name !== column);
+                          setPartsColumns(next.length === 0 ? [] : next);
+                          setBatch(emptyBatch());
+                        }}
+                      />
+                      {column}
+                    </label>
+                  );
+                })}
+              </div>
+            </details>
+            {/* IQ 2 + 3: one button for the whole set, with a line that says how far it got. */}
+            <div className="parts-batch">
+              <button
+                className="button-link"
+                disabled={batchRunning}
+                onClick={() => void deliverParts(1)}
+              >
+                {batchRunning ? "正在按序下载…" : "全部下载（按序）"}
+              </button>
+              <span className="hint">{batchProgress(exportParts(matched && matched > 0 ? matched : total), batch)}</span>
+              {nextPart(exportParts(matched && matched > 0 ? matched : total), batch) && !batchRunning ? (
+                <button
+                  className="link-button"
+                  onClick={() => {
+                    const remaining = pendingParts(exportParts(matched && matched > 0 ? matched : total), batch);
+                    void deliverParts(remaining[0]?.index ?? 1);
+                  }}
+                >
+                  继续从第 {nextPart(exportParts(matched && matched > 0 ? matched : total), batch)?.index} 卷开始
+                </button>
+              ) : null}
+            </div>
+            {/* IQ 4: only the failed volume is retried; finished ones stay finished. */}
+            {batch.failed.length > 0 ? (
+              <ul className="parts-failed">
+                {batch.failed.map((entry) => (
+                  <li key={entry.index}>
+                    <span>
+                      第 {entry.index} 卷失败：{entry.reason}
+                    </span>
+                    <button
+                      className="link-button"
+                      onClick={() => void deliverParts(entry.index)}
+                    >
+                      只重试这一卷
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <ul className="export-parts">
               {exportParts(matched && matched > 0 ? matched : total).map((part) => (
                 <li key={part.index}>
@@ -3869,7 +4006,7 @@ export function DataTable({
                     href={filteredExportUrl(
                       exportScope,
                       partsFormat,
-                      undefined,
+                      partsColumnsParam(partsColumns ?? columns, columns),
                       part.count,
                       partsEncoding === "utf-8" ? undefined : partsEncoding,
                       part.start,
