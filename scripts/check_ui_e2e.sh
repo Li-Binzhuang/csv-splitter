@@ -12,14 +12,20 @@ ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 FRONTEND="$ROOT_DIR/frontend"
 API="http://127.0.0.1:8808"
 
-if [ "${CSVX_SKIP_UI_E2E:-0}" = "1" ]; then
-  echo "ui-e2e: skipped (CSVX_SKIP_UI_E2E=1)"
+# A skip is recorded, not just printed: a suite that always skips is a suite that covers
+# nothing, and the log scrolls away.
+skip() {
+  echo "ui-e2e: skipped ($1)"
+  python3 "$ROOT_DIR/scripts/lib/gate_skips.py" record ui-e2e "$1" >/dev/null 2>&1 || true
   exit 0
+}
+
+if [ "${CSVX_SKIP_UI_E2E:-0}" = "1" ]; then
+  skip "CSVX_SKIP_UI_E2E=1"
 fi
 
 if ! command -v node >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
-  echo "ui-e2e: skipped (node or python3 missing)"
-  exit 0
+  skip "node or python3 missing"
 fi
 
 cleanup() {

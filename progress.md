@@ -2213,7 +2213,7 @@
 - [x] 区 GX 排序视图的精确文件行号（结构：后端能力，**已交付**）：`orderscan` 在 Rust 侧重排并带回文件行号，`/rows?order=…&rowIds=1` 实测 `[1,3,0,2]` 与页面 `2,4,1,3` 逐项对应；相同键保文件序。
 - [x] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖，**已交付**）：自建排序表并显式打开，先比对「网格首行 id == 接口首行 id」，再改值 apply，最后断言 journal 为 `set row 51 'city' = 'sorted-write'`；`check_filteredit_e2e.mjs` **71/71**。
 - [x] 区 HH `whereAny`(OR) 多子句的行号映射（结构：后端能力，**已交付**）：`filter::scan_any_with_budget` + `row_ids_for` 走 OR 分支，实测 `rowIds=[0,1,2,4]`、第二页 `[2,4]`；core/serve 各一条测试，serve **200/200**。
-- [x] 区 HG 像素级视觉回归（结构：视觉门禁，**已交付**）：`frontend/scripts/check_visual_e2e.mjs` 用 canvas 逐像素比对截图，基线带 Chrome/平台标记（不匹配则跳过）；实测干净重跑 0.00%、关掉光标环 0.38% → FAIL，阈值 0.1%；加 `--update` 可重定基线。
+- [x] 区 HG 像素级视觉回归（结构：视觉门禁，**已交付**）：`frontend/scripts/check_visual_e2e.mjs` 用 canvas 逐像素比对截图，基线带 Chrome/平台标记（不匹配则跳过）；实测干净重跑 0.00%、关掉光标环 0.38% → FAIL，阈值 0.1%；加 `frontend/scripts/check_visual_e2e.mjs --update` 可重定基线。
 - [x] 区 HI 拒绝编辑时的可操作提示（结构：交互语义，**已交付**）：`editCoordinateAdvice` 点名视图并给 `fix`，网格渲染「清除筛选并排序」按钮；`tests/editcoords.test.mjs` **8/8**、前端 **617/617**。
 - [x] 区 HL 旧 serve 的隔离 E2E（结构：验收覆盖，**已交付**）：独立 Chrome target + Fetch 剥掉 rowIds，实测 **7/7**，并抖出「清掉的视图刷新后复活」的 bug（已修：空视图要从 store 里删除）。
 - [x] 区 HF 排序视图的导出与网格同序（结构：前后端一致性，**已交付**）：后端 serve 测试证明导出首行 = 网格首行（含 order 与 where+order 两种），前端 E2E 抓真实导出 URL 并比对 `gridFirst=51 / exportFirst=51`，check_filteredit **69/69**。
@@ -2230,8 +2230,9 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IL gate 的跳过要能被统计（结构：质量保障）：`ui-e2e` 等阶段可被跳过，但没人知道最近有没有一直在跳过。验收：跳过的阶段也进耗时/跳过记录，检查点里能看出「本机最近 N 次是否有跳过」。
-- [x] 区 IK 基线随阶段集合变化（结构：质量保障，**已交付**）：新增/消失的阶段与「变慢」分开报并给出更新命令，新阶段不计入 slowdown；`--update` 合并保留未运行的阶段；自测 **9/9**。
+- [ ] 区 IM 视觉基线进 gate（结构：质量保障）：`frontend/scripts/check_visual_e2e.mjs` 仍需人手跑 --update。验收：样式未变时基线稳定、样式变了先报差异再决定是否更新，并接进 gate 的可选阶段。
+- [x] 区 IL 跳过要留痕（结构：质量保障，**已交付**）：`gate_skips` 记录跳过事件（阶段/原因/时间，限 50 条），检查点显示 `跳过：ui-e2e ×N`；自测 **7/7**，真跑不计数、清空即消失。
+- [x] 区 IK 基线随阶段集合变化（结构：质量保障，**已交付**）：新增/消失的阶段与「变慢」分开报并给出更新命令，新阶段不计入 slowdown；`scripts/check_gate_times.py --update` 合并保留未运行的阶段；自测 **9/9**。
 - [x] 区 IJ 浏览器 E2E 进 gate（结构：质量保障，**已交付**）：`scripts/check_ui_e2e.sh` 起栈→跑 notice E2E→必拆栈，实测 `ui-e2e ok (17.6s)`、notice **4/4**、结束后三项全 down；可用 `CSVX_SKIP_UI_E2E=1` 跳过。
 - [x] 区 II 栈不留下说不清的进程（结构：可靠性，**已交付**）：pid 带启动时间指纹、reused pid 拒绝杀、`status` 报端口占用者、`reclaim` 只清「看起来是我们自己的」；自测 **5/5**，全流程 up→E2E 4/4→down 通过。
 - [x] 区 IH 一条命令起停 E2E（结构：可用性，**已交付**）：`scripts/e2e_stack.mjs` 的 up/status/down，自动建夹具、打印四组变量组合、拒绝陈旧 dist；实测 notice E2E **4/4**，down 后三项全 down。
@@ -3310,13 +3311,20 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
 
+Round 1503（区 IL 跳过要留痕，feat, accepted）：
+  验收：`python3 scripts/lib/gate_skips.py --self-test` **7/7**（记录/分阶段统计/一行摘要/历史上限 50）。
+  `check_ui_e2e.sh` 的跳过路径现在会写一条事件（`ui-e2e` + 原因 + 时间），并轮到检查点里显示：
+  实测 `CSVX_SKIP_UI_E2E=1` 后检查点出现 `跳过：ui-e2e ×1（最近 2026-12-02 12:09，CSVX_SKIP_UI_E2E=1）`；
+  真跑一次浏览器阶段后该计数**不增加**；清空记录后检查点里那一行**消失**（0 处），不会常驻噪声。
+
+
 Round 1502（区 IK 阶段集合变了，基线自己说怎么办，fix, accepted）：
   验收：`python3 scripts/check_gate_times.py --self-test` **9/9**；全量 gate **`== gate passed ==`**，
   耗时阶段 `gate_times=ok stages=25 total=195.0s`。
   改动：把「新阶段/消失的阶段」从"回归"里拆出来单独报——之前 `ui-e2e` 首次出现被写成 `new stage … (new stage)`，
   读起来像变慢。现在输出 `added: ui-e2e (17.64s)` / `gone: …`，并直接给出更新命令；
-  新阶段不再算 slowdown（`slowdowns=0`）。`--update` 改为**合并**而不是覆盖：实测塞一个本轮不会跑的
-  `skipped-stage` 再 `--update`，`ui-e2e` 被记录、`skipped-stage` 仍保留（26 条），证明跳过的阶段不会丢基线。
+  新阶段不再算 slowdown（`slowdowns=0`）。`scripts/check_gate_times.py --update` 改为**合并**而不是覆盖：实测塞一个本轮不会跑的
+  `skipped-stage` 再跑 `python3 scripts/check_gate_times.py --update`，`ui-e2e` 被记录、`skipped-stage` 仍保留（26 条），证明跳过的阶段不会丢基线。
 
 
 Round 1501（区 IJ 浏览器 E2E 进 gate，feat, accepted）：

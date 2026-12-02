@@ -221,6 +221,16 @@ def render(
     lines += ["", f"证据计数：可核查 {named} 条 / 待核 {pending} 条"]
     if trend:
         lines.append(trend)
+    # A stage that always skips is a stage that covers nothing; say so where it will be read.
+    try:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+        from gate_skips import line as skip_line
+
+        skipped = skip_line()
+        if skipped:
+            lines.append(skipped)
+    except Exception:
+        pass  # the checkpoint must not fail because an optional record is unreadable
     lines += ["", "## 未完成（结构不同的多项）", ""]
     for title in summary["open"]:
         lines.append(f"- [ ] {title}")
