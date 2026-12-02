@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { sideScrollHint } from "../lib/scrollcue";
 import { analyze, schema, sheet, stats, type StatsResponse, type SampledStatsResponse } from "../lib/api";
 import {
   distinctLabel,
@@ -53,6 +54,23 @@ interface Props {
 // asks `/analyze` for exact numbers and numeric stats. Both come from the backend.
 export function StatsPanel({ path, onAction }: Props) {
   const [rows, setRows] = useState<ColumnRow[]>([]);
+  // A 933px table in a 399px drawer box would be a hidden scroll; say it out loud.
+  const gridWrap = useRef<HTMLDivElement | null>(null);
+  const [gridHint, setGridHint] = useState("");
+  const readGridWrap = () => {
+    const box = gridWrap.current;
+    if (!box) return;
+    setGridHint(sideScrollHint(box.scrollLeft, box.clientWidth, box.scrollWidth));
+  };
+  // Widths change when the drawer opens or the window resizes; measure after paint too.
+  useEffect(() => {
+    readGridWrap();
+    const onResize = () => readGridWrap();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  });
+
+
   const [totalRows, setTotalRows] = useState(0);
   const [sheetRows, setSheetRows] = useState(0);
   const [exact, setExact] = useState<StatsResponse | null>(null);
@@ -314,7 +332,8 @@ export function StatsPanel({ path, onAction }: Props) {
       {error ? <div className="error">{error}</div> : null}
 
       {shown.length > 0 ? (
-        <div className="mini-grid-wrap">
+        <div className="mini-grid-wrap" ref={gridWrap} onScroll={readGridWrap}>
+          {gridHint ? <p className="hint mini-grid-hint">{gridHint}</p> : null}
           <table className="mini-grid column-overview">
             <thead>
               <tr>

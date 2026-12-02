@@ -57,3 +57,15 @@ test("a zero-height or broken scroll box is not a cue", () => {
   assert.equal(verticalCue(0, 0, 1000).hint, "");
   assert.equal(verticalCue(Number.NaN, 500, 1000).below, false);
 });
+
+test("a table wider than its box says how much is hidden", async () => {
+  const { sideScrollHint } = await import("../src/lib/scrollcue.ts");
+  // 933px table in a 399px box: 534px hidden to the right, nothing to the left yet.
+  const right = sideScrollHint(0, 399, 933);
+  assert.match(right, /向右滚动/);
+  assert.match(right, /534/);
+  // Scrolled to the end: only the left edge hides anything.
+  assert.match(sideScrollHint(534, 399, 933), /向左滚动/);
+  // Fits: no sentence at all.
+  assert.equal(sideScrollHint(0, 400, 400), "");
+});

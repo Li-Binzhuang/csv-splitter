@@ -3835,3 +3835,10 @@ button.danger:disabled {
   z-index: 39;
   background: rgba(0, 0, 0, 0.28);
 }
+
+/* A wide table inside a narrow box scrolls sideways; the hint sits above it. */
+.mini-grid-hint {
+  margin: 0 0 4px;
+  font-size: 11px;
+  color: var(--muted);
+}

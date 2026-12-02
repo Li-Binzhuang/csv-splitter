@@ -77,3 +77,15 @@ export function verticalCue(
   if (above) parts.push("上方还有内容");
   return { below, above, hint: parts.join("；") };
 }
+
+/**
+ * A wide table inside a narrow box (the drawer's column overview, for one) scrolls
+ * sideways — but nothing says so until the user happens to try. This is the same
+ * verdict the grid's edge arrows use, packaged for a one-line hint.
+ */
+export function sideScrollHint(scrollLeft: number, clientWidth: number, scrollWidth: number): string {
+  const edges = overflowEdges(scrollLeft, clientWidth, scrollWidth);
+  if (!edges.left && !edges.right) return "";
+  const hidden = Math.max(0, Math.round(scrollWidth - clientWidth));
+  return `${overflowHint(edges)}（这张表还有 ${hidden} 像素在框外）`;
+}
