@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 15:22）
+# csvx 夜间检查点（2026-12-02 15:23）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `75c9d93d docs: keep the round note free of bare flags`
 - `d60c1627 fix(gate): never emit an empty report slot, and make the failure say why`
 - `6503b6d1 docs(aoci): index the translated notices`
 - `6d641d8c feat(ui): tooltips, keyboard help and error hints speak Chinese too`
@@ -44,7 +45,6 @@
 - `6a7c79b9 feat(ui): the remaining dialogs stop speaking two languages`
 - `01610bb7 docs(aoci): index the multi-key sort wording`
 - `b9e4a518 feat(ui): the multi-key sort dialog speaks the same language as the app`
-- `0590a449 docs(aoci): index the human sort label`
 
 ## 怎么复核
 

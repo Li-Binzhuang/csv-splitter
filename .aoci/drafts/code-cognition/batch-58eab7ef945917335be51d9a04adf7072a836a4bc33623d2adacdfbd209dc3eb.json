@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "693c4b125eb7ebaebd134d365af8651e08190d88bbaed8a102ad806bed4c2552",
+  "batch_id": "58eab7ef945917335be51d9a04adf7072a836a4bc33623d2adacdfbd209dc3eb",
+  "composite_identity": "3319ecc6a0f65ac9fe81d4b14d639fcb950d3887c83feb1037edbead045a7a45",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "86cfc88892562b0d32265dd152e90d34c77e3996175854844576430c8194523d",
+  "targets": [
+    {
+      "candidate_id": "3c1748dedb6023ca83c164ff64d453cddebe21e098a9116965ffceb5ca0b1988",
+      "object_ref": "code:crates/cli/src/commands/gate.rs",
+      "path": "crates/cli/src/commands/gate.rs",
+      "change": "update",
+      "source_sha256": "9d672353e5c58705c12237726168ee58bcc18d8cf6d4f4e98dc9a9c1e3394e07",
+      "existing_entry": "gate.rs[EN9L]: F:CLI gate：文件/目录质量门禁与列式缓存快路径 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/sql_cache.rs | A:gate_fast_metrics（DuckDB count/非空/DISTINCT）；pristine+cache+fresh+5万行门槛；行数不一致回退原生扫描 | S:快路径与扫描同口径；有 journal 或小表走扫描；uniqueGlobal 需 unique"
+    },
+    {
+      "candidate_id": "ea41ee852a04a51c37a2cf535a441b5b2f87c085d4de17fb29474730edb506e5",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "ed19337873af23f7e89e6c88ebabcd4e74944ad0093adb13b684b0ae155f8ec2",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "10d2aa5ba8f26b726e368722591721e296ecc3f674ef7ce35b7492f6e04f9f2a",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "26288f85ccaaa89ea264348737f38d008a6f40f212da1c677c3a37ee620d324e",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "63b83e18d874fdc615819196f37bc4fc427f86c56c55cf16b182f5a4d62081b4",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8c96982ee1d851b3713709375b07256e12a92f9ab4a403f1c42fcb52b2b20cb3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1515 把语言守卫扩到提示/无障碍/库文案并修好 40+17 条；未完成 HP/HS/IN/IQ/IX；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
