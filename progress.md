@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IA gate 耗时进基线（结构：质量保障）：现在只看得到单次耗时，没有历史对比。验收：把每段耗时写进一份基线文件，回归超过阈值（如 1.5 倍）即提示。
+- [ ] 区 IB agent 测试的间歇失败（结构：可靠性）：gate 里 `agent_api_creates_session_actions_approves_and_audits` 两次在负载下失败、单独跑必过。验收：定位断言依赖的时序/端口，改成确定性的，或在 gate 里显式隔离。
+- [x] 区 IA gate 耗时基线对比（结构：质量保障，**已交付**）：耗时写仓外 + `docs/GATE_BASELINE.json` 对比（>1.5 倍且 ≥2s 才算回归），`tests-retry` 归一化；自测 **6/6**、基线合计 **178.9s**、gate 全绿。
 - [x] 区 HZ gate 阶段可观测（结构：质量保障，**已交付**）：每段打印耗时、失败时立刻给汇总、末尾给排行榜；全量实测最慢 `tests 116.25s`，最快 `night-checkpoint 0.05s`。
 - [x] 区 HY 端点探测进 gate（结构：质量保障，**已交付**）：`scripts/check_endpoints.py` 自起临时 serve 逐条探测（GET+POST 双 404 才判缺失），`scripts/check_endpoints.py --self-test` **4/4**；改名路由实测被抓（`missing=['renamed=/rows-v2']`）；gate 全量通过。
 - [x] 区 HX 前端源码也用同一份端点清单（结构：前后端一致性，**已交付**）：生成 `endpoints.generated.ts` + `PATHS`，`api.ts` 的 27 处字面量清零；`frontend/tests/paths.test.mjs` **3/3**、前端 **628/628**、E2E **71/71**。
@@ -3298,6 +3299,16 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1491（区 IA gate 耗时基线对比，feat, accepted）：
+  `scripts/dev.sh gate` 把每段耗时写到 **仓外**（`${TMPDIR}/csvx-gate-times.json`），末尾新增 `gate-times` 阶段跑
+  `scripts/check_gate_times.py`：与 `docs/GATE_BASELINE.json` 比较，超过 **1.5 倍且基线 ≥2 秒**才算回归，
+  新出现的阶段单独报「new stage」，`--strict` 才会让 gate 变红。
+  基线由本轮真实跑出（24 段、合计 **178.9 秒**、最慢 `tests` 111.17s）；实测输出 `gate_times=ok stages=24 total=178.9s`。
+  两处修正：`tests-retry` 归一化成 `tests`（否则一旦触发已知抖动就报「new stage」掩盖真回归）；
+  产物必须放仓外——第一版写在仓根，被 `check_layout.sh` 的根目录白名单当场打回（`unexpected root entry: .gate-times.json`）。
+  验收：`scripts/check_gate_times.py --self-test` **6/6**；全量 gate **`== gate passed ==`**（含 `== gate-times ok ==`）。
+
 
 Round 1490（区 HZ gate 阶段计时，feat, accepted）：
   `scripts/dev.sh` 的 `run_stage` 现在记录每段毫秒数（用 python3 取时间，不依赖 GNU date），

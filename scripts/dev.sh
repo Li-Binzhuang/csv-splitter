@@ -44,10 +44,28 @@ case "${1:-check}" in
     # several stages, and it is the only portable clock on this machine.
     now_ms() { python3 -c 'import time; print(int(time.time() * 1000))'; }
     GATE_TIMES=()
+    GATE_TIMES_FILE="$(mktemp -t csvx-gate-times)"
+    # Outside the repo on purpose: the layout check guards the root, and a timing artifact
+    # has no business in the tree.
+    GATE_TIMES_JSON="${CSVX_GATE_TIMES_JSON:-${TMPDIR:-/tmp}/csvx-gate-times.json}"
     print_stage_times() {
       [ "${#GATE_TIMES[@]}" -gt 0 ] || return 0
       printf '== gate timings (slowest first) ==\n'
       printf '%s\n' "${GATE_TIMES[@]}" | sort -k2 -nr | awk '{ printf "   %7.2fs  %s\n", $2 / 1000, $1 }'
+      # Hand the numbers to the comparison stage without making the tree dirty.
+      printf '%s\n' "${GATE_TIMES[@]}" > "$GATE_TIMES_FILE"
+      python3 - "$GATE_TIMES_FILE" "$GATE_TIMES_JSON" <<'PY_TIMES'
+import json, pathlib, sys, time
+rows = {}
+for line in pathlib.Path(sys.argv[1]).read_text().splitlines():
+    name, _, millis = line.rpartition(" ")
+    if name:
+        rows[name] = round(int(millis) / 1000, 2)
+pathlib.Path(sys.argv[2]).write_text(
+    json.dumps({"captured": time.strftime("%Y-%m-%d %H:%M"), "stages": rows}, ensure_ascii=False, indent=2) + "\n"
+)
+PY_TIMES
+      rm -f "$GATE_TIMES_FILE"
     }
     run_stage() {
       local name="$1"
@@ -121,6 +139,9 @@ case "${1:-check}" in
       printf '== verify-negative skipped: no release/debug binary ==\n'
     fi
     print_stage_times
+    # A gate that got twice as slow still prints the same cheerful line; comparing with
+    # the recorded baseline is what makes the slowdown visible.
+    run_stage gate-times python3 scripts/check_gate_times.py
     echo "== gate passed =="
     ;;
   *)

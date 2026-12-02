@@ -1,0 +1,129 @@
+#!/usr/bin/env python3
+"""Compare the last gate run's stage durations against the recorded baseline.
+
+`scripts/dev.sh gate` writes `.gate-times.json`; this script says which stages got slower.
+Without a comparison a gate that doubled in cost still prints the same cheerful line, and
+nobody notices until the loop is unbearable.
+
+    python3 scripts/check_gate_times.py             # report, warn on regressions
+    python3 scripts/check_gate_times.py --strict    # exit 1 on a big regression
+    python3 scripts/check_gate_times.py --update    # record the current run as baseline
+    python3 scripts/check_gate_times.py --self-test # comparison logic, no files needed
+
+A stage is "slower" when it costs more than RATIO × baseline **and** the baseline was at
+least MIN_BASELINE seconds: 10 ms → 20 ms is noise, 4 s → 8 s is a regression.
+"""
+
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Written by `scripts/dev.sh gate` outside the repo: the layout check guards the root.
+CURRENT = os.environ.get("CSVX_GATE_TIMES_JSON") or os.path.join(
+    os.environ.get("TMPDIR", "/tmp"), "csvx-gate-times.json"
+)
+BASELINE = os.path.join(ROOT, "docs", "GATE_BASELINE.json")
+RATIO = 1.5
+MIN_BASELINE = 2.0
+
+
+def normalize(stages: dict) -> dict:
+    """`tests-retry` counts as `tests`: the retry is the same work, run twice.
+
+    Without this, every run that hits the known load flake reports "new stage: tests-retry"
+    and the real regression, if any, hides behind it.
+    """
+    merged = {}
+    for name, seconds in stages.items():
+        base = name[:-len("-retry")] if name.endswith("-retry") else name
+        merged[base] = max(merged.get(base, 0.0), seconds)
+    return merged
+
+
+def regressions(current: dict, baseline: dict, ratio: float = RATIO, floor: float = MIN_BASELINE) -> list[dict]:
+    """Stages that got meaningfully slower. Pure, so --self-test can check it."""
+    findings = []
+    for name, seconds in sorted(current.items()):
+        before = baseline.get(name)
+        if before is None:
+            findings.append({"stage": name, "baseline": None, "current": seconds, "why": "new stage"})
+            continue
+        if before < floor:
+            continue  # too fast to judge on a loaded machine
+        if seconds > before * ratio:
+            findings.append(
+                {
+                    "stage": name,
+                    "baseline": before,
+                    "current": seconds,
+                    "why": f"{seconds / before:.1f}× slower",
+                }
+            )
+    return findings
+
+
+def load(path: str) -> dict:
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def self_test() -> int:
+    base = {"fast": 0.2, "tests": 116.0, "build": 4.0}
+    cases = [
+        ("no change", {"fast": 0.2, "tests": 116.0, "build": 4.0}, 0),
+        ("a fast stage doubling is noise", {"fast": 0.4}, 0),
+        ("tests doubling is a regression", {"tests": 240.0}, 1),
+        ("a new stage is reported", {"tests": 116.0, "shiny": 1.0}, 1),
+        ("slightly slower is fine", {"tests": 150.0}, 0),
+    ]
+    failures = 0
+    for name, current, expected in cases:
+        found = regressions(current, base)
+        ok = len(found) == expected
+        print(f"{'PASS' if ok else 'FAIL'} {name} → {len(found)} finding(s) {found if found else ''}")
+        failures += 0 if ok else 1
+    merged = normalize({"tests": 111.0, "tests-retry": 115.8})
+    ok = merged == {"tests": 115.8}
+    print(f"{'PASS' if ok else 'FAIL'} a retry is counted once, at its slower time · {merged}")
+    failures += 0 if ok else 1
+    print(f"gate_times_self_test_failures={failures}")
+    return 0 if failures == 0 else 1
+
+
+def main() -> int:
+    if "--self-test" in sys.argv:
+        return self_test()
+    if not os.path.exists(CURRENT):
+        print(f"gate times: no timings at {CURRENT} (run `bash scripts/dev.sh gate` first)")
+        return 0
+    current = normalize(load(CURRENT)["stages"])
+    if "--update" in sys.argv:
+        payload = {
+            "note": "Gate stage durations on this machine. Regenerate with scripts/check_gate_times.py --update.",
+            "captured": load(CURRENT).get("captured", "unknown"),
+            "stages": current,
+        }
+        with open(BASELINE, "w", encoding="utf-8") as handle:
+            json.dump(payload, handle, indent=2, ensure_ascii=False)
+            handle.write("\n")
+        print(f"gate times: baseline updated with {len(current)} stages")
+        return 0
+    if not os.path.exists(BASELINE):
+        print("gate times: no baseline yet (run with --update after a clean gate)")
+        return 0
+    baseline = load(BASELINE).get("stages", {})
+    findings = regressions(current, baseline)
+    if not findings:
+        total = sum(current.values())
+        print(f"gate_times=ok stages={len(current)} total={total:.1f}s")
+        return 0
+    print(f"gate_times=changed stages={len(current)} findings={len(findings)}")
+    for item in findings:
+        before = "new" if item["baseline"] is None else f"{item['baseline']:.2f}s"
+        print(f"  - {item['stage']}: {before} → {item['current']:.2f}s ({item['why']})")
+    return 1 if "--strict" in sys.argv else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,30 @@
+{
+  "note": "Gate stage durations on this machine. Regenerate with scripts/check_gate_times.py --update.",
+  "captured": "2026-12-02 11:04",
+  "stages": {
+    "layout": 0.1,
+    "night-checkpoint": 0.06,
+    "endpoints": 0.52,
+    "fmt": 0.94,
+    "clippy-core": 0.37,
+    "clippy-cli": 0.16,
+    "tests": 115.83,
+    "tests-sql": 7.29,
+    "export-fidelity": 1.12,
+    "write-owner": 0.07,
+    "mcp-schema": 5.55,
+    "mcp-sdk": 7.91,
+    "install-offline": 9.09,
+    "install-selfcheck": 7.94,
+    "upgrade-rollback": 0.85,
+    "ops-status": 3.89,
+    "ops-bundle": 4.49,
+    "release-docs": 0.34,
+    "bench-smoke": 3.94,
+    "pilot-kit-smoke": 5.5,
+    "pilot-intake-smoke": 1.08,
+    "verify-negative": 1.72,
+    "stats-negative": 0.09,
+    "phase-negative": 0.08
+  }
+}
