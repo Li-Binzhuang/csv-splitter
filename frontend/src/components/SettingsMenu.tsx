@@ -1,3 +1,4 @@
+import { SETTINGS_GROUPS } from "../lib/settingsgroups";
 import { useEffect, useRef, useState } from "react";
 import type { ThemePreference } from "../lib/theme";
 
@@ -65,6 +66,82 @@ export function SettingsMenu({
     };
   }, [open]);
 
+
+  /** One row of the panel, chosen by its label — the group model owns the order. */
+  const renderRow = (row: string) => {
+    switch (row) {
+      case "服务状态":
+        return (
+          <label className="settings-row" key={row}>
+            <span>服务状态</span>
+            <span className={status === "serve ok" ? "status ok" : "status"}>{status}</span>
+          </label>
+        );
+      case "服务地址":
+        return (
+          <label className="settings-row" key={row}>
+            <span>服务地址</span>
+            <input
+              value={base}
+              size={20}
+              onChange={(event) => onBase(event.target.value)}
+              onBlur={onReconnect}
+            />
+          </label>
+        );
+      case "服务目录":
+        return (
+          <label className="settings-row" key={row}>
+            <span>服务目录</span>
+            <input value={dir} size={10} onChange={(event) => onDir(event.target.value)} />
+          </label>
+        );
+      case "打开表格":
+        return (
+          <label className="settings-row" key={row}>
+            <span>打开表格</span>
+            <select value={file} onChange={(event) => onOpen(event.target.value)}>
+              {files.map((entry) => (
+                <option key={entry} value={entry}>
+                  {entry}
+                </option>
+              ))}
+              {file && !files.includes(file) ? <option value={file}>{file}</option> : null}
+            </select>
+          </label>
+        );
+      case "对比文件":
+        return (
+          <label className="settings-row" key={row}>
+            <span>对比文件</span>
+            <select value={compare} onChange={(event) => onCompare(event.target.value)}>
+              <option value="">不对比</option>
+              {files
+                .filter((entry) => entry !== file)
+                .map((entry) => (
+                  <option key={entry} value={entry}>
+                    {entry}
+                  </option>
+                ))}
+            </select>
+          </label>
+        );
+      case "主题":
+        return (
+          <label className="settings-row" key={row}>
+            <span>主题</span>
+            <select value={theme} onChange={(event) => onTheme(event.target.value as ThemePreference)}>
+              <option value="system">跟随系统</option>
+              <option value="light">浅色</option>
+              <option value="dark">深色</option>
+            </select>
+          </label>
+        );
+      default:
+        return null;
+    }
+  };
+
   return (
     <div className="settings" ref={boxRef}>
       <button
@@ -78,58 +155,13 @@ export function SettingsMenu({
       </button>
       {open ? (
         <div className="settings-panel" role="dialog" aria-label="设置">
-          <label className="settings-row">
-            <span>服务状态</span>
-            <span className={status === "serve ok" ? "status ok" : "status"}>{status}</span>
-          </label>
-          <label className="settings-row">
-            <span>服务地址</span>
-            <input
-              value={base}
-              size={20}
-              onChange={(event) => onBase(event.target.value)}
-              onBlur={onReconnect}
-            />
-          </label>
-          <label className="settings-row">
-            <span>服务目录</span>
-            <input value={dir} size={10} onChange={(event) => onDir(event.target.value)} />
-          </label>
-          <label className="settings-row">
-            <span>打开表格</span>
-            <select value={file} onChange={(event) => onOpen(event.target.value)}>
-              {files.map((entry) => (
-                <option key={entry} value={entry}>
-                  {entry}
-                </option>
-              ))}
-              {file && !files.includes(file) ? <option value={file}>{file}</option> : null}
-            </select>
-          </label>
-          <label className="settings-row">
-            <span>对比文件</span>
-            <select value={compare} onChange={(event) => onCompare(event.target.value)}>
-              <option value="">不对比</option>
-              {files
-                .filter((entry) => entry !== file)
-                .map((entry) => (
-                  <option key={entry} value={entry}>
-                    {entry}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label className="settings-row">
-            <span>主题</span>
-            <select
-              value={theme}
-              onChange={(event) => onTheme(event.target.value as ThemePreference)}
-            >
-              <option value="system">跟随系统</option>
-              <option value="light">浅色</option>
-              <option value="dark">深色</option>
-            </select>
-          </label>
+          {SETTINGS_GROUPS.map((group) => (
+            <section className="settings-group" key={group.id} data-group={group.id}>
+              <h3>{group.label}</h3>
+              <p className="hint">{group.note}</p>
+              {group.rows.map((row) => renderRow(row))}
+            </section>
+          ))}
         </div>
       ) : null}
     </div>

@@ -3589,3 +3589,30 @@ td {
   color: var(--accent, #2563eb);
   border-color: var(--accent, #2563eb);
 }
+
+/* Settings panel: three labelled groups instead of six anonymous rows. */
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.settings-group:first-of-type {
+  border-top: 0;
+}
+
+.settings-group h3 {
+  margin: 0 0 2px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  text-transform: none;
+}
+
+.settings-group .hint {
+  margin: 0 0 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
