@@ -28,6 +28,7 @@ import {
 } from "../lib/api";
 import { encodingBadge } from "../lib/sourceencoding";
 import { emptySheetState } from "../lib/emptysheet";
+import { loadingMessage } from "../lib/loadprogress";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
@@ -693,6 +694,10 @@ export function DataTable({
   // look like an ordinary empty table.
   const [sheetError, setSheetError] = useState("");
   const [detectedDelimiter, setDetectedDelimiter] = useState("");
+  // How long the current load has been going: the loading line moves with it, so a slow
+  // first paint does not look like a hang.
+  const [loadStartedAt, setLoadStartedAt] = useState(() => Date.now());
+  const [nowTick, setNowTick] = useState(() => Date.now());
   // A semicolon or tab file that guessed wrong shows up as one tall column; this is the
   // way out of that, remembered per sheet.
   const [delim, setDelim] = useState(() => loadDelimiter(path));
@@ -700,6 +705,15 @@ export function DataTable({
     setDelim(loadDelimiter(path));
   }, [path]);
   const delimParam = delim === "auto" ? undefined : delim;
+
+  useEffect(() => {
+    if (state !== "loading") return;
+    const started = Date.now();
+    setLoadStartedAt(started);
+    setNowTick(started);
+    const timer = setInterval(() => setNowTick(Date.now()), 500);
+    return () => clearInterval(timer);
+  }, [state, path, delim]);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHit, setSearchHit] = useState<number | null>(null);
   const [findOpen, setFindOpen] = useState(false);
@@ -3095,7 +3109,12 @@ export function DataTable({
         </div>
       ) : null}
       {state === "loading" && total === 0 ? (
-        <div className="hint">正在加载这张表…</div>
+        <div className={loadingMessage({ elapsedMs: nowTick - loadStartedAt, total, name: path.split("/").pop() }).slow ? "hint loading-line slow" : "hint loading-line"}>
+          {loadingMessage({ elapsedMs: nowTick - loadStartedAt, total, name: path.split("/").pop() }).spinning ? (
+            <span className="spinner" aria-hidden="true" />
+          ) : null}
+          {loadingMessage({ elapsedMs: nowTick - loadStartedAt, total, name: path.split("/").pop() }).text}
+        </div>
       ) : null}
       {state === "ready" && total === 0 ? (
         <div className="empty">

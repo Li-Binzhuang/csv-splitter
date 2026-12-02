@@ -3522,3 +3522,29 @@ td {
   font-size: 11px;
   padding: 0 2px;
 }
+
+/* Loading line: a spinner once it is clearly not instant, and a quieter tone. */
+.loading-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.loading-line.slow {
+  color: var(--accent, #2563eb);
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent, #2563eb);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
