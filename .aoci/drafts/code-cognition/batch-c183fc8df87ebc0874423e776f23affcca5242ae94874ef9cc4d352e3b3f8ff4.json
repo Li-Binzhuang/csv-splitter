@@ -1,0 +1,65 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "faf6af57dc30d71952e80d123ca9ea841043a5baf7b9ebdc7b5e7b5da3073a84",
+  "batch_id": "c183fc8df87ebc0874423e776f23affcca5242ae94874ef9cc4d352e3b3f8ff4",
+  "composite_identity": "da8c3c201c26eb411fb1b10c87ecf60a3fcfe92e7c337fa7ca887cf2f5abc43a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "1cf6bcaaf5c003c073aa7e0c91e3ab49b50dc2051cdde188f069366d375705f7",
+  "targets": [
+    {
+      "candidate_id": "05a7e1eb1901ca5b38c93eaf6e1ae09341559f08212b2328af37dced41a01b57",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "7e76e839dfc0afd69114d7cb54ac5ce9855456258a15fc6c94c9919294639e5e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "98cc78e59c5f4a58bd4152430312c494709f298d80341b41b4a5794f72f26287",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "c5fc1073aac735445199380f4f3bd1196e8e29b5863ff060c24ed256536f7eab",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "c63743116e15fa9285d86e51cf6814618aebaa8b3a34fdc2372158d8f755b56b",
+      "object_ref": "code:frontend/scripts/lib/endpoints.mjs",
+      "path": "frontend/scripts/lib/endpoints.mjs",
+      "change": "create",
+      "source_sha256": "42d6c7dab2082d0038070928a7cda5825e7a91d3c551019d2d50040c2a9ea9e4"
+    },
+    {
+      "candidate_id": "a69b48c05f8c196cfd5163f70a2409bec401f1d3e24e046d2dab6f87002035d6",
+      "object_ref": "code:frontend/scripts/lib/preflight.mjs",
+      "path": "frontend/scripts/lib/preflight.mjs",
+      "change": "update",
+      "source_sha256": "e4636dc82709cf4256fb83627a451b7d68e9d40452065d8b57021a9e242e09f2",
+      "existing_entry": "preflight.mjs[PG7T]: F:E2E 预检：探测 serve 的 /files、Chrome 的 /json/version、夹具文件；并自带 --self-test | R:code:frontend/scripts/check_filteredit_e2e.mjs,code:frontend/scripts/check_notice_e2e.mjs | A:check() 返回问题列表（可测）、preflight() 负责退出；self-test 拉起临时 HTTP 服务模拟两边共 6 条断言；CSVX_E2E_NO_PREFLIGHT=1 跳过 | S:列表端点是 /files 不是 /sheets（后者 404，会让存活的服务也被判成挂掉）；只做只读探测，不代替重试"
+    },
+    {
+      "candidate_id": "7c4a8c63a4c5855f464d24d8ef3a7cac14622dcae8ab81f90b45faf7d2b8ec44",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d4455ec65ce7757393d9b06c65aa12c9e2e138138a0beae0f1fe69eab47d1e82",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HT/HU/HV 已验收；未完成 HP/HS/HW；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "5cc8a56b4d8dc5165d24d15d22b006d8707f263ed069794b9c76699ec1b5f23f",
+      "object_ref": "code:scripts/bench_ui_paths.py",
+      "path": "scripts/bench_ui_paths.py",
+      "change": "update",
+      "source_sha256": "97e99ce5a81511eb0bd14ebe28a2f7d6f0ba2200cdbf75f280ad732db363e0e8",
+      "existing_entry": "bench_ui_paths.py[TQ7S]: F:前端读路径延迟基线 + 可执行预算门禁，先预检再跑 10 个用例 | R:code:docs/BENCHMARKS.md | A:preflight() 探 /files 并在缺表时列出已有文件名（exit 2）；--budget 超预算退出 1；--self-test 验比较逻辑 | S:端点必须是 /files；只做只读请求；数字受 page cache 与构建类型影响"
+    },
+    {
+      "candidate_id": "695501a9b7180c5316922cb87bcdbc05a798882de26994152c90cd2d237893aa",
+      "object_ref": "code:scripts/endpoints.json",
+      "path": "scripts/endpoints.json",
+      "change": "create",
+      "source_sha256": "5efc33c00b079820c598284b31c1c646a696011c95f2537019453d2d9fa5a88d"
+    }
+  ]
+}
