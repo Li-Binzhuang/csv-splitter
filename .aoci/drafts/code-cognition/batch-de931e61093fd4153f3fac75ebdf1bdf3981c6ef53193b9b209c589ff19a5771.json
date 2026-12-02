@@ -1,0 +1,73 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "2e259773331fe0ae639be20481763f6baa840efad06675ea9f752bf77e80bcd3",
+  "batch_id": "de931e61093fd4153f3fac75ebdf1bdf3981c6ef53193b9b209c589ff19a5771",
+  "composite_identity": "f480e7b6cfc2799c3cf66d056a01e2002e25a7bcb79fd4914810aeebb4066392",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ddae0a684c7a947b4cbd26817ca5b587570795d4c46485d76b3d165eeffebaa5",
+  "targets": [
+    {
+      "candidate_id": "cfb87a8e4d2c9d8fe6f06bc8ff13455a49eeb54275973e72d3d56d3366d5b060",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "23759997ee1b44c4c3d9a5ff870f2d87697ef93854be9dcedc93ba64598ef531",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "5b1b058a976baa4aa8facea541ca3603008984df870b666c14fcb2bb01e32469",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "d87673eeb76651ec082517dc18897a951afe2ff151def949bccd96e7b4c2c21b",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "f64e019e2a4df913779b1025d72d666465af93c231cbe8e047edcba3c2e9540e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f71aad81287c02fe539dd23ab0908a6a3d5228bd7fd0799e42af381fab757961",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… IA/IC/ID 已验收；IB 已修复；未完成 HP/HS/IE；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "881a970a900dc46e90062b884dffc2a66cc8b3f708e00b3758c2f69ef037953a",
+      "object_ref": "code:scripts/bench_ui_paths.py",
+      "path": "scripts/bench_ui_paths.py",
+      "change": "update",
+      "source_sha256": "0522013f1b62da21fc6ded774ca2d514adfea836e2daafe5a99a3baffebbc402",
+      "existing_entry": "bench_ui_paths.py[TQ7S]: F:前端读路径延迟基线 + 可执行预算门禁：先预检（端点取自清单）再跑 10 个用例 | R:code:scripts/endpoints.json,code:docs/BENCHMARKS.md | A:load_endpoints 读共享清单；preflight 缺表时列出已有文件名（exit 2）；端点自检 2 条；--budget 超预算退出 1 | S:端点不可写死；只做只读请求；数字受 page cache 与构建类型影响"
+    },
+    {
+      "candidate_id": "960c5f8ddd0d7530b3fb562058902c9ed50eb2ba6fd8d068ce69f65dc21a4fc3",
+      "object_ref": "code:scripts/check_build_freshness.py",
+      "path": "scripts/check_build_freshness.py",
+      "change": "create",
+      "source_sha256": "2fefb3cc1dc0bbc400d11c30dba3a1634629de15eb3107cb9a28bd3fbe875474"
+    },
+    {
+      "candidate_id": "dc0c13fabfb7c654fa45b3d7ee5d418e2fff6c3322bfcd2e16fb5e747b81f559",
+      "object_ref": "code:scripts/check_endpoints.py",
+      "path": "scripts/check_endpoints.py",
+      "change": "update",
+      "source_sha256": "ade97408c9fc1bb46603511df216be96d26cb856bdf3c43cde02f8d8a9ea2215",
+      "existing_entry": "check_endpoints.py[EP8S]: F:在 gate 里确认每条已知 HTTP 路径真实存在：自起临时 serve（随机端口、内联夹具）逐条探测 | R:code:scripts/endpoints.json,code:scripts/dev.sh | A:GET+POST 双 404 才判缺失；--self-test 4 条；可用 --api 指已有服务；退出码 2 表示根本没有服务 | S:不能用 404 端点表判定写路由；临时 serve 必须 finally 里 kill，否则残留进程占端口"
+    },
+    {
+      "candidate_id": "94443d5b1f92328683e5d609e8b17e579764f7f458d666d08b85dfa90844bc84",
+      "object_ref": "code:scripts/lib/build_freshness.py",
+      "path": "scripts/lib/build_freshness.py",
+      "change": "create",
+      "source_sha256": "1c134cf281b49ebe5a101b453eda18bc68f06938ced769e402d5a4d7f12d04dd"
+    },
+    {
+      "candidate_id": "32668a3d362513109f7eef031d84ee298ccae30ab2179a54ef625dbe5f8bb74f",
+      "object_ref": "code:scripts/stress_read_write.py",
+      "path": "scripts/stress_read_write.py",
+      "change": "update",
+      "source_sha256": "9f35dc9317a64b66f0a5bfa764f495f31f9af7d4a9f8fa2ba5cbd0dd8fb7d24a",
+      "existing_entry": "stress_read_write.py[SR8S]: F:并发读写压测：自起 serve、1 写 N 读，按「计数推出的值」与「值不倒退」两条判据找不一致页面，并打印所用二进制 | R:code:crates/cli/src/serve.rs | A:edit 必须 POST；单写者时 operations=k 必须推出 V{k-1}；--load 加竞争、--debug 保留服务端日志；binary() 优先 debug 并报构建时间 | S:曾因优先取过期 release 包造成 12 轮误判；输出必须带二进制路径与时间"
+    }
+  ]
+}

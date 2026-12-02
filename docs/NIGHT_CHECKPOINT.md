@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 11:35）
+# csvx 夜间检查点（2026-12-02 11:39）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -33,6 +33,7 @@
 
 ## 最近提交
 
+- `47ebec67 feat(scripts): refuse to trust a binary older than its sources`
 - `13bca82f docs(aoci): index the stress harness and the unit-aware extractor`
 - `537d48f9 fix(scripts): count Chinese units as evidence, and stress the build that was just made`
 - `1d484fb7 docs(aoci): index the stress harness and the reopened race`
@@ -40,7 +41,6 @@
 - `56579ee5 docs(aoci): index the pinned pager key`
 - `ba47b137 fix(serve): key the pager cache to the operations it was built from`
 - `63b73ace docs(aoci): index the gate timing baseline`
-- `7d8e04c5 docs(progress): name the script next to its strict flag`
 
 ## 怎么复核
 
