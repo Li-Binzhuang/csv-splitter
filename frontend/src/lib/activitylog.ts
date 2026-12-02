@@ -73,6 +73,14 @@ export function summary(list: readonly ActivityEntry[], count = 3): string {
     .join("\n");
 }
 
+/** Both halves must be strings; anything else means "this entry has no view to restore". */
+export function sanitizeReplay(raw: unknown): { where: string; order: string } | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const { where, order } = raw as { where?: unknown; order?: unknown };
+  if (typeof where !== "string" || typeof order !== "string") return undefined;
+  return { where, order };
+}
+
 export function load(storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): ActivityEntry[] {
   try {
     const raw = storage?.getItem(ACTIVITY_KEY);
@@ -87,9 +95,18 @@ export function load(storage: Pick<Storage, "getItem"> | undefined = globalThis.
           typeof (item as ActivityEntry).at === "number" &&
           ["open", "filter", "sort", "export", "edit"].includes((item as ActivityEntry).kind),
       )
-      .map((entry) =>
-        typeof entry.url === "string" && entry.url !== "" ? entry : { ...entry, url: undefined },
-      );
+      .map((entry) => {
+        const clean: ActivityEntry = { ...entry };
+        if (typeof entry.url !== "string" || entry.url === "") delete clean.url;
+        // A replay that survived a schema change or a hand edit must be either complete or
+        // absent — a button that cannot work is worse than no button.
+        const replay = sanitizeReplay((entry as ActivityEntry).replay);
+        if (replay) clean.replay = replay;
+        else delete clean.replay;
+        if (typeof clean.path !== "string" || clean.path === "") delete clean.path;
+        if (typeof clean.withdrawnAt !== "number") delete clean.withdrawnAt;
+        return clean;
+      });
   } catch {
     return [];
   }

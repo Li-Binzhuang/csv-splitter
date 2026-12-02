@@ -2942,7 +2942,7 @@ export function DataTable({
           清除筛选
         </button>
         <button className="link-button" onClick={() => setAdvanced(!advanced)}>
-          {advanced ? "hide advanced" : "advanced…"}
+          {advanced ? "收起高级" : "高级条件…"}
         </button>
         {advanced ? (
           <>
@@ -4924,6 +4924,9 @@ export function DataTable({
               >
                 {replayLabel(activity[0])}
               </button>
+            ) : activity[0].replay ? (
+              // It has a view but cannot use it here; say why instead of hiding the button.
+              <span className="cell-status-field muted">{canReplay(activity[0], path).why}</span>
             ) : null}
           </span>
         ) : null}
