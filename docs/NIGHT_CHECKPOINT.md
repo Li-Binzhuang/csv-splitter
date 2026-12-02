@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `d5d82301 fix(export): name downloads after the sheet, not result.xlsx every time`
 - `42e47825 docs(aoci): index the readable write confirmation`
 - `5d9c4101 fix(ui): the write confirmation reads like a sentence, not a debug dump`
 - `d7bf4fae docs(aoci): index the walkthrough fixes`
@@ -43,7 +44,6 @@
 - `b7522d98 docs(aoci): index the pixel gate stage`
 - `a4ccfb13 test(gate): compare pixels against a baseline the gate owns`
 - `0e6c8218 docs(aoci): index the skip ledger`
-- `1c1cf0b0 test(gate): a skipped stage leaves a trace`
 
 ## 怎么复核
 
