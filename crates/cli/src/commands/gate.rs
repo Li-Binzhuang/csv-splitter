@@ -1,6 +1,7 @@
 use crate::commands::shared::json_escape;
 use crate::{parse_delimiter, print_command_help, report_failure, Parser};
 use std::path::{Path, PathBuf};
+use std::sync::atomic::AtomicU64;
 use std::sync::mpsc;
 
 fn gate_csv_files(dir: &Path, output: Option<&Path>) -> std::io::Result<Vec<PathBuf>> {
@@ -47,6 +48,28 @@ fn report_slot(stdout: &str, stderr: &str, success: bool) -> String {
         "{{\"passed\":false,\"error\":\"{}\"}}",
         detail.replace('\\', "\\\\")
     )
+}
+
+/// A private scratch directory for one uniqueness sort.
+///
+/// The old code wrote `csvx-gate-<pid>-<column>-<nanos>.csv` straight into the shared temp
+/// directory. Two runs can name the same file (pid reuse, coarse clocks) and anything else
+/// working in temp can delete it; a truncated read then looks like "1 distinct value over
+/// 2 rows", which the gate reports as `could not be proven unique`. Owning a directory makes
+/// both impossible, and it is removed as a whole afterwards.
+fn gate_work_dir() -> PathBuf {
+    static SEQ: AtomicU64 = AtomicU64::new(0);
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_nanos())
+        .unwrap_or(0);
+    let dir = std::env::temp_dir().join(format!(
+        "csvx-gate-{}-{stamp}-{}",
+        std::process::id(),
+        SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    ));
+    let _ = std::fs::create_dir_all(&dir);
+    dir
 }
 
 fn json_number(text: &str, key: &str) -> Option<u64> {
@@ -397,15 +420,12 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
                         Err(e) => return report_failure("gate", e.to_string()),
                     };
                     let source = materialized.path().to_path_buf();
-                    let stamp = std::time::SystemTime::now()
-                        .duration_since(std::time::UNIX_EPOCH)
-                        .map(|duration| duration.as_nanos())
-                        .unwrap_or(0);
-                    let sorted = std::env::temp_dir().join(format!(
-                        "csvx-gate-{}-{}-{stamp}.csv",
-                        std::process::id(),
-                        name
-                    ));
+                    // A bare file named `csvx-gate-<pid>-<column>-<nanos>` in the shared temp
+                    // directory can be deleted by anything else writing there, and a half
+                    // written one reads back short. Give each run its own directory, and check
+                    // the row count before trusting what comes back.
+                    let work = gate_work_dir();
+                    let sorted = work.join(format!("sorted-{name}.csv"));
                     let result = csvx_core::sort::external_sort_columns(
                         &source,
                         &sorted,
@@ -416,7 +436,7 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
                     );
                     drop(tx);
                     if let Err(e) = result {
-                        let _ = std::fs::remove_file(&sorted);
+                        let _ = std::fs::remove_dir_all(&work);
                         return report_failure("gate", format!("cannot sort for uniqueness: {e}"));
                     }
                     let sorted_sheet = match csvx_core::sheet::Sheet::open(
@@ -425,10 +445,28 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
                     ) {
                         Ok(value) => value,
                         Err(e) => {
-                            let _ = std::fs::remove_file(&sorted);
+                            let _ = std::fs::remove_dir_all(&work);
                             return report_failure("gate", e.to_string());
                         }
                     };
+                    // A truncated or foreign file here would silently produce a wrong
+                    // uniqueness verdict, so compare counts before using it.
+                    match sorted_sheet.rows() {
+                        Ok(rows) if rows == total => {}
+                        Ok(rows) => {
+                            let _ = std::fs::remove_dir_all(&work);
+                            return report_failure(
+                                "gate",
+                                format!(
+                                    "sorting for uniqueness produced {rows} row(s) from {total}"
+                                ),
+                            );
+                        }
+                        Err(e) => {
+                            let _ = std::fs::remove_dir_all(&work);
+                            return report_failure("gate", e.to_string());
+                        }
+                    }
                     sorted_path = Some(sorted);
                     _materialized = Some(materialized);
                     drop(sheet);
@@ -471,7 +509,9 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
                 start += window.rows.len() as u64;
             }
             if let Some(path) = &sorted_path {
-                let _ = std::fs::remove_file(path);
+                if let Some(dir) = path.parent() {
+                    let _ = std::fs::remove_dir_all(dir);
+                }
             }
             (empty, unique_values, unique_duplicate)
         }
@@ -624,6 +664,18 @@ fn gate_fast_metrics(
 #[cfg(test)]
 mod tests {
     use super::report_slot;
+
+    #[test]
+    fn each_gate_run_owns_a_fresh_work_dir() {
+        // Two directories in a row, never the same one, and both really exist.
+        let first = super::gate_work_dir();
+        let second = super::gate_work_dir();
+        assert_ne!(first, second);
+        assert!(first.is_dir() && second.is_dir(), "{first:?} {second:?}");
+        assert!(first.starts_with(std::env::temp_dir()));
+        let _ = std::fs::remove_dir_all(&first);
+        let _ = std::fs::remove_dir_all(&second);
+    }
 
     #[test]
     fn a_real_report_is_kept_verbatim() {
