@@ -3405,3 +3405,39 @@ td {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* First-run guidance: one line, three buttons, dismissible. It must not become furniture:
+   it disappears as soon as the user filters, sorts or edits. */
+.first-run {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2, #f7f9fc);
+  font-size: 12px;
+}
+
+.first-run-lead {
+  color: var(--muted);
+}
+
+.first-run-step {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px 10px;
+  background: var(--surface, #fff);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.first-run-step:hover {
+  border-color: var(--accent, #2563eb);
+  color: var(--accent, #2563eb);
+}
+
+.first-run-dismiss {
+  margin-left: auto;
+  color: var(--muted);
+}

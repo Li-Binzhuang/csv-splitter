@@ -146,6 +146,7 @@ import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../lib/filteredexport";
+import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
 import { NOTICE_MS, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
@@ -809,6 +810,15 @@ export function DataTable({
     saveActivity(next);
     setActivity(next);
   };
+  // First-run guidance: dismissed once, never nagging again.
+  const [firstRunDismissed, setFirstRunDismissed] = useState(() => loadFirstRunDismissed());
+  const firstRunVisible = showFirstRun({
+    hasSheet: path !== "",
+    hasFilter: query.where !== "",
+    hasOrder: query.order !== "",
+    editCount: journal?.count ?? 0,
+    dismissed: firstRunDismissed,
+  });
   const [barsOn, setBarsOn] = useState(false);
   const [barHidden, setBarHidden] = useState(() => loadBarHidden());
   const [typeOverrides, setTypeOverrides] = useState(() => loadTypeOverrides());
@@ -3041,6 +3051,43 @@ export function DataTable({
           {query.where
             ? "this filter matches no rows"
             : "this sheet has no data rows"}
+        </div>
+      ) : null}
+
+      {firstRunVisible ? (
+        // Three usable next steps instead of a menu bar and a wall of numbers.
+        <div className="first-run" role="note">
+          <span className="first-run-lead">这张表已经打开，先试一件事：</span>
+          {FIRST_RUN_STEPS.map((step) => (
+            <button
+              key={step.id}
+              className="first-run-step"
+              title={step.why}
+              onClick={() => {
+                if (step.id === "export-sample") {
+                  window.open(filteredExportUrl(exportScope, "csv", undefined, 1000), "_blank");
+                  setNotice("已请求导出前 1,000 行；确认无误后再导全表");
+                  return;
+                }
+                if (step.id === "filter") {
+                  setFilterDialog(columns[0] ?? "");
+                  return;
+                }
+                commands?.current?.[step.id]?.();
+              }}
+            >
+              {step.label}
+            </button>
+          ))}
+          <button
+            className="link-button first-run-dismiss"
+            onClick={() => {
+              dismissFirstRun();
+              setFirstRunDismissed(true);
+            }}
+          >
+            不用了
+          </button>
         </div>
       ) : null}
 
