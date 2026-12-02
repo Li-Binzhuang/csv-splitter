@@ -29,25 +29,30 @@ export async function endpointPath(name) {
 }
 
 /**
- * Paths the harness knows that the running server does not advertise.
+ * Paths in the manifest that the running server does not have.
  *
- * The server lists its routes in the body of an unknown-endpoint request, which makes the
- * claim checkable instead of trust-based.
+ * The 404 body lists *some* routes, but only the GET ones, so that list alone would call
+ * every write endpoint a typo. Existence is therefore probed directly: a real route answers
+ * with 200/400/405, an invented one answers 404 for both GET and POST.
  */
 export async function unadvertised(api, endpoints) {
   const base = api.replace(/\/$/, "");
-  let advertised = null;
-  try {
-    const response = await fetch(`${base}/__preflight_unknown__`, { signal: AbortSignal.timeout(3000) });
-    const body = await response.json();
-    advertised = new Set(body?.endpoints ?? []);
-  } catch {
-    return []; // no list to compare against: the reachability check already covers this
-  }
+  const status = async (path, method) => {
+    try {
+      const response = await fetch(`${base}${path}`, { method, signal: AbortSignal.timeout(3000) });
+      return response.status;
+    } catch {
+      return 0; // network trouble: the reachability check already reports that
+    }
+  };
   const missing = [];
   for (const [name, path] of Object.entries(endpoints)) {
-    // `/` is the page, `/health` and friends are listed verbatim.
-    if (!advertised.has(path)) missing.push(`${name}=${path}`);
+    if (path === "/") continue; // the page
+    const get = await status(path, "GET");
+    if (get !== 404) continue;
+    const post = await status(path, "POST");
+    if (post !== 404) continue;
+    missing.push(`${name}=${path}`);
   }
   return missing;
 }

@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 HX 前端源码里的端点常量（结构：前后端一致性）：`frontend/src/lib/api.ts` 里仍散落着 `/rows`、`/export` 等字面量，清单只覆盖测试脚本。验收：源码也读同一份清单（构建期内联），改端点只改一处。
+- [ ] 区 HY 端点探测纳入 CI（结构：质量保障）：逐条探测目前只在本地跑；CI 里没有 serve 就永远发现不了路由改名。验收：CI 起一个临时 serve 跑探测，路由表变动即红。
+- [x] 区 HX 前端源码也用同一份端点清单（结构：前后端一致性，**已交付**）：生成 `endpoints.generated.ts` + `PATHS`，`api.ts` 的 27 处字面量清零；`frontend/tests/paths.test.mjs` **3/3**、前端 **628/628**、E2E **71/71**。
 - [x] 区 HW 端点清单集中定义（结构：前后端一致性，**已交付**）：`scripts/endpoints.json` 为唯一真源，JS/Python 两侧共用；预检拿服务端公布的端点表校验，杜撰路径当场被抓；自测 **7/7**（JS）+ **2/2**（Python）。
 - [x] 区 HV 预检推广 + 预检自测（结构：质量保障，**已交付**）：`check()`/`preflight()` 拆分，`npm run test:preflight` **6/6**；`scripts/bench_ui_paths.py` 同样预检（缺表时列出已有文件）；顺带修正错误端点 `/sheets`→`/files`。
 - [x] 区 HU E2E 夹具根/端口预检（结构：验收覆盖，**已交付**）：`frontend/scripts/lib/preflight.mjs` 五条脚本共用，缺 serve/Chrome/夹具时打印具体 URL 并 exit 2；实测三种情形，回归 71/71、4/4、7/7。
@@ -3295,6 +3296,17 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1488（区 HX 前端源码也用同一份端点清单，feat, accepted）：
+  `scripts/sync_endpoints.mjs` 把 `scripts/endpoints.json` 生成成 `frontend/src/lib/endpoints.generated.ts`；
+  新增 `frontend/src/lib/paths.ts`（`PATHS`/`KNOWN_PATHS`）。`src/lib/api.ts` 里 **27 处**端点字面量全部换成 `PATHS.*`
+  ——`grep -c 'request("/' src/lib/api.ts` 从 25 → **0**。
+  验收：`frontend/tests/paths.test.mjs` **3/3**（生成副本与清单逐条一致、常用路径值正确、路径唯一且全部以 `/` 开头）；
+  前端 **628/628**；`check_filteredit_e2e` **71/71**、`check_notice_e2e` **4/4**。
+  过程中修正一处过度严格：404 响应里公布的端点表只含 GET 路由，把 `/concat`、`/edit` 等写路由全判成「不存在」；
+  改为**逐条探测**（GET 与 POST 都 404 才算不存在），实测 `missing: []`，杜撰路径仍被抓（`bogus=/made-up`）。
+  Node 侧两个坑：JSON 导入需要 import 属性（改用生成的 `.ts` 模块）；相对导入要带扩展名（`./paths.ts`）。
+
 
 Round 1487（区 HW 端点清单集中定义并对照服务端校验，feat, accepted）：
   新增 `scripts/endpoints.json`（listFiles/rows/export/journal/meta/health）作为唯一真源；JS 侧

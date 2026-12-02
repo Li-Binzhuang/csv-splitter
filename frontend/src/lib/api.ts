@@ -1,5 +1,6 @@
 // Thin client for the `csvx serve` HTTP API. The frontend owns no computation:
 // every number it shows comes from the backend (formula/xlsx engines stay there).
+import { PATHS } from "./paths.ts";
 
 export interface SchemaColumn {
   name: string;
@@ -230,7 +231,7 @@ export interface FormulaResult {
 /** Ask the engine to evaluate one expression for a row; the browser never computes. */
 export async function evaluateFormula(path: string, expr: string, row: number): Promise<FormulaResult> {
   const query = new URLSearchParams({ path, expr, row: String(row) });
-  return request(`/formula?${query.toString()}`);
+  return request(`${PATHS.formula}?${query.toString()}`);
 }
 
 export interface JournalResponse {
@@ -326,25 +327,25 @@ async function request<T>(
 const post = { method: "POST" } as const;
 
 export function health(): Promise<{ ok: boolean }> {
-  return request("/health");
+  return request(PATHS.health);
 }
 
 export function schema(path: string): Promise<SchemaResponse> {
-  return request("/schema", { path });
+  return request(PATHS.schema, { path });
 }
 
 // `/analyze` is the full profile (rows/empty/distinct/numeric/top); `/stats`
 // is the cheaper sampled variant and is not what the cards show.
 export function spec(): Promise<SpecResponse> {
-  return request("/spec");
+  return request(PATHS.spec);
 }
 
 export function ops(): Promise<OpsResponse> {
-  return request("/ops");
+  return request(PATHS.ops);
 }
 
 export function book(root?: string, max?: number): Promise<BookResponse> {
-  return request("/book", { root, max });
+  return request(PATHS.book, { root, max });
 }
 
 export function validate(
@@ -352,7 +353,7 @@ export function validate(
   checks: string,
   limit?: number,
 ): Promise<ValidateResponse> {
-  return request("/validate", { path, checks, limit });
+  return request(PATHS.validate, { path, checks, limit });
 }
 
 export interface SampledNumeric {
@@ -376,15 +377,15 @@ export interface SampledStatsResponse {
 
 // The cheap sampled profile: one pass over the first N rows, no per-value scan.
 export function stats(path: string, sample = 50_000): Promise<SampledStatsResponse> {
-  return request("/stats", { path, sample });
+  return request(PATHS.stats, { path, sample });
 }
 
 export function analyze(path: string, distinctCap?: number): Promise<StatsResponse> {
-  return request("/analyze", { path, distinctCap });
+  return request(PATHS.analyze, { path, distinctCap });
 }
 
 export function sheet(path: string): Promise<SheetMeta> {
-  return request("/sheet", { path });
+  return request(PATHS.sheet, { path });
 }
 
 export function rows(options: {
@@ -397,7 +398,7 @@ export function rows(options: {
   columns?: string;
   rowIds?: boolean;
 }): Promise<RowsResponse> {
-  return request("/rows", {
+  return request(PATHS.rows, {
     path: options.path,
     start: options.start,
     count: options.count,
@@ -411,11 +412,11 @@ export function rows(options: {
 
 // `keys=` answers "where did my selection go?" after inserts/deletes.
 export function cell(path: string, row: number, column: string): Promise<CellResponse> {
-  return request(`/cell?path=${encodeURIComponent(path)}&row=${row}&col=${encodeURIComponent(column)}`);
+  return request(`${PATHS.cell}?path=${encodeURIComponent(path)}&row=${row}&col=${encodeURIComponent(column)}`);
 }
 
 export function rowsByKeys(path: string, keys: string): Promise<RowsByKeysResponse> {
-  return request("/rows", { path, keys });
+  return request(PATHS.rows, { path, keys });
 }
 
 export function filter(
@@ -423,7 +424,7 @@ export function filter(
   where: string,
   limit = 10_000,
 ): Promise<FilterResponse> {
-  return request("/filter", { path, where, limit });
+  return request(PATHS.filter, { path, where, limit });
 }
 
 export function search(options: {
@@ -432,7 +433,7 @@ export function search(options: {
   columns?: string;
   limit?: number;
 }): Promise<SearchResponse> {
-  return request("/search", {
+  return request(PATHS.search, {
     path: options.path,
     q: options.q,
     columns: options.columns,
@@ -447,7 +448,7 @@ export function xlsxPreview(options: {
   sheet?: string;
   limit?: number;
 }): Promise<XlsxPreview> {
-  return request("/xlsx", {
+  return request(PATHS.xlsx, {
     path: options.path,
     sheet: options.sheet,
     limit: options.limit ?? 50,
@@ -500,7 +501,7 @@ export function concatFiles(options: {
   paths: string[];
   out: string;
 }): Promise<{ job: string }> {
-  return request("/concat", { paths: options.paths.join(","), out: options.out }, post);
+  return request(PATHS.concat, { paths: options.paths.join(","), out: options.out }, post);
 }
 
 // Partition writes a tar archive of one CSV per key value (format=none).
@@ -631,7 +632,7 @@ export async function exportPreview(
   const query = new URLSearchParams({ path, format: "json" });
   if (options.where) query.set("where", options.where);
   if (options.limit) query.set("limit", String(options.limit));
-  return request(`/export?${query.toString()}`);
+  return request(`${PATHS.export}?${query.toString()}`);
 }
 
 export function fileUrl(path: string): string {
@@ -639,7 +640,7 @@ export function fileUrl(path: string): string {
 }
 
 export function capabilities(): Promise<CapabilitiesResponse> {
-  return request("/capabilities");
+  return request(PATHS.capabilities);
 }
 
 export function groupBy(options: {
@@ -650,7 +651,7 @@ export function groupBy(options: {
   order?: string;
   desc?: boolean;
 }): Promise<PivotResponse> {
-  return request("/groupby", {
+  return request(PATHS.groupby, {
     path: options.path,
     by: options.by,
     agg: options.agg,
@@ -666,7 +667,7 @@ export function pivot(options: {
   values: string;
   cols?: string;
 }): Promise<PivotResponse> {
-  return request("/pivot", {
+  return request(PATHS.pivot, {
     path: options.path,
     rows: options.rows,
     values: options.values,
@@ -680,7 +681,7 @@ export function chartData(options: {
   y: string;
   type?: string;
 }): Promise<ChartDataResponse> {
-  return request("/chart", {
+  return request(PATHS.chart, {
     path: options.path,
     x: options.x,
     y: options.y,
@@ -694,7 +695,7 @@ export function gate(options: {
   maxEmpty?: number;
   unique?: string;
 }): Promise<GateResponse> {
-  return request("/gate", {
+  return request(PATHS.gate, {
     path: options.path,
     minRows: options.minRows,
     maxEmpty: options.maxEmpty,
@@ -714,7 +715,7 @@ export interface QueryResponse {
 
 // Arbitrary read-only SQL over the sheet; the backend engine executes it.
 export function querySql(path: string, sql: string, limit = 10_000): Promise<QueryResponse> {
-  return request("/query", { path, sql, limit });
+  return request(PATHS.query, { path, sql, limit });
 }
 
 export function reportUrl(path: string, spec: ReportSpec): string {
@@ -732,7 +733,7 @@ export function listFiles(
   limit = 200,
   ext = "csv,tsv,ndjson,xlsx",
 ): Promise<FilesResponse> {
-  return request("/files", { dir, ext, limit });
+  return request(PATHS.listFiles, { dir, ext, limit });
 }
 
 // Preview and apply share one ops payload so the preview cannot describe a
@@ -761,15 +762,15 @@ export function setCellWithExpect(options: {
 }
 
 export function previewEdit(path: string, ops: string): Promise<EditPreview> {
-  return request("/edit", { path, action: "transaction", ops, preview: 1 }, post);
+  return request(PATHS.edit, { path, action: "transaction", ops, preview: 1 }, post);
 }
 
 export function applyTransaction(path: string, ops: string): Promise<EditResult> {
-  return request("/edit", { path, action: "transaction", ops }, post);
+  return request(PATHS.edit, { path, action: "transaction", ops }, post);
 }
 
 export function applyEdit(path: string, ops: string): Promise<EditResult> {
-  return request("/edit", { path, action: "transaction", ops }, post);
+  return request(PATHS.edit, { path, action: "transaction", ops }, post);
 }
 
 export interface JobResponse {
@@ -785,11 +786,11 @@ export interface JobResponse {
 }
 
 export function startParquet(path: string): Promise<{ job: string }> {
-  return request("/parquet", { path }, post);
+  return request(PATHS.parquet, { path }, post);
 }
 
 export function job(id: string): Promise<JobResponse> {
-  return request("/job", { id });
+  return request(PATHS.job, { id });
 }
 
 export function addFormulaColumn(
@@ -797,19 +798,19 @@ export function addFormulaColumn(
   name: string,
   expression: string,
 ): Promise<EditResult> {
-  return request("/edit", { path, action: "formula", name, value: expression }, post);
+  return request(PATHS.edit, { path, action: "formula", name, value: expression }, post);
 }
 
 export function undo(path: string): Promise<EditResult> {
-  return request("/edit", { path, action: "undo" }, post);
+  return request(PATHS.edit, { path, action: "undo" }, post);
 }
 
 export function redo(path: string): Promise<EditResult> {
-  return request("/edit", { path, action: "redo" }, post);
+  return request(PATHS.edit, { path, action: "redo" }, post);
 }
 
 export function journal(path: string): Promise<JournalResponse> {
-  return request("/journal", { path });
+  return request(PATHS.journal, { path });
 }
 
 // `/edit` addresses rows one-based and columns by name (see

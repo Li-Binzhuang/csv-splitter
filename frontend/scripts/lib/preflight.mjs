@@ -34,7 +34,7 @@ export async function check({ api, root, sheet, cdp }) {
       // The server publishes its routes; a path it does not list is a typo we made, not a
       // server that is down.
       for (const missing of await unadvertised(api, endpoints)) {
-        problems.push(`the server does not advertise ${missing} (see scripts/endpoints.json)`);
+        problems.push(`the server has no route ${missing} (see scripts/endpoints.json)`);
       }
     }
   }
@@ -88,12 +88,13 @@ if (process.argv[1] && import.meta.url === `file://${process.argv[1]}` && proces
   const { loadEndpoints } = await import("./endpoints.mjs");
   const known = Object.values(await loadEndpoints());
   const server = createServer((request, response) => {
-    if (request.url.startsWith("/__preflight_unknown__")) {
+    if (!known.includes(request.url?.split("?")[0])) {
+      // Unknown routes answer 404 for every method, like the real serve.
       response.writeHead(404, { "content-type": "application/json" });
       response.end(JSON.stringify({ endpoints: known }));
       return;
     }
-    if (known.includes(request.url) || request.url === "/json/version") {
+    if (known.includes(request.url?.split("?")[0]) || request.url === "/json/version") {
       response.writeHead(200, { "content-type": "application/json" });
       response.end("{}");
       return;
