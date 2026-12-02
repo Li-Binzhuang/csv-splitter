@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1508 说清导出上限并修掉双扩展名；未完成 HP/HS/IN/IP/IQ；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1509 把首屏图表行从 7 个元素减到 1 个按钮；未完成 HP/HS/IN/IQ/IR；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -337,7 +337,7 @@ AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:
 BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/lib/errors.ts,code:frontend/src/components/CollapsibleSection.tsx | A:scan root；最多 50 行；可折叠 | S:只读展示；不自行扫描目录
 CatalogPanel.tsx[AU7T]: F:api catalog：一次读 /spec+/ops，展示计数与按 effect 分组 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/catalog.ts,code:frontend/src/components/CollapsibleSection.tsx | A:Promise.all 两请求；counts cards；可折叠（id=catalog） | S:后端契约原文展示；不维护本地副本
 CellRulesDialog.tsx[AU7T]: F:校验规则对话框：列/规则/值、规则列表与保存 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/cellrules.ts | A:保存 checks 到本地；描述用 describeCheck | S:只提示；不阻断写入
-ChartBoard.tsx[AU8L]: F:图表板：卡片、高亮/钻取、PNG、历史、参考线、网格线、标签、图例、数据表开关 | R:code:frontend/src/lib/charttable.ts,code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/chartgroups.ts | A:dataTable 开关渲染图形下方的分类×数值×占比小表；撤销提示与清除历史 | S:只渲染后端点；不本地聚合；数据表行数不得超过图表点数
+ChartBoard.tsx[AU8L]: F:图表板：卡片、高亮/钻取、PNG、历史、参考线、网格线、标签、图例、数据表开关 | R:code:frontend/src/lib/charttable.ts,code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/chartgroups.ts | A:板头显示哪些控件由 boardHead 决定（无图表无历史时只留「插入图表…」与一句提示） | S:只渲染后端点；不本地聚合；不得展示不可用的死按钮（禁用态按钮与「点击历史 0」占地方）
 ChartDialog.tsx[AU7S]: F:插入/编辑图表：分类/数值/聚合/类型/标题/配色/参考线/标签/图例/折线点开关 | R:code:frontend/src/lib/charts.ts,code:frontend/src/lib/charttheme.ts | A:标签/图例/点标默认开 | S:零表达式；不拉数据
 CleanDialog.tsx[AU7S]: F:数据清洗：文本分列与按键去重，去重轮询 job 并打开输出 | R:code:frontend/src/lib/clean.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:splitColumn 走 /edit；startDedupe 走 /dedupe | S:不做本地分列/去重；后端作业
 CollapsibleSection.tsx[AU7T]: F:可折叠面板壳：标题 + hide/show，状态存 localStorage | R:code:frontend/src/lib/panels.ts | A:初始读 loadPanels；切换时 togglePanel+savePanels；aria-expanded | S:不影响表格主区；状态仅布尔
@@ -427,7 +427,7 @@ chartlabels.ts[AU7T]: F:柱值标签：非零点计数与 k/M 紧凑格式 | R:-
 chartlegend.ts[AU7T]: F:图表图例：每序列项、主题色与计数摘要 | R:- | A:legendItems/legendCount/legendSummary | S:仅展示；不改点
 chartlink.ts[AU7T]: F:图表高亮：行匹配、计数提示与清除文案 | R:- | A:rowMatches/highlightMessage/clearHighlightMessage | S:只做视图叠加；不改筛选/数据
 chartmarkers.ts[AU7T]: F:折线点标：每点计数、半径与系列摘要 | R:- | A:markerCount/markerRadius/markerSummary | S:仅绘制；点由后端算
-chartnav.ts[AU7T]: F:图表历史：点选、撤销、清空、撤销提示与计数 | R:- | A:undoClickNotice/clearClicks；上限 20 | S:仅交互状态；不改数据
+chartnav.ts[AU7T]: F:图表历史：点选、撤销、清空、撤销提示、计数，以及板头控件可见性 | R:- | A:undoClickNotice/clearClicks；boardHead(chartCount,historyCount,columnCount) 返回四个布尔；上限 20 | S:仅交互状态；不改数据；可见性规则要可单测，不埋在 JSX 里
 chartrefs.ts[AU7T]: F:参考线徽标：数量、摘要与空态 | R:- | A:refLineCount/refLineSummary/refBadgeLabel | S:仅展示；不改点
 charts.ts[AU7T]: F:图表规格：类型/主题/标题/轴标题/参考线/标签/图例/折线点与解析 | R:- | A:parseChartLines 限 5；labels/legend/markers 可选 | S:只存选择；点由后端算
 charttable.ts[DU7T]: F:图表数据表纯逻辑：每点一行、缺失点跳过、12 行上限、占比＝|值|/总和、数值与占比文案、开关存取 | R:- | A:tableRows/tableSummary/shareLabel/valueLabel/parseTable | S:行数恒等于可画的数据点数；零总量时占比为 0；存储键 csvx.charttable.v1

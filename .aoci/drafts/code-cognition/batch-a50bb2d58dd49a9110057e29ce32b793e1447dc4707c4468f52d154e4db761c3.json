@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ccf197f8790372ff2a62bec3f3864e9b93548f5d92c11dd68cfa255928fe5a0a",
+  "batch_id": "a50bb2d58dd49a9110057e29ce32b793e1447dc4707c4468f52d154e4db761c3",
+  "composite_identity": "404fe328b7ee29fbdd2f4c7756daa4a85869103102b09c831bfa5bc4fa1d1579",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5ad6583f54eec2a33ff2fdc1221f39aa58676541e0f68ddca570521997455138",
+  "targets": [
+    {
+      "candidate_id": "e6e31e1091758a504533232e467c2b1184432fd031077be0be4d12530aa2ac0b",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "43a6bfe26054cdce6bfc3e87e3e6c3fc2ef94cae8905def2a2c669c1be19b97e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "7e44bfca2d985cd732a2f493b8f2180ce3b1cdbc459fe81afe8fd6029ee8e3b5",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "0ad64e40c35d309b3adcd0553dbbaf022a1eec5ac06ce278340688475d80df49",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "dab8c3a0d7cb2c75040c2681dab1c124eb3c68c028dfc763036e396844cd1a01",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "8866f12841e707a7f34d15bff05755da58916c64045b9a7cbdaabe8b23f3e425",
+      "existing_entry": "ChartBoard.tsx[AU8L]: F:图表板：卡片、高亮/钻取、PNG、历史、参考线、网格线、标签、图例、数据表开关 | R:code:frontend/src/lib/charttable.ts,code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/chartgroups.ts | A:dataTable 开关渲染图形下方的分类×数值×占比小表；撤销提示与清除历史 | S:只渲染后端点；不本地聚合；数据表行数不得超过图表点数"
+    },
+    {
+      "candidate_id": "8ca2d3fb699d006791c29ade20747bec6c7e909cf9956950dbebbe765804e859",
+      "object_ref": "code:frontend/src/lib/chartnav.ts",
+      "path": "frontend/src/lib/chartnav.ts",
+      "change": "update",
+      "source_sha256": "21bb6eafafb3ab134ab068fcfb647f67e7a087a57789352a4140121003272fca",
+      "existing_entry": "chartnav.ts[AU7T]: F:图表历史：点选、撤销、清空、撤销提示与计数 | R:- | A:undoClickNotice/clearClicks；上限 20 | S:仅交互状态；不改数据"
+    },
+    {
+      "candidate_id": "1219e41a814446ae0f23cd0986570f87b299ec5fb213f99e65ed6af1b5549206",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8e4acd4564ac62b7ecb967b34e3586b72301bdf339f1bce96146a17d6a97e745",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1508 说清导出上限并修掉双扩展名；未完成 HP/HS/IN/IP/IQ；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
