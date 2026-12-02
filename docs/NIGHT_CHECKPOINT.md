@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `b2d7e30f feat(ui): a stuck empty table now opens the help that answers it`
 - `43d7e216 docs(aoci): index the help tips`
 - `1f29f8d4 feat(ui): the help now explains the buttons, not just the keys`
 - `5c106343 docs(aoci): index replay persistence`
@@ -44,7 +45,6 @@
 - `55f28e71 docs(aoci): index the replay rules`
 - `c09f5575 feat(ui): a filter in the activity bar can be brought back with one click`
 - `13893ab3 docs(aoci): index the withdrawal mark`
-- `b11828bf feat(ui): undo now rewrites the notice and marks the history row`
 
 ## 怎么复核
 

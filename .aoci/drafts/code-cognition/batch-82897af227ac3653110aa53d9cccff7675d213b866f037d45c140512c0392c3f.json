@@ -1,0 +1,75 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "18787aa1d9059790d1661e82e0152505624ca9828cc127a6867d53292856ad98",
+  "batch_id": "82897af227ac3653110aa53d9cccff7675d213b866f037d45c140512c0392c3f",
+  "composite_identity": "912fde3e346c6d1b0756f93750f41fcfdd01d8338a1847613fec6cecfd791d38",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "15563368778e00eeaf3e90210ef1d8127d92bf2ec372078dc5a254eae22ba27e",
+  "targets": [
+    {
+      "candidate_id": "eaf053c560f94844a93044bdbfaee4982a36b1fc250e990e570492e898603190",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "5f2de694f0ae8cfd77c729d0842a5b0cbff5b4a4d847b6e7363416389b63c3e3",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "065a648cf283045f5c593c1efd87dfe76b1c5b045b8ae0ab6e8b6b8591d8daf2",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "72cba0a9d19efc0474796f4e204ae69f13d68e9e522eef35cb4f727023831d75",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "a5621fcd9e9e2f9bba20121623b46e2678e0f86eabf53472beb6b20fc286bc4e",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "f7b2eb62042ed5adcc6eb7a2e2e15b6fe5d8e780373cf54e00469af0bb0c5b1e",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（含「搜索命令」药丸）、标签、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉与滚动提示 | R:code:frontend/src/lib/firstscreen.ts,code:frontend/src/lib/drawerwidth.ts,code:frontend/src/lib/scrollcue.ts,code:frontend/src/components/SettingsMenu.tsx | A:抽屉宽度 inline style + saveDrawerWidth；drawerCue 在打开面板时与 scroll 时都重算（内容一打开就可能超高） | S:/book 给绝对路径而 API 只收相对路径；空目录不得成为无按钮的死路；滚动提示不能只监听 scroll"
+    },
+    {
+      "candidate_id": "0ca7baa328af600628159eeb22e4fe14febb5b0a3028f9e45d971fb19e4b3eda",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "22ac3bd692b32f05b57448325417be3d920bf399f3c3a36a232b6df915114773",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出/预览/引导条/分卷/编码药丸/空表状态/分隔符/加载与长操作进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭/活动记录回放与跨表拒绝 | R:code:frontend/src/lib/replay.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/receipt.ts,code:frontend/src/lib/noticetime.ts | A:记录在 applyClauses（所有筛选路径汇聚处），带 replay{where,order} 与 path；不可回放但带载荷时**直接写出理由**而不是只藏悬停 | S:只在 applyQuery 记录会漏掉筛选对话框；撤销要先标记再记录；result.applied 是日志总条数"
+    },
+    {
+      "candidate_id": "7fd156ec71531723d508ac82ef8ce780db62cc65fc88f38c8574788fadf0926d",
+      "object_ref": "code:frontend/src/components/HelpOverlay.tsx",
+      "path": "frontend/src/components/HelpOverlay.tsx",
+      "change": "update",
+      "source_sha256": "7d1b179dbedfbd0a8bf1b9178eac0cf28d16b40f1c9f8090fc900c2c6a2b0caa",
+      "existing_entry": "HelpOverlay.tsx[AU7T]: F:帮助浮层：上半是快捷键表，下半是「界面上这几个按钮」，共用同一个搜索框 | R:code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/helptips.ts,code:frontend/src/components/DialogKeys.tsx | A:filterShortcuts 过快捷键、filterTips 过使用提示；标题与关闭按钮中文 | S:不维护第二份键位文本；每条提示必须能在其 source 里找到同名标签（helptips 守卫）"
+    },
+    {
+      "candidate_id": "e5a9fd547031cf0fddecdb2d6fddeb4f10e0d58729a1c746c02aea6f389a1458",
+      "object_ref": "code:frontend/src/lib/emptysheet.ts",
+      "path": "frontend/src/lib/emptysheet.ts",
+      "change": "update",
+      "source_sha256": "99d886937bb8087fa19883ed880fd4c14eacfc388e997987a37d51e98a7ad472",
+      "existing_entry": "emptysheet.ts[ES7T]: F:「共 0 行」的四种含义与对应的下一步 | R:code:frontend/src/lib/errors.ts | A:emptySheetState({total,columnCount,hasFilter,sheetError}) → none / no-header / no-rows / filtered，每种一句标题 + 一句可做的事 | S:有行时不得输出任何文案；不要用同一句话描述“没数据”与“读不出来”"
+    },
+    {
+      "candidate_id": "a902e8f7712c007aaf13af0bbd7dd151e5156954b122cd74174fae099dd5e700",
+      "object_ref": "code:frontend/src/lib/helptips.ts",
+      "path": "frontend/src/lib/helptips.ts",
+      "change": "update",
+      "source_sha256": "bceeddd29caa31dd3befdd9f4ecb02297bc2208d472668e3c5da30b629ed4322",
+      "existing_entry": "helptips.ts[DU7T]: F:帮助里的「界面上这几个按钮」：恢复这次筛选/撤销删除/搜索命令/收起图表/全部清除 | R:code:frontend/src/lib/replay.ts,code:frontend/src/lib/undoaction.ts,code:frontend/src/lib/chartpane.ts,code:frontend/src/components/RuleManagerDialog.tsx | A:每条给 label/where/source；where 写清在哪、点一下发生什么、什么情况下不灵；filterTips 按标签或描述子串过滤 | S:标签必须在 source 文件里真实存在；不得描述未实现的行为"
+    },
+    {
+      "candidate_id": "0c7ae91ea715eb07e065837ae34a7898281695da5f33dcd0a6ab30d5b7e7de03",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "c50e2907d6e8a970e319fee2e2689cfb4031fa4591bbd6f6ff9418b0b5b57656",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1545 帮助里补上「界面上这几个按钮」五条；未完成 HP/HS/IN/IQ/KB；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
