@@ -3272,6 +3272,17 @@ Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   实际生成：rounds=3 open=3 ahead=1，文件 41 行（此前最后更新停在 2026-11-26）。
 
 
+Round 1481 附带：推送失败（网络，非权限）——完整错误原文如下，本轮最多一次 push 的额度已用尽，提交留在本地：
+```
+ssh_dispatch_run_fatal: Connection to 20.205.243.160 port 443: Operation timed out
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+```
+判断：`ssh.github.com:443` 到 20.205.243.160 超时（此前多轮同一地址正常）；不是凭证或仓库问题，
+`git status -sb` 显示 `## main...origin/main [ahead 1]`。下一轮开头先重试推送。
+
 Round 1481（区 HQ 待核证据的收敛指标，feat, accepted）：
   检查点顶部多一行指标 `证据计数：可核查 N 条 / 待核 M 条`；`check_night_checkpoint.py` 解析它，
   待核占比 > 50% 即报 `most evidence is unverified: M of K lines name no test` 并退出 1。
