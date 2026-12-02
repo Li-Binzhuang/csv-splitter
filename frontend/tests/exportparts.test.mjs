@@ -1,7 +1,7 @@
 // Splitting an export that cannot leave in one file.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { exportParts, partFileName, partsLead } from "../src/lib/exportparts.ts";
+import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead } from "../src/lib/exportparts.ts";
 
 test("25 rows in volumes of 10 is three volumes, the last one short", () => {
   const parts = exportParts(25, 10);
@@ -41,4 +41,25 @@ test("volume files never collide", () => {
   assert.equal(partFileName("/a/b/big.csv", "xlsx", 1), "big-part1.xlsx");
   assert.equal(partFileName("big.csv", "csv", 3, "gbk"), "big-part3-gbk.csv");
   assert.equal(partFileName("big.csv", "csv", 1, "utf-8"), "big-part1.csv");
+});
+
+test("only the text formats offer an encoding", () => {
+  assert.deepEqual(encodingOptionsFor("csv").map((option) => option.id), ["utf-8", "gbk"]);
+  assert.deepEqual(encodingOptionsFor("tsv").map((option) => option.id), ["utf-8", "gbk"]);
+  // xlsx is a zip of UTF-8 XML and JSON is defined as UTF-8: a GBK button would be a lie.
+  assert.deepEqual(encodingOptionsFor("xlsx").map((option) => option.id), ["utf-8"]);
+  assert.deepEqual(encodingOptionsFor("json").map((option) => option.id), ["utf-8"]);
+  assert.deepEqual(encodingOptionsFor("ndjson").map((option) => option.id), ["utf-8"]);
+  assert.deepEqual(PART_FORMATS.map((format) => format.id), ["csv", "tsv", "xlsx", "json", "ndjson"]);
+});
+
+test("every format names its volumes distinctly", () => {
+  const names = ["csv", "tsv", "xlsx", "json", "ndjson"].map((format) => partFileName("big.csv", format, 2));
+  assert.deepEqual(names, [
+    "big-part2.csv",
+    "big-part2.tsv",
+    "big-part2.xlsx",
+    "big-part2.json",
+    "big-part2.ndjson",
+  ]);
 });

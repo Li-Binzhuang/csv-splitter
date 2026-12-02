@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 JA 分卷导出的格式与编码（结构：用户界面 + 后端）：这轮分卷只做 CSV/UTF-8；xlsx、GBK 与「只导选中列」都还没接。验收：每一卷都能选格式与编码，命名不与其它卷冲突。
+- [ ] 区 JB GBK 源文件的导出（结构：后端 + 用户界面）：「能看不能导」——`/rows` 能正确读 GBK，`/export` 走 DuckDB 只认 UTF-8，直接报 `This file is not utf-8 encoded`。验收：GBK 源文件也能导出（任一格式），且导出前自动按检测到的编码解码。
+- [x] 区 JA 分卷的格式与编码（结构：用户界面，**已交付**）：五种格式 + UTF-8/GBK，xlsx/JSON 自动禁用编码；实测 GBK 转换生效、命名 `big-part2.xlsx`；前端 **7/7**。
 - [x] 区 IZ 分卷导出（结构：用户界面 + 后端小修，**已交付**）：`/export?start=N` + 「分卷导出」对话框逐卷下载，500 万行 → 50 卷实测字节对齐；前端 **5/5**、serve **202/202**。
 - [x] 区 IY 目录 gate 的唯一性排序临时文件（结构：后端可靠性，**已交付**）：独占工作目录 + 用完整目录删除 + 用前核对行数，读不到半成品也报不出误导结论；单测 **5/5**。
 - [x] 区 IW 面板/提示/库文案的语言一致性（结构：用户界面，**已交付**）：守卫扩到全部 .tsx、title/aria-label 与 lib 字符串，据此修好 40 条悬停提示、整页键盘帮助、错误提示语、行详情与门禁摘要、17 条库级提示；守卫 **2/2**。
@@ -3324,6 +3325,18 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1519（区 JA 每一卷都能选格式与编码, feat, accepted）：
+  验收：`frontend/tests/exportparts.test.mjs` **7/7**（新增编码能力与命名两组）、前端全套 **648/648**、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 224.2s）。
+  分卷原来只会导 CSV/UTF-8。现在对话框多两行选择：**格式**（CSV / TSV / xlsx / JSON / NDJSON）与**编码**（UTF-8 / GBK）。
+  浏览器实测三条：① 默认 `csv + utf-8`；② 选 GBK → 第 1 卷链接带 `encoding=gbk`、下载名 `big-part1-gbk.csv`；
+  ③ 切到 xlsx → 编码自动落回 UTF-8 并**变灰**（xlsx 内部就是 UTF-8，给个 GBK 按钮等于骗人），
+  第 2 卷链接 `?limit=100000&start=100000&format=xlsx`、名字 `big-part2.xlsx`。
+  另实测 GBK 输出是真的转了码：中文夹具导出成 GBK 后解码得 `城市,金额,备注 / 北京,10,第1单`，且**不是**合法 UTF-8。
+  **顺带发现一个真问题（下轮做）**：GBK 源文件能正常显示（`/rows` 读出 `城市/金额/备注`），但 `/export` 直连 DuckDB 读 CSV 只认 UTF-8，
+  导出报 `CSV Error on Line: 1 Invalid unicode ... This file is not utf-8 encoded`。中文用户会遇到"能看不能导"。
+
 
 Round 1518（区 IZ 分卷导出：从"只有前 10 万行"到"50 卷，每卷一键下载", feat, accepted）：
   验收：`frontend/tests/exportparts.test.mjs` **5/5**、`cargo test -p csvx-cli --test serve` **202/202**（新增 export_pages_with_start）、

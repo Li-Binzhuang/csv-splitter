@@ -53,3 +53,33 @@ export function partFileName(path: string, format: string, index: number, encodi
   const suffix = encoding && encoding.toLowerCase() !== "utf-8" ? `-${encoding.toLowerCase()}` : "";
   return `${base}-part${index}${suffix}.${format}`;
 }
+
+/** What each volume can be, and whether the choice of encoding applies to it. */
+export interface PartFormat {
+  id: "csv" | "tsv" | "xlsx" | "json" | "ndjson";
+  label: string;
+  /** xlsx carries its own text encoding; JSON is UTF-8 by definition. */
+  encodable: boolean;
+}
+
+export const PART_FORMATS: readonly PartFormat[] = [
+  { id: "csv", label: "CSV（Excel 可直接打开）", encodable: true },
+  { id: "tsv", label: "TSV（制表符分隔）", encodable: true },
+  { id: "xlsx", label: "xlsx 工作簿", encodable: false },
+  { id: "json", label: "JSON", encodable: false },
+  { id: "ndjson", label: "NDJSON（每行一个对象）", encodable: false },
+];
+
+export interface PartEncoding {
+  id: string;
+  label: string;
+}
+
+const UTF8: PartEncoding = { id: "utf-8", label: "UTF-8" };
+const GBK: PartEncoding = { id: "gbk", label: "GBK（中文 Excel 双击不乱码）" };
+
+/** Offering GBK for xlsx would promise something the file cannot be. */
+export function encodingOptionsFor(format: string): PartEncoding[] {
+  const entry = PART_FORMATS.find((candidate) => candidate.id === format);
+  return entry?.encodable ? [UTF8, GBK] : [UTF8];
+}

@@ -146,7 +146,7 @@ import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../lib/filteredexport";
-import { exportParts, partFileName, partsLead } from "../lib/exportparts";
+import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead } from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
 import { NOTICE_MS, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
@@ -545,6 +545,8 @@ export function DataTable({
   const [exportRows, setExportRows] = useState<Record<string, string>[] | null>(null);
   // "The endpoint stops at 100,000 rows — then what?" answered with the volumes themselves.
   const [partsOpen, setPartsOpen] = useState(false);
+  const [partsFormat, setPartsFormat] = useState<"csv" | "tsv" | "xlsx" | "json" | "ndjson">("csv");
+  const [partsEncoding, setPartsEncoding] = useState("utf-8");
   const [total, setTotal] = useState(0);
   const [totalExact, setTotalExact] = useState(true);
   const [version, setVersion] = useState(0);
@@ -3531,14 +3533,63 @@ export function DataTable({
               </button>
             </header>
             <p className="hint">{partsLead(matched && matched > 0 ? matched : total)}</p>
+            <div className="parts-options">
+              <label>
+                格式
+                <select
+                  value={partsFormat}
+                  onChange={(event) => {
+                    const next = event.target.value as typeof partsFormat;
+                    setPartsFormat(next);
+                    // xlsx and JSON cannot be GBK; keeping the choice would describe a
+                    // file that does not exist.
+                    if (!encodingOptionsFor(next).some((option) => option.id === partsEncoding)) {
+                      setPartsEncoding("utf-8");
+                    }
+                  }}
+                >
+                  {PART_FORMATS.map((format) => (
+                    <option key={format.id} value={format.id}>
+                      {format.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                编码
+                <select
+                  value={partsEncoding}
+                  disabled={encodingOptionsFor(partsFormat).length === 1}
+                  onChange={(event) => setPartsEncoding(event.target.value)}
+                >
+                  {encodingOptionsFor(partsFormat).map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
             <ul className="export-parts">
               {exportParts(matched && matched > 0 ? matched : total).map((part) => (
                 <li key={part.index}>
                   <span>{part.label}</span>
                   <a
                     className="link-button"
-                    href={filteredExportUrl(exportScope, "csv", undefined, part.count, undefined, part.start)}
-                    download={partFileName(path, "csv", part.index)}
+                    href={filteredExportUrl(
+                      exportScope,
+                      partsFormat,
+                      undefined,
+                      part.count,
+                      partsEncoding === "utf-8" ? undefined : partsEncoding,
+                      part.start,
+                    )}
+                    download={partFileName(
+                      path,
+                      partsFormat,
+                      part.index,
+                      partsEncoding === "utf-8" ? undefined : partsEncoding,
+                    )}
                   >
                     下载这一卷
                   </a>

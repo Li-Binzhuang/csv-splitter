@@ -3480,3 +3480,19 @@ td {
   border-bottom: 1px solid var(--line);
   font-size: 12px;
 }
+
+/* Format and encoding for the volumes, on one line above the list. */
+.parts-options {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+.parts-options label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
