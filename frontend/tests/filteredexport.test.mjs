@@ -25,3 +25,14 @@ test("the caption names the filter and the order in Chinese", () => {
 test("an unfiltered export still explains its cap", () => {
   assert.equal(exportCaption({ path: "x.csv", where: "", order: "" }), "最多 100,000 行");
 });
+
+test("a downloaded export is named after the sheet, once", async () => {
+  const { exportFileName } = await import("../src/lib/filteredexport.ts");
+  // the bug: `${fileName}.${format}` produced orders.csv.csv
+  assert.equal(exportFileName("big.csv", "csv"), "big.csv");
+  assert.equal(exportFileName("orders.csv", "xlsx"), "orders.xlsx");
+  assert.equal(exportFileName("dir/orders-cn.csv", "json"), "orders-cn.json");
+  // GBK must not collide with the plain CSV in Downloads
+  assert.equal(exportFileName("orders.csv", "csv", "gbk"), "orders-gbk.csv");
+  assert.equal(exportFileName("orders.csv", "csv", "utf-8"), "orders.csv");
+});

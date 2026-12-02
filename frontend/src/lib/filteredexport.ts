@@ -61,6 +61,22 @@ export function exportCaption(scope: ExportScope, limit: number = EXPORT_LIMIT):
   return parts.join("；");
 }
 
+/**
+ * The name a downloaded export should carry.
+ *
+ * The blob download path used `${fileName}.${format}`, so exporting `orders.csv` as CSV
+ * saved `orders.csv.csv`, and a GBK export saved `orders.csv` — identical to the plain one,
+ * overwriting it in Downloads. Same rule as the server's `Content-Disposition`: the sheet's
+ * stem, the encoding when there is one, then one extension.
+ */
+export function exportFileName(path: string, format: string, encoding?: string): string {
+  const name = path.split("/").pop() ?? "export.csv";
+  const stem = name.replace(/\.[^.]*$/, "") || "export";
+  const kind = (encoding ?? "").toLowerCase();
+  if (format === "csv" && kind && kind !== "utf-8") return `${stem}-${kind}.csv`;
+  return `${stem}.${format}`;
+}
+
 export function hasFilter(scope: ExportScope): boolean {
   return scope.where.trim() !== "" || scope.order.trim() !== "";
 }

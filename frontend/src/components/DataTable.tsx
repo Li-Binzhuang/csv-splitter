@@ -145,7 +145,7 @@ import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
-import { exportCaption, filteredExportUrl, hasFilter } from "../lib/filteredexport";
+import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
 import { NOTICE_MS, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
@@ -727,7 +727,7 @@ export function DataTable({
         const href = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = href;
-        anchor.download = `${path.split("/").pop() ?? "export"}.${format}`;
+        anchor.download = exportFileName(path, format, encoding);
         anchor.click();
         setTimeout(() => URL.revokeObjectURL(href), 1000);
         announceExportDone(exportDoneLabel(label + suffix, total, true), url);

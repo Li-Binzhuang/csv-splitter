@@ -55,9 +55,31 @@ test("a started export blocks a second click for a moment", async () => {
 
 test("a finished export says how it ended", async () => {
   const { exportDoneLabel } = await import("../src/lib/exportpreview.ts");
-  assert.equal(exportDoneLabel("CSV", 200, true), "已导出 CSV，200 行");
-  assert.equal(exportDoneLabel("xlsx", 200, false), "已开始下载 xlsx，200 行");
+  assert.equal(exportDoneLabel("CSV", 200, true), "已导出 CSV · 200 行");
+  assert.equal(exportDoneLabel("xlsx", 200, false), "已开始下载 xlsx · 200 行");
   assert.equal(exportDoneLabel("JSON", 0, true), "已导出 JSON");
+});
+
+test("a capped export says how much it did not write", async () => {
+  const { exportDoneLabel } = await import("../src/lib/exportpreview.ts");
+  // 5,000,000 rows, 100,000 written: the old label claimed all of them.
+  assert.equal(
+    exportDoneLabel("CSV", 5_000_000, false),
+    "已开始下载 CSV · 前 100,000 行（共 5,000,000 行，其余 4,900,000 行未包含）",
+  );
+  // At or under the cap the plain count is the truth.
+  assert.equal(exportDoneLabel("CSV", 100_000, true), "已导出 CSV · 100,000 行");
+  assert.match(exportDoneLabel("xlsx", 625_000, true), /前 100,000 行（共 625,000 行，其余 525,000 行未包含）/);
+});
+
+test("a capped view explains where the rest went", async () => {
+  const { exportCapHint } = await import("../src/lib/exportpreview.ts");
+  const hint = { rows: 5_000_000, exact: true, limit: 100_000 };
+  const text = exportCapHint(hint);
+  assert.match(text, /另有 4,900,000 行不在文件里/);
+  assert.match(text, /csvx edit export -o/);
+  assert.equal(exportCapHint({ rows: 500, exact: true, limit: 100_000 }), "导出当前视图为文件");
+  assert.equal(exportCapHint(null), "导出当前视图为文件");
 });
 
 test("an export can be repeated from a terminal", async () => {

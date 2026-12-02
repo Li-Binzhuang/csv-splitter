@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DataTable, type CellEditRequest } from "./components/DataTable";
-import { exportHintLabel, type ExportHint } from "./lib/exportpreview";
+import { exportCapHint, exportHintLabel, type ExportHint } from "./lib/exportpreview";
 import { EXPORT_LIMIT } from "./lib/filteredexport";
 import { closeGuardMessage, discardArmed, forgetSheet } from "./lib/sheetstate";
 import { InsightsPanel } from "./components/InsightsPanel";
@@ -458,6 +458,7 @@ export function App() {
                 <button
                   key={item.id}
                   role="menuitem"
+                  title={ROW_COUNTED.has(item.id) ? exportCapHint(gridRows) : undefined}
                   onClick={() => {
                     setExportOpen(false);
                     runCommand(item.id);

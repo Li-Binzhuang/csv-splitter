@@ -2,6 +2,8 @@
 // A filter that matches nothing is the case this exists for — the user should see
 // "0 行" in the menu instead of downloading an empty file and wondering why.
 
+import { EXPORT_LIMIT } from "./filteredexport.ts";
+
 export interface ExportHint {
   /** How many rows the file will hold. */
   rows: number;
@@ -24,6 +26,18 @@ export function exportHintLabel(base: string, hint: ExportHint | null): string {
     return `${base}（前 ${hint.limit.toLocaleString()} 行 / 共 ${rows} 行）`;
   }
   return `${base}（${rows} 行）`;
+}
+
+/**
+ * The tooltip on a capped menu item: why the file is short, and what to do about it.
+ *
+ * "前 100,000 行 / 共 5,000,000 行" states the arithmetic and stops there; a user cannot
+ * tell whether the rest is a bug, a setting, or gone.
+ */
+export function exportCapHint(hint: ExportHint | null): string {
+  if (!hint || hint.rows <= hint.limit) return "导出当前视图为文件";
+  const rest = hint.rows - hint.limit;
+  return `一次最多导出 ${hint.limit.toLocaleString()} 行；另有 ${rest.toLocaleString()} 行不在文件里。要拿全表可用命令行：csvx edit export -o 文件名.csv（一次写完整张表）。`;
 }
 
 /** The one-line warning shown when the current view would export nothing. */
@@ -61,9 +75,27 @@ export function exportProgressLabel(label: string, rows: number | null): string 
  * The line shown after an export. `confirmed` is false when the browser opened the
  * link and we cannot see the bytes arrive — saying "已导出" there would be a guess.
  */
-export function exportDoneLabel(label: string, rows: number | null, confirmed: boolean): string {
-  const count = rows && rows > 0 ? `，${rows.toLocaleString()} 行` : "";
-  return confirmed ? `已导出 ${label}${count}` : `已开始下载 ${label}${count}`;
+/**
+ * What actually landed in the file.
+ *
+ * The old label said "已开始下载 CSV，5,000,000 行" — a lie dressed as a summary: only the
+ * first 100,000 rows are written, and the user is left wondering where the rest went. Say
+ * how many rows the file holds, and how many it does not.
+ */
+export function exportDoneLabel(
+  label: string,
+  rows: number | null,
+  confirmed: boolean,
+  limit = EXPORT_LIMIT,
+): string {
+  const total = rows && rows > 0 ? rows : 0;
+  const verb = confirmed ? "已导出" : "已开始下载";
+  if (total === 0) return `${verb} ${label}`;
+  if (total > limit) {
+    const rest = total - limit;
+    return `${verb} ${label} · 前 ${limit.toLocaleString()} 行（共 ${total.toLocaleString()} 行，其余 ${rest.toLocaleString()} 行未包含）`;
+  }
+  return `${verb} ${label} · ${total.toLocaleString()} 行`;
 }
 
 /** The terminal command that repeats an export, for a hand-off or a bug report. */
