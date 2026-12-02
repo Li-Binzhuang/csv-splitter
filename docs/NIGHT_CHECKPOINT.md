@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 16:27）
+# csvx 夜间检查点（2026-12-02 16:28）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `6cf7565c feat(ui): four kinds of empty no longer read as one`
 - `bccc8370 docs(aoci): index the language sweep`
 - `3781d1c2 fix(ui): the convert dialog and 14 stray buttons stop speaking English`
 - `1cb490ae docs(aoci): index the encoding badge and path fix`
@@ -44,7 +45,6 @@
 - `af9c554d docs(aoci): index the export transcode`
 - `9586ea41 fix(export): a GBK sheet you can read is a sheet you can export`
 - `ca565cfc docs(aoci): index the volume format options`
-- `490ced1f feat(export): each volume can be xlsx or GBK, and the UI stops offering impossible pairs`
 
 ## 怎么复核
 

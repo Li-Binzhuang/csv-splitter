@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "be2effc8c1d8ad378f3297899fbf6121879675275164d59401e388d50ec54776",
+  "batch_id": "70096ad241631240d39b7daaca2b796e9c9ffe469e7c8689553c2200c2d9d8f2",
+  "composite_identity": "84bfba7f086b624c5b41737c53dba5d9c500115ed556f0a63cabfe071e54e113",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f778c61d4eb5e36ca62db419ffd8f7cab40ed973e03487dc8def9f8006b06e37",
+  "targets": [
+    {
+      "candidate_id": "be6caf2c2815d53fb083117bf9b95f7716486dbce7a983efdea635cd814f1af9",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "37ac0f8117c025d3bbef4c73297201b2c400d352fbfac1b294456353f75bcc3f",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "d7ad6b7fe083eb4c4847da5dcc86aa3eccfc3e938fa8a76e3cf4fdda5a4a7f4b",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "b59fd09e3ab5d955f7cd1e3e060d6b3b354d02fba9d3aa8dc0145c914afbf3f2",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "9342b6524e550aee2417685dcd40e3cb8a265ed24c2ab86b29dd493085c85305",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "2c08258e738be15cd92bd8ede058ee4bb1f359b2b8d2b19f393f26d5afcb12b0",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、sourceencoding 都因此被补登）"
+    },
+    {
+      "candidate_id": "44ec3198a22c83172a917212b2d3e9ec638ed99294b8935425c98adbe50c584b",
+      "object_ref": "code:frontend/src/components/ChartBoard.tsx",
+      "path": "frontend/src/components/ChartBoard.tsx",
+      "change": "update",
+      "source_sha256": "4f710b46416c1e36838ec2506e786d39ed3914fe14d9402b1962fed07f925d38",
+      "existing_entry": "ChartBoard.tsx[AU8L]: F:图表板：卡片、高亮/钻取、PNG、历史、参考线、网格线、标签、图例、数据表开关 | R:code:frontend/src/lib/charttable.ts,code:frontend/src/lib/chartnav.ts,code:frontend/src/lib/chartrefs.ts,code:frontend/src/lib/chartgroups.ts | A:板头显示哪些控件由 boardHead 决定（无图表无历史时只留「插入图表…」与一句提示） | S:只渲染后端点；不本地聚合；不得展示不可用的死按钮（禁用态按钮与「点击历史 0」占地方）"
+    },
+    {
+      "candidate_id": "554db242c4c53ea1860ca0d1adf5eaf13622e3a982ae64f571737764a0ad3688",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "e49505c212b738bfd9c41ca2f28ed0bc1482636dedcbf8692dbd7f83e8c57c4d",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次引导条、列头提示与漏斗、分卷导出、状态栏编码药丸 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/sourceencoding.ts,code:frontend/src/lib/exportparts.ts | A:开表后单独拉一次 /sheet 拿 encoding；非 UTF-8 时页脚显示「编码 GBK」 | S:漏斗不得再用 ▼；编码药丸只在非 UTF-8 时出现；按钮不得出现单词英文（close/copy/save 均已中文化）"
+    },
+    {
+      "candidate_id": "907866ce22719acc11f06e671b62b9369a2166c3428d4e24cb489f08dfbe47f6",
+      "object_ref": "code:frontend/src/lib/emptysheet.ts",
+      "path": "frontend/src/lib/emptysheet.ts",
+      "change": "create",
+      "source_sha256": "f9736abe3b586f9b7ff7d1d44626e22599551a590c45a644c8d8e054657d945f"
+    },
+    {
+      "candidate_id": "14648dbf77e840248ae5674792ada4888bcbcaddea8a552fe2bd720b98c85809",
+      "object_ref": "code:frontend/src/lib/errors.ts",
+      "path": "frontend/src/lib/errors.ts",
+      "change": "update",
+      "source_sha256": "1dfc12fe6cff4e93ebc1d2f150f58c98337417eed393b9d86f96422cc0622cf1",
+      "existing_entry": "errors.ts[AU7T]: F:统一错误文案：后端原文 + 下一步提示 | R:code:frontend/src/lib/api.ts | A:describeError 按状态码给中文提示（检查字段/文件可能被移动/刷新看新值/缩小范围/重试）；连不上提示「先运行 csvx serve」 | S:不改后端错误语义；提示只说用户能做的事，不说参数名"
+    },
+    {
+      "candidate_id": "ba599e9a6da3e26be24a3d5bd5cd3ee12cc011412640cfd74c057e338631741f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6a0b2a001d6bede460bfef962b3f5f36188a00035bb77d3bc731de8180a64602",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1522 走查路径入口并清掉格式转换的英文与 14 个单词按钮；未完成 HP/HS/IN/IQ/JE；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
