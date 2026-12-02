@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "424d961f59386521e3bac9667e9cc9a01fa1c9c6e7a343c8a56cbecff30dc25d",
+  "batch_id": "bcd9828083141f390e2c1ebc007e736f713c7b9e66abc73c15621ea4068e32ff",
+  "composite_identity": "a03dcc588f0cc325d0f36b18407175d9fbe5897a51183c5903566b2d1212d3f3",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "213e4c0b77b5112e0d7bc632287ffec044cce77a46519ffc1d8ac0c6d79e17b3",
+  "targets": [
+    {
+      "candidate_id": "3df948aeb4a216d407786fe71298b351dcfe0f06faa4a0f2647787d24f83d681",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "22af268cfab37516ece78fdeaab1f4a3c288327858fc60b61ea26656f54fa580",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "fcfd2f7c8f66172f7b40e8953cd9ac13336fde1d5bb2c263b19b7b675e99a471",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "202825160873e1776e5f3d6597afb88dc4fdc7759a626f493d354926e7d036d1",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "5d8f3ea4c27e5b3f03c93c4cd18244cb97f24f258b63b535ccde57b2c91d7aaa",
+      "object_ref": "code:frontend/src/components/HelpOverlay.tsx",
+      "path": "frontend/src/components/HelpOverlay.tsx",
+      "change": "update",
+      "source_sha256": "3e6308317f2ae9fb96fad00e5d63b1e29716f5316b7b5b825805c9883375e4c1",
+      "existing_entry": "HelpOverlay.tsx[AU7T]: F:帮助浮层：快捷键表 + 「界面上这几个按钮」，可用 initialQuery 从外部带着搜索词打开 | R:code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/helptips.ts,code:frontend/src/components/DialogKeys.tsx | A:initialQuery 仅作初值；filterShortcuts/filterTips 共用同一个搜索框 | S:不维护第二份键位文本；每条提示必须能在其 source 里找到同名标签"
+    },
+    {
+      "candidate_id": "fb244ddc5cce894468e2d00620bdbb38913570f05a2e92697535cb22e3b568d6",
+      "object_ref": "code:frontend/src/lib/guards.ts",
+      "path": "frontend/src/lib/guards.ts",
+      "change": "update",
+      "source_sha256": "63191e3169f8221a345e4d077cae21fa704e7d94401c2ea9ca1b43b3e42d4bac",
+      "existing_entry": "guards.ts[DU7T]: F:危险操作守卫的索引：删行 / 清空规则 / 关标签各自在同一条路上 | R:code:frontend/src/lib/danger.ts,code:frontend/src/lib/closeguard.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/components/RuleManagerDialog.tsx | A:GUARD_PATHS 每条给 id/module/decides/silent；duplicateGuards 报告重复 id；guards.test 会去声明的模块里找同名函数并检查 App 里不再有旧守卫 | S:新增第四个危险动作必须先进这张表；同一动作不得出现两条守卫"
+    },
+    {
+      "candidate_id": "619b54f82d38079c2003608b759cab5f59d5ea255aaaa8283901cc5c87d3981c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "0cbb915dbe10cdc38ccb4471f82a255e635c71ecc8282ea7a9dbd22cd8729b94",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1551 守卫收敛成一条路并删除旧的两段式关闭保护；未完成 HP/HS/IN/IQ/KH；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
