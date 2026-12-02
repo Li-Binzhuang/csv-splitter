@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 13:55）
+# csvx 夜间检查点（2026-12-02 13:56）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -35,6 +35,7 @@
 
 ## 最近提交
 
+- `10ae4a6d fix(ui): a column header says what clicking it does, and the funnel stops looking like a sort arrow`
 - `296b7732 docs(aoci): index the first-run guidance`
 - `7a16bcb6 feat(ui): tell a first-time user three things that actually work`
 - `dfac1418 docs(aoci): index the decluttered chart row`
@@ -42,7 +43,6 @@
 - `6705f80f docs(aoci): index the honest export wording`
 - `67357e02 fix(export): say how many rows did not make it, and stop saving orders.csv.csv`
 - `c87b669a docs(aoci): index the export naming rule`
-- `d5d82301 fix(export): name downloads after the sheet, not result.xlsx every time`
 
 ## 怎么复核
 

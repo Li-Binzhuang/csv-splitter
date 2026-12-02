@@ -1,0 +1,75 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5bc4770d0a0d6fad15cd59c5c8facb47287307a97ce937fbbaf94a94147045f6",
+  "batch_id": "295ce2e330e20a2c06e2b3ddab993f6f2e2915521e13db75628a0d5e4a38b2c3",
+  "composite_identity": "c8ffdc02dc9755cafc469b7ad3b4b6d163bc162736e5696c331972dc348ecdcd",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ec9dc5863e9c4af1d57d7398a83f21c100f3b82e85615747f7bfdf0e2fdf43f7",
+  "targets": [
+    {
+      "candidate_id": "b0d081819db1da281fc2e12b5c77a54dcc048b3011ca70550a860bf4ec84f855",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "21061a3d468f27c92f71d49d80e99ef004c3fee14556d0f2466c925f69fcd27f",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "9bec0e7e699a845286725d0bd732d5749ee2c49c4da4577b64ad63c23f4ece7b",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "796eb9cd689d4f4d5511b8d626f3432bd5e47e12d46e6bc929b13077d664e663",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "2affd7f36c445894fb72be299586339e6cb80b3c5d13b5811832edf217d06a3b",
+      "object_ref": "code:frontend/scripts/visual-baselines.json",
+      "path": "frontend/scripts/visual-baselines.json",
+      "change": "update",
+      "source_sha256": "6aed17263626e5ab97cb03db88e5f31de2ba0e245bbe7d0ce06a8d84a6d490e5",
+      "existing_entry": "visual-baselines.json[SB7T]: F:视觉回归基线：Chrome/平台标记 + 构建身份（commit/css/js）+ 夹具 sha256 + 截图 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:2026-12-02 因列类型标签改为中文（数字列/文本列）逐帧看图后重定；tolerance=0.001 | S:文案或样式有意变更、且已逐张看过图后再用 update 参数重生成，不能手改"
+    },
+    {
+      "candidate_id": "e451753b702fe1a02b44f142001e59b9e2cafab482e531ae7ea5f6749cb0e000",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "371270551d3730997f9f22be593c6d4562a0d1db167573d8aae216713a4090b4",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次使用引导条 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts | A:命令表 useEffect 依赖必须含 total/totalExact；引导条按 showFirstRun 决定是否出现，三个按钮分别接 filter / panel:stats / 1000 行样例导出 | S:shell 必须 flex:1；预览块不得写 journal/hash/atomic；blob 下载不得用 `${文件名}.${格式}`"
+    },
+    {
+      "candidate_id": "8ff9b5c099bcf442cdc3ddb4f9bebe3febe210569e580242bd8fbdf62bd6daa6",
+      "object_ref": "code:frontend/src/lib/a11y.ts",
+      "path": "frontend/src/lib/a11y.ts",
+      "change": "update",
+      "source_sha256": "a2631eaf7fa464c8e793a2e3d4dcde86c3893e6caf1a87c8a94564d4772d0803",
+      "existing_entry": "a11y.ts[AU7T]: F:表头无障碍：漏斗标签、带标签计数与键盘提示 | R:- | A:funnelLabel/funnelA11yCount/keyboardHint | S:仅标签；不改行为"
+    },
+    {
+      "candidate_id": "0a860ba4fc79c3b923245fb96a5f8be64869e41fd81d1f43b016788a88c1b4f4",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "dd435f22b47c643e1284322c7c4807e1e279a07a63a71674d7c9f2e3bf544612",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏、提示条、首次引导条、选区与冻结 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.first-run 为一行可换行控件 | S:引导条只在未干活时出现，有一行高度上限；拖拽手柄必须完全落在自己表头内"
+    },
+    {
+      "candidate_id": "7f7afd4a7519f117ab36929600c99a55bb9ff2959ae39278f07508216a73cb52",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a2c8441cda9112ff146a033c9c823c2643224c91ed031bd388a330e39e208dfb",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1510 加上首次使用引导（三个真能用的下一步）；未完成 HP/HS/IN/IQ/IS；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    },
+    {
+      "candidate_id": "6fb1a4568b29bb97e503eefa07a5bafbd0ad1d212b8698524360c2a9a7d00f67",
+      "object_ref": "code:scripts/check_visual_gate.sh",
+      "path": "scripts/check_visual_gate.sh",
+      "change": "update",
+      "source_sha256": "39b84a67e93ffb6e27163db6c9105cca3b731d0e36db6baeb4bbd22d246820ce",
+      "existing_entry": "check_visual_gate.sh[CS7T]: F:gate 里的像素阶段：自带 serve（root 固定、端口 8811）、陈旧包先建、判不了则记录跳过 | R:code:frontend/scripts/check_visual_e2e.mjs,code:scripts/lib/gate_skips.py,code:scripts/dev.sh | A:CSVX_SKIP_VISUAL=1 或缺 node/debug 包时跳过并记录；实测 12.3s、2/2 通过 | S:root 必须固定为脚本自己的夹具目录，否则会测到别的表而报假回归"
+    }
+  ]
+}
