@@ -43,3 +43,32 @@ export function clearClickNotice(count: number): string {
 export function undoClickNotice(click: ChartClick | null): string {
   return click ? `已撤销：${clickLabel(click)}` : "没有可撤销的点击";
 }
+
+/**
+ * Which controls in the chart board's header are worth showing right now.
+ *
+ * Opening a 5M-row sheet used to present seven controls, four of them dead:
+ * `插入图表…` (disabled), `点击历史 0` (a counter that reads like a broken widget),
+ * `撤销上一次` and `清除历史` (both disabled). The display toggles below them only mean
+ * something once a chart exists. Show what can be used; keep one line of guidance
+ * instead of a row of grey buttons.
+ */
+export interface BoardHead {
+  insert: boolean;
+  historyBadge: boolean;
+  historyActions: boolean;
+  displayToggles: boolean;
+}
+
+export function boardHead(
+  chartCount: number,
+  historyCount: number,
+  columnCount: number,
+): BoardHead {
+  return {
+    insert: columnCount > 0,
+    historyBadge: historyCount > 0,
+    historyActions: historyCount > 0,
+    displayToggles: chartCount > 0,
+  };
+}

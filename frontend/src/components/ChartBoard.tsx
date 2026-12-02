@@ -11,7 +11,16 @@ import { formatError } from "../lib/errors";
 import { ChartDialog } from "./ChartDialog";
 import { chartPngName, exportChartPng } from "../lib/chartexport";
 import { themeColors, themeLabel } from "../lib/charttheme";
-import { clearClickNotice, clickLabel, historySummary, pushClick, undoClick, undoClickNotice, type ChartClick } from "../lib/chartnav";
+import {
+  boardHead,
+  clearClickNotice,
+  clickLabel,
+  historySummary,
+  pushClick,
+  undoClick,
+  undoClickNotice,
+  type ChartClick,
+} from "../lib/chartnav";
 import { lineY } from "../lib/charts";
 import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "../lib/chartgrid";
 import {
@@ -160,20 +169,25 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
     localStorage.setItem(storageKey(path), serializeCharts(next));
   };
 
+  const head = boardHead(charts.length, history.length, columns.length);
   return (
     <section className="chart-board">
       <div className="chart-board-head">
         <strong>图表</strong>
-        <button className="button-link" onClick={() => setInserting(true)} disabled={columns.length === 0}>
-          插入图表…
-        </button>
+        {head.insert ? (
+          <button className="button-link" onClick={() => setInserting(true)}>
+            插入图表…
+          </button>
+        ) : null}
         <span className="hint">
           {charts.length === 0 ? "选分类列、数值列与类型即可，由后端聚合" : `${charts.length} 张图表`}
         </span>
-        <span className="hint">{historySummary(history)}</span>
+        {/* No dead controls: a counter reading "点击历史 0" looks broken, and buttons that
+            cannot be pressed only take space away from the data. */}
+        {head.historyBadge ? <span className="hint">{historySummary(history)}</span> : null}
+        {head.historyActions ? (
         <button
           className="button-link"
-          disabled={history.length === 0}
           onClick={() => {
             const next = undoClick(history);
             const last = history.at(-1);
@@ -186,9 +200,10 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
         >
           撤销上一次
         </button>
+        ) : null}
+        {head.historyActions ? (
         <button
           className="button-link"
-          disabled={history.length === 0}
           onClick={() => {
             setNote(clearClickNotice(history.length));
             setHistory([]);
@@ -197,6 +212,9 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
         >
           清除历史
         </button>
+        ) : null}
+        {head.displayToggles ? (
+        <>
         <button
           className="button-link"
           onClick={() => {
@@ -222,6 +240,8 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
         >
           {tableLabel(dataTable)}
         </button>
+        </>
+        ) : null}
         {error ? <span className="chart-board-error">{error}</span> : null}
         {note ? <span className="hint">{note}</span> : null}
       </div>
