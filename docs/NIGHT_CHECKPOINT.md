@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 19:10）
+# csvx 夜间检查点（2026-12-02 19:11）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `c09f5575 feat(ui): a filter in the activity bar can be brought back with one click`
 - `13893ab3 docs(aoci): index the withdrawal mark`
 - `b11828bf feat(ui): undo now rewrites the notice and marks the history row`
 - `be8889bb docs(aoci): index the write receipt`
@@ -44,7 +45,6 @@
 - `751f2933 docs(aoci): index the notice lifetime`
 - `adf084cf feat(ui): notices carrying an undo no longer fade away`
 - `d60e3961 docs(aoci): index the notice-bar undo`
-- `eb035100 feat(ui): the notice bar carries the undo it promises`
 
 ## 怎么复核
 
