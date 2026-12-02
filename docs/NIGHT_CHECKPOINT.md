@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `06ed574e feat(ui): the command palette gets a door, not just a shortcut`
 - `329d6b7e docs(aoci): index the measured help text`
 - `595cbddb fix(ui): the keyboard help now says what the grid actually does`
 - `db56066e docs(aoci): index the shared dialog keyboard contract`
@@ -44,7 +45,6 @@
 - `d1a55879 docs(aoci): index the cell menu rules`
 - `caa2ca7e fix(ui): the cell menu says why an action is unavailable, and can copy a whole row`
 - `797889d6 docs(aoci): index the clickable row count`
-- `544a7bfb feat(ui): the row count is a place you can jump to`
 
 ## 怎么复核
 

@@ -1,0 +1,67 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "51ad1b3421230e30ec770eb4ccb3e0b54933b4d2769160c9e22a94cbbc917344",
+  "batch_id": "c2ed0dcbe0c0076427bdabbbc0fc8e2ffb28376b1b04cc68e144da871634523f",
+  "composite_identity": "985181aecd591ac808618579618ac17dff17cd2fe3feca5a5224d0a931c966ac",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "a92141059e03e4eaa2e7dc9064216de300fb651d3708235b8a98e35a80a48bbc",
+  "targets": [
+    {
+      "candidate_id": "bebd6db053b54b2d3509217110bb32f6df435b4629695b79aa9547c5211a69f7",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "8bd8bc03ad3e1400a75d5224940acb48db9f0537474b40eb1a0b850447f30602",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "75fe4f26a08ca2c5c9a091e26750c47efd407ee41a1784b4419d47e18d7075c1",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "921189d0c7d1de22e78744130a95a57253d9f5d132763b79cb02f63b9bd333c5",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "84f4ef2d37343da436a1ef7b413060c1e7f11880f2e4312cf8538d74b3d925d7",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "40bf6cf72f4dd6363eb3255785ad000f1a5080fd662a31b77637d7ca1ad5d61a",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签、设置齿轮、命令面板、导出下拉带行数与上限说明；比较条另挂一张 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/sourceencoding.ts | A:记住 /book 的 root，开表前用 sheetPathInRoot 剥成相对路径；底部目录标签条与工作簿/预览面板共用这条路径 | S:/book 给绝对路径而 API 只收相对路径——直接用它开表会得到 0 行；暂存编辑不得静默丢弃"
+    },
+    {
+      "candidate_id": "9c1b44bc09742c8b7e79509d74793d059aff43a7625ce28e2eda5658f257916f",
+      "object_ref": "code:frontend/src/components/MenuBar.tsx",
+      "path": "frontend/src/components/MenuBar.tsx",
+      "change": "update",
+      "source_sha256": "4f38beefe17c416206d2ea643bc2df4363f91d05d289f5f55a188a3afdb24be4",
+      "existing_entry": "MenuBar.tsx[AU8T]: F:七菜单栏：每个下拉按 section 分区渲染，每区不超过 8 项；项均为 action/dialog | R:code:frontend/src/lib/menus.ts | A:open 单开；Esc 与外点关闭；选择后回调 runCommand；data-largest-section 暴露分区上限 | S:不为表达式提供输入框；菜单只发命令 id，不直接改表状态"
+    },
+    {
+      "candidate_id": "cc5a944d31b985be637f5a604e840cf98b8d17230fba89cd3ddbba080470391f",
+      "object_ref": "code:frontend/src/lib/menus.ts",
+      "path": "frontend/src/lib/menus.ts",
+      "change": "update",
+      "source_sha256": "c1c32f8817c1c0beb03ae523e545c6139f168de18a1aa19485f79baa0fcbd6c1",
+      "existing_entry": "menus.ts[DU8M]: F:菜单模型：7 菜单分区（每区 ≤8 项）、5 个快速工具、7 个面板入口、导出区含分卷导出、右键菜单含复制整行 | R:code:frontend/src/components/MenuBar.tsx,code:frontend/src/App.tsx,code:frontend/src/components/ContextMenu.tsx | A:sectionsFor 按连续 section 分组；largestSection 供测试守 ≤8 | S:菜单只发命令 id；零表达式；每区不得超过 8 项"
+    },
+    {
+      "candidate_id": "b5bb2df2bdf3846688b04503428ac2b345538284d454072543e0a0fc61073f7f",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "212be0653ad1e57a6585a49605120dddc1efe5b14cd2cb16fa719969e4e06555",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏、标签条、弹窗、状态栏、提示条、引导条、列头漏斗、分卷列表、编码药丸、分隔符选择、加载与长操作行 | R:- | A:.grid width:max-content；.grid-shell flex:1；.loading-line/.busy-line 带 spinner，slow 变色 | S:转圈不得用阻塞式遮罩；拖拽手柄必须完全落在自己表头内"
+    },
+    {
+      "candidate_id": "4257cb8daf12ad033cd9f88eb81da404914c5cf3493ac4c8c933cad00273982c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d4e22f3f88bf253164c9e5401105741abc75e8f1e2f77c94cca802301caa4e90",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1530 把键盘帮助改对实测；未完成 HP/HS/IN/IQ/JM；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
