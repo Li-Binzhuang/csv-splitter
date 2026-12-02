@@ -1,0 +1,83 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "005de54fbf857156e1ebe7aefaa59a75160d6e9276d61adbcac80813fba9777e",
+  "batch_id": "2100a5aee5c1779a0f59c5adc3c0759f03a96557238085a0251bf87912761bb1",
+  "composite_identity": "19bf1576fd7ca81bf0c4c483ad296e8fa06bc3e5a275e76274d9255dacc14536",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f7d41346ace537a1031eed6e453fbd3346857e38e54eef85cdd3c57469a3a879",
+  "targets": [
+    {
+      "candidate_id": "ea64d43981d9002a0ac694a0f98e6c9e11b3b765afbd1c02b318d80626ba8396",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "00d9a270515d7f589e6cdc2e8d2c16b0ffee9bfd4e7087b69fb976c01f9dcebf",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "de3f742d76f6b83119b592eb4a59af85729ca7145263eebd0317a9ad318ad24f",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "4e634c7cc34de5c04edd11a710f75db898229a4d94954444f8b036bc677b135a",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "8b5ffee80d1d54dbdc357322e89ba3c528968ade2fe1cbf80163db3c3f6a24ef",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "671af629da4a149241aff2a4721d3032b6c76c7fc69ed29ba8bd4dca70409c94",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:- | A:dev/build/preview/release/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则不跑"
+    },
+    {
+      "candidate_id": "57e2db49683db0f40bfb562c8f6a3724d0333310e6021c401ebc68f4eb79a539",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "ceb9aec50c4c92ac1bf2bb1300962f37fa93e9bc6250e8e7145cd5575d27d258",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7M]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/横向跟随/列宽与真实拖拽/溢出箭头/排序页 rowIds 与导出同序/排序写入落点无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/scrollcue.ts | A:开头调 preflight（api/cdp/root/sheet）；排序写入步先比「网格首行 id == 接口首行 id」再改值并断言 journal 行号 | S:不禁缓存就测旧 CSS；新步骤必须自建表并显式打开；root 必须与 serve 的 --root 一致"
+    },
+    {
+      "candidate_id": "a25c0a9141898c3ee70ec9ab1d84bb28572c6061b76b3654d285e6b38c1986e3",
+      "object_ref": "code:frontend/scripts/check_notice_e2e.mjs",
+      "path": "frontend/scripts/check_notice_e2e.mjs",
+      "change": "update",
+      "source_sha256": "18f6400363093331dc0538b8623f16bbc3a8fd0bd663dff6ec88989e354614dd",
+      "existing_entry": "check_notice_e2e.mjs[SC7S]: F:提示条计时规则的端到端观察：两次同句提示相隔 3.3 秒，断言第二次后 0.9 秒仍显示、再 4.2 秒自动清掉 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/notice.ts | A:开头调 preflight；自开 Chrome target；用「导出 CSV → 点状态栏复制命令」做稳定可重入提示源；旧版实现下 3/4 | S:`.row-number` 首个命中的是表头 th，要写 `tbody td.row-number`；行号格只是选择行"
+    },
+    {
+      "candidate_id": "05b3ec85d349a76034d4a16d3787e4678aff5e5e129217b7a23bf0dbfb0deb00",
+      "object_ref": "code:frontend/scripts/check_oldsrv_e2e.mjs",
+      "path": "frontend/scripts/check_oldsrv_e2e.mjs",
+      "change": "update",
+      "source_sha256": "f41a38eb880ae424d4dc796353783da33a078ebbeb18c5d417f2fd229eaa987e",
+      "existing_entry": "check_oldsrv_e2e.mjs[OS7M]: F:旧 serve 兼容路径的验收：新开 Chrome target，用 Fetch 剥掉 /rows 的 rowIds，验证拒绝编辑→提示→按钮→刷新不复现 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/editcoords.ts | A:开头调 preflight；必须用 /json/new 开独立 target；点数据格用 children[1]；实测 7/7 | S:不要在共享 target 里改响应；localStorage 按 origin 共享"
+    },
+    {
+      "candidate_id": "35a139459e87ca4e34501bc083356de9e5bd023066339811775486ff6f0275dd",
+      "object_ref": "code:frontend/scripts/check_visual_e2e.mjs",
+      "path": "frontend/scripts/check_visual_e2e.mjs",
+      "change": "update",
+      "source_sha256": "18082f1942d760e61814da0cc44fe7e917a00baecbca5021283d8ea1d02f73da",
+      "existing_entry": "check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：自己写夹具，CDP 截图后画到 canvas 逐像素比对；基线带 Chrome/平台/夹具/构建身份 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/visual-baselines.json | A:开头调 preflight；buildStamp 记 commit+css/js 哈希；样式表变了先报新旧哈希再比像素；阈值 0.1% | S:不能借别人的 t.csv；注释不改变产物哈希；细环只有 440/114400 像素"
+    },
+    {
+      "candidate_id": "892ecc699a5a7244edb88195454fe232cbfd63e49cd169b15840d23a7ef4e1a9",
+      "object_ref": "code:frontend/scripts/lib/preflight.mjs",
+      "path": "frontend/scripts/lib/preflight.mjs",
+      "change": "update",
+      "source_sha256": "0ef66b3191e364f381249054448b0a6665dc5cc59027e1e54d8d177db16eac31",
+      "existing_entry": "preflight.mjs[PG7T]: F:E2E 预检：探测 serve 列目录、Chrome /json/version、夹具文件，并逐条确认清单里的路由存在；自带自测 | R:code:frontend/scripts/lib/endpoints.mjs,code:frontend/scripts/check_filteredit_e2e.mjs | A:check() 返回问题列表；preflight() 负责退出；self-test 共 7 条断言（含「杜撰路径被抓」） | S:清单里的路径必须真实存在（/sheets 从未存在）；只做只读探测，不代替重试"
+    },
+    {
+      "candidate_id": "106d8f53c3716ea8fec46f99b280379f73f389366cb74429b09765a13efe5a47",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "0607b3c0f1c832c42e859220e3bb2a804b8776fbde09e2cb48604e45ecb6728d",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… IC/ID/IE 已验收；IB 已修复；未完成 HP/HS/IF；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}
