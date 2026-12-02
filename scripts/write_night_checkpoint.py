@@ -41,6 +41,21 @@ EVIDENCE = re.compile(
 )
 
 
+# A number is only checkable when it says *what* it measured: a test name, a script path,
+# a case identifier. "1172 ms" alone cannot be reproduced; "`a_sorted_view_…` 通过" can.
+NAMED = re.compile(
+    r"(?:`[^`]*(?:test|tests|check_|bench_|e2e|\.rs|\.mjs|\.py)[^`]*`)"  # a quoted test/script
+    r"|(?:[a-z0-9_]{12,})"  # a long snake_case identifier
+    r"|(?:\b\w+\.(?:rs|mjs|py|sh)\b)"  # a file name
+    r"|(?:\b[a-z_]+::[a-z_]+)"  # a rust test path
+)
+
+
+def evidence_kind(snippet: str) -> str:
+    """`named` when the snippet names what it measured, else `number`."""
+    return "named" if NAMED.search(snippet) else "number"
+
+
 def evidence_lines(body: list[str], limit: int = 3) -> list[str]:
     """Sentences inside one round's body that carry a checkable number."""
     picked: list[str] = []
@@ -58,6 +73,7 @@ def evidence_lines(body: list[str], limit: int = 3) -> list[str]:
             if len(sentence) > 160:
                 trimmed += "…"
             if trimmed and trimmed not in picked:
+                # Keep the kind with the text so the renderer cannot lose it.
                 picked.append(trimmed)
             if len(picked) >= limit:
                 return picked
@@ -123,7 +139,8 @@ def render(summary: dict, commits: list[str], ahead: int, dirty: bool, stamp: st
             lines.append(f"- **Round {number}**：{title}")
             if evidence:
                 for snippet in evidence:
-                    lines.append(f"  - 证据：{snippet}")
+                    mark = "证据" if evidence_kind(snippet) == "named" else "证据（待核）"
+                    lines.append(f"  - {mark}：{snippet}")
             else:
                 # Silence would read as "no findings"; say it out loud instead.
                 lines.append("  - 证据：无（本轮正文里没有可核查的数字）")
@@ -185,6 +202,21 @@ def self_test() -> int:
     check("titles drop the parenthetical", summary["open"][0] == "区 GX 排序视图的精确文件行号", summary["open"][0])
     evidence = summary["rounds"][0][2]
     check("evidence is pulled from the round body", len(evidence) >= 1, str(evidence))
+    check(
+        "a named test counts as checkable",
+        evidence_kind("`row_ids_for_a_filtered_page` 通过 200/200") == "named",
+        str(evidence_kind("`row_ids_for_a_filtered_page` 通过 200/200")),
+    )
+    check(
+        "a bare number is unverified",
+        evidence_kind("耗时 1172 ms") == "number",
+        str(evidence_kind("耗时 1172 ms")),
+    )
+    check(
+        "a script path counts as checkable",
+        evidence_kind("frontend/scripts/check_oldsrv_e2e.mjs 7/7") == "named",
+        str(evidence_kind("frontend/scripts/check_oldsrv_e2e.mjs 7/7")),
+    )
     bare = evidence_lines(["本轮做完了"])
     check("a bare claim is not evidence", bare == [], str(bare))
     check(

@@ -50,27 +50,33 @@ def unfinished(text: str) -> list[str]:
     return titles
 
 
-EVIDENCE_LINE = re.compile(r"^\s+- 证据：(.*)$")
+EVIDENCE_LINE = re.compile(r"^\s+- 证据(（待核）)?：(.*)$")
 
 
-def rounds_without_evidence(checkpoint: str) -> list[int]:
-    """Rounds the checkpoint lists with neither a snippet nor an explicit "no evidence"."""
+def rounds_without_evidence(checkpoint: str, named_only: bool = False) -> list[int]:
+    """Rounds listed with no evidence line at all, or (named_only) none that names a test.
+
+    A "待核" line still counts as *something* to look at; a line that names the test can be
+    reproduced. The first list must be empty, the second must keep at least one entry.
+    """
     missing: list[int] = []
     current: int | None = None
-    seen_evidence = False
+    seen = False
     for line in checkpoint.splitlines() + ["## end"]:
         found = re.match(r"^- \*\*Round (\d+)\*\*", line.strip())
         if found:
-            if current is not None and not seen_evidence:
+            if current is not None and not seen:
                 missing.append(current)
             current = int(found.group(1))
-            seen_evidence = False
+            seen = False
             continue
         evidence = EVIDENCE_LINE.match(line)
         if evidence and current is not None:
-            seen_evidence = True
+            pending = evidence.group(1) is not None
+            if not (named_only and pending):
+                seen = True
         elif line.startswith("- ") and current is not None and not evidence:
-            if current is not None and not seen_evidence:
+            if current is not None and not seen:
                 missing.append(current)
             current = None
     return missing
@@ -88,6 +94,8 @@ def stale_reasons(progress: str, checkpoint: str) -> list[str]:
         )
     for number in rounds_without_evidence(checkpoint):
         reasons.append(f"round {number} is listed without evidence")
+    for number in rounds_without_evidence(checkpoint, named_only=True):
+        reasons.append(f"round {number} has only unverified numbers (nothing names a test)")
     for title in unfinished(progress):
         # The checkpoint lists titles the same way; a missing one means the reader would
         # never learn that item is still open.
@@ -125,6 +133,7 @@ def self_test() -> int:
     cases = [
         ("current checkpoint", progress, good, 0),
         ("round without evidence", progress, no_evidence, 1),
+        ("round with only a bare number", progress, good.replace("- 证据：serve 200/200 通过", "- 证据（待核）：耗时 1172 ms"), 1),
         ("older round", progress, stale_round, 1),
         ("missing open item", progress, missing_item, 1),
         ("empty progress", "", good, 1),
