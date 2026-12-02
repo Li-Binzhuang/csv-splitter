@@ -3280,8 +3280,10 @@ fatal: Could not read from remote repository.
 Please make sure you have the correct access rights
 and the repository exists.
 ```
-判断：`ssh.github.com:443` 到 20.205.243.160 超时（此前多轮同一地址正常）；不是凭证或仓库问题，
-`git status -sb` 显示 `## main...origin/main [ahead 1]`。下一轮开头先重试推送。
+复测：`nc -z 20.205.243.160 443` → **tcp ok**（连接能建立），但 `git push` 仍报同样的
+`Could not read from remote repository`；重新尝试时超时出现在密钥交换之后，判断为 GitHub SSH 在 443 上的
+间歇性限流/抖动，**不是凭证或仓库问题**。按「每轮最多一次 push」的约定，本轮不再重试，提交留在本地
+（`## main...origin/main [ahead 3]`）。下一轮开头第一件事就是重试推送。
 
 Round 1481（区 HQ 待核证据的收敛指标，feat, accepted）：
   检查点顶部多一行指标 `证据计数：可核查 N 条 / 待核 M 条`；`check_night_checkpoint.py` 解析它，

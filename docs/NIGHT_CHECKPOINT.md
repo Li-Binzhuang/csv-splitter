@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 10:07）
+# csvx 夜间检查点（2026-12-02 10:09）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -28,11 +28,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**2**
+- 未推送提交：**3**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `6ca8e47f docs(aoci): index the evidence counter`
 - `01a257c5 docs(progress): record the timed-out push verbatim`
 - `8bdb5ddd docs(checkpoint): count the evidence that names a test, and fail when most does not`
 - `1297709c docs(aoci): index the named-evidence rule`
@@ -40,7 +41,6 @@
 - `8b6b1f51 docs(aoci): index the build-stamped baselines`
 - `37e509d3 test(visual): record which build a pixel baseline came from`
 - `5511288c docs(aoci): index the single view-store rule`
-- `dea8903b refactor(frontend): give the view store one rule instead of a branch in an effect`
 
 ## 怎么复核
 
