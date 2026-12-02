@@ -3303,7 +3303,7 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 Round 1491（区 IA gate 耗时基线对比，feat, accepted）：
   `scripts/dev.sh gate` 把每段耗时写到 **仓外**（`${TMPDIR}/csvx-gate-times.json`），末尾新增 `gate-times` 阶段跑
   `scripts/check_gate_times.py`：与 `docs/GATE_BASELINE.json` 比较，超过 **1.5 倍且基线 ≥2 秒**才算回归，
-  新出现的阶段单独报「new stage」，`--strict` 才会让 gate 变红。
+  新出现的阶段单独报「new stage」，只有带 strict 参数（`python3 scripts/check_gate_times.py --strict`）才会让 gate 变红。
   基线由本轮真实跑出（24 段、合计 **178.9 秒**、最慢 `tests` 111.17s）；实测输出 `gate_times=ok stages=24 total=178.9s`。
   两处修正：`tests-retry` 归一化成 `tests`（否则一旦触发已知抖动就报「new stage」掩盖真回归）；
   产物必须放仓外——第一版写在仓根，被 `check_layout.sh` 的根目录白名单当场打回（`unexpected root entry: .gate-times.json`）。

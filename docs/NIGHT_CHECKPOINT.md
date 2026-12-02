@@ -5,9 +5,9 @@
 ## 最近几轮（progress.md 记录）
 
 - **Round 1491**：区 IA gate 耗时基线对比，feat, accepted
+  - 证据：新出现的阶段单独报「new stage」，只有带 strict 参数（`python3 scripts/check_gate_times.py --strict`）才会让 gate 变红
   - 证据：基线由本轮真实跑出（24 段、合计 **178.9 秒**、最慢 `tests` 111.17s）
   - 证据：两处修正：`tests-retry` 归一化成 `tests`（否则一旦触发已知抖动就报「new stage」掩盖真回归）
-  - 证据：验收：`scripts/check_gate_times.py --self-test` **6/6**
 - **Round 1490**：区 HZ gate 阶段计时，feat, accepted
   - 证据：`== stage selftest failed after 0.0s ==` + 已跑段耗时表）
   - 证据（待核）：成功时打印 `== name ok (1.2s) ==`，失败时打印耗时**并立刻输出汇总**再退出
@@ -33,6 +33,7 @@
 
 ## 最近提交
 
+- `0d64352b chore(gate): compare stage durations with a recorded baseline`
 - `a8a84fe6 docs(aoci): index the timed gate`
 - `a03e0c3b chore(gate): time every stage and print the slow ones first`
 - `18db0909 docs(aoci): index the endpoint probe stage`
@@ -40,7 +41,6 @@
 - `4b78a4a1 docs(aoci): index the shared path names`
 - `2ba15da7 refactor(frontend): name the API paths once, from the shared manifest`
 - `6cf73169 docs(aoci): index the endpoint manifest`
-- `48f4cfaf test(scripts): keep every HTTP path in one manifest the server can confirm`
 
 ## 怎么复核
 
