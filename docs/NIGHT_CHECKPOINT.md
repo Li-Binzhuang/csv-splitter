@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `f319bc04 fix(gate): every uniqueness sort owns its own directory and proves its row count`
 - `63538bcb docs(aoci): index the gate report slot`
 - `75c9d93d docs: keep the round note free of bare flags`
 - `d60c1627 fix(gate): never emit an empty report slot, and make the failure say why`
@@ -44,7 +45,6 @@
 - `6d641d8c feat(ui): tooltips, keyboard help and error hints speak Chinese too`
 - `61d41756 docs(aoci): index the translated dialogs`
 - `6a7c79b9 feat(ui): the remaining dialogs stop speaking two languages`
-- `01610bb7 docs(aoci): index the multi-key sort wording`
 
 ## 怎么复核
 

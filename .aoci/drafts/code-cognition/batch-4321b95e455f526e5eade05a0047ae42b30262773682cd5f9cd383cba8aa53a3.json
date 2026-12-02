@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "cfe64df3d453eabdfb62ea26f3c3b2e97d038a7b84644151ded7d74deb423417",
+  "batch_id": "4321b95e455f526e5eade05a0047ae42b30262773682cd5f9cd383cba8aa53a3",
+  "composite_identity": "66e0d363f46f3fed578ccc96fb9ce3f626a20978017aefc0c4c24f6381035298",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "58669aa1e465a5df791d115a25267e10371383349b0e1099ef76a8760314698a",
+  "targets": [
+    {
+      "candidate_id": "b1666018708b1a6a2607157ac34e2f9ba0f7dd99e0561b3e8ce0726492ae132d",
+      "object_ref": "code:crates/cli/src/commands/gate.rs",
+      "path": "crates/cli/src/commands/gate.rs",
+      "change": "update",
+      "source_sha256": "8c5b6499acb1964108fefef7fe9def9a625e896bee3ebbfd684d1c65d560d026",
+      "existing_entry": "gate.rs[EN9L]: F:CLI gate：文件/目录质量门禁，含列式缓存快路径与目录聚合 | R:code:crates/cli/src/commands/mod.rs,code:crates/cli/src/commands/shared.rs,code:crates/core/src/sql_cache.rs | A:gate_fast_metrics（count/非空/DISTINCT）；pristine+cache+fresh+5万行门槛；目录模式逐文件起子进程，reports 每项由 report_slot 保证是 JSON 对象 | S:快路径与扫描同口径；子进程没吐 stdout 时不得推空串（会写出非法 JSON）；目录临时文件写在系统 temp 下按 pid/名字/纳秒命名"
+    },
+    {
+      "candidate_id": "e86df0fefd867fbace585e7da1bf88c60501d7a53173140c26ce6e949f8f2f31",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "cf239f422e17c75c5749444b384b0164529ff39fe0fb07aea53f4f3281963ac9",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "ab010ddf1ed305e2954d54ec306292682eaf990ba2eb5f43f2a5da3aafb1e946",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "0a7cf85b5382737e50aab076e3302eec4cf35a04f360874cf5443afb2e27b130",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "9e91eb58b8e4c280727e33a0f6518a794bcd363d9c4548adf6c037a9516f5b95",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "9d596f71f3a956ac3079ecd81709b238a4b69d5403359fd9d9e5ac2c4aacd17d",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1516 修掉目录 gate 的非法 JSON 并让失败自解释，根因待定位；未完成 HP/HS/IN/IQ/IY；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
