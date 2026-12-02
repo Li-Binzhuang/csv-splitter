@@ -1,4 +1,11 @@
 import {
+  deleteConfirmText,
+  RemovedChart,
+  removeChartAt,
+  restoreChart,
+  undoneDeleteText,
+} from "../lib/chartdelete";
+import {
   CHART_DEFAULT,
   ChartPaneState,
   chartPaneLabel,
@@ -31,6 +38,7 @@ import {
   type ChartClick,
 } from "../lib/chartnav";
 import { lineY } from "../lib/charts";
+import { chartKindLabel } from "../lib/charts";
 import { CHART_GRID_KEY, gridLabel, gridTicks, parseGrid, serializeGrid } from "../lib/chartgrid";
 import {
   loadTable,
@@ -79,6 +87,9 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
   const [charts, setCharts] = useState<ChartSpec[]>(() => loadCharts(path));
   // How much of the window the charts may take; remembered across sessions.
   const [pane, setPane] = useState<ChartPaneState>(() => loadChartPane());
+  // Deleting a chart asks first; the notice afterwards can put it back.
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [lastRemoved, setLastRemoved] = useState<RemovedChart<ChartSpec> | null>(null);
   const updatePane = (change: (current: ChartPaneState) => ChartPaneState) => {
     setPane((current) => {
       const next = change(current);
@@ -186,9 +197,22 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
   };
 
   const remove = (id: string) => {
-    const next = charts.filter((chart) => chart.id !== id);
+    const { charts: next, removed } = removeChartAt(charts, id);
     setCharts(next);
+    setLastRemoved(removed);
+    setConfirmDelete(null);
+    setNote(undoneDeleteText(removed));
     localStorage.setItem(storageKey(path), serializeCharts(next));
+  };
+
+  const undoRemove = () => {
+    setCharts((current) => {
+      const next = restoreChart(current, lastRemoved);
+      localStorage.setItem(storageKey(path), serializeCharts(next));
+      return next;
+    });
+    setLastRemoved(null);
+    setNote("图表已放回原位");
   };
 
   const head = boardHead(charts.length, history.length, columns.length);
@@ -277,6 +301,11 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
         ) : null}
         {error ? <span className="chart-board-error">{error}</span> : null}
         {note ? <span className="hint">{note}</span> : null}
+        {lastRemoved ? (
+          <button className="button-link" onClick={undoRemove}>
+            撤销删除
+          </button>
+        ) : null}
       </div>
       {history.length > 0 ? (
         <div className="chart-history">
@@ -327,7 +356,15 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
                   {chart.legend === false ? "显示图例" : "收起图例"}
                 </button>
                 <button className="button-link" onClick={() => setEditing(chart)}>编辑</button>
-                <button className="button-link" onClick={() => remove(chart.id)}>删除</button>
+                {confirmDelete === chart.id ? (
+                  <>
+                    <span className="chart-confirm">{deleteConfirmText(chart, chartKindLabel)}</span>
+                    <button className="button-link danger" onClick={() => remove(chart.id)}>确认删除</button>
+                    <button className="button-link" onClick={() => setConfirmDelete(null)}>取消</button>
+                  </>
+                ) : (
+                  <button className="button-link" onClick={() => setConfirmDelete(chart.id)}>删除</button>
+                )}
               </header>
               {exporting === chart.id ? <span className="hint">正在生成 PNG…</span> : null}
               {exportError ? <span className="error">{exportError}</span> : null}

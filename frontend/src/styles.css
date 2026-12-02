@@ -3683,3 +3683,13 @@ td {
   background: var(--accent, #2563eb);
   opacity: 0.35;
 }
+
+/* A delete that asks first, in the card it belongs to. */
+.chart-confirm {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.button-link.danger {
+  color: #b23;
+}
