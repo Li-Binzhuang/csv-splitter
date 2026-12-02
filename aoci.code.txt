@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1547 导出边界（0 行=只有表头、分卷 20/200 分级提醒）；未完成 HP/HS/IN/IQ/KD；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1548 下载后报出文件名与卷号；未完成 HP/HS/IN/IQ/KE；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -323,7 +323,7 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges 等多次因漏登被补）
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges、downloadnote 等多次因漏登被补）
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
@@ -352,7 +352,7 @@ ConditionalFormatDialog.tsx[AU8S]: F:条件格式对话框：规则、命名模�
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU（含复制整行），Esc/外点关闭，支持禁用态 | R:code:frontend/src/lib/menus.ts,code:frontend/src/lib/cellmenu.ts | A:fixed 定位；disabled[id] 给出不可用原因并作为 title；禁用的按钮仍有 title 便于解释 | S:菜单项与工具栏同源，不另建一套；不得让不可用的动作静默无效
 ConvertDialog.tsx[AU7T]: F:转换对话框：目标格式/行数上限/保留筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/DialogKeys.tsx | A:exportUrl 组 href；下载名由 convertName 生成；文案全中文 | S:不改原文件；不保留筛选即整表
 DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值/说明表格与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts,code:frontend/src/components/DialogKeys.tsx | A:说明列随导出；搜索只影响显示；Esc/首焦点由 DialogKeys | S:不发新请求；不改数据
-DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与导出边界提示/预览/引导条/分卷/编码药丸/空表状态与帮助入口/分隔符/加载与长操作进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭/活动记录回放 | R:code:frontend/src/lib/exportedges.ts,code:frontend/src/lib/emptysheet.ts,code:frontend/src/lib/replay.ts,code:frontend/src/lib/receipt.ts | A:分卷对话框按 partCount/partWarning 在卷列表上方给红字提醒；0 行时分卷直接说明无意义；空表据 helpQuery 给帮助入口 | S:exportEdge 的警告在工具条里只在抽屉展开时可见；onHelp 必须真的接到主表；撤销要先标记再记录
+DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出边界与下载说明/预览/引导条/分卷/编码药丸/空表状态与帮助入口/分隔符/加载与长操作进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭/活动记录回放 | R:code:frontend/src/lib/downloadnote.ts,code:frontend/src/lib/exportedges.ts,code:frontend/src/lib/emptysheet.ts,code:frontend/src/lib/replay.ts | A:四个格式链接与分卷链接 onClick 各自报出文件名（分卷带卷号），并记进活动记录；分卷对话框给红字提醒 | S:卷号不得再加一（exportParts 已是 1-based）；onHelp 必须真的接到主表；撤销要先标记再记录
 DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts,code:frontend/src/components/DialogKeys.tsx | A:onApply 交 >=/<= 子句；Esc/首焦点由 DialogKeys | S:不做前端日期比较
 DeleteViewDialog.tsx[AU7T]: F:删除命名视图确认：显示名称与不可撤销提示 | R:code:frontend/src/lib/viewdelete.ts,code:frontend/src/components/DialogKeys.tsx | A:确认后回调；取消不改存储；Esc 等同取消 | S:仅本地；不碰数据
 DialogKeys.tsx[DU7T]: F:对话框统一的键盘契约：Esc 关闭、挂载时把焦点放到第一个可输入控件、Tab/Shift+Tab 在框内循环 | R:- | A:用 useRef 定位最近的 .dialog；focusable() 过滤隐藏/禁用；Esc 停传播后调 onClose | S:必须放进每个 .dialog 内（有 dialogkeys 守卫检查）；不得抢网页内首个 input 的焦点
@@ -469,6 +469,7 @@ delimiter.ts[DL7T]: F:分隔符手动选择：选项、参数映射、实际使�
 density.ts[AU7T]: F:行密度与行高：两档密度、持久化、实测优先的行高与滚动偏移 | R:code:frontend/src/components/DataTable.tsx | A:rowHeightFor 配置值；effectiveRowHeight(configured,measured) 实测优先、非正数回退；rowOffset(row,step) 夹取取整 | S:只影响行高；配置值不得覆盖实测正数；不改数据或后端调用
 dictcsv.ts[AU7T]: F:数据字典 CSV：表头/逐列行/说明列/转义与命名 | R:code:frontend/src/lib/dictionary.ts | A:buildDictionaryCsv 接受 notes；dictCsvName | S:客户端导出；不代表数据文件
 dictionary.ts[AU7T]: F:数据字典数据：schema+stats 合并、过滤与摘要 | R:code:frontend/src/lib/api.ts | A:dictionaryEntries/filterDictionary/dictionarySummary | S:不改数据；只组合后端统计
+downloadnote.ts[DU7T]: F:下载之后的说法：文件名、分卷卷号与“默认进下载文件夹” | R:code:frontend/src/lib/exportparts.ts | A:downloadNote 拼“第 N/M 卷 · 已交给浏览器下载：X——…以你选的为准”；partFacts 原样传 1-based 卷号；canAnnounce 过滤空名 | S:不得编造具体路径（macOS/Safari、自定义下载位置各不相同）；卷号不得 +1
 drawerwidth.ts[DW7T]: F:侧边抽屉的宽度：夹紧、拖动方向、记忆与复位 | R:- | A:clampDrawerWidth(280–900，非数字回默认)；resizeFromDrag 左拖变宽；load/saveDrawerWidth 存 csvx.drawerwidth.v1；resetDrawerWidth 双击手柄用 | S:不得让抽屉窄到看不见表格；拖完才写存储，不能每帧写
 duplicates.ts[AU7T]: F:重复值筛选：count>1 取前 8、OR 子句与文案 | R:- | A:duplicateValues/duplicateClauses/duplicateHint | S:只选后端分组；跳过含分隔符的值
 editcoords.ts[DU7T]: F:编辑坐标判据：页面行能否对应真实文件行，不能时给出原因与下一步 | R:code:frontend/src/components/DataTable.tsx | A:editCoordinateAdvice 返回 {message, fix}（fix 目前只有 clear-filter）；editCoordinateProblem 只取文案，保留给纯文本调用方 | S:宁可拒绝也不猜行；提示必须点名当前视图（排序/筛选/两者）；mapped 时一律放行
