@@ -1,0 +1,187 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "82bd0321a9499c0ad9e98af0a88494a36cfa88ac677f92ddb588bd66c06f7187",
+  "batch_id": "416bdcf1b5099cb5ab3a7d1f9bc0576f6c62f23b5b09e308ddfabae1d03c3e42",
+  "composite_identity": "6c9118870b255f0ba48b86c02bf7a1d6d5361e67471ec5ee63b85c562b7e96c8",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e9d17e70e32ca2fd87117eb9efb6c9ad22600bb5983c087d41045a36e1e435ed",
+  "targets": [
+    {
+      "candidate_id": "ae989978c03e749cf72598fb91147f81173c2a6fd63b24f59ed92b96b8057649",
+      "object_ref": "code:frontend/src/components/NameManagerDialog.tsx",
+      "path": "frontend/src/components/NameManagerDialog.tsx",
+      "change": "update",
+      "source_sha256": "d067741fd1133eb022da841d45c6e6139bf201afd67557b575ed38d04ee44ea8",
+      "existing_entry": "NameManagerDialog.tsx[AU8S]: F:单元格名称对话框：用当前选区创建、列出名称/区域/格数、跳转与删除，拒绝 A1 式地址与重名 | R:code:frontend/src/lib/names.ts | A:onChange 回写 store；onJump 让 DataTable 滚到首格并选中区域 | S:只输入名称，不输入地址；跳转只改视图不动数据"
+    },
+    {
+      "candidate_id": "499ba3f6f2c951b491d933ca6d50cac9c1a4714c186cd7144f1f21e20a59bc77",
+      "object_ref": "code:frontend/src/components/NameViewDialog.tsx",
+      "path": "frontend/src/components/NameViewDialog.tsx",
+      "change": "update",
+      "source_sha256": "6de17c298594f0cf65a83feff59e9e581295104ebce951055223a8640fca89b3",
+      "existing_entry": "NameViewDialog.tsx[AU7T]: F:命名视图对话框：默认名、实时提示、空名禁用与覆盖确认 | R:code:frontend/src/lib/viewdefault.ts,code:frontend/src/lib/namedviews.ts,code:frontend/src/lib/viewdelete.ts | A:current 为空时预填 suggested；按钮中文 | S:只存筛选/排序，不存结果"
+    },
+    {
+      "candidate_id": "1443bad5bd1a8bcaf1bfa920d32180d29d61d9b91a839761821e19464be71163",
+      "object_ref": "code:frontend/src/components/NumberFormatDialog.tsx",
+      "path": "frontend/src/components/NumberFormatDialog.tsx",
+      "change": "update",
+      "source_sha256": "2f610930c1dc1d0f661804c039f2741db63fe5f05a06633d0483b5a126e4f02c",
+      "existing_entry": "NumberFormatDialog.tsx[AU7S]: F:数字格式对话框：列+格式+小数位，可清除 | R:code:frontend/src/lib/numberformat.ts | A:setRule 一列一条；apply/clear；标签为列/格式/小数位/应用到此列 | S:仅显示不改值；非数字列原样"
+    },
+    {
+      "candidate_id": "3d53200748a9377c46bf8498e5ff5e03134dbaa8841ff2bf65616f330fc3e77c",
+      "object_ref": "code:frontend/src/components/OutlierDialog.tsx",
+      "path": "frontend/src/components/OutlierDialog.tsx",
+      "change": "update",
+      "source_sha256": "26c87ec3e4a7b3ce8be24b2dc29bd3c3a9e31455615db7daaa40be26df1dbb24",
+      "existing_entry": "OutlierDialog.tsx[AU7S]: F:异常值对话框：数值列、q1/q3/COUNT 查询与标记 | R:code:frontend/src/lib/outliers.ts,code:frontend/src/lib/api.ts | A:标记交父组件着色 | S:不做本地统计；不改数据"
+    },
+    {
+      "candidate_id": "eb47a3c1b1b1fc85a355bde51ebf2a1528dd40cfd26e23d333b2f26cbd9fbeff",
+      "object_ref": "code:frontend/src/components/PageSetupDialog.tsx",
+      "path": "frontend/src/components/PageSetupDialog.tsx",
+      "change": "update",
+      "source_sha256": "f085372ecdb5496b40477439188d390b1752df9406a513477b71b24a6fa11de8",
+      "existing_entry": "PageSetupDialog.tsx[AU8S]: F:分页预览对话框：每页行数/列数、是否显示分页虚线，实时预览页数与「应用并显示/隐藏分页线」 | R:code:frontend/src/lib/pagination.ts | A:输入即重算页数；两个按钮分别强制 showLines 开/关 | S:只影响预览与打印分页，不改数据；行列数按字典范围夹紧"
+    },
+    {
+      "candidate_id": "10a7208cc05007901736c1f9da13b5c240a004c918e154e09121c542b4ee12f1",
+      "object_ref": "code:frontend/src/components/PasteDialog.tsx",
+      "path": "frontend/src/components/PasteDialog.tsx",
+      "change": "update",
+      "source_sha256": "167abd26a1a6b0c12a4afcd34a628c334d681ea3823bc84442428e0ec4036b82",
+      "existing_entry": "PasteDialog.tsx[AU7S]: F:粘贴对话框：TSV 计划、preview 与一次事务应用 | R:code:frontend/src/lib/paste.ts,code:frontend/src/lib/api.ts | A:\"一次提交：撤销一次就能还原所有粘贴的单元格\"说明用事务语义；预览/确认写入 | S:不改原文件；越界/分号直接拒绝"
+    },
+    {
+      "candidate_id": "27c9351dceb1cb43a57b6a878fdadd03c1d9509d7a5ebe283d6ac2969792f088",
+      "object_ref": "code:frontend/src/components/PivotDialog.tsx",
+      "path": "frontend/src/components/PivotDialog.tsx",
+      "change": "update",
+      "source_sha256": "29cd60a0e27cabf7c3e870206ae27743d6c62619124ca9436d6b6172522b9d0f",
+      "existing_entry": "PivotDialog.tsx[AU8M]: F:透视：字段 chips 拖入行/列/值放置区、聚合下拉、结果预览、CSV/复制/PNG 导出 | R:code:frontend/src/lib/pivotchart.ts,code:frontend/src/lib/chartexport.ts,code:frontend/src/lib/pivotdrop.ts,code:frontend/src/lib/pivotbuild.ts | A:放置区写作 行/列/值（拖入），聚合下拉走 aggOpLabel（求和/计数/平均/最小值/最大值） | S:聚合由 /pivot 计算；不做本地汇总；界面不出现 ROWS/VALUES 这类大写标签"
+    },
+    {
+      "candidate_id": "b0cbcc8e2069b3a64bf515f441c4883108b58e8e67cc15cb42703e4eb5852a19",
+      "object_ref": "code:frontend/src/components/PrintDialog.tsx",
+      "path": "frontend/src/components/PrintDialog.tsx",
+      "change": "update",
+      "source_sha256": "6ce51f208c88441336650b65834befbd8571ce1cc112506fb6320f175a1fddb9",
+      "existing_entry": "PrintDialog.tsx[AU7S]: F:打印预览：页眉页脚、纸张、方向、每页行数与页数估算 | R:code:frontend/src/lib/printview.ts | A:onPrint 交配置；@page 与 chrome 由父渲染；主按钮写「打印当前视图」 | S:只打印当前窗口；不取全表"
+    },
+    {
+      "candidate_id": "3f0a24a6653d37f74fe7e9335b1d0ec4c837477a30aa8f425ca395ed1733a998",
+      "object_ref": "code:frontend/src/components/QualityDialog.tsx",
+      "path": "frontend/src/components/QualityDialog.tsx",
+      "change": "update",
+      "source_sha256": "505abbdde615ce219cc223b68aea1f3faaea696c5e606547facfdd912c0a9a02",
+      "existing_entry": "QualityDialog.tsx[AU7S]: F:数据质量：/analyze 事实、按需 /validate 与展示性评分 | R:code:frontend/src/lib/quality.ts,code:frontend/src/lib/api.ts | A:运行前只显示事实；运行后评分 | S:不重扫文件；不改数据"
+    },
+    {
+      "candidate_id": "476b25803236c0592f30d55fb641c8126ef7ebd409bef23245cda3d271581cfb",
+      "object_ref": "code:frontend/src/components/RangeFilterDialog.tsx",
+      "path": "frontend/src/components/RangeFilterDialog.tsx",
+      "change": "update",
+      "source_sha256": "3880a4d8a4608749b54948e5b0c87104c1ce5081ab58c1ba74c5a2a99e6dbbf7",
+      "existing_entry": "RangeFilterDialog.tsx[AU8S]: F:数值区间对话框：选数值列→用 /query 取 MIN/MAX→上下限数字框+滑杆→白话条件+试算命中→应用区间/复位 | R:code:frontend/src/lib/rangefilter.ts | A:onApply 回传子句与描述；范围端点不计入条件 | S:用户不输语法；整段范围时禁用应用并说明原因"
+    },
+    {
+      "candidate_id": "a7409823ca9bd3f10becae1c21093dd04dd207891edb8f46c7f791432cbf3a72",
+      "object_ref": "code:frontend/src/components/ReplaceDialog.tsx",
+      "path": "frontend/src/components/ReplaceDialog.tsx",
+      "change": "update",
+      "source_sha256": "e18b5b57fce3619795c966ad4fcc5c22d2c841f978a9761650d24aac931de8a1",
+      "existing_entry": "ReplaceDialog.tsx[AU7T]: F:查找替换对话框：查找/替换/列范围/大小写/整格/预览 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:replaceCells preview 后 apply；显示样例 | S:零表达式；不本地写 journal"
+    },
+    {
+      "candidate_id": "65cb59dc235ba729e56c071fd56c2b4f305b2e2ff2c387bd6edb5bda5ba4a2b5",
+      "object_ref": "code:frontend/src/components/ReportBuilderDialog.tsx",
+      "path": "frontend/src/components/ReportBuilderDialog.tsx",
+      "change": "update",
+      "source_sha256": "424452fd6e82cf8896e92a1da2f4f0925db1a410070b834bb8e72e5f37cd753c",
+      "existing_entry": "ReportBuilderDialog.tsx[AU7S]: F:报表构建器：sections/模板/一键刷新/预览行数与打印 PDF | R:code:frontend/src/lib/reportpreview.ts,code:frontend/src/lib/reporttemplate.ts,code:frontend/src/lib/reportpdf.ts,code:frontend/src/lib/api.ts | A:标题与按钮为「生成报表」「生成」；正文上方显示行数标签 | S:内容由 /report 渲染；前端不重算"
+    },
+    {
+      "candidate_id": "bab04e8436be4f16c1630906343037faf54fcff3274b8923061a4e025eb8d96d",
+      "object_ref": "code:frontend/src/components/ResetSizeDialog.tsx",
+      "path": "frontend/src/components/ResetSizeDialog.tsx",
+      "change": "update",
+      "source_sha256": "7e1446455743198bf7ef285dd782a240b0f92d7dbcb9c4e7e6f6987140b1b9aa",
+      "existing_entry": "ResetSizeDialog.tsx[AU7T]: F:尺寸复位确认：列宽/行高 2 项一次清空 | R:code:frontend/src/lib/sizeconfirm.ts | A:取消不改视图；提示再次自适应 | S:不改数据与 journal"
+    },
+    {
+      "candidate_id": "8ec2cd36fc0b48e99a2293166761f5216bffdc64586cff50cc0a5c8da4514929",
+      "object_ref": "code:frontend/src/components/ResetViewDialog.tsx",
+      "path": "frontend/src/components/ResetViewDialog.tsx",
+      "change": "update",
+      "source_sha256": "af5a43ae4ffede7fae3ac99c95ab5ab2d59a3921f7b35f6785f89ee23ab3486c",
+      "existing_entry": "ResetViewDialog.tsx[AU7T]: F:重置视图确认：列出 5 项并一次应用 | R:code:frontend/src/lib/viewreset.ts | A:确认后清筛选/排序/隐藏/宽/高 | S:不改数据与 journal"
+    },
+    {
+      "candidate_id": "7d20980983a4cd9c2ecd9f09715b6c95032dddfc4e44970bffc4f503ef64ecd2",
+      "object_ref": "code:frontend/src/components/RuleManagerDialog.tsx",
+      "path": "frontend/src/components/RuleManagerDialog.tsx",
+      "change": "update",
+      "source_sha256": "2c579fd534bb3933929f010942613f9387dbea3f4937a7328d9e47e5537c8dea",
+      "existing_entry": "RuleManagerDialog.tsx[AU8T]: F:条件格式管理器：逐行列出列/条件/值/颜色（含色块），单条删除与全部清除，空态给指引 | R:code:frontend/src/lib/rulemanager.ts | A:onChange 把新规则列表回传 DataTable 并落存储 | S:只管现有规则，新增仍走条件格式对话框；不改文件"
+    },
+    {
+      "candidate_id": "b925890e35ed36841fe2f5a0ce26d4a8d99b45df10da939366b56805f4880c0e",
+      "object_ref": "code:frontend/src/components/SizeTemplatesDialog.tsx",
+      "path": "frontend/src/components/SizeTemplatesDialog.tsx",
+      "change": "update",
+      "source_sha256": "777a8fec89a4268d9bf85c943932b36614bdf3be6c895c5eb1b4a7029d11c9ed",
+      "existing_entry": "SizeTemplatesDialog.tsx[AU7T]: F:尺寸模板：保存当前列宽+行高、列表套用/删除 | R:code:frontend/src/lib/sizetemplate.ts | A:自动行高显示；交父组件写 store | S:仅视图；不改数据"
+    },
+    {
+      "candidate_id": "742c11ed47997f288f8a2048bfcb8cdfd51a5cc1a905c5bc47f1c5770e152ecc",
+      "object_ref": "code:frontend/src/components/SnapshotCompareDialog.tsx",
+      "path": "frontend/src/components/SnapshotCompareDialog.tsx",
+      "change": "update",
+      "source_sha256": "8201503a9e11deb95972c5d5541dbfcb5ab2928c58fc1ba597f57a2aa215e976",
+      "existing_entry": "SnapshotCompareDialog.tsx[AU8S]: F:快照对比对话框：保存 A/B、交换、清除、差异汇总（仅A/仅B/差异）与逐行「只在 A/B」列表 | R:code:frontend/src/lib/snapshotdiff.ts | A:按当前 where/order/mode 取前 1000 行，行指纹多重集对比；差异=对称差 | S:超过 1000 行时明确提示差异只对样本成立；只读，不改文件"
+    },
+    {
+      "candidate_id": "5226b5b6aac8804e8970126644661f45998e78eb423330668a89738796d06928",
+      "object_ref": "code:frontend/src/components/SortDialog.tsx",
+      "path": "frontend/src/components/SortDialog.tsx",
+      "change": "update",
+      "source_sha256": "be84baffb6041dfa772a27e1fd58e00e6ed7db4d6c963b91f529d7fb780d900e",
+      "existing_entry": "SortDialog.tsx[AU7T]: F:多键排序对话框：选列与方向逐条加入、可逐条移除、应用后生成 order 串 | R:code:frontend/src/lib/visual.ts | A:sortKeysFrom/withSortKey/withoutSortKey/apply；列表与页脚均用「升序/降序」；空态提示先点列头单列快排 | S:后端 order 支持 a:desc,b:asc；不得向用户展示 asc/desc token"
+    },
+    {
+      "candidate_id": "7943ec35c12afae701b65f916547c735f614de5a631b9f691372b761e4b0fd7f",
+      "object_ref": "code:frontend/src/components/StylePresetDialog.tsx",
+      "path": "frontend/src/components/StylePresetDialog.tsx",
+      "change": "update",
+      "source_sha256": "43fbeb63cd389627959c32afd1102803737e61dcea7e8f9ef0b95cb7b434e7a2",
+      "existing_entry": "StylePresetDialog.tsx[AU8T]: F:表格样式对话框：5 套预设各带 3×3 迷你预览、白话说明与「N 个样式」计数，点选立即生效 | R:code:frontend/src/lib/stylepreset.ts | A:onPick 回传预设 id，DataTable 写入 store 并重置表格类名 | S:只改外观；预览与真实 class 同源（appliedClasses）"
+    },
+    {
+      "candidate_id": "023ddf874442e275220d07ed4bab6c15d6d9104dba201514fb0dba9b8dd48317",
+      "object_ref": "code:frontend/src/components/TimelineDialog.tsx",
+      "path": "frontend/src/components/TimelineDialog.tsx",
+      "change": "update",
+      "source_sha256": "1482b7a1c24ffc32be9e82d842b0c2e9767db8d7da051a3caf6f8bb4dbcda115",
+      "existing_entry": "TimelineDialog.tsx[AU7S]: F:时间线：日期列选择、/groupby 计数与点径标记 | R:code:frontend/src/lib/timeline.ts,code:frontend/src/lib/daterange.ts,code:frontend/src/lib/api.ts | A:事件合计对比表行数 | S:前端不聚合；仅展示"
+    },
+    {
+      "candidate_id": "093f3e88b751f36f3ff14a58fb77a1c507e01f41b8c4075ca9a2b4c30af607ff",
+      "object_ref": "code:frontend/src/components/ValidateFormDialog.tsx",
+      "path": "frontend/src/components/ValidateFormDialog.tsx",
+      "change": "update",
+      "source_sha256": "d02a826ccad64eb6efb9645db9dd19aaaa6a904dcc8175afd30718553c69b92a",
+      "existing_entry": "ValidateFormDialog.tsx[AU7S]: F:校验表单：列+规则下拉构建 checks，可设 limit | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/checks.ts | A:chips 去重可删；报告显示 checked/violations；空值占位写「（空）」 | S:规则文本由后端解析；不重复扫描数据"
+    },
+    {
+      "candidate_id": "47b8dc68e60d617e21a2d77b422a261e29fd45394c6bf2ccea64b2c52adab608",
+      "object_ref": "code:frontend/src/components/WorkspaceDialog.tsx",
+      "path": "frontend/src/components/WorkspaceDialog.tsx",
+      "change": "update",
+      "source_sha256": "aa68778157d8a0aac2a43cc5b70af0b16402253877c32acf56737287f0bd662a",
+      "existing_entry": "WorkspaceDialog.tsx[AU7T]: F:工作区快照对话框：命名保存、列表恢复/删除 | R:code:frontend/src/lib/workspace.ts | A:显示摘要；仅交状态给父组件 | S:不写 data；不解析图表"
+    }
+  ]
+}

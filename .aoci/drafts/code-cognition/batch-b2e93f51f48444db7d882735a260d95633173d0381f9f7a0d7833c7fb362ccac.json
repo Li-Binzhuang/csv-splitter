@@ -1,0 +1,19 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "54c749347b1fd8d82fd92959d770101f3a4ff2b8056013cd33304f3cefca74c9",
+  "batch_id": "b2e93f51f48444db7d882735a260d95633173d0381f9f7a0d7833c7fb362ccac",
+  "composite_identity": "5d7d63a8a0baf3cade4eeb81ed48db551647d95f350197b7edb2eb754c9f303e",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5c6e44aacdb3fedab45412ed8256f8586434689d53da2fd6c250bf7f35a114b1",
+  "targets": [
+    {
+      "candidate_id": "a7f6ea6ba6c63746fc39744944a834b0e58007b561b63ebbd90ace44a2b7b8ac",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "bfa8cdbf27b1c1799d8ddf6485d727b85a064e7356a11c3e3fca0c477e6433ce",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1528 给右键菜单补禁用原因与复制整行；未完成 HP/HS/IN/IQ/JK；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

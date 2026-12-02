@@ -1,0 +1,116 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a623c590077d9dcb47d885d6acfe4eb7657a637c04ebcb9cc02a4097b56862f5",
+  "batch_id": "074288223d23cf5f7847e291aec5baa5c25b531e21bdb65f35e9e99247e7adf5",
+  "composite_identity": "a19ceaf8f3620712eaf384a9e361bd15596fc3d919584fa70b229e9533b46681",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3e5ae62e8ea003bf3acdecaa593583d2bcb287d66d5827a7b1b54756231e2fe0",
+  "targets": [
+    {
+      "candidate_id": "7b35c03d780019460da6b77b06a9d1db3cb9044ee21c514c91932734a612e7d2",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "66abd65475e925346be198233c317cc1be216f480506e0a9a772fcc65c6d0f62",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "4efe677cea080542c116206cb48b86cfea8ee72f1194c375a80b5b924bb28b98",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "ecb3bbf7d08186289dbae0dbf06ee114f118f73cf71e52725ba3edd2a738b680",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "f18b776705bd4719cf61397d1e053ce57af92af7fe1da7f5ea77c9482d3ab0c9",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "813037ed10da0acb9b8a033f2d79126e1e9172f69aa489ebbb26af6ed8a7e95b",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、sourceencoding、emptysheet、delimiter、loadprogress、statusbar、cellmenu 都因此被补登）"
+    },
+    {
+      "candidate_id": "3437116da84eae77e084926d89c70674dcc4f9c4e3fbb0912525f059473ea581",
+      "object_ref": "code:frontend/src/components/AliasDialog.tsx",
+      "path": "frontend/src/components/AliasDialog.tsx",
+      "change": "update",
+      "source_sha256": "1cb3697c5d3bb57f01c5a3935aecad5da6eeb51a7821a1dc8e461b0a1268d20f",
+      "existing_entry": "AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts | A:maxLength 32；清空即回原名；按钮与提示全中文（保存别名、关闭） | S:只改显示；不改数据/列名"
+    },
+    {
+      "candidate_id": "6fe3f5822a1e0cb98b39da04a10a2e8209a4526bb567fea41f664a73670e7647",
+      "object_ref": "code:frontend/src/components/CellRulesDialog.tsx",
+      "path": "frontend/src/components/CellRulesDialog.tsx",
+      "change": "update",
+      "source_sha256": "d6a523828a8b3dead532244bf941686ae70d00e2b5d651792116707a104f2b37",
+      "existing_entry": "CellRulesDialog.tsx[AU7T]: F:校验规则对话框：列/规则/值、规则列表与保存 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/cellrules.ts | A:保存 checks 到本地；描述用 describeCheck | S:只提示；不阻断写入"
+    },
+    {
+      "candidate_id": "7eb55db68e2d4ae141e98de4ea7cf63cc2191152fb26250013b0dc6793792a96",
+      "object_ref": "code:frontend/src/components/CleanDialog.tsx",
+      "path": "frontend/src/components/CleanDialog.tsx",
+      "change": "update",
+      "source_sha256": "51b326b1fb014aeba25e8e811c5911dd0977a174d06162a5d28c225f77d33f99",
+      "existing_entry": "CleanDialog.tsx[AU7S]: F:数据清洗：文本分列与按键去重，去重轮询 job 并打开输出 | R:code:frontend/src/lib/clean.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:splitColumn 走 /edit；startDedupe 走 /dedupe | S:不做本地分列/去重；后端作业"
+    },
+    {
+      "candidate_id": "4ed8daf798a69ff39740c744a5229548ba3dc2d6aac12d7e193255148527c3bc",
+      "object_ref": "code:frontend/src/components/ColumnGroupsDialog.tsx",
+      "path": "frontend/src/components/ColumnGroupsDialog.tsx",
+      "change": "update",
+      "source_sha256": "4c9fa9dcc557b0234773d7bf2106000130daf76d5ca40719d9fd269ff8a3a72a",
+      "existing_entry": "ColumnGroupsDialog.tsx[AU7T]: F:列分组：命名多选创建、折叠/展开与删除 | R:code:frontend/src/lib/colgroups.ts | A:交父组件改 hidden | S:只改视图；数据不动"
+    },
+    {
+      "candidate_id": "6b8adef6fc3a5d4e381ac862b37bb1d097512754b19885c93ab85fc2712f8558",
+      "object_ref": "code:frontend/src/components/ColumnNotesDialog.tsx",
+      "path": "frontend/src/components/ColumnNotesDialog.tsx",
+      "change": "update",
+      "source_sha256": "a2688a020e596c1981255b202cb8941f92ae0b770e3a520873c110ab5541169e",
+      "existing_entry": "ColumnNotesDialog.tsx[AU7T]: F:列说明：批量输入每列说明并保存 | R:code:frontend/src/lib/colnotes.ts | A:空文本移除；显示有说明列数 | S:仅文档；不改数据"
+    },
+    {
+      "candidate_id": "ec311dc8ac656642f6e86f0b84dfd54f6475a02d132a169adc376ba0ca8d7e19",
+      "object_ref": "code:frontend/src/components/ColumnPeekDialog.tsx",
+      "path": "frontend/src/components/ColumnPeekDialog.tsx",
+      "change": "update",
+      "source_sha256": "db459c1d7e7f50d9eb7e6025a95fccf9fa8efa38b8aef6920a8d4886823d034e",
+      "existing_entry": "ColumnPeekDialog.tsx[AU7T]: F:单列采样预览：前 100 行表格、非空/最长摘要与复制 | R:code:frontend/src/lib/columnpeek.ts,code:frontend/src/lib/api.ts | A:rows(columns=col,count=100)；加载时「正在读取前几行…」；按钮「关闭/复制」全中文 | S:不展示其他列；不计算值"
+    },
+    {
+      "candidate_id": "adbf7c85fa1852c9b58ab92466a4c2cfc04b28b28c4b58da4f3fd22df59427e8",
+      "object_ref": "code:frontend/src/components/CommentDialog.tsx",
+      "path": "frontend/src/components/CommentDialog.tsx",
+      "change": "update",
+      "source_sha256": "26302cb9d0d040e4234e1305db9d30c76c98885d544708c5e2e39341823b66ed",
+      "existing_entry": "CommentDialog.tsx[AU7S]: F:批注对话框：A1 标题、批注正文、回复线程、保存备注 | R:code:frontend/src/lib/replies.ts,code:frontend/src/lib/comments.ts,code:frontend/src/lib/grid.ts | A:onReply 追加；onDeleteReply 按下标删；onSave 空文本即删除；说明句强调“不写进表格或日志，清空即删” | S:不碰后端；备注与回复都只在本浏览器"
+    },
+    {
+      "candidate_id": "2655a463b9de6fdae9c97803bb6ead1235bc4c58ff60d6164c8394a56742faca",
+      "object_ref": "code:frontend/src/components/CommentsDialog.tsx",
+      "path": "frontend/src/components/CommentsDialog.tsx",
+      "change": "update",
+      "source_sha256": "62b1ee80bf61fdf4e82c48f24e7d8c7576a6f3b347999717b6cad32221414ea8",
+      "existing_entry": "CommentsDialog.tsx[AU7T]: F:批注列表：搜索/高亮/跳转/删除与导出 CSV/Markdown | R:code:frontend/src/lib/commenthighlight.ts,code:frontend/src/lib/commentlist.ts,code:frontend/src/lib/commentcsv.ts,code:frontend/src/lib/commentmd.ts | A:搜索词 mark；导出行数=条目数 | S:不请求后端；仅本地批注"
+    },
+    {
+      "candidate_id": "59fef82d0d09489bd85257bba36d1c016a8959769c10b8ae3f9a404c05935c5d",
+      "object_ref": "code:frontend/src/components/ConditionalFormatDialog.tsx",
+      "path": "frontend/src/components/ConditionalFormatDialog.tsx",
+      "change": "update",
+      "source_sha256": "7ecaffac6061727885f1ebae19720b93ea0592caa9a59d457efe39580492fb43",
+      "existing_entry": "ConditionalFormatDialog.tsx[AU8S]: F:条件格式对话框：规则、命名模板保存与套到当前列 | R:code:frontend/src/lib/conditional.ts,code:frontend/src/lib/ruletemplate.ts | A:模板重映射所有规则到目标列；空态提示「还没有规则——单元格保持原样」 | S:不改数据；文案必须说清「只改显示不动值」"
+    },
+    {
+      "candidate_id": "d77a6e7571852382db43cba86f34f16815a891485b79957a7edcef3db6b92107",
+      "object_ref": "code:frontend/src/components/ConvertDialog.tsx",
+      "path": "frontend/src/components/ConvertDialog.tsx",
+      "change": "update",
+      "source_sha256": "e4febce5d6896e958c485136705f7faa2d284096c64170bf262a754206a9a61d",
+      "existing_entry": "ConvertDialog.tsx[AU7T]: F:转换对话框：目标格式/行数上限/保留筛选/下载链接（文案全中文） | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成；说明句为「由后端写出文件；原文件不会被改动」 | S:不改原文件；不保留筛选即整表"
+    }
+  ],
+  "logical_plan": "567468cae19da50d2c21ddca078eae6234d542ee3f67dc741e140d4713aa873b"
+}

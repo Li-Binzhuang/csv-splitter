@@ -1,0 +1,123 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a623c590077d9dcb47d885d6acfe4eb7657a637c04ebcb9cc02a4097b56862f5",
+  "batch_id": "ba93f97f2424643c3b404bc45ee7c85aca638b8e59da3945ea7540341e2a3bc8",
+  "composite_identity": "a19ceaf8f3620712eaf384a9e361bd15596fc3d919584fa70b229e9533b46681",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3e5ae62e8ea003bf3acdecaa593583d2bcb287d66d5827a7b1b54756231e2fe0",
+  "targets": [
+    {
+      "candidate_id": "4ca40a22b9c49ee924ae3ac53221c37fc2625b1adf6eed9a35118e16240ba2b6",
+      "object_ref": "code:frontend/src/components/DataDictionaryDialog.tsx",
+      "path": "frontend/src/components/DataDictionaryDialog.tsx",
+      "change": "update",
+      "source_sha256": "54589db4d4e4639078992b15e624734e0107adc3d5b366bfd1c4a164e9c32f49",
+      "existing_entry": "DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值/说明表格与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts | A:说明列随导出；搜索只影响显示 | S:不发新请求；不改数据"
+    },
+    {
+      "candidate_id": "ec7ebd6f08c3ddf0ba65ad0dc6376988a6cc53ad0f117074c5f5fef9c7f7a757",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "37a6ab84c68ddc7fae229c85dc9bfc6c47532e1c918a2c88bbabd87683253a76",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出/预览/引导条/分卷/编码药丸/空表状态/分隔符/加载与长操作进度/可点的行数/右键菜单可用性 | R:code:frontend/src/lib/cellmenu.ts,code:frontend/src/lib/statusbar.ts,code:frontend/src/lib/loadprogress.ts | A:右键时用 cellMenuItems 计算不可用原因并传给 ContextMenu；复制整行走已加载块的 TSV；批注保存提示中文 | S:计时器必须清掉；按钮与结果行不得英文；新增状态栏按钮必须给类名"
+    },
+    {
+      "candidate_id": "6882ab09db7a9568700935065eabbaa9751a3eb54d42a3c5e0e7ad493702aeef",
+      "object_ref": "code:frontend/src/components/DateRangeDialog.tsx",
+      "path": "frontend/src/components/DateRangeDialog.tsx",
+      "change": "update",
+      "source_sha256": "630d94f3ba0a6f6a23e6dc6ab705cb3cf464b2933312e2deb1eb957d126f0b58",
+      "existing_entry": "DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts | A:onApply 交 \u003e=/\u003c= 子句 | S:不做前端日期比较"
+    },
+    {
+      "candidate_id": "37830dc6817cbef1336eebf732000ae5753a5ec38e2a170c67f3b4e398c93f6c",
+      "object_ref": "code:frontend/src/components/DeleteViewDialog.tsx",
+      "path": "frontend/src/components/DeleteViewDialog.tsx",
+      "change": "update",
+      "source_sha256": "0942cfe55d68aafc4a3fd73645f51fa8e5c9d7fa263512e8047bc536aa66bb5f",
+      "existing_entry": "DeleteViewDialog.tsx[AU7T]: F:删除命名视图确认：显示名称与不可撤销提示 | R:code:frontend/src/lib/viewdelete.ts | A:确认后回调；取消不改存储 | S:仅本地；不碰数据"
+    },
+    {
+      "candidate_id": "65f4c81e2eb1e97acb02c991a9cac190aafc7a4c2fc29d991bb2602980c4c396",
+      "object_ref": "code:frontend/src/components/DialogKeys.tsx",
+      "path": "frontend/src/components/DialogKeys.tsx",
+      "change": "create",
+      "source_sha256": "a7cb574777d4978a610d9e8d71a404c25fafa81cba492d6004cfa263ed42344d"
+    },
+    {
+      "candidate_id": "fb95f26eff9fda5bb2c8ac3adcbd18ccba0fca582a01d435f9c2048d83394d9a",
+      "object_ref": "code:frontend/src/components/ExportBundleDialog.tsx",
+      "path": "frontend/src/components/ExportBundleDialog.tsx",
+      "change": "update",
+      "source_sha256": "ae5f19894a0bf4edb3184954eb6a9fe6acbd6d3cbe84a2d7024611bc4a3a3cf3",
+      "existing_entry": "ExportBundleDialog.tsx[AU7T]: F:视图 ZIP：/export CSV + /report 摘要 + manifest + README 打包 | R:code:frontend/src/lib/zipexport.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:fetch 两个后端结果后 buildZip 下载 | S:不重算数据；原文件不变"
+    },
+    {
+      "candidate_id": "6991dc77665db88b04b6787ed7a1ebc7310afd50ecb8cbe083a4e31fe5e9bc7c",
+      "object_ref": "code:frontend/src/components/ExportColumnsDialog.tsx",
+      "path": "frontend/src/components/ExportColumnsDialog.tsx",
+      "change": "update",
+      "source_sha256": "051c88ce5913f31b03e4b3a4b81c4832f07c11433090f8a3c27888ee250ffaff",
+      "existing_entry": "ExportColumnsDialog.tsx[AU7T]: F:导出列对话框：勾选列、上限与 CSV/XLSX/JSON/NDJSON（无选列只显示原因） | R:code:frontend/src/lib/exportdisable.ts,code:frontend/src/lib/exportcolumns.ts,code:frontend/src/lib/filteredexport.ts | A:canExport 才渲染链接；按钮与提示中文 | S:至少一列；导出由后端"
+    },
+    {
+      "candidate_id": "46145791a75c2635949717d3135447aa69900b8dd0ae6e7faf58685291276b57",
+      "object_ref": "code:frontend/src/components/ExportNameDialog.tsx",
+      "path": "frontend/src/components/ExportNameDialog.tsx",
+      "change": "update",
+      "source_sha256": "d02a19b172b3e7e38bf0f242d3415a6ac3b9a83bcf4ee44fc641b05b0407aec6",
+      "existing_entry": "ExportNameDialog.tsx[AU7T]: F:导出命名：模板输入、变量提示与预览 | R:code:frontend/src/lib/exportname.ts | A:恢复默认；保存模板 | S:只命名；不改数据"
+    },
+    {
+      "candidate_id": "dc00fc8cb2dffe66b48de5d0a0fa14a99ff88d6a18c8543ca49952db2b59f10c",
+      "object_ref": "code:frontend/src/components/FilterDialog.tsx",
+      "path": "frontend/src/components/FilterDialog.tsx",
+      "change": "update",
+      "source_sha256": "a6d5e8e0eef6b2c8b8c6dd3ad05c2c5ea2611dbc7d59d72988b1faa48cccfbc6",
+      "existing_entry": "FilterDialog.tsx[AU8M]: F:筛选构建器：列/条件/值三控件 + 「按值多选」勾选该列真实取值（含计数、全选/清空、采样降级标注） | R:code:frontend/src/lib/valuefilter.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/filterop.ts,code:frontend/src/lib/coltype.ts | A:按列自行调用 loadValues；onAdd 单条件、onAddValues 多值一次成子句；列类型括号内用中文（数值/文本/日期） | S:用户不写语法；高基数列降级为样本时明确标注样本行数；界面文案必须与外壳同为中文"
+    },
+    {
+      "candidate_id": "2ee9f11bbde6673fcc9bc89d8a81bbea5d028bdfe51fc91ddd489bdd4482c315",
+      "object_ref": "code:frontend/src/components/FilterFavouritesDialog.tsx",
+      "path": "frontend/src/components/FilterFavouritesDialog.tsx",
+      "change": "update",
+      "source_sha256": "d4e100bb1de8abe582c158c527db917675ff2c15571677fcacc0f7f2b7d4ed9f",
+      "existing_entry": "FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：排序说明换行、说明标题与零高亮 | R:code:frontend/src/lib/favemptytitle.ts,code:frontend/src/lib/favemptysort.ts,code:frontend/src/lib/favhighlight.ts,code:frontend/src/lib/favnoresult.ts | A:独立 p 渲染排序说明 | S:仅筛选状态；不改数据"
+    },
+    {
+      "candidate_id": "e6e268fe827573226da554c294375cd09c4dc305cb0cfeeedc6c5d81a022f05d",
+      "object_ref": "code:frontend/src/components/FormulaColumnDialog.tsx",
+      "path": "frontend/src/components/FormulaColumnDialog.tsx",
+      "change": "update",
+      "source_sha256": "2cae87cc13875295d197fbf6080832289b5d0c36733c6a121f2e2900cf517cc3",
+      "existing_entry": "FormulaColumnDialog.tsx[AU7T]: F:函数列向导与公式栏种子模式（只填列名） | R:code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/api.ts | A:seedFormula 优先于向导；列类型分组用 wizardGroupLabel（聚合/数学/文本/日期/逻辑） | S:列名须字母开头；公式 token（sum(col)）原样保留不翻译"
+    },
+    {
+      "candidate_id": "725e19402337fb6733ad7beab6b35c9503a430f2edb1dc9374eaa26abce39493",
+      "object_ref": "code:frontend/src/components/FreezeDialog.tsx",
+      "path": "frontend/src/components/FreezeDialog.tsx",
+      "change": "update",
+      "source_sha256": "55d706b499e3b907601fcf62d916e02f70d196e088a7749cdfbd6a324cf3a39a",
+      "existing_entry": "FreezeDialog.tsx[AU7T]: F:冻结列对话框：前 N 列选择与预览、0 解除 | R:code:frontend/src/lib/frozenstore.ts | A:应用向父传前缀列名；不写后端 | S:仅视图；不隐藏列"
+    },
+    {
+      "candidate_id": "391c974951d93e4a4cbad554e2231c94955a7703cd2bdd8bdede609abf46f02f",
+      "object_ref": "code:frontend/src/components/FreezePaneDialog.tsx",
+      "path": "frontend/src/components/FreezePaneDialog.tsx",
+      "change": "update",
+      "source_sha256": "e9f01ee8bccfb8736169a655c6161cb820253124710d47af79f444f8eea51f57",
+      "existing_entry": "FreezePaneDialog.tsx[AU8S]: F:冻结窗格对话框：冻结行数与列数两个下拉、4×5 缩略图实时着色冻结角、摘要与「取消冻结/应用冻结」 | R:code:frontend/src/lib/frozenpane.ts | A:onApply 回传 {rows, columns}，由 DataTable 持久化 | S:列数上限 5 且不超过可见列；取消冻结是一键而不是循环点击"
+    },
+    {
+      "candidate_id": "43f33a7b1449302592ec6f378fae7d3ec3c08bc48370b2abcbeb6d8135b4f5e3",
+      "object_ref": "code:frontend/src/components/GateDialog.tsx",
+      "path": "frontend/src/components/GateDialog.tsx",
+      "change": "update",
+      "source_sha256": "eeafe9c25f950d397c2dab63c1ca54dc69b3b7c15adb7cfbbaac699137b44dcf",
+      "existing_entry": "GateDialog.tsx[AU7T]: F:发布门禁表单：最少行数/最多空单元格/唯一列，显示校验结果 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/loadprogress.ts | A:按钮文案走时钟（运行门禁 → 正在校验整张表…已 N 秒）；结果行「校验通过 · N 行 · K 个空值」 | S:全表扫描，500 万行约 4s；结果文案不得出现 passed/rows/empty"
+    }
+  ],
+  "logical_plan": "567468cae19da50d2c21ddca078eae6234d542ee3f67dc741e140d4713aa873b"
+}
