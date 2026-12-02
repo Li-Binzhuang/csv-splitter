@@ -41,14 +41,26 @@ def normalize(stages: dict) -> dict:
     return merged
 
 
+def structural_changes(current: dict, baseline: dict) -> tuple[list[str], list[str]]:
+    """Stages that appeared or disappeared.
+
+    A new stage is not a regression and must not be reported as one: `ui-e2e` arriving
+    showed up as "new stage 17.64s", which reads like something got slower. Adding or
+    removing a stage is a deliberate act, so it is reported as its own fact with its own
+    advice — and the baseline stops being the thing everyone forgets to update.
+    """
+    added = sorted(set(current) - set(baseline))
+    removed = sorted(set(baseline) - set(current))
+    return added, removed
+
+
 def regressions(current: dict, baseline: dict, ratio: float = RATIO, floor: float = MIN_BASELINE) -> list[dict]:
     """Stages that got meaningfully slower. Pure, so --self-test can check it."""
     findings = []
     for name, seconds in sorted(current.items()):
         before = baseline.get(name)
         if before is None:
-            findings.append({"stage": name, "baseline": None, "current": seconds, "why": "new stage"})
-            continue
+            continue  # structural, reported separately by structural_changes()
         if before < floor:
             continue  # too fast to judge on a loaded machine
         if seconds > before * ratio:
@@ -74,7 +86,7 @@ def self_test() -> int:
         ("no change", {"fast": 0.2, "tests": 116.0, "build": 4.0}, 0),
         ("a fast stage doubling is noise", {"fast": 0.4}, 0),
         ("tests doubling is a regression", {"tests": 240.0}, 1),
-        ("a new stage is reported", {"tests": 116.0, "shiny": 1.0}, 1),
+        ("a new stage is not a slowdown", {"tests": 116.0, "shiny": 1.0}, 0),
         ("slightly slower is fine", {"tests": 150.0}, 0),
     ]
     failures = 0
@@ -87,6 +99,13 @@ def self_test() -> int:
     ok = merged == {"tests": 115.8}
     print(f"{'PASS' if ok else 'FAIL'} a retry is counted once, at its slower time · {merged}")
     failures += 0 if ok else 1
+    added, removed = structural_changes({"tests": 100.0, "shiny": 2.0}, {"tests": 100.0, "old": 3.0})
+    ok = added == ["shiny"] and removed == ["old"]
+    print(f"{'PASS' if ok else 'FAIL'} stage set changes are reported separately · +{added} -{removed}")
+    failures += 0 if ok else 1
+    check_kind = regressions({"shiny": 2.0}, {"tests": 100.0})
+    print(f"{'PASS' if check_kind == [] else 'FAIL'} a new stage is not a slowdown · {check_kind}")
+    failures += 0 if check_kind == [] else 1
     print(f"gate_times_self_test_failures={failures}")
     return 0 if failures == 0 else 1
 
@@ -99,10 +118,15 @@ def main() -> int:
         return 0
     current = normalize(load(CURRENT)["stages"])
     if "--update" in sys.argv:
+        # Merge, not replace: a stage skipped on this run (no Chrome, no release build)
+        # must not silently lose its baseline.
+        previous = load(BASELINE).get("stages", {}) if os.path.exists(BASELINE) else {}
+        merged = dict(previous)
+        merged.update(current)
         payload = {
             "note": "Gate stage durations on this machine. Regenerate with scripts/check_gate_times.py --update.",
             "captured": load(CURRENT).get("captured", "unknown"),
-            "stages": current,
+            "stages": merged,
         }
         with open(BASELINE, "w", encoding="utf-8") as handle:
             json.dump(payload, handle, indent=2, ensure_ascii=False)
@@ -114,14 +138,22 @@ def main() -> int:
         return 0
     baseline = load(BASELINE).get("stages", {})
     findings = regressions(current, baseline)
-    if not findings:
-        total = sum(current.values())
+    added, removed = structural_changes(current, baseline)
+    total = sum(current.values())
+    if not findings and not added and not removed:
         print(f"gate_times=ok stages={len(current)} total={total:.1f}s")
         return 0
-    print(f"gate_times=changed stages={len(current)} findings={len(findings)}")
+
+    print(f"gate_times=changed stages={len(current)} slowdowns={len(findings)} added={len(added)} removed={len(removed)}")
     for item in findings:
-        before = "new" if item["baseline"] is None else f"{item['baseline']:.2f}s"
-        print(f"  - {item['stage']}: {before} → {item['current']:.2f}s ({item['why']})")
+        print(f"  slower: {item['stage']}: {item['baseline']:.2f}s → {item['current']:.2f}s ({item['why']})")
+    for name in added:
+        print(f"  added:  {name} ({current[name]:.2f}s)")
+    for name in removed:
+        print(f"  gone:   {name} (was {baseline[name]:.2f}s)")
+    if added or removed:
+        print("  the stage set changed on purpose; record it with:")
+        print("    python3 scripts/check_gate_times.py --update   # keeps stages this run did not touch")
     return 1 if "--strict" in sys.argv else 0
 
 
