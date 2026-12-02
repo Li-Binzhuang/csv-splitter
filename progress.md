@@ -2230,8 +2230,9 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IC 并发读写的可复现夹具（结构：可靠性）：本轮竞态只能靠日志现场确认，没有可一键重放的复现器。验收：提供压力脚本（多写多读，固定 seed），能在旧代码上稳定复现。
-- [x] 区 IB 间歇失败定位（结构：可靠性，**已修复**）：pager 缓存键与实际 ops 脱钩导致「声称 40 次编辑却看到第 39 次」，键改为带 ops 数量；agent 测试的端口竞态改为换端口重试。serve **201/201**、agent **10/10**、gate 全绿。
+- [ ] 区 ID 计数与页面不同源的第二条路径（结构：可靠性）：`operations=105` 却显示 `V103`、`damaged=0`，键修复没堵住。验收：定位到具体读取点并修掉，压测器 60 秒零命中。
+- [x] 区 IC 并发读写压测器（结构：可靠性，**已交付**）：`scripts/stress_read_write.py` 自起 serve、1 写 N 读、两条精确判据；旧构建 10 秒内多次命中 `operations=613 implies V612, row shows V611`。**它同时证明区 IB 的修复不充分**：修复后仍出现 `operations=105 implies V104, row shows V103 damaged=0`。
+- [~] 区 IB 间歇失败定位（结构：可靠性，**部分修复**）：pager 键已带上 ops 数量、agent 测试端口竞态已改成换端口重试；但并发压测器仍能复现「计数 105 / 页面停在 V103」，说明还有另一条不同源路径，见区 ID。
 - [x] 区 IA gate 耗时基线对比（结构：质量保障，**已交付**）：耗时写仓外 + `docs/GATE_BASELINE.json` 对比（>1.5 倍且 ≥2s 才算回归），`tests-retry` 归一化；自测 **6/6**、基线合计 **178.9s**、gate 全绿。
 - [x] 区 HZ gate 阶段可观测（结构：质量保障，**已交付**）：每段打印耗时、失败时立刻给汇总、末尾给排行榜；全量实测最慢 `tests 116.25s`，最快 `night-checkpoint 0.05s`。
 - [x] 区 HY 端点探测进 gate（结构：质量保障，**已交付**）：`scripts/check_endpoints.py` 自起临时 serve 逐条探测（GET+POST 双 404 才判缺失），`scripts/check_endpoints.py --self-test` **4/4**；改名路由实测被抓（`missing=['renamed=/rows-v2']`）；gate 全量通过。
@@ -3300,6 +3301,16 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1493（区 IC 并发压测器：一跑就证明上一轮的修复还不够，feat+negative, accepted）：
+  新增 `scripts/stress_read_write.py`：自起 serve + 1 写 N 读，读写并发跑固定时长；两重精确判据——
+  ① 同一 reader 看到某行的值**不许倒退**；② 单写者时 `operations=k` 必须推出值 `V{k-1}`（每条 op 都改同一行）。
+  反向验证（这次做成了）：把上一轮的键修复临时撤掉重新构建 → **10 秒内多次命中**
+  `stale page: operations=613 implies V612, row shows V611`；恢复修复后重跑。
+  **但恢复后仍然命中**：`operations=105 implies V104, row shows V103 damaged=0` ——说明上一轮改的键只堵了一条路，
+  仍然存在「计数与页面不同源」的窗口。因此区 IB 重新标记为部分修复，另立区 ID 继续查。
+  另：顺序场景下 200 次编辑后 `V199 / operations:200` 完全一致，所以问题只在并发路径上。
+
 
 Round 1492（区 IB 间歇失败定位：真 bug 在 pager 缓存键，agent 测试是端口竞态，fix, accepted）：
   从 gate 日志里挖到两条不同的注意力：`reads_stay_consistent_while_edits_land` 报「最后一次编辑不可见」——
