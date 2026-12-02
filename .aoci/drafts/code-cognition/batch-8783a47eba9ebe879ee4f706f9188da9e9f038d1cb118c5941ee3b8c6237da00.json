@@ -1,0 +1,82 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "53e83e3f6f404a89bcfaef122f192ac8a1e40a07102232e37f85214e9b1213dd",
+  "batch_id": "8783a47eba9ebe879ee4f706f9188da9e9f038d1cb118c5941ee3b8c6237da00",
+  "composite_identity": "6c8698b9c2125069be410ff732f408f6bb29cb01657a33a31da8ce0ea15cff0a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "02d9336b13e632c60e7a6b013b2825e1088b24be338fe18381f753a122900be3",
+  "targets": [
+    {
+      "candidate_id": "8607917d5d618ef733c61a4bcb1e0c662834a56c43d476d77281a9e3946cefcd",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "f5f91745bd594b432cc9d65d647757608d904046474e4bc957835dc4ce5c381c",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断+start 分卷+非 UTF-8 源自动转码）、筛选/OR/排序的行号映射、pager 缓存 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:crates/core/src/encoding.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/sheet 现在回报 encoding（与 /meta 同一套标签）；导出前 detect 编码，非 UTF-8 则用 ScratchCopy 解码成 UTF-8 临时副本；start 走磁盘字节窗口 | S:缓存键不得只靠另一次读到的 stamp；分卷必须从磁盘取字节；调用方自带 sql 时不插手输入编码"
+    },
+    {
+      "candidate_id": "98c3961de6ce12dbf12e4c01ee96a4d9244c440c321ba829c2026f3e6ac27505",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "acf5cd331d1081961c1ee30a868def1b06d3cacfbee30e1537ffb93023894a8e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "50d9349ba31737211171bad18f601fb5074cb2a4097518186ecd707ff75def28",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "5d942a1f1b2bfb8d4a4c0f2e8fd05ba0127b16d368e9398610cf0c3e3092cde8",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "56c60f0c2fef3da1d282a5d20e5008e391b5635a3a727881d852040b3325c75f",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "3a7c5c47ffc07c00eb9a09fbd72881daf5aabc3271c25a7b624c2b0637749654",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、sourceencoding、emptysheet 都因此被补登）"
+    },
+    {
+      "candidate_id": "bfefc503d2a8e186e1262aee12edae2d4c9e2cfa1208b17c7516a5dbdd62936a",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "255d76f2322c8dffa866180d1b6931cd03a2faf5ff959671987de69d58f1ae22",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、预览块、首次引导条、列头提示与漏斗、分卷导出、编码药丸、空表状态 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/emptysheet.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/sourceencoding.ts | A:0 行时用 emptySheetState 区分「只有表头/读不出表头/筛选无匹配」；错误块存 describeError 的 {message,hint} 并带重试 | S:loading 失败时不再另弹 tip，只留错误块一处；按钮不得出现单词英文"
+    },
+    {
+      "candidate_id": "a2c157353e372c6ab44abb02775cb97a8e0edbfd35654a24a69ac9d47001e3ce",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "05546bf80109260f5b40eb44c3f0b02fe4d84e9b6a99c7a0c24fa2b5479ef341",
+      "existing_entry": "api.ts[AI6L]: F:csvx HTTP 客户端：行、导出（五格式+encoding+start）、错误文案、公式/清洗/lookup/query；所有路径走 PATHS | R:code:docs/API.md,code:frontend/src/lib/paths.ts | A:exportUrl 有 encoding/start 才写参数；SheetMeta 带 encoding | S:不内嵌引擎；不得写端点字面量（一律 PATHS.*）；422 文案不得丢 row/column 信息"
+    },
+    {
+      "candidate_id": "8bf20fe40b1d8d64b0cf150e7a0138d8524f837f286119a0fa7d9357adcd8ab0",
+      "object_ref": "code:frontend/src/lib/delimiter.ts",
+      "path": "frontend/src/lib/delimiter.ts",
+      "change": "create",
+      "source_sha256": "a370f598d9c991b92f9bd912be4d86caa6ccd7cf5b6c4c3db2d1e3db24f21188"
+    },
+    {
+      "candidate_id": "13b3bd60fbde3c3186f73bf307b688c6d56c947242156f54ecf5b878a87ced5d",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "fde4eaf052d0d379553e1f47708cdc317da268eca51ac493f34dd9e75b813b6e",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏与清除按钮、提示条、首次引导条、列头漏斗、分卷列表、编码药丸 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.first-run 一行可换行；.encoding-chip 小药丸 | S:引导条只在未干活时出现；拖拽手柄必须完全落在自己表头内"
+    },
+    {
+      "candidate_id": "cdb87f6c8066328ed7c9afb603c9dcb7fbeb7b0095626a24b39fc15cb56b4bac",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "19c7e8be54f2c34049f34de2ad2f97a481c4bcb8a079db7adb246dcd795e3526",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1523 把四种 0 行分开说；未完成 HP/HS/IN/IQ/JF；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

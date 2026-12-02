@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1523 把四种 0 行分开说；未完成 HP/HS/IN/IQ/JF；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1524 加了分隔符选择（分号/Tab 文件不再挤成一列）；未完成 HP/HS/IN/IQ/JG；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -21,7 +21,7 @@ Cargo.toml[FV7T]: F:CLI crate 清单与二进制定义 | R:code:crates/core/Carg
 
 ===/<repository>/crates/cli/src/===
 main.rs[SD7S]: F:CLI 进程入口与命令 dispatch | R:code:crates/cli/src/cli_support.rs,code:crates/cli/src/commands/*,code:crates/cli/src/serve.rs | A:main；mod commands/serve/cli_support；cmd_* 分发；ExitCode | S:只做 dispatch；helper 在 cli_support；不直接实现命令
-serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断+start 分卷+非 UTF-8 源自动转码）、筛选/OR/排序的行号映射、pager 缓存 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:crates/core/src/encoding.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/sheet 现在回报 encoding（与 /meta 同一套标签）；导出前 detect 编码，非 UTF-8 则用 ScratchCopy 解码成 UTF-8 临时副本；start 走磁盘字节窗口 | S:缓存键不得只靠另一次读到的 stamp；分卷必须从磁盘取字节；调用方自带 sql 时不插手输入编码
+serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断+start 分卷+非 UTF-8 源自动转码）、筛选/OR/排序的行号映射、pager 缓存 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:crates/core/src/encoding.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/sheet 回报 encoding 与实际使用的 delimiter；导出前 detect 编码，非 UTF-8 则解码成 UTF-8 临时副本；start 走磁盘字节窗口 | S:缓存键不得只靠另一次读到的 stamp；分卷必须从磁盘取字节；delim 参数由 delimiter() 统一映射（tab/semicolon/pipe）
 cli_support.rs[EN9L]: F:CLI 通用支持：help 表、参数、输出、报表、路径 helper | R:code:crates/cli/src/main.rs,code:crates/cli/src/commands/shared.rs,code:crates/cli/src/commands/pipeline.rs | A:COMMAND_OPTIONS；convert 含 --all-sheets/--highlight/--number-format/--formats/--json；mcp config/audit；Parser | S:commands 通过 crate 重导出引用；不直接读写业务文件
 
 ===/<repository>/crates/cli/src/web/===
@@ -323,14 +323,14 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、sourceencoding、emptysheet 都因此被补登）
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、sourceencoding、emptysheet、delimiter 都因此被补登）
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
 App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签、设置齿轮、命令面板、导出下拉带行数与上限说明；比较条另挂一张 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/sourceencoding.ts | A:记住 /book 的 root，开表前用 sheetPathInRoot 剥成相对路径；底部目录标签条与工作簿/预览面板共用这条路径 | S:/book 给绝对路径而 API 只收相对路径——直接用它开表会得到 0 行；暂存编辑不得静默丢弃
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏与清除按钮、提示条、首次引导条、列头漏斗、分卷列表、编码药丸 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.first-run 一行可换行；.encoding-chip 小药丸 | S:引导条只在未干活时出现；拖拽手柄必须完全落在自己表头内
+styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏、提示条、首次引导条、列头漏斗、分卷列表、编码药丸、分隔符选择 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.delimiter-pick 小字号 | S:引导条只在未干活时出现；拖拽手柄必须完全落在自己表头内
 
 ===/<repository>/frontend/src/components/===
 AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts | A:maxLength 32；清空即回原名；按钮与提示全中文（保存别名、关闭） | S:只改显示；不改数据/列名
@@ -352,7 +352,7 @@ ConditionalFormatDialog.tsx[AU8S]: F:条件格式对话框：规则、命名模�
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
 ConvertDialog.tsx[AU7T]: F:转换对话框：目标格式/行数上限/保留筛选/下载链接（文案全中文） | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成；说明句为「由后端写出文件；原文件不会被改动」 | S:不改原文件；不保留筛选即整表
 DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值/说明表格与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts | A:说明列随导出；搜索只影响显示 | S:不发新请求；不改数据
-DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、预览块、首次引导条、列头提示与漏斗、分卷导出、编码药丸、空表状态 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/emptysheet.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/sourceencoding.ts | A:0 行时用 emptySheetState 区分「只有表头/读不出表头/筛选无匹配」；错误块存 describeError 的 {message,hint} 并带重试 | S:loading 失败时不再另弹 tip，只留错误块一处；按钮不得出现单词英文
+DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、预览块、首次引导条、列头提示与漏斗、分卷导出、编码药丸、空表状态、分隔符选择 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/delimiter.ts,code:frontend/src/lib/emptysheet.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/sourceencoding.ts | A:分隔符选择按表记住（localStorage），变更后立即重读；rows/schema/sheet 三处都带 delim | S:loading 失败时只留错误块一处；按钮不得出现单词英文；delim 必须同时传给三个接口，只传一个会得到列数与行内容不一致
 DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts | A:onApply 交 >=/<= 子句 | S:不做前端日期比较
 DeleteViewDialog.tsx[AU7T]: F:删除命名视图确认：显示名称与不可撤销提示 | R:code:frontend/src/lib/viewdelete.ts | A:确认后回调；取消不改存储 | S:仅本地；不碰数据
 ExportBundleDialog.tsx[AU7T]: F:视图 ZIP：/export CSV + /report 摘要 + manifest + README 打包 | R:code:frontend/src/lib/zipexport.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:fetch 两个后端结果后 buildZip 下载 | S:不重算数据；原文件不变
@@ -410,7 +410,7 @@ XlsxPanel.tsx[AU7S]: F:xlsx 工作簿：标签切换/缓存/刷新与增删改�
 ===/<repository>/frontend/src/lib/===
 a11y.ts[AU7T]: F:表头无障碍与说明：漏斗标签、带标签计数、键盘提示与列头一句话说明 | R:- | A:funnelLabel/funnelA11yCount/keyboardHint/headerHint(column, kindLabel) | S:仅文案；不改行为；headerHint 必须同时说清排序与拖动两件事
 activitylog.ts[AL7T]: F:最近操作记录：新→旧、上限 20、折叠重复、两次点击清空 | R:code:frontend/src/components/DataTable.tsx | A:clearPrompt(count)/clearArmed(askedAt) 两段式确认；悬停提示「我刚才的筛选生效了吗？」 | S:记录与清空都不得阻塞主流程；上限固定
-api.ts[AI6L]: F:csvx HTTP 客户端：行、导出（五格式+encoding+start）、错误文案、公式/清洗/lookup/query；所有路径走 PATHS | R:code:docs/API.md,code:frontend/src/lib/paths.ts | A:exportUrl 有 encoding/start 才写参数；SheetMeta 带 encoding | S:不内嵌引擎；不得写端点字面量（一律 PATHS.*）；422 文案不得丢 row/column 信息
+api.ts[AI6L]: F:csvx HTTP 客户端：行/导出（五格式+encoding+start）/错误文案/公式/清洗/lookup/query；所有路径走 PATHS | R:code:docs/API.md,code:frontend/src/lib/paths.ts | A:rows/schema/sheet 接受可选 delim；SheetMeta 带 encoding 与 delimiter | S:不内嵌引擎；不得写端点字面量（一律 PATHS.*）；422 文案不得丢 row/column 信息
 autofit.ts[AU7T]: F:列宽自适应：窗口测量、只增不减记忆与一键 CJK 加权重测 | R:code:frontend/src/lib/widths.ts | A:windowWidths/widen；autofitWidths 每列一个宽度 | S:只影响显示；不改数据
 barbatch.ts[AU7T]: F:每列数据条显隐：按 sheet 隐藏集合、切换与文案 | R:- | A:isColumnBarHidden/toggleColumnBar/columnBarLabel/store v1 | S:仅本地显示；不写数据
 book.ts[AU7T]: F:/book 列表的格式化：计数、字节单位与扫描摘要 | R:- | A:formatCount/formatBytes/summarizeBook；缺失值显示 —；>1MB 用 MB | S:计数来自后端；不在前端扫描文件
@@ -460,6 +460,7 @@ convert.ts[AU7T]: F:格式转换：目标格式/行数上限/保留筛选与下�
 copyhint.ts[AU7T]: F:复制反馈：范围文案、会话复制计数与上限 | R:- | A:copySummary/pushCopy/copyHistoryHint | S:仅反馈；不改剪贴板内容
 databar.ts[AU7T]: F:数据条：采样列 min–max 与 0–100% 条长 | R:- | A:scaleFor/scalesFrom；barPercent 夹取；非数字无条 | S:仅显示；采样非全表最大值
 daterange.ts[AU7T]: F:日期范围：ISO 校验、起止子句、日期列发现与提示 | R:- | A:dateRangeClauses/dateColumns/isIsoDate/rangeHint | S:只生成子句；比较归后端
+delimiter.ts[DL7T]: F:分隔符手动选择：选项、参数映射、实际使用的那个怎么叫 | R:code:frontend/src/lib/api.ts | A:DELIMITER_OPTIONS（自动/逗号/tab/分号/竖线）；delimParam 把 auto 变 undefined；loadDelimiter/saveDelimiter 按表存在 localStorage；delimiterLabel 把 \t 说成制表符 | S:auto 不得发参数；判定 Tab 时不得先 trim（真正的制表符会被抹掉）
 density.ts[AU7T]: F:行密度与行高：两档密度、持久化、实测优先的行高与滚动偏移 | R:code:frontend/src/components/DataTable.tsx | A:rowHeightFor 配置值；effectiveRowHeight(configured,measured) 实测优先、非正数回退；rowOffset(row,step) 夹取取整 | S:只影响行高；配置值不得覆盖实测正数；不改数据或后端调用
 dictcsv.ts[AU7T]: F:数据字典 CSV：表头/逐列行/说明列/转义与命名 | R:code:frontend/src/lib/dictionary.ts | A:buildDictionaryCsv 接受 notes；dictCsvName | S:客户端导出；不代表数据文件
 dictionary.ts[AU7T]: F:数据字典数据：schema+stats 合并、过滤与摘要 | R:code:frontend/src/lib/api.ts | A:dictionaryEntries/filterDictionary/dictionarySummary | S:不改数据；只组合后端统计

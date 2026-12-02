@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 16:36）
+# csvx 夜间检查点（2026-12-02 16:37）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `72aa3bbb feat(ui): a semicolon file is no longer one tall column`
 - `2276384b docs(aoci): index the empty states`
 - `6cf7565c feat(ui): four kinds of empty no longer read as one`
 - `bccc8370 docs(aoci): index the language sweep`
@@ -44,7 +45,6 @@
 - `1cb490ae docs(aoci): index the encoding badge and path fix`
 - `68e914b4 feat(ui): show what a file is encoded as, and make the folder tabs actually open`
 - `af9c554d docs(aoci): index the export transcode`
-- `9586ea41 fix(export): a GBK sheet you can read is a sheet you can export`
 
 ## 怎么复核
 
