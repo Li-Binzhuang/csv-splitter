@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `7fbc4b61 feat(ui): a tab now says whether it has a filter or unwritten edits`
 - `55150fa9 docs(aoci): index the download notes`
 - `0d96ab3a feat(ui): a download says which file it handed to the browser`
 - `a726484e docs(aoci): index the export edges`
@@ -43,7 +44,6 @@
 - `a2fe6b16 docs(aoci): index the empty-state help door`
 - `b2d7e30f feat(ui): a stuck empty table now opens the help that answers it`
 - `43d7e216 docs(aoci): index the help tips`
-- `1f29f8d4 feat(ui): the help now explains the buttons, not just the keys`
 
 ## 怎么复核
 

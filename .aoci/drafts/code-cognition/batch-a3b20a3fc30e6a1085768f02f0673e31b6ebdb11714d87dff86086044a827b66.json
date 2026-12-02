@@ -1,0 +1,82 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "8fb3c53aeadb8014cdce39d37a361ab9ff8a409481ebc83dfcd6b8cbc524a3fa",
+  "batch_id": "a3b20a3fc30e6a1085768f02f0673e31b6ebdb11714d87dff86086044a827b66",
+  "composite_identity": "d9d023ebba6927c7eb26528fb7d55158abe62a376c89097496d558776a8428a4",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "cd90de18e1c327db8ac91bc74cbe8e8d77e347f46697801303191f70fe7b3dc3",
+  "targets": [
+    {
+      "candidate_id": "9c9b2b24f0786beae1802392392ac9a99907c7a285ffa40299267c7b8d540d42",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "ab5dd8e10ddf69d7182f828ecebb4638fb9696d8e6367ed004c49562fa418ee4",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "33b7bf038f6cf69c8f86c0e50f0d8550253f7923c85193541812b8674f21db42",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "fe7b75a50aa6a332f5f3a762584702470857b04fb32cf9a83a28f890329942ab",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "4257d0ccaf43c4da6b6d4b0d09cbbacc82eb2ab94cc75b637051dad6bd15d678",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "ee43b2244c5c5dba856e8b15a714e7ff526f604377875438149a8969cf49c59e",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges、downloadnote 等多次因漏登被补）"
+    },
+    {
+      "candidate_id": "3bff4c97c4372da57d46ffc580b5d61a7611bcdd6d30ac22ef24fff9d7b9d2ed",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "5887509b71ea58a2a3f290d7a1c3aef51cbfac8b08b9946261610819fca29bcb",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（含「搜索命令」药丸）、标签、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉与滚动提示、帮助带入口查询 | R:code:frontend/src/lib/firstscreen.ts,code:frontend/src/lib/drawerwidth.ts,code:frontend/src/lib/scrollcue.ts,code:frontend/src/components/HelpOverlay.tsx | A:onHelp 把空表里的搜索词传给 HelpOverlay，并清空时复位；抽屉宽度 inline style + saveDrawerWidth | S:/book 给绝对路径而 API 只收相对路径；空目录不得成为无按钮的死路；插 prop 前先看真实属性顺序（key 在 path 前）"
+    },
+    {
+      "candidate_id": "8a287a8a725389ee0dd4b9e2bae42a0c7da0a486aa06f5804830fc5cc29bcee9",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "6bfdada53c9c65914523a78c5e470a879ead1888562d789d58726362d0c5ca9a",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出边界与下载说明/预览/引导条/分卷/编码药丸/空表状态与帮助入口/分隔符/加载与长操作进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭/活动记录回放 | R:code:frontend/src/lib/downloadnote.ts,code:frontend/src/lib/exportedges.ts,code:frontend/src/lib/emptysheet.ts,code:frontend/src/lib/replay.ts | A:四个格式链接与分卷链接 onClick 各自报出文件名（分卷带卷号），并记进活动记录；分卷对话框给红字提醒 | S:卷号不得再加一（exportParts 已是 1-based）；onHelp 必须真的接到主表；撤销要先标记再记录"
+    },
+    {
+      "candidate_id": "12a0b0be98e402b0c553bcf724c50f64b7b5d4efdf66ad6d344a78767e58f70b",
+      "object_ref": "code:frontend/src/components/WorkTabs.tsx",
+      "path": "frontend/src/components/WorkTabs.tsx",
+      "change": "update",
+      "source_sha256": "f8e3efaa78771eb671d3f80e4289e5a700ab8a5d53f394355389895800577b48",
+      "existing_entry": "WorkTabs.tsx[AU8T]: F:打开工作簿标签条：每个文件一个标签，点标签切换、× 关闭、左右方向键环绕 | R:code:frontend/src/lib/worktabs.ts,code:frontend/src/App.tsx | A:role=tablist/tab 与 aria-selected；关闭回调交 App 决定下一个活动标签 | S:关闭只关标签不动文件；标签数恒等于打开文件数"
+    },
+    {
+      "candidate_id": "33d8ea3ff86644a38b5323308e2c0b0510ba66bd6410e2e12a92b0097a676dac",
+      "object_ref": "code:frontend/src/lib/tabmarks.ts",
+      "path": "frontend/src/lib/tabmarks.ts",
+      "change": "create",
+      "source_sha256": "1bd58603e146c943cc72f2ebd96a608e7820f023540d1eb9ed20fef895ffce81"
+    },
+    {
+      "candidate_id": "82f8a72c88cd2226a7f6f2d428a1023580491951752e2a1b1cbe41fc0489943c",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "5604bc75fbdb46fd00686ae7e32866216e8d998621bc10c85cda28c0448b030b",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条、弹窗、状态栏、提示条与关闭按钮、导出警告、引导条、首屏 landing、设置分组、抽屉与图表区、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.notice-close 推到最右；.export-warn 小字红、margin 0；button.danger 红底白字 | S:导出警告文案已经很长，不得再叠字；收起必须真藏内容；危险按钮必须有可区分的颜色"
+    },
+    {
+      "candidate_id": "ad4bc24a2b0d746dc858fe6c98664685e88a6c4f75035f28822ebdbc62ab871b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "09dc6937d896f03626f99a0cdf3e30e718b59aae022d6a8452453cb7e89f1215",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1548 下载后报出文件名与卷号；未完成 HP/HS/IN/IQ/KE；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
