@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "42a582ecfba91fcc601f3f662d34fb6fd18705cf7c05ab7ae1b09b8f2922702c",
+  "batch_id": "7a612c69349f7e1ac1f2b6a83f1673cac81d92a920f21ad7cfb99479710e6fa2",
+  "composite_identity": "58cb0ed782a0a321c438d17260834fc0894c5cb3d085ff556ff407cb612a017a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d31a13b9cf606b0d5318174cdc1cdfffef96bd19628f871d2a700467877c6a0d",
+  "targets": [
+    {
+      "candidate_id": "49e869f88965f80a50411e0e58bb9988c59b4a6ebd04752adf4f5aa29f80047f",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "fcdb06aaf3142e909d66bda231e518594a03edcd47bf9ed8262941d8f061ded3",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断）、筛选/OR/排序的行号映射 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:row_ids_for 对 where 走 AND 扫描、对 whereAny 走 OR 扫描（scan_any_with_budget）；ordered_page_row_ids 支持筛选+排序 | S:已编辑表仍不返回 rowIds；缓存键含 mtime_ns；新参数同步 SPEC_PARAMS"
+    },
+    {
+      "candidate_id": "5740abf8ba2991e47b7ad2d11e5ea2f37461f5c5c1e6cf205e579b7c50d9829d",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "9a13905057511e6c182b4f22682dc8245594900def8d687a46bdeba172f6488e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "553269c373511efb38b00b985e56afdae1c80f0c8e3824fff8d1c28a449560f5",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "acbc39a38edbca4537139e1cffab1c1ccab670cbb283a304f3cc5c82fce78714",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "bc38071d1d58ca81b0a548e1639711ae822753996e8f3c5fd133c173623c8668",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a3701c773573c8d94b5df8abc3c357e6f616e608d46811318df3aec779315d43",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… HY/HZ/IA 已验收；未完成 HP/HS/IB；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}
