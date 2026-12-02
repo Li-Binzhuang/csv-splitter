@@ -180,6 +180,8 @@ export interface SheetMeta {
   path: string;
   /** Encoding the reader detected: `gbk`, `utf-8`, … */
   encoding?: string;
+  /** Delimiter character the reader used, e.g. `,` or `\t`. */
+  delimiter?: string;
   columns: string[];
   frozenColumns: string[];
   rows: number;
@@ -332,8 +334,8 @@ export function health(): Promise<{ ok: boolean }> {
   return request(PATHS.health);
 }
 
-export function schema(path: string): Promise<SchemaResponse> {
-  return request(PATHS.schema, { path });
+export function schema(path: string, delim?: string): Promise<SchemaResponse> {
+  return request(PATHS.schema, { path, delim });
 }
 
 // `/analyze` is the full profile (rows/empty/distinct/numeric/top); `/stats`
@@ -386,8 +388,8 @@ export function analyze(path: string, distinctCap?: number): Promise<StatsRespon
   return request(PATHS.analyze, { path, distinctCap });
 }
 
-export function sheet(path: string): Promise<SheetMeta> {
-  return request(PATHS.sheet, { path });
+export function sheet(path: string, delim?: string): Promise<SheetMeta> {
+  return request(PATHS.sheet, { path, delim });
 }
 
 export function rows(options: {
@@ -399,9 +401,12 @@ export function rows(options: {
   order?: string;
   columns?: string;
   rowIds?: boolean;
+  /** Delimiter the user picked; omitted means "let the reader decide". */
+  delim?: string;
 }): Promise<RowsResponse> {
   return request(PATHS.rows, {
     path: options.path,
+    delim: options.delim,
     start: options.start,
     count: options.count,
     where: options.where,

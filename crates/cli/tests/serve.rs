@@ -459,6 +459,25 @@ fn export_honours_limit_on_a_plain_copy() {
     assert_eq!(raw, body.as_bytes());
 }
 
+/// A semicolon file read with the wrong delimiter is one tall column; `delim` is the way
+/// out, and `/sheet` reports which one it used so the interface can say so.
+#[test]
+fn sheet_honours_and_reports_its_delimiter() {
+    let dir = TempDir::new("delimpick");
+    std::fs::write(dir.join("semi.csv"), "a;b;c\n1;x;10\n2;y;20\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = get(&server.addr, "/sheet?path=semi.csv&delim=semicolon");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""columns":["a","b","c"]"#), "{body}");
+    assert!(body.contains(r#""delimiter":";""#), "{body}");
+
+    // Without the choice the reader guesses a comma and the row stays unsplit.
+    let (status, body) = get(&server.addr, "/sheet?path=semi.csv");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""columns":["a;b;c"]"#), "{body}");
+}
+
 /// A GBK sheet could be displayed but not exported; the bytes below are
 /// "城市,金额\n北京,100\n上海,200\n" in GBK.
 #[test]

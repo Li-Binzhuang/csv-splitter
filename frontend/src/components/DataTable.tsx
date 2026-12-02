@@ -28,6 +28,7 @@ import {
 } from "../lib/api";
 import { encodingBadge } from "../lib/sourceencoding";
 import { emptySheetState } from "../lib/emptysheet";
+import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
   WindowCache,
@@ -601,10 +602,11 @@ export function DataTable({
     }
     let alive = true;
     setSheetError("");
-    sheet(path)
+    sheet(path, delimParam)
       .then((meta) => {
         if (!alive) return;
         setSourceEncoding(meta.encoding ?? "");
+        setDetectedDelimiter(meta.delimiter ?? "");
       })
       .catch((problem: unknown) => {
         // Not a banner: the empty state below explains it where the rows would have been.
@@ -690,6 +692,14 @@ export function DataTable({
   // A 0-byte file has no header: `/sheet` refuses it outright, and "共 0 行" alone would
   // look like an ordinary empty table.
   const [sheetError, setSheetError] = useState("");
+  const [detectedDelimiter, setDetectedDelimiter] = useState("");
+  // A semicolon or tab file that guessed wrong shows up as one tall column; this is the
+  // way out of that, remembered per sheet.
+  const [delim, setDelim] = useState(() => loadDelimiter(path));
+  useEffect(() => {
+    setDelim(loadDelimiter(path));
+  }, [path]);
+  const delimParam = delim === "auto" ? undefined : delim;
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHit, setSearchHit] = useState<number | null>(null);
   const [findOpen, setFindOpen] = useState(false);
@@ -980,6 +990,7 @@ export function DataTable({
         let result: Awaited<ReturnType<typeof fetchRows>>;
         try {
           result = await fetchRows({
+            delim: delimParam,
             path,
             start,
             count: BLOCK_SIZE,
@@ -1033,9 +1044,9 @@ export function DataTable({
     setError({ message: "", hint: "" });
     try {
       const [schemaResult, journalResult, meta, sheetMeta] = await Promise.all([
-        fetchSchema(path),
+        fetchSchema(path, delimParam),
         fetchJournal(path),
-        fetchRows({ path, start: 0, count: 1 }),
+        fetchRows({ path, start: 0, count: 1, delim: delimParam }),
         fetchSheet(path).catch(() => null),
       ]);
       setSchema(schemaResult);
@@ -4722,6 +4733,28 @@ export function DataTable({
             ))}
           </span>
         ) : null}
+        <label className="delimiter-pick" title="分隔符没认对时（整张表挤成一列）可以在这里指定">
+          分隔符
+          <select
+            value={delim}
+            onChange={(event) => {
+              const next = event.target.value;
+              setDelim(next as typeof delim);
+              saveDelimiter(path, next as typeof delim);
+              // Re-reading is the whole point: the grid below must follow immediately.
+              setQuery({ ...query });
+              void refreshMeta();
+            }}
+          >
+            {DELIMITER_OPTIONS.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.id === "auto" && detectedDelimiter
+                  ? `自动识别（现为${delimiterLabel(detectedDelimiter)}）`
+                  : option.label}
+              </option>
+            ))}
+          </select>
+        </label>
         {encodingBadge(sourceEncoding).show ? (
           <span className="encoding-chip" title={encodingBadge(sourceEncoding).hint}>
             编码 {encodingBadge(sourceEncoding).text}
