@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 JB GBK 源文件的导出（结构：后端 + 用户界面）：「能看不能导」——`/rows` 能正确读 GBK，`/export` 走 DuckDB 只认 UTF-8，直接报 `This file is not utf-8 encoded`。验收：GBK 源文件也能导出（任一格式），且导出前自动按检测到的编码解码。
+- [ ] 区 JC 界面上说明源文件编码（结构：用户界面）：后端已经能自动解码，但用户看不到「这个文件是 GBK」；导入/打开时在状态栏标出检测到的编码，并提供「按 UTF-8 重新读」之外的说明。验收：GBK 表打开后状态栏可见编码，且不误导。
+- [x] 区 JB GBK 源文件的导出（结构：后端，**已交付**）：导出前按检测到的编码解码成 UTF-8 临时副本，UTF-8/GBK/xlsx/带筛选四种走向实测通过；serve **203/203**。
 - [x] 区 JA 分卷的格式与编码（结构：用户界面，**已交付**）：五种格式 + UTF-8/GBK，xlsx/JSON 自动禁用编码；实测 GBK 转换生效、命名 `big-part2.xlsx`；前端 **7/7**。
 - [x] 区 IZ 分卷导出（结构：用户界面 + 后端小修，**已交付**）：`/export?start=N` + 「分卷导出」对话框逐卷下载，500 万行 → 50 卷实测字节对齐；前端 **5/5**、serve **202/202**。
 - [x] 区 IY 目录 gate 的唯一性排序临时文件（结构：后端可靠性，**已交付**）：独占工作目录 + 用完整目录删除 + 用前核对行数，读不到半成品也报不出误导结论；单测 **5/5**。
@@ -3325,6 +3326,17 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1520（区 JB GBK 源文件从"能看不能导"到"怎么导都行", fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve` **203/203**（新增 export_reads_a_gbk_sheet）、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 232.2s）。
+  病根：网格能显示 GBK（读的时候解码），但导出走 DuckDB，引擎只认 UTF-8，于是同一个文件"能看不能导"，
+  报 `CSV Error on Line: 1 Invalid unicode (byte sequence mismatch) … This file is not utf-8 encoded`。
+  改法：`/export` 在进 SQL 之前先 `encoding::detect`，不是 UTF-8 就整份解码成 UTF-8 临时副本再用（`ScratchCopy` 独占目录、Drop 时整个删掉，任何分支都不留垃圾）。
+  实测四种走向都对：① GBK 源 → UTF-8 输出 得 `城市,金额,备注 / 北京,100,首币`；② GBK 源 → `encoding=gbk` 得**真 GBK 字节**（解码回来一模一样）；
+  ③ GBK 源 → xlsx 是能打开的 Excel，单元格里有「北京」；④ GBK 源 + `where=城市=北京` 只出北京那一行。
+  调用方自带 `sql` 时不插手输入处理（那是他自己选的）。
+
 
 Round 1519（区 JA 每一卷都能选格式与编码, feat, accepted）：
   验收：`frontend/tests/exportparts.test.mjs` **7/7**（新增编码能力与命名两组）、前端全套 **648/648**、

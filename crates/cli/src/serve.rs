@@ -6809,6 +6809,49 @@ fn export_unmappable(
     None
 }
 
+/// A UTF-8 scratch copy of a non-UTF-8 source, removed when the handler returns.
+///
+/// The engine reads CSV as UTF-8 only, so a GBK file could be shown in the grid (the
+/// reader decodes) but not exported (`This file is not utf-8 encoded`). Transcoding once
+/// up front makes "I can see it" and "I can export it" the same statement.
+struct ScratchCopy {
+    dir: std::path::PathBuf,
+}
+
+impl ScratchCopy {
+    fn new() -> Self {
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let stamp = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|duration| duration.as_nanos())
+            .unwrap_or(0);
+        let dir = std::env::temp_dir().join(format!(
+            "csvx-export-{}-{stamp}-{}",
+            std::process::id(),
+            SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+        ));
+        let _ = std::fs::create_dir_all(&dir);
+        Self { dir }
+    }
+
+    /// Copy `source` into the scratch directory as UTF-8 and return the new path.
+    fn write_utf8(&self, source: &Path) -> io::Result<std::path::PathBuf> {
+        use std::io::Write;
+        let target = self.dir.join("decoded.csv");
+        let mut reader = csvx_core::encoding::open_decoded(source)?;
+        let mut out = std::io::BufWriter::new(std::fs::File::create(&target)?);
+        std::io::copy(&mut reader, &mut out)?;
+        out.flush()?;
+        Ok(target)
+    }
+}
+
+impl Drop for ScratchCopy {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
 fn encode_export(text: &str, params: &HashMap<String, String>) -> Vec<u8> {
     let encoding = export_encoding(params);
     match encoding {
@@ -6885,10 +6928,38 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
     } else {
         None
     };
-    let source: std::path::PathBuf = materialised
+    let mut source: std::path::PathBuf = materialised
         .as_ref()
         .map(|m| m.path().to_path_buf())
         .unwrap_or_else(|| path.clone());
+
+    // The engine reads CSV as UTF-8. A GBK sheet can be displayed (the reader decodes it)
+    // but the SQL path refused it outright, so "I can see it" came with "I cannot export
+    // it". Decode once into a scratch copy; everything below keeps working unchanged.
+    let scratch = ScratchCopy::new();
+    let transcoded = match params.get("sql") {
+        // A caller who wrote their own SQL already chose the input handling.
+        Some(_) => false,
+        None => !matches!(
+            csvx_core::encoding::detect(&source),
+            Ok(csvx_core::encoding::TextEncoding::Utf8 { .. })
+        ),
+    };
+    if transcoded {
+        match scratch.write_utf8(&source) {
+            Ok(decoded) => source = decoded,
+            Err(e) => {
+                return respond_json(
+                    stream,
+                    422,
+                    &format!(
+                        r#"{{"error":{},"parameter":"request"}}"#,
+                        json_str(&format!("无法解码这个文件的编码：{e}"))
+                    ),
+                )
+            }
+        }
+    }
 
     // `columns` selects a subset: the docs promised it, and "export only these two
     // columns" is the common hand-off case. Validate names before building SQL.

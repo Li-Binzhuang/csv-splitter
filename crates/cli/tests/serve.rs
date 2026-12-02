@@ -459,6 +459,42 @@ fn export_honours_limit_on_a_plain_copy() {
     assert_eq!(raw, body.as_bytes());
 }
 
+/// A GBK sheet could be displayed but not exported; the bytes below are
+/// "城市,金额\n北京,100\n上海,200\n" in GBK.
+#[test]
+fn export_reads_a_gbk_sheet() {
+    let dir = TempDir::new("gbkexport");
+    let bytes: Vec<u8> = vec![
+        179, 199, 202, 208, 44, 189, 240, 182, 238, 10, 177, 177, 190, 169, 44, 49, 48, 48, 10,
+        201, 207, 186, 163, 44, 50, 48, 48, 10,
+    ];
+    std::fs::write(dir.join("cn.csv"), &bytes).unwrap();
+    let server = start(&dir.0.clone());
+
+    // The grid shows these rows, so the export has to produce them too.
+    let (status, raw) = get_raw(&server.addr, "/export?path=cn.csv&limit=10");
+    assert_eq!(status, 200);
+    let text = String::from_utf8(raw).unwrap();
+    assert!(text.contains("城市"), "{text:?}");
+    assert!(text.contains("北京,100"), "{text:?}");
+
+    // Asking for GBK gives GBK bytes back, not UTF-8 that merely says gbk.
+    let (status, raw) = get_raw(&server.addr, "/export?path=cn.csv&encoding=gbk");
+    assert_eq!(status, 200);
+    assert!(std::str::from_utf8(&raw).is_err(), "expected GBK bytes");
+    assert_eq!(raw.first().copied(), Some(179), "GBK for 城 is 0xB3");
+
+    // Filtering works on the decoded values, not on the raw bytes.
+    let (status, raw) = get_raw(
+        &server.addr,
+        "/export?path=cn.csv&where=%E5%9F%8E%E5%B8%82%3D%E5%8C%97%E4%BA%AC",
+    );
+    assert_eq!(status, 200);
+    let text = String::from_utf8(raw).unwrap();
+    assert!(text.contains("北京,100"), "{text:?}");
+    assert!(!text.contains("上海"), "{text:?}");
+}
+
 /// A 5,000,000-row sheet cannot leave in one file; `start` is what makes the second
 /// volume possible, and it must page the same stream the limit pages.
 #[test]
