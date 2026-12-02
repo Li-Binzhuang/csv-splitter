@@ -30,6 +30,7 @@ import { encodingBadge } from "../lib/sourceencoding";
 import { emptySheetState } from "../lib/emptysheet";
 import { busyMessage, loadingMessage } from "../lib/loadprogress";
 import { lastRowIndex, rowCountChip } from "../lib/statusbar";
+import { cellMenuItems, menuIdFor } from "../lib/cellmenu";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
@@ -2204,6 +2205,22 @@ export function DataTable({
     }
   };
 
+  /** One row as tab-separated text, straight from the loaded block. */
+  const selectionRowText = (row: number): string => {
+    const block = cacheRef.current.get(Math.floor(row / BLOCK_SIZE));
+    const data = block?.[row % BLOCK_SIZE] ?? [];
+    return columns.map((_, index) => data[index] ?? "").join("\t");
+  };
+
+  const copyText = async (text: string, done: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setNotice(done);
+    } catch {
+      setNotice("这个浏览器不允许写剪贴板");
+    }
+  };
+
   const copySelection = async () => {
     if (!selection || !focus) return;
     const bounds = {
@@ -3735,6 +3752,19 @@ export function DataTable({
       {commands ? (
         <ContextMenu
           menu={cellMenu}
+          disabled={
+            cellMenu
+              ? Object.fromEntries(
+                  cellMenuItems({
+                    value: cellText(cellMenu.row, cellMenu.col),
+                    column: columns[cellMenu.col] ?? "",
+                    hasComment: getComment(comments, path, cellMenu.row, cellMenu.col).trim() !== "",
+                  })
+                    .filter((item) => item.disabledReason !== "")
+                    .map((item) => [menuIdFor(item.id), item.disabledReason]),
+                )
+              : {}
+          }
           onClose={() => setCellMenu(null)}
           onRun={(id) => {
             if (!cellMenu) return;
@@ -3772,6 +3802,13 @@ export function DataTable({
             }
             if (id === "copy") {
               void copySelection();
+            }
+            if (id === "copy-row") {
+              // The whole row, tab separated, ready to paste into a spreadsheet.
+              const row = selectionRowText(cellMenu.row);
+              void copyText(row, `已复制第 ${cellMenu.row + 1} 行（${columns.length} 列）`);
+              setCellMenu(null);
+              return;
             }
             if (id === "inspect-cell") {
               void inspectCell(cellMenu.row, cellMenu.col);
@@ -3917,7 +3954,7 @@ export function DataTable({
             const next = setComment(comments, path, noteTarget.row, noteTarget.col, text);
             setComments(next);
             saveComments(next);
-            setNotice(text.trim() === "" ? "note removed" : "note saved (browser only)");
+            setNotice(text.trim() === "" ? "批注已删除" : "批注已保存（只在这台浏览器）");
           }}
           onReply={(text) => {
             const address = cellAddress(noteTarget.row, noteTarget.col);

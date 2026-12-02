@@ -232,6 +232,7 @@ export const CELL_MENU: MenuItem[] = [
   { id: "sort-asc", label: "升序排序", kind: "action" },
   { id: "sort-desc", label: "降序排序", kind: "action" },
   { id: "copy", label: "复制选中区域", kind: "action" },
+  { id: "copy-row", label: "复制整行（制表符分隔）", kind: "action" },
   { id: "inspect-cell", label: "单元格详情", kind: "dialog" },
   { id: "add-note", label: "添加 / 编辑备注", kind: "dialog" },
   { id: "insert-row-above", label: "上方插入空行", kind: "action" },

@@ -98,7 +98,7 @@ export function CommentDialog({
           </div>
         </section>
 
-        <p className="hint">notes and replies are not written to the sheet or its journal; clearing the text removes the note.</p>
+        <p className="hint">批注和回复都不会写进表格或日志；把文字清空就是删除这条批注。</p>
         <footer className="dialog-actions">
           <button
             onClick={() => {
