@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… IK/IL/IM 已验收；未完成 HP/HS/IN；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… IL/IM 已验收；Round 1505 完成用户视角走查并修掉导出误拦/中英混排/页脚重复；未完成 HP/HS/IN/IO；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次，其余必须用户可见
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -328,7 +328,7 @@ tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析�
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
-App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签（关闭前检查暂存编辑并清本机状态）、设置齿轮、命令面板、导出下拉带行数；比较条另挂一张 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/exportpreview.ts | A:closeWorkTab 先看 discardArmed，再 forgetSheet；比较条传 scope="compare"，同页两张表不撞单元格 id | S:暂存编辑不得静默丢弃；关表必须清该表视图/锁定；上报回调必须稳定引用
+App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签（关闭前检查暂存编辑并清本机状态）、设置齿轮、命令面板、导出下拉带行数；比较条另挂一张 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/exportpreview.ts | A:closeWorkTab 先看 discardArmed 再 forgetSheet；公式栏与占位文案用中文（预览编辑/选中一个单元格） | S:暂存编辑不得静默丢弃；关表必须清该表视图/锁定；上报回调必须稳定引用
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
 styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏、浮层提示与出路按钮、选区/光标格、焦点环、冻结、表格宽度、溢出箭头与列宽拖拽手柄 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.notice 为 flex 行以容纳 .notice-action 按钮 | S:表格上方不得新增行；拖拽手柄必须完全落在自己表头内
 
@@ -352,13 +352,13 @@ ConditionalFormatDialog.tsx[AU7S]: F:条件格式对话框：规则、命名模�
 ContextMenu.tsx[AU7T]: F:单元格右键菜单：复用 CELL_MENU 六项，Esc/外点关闭 | R:code:frontend/src/lib/menus.ts | A:fixed 定位；mousedown 外点关闭；stopPropagation | S:菜单项与工具栏同源，不另建一套
 ConvertDialog.tsx[AU7T]: F:转换对话框：格式/行数/当前筛选/下载链接 | R:code:frontend/src/lib/convert.ts,code:frontend/src/lib/api.ts | A:exportUrl 组 href；下载名由 convertName 生成 | S:不改原文件；不带筛选即整表
 DataDictionaryDialog.tsx[AU7T]: F:数据字典：列/类型/空值/去重/采样/常见值/说明表格与 CSV 导出 | R:code:frontend/src/lib/dictionary.ts,code:frontend/src/lib/dictcsv.ts,code:frontend/src/lib/api.ts | A:说明列随导出；搜索只影响显示 | S:不发新请求；不改数据
-DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、拒绝编辑的出路按钮、提示条 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/notice.ts,code:frontend/src/lib/viewstate.ts | A:提示条用 notice+noticeSeq 双 state（计时器键在序号上，同句重复也能重置）；视图持久化走 nextViewStore | S:shell 必须 flex:1；选中≠编辑；状态规则要放 lib 而不是 useEffect
+DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/查找、runExport、onStaged、键位与双向跟随、拒绝编辑的出路按钮、提示条 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/notice.ts,code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/summary.ts | A:命令表 useEffect 依赖必须含 total/totalExact（否则 runExport 读到挂载时的 0 行，带筛选时导出被误拦）；表头类型标签用中文 | S:shell 必须 flex:1；选中≠编辑；命令表闭包里的数值状态必须进依赖，否则用户看到行数却导不出文件
 DateRangeDialog.tsx[AU7T]: F:日期范围筛选：日期列选择 + 原生起止日期 + 子句预览 | R:code:frontend/src/lib/daterange.ts | A:onApply 交 >=/<= 子句 | S:不做前端日期比较
 DeleteViewDialog.tsx[AU7T]: F:删除命名视图确认：显示名称与不可撤销提示 | R:code:frontend/src/lib/viewdelete.ts | A:确认后回调；取消不改存储 | S:仅本地；不碰数据
 ExportBundleDialog.tsx[AU7T]: F:视图 ZIP：/export CSV + /report 摘要 + manifest + README 打包 | R:code:frontend/src/lib/zipexport.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:fetch 两个后端结果后 buildZip 下载 | S:不重算数据；原文件不变
 ExportColumnsDialog.tsx[AU7T]: F:导出列对话框：勾选列、上限与 CSV/XLSX/JSON/NDJSON（无选列只显示原因） | R:code:frontend/src/lib/exportdisable.ts,code:frontend/src/lib/exportcolumns.ts,code:frontend/src/lib/filteredexport.ts | A:canExport 才渲染链接 | S:至少一列；导出由后端
 ExportNameDialog.tsx[AU7T]: F:导出命名：模板输入、变量提示与预览 | R:code:frontend/src/lib/exportname.ts | A:恢复默认；保存模板 | S:只命名；不改数据
-FilterDialog.tsx[AU8M]: F:筛选构建器：列/条件/值三控件 + 「按值多选」勾选该列真实取值（含计数、全选/清空、采样降级标注） | R:code:frontend/src/lib/valuefilter.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/filterop.ts | A:按列自行调用 loadValues；onAdd 单条件、onAddValues 多值一次成子句 | S:用户不写语法；高基数列降级为样本时明确标注样本行数
+FilterDialog.tsx[AU8M]: F:筛选构建器：列/条件/值三控件 + 「按值多选」勾选该列真实取值（含计数、全选/清空、采样降级标注） | R:code:frontend/src/lib/valuefilter.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/filterop.ts,code:frontend/src/lib/coltype.ts | A:按列自行调用 loadValues；onAdd 单条件、onAddValues 多值一次成子句；列类型括号内用中文（数值/文本/日期） | S:用户不写语法；高基数列降级为样本时明确标注样本行数；界面文案必须与外壳同为中文
 FilterFavouritesDialog.tsx[AU7T]: F:筛选收藏夹：排序说明换行、说明标题与零高亮 | R:code:frontend/src/lib/favemptytitle.ts,code:frontend/src/lib/favemptysort.ts,code:frontend/src/lib/favhighlight.ts,code:frontend/src/lib/favnoresult.ts | A:独立 p 渲染排序说明 | S:仅筛选状态；不改数据
 FormulaColumnDialog.tsx[AU7T]: F:函数列向导与公式栏种子模式（只填列名） | R:code:frontend/src/lib/formulawizard.ts,code:frontend/src/lib/api.ts | A:seedFormula 优先于向导；addFormulaColumn 提交后端 | S:列名须字母开头；种子公式原样传后端
 FreezeDialog.tsx[AU7T]: F:冻结列对话框：前 N 列选择与预览、0 解除 | R:code:frontend/src/lib/frozenstore.ts | A:应用向父传前缀列名；不写后端 | S:仅视图；不隐藏列
@@ -438,7 +438,7 @@ clean.ts[AU7T]: F:清洗默认值：派生文件名、去重键默认与分列�
 colalias.ts[AU7T]: F:列别名：显示名/清洗截断 32/原名即清除 | R:- | A:displayName/setAlias/cleanAlias；csvx.colalias.v1 | S:只影响显示；不改后端列名
 colgroups.ts[AU7T]: F:列分组：解析/存取、按表过滤、hidden 折叠与展开 | R:- | A:parseGroups/saveGroup/groupHidden/groupsFor | S:只改视图状态；不改列
 colnotes.ts[AU7T]: F:列说明：按表存取、空文本移除与计数摘要 | R:- | A:parseColumnNotes/setColumnNote/columnNotesFor/notesCount | S:仅文档；不改数据
-coltype.ts[AU7T]: F:列类型徽标与复制：数/日/文/是、用途与一行文本 | R:- | A:typeBadge/badgeTitle；typeCopyText/typeCopyLabel | S:仅显示与复制；不参与计算
+coltype.ts[AU7T]: F:列类型徽标与复制：数/日/文/是、用途与一行文本，并提供中文类型名 | R:- | A:typeBadge/badgeTitle；kindLabel 取中文类型名（数字列/文本列/日期列/布尔列）供表头与列选择器使用 | S:仅显示与复制；不参与计算
 columncopy.ts[AU7T]: F:列复制与清筛选：列名、本列 clause、去列后的 where | R:code:frontend/src/lib/filterchips.ts | A:clausesForColumn/withoutColumn/clausesWithoutColumn | S:只取现有 clause；不改写语法
 columndblclick.ts[AU7T]: F:双击列边：单列自适应提示、计数与采样上限 | R:code:frontend/src/lib/autofit.ts | A:columnFitHint/fitSample | S:仅提示；宽度由 autofit 计算
 columnmenu.ts[AU7T]: F:列头快捷筛选的条款构造与采样值列表 | R:code:frontend/src/lib/filters.ts | A:emptyClause/notEmptyClause/valueClause；quickValues 去空并限 8 | S:复用 buildClause；不写第二套语法
@@ -614,7 +614,7 @@ statscopy.ts[AU7T]: F:采样 top 值复制：value<TAB>count、空值跳过与�
 stylebatch.ts[AU7T]: F:列样式批量：按 kind 分数值/文本目标与批量写入 | R:code:frontend/src/lib/columnstyle.ts | A:targetColumns/applyStyleBatch/batchLabel；date 不算文本 | S:仅本地展示样式；不改数据
 stylepreset.ts[DU8T]: F:表格外观预设纯逻辑：每套预设声明的类名、切换即替换旧类、默认清空、按表存取与脏数据解析 | R:- | A:appliedClasses/gridClassName/presetSummary/withPreset/parsePresetStore | S:应用后样式类数恒等于预设声明数；存储键 csvx.stylepreset.v1；PRESET_CLASSES 是清理白名单
 suggest.ts[AU7T]: F:编辑候选：按列采样 top 值去空限长、上限与提示 | R:- | A:suggestValues/suggestHint | S:只用已加载统计；不改数据
-summary.ts[AU7T]: F:表尾标签：rows/columns/filtered/order/journal 拼接 | R:- | A:summaryLine 接受 total/columns/matched/where/order/operations/edited；无 matched 显示 ? | S:不在此计算行数或编辑数
+summary.ts[AU7T]: F:表尾状态行：只说「已筛选 N 行 / 已排序 X / N 次编辑」这类状态，行数与列数由上一行负责 | R:- | A:summaryLine 接受 total/columns/matched/where/order/operations/edited，无任何状态时返回空串；全部为中文 | S:不在此计算行数或编辑数；不得重复上一行已显示的总行数（旧版英文重复行被用户视为噪音）
 theme.ts[AU7T]: F:主题偏好：system/light/dark 解析、持久化与 data-theme 应用 | R:- | A:parseTheme 只认三值；resolveTheme 显式优先、system 跟 matchMedia；THEME_KEY=csvx.theme.v1 | S:storage/DOM 不可用时静默降级；不在前端猜测系统色
 timeline.ts[AU7T]: F:时间线数据：日期排序、计数合计、跨度与点径 | R:- | A:timelinePoints/timelineTotal/timelineSpan/timelineWidth | S:仅展示；计数来自后端
 top.ts[AU7T]: F:列 top 值的渲染辅助与一键 where clause | R:- | A:clauseForValue（空值→empty）；topValues cap 12；countShare | S:计数来自 /analyze；不在前端统计
@@ -644,7 +644,7 @@ zipexport.ts[AU7S]: F:store-only ZIP 写入：CRC32、local/central 头、EOCD �
 ===/<repository>/frontend/scripts/===
 check_charttable_e2e.mjs[TQ7M]: F:图表数据表无头验收：默认无表→打开开关后行数＝/chart 数据点数、首行分类一致、占比列带百分号→关掉后消失且存 off | R:code:frontend/src/lib/charttable.ts | A:读 .chart-data-table 行数与 data-chart-rows；期望点数来自 /chart | S:须 Chrome + 活 serve；图表来自 localStorage csvx.charts.v1:<sheet>
 check_dist.mjs[TQ7T]: F:构建产物校验：index #root、引用资产存在且非空、无遥测域名 | R:- | A:解析 dist/index.html 的 /assets/*.js|css；缺资产/空文件/含 google-analytics 等即 exit 1；成功打印资产数与 kB | S:必须先 build；只做静态检查不联网
-check_filteredit_e2e.mjs[TQ7L]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/横向跟随/列宽与真实拖拽/溢出箭头/排序页 rowIds 与导出同序/排序写入落点无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/scrollcue.ts | A:开头调 preflight（api/cdp/root/sheet/dist，并声明 CSVX_FE_API）；排序写入步先比「网格首行 id == 接口首行 id」再改值 | S:不禁缓存就测旧 CSS；新步骤必须自建表并显式打开；root 必须与 serve 的 --root 一致
+check_filteredit_e2e.mjs[TQ7L]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/列宽与真实拖拽/排序页 rowIds 与导出同序/排序写入落点无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/scrollcue.ts | A:开头调 preflight（api/cdp/root/sheet/dist，声明 CSVX_FE_API）；页脚断言用中文「已筛选」；74 条断言 | S:不禁缓存就测旧 CSS；新步骤必须自建表并显式打开；夹具需同时满足 city=CDMX 与 amount>=100
 check_flow_e2e.mjs[TQ7M]: F:big.csv 5,000,000 行主流程闭环无头验收：打开→行内改单元格→筛选（比对 SQL 真值）→导出 | R:code:frontend/src/App.tsx,code:frontend/src/lib/filteredexport.ts | A:抓 window.open 得导出 URL；改单元格断言 journal 递增；单击后需再 dblclick 才进编辑器（GK 后） | S:需 Chrome + 可写 big.csv 副本的 serve（默认 8802/8803）；默认 4173 静态站；Enter 只暂存，需 apply 才写 journal
 check_focus_e2e.mjs[TQ7M]: F:表格焦点无头验收：焦点环只在光标格、data-active-cell 指向该格、Tab 在首末格交还焦点、编辑器与失焦不画环 | R:code:frontend/src/lib/gridfocus.ts,code:frontend/src/lib/keys.ts,code:frontend/src/components/DataTable.tsx | A:读 .grid-wrap[data-grid-focus]/[data-active-cell]，用 getElementById 与 .cell-selected 对比；Input.dispatchKeyEvent 发 Tab/End；Network.setCacheDisabled 防读到旧构建 | S:须 Chrome+活 serve+dist 服务；不并入 npm test；改前代码同脚本只过 3/18，可作反向基线
 check_freeze_e2e.mjs[TQ7M]: F:冻结窗格无头验收：新表 0×0→对话框预览 2 行×3 列且缩略 16 格→应用后 .frozen-row=2、表头 .frozen=3→刷新仍 2×3 | R:code:frontend/src/lib/frozenpane.ts | A:读 .frozen-body/.frozen-row、thead th.frozen 与 .pane-preview-cell.frozen | S:须 Chrome + 活 serve；冻结行与列均按表持久化
@@ -664,7 +664,7 @@ check_tabs_e2e.mjs[TQ7M]: F:多工作簿标签栏无头验收：标签数=打开
 check_values_e2e.mjs[TQ7M]: F:值多选筛选无头验收：勾选框列表=/groupby 取值、按钮计数、提示白话、生成 in 子句命中数=被勾值计数之和 | R:code:frontend/src/lib/valuefilter.ts | A:开筛选对话框选列；读 .value-item 与 .notice | S:须 Chrome + 活 serve；不改后端契约（复用 col in a,b）
 check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：自己写夹具，CDP 截图后画到 canvas 逐像素比对；基线带 Chrome/平台/夹具/构建身份 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/visual-baselines.json | A:开头调 preflight（含 dist，并声明 CSVX_VISUAL_API）；buildStamp 记 commit+css/js 哈希；CSVX_VISUAL_DUMP 可导出当前帧供人看；阈值 0.1% | S:root 必须与 serve 的 --root 一致（否则测到别的表，报出假回归）；注释不改变产物哈希；细环只有 440/114400 像素
 e2e_stack.mjs[ES7M]: F:一条命令起停 E2E 三件套（serve + 静态服务 + headless Chrome），并能识别/清理孤儿进程 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/package.json | A:up 先查 dist 新鲜度再建夹具；状态文件记 pid+启动时间，down 核对后才杀；status 报端口占用者；reclaim 只杀「看起来是我们自己的」；--self-test 5 条 | S:pid 会复用，必须比启动时间；reclaim 是 opt-in，不得无条件杀端口占用者
-visual-baselines.json[SB7T]: F:视觉回归基线：Chrome/平台标记 + 构建身份（commit/css/js）+ 夹具 sha256 + 截图 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:2026-12-02 重建于 commit 0e6c8218（先逐帧看图确认布局正常，再重定）；tolerance=0.001 | S:换机、换 Chrome、换夹具或确认视觉变更后用脚本 update 参数重生成，不能手改
+visual-baselines.json[SB7T]: F:视觉回归基线：Chrome/平台标记 + 构建身份（commit/css/js）+ 夹具 sha256 + 截图 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:2026-12-02 因列类型标签改为中文（数字列/文本列）逐帧看图后重定；tolerance=0.001 | S:文案或样式有意变更、且已逐张看过图后再用 update 参数重生成，不能手改
 
 ===/<repository>/frontend/scripts/lib/===
 endpoints.mjs[EP7T]: F:端点清单的 JS 入口：读 scripts/endpoints.json，按名字取路径，并逐条探测服务端是否真有该路由 | R:code:scripts/endpoints.json,code:frontend/scripts/lib/preflight.mjs | A:loadEndpoints/endpointPath（未知名字抛错）/unadvertised（GET 与 POST 都 404 才算不存在） | S:404 列表只含 GET 路由，不能拿它判定写路由；不要在脚本里写端点字面量

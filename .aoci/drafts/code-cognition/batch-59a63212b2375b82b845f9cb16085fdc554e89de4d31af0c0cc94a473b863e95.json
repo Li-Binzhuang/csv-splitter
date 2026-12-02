@@ -1,0 +1,91 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7af186f1b9b5ed47dd810f4e6a2273798eb8442d95537dd82a42ecc84879b7ef",
+  "batch_id": "59a63212b2375b82b845f9cb16085fdc554e89de4d31af0c0cc94a473b863e95",
+  "composite_identity": "890a5385ff81313f5bb286785e7a97637aa044eb29559c6c0666ce3580adee58",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "fea6b198365493500dd99a1e27c0b46f7b4205419284c5099349ab5bed6a5163",
+  "targets": [
+    {
+      "candidate_id": "f40ec07c30f81e84b921ccbbecca5363511bff696595f9241c6b65aec7fa0870",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "5465488befd570651c696986e4deec6058625dd1b09f3730348e2ea0ce06dcf4",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "0c65aa702466702c0a72413bf070c9c844818bdc22b14491416606dda0113a07",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "f6f01158820da774ed5fac791536f9d034dc08a30a4ae40176f30579683bf54a",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "f011c9e11993623a225724aafadc1e7690a1c0091d50d108cefa50d92a51936d",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "419351e52f296a0483d415705a2a9e6ec3a5fb786773d3e37a7409cccd18f44e",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7L]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/横向跟随/列宽与真实拖拽/溢出箭头/排序页 rowIds 与导出同序/排序写入落点无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/scrollcue.ts | A:开头调 preflight（api/cdp/root/sheet/dist，并声明 CSVX_FE_API）；排序写入步先比「网格首行 id == 接口首行 id」再改值 | S:不禁缓存就测旧 CSS；新步骤必须自建表并显式打开；root 必须与 serve 的 --root 一致"
+    },
+    {
+      "candidate_id": "81351fd85b77b6f0abb372fba33f2631be42f59705ae57a05efa3cdf5da371ac",
+      "object_ref": "code:frontend/scripts/visual-baselines.json",
+      "path": "frontend/scripts/visual-baselines.json",
+      "change": "update",
+      "source_sha256": "ec0207214f100076c317d58b35e83eac73e91c4b1035e9822224c1dd888af7d9",
+      "existing_entry": "visual-baselines.json[SB7T]: F:视觉回归基线：Chrome/平台标记 + 构建身份（commit/css/js）+ 夹具 sha256 + 截图 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:2026-12-02 重建于 commit 0e6c8218（先逐帧看图确认布局正常，再重定）；tolerance=0.001 | S:换机、换 Chrome、换夹具或确认视觉变更后用脚本 update 参数重生成，不能手改"
+    },
+    {
+      "candidate_id": "79a5d93bf8ef2472903e74257d40bfea8d5a6e0c1febced970e1c30fb6052f29",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "23bc677252ec304f0661c927c1101741023ae203f74d3a30bcc46ac72c8f0963",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签（关闭前检查暂存编辑并清本机状态）、设置齿轮、命令面板、导出下拉带行数；比较条另挂一张 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/exportpreview.ts | A:closeWorkTab 先看 discardArmed，再 forgetSheet；比较条传 scope=\"compare\"，同页两张表不撞单元格 id | S:暂存编辑不得静默丢弃；关表必须清该表视图/锁定；上报回调必须稳定引用"
+    },
+    {
+      "candidate_id": "8324d1daab16fa51240f31e85db2eae756e655946e6814322b51bbeef2f980f8",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "58e554fc09bfb621b42f2306b8b244e3bc41ea8a0fcedf922293bde6ec7ad183",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/查找、runExport、清空日志、onStaged、预览取消、键位与双向跟随、拒绝编辑的出路按钮、提示条 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/notice.ts,code:frontend/src/lib/viewstate.ts | A:提示条用 notice+noticeSeq 双 state（计时器键在序号上，同句重复也能重置）；视图持久化走 nextViewStore | S:shell 必须 flex:1；选中≠编辑；状态规则要放 lib 而不是 useEffect"
+    },
+    {
+      "candidate_id": "a82dcca1513974f917777aa1e82c163813a479aaf2b2e28b2128ded39519cc2c",
+      "object_ref": "code:frontend/src/components/FilterDialog.tsx",
+      "path": "frontend/src/components/FilterDialog.tsx",
+      "change": "update",
+      "source_sha256": "204e9c8ce3330af83d219d7dfa0d36d8caa40eaf4300c9abeb54622cd31de1e8",
+      "existing_entry": "FilterDialog.tsx[AU8M]: F:筛选构建器：列/条件/值三控件 + 「按值多选」勾选该列真实取值（含计数、全选/清空、采样降级标注） | R:code:frontend/src/lib/valuefilter.ts,code:frontend/src/lib/filters.ts,code:frontend/src/lib/filterop.ts | A:按列自行调用 loadValues；onAdd 单条件、onAddValues 多值一次成子句 | S:用户不写语法；高基数列降级为样本时明确标注样本行数"
+    },
+    {
+      "candidate_id": "9ca98a40c2271aa65dd00ae92e21147b095f8f3d7be678e6a16a2a035a5c9e3a",
+      "object_ref": "code:frontend/src/lib/coltype.ts",
+      "path": "frontend/src/lib/coltype.ts",
+      "change": "update",
+      "source_sha256": "356ce09a515a737c09ec9146c171701f39a4c2185db16bf92bb225b6b3e27324",
+      "existing_entry": "coltype.ts[AU7T]: F:列类型徽标与复制：数/日/文/是、用途与一行文本 | R:- | A:typeBadge/badgeTitle；typeCopyText/typeCopyLabel | S:仅显示与复制；不参与计算"
+    },
+    {
+      "candidate_id": "6e6990a5b84f525f8717d2fcee507ce9d7b9ff0e53250171fd66d517e872fac7",
+      "object_ref": "code:frontend/src/lib/summary.ts",
+      "path": "frontend/src/lib/summary.ts",
+      "change": "update",
+      "source_sha256": "99dd1509d734e9ca7cf14069975b355d887ead87a25491b12866578e7c33584e",
+      "existing_entry": "summary.ts[AU7T]: F:表尾标签：rows/columns/filtered/order/journal 拼接 | R:- | A:summaryLine 接受 total/columns/matched/where/order/operations/edited；无 matched 显示 ? | S:不在此计算行数或编辑数"
+    },
+    {
+      "candidate_id": "8f1c6114e7d0513907bf7d028f806791943773ef8725f5a011cbe7886dfd4c80",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "f82046cef8298f7dbfb9401b079218191ca97cb1c0875b512921acad60a3bcba",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… IK/IL/IM 已验收；未完成 HP/HS/IN；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    }
+  ]
+}
