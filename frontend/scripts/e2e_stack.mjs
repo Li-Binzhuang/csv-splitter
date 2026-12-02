@@ -8,7 +8,7 @@
 //   node scripts/e2e_stack.mjs up        # start, then print the exact env combos
 //   node scripts/e2e_stack.mjs status    # what is already listening
 //   node scripts/e2e_stack.mjs down      # stop what `up` started
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -30,6 +30,51 @@ const CHROME_CANDIDATES = [
   "/usr/bin/google-chrome",
   "/usr/bin/chromium",
 ];
+
+/** Start time as the OS reports it: the only reliable way to tell a live pid from a reused one. */
+function startedAt(pid) {
+  try {
+    return execFileSync("ps", ["-o", "lstart=", "-p", String(pid)], { encoding: "utf8" }).trim();
+  } catch {
+    return "";
+  }
+}
+
+/** Which process holds a TCP port, if any. Used to spot leftovers we did not start. */
+function portOwner(port) {
+  try {
+    const pids = execFileSync("lsof", ["-ti", `:${port}`], { encoding: "utf8" })
+      .trim()
+      .split("\n")
+      .filter(Boolean);
+    return pids.map((pid) => {
+      let command = "";
+      try {
+        command = execFileSync("ps", ["-o", "comm=", "-p", pid], { encoding: "utf8" }).trim();
+      } catch {
+        command = "?";
+      }
+      let args = "";
+      try {
+        args = execFileSync("ps", ["-o", "args=", "-p", pid], { encoding: "utf8" }).trim();
+      } catch {
+        args = "";
+      }
+      return { pid, command, args };
+    });
+  } catch {
+    return [];
+  }
+}
+
+/** Would this process plausibly be one of ours? Only then is killing it defensible. */
+function looksOurs(owner) {
+  const text = `${owner.args} ${owner.command}`;
+  if (text.includes("csvx") && text.includes("serve")) return "a csvx serve";
+  if (text.includes("http.server")) return "a static host";
+  if (text.includes("remote-debugging-port") || text.includes("csvx-chrome-e2e")) return "our headless Chrome";
+  return "";
+}
 
 async function reachable(url) {
   try {
@@ -74,13 +119,16 @@ async function fixture() {
 
 async function status() {
   const rows = [
-    ["serve", `http://127.0.0.1:${API_PORT}/health`],
-    ["static", `http://127.0.0.1:${WEB_PORT}/`],
-    ["chrome", `http://127.0.0.1:${CDP_PORT}/json/version`],
+    ["serve", API_PORT, `http://127.0.0.1:${API_PORT}/health`],
+    ["static", WEB_PORT, `http://127.0.0.1:${WEB_PORT}/`],
+    ["chrome", CDP_PORT, `http://127.0.0.1:${CDP_PORT}/json/version`],
   ];
-  const results = await Promise.all(rows.map(([, url]) => reachable(url)));
-  rows.forEach(([label, url], index) => {
-    console.log(`${results[index] ? "up  " : "down"} ${label} ${url}`);
+  const results = await Promise.all(rows.map(([, , url]) => reachable(url)));
+  rows.forEach(([label, port, url], index) => {
+    // The owner matters: "up" from someone else's process is exactly how orphans hide.
+    const owners = results[index] ? portOwner(port) : [];
+    const who = owners.length ? `  [${owners.map((owner) => `${owner.command} pid ${owner.pid}`).join(", ")}]` : "";
+    console.log(`${results[index] ? "up  " : "down"} ${label} ${url}${who}`);
   });
   return results.every(Boolean);
 }
@@ -139,9 +187,14 @@ async function up() {
     await waitFor(`http://127.0.0.1:${CDP_PORT}/json/version`, "Chrome");
   }
 
+  const entries = processes.map((child, index) => ({
+    role: started[index],
+    pid: child.pid,
+    startedAt: startedAt(child.pid),
+  }));
   await writeFile(
     STATE,
-    `${JSON.stringify({ pids: processes.map((child) => child.pid), started, root: ROOT, sheet }, null, 2)}\n`,
+    `${JSON.stringify({ entries, root: ROOT, sheet }, null, 2)}\n`,
   );
   console.log(`\nstarted: ${started.join(", ") || "nothing (all were already up)"}`);
   console.log(`fixture: ${sheet} (serve root ${ROOT})`);
@@ -157,6 +210,27 @@ function printEnv() {
   console.log(`\nstop it with: node scripts/e2e_stack.mjs down`);
 }
 
+async function reclaimPorts() {
+  // Deliberately opt-in: without the flag we never kill something we did not start, and
+  // even with it the process has to look like one of ours first.
+  const ports = [API_PORT, WEB_PORT, CDP_PORT];
+  for (const port of ports) {
+    for (const owner of portOwner(port)) {
+      const verdict = looksOurs(owner);
+      if (!verdict) {
+        console.log(`port ${port}: pid ${owner.pid} (${owner.command}) is not ours — leaving it alone`);
+        continue;
+      }
+      try {
+        process.kill(owner.pid, "SIGTERM");
+        console.log(`port ${port}: stopped ${verdict} (pid ${owner.pid})`);
+      } catch {
+        console.log(`port ${port}: could not stop pid ${owner.pid}`);
+      }
+    }
+  }
+}
+
 async function down() {
   let state = { pids: [] };
   try {
@@ -165,12 +239,24 @@ async function down() {
     console.log("nothing recorded; nothing to stop");
     return;
   }
-  for (const pid of state.pids ?? []) {
+  for (const entry of state.entries ?? []) {
+    const current = startedAt(entry.pid);
+    if (!current) {
+      console.log(`${entry.role} pid ${entry.pid} was already gone`);
+      continue;
+    }
+    if (entry.startedAt && current !== entry.startedAt) {
+      // Killing here would hit an unrelated program that merely got the same pid.
+      console.log(
+        `${entry.role} pid ${entry.pid} is a different process now (started ${current}, ours was ${entry.startedAt}) — not touching it`,
+      );
+      continue;
+    }
     try {
-      process.kill(pid, "SIGTERM");
-      console.log(`stopped pid ${pid}`);
+      process.kill(entry.pid, "SIGTERM");
+      console.log(`stopped ${entry.role} pid ${entry.pid}`);
     } catch {
-      console.log(`pid ${pid} was already gone`);
+      console.log(`${entry.role} pid ${entry.pid} refused to stop`);
     }
   }
   await rm(STATE, { force: true });
@@ -179,9 +265,30 @@ async function down() {
   if (still) console.log("\nsomething is still listening — check with: lsof -ti:PORT");
 }
 
+function selfTest() {
+  const cases = [
+    ["/repo/target/debug/csvx serve --root /tmp/x --addr 127.0.0.1:8808", "a csvx serve"],
+    ["python3 -m http.server 4173", "a static host"],
+    ["Google Chrome --headless=new --remote-debugging-port=9333", "our headless Chrome"],
+    ["nc -l 8808", ""],
+    ["postgres -D /var/db", ""],
+  ];
+  let failures = 0;
+  for (const [args, expected] of cases) {
+    const actual = looksOurs({ pid: 0, command: args.split(" ")[0], args });
+    const ok = actual === expected;
+    console.log(`${ok ? "PASS" : "FAIL"} ${args} → ${actual || "not ours"}`);
+    failures += ok ? 0 : 1;
+  }
+  console.log(`e2e_stack_self_test_failures=${failures}`);
+  return failures === 0 ? 0 : 1;
+}
+
 const command = process.argv[2] ?? "status";
+if (command === "--self-test") process.exit(selfTest());
 if (command === "up") await up();
 else if (command === "down") await down();
+else if (command === "reclaim") await reclaimPorts();
 else if (command === "status") await status();
 else {
   console.error(`usage: node scripts/e2e_stack.mjs up|status|down`);

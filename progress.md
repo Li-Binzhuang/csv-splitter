@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 II E2E 栈的复用与清理（结构：可靠性）：`e2e:up` 若被 Ctrl-C 打断会留下孤儿进程。验收：栈文件记录 pid 并能识别「已经不是我的进程」，`down` 清理端口占用者时先确认再杀。
+- [ ] 区 IJ 前端 E2E 跑进 gate（结构：质量保障）：目前 E2E 只能人手跑，gate 不覆盖浏览器行为。验收：gate 新增可选阶段，用 `e2e:up` 起栈后跑 notice E2E，失败即红。
+- [x] 区 II 栈不留下说不清的进程（结构：可靠性，**已交付**）：pid 带启动时间指纹、reused pid 拒绝杀、`status` 报端口占用者、`reclaim` 只清「看起来是我们自己的」；自测 **5/5**，全流程 up→E2E 4/4→down 通过。
 - [x] 区 IH 一条命令起停 E2E（结构：可用性，**已交付**）：`scripts/e2e_stack.mjs` 的 up/status/down，自动建夹具、打印四组变量组合、拒绝陈旧 dist；实测 notice E2E **4/4**，down 后三项全 down。
 - [x] 区 IG E2E 预检可照做（结构：可用性，**已交付**）：错误名 ECONNREFUSED 而不是 TypeError、建议按问题裁剪、每个 E2E 声明自己的环境变量；自测 **10/10**，notice E2E 传变量后 **4/4**。
 - [x] 区 IF 前端产物新鲜度（结构：质量保障，**已交付**）：`distFreshness` 比对 src 与 dist 的 mtime，四个 E2E 的预检都带 dist: true，`npm run check:dist` 可单跑；自测 **9/9**、notice E2E **4/4**。
@@ -3306,6 +3307,16 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1500（区 II 让栈不留下说不清的进程，feat, accepted）：
+  验收：`node frontend/scripts/e2e_stack.mjs --self-test` **5/5**（csvx serve / 静态服务 / 我们的 Chrome 判为「是我们的」，`nc`、`postgres` 判为不是）。
+  三件事：① 栈文件记 pid **和进程启动时间**，`down` 前先核对——实测把一个 pid 改成「别人的活进程」后，
+  `down` 输出 `serve pid 79250 is a different process now … — not touching it`，只停了真的那两项；
+  ② `status` 现在直接报出**端口占用者**（`[…/target/debug/csvx pid 78695]`），孤儿一眼可见；
+  ③ 新增 `reclaim`（`npm run e2e:reclaim`）**只清理看起来是我们自己的**进程：对 `nc -l 8808` 输出
+  `port 8808: pid 79976 (nc) is not ours — leaving it alone`，对漏掉的 csvx serve 则正常停掉。
+  全流程复跑：`e2e:up` → notice E2E **4/4** → `e2e:down` → `e2e:status` 三项全 down。
+
 
 Round 1499（区 IH 一条命令起停 E2E 三件套，feat, accepted）：
   验收：`frontend/scripts/e2e_stack.mjs` 的 `up/status/down` 实跑通过——`up` **started: serve, static, chrome**（自动建夹具 `t.csv`），
