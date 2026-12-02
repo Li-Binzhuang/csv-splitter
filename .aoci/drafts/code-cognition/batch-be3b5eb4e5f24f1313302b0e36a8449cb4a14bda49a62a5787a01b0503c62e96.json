@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "0b590e5105dd66b5a3f87779265f4ae546911f42c1bec868ae285cea89803924",
+  "batch_id": "be3b5eb4e5f24f1313302b0e36a8449cb4a14bda49a62a5787a01b0503c62e96",
+  "composite_identity": "138fdf6cce871ceca984ed19fa7abd98e1afdbc50ba3838fad45397fd784b1d5",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "df9ec26c4c0e1ec7d859375b538ebbb9550f0af2ad97e03f7387d4246123a82d",
+  "targets": [
+    {
+      "candidate_id": "f928b3bd95226ef315cfd9fb25a8548e6cc3a901f707ed1e21e6892df29b4639",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "ed6dce6621405864d384ba02bda58fce8e59075148b0c66776236141deb362bb",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "eb94da6c4bd140ad39225235e69c889faf488096da886a8feef2c7fa884d0db7",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "0d0ef947f28f9db7b5b8f47f3df69537c5540cdb0aefef14ef452126a59fbedc",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "33807b67acf14004b6de807f7d20382f132228ac6619e0a2f294ecacc88fe8c9",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "a0e0193b893c339bdaf64340cacf07ee83fe23caf7a744bc8bae72e635d6964a",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、chartpane、danger、noticetime、receipt、withdrawn、replay 等多次因漏登被补）"
+    },
+    {
+      "candidate_id": "597f407b4aee9ad002aec21ff8003ab1d96f2332d59f776a50acca8291bd1bb8",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "e8e3af82d34adea4d744459ee774fcb99685d86f7b96e023eb79b41ae09697a3",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出/预览/引导条/分卷/编码药丸/空表状态/分隔符/加载与长操作进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭/活动记录回放 | R:code:frontend/src/lib/replay.ts,code:frontend/src/lib/activitylog.ts,code:frontend/src/lib/receipt.ts,code:frontend/src/lib/noticetime.ts | A:记录放在 applyClauses（所有构造筛选的路都汇到这里），带 replay{where,order} 与归属 path；提示条按 canReplay 决定是否给「恢复这次筛选」 | S:只在 applyQuery 记录会漏掉筛选对话框；撤销要先标记再记录；result.applied 是日志总条数"
+    },
+    {
+      "candidate_id": "251bfa4581df46df72c80d966d419a1166605de88e364c8612fd24c659be2b11",
+      "object_ref": "code:frontend/src/lib/activitylog.ts",
+      "path": "frontend/src/lib/activitylog.ts",
+      "change": "update",
+      "source_sha256": "3308c186274fefd7aed9c43170b2817406e59f54c1e21e38844531d83dc0e177",
+      "existing_entry": "activitylog.ts[AL7T]: F:最近操作记录：新→旧、上限 20、折叠重复、标记已撤回、携带可回放视图 | R:code:frontend/src/lib/replay.ts,code:frontend/src/components/DataTable.tsx | A:replay{where,order} 与 path 随记录保存；markWithdrawn 只标最新未撤回 edit；describe 接「（已撤回）」 | S:撤销=标记不是删除；记录与清空都不得阻塞主流程；url 与 replay 都是可选载荷"
+    },
+    {
+      "candidate_id": "928a2d475fc4412577777c4d0c3ad424bec9d17a344d68e30a09130f7685f69d",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "40eec3ad6139086051a736c72e8f0b447e41aab3f2c133f8d4e8d1d75c39e430",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1543 活动记录可一键回放筛选/排序；未完成 HP/HS/IN/IQ/JZ；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

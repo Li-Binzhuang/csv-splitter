@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 19:17）
+# csvx 夜间检查点（2026-12-02 19:18）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `c0c08adc feat(ui): a saved filter can be replayed after a reload, and refuses across sheets`
 - `55f28e71 docs(aoci): index the replay rules`
 - `c09f5575 feat(ui): a filter in the activity bar can be brought back with one click`
 - `13893ab3 docs(aoci): index the withdrawal mark`
@@ -44,7 +45,6 @@
 - `be8889bb docs(aoci): index the write receipt`
 - `fef02d36 fix(ui): one write now reports the same numbers in the notice, the log and the journal`
 - `751f2933 docs(aoci): index the notice lifetime`
-- `adf084cf feat(ui): notices carrying an undo no longer fade away`
 
 ## 怎么复核
 
