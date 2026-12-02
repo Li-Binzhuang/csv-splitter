@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `7a16bcb6 feat(ui): tell a first-time user three things that actually work`
 - `dfac1418 docs(aoci): index the decluttered chart row`
 - `891a6236 feat(ui): the chart row stops showing buttons that cannot be pressed`
 - `6705f80f docs(aoci): index the honest export wording`
@@ -43,7 +44,6 @@
 - `c87b669a docs(aoci): index the export naming rule`
 - `d5d82301 fix(export): name downloads after the sheet, not result.xlsx every time`
 - `42e47825 docs(aoci): index the readable write confirmation`
-- `5d9c4101 fix(ui): the write confirmation reads like a sentence, not a debug dump`
 
 ## 怎么复核
 

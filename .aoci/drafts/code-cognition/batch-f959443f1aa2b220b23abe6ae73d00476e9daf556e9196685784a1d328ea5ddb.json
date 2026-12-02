@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "aeb20e3fc7ecef33010079cc82831167bba1d05ff6ebadcb35c5ace2d94d6877",
+  "batch_id": "f959443f1aa2b220b23abe6ae73d00476e9daf556e9196685784a1d328ea5ddb",
+  "composite_identity": "359ccdee7cf11c93104c3c17240afdda0cb522723a2fc7aa624d062f12688466",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "7dc198ee40e643054e8f30cad91bd9c51830cee5f62be0846d640a39c16e3b09",
+  "targets": [
+    {
+      "candidate_id": "614745b1f9c3d47b3b3672474dc403898e7d4067b36728611ba6866d8b5ee98f",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "5e17dae28d2e90d4577942ccf56259b670873ff9c5b30c9b7801495d9b093bfd",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "667c01145556bc693a774ceb1b6b53909b6f9b56ae4d8e66776dfdc4065b85c6",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "81afc27bbffa8e00f2443c308622856166ee20a31406f81b90d3d70e23c48464",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "96ad547c39998c84d7e6cb1662d8c49ceeafa3aac2f438ce9b3e24e98401e83e",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "9df190714d117757b23646ff23afd7823e4eb9f5038c358e8c2306cae84a25b4",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则不跑（cellstatus 曾因此一直未运行）"
+    },
+    {
+      "candidate_id": "09c2be7df53387d76fd89a46261bdecc34f2dec0619ff1b3a60e1b3d8e834078",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "03d0982e99f0043e4d4611a1802474f535c9bbedcb8c9bc4e2238c9a474dacaa",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/查找、runExport、onStaged、键位与双向跟随、提示条、写入前预览块 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/notice.ts,code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/summary.ts,code:frontend/src/lib/cellstatus.ts,code:frontend/src/lib/filteredexport.ts | A:命令表 useEffect 依赖必须含 total/totalExact；blob 下载名走 exportFileName（与服务端同一规则） | S:shell 必须 flex:1；预览块不得写 journal/hash/atomic；blob 下载不得用 `${文件名}.${格式}`（会产生 big.csv.csv，且 GBK 与普通 CSV 撞名）"
+    },
+    {
+      "candidate_id": "9d544f26e27a5245468b910b8f823b8d84bfd95437ba2bd0411facd8d43a0586",
+      "object_ref": "code:frontend/src/lib/firstrun.ts",
+      "path": "frontend/src/lib/firstrun.ts",
+      "change": "create",
+      "source_sha256": "9480662cf79f0b975eb635ac14e5ba956e2ed2fb617f9891061ef769435de780"
+    },
+    {
+      "candidate_id": "74e3f7d58f4e4a3862d3147511ad9bfd4f8fb354500c8ccccf3c645d9d20f234",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "8c73ba748729c23faea5b056ba0ed3d122b646de2a319a06ca0141750e8a6e38",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：三行顶栏、标签条、弹窗表格、状态栏、浮层提示与出路按钮、选区/光标格、焦点环、冻结、表格宽度、溢出箭头与列宽拖拽手柄 | R:- | A:.grid 用 width:max-content；.grid-shell flex:1；.notice 为 flex 行以容纳 .notice-action 按钮 | S:表格上方不得新增行；拖拽手柄必须完全落在自己表头内"
+    },
+    {
+      "candidate_id": "13231968ff79a3dcf369f988db5c73a2f5e2d19bf4a9a4bb8156e7629cf9042c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8c7c588e2d262832d6c5d6a081b0c08a0902d5f0e4c9051687be41467978f21b",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1509 把首屏图表行从 7 个元素减到 1 个按钮；未完成 HP/HS/IN/IQ/IR；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
