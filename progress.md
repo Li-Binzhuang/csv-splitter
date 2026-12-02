@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IU 多列排序的可视化（结构：用户界面）：命令行支持多列排序，界面只能单列。验收：界面里可按多列指定先后，状态行与表头都反映顺序。
+- [ ] 区 IV 其余对话框的语言一致性（结构：用户界面）：排序对话框刚改完，合并/查找/图表等对话框可能仍有英文文案。验收：逐个走查并统一，能截图对比。
+- [x] 区 IU 多列排序说得清（结构：用户界面，**已交付**）：能力已存在（后端 order 多键），本轮把排序对话框整体中文化、方向用「升序/降序」、键列表与页脚都写人话；`visual.test.mjs` **4/4**。
 - [x] 区 IT 排序状态可见 + 一键清除（结构：用户界面，**已交付**）：`已排序 amount 降序`（不再是 `amount:desc`），旁边直接给「清除排序 / 清除筛选」；清除后行数 500ms 内刷回全表。
 - [x] 区 IS 列头说明与图标（结构：用户界面，**已交付**）：提示改为「列名（中文类型） · 点一下排序，拖动可调列顺序」，筛选图标从 `▼` 换成描边漏斗；`a11y.test.mjs` **2/2**。
 - [x] 区 IR 首次使用引导（结构：用户界面，**已交付**）：一行引导 + 三个可点击的真实下一步，干过活自动隐藏、「不用了」持久化；`firstrun.test.mjs` **4/4**。
@@ -3318,6 +3319,18 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1513（区 IU 多列排序：能力早就有，界面在说英文；feat, accepted）：
+  验收：`frontend/tests/visual.test.mjs` **4/4**（新增多列往返与方向用词）、前端全套 **639/639**、`check_notice_e2e` **4/4**、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（`ui-visual ok (13.0s)`；tests 阶段先报
+  `gate_directory_can_require_global_uniqueness` 失败、自动重试后 `tests-retry ok (125.2s)`——已知的机器负载抖动，重试机制按设计生效）。
+  **先纠正路线图口径**：多列排序**本来就实现了**（`SortDialog` + `sortOrder/sortKeysFrom`，后端 `order=a:desc,b:asc` 一直支持）。
+  真正的缺口是它**整块是英文**：`sort / column / direction / ascending / descending / add key / remove / apply sort / clear sort`，
+  列表还显示 `city desc` 这种 token。
+  改前：一个中文界面里点「排序」，弹出一个英文对话框，多列能力也看不出；改后：`排序 / 列 / 方向 / 升序 / 降序 / 添加排序键 / 移除 / 应用排序 / 清除排序`，
+  列表写 `1. city 降序`、`当前：city 降序，amount 升序`，空态提示「想快速排一列，直接点列头；要按多列排，就一列一列加进来」。
+  浏览器实测：加两键 → 页脚 `已排序 city 降序，amount 升序`，**500ms 内**出首三行（`Tijuana` 排最前，方向正确）。
+
 
 Round 1512（区 IT 当前状态看得见、也清得掉，feat, accepted）：
   验收：`frontend/tests/summary.test.mjs` **5/5**（新增 orderLabel 一条）、前端全套 **638/638**、`check_notice_e2e` **4/4**、

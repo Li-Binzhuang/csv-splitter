@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { sortKeysFrom, sortOrder, sortSummary, withSortKey, withoutSortKey, type SortDir } from "../lib/visual";
+import { sortDirLabel, sortKeysFrom, sortOrder, sortSummary, withSortKey, withoutSortKey, type SortDir } from "../lib/visual";
 
 interface Props {
   columns: string[];
@@ -19,14 +19,14 @@ export function SortDialog({ columns, order, onApply, onClose }: Props) {
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <header className="section-head">
-          <h2>sort</h2>
+          <h2>排序</h2>
           <button className="link-button" onClick={onClose}>
-            close
+            关闭
           </button>
         </header>
         <div className="dialog-grid">
           <label>
-            column
+            列
             <select value={column} onChange={(event) => setColumn(event.target.value)}>
               {columns.map((entry) => (
                 <option key={entry} value={entry}>
@@ -36,17 +36,17 @@ export function SortDialog({ columns, order, onApply, onClose }: Props) {
             </select>
           </label>
           <label>
-            direction
+            方向
             <select value={dir} onChange={(event) => setDir(event.target.value as SortDir)}>
-              <option value="asc">ascending</option>
-              <option value="desc">descending</option>
+              <option value="asc">升序</option>
+              <option value="desc">降序</option>
             </select>
           </label>
           <button
             onClick={() => setKeys(withSortKey(keys, { column, dir }))}
             disabled={!column}
           >
-            add key
+            添加排序键
           </button>
         </div>
         {keys.length > 0 ? (
@@ -54,18 +54,18 @@ export function SortDialog({ columns, order, onApply, onClose }: Props) {
             {keys.map((key, index) => (
               <li key={key.column}>
                 <span>
-                  {index + 1}. {key.column} {key.dir}
+                  {index + 1}. {key.column} {sortDirLabel(key.dir)}
                 </span>
                 <button className="link-button" onClick={() => setKeys(withoutSortKey(keys, key.column))}>
-                  remove
+                  移除
                 </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="hint">no sort keys yet — click a column header for a quick sort</p>
+          <p className="hint">还没有排序键。想快速排一列，直接点列头；要按多列排，就一列一列加进来。</p>
         )}
-        <p className="hint">current: {sortSummary(keys)}</p>
+        <p className="hint">当前：{sortSummary(keys)}</p>
         <footer className="dialog-actions">
           <button
             onClick={() => {
@@ -73,7 +73,7 @@ export function SortDialog({ columns, order, onApply, onClose }: Props) {
               onClose();
             }}
           >
-            apply sort
+            应用排序
           </button>
           <button
             className="link-button"
@@ -83,7 +83,7 @@ export function SortDialog({ columns, order, onApply, onClose }: Props) {
               onClose();
             }}
           >
-            clear sort
+            清除排序
           </button>
         </footer>
       </section>

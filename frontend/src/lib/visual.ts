@@ -46,9 +46,14 @@ export function withoutSortKey(keys: SortKey[], column: string): SortKey[] {
   return keys.filter((key) => key.column !== column);
 }
 
+/** `asc`/`desc` are ours; the user reads 升序/降序. */
+export function sortDirLabel(dir: SortDir): string {
+  return dir === "desc" ? "降序" : "升序";
+}
+
 export function sortSummary(keys: SortKey[]): string {
-  if (keys.length === 0) return "unsorted";
-  return keys.map((key) => `${key.column} ${key.dir}`).join(", ");
+  if (keys.length === 0) return "还没有排序";
+  return keys.map((key) => `${key.column} ${sortDirLabel(key.dir)}`).join("，");
 }
 
 /** Human sentence for a dialog preview, e.g. "amount ≥ 1000". */
