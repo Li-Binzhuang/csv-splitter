@@ -26,10 +26,31 @@ command -v node >/dev/null 2>&1 || skip "node missing"
 [ -x "$ROOT_DIR/target/debug/csvx" ] || skip "no debug binary"
 
 server_pid=""
+chrome_pid=""
+web_pid=""
 cleanup() {
   [ -n "$server_pid" ] && kill "$server_pid" 2>/dev/null || true
+  [ -n "$chrome_pid" ] && kill "$chrome_pid" 2>/dev/null || true
+  [ -n "$web_pid" ] && kill "$web_pid" 2>/dev/null || true
 }
 trap cleanup EXIT
+
+# Chrome was implicit before: the stage passed only because a walkthrough had left a
+# browser running on 9333. Start our own when there is none, and stop it again.
+CDP_PORT="${CSVX_VISUAL_CDP_PORT:-9333}"
+if ! curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1; then
+  CHROME_BIN="${CSVX_E2E_CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+  [ -x "$CHROME_BIN" ] || skip "no Chrome at $CHROME_BIN"
+  "$CHROME_BIN" --headless=new "--remote-debugging-port=${CDP_PORT}" \
+    --user-data-dir="$(mktemp -d -t csvx-visual-chrome)" --no-first-run about:blank \
+    >/dev/null 2>&1 &
+  chrome_pid=$!
+  for _ in $(seq 1 50); do
+    curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1 && break
+    sleep 0.2
+  done
+  curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1 || skip "Chrome did not start"
+fi
 
 cd "$FRONTEND"
 if ! node -e '
@@ -39,6 +60,18 @@ if ! node -e '
 ' >/dev/null 2>&1; then
   echo "visual: bundle is stale; building"
   npm run build --silent >/dev/null
+fi
+
+# The page is loaded from a static host over `frontend/dist`; that used to be implicit too.
+WEB_PORT="${CSVX_VISUAL_WEB_PORT:-4173}"
+if ! curl -sf "http://127.0.0.1:${WEB_PORT}/" >/dev/null 2>&1; then
+  ( cd "$FRONTEND/dist" && python3 -m http.server "$WEB_PORT" >/dev/null 2>&1 ) &
+  web_pid=$!
+  for _ in $(seq 1 50); do
+    curl -sf "http://127.0.0.1:${WEB_PORT}/" >/dev/null 2>&1 && break
+    sleep 0.2
+  done
+  curl -sf "http://127.0.0.1:${WEB_PORT}/" >/dev/null 2>&1 || skip "static host did not start on ${WEB_PORT}"
 fi
 
 mkdir -p "$ROOT"

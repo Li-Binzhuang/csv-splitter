@@ -3441,3 +3441,18 @@ td {
   margin-left: auto;
   color: var(--muted);
 }
+
+/* The funnel is a funnel: an inline SVG instead of ▼, which read as "sort descending". */
+.grid thead th .funnel svg {
+  width: 11px;
+  height: 11px;
+  display: block;
+}
+
+.grid thead th .funnel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 2px;
+  line-height: 1;
+}

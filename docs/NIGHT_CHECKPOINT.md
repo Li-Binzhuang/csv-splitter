@@ -1,9 +1,12 @@
-# csvx 夜间检查点（2026-12-02 13:37）
+# csvx 夜间检查点（2026-12-02 13:55）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1511**：区 IS 列头说明改对 + 漏斗图标，fix, accepted
+  - 证据：验收：`frontend/tests/a11y.test.mjs` **2/2**（新增 headerHint 两条）、前端全套 **637/637**、`check_notice_e2e` **4/4**
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 217.5s，`ui-visual ok (12.8s)`）
 - **Round 1510**：区 IR 首次使用引导，feat, accepted
   - 证据：验收：`frontend/tests/firstrun.test.mjs` **4/4**、前端全套 **637/637**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 209.8s）
@@ -12,19 +15,15 @@
   - 证据：验收：`frontend/tests/chartnav.test.mjs` **4/4**（新增 boardHead 四条）、前端全套 **633/633**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 205.9s，视觉基线未受影响——裁剪区就是表格本身）
   - 证据：改前首屏这一行有 **7 个元素、其中 4 个当场没用**（见 `frontend/scripts/check_visual_e2e.mjs` 截图对比）：`图表`、`插入图表…`（禁用）、提示语、`点击历史 0`
-- **Round 1508**：导出上限说清楚 + 修掉双扩展名，fix, accepted
-  - 证据：验收：前端 **632/632**、`check_notice_e2e` **4/4**、全量 gate **`== gate passed ==`**（26 段 203.5s）
-  - 证据：浏览器实测（`frontend/scripts/check_notice_e2e.mjs` 同栈）：GBK 导出后页脚显示 `已导出 CSV · GBK · 前 100,000 行（共 5,000,000 行，其余 4,900,000 行未包含）`，下载文件叫 **`big-gbk.csv`**
-  - 证据：测试：`frontend/tests/filteredexport.test.mjs` **4/4**（新增双扩展名与 GBK 撞名两条断言）
 
-证据计数：可核查 8 条 / 待核 1 条
-证据趋势：当前 11%，上次 11% →，近 30 次最高 44%
+证据计数：可核查 7 条 / 待核 1 条
+证据趋势：当前 12%，上次 11% ↑，近 30 次最高 44%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 IS 列头操作的发现性
+- [ ] 区 IT 排序状态可见性
 - [ ] 区 IQ 分卷导出
 - [ ] 区 IN 视觉基线的「谁该更新」判据
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
@@ -36,6 +35,7 @@
 
 ## 最近提交
 
+- `296b7732 docs(aoci): index the first-run guidance`
 - `7a16bcb6 feat(ui): tell a first-time user three things that actually work`
 - `dfac1418 docs(aoci): index the decluttered chart row`
 - `891a6236 feat(ui): the chart row stops showing buttons that cannot be pressed`
@@ -43,7 +43,6 @@
 - `67357e02 fix(export): say how many rows did not make it, and stop saving orders.csv.csv`
 - `c87b669a docs(aoci): index the export naming rule`
 - `d5d82301 fix(export): name downloads after the sheet, not result.xlsx every time`
-- `42e47825 docs(aoci): index the readable write confirmation`
 
 ## 怎么复核
 

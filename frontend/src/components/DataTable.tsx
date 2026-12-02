@@ -188,7 +188,7 @@ import { describeClause, describeValueList, keepOnly, removeClause } from "../li
 import { VALUE_OPTIONS, buildValueFilter, sampledValueSource, valueOptions } from "../lib/valuefilter";
 import { buildFilterCsv } from "../lib/filtercsv";
 import { badgeText, countsFromPairs, type ClauseCounts } from "../lib/filterbadges";
-import { funnelLabel } from "../lib/a11y";
+import { funnelLabel, headerHint } from "../lib/a11y";
 import { ariaSortFor } from "../lib/sorta11y";
 import { lockBadgeTitle } from "../lib/widthlock";
 import { heightHint, widthHint } from "../lib/resizehint";
@@ -3175,7 +3175,7 @@ export function DataTable({
                 return (
                   <th
                     key={column}
-                    title={`${kinds.get(column) || column} — drag to reorder`}
+                    title={headerHint(displayName(aliases, path, column), kindLabel(kindOf(schema?.columns, column)))}
                     className={(pinned ? "frozen sortable" : "sortable") + (dragColumn === column ? " dragging" : "")}
                     draggable
                     onDragStart={(event) => {
@@ -3226,7 +3226,17 @@ export function DataTable({
                         setFilterDialog(column);
                       }}
                     >
-                      ▼
+                      {/* A funnel, not ▼: a triangle in a header reads as "sort down",
+                          which is what the header click already does. */}
+                      <svg viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                        <path
+                          d="M1.6 2.4h8.8L7.1 6.6v3.4L4.9 8.9V6.6L1.6 2.4z"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.3"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
                     </button>
                     {/* Chinese, like every other label: "number" in a Chinese header read
                         as a stray word from another application. */}
