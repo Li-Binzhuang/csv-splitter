@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1532 让空目录首屏长出唯一一个按钮；未完成 HP/HS/IN/IQ/JO；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1533 把设置面板分成三组并收拢行顺序；未完成 HP/HS/IN/IQ/JP；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -323,14 +323,14 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、sourceencoding、emptysheet、delimiter、loadprogress、statusbar、cellmenu、dialogkeys、firstscreen 都因此被补登）
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、sourceencoding、emptysheet、delimiter、loadprogress、statusbar、cellmenu、dialogkeys、firstscreen、settingsgroups 都因此被补登）
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
 App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（含「搜索命令」药丸）、标签、设置齿轮、命令面板、导出下拉、首屏四种状态 | R:code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/SettingsMenu.tsx,code:frontend/src/lib/sourceencoding.ts | A:首屏动作由 landingPlan 决定；「选择文件夹…」用 settingsSignal 打开设置面板 | S:/book 给绝对路径而 API 只收相对路径；空目录不得成为无按钮的死路
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条、弹窗、状态栏、提示条、引导条、首屏 landing、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.grid width:max-content；.grid-shell flex:1；.empty-landing 左对齐、max-width 520px、按钮不再撑满整行 | S:转圈不得用阻塞式遮罩；拖拽手柄必须完全落在自己表头内
+styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条、弹窗、状态栏、提示条、引导条、首屏 landing、设置分组、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.grid width:max-content；.grid-shell flex:1；.settings-group 顶部细线分隔、标题小字灰色；.empty-landing 左对齐 | S:转圈不得用阻塞式遮罩；拖拽手柄必须完全落在自己表头内
 
 ===/<repository>/frontend/src/components/===
 AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts,code:frontend/src/components/DialogKeys.tsx | A:maxLength 32；清空即回原名；Esc 关闭与首焦点由 DialogKeys 提供 | S:只改显示；不改数据/列名
@@ -394,7 +394,7 @@ ResetSizeDialog.tsx[AU7T]: F:尺寸复位确认：列宽/行高 2 项一次清�
 ResetViewDialog.tsx[AU7T]: F:重置视图确认：列出 5 项并一次应用 | R:code:frontend/src/lib/viewreset.ts,code:frontend/src/components/DialogKeys.tsx | A:确认后清筛选/排序/隐藏/宽/高 | S:不改数据与 journal
 RowDetailPanel.tsx[AU7T]: F:行详情抽屉：列名→值列表与整行复制 | R:code:frontend/src/lib/rowdetail.ts | A:detailSummary 标题（第 42 行 · 7 列 · 1 个空值）；copyableRow TSV；按钮中文 | S:只读；不含隐藏列
 RuleManagerDialog.tsx[AU8T]: F:条件格式管理器：逐行列出列/条件/值/颜色（含色块），单条删除与全部清除，空态给指引 | R:code:frontend/src/lib/rulemanager.ts,code:frontend/src/components/DialogKeys.tsx | A:onChange 把新规则列表回传 DataTable 并落存储 | S:只管现有规则，新增仍走条件格式对话框；不改文件
-SettingsMenu.tsx[AU7S]: F:设置齿轮下拉：服务状态/服务地址/服务目录/打开表格/对比文件/主题 | R:code:frontend/src/lib/theme.ts | A:onBase 失焦重连；onOpen 打开服务目录里的任一表；openSignal 变化时自动展开（首屏「选择文件夹」用它） | S:顶栏唯一设置入口；打开文件也走这里；外部打开信号必须单调递增，不能靠布尔
+SettingsMenu.tsx[AU7S]: F:设置齿轮下拉：按连接/文件/外观三组渲染，每组一句说明 | R:code:frontend/src/lib/theme.ts,code:frontend/src/lib/settingsgroups.ts | A:行内容由 renderRow(label) 提供，顺序由 SETTINGS_GROUPS 决定；openSignal 变化时自动展开（首屏「选择文件夹」用它） | S:顶栏唯一设置入口；不得把分组标题再硬写一份在组件里；外部打开信号必须单调递增
 SheetPreviewPanel.tsx[AU7S]: F:sheet 缩略预览：/book 表头与 /rows 前 5 行 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts | A:相对/绝对路径归一匹配；其他表一键打开；空值显示（空） | S:不在前端解析文件；预览只读且限 5 行
 SizeTemplatesDialog.tsx[AU7T]: F:尺寸模板：保存当前列宽+行高、列表套用/删除 | R:code:frontend/src/lib/sizetemplate.ts,code:frontend/src/components/DialogKeys.tsx | A:自动行高显示；交父组件写 store | S:仅视图；不改数据
 SnapshotCompareDialog.tsx[AU8S]: F:快照对比对话框：保存 A/B、交换、清除、差异汇总与逐行「只在 A/B」列表 | R:code:frontend/src/lib/snapshotdiff.ts,code:frontend/src/components/DialogKeys.tsx | A:按当前 where/order/mode 取前 1000 行做行指纹对比 | S:超过 1000 行时明确提示差异只对样本成立；只读，不改文件
@@ -605,6 +605,7 @@ scrollcue.ts[SC7T]: F:宽表溢出提示的纯函数：哪些边还藏着列、�
 searchnav.ts[AU7T]: F:查找命中导航：环绕步进与 k/N 标签 | R:- | A:nextHit/prevHit（就近跳与环绕）；hitPosition；hitLabel | S:只在 0-based 命中列表上计算；不改高亮集
 selectioncsv.ts[AU7T]: F:选中行 CSV：表头+逐行、转义与命名 | R:- | A:buildSelectionCsv/selectionCsvName | S:仅格式化；行数据来自后端
 selectionrange.ts[AU7T]: F:选区范围：闭区间行列数、两字段、标签与多格判定 | R:- | A:rangeShape/rangeFields/isMultiCell | S:仅数学；不读数据
+settingsgroups.ts[SG7T]: F:设置面板的分组、说明与行顺序 | R:- | A:SETTINGS_GROUPS 三组（连接/文件/外观）各带 rows；settingsRowOrder() 给出扁平顺序供守卫比较 | S:每行只能属于一组；说明句必须写清“什么时候生效”；组件从模型渲染，不另存一份
 shareview.ts[AU7T]: F:共享视图链接：hash 构建/解析与越权拒绝 | R:- | A:shareHash/shareUrl；parseShareHash 要求 path 且拒 .. 与绝对路径 | S:链接不带凭证；只恢复 where/order/path
 sheetstate.ts[SS7T]: F:关表本机状态与保护 + 预览键位：forgetSheet、closeGuardMessage/discardArmed、cancelStagedMessage、previewKeyAction | R:code:frontend/src/App.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/viewstate.ts | A:previewKeyAction 只认 Esc 与 Ctrl/⌘+Enter（Shift/Alt 不触发）；6 秒窗口内第二次 × 才丢 | S:只删本机记录；存储被禁不得抛错；键位不得拦截普通输入
 shortcuts.ts[AU7T]: F:快捷键帮助文本与 Ctrl+Shift 解析，确保帮助与实际绑定一致 | R:- | A:SHORTCUTS 15 条（动作描述全中文，双击单独一条）；resolveShortcut 只认 Ctrl/Cmd+Shift 且不支持 alt | S:文案必须按实测写：单击只选中、双击才编辑、Enter 开始编辑、Esc 不写入；新增绑定必须同时改这里
