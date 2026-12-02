@@ -1,0 +1,88 @@
+{
+  "version": "code-cognition-applied/v1",
+  "logical_plan": "fe3cd103c45a8df40589e518b7f13cbc048bdeee5ce6d1437ca6075003e8782c",
+  "batch_id": "d799fcd4b9311261fdcedd748df9f0c45fe0ddec91e4131855032dec7e2fa0eb",
+  "order": 1,
+  "pre_sha256": "bdd0c1fa60134413ae8fff241194877cfd7358bd1e929d47e9b734e9e3864ce2",
+  "post_sha256": "2400a144973aed465a38084ca397d3debbc8565e55c717ffe2adbf2e764116a4",
+  "operations": [
+    {
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "old_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红",
+      "new_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "old_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字",
+      "new_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "old_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签（关闭前检查暂存编辑并清本机状态）、设置齿轮、命令面板、导出下拉带行数与上限说明；比较条另挂一张 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/exportpreview.ts | A:closeWorkTab 先看 discardArmed 再 forgetSheet；导出菜单项 title 用 exportCapHint 说明剩余行去哪了 | S:暂存编辑不得静默丢弃；关表必须清该表视图/锁定；上报回调必须稳定引用",
+      "new_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签、设置齿轮、命令面板、导出下拉带行数与上限说明；比较条另挂一张 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/exportpreview.ts | A:空目录提示写「这个目录里没有表格」；公式栏标题与占位均为中文 | S:暂存编辑不得静默丢弃；关表必须清该表视图/锁定；外壳文案不得留英文"
+    },
+    {
+      "path": "frontend/src/components/BookPanel.tsx",
+      "change": "update",
+      "old_entry": "BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/components/CollapsibleSection.tsx | A:扫描根目录按钮；最多 50 行；可折叠 | S:只读展示；不自行扫描目录",
+      "new_entry": "BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/components/CollapsibleSection.tsx | A:按钮「扫描根目录」与说明句均为中文；最多 50 行；可折叠 | S:只读展示；不自行扫描目录"
+    },
+    {
+      "path": "frontend/src/components/CatalogPanel.tsx",
+      "change": "update",
+      "old_entry": "CatalogPanel.tsx[AU7T]: F:api catalog：一次读 /spec+/ops，展示计数与按 effect 分组 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/catalog.ts | A:Promise.all 两请求；counts cards；可折叠 | S:后端契约原文展示；不维护本地副本",
+      "new_entry": "CatalogPanel.tsx[AU7T]: F:接口目录：一次读 /spec+/ops，展示计数与按 effect 分组 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/catalog.ts | A:Promise.all 两请求；计数卡片；可折叠；标题「接口目录」 | S:后端契约原文展示；不维护本地副本"
+    },
+    {
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "old_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次引导条、列头提示与漏斗 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/a11y.ts,code:frontend/src/lib/summary.ts | A:按钮与占位文案全中文（查看单元格/预览导出/冻结行/查找内容…）；状态行旁给「清除排序 / 清除筛选」 | S:漏斗不得再用 ▼；预览块不得写实现词汇；清除操作必须与它清除的状态同行",
+      "new_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次引导条、列头提示与漏斗 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/a11y.ts,code:frontend/src/lib/summary.ts | A:全部 title/aria-label 中文化（拖动改列宽、双击恢复 / 滚动时固定前几行 / 上一个匹配…）；状态行旁给清除筛选/排序 | S:漏斗不得再用 ▼；提示文案不得双语言；预览块不写实现词汇"
+    },
+    {
+      "path": "frontend/src/components/HelpOverlay.tsx",
+      "change": "update",
+      "old_entry": "HelpOverlay.tsx[AU7T]: F:快捷键帮助浮层：渲染/搜索 SHORTCUTS，Esc/点背景关闭 | R:code:frontend/src/lib/shortcuts.ts | A:空查询列出全部；显示 N/13 | S:不维护第二份键位文本",
+      "new_entry": "HelpOverlay.tsx[AU7T]: F:快捷键帮助浮层：渲染/搜索 SHORTCUTS，Esc/点背景关闭 | R:code:frontend/src/lib/shortcuts.ts | A:空查询列出全部；显示 N/13；动作描述全部中文（选中单元格/暂存修改并显示预览…） | S:不维护第二份键位文本；搜索要能中英文两边命中"
+    },
+    {
+      "path": "frontend/src/components/ReportPanel.tsx",
+      "change": "update",
+      "old_entry": "ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费 /report 与 /gate | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:reportUrl 拼 specText/format 放 iframe；gate 渲染 passed/failures；按钮「渲染」「运行门禁」 | S:不重复后端布局与判定；不在前端重算统计",
+      "new_entry": "ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费 /report 与 /gate | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:reportUrl 拼 specText/format 放 iframe；按钮「渲染」「运行门禁」；标题「csvx 报表」 | S:不重复后端布局与判定；不在前端重算统计"
+    },
+    {
+      "path": "frontend/src/components/RowDetailPanel.tsx",
+      "change": "update",
+      "old_entry": "RowDetailPanel.tsx[AU7T]: F:行详情抽屉：列名→值列表与整行复制 | R:code:frontend/src/lib/rowdetail.ts | A:detailSummary 标题；copyableRow TSV | S:只读；不含隐藏列",
+      "new_entry": "RowDetailPanel.tsx[AU7T]: F:行详情抽屉：列名→值列表与整行复制 | R:code:frontend/src/lib/rowdetail.ts | A:detailSummary 标题（第 42 行 · 7 列 · 1 个空值）；copyableRow TSV | S:只读；不含隐藏列"
+    },
+    {
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "old_entry": "StatsPanel.tsx[AU7L]: F:列概况表：七 chip/排序/重置/复制（唯一率/空值率/CSV） | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewrates.ts,code:frontend/src/lib/uniquecolumns.ts,code:frontend/src/lib/overviewcsv.ts | A:有重复值 chip 可叠加；标题「最常见取值」、提示「后端抽样前几行之后才会出现列信息」 | S:不在前端算统计；只格式化已加载行",
+      "new_entry": "StatsPanel.tsx[AU7L]: F:列概况表：七 chip/排序/重置/复制（唯一率/空值率/CSV） | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewrates.ts,code:frontend/src/lib/uniquecolumns.ts,code:frontend/src/lib/overviewcsv.ts | A:有重复值 chip 可叠加；标题「列概况」；15 条复制/筛选提示全部中文 | S:不在前端算统计；只格式化已加载行"
+    },
+    {
+      "path": "frontend/src/lib/activitylog.ts",
+      "change": "update",
+      "old_entry": "activitylog.ts[AL7T]: F:最近操作记录：新→旧、上限 20、折叠重复、导出可带 url、两次点击可清空 | R:code:frontend/src/components/DataTable.tsx | A:clearPrompt(count)/clearArmed(askedAt) 提供两段式确认（6 秒窗口）；url 只存导出请求 | S:记录与清空都不得阻塞主流程；上限固定；kind 限 open/filter/sort/export/edit",
+      "new_entry": "activitylog.ts[AL7T]: F:最近操作记录：新→旧、上限 20、折叠重复、两次点击清空 | R:code:frontend/src/components/DataTable.tsx | A:clearPrompt(count)/clearArmed(askedAt) 两段式确认；悬停提示「我刚才的筛选生效了吗？」 | S:记录与清空都不得阻塞主流程；上限固定"
+    },
+    {
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "old_entry": "api.ts[AI6L]: F:csvx HTTP 客户端：行（含 rowIds）、导出（五格式 + encoding）、exportRefusalText、公式/清洗/lookup/query；所有路径走 PATHS | R:code:docs/API.md,code:frontend/src/lib/paths.ts | A:exportUrl 有 encoding 才写参数；exportRefusalText(422,body) 取后端一句话 | S:不内嵌引擎；不得写端点字面量（一律 PATHS.*）；422 文案不得丢 row/column 信息",
+      "new_entry": "api.ts[AI6L]: F:csvx HTTP 客户端：行（含 rowIds）、导出（五格式 + encoding）、exportRefusalText、公式/清洗/lookup/query；所有路径走 PATHS | R:code:docs/API.md,code:frontend/src/lib/paths.ts | A:exportUrl 有 encoding 才写参数；exportRefusalText(422,body) 取后端一句话 | S:不内嵌引擎；不得写端点字面量（一律 PATHS.*）；422 文案不得丢 row/column 信息"
+    },
+    {
+      "path": "frontend/src/lib/chartexport.ts",
+      "change": "update",
+      "old_entry": "chartexport.ts[AU7T]: F:图表 PNG 导出：viewBox 尺寸、2× 缩放、文件名清理与浏览器光栅化 | R:- | A:svgPixelSize/scaleSize/chartPngName/exportChartPng | S:不请求后端；白底 PNG 下载",
+      "new_entry": "chartexport.ts[AU7T]: F:图表 PNG 导出：viewBox 尺寸、2× 缩放、文件名清理与浏览器光栅化 | R:- | A:svgPixelSize/scaleSize/chartPngName/exportChartPng；失败提示中文（图表无法转成图片/导出图片失败） | S:不请求后端；白底 PNG 下载"
+    }
+  ]
+}

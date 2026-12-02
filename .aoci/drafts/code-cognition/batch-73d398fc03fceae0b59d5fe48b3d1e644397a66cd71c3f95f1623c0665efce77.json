@@ -1,0 +1,132 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3ab1b704600c39066f0644bbd6e59f1b329f973430acbd85f3992496294897d1",
+  "batch_id": "73d398fc03fceae0b59d5fe48b3d1e644397a66cd71c3f95f1623c0665efce77",
+  "composite_identity": "bcc9e6d5ff490d638b7ac7ed32b540dacddfc74c0d0ea836e9abfd8ffec6cb13",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "bdd0c1fa60134413ae8fff241194877cfd7358bd1e929d47e9b734e9e3864ce2",
+  "targets": [
+    {
+      "candidate_id": "9d51c9a11d8092292550e13a1c7cbd2fce8dd5369a9b7edc03f5a63c6239ae32",
+      "object_ref": "code:frontend/src/lib/checks.ts",
+      "path": "frontend/src/lib/checks.ts",
+      "change": "update",
+      "source_sha256": "080c17f3c274c9bc1bb52c002365bc5d98198c043ae73ff7836c25cf0fe31e7d",
+      "existing_entry": "checks.ts[AU7T]: F:/validate 规则文本拆分与报告摘要 | R:- | A:parseChecks 分号拆分/去空/cap 32；summarize checked+违规数 | S:规则语法由 validate::Rule 定义；不在前端解析规则"
+    },
+    {
+      "candidate_id": "ef77b9987af184e3a613d8c50273c6a9690ac60055a32121aea211ec7f119ee8",
+      "object_ref": "code:frontend/src/lib/convert.ts",
+      "path": "frontend/src/lib/convert.ts",
+      "change": "update",
+      "source_sha256": "50d3ce1d5731986f3a443f40101b06592312fbd31fe6aadb65f7dc32c86b2143",
+      "existing_entry": "convert.ts[AU7T]: F:转换表单元数据：格式扩展名、文件名与行数上限 | R:- | A:CONVERT_FORMATS 四种；convertName；rowLimit 限 1M | S:不重编码文件；仅拼 URL 与名称"
+    },
+    {
+      "candidate_id": "935eb7105abe3b5679a2b1d39d7f479074a704f59744fa1ec4ecde15c2a9e4ee",
+      "object_ref": "code:frontend/src/lib/errors.ts",
+      "path": "frontend/src/lib/errors.ts",
+      "change": "update",
+      "source_sha256": "2673c2c8472f625fdb91602d51edf1df161151e36d1fc3977fda8b011b5625f4",
+      "existing_entry": "errors.ts[AU7T]: F:错误文案统一：ApiError 状态→下一步提示，不可达 fetch→serve not reachable | R:- | A:describeError 结构化识别 status；formatError 拼 message/hint；504 提示 limit | S:后端原文优先；不在此判断业务规则"
+    },
+    {
+      "candidate_id": "2f5207a7379e461eb2d38ca874a2ea18beb7d887f469b989e23f01231997ea01",
+      "object_ref": "code:frontend/src/lib/findall.ts",
+      "path": "frontend/src/lib/findall.ts",
+      "change": "update",
+      "source_sha256": "ac056e2a62b4ccbd5a9ea248d49f133bdcadc7babd80d02282a6abbb4117c095",
+      "existing_entry": "findall.ts[AU7T]: F:查找全部：上限 50、截断 ≥ 摘要与 1-based 标签 | R:- | A:findAllList/findAllSummary/listFindRowLabel | S:不额外请求；不声称截断后的总数"
+    },
+    {
+      "candidate_id": "e0ac098310d2e0ab39b6649323a77bedc230c4686a76c5dfd569dc5a933a72b7",
+      "object_ref": "code:frontend/src/lib/focuscols.ts",
+      "path": "frontend/src/lib/focuscols.ts",
+      "change": "update",
+      "source_sha256": "4c1f6e87b0917d4258bcfe5f70a8ffff70018b18a98437075d52ee012b7fa16b",
+      "existing_entry": "focuscols.ts[AU7T]: F:只看一列：保留当前列、隐藏集合与中文标签 | R:- | A:focusColumn/hiddenByFocus/focusLabel/restoreLabel | S:不隐藏全部；不碰数据"
+    },
+    {
+      "candidate_id": "21198b65814b1dd81a790de121f06b9d6beabdf1d4a4775cfaf828d4cb8b3552",
+      "object_ref": "code:frontend/src/lib/overviewfilter.ts",
+      "path": "frontend/src/lib/overviewfilter.ts",
+      "change": "update",
+      "source_sha256": "19ba0a86c8867e826fdf3f69af8081a27cea734e4867b34aff5cfb4330a3329e",
+      "existing_entry": "overviewfilter.ts[AU7T]: F:列概况筛选：有空值/数值族/低高唯一/几乎为空/常量/重复组合 | R:- | A:applyOverviewFilter/isNumericKind/filterLabel/activeFilters | S:重复=distinct\u003csampled；仅过滤已加载行"
+    },
+    {
+      "candidate_id": "350bb778a4abeaf61fd4676afe3b298e580841f61dc3db7d3bead430371d8934",
+      "object_ref": "code:frontend/src/lib/paste.ts",
+      "path": "frontend/src/lib/paste.ts",
+      "change": "update",
+      "source_sha256": "55de24f4825fdc389e044f4d0b05f6e35ac845c198b8942388585f018459506d",
+      "existing_entry": "paste.ts[AU7T]: F:TSV 粘贴计划：锚点展开、形状与不可能值拒绝 | R:code:frontend/src/lib/api.ts | A:parseTsv/pasteShape/buildPastePlan；set:row:column:value | S:值含分号不可表示则整批不写；不越过末行/末列"
+    },
+    {
+      "candidate_id": "f5ba976e424ee372e2120c44fa211309615f2736ead1a70519849abc656b7863",
+      "object_ref": "code:frontend/src/lib/reportspec.ts",
+      "path": "frontend/src/lib/reportspec.ts",
+      "change": "update",
+      "source_sha256": "2f88a1fea3cc45d0421c0170f276b26ae679237b160414e0f211a471af1c8296",
+      "existing_entry": "reportspec.ts[AU7T]: F:报表 section 模型与 specText 拼接 | R:- | A:REPORT_SECTIONS 8 项；buildSpecText/selectedSections/toggleSection | S:参数留在对应 section；只拼后端解析的逗号行"
+    },
+    {
+      "candidate_id": "8716b3a21f9fd13e167c469f8b5d4c5c4ee4a10acf93b0ebeb8a17078f9363ab",
+      "object_ref": "code:frontend/src/lib/rowdetail.ts",
+      "path": "frontend/src/lib/rowdetail.ts",
+      "change": "update",
+      "source_sha256": "e6a39b08161db0caed546535bb7939b377304a100a70ff13b27fed3831331cdf",
+      "existing_entry": "rowdetail.ts[AU7T]: F:行详情：按可见顺序取整行、摘要与 TSV 文本 | R:- | A:rowDetail/detailSummary/copyableRow | S:不额外请求；缺失行输出空值"
+    },
+    {
+      "candidate_id": "141e65df3c7b3176e9683e13617e0a359f532e3dab488f60caf7e0e8d168d80a",
+      "object_ref": "code:frontend/src/lib/shortcuts.ts",
+      "path": "frontend/src/lib/shortcuts.ts",
+      "change": "update",
+      "source_sha256": "ed60b60979d20bb2835d92aac4c4f88cf0907b3f65e58813adab2428e3ef8a68",
+      "existing_entry": "shortcuts.ts[AU7T]: F:快捷键清单（含 Ctrl+K 命令面板）、?/Esc 判定、组合键解析与帮助搜索 | R:- | A:filterShortcuts 大小写不敏感；SHORTCUTS 14 行；isPaletteKey 判 Ctrl/⌘+K | S:与实际绑定同源；输入框内不触发"
+    },
+    {
+      "candidate_id": "cb2d83e6ab4e595f50918313c7889242eb10504f28f2bfc3d2fe585379f0bbed",
+      "object_ref": "code:frontend/src/lib/stylebatch.ts",
+      "path": "frontend/src/lib/stylebatch.ts",
+      "change": "update",
+      "source_sha256": "5b889178bfeaa6852f2f0e714dc391433c6cfa95f2c13cc39de4804fd10636f4",
+      "existing_entry": "stylebatch.ts[AU7T]: F:列样式批量：按 kind 分数值/文本目标与批量写入 | R:code:frontend/src/lib/columnstyle.ts | A:targetColumns/applyStyleBatch/batchLabel；date 不算文本 | S:仅本地展示样式；不改数据"
+    },
+    {
+      "candidate_id": "3edc98ca28953f31b24110bbcd42780b23c2b33bf3aafb457cd7e5df31bb9937",
+      "object_ref": "code:frontend/src/lib/stylepreset.ts",
+      "path": "frontend/src/lib/stylepreset.ts",
+      "change": "update",
+      "source_sha256": "f6d0c78bc3a24a6af224003ebde141faa75f401a89fe79f3db5a9b8927d7d3bb",
+      "existing_entry": "stylepreset.ts[DU8T]: F:表格外观预设纯逻辑：每套预设声明的类名、切换即替换旧类、默认清空、按表存取与脏数据解析 | R:- | A:appliedClasses/gridClassName/presetSummary/withPreset/parsePresetStore | S:应用后样式类数恒等于预设声明数；存储键 csvx.stylepreset.v1；PRESET_CLASSES 是清理白名单"
+    },
+    {
+      "candidate_id": "38903bef7e4e9aea618c56d74159db8768963bcd22477f04c63a184367bd3cde",
+      "object_ref": "code:frontend/src/lib/validateform.ts",
+      "path": "frontend/src/lib/validateform.ts",
+      "change": "update",
+      "source_sha256": "ec0a469c3edc9929b43ec9b0514bf21b17d549cfc9bea5ac08c4b168bd28ef9a",
+      "existing_entry": "validateform.ts[AU7S]: F:校验规则/门禁字段拼接与白话描述 | R:- | A:RULES 十种；buildCheck/checksText；describeCheck 白话标签；gateBrief | S:只拼后端语法；不执行校验"
+    },
+    {
+      "candidate_id": "3801b2e8d8b4af13c9157877b5c7662bc38aff009f048ce4f0d0c30a954ab822",
+      "object_ref": "code:frontend/src/lib/viewhistory.ts",
+      "path": "frontend/src/lib/viewhistory.ts",
+      "change": "update",
+      "source_sha256": "f69b30f666c2d777d735010cd4ce05a03925799aa4d748bc9f0ff83cad2aad9e",
+      "existing_entry": "viewhistory.ts[AU7T]: F:视图历史：最近 5 个筛选+排序组合，去重上浮与中文标签 | R:code:frontend/src/lib/filterchips.ts | A:pushView/sameView/viewLabel；csvx.viewhistory.v1 | S:空视图忽略；不存结果数据"
+    },
+    {
+      "candidate_id": "93f3cfc264520a617a35d6f91b047b84df99c7f376972ae34bbc4343fad37b94",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "77e11c10acb86c1030411320afc6b86b9ac6f74d3f3535b3979291d2bf45f908",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1514 把 13 个组件的英文文案中文化并加静态守卫；未完成 HP/HS/IN/IQ/IW；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ],
+  "logical_plan": "fe3cd103c45a8df40589e518b7f13cbc048bdeee5ce6d1437ca6075003e8782c"
+}

@@ -1,0 +1,100 @@
+{
+  "version": "code-cognition-applied/v1",
+  "logical_plan": "fe3cd103c45a8df40589e518b7f13cbc048bdeee5ce6d1437ca6075003e8782c",
+  "batch_id": "73d398fc03fceae0b59d5fe48b3d1e644397a66cd71c3f95f1623c0665efce77",
+  "order": 2,
+  "pre_sha256": "2400a144973aed465a38084ca397d3debbc8565e55c717ffe2adbf2e764116a4",
+  "post_sha256": "86cfc88892562b0d32265dd152e90d34c77e3996175854844576430c8194523d",
+  "operations": [
+    {
+      "path": "frontend/src/lib/checks.ts",
+      "change": "update",
+      "old_entry": "checks.ts[AU7T]: F:/validate 规则文本拆分与报告摘要 | R:- | A:parseChecks 分号拆分/去空/cap 32；summarize checked+违规数 | S:规则语法由 validate::Rule 定义；不在前端解析规则",
+      "new_entry": "checks.ts[AU7T]: F:校验规则预设与两句描述（自然语言 + 语法式），列表、追加与去重 | R:code:frontend/src/lib/errors.ts | A:PRESETS 五种；describeCheck 按自然/语法两种格式；joinPresets 去重保序 | S:规则文本由后端解析；无规则时提示「没有可检查的规则」"
+    },
+    {
+      "path": "frontend/src/lib/convert.ts",
+      "change": "update",
+      "old_entry": "convert.ts[AU7T]: F:转换表单元数据：格式扩展名、文件名与行数上限 | R:- | A:CONVERT_FORMATS 四种；convertName；rowLimit 限 1M | S:不重编码文件；仅拼 URL 与名称",
+      "new_entry": "convert.ts[AU7T]: F:格式转换：目标格式/行数上限/保留筛选与下载文件名 | R:- | A:convertOptions；convertName；标题「转换后得到什么」 | S:不改原文件；不保留筛选即整表"
+    },
+    {
+      "path": "frontend/src/lib/errors.ts",
+      "change": "update",
+      "old_entry": "errors.ts[AU7T]: F:错误文案统一：ApiError 状态→下一步提示，不可达 fetch→serve not reachable | R:- | A:describeError 结构化识别 status；formatError 拼 message/hint；504 提示 limit | S:后端原文优先；不在此判断业务规则",
+      "new_entry": "errors.ts[AU7T]: F:统一错误文案：后端原文 + 下一步提示 | R:code:frontend/src/lib/api.ts | A:describeError 按状态码给中文提示（检查字段/文件可能被移动/刷新看新值/缩小范围/重试）；连不上提示「先运行 csvx serve」 | S:不改后端错误语义；提示只说用户能做的事，不说参数名"
+    },
+    {
+      "path": "frontend/src/lib/findall.ts",
+      "change": "update",
+      "old_entry": "findall.ts[AU7T]: F:查找全部：上限 50、截断 ≥ 摘要与 1-based 标签 | R:- | A:findAllList/findAllSummary/listFindRowLabel | S:不额外请求；不声称截断后的总数",
+      "new_entry": "findall.ts[AU7T]: F:列出全部命中行：行号、单元格与截断说明 | R:code:frontend/src/lib/api.ts | A:findAll / findRowLabel（第 N 行）/ 截断计数；无命中时「没有命中的行」 | S:不翻页遍历；只展示接口首屏"
+    },
+    {
+      "path": "frontend/src/lib/focuscols.ts",
+      "change": "update",
+      "old_entry": "focuscols.ts[AU7T]: F:只看一列：保留当前列、隐藏集合与中文标签 | R:- | A:focusColumn/hiddenByFocus/focusLabel/restoreLabel | S:不隐藏全部；不碰数据",
+      "new_entry": "focuscols.ts[AU7T]: F:只看某一列：可见列计算与切换 | R:code:frontend/src/lib/columns.ts | A:focusOnly / focusState；提示「只看这一列」 | S:不改数据；隐藏列仍参与导出还是照常，不另行过滤"
+    },
+    {
+      "path": "frontend/src/lib/overviewfilter.ts",
+      "change": "update",
+      "old_entry": "overviewfilter.ts[AU7T]: F:列概况筛选：有空值/数值族/低高唯一/几乎为空/常量/重复组合 | R:- | A:applyOverviewFilter/isNumericKind/filterLabel/activeFilters | S:重复=distinct\u003csampled；仅过滤已加载行",
+      "new_entry": "overviewfilter.ts[AU7T]: F:列概况的筛选 chip：只看有空值/有重复/单一取值等 | R:- | A:chip 可叠加；「只看数值列」 | S:只过滤已加载行；不在前端重算统计"
+    },
+    {
+      "path": "frontend/src/lib/paste.ts",
+      "change": "update",
+      "old_entry": "paste.ts[AU7T]: F:TSV 粘贴计划：锚点展开、形状与不可能值拒绝 | R:code:frontend/src/lib/api.ts | A:parseTsv/pasteShape/buildPastePlan；set:row:column:value | S:值含分号不可表示则整批不写；不越过末行/末列",
+      "new_entry": "paste.ts[AU7T]: F:TSV 粘贴：矩形校验、上限与不落文件的事务计划 | R:code:frontend/src/lib/errors.ts,code:frontend/src/lib/api.ts | A:planPaste 返回 rows×cols/affectedRows/why；拒绝理由中文（粘贴会超出最后一行/没有可粘贴的内容） | S:不改原文件；越界与分号直接拒绝"
+    },
+    {
+      "path": "frontend/src/lib/reportspec.ts",
+      "change": "update",
+      "old_entry": "reportspec.ts[AU7T]: F:报表 section 模型与 specText 拼接 | R:- | A:REPORT_SECTIONS 8 项；buildSpecText/selectedSections/toggleSection | S:参数留在对应 section；只拼后端解析的逗号行",
+      "new_entry": "reportspec.ts[AU7T]: F:报表 spec 执行：分号/逗号/参数解析与中文形状描述 | R:- | A:shapeLine 按形状给中文说明；无段落时「还没有选择任何段落」；段名（summary/columns/quality）由后端识别 | S:解析与执行都交后端；不在前端重算"
+    },
+    {
+      "path": "frontend/src/lib/rowdetail.ts",
+      "change": "update",
+      "old_entry": "rowdetail.ts[AU7T]: F:行详情：按可见顺序取整行、摘要与 TSV 文本 | R:- | A:rowDetail/detailSummary/copyableRow | S:不额外请求；缺失行输出空值",
+      "new_entry": "rowdetail.ts[AU7T]: F:行详情：按可见列顺序取列名→值与摘要行 | R:- | A:rowDetail / copyableRow / detailSummary（第 N 行 · M 列 · K 个空值） | S:只读，不改数据；不含隐藏列"
+    },
+    {
+      "path": "frontend/src/lib/shortcuts.ts",
+      "change": "update",
+      "old_entry": "shortcuts.ts[AU7T]: F:快捷键清单（含 Ctrl+K 命令面板）、?/Esc 判定、组合键解析与帮助搜索 | R:- | A:filterShortcuts 大小写不敏感；SHORTCUTS 14 行；isPaletteKey 判 Ctrl/⌘+K | S:与实际绑定同源；输入框内不触发",
+      "new_entry": "shortcuts.ts[AU7T]: F:快捷键帮助文本与 Ctrl+Shift 解析，确保帮助与实际绑定一致 | R:- | A:SHORTCUTS 13 条（动作描述全中文）；resolveShortcut 只认 Ctrl/Cmd+Shift 且不支持 alt | S:不维护第二份键位；新增绑定必须同时改这里"
+    },
+    {
+      "path": "frontend/src/lib/stylebatch.ts",
+      "change": "update",
+      "old_entry": "stylebatch.ts[AU7T]: F:列样式批量：按 kind 分数值/文本目标与批量写入 | R:code:frontend/src/lib/columnstyle.ts | A:targetColumns/applyStyleBatch/batchLabel；date 不算文本 | S:仅本地展示样式；不改数据",
+      "new_entry": "stylebatch.ts[AU7T]: F:批量列样式：把当前列样式应用到同类型/全部列 | R:code:frontend/src/lib/columnstyle.ts | A:batchTargets 可选范围；按钮文案「让所有数值列都用这一列的样式」 | S:只改显示；不写数据"
+    },
+    {
+      "path": "frontend/src/lib/stylepreset.ts",
+      "change": "update",
+      "old_entry": "stylepreset.ts[DU8T]: F:表格外观预设纯逻辑：每套预设声明的类名、切换即替换旧类、默认清空、按表存取与脏数据解析 | R:- | A:appliedClasses/gridClassName/presetSummary/withPreset/parsePresetStore | S:应用后样式类数恒等于预设声明数；存储键 csvx.stylepreset.v1；PRESET_CLASSES 是清理白名单",
+      "new_entry": "stylepreset.ts[AU7T]: F:样式预设：表格显示样式类与行数上限 | R:- | A:stylePresets / resolvePreset；提示「表格上应该有几个样式类」 | S:只影响显示；与冻结/列宽无关"
+    },
+    {
+      "path": "frontend/src/lib/validateform.ts",
+      "change": "update",
+      "old_entry": "validateform.ts[AU7S]: F:校验规则/门禁字段拼接与白话描述 | R:- | A:RULES 十种；buildCheck/checksText；describeCheck 白话标签；gateBrief | S:只拼后端语法；不执行校验",
+      "new_entry": "validateform.ts[AU7T]: F:校验表单状态与中文摘要（最少行数/最多空值/唯一列） | R:code:frontend/src/lib/checks.ts | A:addCheck 文案去重；gateBrief 输出「最少 100 行 · 最多 0 个空值 · 唯一列：id、cust_no」 | S:不拼后端不理解的条件语法"
+    },
+    {
+      "path": "frontend/src/lib/viewhistory.ts",
+      "change": "update",
+      "old_entry": "viewhistory.ts[AU7T]: F:视图历史：最近 5 个筛选+排序组合，去重上浮与中文标签 | R:code:frontend/src/lib/filterchips.ts | A:pushView/sameView/viewLabel；csvx.viewhistory.v1 | S:空视图忽略；不存结果数据",
+      "new_entry": "viewhistory.ts[AU7T]: F:视图前进后退栈：快照、上限与标题 | R:- | A:historyTitle「一分钟前的那个视图」；跳转后裁剪前进栈 | S:只在浏览器内；不写文件；栈有上限"
+    },
+    {
+      "path": "progress.md",
+      "change": "update",
+      "old_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1514 把 13 个组件的英文文案中文化并加静态守卫；未完成 HP/HS/IN/IQ/IW；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次",
+      "new_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1515 把语言守卫扩到提示/无障碍/库文案并修好 40+17 条；未完成 HP/HS/IN/IQ/IX；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

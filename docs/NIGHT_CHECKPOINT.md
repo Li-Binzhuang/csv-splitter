@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 14:36）
+# csvx 夜间检查点（2026-12-02 14:38）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `6d641d8c feat(ui): tooltips, keyboard help and error hints speak Chinese too`
 - `61d41756 docs(aoci): index the translated dialogs`
 - `6a7c79b9 feat(ui): the remaining dialogs stop speaking two languages`
 - `01610bb7 docs(aoci): index the multi-key sort wording`
@@ -43,7 +44,6 @@
 - `0590a449 docs(aoci): index the human sort label`
 - `b7a3c5c9 feat(ui): say the sort in words and give it a way out`
 - `b1d075db docs(aoci): index the header hint and the self-contained visual stage`
-- `10ae4a6d fix(ui): a column header says what clicking it does, and the funnel stops looking like a sort arrow`
 
 ## 怎么复核
 

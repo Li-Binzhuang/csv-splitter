@@ -1,0 +1,116 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3ab1b704600c39066f0644bbd6e59f1b329f973430acbd85f3992496294897d1",
+  "batch_id": "d799fcd4b9311261fdcedd748df9f0c45fe0ddec91e4131855032dec7e2fa0eb",
+  "composite_identity": "bcc9e6d5ff490d638b7ac7ed32b540dacddfc74c0d0ea836e9abfd8ffec6cb13",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "bdd0c1fa60134413ae8fff241194877cfd7358bd1e929d47e9b734e9e3864ce2",
+  "targets": [
+    {
+      "candidate_id": "60abc0c0fe0571eb50e146ca1675d406d21f042a7454626881d77eab31f4f33b",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "d5caafea0c9ca5a691032fd2f5fc6112ec3edcc0c02e8ae5dab44f801748b307",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "38d474e830048c7314a9bd2741bc3e06c9dc037683b6716cc75d80c929c44391",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "2369866853e1ebe9436b4b573273a1020a3097ec91e874a18054308790bd9dcf",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "df9b71b975c5439449290372352b7c891795779d63b7b55f41057741f2f4e61c",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "49c5d352774db7dce62ecde36a6013f9821943ab3b9b31fa2bf2c15c5a1417e1",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签（关闭前检查暂存编辑并清本机状态）、设置齿轮、命令面板、导出下拉带行数与上限说明；比较条另挂一张 DataTable | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/sheetstate.ts,code:frontend/src/lib/exportpreview.ts | A:closeWorkTab 先看 discardArmed 再 forgetSheet；导出菜单项 title 用 exportCapHint 说明剩余行去哪了 | S:暂存编辑不得静默丢弃；关表必须清该表视图/锁定；上报回调必须稳定引用"
+    },
+    {
+      "candidate_id": "f32f76256b25d6c365d690841b3a00f3a9f71fb5c0ef5b2ffedf1be72e369f0d",
+      "object_ref": "code:frontend/src/components/BookPanel.tsx",
+      "path": "frontend/src/components/BookPanel.tsx",
+      "change": "update",
+      "source_sha256": "b5d9737b431f65629de0a10e43dddf815584650ebb9fa7cfeafe3e300cdb65f6",
+      "existing_entry": "BookPanel.tsx[AU7T]: F:工作簿索引：/book 扫描 + sheet 表，套 CollapsibleSection | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/book.ts,code:frontend/src/components/CollapsibleSection.tsx | A:扫描根目录按钮；最多 50 行；可折叠 | S:只读展示；不自行扫描目录"
+    },
+    {
+      "candidate_id": "6e547d5e4f0e222a021eda0950d1266976fcf4f98cb71775dea4b9d23a372597",
+      "object_ref": "code:frontend/src/components/CatalogPanel.tsx",
+      "path": "frontend/src/components/CatalogPanel.tsx",
+      "change": "update",
+      "source_sha256": "4e2ea05b16b7369eed7d630ee5d6e43b2f8c62830acd43907f554bdea6b9ec2e",
+      "existing_entry": "CatalogPanel.tsx[AU7T]: F:api catalog：一次读 /spec+/ops，展示计数与按 effect 分组 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/catalog.ts | A:Promise.all 两请求；counts cards；可折叠 | S:后端契约原文展示；不维护本地副本"
+    },
+    {
+      "candidate_id": "ea269889b7b128628e7a70e647fddbc8cfbb931f226dc9dfa0935953bb6dcc38",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "59bbcd617d94a1b0aacf42c69869b91adfe76b86d44c72c99a83119a7df37e8e",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序、runExport、写入前预览块、首次引导条、列头提示与漏斗 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/firstrun.ts,code:frontend/src/lib/a11y.ts,code:frontend/src/lib/summary.ts | A:按钮与占位文案全中文（查看单元格/预览导出/冻结行/查找内容…）；状态行旁给「清除排序 / 清除筛选」 | S:漏斗不得再用 ▼；预览块不得写实现词汇；清除操作必须与它清除的状态同行"
+    },
+    {
+      "candidate_id": "13d8c2effcaeeeb2dd174a2954faafe77ee1a4e711524760faac34f3c09a4677",
+      "object_ref": "code:frontend/src/components/HelpOverlay.tsx",
+      "path": "frontend/src/components/HelpOverlay.tsx",
+      "change": "update",
+      "source_sha256": "3ef1e08745e6edccbd260b2e5004c55cf8066075a4b466abf1d27ccd18696ddf",
+      "existing_entry": "HelpOverlay.tsx[AU7T]: F:快捷键帮助浮层：渲染/搜索 SHORTCUTS，Esc/点背景关闭 | R:code:frontend/src/lib/shortcuts.ts | A:空查询列出全部；显示 N/13 | S:不维护第二份键位文本"
+    },
+    {
+      "candidate_id": "7b4800deefee17c6e92332158633d2bbf2d592bafde29b14a7999f5691742020",
+      "object_ref": "code:frontend/src/components/ReportPanel.tsx",
+      "path": "frontend/src/components/ReportPanel.tsx",
+      "change": "update",
+      "source_sha256": "5468ea3e0811886f23507aa8446b5b5cb321c00d7ed40b7b00071c18ae34fd00",
+      "existing_entry": "ReportPanel.tsx[AU7S]: F:报表 iframe 与 gate 面板，消费 /report 与 /gate | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:reportUrl 拼 specText/format 放 iframe；gate 渲染 passed/failures；按钮「渲染」「运行门禁」 | S:不重复后端布局与判定；不在前端重算统计"
+    },
+    {
+      "candidate_id": "961470ceda3ef88490f1ac29411ad29be5d3c9dfc980abc9e070e9fe3c9ade10",
+      "object_ref": "code:frontend/src/components/RowDetailPanel.tsx",
+      "path": "frontend/src/components/RowDetailPanel.tsx",
+      "change": "update",
+      "source_sha256": "53ebeb6a99d76575916f0f63b362653038420a34ec50551a27575f6637d48dbb",
+      "existing_entry": "RowDetailPanel.tsx[AU7T]: F:行详情抽屉：列名→值列表与整行复制 | R:code:frontend/src/lib/rowdetail.ts | A:detailSummary 标题；copyableRow TSV | S:只读；不含隐藏列"
+    },
+    {
+      "candidate_id": "6a211fe59296440d72ef1b00ca09835808964e6534ef4a619dd3efa9ed940524",
+      "object_ref": "code:frontend/src/components/StatsPanel.tsx",
+      "path": "frontend/src/components/StatsPanel.tsx",
+      "change": "update",
+      "source_sha256": "e6ce330b6574c0074082d83c6d4148ea1f9bf2888ee1df568361d4b36347efb6",
+      "existing_entry": "StatsPanel.tsx[AU7L]: F:列概况表：七 chip/排序/重置/复制（唯一率/空值率/CSV） | R:code:frontend/src/lib/overviewfilter.ts,code:frontend/src/lib/overviewrates.ts,code:frontend/src/lib/uniquecolumns.ts,code:frontend/src/lib/overviewcsv.ts | A:有重复值 chip 可叠加；标题「最常见取值」、提示「后端抽样前几行之后才会出现列信息」 | S:不在前端算统计；只格式化已加载行"
+    },
+    {
+      "candidate_id": "72504b4bb7583d4007240f417f3c2dbb25941e5754d5c7ca40d6b271c796a0f1",
+      "object_ref": "code:frontend/src/lib/activitylog.ts",
+      "path": "frontend/src/lib/activitylog.ts",
+      "change": "update",
+      "source_sha256": "62bbea8332db2b51551df572b1619ff54ce48b790c725a10c867c35e493ba30f",
+      "existing_entry": "activitylog.ts[AL7T]: F:最近操作记录：新→旧、上限 20、折叠重复、导出可带 url、两次点击可清空 | R:code:frontend/src/components/DataTable.tsx | A:clearPrompt(count)/clearArmed(askedAt) 提供两段式确认（6 秒窗口）；url 只存导出请求 | S:记录与清空都不得阻塞主流程；上限固定；kind 限 open/filter/sort/export/edit"
+    },
+    {
+      "candidate_id": "db02093c7fe5a81f72740525ed3bbf84036f87587f17e50772a3c7c506e1b534",
+      "object_ref": "code:frontend/src/lib/api.ts",
+      "path": "frontend/src/lib/api.ts",
+      "change": "update",
+      "source_sha256": "89bf28cb71df66268191ff4b41ca1cf7518669a12dddf8f1ee0395321fa09e44",
+      "existing_entry": "api.ts[AI6L]: F:csvx HTTP 客户端：行（含 rowIds）、导出（五格式 + encoding）、exportRefusalText、公式/清洗/lookup/query；所有路径走 PATHS | R:code:docs/API.md,code:frontend/src/lib/paths.ts | A:exportUrl 有 encoding 才写参数；exportRefusalText(422,body) 取后端一句话 | S:不内嵌引擎；不得写端点字面量（一律 PATHS.*）；422 文案不得丢 row/column 信息"
+    },
+    {
+      "candidate_id": "05884bbc3a88ea497f7f738c0945c6e6926b766e265b31f6c1319f90f4810b64",
+      "object_ref": "code:frontend/src/lib/chartexport.ts",
+      "path": "frontend/src/lib/chartexport.ts",
+      "change": "update",
+      "source_sha256": "1b7a4b7d1fba5386fab94acc0a15b64b63f43376b5a72b99192669a22f22d69e",
+      "existing_entry": "chartexport.ts[AU7T]: F:图表 PNG 导出：viewBox 尺寸、2× 缩放、文件名清理与浏览器光栅化 | R:- | A:svgPixelSize/scaleSize/chartPngName/exportChartPng | S:不请求后端；白底 PNG 下载"
+    }
+  ],
+  "logical_plan": "fe3cd103c45a8df40589e518b7f13cbc048bdeee5ce6d1437ca6075003e8782c"
+}
