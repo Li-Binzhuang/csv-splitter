@@ -3,6 +3,7 @@ import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { exportCapHint, exportHintLabel, type ExportHint } from "./lib/exportpreview";
 import { sheetPathInRoot } from "./lib/sourceencoding";
 import { landingPlan } from "./lib/firstscreen";
+import { loadDrawerWidth, resetDrawerWidth, resizeFromDrag, saveDrawerWidth } from "./lib/drawerwidth";
 import { EXPORT_LIMIT } from "./lib/filteredexport";
 import { closeGuardMessage, discardArmed, forgetSheet } from "./lib/sheetstate";
 import { InsightsPanel } from "./components/InsightsPanel";
@@ -85,6 +86,9 @@ export function App() {
   const [landing, setLanding] = useState(false);
   // Bumped when the landing screen asks for the settings panel (directory field).
   const [settingsSignal, setSettingsSignal] = useState(0);
+  // One width for seven panels: drag the edge once, and it stays where you put it.
+  const [drawerWidth, setDrawerWidth] = useState(() => loadDrawerWidth());
+  const drawerDrag = useRef<{ startX: number; startWidth: number } | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   // How many rows the active view would export; the 导出 dropdown labels itself with it.
   const [gridRows, setGridRows] = useState<ExportHint | null>(null);
@@ -640,7 +644,32 @@ export function App() {
           )}
         </section>
         {drawer ? (
-          <aside className="side-drawer">
+          <aside className="side-drawer" style={{ width: drawerWidth }}>
+            <span
+              className="drawer-resize"
+              title="拖动改宽度，双击恢复默认"
+              onMouseDown={(event) => {
+                event.preventDefault();
+                drawerDrag.current = { startX: event.clientX, startWidth: drawerWidth };
+                const move = (moveEvent: MouseEvent) => {
+                  const drag = drawerDrag.current;
+                  if (!drag) return;
+                  setDrawerWidth(resizeFromDrag(drag.startWidth, moveEvent.clientX - drag.startX));
+                };
+                const up = () => {
+                  drawerDrag.current = null;
+                  document.removeEventListener("mousemove", move);
+                  document.removeEventListener("mouseup", up);
+                  setDrawerWidth((current) => {
+                    saveDrawerWidth(current);
+                    return current;
+                  });
+                };
+                document.addEventListener("mousemove", move);
+                document.addEventListener("mouseup", up);
+              }}
+              onDoubleClick={() => setDrawerWidth(resetDrawerWidth())}
+            />
             <header className="section-head">
               <h2>{PANELS.find((panel) => panel.id === drawer)?.label ?? "面板"}</h2>
               <button className="link-button" onClick={() => setDrawer(null)}>

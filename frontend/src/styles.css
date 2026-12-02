@@ -258,11 +258,29 @@ body {
 }
 
 .side-drawer {
-  width: 380px;
-  max-width: 45vw;
+  /* The width is inline (dragged and remembered); these are only the walls. */
+  position: relative;
+  min-width: 280px;
+  max-width: 900px;
   overflow: auto;
   border-left: 1px solid var(--line);
   padding-left: 10px;
+}
+
+/* Grab the drawer's left edge to resize; the strip is thin so it never hides content. */
+.drawer-resize {
+  position: absolute;
+  top: 0;
+  left: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 2;
+}
+
+.drawer-resize:hover {
+  background: var(--accent, #2563eb);
+  opacity: 0.35;
 }
 
 .sheet-tabs {

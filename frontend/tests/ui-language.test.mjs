@@ -101,6 +101,7 @@ test("single-word English buttons are leaks too", () => {
     "download", "preview", "apply", "close", "save", "remove", "cancel", "render",
     "refresh", "reload", "copy", "add", "run", "build", "open", "clear", "reset",
     "keyboard", "shortcuts", "help", "settings", "search", "filter",
+    "hide", "show", "exact", "sampled", "profile", "columns",
   ]);
   const root = new URL("../src/", import.meta.url).pathname;
   const offenders = [];

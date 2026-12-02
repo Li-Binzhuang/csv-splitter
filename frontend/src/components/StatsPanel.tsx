@@ -300,11 +300,11 @@ export function StatsPanel({ path, onAction }: Props) {
           {samplingLabel(exact !== null)}
         </button>
         <button onClick={() => void loadExact()} disabled={busy || exact !== null}>
-          {exact ? "exact profile loaded" : busy ? "profiling…" : "full profile (exact)"}
+          {exact ? "已载入精确统计" : busy ? "正在统计…" : "精确统计全表"}
         </button>
         <span className="matched">
-          {shown.length} / {rows.length} column(s)
-          {exact ? " · exact" : " · sampled"}
+          {shown.length} / {rows.length} 列
+          {exact ? " · 精确" : " · 抽样"}
           {" · "}
           {filterLabel(filter)}
           {" · "}
@@ -423,8 +423,7 @@ export function StatsPanel({ path, onAction }: Props) {
         <p className="hint">后端抽样前几行之后，这里才会出现列信息。</p>
       )}
       <p className="hint">
-        kind/empty/unique come from the backend sample; “full profile” scans every row and adds exact
-        distinct counts and min/mean/max.
+        类型、空值、去重数来自后端抽样；点「精确统计全表」会扫每一行，补上精确的去重数与最小值/平均值/最大值。
       </p>
     </CollapsibleSection>
   );

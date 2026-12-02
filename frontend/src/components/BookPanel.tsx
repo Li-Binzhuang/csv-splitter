@@ -37,11 +37,11 @@ export function BookPanel({ onOpen }: { onOpen?: (path: string) => void }) {
         <table className="book-table">
           <thead>
             <tr>
-              <th>sheet</th>
-              <th>rows</th>
-              <th>columns</th>
-              <th>size</th>
-              <th>state</th>
+              <th>表</th>
+              <th>行数</th>
+              <th>列数</th>
+              <th>大小</th>
+              <th>状态</th>
             </tr>
           </thead>
           <tbody>

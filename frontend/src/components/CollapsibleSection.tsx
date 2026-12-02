@@ -24,7 +24,7 @@ export function CollapsibleSection({ id, title, className, children }: Props) {
       <header className="section-head">
         <h2>{title}</h2>
         <button className="link-button" onClick={toggle} aria-expanded={!collapsed}>
-          {collapsed ? "show" : "hide"}
+          {collapsed ? "展开" : "收起"}
         </button>
       </header>
       {collapsed ? null : children}
