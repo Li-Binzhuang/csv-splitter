@@ -35,6 +35,7 @@
 
 ## 最近提交
 
+- `c7f27ac5 feat(ui): the drawer says how much of it is still below the fold`
 - `4c66079c docs(aoci): index the drawer width`
 - `bd33ceb0 feat(ui): the side drawer can be dragged wider and remembers it`
 - `d74d02af docs(aoci): index the settings groups`
@@ -42,7 +43,6 @@
 - `5d7a6c74 docs(aoci): index the landing plan`
 - `111ad4fb fix(ui): an empty folder offers the one button it was missing`
 - `8679439f docs(aoci): index the palette entry`
-- `06ed574e feat(ui): the command palette gets a door, not just a shortcut`
 
 ## 怎么复核
 

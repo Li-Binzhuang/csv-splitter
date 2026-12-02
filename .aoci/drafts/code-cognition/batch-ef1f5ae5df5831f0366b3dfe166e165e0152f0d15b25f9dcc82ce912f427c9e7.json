@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "66ffcbc53579ca1f9cba7a3267aab27f441f01c678a3e899e821c92dc7703ef2",
+  "batch_id": "ef1f5ae5df5831f0366b3dfe166e165e0152f0d15b25f9dcc82ce912f427c9e7",
+  "composite_identity": "8929e506d801694f00957425c59bf7cf07e0a8a1f8c93ad87baaf365c81c0977",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e29fc1b576a1d732c493bb1a062834e55f64e2da57285c69198e66394b2eb1fe",
+  "targets": [
+    {
+      "candidate_id": "2edfc7817c57a3b3697948473cb9ece27eb0641a604610e9792995200fefd52b",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "2da68b0a8f46dc3b914a2d9c17e1bc2c7958891ebd1fd09e9f32b341595b6e1d",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "6528fb7de81dfe985a1eac91dfc41e710ad71f12aa224b9c39a8989ce7dba946",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "d0ac2f3668ef9d3a7fa6971c96743ee7b89d8d5c514cdb3c1080b2c9f4852fac",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "78e7ab05fbbaa7e44c0a5f1e22ab12061ba0835ed442977d3d2c9af0c0a61f8e",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "28c284ee8f2ad8e4a53a23c71f9c96c1f5b80408c1c1d2e6ae523e13e37f7354",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（含「搜索命令」药丸）、标签、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉 | R:code:frontend/src/lib/firstscreen.ts,code:frontend/src/lib/drawerwidth.ts,code:frontend/src/components/SettingsMenu.tsx | A:抽屉宽度写在 inline style，拖完后 saveDrawerWidth 持久化，双击手柄 resetDrawerWidth | S:/book 给绝对路径而 API 只收相对路径；空目录不得成为无按钮的死路；拖动结束前不要每帧写 localStorage"
+    },
+    {
+      "candidate_id": "c3a1c7f69a488eb0877b2a259c5d7922dd8c242eb82235970c5a32204a649ad3",
+      "object_ref": "code:frontend/src/lib/scrollcue.ts",
+      "path": "frontend/src/lib/scrollcue.ts",
+      "change": "update",
+      "source_sha256": "af19037923bc95ac439705fefc1e65b9eb5ac8bf8f50f9de193b75f05b070d3b",
+      "existing_entry": "scrollcue.ts[SC7T]: F:宽表溢出提示的纯函数：哪些边还藏着列、对应的人话文案 | R:code:frontend/src/components/DataTable.tsx | A:overflowEdges 带 2px 容差并对越界/负值夹取；overflowHint 返回三种说法，空串表示无提示 | S:不读 DOM；容差不可去掉（小数点会让提示闪烁）"
+    },
+    {
+      "candidate_id": "032598769cc16bd7c7b179f2d1e0e2733001808dd4a931a69ce6532bed181f76",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "a1e87a030a9853f5deace8214f4ca6a1a0112f7789100c99d1be340a95bf3996",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条、弹窗、状态栏、提示条、引导条、首屏 landing、设置分组、抽屉宽度与拖手柄、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.side-drawer 宽度由 inline style 给，min/max 只做墙；.drawer-resize 6px 窄条，悬停高亮 | S:转圈不得用阻塞式遮罩；拖拽手柄必须完全落在自己表头内"
+    },
+    {
+      "candidate_id": "6e3326c8ab6d2c78c9323219455ce560217acd7317c69f1f2bdf902667aa7c43",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "53abfe8d209f0c435358d1e48d5498aef62f326fb5caf80f1aba3ab8b1914d7c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1534 抽屉可拖宽并记住，顺手清掉统计/工作簿面板英文；未完成 HP/HS/IN/IQ/JQ；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1534 抽屉可拖宽并记住，顺手清掉统计/工作簿面板英文；未完成 HP/HS/IN/IQ/JQ；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1535 抽屉底部加了“还有多少没看到”的提示；未完成 HP/HS/IN/IQ/JR；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -328,9 +328,9 @@ tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析�
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
-App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（含「搜索命令」药丸）、标签、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉 | R:code:frontend/src/lib/firstscreen.ts,code:frontend/src/lib/drawerwidth.ts,code:frontend/src/components/SettingsMenu.tsx | A:抽屉宽度写在 inline style，拖完后 saveDrawerWidth 持久化，双击手柄 resetDrawerWidth | S:/book 给绝对路径而 API 只收相对路径；空目录不得成为无按钮的死路；拖动结束前不要每帧写 localStorage
+App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（含「搜索命令」药丸）、标签、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉与滚动提示 | R:code:frontend/src/lib/firstscreen.ts,code:frontend/src/lib/drawerwidth.ts,code:frontend/src/lib/scrollcue.ts,code:frontend/src/components/SettingsMenu.tsx | A:抽屉宽度 inline style + saveDrawerWidth；drawerCue 在打开面板时与 scroll 时都重算（内容一打开就可能超高） | S:/book 给绝对路径而 API 只收相对路径；空目录不得成为无按钮的死路；滚动提示不能只监听 scroll
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条、弹窗、状态栏、提示条、引导条、首屏 landing、设置分组、抽屉宽度与拖手柄、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.side-drawer 宽度由 inline style 给，min/max 只做墙；.drawer-resize 6px 窄条，悬停高亮 | S:转圈不得用阻塞式遮罩；拖拽手柄必须完全落在自己表头内
+styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条、弹窗、状态栏、提示条、引导条、首屏 landing、设置分组、抽屉宽度与拖手柄、抽屉滚动提示、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.side-drawer 宽度由 inline style 给；.drawer-cue 绝对定位在底部、渐隐、pointer-events:none；.drawer-cue.hidden 不占位 | S:提示必须放在内容末尾才粘得住；转圈不得用阻塞式遮罩
 
 ===/<repository>/frontend/src/components/===
 AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts,code:frontend/src/components/DialogKeys.tsx | A:maxLength 32；清空即回原名；Esc 关闭与首焦点由 DialogKeys 提供 | S:只改显示；不改数据/列名
@@ -602,7 +602,7 @@ rowselection.ts[AU7T]: F:行选择：切换、区间、排序与映射到已取�
 rulemanager.ts[DU8S]: F:条件格式规则表的纯逻辑：行描述（列/条件/值/颜色名）、摘要、按 id 删除、按表存取与脏数据解析 | R:code:frontend/src/lib/conditional.ts | A:ruleRows/rulesSummary/dropRule/parseRuleStore/withRules | S:存储键 csvx.rules.v1；空规则列表时删掉该表键；网格与管理器共用同一解析
 ruletemplate.ts[AU7T]: F:条件格式模板：解析/存取/按表过滤与列重映射 | R:code:frontend/src/lib/conditional.ts | A:applyRuleTemplate 替换目标列规则；摘要 | S:只存规则；不改数据
 samplesize.ts[AU7T]: F:概览规模文案：总行/采样行/精确标记 | R:- | A:samplingText/samplingCopyText/samplingLabel | S:精确才称全量；不虚报
-scrollcue.ts[SC7T]: F:宽表溢出提示的纯函数：哪些边还藏着列、对应的人话文案 | R:code:frontend/src/components/DataTable.tsx | A:overflowEdges 带 2px 容差并对越界/负值夹取；overflowHint 返回三种说法，空串表示无提示 | S:不读 DOM；容差不可去掉（小数点会让提示闪烁）
+scrollcue.ts[SC7T]: F:滚动溢出提示的纯函数：横向哪边还藏着列，纵向下方还剩几屏，各自的人话文案 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/App.tsx | A:overflowEdges 带 2px 容差并对越界/负值夹取；verticalCue 按 clientHeight 算“几屏”，不足一屏说“一点内容”；非数字/零高度一律不提示 | S:不读 DOM；容差不可去掉；除不尽时宁可说“一点内容”也不要四舍五入到 0 屏
 searchnav.ts[AU7T]: F:查找命中导航：环绕步进与 k/N 标签 | R:- | A:nextHit/prevHit（就近跳与环绕）；hitPosition；hitLabel | S:只在 0-based 命中列表上计算；不改高亮集
 selectioncsv.ts[AU7T]: F:选中行 CSV：表头+逐行、转义与命名 | R:- | A:buildSelectionCsv/selectionCsvName | S:仅格式化；行数据来自后端
 selectionrange.ts[AU7T]: F:选区范围：闭区间行列数、两字段、标签与多格判定 | R:- | A:rangeShape/rangeFields/isMultiCell | S:仅数学；不读数据
