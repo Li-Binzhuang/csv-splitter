@@ -1,0 +1,74 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "aadffca3453bf0d4956b16479dafe328c46b4a7d161cda56e101cb5fc2af6466",
+  "batch_id": "d5d028096fc2d07598fe9428dade449f9b3298be03cda0cda0969efc14d31013",
+  "composite_identity": "8167a6684bd958f6a3f1ad24bea850b45256cc5e7cb0e4c5773fa2d4badb34e7",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "d1b96564cfd5f5950c8b2ea5e277b912aa3795b280ce0acc9d17edd96b0aa3a5",
+  "targets": [
+    {
+      "candidate_id": "e7cba55815fef4fca3ad3716f43e47c461d685af9c7a65b88f5e5dca5047626f",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "697aaffbd4944ac2792af054bba68c279f41bc8ef5727971c604d0575a2f29f8",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "6884ce318d067c342c3ef1aa54782fe4c787cbc5048936492c4264f7c7082f75",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "835a59fa14c347729b212b50f4a70b2a92034a253286ce8ef85ade0ef84322c0",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "d2984b623a0f1e4905a5911fa1491ae39e00e1599ac2e6e867abb1416358b459",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "68be88ac2e1969e7a42818a31909d84f9fd868266f4886f156c9f795d356af80",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellstatus、ui-language、exportparts、emptysheet、delimiter、loadprogress、statusbar、cellmenu、dialogkeys、firstscreen、settingsgroups、drawerwidth、chartpane、chartdelete 均被补登）"
+    },
+    {
+      "candidate_id": "66d45aee06c2190d9c9d45a05f1ba30bfe972c797ed6fba9f1f5a1b5902672d0",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "78c601901e17d4bb2c8701772595dc9ab33457a2719c973ade483a8ab99248a2",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出/预览/引导条/分卷/编码药丸/空表状态/分隔符/加载与长操作进度/可点的行数/右键菜单可用性 | R:code:frontend/src/lib/cellmenu.ts,code:frontend/src/lib/statusbar.ts,code:frontend/src/lib/loadprogress.ts,code:frontend/src/components/DialogKeys.tsx | A:内联分卷弹层自带 DialogKeys；右键菜单用 cellMenuItems 算不可用原因；搜索框标签为「查找」 | S:计时器必须清掉；按钮与结果行不得英文；键盘事件要放在实际获得焦点的元素上才生效"
+    },
+    {
+      "candidate_id": "5df418025e38ed909edfa93d440e82fdf8c3eac76d75ff415fdfec4ed337b285",
+      "object_ref": "code:frontend/src/components/RuleManagerDialog.tsx",
+      "path": "frontend/src/components/RuleManagerDialog.tsx",
+      "change": "update",
+      "source_sha256": "162b79f265c94f227935d46b34a3424c1535f5b2267909a2bef0e6c9dc05be64",
+      "existing_entry": "RuleManagerDialog.tsx[AU8T]: F:条件格式管理器：逐行列出列/条件/值/颜色（含色块），单条删除与全部清除，空态给指引 | R:code:frontend/src/lib/rulemanager.ts,code:frontend/src/components/DialogKeys.tsx | A:onChange 把新规则列表回传 DataTable 并落存储 | S:只管现有规则，新增仍走条件格式对话框；不改文件"
+    },
+    {
+      "candidate_id": "9341c6be7d821c872277669496ec3c6f4c3f002d81d9e951f9a28492086c59bc",
+      "object_ref": "code:frontend/src/lib/danger.ts",
+      "path": "frontend/src/lib/danger.ts",
+      "change": "create",
+      "source_sha256": "e4245d0a85ad2454b4bb66e3c88a8dab7a176b40dd7429ce60991f3321be91d7"
+    },
+    {
+      "candidate_id": "dd569596c3e7316b50d15bd4334188de7239af2a2df9e482fd668863a085708c",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "b76dedfaa3a296d547444d68498479ca24e697c489d64587a932cb167da179b7",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条、弹窗、状态栏、提示条、引导条、首屏 landing、设置分组、抽屉宽度与拖手柄与滚动提示、图表区收起与拖手柄与删除确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.side-drawer 宽度由 inline style 给；.chart-board.collapsed 隐藏 .chart-cards/.chart-history；.chart-confirm 小字灰、.button-link.danger 红 | S:提示必须放在内容末尾才粘得住；收起必须真藏内容；危险按钮必须有可区分的颜色"
+    },
+    {
+      "candidate_id": "76524c713a510445aab719d9292f5e585228ea687e0cd3f317d74607b947ede9",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ebe814b6604274db8c4b48e056771d982b82a8c1b6b913787ee4bce4c4dcf19c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1537 删图表要先确认且可撤销；未完成 HP/HS/IN/IQ/JT；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
