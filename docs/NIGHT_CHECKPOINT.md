@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `1f29f8d4 feat(ui): the help now explains the buttons, not just the keys`
 - `5c106343 docs(aoci): index replay persistence`
 - `c0c08adc feat(ui): a saved filter can be replayed after a reload, and refuses across sheets`
 - `55f28e71 docs(aoci): index the replay rules`
@@ -44,7 +45,6 @@
 - `13893ab3 docs(aoci): index the withdrawal mark`
 - `b11828bf feat(ui): undo now rewrites the notice and marks the history row`
 - `be8889bb docs(aoci): index the write receipt`
-- `fef02d36 fix(ui): one write now reports the same numbers in the notice, the log and the journal`
 
 ## 怎么复核
 

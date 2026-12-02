@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1544 回放过刷新仍在、跨表明确拒绝并清洗半截载荷；未完成 HP/HS/IN/IQ/KA；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1545 帮助里补上「界面上这几个按钮」五条；未完成 HP/HS/IN/IQ/KB；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -323,7 +323,7 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、chartpane、danger、noticetime、receipt、withdrawn、replay、replaypersist 等多次因漏登被补）
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、chartpane、danger、noticetime、receipt、withdrawn、replay、replaypersist、helptips 等多次因漏登被补）
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
@@ -366,7 +366,7 @@ FreezeDialog.tsx[AU7T]: F:冻结列对话框：前 N 列选择与预览、0 解�
 FreezePaneDialog.tsx[AU8S]: F:冻结窗格对话框：冻结行数与列数两个下拉、4×5 缩略图实时着色冻结角、摘要与「取消冻结/应用冻结」 | R:code:frontend/src/lib/frozenpane.ts,code:frontend/src/components/DialogKeys.tsx | A:onApply 回传 {rows, columns}，由 DataTable 持久化 | S:列数上限 5 且不超过可见列；取消冻结是一键而不是循环点击
 GateDialog.tsx[AU7T]: F:发布门禁表单：最少行数/最多空单元格/唯一列，显示校验结果 | R:code:frontend/src/lib/validateform.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/loadprogress.ts,code:frontend/src/components/DialogKeys.tsx | A:按钮文案走时钟；结果行「校验通过 · N 行 · K 个空值」 | S:全表扫描 500 万行约 4s；结果文案不得出现 passed/rows/empty
 GoToDialog.tsx[AU7T]: F:跳转到行/单元格对话框 | R:code:frontend/src/lib/goto.ts,code:frontend/src/components/DialogKeys.tsx | A:parseJump 校验与预览；错误提示中文；首焦点落在行号输入框 | S:只收行号与单元格地址；不询问内部键
-HelpOverlay.tsx[AU7T]: F:快捷键帮助浮层：渲染/搜索 SHORTCUTS，Esc/点背景关闭 | R:code:frontend/src/lib/shortcuts.ts,code:frontend/src/components/DialogKeys.tsx | A:空查询列出全部；显示 N/M 条；标题与关闭按钮中文 | S:不维护第二份键位文本；文案必须与实测行为一致
+HelpOverlay.tsx[AU7T]: F:帮助浮层：上半是快捷键表，下半是「界面上这几个按钮」，共用同一个搜索框 | R:code:frontend/src/lib/shortcuts.ts,code:frontend/src/lib/helptips.ts,code:frontend/src/components/DialogKeys.tsx | A:filterShortcuts 过快捷键、filterTips 过使用提示；标题与关闭按钮中文 | S:不维护第二份键位文本；每条提示必须能在其 source 里找到同名标签（helptips 守卫）
 HiddenColumnsDialog.tsx[AU7T]: F:隐藏列预览：列出列名并确认恢复全部 | R:code:frontend/src/lib/hiddenpreview.ts,code:frontend/src/components/DialogKeys.tsx | A:取消不改视图；0 列禁用；Esc 等同取消 | S:仅视图；不改数据
 HistogramDialog.tsx[AU7S]: F:数值分布：选列/桶数、/analyze 范围、/query 桶计数条形 | R:code:frontend/src/lib/histogram.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts,code:frontend/src/components/DialogKeys.tsx | A:SQL 在服务端执行；显示合计对比 | S:前端不做聚合；不改数据
 ImageColumnDialog.tsx[AU7T]: F:图片列：选择 URL 列或关闭 | R:code:frontend/src/components/DialogKeys.tsx | A:只改视图选择；Esc 可关 | S:不改数据；不下载图片
@@ -544,6 +544,7 @@ grid.ts[AU7T]: F:A1 地址：列字母与 cellAddress/parseAddress | R:- | A:col
 gridfocus.ts[LU5T]: F:焦点指示器单一判定：cell/wrap/none、cellRendered、cellDomId(scope)、activeCellId、firstVisibleRow | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/styles.css | A:cellRendered 同时夹列范围与绘制窗口；firstVisibleRow 按 scrollTop/rowHeight 取整并夹在行数内；id 形如 scope-r行-c列 | S:焦点环只能有一个；编辑器打开或没有光标时不得画环；同页两张表必须传不同 scope，否则 id 撞车
 heightcommit.ts[AU7T]: F:行高拖动提交反馈：保存高度 px 与次数 | R:- | A:heightCommitHint/heightCommitCount | S:仅反馈；不存高度
 heightreset.ts[AU7T]: F:行高复位反馈：原高度回显与是否已复位 | R:- | A:heightResetNotice/heightResetDone | S:仅反馈；不改高度
+helptips.ts[DU7T]: F:帮助里的「界面上这几个按钮」：恢复这次筛选/撤销删除/搜索命令/收起图表/全部清除 | R:code:frontend/src/lib/replay.ts,code:frontend/src/lib/undoaction.ts,code:frontend/src/lib/chartpane.ts,code:frontend/src/components/RuleManagerDialog.tsx | A:每条给 label/where/source；where 写清在哪、点一下发生什么、什么情况下不灵；filterTips 按标签或描述子串过滤 | S:标签必须在 source 文件里真实存在；不得描述未实现的行为
 hiddenpreview.ts[AU7T]: F:隐藏列预览：名称/计数、摘要与恢复按钮文案 | R:- | A:hiddenPreview/previewSummary/restoreAllLabel | S:只列名称；不改 hidden
 histogram.ts[AU7T]: F:直方图：桶边界、LIMIT 表达式 SQL、计数合计与标签 | R:- | A:binEdges/histogramSql/sumCounts | S:只准备 SQL；计数由后端
 hits.ts[AU7T]: F:/search 命中行集合与窗口交集 | R:- | A:hitIndexes 1-based→0-based、丢非法值、cap 500；isHit；hitsInWindow | S:仅展示层；不重新搜索
