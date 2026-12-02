@@ -20,7 +20,7 @@ const fs = await import("node:fs/promises");
 const root = process.env.CSVX_FE_ROOT ?? "/tmp/csvx-fl";
 
 const { preflight } = await import("./lib/preflight.mjs");
-await preflight({ name: "check_filteredit_e2e", api: API, cdp: CDP, root, sheet: BASE_SHEET, dist: true });
+await preflight({ name: "check_filteredit_e2e", api: API, cdp: CDP, root, sheet: BASE_SHEET, dist: true, apiEnv: "CSVX_FE_API" });
 await fs.copyFile(`${root}/${BASE_SHEET}`, `${root}/${SHEET}`);
 await fs.rm(`${root}/${SHEET}.journal`, { force: true });
 const CLAUSE = "city=CDMX";

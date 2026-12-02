@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IG 前端 E2E 的服务默认值（结构：可用性）：`test:notice` 默认连 8765，自建服务时必须记得传环境变量，忘了就白等。验收：连不上时直接指出该设哪个变量/起哪条命令，而不是只报 URLError。
+- [ ] 区 IH 一份「跑 E2E 的三条命令」脚本（结构：可用性）：现在要先起 serve/静态/Chrome，参数分散在四个脚本里。验收：`npm run e2e:up` 起好并打印各 E2E 可直接用的变量组合，`npm run e2e:down` 收尾。
+- [x] 区 IG E2E 预检可照做（结构：可用性，**已交付**）：错误名 ECONNREFUSED 而不是 TypeError、建议按问题裁剪、每个 E2E 声明自己的环境变量；自测 **10/10**，notice E2E 传变量后 **4/4**。
 - [x] 区 IF 前端产物新鲜度（结构：质量保障，**已交付**）：`distFreshness` 比对 src 与 dist 的 mtime，四个 E2E 的预检都带 dist: true，`npm run check:dist` 可单跑；自测 **9/9**、notice E2E **4/4**。
 - [x] 区 IE 构建产物新鲜度检查（结构：质量保障，**已交付**）：`scripts/lib/build_freshness.py` + CLI 自测 **4/4**；压测器/基准/端点探测都会在用过旧包时报警，压测器还可选择直接拒跑；debug 与 release 均已重建并验证为 fresh。
 - [x] 区 ID 计数与页面不同源（结构：可靠性，**已查清并证伪**）：根因不是第二条代码路径，而是压测器优先挑了过期的 `target/release/csvx`；改为优先 debug 并打印构建时间后，40 秒 11758 次读**零不一致**，同一压测器指向旧包仍能复现（20 秒内多次）。
@@ -3304,6 +3305,14 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1498（区 IG 预检把话说到能照着做，feat, accepted）：
+  验收：`node scripts/lib/preflight.mjs --self-test` **10/10**（新增「连接被拒要说人话」一条）。
+  三处改进：① 错误从 `(TypeError)` 变成 `(fetch failed: ECONNREFUSED)`；
+  ② 「怎么修」只列与当前问题相关的那几条（serve / Chrome / bundle / fixture 各自按需出现）；
+  ③ 每个 E2E 把「指路变量」传进预检，例如 `CSVX_NOTICE_API=<your-url>`，而不是泛泛一句"起个服务"。
+  实测：`npm run test:notice` 在服务缺失时打印三行针对性建议；补上 `CSVX_NOTICE_API=http://127.0.0.1:8808` 后 **4/4** 通过。
+
 
 Round 1497（区 IF 前端 dist 新鲜度，feat, accepted）：
   验收：`frontend/scripts/lib/preflight.mjs` 的 `distFreshness(base)` 比对 `frontend/src` 与 `frontend/dist/assets` 的最新 mtime；

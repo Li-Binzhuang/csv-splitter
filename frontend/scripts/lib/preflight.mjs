@@ -60,7 +60,10 @@ async function reachable(url) {
     const response = await fetch(url, { signal: AbortSignal.timeout(3000) });
     return { ok: true, status: response.status };
   } catch (error) {
-    return { ok: false, status: String(error?.name ?? error) };
+    // `fetch failed` / `TypeError` tells nobody anything; the cause is what you act on.
+    const cause = error?.cause?.code ?? error?.cause?.message ?? "";
+    const label = error?.message === "fetch failed" && cause ? `fetch failed: ${cause}` : String(error?.message ?? error);
+    return { ok: false, status: label };
   }
 }
 
@@ -107,19 +110,28 @@ export async function check({ api, root, sheet, cdp, dist }) {
 }
 
 /** `check()` plus the way out: print what is wrong, then exit with a distinct code. */
-export async function preflight({ name, api, root, sheet, cdp, dist }) {
+export async function preflight({ name, api, root, sheet, cdp, dist, apiEnv }) {
   if (process.env.CSVX_E2E_NO_PREFLIGHT === "1") return;
   const problems = await check({ api, root, sheet, cdp, dist });
   if (problems.length > 0) {
     console.error(`\n${name}: preflight failed`);
     for (const problem of problems) console.error(`  - ${problem}`);
-    console.error(
-      "\nstart what you need, e.g.\n" +
-        "  ./target/debug/csvx serve --root <dir> --addr 127.0.0.1:8808\n" +
-        "  python3 -m http.server 4173   (inside frontend/dist)\n" +
-        '  Chrome --headless=new --remote-debugging-port=9333 …\n' +
-        "or set CSVX_E2E_NO_PREFLIGHT=1 to skip this check.",
-    );
+    // Only the advice that matches the problem: a wall of commands trains people to ignore it.
+    const text = problems.join("\n");
+    console.error("\nfix one of these:");
+    if (api && /serve/.test(text)) {
+      const host = api.replace(/^https?:\/\//, "").replace(/\/$/, "");
+      console.error(
+        `  serve: ./target/debug/csvx serve --root ${root ?? "<dir>"} --addr ${host}`,
+      );
+      if (apiEnv) console.error(`  or use the one you have: ${apiEnv}=<your-url> npm run <script>`);
+    }
+    if (cdp && /Chrome/.test(text)) {
+      console.error(`  Chrome: --headless=new --remote-debugging-port=${cdp.split(":").pop()}`);
+    }
+    if (dist && /dist/.test(text)) console.error("  bundle: npm run build");
+    if (/fixture missing/.test(text)) console.error(`  fixture: put ${sheet} under ${root}`);
+    console.error("or set CSVX_E2E_NO_PREFLIGHT=1 to skip this check.");
     process.exit(2);
   }
   console.log(
@@ -189,13 +201,22 @@ if (process.argv[1] && import.meta.url === `file://${process.argv[1]}` && proces
     `${stale && stale.includes("npm run build") ? "PASS" : "FAIL"} an old bundle is reported · ${stale}`,
   );
   failures += stale && stale.includes("npm run build") ? 0 : 1;
-  const now = new Date();
-  await utimes(join(fake, "dist", "assets", "index.js"), now, now);
+  // Strictly in the future of the source file: equal timestamps are a coin flip.
+  const rebuilt = new Date(Date.now() + 5000);
+  await utimes(join(fake, "dist", "assets", "index.js"), rebuilt, rebuilt);
   const fresh = await distFreshness(fake);
   console.log(`${fresh === null ? "PASS" : "FAIL"} a rebuilt bundle is accepted · ${fresh}`);
   failures += fresh === null ? 0 : 1;
 
   const down = await check({ api: deadPort });
+  {
+    const first = down[0] ?? "";
+    const honest = first.includes("ECONNREFUSED") || first.includes("fetch failed");
+    console.log(
+      `${honest ? "PASS" : "FAIL"} a refused connection says so · ${first}`,
+    );
+    failures += honest ? 0 : 1;
+  }
   const namesUrl = down.join(" ").includes(`http://127.0.0.1:9/files`);
 
   // A path the server does not list must be reported before anything times out.

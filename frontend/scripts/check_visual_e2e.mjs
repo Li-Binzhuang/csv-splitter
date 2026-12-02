@@ -14,7 +14,7 @@ const API = process.env.CSVX_VISUAL_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_VISUAL_CDP ?? "http://127.0.0.1:9333";
 
 const { preflight } = await import("./lib/preflight.mjs");
-await preflight({ name: "check_visual_e2e", api: API, cdp: CDP, dist: true });
+await preflight({ name: "check_visual_e2e", api: API, cdp: CDP, dist: true, apiEnv: "CSVX_VISUAL_API" });
 const BASELINES = new URL("./visual-baselines.json", import.meta.url);
 // The pixels depend on the data, so the check owns its sheet instead of borrowing one:
 // a baseline taken over "whatever t.csv happened to hold" breaks the moment the fixture
