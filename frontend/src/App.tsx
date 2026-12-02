@@ -8,7 +8,7 @@ import { DialogKeys } from "./components/DialogKeys";
 import { loadDrawerWidth, resetDrawerWidth, resizeFromDrag, saveDrawerWidth } from "./lib/drawerwidth";
 import { verticalCue } from "./lib/scrollcue";
 import { EXPORT_LIMIT } from "./lib/filteredexport";
-import { closeGuardMessage, discardArmed, forgetSheet } from "./lib/sheetstate";
+import { forgetSheet } from "./lib/sheetstate";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ChartBoard } from "./components/ChartBoard";
 import { MergeSplitDialog } from "./components/MergeSplitDialog";
@@ -102,9 +102,9 @@ export function App() {
   const [gridRows, setGridRows] = useState<ExportHint | null>(null);
   // Closing a tab with staged edits would drop them silently: the first × warns, the
   // second one (within the window) discards.
-  const [stagedEdits, setStagedEdits] = useState(0);
-  const [closeNotice, setCloseNotice] = useState("");
-  const closeAskedAt = useRef<number | null>(null);
+  // Reported by the table, but the close guard reads the mark (which carries the same
+  // number) so there is one source for "how many edits are still unwritten".
+  const [, setStagedEdits] = useState(0);
 
   // Stable identity: the grid reports through an effect, so a fresh function every
   // render would loop (report → render → report …).
@@ -229,15 +229,10 @@ export function App() {
     }));
   };
 
-  const closeWorkTab = (path: string, options: { confirmed?: boolean } = {}) => {
-    // The × asks in a dialog first; this two-click guard only covers callers that skip it.
-    if (!options.confirmed && stagedEdits > 0 && !discardArmed(closeAskedAt.current, Date.now())) {
-      closeAskedAt.current = Date.now();
-      setCloseNotice(closeGuardMessage(stagedEdits));
-      return;
-    }
-    closeAskedAt.current = null;
-    setCloseNotice("");
+  const closeWorkTab = (path: string) => {
+    // Exactly one guard for closing a tab: the dialog on ×. A second, two-click guard used
+    // to live here and it silently swallowed the dialog's confirmation (R1550).
+
     const closingLast = tabs.length === 1 && tabs[0]?.path === path;
     setStrip((current) => {
       const result = closeTab(current.tabs, path, current.active);
@@ -542,11 +537,6 @@ export function App() {
           closeWorkTab(next);
         }}
       />
-      {closeNotice ? (
-        <div className="notice close-notice" role="status">
-          {closeNotice}
-        </div>
-      ) : null}
 
       <div className="formula-bar">
         <input
@@ -815,7 +805,7 @@ export function App() {
                     onClick={() => {
                       const target = closeAsk;
                       setCloseAsk(null);
-                      if (target) closeWorkTab(target, { confirmed: true });
+                      if (target) closeWorkTab(target);
                     }}
                   >
                     {guard.confirm}

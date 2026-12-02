@@ -1,0 +1,35 @@
+// One guard per dangerous click, declared in one place.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { GUARD_PATHS, duplicateGuards } from "../src/lib/guards.ts";
+
+test("every guard path points at a module that exists and exports its decision function", () => {
+  for (const guard of GUARD_PATHS) {
+    const body = readFileSync(new URL(`../src/${guard.module}`, import.meta.url), "utf8");
+    assert.ok(
+      body.includes(`export function ${guard.decides}`) || body.includes(`${guard.decides}(`),
+      `${guard.id}: ${guard.decides} 未在 ${guard.module} 找到`,
+    );
+  }
+});
+
+test("no action is guarded twice", () => {
+  assert.deepEqual(duplicateGuards(GUARD_PATHS.map((guard) => guard.id)), []);
+});
+
+test("closing a tab is guarded in exactly one place", () => {
+  const close = GUARD_PATHS.filter((guard) => guard.id === "close-tab");
+  assert.equal(close.length, 1);
+  assert.equal(close[0].module, "lib/closeguard.ts");
+});
+
+test("the old two-click close guard is gone, not merely bypassed", () => {
+  const body = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  assert.ok(!body.includes("discardArmed"), "App 里不应再有第二套关闭守卫");
+  assert.ok(!body.includes("closeGuardMessage"), "旧的提示条也应一并删除");
+});
+
+test("duplicateGuards reports the repeated id once", () => {
+  assert.deepEqual(duplicateGuards(["a", "b", "a", "a"]), ["a"]);
+});
