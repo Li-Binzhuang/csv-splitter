@@ -27,6 +27,7 @@ import {
   sheet,
 } from "../lib/api";
 import { encodingBadge } from "../lib/sourceencoding";
+import { emptySheetState } from "../lib/emptysheet";
 import {
   BLOCK_SIZE,
   WindowCache,
@@ -295,7 +296,7 @@ import {
   toggleVisible,
   visibleColumns,
 } from "../lib/columns";
-import { formatError } from "../lib/errors";
+import { describeError, formatError } from "../lib/errors";
 
 interface Query {
   where: string;
@@ -540,7 +541,7 @@ export function DataTable({
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const [state, setState] = useState<LoadState>("idle");
-  const [error, setError] = useState("");
+  const [error, setError] = useState<{ message: string; hint: string }>({ message: "", hint: "" });
   const [schema, setSchema] = useState<SchemaResponse | null>(null);
   const [journal, setJournal] = useState<JournalResponse | null>(null);
   const [detail, setDetail] = useState<CellResponse | null>(null);
@@ -599,13 +600,17 @@ export function DataTable({
       return;
     }
     let alive = true;
+    setSheetError("");
     sheet(path)
       .then((meta) => {
-        if (alive) setSourceEncoding(meta.encoding ?? "");
+        if (!alive) return;
+        setSourceEncoding(meta.encoding ?? "");
       })
-      .catch(() => {
-        // The grid already works; a missing badge is not worth a banner.
-        if (alive) setSourceEncoding("");
+      .catch((problem: unknown) => {
+        // Not a banner: the empty state below explains it where the rows would have been.
+        if (!alive) return;
+        setSourceEncoding("");
+        setSheetError(formatError(problem));
       });
     return () => {
       alive = false;
@@ -682,6 +687,9 @@ export function DataTable({
   // What the file itself is encoded as: the grid shows decoded text, so without this a GBK
   // sheet and a UTF-8 one look identical right up to the moment someone else opens the copy.
   const [sourceEncoding, setSourceEncoding] = useState<string>("");
+  // A 0-byte file has no header: `/sheet` refuses it outright, and "共 0 行" alone would
+  // look like an ordinary empty table.
+  const [sheetError, setSheetError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [searchHit, setSearchHit] = useState<number | null>(null);
   const [findOpen, setFindOpen] = useState(false);
@@ -1001,7 +1009,7 @@ export function DataTable({
         setVersion((value) => value + 1);
       } catch (problem) {
         setState("error");
-        setError(formatError(problem));
+        setError(describeError(problem));
       } finally {
         pendingRef.current.delete(block);
       }
@@ -1022,7 +1030,7 @@ export function DataTable({
 
   const refreshMeta = useCallback(async () => {
     setState("loading");
-    setError("");
+    setError({ message: "", hint: "" });
     try {
       const [schemaResult, journalResult, meta, sheetMeta] = await Promise.all([
         fetchSchema(path),
@@ -1074,7 +1082,7 @@ export function DataTable({
       ensureBlocks(0, Math.min(BLOCK_SIZE, size));
     } catch (problem) {
       setState("error");
-      setError(formatError(problem));
+      setError(describeError(problem));
     }
   }, [path, query, ensureBlocks]);
 
@@ -3042,7 +3050,7 @@ export function DataTable({
         </aside>
       ) : null}
 
-      {notice ? (
+      {notice && state !== "error" ? (
         <div className="notice">
           <span>{notice}</span>
           {coordinateFix === "clear-filter" ? (
@@ -3068,9 +3076,10 @@ export function DataTable({
       ) : null}
       {state === "error" ? (
         <div className="error">
-          {error}
+          <strong>{error.message}</strong>
+          {error.hint ? <span className="hint">{error.hint}</span> : null}
           <button className="small" onClick={() => void refreshMeta()} disabled={busy}>
-            retry
+            重试
           </button>
         </div>
       ) : null}
@@ -3079,9 +3088,10 @@ export function DataTable({
       ) : null}
       {state === "ready" && total === 0 ? (
         <div className="empty">
-          {query.where
-            ? "this filter matches no rows"
-            : "this sheet has no data rows"}
+          <strong>{emptySheetState({ total, columnCount: columns.length, hasFilter: query.where !== "", sheetError }).title}</strong>
+          <span className="hint">
+            {emptySheetState({ total, columnCount: columns.length, hasFilter: query.where !== "", sheetError }).hint}
+          </span>
         </div>
       ) : null}
 

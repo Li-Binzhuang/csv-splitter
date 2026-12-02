@@ -7,7 +7,7 @@ import {
   chartSummary,
   type ChartSpec,
 } from "../lib/charts";
-import { formatError } from "../lib/errors";
+import { describeError, formatError } from "../lib/errors";
 import { ChartDialog } from "./ChartDialog";
 import { chartPngName, exportChartPng } from "../lib/chartexport";
 import { themeColors, themeLabel } from "../lib/charttheme";
@@ -90,7 +90,11 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
         if (alive) setColumns(sheet.columns.map((column) => column.name));
       })
       .catch((problem) => {
-        if (alive) setError(formatError(problem));
+        if (!alive) return;
+        // The sheet could not be read at all: the grid below already explains that, and a
+        // second copy in the chart row only makes the screen look broken twice.
+        const failure = describeError(problem);
+        setError(/没有表头行/.test(failure.message) ? "" : formatError(problem));
       });
     return () => {
       alive = false;

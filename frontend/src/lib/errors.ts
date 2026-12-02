@@ -26,8 +26,22 @@ function apiFailure(problem: unknown): ApiFailure | null {
   return candidate as ApiFailure;
 }
 
+/** `/private/tmp/edge/empty.csv has no header row` → `empty.csv has no header row`. */
+export function stripPath(message: string): string {
+  return message.replace(/\/(?:[^\s/]+\/)*([^\s/]+)/g, (whole, name: string) =>
+    whole.includes("/") && /\.(csv|tsv|xlsx|json|ndjson|txt)$/i.test(name) ? name : whole,
+  );
+}
+
 export function describeError(problem: unknown): Failure {
   const api = apiFailure(problem);
+  if (api && /no header row|has no header|cannot read header/i.test(api.message)) {
+    // A 0-byte file is not "data that cannot satisfy the condition"; it is not a table yet.
+    return {
+      message: `这个文件没有表头行（${stripPath(api.message).split(" ")[0]}）`,
+      hint: "确认它是表格文件，或先用「导入追加…」把表头和数据补进来",
+    };
+  }
   if (api) {
     switch (api.status) {
       case 400:

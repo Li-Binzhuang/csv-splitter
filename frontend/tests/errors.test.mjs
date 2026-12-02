@@ -38,3 +38,19 @@ test("formatError joins message and hint only when there is one", () => {
     "cell changed — 刷新一下再看最新值");
   assert.equal(formatError("weird"), "weird");
 });
+
+test("a file with no header row is explained, not blamed on the data", async () => {
+  const { describeError, stripPath } = await import("../src/lib/errors.ts");
+  // ApiError is not exported from errors.ts; the shape is what matters.
+  const failure = describeError({
+    message: "/private/tmp/edge/empty.csv has no header row",
+    status: 422,
+    endpoint: "/sheet",
+  });
+  assert.match(failure.message, /没有表头行/);
+  assert.ok(!/header row/.test(failure.message), failure.message);
+  assert.match(failure.hint, /导入追加/);
+  // The absolute path is noise in a message a person reads.
+  assert.equal(stripPath("/private/tmp/edge/empty.csv has no header row"), "empty.csv has no header row");
+  assert.equal(stripPath("nothing changed"), "nothing changed");
+});
