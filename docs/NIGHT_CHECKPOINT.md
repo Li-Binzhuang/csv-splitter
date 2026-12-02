@@ -35,6 +35,7 @@
 
 ## 最近提交
 
+- `b7a3c5c9 feat(ui): say the sort in words and give it a way out`
 - `b1d075db docs(aoci): index the header hint and the self-contained visual stage`
 - `10ae4a6d fix(ui): a column header says what clicking it does, and the funnel stops looking like a sort arrow`
 - `296b7732 docs(aoci): index the first-run guidance`
@@ -42,7 +43,6 @@
 - `dfac1418 docs(aoci): index the decluttered chart row`
 - `891a6236 feat(ui): the chart row stops showing buttons that cannot be pressed`
 - `6705f80f docs(aoci): index the honest export wording`
-- `67357e02 fix(export): say how many rows did not make it, and stop saving orders.csv.csv`
 
 ## 怎么复核
 
