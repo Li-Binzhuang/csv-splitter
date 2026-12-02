@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1550 关标签前确认；未完成 HP/HS/IN/IQ/KG；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1551 守卫收敛成一条路并删除旧的两段式关闭保护；未完成 HP/HS/IN/IQ/KH；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -323,12 +323,12 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges、downloadnote、tabmarks、closeguard 等多次因漏登被补）
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges、downloadnote、tabmarks、closeguard、guards 等多次因漏登被补）
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
-App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉、帮助带入口查询、关标签确认 | R:code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/HelpOverlay.tsx | A:× 先过 closeGuard（tabMarks[path].staged）；确认后调 closeWorkTab(path,{confirmed:true}) 绕过旧的两段式守卫；onMark 相同则不动 state | S:两段式守卫（discardArmed）仍在，别让两条路径互相拦截；插 prop 前先看真实属性顺序（key 在 path 前）
+App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉、帮助带入口查询、关标签确认（唯一条） | R:code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/HelpOverlay.tsx | A:× 先过 closeGuard(tabMarks[path].staged)，确认后直接 closeWorkTab(path)——不再有 confirmed 参数与旧的提示条 | S:不要再生出第二套关闭守卫（R1550 的教训）；插 prop 前先看真实属性顺序（key 在 path 前）
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
 styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标签标记、弹窗、状态栏、提示条与关闭按钮、导出警告、首屏 landing、设置分组、抽屉与图表区、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.work-tab-mark 小字灰、margin-left 4px；.notice-close 推到最右；.export-warn 小字红 | S:标记不得与文件名粘连（分隔符在组件里给）；收起必须真藏内容；危险按钮必须有可区分的颜色
 
@@ -545,6 +545,7 @@ frozenstore.ts[AU7T]: F:冻结列存储：前缀计算、localStorage 解析与�
 goto.ts[AU7T]: F:跳到行/单元格解析：只收行号与 A1 地址 | R:code:frontend/src/lib/grid.ts | A:parseRowNumber 夹取；parseJump(A42)→row/col；拒表头与越界列 | S:界面 1-based、内部 0-based；不解析内部键
 grid.ts[AU7T]: F:A1 地址：列字母与 cellAddress/parseAddress | R:- | A:columnLetter（AA 边界）；cellAddress row+2（表头是第 1 行）；parseAddress 拒 A1 | S:行号语义与后端 1-based 数据行一致
 gridfocus.ts[LU5T]: F:焦点指示器单一判定：cell/wrap/none、cellRendered、cellDomId(scope)、activeCellId、firstVisibleRow | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/styles.css | A:cellRendered 同时夹列范围与绘制窗口；firstVisibleRow 按 scrollTop/rowHeight 取整并夹在行数内；id 形如 scope-r行-c列 | S:焦点环只能有一个；编辑器打开或没有光标时不得画环；同页两张表必须传不同 scope，否则 id 撞车
+guards.ts[DU7T]: F:危险操作守卫的索引：删行 / 清空规则 / 关标签各自在同一条路上 | R:code:frontend/src/lib/danger.ts,code:frontend/src/lib/closeguard.ts,code:frontend/src/components/DataTable.tsx,code:frontend/src/components/RuleManagerDialog.tsx | A:GUARD_PATHS 每条给 id/module/decides/silent；duplicateGuards 报告重复 id；guards.test 会去声明的模块里找同名函数并检查 App 里不再有旧守卫 | S:新增第四个危险动作必须先进这张表；同一动作不得出现两条守卫
 heightcommit.ts[AU7T]: F:行高拖动提交反馈：保存高度 px 与次数 | R:- | A:heightCommitHint/heightCommitCount | S:仅反馈；不存高度
 heightreset.ts[AU7T]: F:行高复位反馈：原高度回显与是否已复位 | R:- | A:heightResetNotice/heightResetDone | S:仅反馈；不改高度
 helptips.ts[DU7T]: F:帮助里的「界面上这几个按钮」：恢复这次筛选/撤销删除/搜索命令/收起图表/导入追加/分隔符/全部清除 | R:code:frontend/src/lib/replay.ts,code:frontend/src/lib/undoaction.ts,code:frontend/src/lib/chartpane.ts,code:frontend/src/lib/menus.ts | A:每条给 label/where/source；where 写清在哪、点一下发生什么、什么情况下不灵；filterTips 按标签或描述子串过滤 | S:标签必须在 source 文件里真实存在（菜单标签可带省略号）；不得描述未实现的行为
@@ -618,7 +619,7 @@ selectioncsv.ts[AU7T]: F:选中行 CSV：表头+逐行、转义与命名 | R:- |
 selectionrange.ts[AU7T]: F:选区范围：闭区间行列数、两字段、标签与多格判定 | R:- | A:rangeShape/rangeFields/isMultiCell | S:仅数学；不读数据
 settingsgroups.ts[SG7T]: F:设置面板的分组、说明与行顺序 | R:- | A:SETTINGS_GROUPS 三组（连接/文件/外观）各带 rows；settingsRowOrder() 给出扁平顺序供守卫比较 | S:每行只能属于一组；说明句必须写清“什么时候生效”；组件从模型渲染，不另存一份
 shareview.ts[AU7T]: F:共享视图链接：hash 构建/解析与越权拒绝 | R:- | A:shareHash/shareUrl；parseShareHash 要求 path 且拒 .. 与绝对路径 | S:链接不带凭证；只恢复 where/order/path
-sheetstate.ts[SS7T]: F:关表本机状态与保护 + 预览键位：forgetSheet、closeGuardMessage/discardArmed、cancelStagedMessage、previewKeyAction | R:code:frontend/src/App.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/viewstate.ts | A:previewKeyAction 只认 Esc 与 Ctrl/⌘+Enter（Shift/Alt 不触发）；6 秒窗口内第二次 × 才丢 | S:只删本机记录；存储被禁不得抛错；键位不得拦截普通输入
+sheetstate.ts[SS7T]: F:关表本机状态与预览键位：forgetSheet、cancelStagedMessage、previewKeyAction | R:code:frontend/src/App.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/viewstate.ts | A:forgetSheet 只删本机记录；previewKeyAction 只认 Esc 与 Ctrl/⌘+Enter | S:两段式关闭保护（closeGuardMessage/discardArmed）已在 R1551 删除，改由 closeguard.ts 统一；存储被禁不得抛错
 shortcuts.ts[AU7T]: F:快捷键帮助文本与 Ctrl+Shift 解析，确保帮助与实际绑定一致 | R:- | A:SHORTCUTS 15 条（动作描述全中文，双击单独一条）；resolveShortcut 只认 Ctrl/Cmd+Shift 且不支持 alt | S:文案必须按实测写：单击只选中、双击才编辑、Enter 开始编辑、Esc 不写入；新增绑定必须同时改这里
 sizeconfirm.ts[AU7T]: F:尺寸复位：2 项清单、确认/完成文案 | R:- | A:SIZE_RESET_ITEMS/sizeResetSummary | S:仅视图尺寸；不碰数据
 sizetemplate.ts[AU7T]: F:尺寸模板：解析/存取/按表过滤、宽度映射+行高与摘要 | R:- | A:parseSizeTemplates/saveSizeTemplate/sizeTemplatesFor/sizeSummary | S:只存尺寸；不改数据

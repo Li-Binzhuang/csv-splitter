@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 20:05）
+# csvx 夜间检查点（2026-12-02 20:06）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -35,6 +35,7 @@
 
 ## 最近提交
 
+- `a6b6d3e1 refactor(ui): one guard per dangerous click, indexed in one file`
 - `cae933b8 docs(aoci): index the close guard`
 - `2954eba4 feat(ui): closing a tab with unwritten edits asks first`
 - `5e01b0b4 docs(aoci): index the tab marks`
@@ -42,7 +43,6 @@
 - `55150fa9 docs(aoci): index the download notes`
 - `0d96ab3a feat(ui): a download says which file it handed to the browser`
 - `a726484e docs(aoci): index the export edges`
-- `5177c4a8 feat(ui): export says what it will produce before the click`
 
 ## 怎么复核
 

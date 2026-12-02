@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b81878de0371cd7994d3c77958f00229ce395d1c99f52529edbe39275bc69952",
+  "batch_id": "46ead6e222d26dd1d6e31abd3dbb6f3ee476c4d4565427f67b1167799bdf789c",
+  "composite_identity": "7f2a7fd6648b9883c5d894fe9916f81f799c339af23ec9c46a24103d83955a44",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "52b2d03c0e419d430224fc069d6d5a3de65ca3d30e99b9361230d67a71f6cd9b",
+  "targets": [
+    {
+      "candidate_id": "717a53fce2a2dccc629adb7de57a44c9f16f8db6dcf883736c76c920ddc5bc38",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "fd63b3c43ae2633f3237ef5d8dcbd6d880d5ae29d716b2a47e9be63d2845cb3f",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "bf2418ce0f01cc96a7c4e2e444df38187f6a90ff774e729b4336b37568307f8f",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "710c59597e0eec4d8cd485a5d6390091a2d6286a4fb1406a3408dad24a057def",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "388a3728ff160f96d3c853cd01c58d3d4b721e3a5861bab8a73addf840c93d92",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "eb1d31114630a9f53f76a9c3ae68ff93781a540f62f86b0f897047b81941f7c4",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges、downloadnote、tabmarks、closeguard 等多次因漏登被补）"
+    },
+    {
+      "candidate_id": "73d36d0a814c7cfa150ca4b99055d57d1e7fafbacd8483733e2ec63a0d1ea1cd",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "5c8961ab0ebe76819a93cb9634470b50d9c73b8881b99cf23fbb7dc0bb310c6e",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉、帮助带入口查询、关标签确认 | R:code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/HelpOverlay.tsx | A:× 先过 closeGuard（tabMarks[path].staged）；确认后调 closeWorkTab(path,{confirmed:true}) 绕过旧的两段式守卫；onMark 相同则不动 state | S:两段式守卫（discardArmed）仍在，别让两条路径互相拦截；插 prop 前先看真实属性顺序（key 在 path 前）"
+    },
+    {
+      "candidate_id": "236a8bbea6a271045a5899f8fdfafb1ede1d978d6cb43b130b430f80aa41b379",
+      "object_ref": "code:frontend/src/lib/guards.ts",
+      "path": "frontend/src/lib/guards.ts",
+      "change": "create",
+      "source_sha256": "3f908019045d536c295a3a5e5a17d59815ccfbaba23fc618e273b52ff164e393"
+    },
+    {
+      "candidate_id": "e70024fa8acf25fbe0443c8b3b71e416e28ed616f5268a79987adfd0626658e9",
+      "object_ref": "code:frontend/src/lib/sheetstate.ts",
+      "path": "frontend/src/lib/sheetstate.ts",
+      "change": "update",
+      "source_sha256": "f8882b76686290d214fa63728ff3aec886c04e0ff0a3a9bdc59c0973716cd35a",
+      "existing_entry": "sheetstate.ts[SS7T]: F:关表本机状态与保护 + 预览键位：forgetSheet、closeGuardMessage/discardArmed、cancelStagedMessage、previewKeyAction | R:code:frontend/src/App.tsx,code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/viewstate.ts | A:previewKeyAction 只认 Esc 与 Ctrl/⌘+Enter（Shift/Alt 不触发）；6 秒窗口内第二次 × 才丢 | S:只删本机记录；存储被禁不得抛错；键位不得拦截普通输入"
+    },
+    {
+      "candidate_id": "21d8b0ae43b406cc20677fa86ced7bcbb1b87148044f078a0f835af4e79a9436",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "35547ad09fdc5d7bc1467a4ca6144faf820ac7fb9e9797941a30e292f6ced4fd",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1550 关标签前确认；未完成 HP/HS/IN/IQ/KG；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
