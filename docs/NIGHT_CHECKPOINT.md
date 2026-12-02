@@ -33,6 +33,7 @@
 
 ## 最近提交
 
+- `a03e0c3b chore(gate): time every stage and print the slow ones first`
 - `18db0909 docs(aoci): index the endpoint probe stage`
 - `a3134421 test(gate): ask a real serve about every path the app uses`
 - `4b78a4a1 docs(aoci): index the shared path names`
@@ -40,7 +41,6 @@
 - `6cf73169 docs(aoci): index the endpoint manifest`
 - `48f4cfaf test(scripts): keep every HTTP path in one manifest the server can confirm`
 - `0915d65f docs(aoci): index the self-testing preflight`
-- `c6e455d2 docs(progress): name the script next to its self-test flag`
 
 ## 怎么复核
 
