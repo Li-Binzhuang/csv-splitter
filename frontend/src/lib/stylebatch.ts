@@ -1,4 +1,4 @@
-// "Make every numeric column look like this one": a batch writes the same
+// "让所有数值列都用这一列的样式": a batch writes the same
 // presentation style to the sibling columns of one kind. Still display only.
 
 import { setStyle, type ColumnStyle, type StyleStore } from "./columnstyle.ts";

@@ -67,12 +67,12 @@ export function describeCheck(check: string): string {
   return check;
 }
 
-/** "minRows=100 · maxEmpty=0 · unique=id,cust_no" — the gate dialog's preview. */
+/** "最少 100 行 · 最多 0 个空值 · 唯一 id,cust_no" — the gate dialog's preview. */
 export function gateBrief(minRows: string, maxEmpty: string, unique: string[]): string {
   const parts = [
-    minRows === "" ? "minRows=—" : `minRows=${minRows}`,
-    maxEmpty === "" ? "maxEmpty=—" : `maxEmpty=${maxEmpty}`,
-    unique.length === 0 ? "unique=—" : `unique=${unique.join(",")}`,
+    minRows === "" ? "最少行数：—" : `最少 ${minRows} 行`,
+    maxEmpty === "" ? "最多空值：—" : `最多 ${maxEmpty} 个空值`,
+    unique.length === 0 ? "唯一列：—" : `唯一列：${unique.join("、")}`,
   ];
   return parts.join(" · ");
 }

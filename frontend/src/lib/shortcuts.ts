@@ -7,20 +7,20 @@ export interface Shortcut {
 }
 
 export const SHORTCUTS: Shortcut[] = [
-  { keys: "Click", action: "edit / select a cell" },
-  { keys: "Shift+Click", action: "extend the selection rectangle" },
-  { keys: "↑ ↓ ← →", action: "move the cursor cell" },
-  { keys: "Tab / Shift+Tab", action: "next / previous cell, wrapping rows" },
-  { keys: "Home / End", action: "first / last column of the row" },
-  { keys: "Enter", action: "stage the edit preview" },
-  { keys: "Esc", action: "cancel the edit, selection and preview" },
-  { keys: "Row box + Enter", action: "jump to a 1-based row number" },
+  { keys: "点击", action: "选中单元格 / 进入编辑" },
+  { keys: "Shift+点击", action: "扩大选区" },
+  { keys: "↑ ↓ ← →", action: "移动当前单元格" },
+  { keys: "Tab / Shift+Tab", action: "下一个 / 上一个单元格（换行）" },
+  { keys: "Home / End", action: "跳到本行第一列 / 最后一列" },
+  { keys: "Enter", action: "暂存修改并显示预览" },
+  { keys: "Esc", action: "取消编辑、选区与预览" },
+  { keys: "行号框 + Enter", action: "跳到指定行（从 1 开始）" },
   { keys: "Ctrl+K", action: "命令面板（搜命令，不写语法）" },
-  { keys: "Ctrl+Shift+F", action: "find all（列出命中行）" },
-  { keys: "Ctrl+Shift+V", action: "paste（TSV 一次事务）" },
-  { keys: "Ctrl+Shift+R", action: "cycle frozen rows" },
+  { keys: "Ctrl+Shift+F", action: "列出全部命中行" },
+  { keys: "Ctrl+Shift+V", action: "粘贴（一次提交）" },
+  { keys: "Ctrl+Shift+R", action: "切换冻结行数" },
   { keys: "Ctrl+Shift+C", action: "只看当前列" },
-  { keys: "?", action: "open this help" },
+  { keys: "?", action: "打开这份帮助" },
 ];
 
 export type ShortcutAction = "find-all" | "paste" | "freeze-rows" | "focus-column";

@@ -15,18 +15,18 @@ const ApiError = class extends Error {
 test("status codes map to actionable hints", () => {
   assert.deepEqual(describeError(new ApiError("cell changed", 409, "/edit")), {
     message: "cell changed",
-    hint: "reload to see the newer value",
+    hint: "刷新一下再看最新值",
   });
-  assert.match(describeError(new ApiError("bad field", 400, "/rows")).hint, /request fields/);
-  assert.match(describeError(new ApiError("no such file", 404, "/meta")).hint, /path may have moved/);
-  assert.match(describeError(new ApiError("timeout", 504, "/rows")).hint, /narrow the window/);
-  assert.match(describeError(new ApiError("boom", 500, "/rows")).hint, /retry/);
+  assert.match(describeError(new ApiError("bad field", 400, "/rows")).hint, /检查请求里的字段/);
+  assert.match(describeError(new ApiError("no such file", 404, "/meta")).hint, /移动或改名/);
+  assert.match(describeError(new ApiError("timeout", 504, "/rows")).hint, /缩小范围/);
+  assert.match(describeError(new ApiError("boom", 500, "/rows")).hint, /重试/);
 });
 
 test("a refused connection reads as serve not reachable", () => {
   const failure = describeError(new TypeError("Failed to fetch"));
-  assert.match(failure.message, /serve is not reachable/);
-  assert.match(failure.hint, /start csvx serve/);
+  assert.match(failure.message, /连不上本地服务/);
+  assert.match(failure.hint, /先运行 csvx serve/);
 });
 
 test("unknown errors keep their words and add no hint", () => {
@@ -35,6 +35,6 @@ test("unknown errors keep their words and add no hint", () => {
 
 test("formatError joins message and hint only when there is one", () => {
   assert.equal(formatError(new ApiError("cell changed", 409, "/edit")),
-    "cell changed — reload to see the newer value");
+    "cell changed — 刷新一下再看最新值");
   assert.equal(formatError("weird"), "weird");
 });

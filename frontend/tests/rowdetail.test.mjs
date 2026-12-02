@@ -25,6 +25,6 @@ test("hidden columns and a missing row degrade safely", () => {
 
 test("summary and copy text count empties", () => {
   const fields = rowDetail(source, source, ["7", "Puebla", "500", ""], source);
-  assert.equal(detailSummary(41, fields), "row 42 · 4 column(s) · 1 empty");
+  assert.equal(detailSummary(41, fields), "第 42 行 · 4 列 · 1 个空值");
   assert.equal(copyableRow(fields), "7\tPuebla\t500\t");
 });

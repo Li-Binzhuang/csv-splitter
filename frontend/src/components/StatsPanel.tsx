@@ -123,7 +123,7 @@ export function StatsPanel({ path, onAction }: Props) {
   const shown = sortRows(applyOverviewFilter(filterColumns(rows, query), filter), sort);
 
   return (
-    <CollapsibleSection id="stats" title="column overview" className="stats-panel">
+    <CollapsibleSection id="stats" title="列概况" className="stats-panel">
       <div className="report-controls">
         <input
           value={query}
@@ -205,7 +205,7 @@ export function StatsPanel({ path, onAction }: Props) {
           onClick={() => {
             void navigator.clipboard?.writeText(uniqueRatesText(shown));
           }}
-          title="copy distinct counts and shares for every visible column"
+          title="复制每个可见列的不同值个数与占比"
         >
           {uniqueRatesLabel(shown.length)}
         </button>
@@ -214,7 +214,7 @@ export function StatsPanel({ path, onAction }: Props) {
           onClick={() => {
             void navigator.clipboard?.writeText(constantColumnsCopyText(rows));
           }}
-          title="copy columns whose sample has a single value"
+          title="复制样本里只有一个取值的列"
         >
           {constantColumnsCopyLabel(rows)}
         </button>
@@ -223,7 +223,7 @@ export function StatsPanel({ path, onAction }: Props) {
           onClick={() => {
             void navigator.clipboard?.writeText(emptyRatesText(shown));
           }}
-          title="copy empty counts and shares for every visible column"
+          title="复制每个可见列的空值个数与占比"
         >
           {emptyRatesLabel(shown.length)}
         </button>
@@ -238,7 +238,7 @@ export function StatsPanel({ path, onAction }: Props) {
             anchor.click();
             URL.revokeObjectURL(url);
           }}
-          title="export the visible overview table as csv"
+          title="把可见的概况表导出为 csv"
         >
           导出概览 CSV
         </button>
@@ -247,7 +247,7 @@ export function StatsPanel({ path, onAction }: Props) {
           onClick={() => {
             void navigator.clipboard?.writeText(columnNamesText(shown));
           }}
-          title="copy the visible column names in current order"
+          title="按当前顺序复制可见列名"
         >
           {columnNamesCopyLabel(shown.length)}
         </button>
@@ -256,7 +256,7 @@ export function StatsPanel({ path, onAction }: Props) {
           onClick={() => {
             void navigator.clipboard?.writeText(uniqueColumnsCopyText(rows));
           }}
-          title="copy columns with more than one distinct value"
+          title="复制有多个不同取值的列"
         >
           {uniqueColumnsCopyLabel(rows)}
         </button>
@@ -265,7 +265,7 @@ export function StatsPanel({ path, onAction }: Props) {
           onClick={() => {
             void navigator.clipboard?.writeText(emptyColumnsCopyText(rows));
           }}
-          title="copy columns that have empty cells"
+          title="复制有空单元格的列"
         >
           {emptyColumnsCopyLabel(rows)}
         </button>
@@ -274,7 +274,7 @@ export function StatsPanel({ path, onAction }: Props) {
           onClick={() => {
             void navigator.clipboard?.writeText(nonEmptyCopyText(rows));
           }}
-          title="copy columns with no empty cells in the sample"
+          title="复制样本里没有空值的列"
         >
           {nonEmptyCopyLabel(rows)}
         </button>
@@ -284,7 +284,7 @@ export function StatsPanel({ path, onAction }: Props) {
             const groups = typeDistribution(rows);
             void navigator.clipboard?.writeText(distributionText(groups));
           }}
-          title="copy the numeric/text/date column counts"
+          title="复制数值/文本/日期列的计数"
         >
           {distributionLabel(rows.length)}
         </button>
@@ -295,7 +295,7 @@ export function StatsPanel({ path, onAction }: Props) {
               samplingCopyText(sheetRows, totalRows, exact !== null),
             );
           }}
-          title="copy the row/sample size"
+          title="复制行数/样本大小"
         >
           {samplingLabel(exact !== null)}
         </button>
@@ -381,14 +381,14 @@ export function StatsPanel({ path, onAction }: Props) {
                           const op = emptyOpFor(row);
                           if (op) onAction?.("filter-clause", op);
                         }}
-                        title="show only rows where this column is empty"
+                        title="只看这一列为空的行"
                       >
                         {emptyActionLabel(row)}
                       </button>
                       <button
                         className="button-link"
                         onClick={() => onAction?.("sort-clause", sortOpFor(row.name))}
-                        title="sort this column ascending"
+                        title="按这一列升序排列"
                       >
                         升序
                       </button>
@@ -397,7 +397,7 @@ export function StatsPanel({ path, onAction }: Props) {
                         onClick={() => {
                           void navigator.clipboard?.writeText(emptyCopyText(row, totalRows));
                         }}
-                        title="copy empty count and share"
+                        title="复制空值个数与占比"
                       >
                         {emptyCopyLabel(row)}
                       </button>
@@ -408,7 +408,7 @@ export function StatsPanel({ path, onAction }: Props) {
                           const text = topCopyText(row);
                           if (text !== "") void navigator.clipboard?.writeText(text);
                         }}
-                        title="copy the sampled top values as value<TAB>count"
+                        title="复制抽样得到的常见取值（值<TAB>行数）"
                       >
                         {copyTopLabel(row)}
                       </button>

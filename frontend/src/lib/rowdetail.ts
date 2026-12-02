@@ -21,13 +21,13 @@ export function rowDetail(
   return fields;
 }
 
-/** "row 42 · 7 column(s) · 1 empty" — the panel header. */
+/** "第 42 行 · 7 列 · 1 个空值" — the panel header. */
 export function detailSummary(rowNumber: number, fields: readonly DetailField[]): string {
   const empties = fields.filter((field) => field.value.trim() === "").length;
   const row = `${rowNumber + 1}`.toLocaleString();
   return empties === 0
-    ? `row ${row} · ${fields.length} column(s)`
-    : `row ${row} · ${fields.length} column(s) · ${empties} empty`;
+    ? `第 ${row} 行 · ${fields.length} 列`
+    : `第 ${row} 行 · ${fields.length} 列 · ${empties} 个空值`;
 }
 
 export function copyableRow(fields: readonly DetailField[]): string {

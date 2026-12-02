@@ -2450,7 +2450,7 @@ export function DataTable({
         <button onClick={() => void showExportPreview()} disabled={busy}>
           预览导出
         </button>
-        <button onClick={toggleDensity} title="switch row height">
+        <button onClick={toggleDensity} title="切换行高">
           {density === "comfortable" ? "compact rows" : "comfortable rows"}
         </button>
         <button
@@ -2463,7 +2463,7 @@ export function DataTable({
         <button onClick={() => void autofitVisible()} disabled={busy} title="按当前窗口采样自动调整全部可见列宽">
           自适应列宽
         </button>
-        <label className="freeze-rows" title="keep the first rows on screen while scrolling">
+        <label className="freeze-rows" title="滚动时把这些行固定在顶部">
           冻结行
           <select
             value={freezeCount}
@@ -2476,13 +2476,13 @@ export function DataTable({
             ))}
           </select>
         </label>
-        <button onClick={() => setBarsOn((current) => !current)} title="show bars behind numeric cells">
+        <button onClick={() => setBarsOn((current) => !current)} title="在数字单元格后画条形">
           {barsOn ? "bars on" : "bars off"}
         </button>
-        <button onClick={toggleSheetLock} title="lock or unlock edits on this sheet">
+        <button onClick={toggleSheetLock} title="锁定或解锁这张表的编辑">
           {lockLabel(locked)}
         </button>
-        <button onClick={toggleAutofit} title="widen columns to fit the text on screen">
+        <button onClick={toggleAutofit} title="按屏幕上的文字加宽列">
           {autofit ? "autofit on" : "autofit off"}
         </button>
       </header>
@@ -2537,7 +2537,7 @@ export function DataTable({
                     </button>
                     <button
                       className="pin chip"
-                      title="filter this column"
+                      title="筛选这一列"
                       onClick={(event) => {
                         event.stopPropagation();
                         setColMenu({ column, x: event.clientX, y: event.clientY });
@@ -2693,7 +2693,7 @@ export function DataTable({
         <button onClick={() => setSortOpen(true)} disabled={busy}>
           sort…
         </button>
-        <label className="view-history" title="recent filter + sort combinations">
+        <label className="view-history" title="最近用过的筛选+排序组合">
           history
           <select
             value=""
@@ -2719,7 +2719,7 @@ export function DataTable({
         <button onClick={() => setPivotOpen(true)} disabled={busy || columns.length === 0}>
           group…
         </button>
-        <label className="filter-mode" title="how the chips combine">
+        <label className="filter-mode" title="这些条件如何组合">
           {modeLabel(filterMode)}
           <select
             value={filterMode}
@@ -2811,10 +2811,10 @@ export function DataTable({
         <button onClick={() => void runSearch()} disabled={busy || !searchTerm.trim()}>
           find
         </button>
-        <button onClick={() => goToHit(prevHit(hits, searchHit))} disabled={hits.length === 0} title="previous hit">
+        <button onClick={() => goToHit(prevHit(hits, searchHit))} disabled={hits.length === 0} title="上一个匹配">
           ◀ hit
         </button>
-        <button onClick={() => goToHit(nextHit(hits, searchHit))} disabled={hits.length === 0} title="next hit">
+        <button onClick={() => goToHit(nextHit(hits, searchHit))} disabled={hits.length === 0} title="下一个匹配">
           hit ▶
         </button>
         {hits.length > 0 ? (
@@ -2823,7 +2823,7 @@ export function DataTable({
         <button
           onClick={() => setFindOpen((open) => !open)}
           disabled={hits.length === 0}
-          title="list every matched row"
+          title="列出全部匹配行"
         >
           查找全部
         </button>
@@ -2875,7 +2875,7 @@ export function DataTable({
         <button
           onClick={() => void fillMatched()}
           disabled={busy || !searchTerm.trim() || !replaceColumn}
-          title="search hits become one transaction; undo restores them all"
+          title="查找命中会作为一次提交，撤销可整体还原"
         >
           填充匹配行
         </button>
@@ -2894,7 +2894,7 @@ export function DataTable({
         <button onClick={() => jumpToRow(rowDraft)} disabled={busy}>
           go
         </button>
-        <button onClick={() => setGoOpen(true)} disabled={busy} title="jump to a row or cell">
+        <button onClick={() => setGoOpen(true)} disabled={busy} title="跳到某行或某个单元格">
           跳转到…
         </button>
         {jumpHistory.length > 0 ? (
@@ -3159,7 +3159,7 @@ export function DataTable({
                 #
                 <span
                   className="row-resize"
-                  title="drag to change row height; double-click to reset"
+                  title="拖动改行高，双击恢复"
                   onMouseDown={(event) => {
                     event.preventDefault();
                     beginRowResize(event.clientY);
@@ -3248,7 +3248,7 @@ export function DataTable({
                     {sortArrow(sort, column)}
                     <span
                       className="col-resize"
-                      title="drag to resize; double-click to reset"
+                      title="拖动改列宽，双击恢复"
                       onMouseDown={(event) => {
                         event.preventDefault();
                         event.stopPropagation();
@@ -3280,7 +3280,7 @@ export function DataTable({
                     <td
                     className="row-number"
                     style={{ width: rowNoWidth }}
-                    title="click to see this whole row"
+                    title="点一下查看整行"
                     onClick={() => setDetailRow(rowNumber)}
                   >
                     {fileRow(rowNumber) + 1}
@@ -3350,7 +3350,7 @@ export function DataTable({
                   >
                     {fileRow(rowNumber) + 1}
                     {sparklines ? (
-                      <svg className="sparkline" viewBox="0 0 44 14" role="img" aria-label="row trend">
+                      <svg className="sparkline" viewBox="0 0 44 14" role="img" aria-label="行趋势">
                         <polyline
                           points={sparklinePoints(
                             numericSeries(row ?? [], columns, visible, kinds),

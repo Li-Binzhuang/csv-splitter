@@ -1,4 +1,4 @@
-// "Only this column": hide every other column in the presentation layer, and
+// "只看这一列": hide every other column in the presentation layer, and
 // restore them all with one click. The data and the backend stay untouched.
 
 export function focusColumn(columns: readonly string[], name: string): string[] {

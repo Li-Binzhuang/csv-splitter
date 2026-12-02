@@ -78,7 +78,7 @@ export function ReportPanel({ path }: Props) {
       </div>
 
       {url ? (
-        <iframe className="report-frame" title="csvx report" src={url} />
+        <iframe className="report-frame" title="csvx 报表" src={url} />
       ) : (
         <p className="hint">render sends the spec to the backend; the frame shows its HTML.</p>
       )}

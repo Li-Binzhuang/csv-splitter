@@ -32,7 +32,7 @@ export function CatalogPanel() {
   const groups = opsDoc ? groupOperations(opsDoc) : [];
 
   return (
-    <CollapsibleSection id="catalog" title="api catalog" className="catalog-panel">
+    <CollapsibleSection id="catalog" title="接口目录" className="catalog-panel">
       <div className="report-controls">
         <button onClick={() => void load()} disabled={busy}>
           读取接口与运维信息

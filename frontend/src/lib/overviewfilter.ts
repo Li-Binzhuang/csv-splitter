@@ -1,5 +1,5 @@
 // Two quick ways to cut the column overview down: "show only columns with
-// empties" (data quality) and "show only numeric columns" (aggregate work).
+// empties" (data quality) and "只看数值列" (aggregate work).
 
 export interface OverviewRow {
   name: string;

@@ -42,9 +42,9 @@ export function buildSpecText(title: string, choices: SectionChoice[]): string {
   return lines.join("\n");
 }
 
-/** "summary · columns · quality" — the dialog's one-line preview. */
+/** "summary · columns · quality（英文段名由后端识别）" — the dialog's one-line preview. */
 export function specBrief(choices: SectionChoice[]): string {
-  return choices.length === 0 ? "no sections selected" : choices.map((choice) => choice.id).join(" · ");
+  return choices.length === 0 ? "还没有选择任何段落" : choices.map((choice) => choice.id).join(" · ");
 }
 
 export function toggleSection(

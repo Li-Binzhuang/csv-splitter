@@ -25,7 +25,7 @@ export function BookPanel({ onOpen }: { onOpen?: (path: string) => void }) {
   };
 
   return (
-    <CollapsibleSection id="book" title="workbook index" className="book-panel">
+    <CollapsibleSection id="book" title="工作簿索引" className="book-panel">
       <div className="report-controls">
         <button onClick={() => void load()} disabled={busy}>
           扫描根目录

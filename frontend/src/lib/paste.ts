@@ -37,13 +37,13 @@ export function buildPastePlan(
   const rows = parseTsv(text);
   const cols = rows.reduce((widest, entry) => Math.max(widest, entry.length), 0);
   const empty: PastePlan = { ops: "", rows: rows.length, cols, cells: 0, error: null };
-  if (text.trim() === "") return { ...empty, error: "nothing to paste" };
-  if (cols === 0) return { ...empty, error: "nothing to paste" };
+  if (text.trim() === "") return { ...empty, error: "没有可粘贴的内容" };
+  if (cols === 0) return { ...empty, error: "没有可粘贴的内容" };
   if (col + cols > columns.length) {
     return { ...empty, error: `selection is too close to the last column (${cols} column(s) do not fit)` };
   }
   if (row + rows.length > totalRows) {
-    return { ...empty, error: "paste would run past the last row" };
+    return { ...empty, error: "粘贴会超出最后一行" };
   }
   const ops: string[] = [];
   for (let offset = 0; offset < rows.length; offset += 1) {

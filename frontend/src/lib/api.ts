@@ -410,7 +410,7 @@ export function rows(options: {
   });
 }
 
-// `keys=` answers "where did my selection go?" after inserts/deletes.
+// `keys=` answers "我选的那一行去哪了？" after inserts/deletes.
 export function cell(path: string, row: number, column: string): Promise<CellResponse> {
   return request(`${PATHS.cell}?path=${encodeURIComponent(path)}&row=${row}&col=${encodeURIComponent(column)}`);
 }

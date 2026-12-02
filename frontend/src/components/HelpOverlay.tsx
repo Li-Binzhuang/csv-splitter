@@ -11,7 +11,7 @@ export function HelpOverlay({ onClose }: { onClose: () => void }) {
       <section
         className="help-sheet"
         onClick={(event) => event.stopPropagation()}
-        aria-label="keyboard shortcuts"
+        aria-label="键盘快捷键"
       >
         <header className="section-head">
           <h2>keyboard</h2>

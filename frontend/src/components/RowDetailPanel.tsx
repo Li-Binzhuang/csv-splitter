@@ -12,7 +12,7 @@ interface Props {
 // sheet can be read without scrolling sideways.
 export function RowDetailPanel({ rowNumber, fields, notes, onClose, onCopy }: Props) {
   return (
-    <aside className="row-detail" aria-label="row detail">
+    <aside className="row-detail" aria-label="行详情">
       <header className="section-head">
         <h2>{detailSummary(rowNumber, fields)}</h2>
         <button className="link-button" onClick={onClose}>

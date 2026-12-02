@@ -18,7 +18,7 @@ test("arguments stay with their section", () => {
   const choices = selectedSections({ rows: "5", groups: "city", chart: "amount" });
   assert.equal(buildSpecText("", choices), "rows,5\ngroups,city\nchart,amount");
   assert.equal(specBrief(choices), "rows · groups · chart");
-  assert.equal(specBrief([]), "no sections selected");
+  assert.equal(specBrief([]), "还没有选择任何段落");
 });
 
 test("toggling adds and removes a section", () => {

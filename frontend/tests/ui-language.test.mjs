@@ -27,16 +27,62 @@ function isSentence(text) {
   return words.some((word) => !ALLOWED.has(word.toLowerCase()));
 }
 
-test("dialogs do not show plain English sentences", () => {
-  const dir = new URL("../src/components/", import.meta.url).pathname;
+function tsxFiles(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) out.push(...tsxFiles(join(dir, entry.name)));
+    else if (entry.name.endsWith(".tsx")) out.push(join(dir, entry.name));
+  }
+  return out;
+}
+
+test("no screen shows plain English sentences", () => {
+  // Every .tsx under src/, not just the dialogs: the shell and the drawers were the
+  // places this check forgot about.
+  const root = new URL("../src/", import.meta.url).pathname;
   const offenders = [];
-  for (const name of readdirSync(dir).filter((file) => file.endsWith(".tsx"))) {
-    const body = readFileSync(join(dir, name), "utf8");
+  for (const file of tsxFiles(root)) {
+    const name = file.slice(root.length);
+    const body = readFileSync(file, "utf8");
     for (const match of body.matchAll(/>\s*([A-Za-z][^<>{}]{2,60}?)\s*</g)) {
       if (isSentence(match[1].trim())) offenders.push(`${name}: ${match[1].trim()}`);
     }
     for (const match of body.matchAll(/placeholder="([^"]+)"/g)) {
       if (isSentence(match[1].trim())) offenders.push(`${name}: placeholder ${match[1].trim()}`);
+    }
+    // Tooltips and screen-reader labels are read too; they were the last hiding place.
+    for (const attr of ["title", "aria-label"]) {
+      const pattern = new RegExp(attr + '="([^"]+)"', "g");
+      for (const match of body.matchAll(pattern)) {
+        if (isSentence(match[1].trim())) offenders.push(`${name}: ${attr} ${match[1].trim()}`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, [], offenders.join("\n"));
+});
+
+test("library notices are not plain English either", () => {
+  // `formatError`, "nothing to paste", "row 42 · 7 column(s)" — the strings the libs hand
+  // to the UI are read by users just as much as the JSX text is.
+  const dir = new URL("../src/lib/", import.meta.url).pathname;
+  const offenders = [];
+  for (const name of readdirSync(dir).filter((file) => file.endsWith(".ts"))) {
+    // Comments quote examples; only real string literals matter here.
+    const body = readFileSync(join(dir, name), "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/^\s*\/\/.*$/gm, "");
+    for (const match of body.matchAll(/"([A-Za-z][^"]{10,90})"/g)) {
+      const text = match[1];
+      if (text.startsWith("csvx.") || /^[a-z0-9_.-]+\/[a-z0-9_.-]+$/i.test(text)) continue; // storage keys, MIME types
+      // Not UI text: URLs, SQL, CSV headers, and key names like "Ctrl+Shift+F".
+      if (/:\/\/|\bSELECT\b|\bORDER BY\b|\bGROUP BY\b|\(\*\)|charset=|^[A-Za-z]+(\+[A-Za-z0-9]+)+$/.test(text)) continue;
+      if (/^[a-z_]+(,[a-z_]+)+$/i.test(text)) continue; // column lists
+      if (/[\u4e00-\u9fff]/.test(text)) continue;
+      const words = text.match(/[A-Za-z][A-Za-z'-]*/g) ?? [];
+      if (words.length < 3) continue;
+      if (words.some((word) => !ALLOWED.has(word.toLowerCase()))) {
+        offenders.push(`${name}: ${text}`);
+      }
     }
   }
   assert.deepEqual(offenders, [], offenders.join("\n"));

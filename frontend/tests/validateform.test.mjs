@@ -29,6 +29,6 @@ test("chips dedupe and serialize with semicolons", () => {
 
 test("every rule has a label and the gate brief names its fields", () => {
   for (const rule of RULES) assert.ok(rule.label.length > 0);
-  assert.equal(gateBrief("100", "0", ["id", "cust_no"]), "minRows=100 · maxEmpty=0 · unique=id,cust_no");
-  assert.equal(gateBrief("", "", []), "minRows=— · maxEmpty=— · unique=—");
+  assert.equal(gateBrief("100", "0", ["id", "cust_no"]), "最少 100 行 · 最多 0 个空值 · 唯一列：id、cust_no");
+  assert.equal(gateBrief("", "", []), "最少行数：— · 最多空值：— · 唯一列：—");
 });

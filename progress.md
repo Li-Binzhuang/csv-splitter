@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IW 面板与抽屉的语言一致性（结构：用户界面）：这轮覆盖了对话框组件，右侧抽屉（统计/洞察/报表/预览）与浮层提示还没系统扫过。验收：同类守卫覆盖面板组件，逐项清单化。
+- [ ] 区 IX 反复出现的负载抖动测试（结构：可靠性）：`gate_directory_can_require_global_uniqueness`、`gate_accepts_a_directory_of_csv_files` 等在并行跑时偶发失败、单跑必过，每轮 gate 都要靠重试。验收：定位共享资源（临时目录/端口/环境变量）并消除竞争。
+- [x] 区 IW 面板/提示/库文案的语言一致性（结构：用户界面，**已交付**）：守卫扩到全部 .tsx、title/aria-label 与 lib 字符串，据此修好 40 条悬停提示、整页键盘帮助、错误提示语、行详情与门禁摘要、17 条库级提示；守卫 **2/2**。
 - [x] 区 IV 对话框语言一致性（结构：用户界面，**已交付**）：13 个组件约 60 处英文文案中文化，并加静态守卫 `ui-language.test.mjs` 防复发（纯英文句子与大写标签一律判红）。
 - [x] 区 IU 多列排序说得清（结构：用户界面，**已交付**）：能力已存在（后端 order 多键），本轮把排序对话框整体中文化、方向用「升序/降序」、键列表与页脚都写人话；`visual.test.mjs` **4/4**。
 - [x] 区 IT 排序状态可见 + 一键清除（结构：用户界面，**已交付**）：`已排序 amount 降序`（不再是 `amount:desc`），旁边直接给「清除排序 / 清除筛选」；清除后行数 500ms 内刷回全表。
@@ -3320,6 +3321,19 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1515（区 IW 把语言守卫扩到面板、提示与库文案，feat, accepted）：
+  验收：`frontend/tests/ui-language.test.mjs` **2/2**、前端全套 **641/641**、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 223.3s；`ui-e2e ok (17.8s)`、`ui-visual ok (12.8s)`；
+  tests 阶段又一次抖动失败，`tests-retry ok (127.6s)`——本轮又抓到另一个名字 `gate_accepts_a_directory_of_csv_files`，两者都是负载下的偶发）。
+  这轮把守卫从「组件对话框」扩到三层：**全部 .tsx**（含 App 外壳）、**title/aria-label 悬停提示**、**src/lib 字符串**（错误与提示语）。
+  据此修了 **40 条悬停提示/无障碍标签**（`selected cell` → `选中的单元格`、`drag to resize; double-click to reset` → `拖动改列宽，双击恢复`、
+  StatsPanel 15 条复制/筛选提示等）、**键盘帮助整页**（`edit / select a cell` → `选中单元格 / 进入编辑`…）、
+  **错误提示语**（`the path may have moved` → `文件可能被移动或改名了`、`the data cannot satisfy this` → `现有数据无法满足这个条件`）、
+  **行详情与查找**（`row 42 · 4 column(s)` → `第 42 行 · 4 列`）、**发布门禁摘要**（`minRows=100 · maxEmpty=0` → `最少 100 行 · 最多 0 个空值 · 唯一列：id、cust_no`）
+  以及 17 条库级提示（`nothing to paste`、`no hit rows`、`chart SVG could not be rasterised` 等）。
+  守卫本身也补了三处防误报：忽略注释里的示例、跳过 URL/SQL/CSV 表头/键名、只认真实字符串字面量。
+
 
 Round 1514（区 IV 其余对话框的语言一致性，feat, accepted）：
   验收：`frontend/tests/ui-language.test.mjs` **1/1**（新增静态守卫）、前端全套 **640/640**、

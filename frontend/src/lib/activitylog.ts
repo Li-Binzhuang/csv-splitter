@@ -1,5 +1,5 @@
 // A short, honest record of what the user just did — the last export, filter, sort
-// or edit. The grid is the only evidence otherwise, and "did my filter apply?"
+// or edit. The grid is the only evidence otherwise, and "我刚才的筛选生效了吗？"
 // should not need DevTools. Kept small and pure so it can be asserted from a test.
 
 export type ActivityKind = "open" | "filter" | "sort" | "export" | "edit";
@@ -79,7 +79,7 @@ export function save(
   }
 }
 
-/** "Clear the history" is two clicks: the first one says what will happen. */
+/** "清空操作记录" is two clicks: the first one says what will happen. */
 export function clearPrompt(count: number): string {
   return count > 0
     ? `再点一次「清空操作记录」确认：将删除最近 ${count} 条（只删本机记录，不动表格数据）`

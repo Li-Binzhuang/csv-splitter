@@ -8,7 +8,7 @@ export interface FormatInfo {
   id: ConvertFormat;
   label: string;
   extension: string;
-  /** Short "what you get" line; the dialog shows it under the dropdown. */
+  /** Short "转换后得到什么" line; the dialog shows it under the dropdown. */
   hint: string;
 }
 

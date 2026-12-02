@@ -490,7 +490,7 @@ export function App() {
           className="name-box"
           value={address}
           readOnly
-          title="selected cell"
+          title="选中的单元格"
         />
         <span className="fx">fx</span>
         <select
@@ -505,7 +505,7 @@ export function App() {
             }
           }}
           disabled={!active || formulaHistory.length === 0}
-          title="recent formulas for this sheet"
+          title="这张表最近用过的公式"
         >
           <option value="">{formulaHistory.length === 0 ? "最近公式" : "最近公式…"}</option>
           {formulaHistory.map((entry, index) => (
@@ -606,7 +606,7 @@ export function App() {
               ) : null}
             </div>
           ) : (
-            <div className="skeleton-grid" aria-label="loading the table">
+            <div className="skeleton-grid" aria-label="正在加载表格">
               <div className="skeleton-header" />
               {Array.from({ length: 14 }, (_, index) => (
                 <div key={index} className="skeleton-row" />
@@ -657,7 +657,7 @@ export function App() {
             {sheet.name}
           </button>
         ))}
-        {sheets.length === 0 ? <span className="hint">no sheets in this folder</span> : null}
+        {sheets.length === 0 ? <span className="hint">这个目录里没有表格</span> : null}
       </footer>
 
       {mergeOpen && file ? (

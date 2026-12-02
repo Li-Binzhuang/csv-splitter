@@ -19,12 +19,12 @@ test("cells anchor at the selected cell", () => {
 
 test("pastes that would leave the sheet or its columns are refused", () => {
   assert.match(buildPastePlan("x\ty", 0, 2, columns, 10).error ?? "", /last column/);
-  assert.match(buildPastePlan("1\n2", 9, 0, columns, 10).error ?? "", /past the last row/);
+  assert.match(buildPastePlan("1\n2", 9, 0, columns, 10).error ?? "", /超出最后一行/);
 });
 
 test("a semicolon in a value cannot be represented, so nothing is planned", () => {
   const plan = buildPastePlan("a;b\tc", 0, 0, columns, 100);
   assert.equal(plan.ops, "");
   assert.match(plan.error ?? "", /contains ';'/);
-  assert.equal(buildPastePlan("", 0, 0, columns, 100).error, "nothing to paste");
+  assert.equal(buildPastePlan("", 0, 0, columns, 100).error, "没有可粘贴的内容");
 });

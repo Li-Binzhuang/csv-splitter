@@ -62,7 +62,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("chart SVG could not be rasterised"));
+    image.onerror = () => reject(new Error("图表无法转成图片"));
     image.src = url;
   });
 }
@@ -70,7 +70,7 @@ function loadImage(url: string): Promise<HTMLImageElement> {
 function canvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) => (blob ? resolve(blob) : reject(new Error("canvas export failed"))),
+      (blob) => (blob ? resolve(blob) : reject(new Error("导出图片失败"))),
       "image/png",
     );
   });

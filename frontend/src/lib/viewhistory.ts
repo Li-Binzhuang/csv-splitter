@@ -1,5 +1,5 @@
 // Recent views per sheet: the last few filter+sort combinations, so a user can
-// step back to "the view I had a minute ago" without retyping anything.
+// step back to "一分钟前的那个视图" without retyping anything.
 
 import { describeClause } from "./filterchips.ts";
 

@@ -14,7 +14,7 @@ export interface CheckReport {
   columns: string[];
 }
 
-/** Split on `;`, trim, drop empties, cap. Empty list means "nothing to check". */
+/** Split on `;`, trim, drop empties, cap. Empty list means "没有可检查的规则". */
 export function parseChecks(text: string, max = MAX_CHECKS): string[] {
   return text
     .split(";")

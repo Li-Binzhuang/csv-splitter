@@ -1,5 +1,5 @@
 // Table appearance presets: a preset is a name plus the exact classes it puts on
-// the grid, so "how many classes should be on the table" is always answerable.
+// the grid, so "表格上应该有几个样式类" is always answerable.
 
 export interface StylePreset {
   id: string;

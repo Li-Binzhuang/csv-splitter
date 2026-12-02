@@ -13,7 +13,7 @@ test("the list is capped and reports how many were omitted", () => {
 });
 
 test("the summary says when it is showing only the first page", () => {
-  assert.equal(findAllSummary(findAllList([])), "no hit rows");
+  assert.equal(findAllSummary(findAllList([])), "没有命中的行");
   assert.equal(findAllSummary(findAllList([1, 2, 3])), "3 hit row(s)");
   assert.match(findAllSummary(findAllList([1, 2, 3], 2)), /showing the first 2/);
 });
@@ -24,6 +24,6 @@ test("a truncated search never claims an exact total", () => {
 });
 
 test("labels are 1-based like the row gutter", () => {
-  assert.equal(findRowLabel(0), "row 1");
-  assert.equal(findRowLabel(41), "row 42");
+  assert.equal(findRowLabel(0), "第 1 行");
+  assert.equal(findRowLabel(41), "第 42 行");
 });

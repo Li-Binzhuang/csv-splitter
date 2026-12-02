@@ -31,18 +31,18 @@ export function describeError(problem: unknown): Failure {
   if (api) {
     switch (api.status) {
       case 400:
-        return { message: api.message, hint: "check the request fields" };
+        return { message: api.message, hint: "检查请求里的字段" };
       case 404:
-        return { message: api.message, hint: "the path may have moved" };
+        return { message: api.message, hint: "文件可能被移动或改名了" };
       case 409:
-        return { message: api.message, hint: "reload to see the newer value" };
+        return { message: api.message, hint: "刷新一下再看最新值" };
       case 422:
-        return { message: api.message, hint: "the data cannot satisfy this" };
+        return { message: api.message, hint: "现有数据无法满足这个条件" };
       case 504:
-        return { message: api.message, hint: "narrow the window or add limit=" };
+        return { message: api.message, hint: "缩小范围，或加上行数上限" };
       default:
         if (api.status >= 500) {
-          return { message: api.message, hint: "the backend failed; retry" };
+          return { message: api.message, hint: "后端出错了，重试一次" };
         }
         return { message: api.message, hint: "" };
     }
@@ -50,7 +50,7 @@ export function describeError(problem: unknown): Failure {
   const text = problem instanceof Error ? problem.message : String(problem);
   // A TypeError with "fetch" is how a browser reports a refused connection.
   if (/fetch|network|refused/i.test(text)) {
-    return { message: `serve is not reachable (${text})`, hint: "start csvx serve" };
+    return { message: `连不上本地服务（${text}）`, hint: "先运行 csvx serve" };
   }
   return { message: text, hint: "" };
 }
