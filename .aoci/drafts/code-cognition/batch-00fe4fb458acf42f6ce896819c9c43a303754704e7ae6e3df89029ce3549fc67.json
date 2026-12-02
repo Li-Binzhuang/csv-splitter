@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a4312fc89275c226116c7e00607a30b71ed63e6ae0cb317df797954d9e275db6",
+  "batch_id": "00fe4fb458acf42f6ce896819c9c43a303754704e7ae6e3df89029ce3549fc67",
+  "composite_identity": "0b22fa0732a86dd733c309a0b8762c97387424035a557d8c38e62ef62eb811ad",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "099cb9b4e6dac981e33d11924eaa0bda9002ee6987987ff7dd0fa945bff2dad3",
+  "targets": [
+    {
+      "candidate_id": "7fb4d6af76e7665728e921176d57a7ff8b4a37edd51024d1cbc68a046282ddbb",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "d4dbf752acddf7e0e1850c248c300c541cc6f38a04406559788eb54caea59cac",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近几轮（每轮带「证据」行）、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:由脚本生成；gate 的 night-checkpoint 阶段校验最新轮一致且每轮都有证据行 | S:手改会被下次生成覆盖；抽不到数字就写「无」，不能留白"
+    },
+    {
+      "candidate_id": "e529f6913fb5dec4bb3f3769d7314f8366d8f08a7758abf8b32c4bfcdc4a5e15",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "380081d84076bb8c95b463e07edff93dcfd7291b236a2cc4636a1f0bbb898cfb",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；…HI/HL/HM/HJ 已验收；未完成 HK/HN/HP；GR 部分 | S:每轮更新；前端不接 agent；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "3b1e58230142b4b77fbabe2b0380571d5017f7d385efa115078862683bc5c8a5",
+      "object_ref": "code:scripts/check_night_checkpoint.py",
+      "path": "scripts/check_night_checkpoint.py",
+      "change": "update",
+      "source_sha256": "c922171ea91ecf02b20c632a93cdcb540b7edbc3652ffaafd56246c01893ec28",
+      "existing_entry": "check_night_checkpoint.py[CG7S]: F:校验检查点是否追得上路线图：最新轮次一致、未完成项已列出、每轮带证据 | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:stale_reasons 为纯函数（供 self-test 6 条）；rounds_without_evidence 检查每轮的「证据：」行；两种轮次写法都识别 | S:只读两个文件；不自行重写检查点"
+    },
+    {
+      "candidate_id": "ac4f5d09fca34cddd2c5dec672b24cd9c3b4053dff70a845cee0585384765c2e",
+      "object_ref": "code:scripts/write_night_checkpoint.py",
+      "path": "scripts/write_night_checkpoint.py",
+      "change": "update",
+      "source_sha256": "71d3693669c626fd28be59f59b66a079b82e320dbfcaa19a134ad00cd0c95b83",
+      "existing_entry": "write_night_checkpoint.py[XO7S]: F:从 progress.md 与 git 生成 docs/NIGHT_CHECKPOINT.md（每轮带证据句子） | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/check_night_checkpoint.py | A:summarize 收集开项/部分项/每轮证据（evidence_lines 抽带数字的句子，≤3 条、≤160 字）；render 拼接；`--self-test` 10 条；`--print` 只输出 | S:只能写 docs/NIGHT_CHECKPOINT.md；纯「做完了」不算证据；不得声称 progress 里没有的轮次"
+    }
+  ]
+}

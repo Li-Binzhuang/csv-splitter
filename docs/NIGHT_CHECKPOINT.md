@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 05:54）
+# csvx 夜间检查点（2026-12-02 10:02）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -31,6 +31,7 @@
 
 ## 最近提交
 
+- `650e1bcf docs(checkpoint): separate evidence that names a test from a number alone`
 - `8b6b1f51 docs(aoci): index the build-stamped baselines`
 - `37e509d3 test(visual): record which build a pixel baseline came from`
 - `5511288c docs(aoci): index the single view-store rule`
@@ -38,7 +39,6 @@
 - `28c2b63a docs(aoci): index the isolated old-serve check`
 - `8562a121 test(frontend): simulate an old serve in its own tab, and clear a view for good`
 - `6269cff2 docs(aoci): index the refusal advice and the owned visual fixture`
-- `ba488f21 feat(frontend): offer the way out of an unmappable view`
 
 ## 怎么复核
 
