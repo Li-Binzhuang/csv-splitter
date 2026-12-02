@@ -15,14 +15,30 @@ export interface SummaryInput {
   edited: boolean;
 }
 
-/** "已筛选 625,000 行 · 已排序 amount▼ · 2 次编辑" — empty for a plain, untouched sheet. */
+/**
+ * `amount:desc,note:asc` is what the URL carries; a user never typed it and should not
+ * have to read it. Say the same thing in words.
+ */
+export function orderLabel(order: string): string {
+  const parts = order
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .map((part) => {
+      const [column, direction] = part.split(":");
+      return `${column} ${(direction ?? "asc").toLowerCase() === "desc" ? "降序" : "升序"}`;
+    });
+  return parts.join("，");
+}
+
+/** "已筛选 625,000 行 · 已排序 amount 降序 · 2 次编辑" — empty for a plain, untouched sheet. */
 export function summaryLine(input: SummaryInput): string {
   const parts: string[] = [];
   if (input.where) {
     const matched = input.matched === null ? "?" : input.matched.toLocaleString();
     parts.push(`已筛选 ${matched} 行`);
   }
-  if (input.order) parts.push(`已排序 ${input.order}`);
+  if (input.order) parts.push(`已排序 ${orderLabel(input.order)}`);
   if (input.edited && input.operations > 0) {
     parts.push(`${input.operations} 次编辑`);
   }

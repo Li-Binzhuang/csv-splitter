@@ -30,7 +30,7 @@ test("order and journal edits are reported", () => {
     operations: 2,
     edited: true,
   });
-  assert.match(line, /已排序 amount:desc/);
+  assert.match(line, /已排序 amount 降序/);
   assert.match(line, /2 次编辑/);
 });
 
@@ -45,4 +45,12 @@ test("edited without operations omits the journal clause", () => {
     edited: true,
   });
   assert.equal(line, "");
+});
+
+test("升序 and multiple columns read as words, not as a query token", async () => {
+  const { orderLabel } = await import("../src/lib/summary.ts");
+  assert.equal(orderLabel("amount:asc"), "amount 升序");
+  assert.equal(orderLabel("city:desc,amount:asc"), "city 降序，amount 升序");
+  assert.equal(orderLabel("amount"), "amount 升序");
+  assert.equal(orderLabel(""), "");
 });

@@ -4611,6 +4611,26 @@ export function DataTable({
           operations: journal?.count ?? 0,
           edited: (journal?.count ?? 0) > 0,
         })}
+        {/* The way back out, next to the state that needs it: clearing a sort or a filter
+            should not require re-opening the dialog that set it. */}
+        {query.where ? (
+          <button
+            className="link-button state-clear"
+            title={`清除筛选${matched !== null ? `（当前 ${matched.toLocaleString()} 行）` : ""}`}
+            onClick={() => setQuery({ ...query, where: "" })}
+          >
+            清除筛选
+          </button>
+        ) : null}
+        {query.order ? (
+          <button
+            className="link-button state-clear"
+            title="清除排序，回到文件顺序"
+            onClick={() => setQuery({ ...query, order: "" })}
+          >
+            清除排序
+          </button>
+        ) : null}
       </footer>
 
       {preview ? (
