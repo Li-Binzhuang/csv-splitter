@@ -1,0 +1,42 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "a96299798db0619a01f9211a8cfe5fef26ca128b35e7c6018ac2a2d97fda8760",
+  "batch_id": "5b53d96308422504c4984a001237a62d3ef329a5580e4768ce9a3c805941ccc0",
+  "composite_identity": "4fb6a9cc1af8d1c59f88f67addd7f8d0325ee3843834963780f6fa01989c8a03",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "8a6011288ec8f30b2bf87bbc43f012b37f672709df591b10d758a024252fd203",
+  "targets": [
+    {
+      "candidate_id": "f7c4734e9bbd62c9deb0315956c3492d4048cbe0797ff50156f78cf3105a281a",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "2859a7bf552287057a9416cede91bfb0c8347a144be56080eca220842c546428",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "c79a4e6066c503748ffef3fa1378939a3e4a3539c5cc5c1298fcee5972d17e60",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "a2782649919832dd5bfa7219eb62b9263af6a0bcb589e3d8d99d355a9d6fa3a0",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "75a2e58b20cd3fa554e274e6389d7a70f06b22ba1a0b79453c5a46502eddfd62",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "0ea1a256d95c51c5095f9be7203361962a6421a4a4c118db7c4b4afbdba71d78",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… HZ/IA/IB 已验收；未完成 HP/HS/IC；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "fe0a08110d9458f024b1c5bc9bb95d246357360002365bf8e1575fd4617e03f2",
+      "object_ref": "code:scripts/stress_read_write.py",
+      "path": "scripts/stress_read_write.py",
+      "change": "create",
+      "source_sha256": "e29da5df7a80eb8005c2abc33d6970fe911284e7536a24baf0553fc6feafcf61"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 11:18）
+# csvx 夜间检查点（2026-12-02 11:19）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -33,6 +33,7 @@
 
 ## 最近提交
 
+- `d5c51b27 test(serve): a stress harness that reproduces the lost-edit race`
 - `56579ee5 docs(aoci): index the pinned pager key`
 - `ba47b137 fix(serve): key the pager cache to the operations it was built from`
 - `63b73ace docs(aoci): index the gate timing baseline`
@@ -40,7 +41,6 @@
 - `0d64352b chore(gate): compare stage durations with a recorded baseline`
 - `a8a84fe6 docs(aoci): index the timed gate`
 - `a03e0c3b chore(gate): time every stage and print the slow ones first`
-- `18db0909 docs(aoci): index the endpoint probe stage`
 
 ## 怎么复核
 
