@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… II/IJ/IK 已验收；未完成 HP/HS/IL；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… IJ/IK/IL 已验收；未完成 HP/HS/IM；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -126,7 +126,7 @@ RELEASE_CHECKLIST.md[SD7T]: F:4.2.0 离线发布检查清单 | R:code:scripts/pa
 PILOT_INTAKE.md[SD7T]: F:试点 intake 一页：样本、列说明、问题、验收、隐私与排期 | R:code:docs/PILOT.md,code:docs/PILOT_CONFIRMATION.md,code:docs/RELEASE_CHECKLIST.md | A:建议 1–20 GB CSV/TSV/NDJSON/Parquet（可压缩），要求脱敏与删除策略；交付 pipeline/MCP 复现与实测报告；验收含正确性、耗时、RSS、集成、可复现；不达标要明确说 | S:不是报价/SLA；不打 tag；样本用完即删；xlsx 不支持；随离线包分发
 OPERATIONS.md[SG8S]: F:操作契约层 ADR 与运维快照/诊断包 | R:code:crates/core/src/contract.rs,code:scripts/ops_status.sh,code:scripts/ops_bundle.sh | A:17 操作；ops_status；诊断包；include-logs 边界 | S:view 复杂路径未接；journal hash 非 SHA；诊断默认不含日志
 PRODUCT_PLAN.md[SG8T]: F:产品进化计划：定位、三端契约、S0–S7 阶段与验收、硬约束与判断标准 | R:code:docs/OPERATIONS.md,code:docs/ARCHITECTURE.md,code:docs/ROADMAP.md,code:docs/BEYOND_EXCEL.md | A:本地优先 AI 原生 CSV 工作台；S2 typed schema/filter/view（复杂 view 仍 SQL）、S3 三端 preview/apply、S4 压缩/gate/目录、S6 report 三端含 chart/compare；S5 薄前端待做、S7 数据库/xlsx 条件 | S:S5 与无 GUI 冲突需裁决；xlsx/数据库需用户解除；验收以测试与实测为准
-NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、最近几轮（每条证据分「可核查/待核」）、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；gate 阶段校验轮次、每轮证据、待核占比≤50%、历史不落后 | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红
+NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红
 NIGHT_QUEUE.md[SG8T]: F:夜间静默窗口不自行决定、留到白天的用户决策队列 | R:code:AGENTS.md,code:docs/NIGHT_CHECKPOINT.md,code:docs/XLSX_ENGINE.md | A:列 calamine 迁移依赖/离线、商业化、删除/迁移、界面、goal edit 需人类轮次；xlsx 流式解析已完成 | S:不得把队列项当作已获授权；白天由用户决定后才动作
 THIN_FRONTEND_PLAN.md[SG7T]: F:前端方案已由用户裁决为分离式框架前端，并记录实现落点 | R:code:docs/NIGHT_QUEUE.md,code:crates/cli/src/web/index.html,code:crates/cli/src/serve.rs,code:docs/ACCEPTANCE.md,code:frontend/README.md | A:状态=已裁决（2026-11-30）；保留旧 A/B 两选项作历史；落地点 frontend/ + scripts/frontend_smoke.sh；serve 内嵌 index.html 仍为 opt-in | S:不再当未裁决方案改写；后端不为前端新增依赖
 BIG_PLAN.md[SW7S]: F:xlsx + Agent 原生后端的大计划：工作流、接口、里程碑、非目标 | R:code:docs/PRODUCT_PLAN.md,code:docs/AGENT_API.md,code:docs/XLSX.md,code:docs/FORMULA_CACHE.md | A:M1 xlsx、M2 导入/多 sheet、M3 公式缓存、M4 MCP+HTTP Agent API、M5 runner+skill 已落；apply 5 步 11.75s；M6 整理 | S:不写 GUI/多用户/宏；apply 需审批；SSE 轮询非实时；flag 未实现前不可写帮助
@@ -159,7 +159,7 @@ check_export_fidelity.py[TQ8M]: F:导出保真逐格比对：fixture 覆盖空�
 check_gate_times.py[CS7S]: F:把最近一次 gate 的各阶段耗时与基线比较，报出变慢的阶段，并把阶段集合的变化单独列出 | R:code:docs/GATE_BASELINE.json,code:scripts/dev.sh | A:regressions（>1.5 倍且基线≥2s，新阶段不算）；structural_changes 分 added/removed 并给更新命令；normalize 归并 tests-retry；--update 合并；--strict 让 gate 变红；self-test 9 条 | S:耗时文件在仓外（${TMPDIR}/csvx-gate-times.json）；--update 不得覆盖未运行的阶段
 check_match_arms.py[XQ5T]: F:检查 serve.rs 里 match 分支标签是否重复 | R:code:crates/cli/src/serve.rs | A:按仓库根解析目标路径，由 regress 调用 | S:按调用者工作目录解析会在临时目录里找不到文件并假失败
 check_night_checkpoint.py[CG7S]: F:校验检查点：轮次一致、未完成项已列出、每轮证据点名、待核占比≤50%、证据历史不落后 | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md,code:docs/NIGHT_EVIDENCE.json | A:stale_reasons 接受注入的 history/history_error（self-test 11 条不依赖真实文件）；evidence_ratio 解析顶部计数 | S:只读三份文件；不自行重写检查点；计数行缺失时不报比例（旧格式兼容）
-check_ui_e2e.sh[CS7T]: F:gate 里的浏览器验收：陈旧包先重建、起 E2E 栈、跑 notice E2E，trap 里必拆栈 | R:code:frontend/scripts/e2e_stack.mjs,code:scripts/dev.sh | A:可用 CSVX_SKIP_UI_E2E=1 跳过（并明确打印跳过）；无 node/python3 也跳过；实测 17.6s | S:任何退出路径都不得留下进程；不得在包陈旧时静默跳过构建
+check_ui_e2e.sh[CS7T]: F:gate 里的浏览器验收：陈旧包先重建、起 E2E 栈、跑 notice E2E，trap 里必拆栈 | R:code:frontend/scripts/e2e_stack.mjs,code:scripts/dev.sh,code:scripts/lib/gate_skips.py | A:跳过路径会记录事件（gate_skips record），不只打印；可用 CSVX_SKIP_UI_E2E=1 跳过；实测 17.6s | S:任何退出路径都不得留下进程；跳过必须留痕，否则永远绿灯的套件等于没覆盖
 check_write_owner.py[XQ6T]: F:写者归属判定：自动化看脏树/最近提交/锁，会话看自己的 claim 集 | R:code:scripts/dev.sh | A:decide() 供 --self-test（17 条 PASS）；--agent --claim 判 clean/mine/another_writer/orphan；--runs 读运行史 | S:退出码 0=可写、1=别写、2=需人工；阈值 90/15/20 分钟必须与自动化 prompt 一致；脚本不得加锁或写文件
 clean.sh[XO4T]: F:清理构建与本地产物 | R:- | A:删除 target 与 dist，不碰数据文件 | S:-
 dev.sh[XO5S]: F:开发包装：check、test、clippy 与 gate 阶段编排；每段计时、写仓外耗时文件、末尾排行榜与基线对比 | R:code:scripts/check_endpoints.py,code:scripts/check_gate_times.py,code:scripts/check_ui_e2e.sh | A:run_stage 用数组存毫秒；GATE_TIMES_JSON 默认 ${TMPDIR}/csvx-gate-times.json；gate 末尾跑 gate-times 阶段；ui-e2e 是唯一的浏览器阶段 | S:时间用 python3 取；产物不得落在仓库根；跳过必须在日志里看得见
@@ -216,7 +216,7 @@ test_release_manifest.sh[TQ7T]: F:发布 manifest criticalDocs 正负例 | R:cod
 bench_compare.py[TP7T]: F:比较两份 benchmark summary 的回归 | R:code:scripts/bench_100gb.py,code:docs/BENCHMARKS.md | A:逐命令/total；dataset；missing/added；failedCommands exit 非0 | S:不联网；异数据集/失败命令/缺 elapsed 拒绝
 test_bench_compare.sh[TQ7T]: F:benchmark 比较 smoke | R:code:scripts/bench_compare.py,code:scripts/dev.sh | A:4%通过；30%回归；total 40%；dataset；failed command | S:gate 必跑；不联网；失败非零
 bench_xlsx_roundtrip.sh[XQ4T]: F:复现 xlsx CSV→xlsx→CSV 往返基准 | R:code:crates/core/src/xlsx.rs,code:scripts/gate.sh | A:生成 200k×10 CSV；导出/导回计时；cmp 字节一致；CSVX_BIN 可覆盖 | S:需先 cargo build --release；临时目录 trap 清理；非同口径不可比
-write_night_checkpoint.py[XO7S]: F:从 progress.md 与 git 生成检查点，并写证据计数与趋势历史 | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md,code:docs/NIGHT_EVIDENCE.json | A:evidence_lines 先点名后裸数字；EVIDENCE 正则含中文单位（秒/次/对/倍）；remember 对同轮覆盖；self-test 21 条 | S:单位表不全时会把「40 秒 4012 次」当成没有数字，误报成待核；不得声称 progress 里没有的轮次
+write_night_checkpoint.py[XO7M]: F:从 progress.md 与 git 生成检查点，写证据计数与趋势，并带上跳过摘要 | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md,code:docs/NIGHT_EVIDENCE.json,code:scripts/lib/gate_skips.py | A:evidence_lines 先点名后裸数字；EVIDENCE 正则含中文单位；remember 同轮覆盖；self-test 21 条 | S:单位表不全会把「40 秒 4012 次」当成没数字；可选记录读失败不得让检查点失败
 
 ===/<repository>/csvx-demo/===
 orders.csv[AZ4L]: F:demo 命令生成的示例数据：6 列 20 120 行，含刻意保留的脏数据 | R:code:crates/core/src/demo.rs | A:列为 id,cust_no,city,amount,note,ts；20 行多一个逗号、100 行重复、900 个空备注，用来演示预览与统计对错位行的容忍 | S:脏数据是故意的，不要清理——GETTING_STARTED 与契约测试都引用这份输入
@@ -671,3 +671,4 @@ preflight.mjs[PG7M]: F:E2E 预检：探测 serve、Chrome、夹具、清单里�
 
 ===/<repository>/scripts/lib/===
 build_freshness.py[SC7T]: F:二进制与源码的新鲜度判定：扫 crates/**/*.rs + Cargo.toml/lock 的最新 mtime 与二进制对比 | R:code:scripts/check_build_freshness.py,code:scripts/stress_read_write.py | A:staleness(binary) → fresh/stale/missing + 一句话点名哪个源文件更新了 | S:只看时间戳；误判代价不对称（旧包会让所有结论失真），所以宁可报警
+gate_skips.py[SC7S]: F:记录被跳过的 gate 阶段（阶段/原因/时间，最多 50 条）并给出检查点用的一行摘要 | R:code:scripts/check_ui_e2e.sh,code:scripts/write_night_checkpoint.py | A:record/load/summary/line；文件在仓外（${TMPDIR}/csvx-gate-skips.json）；self-test 7 条 | S:写失败不得影响被跳过的运行；没记录时 line() 必须返回空串（不能常驻噪声）
