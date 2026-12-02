@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 18:21）
+# csvx 夜间检查点（2026-12-02 18:22）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -35,6 +35,7 @@
 
 ## 最近提交
 
+- `b6b018f9 feat(ui): deleting a chart asks first and can be undone`
 - `fa266d16 docs(aoci): index the chart pane`
 - `cedb516c feat(ui): the chart strip folds away and trades height with the table`
 - `b9c94419 docs(aoci): index the drawer scroll cue`
@@ -42,7 +43,6 @@
 - `4c66079c docs(aoci): index the drawer width`
 - `bd33ceb0 feat(ui): the side drawer can be dragged wider and remembers it`
 - `d74d02af docs(aoci): index the settings groups`
-- `ab1aa833 feat(ui): the settings panel says what each group is for`
 
 ## 怎么复核
 
