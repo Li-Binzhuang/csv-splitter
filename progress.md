@@ -3314,6 +3314,17 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
 
+Round 1507（走查导出/再导入：下载文件名改成表名，fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve` **201/201**；HTTP 实测六种格式的 `Content-Disposition`
+  分别是 `orders-cn.csv` / `orders-cn-gbk.csv` / `orders-cn.xlsx` / `orders-cn.json` / `orders-cn.ndjson` / `orders-cn.tsv`；
+  浏览器实下（CDP 下载目录）得到 `orders-cn.xlsx` 与 `orders-cn-gbk.csv`；全量 gate **`== gate passed ==`**（26 段 206.7s）。
+  **痛点 6（下载夹里认不出文件）**：任何表格导出 xlsx 都叫 `result.xlsx`、GBK 都叫 `result.csv`。
+  改前：导十次得到 result.csv、result (1).csv…，没有一个能看出是哪张表；改后：按表名加扩展名，GBK 用 `表名-gbk.csv` 区分。
+  **同时验证了导出内容是真货**：xlsx 打开是 501 行的真工作簿（含「北京」）；GBK 文件用 utf-8 解码失败、用 gbk 解码得到
+  `1001,上海,3.5,第1单`，501 条记录与源表一致——PM 说的「后端已支持 gbk」得到复核。
+  诚实记录：走查中见过一次 `big.csv.csv` 双扩展名，之后按同一路径**未能复现**，不据此改代码，只记下观察。
+
+
 Round 1506（走查后半段：改格的确认面板说人话 + 类型不再英文，fix, accepted）：
   验收：`npm test` **629/629**、`check_notice_e2e` **4/4**、`check_filteredit_e2e` **71/71**、全量 gate **`== gate passed ==`**（26 段 202.0s）。
   **痛点 4（关键决策处看不懂）**：双击改格后要用户决定「写不写」的那块面板是

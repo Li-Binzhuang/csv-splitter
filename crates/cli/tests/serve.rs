@@ -7044,10 +7044,15 @@ fn export_can_write_an_xlsx_of_the_filtered_view() {
             .unwrap_or(false),
         "{headers:?}"
     );
-    assert!(headers
-        .get("content-disposition")
-        .map(|v| v.contains("result.xlsx"))
-        .unwrap_or(false));
+    // Named after the sheet, not "result.xlsx": a Downloads folder full of `result.csv`
+    // says nothing about which table each file came from.
+    assert!(
+        headers
+            .get("content-disposition")
+            .map(|v| v.contains(".xlsx") && !v.contains("result.xlsx"))
+            .unwrap_or(false),
+        "{headers:?}"
+    );
     assert!(body.starts_with(b"PK"), "xlsx is a zip");
 
     // Read it back with the CLI's own reader: a renamed CSV would fail here.

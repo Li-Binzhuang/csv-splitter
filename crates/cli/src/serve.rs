@@ -6695,6 +6695,49 @@ fn format_is_csv(params: &HashMap<String, String>) -> bool {
     }
 }
 
+/// A download name derived from the sheet: `orders.csv` exported as xlsx downloads as
+/// `orders.xlsx`, as GBK CSV as `orders-gbk.csv`.
+///
+/// Every result used to be called `result.xlsx` / `result.csv`. In a Downloads folder that
+/// is unusable: ten exports become `result.csv`, `result (1).csv`, … with nothing saying
+/// which table each one came from.
+fn export_file_name(path: &Path, format: &str, encoding: Option<&str>) -> String {
+    let stem = path
+        .file_stem()
+        .map(|name| name.to_string_lossy().to_string())
+        .unwrap_or_else(|| "export".to_string());
+    let suffix = match format {
+        "xlsx" => "xlsx".to_string(),
+        "tsv" => "tsv".to_string(),
+        "json" => "json".to_string(),
+        "ndjson" => "ndjson".to_string(),
+        _ => match encoding.map(str::to_ascii_lowercase).as_deref() {
+            // `orders-gbk.csv` rather than `orders.gbk.csv`: the encoding is part of the
+            // name a person reads, not another extension.
+            Some(other) if !other.is_empty() && other != "utf-8" => format!("-{other}.csv"),
+            _ => ".csv".to_string(),
+        },
+    };
+    if suffix.starts_with('-') {
+        format!("{stem}{suffix}").replace('"', "'")
+    } else {
+        format!("{stem}.{suffix}").replace('"', "'")
+    }
+}
+
+/// The encoding an export asks for, in a form `export_file_name` can use.
+fn export_name_encoding(params: &HashMap<String, String>) -> Option<&str> {
+    params.get("encoding").map(String::as_str)
+}
+
+/// `Content-Disposition` for an export, named after the sheet.
+fn export_disposition(path: &Path, format: &str, encoding: Option<&str>) -> String {
+    format!(
+        "attachment; filename=\"{}\"",
+        export_file_name(path, format, encoding)
+    )
+}
+
 fn file_name_of(path: &Path) -> String {
     path.file_name()
         .map(|name| name.to_string_lossy().to_string())
@@ -6970,7 +7013,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                         stream,
                         200,
                         "application/json; charset=utf-8",
-                        "attachment; filename=\"result.json\"",
+                        &export_disposition(&path, "json", export_name_encoding(params)),
                         body.as_bytes(),
                     );
                 }
@@ -6983,7 +7026,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                     stream,
                     200,
                     "application/x-ndjson; charset=utf-8",
-                    "attachment; filename=\"result.ndjson\"",
+                    &export_disposition(&path, "ndjson", export_name_encoding(params)),
                     body.as_bytes(),
                 );
             }
@@ -7039,7 +7082,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                         stream,
                         200,
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                        "attachment; filename=\"result.xlsx\"",
+                        &export_disposition(&path, "xlsx", export_name_encoding(params)),
                         &bytes,
                     ),
                     Err(e) => respond_json(
@@ -7057,7 +7100,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                         "text/tab-separated-values; charset={}",
                         export_encoding_label(params)
                     ),
-                    "attachment; filename=\"result.tsv\"",
+                    &export_disposition(&path, "tsv", export_name_encoding(params)),
                     &body,
                 )
             } else {
@@ -7081,7 +7124,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                     stream,
                     200,
                     &format!("text/csv; charset={}", export_encoding_label(params)),
-                    "attachment; filename=\"result.csv\"",
+                    &export_disposition(&path, "csv", export_name_encoding(params)),
                     &body,
                 )
             }
