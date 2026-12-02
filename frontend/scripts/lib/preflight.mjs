@@ -4,9 +4,56 @@
 // rooted somewhere other than where the script copies its fixture, or because nothing was
 // listening at all. A ten-second check that names the URL and the expected file turns that
 // into one line you can act on.
-import { access } from "node:fs/promises";
+import { access, readdir, stat } from "node:fs/promises";
+import { join } from "node:path";
 
 import { loadEndpoints, unadvertised } from "./endpoints.mjs";
+
+/**
+ * `frontend/dist` older than `frontend/src` means the page under test is not the code in
+ * the editor: a stale bundle once made a CSS fix look broken and a layout change look
+ * ignored. Two mtimes settle it.
+ */
+export async function distFreshness(base) {
+  const src = join(base, "src");
+  const dist = join(base, "dist", "assets");
+  const newest = async (directory) => {
+    let latest = 0;
+    let name = "";
+    const walk = async (current) => {
+      let entries = [];
+      try {
+        entries = await readdir(current, { withFileTypes: true });
+      } catch {
+        return;
+      }
+      for (const entry of entries) {
+        const path = join(current, entry.name);
+        if (entry.isDirectory()) {
+          await walk(path);
+        } else {
+          const info = await stat(path).catch(() => null);
+          if (info && info.mtimeMs > latest) {
+            latest = info.mtimeMs;
+            name = path.slice(base.length + 1);
+          }
+        }
+      }
+    };
+    await walk(directory);
+    return { at: latest, name };
+  };
+  const [source, bundle] = await Promise.all([newest(src), newest(dist)]);
+  if (source.at === 0) return null; // no sources here: nothing to compare
+  if (bundle.at === 0) {
+    return `no bundle in ${join(base, "dist")} (run npm run build)`;
+  }
+  if (source.at > bundle.at) {
+    const at = (ms) => new Date(ms).toTimeString().slice(0, 5);
+    return `frontend/dist is older than frontend/src (${source.name} ${at(source.at)} > ${bundle.name} ${at(bundle.at)}) — run npm run build`;
+  }
+  return null;
+}
 
 async function reachable(url) {
   try {
@@ -23,7 +70,7 @@ async function reachable(url) {
  * `root`/`sheet` are only checked when both are given: a script that writes its own
  * fixture does not own a serve root.
  */
-export async function check({ api, root, sheet, cdp }) {
+export async function check({ api, root, sheet, cdp, dist }) {
   const problems = [];
   if (api) {
     const endpoints = await loadEndpoints().catch(() => ({}));
@@ -43,6 +90,11 @@ export async function check({ api, root, sheet, cdp }) {
     const result = await reachable(versionUrl);
     if (!result.ok) problems.push(`no Chrome at ${versionUrl} (${result.status})`);
   }
+  if (dist) {
+    const base = new URL("../../", import.meta.url).pathname.replace(/\/$/, "");
+    const stale = await distFreshness(base);
+    if (stale) problems.push(stale);
+  }
   if (root && sheet) {
     const path = `${root.replace(/\/$/, "")}/${sheet}`;
     try {
@@ -55,9 +107,9 @@ export async function check({ api, root, sheet, cdp }) {
 }
 
 /** `check()` plus the way out: print what is wrong, then exit with a distinct code. */
-export async function preflight({ name, api, root, sheet, cdp }) {
+export async function preflight({ name, api, root, sheet, cdp, dist }) {
   if (process.env.CSVX_E2E_NO_PREFLIGHT === "1") return;
-  const problems = await check({ api, root, sheet, cdp });
+  const problems = await check({ api, root, sheet, cdp, dist });
   if (problems.length > 0) {
     console.error(`\n${name}: preflight failed`);
     for (const problem of problems) console.error(`  - ${problem}`);
@@ -123,6 +175,26 @@ if (process.argv[1] && import.meta.url === `file://${process.argv[1]}` && proces
     for (const problem of problems) console.log(`    · ${problem}`);
     failures += ok ? 0 : 1;
   }
+  // A fake checkout: one source file newer than the bundle must be reported.
+  const { mkdir, utimes } = await import("node:fs/promises");
+  const fake = await mkdtemp(join(tmpdir(), "preflight-dist-"));
+  await mkdir(join(fake, "src"), { recursive: true });
+  await mkdir(join(fake, "dist", "assets"), { recursive: true });
+  await writeFile(join(fake, "src", "app.ts"), "x");
+  await writeFile(join(fake, "dist", "assets", "index.js"), "x");
+  const hourAgo = new Date(Date.now() - 3600_000);
+  await utimes(join(fake, "dist", "assets", "index.js"), hourAgo, hourAgo);
+  const stale = await distFreshness(fake);
+  console.log(
+    `${stale && stale.includes("npm run build") ? "PASS" : "FAIL"} an old bundle is reported · ${stale}`,
+  );
+  failures += stale && stale.includes("npm run build") ? 0 : 1;
+  const now = new Date();
+  await utimes(join(fake, "dist", "assets", "index.js"), now, now);
+  const fresh = await distFreshness(fake);
+  console.log(`${fresh === null ? "PASS" : "FAIL"} a rebuilt bundle is accepted · ${fresh}`);
+  failures += fresh === null ? 0 : 1;
+
   const down = await check({ api: deadPort });
   const namesUrl = down.join(" ").includes(`http://127.0.0.1:9/files`);
 
