@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 13:06）
+# csvx 夜间检查点（2026-12-02 13:07）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `5d9c4101 fix(ui): the write confirmation reads like a sentence, not a debug dump`
 - `d7bf4fae docs(aoci): index the walkthrough fixes`
 - `3e6eb9f1 fix(ui): exports no longer lie about an empty filtered view, and the chrome speaks one language`
 - `b7522d98 docs(aoci): index the pixel gate stage`
@@ -43,7 +44,6 @@
 - `0e6c8218 docs(aoci): index the skip ledger`
 - `1c1cf0b0 test(gate): a skipped stage leaves a trace`
 - `c850f81b docs(aoci): index the structural timing report`
-- `7b9b1aaf chore(gate): tell a new stage apart from a slower one`
 
 ## 怎么复核
 

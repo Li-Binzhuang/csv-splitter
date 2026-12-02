@@ -1,0 +1,67 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ba516ed543e016fec0e0d1e7bce1256bef2b58086ec3f57514a4d5d80755342f",
+  "batch_id": "1cc53bf82cf44c65fdb83ecf7b9abb0cffb834021e718d36b45c1f3aa82c3e93",
+  "composite_identity": "bb9a1f3abcbbe4be4a4c9d82ee5300d09bbcc601c901efe9473b987eec98aa41",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "494193289ba5330b1b2a72d5654b4e5bc704ce9826b576bb50498eaf21fe1d5e",
+  "targets": [
+    {
+      "candidate_id": "5a6d827c0f1d2311dfcc0047062a68591b7a99362a92a7fe304a4069ac608c3f",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "7657cc0671a38dda86ebdfd44acebe94cc757f484d5d2b81f531db67fc72af3c",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "d608bb9d1e3b44c2e14a8d401108445b230aa603c53a62ca80586f73ad96a436",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "93229594e4d846d32e2305d8dd02e943ae2c8abffb1b91d8220b392bea86aedd",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "730f5d4da04d75377046039e4cd171d83e5a7b10cefeae013d8e0df255003cef",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "ede3a5f013676341eca8a6b7bb4f5fd5e31886ee8c2ab16c049ca073480512bf",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；不进 cargo workspace；新增纯测试必须登记否则不跑"
+    },
+    {
+      "candidate_id": "7a06f45114d59f5a3d0ca2a0d184b904c1eff3bfcbbdca734a5bf86778e8eafb",
+      "object_ref": "code:frontend/scripts/check_filteredit_e2e.mjs",
+      "path": "frontend/scripts/check_filteredit_e2e.mjs",
+      "change": "update",
+      "source_sha256": "736fa62594e97ab644bc14f73b566e29e984826e313f2d16896f80165c1c98e7",
+      "existing_entry": "check_filteredit_e2e.mjs[TQ7L]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/列宽与真实拖拽/排序页 rowIds 与导出同序/排序写入落点无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/scrollcue.ts | A:开头调 preflight（api/cdp/root/sheet/dist，声明 CSVX_FE_API）；页脚断言用中文「已筛选」；74 条断言 | S:不禁缓存就测旧 CSS；新步骤必须自建表并显式打开；夹具需同时满足 city=CDMX 与 amount\u003e=100"
+    },
+    {
+      "candidate_id": "12e047abcd6c22f554b0efa860fd1b90c3066cebb14790e5d408573ae7950451",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "8f7022f95fc494fe80a3c3ef79c052b0e7ebe97e61f6f5af04428195785d2f7d",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：窗口分页、单元格编辑、筛选/排序/查找、runExport、onStaged、键位与双向跟随、拒绝编辑的出路按钮、提示条 | R:code:frontend/src/lib/editcoords.ts,code:frontend/src/lib/notice.ts,code:frontend/src/lib/viewstate.ts,code:frontend/src/lib/summary.ts | A:命令表 useEffect 依赖必须含 total/totalExact（否则 runExport 读到挂载时的 0 行，带筛选时导出被误拦）；表头类型标签用中文 | S:shell 必须 flex:1；选中≠编辑；命令表闭包里的数值状态必须进依赖，否则用户看到行数却导不出文件"
+    },
+    {
+      "candidate_id": "2423d0b895e6f87521c96fe0a6773d3a1b814e56490feb72bb30ef5f9bca0da2",
+      "object_ref": "code:frontend/src/lib/cellstatus.ts",
+      "path": "frontend/src/lib/cellstatus.ts",
+      "change": "update",
+      "source_sha256": "77d57addbf1a9653607eccad353d7bd909b6a22599f2114e40bb4d4eb55339c7",
+      "existing_entry": "cellstatus.ts[AU7T]: F:选中单元格状态：地址/值/类型与一行摘要 | R:code:frontend/src/lib/grid.ts | A:cellStatus/statusFields/statusLine | S:只读缓存；不改数据"
+    },
+    {
+      "candidate_id": "4016e0ccfba0d6e3c452ef71cd81ecc2a599f9a8212eb0a8d22e8a7629ae1e8f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "bc594f283967308e96b4c2758f085aab333c85b6f3e744be70c91d3c84d681f7",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:区A–Z/AA–EQ 已验收；… IL/IM 已验收；Round 1505 完成用户视角走查并修掉导出误拦/中英混排/页脚重复；未完成 HP/HS/IN/IO；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；progress.md 里写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次，其余必须用户可见"
+    }
+  ]
+}
