@@ -1,3 +1,12 @@
+import {
+  CHART_DEFAULT,
+  ChartPaneState,
+  chartPaneLabel,
+  loadChartPane,
+  resizeChartFromDrag,
+  saveChartPane,
+  toggleChartPane,
+} from "../lib/chartpane";
 import { useEffect, useState } from "react";
 import { chartData, schema, type ChartDataResponse } from "../lib/api";
 import {
@@ -68,6 +77,15 @@ function loadCharts(path: string): ChartSpec[] {
 export function ChartBoard({ path, onDrill, onHighlight }: Props) {
   const [columns, setColumns] = useState<string[]>([]);
   const [charts, setCharts] = useState<ChartSpec[]>(() => loadCharts(path));
+  // How much of the window the charts may take; remembered across sessions.
+  const [pane, setPane] = useState<ChartPaneState>(() => loadChartPane());
+  const updatePane = (change: (current: ChartPaneState) => ChartPaneState) => {
+    setPane((current) => {
+      const next = change(current);
+      saveChartPane(next);
+      return next;
+    });
+  };
   const [exporting, setExporting] = useState("");
   const [exportError, setExportError] = useState("");
   const [data, setData] = useState<Record<string, ChartDataResponse>>({});
@@ -175,9 +193,20 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
 
   const head = boardHead(charts.length, history.length, columns.length);
   return (
-    <section className="chart-board">
+    <section
+      className={pane.collapsed ? "chart-board collapsed" : "chart-board"}
+      /* No charts means no fixed height: an empty strip must not eat the table's rows. */
+      style={
+        pane.collapsed || charts.length === 0 || inserting ? undefined : { height: pane.height }
+      }
+    >
       <div className="chart-board-head">
         <strong>图表</strong>
+        {/* Two charts can squeeze the table to four rows; this gives the table its space
+            back without throwing the charts away. */}
+        <button className="link-button" onClick={() => updatePane((current) => toggleChartPane(current))}>
+          {chartPaneLabel(pane.collapsed)}
+        </button>
         {head.insert ? (
           <button className="button-link" onClick={() => setInserting(true)}>
             插入图表…
@@ -349,6 +378,30 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
           }}
         />
       ) : null}
+      {pane.collapsed || charts.length === 0 || inserting ? null : (
+        <span
+          className="chart-resize"
+          title="拖动改图表高度，双击恢复默认"
+          onMouseDown={(event) => {
+            event.preventDefault();
+            const startY = event.clientY;
+            const startHeight = pane.height;
+            const move = (moveEvent: MouseEvent) => {
+              updatePane((current) => ({
+                ...current,
+                height: resizeChartFromDrag(startHeight, moveEvent.clientY - startY),
+              }));
+            };
+            const up = () => {
+              document.removeEventListener("mousemove", move);
+              document.removeEventListener("mouseup", up);
+            };
+            document.addEventListener("mousemove", move);
+            document.addEventListener("mouseup", up);
+          }}
+          onDoubleClick={() => updatePane((current) => ({ ...current, height: CHART_DEFAULT }))}
+        />
+      )}
     </section>
   );
 }

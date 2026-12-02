@@ -2169,7 +2169,9 @@ td {
 /* Chart board: cards above the grid, points always aggregated by /chart. */
 .chart-board {
   flex: none;
+  position: relative;
   padding: 6px 12px 4px;
+  overflow: auto;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
@@ -3651,4 +3653,33 @@ td {
 
 .drawer-cue.hidden {
   display: none;
+}
+
+/* Collapsed keeps the header (and the toggle back) but gives the table its rows back.
+   Hiding the cards matters: `height: auto` alone would still be as tall as the chart. */
+.chart-board.collapsed {
+  height: auto !important;
+  overflow: visible;
+}
+
+.chart-board.collapsed .chart-cards,
+.chart-board.collapsed .chart-history,
+.chart-board.collapsed .chart-board-foot {
+  display: none;
+}
+
+/* Drag the strip's bottom edge to trade chart space for table space. */
+.chart-resize {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+  height: 6px;
+  cursor: row-resize;
+  z-index: 3;
+}
+
+.chart-resize:hover {
+  background: var(--accent, #2563eb);
+  opacity: 0.35;
 }
