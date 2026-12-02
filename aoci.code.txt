@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1549 标签显示筛选/排序/待提交/已改；未完成 HP/HS/IN/IQ/KF；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1550 关标签前确认；未完成 HP/HS/IN/IQ/KG；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -323,12 +323,12 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges、downloadnote、tabmarks 等多次因漏登被补）
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges、downloadnote、tabmarks、closeguard 等多次因漏登被补）
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
-App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（含「搜索命令」药丸）、标签、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉与滚动提示、帮助带入口查询、标签状态记录 | R:code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/lib/drawerwidth.ts,code:frontend/src/components/HelpOverlay.tsx | A:onMark 按路径存每张表的标签标记（相同就不更新 state，避免无限渲染）；onHelp 把搜索词传给帮助 | S:/book 给绝对路径而 API 只收相对路径；空目录不得成为无按钮的死路；插 prop 前先看真实属性顺序（key 在 path 前）
+App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉、帮助带入口查询、关标签确认 | R:code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/HelpOverlay.tsx | A:× 先过 closeGuard（tabMarks[path].staged）；确认后调 closeWorkTab(path,{confirmed:true}) 绕过旧的两段式守卫；onMark 相同则不动 state | S:两段式守卫（discardArmed）仍在，别让两条路径互相拦截；插 prop 前先看真实属性顺序（key 在 path 前）
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
 styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标签标记、弹窗、状态栏、提示条与关闭按钮、导出警告、首屏 landing、设置分组、抽屉与图表区、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.work-tab-mark 小字灰、margin-left 4px；.notice-close 推到最右；.export-warn 小字红 | S:标记不得与文件名粘连（分隔符在组件里给）；收起必须真藏内容；危险按钮必须有可区分的颜色
 
@@ -439,6 +439,7 @@ charttheme.ts[AU7T]: F:图表配色主题：4 套色板、查找与回退 | R:- 
 charttooltip.ts[AU7T]: F:图表提示：分类+数值文案、每点一提示与下钻提示 | R:- | A:tooltipText/tooltipCount/drillHint | S:仅格式化；值来自后端
 checks.ts[AU7T]: F:校验规则预设与两句描述（自然语言 + 语法式），列表、追加与去重 | R:code:frontend/src/lib/errors.ts | A:PRESETS 五种；describeCheck 按自然/语法两种格式；joinPresets 去重保序 | S:规则文本由后端解析；无规则时提示「没有可检查的规则」
 clean.ts[AU7T]: F:清洗默认值：派生文件名、去重键默认与分列提示 | R:- | A:dedupeOutputName/defaultDedupeKeys/splitNameHints | S:只生成名字与默认；不处理数据
+closeguard.ts[CG7T]: F:关标签前的问句与“什么不会丢” | R:code:frontend/src/lib/tabmarks.ts | A:closeGuard({name,staged}) → ask/question/confirm/keeps；staged<=0 时 ask=false 且文案全空 | S:只对未写入的预览发问；已写入日志的改动必须明说不会丢；确认词不能是“确定”
 colalias.ts[AU7T]: F:列别名：显示名/清洗截断 32/原名即清除 | R:- | A:displayName/setAlias/cleanAlias；csvx.colalias.v1 | S:只影响显示；不改后端列名
 colgroups.ts[AU7T]: F:列分组：解析/存取、按表过滤、hidden 折叠与展开 | R:- | A:parseGroups/saveGroup/groupHidden/groupsFor | S:只改视图状态；不改列
 colnotes.ts[AU7T]: F:列说明：按表存取、空文本移除与计数摘要 | R:- | A:parseColumnNotes/setColumnNote/columnNotesFor/notesCount | S:仅文档；不改数据
@@ -636,7 +637,7 @@ stylebatch.ts[AU7T]: F:批量列样式：把当前列样式应用到同类型/�
 stylepreset.ts[AU7T]: F:样式预设：表格显示样式类与行数上限 | R:- | A:stylePresets / resolvePreset；提示「表格上应该有几个样式类」 | S:只影响显示；与冻结/列宽无关
 suggest.ts[AU7T]: F:编辑候选：按列采样 top 值去空限长、上限与提示 | R:- | A:suggestValues/suggestHint | S:只用已加载统计；不改数据
 summary.ts[AU7T]: F:表尾状态行：已筛选 N 行 / 已排序（用中文方向）/ N 次编辑，行数列数由上一行负责 | R:- | A:summaryLine + orderLabel（amount:desc → amount 降序，多列用逗号） | S:不得把 URL 里的排序语法（amount:desc）直接展示给用户；不在此计算行数或编辑数
-tabmarks.ts[DU7T]: F:标签上该写的那几个字：筛选/排序/待提交 N/已改 N | R:code:frontend/src/lib/worktabs.ts | A:tabMark 按固定顺序拼 label 与整句 title；无标记时两者都空；tabLabelWidth 给带标记的标签留位置 | S:顺序固定（筛选→排序→待提交→已改）；不得把「待提交」和「已写入」合并成一个数字
+tabmarks.ts[DU7T]: F:标签上该写的那几个字：筛选/排序/待提交 N/已改 N，以及给关标签用的 staged | R:code:frontend/src/lib/worktabs.ts,code:frontend/src/lib/closeguard.ts | A:tabMark 按固定顺序拼 label 与整句 title，并原样带出 staged；tabLabelWidth 给带标记的标签留位置 | S:顺序固定；不得把“待提交”和“已写入”合并成一个数字；staged 必须透传，否则关标签守卫失效
 theme.ts[AU7T]: F:主题偏好：system/light/dark 解析、持久化与 data-theme 应用 | R:- | A:parseTheme 只认三值；resolveTheme 显式优先、system 跟 matchMedia；THEME_KEY=csvx.theme.v1 | S:storage/DOM 不可用时静默降级；不在前端猜测系统色
 timeline.ts[AU7T]: F:时间线数据：日期排序、计数合计、跨度与点径 | R:- | A:timelinePoints/timelineTotal/timelineSpan/timelineWidth | S:仅展示；计数来自后端
 top.ts[AU7T]: F:列 top 值的渲染辅助与一键 where clause | R:- | A:clauseForValue（空值→empty）；topValues cap 12；countShare | S:计数来自 /analyze；不在前端统计

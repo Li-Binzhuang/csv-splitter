@@ -35,6 +35,7 @@
 
 ## 最近提交
 
+- `2954eba4 feat(ui): closing a tab with unwritten edits asks first`
 - `5e01b0b4 docs(aoci): index the tab marks`
 - `7fbc4b61 feat(ui): a tab now says whether it has a filter or unwritten edits`
 - `55150fa9 docs(aoci): index the download notes`
@@ -42,7 +43,6 @@
 - `a726484e docs(aoci): index the export edges`
 - `5177c4a8 feat(ui): export says what it will produce before the click`
 - `a2fe6b16 docs(aoci): index the empty-state help door`
-- `b2d7e30f feat(ui): a stuck empty table now opens the help that answers it`
 
 ## 怎么复核
 

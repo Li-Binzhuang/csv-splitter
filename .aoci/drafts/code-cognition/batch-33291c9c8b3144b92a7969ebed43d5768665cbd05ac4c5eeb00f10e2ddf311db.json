@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "51c5952a99b887b72b7882f90475a3ce7aab6b8017d819c42c7f2f696f791a1f",
+  "batch_id": "33291c9c8b3144b92a7969ebed43d5768665cbd05ac4c5eeb00f10e2ddf311db",
+  "composite_identity": "2cb3cdd4ff621312d15a808ca19fd38fbf1015ab47c5c7af5b47b99baf6a5901",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5f5d3b99b85e001480a7d7f2b4ddd373a53d62ef5866f4211d65837646817f26",
+  "targets": [
+    {
+      "candidate_id": "f0da79b2b1069510a762fdf896cd1cade65e50f122c37f419f0ef42cff1ba3d4",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "ffcb5bf9f97755142edf5ac08f9f2cf39c77bde964e243b56cc66d7e23fb24b7",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "79cd2ba5f1cf872aeefff910a985df0e4ead77f19d2db78420e07677a00b7053",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "9d69d7390885a7022fddb19716a793b1ce9ef6559dba8fd994679cce59eaf67c",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "e7563b2b57a85b83545d213b77f4bbc46723de5ab649bf1eb9859c467ea0148c",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "484b6e66cbe6cd288550827ffc47c8d42f9f0372b2890d0698b21ea4b6cb74e6",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、dialogkeys、firstscreen、danger、noticetime、receipt、replay、helptips、exportedges、downloadnote、tabmarks 等多次因漏登被补）"
+    },
+    {
+      "candidate_id": "097c35200a8f905f2dd5a6b67ef3517e64476c1af31a1a40d546d09a4d10d33e",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "8d3f21c1f2906403139301bb9b9e8e3f978d794c53119db610bb2142b0217fed",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏（含「搜索命令」药丸）、标签、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉与滚动提示、帮助带入口查询、标签状态记录 | R:code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/lib/drawerwidth.ts,code:frontend/src/components/HelpOverlay.tsx | A:onMark 按路径存每张表的标签标记（相同就不更新 state，避免无限渲染）；onHelp 把搜索词传给帮助 | S:/book 给绝对路径而 API 只收相对路径；空目录不得成为无按钮的死路；插 prop 前先看真实属性顺序（key 在 path 前）"
+    },
+    {
+      "candidate_id": "d2dd38f3d683c34d1df5c348062d41a6a08696de938a4e4c76e413e6af3f6c6a",
+      "object_ref": "code:frontend/src/lib/closeguard.ts",
+      "path": "frontend/src/lib/closeguard.ts",
+      "change": "create",
+      "source_sha256": "1d85a5b13e229064382a3057b3973f69cbba6d24a6528f99ea2af6e4790c6610"
+    },
+    {
+      "candidate_id": "68edb2d7ecae24c2811a8b05b3240eef4ed84b87137e0814a1fd479abe8ca329",
+      "object_ref": "code:frontend/src/lib/tabmarks.ts",
+      "path": "frontend/src/lib/tabmarks.ts",
+      "change": "update",
+      "source_sha256": "b0d66dca6990b720e4045bee537d3d60bb548858569889b0af1ccc1c207baa8d",
+      "existing_entry": "tabmarks.ts[DU7T]: F:标签上该写的那几个字：筛选/排序/待提交 N/已改 N | R:code:frontend/src/lib/worktabs.ts | A:tabMark 按固定顺序拼 label 与整句 title；无标记时两者都空；tabLabelWidth 给带标记的标签留位置 | S:顺序固定（筛选→排序→待提交→已改）；不得把「待提交」和「已写入」合并成一个数字"
+    },
+    {
+      "candidate_id": "072f4d3d2b813da59c475fe83b79e8a622f03f695aabe1ea6fd20e26492e1fc2",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a2ace3289ed80b2f98f3985b15fbf5d7bb2b2f88a50612f5640e193e4cd4cc4d",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1549 标签显示筛选/排序/待提交/已改；未完成 HP/HS/IN/IQ/KF；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
