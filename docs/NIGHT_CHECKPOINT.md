@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `19b6233c feat(ui): the floating drawer closes on scrim click or Escape, yielding to dialogs`
 - `69f5fe75 docs(aoci): index the narrow-screen drawer`
 - `7dd128c0 feat(ui): on narrow screens the drawer floats instead of squeezing the table`
 - `65caf88e docs(aoci): index the small-screen dialog cap`
@@ -44,7 +45,6 @@
 - `eaf540d2 docs(aoci): index the split export batch`
 - `0a254d20 feat(export): split export gains column choice, one-click delivery, progress and per-volume retry`
 - `88d4bd70 docs(aoci): index the pinned help search`
-- `5bfb6a2a fix(ui): the help search stays put while the list scrolls`
 
 ## 怎么复核
 

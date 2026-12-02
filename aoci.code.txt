@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1557 窄屏抽屉改浮层（表格宽度不变）；未完成 HP/HS/IN/KL/KN；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1558 浮层抽屉可点遮罩/Esc 退出且让位给对话框；未完成 HP/HS/IN/KL/KO；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -323,14 +323,14 @@ concat.rs[EN7T]: F:MCP concat 命令构建：paths/dir 二选一、root 校验 |
 ===/<repository>/frontend/===
 README.md[SG7S]: F:grid-first 工作台：排序说明换行、说明标题、说明合并 | R:code:docs/FRONTEND_MILESTONES.md,code:frontend/scripts/check_dist.mjs,code:frontend/src/lib/favemptytitle.ts | A:说明独立段落 | S:仅筛选状态；不改数据
 index.html[AU7T]: F:Vite 入口页，挂载 #root 并加载 src/main.tsx | R:- | A:lang=zh-CN；标题 csvx workbench；无内联逻辑 | S:-
-package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、danger、noticetime、replay、helptips、exportedges、downloadnote、tabmarks、guards、drawerlayout 等多次因漏登被补）
+package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（danger、replay、helptips、exportedges、downloadnote、tabmarks、guards、drawerlayout、overlayclose 等多次因漏登被补）
 tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析、strict） | R:- | A:noEmit；noUnusedLocals/Parameters；jsx=react-jsx；include src | S:构建即类型检查，编译产物不进库
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
-App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉、帮助带入口查询、关标签确认（唯一条） | R:code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/HelpOverlay.tsx | A:× 先过 closeGuard(tabMarks[path].staged)，确认后直接 closeWorkTab(path)——不再有 confirmed 参数与旧的提示条 | S:不要再生出第二套关闭守卫（R1550 的教训）；插 prop 前先看真实属性顺序（key 在 path 前）
+App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉（窄屏浮层 + 遮罩 + Esc）、帮助带入口查询、关标签确认（唯一条） | R:code:frontend/src/lib/overlayclose.ts,code:frontend/src/lib/drawerlayout.ts,code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/components/HelpOverlay.tsx | A:viewportWidth 跟 resize 更新；escapeClosesDrawer 在 .dialog-backdrop/.help-backdrop/.command-palette/.context-menu 存在时让位；× 先过 closeGuard | S:不要再生出第二套关闭守卫；抽屉浮层判定必须用实测宽度而不是猜
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
-styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗与小屏限高、状态栏、提示条、导出警告与分卷选列/批量/失败列表、帮助浮层（固定标题+固定搜索+内部滚动）、首屏 landing、设置分组、抽屉与图表区（含窄屏浮层）、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.dialog 与 .help-sheet 均 border-box + max-height + overflow:auto；@media(max-width:999px) .side-drawer 改 position:fixed + border-box + min(420px,92vw) | S:限高必须含内边距（border-box），否则小屏顶边出窗；断点与 drawerlayout.ts 一致
+styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗与小屏限高、状态栏、提示条、导出警告与分卷选列/批量/失败列表、帮助浮层、首屏 landing、设置分组、抽屉与图表区（含窄屏浮层与遮罩）、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.drawer-scrim fixed inset 0 z-index 39 rgba(0,0,0,.28)；@media(max-width:999px) .side-drawer fixed + border-box + min(420px,92vw)；.dialog/.help-sheet border-box + max-height | S:限高与限宽必须含内边距；z-index 必须低于抽屉（40）
 
 ===/<repository>/frontend/src/components/===
 AliasDialog.tsx[AU7T]: F:列别名对话框：业务名输入与清洗 | R:code:frontend/src/lib/colalias.ts,code:frontend/src/components/DialogKeys.tsx | A:maxLength 32；清空即回原名；Esc 关闭与首焦点由 DialogKeys 提供 | S:只改显示；不改数据/列名
@@ -574,6 +574,7 @@ notice.ts[SO7T]: F:瞬时提示的规则：时长、是否启动倒计时、序�
 noticetime.ts[AU7T]: F:提示条何时自动消失：错误/带撤销/进行中一律不消失 | R:code:frontend/src/lib/notice.ts | A:noticeLife({hasUndo,isError,busy}) 返回 autoDismissMs(null=等用户) 与 closable；stillCurrent 防旧线程清新提示 | S:淡出时长不在这里定义，引用 notice.ts 的 NOTICE_MS；给一个会提前消失的撤销按钮等于抢走用户的选择
 numberformat.ts[AU7T]: F:列级数字显示格式：千分位/固定小数/百分比 | R:- | A:formatValue 数值感知；parseNumber 容逗号；setRule 一列一条 | S:仅显示；原值与编辑文本不变
 outliers.ts[AU7T]: F:异常值：1.5×IQR 边界、判定、计数与 quantile/COUNT SQL | R:- | A:iqrBounds/isOutlier/countOutliers/quartileSql | S:只准备 SQL；统计归后端
+overlayclose.ts[OC7T]: F:浮层抽屉的两条退出路径与它们的让位规则 | R:code:frontend/src/lib/drawerlayout.ts,code:frontend/src/App.tsx | A:escapeClosesDrawer({overlay,dialogOpen}) 只在浮层且无对话框时为真；showsScrim(overlay,open) 控制遮罩 | S:上层对话框的 Esc 不得同时关抽屉；宽屏一律不画遮罩
 overviewcopy.ts[AU7T]: F:概览可见列名复制：逗号连接与数量标签 | R:- | A:columnNamesText/columnNamesCopyLabel | S:只取当前顺序；不改数据
 overviewcsv.ts[AU7T]: F:概览 CSV：7 列、转义、文件名 | R:code:frontend/src/lib/columnview.ts | A:overviewCsv/overviewCsvName | S:只序列化视图；不做聚合
 overviewfilter.ts[AU7T]: F:列概况的筛选 chip：只看有空值/有重复/单一取值等 | R:- | A:chip 可叠加；「只看数值列」 | S:只过滤已加载行；不在前端重算统计

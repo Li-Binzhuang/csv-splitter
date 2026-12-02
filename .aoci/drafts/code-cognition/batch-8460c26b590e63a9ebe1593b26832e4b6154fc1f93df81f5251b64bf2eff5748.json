@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "92e9769df734e9d71edfdbca98fb760cb151b427964a83b67c21222bf9760686",
+  "batch_id": "8460c26b590e63a9ebe1593b26832e4b6154fc1f93df81f5251b64bf2eff5748",
+  "composite_identity": "7b7a29c720ac351053d88c18ab52995984d7243df30f403d49119830e0879e1f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "a6ce248d0de996061e376a7de1bd483ac9948395593dff0b5141b1a3eae9cf83",
+  "targets": [
+    {
+      "candidate_id": "9b204209acb8755c8e1c3a2282567f2503280edb8385dee5851558fca6f9f471",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "469a978d02afa76ecdcc162e4960edc38226b2c8b4daa9a5988b919f3ced72a0",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "66939b909ae3fd82067aa65659b165679238459b870af00e2403697660812b3b",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "5f666caf69f94c6ae207ab1fb9c55f51314efec1ffeda1770975fba441bcbadc",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "eccb3ebd9191f539775d888bdafece3175071e944c56a8d89b8a1c11d0f6717f",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "eb51cf28b72fb9a13bf9203163894d2589a6201dabb9a95c5e7c9146549a074a",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（cellmenu、danger、noticetime、replay、helptips、exportedges、downloadnote、tabmarks、guards、drawerlayout 等多次因漏登被补）"
+    },
+    {
+      "candidate_id": "865626ddb00e32324b2539dcef04df759f67ee1d5a9046235aacec5b8d1771fc",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "37c2f0e10506cf2be28ed59dc96b9dbffe36f12fa281667531c187c96e2b08be",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉、帮助带入口查询、关标签确认（唯一条） | R:code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/firstscreen.ts,code:frontend/src/components/HelpOverlay.tsx | A:× 先过 closeGuard(tabMarks[path].staged)，确认后直接 closeWorkTab(path)——不再有 confirmed 参数与旧的提示条 | S:不要再生出第二套关闭守卫（R1550 的教训）；插 prop 前先看真实属性顺序（key 在 path 前）"
+    },
+    {
+      "candidate_id": "af901c38718a764ac8b07610709d1bb248e05c4c260807930fd4dfda85d40b03",
+      "object_ref": "code:frontend/src/lib/overlayclose.ts",
+      "path": "frontend/src/lib/overlayclose.ts",
+      "change": "create",
+      "source_sha256": "fe9dd912e96642fdc3e576650a93439358f23b5824a345f139c6aaae294b6155"
+    },
+    {
+      "candidate_id": "fef14150542fb916c2c36c35f19b0ab5ae88afe3fd1a00e2aa172a5ac328de9a",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "9b9658937bb3f05fb6edf67887fecb69dd1d99fa496332cdf96c53398a62634b",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗与小屏限高、状态栏、提示条、导出警告与分卷选列/批量/失败列表、帮助浮层（固定标题+固定搜索+内部滚动）、首屏 landing、设置分组、抽屉与图表区（含窄屏浮层）、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.dialog 与 .help-sheet 均 border-box + max-height + overflow:auto；@media(max-width:999px) .side-drawer 改 position:fixed + border-box + min(420px,92vw) | S:限高必须含内边距（border-box），否则小屏顶边出窗；断点与 drawerlayout.ts 一致"
+    },
+    {
+      "candidate_id": "275967878ba9b61ee2bb5ad9cef02665238303d96398ed33ec9e8332a0baf76d",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "b4ad983c0e973b65d6f60b40c5b7e2a97c01e65ea4185c7f86010789786e2da8",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1557 窄屏抽屉改浮层（表格宽度不变）；未完成 HP/HS/IN/KL/KN；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
