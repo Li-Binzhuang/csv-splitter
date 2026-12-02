@@ -2230,7 +2230,8 @@
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
-- [ ] 区 IE 构建产物的新鲜度检查（结构：质量保障）：本轮被过期 release 包骗了 12 轮，全仓脚本都可能踩。验收：脚本启动时比对二进制 mtime 与源码 mtime，旧了就提示而不是静默使用。
+- [ ] 区 IF 前端产物的新鲜度（结构：质量保障）：`dist/` 与 `src/` 的关系同样会过期，三条 E2E 直接吃 dist。验收：E2E 启动前比对 dist 与 src 的 mtime，旧了就提示先 `npm run build`。
+- [x] 区 IE 构建产物新鲜度检查（结构：质量保障，**已交付**）：`scripts/lib/build_freshness.py` + CLI 自测 **4/4**；压测器/基准/端点探测都会在用过旧包时报警，压测器还可选择直接拒跑；debug 与 release 均已重建并验证为 fresh。
 - [x] 区 ID 计数与页面不同源（结构：可靠性，**已查清并证伪**）：根因不是第二条代码路径，而是压测器优先挑了过期的 `target/release/csvx`；改为优先 debug 并打印构建时间后，40 秒 11758 次读**零不一致**，同一压测器指向旧包仍能复现（20 秒内多次）。
 - [x] 区 IC 并发读写压测器（结构：可靠性，**已交付**）：`scripts/stress_read_write.py` 自起 serve、1 写 N 读、两条精确判据；旧构建 10 秒内多次命中 `operations=613 implies V612, row shows V611`。**它同时证明区 IB 的修复不充分**：修复后仍出现 `operations=105 implies V104, row shows V103 damaged=0`。
 - [x] 区 IB 间歇失败定位（结构：可靠性，**已修复**）：pager 键带 ops 数量（真修复）、agent 测试改为换端口重试；上一轮误判源于过期二进制，已用 debug 构建 4012 次写/11760 次读、11758 对读值验证零不一致。
@@ -3302,6 +3303,16 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 随即 `git push` 成功（`1297709c..2befb8f2 main -> main`）。结论：是 GitHub 443 端口的**间歇性握手超时**，
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
+
+Round 1496（区 IE 构建产物新鲜度检查，feat, accepted）：
+  新增 `scripts/lib/build_freshness.py`（`staleness(binary) → fresh|stale|missing` + 一句话说明哪个源文件更新）与
+  `scripts/check_build_freshness.py`（CLI + 自测）。三个会"信任二进制"的脚本接上它：
+  `scripts/stress_read_write.py` 旧就 **WARNING**，加 strict-fresh 参数直接拒绝运行（退出 3）；
+  `scripts/bench_ui_paths.py`、`scripts/check_endpoints.py` 只提示；后者的 `binary()` 也改成优先 debug。
+  验收：`scripts/check_build_freshness.py --self-test` **4/4**；仓库当时真实状态被准确判出
+  `stale target/release/csvx was built 04:42 but crates/cli/src/serve.rs changed 11:26`；
+  `cargo build --release` 后两个包都 `fresh`；用新 release 跑压测 **2364 次写 / 4812 次读、零不一致**（顺带独立复核上一轮修复）。
+
 
 Round 1495（证据抽取器补上中文单位，fix, accepted）：
   `write_night_checkpoint.py` 的 EVIDENCE 正则只认 `ms/s/%/MB/条/个/项/轮/行/像素`，而我最近几轮写的都是

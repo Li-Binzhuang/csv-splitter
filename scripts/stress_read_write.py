@@ -23,6 +23,9 @@ import threading
 import time
 import urllib.parse
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.build_freshness import staleness  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULTS = {"seconds": 30.0, "writers": 1, "readers": 2, "edits": 2000}
 
@@ -105,7 +108,15 @@ def main() -> int:
         for index in range(rows):
             handle.write(f"R{index},1\n")
 
-    print(f"stress: binary {describe(binary())}")
+    chosen = binary()
+    print(f"stress: binary {describe(chosen)}")
+    # A stale binary once cost a whole night of wrong conclusions: say it out loud.
+    state, detail = staleness(chosen)
+    if state != "fresh":
+        print(f"stress: WARNING {detail}")
+        if "--strict-fresh" in sys.argv:
+            print("stress: refusing to run against a stale build (drop --strict-fresh to ignore)")
+            return 3
     port = free_port()
     # `--debug` keeps the server's stderr so a violation can be read back to the request
     # that produced it, instead of guessing which layer lost the operation.

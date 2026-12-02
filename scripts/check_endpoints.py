@@ -21,6 +21,9 @@ import sys
 import tempfile
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.build_freshness import staleness  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, "scripts", "endpoints.json")
 
@@ -34,7 +37,9 @@ def binary() -> str:
     override = os.environ.get("CSVX_BIN")
     if override:
         return override
-    for candidate in ("target/release/csvx", "target/debug/csvx"):
+    # Debug first: it is the build a developer just made. A stale release binary once made
+    # a whole night of results meaningless.
+    for candidate in ("target/debug/csvx", "target/release/csvx"):
         path = os.path.join(ROOT, candidate)
         if os.access(path, os.X_OK):
             return path
@@ -121,6 +126,10 @@ def main() -> int:
         missing = missing_paths(port, endpoints)
         print(f"endpoints_checked={len(endpoints) - 1} missing={missing}")
         return 0 if not missing else 1
+
+    state, detail = staleness(binary())
+    if state == "stale":
+        print(f"endpoints: WARNING {detail}")
 
     work = tempfile.mkdtemp(prefix="csvx-endpoints-")
     with open(os.path.join(work, "probe.csv"), "w", encoding="utf-8") as handle:

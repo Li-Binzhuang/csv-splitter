@@ -24,6 +24,9 @@ import sys
 import time
 import urllib.error
 import urllib.parse
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.build_freshness import staleness  # noqa: E402
 import urllib.request
 
 API = os.environ.get("CSVX_BENCH_API", "http://127.0.0.1:8765")
@@ -170,6 +173,10 @@ def preflight() -> list[str]:
 def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
+    # Numbers from a stale binary describe a program that no longer exists.
+    state, detail = staleness(os.environ.get("CSVX_BIN") or "target/debug/csvx")
+    if state == "stale":
+        print(f"bench: WARNING {detail}")
     if "--self-test-endpoints" in sys.argv:
         return endpoints_self_test()
     if os.environ.get("CSVX_BENCH_NO_PREFLIGHT") != "1":
