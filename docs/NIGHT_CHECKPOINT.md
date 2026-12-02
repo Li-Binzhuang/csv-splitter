@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-02 19:03）
+# csvx 夜间检查点（2026-12-02 19:10）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1543**：区 JY 活动记录能点回去：一条筛选一键重现, feat, accepted
+  - 证据：验收：`frontend/tests/replay.test.mjs` **5/5**、前端全套 **731/731**、`check_notice_e2e` **4/4**
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 224.8s）
+  - 证据（待核）：浏览器实测：筛选 city=Puebla → 625,000 行
 - **Round 1542**：区 JX 撤销之后，三处一起改口, feat, accepted
   - 证据：验收：`frontend/tests/withdrawn.test.mjs` **4/4**、前端全套 **726/726**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 226.5s）
@@ -12,10 +16,6 @@
   - 证据：验收：`frontend/tests/receipt.test.mjs` **4/4**、前端全套 **722/722**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 208.6s）
   - 证据（待核）：提示条 `删除第 3 行 · 1 处改动，20,113 → 20,112 行`、活动记录 `删除第 3 行（−1 行，1 处改动）`、日志行 `日志 8 条 · −1 行`
-- **Round 1540**：区 JV 提示条什么时候该消失：带撤销的留下，普通的一句话 4 秒后走, feat, accepted
-  - 证据：验收：`frontend/tests/noticetime.test.mjs` **5/5**、前端全套 **718/718**、`check_notice_e2e` **4/4**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 209.8s）
-  - 证据（待核）：改前：提示条只有一条固定 4 秒定时器，于是**带撤销按钮的那条也会被清掉**——上一轮刚做完的撤销按钮，4 秒后连同提示一起消失
 
 证据计数：可核查 6 条 / 待核 3 条
 证据趋势：当前 33%，上次 33% →，近 30 次最高 33%
@@ -24,7 +24,7 @@
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 JY 活动记录的可点性
+- [ ] 区 JZ 回放的持久性
 - [ ] 区 IQ 分卷导出
 - [ ] 区 IN 视觉基线的「谁该更新」判据
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `13893ab3 docs(aoci): index the withdrawal mark`
 - `b11828bf feat(ui): undo now rewrites the notice and marks the history row`
 - `be8889bb docs(aoci): index the write receipt`
 - `fef02d36 fix(ui): one write now reports the same numbers in the notice, the log and the journal`
@@ -44,7 +45,6 @@
 - `adf084cf feat(ui): notices carrying an undo no longer fade away`
 - `d60e3961 docs(aoci): index the notice-bar undo`
 - `eb035100 feat(ui): the notice bar carries the undo it promises`
-- `6389d0bd docs(aoci): index the danger prompts`
 
 ## 怎么复核
 

@@ -36,6 +36,7 @@ import { dangerPrompt } from "../lib/danger";
 import { UndoSubject, undoAvailable, undoNotice, undoOffer } from "../lib/undoaction";
 import { noticeLife } from "../lib/noticetime";
 import { Receipt, writeReceipt } from "../lib/receipt";
+import { canReplay, replayDetail, replayLabel, sameView } from "../lib/replay";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
@@ -896,8 +897,16 @@ export function DataTable({
     kind: "open" | "filter" | "sort" | "export" | "edit",
     detail: string,
     url?: string,
+    replay?: { where: string; order: string },
   ) => {
-    const next = recordActivity(activity, { kind, detail, at: Date.now(), url });
+    const next = recordActivity(activity, {
+      kind,
+      detail,
+      at: Date.now(),
+      url,
+      replay,
+      path: replay ? path : undefined,
+    });
     saveActivity(next);
     setActivity(next);
   };
@@ -1979,14 +1988,20 @@ export function DataTable({
     const order = orderFor(next);
     setOrderDraft(order);
     setQuery({ where: query.where, order });
-    noteActivity("sort", order ? `排序 ${order}` : `取消排序 ${column}`);
+    noteActivity("sort", order ? `排序 ${order}` : `取消排序 ${column}`, undefined, {
+      where: query.where,
+      order,
+    });
   };
 
   const applyQuery = () => {
     // Manual where wins and clears the chip filters: one source of truth.
     setClauses([]);
     const where = whereDraft.trim();
-    noteActivity("filter", where ? `筛选 ${where}` : "清除筛选");
+    noteActivity("filter", where ? `筛选 ${where}` : "清除筛选", undefined, {
+      where,
+      order: orderDraft.trim(),
+    });
     setQuery({ where, order: orderDraft.trim() });
     setSort(sortFromOrder(orderDraft));
   };
@@ -2005,8 +2020,11 @@ export function DataTable({
   const applyClauses = (next: string[]) => {
     setClauses(next);
     const where = joinClauses(next);
+    const order = orderDraft.trim();
     setWhereDraft(where);
-    setQuery({ where, order: orderDraft.trim() });
+    setQuery({ where, order });
+    // Record here, not in each caller: every way of building a filter ends at this line.
+    noteActivity("filter", where ? `筛选 ${where}` : "清除筛选", undefined, { where, order });
   };
 
   const addColumnFilter = () => {
@@ -4885,6 +4903,28 @@ export function DataTable({
         {activity.length > 0 ? (
           <span className="cell-status activity-hint" title={activitySummary(activity, 3)}>
             <span className="cell-status-field">最近：{activity[0].detail}</span>
+            {/* A filter you just ran is one click away from being the view again. */}
+            {canReplay(activity[0], path).ok ? (
+              <button
+                className="link-button"
+                title={`${canReplay(activity[0], path).why || replayDetail(activity[0])}`}
+                onClick={() => {
+                  const payload = activity[0].replay;
+                  if (!payload) return;
+                  if (sameView(payload, { where: query.where, order: query.order })) {
+                    setNotice(`已经是这个视图了：${replayDetail(activity[0])}`);
+                    return;
+                  }
+                  setQuery({ where: payload.where, order: payload.order });
+                  setSort(sortFromOrder(payload.order));
+                  setWhereDraft(payload.where);
+                  setOrderDraft(payload.order);
+                  setNotice(`已恢复：${replayDetail(activity[0])}`);
+                }}
+              >
+                {replayLabel(activity[0])}
+              </button>
+            ) : null}
           </span>
         ) : null}
         <span className="cell-status" title={rowCountChip(total, matched).title}>

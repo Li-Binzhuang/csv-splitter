@@ -12,6 +12,10 @@ export interface ActivityEntry {
   at: number;
   /** The request an export made, so the same export can be repeated or handed off. */
   url?: string;
+  /** The view this entry applied, so it can be restored with one click. */
+  replay?: { where: string; order: string };
+  /** Which sheet the entry belongs to; replaying it on another sheet would lie. */
+  path?: string;
   /**
    * Set when this change was taken back with 撤销. The row stays — "我做过这件事，后来撤销了"
    * is history worth keeping — but it stops looking like a live change.
