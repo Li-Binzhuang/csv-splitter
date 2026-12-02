@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-02 10:19）
+# csvx 夜间检查点（2026-12-02 10:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1484**：区 HT 提示条计时规则的端到端观察，feat, accepted
+  - 证据：新增 `frontend/scripts/check_notice_e2e.mjs`（`npm run test:notice`），在独立 Chrome target 里走真实路径
+  - 证据：验收：`npm run test:notice` **4/4**（修复版）/ **3/4**（旧版）
+  - 证据：`npm test` **625/625**
 - **Round 1483**：区 HN 提示条的状态规则抽出 + 修「同一句话第二次提示会被提前清掉」，feat/fix, accepted
   - 证据：验收：`tests/notice.test.mjs` **4/4**（同文本序号必增、空文本不启动倒计时、时长在 3–10 秒内）
   - 证据：`npm test` **625/625**
@@ -12,19 +16,15 @@
   - 证据：验收：`scripts/write_night_checkpoint.py --self-test` **18/18**（新增趋势上升/下降/首条/重复轮更新 4 条）
   - 证据：`scripts/check_night_checkpoint.py --self-test` **11/11**（新增历史落后/历史缺失 2 条，且不再依赖真实文件）
   - 证据：真实生成：`证据计数：可核查 6 条 / 待核 3 条`、`证据趋势：当前 33%，近 1 次最高 33%`、`night_checkpoint=current`
-- **Round 1481**：区 HQ 待核证据的收敛指标，feat, accepted
-  - 证据：待核占比 > 50% 即报 `most evidence is unverified: M of K lines name no test` 并退出 1
-  - 证据：「writer 自测 13/13」「前端 621/621」这类改写为带脚本/命令的形式，变成 **7 / 2**（`night_checkpoint=current`）
-  - 证据（待核）：首次真实跑就红：`可核查 4 条 / 待核 5 条` —— 说明这条指标当场有效，随后把最近三轮里
 
-证据计数：可核查 8 条 / 待核 1 条
-证据趋势：当前 11%，上次 11% →，近 3 次最高 33%
+证据计数：可核查 9 条 / 待核 0 条
+证据趋势：当前 0%，上次 11% ↓，近 4 次最高 33%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 HT 提示条行为的时间断言
+- [ ] 区 HU 三条 E2E 的夹具根与端口约定
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
 
 ## 仓库状态
@@ -34,6 +34,7 @@
 
 ## 最近提交
 
+- `b4234c4b docs(aoci): index the notice rules`
 - `4f930850 fix(frontend): restart the notice countdown when the same line is shown again`
 - `75c22e74 docs(aoci): index the evidence history`
 - `ba101901 docs(checkpoint): keep the evidence counts so the trend is visible`
@@ -41,7 +42,6 @@
 - `6ca8e47f docs(aoci): index the evidence counter`
 - `01a257c5 docs(progress): record the timed-out push verbatim`
 - `8bdb5ddd docs(checkpoint): count the evidence that names a test, and fail when most does not`
-- `1297709c docs(aoci): index the named-evidence rule`
 
 ## 怎么复核
 
