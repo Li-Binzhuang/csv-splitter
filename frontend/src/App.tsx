@@ -4,6 +4,8 @@ import { exportCapHint, exportHintLabel, type ExportHint } from "./lib/exportpre
 import { sheetPathInRoot } from "./lib/sourceencoding";
 import { landingPlan } from "./lib/firstscreen";
 import { closeGuard } from "./lib/closeguard";
+import { escapeClosesDrawer, showsScrim } from "./lib/overlayclose";
+import { drawerOverlays } from "./lib/drawerlayout";
 import { DialogKeys } from "./components/DialogKeys";
 import { loadDrawerWidth, resetDrawerWidth, resizeFromDrag, saveDrawerWidth } from "./lib/drawerwidth";
 import { verticalCue } from "./lib/scrollcue";
@@ -132,6 +134,10 @@ export function App() {
   const [closeAsk, setCloseAsk] = useState<string | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [drawer, setDrawer] = useState<Drawer>(null);
+  // The drawer only floats below this width; the scrim and Escape follow the same number.
+  const [viewportWidth, setViewportWidth] = useState(() =>
+    typeof window === "undefined" ? 1280 : window.innerWidth,
+  );
   const [compare, setCompare] = useState("");
   const [mergeOpen, setMergeOpen] = useState(false);
   const [lookupOpen, setLookupOpen] = useState(false);
@@ -421,6 +427,27 @@ export function App() {
     commands.current?.[id]?.();
   };
 
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  // Escape closes a floating drawer — but never the dialog that sits on top of it.
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const dialogOpen = Boolean(
+        document.querySelector(".dialog-backdrop, .help-backdrop, .command-palette, .context-menu"),
+      );
+      if (!escapeClosesDrawer({ overlay: drawerOverlays(viewportWidth), dialogOpen })) return;
+      setDrawer(null);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [drawer, viewportWidth]);
+
   // The export dropdown closes like a menu: Escape or a click anywhere outside.
   useEffect(() => {
     if (!exportOpen) return;
@@ -681,6 +708,10 @@ export function App() {
             </div>
           )}
         </section>
+        {showsScrim(drawerOverlays(viewportWidth), drawer !== null) ? (
+          // The floating drawer covers the table; dimming it makes "click outside" obvious.
+          <div className="drawer-scrim" onClick={() => setDrawer(null)} aria-hidden="true" />
+        ) : null}
         {drawer ? (
           <aside
             className="side-drawer"

@@ -3827,3 +3827,11 @@ button.danger:disabled {
     padding-right: 10px;
   }
 }
+
+/* The floating drawer dims the table it covers, so "click outside" is visible, not guessed. */
+.drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: rgba(0, 0, 0, 0.28);
+}
