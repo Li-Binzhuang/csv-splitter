@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 12:34）
+# csvx 夜间检查点（2026-12-03 12:35）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -34,6 +34,7 @@
 
 ## 最近提交
 
+- `47f136ab docs: record the gate self-heal round`
 - `6facd55f docs(progress): Round 1564 delivers 区 KR, opens 区 KS`
 - `89b045da test(e2e): assert the drawer opens onto its panel; launch Chrome with --no-sandbox`
 - `3896a117 feat(ui): the floating drawer hands focus to its panel, not its close button`
@@ -41,7 +42,6 @@
 - `a368d4bf fix(docs): a quoted commit subject is a changelog line, not a flag we document`
 - `d7a658b9 feat(ui): opening the floating drawer takes focus, closing gives it back`
 - `65cf0a60 docs(aoci): index the round that unblocked the docs scan`
-- `422e23e7 fix(gate): name the retry script so its --attempts is not read as a CSVX option`
 
 ## 怎么复核
 

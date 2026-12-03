@@ -1,0 +1,67 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "953ad2c52b1d92731acc212888de0bd8047f51437791066905d4ee0b6e74775a",
+  "batch_id": "21493dacfeaa9881f6062803739d96fbef814bae9a78573232df499bba1aaa75",
+  "composite_identity": "04f0c6f746dda7ca2a4a1b54c148cc4519aa843ac70f26eb4d7e3c1ab6b99627",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "1f9e4e5bc8218fe25995a27b344fd7c5a2a7878379dd504cb2dfc9aa7b02fcb5",
+  "targets": [
+    {
+      "candidate_id": "fdbb50665e9e8c32384ca67174f2279061c78adf08937ffcd9fce1c9462428ca",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "bad4c938200be5c5c9b6bedc3a0c03f53d7edda210711b3a8e3d93423d2cf26e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成/部分项、未推送提交数、工作区状态、最近提交、复核命令，以及证据计数与趋势 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写「可核查/待核」计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 的 night-checkpoint 阶段校验最新轮次、每轮证据与待核占比≤50%；正文每次由生成器整体重写 | S:手改会被下次生成覆盖。正文里写命令行 flag 必须同行带 scripts/ 路径，否则 crates/cli/tests/docs.rs 的 every_documented_flag_exists 会把脚本参数当成未知 CLI 选项（Round 1562 的 --attempts 让 gate 红了两次）"
+    },
+    {
+      "candidate_id": "3434f851411b23a848771c8fb81e695932a78a0acdc517f9d7e520ced0c51a41",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "dafd6b82dfdb6b8cbe13c35c178cb36977c6253ebd689509a6f932ebaa7cf6be",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条，最新为 Round 1562 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点；这些计数供给检查点顶部的可核查/待核与趋势行 | S:不能手改；数字只能由重跑生成器得到，手编的 share 会和检查点对不上"
+    },
+    {
+      "candidate_id": "0518c0ac8a93565107deb58ea59d8de73f652852b69c589a1ba9f4d49088f000",
+      "object_ref": "code:frontend/scripts/check_drawerkeys_e2e.mjs",
+      "path": "frontend/scripts/check_drawerkeys_e2e.mjs",
+      "change": "update",
+      "source_sha256": "9c5ba6aa0131a5309dbcdc29bd21d5e83832adf84c23f9853ac2df233e5d505c",
+      "existing_entry": "check_drawerkeys_e2e.mjs[TQ7M]: F:窄屏浮层抽屉的真实按键 e2e：Tab 是否留在抽屉内、Enter 能否激活当前控件、宽屏并排时不设阱 | R:code:frontend/src/lib/focustrap.ts,code:frontend/src/lib/drawerlayout.ts,code:frontend/scripts/lib/preflight.mjs | A:先 preflight（API/CDP/dist），用 Network.setCacheDisabled 避开旧包；683×400 正向 Tab 过全部控件再按 Shift+Tab；1280×800 对照断言 Tab 可以正常离开；任一 check 失败则 exit 1 | S:Enter 必须用带 text 的 keyDown，rawKeyDown 不会触发按钮激活；实测前不关缓存会测到旧包（本轮因此误判了两次）"
+    },
+    {
+      "candidate_id": "144603f31de989cd16d33ae76ee51bd58f7efaeefdc95fc700a1d99cbe692464",
+      "object_ref": "code:frontend/scripts/e2e_stack.mjs",
+      "path": "frontend/scripts/e2e_stack.mjs",
+      "change": "update",
+      "source_sha256": "3356956f7722cdd3c08da03bd9ade21c0e9d8ece7af9942d4f226179fd4e1097",
+      "existing_entry": "e2e_stack.mjs[ES7M]: F:一条命令起停 E2E 三件套（serve + 静态服务 + headless Chrome），并能识别/清理孤儿进程 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/package.json | A:up 先查 dist 新鲜度再建夹具；状态文件记 pid+启动时间，down 核对后才杀；status 报端口占用者；reclaim 只杀「看起来是我们自己的」；--self-test 5 条 | S:pid 会复用，必须比启动时间；reclaim 是 opt-in，不得无条件杀端口占用者"
+    },
+    {
+      "candidate_id": "e4980f4a737dd96e69aa832454f984305307d13cfe1f0d49110c11038bee57b1",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "3bb60bbb1d79698c9b7ff81ea569ff6ef6b1c7d7c84d6ce4dedc7df7ff5e8a2c",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、命令面板、导出下拉、首屏四种状态、可拖宽抽屉（窄屏浮层 + 遮罩 + Esc + Tab 阱）、帮助与关标签确认 | R:code:frontend/src/lib/focustrap.ts,code:frontend/src/lib/overlayclose.ts,code:frontend/src/lib/drawerlayout.ts,code:frontend/src/lib/closeguard.ts,code:frontend/src/components/HelpOverlay.tsx | A:浮层时捕获阶段监听 Tab，用 trapNext 只在越界时接管（末→首、首→末、外部→拉回），中间交还浏览器；宽度读 window.innerWidth 而非 state | S:不要用 React 的 viewportWidth 判定是否需要陷阱（可能是旧值）；不要再出现第二套关闭守卫"
+    },
+    {
+      "candidate_id": "1a149942f88bff61f23724543afaf5310e4fb6824fdf63f578275f25c2a02774",
+      "object_ref": "code:frontend/src/lib/focustrap.ts",
+      "path": "frontend/src/lib/focustrap.ts",
+      "change": "update",
+      "source_sha256": "4a915420e679262d1ee79a0a0f9ca6019b48aeb372e46cabed2ab37a370443cd",
+      "existing_entry": "focustrap.ts[DU7T]: F:浮层抽屉里的 Tab 环绕判定：只回答“下一步应该去哪里” | R:code:frontend/src/App.tsx | A:trapNext({overlay,count,index,backwards}) 返回目标下标或 null（交还浏览器）；index\u003c0 表示焦点已跑到抽屉外 | S:只在越界时接管，否则会打断浏览器原生顺序；非浮层或空抽屉必须返回 null"
+    },
+    {
+      "candidate_id": "9fe3dc19006856e6391ba8d2a01dfeaa31bb7fbc743b6a1bbf42e2f8125bfdd7",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "fd044f1ec9ee011f35d7984bfced57268790923c4e4d56ba1d319ae5ede801f6",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py,code:docs/NIGHT_CHECKPOINT.md | A:记录 Round 1562（区 KP 独立复核：单测 779/779、抽屉 E2E 6/6、摘掉陷阱 3/6；修 docs flag 扫描）、Round 1561（自动化 40 分钟时间盒 + 小步提交）、Round 1560（浮层抽屉 Tab 陷阱）；未完成 HP/HS/IN/KL/KQ，部分 GR/IX | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次；单轮超过 40 分钟即视为失败"
+    }
+  ]
+}
