@@ -47,6 +47,7 @@ import {
 import {
   compressedRange,
   isCompressed,
+  compressionNote,
   rowFromScrollTop,
   scrollStep,
   scrollTopForRow,
@@ -5313,6 +5314,13 @@ export function DataTable({
                 {["地址", "值", "类型"][index]}：{field}
               </span>
             ))}
+          </span>
+        ) : null}
+        {compressionNote(total, rowHeight) ? (
+          <span className="cell-status" title={compressionNote(total, rowHeight) ?? undefined}>
+            <span className="cell-status-field compressed-note">
+              {compressionNote(total, rowHeight)}
+            </span>
           </span>
         ) : null}
         {frozenRows > 0 ? (

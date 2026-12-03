@@ -156,3 +156,12 @@ test("degenerate input never yields NaN or a negative pad", () => {
   assert.equal(range.from, 0);
   assert.ok(range.bottomPad >= 0);
 });
+
+test("a compressed sheet says so, and a normal one says nothing", async () => {
+  const { compressionNote } = await import("../src/lib/scrollmap.ts");
+  assert.equal(compressionNote(300, 24.5), null, "300 行的表不需要解释");
+  const note = compressionNote(3_000_000, 24.5);
+  // 3,000,000 * 24.5 = 73,500,000 px wanted vs 33,000,000 reachable → ~2.2×.
+  assert.match(String(note), /覆盖约 2\.2 倍的行/, String(note));
+  assert.match(String(note), /拖到底即末行/, String(note));
+});

@@ -128,3 +128,15 @@ export function compressedRange(
     totalHeight: budget,
   };
 }
+
+/**
+ * One short sentence for the status line when the sheet is taller than a browser can
+ * scroll, or null when it fits. Compression is invisible until you notice the scrollbar
+ * moving two or three times as many rows as usual, so the grid says it out loud.
+ */
+export function compressionNote(total: number, rowHeight = ROW_HEIGHT): string | null {
+  if (!isCompressed(total, rowHeight)) return null;
+  const wanted = contentHeight(total, rowHeight);
+  const factor = Math.round((wanted / MAX_SCROLL) * 10) / 10;
+  return `滚动已压缩：同样的拖动距离覆盖约 ${factor} 倍的行，拖到底即末行`;
+}
