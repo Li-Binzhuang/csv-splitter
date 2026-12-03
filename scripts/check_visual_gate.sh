@@ -48,7 +48,7 @@ CHROME_BIN="${CSVX_E2E_CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Go
 if curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1; then
   skip "port ${CDP_PORT} is already serving CDP; refusing to measure through an unknown browser"
 fi
-"$CHROME_BIN" --headless=new "--remote-debugging-port=${CDP_PORT}" \
+"$CHROME_BIN" --headless=new --no-sandbox --disable-gpu "--remote-debugging-port=${CDP_PORT}" \
   --user-data-dir="$(mktemp -d -t csvx-visual-chrome)" --no-first-run about:blank \
   >/dev/null 2>&1 &
 chrome_pid=$!
@@ -91,5 +91,5 @@ if ! curl -sf "${API}/health" >/dev/null 2>&1; then
 fi
 
 # The E2E prints which build it measured; keep that line in the gate log.
-CSVX_VISUAL_API="$API" npm run test:visual --silent 2>&1 | tail -4
+CSVX_VISUAL_API="$API" CSVX_VISUAL_CDP="http://127.0.0.1:${CDP_PORT}" npm run test:visual --silent 2>&1 | tail -4
 echo "visual: ok"
