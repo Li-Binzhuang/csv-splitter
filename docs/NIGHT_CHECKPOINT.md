@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 20:32）
+# csvx 夜间检查点（2026-12-03 20:33）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -24,25 +24,26 @@
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 MC 筛选 0 行的空态给一键清除
+- [ ] 区 MD 巨型文件的滚动条够不到表尾
 - [ ] 区 MA 高并发打包的上限
 - [~] 区 IX 负载抖动（部分）
+- [~] 区 MC 筛选 0 行的空态给一键清除（部分）
 
 ## 仓库状态
 
-- 未推送提交：**2**
+- 未推送提交：**4**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `f66a9bd8 feat(ui): undo the condition from the empty state it emptied`
+- `93752bea docs(progress): the skip-vs-pass round, and a one-click clear in the empty state next`
 - `c9e86863 feat(gate): surface a skipped visual stage in the gate summary`
 - `3593528c fix(visual): a stage that could not measure must not report as passed`
 - `7213a356 docs(aoci): index the renderer fingerprint`
 - `f508f656 docs: the renderer-fingerprint round`
 - `59a24a60 test(visual): record the renderer flags, and refuse to compare across them`
 - `74c9f37c docs(aoci): index the benchmark and the visual harness guards`
-- `df509751 test(visual): rebase through the gate's own renderer, not a hand-started browser`
-- `d15523b9 test(visual): prove the harness is looking at the fixture, and rebase the stale baseline`
 
 ## 怎么复核
 
