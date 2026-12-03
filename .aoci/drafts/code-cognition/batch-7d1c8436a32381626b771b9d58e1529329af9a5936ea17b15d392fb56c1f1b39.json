@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "f76aa5e7f0400bbb941c7fb1e206e31a03c12ebccf9c30117cf1c40363a18183",
+  "batch_id": "7d1c8436a32381626b771b9d58e1529329af9a5936ea17b15d392fb56c1f1b39",
+  "composite_identity": "e188f43262197465d36c39226e8c30768aa01a9158376ff1e406f1fbd9bebcbd",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "e94527220b17decafa642da4c1992eabbd39e4c818cd92aea0875a1bdfa54a8a",
+  "targets": [
+    {
+      "candidate_id": "07b050c8e4d706b0da64d755ea180d1f628903acd9e93157cc4ca791d931c305",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "37d63831aa8aca84e4887d854b9ab652b0a2e5fdea2d7c4f77e28ca234cd4e9a",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "01965a4b703aee99153f6aeb657097986ed405be8744bbf2907c386cc29d7ab7",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "b0495d9e827cb950fcf3d21bf01f6989b8bdddaa947001e867b505d8331acf28",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "7e109fe840b0d5d232cf872ee99484dcb5f1a1549d229cd4d4fa37e33cd0077d",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "41c0ca579def8a83ca9d86785dc550811c411d6abede48bf8ff7b0c989b3e39a",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1590（区 LP：一套命名规则 + RFC 5987 中文名，落盘 `mid-3卷.zip`）、Round 1589（区 LO 跨域 expose 头）、Round 1588（区 LN 续传实为整包重下） | S:每轮更新；量 sticky 不能用 getBoundingClientRect；校验器先拿好包自测；文件头非 ASCII 必须走 filename*"
+    }
+  ]
+}
