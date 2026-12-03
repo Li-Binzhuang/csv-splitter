@@ -24,6 +24,7 @@
 //!   GET /download?path=REL                         (raw bytes, as attachment)
 //!   GET /export?path=REL&sql=...&limit=N           (query result as CSV text)
 //!   GET /export?path=REL&where=a=1|b>2             (filtered, kept as CSV)
+//!   GET /export?path=REL&archive=zip&parts=50      (volumes packed as one zip)
 //!   POST /sort?path=REL&by=col&desc=1&out=DEST     -> {"job":"..."}
 //!   GET /query?path=REL&sql=SELECT...&limit=N
 //!
@@ -580,6 +581,8 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
             "apply-edits",
             "delim",
             "encoding",
+            "archive",
+            "parts",
         ],
     ),
     (
@@ -6885,6 +6888,148 @@ fn encode_export(text: &str, params: &HashMap<String, String>) -> Vec<u8> {
     }
 }
 
+/// Volumes of a plain CSV as one zip: `/export?archive=zip`.
+///
+/// Each entry holds exactly the bytes `/export?limit=&start=` copies for the same
+/// window, header included, but one pass over the sheet produces all of them: fifty
+/// volumes cost one read instead of fifty. The archive goes to a scratch file and is
+/// streamed back, so a GB sheet never sits in RAM (at most one volume does).
+///
+/// `parts` is a ceiling, not a target: asking for fewer volumes than the sheet needs
+/// is refused, because a zip that silently stops at volume 3 looks complete.
+fn export_zip(
+    stream: &mut TcpStream,
+    path: &Path,
+    source: &Path,
+    params: &HashMap<String, String>,
+) -> io::Result<()> {
+    for (key, hint) in [
+        ("sql", "sql=SELECT..."),
+        ("where", "where=col=value"),
+        ("whereAny", "whereAny=..."),
+        ("order", "order=col[:asc|desc]"),
+        ("columns", "columns=a,b"),
+    ] {
+        if params.contains_key(key) {
+            return bad_request(
+                stream,
+                "archive=zip only packages a plain copy of the sheet; drop this parameter, or download the volumes one at a time",
+                key,
+                hint,
+            );
+        }
+    }
+    if !format_is_csv(params) {
+        return bad_request(
+            stream,
+            "archive=zip writes CSV volumes; ask for one volume per request for xlsx/tsv/json",
+            "format",
+            "format=csv",
+        );
+    }
+    let wants_encoding = params
+        .get("encoding")
+        .map(|value| {
+            !value.trim().is_empty()
+                && !value.eq_ignore_ascii_case("utf-8")
+                && !value.eq_ignore_ascii_case("utf8")
+        })
+        .unwrap_or(false);
+    if wants_encoding {
+        return bad_request(
+            stream,
+            "archive=zip holds the UTF-8 bytes of the sheet; convert the volumes one at a time to transcode",
+            "encoding",
+            "encoding=utf-8",
+        );
+    }
+    let limit = params
+        .get("limit")
+        .and_then(|value| value.parse::<usize>().ok())
+        .filter(|rows| *rows > 0)
+        .unwrap_or(100_000)
+        .min(100_000);
+    let parts: Option<usize> = match params.get("parts") {
+        None => None,
+        Some(raw) => match raw.parse::<usize>() {
+            Ok(value) if value > 0 && value <= 1_000 => Some(value),
+            _ => {
+                return bad_request(
+                    stream,
+                    "parts must be a whole number between 1 and 1000",
+                    "parts",
+                    "parts=50",
+                )
+            }
+        },
+    };
+
+    let stem = path
+        .file_stem()
+        .map(|name| name.to_string_lossy().to_string())
+        .unwrap_or_else(|| "export".to_string());
+    let scratch = csvx_core::tempdir::TempDir::new("exportzip")?;
+    let archive = scratch.path().join(format!("{stem}-parts.zip"));
+    let mut writer = csvx_core::pack::ZipVolumeWriter::create(&archive, 1 << 20)?;
+
+    let mut reader = BufReader::with_capacity(1 << 20, std::fs::File::open(source)?);
+    let mut header = Vec::new();
+    reader.read_until(b'\n', &mut header)?;
+    let mut line = Vec::new();
+    let mut index = 0usize;
+    let mut eof = false;
+    loop {
+        if parts.is_some_and(|max| index >= max) {
+            // One probe decides whether the archive is complete or truncated.
+            line.clear();
+            if reader.read_until(b'\n', &mut line)? > 0 {
+                return respond_json(
+                    stream,
+                    422,
+                    &format!(
+                        r#"{{"error":{},"parameter":"parts"}}"#,
+                        json_str(&format!(
+                            "这张表超过 {index} 卷（每卷 {limit} 行）：提高 parts，或分几次下载"
+                        ))
+                    ),
+                );
+            }
+            break;
+        }
+        let mut body = Vec::with_capacity(1 << 20);
+        body.extend_from_slice(&header);
+        let mut rows = 0usize;
+        while rows < limit {
+            line.clear();
+            if reader.read_until(b'\n', &mut line)? == 0 {
+                eof = true;
+                break;
+            }
+            body.extend_from_slice(&line);
+            rows += 1;
+        }
+        if rows == 0 && index > 0 {
+            break;
+        }
+        // A last row without a newline still ends a line, as the window path does.
+        if body.last().copied() != Some(b'\n') && !body.is_empty() {
+            body.push(b'\n');
+        }
+        index += 1;
+        writer.put(&format!("{stem}-part{index}.csv"), &body)?;
+        if eof {
+            break;
+        }
+    }
+    writer.finish()?;
+    respond_file(
+        stream,
+        &archive,
+        "application/zip",
+        &format!("attachment; filename=\"{stem}-parts.zip\""),
+    )
+}
+
 fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) -> io::Result<()> {
     let (path, _rel) = match resolve_reason(root, params) {
         Ok(v) => v,
@@ -6971,6 +7116,18 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                 )
             }
         }
+    }
+
+    // `archive=zip` gives the browser one download instead of one per volume. It can
+    // only promise the bytes the plain-copy window already copies from disk, so a
+    // filtered or retyped query is refused rather than packed into a file that no
+    // longer matches the sheet.
+    if params
+        .get("archive")
+        .map(|value| value.eq_ignore_ascii_case("zip"))
+        .unwrap_or(false)
+    {
+        return export_zip(stream, &path, &source, params);
     }
 
     // `columns` selects a subset: the docs promised it, and "export only these two
