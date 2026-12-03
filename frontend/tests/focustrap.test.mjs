@@ -50,3 +50,9 @@ test("opening lands on the panel, not on its corner 关闭 button", async () => 
   // Nothing to focus at all: nobody steals focus.
   assert.equal(preferredFocusIndex([]), -1);
 });
+
+test("the panel body wins over the header's close button", async () => {
+  const { focusTargetScope } = await import("../src/lib/focustrap.ts");
+  assert.equal(focusTargetScope(true), "content", "内容区有可聚焦控件就用它");
+  assert.equal(focusTargetScope(false), "drawer", "否则退回整个抽屉");
+});

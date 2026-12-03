@@ -55,3 +55,13 @@ export function preferredFocusIndex(controls: FocusCandidate[]): number {
 export function restoreOnClose(hadFocus: boolean): boolean {
   return hadFocus;
 }
+
+/**
+ * Which element in a freshly opened drawer should take focus. The header's 关闭 button is
+ * the first control in DOM order, but "close the thing I just opened" is the least likely
+ * next action; the panel's own content is what the user came for. Fall back to the whole
+ * drawer only when the content area has nothing focusable.
+ */
+export function focusTargetScope(hasContentTarget: boolean): "content" | "drawer" {
+  return hasContentTarget ? "content" : "drawer";
+}
