@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "67e1a8778166fa2330f5b8047787f407b674d89bf595ed0108ac1c9a6024d193",
+  "batch_id": "3276b1c28943adb27a4b9e317904f993316108f019a019f6247597c2447c867a",
+  "composite_identity": "7a959d1e744365beac6bf79b578a842c1cb1f65b18a41ec7634a381e38895c7c",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "325e967775c6779234a405030694bee94efba2d9b5b62aa905324e868f49dfb5",
+  "targets": [
+    {
+      "candidate_id": "e875723cbc71f502ccef860748c849398721d3c404c534cac434220e033f61c1",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "1ef7df71ba2bf61201d54b3f679fb82d18c3943a5641494beff0999a0bb6fa17",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "6c23216a402793865b88163aaa0a415e2fc3ae5545c7eb3fed4dd0d6f38540d1",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "d24461252c91fbc6c74efc4cb58c7b7e0a1d71e3c6e528f6428414635fe22212",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "d84f8f040f41b5168c18cc4132205ac3a842295bbdee38485955afef8691d195",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "a8b3db6287c3ac65a57c7c0e0998fbea9cb89f6dac5fbd8050682a8dd9f20fcc",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:jump/test:notice/test:preflight/sync:endpoints/e2e:up/down/status/reclaim | S:新增纯测试必须登记进某个 npm 脚本，否则根本不跑；guards.test 会查「盘上每个测试文件都挂了脚本」"
+    },
+    {
+      "candidate_id": "c851443245d3db7c39a3e4e126e2acdb7e41dc4f765bac5218af5be294bc1d33",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "e88ba70f8fb45d33231fd7d7b30ef0c272e45ff035c48e4f276944794180ad1b",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与分卷（含一键打包 ZIP）/预览/引导条/编码药丸/空表状态/分隔符/进度/右键菜单/删行确认/提示条撤销/活动记录回放/列宽行高与冻结持久化/压缩滚动与状态栏提示 | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/wheel.ts,code:frontend/src/lib/scrollmap.ts,code:frontend/src/lib/filteredexport.ts | A:行高用 configuredHeight 渲染；Shift+滚轮用原生非 passive 监听；超高表走 compressedRange；deliverZip 一次 fetch 拿回整包 | S:React onWheel 是 passive；用测量值去渲染尺寸会自锁；压缩模式下禁止用 from*rowHeight 算 spacer；打包请求 422 时要提示只能逐卷下载"
+    },
+    {
+      "candidate_id": "87083a489d0f64243bbe2491f3e07ebe6b67410058e8695f1bc553c93eb656aa",
+      "object_ref": "code:frontend/src/lib/zipdownload.ts",
+      "path": "frontend/src/lib/zipdownload.ts",
+      "change": "create",
+      "source_sha256": "994dc4e8dd2c832303ec74d1d8248b9af9dcd1e3575d0ed64263a562469a2718"
+    },
+    {
+      "candidate_id": "cbeb4ef5b51fb99fc07862cc571b8e22c9481fea7908b9949245327b50700d36",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "a7613dc7563a41cf22300375983b15e342bacd2e309fec34da0fd26eca1523cc",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1585（区 KL：一键打包 ZIP，1 卷 316,584 字节 / 3 卷 1,472,567 字节）、Round 1584（区 LJ + 区 IN）、Round 1583（区 LI 筛选后退出压缩） | S:每轮更新；量 sticky 元素不能用 getBoundingClientRect；视觉检查必须连 root 一起对齐；跑 gate 前先确认无自己的残留栈"
+    }
+  ]
+}
