@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "edcdac8e51edc046f2cf8479bca78f2da392ab5b1988df3c2ac92526c8bbf074",
+  "batch_id": "fac42e395f02ab3dda8d6911fd465f47f2443fcdc132fb3417228f5ba0690869",
+  "composite_identity": "9bc17f77240467dc5e3ce84b0becd34e913342d20faabac02c058f60cc654058",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "9580e10fe6d254989d80f337a9929fdfd1a6543851cd4a696b4e755d7a1e1e60",
+  "targets": [
+    {
+      "candidate_id": "bb9ec4988ab059bae2962d682181b9ea21909d5dd2624e89af3b234ddf230924",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "a46865a322faac50da9fea8312db3572e10c9afa806ef00cffa3803652205d3e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "b51affe84cdf185b288f531c22f42a8ccc911df26419b65c6627fb60d087c15f",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "c2c08e1da956c583f43ed523dd6bddb1cdd62a75740bca420b573e6c34da4828",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "44f8d828ef1497497c91dbe0043bb9b4fd804d1e1d97e66fd3fe23beca1f892b",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "24ee60d81e70001adcde424160be73eb00404aba45fe6ac8477bd9a33418273d",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与分卷（一键整包 ZIP，带进度与取消）/预览/引导条/编码药丸/空表状态/分隔符/进度/右键菜单/删行确认/提示条撤销/活动记录回放/列宽行高与冻结持久化/压缩滚动与状态栏提示 | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/wheel.ts,code:frontend/src/lib/scrollmap.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/zipdownload.ts | A:行高用 configuredHeight 渲染；Shift+滚轮用原生非 passive 监听；超高表走 compressedRange；deliverZip 读 response.body 逐块累计，AbortController 提供取消 | S:React onWheel 是 passive；用测量值去渲染尺寸会自锁；压缩模式下禁止用 from*rowHeight 算 spacer；取消后必须不落盘（已实测）"
+    },
+    {
+      "candidate_id": "4e67703521be711e1ace3a657e0016f00ede49de4c3203634e8a74d01ded2596",
+      "object_ref": "code:frontend/src/lib/zipdownload.ts",
+      "path": "frontend/src/lib/zipdownload.ts",
+      "change": "update",
+      "source_sha256": "8e1e50388bbf59d599d946c5d68e997ea18499363a83ab4a6584d54f137fcd8f",
+      "existing_entry": "zipdownload.ts[AU7T]: F:打包下载的进度文案：字节格式化、百分比与状态行 | R:code:frontend/src/components/DataTable.tsx | A:formatBytes 输出 B/KB/MB/GB；zipPercent 在服务器没给总长时返回 null；zipStatusText 无总数时不编造除号 | S:没 Content-Length 时只能说「已接收多少」，不能伪造百分比"
+    },
+    {
+      "candidate_id": "867ecc3f29a316c3e05d3fac4ba93e5184f49193db1d1a5f8ef63e9d627e3560",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8df6c9cf3fa4792e27203584a2a1c7b8210af0c1b4739d744ba723b1b21a7ce7",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1586（区 LL：打包进度 2%→19% 与取消不落盘）、Round 1585（区 KL 一键打包 ZIP）、Round 1584（区 LJ + 区 IN） | S:每轮更新；量 sticky 元素不能用 getBoundingClientRect；视觉检查必须连 root 一起对齐；进度类验证必须限速才看得见"
+    }
+  ]
+}
