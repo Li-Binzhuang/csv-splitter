@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9e51cf40911a1cd63414d9d8658a5efc0f16f19e2c0779e07e4e620af03f4552",
+  "batch_id": "48aa8452688087bb9ca40cc70badfdfd35f283cea70039d1552c828faee51ed4",
+  "composite_identity": "f1a9bed638e81543eea0d36f8263cdf324dd9650693dc90b5e628a5f25d7a1c2",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "33414547eebd7e177c93159c8ee74ccbf7dd5ab1137d45c6f6e215555ca9d91f",
+  "targets": [
+    {
+      "candidate_id": "032971800a7c0fbdf29e9cec2d9ef03ca41d0463bac35c2b3632fb2a39c2ff81",
+      "object_ref": "code:crates/core/src/pack.rs",
+      "path": "crates/core/src/pack.rs",
+      "change": "update",
+      "source_sha256": "48428abd2e8904ba773751380e73feddb01ef5d7c470b8630c94831a17258f79",
+      "existing_entry": "pack.rs[MP5T]: F:把分片文件装进 tar 或 zip 容器；另有逐卷追加的 ZipVolumeWriter | R:code:crates/core/src/merge.rs,code:crates/cli/src/serve.rs | A:pack_zip 要所有分片先落盘；ZipVolumeWriter 边导出边追加一档，内存里只留一卷；deflate level 1 换导出速度 | S:ZipVolumeWriter 的条目顺序就是导出顺序，调用方不得重排；large_file 必须开（单卷可过 4GB）"
+    },
+    {
+      "candidate_id": "540eb61a2d81d4f6b9222ff370d987886ce1b2984b24dcb56bbd1dec86e72ad6",
+      "object_ref": "code:crates/core/src/workbook/export.rs",
+      "path": "crates/core/src/workbook/export.rs",
+      "change": "update",
+      "source_sha256": "d5f5777617090a7e32af64260e5512080712120d806a992874ae1a92be162173",
+      "existing_entry": "export.rs[CD9L]: F:逐行组装、导出与窗口读取 | R:code:crates/core/src/workbook/rows.rs,code:crates/core/src/workbook/journal.rs | A:一次顺序扫描；RowPipeline；公式窗口缓存（base 大小/mtime + ops + 引用表 + delimiter + 窗口）；hits/misses | S:缓存键必须含引用表，否则跨表刷新会读旧值；编辑/undo 由 ops 变化失效；插入锚点越界留幽灵基行；会读当前行的公式不得走快路"
+    },
+    {
+      "candidate_id": "269b32cafb76ee3a44603ca0d141fec1aa10f434366a597688d2b0117be7647a",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "25d9d7d424449e29d96335369972085d0f16f037435ec99b16d873bec50b269e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "cbc0029e25cbe87944df27aa26563a9e82be431a359392f5261fa0cf360c52a5",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "6b1cbe62330fdb2d09723fab7b431732cb553c6d5018c85ba981501edd70be60",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "a1f2b8f80b0de9d825c0db1d4ceeb83b354a06fa486653eed4223b915766e263",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ada881436903c87d943d1eeed0046be0d61860d43b520c3ee4aa0d25b5703705",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1593（区 LS：三条下载路径共用归一，`订单-3卷.zip`）、Round 1592（区 LR 单文件导出 fetch+blob）、Round 1591（区 LQ 命名契约） | S:每轮更新；量 sticky 不能用 getBoundingClientRect；名字类 bug 要 hook click 抓真值；测试红时先想规则该放哪里"
+    }
+  ]
+}
