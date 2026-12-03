@@ -171,6 +171,7 @@ import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../lib/filteredexport";
 import { exportEdge, partCount, partWarning } from "../lib/exportedges";
 import { downloadNote, partFacts } from "../lib/downloadnote";
+import { wheelIntent, wheelIsHorizontal } from "../lib/wheel";
 import { tabMark } from "../lib/tabmarks";
 import {
   PART_FORMATS,
@@ -1242,6 +1243,23 @@ export function DataTable({
     if (node) node.scrollTop = Math.max(0, next) * rowHeight;
     setScrollTop(Math.max(0, next) * rowHeight);
   };
+
+  // Shift+wheel is a mouse user's only way to scroll sideways, and React's own wheel
+  // listener is passive — `preventDefault` there is ignored and the page scrolls vertically
+  // instead. A native listener with { passive: false } is the only way to own the gesture.
+  useEffect(() => {
+    const node = scrollRef.current;
+    if (!node) return;
+    const onWheel = (event: WheelEvent) => {
+      const intent = wheelIntent(event);
+      if (!wheelIsHorizontal(intent)) return;
+      if (node.scrollWidth <= node.clientWidth) return;
+      event.preventDefault();
+      node.scrollLeft += intent.x;
+    };
+    node.addEventListener("wheel", onWheel, { passive: false });
+    return () => node.removeEventListener("wheel", onWheel);
+  }, []);
 
   // Measure the scrolling viewport so the visible row count follows the window.
   useEffect(() => {
