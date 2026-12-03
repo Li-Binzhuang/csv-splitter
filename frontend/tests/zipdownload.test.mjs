@@ -33,7 +33,8 @@ test("a partial archive asks only for the tail", async () => {
   assert.equal(rangeHeader({ received: 0, total: 1000 }), null, "还没开始就别发 Range");
   assert.equal(rangeHeader({ received: 400, total: 1000 }), "bytes=400-");
   assert.equal(rangeHeader({ received: 1000, total: 1000 }), null, "已经下完");
-  assert.equal(rangeHeader({ received: 400, total: null }), null, "没有总长就无法判断缺哪一段");
+  // Cross-origin responses may hide Content-Length; a resume must still ask for the tail.
+  assert.equal(rangeHeader({ received: 400, total: null }), "bytes=400-");
 });
 
 test("206 means append, 200 means the server ignored us and sent it all again", async () => {
@@ -67,4 +68,29 @@ test("a truncated file is reported as truncated, not as valid", async () => {
   const cut = bytes.subarray(0, Math.floor(bytes.length / 2));
   const verdict = await verifyZip(cut);
   assert.ok(verdict && /截断|太小|找不到/.test(verdict), String(verdict));
+});
+
+test("a failed resume explains itself instead of saying 'start over'", async () => {
+  const { resumeFailureText } = await import("../src/lib/zipdownload.ts");
+  const text = resumeFailureText("条目 mid-part1.csv 校验失败（两次下载的内容不一致）");
+  assert.match(text, /被改过/, "要说明可能的原因");
+  assert.match(text, /从头重下/, "要给出下一步");
+  assert.ok(!text.includes("undefined"), String(text));
+  assert.match(resumeFailureText(""), /内容对不上/, "空原因也不能留白");
+});
+
+// The exact damage a resume can cause: two different archives joined at the halfway mark.
+// The tail belongs to another file, so the compressed stream breaks mid-entry.
+test("stitching two different archives is rejected, not saved", async () => {
+  const { buildZip } = await import("../src/lib/zipexport.ts");
+  const { verifyZip } = await import("../src/lib/zipdownload.ts");
+  const one = buildZip([{ name: "a.csv", data: new TextEncoder().encode("id\n" + "1\n".repeat(400)) }]);
+  const two = buildZip([{ name: "a.csv", data: new TextEncoder().encode("id\n" + "2\n".repeat(400)) }]);
+  const cut = Math.floor(one.length / 2);
+  const merged = new Uint8Array(one.length);
+  merged.set(one.subarray(0, cut), 0);
+  merged.set(two.subarray(cut), cut);
+  const verdict = await verifyZip(merged);
+  assert.ok(verdict, "缝合两代数据必须被拦下");
+  assert.match(String(verdict), /校验失败|解压失败|目录|本地头/, String(verdict));
 });

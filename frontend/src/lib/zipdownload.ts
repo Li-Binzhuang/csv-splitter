@@ -53,9 +53,11 @@ export function zipStatusText(progress: ZipProgress, done = false): string {
  * a total there is no way to know whether the tail is what we are missing).
  */
 export function rangeHeader(progress: ZipProgress): string | null {
-  if (!progress.total || progress.total <= 0) return null;
   if (!Number.isFinite(progress.received) || progress.received <= 0) return null;
-  if (progress.received >= progress.total) return null;
+  // The total is *not* required. A cross-origin response may hide Content-Length (CORS
+  // only exposes it when the server says so), and waiting for a number we may never get
+  // turns every resume into a silent full re-download — which looks like it worked.
+  if (progress.total && progress.received >= progress.total) return null;
   return `bytes=${Math.floor(progress.received)}-`;
 }
 
@@ -194,4 +196,17 @@ export async function verifyZip(bytes: Uint8Array): Promise<string | null> {
     at += 46 + nameLength + extraLength + commentLength;
   }
   return null;
+}
+
+/**
+ * What to tell someone whose resumed archive turned out unusable.
+ *
+ * The bytes were kept on purpose, so a bare "please start over" hides the real question:
+ * why did the half we already had stop matching? Almost always the sheet changed between
+ * the two attempts (an edit applied, a file replaced), which is worth saying out loud —
+ * otherwise the same failure looks random the next time.
+ */
+export function resumeFailureText(detail: string): string {
+  const reason = detail.trim() || "内容对不上";
+  return `已下载的部分不能拼了：${reason}。两次之间这张表被改过，请从头重下一次。`;
 }

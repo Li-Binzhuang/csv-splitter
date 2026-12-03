@@ -52,7 +52,7 @@ import {
   scrollStep,
   scrollTopForRow,
 } from "../lib/scrollmap";
-import { formatBytes, rangeHeader, resumeOffset, verifyZip, zipStatusText } from "../lib/zipdownload";
+import { formatBytes, rangeHeader, resumeFailureText, resumeOffset, verifyZip, zipStatusText } from "../lib/zipdownload";
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { drillClause, drillMessage } from "../lib/chartdrill";
 import { suggestValues } from "../lib/suggest";
@@ -2074,6 +2074,8 @@ export function DataTable({
   // What we already have on disk. Kept across attempts so "取消" is a pause, not a loss:
   // the archive endpoint answers Range, so the retry asks only for the missing tail.
   const zipPartial = useRef<{ chunks: Uint8Array[]; received: number; total: number | null } | null>(null);
+  // Why the last attempt could not be finished and stitched, when it was not a plain cancel.
+  const [zipFailure, setZipFailure] = useState<string | null>(null);
 
   /** Every volume as one archive: the server streams it, so this is a single request. */
   const deliverZip = async (resume = false) => {
@@ -2082,6 +2084,7 @@ export function DataTable({
     if (parts.length === 0) return;
     const carried = resume ? zipPartial.current : null;
     if (!resume) zipPartial.current = null;
+    setZipFailure(null);
     const controller = new AbortController();
     zipAbort.current = controller;
     setZipRunning(true);
@@ -2138,7 +2141,8 @@ export function DataTable({
         const problem = await verifyZip(merged);
         if (problem) {
           zipPartial.current = null;
-          throw new Error(`续传的压缩包不完整（${problem}），请从头开始`);
+          setZipFailure(resumeFailureText(problem));
+          throw new Error(resumeFailureText(problem));
         }
       }
       const blob = new Blob(chunks as BlobPart[], { type: "application/zip" });
@@ -4210,6 +4214,13 @@ export function DataTable({
                     onClick={() => zipAbort.current?.abort()}
                   >
                     取消打包
+                  </button>
+                </>
+              ) : zipFailure ? (
+                <>
+                  <span className="hint zip-failure">{zipFailure}</span>
+                  <button className="link-button" onClick={() => void deliverZip(false)}>
+                    从头重下
                   </button>
                 </>
               ) : zipProgress && zipProgress.received > 0 ? (
