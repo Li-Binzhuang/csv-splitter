@@ -2202,7 +2202,7 @@
 - [x] 区 GO 末屏稳定与末行可见（结构：交互，**已交付**）：纵向跟随先扣掉 sticky 表头高度，再改用**实测行高**（实测 24.5 而非配置 25，否则 199 行累积漂移约 100px）；跳末行时交给浏览器 clamp（`scrollTop = scrollHeight`）。验收：E2E **54/54**（`scrollTop=4298→4298` 不抖、`atBottom=true`、`lastBottom=-2` 完整可见）；布局 19/19、`layout=ok`。
 - [x] 区 GP 行高单一来源（结构：前端正确性，**已交付**）：`effectiveRowHeight(configured, measured)` 以实测优先、配置值仅作回退（实测 0/NaN 时才用），`rowOffset(row, step)` 收敛取整；DataTable 在密度/窗口/总行数变化时重测行高并触发重算。验收：`density` **4 条**纯测试（实测优先、0/NaN 回退、负行号夹取）；E2E **56/56**（切密度后 `rowHeight=25`、`atBottom=true`、`lastVisible=true`）；布局 19/19、`layout=ok`、前端 599/599。
 - [x] 区 GQ 列宽变化后横向跟随（结构：前端正确性，**验证轮已交付**）：实测证明跟随读的是表头 `th` 的实时宽度，「全部列自适应」后仍正确；本轮主要补验证，并修掉测试自身两处坑（步骤顺序、菜单抢走键盘）。验收：E2E **58/58**（`width=126`、`scrollLeft=582`、`visible=true`）；布局 19/19、`layout=ok`。
-- [~] 区 GR 手动拖拽列宽后的跟随（结构：交互，**部分交付**）：经存储注入 + 重载验证了「手动宽度参与渲染」，跟随在两种来源下都正确（E2E `scrollLeft=1468`、`visible=true`）；但 headless 无法可靠模拟拖拽手柄本身，真实拖拽仍未经 E2E 覆盖，故保持未完成。
+- [x] 区 GR 手动拖拽列宽后的跟随（结构：交互，**已交付/关闭**）：真实指针拖拽已用 CDP `Input.dispatchMouseEvent` 打通（`check_filteredit_e2e.mjs:798-861`，列宽 **277→337px**），手动宽度下的跟随另有一处断言（`:690-729`，`scrollLeft>0` 且可见）；跟随读渲染时 `th.offsetWidth`，与宽度来源无关，组合路径没有独立分支，故关闭（Round 1580 PO 核实）。
 - [x] 区 GS 列宽真的生效（结构：前端语义/渲染，**已交付**）：找到「宽度写进 style 却被压回」的根因——`.grid` auto 布局被视口挤窄；`table-layout: fixed` 无效（首行是 spacer，浏览器只能均分），最终用 `width: max-content` 让表头宽度成为事实、宽表改为横向滚动。优先级因此明确：**手动/存盘宽度 > 自适应 > 默认**。验收：E2E **60/60**（`col_2` 种子 240 → 实测 257、`scrollLeft=1754`、`visible=true`）；布局 19/19、`layout=ok`、前端 599/599。
 - [x] 区 GT 宽表溢出提示（结构：可用性，**已交付**）：`overflowEdges(scrollLeft, clientWidth, scrollWidth)` 带 2px 容差并对越界/负值夹取，`overflowHint` 给三种人话；`.grid-wrap` 暴露 `data-more-left/right` 与 `data-overflow-hint`，首帧与滚动时都会更新（不靠布局行，布局门禁不受影响）。验收：`scrollcue` **3 条**纯测试；E2E **62/62**（start `right=true`+「右侧还有更多列…」，滚到底 `right=false`/`left=true`）；布局 19/19、`layout=ok`、前端 602/602。
 - [x] 区 GU 溢出提示的可视呈现（结构：前端视觉，**已交付**）：`.grid-shell` 包住滚动盒，两侧溢出时画 `›` / `‹` 箭头（`pointer-events: none`、贴边不盖单元格）；首版漏了 `flex: 1` 导致表格只剩 6.5% 高，被布局门禁当场抓住后修正。验收：E2E **66/66**（`text=›`、`pointer=none`、`inside=true`，滚到底右箭头消失、左箭头出现）；布局 **19/19**、`layout=ok`、前端 602/602、`cargo check` 通过。注：用户自有 serve `127.0.0.1:8765` 本轮实测 **不可达**（curl=000），布局门禁改用临时 serve 8808 验证。
@@ -2302,7 +2302,9 @@
 - [x] 区 IQ 分卷导出（结构：用户界面，**已交付** R1555）：选列带 `columns=` 且列序被尊重、一键串行交付全部卷、进度 `卷 N/M · 已交付 X 行`、失败只重试该卷；实测 **50 卷 36.0s / 5,000,000 行 / 0 失败**。
 - [x] 区 IP 首屏图表行减负（结构：用户界面，**已交付**）：无图表/无历史时不显示死按钮与「点击历史 0」，7 个元素 → 1 个按钮 + 1 句提示；规则在 `boardHead` 里可单测（**4/4**）。
 - [x] 区 IO 导出上限说清楚（结构：用户界面，**已交付**）：完成提示写真实行数与「其余 N 行未包含」，菜单项提示给出拿全表的命令行；顺带修掉 blob 下载的双扩展名与 GBK 撞名（`big-gbk.csv`）。
-- [ ] 区 IN 视觉基线的「谁该更新」判据（结构：质量保障）：目前样式变了只能靠人看图决定重定基线。验收：把 CSS 哈希与像素差异结合，CSS 未变而像素变了时报「可疑」，而不是简单提示重跑 `frontend/scripts/check_visual_e2e.mjs --update`。
+- [x] 区 IN 视觉基线的「谁该更新」判据（结构：质量保障，**已交付**）：`frontend/scripts/lib/visualjudge.mjs` 给出三判词 `same/suspect/changed`——CSS 未变而像素动了判 `suspect`（先重跑，别急着重定基线），CSS 也变了判 `changed`（先看 CSS diff），像素差 ≤0.1% 判 `same`；`check_visual_e2e.mjs` 逐状态打印 `verdict=` 并汇总。单测 `frontend/tests/visualjudge.test.mjs` **10/10**；实跑 `check_visual_e2e.mjs`（Chrome 158、serve 8808）`verdicts same=2 suspect=0 changed=0`、**2/2 visual checks passed**；注入对照：人为造「CSS 未变而像素变 83.25%」→ `suspect`，换旧 CSS 哈希 → `changed`。
+- [ ] 区 LX 分卷导出的类型有损（结构：数据流）：BE 实测既有 50 卷导出把 `370.10` 重打成 `370.1`（SQL 窗口路径类型推断），与源文件不一致；同一个 5,000,001 行表按 50 卷导出 **110.9s / 263.6MB / 5,000,050 行**。验收：50 卷导出逐字节等于源窗口（或前端改用 `archive=zip`），并给出对比数字。
+- [ ] 区 LY 分卷导出的 ZIP 入口（结构：用户界面 + 数据流）：后端 `archive=zip` 已可用（**8.1s / 69.5MB**，50 条目逐字节相等，服务端峰值 RSS 181MB），但前端还没有任何入口——分卷对话框仍是 50 次下载。验收：分卷对话框里一个「打成一个 ZIP」按钮（零代码），点完得到 1 个 zip，E2E 断言条目数与总字节。
 - [x] 区 IM 视觉基线进 gate（结构：质量保障，**已交付**）：`scripts/check_visual_gate.sh` 自带 serve root、陈旧包先建、判不了则记录跳过；实测 `ui-visual ok (12.3s)`、**2/2** 通过；基线已按「看图确认后重定」的流程更新。
 - [x] 区 IL 跳过要留痕（结构：质量保障，**已交付**）：`gate_skips` 记录跳过事件（阶段/原因/时间，限 50 条），检查点显示 `跳过：ui-e2e ×N`；自测 **7/7**，真跑不计数、清空即消失。
 - [x] 区 IK 基线随阶段集合变化（结构：质量保障，**已交付**）：新增/消失的阶段与「变慢」分开报并给出更新命令，新阶段不计入 slowdown；`scripts/check_gate_times.py --update` 合并保留未运行的阶段；自测 **9/9**。
@@ -3358,6 +3360,30 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1580（组队并行第一轮：视觉判据 IN 验收、路线图核实 8→3 关、后端 zip、前端 LW 纯函数层, feat, accepted）：
+  验收：前端全套 `npm test` **837/837**；`cargo test -p csvx-core --lib pack::` **1/1**；`cargo check -p csvx-cli` 通过；
+  视觉 E2E `verdicts same=2 suspect=0 changed=0`、**2/2 visual checks passed**；全量 gate 见本节末尾。
+  一、**团队结构落地**：新增 `docs/TEAM.md`（lead + 产品/前端/后端/测试四角色；文件所有权表、40 分钟节奏、交接协议、
+  共享资源与红线），`docs/ROADMAP_QUEUE.md`（PO 核实版：每项含用户价值/依赖/文件范围/验收命令/风险/顺序）。
+  二、**测试 QA（区 IN 交付）**：`frontend/scripts/lib/visualjudge.mjs` 三判词 `same/suspect/changed`，接线进
+  `check_visual_e2e.mjs`（逐状态 `verdict=` + 末尾 `verdicts same=N suspect=N changed=N`）。单测 **10/10**；
+  实跑 `same=2 suspect=0 changed=0`、**2/2**；对照实验：注入 83.25% 像素差且 CSS 未变 → `suspect`，旧 CSS 哈希 → `changed`。
+  顺带把视觉基线从 Chrome/158.0.8127.37 重定到本机 **.108**（旧基线因版本戳不同会整体跳过比较），重跑 0 差异。
+  三、**产品 PO（路线图核实）**：8 个未完成项核到 **3 项可关**（区 GR 真实拖拽已有 CDP 证据、区 LF 边界提示已由
+  scrollcue + 贴边箭头覆盖、区 IN 本轮交付），**5 项成立**并各拆成 25–40 分钟小步（HS/HP/IX/LW/KL）。
+  四、**前端 FE（区 LW 纯函数层）**：`scrollmap.ts` 把「被 Chrome 33,554,430px 上限夹住的滚动位置」映射回真实行号
+  （5,000,000×24.5px 表：0→第 0 行、25%→1,250,000、50%→2,500,000、75%→3,749,999、拖到底→4,999,999；旧实现只到
+  1,369,569 行=27.4%），单测 **11/11**、round-trip 误差 ≤6.71px（一行内）。**未接线**，因此不留在 main（死代码守卫
+  `no lib module is kept alive only by its own test` 会红）——已放到分支 `wip/lw-scrollmap`（提交 15342d1a），
+  main 保持全绿，下一步是接线（topPad/bottomPad/程序化滚动 6+ 处）。
+  五、**后端 BE（区 KL 后端侧）**：`/export` 增 `archive=zip`（单遍扫描、`parts` 上限、过滤/排序/转码明确 400/422，
+  不静默降级）。实测 5,000,001 行表：50 卷 **110.9s / 263.6MB / 5,000,050 行且类型有损**（`370.10`→`370.1`）；
+  zip **8.1s / 69.5MB**、50 条目**逐字节等于源窗口**、服务端峰值 RSS **181MB**（空闲 52MB）。
+  浏览器端自组 zip（复用 `buildZip`）：1.2s / 263.6MB、**峰值 RSS 804MB**，故推荐服务端打包。类型有损另立 区 LX。
+  六、**协作机制第一次跑起来的真实问题**：同一工作区还有另一个会话在推进（它先做了 区 LE 真实手势、又在我派 FE
+  做 区 LW 时同时写 `scrollmap.ts`/`DataTable.tsx`），两边的 `scrollmap.ts` 名字撞车。处置：FE 交纯函数层、
+  另一会话做接线，lead 只提交边界内文件；`progress.md` 只由 lead 写，避免两边互相覆盖。
 
 Round 1579（区 LF + 一次协作撞车：发现并撤掉我的重复实现, fix, accepted）：
   验收：`frontend/tests/shortcuts.test.mjs` **7/7**（新增 Shift+滚轮 条目守护）、`frontend/tests/wheel.test.mjs` **4/4**、前端全套见下。
