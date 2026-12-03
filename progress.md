@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 LR 单文件导出的浏览器下载路径（结构：导出 + 用户界面）：headless 里点「导出 CSV」不落盘，怀疑走的是 `location`/`window.open` 而不是 blob。验收：在真浏览器里确认下载触发方式，并说明 headless 为何不同。
+- [ ] 区 LS 打包与分卷的名字归一（结构：导出 + 契约）：单文件导出已过 `normaliseDownloadName`，但 zip/分卷两条路径仍是各写各的。验收：三条路径共用同一归一函数，或说明为何不必。
+- [x] 区 LR 单文件导出的浏览器下载路径（结构：导出 + 用户界面，**已交付**）：改为**一律 fetch + blob**（不再 `window.open`，弹窗被拦时不再静默失败），文件名优先取 `Content-Disposition` 并统一过 `normaliseDownloadName`。实测修前落盘 **`订单..csv`**（双点，打不开）、修后 **`订单.csv`**；`exportparts.test.mjs` **14/14**。
 - [x] 区 LQ 普通导出的文件名（结构：导出 + 契约，**已交付**）：非打包下载的另外三条响应路径（`/download` 已在区 LP 覆盖；普通导出 `export_disposition`、带 `limit` 的窗口导出 `respond_window_lines`、无筛选的源文件直传）此前仍写裸 `filename=`，中文表名在这三条上会变成 `__.csv`。现四条全部走同一个 `content_disposition()`。实测 `crates/cli/tests/serve.rs` **207/207**，其中 `a_non_ascii_sheet_name_travels_on_every_export_path` 覆盖普通导出与窗口导出（`filename*=utf-8''%e8%ae%a2%e5%8d%95.csv` + `filename="__.csv"` 双形式）。前端 `exportFileName` 仍保持自拼：`<a download>` 在不缓冲整份响应的前提下读不到响应头，而它的规则（`{stem}.{fmt}`、`{stem}-gbk.csv`）与服务端 `export_file_name` 逐条对齐，`filteredexport.test.mjs` 守住；ZIP 那条走 `fetch` 能读头，故优先用服务端名字。
 - [x] 区 LY 分卷导出的 ZIP 入口（结构：用户界面 + 数据流，**陈旧项，已由区 KL 交付**）：分卷对话框内「打包成一个 ZIP 下载」按钮早已存在（`DataTable.tsx` 的 `zipRunning` 路径），走 `archive=zip&parts=N` 一次请求；保存名由服务端 `Content-Disposition` 决定（区 LP）。本条与区 KL 重复，按陈旧项关闭。
 - [ ] 区 LS 前端自拼的下载名收敛（结构：导出 + 契约）：`CommentsDialog`/`StatsPanel`/`PivotDialog`/`DataDictionaryDialog` 各自拼文件名（`commentCsvName`、`overviewCsvName`、`summaryFilename`、`dictCsvName`），规则分散且没有统一的「去扩展名/去引号」纪律。验收：抽成一个 helper 并有单测，现存 5 个调用点行为不变。
@@ -3373,6 +3374,19 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1592（区 LR：单文件导出落了个「订单..csv」，打不开的文件名, fix, accepted）：
+  验收：`frontend/tests/exportparts.test.mjs` **14/14**（新增「名字不得带双点」）、前端全套 **858/858**、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **204.9s**，`ui-e2e ok 16.5s`、`ui-visual ok 12.4s`）。
+  一、**先定位为什么 headless 里点导出没落盘**：普通导出走的是 `window.open(url, "_blank")`——弹窗被拦时**静默失败**，
+  而 422 会在新标签里显示成一坨 JSON。改成与打包一致的 **fetch + blob**，失败变成一句人话，文件名也能用响应头。
+  二、**改完又暴露一个真 bug**：导中文表时浏览器要保存的名字是 **`订单..csv`**（双点，双击打不开）。
+  我没有猜，而是在页面里 hook `HTMLAnchorElement.prototype.click` 把它**抓出来**：`app 请求的名字: ["订单..csv"]`。
+  于是把命名收敛到一个新函数 `exportDownloadName()` + `normaliseDownloadName()`（去尾部多余的点、保证恰好一个扩展名），
+  单文件导出统一走它。
+  三、**实测**：修前 `["订单..csv"]` → 修后 **`["订单.csv"]`**，落盘文件就是 `订单.csv`。
+  四、**顺带**：首屏三步里的「导出示例 1000 行」也从 `window.open` 改成 fetch+blob——新用户第一次点的按钮不该依赖弹窗。
+
 
 Round 1591（区 LQ：命名契约两边本来就一致，把它钉成测试, test, accepted）：
   验收：`crates/cli/tests/serve.rs::an_export_is_named_after_the_sheet_and_its_encoding` 通过（serve 套件 **208 passed**）、
