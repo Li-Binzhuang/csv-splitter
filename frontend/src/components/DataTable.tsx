@@ -52,7 +52,7 @@ import {
   scrollStep,
   scrollTopForRow,
 } from "../lib/scrollmap";
-import { zipStatusText } from "../lib/zipdownload";
+import { formatBytes, rangeHeader, resumeOffset, verifyZip, zipStatusText } from "../lib/zipdownload";
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { drillClause, drillMessage } from "../lib/chartdrill";
 import { suggestValues } from "../lib/suggest";
@@ -2071,34 +2071,46 @@ export function DataTable({
   // One handle per run: cancelling is the only way out of a 300 MB download started by
   // accident, and a stale handle would abort the wrong request.
   const zipAbort = useRef<AbortController | null>(null);
+  // What we already have on disk. Kept across attempts so "取消" is a pause, not a loss:
+  // the archive endpoint answers Range, so the retry asks only for the missing tail.
+  const zipPartial = useRef<{ chunks: Uint8Array[]; received: number; total: number | null } | null>(null);
 
   /** Every volume as one archive: the server streams it, so this is a single request. */
-  const deliverZip = async () => {
+  const deliverZip = async (resume = false) => {
     const rows = matched && matched > 0 ? matched : total;
     const parts = exportParts(rows);
     if (parts.length === 0) return;
+    const carried = resume ? zipPartial.current : null;
+    if (!resume) zipPartial.current = null;
     const controller = new AbortController();
     zipAbort.current = controller;
     setZipRunning(true);
-    setZipProgress({ received: 0, total: null });
+    const startAt = carried ? carried.received : 0;
+    setZipProgress({ received: startAt, total: carried?.total ?? null });
     try {
+      const header = carried ? rangeHeader({ received: carried.received, total: carried.total }) : null;
       const response = await fetch(
         zipExportUrl(exportScope, parts.length, partsEncoding === "utf-8" ? undefined : partsEncoding),
-        { signal: controller.signal },
+        { signal: controller.signal, headers: header ? { Range: header } : undefined },
       );
-      if (!response.ok) {
+      if (!response.ok && response.status !== 206) {
         throw new Error(
           response.status === 422
             ? "这种格式不能打包下载（只有 CSV 分卷可以），请逐卷下载"
             : `HTTP ${response.status}`,
         );
       }
-      const total = Number(response.headers.get("content-length")) || null;
-      setZipProgress({ received: 0, total });
-      // Read the stream ourselves: a plain `blob()` shows nothing until the last byte.
+      const total = Number(response.headers.get("content-length")) || carried?.total || null;
+      const offset = carried ? resumeOffset(response.status, carried.received) : 0;
+      // A 200 in answer to a Range means the bytes we kept do not belong to this file:
+      // start over rather than stitch two archives together.
+      const chunks: Uint8Array[] = offset > 0 ? [...(carried?.chunks ?? [])] : [];
+      let received = offset;
+      // Publish the buffer as we fill it: a cancel in the middle must keep what arrived.
+      zipPartial.current = { chunks, received, total: carried?.total ?? null };
+      const absoluteTotal = response.status === 206 && total !== null ? offset + total : total;
+      setZipProgress({ received, total: absoluteTotal });
       const reader = response.body?.getReader();
-      const chunks: Uint8Array[] = [];
-      let received = 0;
       if (reader) {
         for (;;) {
           const { done, value } = await reader.read();
@@ -2106,8 +2118,27 @@ export function DataTable({
           if (value) {
             chunks.push(value);
             received += value.byteLength;
-            setZipProgress({ received, total });
+            if (zipPartial.current) {
+              zipPartial.current.received = received;
+              zipPartial.current.total = absoluteTotal;
+            }
+            setZipProgress({ received, total: absoluteTotal });
           }
+        }
+      }
+      // A resumed archive is two server generations stitched together: prove it is whole
+      // before handing the user a file that only looks fine.
+      if (received > 0 && carried) {
+        const merged = new Uint8Array(received);
+        let at = 0;
+        for (const chunk of chunks) {
+          merged.set(chunk, at);
+          at += chunk.byteLength;
+        }
+        const problem = await verifyZip(merged);
+        if (problem) {
+          zipPartial.current = null;
+          throw new Error(`续传的压缩包不完整（${problem}），请从头开始`);
         }
       }
       const blob = new Blob(chunks as BlobPart[], { type: "application/zip" });
@@ -2120,14 +2151,23 @@ export function DataTable({
       document.body.removeChild(anchor);
       // The blob is big: releasing it keeps a second export from doubling the memory.
       window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
-      setZipProgress({ received: received || blob.size, total: total ?? blob.size });
+      zipPartial.current = null;
+      setZipProgress({ received: received || blob.size, total: absoluteTotal ?? blob.size });
       setNotice(`已打包 ${parts.length} 卷，正在下载 ${anchor.download}`);
     } catch (problem) {
-      if (problem instanceof DOMException && problem.name === "AbortError") {
-        setNotice("已取消打包");
-      } else {
-        setNotice(problem instanceof Error ? problem.message : String(problem));
-      }
+      const cancelled = problem instanceof DOMException && problem.name === "AbortError";
+      // Keep what arrived: a second click continues from here instead of re-downloading.
+      const kept = zipPartial.current;
+      if (kept && kept.received <= 0) zipPartial.current = null;
+      setNotice(
+        cancelled
+          ? kept && kept.received > 0
+            ? `已取消打包，已保留 ${formatBytes(kept.received)}，可继续`
+            : "已取消打包"
+          : problem instanceof Error
+            ? problem.message
+            : String(problem),
+      );
     } finally {
       zipAbort.current = null;
       setZipRunning(false);
@@ -4170,6 +4210,18 @@ export function DataTable({
                     onClick={() => zipAbort.current?.abort()}
                   >
                     取消打包
+                  </button>
+                </>
+              ) : zipProgress && zipProgress.received > 0 ? (
+                <>
+                  <span className="hint">
+                    上次已收下 {formatBytes(zipProgress.received)}
+                  </span>
+                  <button className="link-button" onClick={() => void deliverZip(true)}>
+                    继续打包（只下缺的部分）
+                  </button>
+                  <button className="link-button" onClick={() => void deliverZip(false)}>
+                    从头开始
                   </button>
                 </>
               ) : (

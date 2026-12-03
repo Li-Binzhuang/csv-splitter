@@ -3,6 +3,8 @@
 // bytes as they arrive — and can stop them, because "cancel" is the only escape from a
 // 300 MB download started by accident.
 
+import { crc32 } from "./zipexport.ts";
+
 export interface ZipProgress {
   /** Bytes received so far. */
   received: number;
@@ -40,4 +42,156 @@ export function zipStatusText(progress: ZipProgress, done = false): string {
   }
   if (percent === null) return `正在打包…已接收 ${formatBytes(progress.received)}`;
   return `正在打包…${percent}%（${formatBytes(progress.received)} / ${formatBytes(progress.total ?? 0)}）`;
+}
+
+/**
+ * What to ask for when resuming a cancelled or broken download.
+ *
+ * The archive endpoint honours `Range` (206 + Content-Range), so the bytes already on
+ * disk do not have to be thrown away: ask for the rest and append. Null means "start at
+ * zero" — nothing received yet, or the server never told us how big the file is (without
+ * a total there is no way to know whether the tail is what we are missing).
+ */
+export function rangeHeader(progress: ZipProgress): string | null {
+  if (!progress.total || progress.total <= 0) return null;
+  if (!Number.isFinite(progress.received) || progress.received <= 0) return null;
+  if (progress.received >= progress.total) return null;
+  return `bytes=${Math.floor(progress.received)}-`;
+}
+
+/**
+ * How to stitch the response onto what we already have.
+ *
+ * 206 means the server gave us exactly the tail: append. 200 means it ignored the range
+ * and sent the whole file again: throw the partial bytes away, or the archive is corrupt.
+ */
+export function resumeOffset(status: number, received: number): number {
+  if (status === 206) return Math.max(0, Math.floor(received));
+  return 0;
+}
+
+/** Inflate a deflate-raw stream; null when the bytes are not a valid stream. */
+async function inflateRaw(payload: Uint8Array): Promise<Uint8Array | null> {
+  try {
+    const stream = new Blob([payload as BlobPart]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    const buffer = await new Response(stream).arrayBuffer();
+    return new Uint8Array(buffer);
+  } catch {
+    return null;
+  }
+}
+
+/** Read the ZIP64 extended-information field (id 0x0001) for the values it carries. */
+function zip64Values(extra: Uint8Array, need: { uncompressed: boolean; compressed: boolean; offset: boolean }): {
+  uncompressed?: number;
+  compressed?: number;
+  offset?: number;
+} {
+  const view = new DataView(extra.buffer, extra.byteOffset, extra.byteLength);
+  let at = 0;
+  while (at + 4 <= extra.length) {
+    const id = view.getUint16(at, true);
+    const size = view.getUint16(at + 2, true);
+    if (id === 0x0001) {
+      let cursor = at + 4;
+      const out: { uncompressed?: number; compressed?: number; offset?: number } = {};
+      const read = (): number => {
+        const low = view.getUint32(cursor, true);
+        const high = view.getUint32(cursor + 4, true);
+        cursor += 8;
+        return high * 0x1_0000_0000 + low;
+      };
+      if (need.uncompressed) out.uncompressed = read();
+      if (need.compressed) out.compressed = read();
+      if (need.offset) out.offset = read();
+      return out;
+    }
+    at += 4 + size;
+  }
+  return {};
+}
+
+/** Byte range of one entry's data plus the CRC the directory promises. */
+function entryFacts(
+  bytes: Uint8Array,
+  view: DataView,
+  centralAt: number,
+): { name: string; crc: number; start: number; size: number } | string {
+  const nameLength = view.getUint16(centralAt + 28, true);
+  const extraLength = view.getUint16(centralAt + 30, true);
+  const name = new TextDecoder().decode(bytes.subarray(centralAt + 46, centralAt + 46 + nameLength));
+  const crc = view.getUint32(centralAt + 16, true);
+  let compressed = view.getUint32(centralAt + 20, true);
+  let uncompressed = view.getUint32(centralAt + 24, true);
+  let localOffset = view.getUint32(centralAt + 42, true);
+  // ZIP64: the classic fields hold 0xFFFFFFFF and the real numbers live in the extra field.
+  if (compressed === 0xffffffff || uncompressed === 0xffffffff || localOffset === 0xffffffff) {
+    const extra = bytes.subarray(centralAt + 46 + nameLength, centralAt + 46 + nameLength + extraLength);
+    const wide = zip64Values(extra, {
+      uncompressed: uncompressed === 0xffffffff,
+      compressed: compressed === 0xffffffff,
+      offset: localOffset === 0xffffffff,
+    });
+    if (wide.compressed !== undefined) compressed = wide.compressed;
+    if (wide.uncompressed !== undefined) uncompressed = wide.uncompressed;
+    if (wide.offset !== undefined) localOffset = wide.offset;
+  }
+  if (localOffset + 30 > bytes.length || view.getUint32(localOffset, true) !== 0x04034b50) {
+    return `条目 ${name} 的本地头不在文件里`;
+  }
+  const localName = view.getUint16(localOffset + 26, true);
+  const localExtra = view.getUint16(localOffset + 28, true);
+  const start = localOffset + 30 + localName + localExtra;
+  if (start + compressed > bytes.length) return `条目 ${name} 的数据超出文件末尾`;
+  return { name, crc, start, size: compressed };
+}
+
+/**
+ * Check a stitched archive before handing it to the user.
+ *
+ * A resume joins two server generations. If the sheet changed in between, the second half
+ * no longer matches the first and the file is quietly broken — the kind of damage nobody
+ * notices until the spreadsheet is opened. Walking the central directory and re-computing
+ * each entry's CRC is the only honest test available in a browser.
+ *
+ * Returns the first problem as a sentence, or null when the archive is sound.
+ */
+export async function verifyZip(bytes: Uint8Array): Promise<string | null> {
+  if (bytes.length < 22) return "文件太小，不是完整的 zip";
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  const lowest = Math.max(0, bytes.length - 22 - 0xffff);
+  for (let at = bytes.length - 22; at >= lowest; at -= 1) {
+    if (view.getUint32(at, true) === 0x06054b50) {
+      eocd = at;
+      break;
+    }
+  }
+  if (eocd < 0) return "找不到 zip 目录（文件可能被截断）";
+  const count = view.getUint16(eocd + 10, true);
+  const size = view.getUint32(eocd + 12, true);
+  const directoryStart = view.getUint32(eocd + 16, true);
+  if (directoryStart + size > bytes.length) return "目录越过了文件末尾（文件被截断）";
+  let at = directoryStart;
+  for (let index = 0; index < count; index += 1) {
+    if (at + 46 > bytes.length || view.getUint32(at, true) !== 0x02014b50) {
+      return `第 ${index + 1} 个目录项坏了`;
+    }
+    const facts = entryFacts(bytes, view, at);
+    if (typeof facts === "string") return facts;
+    const payload = bytes.subarray(facts.start, facts.start + facts.size);
+    const method = view.getUint16(at + 10, true);
+    // Deflate entries store the CRC of the *uncompressed* bytes, so a stored-CRC check
+    // alone would report a false alarm on every real archive the server writes.
+    const plain = method === 0 ? payload : await inflateRaw(payload);
+    if (!plain) return `条目 ${facts.name} 解压失败（压缩包不完整）`;
+    if (crc32(plain) !== facts.crc) {
+      return `条目 ${facts.name} 校验失败（两次下载的内容不一致）`;
+    }
+    const nameLength = view.getUint16(at + 28, true);
+    const extraLength = view.getUint16(at + 30, true);
+    const commentLength = view.getUint16(at + 32, true);
+    at += 46 + nameLength + extraLength + commentLength;
+  }
+  return null;
 }

@@ -26,3 +26,45 @@ test("the status line says what it knows and never invents a total", () => {
   assert.ok(!unknown.includes("/"), "没有总数就不该出现除号");
   assert.match(zipStatusText({ received: 4096, total: 4096 }, true), /已打包完成/);
 });
+
+// A cancelled 300 MB download must not start from zero: the endpoint answers Range.
+test("a partial archive asks only for the tail", async () => {
+  const { rangeHeader } = await import("../src/lib/zipdownload.ts");
+  assert.equal(rangeHeader({ received: 0, total: 1000 }), null, "还没开始就别发 Range");
+  assert.equal(rangeHeader({ received: 400, total: 1000 }), "bytes=400-");
+  assert.equal(rangeHeader({ received: 1000, total: 1000 }), null, "已经下完");
+  assert.equal(rangeHeader({ received: 400, total: null }), null, "没有总长就无法判断缺哪一段");
+});
+
+test("206 means append, 200 means the server ignored us and sent it all again", async () => {
+  const { resumeOffset } = await import("../src/lib/zipdownload.ts");
+  assert.equal(resumeOffset(206, 400), 400);
+  assert.equal(resumeOffset(200, 400), 0, "整包重发时必须从零拼，否则 zip 会坏");
+  assert.equal(resumeOffset(206, -5), 0);
+});
+
+// A stitched file must be proven whole, not hoped whole.
+test("a sound archive passes and a corrupted one names the entry", async () => {
+  const { buildZip } = await import("../src/lib/zipexport.ts");
+  const { verifyZip } = await import("../src/lib/zipdownload.ts");
+  const bytes = buildZip([
+    { name: "part1.csv", data: new TextEncoder().encode("id,city\n1,Puebla\n") },
+    { name: "part2.csv", data: new TextEncoder().encode("id,city\n2,CDMX\n") },
+  ]);
+  assert.equal(await verifyZip(bytes), null, "自建 zip 应当通过");
+
+  const broken = new Uint8Array(bytes);
+  // Flip a byte inside the first entry's data: the CRC no longer matches.
+  broken[40] = broken[40] ^ 0xff;
+  const verdict = await verifyZip(broken);
+  assert.ok(verdict && verdict.includes("校验失败"), String(verdict));
+});
+
+test("a truncated file is reported as truncated, not as valid", async () => {
+  const { buildZip } = await import("../src/lib/zipexport.ts");
+  const { verifyZip } = await import("../src/lib/zipdownload.ts");
+  const bytes = buildZip([{ name: "a.csv", data: new TextEncoder().encode("x".repeat(500)) }]);
+  const cut = bytes.subarray(0, Math.floor(bytes.length / 2));
+  const verdict = await verifyZip(cut);
+  assert.ok(verdict && /截断|太小|找不到/.test(verdict), String(verdict));
+});
