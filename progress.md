@@ -3353,7 +3353,7 @@
 
 Round 1571（区 KX 列宽持久化实测 + 给存储加上限, feat, accepted）：
   验收：`frontend/tests/resize.test.mjs` **6/6**（新增 2 条）、前端全套 **818/818**、
-  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **198.0s**，`ui-visual ok 1.7s`）。
   一、先测现状（1280×800）：`big.csv` 的 `city` 列宽 **158 → 拖动 → 243**，`localStorage` 记 `{"big.csv":{"city":183}}`（180+padding），
   **刷新页面后仍是 243**——持久化本来是对的，`widthreset`/`widthlock` 之外这条链路没坏。
   二、换表串味检查：切到 `orders.csv`，它的 `city` 是 **156**（自己的默认），切回 `big.csv` 仍 **243**——**不串味**，键就是文件路径。
