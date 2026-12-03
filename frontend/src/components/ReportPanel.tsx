@@ -2,6 +2,7 @@ import { useState } from "react";
 import { gate, reportUrl, type GateResponse } from "../lib/api";
 import { formatError } from "../lib/errors";
 import { REPORT_KINDS, reportSpec } from "../lib/reportkinds";
+import { reportRoot, stripReportRoot } from "../lib/reportpaths";
 
 interface Props {
   path: string;
@@ -21,10 +22,21 @@ export function ReportPanel({ path }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  const renderReport = () => {
+  const [shown, setShown] = useState("");
+
+  const show = (specTextValue: string) => {
     setError("");
-    setUrl(reportUrl(path, { specText: specText.trim() || "summary", format }));
+    const next = reportUrl(path, { specText: specTextValue.trim() || "summary", format });
+    setUrl(next);
+    // The backend prints the absolute source path; the reader only needs the file name.
+    // Fetch it here so the cleaned copy can be shown instead of the raw response.
+    void fetch(next)
+      .then((response) => response.text())
+      .then((html) => setShown(stripReportRoot(html, reportRoot(html, path))))
+      .catch(() => setShown(""));
   };
+
+  const renderReport = () => show(specText);
 
   const runGate = async () => {
     setBusy(true);
@@ -59,7 +71,7 @@ export function ReportPanel({ path }: Props) {
             title={kind.hint}
             onClick={() => {
               setSpecText(reportSpec(kind));
-              setUrl(reportUrl(path, { specText: reportSpec(kind), format }));
+              show(reportSpec(kind));
             }}
           >
             {kind.label}
@@ -101,7 +113,12 @@ export function ReportPanel({ path }: Props) {
       </details>
 
       {url ? (
-        <iframe className="report-frame" title="csvx 报表" src={url} />
+        <iframe
+          className="report-frame"
+          title="csvx 报表"
+          src={shown ? undefined : url}
+          srcDoc={shown || undefined}
+        />
       ) : (
         <p className="hint">render sends the spec to the backend; the frame shows its HTML.</p>
       )}

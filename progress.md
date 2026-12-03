@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 KT 报表里的绝对路径（结构：用户界面）：报表 iframe 把本机路径 `/Users/…/big.csv` 显示给用户，既长又泄露目录结构。验收：显示相对根目录的路径，仍是后端算的。
+- [ ] 区 KU 其他面板的本机路径（结构：用户界面）：报表修好了，但校验/API 目录/xlsx 面板可能也把绝对路径写进文案。验收：逐块检查并统一成相对路径。
+- [x] 区 KT 报表绝对路径（结构：用户界面 + 纯函数，**已交付**）：报表在客户端推出服务根并全部抹掉，首行变 `source: big.csv`；取不到就退回原 src；`reportpaths.test.mjs` **5/5**。
 - [x] 区 KS 七块面板首个焦点（结构：用户界面，**已交付**）：逐块实测并记录落点；发现报表面板以表达式输入框开屏，改成四个按钮 + 高级折叠；`reportkinds.test.mjs` **4/4**。
 - [x] 区 KR 抽屉里「关闭」按钮的位置（结构：用户界面，**已交付**）：`preferredFocusIndex()` 跳过 header，打开浮层抽屉后焦点落在面板第一个控件；`check_drawerkeys_e2e.mjs` 实测打开统计面板 `focused=收起`（改前「关闭」），E2E **7/7**。
 - [x] 区 KS 七块面板首个焦点（结构：用户界面，**已交付**）：逐块实测并记录落点；发现报表面板以表达式输入框开屏，改成四个按钮 + 高级折叠；`reportkinds.test.mjs` **4/4**。
@@ -3345,6 +3346,20 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1567（区 KT 报表里不再出现本机绝对路径, fix, accepted）：
+  验收：`frontend/tests/reportpaths.test.mjs` **5/5**、前端全套 **782/782**、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  痛点：报表 iframe 直接把后端的 HTML 贴出来，首行是 `source: /Users/libingzhuang/Documents/…/data/big.csv`——
+  读者只想知道「这是哪张表」，不需要知道这台机器的目录结构。
+  改后（不动后端，后端仍按 CLI 的语义写绝对路径）：面板自己取一次报表 HTML，用
+  `reportRoot(html, path)` 从 `source:` 那行的 `<code>` 推出服务根，再 `stripReportRoot` 全部替换掉，最后用 `srcDoc` 渲染；
+  取不到就退回原来的 `src`（不阻断）。
+  浏览器实测（683×400）：`srcdoc` 生效、`showsAbsolute=false`、首行变成 `source: big.csv`，报表正文（Summary / rows）照常显示。
+  中间修了一个真 bug：按钮最初直接 `setUrl(...)` 绕过了清理路径，导致 `srcdoc` 从未生效（探针 `hasSrcDoc:false`）；
+  改成按钮与「渲染」都走同一个 `show(spec)`。
+  纯函数一条边界也钉住了：只有当 `<code>` 里的路径**以该文件结尾**时才认这个根，否则返回 null（不猜）。
+
 
 Round 1566（区 KS 七块面板的首个焦点 + 报表面板不再要求写表达式, feat, accepted）：
   验收：`frontend/tests/reportkinds.test.mjs` **4/4**、`tests/ui-language.test.mjs` **3/3**、前端全套 **782/782**、
