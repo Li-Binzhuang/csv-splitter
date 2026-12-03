@@ -3354,7 +3354,7 @@
 
 Round 1572（区 KY 行高与冻结：两个都是坏的，一个改了没效果、一个根本没存, fix, accepted）：
   验收：`frontend/tests/frozenstore.test.mjs` **4/4**、前端全套 **820/820**、
-  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **197.2s**，`ui-visual ok 1.6s`）。
   实测（1280×800）发现两个真 bug：
   ① **紧凑/舒适行高改了没效果**：切到紧凑，行高仍是 **25px**（刷新后也一样）。
      根因是自指循环——`<tr style={{height: rowHeight}}>`，而 `rowHeight = effectiveRowHeight(configured, measured)`，

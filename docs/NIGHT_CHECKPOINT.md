@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 13:27）
+# csvx 夜间检查点（2026-12-03 13:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -6,7 +6,7 @@
 
 - **Round 1572**：区 KY 行高与冻结：两个都是坏的，一个改了没效果、一个根本没存, fix, accepted
   - 证据：验收：`frontend/tests/frozenstore.test.mjs` **4/4**、前端全套 **820/820**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **197.2s**，`ui-visual ok 1.6s`）
   - 证据（待核）：② **冻结行不持久**：点「冻结行（循环 1/2/3/5）」后 `csvx.view.v1` 仍是空，刷新即丢
 - **Round 1571**：区 KX 列宽持久化实测 + 给存储加上限, feat, accepted
   - 证据：验收：`frontend/tests/resize.test.mjs` **6/6**（新增 2 条）、前端全套 **818/818**
@@ -32,11 +32,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `5e92aef8 fix(grid): compact rows actually shrink, and frozen rows are remembered`
 - `b029e455 docs(aoci): index the width store cap`
 - `368ad5d2 docs: KX gate numbers`
 - `40ae4283 feat(grid): cap the stored column widths at 30 sheets`
@@ -44,7 +45,6 @@
 - `68e187d9 docs: record the live-code audit`
 - `28637fc5 refactor: drop two modules that only their own tests still called`
 - `884e5b51 docs(aoci): index the wake-up of the dormant tests`
-- `ab104f23 docs: record the dormant-test round`
 
 ## 怎么复核
 
