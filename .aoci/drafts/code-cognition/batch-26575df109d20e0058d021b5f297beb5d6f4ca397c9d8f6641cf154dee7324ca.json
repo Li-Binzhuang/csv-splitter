@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c766edd013613b2bc97e1deb6d32dfcb02f2b397e6d994f485230d956ea18f5a",
+  "batch_id": "26575df109d20e0058d021b5f297beb5d6f4ca397c9d8f6641cf154dee7324ca",
+  "composite_identity": "22d0f2a59b997cdd0a08aef34d58db13502a614f3e9335097508cb13bd2a0849",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "befdbf2d5295c32d6cb783999173816440f9a5bf844fa3346411c67f76b15d20",
+  "targets": [
+    {
+      "candidate_id": "b6532de69b40fe47d37bb4e0160d044f4c842fa93cc1b8c6535e90a4af60f2ca",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "379caa74f947079e6c9be2cb28fb28a3221ac5e9a297dea87de4eb90288fd266",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "36fc45b7c0ae85606d4fc848910f610f162ea563b087a6a44a7f31d31b0a59c0",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "6df1ac0813b0b158916f86790964067fd56d1ed8357b16bf97d2a11b7716662c",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "7bc9d6ce123e27f663704d72fb97266daefe80def4577493dbbce6ff3bdfac86",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "9be823f427b72b5fdcbded818420b799379e481e6cc8531013702604d37bc543",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出（一律 fetch+blob、名字归一）与分卷（整包 ZIP 带进度、取消、续传、校验）/预览/编码药丸/空表状态/分隔符/右键菜单/删行确认/提示条撤销/列宽行高与冻结持久化/压缩滚动与状态栏提示 | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/scrollmap.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/zipdownload.ts | A:导出与首屏示例都不再 window.open；名字过 exportDownloadName（去双点、保恰好一个扩展名） | S:React onWheel 是 passive；用测量值去渲染尺寸会自锁；弹窗被拦时 window.open 会静默失败；`订单..csv` 这类名字双击打不开"
+    },
+    {
+      "candidate_id": "2f88f50751bc8aaab93fc7661db96975a4aa49952f88b6d20db66273923b6b67",
+      "object_ref": "code:frontend/src/lib/exportparts.ts",
+      "path": "frontend/src/lib/exportparts.ts",
+      "change": "update",
+      "source_sha256": "98bad246aba421ad01f6045b80536fecb2173648cece7e1f2ab9fa0841765df8",
+      "existing_entry": "exportparts.ts[EP7T]: F:分卷导出：切分与卷标、格式与编码选项、选列参数、批量进度与单卷重试 | R:code:frontend/src/lib/filteredexport.ts | A:exportParts 给每卷 start/count/label；partsColumnsParam 全选时返回 undefined；BatchState 记录 done/failed/rowsDelivered；nextPart 先补未完成的卷 | S:只在浏览器算几何；已完成卷不得因某卷失败而被清空；选列顺序即产物列序"
+    },
+    {
+      "candidate_id": "4184e4ec4d64c02b539c4430c5f4069c375b504f09324154e24ef9dfc88842e0",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "update",
+      "source_sha256": "729adf4c5d350f153641b18d5465a86e097aadd80f2ce105977e82ab941c5fbb",
+      "existing_entry": "filteredexport.ts[AU7S]: F:筛选导出：URL 参数、分卷与打包入口、与服务端一致的命名，以及下载名归一 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterlogic.ts,code:frontend/src/lib/exportlimit.ts | A:exportDownloadName 优先服务端 Content-Disposition，失败退回本地规则，再统一过 normaliseDownloadName（去尾部多余点、保证恰好一个扩展名） | S:导出由后端计算；名字不得双扩展名（`订单..csv` 已实测出现过）；本地规则只是兑底"
+    },
+    {
+      "candidate_id": "25eee2c40666339ff8495a2d748e8d93bf5233ee0fcbb9cfd94ce505569fac94",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4ba5a864ba5256a0d6ecd84f5bd7e6979a10b987f6d5019cda4bf086bc073b90",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1592（区 LR：单文件导出改 fetch+blob，名字从 `订单..csv` 修为 `订单.csv`）、Round 1591（区 LQ 命名契约）、Round 1590（区 LP RFC 5987） | S:每轮更新；量 sticky 不能用 getBoundingClientRect；文件名类 bug 要 hook click 抓真值；新增测试也受 fmt/clippy 约管"
+    }
+  ]
+}
