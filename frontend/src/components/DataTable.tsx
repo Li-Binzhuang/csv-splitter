@@ -44,12 +44,19 @@ import {
   blocksFor,
   visibleRange,
 } from "../lib/virtual";
+import {
+  compressedRange,
+  isCompressed,
+  rowFromScrollTop,
+  scrollStep,
+  scrollTopForRow,
+} from "../lib/scrollmap";
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { drillClause, drillMessage } from "../lib/chartdrill";
 import { suggestValues } from "../lib/suggest";
 import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell, tabExitsGrid } from "../lib/keys";
-import { activeCellId, cellDomId, firstVisibleRow, focusIndicator } from "../lib/gridfocus";
+import { activeCellId, cellDomId, focusIndicator } from "../lib/gridfocus";
 import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
 import {
   FROZEN_ROWS_V1,
@@ -641,6 +648,10 @@ export function DataTable({
     // `measuredRow` is a ref; the tick is what re-runs this after a new measurement.
     [configuredHeight, density, manualHeight, total, measuredTick],
   );
+  // The browser stops scrolling a single container at ~33.5M px, so a 5M-row sheet gets a
+  // map from pixels to rows instead of one pixel per pixel. Below the cap this is false and
+  // every expression that reads it takes the branch it took before.
+  const compressed = isCompressed(total, rowHeight);
   const [selection, setSelection] = useState<Selection | null>(null);
   // Who owns the keyboard focus: the box itself, one of its controls (header funnel,
   // cell editor…), or nobody. The ring is only for the first case.
@@ -1239,9 +1250,14 @@ export function DataTable({
   }, [tabMarkNow.label, tabMarkNow.title]);
 
   const setStart = (next: number) => {
+    // A row number is a pixel offset only while the sheet fits in the container; above the
+    // cap the map owns that conversion, so every "jump to row" lands where it says.
+    const top = compressed ? scrollTopForRow(next, total, rowHeight) : Math.max(0, next) * rowHeight;
     const node = scrollRef.current;
-    if (node) node.scrollTop = Math.max(0, next) * rowHeight;
-    setScrollTop(Math.max(0, next) * rowHeight);
+    if (node) node.scrollTop = top;
+    // Read the box back: past the end the browser clamps, and a state that disagrees with
+    // the scroll position paints a window the user is not looking at.
+    setScrollTop(node ? node.scrollTop : top);
   };
 
   // Shift+wheel is a mouse user's only way to scroll sideways, and React's own wheel
@@ -1272,9 +1288,17 @@ export function DataTable({
     return () => observer.disconnect();
   }, []);
 
+  // The sticky header and the pinned rows sit inside the scroll box, so they are viewport
+  // pixels that never show a scrolling row.
+  const pinnedHeight = headerHeight + (frozenRows > 0 ? clampFrozenRows(frozenRows, total) * configuredHeight : 0);
+  // Below the cap this is exactly `visibleRange`: same rows, same spacers, same numbers.
+  // Above it the window is whatever row the compressed map puts under `scrollTop`.
   const range = useMemo(
-    () => visibleRange(scrollTop, viewport, total, rowHeight),
-    [scrollTop, viewport, total],
+    () =>
+      compressed
+        ? compressedRange(scrollTop, viewport, total, rowHeight, { pinned: pinnedHeight })
+        : visibleRange(scrollTop, viewport, total, rowHeight),
+    [compressed, scrollTop, viewport, total, rowHeight, pinnedHeight],
   );
 
   useEffect(() => {
@@ -1865,7 +1889,9 @@ export function DataTable({
       // over a few hundred rows that drift hides the target. Measure one row and use it.
       const firstRow = node.querySelector(".grid tbody tr:not(.spacer)");
       const measured = firstRow instanceof HTMLElement ? firstRow.getBoundingClientRect().height : 0;
-      const step = measured > 0 ? measured : rowHeight;
+      // Compressed: a row is a fraction of a pixel of the shared scroll space, so the map's
+      // step replaces the measured row height — same three rules, same "only when needed".
+      const step = compressed ? scrollStep(total, rowHeight) : measured > 0 ? measured : rowHeight;
       const top = target.row * step;
       if (target.row >= total - 1) {
         // The last row is the one place where the browser's own clamp is exact.
@@ -2241,7 +2267,8 @@ export function DataTable({
     setJumpRow(target.row);
     const node = scrollRef.current;
     if (node) {
-      const top = target.row * rowHeight;
+      // Compressed sheets have no pixel offset per row; the map answers "where is row N".
+      const top = compressed ? scrollTopForRow(target.row, total, rowHeight) : target.row * rowHeight;
       node.scrollTop = Math.max(0, top - node.clientHeight / 3);
     }
     void ensureBlocks(target.row, target.row + 1);
@@ -2715,9 +2742,17 @@ export function DataTable({
   const split = rowSplit(range.from, range.to, freezeCount);
   const frozenRowsData =
     freezeCount > 0 ? Array.from({ length: split.frozenTo }, (_, index) => index) : [];
-  const frozenPad =
-    freezeCount > 0 ? Math.max(0, range.from - freezeCount) * rowHeight : range.topPad;
+  // A compressed row is not `rowHeight` pixels of scroll, so `from * rowHeight` would be a
+  // 122M px spacer; there the map's top spacer (the scroll offset itself) is the answer.
+  const frozenPad = compressed
+    ? range.topPad
+    : freezeCount > 0
+      ? Math.max(0, range.from - freezeCount) * rowHeight
+      : range.topPad;
   const renderedRows = range.to - range.from;
+  // Which row a scroll offset means for the paging buttons: 1:1 while the sheet fits, and
+  // the compressed map's answer once it does not — otherwise ◀/▶ jump to 27% of the file.
+  const rowAtTop = compressed ? rowFromScrollTop(scrollTop, total, rowHeight) : scrollTop / rowHeight;
   const cacheSize = cacheRef.current.size;
   const activeColumn = selection ? columns[selection.col] : undefined;
   const activeLine = lineFor(sampledColumns, activeColumn);
@@ -2758,14 +2793,14 @@ export function DataTable({
         <button onClick={() => setStart(0)} disabled={busy || scrollTop === 0}>
           ⏮ first
         </button>
-        <button onClick={() => setStart(scrollTop / rowHeight - (viewport / rowHeight))} disabled={busy}>
+        <button onClick={() => setStart(rowAtTop - (viewport / rowHeight))} disabled={busy}>
           ◀
         </button>
         <span className="range">
           rows {range.from + 1}–{range.to} / {totalExact ? "" : "≥"}
           {total.toLocaleString()} · painted {renderedRows}
         </span>
-        <button onClick={() => setStart(scrollTop / rowHeight + viewport / rowHeight)} disabled={busy}>
+        <button onClick={() => setStart(rowAtTop + viewport / rowHeight)} disabled={busy}>
           ▶
         </button>
         <button
@@ -3568,7 +3603,7 @@ export function DataTable({
             event.preventDefault();
             // Start where the user is looking, not at A1: a cursor the ring cannot
             // point at (because the row is off-screen) is the same lie as a second ring.
-            const row = firstVisibleRow(scrollTop, rowHeight, total);
+            const row = rowFromScrollTop(scrollTop, total, rowHeight);
             setSelection({ row, col: 0 });
             reportActive(row, 0);
             return;
@@ -4712,7 +4747,8 @@ export function DataTable({
             setJumpRow(row);
             setStart(row);
             const node = scrollRef.current;
-            if (node) node.scrollTop = Math.max(0, row * rowHeight - node.clientHeight / 3);
+            const top = compressed ? scrollTopForRow(row, total, rowHeight) : row * rowHeight;
+            if (node) node.scrollTop = Math.max(0, top - node.clientHeight / 3);
             setNotice(`批注位置：${cellAddress(row, col)}`);
           }}
           onDelete={(address) => {
