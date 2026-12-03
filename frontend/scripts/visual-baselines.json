@@ -4,9 +4,9 @@
     "platform": "darwin"
   },
   "build": {
-    "commit": "cfd67d5e",
+    "commit": "ba638d99",
     "css": "2ca47e075c6ff0bb",
-    "js": "7752db63cd3b6bfb"
+    "js": "1e5510416c7bb0bc"
   },
   "fixture": {
     "sheet": "visual-fixture.csv",
