@@ -3356,7 +3356,7 @@
 
 Round 1574（区 LA 纵向滚动 + 冻结行 + 分层：本来是对的，是我的量法错了, accepted）：
   验收：`frontend/tests/guards.test.mjs` **12/12**（新增分层守护）、前端全套 **820/820**、
-  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **211.1s**，`ui-visual ok 1.7s`）。
   实测（1000×700，冻结 2 行 + 首列）：
   | 时刻 | 表头单元格 top | 行号槽 top | 冻结行列 top |
   |---|---|---|---|

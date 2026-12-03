@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 13:42）
+# csvx 夜间检查点（2026-12-03 13:46）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -6,7 +6,7 @@
 
 - **Round 1574**：区 LA 纵向滚动 + 冻结行 + 分层：本来是对的，是我的量法错了, accepted
   - 证据：验收：`frontend/tests/guards.test.mjs` **12/12**（新增分层守护）、前端全套 **820/820**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **211.1s**，`ui-visual ok 1.7s`）
   - 证据（待核）：实测（1000×700，冻结 2 行 + 首列）
 - **Round 1573**：区 KZ 冻结列原来是「滚走」而不是「钉住」, fix, accepted
   - 证据：验收：前端全套 **820/820**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **206.7s**，`ui-visual ok 1.7s`）
@@ -32,11 +32,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `4b21a9a8 test: pin the grid layer order that keeps a scrolled table readable`
 - `84208dc0 docs(aoci): index the measured freeze offsets`
 - `1f621440 docs: KZ gate numbers`
 - `18c5cf0b fix(grid): frozen columns are pinned at measured positions, not computed ones`
@@ -44,7 +45,6 @@
 - `91bd59cf docs: KY gate numbers`
 - `5e92aef8 fix(grid): compact rows actually shrink, and frozen rows are remembered`
 - `b029e455 docs(aoci): index the width store cap`
-- `368ad5d2 docs: KX gate numbers`
 
 ## 怎么复核
 
