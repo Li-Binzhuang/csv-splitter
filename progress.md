@@ -3380,13 +3380,16 @@
 
 Round 1595（区 LU：让打包可复现，续传才谈得上「安全」, fix, accepted）：
   验收：`cargo test -p csvx-core pack` 通过（新增「打包两次必须字节相同」断言）、`cargo clippy -D warnings` 干净、`cargo fmt --check` 干净、
-  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 205s 级，`ui-e2e ok 17.1s`、`ui-visual ok 12.2s`）。
   一、**上一轮留下的疑点**：同一份数据两次打包 sha 不同（差在 zip 条目的 DOS 时间戳，量到 6 字节）。这意味着跨代续传的「CRC 校验」永远只能报错，
   而不是真的证明安全；也让「同尺寸不同 sha」变成噪音。
   二、**改法**：`ZipVolumeWriter::create` 把 `last_modified_time` 固定为 `zip::DateTime::default()`（1980-01-01，zip 纪元）。
   三、**实测**：连续两次 `curl` 打包，sha256 **均为 `7dd74a8a219b6eae2260fc73da305c84b107869fcae6ee2b0cd2085a724c4721`**，尺寸 1,472,350；
   `unzip -l` 里三个条目时间都是 **01-01-1980 00:00**。
   四、**顺带收益**：`verifyZip` 从「经常报警」变成真正的护栏——只有表被改过才会报。
+  五、**顺手修掉一个偶发红灯**：同一次 gate 里 `window_cache_tests::a_window_is_reused_and_invalidated_by_data_or_journal` 红了一次，
+  单跑却通过——因为它读的是**全局** hit/miss 计数，并行测试会互相污染。加了一把测试内互斥锁（只串行化取样，不改测量内容），
+  连跑 3 次全绿。这类红灯每次都白烧 4 分钟 gate，值得修。
 
 
 Round 1594（区 LT：把「多文件下载」和「取消后再打包」在真浏览器里跑一遍, accepted）：
