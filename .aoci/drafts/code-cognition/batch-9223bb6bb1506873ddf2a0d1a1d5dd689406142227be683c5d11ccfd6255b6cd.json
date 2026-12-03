@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e3f1bf382d19efea63ad15b69c03975fd4aef5877dcb275e5b108bc44dce0294",
+  "batch_id": "9223bb6bb1506873ddf2a0d1a1d5dd689406142227be683c5d11ccfd6255b6cd",
+  "composite_identity": "33c413c350eb42ca5131d9aa9e3b1d5ca726b65057d40456c946402a9759859b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "9aabdce7242e8b4ea9e59fa638bdee57cc065aa8079da31e707ed91cc90b00bf",
+  "targets": [
+    {
+      "candidate_id": "67dd9572d88ff6db6b7d893df8ef84cc5f13253e82bddaf44a90a37da68e8a82",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "34272dfa3f509e0779285a40a2bb49bea14c3b5a2dc26754da94a38de74abd45",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "431ff0928c13d0bf77c97d691ecc5fa81665fa8b478db1b6c5a4cd8cfaea18fa",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "ef26b9b3d153c392d28cb2607d9edba6643c2362eeeb0b943f6f1d547347d6b6",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "aa352341765131fdc7f569df97f0a11f59683824b949382834d7745e7730cd30",
+      "object_ref": "code:frontend/scripts/check_visual_e2e.mjs",
+      "path": "frontend/scripts/check_visual_e2e.mjs",
+      "change": "update",
+      "source_sha256": "8cf4527f8c8fa3a30ee453e3a3493b8cce1f584edc92c77c6618d6cd746c6782",
+      "existing_entry": "check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：自写夹具，CDP 截图后画到 canvas 逐像素比对；基线带 Chrome/平台/夹具/构建身份；开表后会断言看的确实是夹具 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/lib/visualjudge.mjs,code:frontend/scripts/visual-baselines.json,code:scripts/check_visual_gate.sh | A:开头调 preflight；自己拉起 headless Chrome（默认 9337、一次性 profile），端口已被占则 skip；设置 viewport 1280×800/dsf1；openSheet 比对表头第一列，不等就报错 | S:root 必须与 serve 的 --root 一致；给 \u003cselect\u003e 设不存在的值会静默不动，必须以表头校验：基线只能由测量它的那个 renderer 重设（gate 用 --no-sandbox --disable-gpu）"
+    },
+    {
+      "candidate_id": "597699f760d9bec5f0b57f63602053858df4182738b9acaa1a557fe7f05ab902",
+      "object_ref": "code:frontend/scripts/lib/visualrender.mjs",
+      "path": "frontend/scripts/lib/visualrender.mjs",
+      "change": "create",
+      "source_sha256": "c7498d6a3fcc89ccf718d7041e3c96190192b45f5016cdd2d068c6092963cbf3"
+    },
+    {
+      "candidate_id": "ff6d3c422b1729bf36fb72aabd1491acba7f560bf413c03b13eacc7d3f8d0386",
+      "object_ref": "code:frontend/scripts/visual-baselines.json",
+      "path": "frontend/scripts/visual-baselines.json",
+      "change": "update",
+      "source_sha256": "634f712f42f9ed1d8d0848908a5de5552d4db961db5b9171b9e655fe07b89510",
+      "existing_entry": "visual-baselines.json[SB7T]: F:视觉回归基线：Chrome/平台标记 + 构建身份（commit/css/js）+ 夹具 sha256 + 截图 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:当前两帧（grid-with-cursor / frozen-divider）来自 visual-fixture.csv 与 js=5765cfa65fe1250b 的构建；tolerance=0.001 | S:只能用 `CSVX_VISUAL_UPDATE=1 bash scripts/check_visual_gate.sh` 重设（同 Chrome 同 flags）；手改或换浏览器重设会把环境差异烧成「参系」"
+    },
+    {
+      "candidate_id": "0d14d1b2b3952255c023514dde805db96b7578c44a7719eba77d196f4c55a38a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "7750af35c990c337b2bddca4fed4895dcfcd6cbd7a68c11f6692d75d7c8bef93",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1600（区 LZ：并发打包 1/3/8 实测，新建 bench_pack.sh；顺手修好视觉基线错位）、Round 1599（区 LY 打包数字）、Round 1598（区 LX 契约文档化） | S:每轮更新；基准脚本要真落地不能只在文字里；视觉基线只能由测量它的 renderer 重设；日期类常量自己算一遍"
+    },
+    {
+      "candidate_id": "bab32dcb0cc4d703b8ea7536e8da68d57153cc17cf70040276fbf9bc3f7c35b8",
+      "object_ref": "code:scripts/check_visual_gate.sh",
+      "path": "scripts/check_visual_gate.sh",
+      "change": "update",
+      "source_sha256": "1bbd40b9e577ac4a6f9be476eb711824e94fea771d2af2b1455cccc3d86df435",
+      "existing_entry": "check_visual_gate.sh[CS7S]: F:gate 里的像素阶段：自带 serve（root 固定、端口 8811）、静态站（4173）与自己的 headless Chrome（默认 9337、--no-sandbox --disable-gpu、一次性 profile），陈旧包先建，判不了则记录跳过 | R:code:frontend/scripts/check_visual_e2e.mjs,code:scripts/lib/gate_skips.py,code:scripts/dev.sh | A:CSVX_VISUAL_UPDATE=1 时用**同一套 renderer** 重设基线；端口已被占则 skip 而不是复用别人；CSVX_SKIP_VISUAL=1 或缺依赖时跳过并记录 | S:三个依赖必须自己拥有；重设基线只能走这个脚本，手动起浏览器重设会把不同栅格化的像素固化成参考系"
+    }
+  ]
+}
