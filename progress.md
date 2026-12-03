@@ -3354,7 +3354,7 @@
 ## 当前进度
 
 Round 1573（区 KZ 冻结列原来是「滚走」而不是「钉住」, fix, accepted）：
-  验收：前端全套 **820/820**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  验收：前端全套 **820/820**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **206.7s**，`ui-visual ok 1.7s`）。
   实测（700×700，横向可滚 956 > 663）：
   - 冻结前两列后，正文单元格已有 `left` 偏移，但**表头没有**——`.grid th.frozen { position: sticky }` 少了 `left`，
     于是 sticky 等于"停在自然位置"，一滚就跟着走：滚 293px 后 `id` 从 120 → **103**、`cust_no` 从 222 → **183**（各自漂 17/39px）。

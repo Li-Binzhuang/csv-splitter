@@ -1,11 +1,11 @@
-# csvx 夜间检查点（2026-12-03 13:37）
+# csvx 夜间检查点（2026-12-03 13:40）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
 - **Round 1573**：区 KZ 冻结列原来是「滚走」而不是「钉住」, fix, accepted
-  - 证据：验收：前端全套 **820/820**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据：验收：前端全套 **820/820**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **206.7s**，`ui-visual ok 1.7s`）
   - 证据（待核）：于是 sticky 等于"停在自然位置"，一滚就跟着走：滚 293px 后 `id` 从 120 → **103**、`cust_no` 从 222 → **183**（各自漂 17/39px）
   - 证据（待核）：复测：滚到 293px（到底）时 `id` 在 **124**、`cust_no` 在 **226**——与未滚动时（120/222）只差一个恒定的 4px（容器内边距）
 - **Round 1572**：区 KY 行高与冻结：两个都是坏的，一个改了没效果、一个根本没存, fix, accepted
@@ -32,11 +32,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `18c5cf0b fix(grid): frozen columns are pinned at measured positions, not computed ones`
 - `6de1c0fe docs(aoci): index the density and freeze fixes`
 - `91bd59cf docs: KY gate numbers`
 - `5e92aef8 fix(grid): compact rows actually shrink, and frozen rows are remembered`
@@ -44,7 +45,6 @@
 - `368ad5d2 docs: KX gate numbers`
 - `40ae4283 feat(grid): cap the stored column widths at 30 sheets`
 - `095d712d docs(aoci): index the live-code audit`
-- `68e187d9 docs: record the live-code audit`
 
 ## 怎么复核
 
