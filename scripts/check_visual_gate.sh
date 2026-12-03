@@ -37,20 +37,26 @@ trap cleanup EXIT
 
 # Chrome was implicit before: the stage passed only because a walkthrough had left a
 # browser running on 9333. Start our own when there is none, and stop it again.
-CDP_PORT="${CSVX_VISUAL_CDP_PORT:-9333}"
-if ! curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1; then
-  CHROME_BIN="${CSVX_E2E_CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
-  [ -x "$CHROME_BIN" ] || skip "no Chrome at $CHROME_BIN"
-  "$CHROME_BIN" --headless=new "--remote-debugging-port=${CDP_PORT}" \
-    --user-data-dir="$(mktemp -d -t csvx-visual-chrome)" --no-first-run about:blank \
-    >/dev/null 2>&1 &
-  chrome_pid=$!
-  for _ in $(seq 1 50); do
-    curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1 && break
-    sleep 0.2
-  done
-  curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1 || skip "Chrome did not start"
+# Own Chrome, every time. This used to reuse whatever answered on 9333, which made the
+# pixels depend on somebody else's browser: a lingering instance with extensions and a
+# different default window measured different pixels for the same build, and the whole
+# stage read as "regression". A fresh headless with a throwaway profile is the only way
+# the baseline and the gate talk about the same renderer.
+CDP_PORT="${CSVX_VISUAL_CDP_PORT:-9337}"
+CHROME_BIN="${CSVX_E2E_CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+[ -x "$CHROME_BIN" ] || skip "no Chrome at $CHROME_BIN"
+if curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1; then
+  skip "port ${CDP_PORT} is already serving CDP; refusing to measure through an unknown browser"
 fi
+"$CHROME_BIN" --headless=new "--remote-debugging-port=${CDP_PORT}" \
+  --user-data-dir="$(mktemp -d -t csvx-visual-chrome)" --no-first-run about:blank \
+  >/dev/null 2>&1 &
+chrome_pid=$!
+for _ in $(seq 1 50); do
+  curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1 && break
+  sleep 0.2
+done
+curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1 || skip "Chrome did not start"
 
 cd "$FRONTEND"
 if ! node -e '
