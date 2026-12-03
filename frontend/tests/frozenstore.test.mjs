@@ -23,3 +23,17 @@ test("store round-trips and keeps unknown paths null", () => {
   assert.deepEqual(parseFrozenStore("not json"), {});
   assert.equal(FROZEN_STORE_V1, "csvx.frozencolumns.v1");
 });
+
+// Frozen rows are a count per sheet, kept separately from the frozen-column list.
+test("frozen rows round-trip through their own store", async () => {
+  const { frozenRowsFor, parseFrozenRows, setFrozenRowsFor } = await import("../src/lib/frozenstore.ts");
+  const store = setFrozenRowsFor({}, "orders.csv", 3);
+  const parsed = parseFrozenRows(JSON.stringify(store));
+  assert.equal(frozenRowsFor(parsed, "orders.csv"), 3);
+  assert.equal(frozenRowsFor(parsed, "big.csv"), null, "别的表不受影响");
+});
+test("junk in the row store is dropped, not coerced", async () => {
+  const { parseFrozenRows } = await import("../src/lib/frozenstore.ts");
+  const parsed = parseFrozenRows(JSON.stringify({ a: "3", b: -1, c: 2.7, d: null }));
+  assert.deepEqual(parsed, { c: 2 }, "只收非负整数");
+});

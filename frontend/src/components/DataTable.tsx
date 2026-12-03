@@ -51,7 +51,17 @@ import { cellCount, cellsInRange, rangeOps } from "../lib/ranges";
 import { moveFor, nextCell, tabExitsGrid } from "../lib/keys";
 import { activeCellId, cellDomId, firstVisibleRow, focusIndicator } from "../lib/gridfocus";
 import { frozenLayout, pinLabel, togglePin } from "../lib/frozen";
-import { FROZEN_STORE_V1, freezePrefix, frozenFor, parseFrozenStore, setFrozenFor } from "../lib/frozenstore";
+import {
+  FROZEN_ROWS_V1,
+  FROZEN_STORE_V1,
+  freezePrefix,
+  frozenFor,
+  frozenRowsFor,
+  parseFrozenRows,
+  parseFrozenStore,
+  setFrozenFor,
+  setFrozenRowsFor,
+} from "../lib/frozenstore";
 import { FreezeDialog } from "./FreezeDialog";
 import { WorkspaceDialog } from "./WorkspaceDialog";
 import { CommentsDialog } from "./CommentsDialog";
@@ -491,6 +501,23 @@ function readFrozen(path: string): string[] | null {
     return frozenFor(store, path);
   } catch {
     return null;
+  }
+}
+
+function readFrozenRows(path: string): number {
+  try {
+    return frozenRowsFor(parseFrozenRows(localStorage.getItem(FROZEN_ROWS_V1)), path) ?? 0;
+  } catch {
+    return 0;
+  }
+}
+
+function writeFrozenRows(path: string, rows: number): void {
+  try {
+    const store = parseFrozenRows(localStorage.getItem(FROZEN_ROWS_V1));
+    localStorage.setItem(FROZEN_ROWS_V1, JSON.stringify(setFrozenRowsFor(store, path, rows)));
+  } catch {
+    // Freezing still works for this session; storage can be unavailable.
   }
 }
 
@@ -957,7 +984,13 @@ export function DataTable({
   // Every control that used to wrap across the top now lives in one drawer, so the
   // grid keeps its height; the menu bar and quick tools open it.
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [frozenRows, setFrozenRows] = useState(0);
+  const [frozenRows, setFrozenRowsState] = useState(0);
+  // Every way of freezing rows (menu cycle, dialog, reset) goes through this setter, so the
+  // store cannot drift from what the grid shows.
+  const setFrozenRows = (next: number) => {
+    setFrozenRowsState(next);
+    writeFrozenRows(path, next);
+  };
   const [frozenRowStore, setFrozenRowStore] = useState(() => loadRowStore());
 
   // Frozen rows live with the sheet, so a reload restores the pane.
@@ -1137,6 +1170,8 @@ export function DataTable({
       setFrozenColumns(
         stored ?? sheetMeta?.frozenColumns ?? [],
       );
+      // Frozen rows are a count, kept apart from the column list (and remembered per sheet).
+      setFrozenRows(readFrozenRows(path));
       setJournal(journalResult);
       // A filtered window reports the matched count itself, so a joined
       // `where=a|b` needs no second endpoint (and /filter only takes one clause).
@@ -3444,7 +3479,9 @@ export function DataTable({
         </div>
       ) : null}
 
-      <div className="grid-shell">
+      {/* The density class shrinks the cell padding: a table row cannot be shorter than
+          its content, so setting a smaller height alone does nothing. */}
+      <div className={density === "compact" ? "grid-shell density-compact" : "grid-shell"}>
       <div
         className="grid-wrap virtual"
         ref={scrollRef}
@@ -3628,7 +3665,7 @@ export function DataTable({
                   <tr
                     key={`frozen-${rowNumber}`}
                     className="frozen-row"
-                    style={{ height: rowHeight, top: frozenTop(headerHeight, rowNumber, rowHeight) }}
+                    style={{ height: configuredHeight, top: frozenTop(headerHeight, rowNumber, rowHeight) }}
                   >
                     <td
                     className="row-number"
@@ -3678,7 +3715,7 @@ export function DataTable({
               return (
                 <tr
                   key={rowNumber}
-                  style={{ height: rowHeight }}
+                  style={{ height: configuredHeight }}
                   className={
                     (jumpRow === rowNumber ? "jump " : "") +
                     (highlighted ? "chart-hit " : "") +

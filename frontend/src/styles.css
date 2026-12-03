@@ -3860,3 +3860,13 @@ button.danger:disabled {
   cursor: pointer;
   color: var(--muted);
 }
+
+/* Compact rows: a table row is never shorter than its content, so the padding shrinks too. */
+.grid-shell.density-compact .grid td {
+  padding: 1px 8px;
+  line-height: 16px;
+}
+
+.grid-shell.density-compact .grid th {
+  padding: 2px 8px;
+}
