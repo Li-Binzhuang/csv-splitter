@@ -3842,3 +3842,21 @@ button.danger:disabled {
   font-size: 11px;
   color: var(--muted);
 }
+
+/* 报表面板: the four common reports are buttons; the expression hides behind 高级. */
+.report-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+
+.report-advanced {
+  margin: 6px 0;
+  font-size: 12px;
+}
+
+.report-advanced summary {
+  cursor: pointer;
+  color: var(--muted);
+}

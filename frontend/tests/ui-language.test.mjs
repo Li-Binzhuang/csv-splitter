@@ -12,6 +12,8 @@ const ALLOWED = new Set([
   "csv", "tsv", "gbk", "utf-8", "json", "ndjson", "xlsx", "png", "zip", "api", "http", "https",
   "ctrl", "esc", "tab", "enter", "shift", "alt", "cmd", "fn", "fx", "id", "a4", "letter",
   "sql", "duckdb", "parquet", "excel", "csvx", "row", "b3", "a42", "lookup", "preview",
+  // `/report` 的四个小节名是后端口令，不是英文句子：翻译它们等于把 API 拆掉。
+  "summary", "columns", "rows", "quality", "groups", "chart", "compare", "datecounts",
 ]);
 
 /** Key combos are names, not words: drop them before judging the text. */

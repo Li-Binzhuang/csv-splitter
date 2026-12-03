@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { gate, reportUrl, type GateResponse } from "../lib/api";
 import { formatError } from "../lib/errors";
+import { REPORT_KINDS, reportSpec } from "../lib/reportkinds";
 
 interface Props {
   path: string;
@@ -49,12 +50,33 @@ export function ReportPanel({ path }: Props) {
       <h2>报表与门禁</h2>
       {error ? <div className="error">{error}</div> : null}
 
-      <div className="report-controls">
+      {/* One button per report: nobody should have to learn `summary / columns,b`. */}
+      <div className="report-kinds">
+        {REPORT_KINDS.map((kind) => (
+          <button
+            key={kind.id}
+            className={specText === reportSpec(kind) ? "chip active" : "chip"}
+            title={kind.hint}
+            onClick={() => {
+              setSpecText(reportSpec(kind));
+              setUrl(reportUrl(path, { specText: reportSpec(kind), format }));
+            }}
+          >
+            {kind.label}
+          </button>
+        ))}
+      </div>
+      <p className="hint">
+        {REPORT_KINDS.find((kind) => kind.id === specText)?.hint ?? "下面可以手写更复杂的报告"}
+      </p>
+      <details className="report-advanced">
+        <summary>高级：手写报告表达式</summary>
+        <div className="report-controls">
         <label>
-          spec
+          报告内容
           <input
             value={specText}
-            placeholder="例如：summary / columns,b / quality"
+            placeholder="summary,columns,quality"
             onChange={(event) => setSpecText(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Enter") renderReport();
@@ -63,7 +85,7 @@ export function ReportPanel({ path }: Props) {
           />
         </label>
         <label>
-          format
+          输出格式
           <select
             value={format}
             onChange={(event) => setFormat(event.target.value as "html" | "md")}
@@ -75,7 +97,8 @@ export function ReportPanel({ path }: Props) {
         <button onClick={renderReport} disabled={busy}>
           渲染
         </button>
-      </div>
+        </div>
+      </details>
 
       {url ? (
         <iframe className="report-frame" title="csvx 报表" src={url} />
