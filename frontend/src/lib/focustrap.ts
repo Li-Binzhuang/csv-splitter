@@ -34,6 +34,23 @@ export function focusOnOpen(overlay: boolean, focusAlreadyInside: boolean): bool
   return overlay && !focusAlreadyInside;
 }
 
+export interface FocusCandidate {
+  /** The control lives in the drawer's header (the corner 关闭 button), not in the panel. */
+  header: boolean;
+}
+
+/**
+ * Which control should take focus when a floating drawer opens. The drawer's own 关闭 button
+ * sits in the top-right corner, but the reason the panel was opened is the panel: land on its
+ * first control instead, so Enter acts on the work rather than dismissing it. A panel with no
+ * control of its own falls back to the header, because focus left outside would be worse.
+ */
+export function preferredFocusIndex(controls: FocusCandidate[]): number {
+  if (controls.length === 0) return -1;
+  const body = controls.findIndex((control) => !control.header);
+  return body === -1 ? 0 : body;
+}
+
 /** Whether focus should be handed back to whatever had it before the drawer opened. */
 export function restoreOnClose(hadFocus: boolean): boolean {
   return hadFocus;

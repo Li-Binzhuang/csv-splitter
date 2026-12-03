@@ -5,7 +5,7 @@ import { sheetPathInRoot } from "./lib/sourceencoding";
 import { landingPlan } from "./lib/firstscreen";
 import { closeGuard } from "./lib/closeguard";
 import { escapeClosesDrawer, showsScrim } from "./lib/overlayclose";
-import { focusOnOpen, restoreOnClose, trapNext } from "./lib/focustrap";
+import { focusOnOpen, preferredFocusIndex, restoreOnClose, trapNext } from "./lib/focustrap";
 import { drawerOverlays } from "./lib/drawerlayout";
 import { DialogKeys } from "./components/DialogKeys";
 import { loadDrawerWidth, resetDrawerWidth, resizeFromDrag, saveDrawerWidth } from "./lib/drawerwidth";
@@ -442,10 +442,14 @@ export function App() {
     if (!panel) return;
     const before = document.activeElement as HTMLElement | null;
     if (focusOnOpen(drawerOverlays(window.innerWidth), Boolean(before && panel.contains(before)))) {
-      const first = panel.querySelector<HTMLElement>(
-        'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])',
-      );
-      first?.focus();
+      const focusable = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((node) => !node.hasAttribute("disabled"));
+      const header = panel.querySelector<HTMLElement>(".section-head");
+      const index = preferredFocusIndex(focusable.map((node) => ({ header: Boolean(header?.contains(node)) })));
+      if (index >= 0) focusable[index]?.focus();
     }
     return () => {
       if (!restoreOnClose(Boolean(before))) return;

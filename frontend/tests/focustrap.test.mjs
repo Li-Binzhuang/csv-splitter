@@ -35,3 +35,18 @@ test("opening a floating drawer pulls focus in; docked or already-inside does no
   assert.equal(restoreOnClose(true), true);
   assert.equal(restoreOnClose(false), false);
 });
+
+test("opening lands on the panel, not on its corner 关闭 button", async () => {
+  const { preferredFocusIndex } = await import("../src/lib/focustrap.ts");
+  // Header close first, then the panel's own controls: skip the close button.
+  assert.equal(
+    preferredFocusIndex([{ header: true }, { header: false }, { header: false }]),
+    1,
+  );
+  // No header at all: the first control is the panel's own.
+  assert.equal(preferredFocusIndex([{ header: false }]), 0);
+  // A panel with nothing focusable of its own still lands on close, not outside.
+  assert.equal(preferredFocusIndex([{ header: true }]), 0);
+  // Nothing to focus at all: nobody steals focus.
+  assert.equal(preferredFocusIndex([]), -1);
+});
