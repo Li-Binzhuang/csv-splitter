@@ -1876,6 +1876,14 @@ td {
 }
 
 /* Frozen rows stay under the header while the window scrolls beneath them. */
+/* The body is virtualised: rows come and go as the window moves. Browser scroll anchoring
+   reacts to that churn by moving the scrollbar itself, and with frozen rows on the two
+   corrections fight each other — the grid drifts away to a blank viewport. Anchoring is
+   ours to do, so switch the browser's off. */
+.grid-wrap:where(.virtual) {
+  overflow-anchor: none;
+}
+
 .frozen-row {
   position: sticky;
   z-index: 2;
