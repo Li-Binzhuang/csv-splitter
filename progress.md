@@ -2231,9 +2231,10 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 LF 横向滚动的边界提示（结构：用户界面）：左右到边有没有视觉提示、冻结区与滚动区交界处是否有阴影，还没验。验收：滚到最右时用户能看出「到头了」。
 - [x] 区 LD 大表横向跳转的首帧（结构：性能/用户界面，**已交付**）：`check_jump_e2e.mjs` 增横向探针——60 列 × 20,000 行 `wide.csv`、冻结前 2 列（经 `csvx.frozencolumns.v1` 注入后重载，与解冻对话框同一条存储路径）：拖到最右 **7ms**、中点 **16ms**、回最左 **13ms**（预算 300ms），`scrollLeft` 偏移恒 **0px**；冻结列在三次跳转后偏移恒为 **97 / 209px**（与 scrollLeft=0 基线一致），最右帧左侧滚动列从 c48 起、内容确实从冻结列底下穿过而不是被它裁掉；**32/32** checks passed。
 - [x] 区 LC 大跳后的首帧（结构：性能/用户界面，**已交付**）：`frontend/scripts/check_jump_e2e.mjs` 量「scrollTop 赋值 → 目的地行真正出现在视口」的时间（只认跳到区的行号，旧区行不算数，否则会把卡顿测成好成绩）。实测 big.csv（5,000,000 行）三跳：40% → **11ms**、80% → **34ms**、15% → **30ms**，均远低于 300ms 预算，落点行号与预期逐项相符（547,817 / 1,095,633 / 205,432），每屏 28 行、末帧首行 top 分别为 -6 / -15 / -23px；`npm run test:jump` 一行可复跑，**14/14**。
-- [ ] 区 LE 横向跳转的真实手势（结构：性能/用户界面）：本轮横向跳转是 `scrollLeft` 赋值，等价于拖滚动条；触控板横扫/Shift+滚轮那条输入路径还没量。验收：派发真实 wheel（deltaX）后首帧同样 ≤300ms，且不触发纵向偏移。
+- [x] 区 LE 横向跳转的真实手势（结构：用户界面 + 输入，**已交付**）：触控板横扫与 **Shift+滚轮** 都能横向滚动且不带动纵向（scrollTop 恒 0）；纯逻辑 `wheel.test.mjs` **4/4**；踩坑：React 的 onWheel 是 passive，必须用原生非 passive 监听。
 - [ ] 区 LW 拖到底也到不了表尾（结构：性能/用户界面）：同一次实测抖出的真问题——big.csv 5,000,000 行 × 24.5px = 122.5M px，超过 Chrome 可滚动高度上限，`scrollHeight` 被夹到 **33,554,430**（≈1,369,569 行，只有全表的 27%），拖到底实际到第 ~1,369,569 行就停，之后的 360 万行拖不到。验收：给出可行方案（分段虚拟高度、按行号锚定、或「拖到底继续加载」）并实测能拖到第 5,000,000 行，首帧仍 ≤300ms。
 - [x] 区 LB 冻结行行号（结构：用户界面 + 布局，**已交付**）：深滚后冻结行恒为 1/2 行且无重复跳号；同轮修掉「拖滚动条跑飞」的 scroll-anchoring bug；筛选后冻结列不漂（118/220 恒定）。
 - [x] 区 LA 纵向滚动与分层（结构：用户界面 + 守护，**已交付**）：实测表头/行号槽/冻结行在纵滚 179,849px 后位置不变，层级契约写进 `guards.test.mjs`（**12/12**）。
@@ -3357,6 +3358,19 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1578（区 LE 真实手势：触控板横扫能用，Shift+滚轮原来完全没用——已修, fix, accepted）：
+  验收：`frontend/tests/wheel.test.mjs` **4/4**（新增）、前端全套 **826/826**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  一、**实测（真 Chrome，1440×950，`wide.csv` 20 列 × 20 万行，冻结前 2 列）**：
+  | 手势 | 修前 | 修后 |
+  |---|---|---|
+  | 触控板横扫（wheel deltaX 120×6） | scrollLeft 0 → **720**，scrollTop 恒 **0** | 0 → **720**，scrollTop 恒 **0** |
+  | **Shift+滚轮**（deltaY 300 + shift） | scrollLeft **不动**、scrollTop 变成 **300**（滚到了纵向） | scrollLeft **971**（到最右）、scrollTop 恒 **0** |
+  二、**根因两层**：① 容器根本没实现这个手势；② 第一版我用 React 的 `onWheel` + `preventDefault()`，实测**还是纵向滚**——
+  React 的 wheel 监听是 **passive**，`preventDefault` 被忽略。改成 `addEventListener("wheel", …, { passive: false })` 后才真正接管。
+  三、纯逻辑抽到 `src/lib/wheel.ts`：`wheelIntent({deltaX,deltaY,shiftKey})` 把「Shift+纵向轮」转成横向，
+  真横向 delta（触控板）原样保留；`wheelIsHorizontal` 判断该不该由表格接管。NaN 输入不会变成 NaN。
+
 
 Round 1577（区 LD：大表横向跳转首帧 7/16/13ms，冻结列真钉住, test, accepted）：
   验收：`frontend/scripts/check_jump_e2e.mjs`（`npm run test:jump`）**32/32 checks passed**、`npm test` **822/822**。

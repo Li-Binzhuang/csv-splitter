@@ -1,0 +1,66 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "44db02d78caf5cffce965d3e3dad88cfdda8ebc7b0291c8b73ffdf31f470dfc7",
+  "batch_id": "befef0a05c8b9c3d7eccae90b334de2c749af9514a314d6d44cf01488f3bfa4c",
+  "composite_identity": "669ac56a0eacda60a5743ef8e68a20bd0ca23c0e58a7acdf59082f09502a6390",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "352cd64a5cbf206e744f6f20ebcea9776a10376b84a2ec4502d0da2a3bcc8849",
+  "targets": [
+    {
+      "candidate_id": "95fb1519359a1e817fb91770a55d98e93f2c3bbd8f44bfbe9ebfbf682d0286b4",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "94dd9a15f6c77ae90d83552b4e05df26fc68bab088e00a3a337ba547265b44fd",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "f74105f2f67330208d3bef6c68e646170a0ebf5230e299e5f40a0add19a2fd7b",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "3c2e0b058a75e5c0fef34a7471f6dd9c096e540c749f27a3972eae7801ce0361",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "eca6c17e555743db5374383cf71d93e781e28e54f0074ebe99d9677421415833",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "6c0ce87006fa4122841c49933b68a556389bf62f6d68624ef6c9f7e5d22fc9c2",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:新增纯测试必须登记进某个 npm 脚本，否则根本不跑（reportkinds/reportpaths 在 R1566/R1567 漏登；R1569 登记了 21 个休眠文件；R1570 删了 2 个死模块的测试）；guards.test 会查「盘上每个测试文件都挂了脚本」"
+    },
+    {
+      "candidate_id": "4251da707ecb79196c923595ac734ff0b174aa13fc3e99dc7c60376a02a285c6",
+      "object_ref": "code:frontend/scripts/check_jump_e2e.mjs",
+      "path": "frontend/scripts/check_jump_e2e.mjs",
+      "change": "update",
+      "source_sha256": "32708b5c7254cdd378cf0ced0d80e2768482a4128de0c20434301e688f96cf76",
+      "existing_entry": "check_jump_e2e.mjs[TQ7L]: F:区 LC 的验收探针：大跳后首帧多快出现「新区域的行」，以及跳完会不会自己又漂 | R:code:frontend/src/components/DataTable.tsx,code:frontend/scripts/lib/preflight.mjs | A:计时从赋 scrollTop 到首次出现新区域行；同时记录跳后 1.2s 的 scrollTop 漂移；对 40%/80%/15% 三档分别断言「首帧 ≤ 300ms」与「漂移 ≤ 4px」 | S:不能以「有任意行可见」作为通过标准（旧行会蒙混）；漂移断言是 scroll-anchoring 那个 bug 的反向守卫，不可删"
+    },
+    {
+      "candidate_id": "e99abdf600df2ac9596f3cc4d4807a9d02df6c1570cc1336515b2c1cfa70f098",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "ab9eb403955d926d61a2eea33398ad5811d5a457ef136f81b77c6fb3fc6bf9cb",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与分卷/预览/引导条/编码药丸/空表状态/分隔符/进度/右键菜单/删行确认/提示条撤销/活动记录回放/标签状态/列宽与行高、冻结行与冻结列（含实测铉住偏移） | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/widths.ts,code:frontend/src/lib/exportparts.ts | A:冻结列 sticky left 取渲染后实测的内容坐标（pinnedLefts），算术 offsets 仅作首帧兜底；行高用 configuredHeight | S:任何固定算法算出的 sticky 偏移都会差几像素（行号槽/列宽会被表格布局重分配）；用测量值去渲染尺寸会自锁；表格行不会低于内容高度"
+    },
+    {
+      "candidate_id": "426d7e3dc370a409e2fe7184c1b3162292923307d52bb6b70f12fecad92bb827",
+      "object_ref": "code:frontend/src/lib/wheel.ts",
+      "path": "frontend/src/lib/wheel.ts",
+      "change": "create",
+      "source_sha256": "5af0375dbd4da46fa197999bd8416a67a47a2fdf5d24532d46427ca11b2b7e0b"
+    },
+    {
+      "candidate_id": "49da0706308e087bb2824555c80d7f6366d0ef706331d1d2c1725ca22804941c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8289d50b026bbcea2e41553009a7c98bd2a4ea0f4e2a44a3e0863e6c47592a0c",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1576（区 LC 真机：大跳首帧 31/34/35ms、跳后漂移 0px）、Round 1575（区 LB + scroll-anchoring 跑飞 bug）、Round 1574（区 LA 分层实测） | S:每轮更新；量 sticky 元素不能用 getBoundingClientRect；证据行要写清探针/测试名"
+    }
+  ]
+}
