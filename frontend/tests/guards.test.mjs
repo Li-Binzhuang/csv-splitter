@@ -119,3 +119,25 @@ test("no lib module is kept alive only by its own test", () => {
   });
   assert.deepEqual(dead.sort(), [], "这些 lib 模块没有任何调用方，只在测试里活着");
 });
+
+test("the grid's layers stay in the order that makes scrolling readable", () => {
+  // Measured contract (R1574): header cells 4, row-number gutter 3/4, frozen header 3,
+  // frozen body cells and frozen rows 2. A body cell must never paint over the header, and
+  // the corner must sit above both, or a scrolled table loses the row/column it belongs to.
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  const block = (selector) => {
+    const at = css.indexOf(`${selector} {`);
+    assert.ok(at > 0, `缺少规则 ${selector}`);
+    const body = css.slice(at, css.indexOf("}", at));
+    const match = body.match(/z-index:\s*(\d+)/);
+    return match ? Number(match[1]) : null;
+  };
+  const frozenCell = block(".grid th.frozen,\n.grid td.frozen");
+  const frozenHeader = block(".grid thead th.frozen");
+  const gutters = css.match(/\.grid th\.row-number,\n\.grid td\.row-number \{[^}]*z-index:\s*(\d+)/);
+  const corner = css.match(/\.grid thead th\.row-number \{[^}]*z-index:\s*(\d+)/);
+  assert.ok(frozenCell !== null && frozenHeader !== null && gutters && corner);
+  assert.ok(frozenHeader > frozenCell, "冻结表头要盖住冻结正文");
+  assert.ok(Number(gutters[1]) > frozenCell, "行号槽要盖住正文单元格");
+  assert.ok(Number(corner[1]) > Number(gutters[1]), "表头角落要压在最上面");
+});
