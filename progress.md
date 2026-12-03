@@ -3373,7 +3373,7 @@
 
 Round 1589（区 LO：跨域拿不到长度，续传才会「假成功」, fix, accepted）：
   验收：`crates/cli/tests/serve.rs::a_cross_origin_download_can_read_its_size_and_name` 通过（serve 套件 **205 passed**）、
-  前端全套 **855/855**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  前端全套 **855/855**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **213.8s**，`ui-e2e ok 17.6s`、`ui-visual ok 12.4s`）。
   一、**根因**：上一轮发现「续传」其实在整包重下，真正的原因在服务端——响应只 expose 了 `ETag, X-Response-Time`，
   浏览器对跨域响应**隐藏** `Content-Length` / `Content-Range` / `Content-Disposition`，前端永远读不到总长。
   二、**改法**（后端小修）：`cors_headers()` 统一暴露这四个头；同时删掉 JSON 分支里重复的 `Access-Control-Expose-Headers`

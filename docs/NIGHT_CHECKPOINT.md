@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 18:24）
+# csvx 夜间检查点（2026-12-03 18:28）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -6,7 +6,7 @@
 
 - **Round 1589**：区 LO：跨域拿不到长度，续传才会「假成功」, fix, accepted
   - 证据：验收：`crates/cli/tests/serve.rs::a_cross_origin_download_can_read_its_size_and_name` 通过（serve 套件 **205 passed**）
-  - 证据：前端全套 **855/855**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据：前端全套 **855/855**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **213.8s**，`ui-e2e ok 17.6s`、`ui-visual ok 12.4s`）
   - 证据（待核）：| `curl -D-` `/rows` | 同名头**只有 1 条**（没重复） |
 - **Round 1588**：区 LN：续传原来根本没在续，靠「重下」蒙对了, fix, accepted
   - 证据：验收：`frontend/tests/zipdownload.test.mjs` **9/9**（新增「缝合两代归档必被拒」）、前端全套 **855/855**
@@ -32,11 +32,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**2**
+- 未推送提交：**3**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `77443069 test(serve): read the expose list without a useless format!`
 - `7e227fe4 fix(serve): a cross-origin download can read its size, range and file name`
 - `f763be5a docs(aoci): index the resume correction`
 - `f80a57e2 docs: the resume round that found the resume was fake`
@@ -44,7 +45,6 @@
 - `1be09a74 docs(aoci): index the resume and verification path`
 - `28c43f09 docs: the resume round, and the false alarm it almost shipped`
 - `71c9b940 feat(export): a cancelled pack resumes from where it stopped, and is verified before saving`
-- `b764a6b5 docs(aoci): index the pack progress path`
 
 ## 怎么复核
 
