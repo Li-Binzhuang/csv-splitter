@@ -3599,6 +3599,28 @@ fn a_cross_origin_download_can_read_its_size_and_name() {
     );
 }
 
+/// A Chinese sheet name must survive the trip: the plain `filename` stays ASCII and the
+/// real name rides in RFC 5987's `filename*`. Clients that ignore both just get a usable
+/// file; clients that read the standard get the name the user typed.
+#[test]
+fn a_non_ascii_name_travels_in_both_forms() {
+    let dir = TempDir::new("disposition");
+    std::fs::write(dir.join("订单.csv"), "id,city\n1,A\n").unwrap();
+    let server = start(&dir.0);
+
+    let (status, raw) = raw_request(&server.addr, "GET", "/download?path=%E8%AE%A2%E5%8D%95.csv", &[]);
+    assert_eq!(status, 200, "{raw}");
+    let lowered = raw.to_ascii_lowercase();
+    assert!(
+        lowered.contains("filename*=utf-8''%e8%ae%a2%e5%8d%95.csv"),
+        "missing the RFC 5987 form: {raw}"
+    );
+    assert!(
+        lowered.contains("filename=\"__.csv\""),
+        "the ASCII fallback should keep the extension: {raw}"
+    );
+}
+
 /// HEAD returns the headers a GET would return, and no body.
 #[test]
 fn head_returns_headers_without_a_body() {

@@ -6497,7 +6497,7 @@ fn download(
         Err(reason) => return bad_path_reason(stream, reason),
     };
     let name = rel.rsplit('/').next().unwrap_or("download");
-    let disposition = format!("attachment; filename=\"{}\"", name.replace('"', "'"));
+    let disposition = content_disposition(name);
     // Stream, do not `std::fs::read`: a CSV export can be gigabytes, and reading it whole
     // puts the entire file in RAM for one request. The comment above always said stream.
     respond_file(stream, &path, "application/octet-stream", &disposition)
@@ -6568,6 +6568,31 @@ fn respond_window_lines(
     write!(stream, "Connection: close\r\n\r\n")?;
     stream.write_all(&body)?;
     stream.flush()
+}
+
+/// A `Content-Disposition` that survives non-ASCII file names.
+///
+/// `filename="…"` is Latin-1 in practice, so a Chinese name gets mangled by anything that
+/// honours the plain form. RFC 5987's `filename*=UTF-8''…` carries the real name; both are
+/// sent, the plain one as an ASCII fallback for old clients.
+fn content_disposition(name: &str) -> String {
+    let ascii: String = name
+        .chars()
+        .map(|c| if c.is_ascii() && c != '"' { c } else { '_' })
+        .collect();
+    if ascii == name {
+        return format!("attachment; filename=\"{ascii}\"");
+    }
+    let mut encoded = String::new();
+    for byte in name.as_bytes() {
+        match byte {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                encoded.push(*byte as char)
+            }
+            _ => encoded.push_str(&format!("%{byte:02X}")),
+        }
+    }
+    format!("attachment; filename=\"{ascii}\"; filename*=UTF-8''{encoded}")
 }
 
 fn respond_file(
@@ -7026,7 +7051,7 @@ fn export_zip(
         stream,
         &archive,
         "application/zip",
-        &format!("attachment; filename=\"{stem}-parts.zip\""),
+        &content_disposition(&format!("{stem}-{index}卷.zip")),
     )
 }
 
