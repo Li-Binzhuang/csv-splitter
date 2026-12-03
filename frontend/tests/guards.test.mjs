@@ -1,7 +1,7 @@
 // One guard per dangerous click, declared in one place.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { GUARD_PATHS, duplicateGuards } from "../src/lib/guards.ts";
 
 test("every guard path points at a module that exists and exports its decision function", () => {
@@ -75,4 +75,41 @@ test("no dialog may grow past the window — small screens included", () => {
   // Without border-box the padding lands outside the cap and the top goes off screen.
   assert.match(sheet, /\.dialog\s*{[^}]*box-sizing:\s*border-box/s);
   assert.match(sheet, /\.help-sheet\s*{[^}]*box-sizing:\s*border-box/s);
+});
+
+test("no new test file ships without a script to run it", () => {
+  // Two files passed when run by hand and never ran in the suite (reportkinds, reportpaths,
+  // both shipped in R1566/R1567). These older ones are knowingly outside `npm test` — some
+  // are superseded, one is the API harness — so they are listed rather than deleted here.
+  // A *new* name that appears below and is not wired anywhere is the bug this catches.
+  const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  const wired = Object.values(pkg.scripts).join(" ");
+  const known = new Set([
+    "a11y.test.mjs",
+    "api.test.mjs",
+    "cancelhint.test.mjs",
+    "chartgroups.test.mjs",
+    "chartlegend.test.mjs",
+    "chartmarkers.test.mjs",
+    "charttooltip.test.mjs",
+    "columndblclick.test.mjs",
+    "copyhint.test.mjs",
+    "edithistory.test.mjs",
+    "exportdisable.test.mjs",
+    "filterbadges.test.mjs",
+    "filterop.test.mjs",
+    "freezehint.test.mjs",
+    "hiddenpreview.test.mjs",
+    "resizehint.test.mjs",
+    "selectionrange.test.mjs",
+    "sizeconfirm.test.mjs",
+    "sorta11y.test.mjs",
+    "viewreset.test.mjs",
+    "widthlock.test.mjs",
+    "widthreset.test.mjs",
+  ]);
+  const dir = new URL("./", import.meta.url).pathname;
+  const files = readdirSync(dir).filter((name) => name.endsWith(".test.mjs"));
+  const unwired = files.filter((name) => !wired.includes(`tests/${name}`) && !known.has(name));
+  assert.deepEqual(unwired, [], "新测试文件必须挂到某个 npm 脚本");
 });
