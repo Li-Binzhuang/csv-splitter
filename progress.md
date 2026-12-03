@@ -3394,7 +3394,8 @@ Round 1580（组队并行第一轮：视觉判据 IN 验收、路线图核实 8�
   另一会话做接线，lead 只提交边界内文件；`progress.md` 只由 lead 写，避免两边互相覆盖。
 
 Round 1580（区 LW：500 万行终于拖得到底, fix, accepted）：
-  验收：`frontend/tests/scrollmap.test.mjs` **6/6**（新增）、前端全套 **843/843**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  验收：`frontend/tests/scrollmap.test.mjs` **6/6**（新增）、前端全套 **843/843**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段，`ui-e2e ok 16.4s`、`ui-visual ok 14.9s`）。
+  首次跑 gate 时 `ui-e2e` 超时（「timeout waiting for export status」）——那是**栈被占**（我自己 8808/9333 的探针栈和 `e2e_stack.mjs up` 撞了），单独重跑 `bash scripts/check_ui_e2e.sh` 即 `ui-e2e: ok`，全量重跑也通过。
   一、**修前基线**（我自己生成 3,000,000 行 `huge.csv`，探针 `walk_huge.mjs`，真实 Chrome + 真实 `csvx serve`）：
   `scrollHeight` 被夹在 **33,554,430**（正是 Chrome 上限），拖到底只到第 **1,369,567 行**——后 1,630,433 行（**54.3%**）拖不到。
   二、**修后同一条探针**：`scrollHeight` **33,000,348**（我们自己的 33,000,000 预算 + 可视区），拖到底可见 **2,999,980–3,000,000**，
