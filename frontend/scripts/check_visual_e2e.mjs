@@ -204,6 +204,8 @@ async function applyMutation() {
 }
 
 /** Pin the state so the pixels describe the same thing every run. */
+const expectedFirstColumn = FIXTURE.split("\n")[0].split(",")[0].trim();
+
 async function openSheet(sheet) {
   await send("Page.navigate", { url: FRONTEND });
   await sleep(1500);
@@ -232,6 +234,19 @@ async function openSheet(sheet) {
   await sleep(1500);
   await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
   await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid");
+  // Prove the sheet we are looking at is the fixture. Setting the <select> is silent when
+  // the option is missing (wrong serve root, app already on another sheet), and the run
+  // then compares two different tables while reporting a pixel ratio — which is exactly
+  // how a stale baseline can look authoritative for months.
+  const firstColumn = await evaluate(
+    `document.querySelector('.grid thead th[data-column]')?.getAttribute('data-column') ?? null`,
+  );
+  if (firstColumn !== expectedFirstColumn) {
+    throw new Error(
+      `the grid is showing ${JSON.stringify(firstColumn)}, not the fixture (expected ${JSON.stringify(expectedFirstColumn)}); ` +
+        `check that ${ROOT} is the serve root and that ${sheet} exists there`,
+    );
+  }
   await evaluate(`(() => { document.activeElement?.blur?.(); return true; })()`);
   await sleep(400);
 }
