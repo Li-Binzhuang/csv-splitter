@@ -1,0 +1,58 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6075942c91d104a742931d76cba3885575544a38f788e031cdc915c78e6c3893",
+  "batch_id": "dd78d9bdf678deaf72a9535802406ba0903b7840e5509358724655fc02676533",
+  "composite_identity": "50aad16fb3ed23ae6ef9df5e3aa448b6041a26ff24635b0c01c084077e071531",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f921e2ccdf3704e7076864d5d08a0bbd2d351a1de4f1ec1886b642d62625a6fc",
+  "targets": [
+    {
+      "candidate_id": "a1fa42ea181b01d26ab79f7b363a2ccd72cec99f0f5c5556214ab49f72874ebe",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "35dee7791a86b76c66dd999d163ea47e906b3048a62f0d568727051911b7f44a",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 的 night-checkpoint 阶段校验最新轮次与每轮证据 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "895889dba4fa05ee2ab8f7af916fe799dc2b2877ea07bffe08cb52f659df15f9",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "f5dbfd115fd9569c19810fc0fc77c96b59836eb4a1874730c38c7f58ef61eed4",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "ae32056ce046856fe82f452c8e68ba7a6307223e8c961c89e5580cb17166ad0e",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "7ba115808d9ba129d66926ced4be62c269442151712b7a5b3ea8d0db1c77a89e",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:新增纯测试必须登记进某个 npm 脚本，否则根本不跑（reportkinds/reportpaths 在 R1566/R1567 漏登；R1569 登记了 21 个休眠文件；R1570 又删了 2 个死模块的测试）；现在 266 个文件一个不漏，guards.test 会查"
+    },
+    {
+      "candidate_id": "e9a7e79b1b45536f84fa068e3dcfdcc70c78ba427621b8afc94ded8751d99654",
+      "object_ref": "code:frontend/scripts/check_jump_e2e.mjs",
+      "path": "frontend/scripts/check_jump_e2e.mjs",
+      "change": "create",
+      "source_sha256": "27ad074200f1151b4b657d4938196c9aa1ec8bdfea4f19e593a3717a950b2685"
+    },
+    {
+      "candidate_id": "cea35b1b96fed5a5ea5222e34eebb31a73a6cf059fda3136dac48cecfe9710fc",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "3e2bd2a5dc637503b9ab2e816977bf3f322dc65f38cb25596caad501ca0a38a9",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏、标签条与标记、弹窗与小屏限高、状态栏、提示条、导出边界、帮助浮层、抽屉与图表区（含窄屏浮层/遮罩/宽表提示）、报表面板、危险确认、分卷列表、编码药丸、紧凑行密度 | R:- | A:.grid-shell.density-compact 下 td padding 1px 8px、line-height 16px；.report-kinds 横排；.drawer-scrim z-index 39 | S:紧凑模式必须既收 padding 又收行高（只改 height 不会缩短表格行）；限高与限宽必须含内边距"
+    },
+    {
+      "candidate_id": "775bda1a951a6a8aa83e91f1864dcc0b4b5522f79e1cc13965e4aa7d1a6f5aab",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "e6357f79def26a6a6a7dee9e814fa2eabc11451c7638bc741567d2e5d21d6990",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1574（区 LA 纵向滚动与分层：表头/行号槽/冻结行位置不变，层级写进守护）、Round 1573（区 KZ 冻结列实测铉住）、Round 1572（区 KY 行高与冻结行） | S:每轮更新；量 sticky 要量 `th` 不是 `tr`；sticky 偏移必须实测；报数字前先确认新测试已登记"
+    }
+  ]
+}

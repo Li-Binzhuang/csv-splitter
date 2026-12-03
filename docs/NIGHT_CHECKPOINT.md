@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 14:35）
+# csvx 夜间检查点（2026-12-03 14:36）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `4620fe08 docs: LB gate numbers and the round record`
 - `45f772ee test(grid): measure the first paint after a big jump (11/34/30 ms) and file the scroll-height ceiling`
 - `e814ac79 docs: record the frozen-row round and the anchoring bug`
 - `4e815b26 fix(grid): stop the browser's scroll anchoring from dragging a virtualised sheet off screen`
@@ -44,7 +45,6 @@
 - `5848c0fd docs(aoci): index the layer guard`
 - `dcc47be3 docs: LA gate numbers`
 - `4b21a9a8 test: pin the grid layer order that keeps a scrolled table readable`
-- `84208dc0 docs(aoci): index the measured freeze offsets`
 
 ## 怎么复核
 
