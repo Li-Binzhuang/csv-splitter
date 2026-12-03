@@ -9643,11 +9643,10 @@ fn respond(stream: &mut TcpStream, status: u16, body: &str) -> io::Result<()> {
         stream.write_all(head.as_bytes())?;
         return stream.flush();
     }
+    // `cors_headers()` already exposes ETag and X-Response-Time for every response;
+    // repeating it here would send the header twice on JSON answers.
     let extra = if taggable {
-        format!(
-            "ETag: {etag}\r\n\
-             Access-Control-Expose-Headers: ETag, X-Response-Time\r\n"
-        )
+        format!("ETag: {etag}\r\n")
     } else {
         String::new()
     };
@@ -9684,9 +9683,14 @@ fn gzip(bytes: &[u8]) -> Option<Vec<u8>> {
 
 /// The CORS answer, in one place: browsers need `POST`, `HEAD` and the preflight.
 fn cors_headers() -> String {
+    // The frontend runs on another port, so every response is cross-origin. Without
+    // `Expose-Headers` the browser hides all but a handful of headers from JavaScript:
+    // the download then cannot report its size or resume, and the file name has to be
+    // guessed — all of that fails silently, which is why it has to be spelled out here.
     "Access-Control-Allow-Origin: *\r\n\
      Access-Control-Allow-Methods: GET, POST, HEAD, OPTIONS\r\n\
      Access-Control-Allow-Headers: *\r\n\
+     Access-Control-Expose-Headers: Content-Length, Content-Range, Content-Disposition, ETag, X-Response-Time\r\n\
      Access-Control-Max-Age: 600\r\n\
      Vary: Origin\r\n"
         .to_string()

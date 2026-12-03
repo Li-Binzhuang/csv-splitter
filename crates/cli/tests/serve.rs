@@ -3568,6 +3568,37 @@ fn a_browser_preflight_is_answered() {
     assert!(raw.contains("Access-Control-Max-Age"), "{raw}");
 }
 
+/// The frontend runs on another origin, so a download can only learn its size, its range
+/// and its file name if the server exposes those headers. The browser hides everything
+/// else, and the failure mode is silent: the progress bar simply never appears.
+#[test]
+fn a_cross_origin_download_can_read_its_size_and_name() {
+    let dir = TempDir::new("expose");
+    std::fs::write(dir.join("t.csv"), "id,city\n1,A\n2,B\n").unwrap();
+    let server = start(&dir.0);
+
+    let (status, raw) = raw_request(&server.addr, "GET", "/export?path=t.csv", &[]);
+    assert_eq!(status, 200, "{raw}");
+    let lowered = raw.to_ascii_lowercase();
+    assert!(
+        lowered.contains("access-control-expose-headers:"),
+        "missing Expose-Headers: {raw}"
+    );
+    for header in ["content-length", "content-range", "content-disposition"] {
+        assert!(
+            lowered.contains(&format!("access-control-expose-headers: content-length, content-range, content-disposition").to_lowercase())
+                || lowered.contains(header),
+            "expose list should mention {header}: {raw}"
+        );
+    }
+    // Exactly one copy: two Expose-Headers lines make browsers pick, not merge.
+    assert_eq!(
+        lowered.matches("access-control-expose-headers:").count(),
+        1,
+        "{raw}"
+    );
+}
+
 /// HEAD returns the headers a GET would return, and no body.
 #[test]
 fn head_returns_headers_without_a_body() {
