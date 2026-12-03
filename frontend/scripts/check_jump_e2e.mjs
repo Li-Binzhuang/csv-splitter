@@ -64,9 +64,23 @@ function send(method, params = {}) {
   return new Promise((resolve, reject) => pending.set(mine, { resolve, reject }));
 }
 async function evaluate(expression) {
-  const result = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
-  if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
-  return result.result.value;
+  // Opening a 40 MB sheet can navigate the tab out from under an in-flight evaluate.
+  // Retrying the same expression is enough: the page it lands on is the one we wanted.
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const result = await send("Runtime.evaluate", {
+        expression,
+        awaitPromise: true,
+        returnByValue: true,
+      });
+      if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
+      return result.result.value;
+    } catch (problem) {
+      const message = String(problem?.message ?? problem);
+      if (attempt >= 3 || !message.includes("navigated or closed")) throw problem;
+      await sleep(400);
+    }
+  }
 }
 async function waitFor(expression, label, timeoutMs = 60000) {
   const started = Date.now();
@@ -286,6 +300,21 @@ if (columns.count < 8) {
   const reopened = await openSheet(SHEET);
   check(`the sheet reopens with frozen columns after a reload`, reopened === true);
 
+  // Pinning is "the frozen headings do not move while the content slides under them".
+  // Their absolute left offsets are not 0 — the row-number column sits to their left —
+  // so the baseline is whatever they are at scrollLeft 0, and every later jump has to
+  // land on exactly the same numbers.
+  const frozenBaseline = await evaluate(`(() => {
+    const wrap = document.querySelector('.grid-wrap.virtual');
+    wrap.scrollLeft = 0;
+    const box = wrap.getBoundingClientRect();
+    const frozen = new Set(${JSON.stringify(FROZEN)});
+    return [...wrap.querySelectorAll('table.grid thead th[data-column]')]
+      .filter((th) => frozen.has(th.getAttribute('data-column')))
+      .map((th) => ({ name: th.getAttribute('data-column'), left: Math.round(th.getBoundingClientRect().left - box.left) }));
+  })()`);
+  console.log(`frozen baseline: ${JSON.stringify(frozenBaseline)}`);
+
   // `mode` says what counts as "the jump painted", because a jump has no single
   // right-hand column to look for:
   //   edge   — the last column is on screen (jump to the far right)
@@ -300,6 +329,7 @@ if (columns.count < 8) {
       const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
       const target = Math.round(max * ${fraction});
       const mode = ${JSON.stringify(mode)};
+      const baseline = ${JSON.stringify(frozenBaseline)};
       const last = () => { const list = heads(); return list[list.length - 1] ?? null; };
       const inView = (th, box) => {
         if (!th) return false;
@@ -351,6 +381,7 @@ if (columns.count < 8) {
             lastColumnRight: lastBox ? Math.round(lastBox.right - box2.left) : null,
             viewportWidth: Math.round(box2.width),
             frozen,
+            pinned: frozen.every((entry, index) => baseline[index] && Math.abs(entry.left - baseline[index].left) <= 1),
             drift: Math.round(wrap.scrollLeft) - target,
           });
         } else if (elapsed > 8000) {
@@ -388,9 +419,8 @@ if (columns.count < 8) {
     );
     check(
       `horizontal jump to ${label} leaves the frozen columns pinned`,
-      (result.frozen ?? []).length === FROZEN.length &&
-        (result.frozen ?? []).every((entry, index) => entry.left === (index === 0 ? 0 : (result.frozen[index - 1].left + result.frozen[index - 1].width))),
-      JSON.stringify(result.frozen),
+      result.pinned === true && (result.frozen ?? []).length === FROZEN.length,
+      `${JSON.stringify(result.frozen)} (baseline ${JSON.stringify(frozenBaseline)})`,
     );
   }
 
@@ -399,6 +429,11 @@ if (columns.count < 8) {
     "the far-right jump shows the last column",
     edge.lastVisibleColumn === columns.names[columns.names.length - 1],
     `last visible ${edge.lastVisibleColumn} (want ${columns.names[columns.names.length - 1]})`,
+  );
+  check(
+    "the content slides under the frozen columns instead of being clipped by them",
+    edge.firstVisibleColumn !== null && !FROZEN.includes(edge.firstVisibleColumn),
+    `leftmost scrolling column ${edge.firstVisibleColumn} (frozen ${FROZEN.join(", ")})`,
   );
   const hWorst = Math.max(...hResults.map((entry) => entry.firstCorrectMs ?? Infinity));
   console.log(`\nworst horizontal first-paint ${hWorst}ms (budget ${BUDGET_MS}ms, ${columns.count} columns, ${FROZEN.length} frozen)`);
