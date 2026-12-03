@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 MC 跳过在 gate 汇总里的可见性（结构：运维流程）：跳过已写进夜间检查点，但 `scripts/dev.sh gate` 的逐阶段汇总仍写 `ok`。验收：决定汇总是否要区分 `ok/skipped`，以及 `docs/gate_skips.json` 是否该进产物。
+- [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
+- [x] 区 MC 跳过在 gate 汇总里的可见性（结构：运维流程，**已交付**）：`run_stage` 现在在每个阶段前后读 `scripts/lib/gate_skips.py count`，阶段内新增了跳过事件就打印 **`== ui-visual skipped (0.1s) ==`** 而不是 `ok`；末尾汇总仍列「跳过：…」明细。实测：`CSVX_SKIP_VISUAL=1 bash scripts/dev.sh gate` → `ui-visual skipped` 且 exit 0；不跳过时仍 `ui-visual ok (12.5s)`；`scripts/lib/gate_skips.py --self-test` 新增「count follows the file」用例，**0 failures**。
 - [x] 区 MB 跳过与通过的区分（结构：验证方法，**已交付**）：视觉阶段「渲染器不一致」时打印 SKIPPED 但退出码 0，门禁记成 ok。现 E2E 以 **exit 3** 表示「没比过」，`check_visual_gate.sh` 用 `set +e` + `PIPESTATUS[0]` 取真实退出码、3 → `gate_skips` 记账（阶段名改成 gate 打印的 **ui-visual**，此前写 `visual`），非 0 原样退出；`dev.sh` 在 timings 后打印跳过项。实测见 Round 1592（逼真漂移：`gate_rc=0` + `跳过：ui-visual ×1`；正常路径 `2/2 visual checks passed` + `visual: ok`）。
 - [ ] 区 MD 巨型文件的滚动条够不到表尾（结构：前端大数据）：Round 1567 实测 5,000,000 行时 `scrollHeight` 被 Chrome 限在 **33,554,430px**（≈1,369,569 行），拖到底只到 **27%**，后面 360 万行拖不到。验收：给出方案（映射到窗口的持续加载，或拖到底时自动续段）并实测「拖到底能读到文件最后一行」，同时不破坏 区 LC 的 34ms 首帧预算。
 - [~] 区 MC 筛选 0 行的空态给一键清除（结构：前端真实交互，**部分交付**）：`emptySheetState` 的 `filtered` 分支只给措辞和「看看筛选怎么弄」的帮助入口，实际要做的事（清掉条件）得让人自己去找工具栏。已交付：`emptySheetState` 新增 `clearable`（只有 `filtered` 为 true），空态里直接渲染「清除筛选，看全部行」；顺带修掉状态栏「清除筛选」只置空 `query.where`、把 `clauses`/`whereDraft` 留下的不一致。剩余：**E2E 未跑**（时间盒），下一轮用 `e2e_stack` 起栈实测「点按钮后行数 0 → 全表」。
@@ -3386,6 +3387,17 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1603（区 MC：逐阶段也能看出「这步没测」, feat, accepted）：
+  验收：`scripts/lib/gate_skips.py --self-test` **0 failures**（新增 count 断言）、
+  `CSVX_SKIP_VISUAL=1 bash scripts/dev.sh gate` → **`== ui-visual skipped (0.1s) ==`** 且 exit 0、正常全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **227.3s**，`ui-e2e ok 16.4s`、`ui-visual ok 12.5s`）。
+  一、**上一轮只做了一半**：跳过已经写进夜间检查点、末尾也有「跳过：…」汇总，但逐阶段那行还写 `ok (0.1s)`——0.1 秒的绿色比红色更容易骗人。
+  二、**改法**：`gate_skips.py` 加 `count` 子命令；`run_stage` 在阶段前后各读一次，**数字变大就打印 `skipped`**，否则 `ok`。
+  只按「本次运行新增」判断，所以历史里的跳过事件不会把今天正常的阶段染成 skipped。
+  三、**实测**：`CSVX_SKIP_VISUAL=1` 跑全量 gate → `== ui-visual skipped (0.1s) ==`、末尾 `跳过：ui-visual ×2 …`、exit 0（跳过不等于失败）；
+  正常跑 → `ui-visual ok (12.5s)`，两者在日志里一眼可分。
+  四、**顺手**：`gate_skips.py` 的 `count` 也进了 `--self-test`（6 → 7 条断言），否则这个新接口没人守。
+
 
 Round 1602（区 MB：「跳过」不再长得像「验过」, fix, accepted）：
   验收：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **212.4s**，`ui-e2e ok 16.3s`、`ui-visual ok 12.5s`）；E2E 跳过时实测退出码 **3**，门禁记成 `visual: skipped (…)`。

@@ -84,6 +84,8 @@ def self_test() -> int:
         check("nothing recorded yet", summary() == {} and line() == "")
         record("ui-e2e", "no chrome")
         check("one event is counted", summary().get("ui-e2e", {}).get("count") == 1, str(summary()))
+        # `count` is what the gate compares before and after a stage: it must track the file.
+        check("count follows the file", len(load()) == 1, str(len(load())))
         record("ui-e2e", "no chrome")
         record("bench", "CSVX_SKIP_BENCH=1")
         detail = summary()
@@ -108,5 +110,9 @@ if __name__ == "__main__":
         print(f"recorded skip: {sys.argv[2]}")
     elif len(sys.argv) >= 2 and sys.argv[1] == "line":
         print(line())
+    elif len(sys.argv) >= 2 and sys.argv[1] == "count":
+        # The gate takes this before and after each stage: an increase means the stage
+        # decided it could not measure, so its "ok" line must say skipped instead.
+        print(len(load()))
     else:
         print(json.dumps(summary(), ensure_ascii=False, indent=2))

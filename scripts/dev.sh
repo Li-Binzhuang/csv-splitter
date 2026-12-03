@@ -67,11 +67,15 @@ pathlib.Path(sys.argv[2]).write_text(
 PY_TIMES
       rm -f "$GATE_TIMES_FILE"
     }
+    # How many skip events exist right now. A stage that records one while it runs gets a
+    # "skipped" line instead of "ok": exiting 0 is not the same as having measured.
+    skip_count() { python3 scripts/lib/gate_skips.py count 2>/dev/null || echo 0; }
     run_stage() {
       local name="$1"
       shift
       printf '== %s ==\n' "$name"
-      local started finished
+      local started finished skips_before skips_after
+      skips_before="$(skip_count)"
       started="$(now_ms)"
       if ! "$@"; then
         finished="$(now_ms)"
@@ -82,7 +86,12 @@ PY_TIMES
       fi
       finished="$(now_ms)"
       GATE_TIMES+=("$name $((finished - started))")
-      printf '== %s ok (%ss) ==\n' "$name" "$(awk -v ms=$((finished - started)) 'BEGIN { printf "%.1f", ms / 1000 }')"
+      skips_after="$(skip_count)"
+      if [ "$skips_after" -gt "$skips_before" ] 2>/dev/null; then
+        printf '== %s skipped (%ss) ==\n' "$name" "$(awk -v ms=$((finished - started)) 'BEGIN { printf "%.1f", ms / 1000 }')"
+      else
+        printf '== %s ok (%ss) ==\n' "$name" "$(awk -v ms=$((finished - started)) 'BEGIN { printf "%.1f", ms / 1000 }')"
+      fi
     }
     run_stage layout bash scripts/check_layout.sh
     # A generated checkpoint that nobody regenerated describes a project that no longer
