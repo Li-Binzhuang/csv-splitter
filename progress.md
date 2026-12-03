@@ -2231,6 +2231,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 LR 单文件导出的浏览器下载路径（结构：导出 + 用户界面）：headless 里点「导出 CSV」不落盘，怀疑走的是 `location`/`window.open` 而不是 blob。验收：在真浏览器里确认下载触发方式，并说明 headless 为何不同。
 - [x] 区 LQ 普通导出的文件名（结构：导出 + 契约，**已交付**）：非打包下载的另外三条响应路径（`/download` 已在区 LP 覆盖；普通导出 `export_disposition`、带 `limit` 的窗口导出 `respond_window_lines`、无筛选的源文件直传）此前仍写裸 `filename=`，中文表名在这三条上会变成 `__.csv`。现四条全部走同一个 `content_disposition()`。实测 `crates/cli/tests/serve.rs` **207/207**，其中 `a_non_ascii_sheet_name_travels_on_every_export_path` 覆盖普通导出与窗口导出（`filename*=utf-8''%e8%ae%a2%e5%8d%95.csv` + `filename="__.csv"` 双形式）。前端 `exportFileName` 仍保持自拼：`<a download>` 在不缓冲整份响应的前提下读不到响应头，而它的规则（`{stem}.{fmt}`、`{stem}-gbk.csv`）与服务端 `export_file_name` 逐条对齐，`filteredexport.test.mjs` 守住；ZIP 那条走 `fetch` 能读头，故优先用服务端名字。
 - [x] 区 LY 分卷导出的 ZIP 入口（结构：用户界面 + 数据流，**陈旧项，已由区 KL 交付**）：分卷对话框内「打包成一个 ZIP 下载」按钮早已存在（`DataTable.tsx` 的 `zipRunning` 路径），走 `archive=zip&parts=N` 一次请求；保存名由服务端 `Content-Disposition` 决定（区 LP）。本条与区 KL 重复，按陈旧项关闭。
 - [ ] 区 LS 前端自拼的下载名收敛（结构：导出 + 契约）：`CommentsDialog`/`StatsPanel`/`PivotDialog`/`DataDictionaryDialog` 各自拼文件名（`commentCsvName`、`overviewCsvName`、`summaryFilename`、`dictCsvName`），规则分散且没有统一的「去扩展名/去引号」纪律。验收：抽成一个 helper 并有单测，现存 5 个调用点行为不变。
@@ -3372,6 +3373,18 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1591（区 LQ：命名契约两边本来就一致，把它钉成测试, test, accepted）：
+  验收：`crates/cli/tests/serve.rs::an_export_is_named_after_the_sheet_and_its_encoding` 通过（serve 套件 **208 passed**）、
+  `frontend/tests/exportparts.test.mjs` **13/13**、前端全套 **857/857**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **210.2s**，`ui-e2e ok 17.6s`、`ui-visual ok 12.3s`）。
+  一、**先核对再动手**：上一轮担心「普通导出还在另一套命名」，读完代码发现服务端 `export_file_name` 与前端 `exportFileName`
+  的规则**本来就一样**（`{stem}-{encoding}.csv`、`{stem}.{format}`、中文名走 `filename*`）。所以本轮**不改产品代码**，
+  只把契约钉成两侧测试，防止将来单边改动。
+  二、**实测（curl 真响应头）**：`mid.csv` → `filename="mid.csv"`；`encoding=gbk` → `filename="mid-gbk.csv"`；`format=xlsx` → `filename="mid.xlsx"`。
+  中文表 `/export?path=订单.csv` → `filename*=UTF-8''%E8%AE%A2%E5%8D%95.csv`。
+  三、**没能在浏览器里复现的部分**：headless 里点「导出 CSV」没有落盘（只留下页面自身的 `downloads.html.crdownload`），
+  单文件导出的下载触发方式与打包按钮不同。契约层已对齐并有测试；浏览器层这条**记为未验**。
+
 
 Round 1590（区 LP：两套命名并存，且中文名在响应头里会被打歪, fix, accepted）：
   验收：`crates/cli/tests/serve.rs::a_non_ascii_name_travels_in_both_forms` 通过（serve 套件 **206 passed**）、

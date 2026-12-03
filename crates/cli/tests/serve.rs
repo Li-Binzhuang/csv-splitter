@@ -3678,7 +3678,12 @@ fn an_export_is_named_after_the_sheet_and_its_encoding() {
     }
 
     // A Chinese sheet keeps its name in the RFC 5987 form and stays ASCII in the plain one.
-    let (_, raw) = raw_request(&server.addr, "HEAD", "/export?path=%E8%AE%A2%E5%8D%95.csv", &[]);
+    let (_, raw) = raw_request(
+        &server.addr,
+        "HEAD",
+        "/export?path=%E8%AE%A2%E5%8D%95.csv",
+        &[],
+    );
     assert!(
         raw.contains("filename*=UTF-8''%E8%AE%A2%E5%8D%95.csv"),
         "missing the extended form: {raw}"
