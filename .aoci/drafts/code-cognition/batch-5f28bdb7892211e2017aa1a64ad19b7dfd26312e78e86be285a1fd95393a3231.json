@@ -1,0 +1,67 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "13028a2c009a610d759df5cda3cee8096c1e97dc54881e7dbafe13136827d7e4",
+  "batch_id": "5f28bdb7892211e2017aa1a64ad19b7dfd26312e78e86be285a1fd95393a3231",
+  "composite_identity": "4ad9eda36f087031b104ed2dfaabbec7d1998a08577b6008c4f722b7097ff165",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "27e600ce98708f1318f61c2eab4f9c234fc1d390b90e50f220c534c0a2a6d2eb",
+  "targets": [
+    {
+      "candidate_id": "f3fa61441d1cc1d5c4b616fa0c851ec62a09bc480e2418ee338fc350693df8e1",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "4598b77e81358db84c8568a00a1253079a976b8379ab8d25fd1f699be16e44e2",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断+start 分卷+非 UTF-8 源自动转码）、筛选/OR/排序的行号映射、pager 缓存、archive=zip 单包下载、跨域可读的下载头 | R:code:crates/core/src/filter.rs,code:crates/core/src/pack.rs,code:crates/core/src/encoding.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/export?archive=zip\u0026parts=N 边产生分卷边写进一个 zip；parts 是上限不是目标；cors_headers() 统一暴露 Content-Length/Content-Range/Content-Disposition/ETag/X-Response-Time | S:缓存键不得只靠另一次读到的 stamp；分卷必须从磁盘取字节；Expose-Headers 只能出现在一处（重复会让浏览器自己挑）；不暴露长度，前端进度与续传会静默失效"
+    },
+    {
+      "candidate_id": "a8841bd1d0b8a08f255a475c03cd6196c9b73e3ee8d09ab39f7b8619332d80d3",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "c9e088ee18f0e893d5c91c2fa2a7c2da862011cc3cfd2e1fb4990567155f9147",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "4d1f5e3febbceef69b7e47d7945074d26e2e00312f3258eb51589527ccd1e6e3",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "dbf43ffe4b4618b66e859070f1f2780ebf66227096565d62b022ffd7f9b23ba5",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "b5a51b7d56bf845534a579db7847455323d857b05ae7586cade5ccbcf4259343",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "f8e6cb6cfdac2e9f7013254725a8b91ebf1eac3e2a53c50008e6fb05941681c9",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与分卷（整包 ZIP 带进度、取消、续传、存盘前校验与失效说明）/预览/编码药丸/空表状态/分隔符/右键菜单/删行确认/提示条撤销/列宽行高与冻结持久化/压缩滚动与状态栏提示 | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/scrollmap.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/zipdownload.ts | A:行高用 configuredHeight 渲染；Shift+滚轮用原生非 passive 监听；超高表走 compressedRange；取消时把已收字节留在 ref 里，重试发 Range 只取缺口 | S:React onWheel 是 passive；用测量值去渲染尺寸会自锁；服务器对 Range 回 200 时必须丢弃旧字节；续传结果必须过 verifyZip 才能落盘"
+    },
+    {
+      "candidate_id": "791bb52650e0c1ae04d60911fa62c1150d829c939d29ca954d6914ccec5f2617",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "update",
+      "source_sha256": "aaa4425b28842ec6c83671ea3e20dca9a79597ac60cd79ac7f6f520e4981c806",
+      "existing_entry": "filteredexport.ts[AU7T]: F:筛选导出：URL 带 where/whereAny+order+columns+limit+start+encoding，分卷与打包 ZIP 两个入口，并提供下载文件名规则 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterlogic.ts,code:frontend/src/lib/exportlimit.ts | A:mode 选择 where 或 whereAny；start 用于分卷；zipExportUrl 拼 archive=zip\u0026parts=N 且不逐卷限流；zipExportName 给出「名-N卷-日期.zip」 | S:导出由后端计算；截断上限写在文案里；下载名不得双扩展名；打包只支持 CSV 分卷，422 要翻成人话"
+    },
+    {
+      "candidate_id": "c70ea406325de232b16cf7bc40bc613a99d05b9e9ce6ce2466ca45236ba07127",
+      "object_ref": "code:frontend/src/lib/zipdownload.ts",
+      "path": "frontend/src/lib/zipdownload.ts",
+      "change": "update",
+      "source_sha256": "59329a31e84d315b7826bf65f18b4c566689d810d5d772d301d2fc0e484bf44d",
+      "existing_entry": "zipdownload.ts[AU7S]: F:打包下载的进度、续传与整包校验：字节格式化、百分比、Range 头（不依赖总长）、206/200 拼接策略、ZIP64 感知的 CRC 校验、失效说明文案 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/zipexport.ts | A:rangeHeader 只要已收 \u003e0 就发 Range（跨域常拿不到 Content-Length）；resumeOffset 认 206 追加、200 归零；verifyZip 读中央目录、ZIP64 extra、逐条解压后重算 CRC | S:Deflate 条目的 CRC 是解压后的；服务端写 ZIP64 时尺寸字段是 0xFFFFFFFF；要求 Content-Length 会把续传静默退化成整包重下；校验器先拿好包自测"
+    },
+    {
+      "candidate_id": "dc0f0051b5ba5ea246304f9ec0d4ffbab5d23abe8aa207bb4787daebb8507140",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "dd60b0109ad7d0d7fd6c75429757ad003203f5985d96a7a22606063e07815a5a",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1589（区 LO：跨域 expose 头，浏览器可读 content-length/content-range/disposition）、Round 1588（区 LN：续传实为整包重下，已修）、Round 1587（区 LM 取消与校验） | S:每轮更新；量 sticky 不能用 getBoundingClientRect；校验器先拿好包自测；跨域响应默认隐藏长度头，要服务端 Expose 才能读"
+    }
+  ]
+}
