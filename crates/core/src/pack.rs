@@ -97,6 +97,11 @@ impl ZipVolumeWriter {
         let io_buf = buf_size.clamp(256 * 1024, 8 * 1024 * 1024);
         let file = File::create(output)?;
         let options = zip::write::SimpleFileOptions::default()
+            // A fixed DOS timestamp (1980-01-01, the zip epoch) instead of "now": the same
+            // rows then pack to the same bytes every time, so a resumed download can be
+            // stitched and compared, and two people exporting the same sheet get the same
+            // archive. The current time was making every generation differ by a few bytes.
+            .last_modified_time(zip::DateTime::default())
             .compression_method(CompressionMethod::Deflated)
             // Level 1: a 264 MB CSV exports in a few seconds instead of twenty,
             // and still lands near a quarter of its size.
@@ -168,6 +173,18 @@ mod tests {
             "the archive holds every byte of both volumes"
         );
         let archive_bytes = fs::metadata(&out).unwrap().len();
+        // Timestamps pinned: the same rows must produce the same archive twice, or a
+        // resumed download stitches two generations that can never match.
+        let again = dir.path().join("orders-parts-again.zip");
+        let mut writer = ZipVolumeWriter::create(&again, 1 << 20).unwrap();
+        writer.put("orders-part1.csv", first).unwrap();
+        writer.put("orders-part2.csv", second).unwrap();
+        writer.finish().unwrap();
+        assert_eq!(
+            fs::read(&out).unwrap(),
+            fs::read(&again).unwrap(),
+            "packing the same rows twice must give the same bytes"
+        );
         assert!(
             archive_bytes > 0 && archive_bytes < total_uncompressed + 4096,
             "archive size {archive_bytes} should be the two volumes plus small headers"
