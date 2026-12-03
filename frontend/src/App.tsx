@@ -5,7 +5,7 @@ import { sheetPathInRoot } from "./lib/sourceencoding";
 import { landingPlan } from "./lib/firstscreen";
 import { closeGuard } from "./lib/closeguard";
 import { escapeClosesDrawer, showsScrim } from "./lib/overlayclose";
-import { trapNext } from "./lib/focustrap";
+import { focusOnOpen, restoreOnClose, trapNext } from "./lib/focustrap";
 import { drawerOverlays } from "./lib/drawerlayout";
 import { DialogKeys } from "./components/DialogKeys";
 import { loadDrawerWidth, resetDrawerWidth, resizeFromDrag, saveDrawerWidth } from "./lib/drawerwidth";
@@ -433,6 +433,27 @@ export function App() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
+
+  // Opening the floating drawer hands it the keyboard; closing gives focus back to where it
+  // was. On a wide screen the drawer shares the row, so nothing is stolen.
+  useEffect(() => {
+    if (!drawer) return;
+    const panel = document.querySelector<HTMLElement>(".side-drawer");
+    if (!panel) return;
+    const before = document.activeElement as HTMLElement | null;
+    if (focusOnOpen(drawerOverlays(window.innerWidth), Boolean(before && panel.contains(before)))) {
+      const first = panel.querySelector<HTMLElement>(
+        'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])',
+      );
+      first?.focus();
+    }
+    return () => {
+      if (!restoreOnClose(Boolean(before))) return;
+      // The opener may have unmounted meanwhile (a menu closing, say); focus() on a detached
+      // node is a no-op, so ask the document whether it is still there.
+      if (before && document.contains(before)) before.focus();
+    };
+  }, [drawer]);
 
   // While the drawer floats it keeps the keyboard: Tab wraps inside instead of jumping to
   // the menus of the table it is covering.

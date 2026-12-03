@@ -3383,6 +3383,14 @@ Round 1562（区 KP 独立复核 + 修掉 main 上的红门禁：progress 里没
   全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **205.8s**；`tests` 118.2s、`ui-e2e` 16.3s、`ui-visual` 1.1s）。
 
 
+Round 1562（自动化改造验收：5 连败 → 18 分钟 succeeded, infra, accepted）：
+  实测（`automation_runs`）：10:30 那轮 **10:30:07 → 10:48:07（18m00s）succeeded**，产出两个提交
+  `422e23e7 fix(gate): name the retry script so its --attempts is not read as a CSVX option` 与 `65cf0a60 docs(aoci): …`，
+  修的是我 10:24 留下的一个真坑：`--attempts` 被 CSVX 参数解析器当成自己的选项。对比改造前 5 轮 56–73 分钟全部 failed，**时长下降 3–4 倍且回到 succeeded**。
+  另：goal 在用户 turn 结束后未自动接续（platform 侧），`update_goal action=resume` 成功（revision 7 → **8，armed**），无需记限制。
+  待观察：12:30 那轮（revision 4 时间盒首轮）应仍在 40 分钟内且带提交。
+
+
 Round 1561（兜底自动化改造：40 分钟时间盒 + 小步勤提交 + 首尾各一次 push, infra, accepted）：
   问题（PM 核实）：兜底自动化 2026-12-02 夜间连跑 5 次全 failed，每次约 1 小时后 TIMEOUT——**20:37 到次日 10:24 一个提交都没有**。
   runs 前后对比（`automation_runs` 实测）：

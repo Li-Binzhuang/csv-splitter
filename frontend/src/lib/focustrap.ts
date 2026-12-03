@@ -24,3 +24,17 @@ export function trapNext(facts: TrapFacts): number | null {
   if (facts.backwards && facts.index <= 0) return facts.count - 1;
   return null;
 }
+
+/**
+ * Where focus should go when a floating drawer opens. On a wide screen the drawer shares
+ * the row with the table and stealing focus would be rude; only the overlay version is a
+ * real interruption, and there the keyboard is useless until focus arrives.
+ */
+export function focusOnOpen(overlay: boolean, focusAlreadyInside: boolean): boolean {
+  return overlay && !focusAlreadyInside;
+}
+
+/** Whether focus should be handed back to whatever had it before the drawer opened. */
+export function restoreOnClose(hadFocus: boolean): boolean {
+  return hadFocus;
+}

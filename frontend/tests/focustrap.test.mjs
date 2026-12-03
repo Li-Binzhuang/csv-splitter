@@ -26,3 +26,12 @@ test("a docked drawer traps nothing, and an empty one cannot", () => {
   assert.equal(trapNext({ ...base, overlay: false, index: 4 }), null);
   assert.equal(trapNext({ ...base, count: 0, index: -1 }), null);
 });
+
+test("opening a floating drawer pulls focus in; docked or already-inside does not", async () => {
+  const { focusOnOpen, restoreOnClose } = await import("../src/lib/focustrap.ts");
+  assert.equal(focusOnOpen(true, false), true);
+  assert.equal(focusOnOpen(true, true), false, "焦点已在抽屉里就别再抢");
+  assert.equal(focusOnOpen(false, false), false, "并排抽屉不抢焦点");
+  assert.equal(restoreOnClose(true), true);
+  assert.equal(restoreOnClose(false), false);
+});
