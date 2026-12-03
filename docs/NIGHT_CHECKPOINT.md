@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 13:40）
+# csvx 夜间检查点（2026-12-03 13:41）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -32,11 +32,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `1f621440 docs: KZ gate numbers`
 - `18c5cf0b fix(grid): frozen columns are pinned at measured positions, not computed ones`
 - `6de1c0fe docs(aoci): index the density and freeze fixes`
 - `91bd59cf docs: KY gate numbers`
@@ -44,7 +45,6 @@
 - `b029e455 docs(aoci): index the width store cap`
 - `368ad5d2 docs: KX gate numbers`
 - `40ae4283 feat(grid): cap the stored column widths at 30 sheets`
-- `095d712d docs(aoci): index the live-code audit`
 
 ## 怎么复核
 
