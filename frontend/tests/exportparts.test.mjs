@@ -128,3 +128,17 @@ test("the archive is named after the sheet and its volume count", async () => {
   const name = zipExportName("data/big.csv", 50);
   assert.equal(name, "big-50卷.zip", "必须与服务端 serve 的命名一致");
 });
+
+// Same matrix as `crates/cli/tests/serve.rs::an_export_is_named_after_the_sheet_and_its_encoding`.
+// Two implementations, one contract: a name the user sees before the bytes arrive has to be
+// the name the file gets on disk.
+test("the export name matches the server's matrix", async () => {
+  const { exportFileName } = await import("../src/lib/filteredexport.ts");
+  assert.equal(exportFileName("orders.csv", "csv"), "orders.csv");
+  assert.equal(exportFileName("orders.csv", "csv", "gbk"), "orders-gbk.csv");
+  assert.equal(exportFileName("orders.csv", "xlsx"), "orders.xlsx");
+  assert.equal(exportFileName("orders.csv", "json"), "orders.json");
+  assert.equal(exportFileName("orders.csv", "tsv"), "orders.tsv");
+  assert.equal(exportFileName("订单.csv", "csv"), "订单.csv", "中文名保持原样");
+  assert.equal(exportFileName("data/orders.csv", "ndjson"), "orders.ndjson", "子目录不带进名字");
+});

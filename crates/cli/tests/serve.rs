@@ -3652,6 +3652,39 @@ fn a_non_ascii_sheet_name_travels_on_every_export_path() {
     }
 }
 
+/// The export name is a contract with the frontend: it shows the same name before the
+/// bytes arrive. Pin the matrix on both sides so the two rules cannot drift apart.
+#[test]
+fn an_export_is_named_after_the_sheet_and_its_encoding() {
+    let dir = TempDir::new("exportnames");
+    std::fs::write(dir.join("orders.csv"), "id,city\n1,A\n").unwrap();
+    std::fs::write(dir.join("订单.csv"), "id,city\n1,A\n").unwrap();
+    let server = start(&dir.0);
+
+    let cases: [(&str, &str); 5] = [
+        ("/export?path=orders.csv", "orders.csv"),
+        ("/export?path=orders.csv&encoding=gbk", "orders-gbk.csv"),
+        ("/export?path=orders.csv&format=xlsx", "orders.xlsx"),
+        ("/export?path=orders.csv&format=json", "orders.json"),
+        ("/export?path=orders.csv&format=tsv", "orders.tsv"),
+    ];
+    for (url, expected) in cases {
+        let (status, raw) = raw_request(&server.addr, "HEAD", url, &[]);
+        assert_eq!(status, 200, "{url}: {raw}");
+        assert!(
+            raw.contains(&format!("filename=\"{expected}\"")),
+            "{url} should be named {expected}: {raw}"
+        );
+    }
+
+    // A Chinese sheet keeps its name in the RFC 5987 form and stays ASCII in the plain one.
+    let (_, raw) = raw_request(&server.addr, "HEAD", "/export?path=%E8%AE%A2%E5%8D%95.csv", &[]);
+    assert!(
+        raw.contains("filename*=UTF-8''%E8%AE%A2%E5%8D%95.csv"),
+        "missing the extended form: {raw}"
+    );
+}
+
 /// HEAD returns the headers a GET would return, and no body.
 #[test]
 fn head_returns_headers_without_a_body() {
