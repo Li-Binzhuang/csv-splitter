@@ -3376,7 +3376,7 @@
 Round 1590（区 LP：两套命名并存，且中文名在响应头里会被打歪, fix, accepted）：
   验收：`crates/cli/tests/serve.rs::a_non_ascii_name_travels_in_both_forms` 通过（serve 套件 **206 passed**）、
   `frontend/tests/zipdownload.test.mjs` **10/10**、`frontend/tests/exportparts.test.mjs` **12/12**、前端全套 **856/856**、
-  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **223.7s**，`ui-e2e ok 20.5s`、`ui-visual ok 12.4s`）。
   一、**两个问题一起修**：① 服务端给 `mid-parts.zip`，前端自己拼 `mid-3卷-2026-12-03.zip`——两套规则迟早漂移；
   ② 更严重的是**中文文件名**：`filename="订单.csv"` 在 HTTP 头里按 Latin-1 发送会被打歪。
   二、**改法**：新增 `content_disposition()`，ASCII 兜底 + RFC 5987 `filename*=UTF-8''…` 真名；所有下载（`/download` 与打包）都走它；
