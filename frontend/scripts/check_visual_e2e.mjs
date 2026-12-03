@@ -319,7 +319,9 @@ if (drifted.length > 0 && !UPDATE) {
   console.log(`visual: SKIPPED — ${rendererDriftText(previous.stamp, stamp, drifted)}`);
   console.log("visual: rebase through the gate script on the baseline machine, not by hand");
   ws.close();
-  process.exit(0);
+  // Not 0: exiting 0 makes "nothing was compared" indistinguishable from "the pixels
+  // matched", and a stage that cannot measure must not be reported as a stage that passed.
+  process.exit(3);
 }
 
 const written = {};

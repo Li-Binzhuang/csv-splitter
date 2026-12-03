@@ -101,7 +101,19 @@ if [ "${CSVX_VISUAL_UPDATE:-0}" = "1" ]; then
   extra=(-- --update)
   echo "visual: rebasing the baseline (CSVX_VISUAL_UPDATE=1)"
 fi
+set +e
 CSVX_VISUAL_FLAGS="--no-sandbox --disable-gpu" \
 CSVX_VISUAL_API="$API" CSVX_VISUAL_CDP="http://127.0.0.1:${CDP_PORT}" \
   npm run test:visual --silent "${extra[@]}" 2>&1 | tail -4
+visual_rc=${PIPESTATUS[0]}
+set -e
+# Code 3 is the E2E saying "the baseline belongs to another renderer, nothing was compared".
+# Recording it as a skip keeps the gate honest: a stage that could not measure is not a pass.
+if [ "$visual_rc" = "3" ]; then
+  skip "baseline is from another renderer"
+fi
+if [ "$visual_rc" != "0" ]; then
+  echo "visual: failed (exit $visual_rc)"
+  exit "$visual_rc"
+fi
 echo "visual: ok"
