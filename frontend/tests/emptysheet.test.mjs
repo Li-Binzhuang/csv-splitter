@@ -27,6 +27,22 @@ test("an empty filter is the user's own doing", () => {
   assert.match(state.hint, /放宽或清除筛选/);
 });
 
+test("only the filter that matched nothing gets a one-click undo", () => {
+  // The file is fine and the condition is not, so undoing the condition is the whole fix.
+  const filtered = emptySheetState({ total: 0, columnCount: 3, hasFilter: true });
+  assert.equal(filtered.clearable, true);
+  // The other three are states of the file: there is no condition to clear, and a button
+  // that "clears the filter" would do nothing visible and read as broken.
+  for (const state of [
+    emptySheetState({ total: 0, columnCount: 3, hasFilter: false }),
+    emptySheetState({ total: 0, columnCount: 0, hasFilter: false }),
+    emptySheetState({ total: 0, columnCount: 0, hasFilter: false, sheetError: "no header row" }),
+    emptySheetState({ total: 5, columnCount: 3, hasFilter: true }),
+  ]) {
+    assert.equal(state.clearable, false, state.kind);
+  }
+});
+
 test("no columns and no error still means the header did not parse", () => {
   assert.equal(emptySheetState({ total: 0, columnCount: 0, hasFilter: false }).kind, "no-header");
 });

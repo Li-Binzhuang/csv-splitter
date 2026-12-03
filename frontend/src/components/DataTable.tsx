@@ -2370,6 +2370,16 @@ export function DataTable({
     applyClauses([...clauses, clause]);
     setFilterValue("");
   };
+  // Clearing the condition must clear the clauses and the draft with it. Rows reloaded
+  // without it, but the panel still listed the old clauses: one click away from a table
+  // that looked empty for a reason nobody could see.
+  const clearWhere = () => {
+    setClauses([]);
+    setWhereDraft("");
+    setQuery((current) => ({ ...current, where: "" }));
+    noteActivity("filter", "清除筛选");
+  };
+
   const clearQuery = () => {
     setClauses([]);
     setWhereDraft("");
@@ -3644,6 +3654,13 @@ export function DataTable({
             <div className="empty">
               <strong>{empty.title}</strong>
               <span className="hint">{empty.hint}</span>
+              {/* The help door explains the feature; this one undoes the condition that
+                  emptied the table, in the place the person is already looking. */}
+              {empty.clearable ? (
+                <button className="link-button state-clear" onClick={clearWhere}>
+                  清除筛选，看全部行
+                </button>
+              ) : null}
               {/* The stuck screens are exactly where help needs a door, not a shortcut. */}
               {empty.helpQuery ? (
                 <button className="link-button" onClick={() => onHelp?.(empty.helpQuery)}>
@@ -5581,7 +5598,7 @@ export function DataTable({
           <button
             className="link-button state-clear"
             title={`清除筛选${matched !== null ? `（当前 ${matched.toLocaleString()} 行）` : ""}`}
-            onClick={() => setQuery({ ...query, where: "" })}
+            onClick={clearWhere}
           >
             清除筛选
           </button>
