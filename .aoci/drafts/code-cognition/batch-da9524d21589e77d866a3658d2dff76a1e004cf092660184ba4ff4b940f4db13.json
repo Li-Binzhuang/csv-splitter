@@ -1,0 +1,59 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "c46da530ea3b611174ee9f54f9659d485f37d40a1fb3dfaa640a37bde6027be0",
+  "batch_id": "da9524d21589e77d866a3658d2dff76a1e004cf092660184ba4ff4b940f4db13",
+  "composite_identity": "f3206131864fc3bbdb1e456398bcf2794b1acaac46705f6785e3e8781d4fbc34",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f7c15f457e750934002d9571412c13aded3a1a1f34fce1af48ff304543294a9c",
+  "targets": [
+    {
+      "candidate_id": "615b6c8671039d5347fa3a5b4ab0dbf36aa2bbc1edd3081fd139a871574f9b2c",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "e3cd4ef6db3ed1fbae08db671298aaddd02e9ce61d65544ed63dbcf42caea322",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 的 night-checkpoint 阶段校验最新轮次与每轮证据 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "5d08c599ff2e21afd76f44278208b4ecf543d11ad0033579683ae74e36615030",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "5ecc7f7d0470215324e322653e86b2e3837038f49a7c199d07f2dd46f69086c9",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "057e51535a0eda098e3ce53fd994acc22abe43779f64816d1f676dc1fcee5e65",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "d0a97bc5e0c4d09cd75ddaee942d5db43f46badbda5f2957bca453db2865c06c",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与分卷/预览/引导条/编码药丸/空表状态/分隔符/进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭/活动记录回放/标签状态上报/列宽存储（带上限） | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/exportparts.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/replay.ts | A:列宽的 5 个写入点（拖动/锁定/复位/模板/清空）全走 saveWidthsBounded；deliverParts 逐卷 fetch + 250ms 间隔 | S:卷号不得再加一；列宽写入必须走带上限的版本，否则 localStorage 会无界增长；合成事件必须打在 .col-resize 手柄上才会保存"
+    },
+    {
+      "candidate_id": "a31530c0ca6efc3f2ad1d4276167426387b061b3b1815f5f3a00245349a9cba2",
+      "object_ref": "code:frontend/src/lib/frozenstore.ts",
+      "path": "frontend/src/lib/frozenstore.ts",
+      "change": "update",
+      "source_sha256": "79ef87f60ee9f48e85ff76d50494639182f865fe9edd79563477a0da5fe3bf7b",
+      "existing_entry": "frozenstore.ts[AU7T]: F:冻结列存储：前缀计算、localStorage 解析与按路径覆盖 | R:- | A:freezePrefix/parseFrozenStore/setFrozenFor/frozenFor | S:只存列名；不改 layout"
+    },
+    {
+      "candidate_id": "a543e74d079f9d545c9b20351bca05556636739f82119a7462f549fdccb9bd4e",
+      "object_ref": "code:frontend/src/styles.css",
+      "path": "frontend/src/styles.css",
+      "change": "update",
+      "source_sha256": "264cfd49891df570140e63f3ec5fe07127fb04e3de2137b069b27c7884e8dc28",
+      "existing_entry": "styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗与小屏限高、状态栏、提示条、导出边界、帮助浮层、抽屉与图表区（含窄屏浮层/遮罩/宽表提示）、报表面板的按钮行与高级折叠、危险确认、分卷列表、编码药丸 | R:- | A:.report-kinds 横排可换行；.report-advanced 小字灰 summary；.mini-grid-hint 小字灰；.drawer-scrim z-index 39 | S:限高与限宽必须含内边距；z-index 必须低于抽屉（40）"
+    },
+    {
+      "candidate_id": "cdc8774e01c70507ff1544e561a3739ba028a80961330809accae51a651eeb7b",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "004535613f89b82c0ba913b0e945769d8bdad707d26eaf50aab3b37068926864",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1571（区 KX 列宽持久化实测 + 30 条上限；前端 818/818）、Round 1570（区 KW 删掉两个只为测试活着的模块）、Round 1569（区 KV 唤醒 21 个休眠测试） | S:每轮更新；合成事件要打在真实热区；报数字前先确认新测试已登记；推导式改文件前先看行数"
+    }
+  ]
+}

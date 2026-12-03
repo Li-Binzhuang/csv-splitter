@@ -32,11 +32,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `91bd59cf docs: KY gate numbers`
 - `5e92aef8 fix(grid): compact rows actually shrink, and frozen rows are remembered`
 - `b029e455 docs(aoci): index the width store cap`
 - `368ad5d2 docs: KX gate numbers`
@@ -44,7 +45,6 @@
 - `095d712d docs(aoci): index the live-code audit`
 - `68e187d9 docs: record the live-code audit`
 - `28637fc5 refactor: drop two modules that only their own tests still called`
-- `884e5b51 docs(aoci): index the wake-up of the dormant tests`
 
 ## 怎么复核
 
