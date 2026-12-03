@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 LO 跨域响应头（结构：后端契约 + 前端）：浏览器拿不到 `Content-Length`/`Content-Range`，进度只能靠「已接收」。验收：确认 serve 是否需要 expose 这两个头（也影响 Content-Disposition 取文件名）。
+- [ ] 区 LP 下载文件名与服务端一致（结构：导出 + 契约）：保存名现在由前端拼（`名-N卷-日期.zip`），服务端其实已给 `filename="…-parts.zip"`。验收：决定跟哪一边，并把另一边的差异写清。
+- [x] 区 LO 跨域响应头（结构：后端契约 + 前端，**已交付**）：`cors_headers()` 统一加 `Access-Control-Expose-Headers: Content-Length, Content-Range, Content-Disposition, ETag, X-Response-Time`，并删掉 JSON 响应里重复的那一份（两行会让浏览器自己挑）。实测跨域 `fetch` 可读 `content-length` **1472350**、`content-disposition`、`Range` 请求得 **206** 且 `content-range: bytes 100-199/1472350`。
 - [x] 区 LN 续传的时效与失效（结构：导出 + 可靠性，**已交付**）：`rangeHeader` 不再依赖 `Content-Length`（跨域响应常拿不到），只要有已收字节就发 Range；缝合失败时用 `resumeFailureText` 说明「两次之间表被改过」并给「从头重下」。实测（Node 直连后端）：改表后续传得到 206 + 1,101,350 字节尾段，缝合 1,472,350 字节后 `verifyZip` **拦下**（「mid-part1.csv 解压失败」）；`zipdownload.test.mjs` **9/9**，其中一条专门缝合两份不同的归档并断言被拒。
 - [x] 区 LM 打包失败后的重试（结构：导出 + 可靠性，**已交付**）：端点本就支持 `Range`（206 + Content-Range），改为**保留已下载字节并在重试时只取缺口**；存盘前用 `verifyZip` 走中央目录 + 解压 + CRC 验证整包。实测限速 100 KB/s 下取消于 **33%（469 KB / 1.4 MB）**，提示「已取消打包，已保留 469 KB，可继续」，点继续后得到 **1,472,567** 字节（与整包同大小），`unzip -t` 无错。
 - [x] 区 LL 打包下载的进度与取消（结构：导出 + 用户界面，**已交付**）：改为读 `response.body` 流式累计字节 + `AbortController` 取消；限速 100 KB/s 实测逐段 **2% → 6% → 9% → 12% → 16% → 19%**（30.8 KB → 275 KB / 1.4 MB），点「取消打包」后提示「已取消打包」、进度条消失、**没有落盘文件**。
@@ -3369,6 +3370,23 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1589（区 LO：跨域拿不到长度，续传才会「假成功」, fix, accepted）：
+  验收：`crates/cli/tests/serve.rs::a_cross_origin_download_can_read_its_size_and_name` 通过（serve 套件 **205 passed**）、
+  前端全套 **855/855**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  一、**根因**：上一轮发现「续传」其实在整包重下，真正的原因在服务端——响应只 expose 了 `ETag, X-Response-Time`，
+  浏览器对跨域响应**隐藏** `Content-Length` / `Content-Range` / `Content-Disposition`，前端永远读不到总长。
+  二、**改法**（后端小修）：`cors_headers()` 统一暴露这四个头；同时删掉 JSON 分支里重复的 `Access-Control-Expose-Headers`
+  （两行同名头会让浏览器自己挑一条，而不是合并）。
+  三、**实测**：
+  | 位置 | 结果 |
+  |---|---|
+  | `curl -D-` 打包导出 | `Access-Control-Expose-Headers: Content-Length, Content-Range, Content-Disposition, ETag, X-Response-Time` |
+  | `curl -D-` `/rows` | 同名头**只有 1 条**（没重复） |
+  | 浏览器跨域 `fetch` | `content-length` **1472350**、`content-disposition: attachment; filename="mid-parts.zip"` |
+  | 带 Range 的跨域请求 | **206**，`content-range: bytes 100-199/1472350` |
+  四、**顺带收益**：前端进度条现在从第一个字节起就能算百分比（以前只能显示「已接收」），续传也终于真的走 Range。
+
 
 Round 1588（区 LN：续传原来根本没在续，靠「重下」蒙对了, fix, accepted）：
   验收：`frontend/tests/zipdownload.test.mjs` **9/9**（新增「缝合两代归档必被拒」）、前端全套 **855/855**、

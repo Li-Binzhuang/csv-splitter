@@ -3580,15 +3580,15 @@ fn a_cross_origin_download_can_read_its_size_and_name() {
     let (status, raw) = raw_request(&server.addr, "GET", "/export?path=t.csv", &[]);
     assert_eq!(status, 200, "{raw}");
     let lowered = raw.to_ascii_lowercase();
-    assert!(
-        lowered.contains("access-control-expose-headers:"),
-        "missing Expose-Headers: {raw}"
-    );
+    let expose = lowered
+        .lines()
+        .find(|line| line.starts_with("access-control-expose-headers:"))
+        .unwrap_or("");
+    assert!(!expose.is_empty(), "missing Expose-Headers: {raw}");
     for header in ["content-length", "content-range", "content-disposition"] {
         assert!(
-            lowered.contains(&format!("access-control-expose-headers: content-length, content-range, content-disposition").to_lowercase())
-                || lowered.contains(header),
-            "expose list should mention {header}: {raw}"
+            expose.contains(header),
+            "expose list should mention {header}: {expose}"
         );
     }
     // Exactly one copy: two Expose-Headers lines make browsers pick, not merge.
