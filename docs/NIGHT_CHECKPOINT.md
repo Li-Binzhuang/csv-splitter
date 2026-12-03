@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 16:32）
+# csvx 夜间检查点（2026-12-03 16:33）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -38,6 +38,7 @@
 
 ## 最近提交
 
+- `d04d40f4 docs: the jump round with real-browser numbers`
 - `e4c65cc6 docs: record round 1576 jump-at-scale reprobe and night evidence`
 - `80b250f2 test(e2e): a big jump must not move the scrollbar afterwards`
 - `1e37a2d2 docs(aoci): index the anchoring fix and the jump probe`
@@ -45,7 +46,6 @@
 - `45f772ee test(grid): measure the first paint after a big jump (11/34/30 ms) and file the scroll-height ceiling`
 - `e814ac79 docs: record the frozen-row round and the anchoring bug`
 - `4e815b26 fix(grid): stop the browser's scroll anchoring from dragging a virtualised sheet off screen`
-- `235fffff feat(grid): a heavier rule marks where the frozen rows end`
 
 ## 怎么复核
 

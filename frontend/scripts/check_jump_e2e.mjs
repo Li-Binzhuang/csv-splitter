@@ -254,6 +254,156 @@ for (const fraction of [0.4, 0.8, 0.15]) {
 const worst = Math.max(...results.map((entry) => entry.firstCorrectMs ?? Infinity));
 console.log(`\nworst first-paint ${worst}ms (budget ${BUDGET_MS}ms)`);
 
+// ---------------------------------------------------------------- area LD: horizontal
+//
+// Vertical jumps are the loud case, but a wide sheet has the same question sideways:
+// drag to the far right and how long until the right-hand columns are actually painted?
+// The frozen columns make it a real test rather than a no-op — they must stay pinned to
+// the left edge while everything else slides under them, and they must not be counted as
+// "the destination painted" (they are visible before, during and after the jump).
+const columns = await evaluate(`(() => {
+  const wrap = document.querySelector('.grid-wrap.virtual');
+  const heads = [...wrap.querySelectorAll('table.grid thead th[data-column]')];
+  return {
+    count: heads.length,
+    names: heads.map((th) => th.getAttribute('data-column')),
+    frozen: heads.filter((th) => th.classList.contains('frozen')).map((th) => th.getAttribute('data-column')),
+    scrollWidth: wrap.scrollWidth,
+    clientWidth: wrap.clientWidth,
+  };
+})()`);
+console.log(`\nwide sheet: ${JSON.stringify(columns)}`);
+
+if (columns.count < 8) {
+  console.log(`skip the horizontal probe: ${SHEET} has ${columns.count} columns (open a wide sheet with CSVX_JUMP_SHEET)`);
+} else {
+  const FROZEN = columns.names.slice(0, Math.min(2, columns.count - 1));
+  // Plant the frozen columns in localStorage and reload: the same path the freeze
+  // dialog writes, so the probe is not testing a special test-only code path.
+  await evaluate(`localStorage.setItem('csvx.frozencolumns.v1', ${JSON.stringify(JSON.stringify({ [SHEET]: FROZEN }))})`);
+  await send("Page.navigate", { url: FRONTEND });
+  await sleep(1500);
+  const reopened = await openSheet(SHEET);
+  check(`the sheet reopens with frozen columns after a reload`, reopened === true);
+
+  // `mode` says what counts as "the jump painted", because a jump has no single
+  // right-hand column to look for:
+  //   edge   — the last column is on screen (jump to the far right)
+  //   middle — a non-frozen column appears that was not on screen before
+  //   back   — the last column has left the screen (jump back to the far left)
+  const hJump = (fraction, mode) =>
+    evaluate(`new Promise((resolve) => {
+      const wrap = document.querySelector('.grid-wrap.virtual');
+      const table = wrap.querySelector('table.grid');
+      const heads = () => [...table.querySelectorAll('thead th[data-column]')];
+      const frozenNames = new Set(${JSON.stringify(FROZEN)});
+      const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+      const target = Math.round(max * ${fraction});
+      const mode = ${JSON.stringify(mode)};
+      const last = () => { const list = heads(); return list[list.length - 1] ?? null; };
+      const inView = (th, box) => {
+        if (!th) return false;
+        const b = th.getBoundingClientRect();
+        return b.width > 0 && b.left < box.right - 2 && b.right > box.left + 2;
+      };
+      const visibleNames = (box) =>
+        heads().filter((th) => inView(th, box)).map((th) => th.getAttribute('data-column'));
+      const beforeBox = wrap.getBoundingClientRect();
+      const before = visibleNames(beforeBox);
+      const frozenThs = () => heads().filter((th) => frozenNames.has(th.getAttribute('data-column')));
+      const started = performance.now();
+      let frames = 0;
+      let firstCorrectMs = null;
+      wrap.scrollLeft = target;
+      const tick = () => {
+        frames += 1;
+        const box = wrap.getBoundingClientRect();
+        if (firstCorrectMs === null) {
+          if (mode === 'edge') {
+            if (inView(last(), box)) firstCorrectMs = performance.now() - started;
+          } else if (mode === 'middle') {
+            const fresh = visibleNames(box).filter((name) => !frozenNames.has(name) && !before.includes(name));
+            if (fresh.length > 0) firstCorrectMs = performance.now() - started;
+          } else if (!inView(last(), box)) {
+            firstCorrectMs = performance.now() - started;
+          }
+        }
+        const elapsed = performance.now() - started;
+        if (firstCorrectMs !== null && elapsed > 1200) {
+          const box2 = wrap.getBoundingClientRect();
+          const visible = visibleNames(box2).filter((name) => !frozenNames.has(name));
+          const frozen = frozenThs().map((th) => {
+            const b = th.getBoundingClientRect();
+            return { name: th.getAttribute('data-column'), left: Math.round(b.left - box2.left), width: Math.round(b.width) };
+          });
+          const lastBox = last() ? last().getBoundingClientRect() : null;
+          resolve({
+            fraction: ${fraction},
+            mode,
+            maxScroll: max,
+            targetTop: target,
+            scrollTop: Math.round(wrap.scrollLeft),
+            firstCorrectMs: Math.round(firstCorrectMs),
+            frames,
+            visibleColumns: visible.length,
+            firstVisibleColumn: visible[0] ?? null,
+            lastVisibleColumn: visible[visible.length - 1] ?? null,
+            lastColumnRight: lastBox ? Math.round(lastBox.right - box2.left) : null,
+            viewportWidth: Math.round(box2.width),
+            frozen,
+            drift: Math.round(wrap.scrollLeft) - target,
+          });
+        } else if (elapsed > 8000) {
+          resolve({ fraction: ${fraction}, mode, firstCorrectMs: null, timeout: true, scrollTop: Math.round(wrap.scrollLeft) });
+        } else {
+          requestAnimationFrame(tick);
+        }
+      };
+      requestAnimationFrame(tick);
+    })`);
+
+  const hResults = [];
+  for (const [fraction, mode, label] of [
+    [1, "edge", "right edge"],
+    [0.5, "middle", "50%"],
+    [0, "back", "back to the left edge"],
+  ]) {
+    const result = await hJump(fraction, mode);
+    hResults.push(result);
+    console.log(`horizontal ${label}: ${JSON.stringify(result)}`);
+    check(
+      `horizontal jump to ${label} paints the destination columns`,
+      result.firstCorrectMs !== null,
+      result.timeout ? "nothing new within 8s" : `${result.firstCorrectMs}ms`,
+    );
+    check(
+      `horizontal jump to ${label} is under ${BUDGET_MS}ms`,
+      result.firstCorrectMs !== null && result.firstCorrectMs <= BUDGET_MS,
+      `${result.firstCorrectMs}ms`,
+    );
+    check(
+      `horizontal jump to ${label} does not drift afterwards`,
+      Math.abs(result.drift ?? Infinity) <= 4,
+      `drift ${result.drift}px from ${result.targetTop}`,
+    );
+    check(
+      `horizontal jump to ${label} leaves the frozen columns pinned`,
+      (result.frozen ?? []).length === FROZEN.length &&
+        (result.frozen ?? []).every((entry, index) => entry.left === (index === 0 ? 0 : (result.frozen[index - 1].left + result.frozen[index - 1].width))),
+      JSON.stringify(result.frozen),
+    );
+  }
+
+  const edge = hResults[0];
+  check(
+    "the far-right jump shows the last column",
+    edge.lastVisibleColumn === columns.names[columns.names.length - 1],
+    `last visible ${edge.lastVisibleColumn} (want ${columns.names[columns.names.length - 1]})`,
+  );
+  const hWorst = Math.max(...hResults.map((entry) => entry.firstCorrectMs ?? Infinity));
+  console.log(`\nworst horizontal first-paint ${hWorst}ms (budget ${BUDGET_MS}ms, ${columns.count} columns, ${FROZEN.length} frozen)`);
+}
+
 const failed = assertions.filter((entry) => !entry.ok);
 console.log(`\n${assertions.length - failed.length}/${assertions.length} checks passed`);
 ws.close();
