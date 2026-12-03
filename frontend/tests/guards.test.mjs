@@ -141,3 +141,12 @@ test("the grid's layers stay in the order that makes scrolling readable", () => 
   assert.ok(Number(gutters[1]) > frozenCell, "行号槽要盖住正文单元格");
   assert.ok(Number(corner[1]) > Number(gutters[1]), "表头角落要压在最上面");
 });
+
+test("the frozen block ends with a line, so its neighbour does not look adjacent", () => {
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.match(
+    css,
+    /\.grid tbody\.frozen-body > \.frozen-row:last-child td\s*\{[^}]*border-bottom:\s*2px/s,
+    "冻结行与滚动窗口之间要有更重的分隔线",
+  );
+});
