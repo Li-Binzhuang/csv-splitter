@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1550 补记断线不空转（with_retry 自测 5/5）+ 修区 IQ 陈旧标记；未完成 HP/HS/IN/KL/KP；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1560 浮层抽屉 Tab 陷阱（21 个控件 / 24 次正向 0 出框）；Round 1550 补记断线重试；未完成 HP/HS/IN/KL/KQ；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -330,7 +330,7 @@ tsconfig.json[AG7T]: F:前端 TypeScript 编译配置（ES2022、bundler 解析�
 vite.config.ts[AG7T]: F:Vite 配置：React 插件、5173 dev server、dist 输出 | R:- | A:outDir dist；emptyOutDir；strictPort=false | S:配置不得引入 cargo 依赖或后端源码
 
 ===/<repository>/frontend/src/===
-App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉（窄屏浮层 + 遮罩 + Esc）、帮助带入口查询、关标签确认（唯一条） | R:code:frontend/src/lib/overlayclose.ts,code:frontend/src/lib/drawerlayout.ts,code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/components/HelpOverlay.tsx | A:viewportWidth 跟 resize 更新；escapeClosesDrawer 在 .dialog-backdrop/.help-backdrop/.command-palette/.context-menu 存在时让位；× 先过 closeGuard | S:不要再生出第二套关闭守卫；抽屉浮层判定必须用实测宽度而不是猜
+App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、命令面板、导出下拉、首屏四种状态、可拖宽抽屉（窄屏浮层 + 遮罩 + Esc + Tab 阱）、帮助与关标签确认 | R:code:frontend/src/lib/focustrap.ts,code:frontend/src/lib/overlayclose.ts,code:frontend/src/lib/drawerlayout.ts,code:frontend/src/lib/closeguard.ts,code:frontend/src/components/HelpOverlay.tsx | A:浮层时捕获阶段监听 Tab，用 trapNext 只在越界时接管（末→首、首→末、外部→拉回），中间交还浏览器；宽度读 window.innerWidth 而非 state | S:不要用 React 的 viewportWidth 判定是否需要陷阱（可能是旧值）；不要再出现第二套关闭守卫
 main.tsx[AU7T]: F:React 挂载入口：StrictMode + App + styles.css | R:code:frontend/src/App.tsx,code:frontend/src/styles.css | A:createRoot(#root) | S:-
 styles.css[CU8L]: F:工作台样式：顶栏与搜索药丸、标签条与标记、弹窗与小屏限高、状态栏、提示条、导出警告与分卷选列/批量/失败列表、帮助浮层、首屏 landing、设置分组、抽屉与图表区（含窄屏浮层、遮罩、宽表提示）、危险确认、列头漏斗、分卷列表、编码药丸、分隔符、加载与长操作行 | R:- | A:.mini-grid-hint 小字灰；.drawer-scrim fixed inset 0 z-index 39；@media(max-width:999px) .side-drawer fixed + border-box + min(420px,92vw) | S:限高与限宽必须含内边距；z-index 必须低于抽屉（40）
 
@@ -538,6 +538,7 @@ findall.ts[AU7T]: F:列出全部命中行：行号、单元格与截断说明 | 
 firstrun.ts[FR7T]: F:首次使用引导的规则与三条可点击下一步 | R:code:frontend/src/components/DataTable.tsx | A:showFirstRun({hasSheet,hasFilter,hasOrder,editCount,dismissed})；FIRST_RUN_STEPS 固定 filter/panel:stats/export-sample；dismiss 存 localStorage csvx.firstrun.dismissed | S:用户一旦筛选/排序/编辑过就不再显示；关闭后不得反复出现
 firstscreen.ts[FS7T]: F:首屏那句文案与那一个动作 | R:- | A:landingPlan({loadError,fileCount,landing,hasRecent}) → text + action(open-first/recent/choose-folder/none) + label | S:每种状态只能有一个动作；自动打开时不给按钮；空目录必须给出可点的出口
 focuscols.ts[AU7T]: F:只看某一列：可见列计算与切换 | R:code:frontend/src/lib/columns.ts | A:focusOnly / focusState；提示「只看这一列」 | S:不改数据；隐藏列仍参与导出还是照常，不另行过滤
+focustrap.ts[DU7T]: F:浮层抽屉里的 Tab 环绕判定：只回答“下一步应该去哪里” | R:code:frontend/src/App.tsx | A:trapNext({overlay,count,index,backwards}) 返回目标下标或 null（交还浏览器）；index<0 表示焦点已跑到抽屉外 | S:只在越界时接管，否则会打断浏览器原生顺序；非浮层或空抽屉必须返回 null
 formulahistory.ts[AU7T]: F:每文件最近公式：仅 = 、去重上移、5 条上限与标签 | R:- | A:pushFormula/historyLabel/load/save（localStorage v1） | S:浏览器本地存储；不参与计算
 formulawizard.ts[AU7T]: F:公式形态目录与槽位拼接；列名括号规则；分类中文名 | R:- | A:SHAPES 12 种；buildFormula；validColumnName；wizardGroupLabel（聚合/数学/文本/日期/逻辑） | S:只拼后端语法；不计算值；分类 id（aggregate 等）不得直接展示
 freezehint.ts[AU7T]: F:冻结行反馈：行数标签与计数 | R:- | A:freezeLabel/freezeField/freezeCount | S:仅反馈；不改变滚动
@@ -673,6 +674,7 @@ zipexport.ts[AU7S]: F:store-only ZIP 写入：CRC32、local/central 头、EOCD �
 ===/<repository>/frontend/scripts/===
 check_charttable_e2e.mjs[TQ7M]: F:图表数据表无头验收：默认无表→打开开关后行数＝/chart 数据点数、首行分类一致、占比列带百分号→关掉后消失且存 off | R:code:frontend/src/lib/charttable.ts | A:读 .chart-data-table 行数与 data-chart-rows；期望点数来自 /chart | S:须 Chrome + 活 serve；图表来自 localStorage csvx.charts.v1:<sheet>
 check_dist.mjs[TQ7T]: F:构建产物校验：index #root、引用资产存在且非空、无遥测域名 | R:- | A:解析 dist/index.html 的 /assets/*.js|css；缺资产/空文件/含 google-analytics 等即 exit 1；成功打印资产数与 kB | S:必须先 build；只做静态检查不联网
+check_drawerkeys_e2e.mjs[TQ7M]: F:窄屏浮层抽屉的真实按键 e2e：Tab 是否留在抽屉内、Enter 能否激活当前控件、宽屏并排时不设阱 | R:code:frontend/src/lib/focustrap.ts,code:frontend/src/lib/drawerlayout.ts,code:frontend/scripts/lib/preflight.mjs | A:先 preflight（API/CDP/dist），用 Network.setCacheDisabled 避开旧包；683×400 正向 Tab 过全部控件再按 Shift+Tab；1280×800 对照断言 Tab 可以正常离开；任一 check 失败则 exit 1 | S:Enter 必须用带 text 的 keyDown，rawKeyDown 不会触发按钮激活；实测前不关缓存会测到旧包（本轮因此误判了两次）
 check_filteredit_e2e.mjs[TQ7L]: F:筛选/排序/复合/已编辑/导出六格式/GBK/双击去重/结束语/清空日志/关表清理/取消暂存/键位/光标格/列宽与真实拖拽/排序页 rowIds 与导出同序/排序写入落点无头验收 | R:code:frontend/src/components/DataTable.tsx,code:frontend/scripts/lib/preflight.mjs,code:frontend/src/lib/scrollcue.ts | A:开头调 preflight（声明 CSVX_FE_API）；页脚断言用中文「已筛选」；主按钮文案为「确认写入」；共 71 条断言 | S:不禁缓存就测旧 CSS；新步骤必须自建表并显式打开；夹具需同时满足 city=CDMX 与 amount>=100
 check_flow_e2e.mjs[TQ7M]: F:big.csv 5,000,000 行主流程闭环无头验收：打开→行内改单元格→筛选（比对 SQL 真值）→导出 | R:code:frontend/src/App.tsx,code:frontend/src/lib/filteredexport.ts | A:抓 window.open 得导出 URL；改单元格断言 journal 递增；单击后需再 dblclick 才进编辑器（GK 后） | S:需 Chrome + 可写 big.csv 副本的 serve（默认 8802/8803）；默认 4173 静态站；Enter 只暂存，需 apply 才写 journal
 check_focus_e2e.mjs[TQ7M]: F:表格焦点无头验收：焦点环只在光标格、data-active-cell 指向该格、Tab 在首末格交还焦点、编辑器与失焦不画环 | R:code:frontend/src/lib/gridfocus.ts,code:frontend/src/lib/keys.ts,code:frontend/src/components/DataTable.tsx | A:读 .grid-wrap[data-grid-focus]/[data-active-cell]，用 getElementById 与 .cell-selected 对比；Input.dispatchKeyEvent 发 Tab/End；Network.setCacheDisabled 防读到旧构建 | S:须 Chrome+活 serve+dist 服务；不并入 npm test；改前代码同脚本只过 3/18，可作反向基线

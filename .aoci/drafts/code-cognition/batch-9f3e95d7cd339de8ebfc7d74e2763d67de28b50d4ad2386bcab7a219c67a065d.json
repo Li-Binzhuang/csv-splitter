@@ -1,0 +1,65 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "917c0d09b3e8d7424fcc4eb8f96a9968a0439b907ff6c8e2da2552e76f4171a4",
+  "batch_id": "9f3e95d7cd339de8ebfc7d74e2763d67de28b50d4ad2386bcab7a219c67a065d",
+  "composite_identity": "564c0959f99268c0955fca72e4c0b522a9d441ee65fe7a8ab0330753ef4c104f",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "3cb97f5fe9f3f407879fcfe67f72adcd2456fefcf3b4233746fd190457e0309f",
+  "targets": [
+    {
+      "candidate_id": "8330186100794cf7314bc7b163967ee9663f565094e559765413381e01c65add",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "e32f9e88558394bf60aa163f21568e138fe54c59edac12878592bc190eadd10d",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "a66244f6a6d0958c3d973b3ff69f7255830f8637093d2684d511d7f34e93611f",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "cc4b5fcfad8e53feb9835c4ae88fe2cac93ada655d33236dc65c4f78a65f1c6b",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "d9753a9a20c4bc037ab3f063715765b76a09a0c94cbb8a582b51a71b182552b6",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "d9c9c3353d4858f0af46fb095c67eeac8f37764dbd52725cf8fc6b05137f0fab",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（danger、replay、helptips、exportedges、downloadnote、tabmarks、guards、drawerlayout、overlayclose 等多次因漏登被补）"
+    },
+    {
+      "candidate_id": "44ce8a8787a51d9394e8b4bc3d7696e5b1ed1c0db03f70c3ad1877c65933078b",
+      "object_ref": "code:frontend/scripts/check_drawerkeys_e2e.mjs",
+      "path": "frontend/scripts/check_drawerkeys_e2e.mjs",
+      "change": "create",
+      "source_sha256": "baf295a3c75d8d9ec453a5748e4e7fadc15e53fd03c8be6566420397fb5ff137"
+    },
+    {
+      "candidate_id": "a4d6b2ea7b44e2a68d8cc3be16ca71e0a41787ada6f0e0073e6821c852d143f5",
+      "object_ref": "code:frontend/src/App.tsx",
+      "path": "frontend/src/App.tsx",
+      "change": "update",
+      "source_sha256": "d8dde41e437af8bdd5a4cae17bc9687790039fd3288e71b3d655eaeb8a668521",
+      "existing_entry": "App.tsx[AU9L]: F:grid-first 外壳：三行顶栏、标签与标签状态、设置齿轮、命令面板、导出下拉、首屏四种状态、可拖宽抽屉（窄屏浮层 + 遮罩 + Esc）、帮助带入口查询、关标签确认（唯一条） | R:code:frontend/src/lib/overlayclose.ts,code:frontend/src/lib/drawerlayout.ts,code:frontend/src/lib/closeguard.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/components/HelpOverlay.tsx | A:viewportWidth 跟 resize 更新；escapeClosesDrawer 在 .dialog-backdrop/.help-backdrop/.command-palette/.context-menu 存在时让位；× 先过 closeGuard | S:不要再生出第二套关闭守卫；抽屉浮层判定必须用实测宽度而不是猜"
+    },
+    {
+      "candidate_id": "65b698cb9429da9e9ac7da0b190ca58113aa78b8bd1a1d3b0dc45d1d45645f06",
+      "object_ref": "code:frontend/src/lib/focustrap.ts",
+      "path": "frontend/src/lib/focustrap.ts",
+      "change": "create",
+      "source_sha256": "2754f0f6baf3ff51eb3c64e01b02818a00bc0bbc915078fbe8197d9caa545337"
+    },
+    {
+      "candidate_id": "ba82ca0bc128f692c60da4207ef4ecc81e7edf145022ccc7bfd8c59d0e676bba",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8498109158c1ca44f60e0c5ea1b10f5b3167b4ff0a08f0cbb751801dc21553d7",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1550 补记断线不空转（with_retry 自测 5/5）+ 修区 IQ 陈旧标记；未完成 HP/HS/IN/KL/KP；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
