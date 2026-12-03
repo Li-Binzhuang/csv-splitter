@@ -3387,8 +3387,13 @@ Round 1577（区 LD：大表横向跳转首帧 7/16/13ms，冻结列真钉住, t
   所以最右用「末列 c60 进视口」、中点用「出现跳前没见过的非冻结列」、回最左用「末列离屏」三种判据分开。
   四、fixture 不入库：`python3 -c` 生成 `/tmp/csvx-fl/wide.csv`（60 列 × 20,000 行，11.3MB），
   复跑：`CSVX_JUMP_SHEET=wide.csv CSVX_JUMP_CDP=http://127.0.0.1:9334 node scripts/check_jump_e2e.mjs`。
-  五、**本轮未跑全量 `bash scripts/dev.sh gate`**（时间盒）：本轮只改 `frontend/scripts/` 一个探针脚本，
-  `src/` 零改动、`npm test` 822/822 已过；风险=无产品代码路径变化，下轮补 gate 以确认脚本本身在 gate 里也不崩。
+  五、**全量 `bash scripts/dev.sh gate` 跑了并绿**（`== gate passed ==`，26 段，`tests 179.5s`、`ui-e2e 17.2s`、`ui-visual ok`）。
+  第一次跑是**红**的，红在 `docs.rs::every_documented_flag_exists`：这轮我在 progress.md 里写了
+  `--remote-debugging-port` / `--user-data-dir` 两个真实浏览器参数，而该测试把仓库里所有 .md 中「以双横线开头的词」
+  当成 CLI 选项来核对——文档里多写一个不存在的 flag 就红。这不是文档测试的 bug，是它的本意（防止指南编造 CLI 选项）；
+  改法是把这两个参数写成不带前导双横线的形式，并在同一句里说明原因。单跑 `cargo test -p csvx-cli --test docs` **25/25**
+  后重跑全量 gate 通过。
+  六、gate 的 `gate-times` 段报了一次慢化：`tests: 109.60s → 179.51s (1.6× slower)`（允许，记录在案）。
 
 Round 1576（区 LC 真实浏览器复验：大跳首帧 31–35ms、跳后零漂移、滚轮单调, accepted）：
   验收：`frontend/scripts/check_jump_e2e.mjs`（npm script `test:jump`）**17/17 checks passed**、
