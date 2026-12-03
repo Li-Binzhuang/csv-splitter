@@ -3349,7 +3349,7 @@
 
 Round 1567（区 KT 报表里不再出现本机绝对路径, fix, accepted）：
   验收：`frontend/tests/reportpaths.test.mjs` **5/5**、前端全套 **782/782**、
-  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **198.3s**，`ui-visual ok 1.6s`）。
   痛点：报表 iframe 直接把后端的 HTML 贴出来，首行是 `source: /Users/libingzhuang/Documents/…/data/big.csv`——
   读者只想知道「这是哪张表」，不需要知道这台机器的目录结构。
   改后（不动后端，后端仍按 CLI 的语义写绝对路径）：面板自己取一次报表 HTML，用
