@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6e20995e2f28706f3e764e55d6f56fa7950d733d83153c9e9a1159c59602b7d0",
+  "batch_id": "fa296f6e6550396f896e65ccf9c73bf14e75bad7f510e03b00c68f052703fa55",
+  "composite_identity": "792d93d26c71e94560d0bfd69f12b65a864000004141d87975fd42de0dc44909",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "bec1e6711d632b4ce2a8368b548c5dea18938e2e13b60c86b72248317feae30e",
+  "targets": [
+    {
+      "candidate_id": "fddf5fc65d817cfdce32d6ae1dc58c4bd69535a71131349bde7f1604abf07ee1",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "a09b437e48b0ff36016a0847609cd259d7a239d26ff806c03eebbcd453a27c71",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断+start 分卷+非 UTF-8 源自动转码）、筛选/OR/排序的行号映射、pager 缓存、archive=zip 单包下载 | R:code:crates/core/src/filter.rs,code:crates/core/src/pack.rs,code:crates/core/src/encoding.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/export?archive=zip\u0026parts=N 边产生分卷边写进一个 zip（不落第二份数据）；parts 是上限不是目标；xlsx/tsv/json 或需转码的请求明确拒绝 | S:缓存键不得只靠另一次读到的 stamp；分卷必须从磁盘取字节；zip 只打包纯拷贝的 CSV，其余格式请逐卷下"
+    },
+    {
+      "candidate_id": "dae5544e82582947bf0358fc964cd22066c2352efacf5f5283b16adbbe0b5ab0",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "28fd94b183f9d02bbb2e316c86ebb3023ec8579b012a8f1d15ec08f2573dce59",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "e79e5f295636b45751c29c544f7cf14b52e04307989ff81dd5f3a003b484b37b",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "658b41b57fd199b2c0efb959f8cecd2ae8a057cc8d606d310c3172f22659f4e6",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "f6031d6fdfb0201614e06a4d18359c69032bac1a3d2fc522c095fc760f92259d",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "887aa781d956598acc60d154c6337b44c0da74fcceecdaa4320cb37f18c7b6ff",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1588（区 LN：发现「续传」实为整包重下，已修；改表后缝合被 verifyZip 拦下）、Round 1587（区 LM 取消与校验）、Round 1586（区 LL 进度与取消） | S:每轮更新；量 sticky 不能用 getBoundingClientRect；校验器先拿好包自测；跨域拿不到 Content-Length，别依赖它做分支"
+    }
+  ]
+}
