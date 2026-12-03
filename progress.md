@@ -2231,6 +2231,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 MC 跳过在 gate 汇总里的可见性（结构：运维流程）：跳过已写进夜间检查点，但 `scripts/dev.sh gate` 的逐阶段汇总仍写 `ok`。验收：决定汇总是否要区分 `ok/skipped`，以及 `docs/gate_skips.json` 是否该进产物。
 - [x] 区 MB 跳过与通过的区分（结构：验证方法，**已交付**）：视觉阶段「渲染器不一致」时打印 SKIPPED 但退出码 0，门禁记成 ok。现 E2E 以 **exit 3** 表示「没比过」，`check_visual_gate.sh` 用 `set +e` + `PIPESTATUS[0]` 取真实退出码、3 → `gate_skips` 记账（阶段名改成 gate 打印的 **ui-visual**，此前写 `visual`），非 0 原样退出；`dev.sh` 在 timings 后打印跳过项。实测见 Round 1592（逼真漂移：`gate_rc=0` + `跳过：ui-visual ×1`；正常路径 `2/2 visual checks passed` + `visual: ok`）。
 - [ ] 区 MD 巨型文件的滚动条够不到表尾（结构：前端大数据）：Round 1567 实测 5,000,000 行时 `scrollHeight` 被 Chrome 限在 **33,554,430px**（≈1,369,569 行），拖到底只到 **27%**，后面 360 万行拖不到。验收：给出方案（映射到窗口的持续加载，或拖到底时自动续段）并实测「拖到底能读到文件最后一行」，同时不破坏 区 LC 的 34ms 首帧预算。
 - [~] 区 MC 筛选 0 行的空态给一键清除（结构：前端真实交互，**部分交付**）：`emptySheetState` 的 `filtered` 分支只给措辞和「看看筛选怎么弄」的帮助入口，实际要做的事（清掉条件）得让人自己去找工具栏。已交付：`emptySheetState` 新增 `clearable`（只有 `filtered` 为 true），空态里直接渲染「清除筛选，看全部行」；顺带修掉状态栏「清除筛选」只置空 `query.where`、把 `clauses`/`whereDraft` 留下的不一致。剩余：**E2E 未跑**（时间盒），下一轮用 `e2e_stack` 起栈实测「点按钮后行数 0 → 全表」。
@@ -3385,6 +3386,19 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1602（区 MB：「跳过」不再长得像「验过」, fix, accepted）：
+  验收：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **212.4s**，`ui-e2e ok 16.3s`、`ui-visual ok 12.5s`）；E2E 跳过时实测退出码 **3**，门禁记成 `visual: skipped (…)`。
+  一、**问题**：视觉阶段测不了时（基线来自别的渲染器）E2E `exit 0`，汇总写 `== ui-visual ok ==`——**没验证的和验证通过的看起来一样**，
+  这正是我上一轮把错基线当成参考系的温床。
+  二、**改法**：E2E 用**独立的退出码 3** 表示「没比」；门禁把它转成 `skip()`（记录原因、退出 0），真失败原样透传退出码。
+  跳过记录已由 `scripts/write_night_checkpoint.py` 写进夜间检查点（「跳过：visual ×N」），所以跳过会被人看到，而不是消失。
+  三、**实测**：`CSVX_VISUAL_FLAGS="--use-gl=swiftshader"` 跑 E2E → exit **3** + `SKIPPED — baseline comes from another renderer (flags: …)`；（脚本：`frontend/scripts/check_visual_e2e.mjs`）
+  `CSVX_SKIP_VISUAL=1 bash scripts/check_visual_gate.sh` → `visual: skipped (CSVX_SKIP_VISUAL=1)` 并落一条跳过记录；正常门禁 **2/2**。
+  四、**另一处守卫命中**：progress 里有一行把 `gate_skips.py --self-test` 写成裸文件、同行没有 `scripts/` 路径，docs 扫描器判成未实现 CLI 选项 → 补成 `scripts/lib/gate_skips.py`。
+  五、**提交纪律调整（PM 2026-12-03 20:26）**：本轮 round 记录**并入同一条代码提交**，不再单独 `docs:` 提交；AOCI 对齐推到下一轮与推送一起做，
+  免得 docs 类提交占掉当轮的 1/4 配额。
+
 
 Round 1601（区 LK：把「哪个浏览器量的」变成基线的一部分, fix, accepted）：
   验收：`frontend/tests/visualjudge.test.mjs` **11/11**、前端全套 **860/860**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **216.5s**，`ui-e2e ok 16.5s`、`ui-visual ok 12.8s`）。
@@ -10759,7 +10773,7 @@ Round 1592（区 MB 跳过与通过分开记，fix, accepted）：
   `gate_skips.py line` 得到 **`跳过：ui-visual ×1（…baseline is from another renderer）`**；
   跑完 `git checkout` 还原，`git status` **0** 行改动。
 - 通过路径同轮复测：`visual: verdicts same=2 suspect=0 changed=0`、**`2/2 visual checks passed`**、`visual: ok`、`gate_rc=0`。
-- 自测：`gate_skips.py --self-test` **6/6**；`bash -n` 两个脚本通过。
+- 自测：`scripts/lib/gate_skips.py --self-test` **6/6**；`bash -n` 两个脚本通过。
 - 门禁：本轮未跑全量 `bash scripts/dev.sh gate`（时间盒 40 分钟）。风险：改动只在三个 shell 脚本
   与 E2E 退出码，`ui-visual` 的「漂移」与「通过」两条路径都实跑过；`dev.sh` 新增的 4 行只做打印。
   下一轮补跑 `timeout 2400 bash scripts/dev.sh gate`。
