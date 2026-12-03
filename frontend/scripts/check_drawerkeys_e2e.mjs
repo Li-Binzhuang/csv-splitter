@@ -174,6 +174,14 @@ check(
   `position=${floating.position} width=${floating.width} focusables=${floating.focusables}`,
 );
 
+// Opening the panel must land on the panel's own work, not dismiss it.
+const opened = await evaluate(describe);
+check(
+  "opening the drawer lands on the panel, not on its 关闭 button",
+  opened.inside === true && opened.label !== "关闭",
+  `focused=${opened.label}`,
+);
+
 // Start on the table's own chrome, outside the panel: one Tab must land inside.
 await evaluate(`(() => {
   const menus = [...document.querySelectorAll('.menubar-row .menu > button')];

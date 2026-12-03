@@ -175,6 +175,10 @@ async function up() {
       chrome(),
       [
         "--headless=new",
+        // Without --no-sandbox the renderer crash-loops and Page.enable never answers;
+        // --disable-gpu keeps it from wedging on machines with no usable GPU.
+        "--no-sandbox",
+        "--disable-gpu",
         `--remote-debugging-port=${CDP_PORT}`,
         `--user-data-dir=/tmp/csvx-chrome-e2e`,
         "--no-first-run",
