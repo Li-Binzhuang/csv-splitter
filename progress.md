@@ -3367,6 +3367,22 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
 
+Round 1562（区 KP 独立复核 + 修掉 main 上的红门禁：progress 里没脚本路径的 flag 被当成 CLI 选项, fix, accepted）：
+  复核（自己重跑，不转述上一轮）：`cd frontend && npm test` **779/779**；
+  `node scripts/check_drawerkeys_e2e.mjs`（683×400、统计面板）**6/6**——抽屉 `position: fixed`、宽 **420px**、
+  可聚焦控件 **32** 个、正向 Tab **34 次出框 0 次**、Shift+Tab 从首项回到末项、Enter 能关掉抽屉；
+  同一个脚本对「把陷阱摘掉」的包只有 **3/6**（`escapes=26/34`，Tab 直接跑上被遮住的菜单条：文件→编辑→视图→数据…）。
+  宽屏 1280 并排时抽屉 `position: relative`、宽 391px，Tab 从末项正常离开抽屉（焦点落到 `t.csv` 标签），确认没有误伤。
+  顺手把这条 E2E 的底座写稳（两个坑都吃过）：先导航一次、种 `csvx.apiBase=http://127.0.0.1:8808` 再导航，
+  否则页面回落到不可达的 8765；Enter 必须用 `keyDown` 带 `text:"\r"`，`rawKeyDown` 到不了按钮的激活路径。
+  Chrome 要用 `--no-sandbox`：不带它渲染进程反复崩（`aperitif: Failed to initialize sandbox`），CDP 的 `Page.enable` 永远不回包。
+  修复（本轮 gate 第一次跑就红）：`crates/cli/tests/docs.rs` 的 `every_documented_flag_exists` 扫到 progress.md 里
+  `with_retry --attempts 2`——扫描器只对含 `scripts/` 的行跳过外来 flag，这一行没写脚本路径，于是 `--attempts` 被判成
+  「文档写了、CLI 不认的 flag」。补成 `scripts/with_retry.py --attempts 2` 后 `cargo test -p csvx-cli --test docs`
+  **25/25**（改前 24 passed / 1 failed，gate `tests-retry` 卡在这里）。
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **205.8s**；`tests` 118.2s、`ui-e2e` 16.3s、`ui-visual` 1.1s）。
+
+
 Round 1561（兜底自动化改造：40 分钟时间盒 + 小步勤提交 + 首尾各一次 push, infra, accepted）：
   问题（PM 核实）：兜底自动化 2026-12-02 夜间连跑 5 次全 failed，每次约 1 小时后 TIMEOUT——**20:37 到次日 10:24 一个提交都没有**。
   runs 前后对比（`automation_runs` 实测）：
@@ -3381,7 +3397,7 @@ Round 1561（兜底自动化改造：40 分钟时间盒 + 小步勤提交 + 首�
   改造（`automation_update` → revision 4，只加约束，铁律原样保留）：
   1) **40 分钟时间盒**：35 分钟即停止开新工作，只做收尾提交。
   2) **小步勤提交**：开工三件事（status/log/progress）后立刻做第一小步并 commit，每个可独立成立的小步各一次 commit，不攒到轮末。
-  3) **首尾各一次 push**：开头检测积压就推、收尾再推（`with_retry --attempts 2`），失败不重试第三次，错误原文贴 progress。
+  3) **首尾各一次 push**：开头检测积压就推、收尾再推（`scripts/with_retry.py --attempts 2`），失败不重试第三次，错误原文贴 progress。
   4) **超时前落盘**：长命令前先 commit；`cargo test/npm build/gate/E2E` 一律 `timeout` 包裹（gate 2400s、单测 600s），超时就跳过记一行。
   5) **收尾必留痕**：无论完成与否，progress 写「做到哪 / 下一步 / 有没有未跑的门禁」，然后 commit。
   互斥保护改为「最近提交 <10 分钟且工作区干净才只读退出」，不再用它当停摆理由。

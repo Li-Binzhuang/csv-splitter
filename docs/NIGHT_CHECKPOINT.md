@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-03 10:38）
+# csvx 夜间检查点（2026-12-03 10:46）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1562**：区 KP 独立复核 + 修掉 main 上的红门禁：progress 里没脚本路径的 flag 被当成 CLI 选项, fix, accepted
+  - 证据：复核（自己重跑，不转述上一轮）：`cd frontend && npm test` **779/779**
+  - 证据：`node scripts/check_drawerkeys_e2e.mjs`（683×400、统计面板）**6/6**——抽屉 `position: fixed`、宽 **420px**
+  - 证据：修复（本轮 gate 第一次跑就红）：`crates/cli/tests/docs.rs` 的 `every_documented_flag_exists` 扫到 progress.md 里
 - **Round 1561**：兜底自动化改造：40 分钟时间盒 + 小步勤提交 + 首尾各一次 push, infra, accepted
   - 证据：`cargo test/npm build/gate/E2E` 一律 `timeout` 包裹（gate 2400s、单测 600s），超时就跳过记一行
   - 证据：验收方式（待下几轮观察）：`automation_runs` 应出现「≤40 分钟、有 commit、有 push 尝试」的记录，连续两轮不再出现 1 小时后 TIMEOUT
@@ -12,13 +16,9 @@
   - 证据：验收：`frontend/tests/focustrap.test.mjs` **5/5**、前端全套 **779/779**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 212.1s）
   - 证据（待核）：实测（683×400，统计面板）：抽屉里 **21 个可聚焦控件**
-- **Round 1559**：区 KO 抽屉里那张宽表，先告诉它有 536 像素在框外, feat, accepted
-  - 证据：验收：`frontend/tests/scrollcue.test.mjs` **9/9**（新增 sideScrollHint）、前端全套 **774/774**、`check_notice_e2e` **4/4**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 222.6s，`ui-visual ok (12.8s)`）
-  - 证据（待核）：输出 `右侧还有更多列，向右滚动可查看（这张表还有 536 像素在框外）`
 
-证据计数：可核查 6 条 / 待核 3 条
-证据趋势：当前 33%，上次 25% ↑，近 30 次最高 33%
+证据计数：可核查 7 条 / 待核 2 条
+证据趋势：当前 22%，上次 33% ↓，近 30 次最高 33%
 
 ## 未完成（结构不同的多项）
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `9851f1e1 docs(aoci): index the automation reshape`
 - `18011cc6 infra: bound each automation round to 40 minutes with small commits and early pushes`
 - `be828130 docs(aoci): index the drawer focus trap`
 - `912af303 feat(ui): the floating drawer keeps Tab inside instead of dropping it on the covered table`
@@ -44,7 +45,6 @@
 - `300e42dd infra: retry external steps instead of losing the round to one DNS blip`
 - `156716a8 docs(aoci): index the side-scroll hint`
 - `c511fa8e feat(ui): a wide table in the drawer says how much is scrolled out of view`
-- `20230c59 docs(aoci): index the floating drawer exit`
 
 ## 怎么复核
 
