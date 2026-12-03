@@ -17,7 +17,8 @@ ROOT="${CSVX_VISUAL_ROOT:-/tmp/csvx-visual}"
 
 skip() {
   echo "visual: skipped ($1)"
-  python3 "$ROOT_DIR/scripts/lib/gate_skips.py" record visual "$1" >/dev/null 2>&1 || true
+  # Recorded under the gate's own stage name so the summary line and the stage list agree.
+  python3 "$ROOT_DIR/scripts/lib/gate_skips.py" record ui-visual "$1" >/dev/null 2>&1 || true
   exit 0
 }
 

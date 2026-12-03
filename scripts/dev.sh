@@ -145,6 +145,13 @@ PY_TIMES
       printf '== verify-negative skipped: no release/debug binary ==\n'
     fi
     print_stage_times
+    # A skipped stage exits 0, so it sits in the timings next to the stages that actually
+    # measured something. Naming it here is what keeps "could not measure" from reading as
+    # "passed": the browser stages record their skips outside the tree.
+    gate_skips="$(python3 scripts/lib/gate_skips.py line 2>/dev/null || true)"
+    if [ -n "$gate_skips" ]; then
+      printf '== %s ==\n' "$gate_skips"
+    fi
     # A gate that got twice as slow still prints the same cheerful line; comparing with
     # the recorded baseline is what makes the slowdown visible.
     run_stage gate-times python3 scripts/check_gate_times.py
