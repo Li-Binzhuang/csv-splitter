@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-02 21:06）
+# csvx 夜间检查点（2026-12-03 10:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -25,7 +25,6 @@
 - [ ] 区 HP 视觉基线纳入 CI 路径
 - [ ] 区 KP 抽屉内搜索/筛选框的键盘行为
 - [ ] 区 KL 分卷导出的打包 ZIP
-- [ ] 区 IQ 分卷导出
 - [ ] 区 IN 视觉基线的「谁该更新」判据
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
 - [~] 区 IX 负载抖动（部分）
@@ -37,6 +36,7 @@
 
 ## 最近提交
 
+- `156716a8 docs(aoci): index the side-scroll hint`
 - `c511fa8e feat(ui): a wide table in the drawer says how much is scrolled out of view`
 - `20230c59 docs(aoci): index the floating drawer exit`
 - `19b6233c feat(ui): the floating drawer closes on scrim click or Escape, yielding to dialogs`
@@ -44,7 +44,6 @@
 - `7dd128c0 feat(ui): on narrow screens the drawer floats instead of squeezing the table`
 - `65caf88e docs(aoci): index the small-screen dialog cap`
 - `c922b0bf fix(ui): dialogs are capped to the window on small screens`
-- `eaf540d2 docs(aoci): index the split export batch`
 
 ## 怎么复核
 
