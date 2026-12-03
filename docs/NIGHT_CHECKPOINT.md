@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 12:37）
+# csvx 夜间检查点（2026-12-03 12:40）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -6,7 +6,7 @@
 
 - **Round 1565**：区 KR 焦点落在面板内容上，而不是「关闭」上, fix, accepted
   - 证据：验收：`frontend/tests/focustrap.test.mjs` **8/8**、前端全套 **782/782**
-  - 证据：全量 `bash dev.sh gate`（`scripts/dev.sh`）**`== gate passed ==`**（见下方本轮 gate 记录）
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 192.9s，`ui-visual ok 1.6s`）
 - **Round 1564**：门禁自愈：把「引用提交标题」与「文档写了不存在的 flag」分开, fix, accepted
   - 证据：验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段，`ui-visual ok 1.7s`
   - 证据：踩坑记录：第一版把 `#[test]` 和新函数写到了一起（「functions used as tests can not have any arguments」）
@@ -30,11 +30,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `65191ef1 fix(ui): focus lands on the panel's first control, not the close button`
 - `be73e961 docs(aoci): index the focus handoff and the scanner fix`
 - `47f136ab docs: record the gate self-heal round`
 - `6facd55f docs(progress): Round 1564 delivers 区 KR, opens 区 KS`
@@ -42,7 +43,6 @@
 - `3896a117 feat(ui): the floating drawer hands focus to its panel, not its close button`
 - `e5fde485 fix(docs): flag scanner ignores flags quoted from a commit subject`
 - `a368d4bf fix(docs): a quoted commit subject is a changelog line, not a flag we document`
-- `d7a658b9 feat(ui): opening the floating drawer takes focus, closing gives it back`
 
 ## 怎么复核
 

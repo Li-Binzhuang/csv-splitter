@@ -3347,7 +3347,7 @@
 
 Round 1565（区 KR 焦点落在面板内容上，而不是「关闭」上, fix, accepted）：
   验收：`frontend/tests/focustrap.test.mjs` **8/8**、前端全套 **782/782**、
-  全量 `bash dev.sh gate`（`scripts/dev.sh`）**`== gate passed ==`**（见下方本轮 gate 记录）。
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 192.9s，`ui-visual ok 1.6s`）。
   上一轮（R1563）把焦点送进了抽屉，但落在 DOM 顺序第一个控件「关闭」上——「关掉刚打开的东西」是最不可能的下一个动作。
   改后：只跳过**抽屉自己的** header（`:scope > .section-head`），取内容区第一个可聚焦控件；内容区为空才退回整个抽屉。
   实测（683×400）：打开「统计面板」→ 焦点落在 `收起`（`closeIsDrawerHeader: false`，即不在「统计面板 | 关闭」那一行）；
