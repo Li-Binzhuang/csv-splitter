@@ -81,3 +81,27 @@ export function lockWidth(
 export function isWidthLocked(store: WidthStore, path: string, column: string): boolean {
   return typeof store[path]?.[column] === "number";
 }
+
+/** How many sheets keep their column widths. Beyond this the oldest entry is dropped. */
+export const WIDTH_STORE_LIMIT = 30;
+
+/**
+ * Keep the store bounded. Every file opened leaves an entry here forever, so a user who
+ * opens hundreds of sheets would grow this localStorage key without limit. Object key order
+ * is insertion order, so dropping from the front drops the least recently *added* sheet —
+ * an entry that is touched again is re-added when it is saved.
+ */
+export function pruneWidthStore(store: WidthStore, limit: number = WIDTH_STORE_LIMIT): WidthStore {
+  const paths = Object.keys(store);
+  if (limit <= 0 || paths.length <= limit) return store;
+  const kept: WidthStore = {};
+  for (const path of paths.slice(paths.length - limit)) kept[path] = store[path];
+  return kept;
+}
+
+/** Save with the cap applied: `setStoredWidth` results should go through this. */
+export function saveWidthsBounded(store: WidthStore, limit: number = WIDTH_STORE_LIMIT): WidthStore {
+  const bounded = pruneWidthStore(store, limit);
+  saveWidths(bounded);
+  return bounded;
+}

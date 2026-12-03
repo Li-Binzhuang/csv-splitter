@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-03 13:15）
+# csvx 夜间检查点（2026-12-03 13:19）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1571**：区 KX 列宽持久化实测 + 给存储加上限, feat, accepted
+  - 证据：验收：`frontend/tests/resize.test.mjs` **6/6**（新增 2 条）、前端全套 **818/818**
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据（待核）：浏览器实测：预置 35 个 sheet 后拖一次 → 存下来 **30 条**、`old0..old5` 被丢、`big.csv` 在末尾、值为 180
 - **Round 1570**：区 KW 抽检唤醒的测试：5 个都在测活代码，另外揪出 2 个"只为测试活着"的模块, refactor, accepted
   - 证据：验收：`frontend/tests/guards.test.mjs` **11/11**、前端全套 **816/816**（上轮 817，删掉 2 个死测试）
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 197.2s，`ui-visual ok 1.4s`）
@@ -12,19 +16,15 @@
   - 证据：验收：`frontend/tests/guards.test.mjs` **10/10**、前端全套 **817/817**（上一轮 795）
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 197.9s，`ui-visual ok 1.4s`）
   - 证据：做法：把白名单里 21 个文件逐个 `node --test` 跑一遍——**20 个直接通过**，`filterop.test.mjs` 报
-- **Round 1568**：区 KU 全界面路径检查 —— 干净，但查出我自己的两轮说谎, fix, accepted
-  - 证据：验收：`frontend/tests/ui-paths.test.mjs` **3/3**、`guards.test.mjs` **10/10**、前端全套 **795/795**（上一轮报的是 782）
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **196.6s**，`ui-visual ok 1.6s`）
-  - 证据：二、**真正的问题在这里**：给这条规则写守护测试时发现，`tests/reportkinds.test.mjs`（R1566）与 `tests/reportpaths.test.mjs`（R1567）
 
-证据计数：可核查 9 条 / 待核 0 条
-证据趋势：当前 0%，上次 0% →，近 30 次最高 56%
+证据计数：可核查 8 条 / 待核 1 条
+证据趋势：当前 11%，上次 0% ↑，近 30 次最高 56%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 KX 列宽与冻结的持久化
+- [ ] 区 KY 行高与冻结的持久化
 - [ ] 区 KL 分卷导出的打包 ZIP
 - [ ] 区 IN 视觉基线的「谁该更新」判据
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `095d712d docs(aoci): index the live-code audit`
 - `68e187d9 docs: record the live-code audit`
 - `28637fc5 refactor: drop two modules that only their own tests still called`
 - `884e5b51 docs(aoci): index the wake-up of the dormant tests`
@@ -44,7 +45,6 @@
 - `a990385e test: wire the 21 dormant test files and fix the one that had rotted`
 - `2a6a100c docs(aoci): index the test wiring rule`
 - `a0eb3456 docs: KU gate numbers`
-- `747b371e test: a new test file must be wired into a script, and the UI must not print absolute paths`
 
 ## 怎么复核
 

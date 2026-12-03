@@ -283,7 +283,7 @@ import {
   isWidthLocked,
   lockWidth,
   loadWidths,
-  saveWidths,
+  saveWidthsBounded,
   setStoredWidth,
   storedWidths,
 } from "../lib/resize";
@@ -1516,8 +1516,8 @@ export function DataTable({
       setManualWidths((current) => {
         const width = current[column];
         if (width === undefined) return current;
-        const store = setStoredWidth(loadWidths(), path, column, width);
-        saveWidths(store);
+        // Bounded save: a user who opens hundreds of sheets should not grow this forever.
+        saveWidthsBounded(setStoredWidth(loadWidths(), path, column, width));
         setNotice(commitHint({ column, width }));
         return current;
       });
@@ -1539,7 +1539,7 @@ export function DataTable({
       const width = autofitWidths([column], response.rows)[column];
       if (width === undefined) return;
       setManualWidths((current) => ({ ...current, [column]: width }));
-      saveWidths({ ...loadWidths(), [path]: { ...storedWidths(loadWidths(), path), [column]: width } });
+      saveWidthsBounded({ ...loadWidths(), [path]: { ...storedWidths(loadWidths(), path), [column]: width } });
       setNotice(columnFitHint(column, width));
     } catch (problem) {
       setNotice(formatError(problem));
@@ -1552,7 +1552,7 @@ export function DataTable({
       delete next[column];
       return next;
     });
-    saveWidths(clearStoredWidth(loadWidths(), path, column));
+    saveWidthsBounded(clearStoredWidth(loadWidths(), path, column));
     setNotice(`${column}: back to autofit width`);
   };
 
@@ -2305,7 +2305,7 @@ export function DataTable({
       const widths = autofitWidths(visible, response.rows);
       const merged = { ...storedWidths(loadWidths(), path), ...widths };
       setManualWidths(merged);
-      saveWidths({ ...loadWidths(), [path]: merged });
+      saveWidthsBounded({ ...loadWidths(), [path]: merged });
       setNotice(autofitSummary(Object.keys(widths).length));
     } catch (problem) {
       setNotice(formatError(problem));
@@ -2528,7 +2528,7 @@ export function DataTable({
       "reset-widths": () => {
         const count = resetWidthCount(loadWidths(), path);
         setManualWidths({});
-        saveWidths({ ...loadWidths(), [path]: {} });
+        saveWidthsBounded({ ...loadWidths(), [path]: {} });
         setNotice(widthResetNotice(count));
       },
       print: () => setPrintOpen(true),
@@ -4350,7 +4350,7 @@ export function DataTable({
           onClose={() => setResetSizeOpen(false)}
           onApply={() => {
             setManualWidths({});
-            saveWidths({ ...loadWidths(), [path]: {} });
+            saveWidthsBounded({ ...loadWidths(), [path]: {} });
             setManualHeight(null);
             saveHeights(clearStoredHeight(loadHeights(), path));
             setResetSizeOpen(false);
@@ -4378,7 +4378,7 @@ export function DataTable({
             setHidden([]);
             saveHidden(setHiddenFor(loadHidden(), path, []));
             setManualWidths({});
-            saveWidths({ ...loadWidths(), [path]: {} });
+            saveWidthsBounded({ ...loadWidths(), [path]: {} });
             setManualHeight(null);
             saveHeights(clearStoredHeight(loadHeights(), path));
             setResetViewOpen(false);
@@ -4428,7 +4428,7 @@ export function DataTable({
           }}
           onApply={(template) => {
             setManualWidths(template.widths);
-            saveWidths({ ...loadWidths(), [path]: template.widths });
+            saveWidthsBounded({ ...loadWidths(), [path]: template.widths });
             setManualHeight(template.height);
             const heights = loadHeights();
             saveHeights(
@@ -4665,7 +4665,7 @@ export function DataTable({
           }}
           onApply={(snapshot) => {
             setManualWidths(snapshot.widths);
-            saveWidths({ ...loadWidths(), [path]: snapshot.widths });
+            saveWidthsBounded({ ...loadWidths(), [path]: snapshot.widths });
             setFrozenColumns(snapshot.frozen);
             writeFrozen(path, snapshot.frozen);
             setFilterMode(snapshot.mode as FilterMode);
@@ -4984,7 +4984,7 @@ export function DataTable({
             const index = columns.indexOf(column);
             const current = widths[index] ?? 0;
             const locked = lockWidth(loadWidths(), path, column, current);
-            saveWidths(locked.store);
+            saveWidthsBounded(locked.store);
             setManualWidths((values) => ({ ...values, [column]: locked.width }));
             setNotice(`${column}: width locked at ${locked.width}px`);
           }}

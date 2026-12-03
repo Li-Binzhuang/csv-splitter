@@ -40,3 +40,21 @@ test("locking freezes a width and reports that it is locked", () => {
   assert.equal(isWidthLocked(locked.store, "big.csv", "amount"), false);
   assert.equal(isWidthLocked(clearStoredWidth(locked.store, "big.csv", "city"), "big.csv", "city"), false);
 });
+
+// The width store must not grow forever: one entry per file ever opened.
+test("the store keeps the most recent sheets and drops the oldest", async () => {
+  const { pruneWidthStore, WIDTH_STORE_LIMIT } = await import("../src/lib/resize.ts");
+  const store = {};
+  for (let i = 0; i < WIDTH_STORE_LIMIT + 5; i += 1) store[`sheet${i}.csv`] = { a: 100 + i };
+  const kept = pruneWidthStore(store);
+  const keys = Object.keys(kept);
+  assert.equal(keys.length, WIDTH_STORE_LIMIT);
+  assert.equal(keys[0], "sheet5.csv", "最早入库的 5 个被丢掉");
+  assert.equal(keys[keys.length - 1], `sheet${WIDTH_STORE_LIMIT + 4}.csv`, "最新的仍在");
+});
+
+test("a store inside the cap is returned untouched", async () => {
+  const { pruneWidthStore } = await import("../src/lib/resize.ts");
+  const store = { "a.csv": { id: 60 } };
+  assert.equal(pruneWidthStore(store), store);
+});
