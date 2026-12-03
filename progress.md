@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 MB 跳过与通过的区分（结构：验证方法）：视觉阶段「渲染器不一致」时打印 SKIPPED 但退出码 0，门禁记成 ok。验收：决定跳过是否该在 gate 汇总里单独标出（如 `ui-visual skipped`）而不是混进 ok。
+- [x] 区 MB 跳过与通过的区分（结构：验证方法，**已交付**）：视觉阶段「渲染器不一致」时打印 SKIPPED 但退出码 0，门禁记成 ok。现 E2E 以 **exit 3** 表示「没比过」，`check_visual_gate.sh` 用 `set +e` + `PIPESTATUS[0]` 取真实退出码、3 → `gate_skips` 记账（阶段名改成 gate 打印的 **ui-visual**，此前写 `visual`），非 0 原样退出；`dev.sh` 在 timings 后打印跳过项。实测见 Round 1592（逼真漂移：`gate_rc=0` + `跳过：ui-visual ×1`；正常路径 `2/2 visual checks passed` + `visual: ok`）。
+- [ ] 区 MC 筛选 0 行的空态给一键清除（结构：前端真实交互）：`emptySheetState` 的 `filtered` 分支只给措辞和「看看筛选怎么弄」的帮助入口，实际要做的事（清掉条件）得让人自己去找工具栏。验收：空态里直接有「清除筛选」按钮，E2E 实测点击后行数从 0 回到全表行数，且提示条说明「文件本身没有变化」。
 - [ ] 区 MA 高并发打包的上限（结构：性能 + 可靠性）：只测到 8 个并发。16/32 个并发时是否仍线性、会不会失败，没测；也没测大表（5,000,000 行）叠加并发。验收：给出并发上限建议或明确「不设限」的理由。
 - [x] 区 LZ 打包的并发与内存（结构：性能 + 可靠性，**已交付**）：流式、不排队，实测同一张表并发打包——**1 个 2.75s**；**3 个 3.43s、峰值 RSS 81.5 MB**（空闲 47.9，≈11 MB/个）；**8 个 4.43s、峰值 107.4 MB**（≈7.4 MB/个），8 个包字节数**完全一致**（26,412,271）且全部完成。吞吐 0.36→1.8 包/秒（**5 倍**）。
 - [x] 区 LY 文档里的实测数字（结构：文档 + 证据，**已交付**）：在 `docs/API.md` 补一组**可照抄复跑**的实测（3,000,000 行 × 4 列、30 卷）：逐卷取 **27.2s / 落盘 81 MB / 30 个文件**；一次打包 **2.6s / 26.4 MB / 1 个文件**（`unzip -t` 无错，解压后 85,250,150 字节）——**快 10.5 倍、小 3.1 倍**，并把差距来源（省 30 次建连与扫描 + deflate level 1）写在同一节。
@@ -10742,3 +10743,24 @@ Round 1591（区 LQ 四条下载路由统一命名 + 区 LY 陈旧项关闭，fi
   下一轮补跑 gate（`timeout 2400`）。
 - 路线图：区 LQ 交付、区 LY 关闭、新增区 LS（前端自拼下载名收敛）；仍 4 项未完成、2 种结构
   （质量保障 HS/HP/LK、数据流 LX、导出契约 LS → 实际 5 项 3 种结构）。
+
+Round 1592（区 MB 跳过与通过分开记，fix, accepted）：
+- 起因：视觉阶段「基线来自另一个渲染器」时 E2E 打印 `SKIPPED` 却 `process.exit(0)`，
+  于是「什么都没比」和「像素对上了」在门禁里长得一样。
+- 改了三处：① `check_visual_e2e.mjs` 漂移时 **exit 3**（不是 0，也不是 1——失败与没测是两件事）；
+  ② `check_visual_gate.sh` 用 `set +e` + `PIPESTATUS[0]` 取真实退出码，3 → 记 skip、非 0 原样退出；
+  ③ 记账阶段名从 `visual` 改成 gate 实际打印的 **`ui-visual`**，`dev.sh` 在 timings 之后打印跳过项，
+  这样「跳过的阶段」在 gate 输出里单独一行，不再混进 ok。
+- 实测（真漂移，不动基线内容）：把 `visual-baselines.json` 的 `stamp.flags` 临时改成
+  `--no-sandbox --disable-gpu --drift-probe` 再跑 `bash scripts/check_visual_gate.sh`：
+  `visual: SKIPPED — baseline comes from another renderer (flags: …--drift-probe → …)` →
+  `visual: skipped (baseline is from another renderer)`；**`gate_rc=0`**，
+  `gate_skips.py line` 得到 **`跳过：ui-visual ×1（…baseline is from another renderer）`**；
+  跑完 `git checkout` 还原，`git status` **0** 行改动。
+- 通过路径同轮复测：`visual: verdicts same=2 suspect=0 changed=0`、**`2/2 visual checks passed`**、`visual: ok`、`gate_rc=0`。
+- 自测：`gate_skips.py --self-test` **6/6**；`bash -n` 两个脚本通过。
+- 门禁：本轮未跑全量 `bash scripts/dev.sh gate`（时间盒 40 分钟）。风险：改动只在三个 shell 脚本
+  与 E2E 退出码，`ui-visual` 的「漂移」与「通过」两条路径都实跑过；`dev.sh` 新增的 4 行只做打印。
+  下一轮补跑 `timeout 2400 bash scripts/dev.sh gate`。
+- 路线图：区 MB 交付、新增区 MC（筛选 0 行的空态一键清除）；未完成 **4 项 / 3 种结构**
+  （质量保障 HS、HP；性能+可靠性 MA；前端真实交互 MC）。

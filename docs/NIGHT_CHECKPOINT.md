@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 20:29）
+# csvx 夜间检查点（2026-12-03 20:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -18,12 +18,13 @@
 
 证据计数：可核查 6 条 / 待核 2 条
 证据趋势：当前 25%，上次 25% →，近 30 次最高 44%
+跳过：ui-visual ×1（最近 2026-12-03 20:31，baseline is from another renderer）；visual ×1（最近 2026-12-03 20:30，CSVX_SKIP_VISUAL=1）
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 MB 跳过与通过的区分
+- [ ] 区 MC 筛选 0 行的空态给一键清除
 - [ ] 区 MA 高并发打包的上限
 - [~] 区 IX 负载抖动（部分）
 
@@ -34,14 +35,14 @@
 
 ## 最近提交
 
+- `c9e86863 feat(gate): surface a skipped visual stage in the gate summary`
+- `3593528c fix(visual): a stage that could not measure must not report as passed`
+- `7213a356 docs(aoci): index the renderer fingerprint`
+- `f508f656 docs: the renderer-fingerprint round`
 - `59a24a60 test(visual): record the renderer flags, and refuse to compare across them`
 - `74c9f37c docs(aoci): index the benchmark and the visual harness guards`
 - `df509751 test(visual): rebase through the gate's own renderer, not a hand-started browser`
 - `d15523b9 test(visual): prove the harness is looking at the fixture, and rebase the stale baseline`
-- `af9e2e12 perf: a reproducible pack benchmark, and the concurrency numbers it measured`
-- `8042f7e1 docs(aoci): index the packing numbers`
-- `a42f35a1 docs(api): the packing numbers, with the command that reproduces them`
-- `30947eab docs(aoci): index the documented archive contract`
 
 ## 怎么复核
 
