@@ -1,13 +1,13 @@
-# csvx 夜间检查点（2026-12-03 19:54）
+# csvx 夜间检查点（2026-12-03 20:19）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
 - **Round 1600**：区 LZ：8 个包同时打，内存只涨 60 MB, accepted
-  - 证据：验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据：验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **222.4s**，`ui-e2e ok 16.8s`、`ui-visual ok 12.6s`）
   - 证据：二、**实测**（探针 `scripts/bench_pack.sh`（本轮新建，可复跑）：3,000,000 行 `huge.csv`，每包 30 卷，server 空闲 RSS **47.9 MB**）
-  - 证据（待核）：| 1 | **2.71s** | — | — | 26,412,271 字节 |
+  - 证据：没有改判据，而是把脚本**真写出来**：`scripts/bench_pack.sh` 一次量完「逐卷 vs 整包」与 1/3/8 并发和 RSS
 - **Round 1599**：区 LY：文档里补一组「照着就能复跑」的实测数字, docs, accepted
   - 证据：验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **246.4s**，`ui-e2e ok 16.9s`、`ui-visual ok 12.4s`）
   - 证据：一、**先测再写**（探针 `scripts/bench_pack.sh`：3,000,000 行 × 4 列 `huge.csv`，30 卷，本机 loopback）
@@ -16,8 +16,8 @@
   - 证据：验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **218.8s**，`ui-e2e ok 16.6s`、`ui-visual ok 12.1s`）
   - 证据（待核）：25 项全绿
 
-证据计数：可核查 5 条 / 待核 3 条
-证据趋势：当前 38%，上次 43% ↓，近 30 次最高 44%
+证据计数：可核查 6 条 / 待核 2 条
+证据趋势：当前 25%，上次 43% ↓，近 30 次最高 44%
 
 ## 未完成（结构不同的多项）
 
@@ -29,19 +29,19 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**3**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `d15523b9 test(visual): prove the harness is looking at the fixture, and rebase the stale baseline`
+- `af9e2e12 perf: a reproducible pack benchmark, and the concurrency numbers it measured`
 - `8042f7e1 docs(aoci): index the packing numbers`
 - `a42f35a1 docs(api): the packing numbers, with the command that reproduces them`
 - `30947eab docs(aoci): index the documented archive contract`
 - `704e0879 docs: the api-contract round`
 - `7087e90a docs(api): write down the volume/archive contract, including the date rule`
 - `34abb003 docs(aoci): index the local-day stamp`
-- `9e279fac docs: the local-day round`
-- `c547a5d6 fix(pack): the archive date is the user's date, not UTC's`
 
 ## 怎么复核
 

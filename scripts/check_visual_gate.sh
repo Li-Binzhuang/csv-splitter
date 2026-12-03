@@ -91,5 +91,16 @@ if ! curl -sf "${API}/health" >/dev/null 2>&1; then
 fi
 
 # The E2E prints which build it measured; keep that line in the gate log.
-CSVX_VISUAL_API="$API" CSVX_VISUAL_CDP="http://127.0.0.1:${CDP_PORT}" npm run test:visual --silent 2>&1 | tail -4
+#
+# Rebasing belongs here too: the baseline is only meaningful for *this* renderer (same
+# Chrome, same flags, same root, same window). Doing it by hand from another browser is how
+# a "suspect" verdict gets baked into the file as if it were the reference — I did exactly
+# that twice before this switch existed.
+extra=()
+if [ "${CSVX_VISUAL_UPDATE:-0}" = "1" ]; then
+  extra=(-- --update)
+  echo "visual: rebasing the baseline (CSVX_VISUAL_UPDATE=1)"
+fi
+CSVX_VISUAL_API="$API" CSVX_VISUAL_CDP="http://127.0.0.1:${CDP_PORT}" \
+  npm run test:visual --silent "${extra[@]}" 2>&1 | tail -4
 echo "visual: ok"

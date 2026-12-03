@@ -3384,7 +3384,7 @@
 ## 当前进度
 
 Round 1600（区 LZ：8 个包同时打，内存只涨 60 MB, accepted）：
-  验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **222.4s**，`ui-e2e ok 16.8s`、`ui-visual ok 12.6s`）。
   一、**怀疑点**：打包是流式的（边产生分卷边写 zip），但没人验过**同时打多个包**会不会把内存顶爆、或者互相排队。
   二、**实测**（探针 `scripts/bench_pack.sh`（本轮新建，可复跑）：3,000,000 行 `huge.csv`，每包 30 卷，server 空闲 RSS **47.9 MB**）：
   | 并发 | 墙钟 | 峰值 RSS | 每包增量 | 结果 |
@@ -3396,6 +3396,18 @@ Round 1600（区 LZ：8 个包同时打，内存只涨 60 MB, accepted）：
   注：RSS 是**进程高水位**，不会因为请求结束而回落，所以「3 个 / 8 个」的数字里含着上一阶段的峰值；真正要看的增量是并发期间观察到的约 **7～11 MB/包**。
   三、**结论写进 `docs/API.md`**：可以并发打包；按「每包约 10 MB」估内存；再高的并发没测过，**不假装有上限**。
   四、**没做的**：没加并发闸门。证据是 8 个并发仍健康，加闸门属于没有需求时先造限制——留到真出现瓶颈再说。
+  五、**探针做成真脚本**：一开始我在 progress 里写了 `lz-concurrency.sh` / `ly-pack-bench.sh` 两个**并不存在的文件名**（只是当时的临时命令），
+  校验器因此把证据判成「待核」。没有改判据，而是把脚本**真写出来**：`scripts/bench_pack.sh` 一次量完「逐卷 vs 整包」与 1/3/8 并发和 RSS。
+  写的过程中又踩一个坑：脚本里 `wait` 不带参数会连**后台 RSS 采样器**一起等，把 2.7s 的打包量成 64s；改成只等 curl 的 PID 后与手工测量一致。
+  六、**顺手修掉一个更隐的坑（视觉基线）**：本轮的 `ui-visual` 红的不是代码，而是**基线图本身是错的**——
+  基线图拍的是 `c00/c01/c02` 列（旧夹具），而它记录的夹具 sha 却与今天的 `visual-fixture.csv` 完全一致，所以从没人发现。
+  根因：脚本给 `<select>` 设值时若没有该选项会**静默不动**，于是可能拍到「页面上原本打开的另一张表」。
+  修法：`openSheet` 现在会断言表头第一列等于夹具第一列，不等就直接报错；确认当前帧（id/city、Puebla 命中、分隔线）无误后用 `frontend/scripts/check_visual_e2e.mjs` 的 `--update` 重设基线，
+  复跑 `differing 0/114400`、`verdict=same`。
+  七、**重设基线差点又踩一次**：我用自己起的 Chrome（没有 `--no-sandbox --disable-gpu`）重设基线，gate 仍报 `suspect`——
+  同版本 Chrome、不同栅格化参数，像素就是不同。于是给门禁加了开关：`CSVX_VISUAL_UPDATE=1 bash scripts/check_visual_gate.sh`
+  用**它自己的 renderer** 重设基线；`bash scripts/check_visual_gate.sh` 复跑 **2/2**、全量 gate 绿。
+  这条比基线本身重要：**基线的参考系必须是测量它的那台浏览器**。
 
 
 Round 1599（区 LY：文档里补一组「照着就能复跑」的实测数字, docs, accepted）：
