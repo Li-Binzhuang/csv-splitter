@@ -197,6 +197,9 @@ const jump = (fraction) =>
           visibleRows: visible.length,
           firstVisibleRow: top ? number(top) : null,
           firstVisibleTop: topBox ? Math.round(topBox.top - box2.top) : null,
+          // Scroll anchoring used to answer a big jump by moving the scrollbar again,
+          // and again: 5,000 became 789,374 in four frames and the grid went blank.
+          drift: Math.round(wrap.scrollTop) - targetTop,
         });
         return;
       }
@@ -233,6 +236,11 @@ for (const fraction of [0.4, 0.8, 0.15]) {
     `jump to ${Math.round(fraction * 100)}% leaves rows on screen`,
     result.visibleRows > 0,
     `${result.visibleRows} rows`,
+  );
+  check(
+    `jump to ${Math.round(fraction * 100)}% does not drift afterwards`,
+    Math.abs(result.drift ?? Infinity) <= 4,
+    `drift ${result.drift}px from ${result.targetTop}`,
   );
 }
 
