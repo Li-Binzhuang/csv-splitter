@@ -3373,7 +3373,12 @@ Round 1579（区 LF + 一次协作撞车：发现并撤掉我的重复实现, fi
   等 100s 后复查：`npm 脚本` 那条已被他们自己修好；**只剩 `scrollmap` 一条**——它是「先出纯映射、暂不接线」的设计，
   与「库模块不能只被自己的测试引用」这条守卫直接冲突。本轮**不动别人的文件**，把结论留给 LW 条目：
   `scrollmap` 要么接线、要么删掉，不能长期悬着。
-  四、因此本轮**没有跑全量 gate**：唯一红灯来自不属于本轮的未跟踪文件（`frontend/src/lib/scrollmap.ts`），
+  四、**发现团队契约**：`docs/TEAM.md`（由并行会话落盘）写明从今天起 lead + 产品/前端/后端/测试 四角色并行，
+  且 `progress.md` / `package.json` / `docs/NIGHT_*` **只由 lead 改**。这解释了本轮的「并行会话」是谁，
+  也说明后续应「派活 + 收尾」而不是一个人全写。本轮 AOCI 因此**暂缓**：待写条目里有三个尚未提交的 QA/PO 文件
+  （`docs/TEAM.md`、`docs/ROADMAP_QUEUE.md`、`frontend/scripts/lib/visualjudge.mjs`），AOCI 回了
+  `review_observed_evidence`（需要先确认这两条 Observe 证据），等它们提交后再一次性收口。
+  五、因此本轮**没有跑全量 gate**：唯一红灯来自不属于本轮的未跟踪文件（`frontend/src/lib/scrollmap.ts`），
   跑 gate 只会复述这个已知结论。本轮证据以 `guards.test.mjs` **12/13**（唯一红=上述）、`shortcuts.test.mjs` **7/7** 为准。
 
 

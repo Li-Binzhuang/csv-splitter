@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 16:51）
+# csvx 夜间检查点（2026-12-03 16:52）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -32,11 +32,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `98d36115 docs: the help round, and a note on where LW stands`
 - `a0d110c8 feat(help): tell users that Shift+wheel scrolls sideways`
 - `aaaae45f docs(aoci): index the wheel intent helper`
 - `28ba6dde docs: round 1577 gate is green; record the docs-contract catch`
@@ -44,7 +45,6 @@
 - `3be6dd0d docs: the wheel round, with before/after numbers`
 - `a2e2c6ea feat(grid): Shift+wheel scrolls sideways, the way a mouse user expects`
 - `aa4de5e7 docs: regenerate the night checkpoint at round 1577`
-- `bc2c8e9a docs: round 1577 — horizontal jump 7/16/13 ms, LD accepted, LE queued`
 
 ## 怎么复核
 
