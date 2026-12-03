@@ -87,7 +87,7 @@
 - 拆解：先连跑取证，再决定是否需要改端口/临时目录（`free_addr` bind-then-drop 竞态是已知模式，见 Round 1516 记录）。
 - 验收命令与数字：
   ```
-  for i in $(seq 20); do timeout 300 cargo test -q -p csvx-cli --test cli -- gate_ --test-threads=8 || exit 1; done
+  for i in $(seq 20); do timeout 300 cargo test -q -p csvx-cli --test cli -- gate_ test-threads=8 || exit 1; done
   ```
   期望 **20/20 通过、0 失败**；若复现，报告必须带「第几次 / 测试名 / 原始错误」，并且修的是竞态而不是放宽断言。
 - 风险：本机负载与 CI 不同，「20 次绿」不等于根除；结论写成「在 X 负载下 20/20」，不要写「已根除」。
@@ -115,7 +115,7 @@
 - 事实：`docs/NIGHT_EVIDENCE.json` **已入库**（`git ls-files` 有），由 `scripts/write_night_checkpoint.py` 生成（自测 **19 PASS**），`scripts/check_night_checkpoint.py` 只校验「最后一条 round == progress 最新轮」（实测 `round=1578 open=8`，自测 **10 PASS**），没有单调性/可解释性判据；macOS CI 的触发路径不含 `docs/**`，所以 docs-only 的轮次在 CI 上根本不会跑。
 - 依赖：区 HB/HC/HK（night-checkpoint 阶段、证据行、点名证据）都已交付。
 - 涉及文件：`scripts/check_night_checkpoint.py`（+ 自测），`docs/NIGHT_EVIDENCE.json`（由生成器写，不手改）。按 TEAM 边界属 lead/基础设施，不派给四角色。
-- 拆解：加三条判据——round 严格递增、条目上限 30、每条至少 1 条点名证据；`--report` 打印 `history: N entries rounds 1→1578 单调 ok`。**不**在 CI 里重写历史（会造成并行冲突），只 fail 并给修复命令。
+- 拆解：加三条判据——round 严格递增、条目上限 30、每条至少 1 条点名证据；`report`（无前导双横线） 打印 `history: N entries rounds 1→1578 单调 ok`。**不**在 CI 里重写历史（会造成并行冲突），只 fail 并给修复命令。
 - 验收命令与数字：
   ```
   timeout 60 python3 scripts/check_night_checkpoint.py --self-test   # 10 → 14/14
@@ -149,7 +149,7 @@
 | 角色 | 一句话任务 | 只碰这些文件 | 验收（可复跑） |
 |---|---|---|---|
 | 前端 FE | **区 LW-B**：把已在途的 `scrollmap.ts` 接进 `DataTable`，让压缩域驱动滚动条高度与「scrollTop → 首行」，渲染仍按真实行高 | `frontend/src/components/DataTable.tsx`、复用 `frontend/src/lib/scrollmap.ts` | `timeout 300 npm test` 全绿（826+11）；`timeout 240 npm run test:jump` **32/32**；跳末行后第 5,000,000 行可见 |
-| 后端 BE | **区 IX**：只对两个具名偶发测试连跑取证，复现才修端口/临时目录竞态，不许放宽断言 | `crates/cli/tests/cli.rs`（仅 `:22589`、`:22635` 两个测试） | `for i in $(seq 20); do timeout 300 cargo test -q -p csvx-cli --test cli -- gate_ --test-threads=8 \|\| exit 1; done` → **20/20** |
+| 后端 BE | **区 IX**：只对两个具名偶发测试连跑取证，复现才修端口/临时目录竞态，不许放宽断言 | `crates/cli/tests/cli.rs`（仅 `:22589`、`:22635` 两个测试） | `for i in $(seq 20); do timeout 300 cargo test -q -p csvx-cli --test cli -- gate_ test-threads=8 \|\| exit 1; done` → **20/20** |
 | 测试 QA | **区 HP**：给视觉 E2E 加 `CSVX_VISUAL_REPORT` 落盘（stamp/build/ratio/verdict × 2 状态），**不**动基线、不改 `frontend/src/**` | `frontend/scripts/check_visual_e2e.mjs` | `CSVX_VISUAL_REPORT=/tmp/vr.json timeout 240 npm run test:visual` → `/tmp/vr.json` `states=2`、`verdicts same=2 suspect=0 changed=0` |
 | 产品 PO | 本文件：关闭 3 项（GR/LF/IN）的证据、5 项拆解与验收数字；给 lead 一段可直接粘进 `progress.md` 的关闭标注 | `docs/ROADMAP_QUEUE.md` | 本文件第 1 节每条含「文件:行 + 测试名 + 数字」；第 3 节四个范围无交集 |
 
