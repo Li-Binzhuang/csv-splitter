@@ -3405,6 +3405,8 @@ Round 1580（区 LW：500 万行终于拖得到底, fix, accepted）：
   四、**做法**（`frontend/src/lib/scrollmap.ts`，130 行纯函数）：`MAX_SCROLL = 33,000,000`（比真上限留 554,430px 余量）、
   `rowFromScrollTop`/`scrollTopForRow` 互为反函数（`row = total-1` 精确落在 `MAX_SCROLL`）、`compressedRange` 只服务压缩模式；
   DataTable 里 11 处接线（窗口、上下 spacer、跳转、翻页、End/Ctrl+End、首屏光标），非压缩路径原样。
+  五、**AOCI 顺延**：本轮 maintain 给出 15 个目标（含 `crates/cli/src/serve.rs`、`crates/core/src/pack.rs` 这两个别角色改的文件）
+  且 `continuation_required=true`（还有 1 个兄弟批次）。这两份 Rust 代码我本轮没读，**不凭印象写条目**，故下一轮读完再一次性收口。
   FE 探针另测 5,000,000 行：`scrollHeight 33,000,424`、底部 **4,999,981–5,000,000**、`Ctrl+End` 落到 5,000,000、截图 `/tmp/csvx-scroll-check/bottom.png`。
 
 
