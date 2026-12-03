@@ -1,0 +1,120 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "9926a9fd7e17bfe3e72cff1f971af0685fbb569f0e1bafdedd63edde0720876d",
+  "batch_id": "ff509abddca48eeb1629ffd06929f0e22affacbcd712b805c7d75b7e2ca3eba2",
+  "composite_identity": "7eaa685b33c7cfe626d46eea4ef559694db54e9d897f6ea1824a84f0ad0d1c48",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f7c7d35b90ab24876aa5efda8db8082c70212f7595c638b52889c0c499b62152",
+  "targets": [
+    {
+      "candidate_id": "42fa6990813abf777c332886f55413761b10ae0a6bb38066c140f3fbc9977203",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "209381611f4f030de3cfc6c504a1feaf89dfc0ebe9386b4e538de8d62fddb602",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断+start 分卷+非 UTF-8 源自动转码）、筛选/OR/排序的行号映射、pager 缓存 | R:code:crates/core/src/filter.rs,code:crates/core/src/orderscan.rs,code:crates/core/src/encoding.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:/sheet 回报 encoding 与实际使用的 delimiter；导出前 detect 编码，非 UTF-8 则解码成 UTF-8 临时副本；start 走磁盘字节窗口 | S:缓存键不得只靠另一次读到的 stamp；分卷必须从磁盘取字节；delim 参数由 delimiter() 统一映射（tab/semicolon/pipe）"
+    },
+    {
+      "candidate_id": "2b61c85bc2c59676a5a133b74870df5b61159cc43935dc3f26a2066900871bf3",
+      "object_ref": "code:crates/core/src/pack.rs",
+      "path": "crates/core/src/pack.rs",
+      "change": "update",
+      "source_sha256": "452b9cc2ce0deed32fb9290ae89e7babbfb58457379f28129694f2125601e528",
+      "existing_entry": "pack.rs[MP5T]: F:把分片文件装进 tar 或 zip 容器 | R:code:crates/core/src/merge.rs | A:容器保留文件名以便 merge 按序还原；tar 与 zip 两种都支持 | S:-"
+    },
+    {
+      "candidate_id": "3c08f1d07ef64e3428b2b94695747ce7c0ed69ee1c2e353423375df0f625fd80",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "2774430614766466a8a2870c6a6a9a3c144fcc5759d4c3bfde6e3319885736bd",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "cf20d7b51587028130a6e3facb91c6ade2e5a17650a07a4eb0c3138e2e9a334a",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "81ca893cacc1deffe71ca372258f76c1a516997447746fbc30c3c34de7d49aaf",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "fc2c2ae9f2882e5f6165467d9b8f3df6537bda4906e1fe7eeb54b287c2c6f055",
+      "object_ref": "code:docs/ROADMAP_QUEUE.md",
+      "path": "docs/ROADMAP_QUEUE.md",
+      "change": "create",
+      "source_sha256": "675456d4425561d96a445756ee72e8ee0456df924897d5f38aa0f14853bbc78a"
+    },
+    {
+      "candidate_id": "924262a65d5e03582c0a8b7f5d46de862ebb5fc68e9910888c17985fc987491d",
+      "object_ref": "code:docs/TEAM.md",
+      "path": "docs/TEAM.md",
+      "change": "create",
+      "source_sha256": "faad07fe269a710d5a1a19441a029e10d967141d68dddaf2d824c20015f6af23"
+    },
+    {
+      "candidate_id": "cf71b68021c2d7697a3f30778e63e02d869eede13d11738c748582f4fe36c912",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "3741b93f53f6ae7c19b0fbc28b8285990e8f2c960feb60c71d23d09733908b5a",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:jump/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:新增纯测试必须登记进某个 npm 脚本，否则根本不跑（reportkinds/reportpaths 在 R1566/R1567 漏登；R1569 登记了 21 个休眠文件；R1570 删了 2 个死模块的测试），guards.test 会查「盘上每个测试文件都挂了脚本」"
+    },
+    {
+      "candidate_id": "660fc7df2ba7a60ed6f82b227fcfaea745c22cc437abe56043d7f23194ef3bd4",
+      "object_ref": "code:frontend/scripts/check_visual_e2e.mjs",
+      "path": "frontend/scripts/check_visual_e2e.mjs",
+      "change": "update",
+      "source_sha256": "26d819eb677c714c6a5539f1155f4d6911e6e14ad7b0bd6e99a391f202a3177c",
+      "existing_entry": "check_visual_e2e.mjs[SC7M]: F:像素级视觉回归：自己写夹具，CDP 截图后画到 canvas 逐像素比对；基线带 Chrome/平台/夹具/构建身份 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/visual-baselines.json | A:开头调 preflight（含 dist，并声明 CSVX_VISUAL_API）；buildStamp 记 commit+css/js 哈希；CSVX_VISUAL_DUMP 可导出当前帧供人看；阈值 0.1% | S:root 必须与 serve 的 --root 一致（否则测到别的表，报出假回归）；注释不改变产物哈希；细环只有 440/114400 像素"
+    },
+    {
+      "candidate_id": "0be17907c26582dda515384653cc0337618d1d12274c632c9d2443e68312c642",
+      "object_ref": "code:frontend/scripts/lib/visualjudge.mjs",
+      "path": "frontend/scripts/lib/visualjudge.mjs",
+      "change": "create",
+      "source_sha256": "cda02d0e8415528396789ec0593edfc383b790b54b24b24739466d597074b677"
+    },
+    {
+      "candidate_id": "9742e477b9058d100f3e2561ebc843a2640c2492de1c18932b053ab58f58e5d0",
+      "object_ref": "code:frontend/scripts/visual-baselines.json",
+      "path": "frontend/scripts/visual-baselines.json",
+      "change": "update",
+      "source_sha256": "057d489fa6fdb34483edb6d76175fac6338f6390affc94a93b229fdc5daeab3a",
+      "existing_entry": "visual-baselines.json[SB7T]: F:视觉回归基线：Chrome/平台标记 + 构建身份（commit/css/js）+ 夹具 sha256 + 截图 data URL + 阈值 | R:code:frontend/scripts/check_visual_e2e.mjs | A:含列头漏斗图标与中文类型标签的当前外观；tolerance=0.001 | S:文案或样式有意变更、且已逐张看过图后再用 update 参数重生成，不能手改"
+    },
+    {
+      "candidate_id": "ae360ef52ba6742e74dfc38ff4650b5ca42dee966df402729db59d31209e9325",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "e8e6e78245c5037c2f1406565f64eccfe43be9446c35755260a62fc3c53c4e61",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与分卷/预览/引导条/编码药丸/空表状态/分隔符/进度/右键菜单/删行确认/提示条撤销与关闭/活动记录回放/标签状态上报/列宽与行高的密度与冻结（行/列）持久化 | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/wheel.ts,code:frontend/src/lib/exportparts.ts | A:行高用 configuredHeight 渲染（实测只供滚动换算）；紧凑档靠 .density-compact 收窄内边距；冻结行走统一 setter 写 csvx.frozenrows.v1；Shift+滚轮用原生非 passive 监听改横向 | S:React 的 onWheel 是 passive，preventDefault 会被忽略，必须用 addEventListener(passive:false)；用测量值去渲染尺寸会自锁；表格行不会低于内容高度"
+    },
+    {
+      "candidate_id": "2c401fa869a1d7129e1cc185d6e0cd9ee47c06cf4634c9f73cd3e25dc34ab076",
+      "object_ref": "code:frontend/src/lib/scrollmap.ts",
+      "path": "frontend/src/lib/scrollmap.ts",
+      "change": "create",
+      "source_sha256": "76ffb5a6536f31e39760483fb80eb32e80fe3c775f0d38ec346e1a554906451f"
+    },
+    {
+      "candidate_id": "f0acaa2104ea591c3e2ece284db589a3fc94869fa62056acee8e319be04a4146",
+      "object_ref": "code:frontend/src/lib/shortcuts.ts",
+      "path": "frontend/src/lib/shortcuts.ts",
+      "change": "update",
+      "source_sha256": "83240bbe98e13feb2918da7b764541ac8c33165143b5de574bd463086b0ba9d8",
+      "existing_entry": "shortcuts.ts[AU7T]: F:快捷键帮助文本与 Ctrl+Shift 解析，确保帮助与实际绑定一致 | R:- | A:SHORTCUTS 15 条（动作描述全中文，双击单独一条）；resolveShortcut 只认 Ctrl/Cmd+Shift 且不支持 alt | S:文案必须按实测写：单击只选中、双击才编辑、Enter 开始编辑、Esc 不写入；新增绑定必须同时改这里"
+    },
+    {
+      "candidate_id": "87ffdc4dbeeaea01b41f759fb4f7c78e3b8670b1d041e0b3d6d11e18bd90803a",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "b9bcc4e34856e741504806050692a5c037cb52e245218f32e56c514c5ff21608",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1578（区 LE Shift+滚轮：修前纵向乱滚、修后横向 971 且纵向 0）、Round 1577（区 LD 横向跳转 7/16/13ms）、Round 1576（区 LC 真机大跳 31/34/35ms） | S:每轮更新；量 sticky 元素不能用 getBoundingClientRect；证据行要写清探针/测试名；React onWheel 是 passive"
+    }
+  ],
+  "logical_plan": "9925ff4d1fe1b8addeb49bbb8c0f6e758588ea0d9ccef09f6040d27c65a794be"
+}

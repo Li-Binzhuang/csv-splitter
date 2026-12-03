@@ -1,0 +1,18 @@
+{
+  "version": "code-cognition-parallel-plan/v1",
+  "logical_plan": "9925ff4d1fe1b8addeb49bbb8c0f6e758588ea0d9ccef09f6040d27c65a794be",
+  "composite_identity": "7eaa685b33c7cfe626d46eea4ef559694db54e9d897f6ea1824a84f0ad0d1c48",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "preimage_sha256": "f7c7d35b90ab24876aa5efda8db8082c70212f7595c638b52889c0c499b62152",
+  "root_sha256": "4b2d09a42932401b51ae8897dadc92ecaa024f998bfcfc0e14573d1612d469da",
+  "meta_sha256": "5ccd06dd2198435423141174e4f3eaed7e7645644070e0b5cc2e20dbc889172a",
+  "siblings": [
+    "ff509abddca48eeb1629ffd06929f0e22affacbcd712b805c7d75b7e2ca3eba2",
+    "a08cb8b3e5f3be9df4796ea7a6df7d627011c70b9bd207e0f03c701a427a0f4f"
+  ],
+  "delivered": [
+    "ff509abddca48eeb1629ffd06929f0e22affacbcd712b805c7d75b7e2ca3eba2",
+    "a08cb8b3e5f3be9df4796ea7a6df7d627011c70b9bd207e0f03c701a427a0f4f"
+  ]
+}

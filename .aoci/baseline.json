@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-03T08:46:03Z",
+  "updated_at": "2026-12-03T09:22:48Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -4792,6 +4792,12 @@
       "size": 3153,
       "normalized_sha256": "8ac5c30959d961f7a702530385dcee8aff3357c2802b385a1096c77e3729c5dc"
     },
+    "frontend/tests/scrollmap.test.mjs": {
+      "role": "observe",
+      "sha256": "3bdef545292d682fd0a2bcdd587c89708ce55880e6b9ede65e44b0e3ae388b37",
+      "size": 8102,
+      "normalized_sha256": "3bdef545292d682fd0a2bcdd587c89708ce55880e6b9ede65e44b0e3ae388b37"
+    },
     "frontend/tests/searchnav.test.mjs": {
       "role": "observe",
       "sha256": "cac2f36cb499a6e9a8d61a21edf3415c844d50d0d927d1b09ca8d8d0b3df5f3b",
@@ -4830,9 +4836,9 @@
     },
     "frontend/tests/shortcuts.test.mjs": {
       "role": "observe",
-      "sha256": "b1c60fcc15ed9205e7e06855798512ddda1d9a638e9046980c75a12638e8d56e",
-      "size": 2703,
-      "normalized_sha256": "b1c60fcc15ed9205e7e06855798512ddda1d9a638e9046980c75a12638e8d56e"
+      "sha256": "2b2743de292e0a7a9563a529d8595f66bfc1ac56f96c838788f3a49361fa1677",
+      "size": 2979,
+      "normalized_sha256": "2b2743de292e0a7a9563a529d8595f66bfc1ac56f96c838788f3a49361fa1677"
     },
     "frontend/tests/sizeconfirm.test.mjs": {
       "role": "observe",
@@ -5080,6 +5086,12 @@
       "size": 2216,
       "normalized_sha256": "15a4b90c072fe6f29198806f67db3dafb362c9dde492a36e405e69ae273a358f"
     },
+    "frontend/tests/visualjudge.test.mjs": {
+      "role": "observe",
+      "sha256": "25f35e3ce1a3849fd951d798170b03f40f46f81cd8ce71a5f11f5d4ed4772a34",
+      "size": 4620,
+      "normalized_sha256": "25f35e3ce1a3849fd951d798170b03f40f46f81cd8ce71a5f11f5d4ed4772a34"
+    },
     "frontend/tests/wheel.test.mjs": {
       "role": "observe",
       "sha256": "51ffa6c91c7fccd30ddb59459d326343b2b0461d85acc1763597f7a59c4e4beb",
@@ -5292,9 +5304,9 @@
     },
     "scripts/check_visual_gate.sh": {
       "role": "index",
-      "sha256": "39b84a67e93ffb6e27163db6c9105cca3b731d0e36db6baeb4bbd22d246820ce",
-      "size": 3511,
-      "normalized_sha256": "39b84a67e93ffb6e27163db6c9105cca3b731d0e36db6baeb4bbd22d246820ce"
+      "sha256": "f4ba836b65ee18db436de3e3e8b714bcb4077626f95f7e0532b49f79a032c28b",
+      "size": 3991,
+      "normalized_sha256": "f4ba836b65ee18db436de3e3e8b714bcb4077626f95f7e0532b49f79a032c28b"
     },
     "scripts/check_write_owner.py": {
       "role": "index",
