@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "7f3e5552a57643d072aa710554e7fe5aa9ea24bb40482aaedf1e098830005a67",
+  "batch_id": "2f6e2c67efe130b15d411fdfd30ff7c038d2a36544c9e61fc4d540336ac33f4c",
+  "composite_identity": "0f11533fd78e6902eca3b02a272d5eefaf94bbb858e7eab7188920a6ef146b88",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "be5e050e4394febee5b76769b5ece0ed2d8dbb0c5d53561e926ef16d4c587ea2",
+  "targets": [
+    {
+      "candidate_id": "61bc418df8886ff31be4ec9d204003a60f18e801223b68315b70f7b2a56073e8",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "16ffbf5cabd429cdb454c6df55c17edd92b6b8f6eded089665f3d2d196c3ada9",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 的 night-checkpoint 阶段校验最新轮次与每轮证据 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "0872db40e0a2b45f5f682f611315d077f4aa6b22cbdaf58c0ec83626dcfa2726",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "f12ab163ade581b0e75a2bc2c4c076fb0625a15c4df80975d9a813d4cd1886f9",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "93eff9b82bf5b52b64f50698ab4cdcca448c4ac5b19cd91cd239ee35b91781fb",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "486f88afbaabafb5a82a8bcaac8fd705438df61107b3ce080baa7780305833a0",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与分卷（选列/一键交付/进度/单卷重试）/预览/引导条/编码药丸/空表状态与帮助入口/分隔符/进度/可点的行数/右键菜单/删行确认/提示条撤销与关闭/活动记录回放/标签状态上报 | R:code:frontend/src/lib/exportparts.ts,code:frontend/src/lib/exportedges.ts,code:frontend/src/lib/tabmarks.ts,code:frontend/src/lib/replay.ts | A:deliverParts 逐卷 fetch + 隐藏链接触发 + 250ms 间隔；进度由 batchProgress 算；失败只标记该卷 | S:卷号不得再加一；一键交付必须逐卷可归因；列选择必须进到每卷 URL"
+    },
+    {
+      "candidate_id": "7f15eb72d40f515022f0e78f85ced1df87b51efdd88dac47103872aa05601f62",
+      "object_ref": "code:frontend/src/lib/resize.ts",
+      "path": "frontend/src/lib/resize.ts",
+      "change": "update",
+      "source_sha256": "c3ebec8bbcac9e8627ff9217067506fb7292edfad62e73ef60f6b55e1b7366d0",
+      "existing_entry": "resize.ts[AU7T]: F:列宽拖动/锁定：夹取 80–320、按 sheet 保存与解锁判定 | R:code:frontend/src/lib/widths.ts | A:clampWidth/dragWidth；lockWidth/isWidthLocked；csvx.widths.v1 | S:只存显示宽度；不改变数据"
+    },
+    {
+      "candidate_id": "c7662052d6f59f30cf43fcc6fa14af81187899ebf7c43fce815f590de4ce0c14",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6581e1f95d415f1da31dcb1dde914ebd1e4580250c794ccb28e6821f43f83be6",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1570（区 KW 抽检 5 个唤醒测试均测活代码；删掉 2 个只为测试活着的模块；前端 816/816）、Round 1569（区 KV 唤醒 21 个休眠测试）、Round 1568（区 KU 全界面 0 处绝对路径） | S:每轮更新；报数字前先确认新测试已登记；测试能过不代表被测代码还活着；推导式改文件前先看行数"
+    }
+  ]
+}

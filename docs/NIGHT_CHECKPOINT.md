@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 13:22）
+# csvx 夜间检查点（2026-12-03 13:23）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -32,11 +32,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `368ad5d2 docs: KX gate numbers`
 - `40ae4283 feat(grid): cap the stored column widths at 30 sheets`
 - `095d712d docs(aoci): index the live-code audit`
 - `68e187d9 docs: record the live-code audit`
@@ -44,7 +45,6 @@
 - `884e5b51 docs(aoci): index the wake-up of the dormant tests`
 - `ab104f23 docs: record the dormant-test round`
 - `a990385e test: wire the 21 dormant test files and fix the one that had rotted`
-- `2a6a100c docs(aoci): index the test wiring rule`
 
 ## 怎么复核
 
