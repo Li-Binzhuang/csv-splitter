@@ -80,6 +80,37 @@ pub fn pack_zip(files: &[PathBuf], output: &Path, buf_size: usize) -> io::Result
     Ok(())
 }
 
+/// The date an archive claims its entries were written, from a Unix timestamp.
+///
+/// Two requirements pull in opposite directions: an archive must be reproducible (a
+/// resumed download stitches two server generations, and a mismatched CRC means "start
+/// over"), and a file's date should say something true. The compromise is **day
+/// granularity**: every archive built today is byte-identical, and the date on the files
+/// is today. A download that straddles midnight would differ, and the client's CRC check
+/// catches exactly that — which is the honest failure, not a silent one.
+///
+/// No chrono: days-since-epoch to civil date is Howard Hinnant's algorithm.
+pub fn archive_date_parts(now_secs: u64) -> (u16, u8, u8) {
+    let days = (now_secs / 86_400) as i64;
+    let z = days + 719_468;
+    let era = if z >= 0 { z } else { z - 146_096 } / 146_097;
+    let doe = z - era * 146_097;
+    let yoe = (doe - doe / 1_460 + doe / 36_524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let day = doy - (153 * mp + 2) / 5 + 1;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = if month <= 2 { y + 1 } else { y };
+    (year as u16, month as u8, day as u8)
+}
+
+/// The `DateTime` an archive stamps on every entry: today, at midnight.
+pub fn archive_stamp(now_secs: u64) -> zip::DateTime {
+    let (year, month, day) = archive_date_parts(now_secs);
+    zip::DateTime::from_date_and_time(year, month, day, 0, 0, 0).unwrap_or_default()
+}
+
 /// A zip archive grown one volume at a time, as the volumes are read.
 ///
 /// `pack_zip` wants every chunk on disk first. An export produces its volumes
@@ -97,11 +128,15 @@ impl ZipVolumeWriter {
         let io_buf = buf_size.clamp(256 * 1024, 8 * 1024 * 1024);
         let file = File::create(output)?;
         let options = zip::write::SimpleFileOptions::default()
-            // A fixed DOS timestamp (1980-01-01, the zip epoch) instead of "now": the same
-            // rows then pack to the same bytes every time, so a resumed download can be
-            // stitched and compared, and two people exporting the same sheet get the same
-            // archive. The current time was making every generation differ by a few bytes.
-            .last_modified_time(zip::DateTime::default())
+            // Today at midnight, not "now": byte-identical archives within a day (so a
+            // resumed download can be stitched and compared) while the date a user sees
+            // after unzipping is the day they exported.
+            .last_modified_time(archive_stamp(
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_secs())
+                    .unwrap_or(0),
+            ))
             .compression_method(CompressionMethod::Deflated)
             // Level 1: a 264 MB CSV exports in a few seconds instead of twenty,
             // and still lands near a quarter of its size.
@@ -138,6 +173,34 @@ mod tests {
     /// Two volumes must come back as one archive: names in order, and the bytes
     /// of each entry exactly what the caller handed over (a wrong CRC, a shifted
     /// header or a dropped row all show up here).
+    /// The date an archive stamps must be the real day, not the zip epoch — and must be
+    /// the same all day, or a resume across two requests of the same morning breaks.
+    #[test]
+    fn the_archive_date_is_today_and_stable_within_a_day() {
+        // 2026-12-03T09:00:00Z and the same evening land on the same civil date.
+        assert_eq!(archive_date_parts(1_796_288_400), (2026, 12, 3));
+        assert_eq!(
+            archive_date_parts(1_796_288_400 + 3_600 * 10),
+            (2026, 12, 3)
+        );
+        // Known anchors keep the civil-date conversion honest.
+        assert_eq!(archive_date_parts(0), (1970, 1, 1));
+        assert_eq!(archive_date_parts(951_782_400), (2000, 2, 29), "leap day");
+        assert_eq!(
+            archive_date_parts(1_709_164_800),
+            (2024, 2, 29),
+            "next leap day"
+        );
+        let morning = archive_stamp(1_796_288_400);
+        let evening = archive_stamp(1_796_288_400 + 3_600 * 10);
+        assert_eq!(morning, evening, "same day, same stamp");
+        assert_ne!(
+            morning,
+            archive_stamp(1_796_288_400 + 86_400),
+            "next day differs"
+        );
+    }
+
     #[test]
     fn two_volumes_become_one_zip_with_matching_entries() {
         let dir = crate::tempdir::TempDir::new("zipvol").unwrap();
