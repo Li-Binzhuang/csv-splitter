@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 10:37）
+# csvx 夜间检查点（2026-12-03 10:38）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `18011cc6 infra: bound each automation round to 40 minutes with small commits and early pushes`
 - `be828130 docs(aoci): index the drawer focus trap`
 - `912af303 feat(ui): the floating drawer keeps Tab inside instead of dropping it on the covered table`
 - `d89e58f3 docs(aoci): index the retry protocol`
@@ -44,7 +45,6 @@
 - `156716a8 docs(aoci): index the side-scroll hint`
 - `c511fa8e feat(ui): a wide table in the drawer says how much is scrolled out of view`
 - `20230c59 docs(aoci): index the floating drawer exit`
-- `19b6233c feat(ui): the floating drawer closes on scrim click or Escape, yielding to dialogs`
 
 ## 怎么复核
 

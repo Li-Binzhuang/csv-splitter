@@ -1,0 +1,35 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "6e8cc61a1f7a3af19a7199d45fc86535b57d84d90d6fedd2a72e23c7160017d5",
+  "batch_id": "0a92243d9caadb1251a4e697657d8384e603162eba6713be5fa8638852395a56",
+  "composite_identity": "1e7540c63bd984d78695d0f3335a9ad56c12ddf90c90f965f7bf083333a19075",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "98174dd28d0da244889c8a5127717b1e1f5e28511ea7ea2294f36f3535b26d60",
+  "targets": [
+    {
+      "candidate_id": "953731a570214712f3652f14325d9e1b7381cd814b5094d3dea4d1f99a57c438",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "b622983e1b460eab5799b62f9bbd0a9a39b34e28d0519dbe56188846679df713",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "97bb8e541206f9803827c37c3ab6070abe847ddaaa4962f34510ab9247161a0e",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "90e536a33b756917413c70e6e319e85781109a6e3d643b9116c6fc8936f0c6dc",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "0b0604d835950c380234ce4262040e06feef9fce260a6cd5ec7431d91b9ab721",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "5a016102056cce91446d0c395de52cb36b032e257cde32ccfb8a2809789214c5",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1560 浮层抽屉 Tab 陷阱（21 个控件 / 24 次正向 0 出框）；Round 1550 补记断线重试；未完成 HP/HS/IN/KL/KQ；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    }
+  ]
+}
