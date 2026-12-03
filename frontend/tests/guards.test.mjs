@@ -2,6 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
 import { GUARD_PATHS, duplicateGuards } from "../src/lib/guards.ts";
 
 test("every guard path points at a module that exists and exports its decision function", () => {
@@ -89,4 +90,32 @@ test("every test file on disk is wired into some npm script", () => {
   const files = readdirSync(dir).filter((name) => name.endsWith(".test.mjs"));
   const unwired = files.filter((name) => !wired.includes(`tests/${name}`));
   assert.deepEqual(unwired, [], "新测试文件必须挂到某个 npm 脚本");
+});
+
+test("no lib module is kept alive only by its own test", () => {
+  // chartlegend and rowjump both had a passing test and no caller: the components had moved
+  // to chartgroups and goto years of refactors ago. A test that only exercises dead code is
+  // worse than no test — it reports health for something nobody runs.
+  const libDir = new URL("../src/lib/", import.meta.url).pathname;
+  const srcDir = new URL("../src/", import.meta.url).pathname;
+  const modules = readdirSync(libDir)
+    .filter((name) => name.endsWith(".ts") && !name.endsWith(".d.ts"))
+    .map((name) => name.slice(0, -3));
+  const sources = [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) walk(join(dir, entry.name));
+      else if (/\.tsx?$/.test(entry.name)) sources.push(join(dir, entry.name));
+    }
+  };
+  walk(srcDir);
+  const dead = modules.filter((mod) => {
+    const pattern = new RegExp(`from\\s+"[^"]*(^|/)${mod}(\\.ts)?["]`);
+    return !sources.some((file) => {
+      const body = readFileSync(file, "utf8");
+      // A module importing itself does not count.
+      return !file.endsWith(`/lib/${mod}.ts`) && pattern.test(body);
+    });
+  });
+  assert.deepEqual(dead.sort(), [], "这些 lib 模块没有任何调用方，只在测试里活着");
 });
