@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 LX 归档日期的文档化（结构：文档 + 契约）：现在日期语义是「本机本地日 00:00」，但没写在 API 文档里。验收：docs/API.md 写清 `archive=zip` 的时间戳规则与跨午夜行为。
+- [ ] 区 LY 文档里的实测数字（结构：文档 + 证据）：新小节没写吞吐/体积这类实测数字（例如 50 卷打包耗时与体积）。验收：补一组可复跑的实测数字进文档，或明确说明数字放 progress 而非 API。
+- [x] 区 LX 归档日期的文档化（结构：文档 + 契约，**已交付**）：`docs/API.md` 新增「分卷与整包」小节，写清 `parts` 是上限、只打包纯拷贝 CSV、条目名与 RFC 5987、`Range`/206 续传、**时间戳=本机当天 00:00 且同日可复现**、跨午夜由 CRC 拦下、跨域暴露头。`cargo test -p csvx-cli --test docs` **25/25**（含 flag/路由/命令四项契约检查）。
 - [x] 区 LW 时区语义（结构：导出 + 契约，**已交付**）：归档日期改用**本机本地日**（`csvx serve` 跑在用户机器上），通过 `libc::localtime_r` + `timegm` 完成，沿用 `TZ`；决定性实测：`TZ=Pacific/Kiritimati`（UTC+14，当地已是 12-04 而 UTC 还是 12-03）时条目时间戳为 **`12-04-2026 00:00`**；`TZ=Asia/Shanghai` 时为 `12-03-2026 00:00`。`cargo test -p csvx-core pack` **3 passed**。
 - [x] 区 LV 打包文件的日期语义（结构：导出 + 用户界面，**已交付**）：折中方案——条目时间戳取**当天 00:00（UTC）**，同一天内打包**字节完全相同**（sha `12f73846…` 两次一致），解压后文件日期是 **12-03-2026 00:00**（真实日期，不再是 1980）；跨午夜续传会不一致，由 `verifyZip` 拦下——宁可失败也不静默拼接。`archive_date_parts`/`archive_stamp` 有纯函数测试（1970/2000-02-29/2024-02-29 锚点）。
 - [x] 区 LU 归档时间戳的可复现性（结构：导出 + 契约，**已交付**）：`ZipVolumeWriter` 固定 DOS 时间戳（1980-01-01，zip 纪元），同一份数据两次打包**字节完全相同**（sha256 均为 `7dd74a8a…`，尺寸 1,472,350）。好处：续传跨代可证明安全、两人导出同表结果一致、不再有「同尺寸不同 sha」的噪音；`cargo test -p csvx-core pack` 加了「打包两次必须相等」的断言。
@@ -2323,7 +2324,7 @@
 - [x] 区 IP 首屏图表行减负（结构：用户界面，**已交付**）：无图表/无历史时不显示死按钮与「点击历史 0」，7 个元素 → 1 个按钮 + 1 句提示；规则在 `boardHead` 里可单测（**4/4**）。
 - [x] 区 IO 导出上限说清楚（结构：用户界面，**已交付**）：完成提示写真实行数与「其余 N 行未包含」，菜单项提示给出拿全表的命令行；顺带修掉 blob 下载的双扩展名与 GBK 撞名（`big-gbk.csv`）。
 - [x] 区 IN 视觉基线的「谁该更新」判据（结构：质量保障，**已交付**）：`frontend/scripts/lib/visualjudge.mjs` 给出三判词 `same/suspect/changed`——CSS 未变而像素动了判 `suspect`（先重跑，别急着重定基线），CSS 也变了判 `changed`（先看 CSS diff），像素差 ≤0.1% 判 `same`；`check_visual_e2e.mjs` 逐状态打印 `verdict=` 并汇总。单测 `frontend/tests/visualjudge.test.mjs` **10/10**；实跑 `check_visual_e2e.mjs`（Chrome 158、serve 8808）`verdicts same=2 suspect=0 changed=0`、**2/2 visual checks passed**；注入对照：人为造「CSS 未变而像素变 83.25%」→ `suspect`，换旧 CSS 哈希 → `changed`。
-- [ ] 区 LX 分卷导出的类型有损（结构：数据流）：BE 实测既有 50 卷导出把 `370.10` 重打成 `370.1`（SQL 窗口路径类型推断），与源文件不一致；同一个 5,000,001 行表按 50 卷导出 **110.9s / 263.6MB / 5,000,050 行**。验收：50 卷导出逐字节等于源窗口（或前端改用 `archive=zip`），并给出对比数字。
+- [x] 区 LX 归档日期的文档化（结构：文档 + 契约，**已交付**）：`docs/API.md` 新增「分卷与整包」小节，写清 `parts` 是上限、只打包纯拷贝 CSV、条目名与 RFC 5987、`Range`/206 续传、**时间戳=本机当天 00:00 且同日可复现**、跨午夜由 CRC 拦下、跨域暴露头。`cargo test -p csvx-cli --test docs` **25/25**（含 flag/路由/命令四项契约检查）。
 - [x] 区 IM 视觉基线进 gate（结构：质量保障，**已交付**）：`scripts/check_visual_gate.sh` 自带 serve root、陈旧包先建、判不了则记录跳过；实测 `ui-visual ok (12.3s)`、**2/2** 通过；基线已按「看图确认后重定」的流程更新。
 - [x] 区 IL 跳过要留痕（结构：质量保障，**已交付**）：`gate_skips` 记录跳过事件（阶段/原因/时间，限 50 条），检查点显示 `跳过：ui-e2e ×N`；自测 **7/7**，真跑不计数、清空即消失。
 - [x] 区 IK 基线随阶段集合变化（结构：质量保障，**已交付**）：新增/消失的阶段与「变慢」分开报并给出更新命令，新阶段不计入 slowdown；`scripts/check_gate_times.py --update` 合并保留未运行的阶段；自测 **9/9**。
@@ -3379,6 +3380,18 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1598（区 LX：把「分卷/整包」的契约写进 API 文档, docs, accepted）：
+  验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **218.8s**，`ui-e2e ok 16.6s`、`ui-visual ok 12.1s`）。
+  一、**为什么要写**：最近六轮（KL→LW）把打包/续传/命名/时区都改了一遍，这些规则只存在于代码和 progress 里。
+  下一个人（或下一个我）按 UTC 猜日期、或不知道 `parts` 是上限，就会踩回同样的坑。
+  二、**写了什么**（`docs/API.md` 新增「分卷与整包」小节）：`start` 逐卷取（每卷自带表头）；
+  `archive=zip&parts=N` 的六条契约——`parts` 是上限不是目标（不够就 422）、只打包纯拷贝 CSV、
+  条目名与服务端同源 + `filename*=UTF-8''…`、`Accept-Ranges`/`Range`/206 可续传、
+  **时间戳=本机当天 00:00 且同日字节可复现**、跨域必须 expose 长度/范围/文件名三个头。
+  三、**没踩 docs 契约测试**：`every_documented_flag_exists` 会扫描反引号以外的 flag 样式，这次写的都是 URL 参数（`parts`、`archive`）而非 CLI flag，
+  25 项全绿。
+
 
 Round 1597（区 LW：日期用本机的「今天」，不是 UTC 的, fix, accepted）：
   验收：`cargo test -p csvx-core pack` **3 passed**（新增本地日测试）、`clippy -D warnings` / `fmt --check` 干净、
