@@ -97,35 +97,42 @@ await evaluate(`(() => {
 await send("Page.navigate", { url: FRONTEND });
 await sleep(1500);
 
-// Open the sheet through the settings dialog, the way a user would.
-await evaluate(`(() => {
-  const button = document.querySelector('.settings-button');
-  if (button) button.click();
-  return true;
-})()`);
-await sleep(400);
-const opened = await evaluate(`(() => {
-  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
-    .find((node) => node.textContent.includes('打开表格'));
-  const select = row?.querySelector('select');
-  if (!select) return false;
-  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
-  setter.call(select, ${JSON.stringify(SHEET)});
-  select.dispatchEvent(new Event('change', { bubbles: true }));
-  return true;
-})()`);
+// Open the sheet through the settings dialog, the way a user would. Folded into a
+// function because the horizontal probe reloads once (to plant frozen columns) and
+// then has to open the same sheet again.
+async function openSheet(sheet) {
+  await evaluate(`(() => {
+    const button = document.querySelector('.settings-button');
+    if (button) button.click();
+    return true;
+  })()`);
+  await sleep(400);
+  const offered = await evaluate(`(() => {
+    const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+      .find((node) => node.textContent.includes('打开表格'));
+    const select = row?.querySelector('select');
+    if (!select) return false;
+    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+    setter.call(select, ${JSON.stringify(sheet)});
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  })()`);
+  await sleep(1500);
+  await evaluate(`(() => {
+    const panel = document.querySelector('.settings-panel');
+    if (panel) document.querySelector('.settings-button')?.click();
+    return true;
+  })()`);
+  await waitFor(
+    "Boolean(document.querySelector('.grid-wrap.virtual table.grid tbody tr:not(.spacer)'))",
+    "body rows",
+  );
+  await sleep(600);
+  return offered;
+}
+
+const opened = await openSheet(SHEET);
 check(`the settings dialog offers ${SHEET}`, opened === true);
-await sleep(1500);
-await evaluate(`(() => {
-  const panel = document.querySelector('.settings-panel');
-  if (panel) document.querySelector('.settings-button')?.click();
-  return true;
-})()`);
-await waitFor(
-  "Boolean(document.querySelector('.grid-wrap.virtual table.grid tbody tr:not(.spacer)'))",
-  "body rows",
-);
-await sleep(600);
 
 const grid = await evaluate(`(() => {
   const wrap = document.querySelector('.grid-wrap.virtual');

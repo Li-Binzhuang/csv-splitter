@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 16:28）
+# csvx 夜间检查点（2026-12-03 16:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -6,7 +6,7 @@
 
 - **Round 1576**：区 LC 真实浏览器复验：大跳首帧 31–35ms、跳后零漂移、滚轮单调, accepted
   - 证据：验收：`frontend/scripts/check_jump_e2e.mjs`（npm script `test:jump`）**17/17 checks passed**
-  - 证据：`frontend/tests/guards.test.mjs` **13/13**（既有）、前端全套 **822/822**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据：`frontend/tests/guards.test.mjs` **13/13**（既有）、前端全套 **822/822**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **237.1s**，`ui-visual ok 1.7s`）
   - 证据：在真实 Chrome（`scripts/check_jump_e2e.mjs` 起的 headless）+ 真实 `csvx serve` + 5,000,000 行 `big.csv` 上跑
 - **Round 1575**：区 LB：冻结行行号正确，但揪出一个「拖滚动条后整张表跑飞」的严重 bug, fix, accepted
   - 证据：验收：`frontend/tests/guards.test.mjs` **13/13**、前端全套 **822/822**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **222.2s**，`ui-visual ok 1.3s`）
@@ -33,11 +33,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `e4c65cc6 docs: record round 1576 jump-at-scale reprobe and night evidence`
 - `80b250f2 test(e2e): a big jump must not move the scrollbar afterwards`
 - `1e37a2d2 docs(aoci): index the anchoring fix and the jump probe`
 - `4620fe08 docs: LB gate numbers and the round record`
@@ -45,7 +46,6 @@
 - `e814ac79 docs: record the frozen-row round and the anchoring bug`
 - `4e815b26 fix(grid): stop the browser's scroll anchoring from dragging a virtualised sheet off screen`
 - `235fffff feat(grid): a heavier rule marks where the frozen rows end`
-- `5848c0fd docs(aoci): index the layer guard`
 
 ## 怎么复核
 

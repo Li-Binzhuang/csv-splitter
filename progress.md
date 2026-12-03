@@ -3359,7 +3359,7 @@
 
 Round 1576（区 LC 真实浏览器复验：大跳首帧 31–35ms、跳后零漂移、滚轮单调, accepted）：
   验收：`frontend/scripts/check_jump_e2e.mjs`（npm script `test:jump`）**17/17 checks passed**、
-  `frontend/tests/guards.test.mjs` **13/13**（既有）、前端全套 **822/822**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  `frontend/tests/guards.test.mjs` **13/13**（既有）、前端全套 **822/822**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **237.1s**，`ui-visual ok 1.7s`）。
   一、**scroll anchoring 修复的真机复验**（这是本轮主目标，只有真跑才算完成）：
   在真实 Chrome（`scripts/check_jump_e2e.mjs` 起的 headless）+ 真实 `csvx serve` + 5,000,000 行 `big.csv` 上跑：
   | 跳转 | 目标 scrollTop | 实测首帧 | 落点行 | 可见行 | 跳后漂移 |
