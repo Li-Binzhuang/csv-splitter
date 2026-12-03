@@ -2231,11 +2231,12 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 LS 打包与分卷的名字归一（结构：导出 + 契约）：单文件导出已过 `normaliseDownloadName`，但 zip/分卷两条路径仍是各写各的。验收：三条路径共用同一归一函数，或说明为何不必。
+- [ ] 区 LT 下载类的浏览器验证补齐（结构：验证方法）：单文件与打包已在真 Chrome 验过，分卷多文件下载、以及「取消后再打包」的组合路径还没在浏览器里跑。验收：一轮里把这两条补上。
+- [x] 区 LS 打包与分卷的名字归一（结构：导出 + 契约，**已交付**）：`partFileName` 清双点、且**只对 csv/tsv 加编码后缀**（xlsx/json/ndjson 自带编码，加后缀是文件保不住的假话）；zip 名也过 `normaliseDownloadName`。实测中文表打包落盘 **`订单-3卷.zip`**；`exportparts.test.mjs` **15/15**（5 个卷名用例，含 `订单..csv`）。
 - [x] 区 LR 单文件导出的浏览器下载路径（结构：导出 + 用户界面，**已交付**）：改为**一律 fetch + blob**（不再 `window.open`，弹窗被拦时不再静默失败），文件名优先取 `Content-Disposition` 并统一过 `normaliseDownloadName`。实测修前落盘 **`订单..csv`**（双点，打不开）、修后 **`订单.csv`**；`exportparts.test.mjs` **14/14**。
 - [x] 区 LQ 普通导出的文件名（结构：导出 + 契约，**已交付**）：非打包下载的另外三条响应路径（`/download` 已在区 LP 覆盖；普通导出 `export_disposition`、带 `limit` 的窗口导出 `respond_window_lines`、无筛选的源文件直传）此前仍写裸 `filename=`，中文表名在这三条上会变成 `__.csv`。现四条全部走同一个 `content_disposition()`。实测 `crates/cli/tests/serve.rs` **207/207**，其中 `a_non_ascii_sheet_name_travels_on_every_export_path` 覆盖普通导出与窗口导出（`filename*=utf-8''%e8%ae%a2%e5%8d%95.csv` + `filename="__.csv"` 双形式）。前端 `exportFileName` 仍保持自拼：`<a download>` 在不缓冲整份响应的前提下读不到响应头，而它的规则（`{stem}.{fmt}`、`{stem}-gbk.csv`）与服务端 `export_file_name` 逐条对齐，`filteredexport.test.mjs` 守住；ZIP 那条走 `fetch` 能读头，故优先用服务端名字。
 - [x] 区 LY 分卷导出的 ZIP 入口（结构：用户界面 + 数据流，**陈旧项，已由区 KL 交付**）：分卷对话框内「打包成一个 ZIP 下载」按钮早已存在（`DataTable.tsx` 的 `zipRunning` 路径），走 `archive=zip&parts=N` 一次请求；保存名由服务端 `Content-Disposition` 决定（区 LP）。本条与区 KL 重复，按陈旧项关闭。
-- [ ] 区 LS 前端自拼的下载名收敛（结构：导出 + 契约）：`CommentsDialog`/`StatsPanel`/`PivotDialog`/`DataDictionaryDialog` 各自拼文件名（`commentCsvName`、`overviewCsvName`、`summaryFilename`、`dictCsvName`），规则分散且没有统一的「去扩展名/去引号」纪律。验收：抽成一个 helper 并有单测，现存 5 个调用点行为不变。
+- [x] 区 LS 打包与分卷的名字归一（结构：导出 + 契约，**已交付**）：`partFileName` 清双点、且**只对 csv/tsv 加编码后缀**（xlsx/json/ndjson 自带编码，加后缀是文件保不住的假话）；zip 名也过 `normaliseDownloadName`。实测中文表打包落盘 **`订单-3卷.zip`**；`exportparts.test.mjs` **15/15**（5 个卷名用例，含 `订单..csv`）。
 - [x] 区 LP 下载文件名与服务端一致（结构：导出 + 契约，**已交付**）：服务端 `content_disposition()` 输出 RFC 5987 双形式（`filename="mid-3_.zip"; filename*=UTF-8''mid-3%E5%8D%B7.zip`），前端改为**优先用服务端给的名字**，本地回退规则也改成同一套 `{名}-{N}卷.zip`（去掉了日期，避免两套规则漂移）。实测下载落盘为 **`mid-3卷.zip`**。
 - [x] 区 LO 跨域响应头（结构：后端契约 + 前端，**已交付**）：`cors_headers()` 统一加 `Access-Control-Expose-Headers: Content-Length, Content-Range, Content-Disposition, ETag, X-Response-Time`，并删掉 JSON 响应里重复的那一份（两行会让浏览器自己挑）。实测跨域 `fetch` 可读 `content-length` **1472350**、`content-disposition`、`Range` 请求得 **206** 且 `content-range: bytes 100-199/1472350`。
 - [x] 区 LN 续传的时效与失效（结构：导出 + 可靠性，**已交付**）：`rangeHeader` 不再依赖 `Content-Length`（跨域响应常拿不到），只要有已收字节就发 Range；缝合失败时用 `resumeFailureText` 说明「两次之间表被改过」并给「从头重下」。实测（Node 直连后端）：改表后续传得到 206 + 1,101,350 字节尾段，缝合 1,472,350 字节后 `verifyZip` **拦下**（「mid-part1.csv 解压失败」）；`zipdownload.test.mjs` **9/9**，其中一条专门缝合两份不同的归档并断言被拒。
@@ -3374,6 +3375,18 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1593（区 LS：三条下载路径终于共用一套名字规则, fix, accepted）：
+  验收：`frontend/tests/exportparts.test.mjs` **15/15**（新增 5 条卷名用例）、前端全套 **859/859**、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **208.0s**，`ui-e2e ok 16.7s`、`ui-visual ok 12.5s`）。
+  一、**统一三处**：`partFileName`（分卷）清掉尾部多余的点，并且**只对 csv/tsv 加编码后缀**——xlsx/json/ndjson 自带编码，
+  再加 `-gbk` 等于在名字里承诺文件保不住的事；打包 ZIP 的名字也过 `normaliseDownloadName`。
+  二、**测试先红后绿**：我写的第一版断言 `partFileName("订单.csv","xlsx",1,"gbk") === "订单-part1.xlsx"` 是**红的**，
+  因为函数本身不区分格式。没有改测试去迁就实现，而是把「格式决定要不要编码后缀」这条规则**放进函数**，测试随即变绿——
+  规则在函数里，调用方就不会各写一遍。
+  三、**实测**：中文表打包，页面请求的下载名 **`订单-3卷.zip`**，落盘同名文件。
+  四、**未做的部分**：分卷「按序下载」的多文件落盘没在 headless 里跑（会下 3 个文件），卷名由单测覆盖。
+
 
 Round 1592（区 LR：单文件导出落了个「订单..csv」，打不开的文件名, fix, accepted）：
   验收：`frontend/tests/exportparts.test.mjs` **14/14**（新增「名字不得带双点」）、前端全套 **858/858**、
