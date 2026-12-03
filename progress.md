@@ -3357,7 +3357,7 @@
 ## 当前进度
 
 Round 1575（区 LB：冻结行行号正确，但揪出一个「拖滚动条后整张表跑飞」的严重 bug, fix, accepted）：
-  验收：`frontend/tests/guards.test.mjs` **13/13**、前端全套 **822/822**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  验收：`frontend/tests/guards.test.mjs` **13/13**、前端全套 **822/822**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **222.2s**，`ui-visual ok 1.3s`）。
   一、区 LB 本身（冻结 2 行，探针 `walk_lb12.mjs`）：滚到 5,000 / 179,849 / 10,520,500 px 时，冻结行始终是 **第 1、2 行**、首列值 0/1 不变；
   正文首行从 3 → 6995 → 411815，**无重复、无跳号**。（顺带给冻结块末行加了 2px 分隔线：它下面接着的是第 41 万行，不加线像是邻居。）
   二、**发现的严重 bug**：开着冻结行时，把滚动条直接拖到某个位置（`scrollTop = 5000`），表格会**自己跑飞**：
