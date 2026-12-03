@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-03 13:31）
+# csvx 夜间检查点（2026-12-03 13:37）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1573**：区 KZ 冻结列原来是「滚走」而不是「钉住」, fix, accepted
+  - 证据：验收：前端全套 **820/820**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据（待核）：于是 sticky 等于"停在自然位置"，一滚就跟着走：滚 293px 后 `id` 从 120 → **103**、`cust_no` 从 222 → **183**（各自漂 17/39px）
+  - 证据（待核）：复测：滚到 293px（到底）时 `id` 在 **124**、`cust_no` 在 **226**——与未滚动时（120/222）只差一个恒定的 4px（容器内边距）
 - **Round 1572**：区 KY 行高与冻结：两个都是坏的，一个改了没效果、一个根本没存, fix, accepted
   - 证据：验收：`frontend/tests/frozenstore.test.mjs` **4/4**、前端全套 **820/820**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **197.2s**，`ui-visual ok 1.6s`）
@@ -12,19 +16,15 @@
   - 证据：验收：`frontend/tests/resize.test.mjs` **6/6**（新增 2 条）、前端全套 **818/818**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **198.0s**，`ui-visual ok 1.7s`）
   - 证据（待核）：浏览器实测：预置 35 个 sheet 后拖一次 → 存下来 **30 条**、`old0..old5` 被丢、`big.csv` 在末尾、值为 180
-- **Round 1570**：区 KW 抽检唤醒的测试：5 个都在测活代码，另外揪出 2 个"只为测试活着"的模块, refactor, accepted
-  - 证据：验收：`frontend/tests/guards.test.mjs` **11/11**、前端全套 **816/816**（上轮 817，删掉 2 个死测试）
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 197.2s，`ui-visual ok 1.4s`）
-  - 证据：处理：两个模块与它们的测试一起删除，并从 `npm test` 里摘掉（**817 → 815**）
 
-证据计数：可核查 7 条 / 待核 2 条
-证据趋势：当前 22%，上次 11% ↑，近 30 次最高 56%
+证据计数：可核查 5 条 / 待核 4 条
+证据趋势：当前 44%，上次 22% ↑，近 30 次最高 56%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 KZ 冻结列是否真的钉住
+- [ ] 区 LA 冻结列与纵向滚动的配合
 - [ ] 区 KL 分卷导出的打包 ZIP
 - [ ] 区 IN 视觉基线的「谁该更新」判据
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `6de1c0fe docs(aoci): index the density and freeze fixes`
 - `91bd59cf docs: KY gate numbers`
 - `5e92aef8 fix(grid): compact rows actually shrink, and frozen rows are remembered`
 - `b029e455 docs(aoci): index the width store cap`
@@ -44,7 +45,6 @@
 - `40ae4283 feat(grid): cap the stored column widths at 30 sheets`
 - `095d712d docs(aoci): index the live-code audit`
 - `68e187d9 docs: record the live-code audit`
-- `28637fc5 refactor: drop two modules that only their own tests still called`
 
 ## 怎么复核
 

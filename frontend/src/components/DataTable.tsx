@@ -1679,7 +1679,37 @@ export function DataTable({
   }, [columns, widths, viewport, total]);
 
   const rowNoWidth = useMemo(() => rowNumberWidth(total), [total]);
+
+  // Cumulative lefts for every column: the body pins with these, and so must the header,
+  // or the two disagree and a frozen cell slides out from under its own heading.
   const offsets = useMemo(() => leftOffsets(widths, rowNoWidth), [widths, rowNoWidth]);
+
+  // Arithmetic cannot pin a sticky cell: the table's real layout (the row-number gutter, a
+  // column that grew to fit its header) differs from our numbers, and a few pixels off is a
+  // column that slides under the gutter as you scroll. Measure the rendered positions once
+  // per layout instead, and keep the arithmetic only as the first-paint fallback.
+  const [pinnedLefts, setPinnedLefts] = useState<Record<string, number>>({});
+  useEffect(() => {
+    const node = scrollRef.current;
+    const header = node?.querySelector("thead tr");
+    if (!(node instanceof HTMLElement) || !(header instanceof HTMLElement)) return;
+    const box = node.getBoundingClientRect();
+    const measured: Record<string, number> = {};
+    for (const th of Array.from(header.children)) {
+      if (!(th instanceof HTMLElement) || !th.classList.contains("frozen")) continue;
+      const name = th.getAttribute("data-column");
+      // Content coordinates: this is exactly what `position: sticky; left` is measured in.
+      if (name) {
+        measured[name] = Math.max(0, Math.round(th.getBoundingClientRect().left - box.left + node.scrollLeft));
+      }
+    }
+    setPinnedLefts((current) => {
+      const same =
+        Object.keys(measured).length === Object.keys(current).length &&
+        Object.entries(measured).every(([name, left]) => current[name] === left);
+      return same ? current : measured;
+    });
+  }, [visible, frozenColumns, widths, total, density]);
 
   useEffect(() => {
     if (!autofit || columns.length === 0) return;
@@ -3565,6 +3595,7 @@ export function DataTable({
                 return (
                   <th
                     key={column}
+                    data-column={column}
                     title={headerHint(displayName(aliases, path, column), kindLabel(kindOf(schema?.columns, column)))}
                     className={(pinned ? "frozen sortable" : "sortable") + (dragColumn === column ? " dragging" : "")}
                     draggable
@@ -3585,7 +3616,9 @@ export function DataTable({
                     onClick={() => toggleSort(column)}
                     style={{
                       width: widths[columns.indexOf(column)] ?? undefined,
-                      left: pinned ? offsets[columns.indexOf(column)] : undefined,
+                      left: pinned
+                        ? (pinnedLefts[column] ?? offsets[columns.indexOf(column)])
+                        : undefined,
                     }}
                   >
                     {displayName(aliases, path, column)}
