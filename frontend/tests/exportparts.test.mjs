@@ -114,13 +114,33 @@ test("a failed volume is retried alone, and finished ones stay finished", async 
 });
 
 // Fifty volumes should be one download, not fifty: the server can stream them into a zip.
+// `archive=zip` packs a plain copy of the sheet and answers 400 for `where`/`order`/`columns`/
+// `format`/`encoding`, so the URL must carry none of them: a filtered pack with `where=` is a
+// guaranteed failure, which is exactly the bug this asserts against.
 test("the zip export asks for the archive and the volume count", async () => {
   const { zipExportUrl } = await import("../src/lib/filteredexport.ts");
-  const url = zipExportUrl({ path: "big.csv", where: "city=Puebla", order: "", mode: "all" }, 50);
+  const url = zipExportUrl({ path: "big.csv", where: "city=Puebla", order: "city:desc", mode: "all" }, 50);
   assert.match(url, /archive=zip/);
   assert.match(url, /parts=50/);
-  assert.match(url, /where=/);
+  assert.ok(!url.includes("where"), "打包不收 where：带上必定 400");
+  assert.ok(!url.includes("order"), "打包不收 order：带上必定 400");
+  assert.ok(!url.includes("columns="), "打包不收 columns：选了列只能逐卷下载");
+  assert.ok(!url.includes("format="), "打包只写 CSV，format 参数不该出现");
+  assert.ok(!url.includes("encoding="), "打包只写 UTF-8，GBK 只能逐卷下载");
   assert.ok(!url.includes("limit="), "打包时不该逐卷限流");
+});
+
+// A refused pack used to surface as a bare "HTTP 400", which told the user nothing about
+// which of the four conditions they had tripped.
+test("a refused pack says why in words, not in a status code", async () => {
+  const { zipFailureText } = await import("../src/lib/filteredexport.ts");
+  const bad = zipFailureText(400);
+  assert.match(bad, /未筛选/);
+  assert.match(bad, /逐卷下载/);
+  assert.ok(!/^\s*HTTP 400\s*$/.test(bad), "不许把状态码原样递给用户");
+  assert.match(zipFailureText(400, "archive=zip only packages a plain copy"), /服务端/);
+  assert.match(zipFailureText(422), /只有 CSV 分卷可以/);
+  assert.match(zipFailureText(500), /稍后重试/);
 });
 
 test("the archive is named after the sheet and its volume count", async () => {

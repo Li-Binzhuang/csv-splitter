@@ -88,21 +88,37 @@ export function hasFilter(scope: ExportScope): boolean {
  * trips and fifty browser downloads when fetched one by one; the server can stream them
  * into a single archive instead, which is both faster and a single "save as" the user can
  * actually finish.
+ *
+ * The archive endpoint packs a plain copy of the sheet, so it refuses — 400, with a reason —
+ * `where`/`order`/`columns`, a format other than CSV, and any transcoding. Carrying those here
+ * turned every filtered or selected-column pack into a guaranteed failure, so the URL holds
+ * only what packing honours: the path, the archive flag and the volume count.
  */
-export function zipExportUrl(
-  scope: ExportScope,
-  parts: number,
-  encoding?: string,
-): string {
-  const clause = modeParam(scope.where, scope.mode ?? "all");
-  const url = exportUrl(scope.path, {
-    ...clause,
-    order: scope.order || undefined,
-  });
+export function zipExportUrl(scope: ExportScope, parts: number): string {
+  const url = exportUrl(scope.path);
   const separator = url.includes("?") ? "&" : "?";
   const extra = new URLSearchParams({ archive: "zip", parts: String(Math.max(1, Math.floor(parts))) });
-  if (encoding && encoding !== "utf-8") extra.set("encoding", encoding);
   return `${url}${separator}${extra.toString()}`;
+}
+
+/**
+ * What to tell someone whose pack request the server refused.
+ *
+ * `archive=zip` answers 400 for anything but a plain UTF-8 CSV copy of the whole sheet,
+ * and 422 for a sheet that needs more volumes than `parts` allows. A bare "HTTP 400" leaves
+ * the user guessing which condition they tripped, so each status becomes a sentence naming
+ * the way out; the server's own `error` field is appended when it sent one.
+ */
+export function zipFailureText(status: number, serverError?: string | null): string {
+  const detail = (serverError ?? "").trim();
+  const tail = detail ? `（服务端：${detail}）` : "";
+  if (status === 400) {
+    return `打包只支持未筛选、未选列、UTF-8 编码的 CSV 整表${tail}。请清掉筛选/排序，或逐卷下载。`;
+  }
+  if (status === 422) {
+    return `这种格式不能打包下载（只有 CSV 分卷可以），请逐卷下载${tail}。`;
+  }
+  return `打包失败：HTTP ${status}${tail}，请稍后重试或逐卷下载。`;
 }
 
 /**

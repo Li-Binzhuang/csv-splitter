@@ -185,7 +185,7 @@ import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
-import { exportCaption, exportFileName, filteredExportUrl, hasFilter, zipExportName, zipExportUrl, exportDownloadName, normaliseDownloadName } from "../lib/filteredexport";
+import { exportCaption, exportFileName, filteredExportUrl, hasFilter, zipExportName, zipExportUrl, zipFailureText, exportDownloadName, normaliseDownloadName, type ExportScope } from "../lib/filteredexport";
 import { exportEdge, partCount, partWarning } from "../lib/exportedges";
 import { downloadNote, partFacts } from "../lib/downloadnote";
 import { wheelIntent, wheelIsHorizontal } from "../lib/wheel";
@@ -545,6 +545,47 @@ function writeFrozen(path: string, columns: string[]): void {
     localStorage.setItem(FROZEN_STORE_V1, JSON.stringify(setFrozenFor(store, path, columns)));
   } catch {
     // Freezing still works for this session; storage can be unavailable.
+  }
+}
+
+/**
+ * Why `archive=zip` cannot serve what is on screen, or `null` when it can.
+ *
+ * The archive endpoint packs a plain copy of the whole sheet: it refuses `where`/`order`,
+ * picked columns, a format other than CSV and any transcoding, each with a 400. A pack
+ * button that stays enabled through those settings can only promise a file the server will
+ * never write, so the refusal is computed from the same state the URL would carry and shown
+ * before the click — never as a silent downgrade to "whatever still works".
+ */
+function zipRefusal(options: {
+  scope: ExportScope;
+  format: string;
+  /** The picked subset, `null` for the whole sheet — the shape `partsColumns` holds. */
+  columns: string[] | null;
+  allColumns: string[];
+  encoding: string;
+}): string | null {
+  if (hasFilter(options.scope)) return "打包只支持未筛选的整表：先清掉筛选与排序，或逐卷下载";
+  if (options.format !== "csv") {
+    return `打包只写 CSV 分卷，当前格式是 ${options.format.toUpperCase()}：换成 CSV，或逐卷下载`;
+  }
+  if (partsColumnsParam(options.columns ?? options.allColumns, options.allColumns)) {
+    return "打包只支持整表的全部列：已选了部分列，清掉选列，或逐卷下载";
+  }
+  if ((options.encoding || "utf-8").toLowerCase() !== "utf-8") {
+    return `打包只写 UTF-8 字节，当前编码是 ${options.encoding.toUpperCase()}：换成 UTF-8，或逐卷下载`;
+  }
+  return null;
+}
+
+/** The server's own sentence for a refused pack request (`{"error":...}`), when it sent one. */
+async function zipRefusalDetail(response: Response): Promise<string | null> {
+  try {
+    const body = (await response.json()) as { error?: unknown } | null;
+    return typeof body?.error === "string" && body.error.trim() !== "" ? body.error.trim() : null;
+  } catch {
+    // An older server answers in plain text; the status alone still gets a sentence.
+    return null;
   }
 }
 
@@ -2089,6 +2130,14 @@ export function DataTable({
 
   /** Every volume as one archive: the server streams it, so this is a single request. */
   const deliverZip = async (resume = false) => {
+    // Ask before spending: a filtered, picked-column, non-CSV or transcoded pack can only
+    // come back 400, so it must not become a request at all (the button is disabled too).
+    if (zipBlocked) {
+      zipPartial.current = null;
+      setZipFailure(zipBlocked);
+      setNotice(zipBlocked);
+      return;
+    }
     const rows = matched && matched > 0 ? matched : total;
     const parts = exportParts(rows);
     if (parts.length === 0) return;
@@ -2103,15 +2152,13 @@ export function DataTable({
     try {
       const header = carried ? rangeHeader({ received: carried.received, total: carried.total }) : null;
       const response = await fetch(
-        zipExportUrl(exportScope, parts.length, partsEncoding === "utf-8" ? undefined : partsEncoding),
+        zipExportUrl(exportScope, parts.length),
         { signal: controller.signal, headers: header ? { Range: header } : undefined },
       );
       if (!response.ok && response.status !== 206) {
-        throw new Error(
-          response.status === 422
-            ? "这种格式不能打包下载（只有 CSV 分卷可以），请逐卷下载"
-            : `HTTP ${response.status}`,
-        );
+        // A filtered or transcoded pack is refused with a 400 and a reason; "HTTP 400"
+        // taught the user nothing, so the status becomes the sentence it stands for.
+        throw new Error(zipFailureText(response.status, await zipRefusalDetail(response)));
       }
       const total = Number(response.headers.get("content-length")) || carried?.total || null;
       const offset = carried ? resumeOffset(response.status, carried.received) : 0;
@@ -2897,6 +2944,16 @@ export function DataTable({
   const activeColumn = selection ? columns[selection.col] : undefined;
   const activeLine = lineFor(sampledColumns, activeColumn);
   const exportScope = { path, where: query.where, order: query.order, mode: filterMode };
+  // Packing one archive is a plain copy of the sheet: a filter, picked columns, a non-CSV
+  // format and a non-UTF-8 encoding are all refused by the server, so the button says "no"
+  // (and why) instead of letting a click find out.
+  const zipBlocked = zipRefusal({
+    scope: exportScope,
+    format: partsFormat,
+    columns: partsColumns,
+    allColumns: columns,
+    encoding: partsEncoding,
+  });
   const numericColumns = columns.filter((name) => {
     const kind = kinds.get(name) ?? schema?.columns.find((entry) => entry.name === name)?.kind ?? "";
     return kind === "number";
@@ -4248,14 +4305,20 @@ export function DataTable({
             {/* Fifty downloads is fifty chances to give up; the server can stream every
                 volume into one archive, so offer that as the first choice. */}
             <div className="parts-batch">
+              {/* Packing is a plain copy: with a filter, picked columns, a non-CSV format or
+                  a non-UTF-8 encoding there is nothing the server would accept, so the
+                  button is off and the reason is on screen instead of a 400 after the click. */}
               <button
                 className="button-link"
-                disabled={batchRunning || zipRunning}
+                disabled={batchRunning || zipRunning || zipBlocked !== null}
+                title={zipBlocked ?? undefined}
                 onClick={() => void deliverZip()}
               >
                 {zipRunning ? "正在打包…" : "打包成一个 ZIP 下载"}
               </button>
-              {zipRunning ? (
+              {zipBlocked !== null ? (
+                <span className="hint zip-blocked">{zipBlocked}</span>
+              ) : zipRunning ? (
                 <>
                   <span className="hint zip-progress">
                     {zipStatusText(zipProgress ?? { received: 0, total: null })}
