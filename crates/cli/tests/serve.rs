@@ -3608,7 +3608,12 @@ fn a_non_ascii_name_travels_in_both_forms() {
     std::fs::write(dir.join("订单.csv"), "id,city\n1,A\n").unwrap();
     let server = start(&dir.0);
 
-    let (status, raw) = raw_request(&server.addr, "GET", "/download?path=%E8%AE%A2%E5%8D%95.csv", &[]);
+    let (status, raw) = raw_request(
+        &server.addr,
+        "GET",
+        "/download?path=%E8%AE%A2%E5%8D%95.csv",
+        &[],
+    );
     assert_eq!(status, 200, "{raw}");
     let lowered = raw.to_ascii_lowercase();
     assert!(

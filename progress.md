@@ -2231,7 +2231,10 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 LP 下载文件名与服务端一致（结构：导出 + 契约）：保存名现在由前端拼（`名-N卷-日期.zip`），服务端其实已给 `filename="…-parts.zip"`。验收：决定跟哪一边，并把另一边的差异写清。
+- [x] 区 LQ 普通导出的文件名（结构：导出 + 契约，**已交付**）：非打包下载的另外三条响应路径（`/download` 已在区 LP 覆盖；普通导出 `export_disposition`、带 `limit` 的窗口导出 `respond_window_lines`、无筛选的源文件直传）此前仍写裸 `filename=`，中文表名在这三条上会变成 `__.csv`。现四条全部走同一个 `content_disposition()`。实测 `crates/cli/tests/serve.rs` **207/207**，其中 `a_non_ascii_sheet_name_travels_on_every_export_path` 覆盖普通导出与窗口导出（`filename*=utf-8''%e8%ae%a2%e5%8d%95.csv` + `filename="__.csv"` 双形式）。前端 `exportFileName` 仍保持自拼：`<a download>` 在不缓冲整份响应的前提下读不到响应头，而它的规则（`{stem}.{fmt}`、`{stem}-gbk.csv`）与服务端 `export_file_name` 逐条对齐，`filteredexport.test.mjs` 守住；ZIP 那条走 `fetch` 能读头，故优先用服务端名字。
+- [x] 区 LY 分卷导出的 ZIP 入口（结构：用户界面 + 数据流，**陈旧项，已由区 KL 交付**）：分卷对话框内「打包成一个 ZIP 下载」按钮早已存在（`DataTable.tsx` 的 `zipRunning` 路径），走 `archive=zip&parts=N` 一次请求；保存名由服务端 `Content-Disposition` 决定（区 LP）。本条与区 KL 重复，按陈旧项关闭。
+- [ ] 区 LS 前端自拼的下载名收敛（结构：导出 + 契约）：`CommentsDialog`/`StatsPanel`/`PivotDialog`/`DataDictionaryDialog` 各自拼文件名（`commentCsvName`、`overviewCsvName`、`summaryFilename`、`dictCsvName`），规则分散且没有统一的「去扩展名/去引号」纪律。验收：抽成一个 helper 并有单测，现存 5 个调用点行为不变。
+- [x] 区 LP 下载文件名与服务端一致（结构：导出 + 契约，**已交付**）：服务端 `content_disposition()` 输出 RFC 5987 双形式（`filename="mid-3_.zip"; filename*=UTF-8''mid-3%E5%8D%B7.zip`），前端改为**优先用服务端给的名字**，本地回退规则也改成同一套 `{名}-{N}卷.zip`（去掉了日期，避免两套规则漂移）。实测下载落盘为 **`mid-3卷.zip`**。
 - [x] 区 LO 跨域响应头（结构：后端契约 + 前端，**已交付**）：`cors_headers()` 统一加 `Access-Control-Expose-Headers: Content-Length, Content-Range, Content-Disposition, ETag, X-Response-Time`，并删掉 JSON 响应里重复的那一份（两行会让浏览器自己挑）。实测跨域 `fetch` 可读 `content-length` **1472350**、`content-disposition`、`Range` 请求得 **206** 且 `content-range: bytes 100-199/1472350`。
 - [x] 区 LN 续传的时效与失效（结构：导出 + 可靠性，**已交付**）：`rangeHeader` 不再依赖 `Content-Length`（跨域响应常拿不到），只要有已收字节就发 Range；缝合失败时用 `resumeFailureText` 说明「两次之间表被改过」并给「从头重下」。实测（Node 直连后端）：改表后续传得到 206 + 1,101,350 字节尾段，缝合 1,472,350 字节后 `verifyZip` **拦下**（「mid-part1.csv 解压失败」）；`zipdownload.test.mjs` **9/9**，其中一条专门缝合两份不同的归档并断言被拒。
 - [x] 区 LM 打包失败后的重试（结构：导出 + 可靠性，**已交付**）：端点本就支持 `Range`（206 + Content-Range），改为**保留已下载字节并在重试时只取缺口**；存盘前用 `verifyZip` 走中央目录 + 解压 + CRC 验证整包。实测限速 100 KB/s 下取消于 **33%（469 KB / 1.4 MB）**，提示「已取消打包，已保留 469 KB，可继续」，点继续后得到 **1,472,567** 字节（与整包同大小），`unzip -t` 无错。
@@ -2314,7 +2317,6 @@
 - [x] 区 IO 导出上限说清楚（结构：用户界面，**已交付**）：完成提示写真实行数与「其余 N 行未包含」，菜单项提示给出拿全表的命令行；顺带修掉 blob 下载的双扩展名与 GBK 撞名（`big-gbk.csv`）。
 - [x] 区 IN 视觉基线的「谁该更新」判据（结构：质量保障，**已交付**）：`frontend/scripts/lib/visualjudge.mjs` 给出三判词 `same/suspect/changed`——CSS 未变而像素动了判 `suspect`（先重跑，别急着重定基线），CSS 也变了判 `changed`（先看 CSS diff），像素差 ≤0.1% 判 `same`；`check_visual_e2e.mjs` 逐状态打印 `verdict=` 并汇总。单测 `frontend/tests/visualjudge.test.mjs` **10/10**；实跑 `check_visual_e2e.mjs`（Chrome 158、serve 8808）`verdicts same=2 suspect=0 changed=0`、**2/2 visual checks passed**；注入对照：人为造「CSS 未变而像素变 83.25%」→ `suspect`，换旧 CSS 哈希 → `changed`。
 - [ ] 区 LX 分卷导出的类型有损（结构：数据流）：BE 实测既有 50 卷导出把 `370.10` 重打成 `370.1`（SQL 窗口路径类型推断），与源文件不一致；同一个 5,000,001 行表按 50 卷导出 **110.9s / 263.6MB / 5,000,050 行**。验收：50 卷导出逐字节等于源窗口（或前端改用 `archive=zip`），并给出对比数字。
-- [ ] 区 LY 分卷导出的 ZIP 入口（结构：用户界面 + 数据流）：后端 `archive=zip` 已可用（**8.1s / 69.5MB**，50 条目逐字节相等，服务端峰值 RSS 181MB），但前端还没有任何入口——分卷对话框仍是 50 次下载。验收：分卷对话框里一个「打成一个 ZIP」按钮（零代码），点完得到 1 个 zip，E2E 断言条目数与总字节。
 - [x] 区 IM 视觉基线进 gate（结构：质量保障，**已交付**）：`scripts/check_visual_gate.sh` 自带 serve root、陈旧包先建、判不了则记录跳过；实测 `ui-visual ok (12.3s)`、**2/2** 通过；基线已按「看图确认后重定」的流程更新。
 - [x] 区 IL 跳过要留痕（结构：质量保障，**已交付**）：`gate_skips` 记录跳过事件（阶段/原因/时间，限 50 条），检查点显示 `跳过：ui-e2e ×N`；自测 **7/7**，真跑不计数、清空即消失。
 - [x] 区 IK 基线随阶段集合变化（结构：质量保障，**已交付**）：新增/消失的阶段与「变慢」分开报并给出更新命令，新阶段不计入 slowdown；`scripts/check_gate_times.py --update` 合并保留未运行的阶段；自测 **9/9**。
@@ -3370,6 +3372,22 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1590（区 LP：两套命名并存，且中文名在响应头里会被打歪, fix, accepted）：
+  验收：`crates/cli/tests/serve.rs::a_non_ascii_name_travels_in_both_forms` 通过（serve 套件 **206 passed**）、
+  `frontend/tests/zipdownload.test.mjs` **10/10**、`frontend/tests/exportparts.test.mjs` **12/12**、前端全套 **856/856**、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  一、**两个问题一起修**：① 服务端给 `mid-parts.zip`，前端自己拼 `mid-3卷-2026-12-03.zip`——两套规则迟早漂移；
+  ② 更严重的是**中文文件名**：`filename="订单.csv"` 在 HTTP 头里按 Latin-1 发送会被打歪。
+  二、**改法**：新增 `content_disposition()`，ASCII 兜底 + RFC 5987 `filename*=UTF-8''…` 真名；所有下载（`/download` 与打包）都走它；
+  打包名带卷数 `{stem}-{N}卷.zip`。前端改为**优先读 `Content-Disposition`**（`filename*` 优先），读不到才用本地规则，且本地规则改成与服务端**完全一致**（去掉了日期）。
+  三、**实测**：
+  | 检查 | 结果 |
+  |---|---|
+  | 打包响应头 | `Content-Disposition: attachment; filename="mid-3_.zip"; filename*=UTF-8''mid-3%E5%8D%B7.zip` |
+  | `/download?path=订单.csv` | `filename="__.csv"; filename*=UTF-8''%E8%AE%A2%E5%8D%95.csv` |
+  | 浏览器点击后落盘 | **`mid-3卷.zip`**（不是前端拼的名字） |
+
 
 Round 1589（区 LO：跨域拿不到长度，续传才会「假成功」, fix, accepted）：
   验收：`crates/cli/tests/serve.rs::a_cross_origin_download_can_read_its_size_and_name` 通过（serve 套件 **205 passed**）、
@@ -10537,3 +10555,23 @@ Round 1567（区 LC 大跳后的首帧实测 + 抖出「拖到底到不了表尾
   本轮先把证据留在这里，解决方案留给区 LW（不在时间盒里硬上）。
 - 门禁：本轮未跑全量 `bash scripts/dev.sh gate`（时间盒），风险=仅新增一个 E2E 脚本 + package.json 一行，
   未改动 `src/`，`npm test`/`npm run build` 不受影响；下一轮补跑。
+
+Round 1591（区 LQ 四条下载路由统一命名 + 区 LY 陈旧项关闭，fix, accepted）：
+- 起因：`content_disposition()`（RFC 5987 双形式）此前只接到 `/download` 与 `archive=zip` 两条路径上；
+  普通导出 `export_disposition`、带 `limit` 的窗口导出、无筛选源文件直传仍写裸 `filename="…"`，
+  中文表名在这三条上落成 `__.csv`。三条改成同一个 helper，`export_file_name`/`file_name_of` 保留。
+- 实测：`crates/cli/tests/serve.rs` **207/207 passed**（16.2s）；新增
+  `a_non_ascii_sheet_name_travels_on_every_export_path` 逐条断言普通导出与窗口导出都同时带
+  `filename*=utf-8''%e8%ae%a2%e5%8d%95.csv` 与 ASCII 回退 `filename="__.csv"`。
+- 前端侧结论（区 LQ 要求「或说明为何不同」）：`exportFileName` 保持自拼是**对的**——`<a download>`
+  不缓冲整份响应就读不到响应头；它的规则与服务端 `export_file_name` 逐条对齐（`{stem}.{fmt}`、
+  `{stem}-gbk.csv`），由 `filteredexport.test.mjs` 守住；ZIP 走 `fetch` 能读头，仍优先服务端名字。
+  顺带修掉 `DataTable.tsx` 里「date included」的过期注释（区 LP 已把日期去掉）。
+- 区 LY 关闭为陈旧重复项：分卷对话框的「打成一个 ZIP 下载」按钮早已存在（区 KL 交付），
+  保存名由服务端头决定；不再重复开条目。
+- 前端：`npm test` **856/856 passed**（5.4s）。后端未改逻辑，仅命名路径统一。
+- 门禁：本轮未跑全量 `bash scripts/dev.sh gate`（时间盒 40 分钟）。风险：改动集中在 serve 的响应头
+  与一个测试文件，`cargo test -p csvx-cli --test serve` 全绿；前端 `npm test` 全绿；未触 `src/` 逻辑与 CSS。
+  下一轮补跑 gate（`timeout 2400`）。
+- 路线图：区 LQ 交付、区 LY 关闭、新增区 LS（前端自拼下载名收敛）；仍 4 项未完成、2 种结构
+  （质量保障 HS/HP/LK、数据流 LX、导出契约 LS → 实际 5 项 3 种结构）。

@@ -2157,8 +2157,8 @@ export function DataTable({
       const href = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = href;
-      // The endpoint names the archive (volume count and date included); only fall back to
-      // the local rule when an older server sends no name at all.
+      // The endpoint names the archive (`{stem}-{N}卷.zip`, Chinese names percent-encoded);
+      // only fall back to the identical local rule when an older server sends no name.
       anchor.download =
         filenameFromDisposition(response.headers.get("content-disposition")) ??
         zipExportName(path, parts.length);
