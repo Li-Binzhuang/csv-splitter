@@ -31,11 +31,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `ab104f23 docs: record the dormant-test round`
 - `a990385e test: wire the 21 dormant test files and fix the one that had rotted`
 - `2a6a100c docs(aoci): index the test wiring rule`
 - `a0eb3456 docs: KU gate numbers`
@@ -43,7 +44,6 @@
 - `5c1e0b2c docs(aoci): index the report path cleanup`
 - `52ab769a docs: KT gate numbers`
 - `6323926b fix(report): the report shows the file name, not the machine's absolute path`
-- `c719e363 docs(aoci): index the report buttons`
 
 ## 怎么复核
 
