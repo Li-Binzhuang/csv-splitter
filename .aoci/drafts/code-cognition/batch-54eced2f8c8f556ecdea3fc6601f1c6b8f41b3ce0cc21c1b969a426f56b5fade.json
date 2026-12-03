@@ -1,0 +1,19 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "1fdf43a88ca74ef5b3577f9d4d98d4a51fa11424cef7ad8efcff7d7ae7369bb6",
+  "batch_id": "54eced2f8c8f556ecdea3fc6601f1c6b8f41b3ce0cc21c1b969a426f56b5fade",
+  "composite_identity": "10a391b903577e5c42fa2a2a1a5b6ab6f4616bf711fc4290d2a33369091ee230",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "c50753a6fc68274488b3eead7ade73194411e0ada41ff1f89f1782dbaecc849a",
+  "targets": [
+    {
+      "candidate_id": "1a96e86c386ddba16de9dd2361ca47f72d21c3ca2bc7e370e87886ed376e9975",
+      "object_ref": "code:scripts/check_visual_gate.sh",
+      "path": "scripts/check_visual_gate.sh",
+      "change": "update",
+      "source_sha256": "6facbe084144729a3929811d5a42220f9c0eb6dbf85726fc2aa955e875453899",
+      "existing_entry": "check_visual_gate.sh[CS7T]: F:gate 里的像素阶段：自带 serve（root 固定、端口 8811）、静态站（4173）与 headless Chrome（9333），陈旧包先建，判不了则记录跳过 | R:code:frontend/scripts/check_visual_e2e.mjs,code:scripts/lib/gate_skips.py,code:scripts/dev.sh | A:缺 Chrome/静态站时自己启动并在退出时关掉；CSVX_SKIP_VISUAL=1 或缺 node/debug 包时跳过并记录；实测 12.8s、2/2 | S:三个依赖必须自己拥有，不得依赖别人的现成进程（那样会“碰巧绿”）；root 必须固定为自己的夹具目录"
+    }
+  ]
+}

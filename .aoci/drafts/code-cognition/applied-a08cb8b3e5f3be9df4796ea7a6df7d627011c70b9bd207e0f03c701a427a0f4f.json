@@ -1,9 +1,0 @@
-{
-  "version": "code-cognition-applied/v1",
-  "logical_plan": "9925ff4d1fe1b8addeb49bbb8c0f6e758588ea0d9ccef09f6040d27c65a794be",
-  "batch_id": "a08cb8b3e5f3be9df4796ea7a6df7d627011c70b9bd207e0f03c701a427a0f4f",
-  "order": 1,
-  "pre_sha256": "f7c7d35b90ab24876aa5efda8db8082c70212f7595c638b52889c0c499b62152",
-  "post_sha256": "f7c7d35b90ab24876aa5efda8db8082c70212f7595c638b52889c0c499b62152",
-  "operations": []
-}
