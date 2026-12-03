@@ -444,6 +444,32 @@ curl "/rows?path=t.csv&count=2&start-col=5&count-cols=5"
 {"error":"第 2 行的「note」含有该编码无法表示的字符：换一个编码（如 utf-8），或先改掉这个值","row":2,"column":"note"}
 ```
 
+### 分卷与整包：`start` / `archive=zip` / `parts`
+
+一张 5,000,000 行的表没法在一个文件里走：`/export` 每次最多 100,000 行，
+所以分卷用 `start`（跳过多少行）逐卷取，每卷自带表头。
+
+要把所有卷作为**一个文件**交付，加 `archive=zip`，并用 `parts` 说明最多分几卷：
+
+```bash
+curl -o orders.zip "http://127.0.0.1:8787/export?path=orders.csv&archive=zip&parts=50"
+```
+
+这个端点的契约，几条容易被客户端搞错的：
+
+- **`parts` 是上限，不是目标**：表小就少几卷；表需要的卷数超过 `parts` 直接 **422**，而不是给一个「看起来完整」的短包。
+- **只打包纯拷贝的 CSV 分卷**：`format=xlsx/tsv/json/ndjson` 或需要转码的请求一律明确拒绝（422 + 原因），
+  不静默降级。
+- **条目名**是 `{表名}-part{N}.csv`（与服务端文件名同源），归档文件的下载名由
+  `Content-Disposition` 给出，非 ASCII 表名走 RFC 5987 的 `filename*=UTF-8''…`。
+- **可断点续传**：响应带 `Accept-Ranges: bytes`，`Range` 请求返回 `206` + `Content-Range`；
+  已下过一半的包可以只要剩余部分再拼接。
+- **可复现**：归档里每个条目的时间戳是**本机当天的 00:00**（`csvx serve` 跑在用户机器上，所以是用户的「今天」）。
+  同一天内同一份数据打两次包，字节完全相同——这正是续传能成立的前提。跨过午夜的两代归档时间戳不同，
+  客户端拼接后校验会失败（CRC），此时应重新下载而不是勉强拼接。
+- **跨域可读**：下载相关的 `Content-Length`、`Content-Range`、`Content-Disposition` 都在
+  `Access-Control-Expose-Headers` 里，否则浏览器前端读不到长度，续传与进度都会静默失效。
+
 ### 编辑后的表：聚合与表格同口径
 
 **一张有 journal 的表，所有读端点与产出文件都按编辑后的值回答**：`/rows`、`/filter`（`source=edited`）、
