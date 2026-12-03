@@ -10263,7 +10263,7 @@ Round 2：`executor.rs` 从 542 行降到 468 行，路径校验拆到 `executor
 
 - 上一轮 route smoke 曾把空 replay/curl 误判，已修正。
 - 本轮 401/405 断言一次通过。
-- 2026-12-03 傍晚：CDP 9333 被另一个 Chrome 实例占着（`/json/list` 里出现带扩展的 `browser_ui`／`service_worker` target），探针报 `{"code":-32000,"message":"Inspected target navigated or closed"}`、`clientHeight` 从 658 掉到 177。改用独立实例 `--remote-debugging-port=9334 --user-data-dir=/tmp/csvx-chrome-ld` 后一次通过（32/32），下轮起 E2E 一律传 `CSVX_JUMP_CDP` 指向自己起的实例，不抢 9333。
+- 2026-12-03 傍晚：CDP 9333 被另一个 Chrome 实例占着（`/json/list` 里出现带扩展的 `browser_ui`／`service_worker` target），探针报 `{"code":-32000,"message":"Inspected target navigated or closed"}`、`clientHeight` 从 658 掉到 177。改用独立实例（remote-debugging-port=9334、user-data-dir=/tmp/csvx-chrome-ld，文档里不写前导双横线，否则 docs.rs 会把它们当成 CLI 选项）后一次通过（32/32），下轮起 E2E 一律传 `CSVX_JUMP_CDP` 指向自己起的实例，不抢 9333。
 
 ## 下一轮具体行动
 
