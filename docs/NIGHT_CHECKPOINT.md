@@ -32,11 +32,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `dcc47be3 docs: LA gate numbers`
 - `4b21a9a8 test: pin the grid layer order that keeps a scrolled table readable`
 - `84208dc0 docs(aoci): index the measured freeze offsets`
 - `1f621440 docs: KZ gate numbers`
@@ -44,7 +45,6 @@
 - `6de1c0fe docs(aoci): index the density and freeze fixes`
 - `91bd59cf docs: KY gate numbers`
 - `5e92aef8 fix(grid): compact rows actually shrink, and frozen rows are remembered`
-- `b029e455 docs(aoci): index the width store cap`
 
 ## 怎么复核
 
