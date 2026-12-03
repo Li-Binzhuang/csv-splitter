@@ -20,7 +20,8 @@
     "e2e:status": "node scripts/e2e_stack.mjs status",
     "sync:endpoints": "node ../scripts/sync_endpoints.mjs",
     "check:dist": "node -e \"const { distFreshness } = await import('./scripts/lib/preflight.mjs'); const base = new URL('./', 'file://' + process.cwd() + '/').pathname.replace(/\\/$/, ''); const stale = await distFreshness(base); if (stale) { console.error('dist: ' + stale); process.exit(1); } console.log('dist: up to date with src');\"",
-    "e2e:reclaim": "node scripts/e2e_stack.mjs reclaim"
+    "e2e:reclaim": "node scripts/e2e_stack.mjs reclaim",
+    "test:visual:baseline": "node scripts/check_visual_baseline.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

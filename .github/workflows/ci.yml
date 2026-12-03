@@ -83,6 +83,14 @@ jobs:
             cargo test -p csvx-cli 2>&1 | tee cli.log
           }
 
+      # The pixel comparison needs the machine that made the baseline, so it cannot run
+      # here — but a baseline that is truncated, stale against the fixture, or missing its
+      # stamp is wrong everywhere. This step needs no browser and catches exactly that.
+      - name: Visual baseline is usable
+        run: |
+          cd frontend
+          node scripts/check_visual_baseline.mjs
+
       - name: Report failures as annotations
         if: failure()
         run: |

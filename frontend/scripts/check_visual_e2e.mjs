@@ -29,6 +29,7 @@ const TOLERANCE = Number(process.env.CSVX_VISUAL_TOLERANCE ?? "0.001");
 
 const fs = await import("node:fs/promises");
 const { rendererDrift, rendererDriftText } = await import("./lib/visualrender.mjs");
+const { VISUAL_STATES } = await import("./check_visual_baseline.mjs");
 const crypto = await import("node:crypto");
 
 /** A fixed table: changing it changes every pixel, so it is content the check owns. */
@@ -327,6 +328,15 @@ if (drifted.length > 0 && !UPDATE) {
 const written = {};
 const judged = {};
 let compared = 0;
+// The baseline checker validates the file against this list; if it and the measured
+// states drift apart, one of them is checking the wrong thing.
+{
+  const measured = states.map((state) => state.name);
+  if (measured.join(",") !== VISUAL_STATES.join(",")) {
+    throw new Error(`measured states ${JSON.stringify(measured)} do not match ${JSON.stringify(VISUAL_STATES)}`);
+  }
+}
+
 for (const state of states) {
   await openSheet(SHEET);
   await state.prepare();

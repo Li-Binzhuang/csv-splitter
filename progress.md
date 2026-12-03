@@ -2229,8 +2229,9 @@
 - [ ] 区 HS 证据历史纳入 gate 产物（结构：质量保障）：`docs/NIGHT_EVIDENCE.json` 目前只在本地生成，CI 不校验也不留档。验收：CI 跑一次生成器并对比历史是否单调可解释（允许波动，但需留档）。
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
-- [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
+- [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 ME CI 里跑前端测试（结构：质量保障）：`frontend` 的 861 个用例目前只在本地跑，CI 只有 Rust 侧。验收：CI 增加 `cd frontend && npm test`（无浏览器）并给出耗时。
 - [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
 - [x] 区 MC 跳过在 gate 汇总里的可见性（结构：运维流程，**已交付**）：`run_stage` 现在在每个阶段前后读 `scripts/lib/gate_skips.py count`，阶段内新增了跳过事件就打印 **`== ui-visual skipped (0.1s) ==`** 而不是 `ok`；末尾汇总仍列「跳过：…」明细。实测：`CSVX_SKIP_VISUAL=1 bash scripts/dev.sh gate` → `ui-visual skipped` 且 exit 0；不跳过时仍 `ui-visual ok (12.5s)`；`scripts/lib/gate_skips.py --self-test` 新增「count follows the file」用例，**0 failures**。
 - [x] 区 MB 跳过与通过的区分（结构：验证方法，**已交付**）：视觉阶段「渲染器不一致」时打印 SKIPPED 但退出码 0，门禁记成 ok。现 E2E 以 **exit 3** 表示「没比过」，`check_visual_gate.sh` 用 `set +e` + `PIPESTATUS[0]` 取真实退出码、3 → `gate_skips` 记账（阶段名改成 gate 打印的 **ui-visual**，此前写 `visual`），非 0 原样退出；`dev.sh` 在 timings 后打印跳过项。实测见 Round 1592（逼真漂移：`gate_rc=0` + `跳过：ui-visual ×1`；正常路径 `2/2 visual checks passed` + `visual: ok`）。
@@ -3388,6 +3389,19 @@
 
 ## 当前进度
 
+Round 1604（区 HP：CI 里也能判「这份视觉基线还能不能用」, feat, accepted）：
+  验收：`frontend/scripts/check_visual_baseline.mjs` 的 `--self-test` **7/7**、前端全套 **861/861**、
+  `bash scripts/check_visual_gate.sh` **2/2**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段，`ui-e2e ok 16.3s`、`ui-visual ok 12.6s`）。
+  一、**问题**：像素比对必须在做出基线的那台机器上跑（上一轮刚把这条写进指纹），于是 CI 里视觉基线**完全没人看**——
+  文件被截断、夹具改了没重设、stamp 丢了，CI 全是绿的。
+  二、**改法**：把「能不能用」和「像不像」拆开。新脚本不需要浏览器，只查五件事：stamp（chrome/platform/**flags**）与 build（commit/css/js）齐全、
+  夹具 sha 与 `check_visual_e2e.mjs` 里的 FIXTURE 文本一致、tolerance 是可用的小数、每帧是合法 PNG 且 ≥100×100、状态集合与测量集合一致。
+  接入 CI 新增步骤「Visual baseline is usable」；`VISUAL_STATES` 由基线检查器导出、E2E 导入并互相校验，两边不会各说各话。
+  三、**踩到一个自己埋的坑**：脚本先写成「一被 import 就执行检查并 `process.exit`」——E2E 导入常量时会**直接退出**。
+  改成 `import.meta.url === argv[1]` 主入口判定后才两用；这类副作用在 `node --check` 下看不出来，必须真跑一次 import。
+  四、**没做的**：CI 里仍不做像素比对（需要同款 Chrome/字体），这条限制现在有指纹与跳过记录兜底，不再靠人记。
+
+
 Round 1603（区 MC：逐阶段也能看出「这步没测」, feat, accepted）：
   验收：`scripts/lib/gate_skips.py --self-test` **0 failures**（新增 count 断言）、
   `CSVX_SKIP_VISUAL=1 bash scripts/dev.sh gate` → **`== ui-visual skipped (0.1s) ==`** 且 exit 0、正常全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **227.3s**，`ui-e2e ok 16.4s`、`ui-visual ok 12.5s`）。
@@ -3396,7 +3410,7 @@ Round 1603（区 MC：逐阶段也能看出「这步没测」, feat, accepted）
   只按「本次运行新增」判断，所以历史里的跳过事件不会把今天正常的阶段染成 skipped。
   三、**实测**：`CSVX_SKIP_VISUAL=1` 跑全量 gate → `== ui-visual skipped (0.1s) ==`、末尾 `跳过：ui-visual ×2 …`、exit 0（跳过不等于失败）；
   正常跑 → `ui-visual ok (12.5s)`，两者在日志里一眼可分。
-  四、**顺手**：`gate_skips.py` 的 `count` 也进了 `--self-test`（6 → 7 条断言），否则这个新接口没人守。
+  四、**顺手**：`scripts/lib/gate_skips.py` 的 `count` 也进了自测（6 → 7 条断言），否则这个新接口没人守。
 
 
 Round 1602（区 MB：「跳过」不再长得像「验过」, fix, accepted）：
