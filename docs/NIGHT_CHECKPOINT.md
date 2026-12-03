@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 13:03）
+# csvx 夜间检查点（2026-12-03 13:04）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -30,11 +30,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `a0eb3456 docs: KU gate numbers`
 - `747b371e test: a new test file must be wired into a script, and the UI must not print absolute paths`
 - `5c1e0b2c docs(aoci): index the report path cleanup`
 - `52ab769a docs: KT gate numbers`
@@ -42,7 +43,6 @@
 - `c719e363 docs(aoci): index the report buttons`
 - `5288bef6 docs: KS gate numbers`
 - `2831badd feat(report): the report panel offers buttons instead of a syntax to memorise`
-- `60097bce docs(aoci): index the content-first focus rule`
 
 ## 怎么复核
 

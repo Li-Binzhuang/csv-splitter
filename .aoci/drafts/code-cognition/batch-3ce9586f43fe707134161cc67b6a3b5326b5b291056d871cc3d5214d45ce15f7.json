@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "50e3ca1521e0b045536d6de79a8b4ea29c634494c6237add9d4500f8346b7ac5",
+  "batch_id": "3ce9586f43fe707134161cc67b6a3b5326b5b291056d871cc3d5214d45ce15f7",
+  "composite_identity": "8e93523fd9b4cba11a04161e914ca101f702dc7387132b83c6c9ddabcfd50749",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "84351e33670ea19b5f4840bdd9b7839c22cbf2738321833123c6f044dc773b12",
+  "targets": [
+    {
+      "candidate_id": "024111eabc39dd00aa0324e1eab40d44979a7560f1ab9f2304f15926f71fc06f",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "27daa54c6b9f7b165025bea976021590dbac26f05d9bbc394e4c1bd5fb5e4a26",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 的 night-checkpoint 阶段校验最新轮次与每轮证据 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "5bafe5b417b9d594e149ddaf4f5b4cf5c00bdf490864e7bbaaa6a6da4f3860a2",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "a7b77db53738a47068f761455148616b9ff4805bf5f4d1ee001c6a9449b06017",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "774ff1967b7780dd7a3a6758d39bafabda0afd98b70f1b5341ec96d5be39818b",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "ba9ff9438478af2e2c8285cfc9529cebe01e1b09a9552f3d37c53a686bdb04d9",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:oldsrv/test:notice/test:preflight/sync:endpoints/check:dist/e2e:up/e2e:down/e2e:status/e2e:reclaim | S:前端只经 HTTP 消费 serve；新增纯测试必须登记否则不跑（danger、replay、helptips、exportedges、downloadnote、tabmarks、guards、drawerlayout、overlayclose 等多次因漏登被补）"
+    },
+    {
+      "candidate_id": "a07675f229bbf3043d7f51f8e145bda23291530298cd1e160b7ff87286f13893",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "05e672303e4c59bb1f39185fc13277c5e28794851cbb26ee92acfc9363c2c0d2",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1567（区 KT 报表去绝对路径，gate 198.3s）、Round 1566（区 KS 七块面板首个焦点）、Round 1565（区 KR 焦点落内容区） | S:每轮更新；写命令行 flag 必须同行带 scripts/ 路径；推送失败贴完整错误原文；单轮超过 40 分钟视为失败"
+    }
+  ]
+}
