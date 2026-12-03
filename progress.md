@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 KR 抽屉里「关闭」按钮的位置（结构：用户界面）：焦点进来先落在右上角「关闭」，而更常见的动作是面板里的主按钮。验收：焦点落在面板内容区第一个有意义的控件，仍能用 Esc/关闭退出。
+- [x] 区 KR 抽屉里「关闭」按钮的位置（结构：用户界面，**已交付**）：`preferredFocusIndex()` 跳过 header，打开浮层抽屉后焦点落在面板第一个控件；`check_drawerkeys_e2e.mjs` 实测打开统计面板 `focused=收起`（改前「关闭」），E2E **7/7**。
+- [ ] 区 KS 抽屉的焦点清单与 Tab 清单同源（结构：前端可测性）：打开时取首焦点与 Tab 环绕各自 `querySelectorAll` 同一串选择器，改一处漏一处就会「焦点落在 Tab 到不了的元素上」。验收：选择器收进 `lib/focustrap.ts` 一处导出，单测覆盖，E2E 仍 7/7。
 - [x] 区 KQ 浮层抽屉的焦点交接（结构：用户界面 + 判定函数，**已交付**）：打开时焦点进入抽屉首个控件、关闭后回到原处；实测 683×400 三条、1280×800 不抢焦点；`focustrap.test.mjs` **6/6**。
 - [x] 区 KP 抽屉键盘（结构：用户界面 + 判定函数，**已交付**）：浮层时 Tab 在抽屉内环绕（21 个控件，24 次正向 / 5 次反向 0 出框），中间顺序仍交还浏览器；Enter 能激活 chip；前端 **5/5**。
 - [x] 区 KO 抽屉横向提示（结构：数据流 + 用户界面，**已交付**）：四个面板实测不溢出页面；列概况表 933→399px 时给出「右侧还有 N 像素」提示，滚到边会换向；前端 **9/9**。
@@ -3342,6 +3343,19 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1564（区 KR 抽屉打开时焦点落在面板本身，feat, accepted）：
+  痛点：打开浮层抽屉后焦点落在右上角「关闭」，按 Enter 直接把面板关掉，键盘用户要先 Tab 才能碰到面板里的控件
+  （上一轮 KQ 只保证「焦点进来了」）。
+  改后：`preferredFocusIndex(controls)`（`lib/focustrap.ts`）取面板第一个可用控件，跳过 header 里的「关闭」；
+  面板自身没有可聚焦控件时才退回 header，避免把焦点留在抽屉外。
+  验收：`frontend/tests/focustrap.test.mjs` **7/7**（新增 4 条断言：跳 header、无 header、仅 header、空清单 -1）；
+  前端全套 `npm test` **781/781**；`npm run build` js **524.34 kB / gzip 168.22**、css 45.39 / 8.94；
+  `check_drawerkeys_e2e.mjs` **7/7**，新增断言 PASS「opening the drawer lands on the panel, not on its 关闭 button — focused=收起」，
+  环绕 34 次 **escapes=0/34**，Enter 仍能激活「关闭」关掉抽屉（`drawer_open=false`），宽屏并排仍不抢焦点。
+  顺手：`scripts/e2e_stack.mjs` 起 Chrome 少了 `--no-sandbox --disable-gpu`，renderer 崩溃导致 `Page.enable` 永不回包
+  （E2E 卡在 unsettled top-level await），已补，重起后一次跑通。
+  本轮未跑全量 gate（40 分钟时间盒），风险：改动只在前端焦点逻辑 + 两个测试脚本，相关单测/E2E 已覆盖；下轮可补 gate。
 
 Round 1467（区 FU 夜间检查点自动化，feat, accepted）：
   `scripts/write_night_checkpoint.py` 从 progress.md + git 生成 docs/NIGHT_CHECKPOINT.md（不再手写，文件里写明「不要手改」）；
@@ -10017,10 +10031,10 @@ Round 2：`executor.rs` 从 542 行降到 468 行，路径校验拆到 `executor
 
 ## 下一轮具体行动
 
-1. 区 GX（排序视图精确行号，后端一小步 → 解锁排序视图编辑）：先写后端测试，再放前端限制。
-2. 区 GY（CDP 真实拖拽列宽）——区 GR 的收尾，顺手把 FZ/GR 的「headless 拖不了」结论更新掉。
-3. 区 GW（把 BENCHMARKS 预算做成 gate 阶段）。
-4. 每轮跑：`npm test`、`npm run build`、`check_layout_e2e.mjs`、`check_focus_e2e.mjs`；后端改动再 `cargo check -p csvx-cli`。
+1. 区 KS（抽屉的焦点清单与 Tab 清单同源）：把选择器收进 `lib/focustrap.ts` 一处，单测 + E2E 对齐。
+2. 区 HP / 区 HS（视觉基线与证据历史进 CI）：先在本地把 CI 路径跑通，再补固定 Chrome 版本。
+3. 全量 `bash scripts/dev.sh gate`（Round 1564 因时间盒未跑，需确认 781 之后没有红门禁）。
+4. 每轮跑：`npm test`、`npm run build`、`node scripts/check_drawerkeys_e2e.mjs`（栈用 `npm run e2e:up` 起）；后端改动再 `cargo check -p csvx-cli`。
 
 ## 交接（2026-12-02 · 第3棒更新）
 
