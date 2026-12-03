@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "8fa2c6745330a95734d37ec89a67b734f8d6b5d3be6f9f883720e1d8094b3d4c",
+  "batch_id": "6f85bab2b8a5a9b06f34f8052dcee0029e322b9d8855c6ddafd55e7c2db7b6d7",
+  "composite_identity": "bf3723620a1f414273591ccf6b8c426dc1aaab85f7cb09a1295a09f2bcba3b0a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "a66787e1a3129f7eab347b82d19024a554fdbba16aa1177d30fd156ee7a8ee10",
+  "targets": [
+    {
+      "candidate_id": "a12a3dcc91121a87982dec765bd199e1f74b61887ad9851e624d5faf2acf9791",
+      "object_ref": "code:docs/API.md",
+      "path": "docs/API.md",
+      "change": "update",
+      "source_sha256": "28491de7c4fca8b27fd8dbb83b40b609b1b83065041abc713ac1bc90b065a6da",
+      "existing_entry": "API.md[SD7L]: F:HTTP 端点契约：/rows（含 rowIds，覆盖单条件/复合/OR/排序/筛选+排序）、/replace、/xlsx、导出五格式与 encoding | R:code:crates/cli/src/serve.rs,code:crates/core/src/orderscan.rs | A:五种情形都返回 rowIds；编码不可表示时 422 带 row/column；纯拷贝按 limit 截断 | S:已编辑表仍不返回 rowIds；文档行里不要提及其他端点路径"
+    },
+    {
+      "candidate_id": "1efbf0f89563cfb25565c3aa16044e05c11a180f9e75ddbfb23fc29bca6b0884",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "84f42886adfdd96a72f8f6e0e105faf8ce2315bfafbbbd48db16bf685a4ed4ab",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "8b49d01dacf5d3b80e406adbf658ef09b304c1f500f1df05d25580f2dc79e35f",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "6bef63bfd0b9bc0091b276e7af60924a4d22ac1834d1f3e222c1dd3e02c58484",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "00ba3fda523c4f681b8cc92adc73c2d3751dc1aef1fbc5eeba6aa3b4ec6b7e9c",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "ccbc6fed7c76afa8e36149eea93dbf7fbc7446e5e9bc8827ac226d3d4ce51f4f",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1597（区 LW：归档日期改用本机本地日，UTC+14 实测得 12-04）、Round 1596（区 LV 当天 00:00）、Round 1595（区 LU 可复现打包） | S:每轮更新；全局状态取样类测试要互斥；日期类常量自己算一遍再写；时区问题要用跳时区的探针验"
+    }
+  ]
+}
