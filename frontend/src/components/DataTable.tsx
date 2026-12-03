@@ -176,7 +176,7 @@ import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
-import { exportCaption, exportFileName, filteredExportUrl, hasFilter } from "../lib/filteredexport";
+import { exportCaption, exportFileName, filteredExportUrl, hasFilter, zipExportName, zipExportUrl } from "../lib/filteredexport";
 import { exportEdge, partCount, partWarning } from "../lib/exportedges";
 import { downloadNote, partFacts } from "../lib/downloadnote";
 import { wheelIntent, wheelIsHorizontal } from "../lib/wheel";
@@ -2065,6 +2065,43 @@ export function DataTable({
    * downloads, so each volume is a separate click on a hidden link with a short gap; a
    * failure only marks that volume, and the done list is never cleared.
    */
+  const [zipRunning, setZipRunning] = useState(false);
+
+  /** Every volume as one archive: the server streams it, so this is a single request. */
+  const deliverZip = async () => {
+    const rows = matched && matched > 0 ? matched : total;
+    const parts = exportParts(rows);
+    if (parts.length === 0) return;
+    setZipRunning(true);
+    try {
+      const response = await fetch(
+        zipExportUrl(exportScope, parts.length, partsEncoding === "utf-8" ? undefined : partsEncoding),
+      );
+      if (!response.ok) {
+        throw new Error(
+          response.status === 422
+            ? "这种格式不能打包下载（只有 CSV 分卷可以），请逐卷下载"
+            : `HTTP ${response.status}`,
+        );
+      }
+      const blob = await response.blob();
+      const href = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = href;
+      anchor.download = zipExportName(path, parts.length);
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      // The blob is big: releasing it keeps a second export from doubling the memory.
+      window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
+      setNotice(`已打包 ${parts.length} 卷，正在下载 ${anchor.download}`);
+    } catch (problem) {
+      setNotice(problem instanceof Error ? problem.message : String(problem));
+    } finally {
+      setZipRunning(false);
+    }
+  };
+
   const deliverParts = async (from: number) => {
     const rows = matched && matched > 0 ? matched : total;
     const parts = exportParts(rows);
@@ -4081,6 +4118,20 @@ export function DataTable({
                 })}
               </div>
             </details>
+            {/* Fifty downloads is fifty chances to give up; the server can stream every
+                volume into one archive, so offer that as the first choice. */}
+            <div className="parts-batch">
+              <button
+                className="button-link"
+                disabled={batchRunning}
+                onClick={() => void deliverZip()}
+              >
+                {zipRunning ? "正在打包…" : "打包成一个 ZIP 下载"}
+              </button>
+              <span className="hint">
+                一次请求、一个文件；CSV 分卷会被压进同一个 zip，少点五十次下载。
+              </span>
+            </div>
             {/* IQ 2 + 3: one button for the whole set, with a line that says how far it got. */}
             <div className="parts-batch">
               <button

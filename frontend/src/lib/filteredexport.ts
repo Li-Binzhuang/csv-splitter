@@ -82,3 +82,32 @@ export function exportFileName(path: string, format: string, encoding?: string):
 export function hasFilter(scope: ExportScope): boolean {
   return scope.where.trim() !== "" || scope.order.trim() !== "";
 }
+
+/**
+ * One request that returns every volume packed as a zip. Fifty volumes cost fifty round
+ * trips and fifty browser downloads when fetched one by one; the server can stream them
+ * into a single archive instead, which is both faster and a single "save as" the user can
+ * actually finish.
+ */
+export function zipExportUrl(
+  scope: ExportScope,
+  parts: number,
+  encoding?: string,
+): string {
+  const clause = modeParam(scope.where, scope.mode ?? "all");
+  const url = exportUrl(scope.path, {
+    ...clause,
+    order: scope.order || undefined,
+  });
+  const separator = url.includes("?") ? "&" : "?";
+  const extra = new URLSearchParams({ archive: "zip", parts: String(Math.max(1, Math.floor(parts))) });
+  if (encoding && encoding !== "utf-8") extra.set("encoding", encoding);
+  return `${url}${separator}${extra.toString()}`;
+}
+
+/** What to call the single archive on disk. */
+export function zipExportName(path: string, parts: number): string {
+  const base = (path.split("/").pop() ?? "export").replace(/\.[^.]+$/, "");
+  const stamp = new Date().toISOString().slice(0, 10);
+  return `${base}-${parts}卷-${stamp}.zip`;
+}

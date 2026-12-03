@@ -112,3 +112,19 @@ test("a failed volume is retried alone, and finished ones stay finished", async 
   assert.deepEqual(state.failed, []);
   assert.equal(batchProgress(parts, state), "卷 2/3 · 已交付 20 行");
 });
+
+// Fifty volumes should be one download, not fifty: the server can stream them into a zip.
+test("the zip export asks for the archive and the volume count", async () => {
+  const { zipExportUrl } = await import("../src/lib/filteredexport.ts");
+  const url = zipExportUrl({ path: "big.csv", where: "city=Puebla", order: "", mode: "all" }, 50);
+  assert.match(url, /archive=zip/);
+  assert.match(url, /parts=50/);
+  assert.match(url, /where=/);
+  assert.ok(!url.includes("limit="), "打包时不该逐卷限流");
+});
+
+test("the archive is named after the sheet and its volume count", async () => {
+  const { zipExportName } = await import("../src/lib/filteredexport.ts");
+  const name = zipExportName("data/big.csv", 50);
+  assert.match(name, /^big-50卷-\d{4}-\d{2}-\d{2}\.zip$/);
+});
