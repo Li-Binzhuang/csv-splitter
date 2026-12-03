@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "receipt_id": "5536f4632dc1180d4f6cc4ca6eea821e562e35acce9afe04b60291e6125d8205",
+  "kind": "entries",
+  "transaction_id": "9d00db19380afe051537b018ebaa6a90d62f8a0ea24456ee89c2fb44b30096c4",
+  "pre_index_sha256": "7e853d581bff527701ff23c1b3f14f3d9b325f4f8e620f00e78d79be352209ea",
+  "post_index_sha256": "6c00b335c669655cd210baba7386a90564f16e901e57eee24de0a84695eeef08",
+  "paths": [
+    "aoci.code.txt"
+  ],
+  "completed_at": "2026-12-03T05:15:49.56409Z"
+}

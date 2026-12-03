@@ -32,11 +32,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `68e187d9 docs: record the live-code audit`
 - `28637fc5 refactor: drop two modules that only their own tests still called`
 - `884e5b51 docs(aoci): index the wake-up of the dormant tests`
 - `ab104f23 docs: record the dormant-test round`
@@ -44,7 +45,6 @@
 - `2a6a100c docs(aoci): index the test wiring rule`
 - `a0eb3456 docs: KU gate numbers`
 - `747b371e test: a new test file must be wired into a script, and the UI must not print absolute paths`
-- `5c1e0b2c docs(aoci): index the report path cleanup`
 
 ## 怎么复核
 
