@@ -1,0 +1,57 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "695b1d82ca3af61cbcb8845e235ef1f3ac7bd92b567c1b7088df71d188daf78d",
+  "batch_id": "a8e4ed569cdad9700383aa7e9f7809ebfb356b86d1770433e55cded4b6d80fea",
+  "composite_identity": "8e0b8bc57a9434fd55be1b0abbdecffb619d9d05504f1ac6c4ae05598b72b52a",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "ff09a296b700d85ac322d30f3d0da236404b61e003371d3fb1dc4caf4efc5a52",
+  "targets": [
+    {
+      "candidate_id": "9383f5cdc9fa6288d179bb3fdf1ccabacd2ee9f4cc0d1645cce12f3088a820de",
+      "object_ref": "code:AGENTS.md",
+      "path": "AGENTS.md",
+      "change": "update",
+      "source_sha256": "70ba4e55fe12162755c0f2b8b7fca2baa7d32ec01b6cd6dbf37ee4ae94205332",
+      "existing_entry": "AGENTS.md[SV6S]: F:仓库级 Agent 指令：AOCI 接入原则与 22:00–08:00 夜间静默工作准则 | R:code:aoci.txt,code:aoci.meta.txt,code:aoci.code.txt,code:docs/NIGHT_QUEUE.md | A:规定“模型生成、模型读取”闭环与 rules/overview/maintain 收尾纪律；新增夜间静默：不提问不等待，自主推进可验证切片；用户决策项进 NIGHT_QUEUE，次日 10:00 看 NIGHT_CHECKPOINT；不重复 CLI 手册 | S:机器事实以 Guide/Schema/Validator 为准，本文件不得覆盖；上下文压缩后必须重新完整读取并认证；夜间不执行 xlsx/商业化/删除/不可逆迁移"
+    },
+    {
+      "candidate_id": "2f099112405a492a1957fbd4bae8b496b737a5cf612870e59b72509b4ed80334",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "b88f9920ba54114c664eddffcf99a6ffe7c103f919fc7ce3576e591c7875d04c",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：证据计数与趋势行、跳过留痕、最近几轮、未完成项、仓库状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md | A:顶部写计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 阶段校验轮次、每轮证据、待核占比≤50% | S:手改会被下次生成覆盖；正文里的命令行 flag 若不带脚本名，会连带把生产文档守卫弄红"
+    },
+    {
+      "candidate_id": "951d2c51e6d05db283988bdff2fdf5247c5c1b64f9d501e9adc36a5c5944a361",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "b7f2d9190d0a4f0c66fcde43dc4975356e799a3ca2a1bbd1383ab561279c879e",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条（round/named/pending/share/at），最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器写入并对同轮覆盖；守卫只看最后一条是否落后于检查点 | S:不能手改；重跑生成器而不是手编数字"
+    },
+    {
+      "candidate_id": "88b3f3f7553e11436a62d76fc8c596c9ff072c815ccea56d10e3bd90ad8e550b",
+      "object_ref": "code:docs/RESILIENCE.md",
+      "path": "docs/RESILIENCE.md",
+      "change": "create",
+      "source_sha256": "c2faa9e07ca1cdc362e6c4a9b4bcd016e90cf9c8c8049719a5d756b435336481"
+    },
+    {
+      "candidate_id": "20b2509c50cb73a9b84ab3ece08922d4b344e9e79ad84ba4d7910359b75c0cd9",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "4331c3824470a0ec0ae7056349269752bbdca1f2e5af306dc217469d3f1c4007",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字、方向修订与交接说明 | R:code:docs/SKILL_RECIPE.md,code:docs/BENCHMARKS.md,code:scripts/write_night_checkpoint.py | A:… Round 1559 抽屉宽表横向提示（933px 表 / 399px 框，说清还有 536 像素）；未完成 HP/HS/IN/KL/KP；IX 部分；GR 部分 | S:每轮更新；推送失败必须贴完整错误原文；写命令行 flag 必须同行带 scripts/ 路径；基础设施提交每两轮最多一次"
+    },
+    {
+      "candidate_id": "4ebf16d3e48a2727dd8ce35ee6d234e9521d31e4be42d012aef8142445541815",
+      "object_ref": "code:scripts/with_retry.py",
+      "path": "scripts/with_retry.py",
+      "change": "create",
+      "source_sha256": "2f1e31e59332318e3990d02816d9b0b1f59db41bf6bd9b1ba5b3623308efa3d0"
+    }
+  ]
+}
