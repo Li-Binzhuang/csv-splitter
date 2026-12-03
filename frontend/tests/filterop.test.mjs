@@ -1,7 +1,14 @@
 // Filter operator memory: parse, remember, fallback and count.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FILTER_OP_KEY, opForColumn, opSummary, parseFilterOps, rememberOp } from "../src/lib/filterop.ts";
+import {
+  FILTER_OP_KEY,
+  opForColumn,
+  opSummary,
+  parseFilterOps,
+  rememberOp,
+  rememberedCount,
+} from "../src/lib/filterop.ts";
 
 test("operators are remembered per column with fallback", () => {
   const store = rememberOp(parseFilterOps(null), "amount", ">=");

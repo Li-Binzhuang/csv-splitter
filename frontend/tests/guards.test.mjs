@@ -77,39 +77,16 @@ test("no dialog may grow past the window — small screens included", () => {
   assert.match(sheet, /\.help-sheet\s*{[^}]*box-sizing:\s*border-box/s);
 });
 
-test("no new test file ships without a script to run it", () => {
+test("every test file on disk is wired into some npm script", () => {
   // Two files passed when run by hand and never ran in the suite (reportkinds, reportpaths,
-  // both shipped in R1566/R1567). These older ones are knowingly outside `npm test` — some
-  // are superseded, one is the API harness — so they are listed rather than deleted here.
-  // A *new* name that appears below and is not wired anywhere is the bug this catches.
+  // R1566/R1567). The same check then found 21 older files in exactly that state — every one
+  // still meaningful, one already broken (filterop had lost an import and rotted quietly).
+  // They are all wired now, so the allowlist is gone: a new file must be wired the day it
+  // lands, not after it has stopped passing.
   const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   const wired = Object.values(pkg.scripts).join(" ");
-  const known = new Set([
-    "a11y.test.mjs",
-    "api.test.mjs",
-    "cancelhint.test.mjs",
-    "chartgroups.test.mjs",
-    "chartlegend.test.mjs",
-    "chartmarkers.test.mjs",
-    "charttooltip.test.mjs",
-    "columndblclick.test.mjs",
-    "copyhint.test.mjs",
-    "edithistory.test.mjs",
-    "exportdisable.test.mjs",
-    "filterbadges.test.mjs",
-    "filterop.test.mjs",
-    "freezehint.test.mjs",
-    "hiddenpreview.test.mjs",
-    "resizehint.test.mjs",
-    "selectionrange.test.mjs",
-    "sizeconfirm.test.mjs",
-    "sorta11y.test.mjs",
-    "viewreset.test.mjs",
-    "widthlock.test.mjs",
-    "widthreset.test.mjs",
-  ]);
   const dir = new URL("./", import.meta.url).pathname;
   const files = readdirSync(dir).filter((name) => name.endsWith(".test.mjs"));
-  const unwired = files.filter((name) => !wired.includes(`tests/${name}`) && !known.has(name));
+  const unwired = files.filter((name) => !wired.includes(`tests/${name}`));
   assert.deepEqual(unwired, [], "新测试文件必须挂到某个 npm 脚本");
 });
