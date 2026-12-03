@@ -142,3 +142,17 @@ test("the export name matches the server's matrix", async () => {
   assert.equal(exportFileName("订单.csv", "csv"), "订单.csv", "中文名保持原样");
   assert.equal(exportFileName("data/orders.csv", "ndjson"), "orders.ndjson", "子目录不带进名字");
 });
+
+// The bug this encodes: the app asked Chrome to save `订单..csv` — a name Explorer offers to
+// rename rather than open.
+test("a download name never carries a double dot", async () => {
+  const { exportDownloadName, normaliseDownloadName } = await import("../src/lib/filteredexport.ts");
+  const fromDisposition = (header) => (header ? header.match(/filename="([^"]+)"/)?.[1] ?? null : null);
+  assert.equal(
+    exportDownloadName({ disposition: 'attachment; filename="订单..csv"', path: "订单.csv", format: "csv", fromDisposition }),
+    "订单.csv",
+  );
+  assert.equal(normaliseDownloadName("订单.", "csv"), "订单.csv");
+  assert.equal(normaliseDownloadName("orders", "xlsx"), "orders.xlsx");
+  assert.equal(normaliseDownloadName("orders-gbk.csv", "csv"), "orders-gbk.csv");
+});

@@ -114,3 +114,33 @@ export function zipExportName(path: string, parts: number): string {
   const base = (path.split("/").pop() ?? "export").replace(/\.[^.]+$/, "");
   return `${base}-${parts}卷.zip`;
 }
+
+/**
+ * The name a single export gets on disk.
+ *
+ * Two sources disagree in practice: the server names the file (and knows about encodings),
+ * while the local rule has to work when an older server sends no header. Whichever wins,
+ * the result must end in exactly one extension — a name like `订单..csv` (observed when the
+ * format arrived empty) is a file the user cannot open by double-clicking.
+ */
+export function exportDownloadName(options: {
+  disposition: string | null;
+  path: string;
+  format: string;
+  encoding?: string;
+  fromDisposition: (header: string | null) => string | null;
+}): string {
+  const served = options.fromDisposition(options.disposition);
+  const candidate = served ?? exportFileName(options.path, options.format, options.encoding);
+  return normaliseDownloadName(candidate, options.format);
+}
+
+/** Collapse a trailing dot before the extension and guarantee exactly one extension. */
+export function normaliseDownloadName(name: string, format: string): string {
+  const trimmed = name.trim().replace(/\.+$/, "");
+  const extension = format && format !== "csv" ? format : "csv";
+  const withoutExtraDots = trimmed.replace(new RegExp(`\\.{2,}${extension}$`, "i"), `.${extension}`);
+  if (withoutExtraDots.toLowerCase().endsWith(`.${extension.toLowerCase()}`)) return withoutExtraDots;
+  // No usable extension: put the one the export actually produced.
+  return `${withoutExtraDots.replace(/\.+$/, "")}.${extension}`;
+}

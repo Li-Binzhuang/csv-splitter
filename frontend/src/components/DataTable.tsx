@@ -185,7 +185,7 @@ import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
-import { exportCaption, exportFileName, filteredExportUrl, hasFilter, zipExportName, zipExportUrl } from "../lib/filteredexport";
+import { exportCaption, exportFileName, filteredExportUrl, hasFilter, zipExportName, zipExportUrl, exportDownloadName } from "../lib/filteredexport";
 import { exportEdge, partCount, partWarning } from "../lib/exportedges";
 import { downloadNote, partFacts } from "../lib/downloadnote";
 import { wheelIntent, wheelIsHorizontal } from "../lib/wheel";
@@ -875,16 +875,10 @@ export function DataTable({
     const url = filteredExportUrl(exportScope, format, undefined, undefined, encoding);
     noteActivity("export", `导出 ${label}${suffix} · ${exportCaption(exportScope)}`, url);
     setExporting(exportProgressLabel(label + suffix, total));
-    if (!encoding) {
-      window.open(url, "_blank");
-      window.setTimeout(() => {
-        setExporting(null);
-        announceExportDone(exportDoneLabel(label + suffix, total, false), url);
-      }, 1200);
-      return;
-    }
-    // An encoded export can be refused (e.g. GBK cannot hold an emoji). Fetching it
-    // first turns that 422 into a sentence instead of a tab full of JSON.
+    // Always fetch, never `window.open`: a popup can be blocked (silently), a rejected
+    // export lands in the tab as raw JSON, and the server's file name never reaches the
+    // disk. Fetching turns a 422 into a sentence and lets `Content-Disposition` name the
+    // file, which is also what the volume download does.
     void (async () => {
       try {
         const response = await fetch(url);
@@ -897,8 +891,16 @@ export function DataTable({
         const href = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = href;
-        anchor.download = exportFileName(path, format, encoding);
+        anchor.download = exportDownloadName({
+          disposition: response.headers.get("content-disposition"),
+          path,
+          format,
+          encoding,
+          fromDisposition: filenameFromDisposition,
+        });
+        document.body.appendChild(anchor);
         anchor.click();
+        document.body.removeChild(anchor);
         setTimeout(() => URL.revokeObjectURL(href), 1000);
         announceExportDone(exportDoneLabel(label + suffix, total, true), url);
       } catch (problem) {
@@ -3662,8 +3664,26 @@ export function DataTable({
               title={step.why}
               onClick={() => {
                 if (step.id === "export-sample") {
-                  window.open(filteredExportUrl(exportScope, "csv", undefined, 1000), "_blank");
-                  setNotice("已请求导出前 1,000 行；确认无误后再导全表");
+                  // The first-run step must not depend on a popup either: blocked popups
+                  // make the very first thing a new user tries look broken.
+                  void (async () => {
+                    try {
+                      const response = await fetch(filteredExportUrl(exportScope, "csv", undefined, 1000));
+                      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                      const blob = await response.blob();
+                      const href = URL.createObjectURL(blob);
+                      const anchor = document.createElement("a");
+                      anchor.href = href;
+                      anchor.download = "示例-前1000行.csv";
+                      document.body.appendChild(anchor);
+                      anchor.click();
+                      document.body.removeChild(anchor);
+                      setTimeout(() => URL.revokeObjectURL(href), 1000);
+                      setNotice("已导出前 1,000 行；确认无误后再导全表");
+                    } catch (problem) {
+                      setNotice(`示例导出失败：${formatError(problem)}`);
+                    }
+                  })();
                   return;
                 }
                 if (step.id === "filter") {
