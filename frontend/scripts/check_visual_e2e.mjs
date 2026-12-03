@@ -28,6 +28,7 @@ const UPDATE = process.argv.includes("--update");
 const TOLERANCE = Number(process.env.CSVX_VISUAL_TOLERANCE ?? "0.001");
 
 const fs = await import("node:fs/promises");
+const { rendererDrift, rendererDriftText } = await import("./lib/visualrender.mjs");
 const crypto = await import("node:crypto");
 
 /** A fixed table: changing it changes every pixel, so it is content the check owns. */
@@ -141,8 +142,14 @@ const build = await buildStamp();
 console.log(`visual: build ${build.commit} css=${build.css} js=${build.js}`);
 
 const version = await send("Browser.getVersion");
-const stamp = { chrome: version.product, platform: process.platform };
-console.log(`visual: ${stamp.chrome} on ${stamp.platform}`);
+const stamp = {
+  chrome: version.product,
+  platform: process.platform,
+  // The gate launches Chrome with its own flags; record them, because two Chromes with the
+  // same version and platform rasterise differently when the flags differ.
+  flags: process.env.CSVX_VISUAL_FLAGS ?? "",
+};
+console.log(`visual: ${stamp.chrome} on ${stamp.platform}${stamp.flags ? ` [${stamp.flags}]` : ""}`);
 
 await send("Page.enable");
 await send("Runtime.enable");
@@ -305,11 +312,12 @@ const cssChanged = previous.build?.css ? previous.build.css !== build.css : null
 if (cssChanged && !UPDATE) {
   console.log(`visual: stylesheet changed since the baseline (${previous.build.css} → ${build.css})`);
 }
-const mismatchedMachine =
-  previous.stamp && (previous.stamp.chrome !== stamp.chrome || previous.stamp.platform !== stamp.platform);
-if (mismatchedMachine && !UPDATE) {
-  console.log(`visual: baselines came from ${previous.stamp.chrome} on ${previous.stamp.platform}`);
-  console.log("visual: different machine or Chrome — skipping the comparison (re-run with --update to rebase)");
+const drifted = rendererDrift(previous.stamp ?? {}, stamp);
+if (drifted.length > 0 && !UPDATE) {
+  // Loud on purpose: a skip that looks like a pass is how a wrong baseline survives. This
+  // line says nothing was measured, and names which part of the renderer differs.
+  console.log(`visual: SKIPPED — ${rendererDriftText(previous.stamp, stamp, drifted)}`);
+  console.log("visual: rebase through the gate script on the baseline machine, not by hand");
   ws.close();
   process.exit(0);
 }

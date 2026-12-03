@@ -101,6 +101,7 @@ if [ "${CSVX_VISUAL_UPDATE:-0}" = "1" ]; then
   extra=(-- --update)
   echo "visual: rebasing the baseline (CSVX_VISUAL_UPDATE=1)"
 fi
+CSVX_VISUAL_FLAGS="--no-sandbox --disable-gpu" \
 CSVX_VISUAL_API="$API" CSVX_VISUAL_CDP="http://127.0.0.1:${CDP_PORT}" \
   npm run test:visual --silent "${extra[@]}" 2>&1 | tail -4
 echo "visual: ok"

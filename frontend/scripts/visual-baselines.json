@@ -1,10 +1,11 @@
 {
   "stamp": {
     "chrome": "Chrome/158.0.8127.108",
-    "platform": "darwin"
+    "platform": "darwin",
+    "flags": "--no-sandbox --disable-gpu"
   },
   "build": {
-    "commit": "d15523b9",
+    "commit": "74c9f37c",
     "css": "2ca47e075c6ff0bb",
     "js": "5765cfa65fe1250b"
   },

@@ -105,3 +105,21 @@ test("every verdict is one of the three contract values and carries advice", () 
     assert.equal(typeof result.pixelsMoved, "boolean");
   }
 });
+
+// A baseline is only comparable inside one renderer. The flags matter because they are the
+// one difference CDP cannot show: same Chrome, same platform, different rasterisation.
+test("a different renderer is named, not silently reused", async () => {
+  const { rendererStamp, rendererDrift, rendererDriftText } = await import("../scripts/lib/visualrender.mjs");
+  const base = rendererStamp({ chrome: "Chrome/158", platform: "darwin", flags: "--no-sandbox --disable-gpu" });
+  assert.deepEqual(rendererDrift(base, base), []);
+  assert.deepEqual(rendererDrift(base, { ...base, chrome: "Chrome/159" }), ["chrome"]);
+  assert.deepEqual(rendererDrift(base, { ...base, flags: "--no-sandbox" }), ["flags"]);
+  assert.deepEqual(rendererDrift(base, { ...base, platform: "linux", flags: "--use-gl=swiftshader" }), ["platform", "flags"]);
+  // An empty current value means "this run did not say", not "different".
+  assert.deepEqual(rendererDrift(base, { ...base, flags: "" }), []);
+  // A baseline with no recorded flags is silent about them, not wrong about them.
+  const bare = rendererStamp({ chrome: "Chrome/158", platform: "darwin" });
+  assert.deepEqual(rendererDrift(bare, base), []);
+  assert.match(rendererDriftText(base, { ...base, flags: "--no-sandbox" }, ["flags"]), /another renderer/);
+  assert.equal(rendererDriftText(base, base, []), "");
+});
