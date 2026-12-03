@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 13:00）
+# csvx 夜间检查点（2026-12-03 13:03）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -6,7 +6,7 @@
 
 - **Round 1568**：区 KU 全界面路径检查 —— 干净，但查出我自己的两轮说谎, fix, accepted
   - 证据：验收：`frontend/tests/ui-paths.test.mjs` **3/3**、`guards.test.mjs` **10/10**、前端全套 **795/795**（上一轮报的是 782）
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **196.6s**，`ui-visual ok 1.6s`）
   - 证据：二、**真正的问题在这里**：给这条规则写守护测试时发现，`tests/reportkinds.test.mjs`（R1566）与 `tests/reportpaths.test.mjs`（R1567）
 - **Round 1567**：区 KT 报表里不再出现本机绝对路径, fix, accepted
   - 证据：验收：`frontend/tests/reportpaths.test.mjs` **5/5**、前端全套 **782/782**
@@ -30,11 +30,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `747b371e test: a new test file must be wired into a script, and the UI must not print absolute paths`
 - `5c1e0b2c docs(aoci): index the report path cleanup`
 - `52ab769a docs: KT gate numbers`
 - `6323926b fix(report): the report shows the file name, not the machine's absolute path`
@@ -42,7 +43,6 @@
 - `5288bef6 docs: KS gate numbers`
 - `2831badd feat(report): the report panel offers buttons instead of a syntax to memorise`
 - `60097bce docs(aoci): index the content-first focus rule`
-- `e7d5c611 docs: KR gate numbers`
 
 ## 怎么复核
 

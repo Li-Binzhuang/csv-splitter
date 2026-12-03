@@ -3350,7 +3350,7 @@
 
 Round 1568（区 KU 全界面路径检查 —— 干净，但查出我自己的两轮说谎, fix, accepted）：
   验收：`frontend/tests/ui-paths.test.mjs` **3/3**、`guards.test.mjs` **10/10**、前端全套 **795/795**（上一轮报的是 782）、
-  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **196.6s**，`ui-visual ok 1.6s`）。
   一、路径检查：七块面板（统计/洞察/预览/报表/校验/xlsx/API 目录）逐一读 `innerText`，正则找 `/Users|/tmp|/opt|/home` 前缀的绝对路径——
   **全部 0 处**；再查分卷导出与导出列两个对话框，同样 0 处。R1567 修的就是唯一一处。
   二、**真正的问题在这里**：给这条规则写守护测试时发现，`tests/reportkinds.test.mjs`（R1566）与 `tests/reportpaths.test.mjs`（R1567）
