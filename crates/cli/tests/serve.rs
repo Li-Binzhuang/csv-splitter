@@ -3621,6 +3621,33 @@ fn a_non_ascii_name_travels_in_both_forms() {
     );
 }
 
+/// Every export route names the sheet the same way: the plain copy, the paged window
+/// taken straight from the bytes, and the assembled export all honour a Chinese name.
+#[test]
+fn a_non_ascii_sheet_name_travels_on_every_export_path() {
+    let dir = TempDir::new("disposition-export");
+    std::fs::write(dir.join("订单.csv"), "id,city\n1,A\n2,B\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    for query in [
+        "/export?path=%E8%AE%A2%E5%8D%95.csv",
+        "/export?path=%E8%AE%A2%E5%8D%95.csv&limit=1",
+    ] {
+        let (status, raw) = get_raw(&server.addr, query);
+        let raw = String::from_utf8_lossy(&raw).to_string();
+        assert_eq!(status, 200, "{query}: {raw}");
+        let lowered = raw.to_ascii_lowercase();
+        assert!(
+            lowered.contains("filename*=utf-8''%e8%ae%a2%e5%8d%95.csv"),
+            "{query} lost the RFC 5987 name: {raw}"
+        );
+        assert!(
+            lowered.contains("filename=\"__.csv\""),
+            "{query} lost the ASCII fallback: {raw}"
+        );
+    }
+}
+
 /// HEAD returns the headers a GET would return, and no body.
 #[test]
 fn head_returns_headers_without_a_body() {

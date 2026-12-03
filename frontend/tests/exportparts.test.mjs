@@ -126,5 +126,5 @@ test("the zip export asks for the archive and the volume count", async () => {
 test("the archive is named after the sheet and its volume count", async () => {
   const { zipExportName } = await import("../src/lib/filteredexport.ts");
   const name = zipExportName("data/big.csv", 50);
-  assert.match(name, /^big-50卷-\d{4}-\d{2}-\d{2}\.zip$/);
+  assert.equal(name, "big-50卷.zip", "必须与服务端 serve 的命名一致");
 });

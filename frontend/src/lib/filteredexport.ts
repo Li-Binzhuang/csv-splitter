@@ -105,9 +105,12 @@ export function zipExportUrl(
   return `${url}${separator}${extra.toString()}`;
 }
 
-/** What to call the single archive on disk. */
+/**
+ * The fallback name for the archive, used only when an older server sends no
+ * `Content-Disposition`. It must match what `serve` produces (`{stem}-{N}卷.zip`) or the
+ * same export ends up named differently depending on whose rule won.
+ */
 export function zipExportName(path: string, parts: number): string {
   const base = (path.split("/").pop() ?? "export").replace(/\.[^.]+$/, "");
-  const stamp = new Date().toISOString().slice(0, 10);
-  return `${base}-${parts}卷-${stamp}.zip`;
+  return `${base}-${parts}卷.zip`;
 }

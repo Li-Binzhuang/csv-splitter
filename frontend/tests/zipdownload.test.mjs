@@ -94,3 +94,20 @@ test("stitching two different archives is rejected, not saved", async () => {
   assert.ok(verdict, "缝合两代数据必须被拦下");
   assert.match(String(verdict), /校验失败|解压失败|目录|本地头/, String(verdict));
 });
+
+// The endpoint names the archive; the browser should use that name, not invent a second one.
+test("the served name wins, including a percent-encoded Chinese one", async () => {
+  const { filenameFromDisposition } = await import("../src/lib/zipdownload.ts");
+  assert.equal(
+    filenameFromDisposition(`attachment; filename="__.csv"; filename*=UTF-8''%E8%AE%A2%E5%8D%95-3%E5%8D%B7.zip`),
+    "订单-3卷.zip",
+  );
+  assert.equal(filenameFromDisposition('attachment; filename="mid-3卷.zip"'), "mid-3卷.zip");
+  assert.equal(filenameFromDisposition(null), null);
+  assert.equal(filenameFromDisposition("inline"), null);
+  assert.equal(
+    filenameFromDisposition(`attachment; filename="x.zip"; filename*=UTF-8''%E0%A4%A`),
+    "x.zip",
+    "坏转义要退回普通形式，而不是丢弃名字",
+  );
+});

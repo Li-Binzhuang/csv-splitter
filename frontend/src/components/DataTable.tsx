@@ -52,7 +52,15 @@ import {
   scrollStep,
   scrollTopForRow,
 } from "../lib/scrollmap";
-import { formatBytes, rangeHeader, resumeFailureText, resumeOffset, verifyZip, zipStatusText } from "../lib/zipdownload";
+import {
+  filenameFromDisposition,
+  formatBytes,
+  rangeHeader,
+  resumeFailureText,
+  resumeOffset,
+  verifyZip,
+  zipStatusText,
+} from "../lib/zipdownload";
 import { buildClause, joinClauses, operatorsFor } from "../lib/filters";
 import { drillClause, drillMessage } from "../lib/chartdrill";
 import { suggestValues } from "../lib/suggest";
@@ -2149,7 +2157,11 @@ export function DataTable({
       const href = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = href;
-      anchor.download = zipExportName(path, parts.length);
+      // The endpoint names the archive (volume count and date included); only fall back to
+      // the local rule when an older server sends no name at all.
+      anchor.download =
+        filenameFromDisposition(response.headers.get("content-disposition")) ??
+        zipExportName(path, parts.length);
       document.body.appendChild(anchor);
       anchor.click();
       document.body.removeChild(anchor);

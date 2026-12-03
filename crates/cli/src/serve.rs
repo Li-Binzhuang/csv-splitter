@@ -6562,8 +6562,8 @@ fn respond_window_lines(
     write!(stream, "Content-Length: {}\r\n", body.len())?;
     write!(
         stream,
-        "Content-Disposition: attachment; filename=\"{}\"\r\n",
-        file_name_of(path)
+        "Content-Disposition: {}\r\n",
+        content_disposition(&file_name_of(path))
     )?;
     write!(stream, "Connection: close\r\n\r\n")?;
     stream.write_all(&body)?;
@@ -6791,10 +6791,7 @@ fn export_name_encoding(params: &HashMap<String, String>) -> Option<&str> {
 
 /// `Content-Disposition` for an export, named after the sheet.
 fn export_disposition(path: &Path, format: &str, encoding: Option<&str>) -> String {
-    format!(
-        "attachment; filename=\"{}\"",
-        export_file_name(path, format, encoding)
-    )
+    content_disposition(&export_file_name(path, format, encoding))
 }
 
 fn file_name_of(path: &Path) -> String {
@@ -7287,7 +7284,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
             stream,
             &source,
             "text/csv; charset=utf-8",
-            &format!("attachment; filename=\"{}\"", file_name_of(&source)),
+            &content_disposition(&file_name_of(&source)),
         );
     }
 

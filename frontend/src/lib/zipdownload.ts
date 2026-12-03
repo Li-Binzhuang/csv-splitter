@@ -210,3 +210,25 @@ export function resumeFailureText(detail: string): string {
   const reason = detail.trim() || "内容对不上";
   return `已下载的部分不能拼了：${reason}。两次之间这张表被改过，请从头重下一次。`;
 }
+
+/**
+ * The file name the server already chose, when it sent one.
+ *
+ * The download endpoint owns the name (it is the one that knows the volume count and the
+ * date, and non-ASCII names travel percent-encoded in RFC 5987's `filename*`). Preferring
+ * the header keeps one naming rule in one place instead of two that drift.
+ */
+export function filenameFromDisposition(header: string | null): string | null {
+  if (!header) return null;
+  const extended = header.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+  if (extended) {
+    try {
+      const decoded = decodeURIComponent(extended[1].trim().replace(/^"|"$/g, ""));
+      if (decoded) return decoded;
+    } catch {
+      // A malformed escape is not worth failing the download over; fall through.
+    }
+  }
+  const plain = header.match(/filename\s*=\s*"?([^";]+)"?/i);
+  return plain ? plain[1].trim() : null;
+}
