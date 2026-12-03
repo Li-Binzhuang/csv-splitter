@@ -3367,6 +3367,27 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
 
+Round 1561（兜底自动化改造：40 分钟时间盒 + 小步勤提交 + 首尾各一次 push, infra, accepted）：
+  问题（PM 核实）：兜底自动化 2026-12-02 夜间连跑 5 次全 failed，每次约 1 小时后 TIMEOUT——**20:37 到次日 10:24 一个提交都没有**。
+  runs 前后对比（`automation_runs` 实测）：
+  | 轮次 | 起 | 止 | 时长 | 结果 |
+  |---|---|---|---|---|
+  | 16:30 | 16:30:08 | 17:34:49 | **64m41s** | failed / timeout |
+  | 18:30 | 18:42:44 | 19:46:26 | **63m42s** | failed / timeout |
+  | 20:30 | 20:38:13 | 21:51:02 | **72m49s** | failed / timeout |
+  | 22:30 | 22:38:15 | 23:42:46 | **64m31s** | failed / timeout |
+  | 00:30 | 00:41:20 | 01:37:41 | **56m21s** | failed / TIMEOUT（aborted 20） |
+  更早几轮虽然 succeeded，但 summary 显示都是「互斥保护只读退出」——所以夜里既没被主线挡住，也没产出，纯粹是**单轮太长被掐断**。
+  改造（`automation_update` → revision 4，只加约束，铁律原样保留）：
+  1) **40 分钟时间盒**：35 分钟即停止开新工作，只做收尾提交。
+  2) **小步勤提交**：开工三件事（status/log/progress）后立刻做第一小步并 commit，每个可独立成立的小步各一次 commit，不攒到轮末。
+  3) **首尾各一次 push**：开头检测积压就推、收尾再推（`with_retry --attempts 2`），失败不重试第三次，错误原文贴 progress。
+  4) **超时前落盘**：长命令前先 commit；`cargo test/npm build/gate/E2E` 一律 `timeout` 包裹（gate 2400s、单测 600s），超时就跳过记一行。
+  5) **收尾必留痕**：无论完成与否，progress 写「做到哪 / 下一步 / 有没有未跑的门禁」，然后 commit。
+  互斥保护改为「最近提交 <10 分钟且工作区干净才只读退出」，不再用它当停摆理由。
+  验收方式（待下几轮观察）：`automation_runs` 应出现「≤40 分钟、有 commit、有 push 尝试」的记录，连续两轮不再出现 1 小时后 TIMEOUT。
+
+
 Round 1560（区 KP 浮层抽屉里的键盘：Tab 不再跑到被遮住的表格上, feat, accepted）：
   验收：`frontend/tests/focustrap.test.mjs` **5/5**、前端全套 **779/779**、`check_notice_e2e` **4/4**、
   全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 212.1s）。

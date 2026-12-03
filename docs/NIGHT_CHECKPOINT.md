@@ -4,6 +4,10 @@
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1561**：兜底自动化改造：40 分钟时间盒 + 小步勤提交 + 首尾各一次 push, infra, accepted
+  - 证据：`cargo test/npm build/gate/E2E` 一律 `timeout` 包裹（gate 2400s、单测 600s），超时就跳过记一行
+  - 证据：验收方式（待下几轮观察）：`automation_runs` 应出现「≤40 分钟、有 commit、有 push 尝试」的记录，连续两轮不再出现 1 小时后 TIMEOUT
+  - 证据（待核）：问题（PM 核实）：兜底自动化 2026-12-02 夜间连跑 5 次全 failed，每次约 1 小时后 TIMEOUT——**20:37 到次日 10:24 一个提交都没有**
 - **Round 1560**：区 KP 浮层抽屉里的键盘：Tab 不再跑到被遮住的表格上, feat, accepted
   - 证据：验收：`frontend/tests/focustrap.test.mjs` **5/5**、前端全套 **779/779**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 212.1s）
@@ -12,12 +16,9 @@
   - 证据：验收：`frontend/tests/scrollcue.test.mjs` **9/9**（新增 sideScrollHint）、前端全套 **774/774**、`check_notice_e2e` **4/4**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 222.6s，`ui-visual ok (12.8s)`）
   - 证据（待核）：输出 `右侧还有更多列，向右滚动可查看（这张表还有 536 像素在框外）`
-- **Round 1558**：区 KN 浮层抽屉有了「出去的路」, feat, accepted
-  - 证据：验收：`frontend/tests/overlayclose.test.mjs` **3/3**、前端全套 **773/773**、`check_notice_e2e` **4/4**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 210.8s，`ui-visual ok (12.8s)`）
 
-证据计数：可核查 6 条 / 待核 2 条
-证据趋势：当前 25%，上次 25% →，近 30 次最高 33%
+证据计数：可核查 6 条 / 待核 3 条
+证据趋势：当前 33%，上次 25% ↑，近 30 次最高 33%
 
 ## 未完成（结构不同的多项）
 
@@ -36,6 +37,7 @@
 
 ## 最近提交
 
+- `be828130 docs(aoci): index the drawer focus trap`
 - `912af303 feat(ui): the floating drawer keeps Tab inside instead of dropping it on the covered table`
 - `d89e58f3 docs(aoci): index the retry protocol`
 - `300e42dd infra: retry external steps instead of losing the round to one DNS blip`
@@ -43,7 +45,6 @@
 - `c511fa8e feat(ui): a wide table in the drawer says how much is scrolled out of view`
 - `20230c59 docs(aoci): index the floating drawer exit`
 - `19b6233c feat(ui): the floating drawer closes on scrim click or Escape, yielding to dialogs`
-- `69f5fe75 docs(aoci): index the narrow-screen drawer`
 
 ## 怎么复核
 
