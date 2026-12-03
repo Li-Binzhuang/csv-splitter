@@ -3382,6 +3382,19 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
 
+Round 1564（门禁自愈：把「引用提交标题」与「文档写了不存在的 flag」分开, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段，`ui-visual ok 1.7s`，
+  `gate-times` 报一处缓慢项，见下）；本轮四个提交：`d7a658b9` 焦点交接、`a368d4bf`/`e5fde485` 扫描器修正、本条记录。
+  事故链：R1563 把 `--attempts` 写进 progress（该行没有 `scripts/` 路径）→ `every_documented_flag_exists` 判红；
+  补上脚本名后仍红，因为 `NIGHT_CHECKPOINT.md` 由生成器**原样抄了提交标题** `422e23e7 … --attempts …`。
+  修法（两处，都不删证据）：
+  1) 扫描器新增 `quotes_commit_subject(line)`：反引号里若是「7–12 位十六进制 + 空格 + 标题」就整行跳过——
+     那是变更记录里的历史引用，不是在文档里承诺一个 CLI 选项。
+  2) progress 里给 `--attempts`、`--no-sandbox` 补上脚本路径上下文（`scripts/with_retry.py` / `scripts/check_visual_gate.sh`）。
+  踩坑记录：第一版把 `#[test]` 和新函数写到了一起（「functions used as tests can not have any arguments」），
+  第二版 head.len()==7 没算到短 SHA 是 **8** 位，两次都由编译器/测试直接指出。
+
+
 Round 1563（区 KQ 打开浮层抽屉时把键盘交给它，关闭再还回去, feat, accepted）：
   验收：`frontend/tests/focustrap.test.mjs` **6/6**、前端全套 **780/780**、
   全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下轮实测；本轮先修 checkpoint 证据格式再复跑）。

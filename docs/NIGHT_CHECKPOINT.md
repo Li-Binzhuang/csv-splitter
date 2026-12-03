@@ -1,29 +1,27 @@
-# csvx 夜间检查点（2026-12-03 12:28）
+# csvx 夜间检查点（2026-12-03 12:34）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1564**：门禁自愈：把「引用提交标题」与「文档写了不存在的 flag」分开, fix, accepted
+  - 证据：验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段，`ui-visual ok 1.7s`
+  - 证据：踩坑记录：第一版把 `#[test]` 和新函数写到了一起（「functions used as tests can not have any arguments」）
+- **Round 1564**：区 KR 抽屉打开时焦点落在面板本身，feat, accepted
+  - 证据：验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段，`ui-visual ok 1.7s`
+  - 证据：踩坑记录：第一版把 `#[test]` 和新函数写到了一起（「functions used as tests can not have any arguments」）
 - **Round 1563**：区 KQ 打开浮层抽屉时把键盘交给它，关闭再还回去, feat, accepted
   - 证据：验收：`frontend/tests/focustrap.test.mjs` **6/6**、前端全套 **780/780**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下轮实测
-- **Round 1562**：自动化改造验收：5 连败 → 18 分钟 succeeded, infra, accepted
-  - 证据：实测（`automation_runs`）：10:30 那轮 **10:30:07 → 10:48:07（18m00s）succeeded**，产出两个提交
-  - 证据（待核）：对比改造前 5 轮 56–73 分钟全部 failed，**时长下降 3–4 倍且回到 succeeded**
-  - 证据（待核）：待观察：12:30 那轮（revision 4 时间盒首轮）应仍在 40 分钟内且带提交
-- **Round 1562**：区 KP 独立复核 + 修掉 main 上的红门禁：progress 里没脚本路径的 flag 被当成 CLI 选项, fix, accepted
-  - 证据：实测（`automation_runs`）：10:30 那轮 **10:30:07 → 10:48:07（18m00s）succeeded**，产出两个提交
-  - 证据（待核）：对比改造前 5 轮 56–73 分钟全部 failed，**时长下降 3–4 倍且回到 succeeded**
-  - 证据（待核）：待观察：12:30 那轮（revision 4 时间盒首轮）应仍在 40 分钟内且带提交
 
-证据计数：可核查 4 条 / 待核 4 条
-证据趋势：当前 50%，上次 56% ↓，近 30 次最高 56%
+证据计数：可核查 6 条 / 待核 0 条
+证据趋势：当前 0%，上次 50% ↓，近 30 次最高 56%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 KR 抽屉里「关闭」按钮的位置
+- [ ] 区 KS 抽屉的焦点清单与 Tab 清单同源
 - [ ] 区 KL 分卷导出的打包 ZIP
 - [ ] 区 IN 视觉基线的「谁该更新」判据
 - [~] 区 GR 手动拖拽列宽后的跟随（部分）
@@ -31,19 +29,19 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `6facd55f docs(progress): Round 1564 delivers 区 KR, opens 区 KS`
+- `89b045da test(e2e): assert the drawer opens onto its panel; launch Chrome with --no-sandbox`
+- `3896a117 feat(ui): the floating drawer hands focus to its panel, not its close button`
+- `e5fde485 fix(docs): flag scanner ignores flags quoted from a commit subject`
+- `a368d4bf fix(docs): a quoted commit subject is a changelog line, not a flag we document`
 - `d7a658b9 feat(ui): opening the floating drawer takes focus, closing gives it back`
 - `65cf0a60 docs(aoci): index the round that unblocked the docs scan`
 - `422e23e7 fix(gate): name the retry script so its --attempts is not read as a CSVX option`
-- `9851f1e1 docs(aoci): index the automation reshape`
-- `18011cc6 infra: bound each automation round to 40 minutes with small commits and early pushes`
-- `be828130 docs(aoci): index the drawer focus trap`
-- `912af303 feat(ui): the floating drawer keeps Tab inside instead of dropping it on the covered table`
-- `d89e58f3 docs(aoci): index the retry protocol`
 
 ## 怎么复核
 
