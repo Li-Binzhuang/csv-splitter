@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "cfe15c9e07143bbaba6a3be0721b7bd953443c9a4b169cf9b30a405f079c6113",
+  "batch_id": "84bc88a150561e65f85f84d2e8ffe8c5b942f574da284f481a6de07d6920de62",
+  "composite_identity": "4519bd049b46724207b6977d5ae3ebd8ca20cb95bf5716dded9069d535dc31c9",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5d9cdf8557a08e8b251dd4f0e48bfa97970af7aade93e3b50b602f1ec6d1310f",
+  "targets": [
+    {
+      "candidate_id": "2896517d45b3c9b7b5c89fff37d93f28b93f25e6a82d9eb5cb5eb0250910cc7c",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "1f1c8bca6a3a9bc7546c54c12532f380e1bf129b014cb88913b278c05c1f7d40",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "cdc6c91c0ebe137983c042c00e3b8a9b375a53611d4428e368301c195ac433d7",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "6ad5a192d036cb0233f3856cde54e9644f1555e3156400028bdf4089a942f70f",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "84150f27ca3c9d93f394311533b75038ac224fdc7fb266a1f2b2b387496e4cd1",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "856a5cd67b12bac34245be78024adeb7af69116dbc4eb720790a719fe2af46df",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与分卷（整包 ZIP 带进度、取消、续传、存盘前校验）/预览/编码药丸/空表状态/分隔符/右键菜单/删行确认/提示条撤销/列宽行高与冻结持久化/压缩滚动与状态栏提示 | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/scrollmap.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/zipdownload.ts | A:行高用 configuredHeight 渲染；Shift+滚轮用原生非 passive 监听；超高表走 compressedRange；取消时把已收字节留在 ref 里，重试发 Range 只取缺口 | S:React onWheel 是 passive；用测量值去渲染尺寸会自锁；服务器对 Range 回 200 时必须丢弃旧字节；续传结果必须过 verifyZip 才能落盘"
+    },
+    {
+      "candidate_id": "23094893ecb0172b6647b9be7aef6dc9ba2c8801f595fc83f3456a5ffdac8525",
+      "object_ref": "code:frontend/src/lib/zipdownload.ts",
+      "path": "frontend/src/lib/zipdownload.ts",
+      "change": "update",
+      "source_sha256": "22e3c4e5b77275f4a218a509ed8682d2db1119438881dd936253d3349e53f7f3",
+      "existing_entry": "zipdownload.ts[AU7S]: F:打包下载的进度、续传与整包校验：字节格式化、百分比、Range 头、206/200 拼接策略、ZIP64 感知的 CRC 校验 | R:code:frontend/src/components/DataTable.tsx,code:frontend/src/lib/zipexport.ts | A:zipPercent 无总长时返回 null；rangeHeader 只在有总长且已收 \u003e0 时发 Range；resumeOffset 认 206 追加、200 归零；verifyZip 读中央目录、ZIP64 extra 字段、逐条解压后重算 CRC | S:Deflate 条目的 CRC 是解压后的，不能拿压缩字节算；服务端用 large_file 写 ZIP64，尺寸字段是 0xFFFFFFFF，真值在 extra；校验器必须先拿已知完好的包自测"
+    },
+    {
+      "candidate_id": "a7d6d2a5bfcdeba99bc6b7ba20ede407ec0dbf9789e76b06d6fd94b7089d6027",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3fb4d97a7b7bbdd793271f850b592b5beb1fc4d5deedc6e06151550ad1b2db71",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1587（区 LM：取消于 33% 后续传得到 1,472,567 字节整包，ZIP64 校验）、Round 1586（区 LL 进度与取消）、Round 1585（区 KL 一键打包 ZIP） | S:每轮更新；量 sticky 元素不能用 getBoundingClientRect；校验器先拿好包自测；进度类验证必须限速才看得见"
+    }
+  ]
+}
