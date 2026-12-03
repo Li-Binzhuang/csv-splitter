@@ -3348,7 +3348,7 @@
 
 Round 1566（区 KS 七块面板的首个焦点 + 报表面板不再要求写表达式, feat, accepted）：
   验收：`frontend/tests/reportkinds.test.mjs` **4/4**、`tests/ui-language.test.mjs` **3/3**、前端全套 **782/782**、
-  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）。
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **195.7s**，`ui-visual ok 1.6s`）。
   七块面板逐一实测（683×400 浮层抽屉，焦点落点）：
   | 面板 | 落点 |
   |---|---|

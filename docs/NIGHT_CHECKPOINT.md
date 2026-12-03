@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 12:47）
+# csvx 夜间检查点（2026-12-03 12:50）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -6,7 +6,7 @@
 
 - **Round 1566**：区 KS 七块面板的首个焦点 + 报表面板不再要求写表达式, feat, accepted
   - 证据：验收：`frontend/tests/reportkinds.test.mjs` **4/4**、`tests/ui-language.test.mjs` **3/3**、前端全套 **782/782**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **195.7s**，`ui-visual ok 1.6s`）
 - **Round 1565**：区 KR 焦点落在面板内容上，而不是「关闭」上, fix, accepted
   - 证据：验收：`frontend/tests/focustrap.test.mjs` **8/8**、前端全套 **782/782**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 192.9s，`ui-visual ok 1.6s`）
@@ -29,11 +29,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `2831badd feat(report): the report panel offers buttons instead of a syntax to memorise`
 - `60097bce docs(aoci): index the content-first focus rule`
 - `e7d5c611 docs: KR gate numbers`
 - `65191ef1 fix(ui): focus lands on the panel's first control, not the close button`
@@ -41,7 +42,6 @@
 - `47f136ab docs: record the gate self-heal round`
 - `6facd55f docs(progress): Round 1564 delivers 区 KR, opens 区 KS`
 - `89b045da test(e2e): assert the drawer opens onto its panel; launch Chrome with --no-sandbox`
-- `3896a117 feat(ui): the floating drawer hands focus to its panel, not its close button`
 
 ## 怎么复核
 
