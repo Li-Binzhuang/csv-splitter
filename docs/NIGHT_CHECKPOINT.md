@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-03 18:14）
+# csvx 夜间检查点（2026-12-03 18:21）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1588**：区 LN：续传原来根本没在续，靠「重下」蒙对了, fix, accepted
+  - 证据：验收：`frontend/tests/zipdownload.test.mjs` **9/9**（新增「缝合两代归档必被拒」）、前端全套 **855/855**
+  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **209.4s**，`ui-e2e ok 17.6s`、`ui-visual ok 12.4s`）
+  - 证据（待核）：三、**实测（Node 直连后端，可复现）**：第一次取整包 → 改 `mid.csv` 第 6 行 → `Range: bytes=371000-` 得到 **206**、尾段 **1,101,350** 字节 →
 - **Round 1587**：区 LM：取消不再白下载，续传要能证明整包没坏, feat, accepted
   - 证据：验收：`frontend/tests/zipdownload.test.mjs` **7/7**（新增 Range/resume/校验 4 条）、前端全套 **853/853**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **207.0s**，`ui-e2e ok 17.6s`、`ui-visual ok 12.3s`）
@@ -12,19 +16,15 @@
   - 证据：验收：`frontend/tests/zipdownload.test.mjs` **3/3**（新增）、前端全套 **849/849**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **206.9s**，`ui-e2e ok 17.7s`、`ui-visual ok 12.3s`）
   - 证据（待核）：5,000,000 行打 50 卷是 250MB 级下载，点错了只能关页面
-- **Round 1585**：区 KL：50 卷不再需要点 50 次下载, feat, accepted
-  - 证据：验收：`frontend/tests/exportparts.test.mjs` **12/12**（新增 zip URL 与命名断言）、前端全套 **846/846**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **208.9s**，`ui-e2e ok 17.5s`、`ui-visual ok 12.3s`）
-  - 证据（待核）：5,000,000 行的表是 **50 卷 = 50 次请求 + 50 个下载文件**，用户大概率在中途放弃
 
 证据计数：可核查 6 条 / 待核 3 条
-证据趋势：当前 33%，上次 22% ↑，近 30 次最高 56%
+证据趋势：当前 33%，上次 33% →，近 30 次最高 56%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
-- [ ] 区 LN 续传的时效与失效
+- [ ] 区 LO 跨域响应头
 - [ ] 区 LK 视觉基线的 CI 可复现性
 - [ ] 区 LX 分卷导出的类型有损
 - [ ] 区 LY 分卷导出的 ZIP 入口
@@ -37,14 +37,14 @@
 
 ## 最近提交
 
+- `7c135143 fix(export): resume works without a Content-Length, and a bad stitch is never saved`
+- `1be09a74 docs(aoci): index the resume and verification path`
+- `28c43f09 docs: the resume round, and the false alarm it almost shipped`
 - `71c9b940 feat(export): a cancelled pack resumes from where it stopped, and is verified before saving`
 - `b764a6b5 docs(aoci): index the pack progress path`
 - `eaacbef1 docs: the pack-progress round`
 - `e8500592 feat(export): the packing shows progress and can be cancelled`
 - `45fdd519 docs(aoci): index the one-zip export path`
-- `d12774b7 docs: the one-zip export round`
-- `be3645e6 feat(export): fifty volumes become one zip download`
-- `deefeb74 docs(aoci): align after the filter-tail and verdict rounds`
 
 ## 怎么复核
 
