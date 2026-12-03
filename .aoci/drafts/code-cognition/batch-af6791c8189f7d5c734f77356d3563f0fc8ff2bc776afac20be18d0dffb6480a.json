@@ -1,0 +1,50 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "5947f92b5726583198b73302dcb2f4eb65e1110b92a0bcd0e31ee5da0fd1c1a0",
+  "batch_id": "af6791c8189f7d5c734f77356d3563f0fc8ff2bc776afac20be18d0dffb6480a",
+  "composite_identity": "29394ed87b5f92a4b9394f0355f8eb5eb693ae883cf4763ce442faca8b1bcc82",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "697b567772abcdd0be33f710d5eee51e000e620c6a65a6b426c959d3bb75de94",
+  "targets": [
+    {
+      "candidate_id": "5dd8cd724d984c1190387a54b81005f94d26bec6c95c186248d1029cd114ee79",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "b9f751c683252cb01c6bccf607d16f2cb61720d9887882a0b88db75b1c9d9172",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 的 night-checkpoint 阶段校验最新轮次与每轮证据 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "6460dcf9ab132aca4d339d812a2576c6504ae385115ffb872daf92181622861c",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "0112309d02b35a737cab59f939280d1669de58d4613f2e334b5efc9acbeda56d",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "18be43610ab100ac8fb6e3c9f2ba7a5a97427c65403e6441f8e6d3ab6f3499a4",
+      "object_ref": "code:frontend/src/components/ReportPanel.tsx",
+      "path": "frontend/src/components/ReportPanel.tsx",
+      "change": "update",
+      "source_sha256": "e10f8068db6afea9aa768cbe048d5e02b10bde45a4ba96b0f026a32d9b0d16e2",
+      "existing_entry": "ReportPanel.tsx[AU7S]: F:报表与门禁面板：四个常用小节是一行按钮，表达式收进「高级」折叠，下面接 iframe 与 gate 结果 | R:code:frontend/src/lib/reportkinds.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:点按钮就把 specText 定下并立即渲染；说明行随选中项切换；gate 结果行中文 | S:不得让开屏焦点落在表达式输入框上（铁律：用户不写表达式）；不在前端重算统计"
+    },
+    {
+      "candidate_id": "5b78a813d594aafdef6aed172c72c543b9d18b3185aebef5a664eed8882467e3",
+      "object_ref": "code:frontend/src/lib/reportpaths.ts",
+      "path": "frontend/src/lib/reportpaths.ts",
+      "change": "create",
+      "source_sha256": "1848469abe4f1e4d31f28e69bcbb68218aaa05c1d6246c8aa4f67fe88663e31a"
+    },
+    {
+      "candidate_id": "dd0e905ddd648465fe0937425023946c12cae959095b76c63f58acd7deb6a1f6",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "8ab98f380eb9461fbe4dd4169de5ff6f5ae5c7d5f514218bc45011f9a5308af9",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1566（区 KS 七块面板首个焦点 + 报表面板改按钮，gate 195.7s）、Round 1565（区 KR 焦点落内容区）、Round 1564（扫描器不再误判提交标题） | S:每轮更新；写命令行 flag 必须同行带 scripts/ 路径；推送失败贴完整错误原文；单轮超过 40 分钟视为失败"
+    }
+  ]
+}

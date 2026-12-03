@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1566（区 KS 七块面板首个焦点 + 报表面板改按钮，gate 195.7s）、Round 1565（区 KR 焦点落内容区）、Round 1564（扫描器不再误判提交标题） | S:每轮更新；写命令行 flag 必须同行带 scripts/ 路径；推送失败贴完整错误原文；单轮超过 40 分钟视为失败
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1567（区 KT 报表去绝对路径，gate 198.3s）、Round 1566（区 KS 七块面板首个焦点）、Round 1565（区 KR 焦点落内容区） | S:每轮更新；写命令行 flag 必须同行带 scripts/ 路径；推送失败贴完整错误原文；单轮超过 40 分钟视为失败
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -391,7 +391,7 @@ QualityDialog.tsx[AU7S]: F:数据质量：/analyze 事实、按需 /validate 与
 RangeFilterDialog.tsx[AU8S]: F:数值区间对话框：选数值列→/query 取 MIN/MAX→上下限数字框+滑杆→白话条件+试算命中→应用区间/复位 | R:code:frontend/src/lib/rangefilter.ts,code:frontend/src/components/DialogKeys.tsx | A:onApply 回传子句与描述；范围端点不计入条件 | S:用户不输语法；整段范围时禁用应用并说明原因
 ReplaceDialog.tsx[AU7T]: F:查找替换对话框：查找/替换/列范围/大小写/整格/预览 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts,code:frontend/src/components/DialogKeys.tsx | A:replaceCells preview 后 apply；首焦点落在查找框 | S:零表达式；不本地写 journal
 ReportBuilderDialog.tsx[AU7S]: F:报表构建器：sections/模板/一键刷新/预览行数与打印 PDF | R:code:frontend/src/lib/reportpreview.ts,code:frontend/src/lib/reporttemplate.ts,code:frontend/src/lib/reportpdf.ts,code:frontend/src/components/DialogKeys.tsx | A:标题与按钮为「生成报表」「生成」 | S:内容由 /report 渲染；前端不重算
-ReportPanel.tsx[AU7S]: F:报表与门禁面板：四个常用小节是一行按钮，表达式收进「高级」折叠，下面接 iframe 与 gate 结果 | R:code:frontend/src/lib/reportkinds.ts,code:frontend/src/lib/api.ts,code:frontend/src/lib/errors.ts | A:点按钮就把 specText 定下并立即渲染；说明行随选中项切换；gate 结果行中文 | S:不得让开屏焦点落在表达式输入框上（铁律：用户不写表达式）；不在前端重算统计
+ReportPanel.tsx[AU7S]: F:报表与门禁面板：四个常用小节是一行按钮，表达式收进「高级」折叠；报表拿下来自己清掉绝对路径后以 srcDoc 渲染 | R:code:frontend/src/lib/reportpaths.ts,code:frontend/src/lib/reportkinds.ts,code:frontend/src/lib/api.ts | A:按钮与「渲染」都走同一个 show(spec)；取不到就退回 iframe 的 src；gate 结果行中文 | S:不得让开屏焦点落在表达式输入框上；只要走 setUrl 而绕开 show() 就会又露出绝对路径（本轮真错过一次）
 ResetSizeDialog.tsx[AU7T]: F:尺寸复位确认：列宽/行高 2 项一次清空 | R:code:frontend/src/lib/sizeconfirm.ts,code:frontend/src/components/DialogKeys.tsx | A:取消不改视图；Esc 等同取消 | S:不改数据与 journal
 ResetViewDialog.tsx[AU7T]: F:重置视图确认：列出 5 项并一次应用 | R:code:frontend/src/lib/viewreset.ts,code:frontend/src/components/DialogKeys.tsx | A:确认后清筛选/排序/隐藏/宽/高 | S:不改数据与 journal
 RowDetailPanel.tsx[AU7T]: F:行详情抽屉：列名→值列表与整行复制 | R:code:frontend/src/lib/rowdetail.ts | A:detailSummary 标题（第 42 行 · 7 列 · 1 个空值）；copyableRow TSV；按钮中文 | S:只读；不含隐藏列
@@ -603,6 +603,7 @@ replace.ts[AU7T]: F:/search 命中行→批量 set ops（一个事务） | R:- |
 replay.ts[RP7T]: F:活动记录能不能回放、按钮叫什么、拒绝时说什么 | R:code:frontend/src/lib/activitylog.ts | A:canReplay 依次拒绝：无记录/无载荷/已撤销/跨表；replayLabel 区分「恢复这次筛选」与「回到这次视图」；replayDetail 拼 “筛选 X，不排序”；sameView 供“已是这个视图”提示 | S:不能回放的记录不得给按钮；跨表必须点名是哪张表；不得让用户点了才发现不行
 replies.ts[DU8S]: F:批注回复纯逻辑：按表+地址存线程、追加/删除单条、空线程删键、计数与时间文案、脏数据解析 | R:- | A:addReply/removeReply/withThread/repliesFor/replyCount/replyTimeLabel | S:存储键 csvx.replies.v1；回复数恒等于线程内条数；空白回复拒收
 reportkinds.ts[CS7T]: F:报表面板的四个无参小节：概览/列说明/质量检查/行数明细 | R:code:frontend/src/components/ReportPanel.tsx | A:REPORT_KINDS 给 id/label/hint；reportSpec 原样返回小节名作为 specText | S:这四个是实测能无参出结果的（summary/columns/rows/quality）；groups/chart/compare/datecounts 要参数，不得放进按钮行
+reportpaths.ts[DU7T]: F:把报表里本机绝对路径换回文件名：从 source 行推出服务根，再全域剔除 | R:code:frontend/src/components/ReportPanel.tsx | A:reportRoot(html, relativePath) 只在 <code> 里的路径确实以该文件结尾时才返回根；stripReportRoot 无根时原样返回 | S:不得用正则猜根目录；猜错会把正文别的路径也删掉
 reportpdf.ts[AU7T]: F:报表 PDF：独立 HTML 包装、@page A4、标题转义与 iframe 打印 | R:- | A:wrapReportHtml/printReport/reportPdfName | S:浏览器主导分页；不改数据
 reportpreview.ts[AU7T]: F:报表预览：正文行数统计与预览标签 | R:- | A:previewLineCount/previewSummary/templatePreviewLabel | S:只统计行数；不渲染内容
 reportspec.ts[AU7T]: F:报表 spec 执行：分号/逗号/参数解析与中文形状描述 | R:- | A:shapeLine 按形状给中文说明；无段落时「还没有选择任何段落」；段名（summary/columns/quality）由后端识别 | S:解析与执行都交后端；不在前端重算
