@@ -15,6 +15,7 @@ export const SHORTCUTS: Shortcut[] = [
   { keys: "Home / End", action: "跳到本行第一列 / 最后一列" },
   { keys: "Enter", action: "开始编辑；编辑中再按提交并显示预览" },
   { keys: "Esc", action: "取消编辑（不写入任何内容），并清掉选区与预览" },
+  { keys: "Shift+滚轮", action: "左右滚动（单键鼠标也能横向翻）" },
   { keys: "行号框 + Enter", action: "跳到指定行（从 1 开始）" },
   { keys: "Ctrl+K", action: "命令面板（搜命令，不写语法）" },
   { keys: "Ctrl+Shift+F", action: "列出全部命中行" },

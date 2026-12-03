@@ -61,3 +61,9 @@ test("the help text matches what the grid actually does", async () => {
   // Esc cancels without writing, and says so.
   assert.match(byKey.get("Esc"), /不写入/);
 });
+
+// The grid implements Shift+wheel (src/lib/wheel.ts); the help overlay is the only place a
+// user can find that out, so the entry has to stay.
+test("the help list mentions Shift+wheel", () => {
+  assert.ok(SHORTCUTS.some((item) => item.keys.includes("Shift+滚轮")));
+});
