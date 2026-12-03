@@ -5,6 +5,7 @@ import { sheetPathInRoot } from "./lib/sourceencoding";
 import { landingPlan } from "./lib/firstscreen";
 import { closeGuard } from "./lib/closeguard";
 import { escapeClosesDrawer, showsScrim } from "./lib/overlayclose";
+import { trapNext } from "./lib/focustrap";
 import { drawerOverlays } from "./lib/drawerlayout";
 import { DialogKeys } from "./components/DialogKeys";
 import { loadDrawerWidth, resetDrawerWidth, resizeFromDrag, saveDrawerWidth } from "./lib/drawerwidth";
@@ -432,6 +433,35 @@ export function App() {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
+
+  // While the drawer floats it keeps the keyboard: Tab wraps inside instead of jumping to
+  // the menus of the table it is covering.
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      // Read the live width instead of a React value: the trap must match what CSS did.
+      if (!drawerOverlays(window.innerWidth)) return;
+      const panel = document.querySelector(".side-drawer");
+      if (!panel) return;
+      const items = Array.from(
+        panel.querySelectorAll<HTMLElement>(
+          'button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => !el.hasAttribute("disabled") && el.offsetParent !== null);
+      const next = trapNext({
+        overlay: true,
+        count: items.length,
+        index: items.indexOf(document.activeElement as HTMLElement),
+        backwards: event.shiftKey,
+      });
+      if (next === null) return;
+      event.preventDefault();
+      items[next]?.focus();
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [drawer]);
 
   // Escape closes a floating drawer — but never the dialog that sits on top of it.
   useEffect(() => {
