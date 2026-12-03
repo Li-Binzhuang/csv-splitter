@@ -958,6 +958,17 @@ pub fn clear_window_cache() {
 mod window_cache_tests {
     use super::*;
 
+    /// The cache counters are global (they are what production reads), so two tests that
+    /// take a "before" and an "after" sample can interleave and see each other's hits.
+    /// This lock makes the sampling exclusive; it does not change what is measured.
+    static CACHE_SAMPLING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+    fn exclusive() -> std::sync::MutexGuard<'static, ()> {
+        CACHE_SAMPLING
+            .lock()
+            .unwrap_or_else(|poison| poison.into_inner())
+    }
+
     fn temp(tag: &str) -> std::path::PathBuf {
         let nanos = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -970,6 +981,7 @@ mod window_cache_tests {
 
     #[test]
     fn a_window_is_reused_and_invalidated_by_data_or_journal() {
+        let _sample = exclusive();
         let dir = temp("window");
         let base = dir.join("t.csv");
         std::fs::write(&base, "id,amount\n1,10\n2,20\n").unwrap();
