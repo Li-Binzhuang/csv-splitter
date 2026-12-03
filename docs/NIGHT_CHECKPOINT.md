@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-03 12:40）
+# csvx 夜间检查点（2026-12-03 12:41）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -30,11 +30,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `e7d5c611 docs: KR gate numbers`
 - `65191ef1 fix(ui): focus lands on the panel's first control, not the close button`
 - `be73e961 docs(aoci): index the focus handoff and the scanner fix`
 - `47f136ab docs: record the gate self-heal round`
@@ -42,7 +43,6 @@
 - `89b045da test(e2e): assert the drawer opens onto its panel; launch Chrome with --no-sandbox`
 - `3896a117 feat(ui): the floating drawer hands focus to its panel, not its close button`
 - `e5fde485 fix(docs): flag scanner ignores flags quoted from a commit subject`
-- `a368d4bf fix(docs): a quoted commit subject is a changelog line, not a flag we document`
 
 ## 怎么复核
 

@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "ecad1b89e2e7e054535bff2a7d94df2d0ae3631ffd4dd2c2ac43ae2247f36442",
+  "batch_id": "1d49212e3d136b3cb2a57957fc076a72adad7651375a9600e18d3817360d36a8",
+  "composite_identity": "75ce4a3c76a4b896cf625b0833d04a84ae6d69baa97e54bde71da789f6d731c4",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "07f53138f5640817032a98c6957a0dfc008c24153cf3bc1f81ecd5bb5a1e0254",
+  "targets": [
+    {
+      "candidate_id": "bbc303e9ee9b395d9fd4ca4d0764918f7accf013c5fcad776e8ff777548607db",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "4afccfbc9bb908ba5cd8f15e20d568e083b9c437f0106269a7637f37c53da425",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；有跳过记录时多一行「跳过：ui-e2e ×N」；gate 的 night-checkpoint 阶段校验最新轮次与每轮证据 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 的扫描器会当成未实现 CLI 选项（R1562 的教训）"
+    },
+    {
+      "candidate_id": "ae2f4f838e22c75ec0ab8ed6cecba14e829c23c8ac63c52d3d288ce87b217c9e",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "15f0030796928e2acf65f1fafe7b16a79fdf6333d0077c5ba78a715d94cf3097",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "222d238b2e94450339e39dfb29fffab3d2ad603e490893c63d79a51871e587ac",
+      "object_ref": "code:frontend/src/lib/focustrap.ts",
+      "path": "frontend/src/lib/focustrap.ts",
+      "change": "update",
+      "source_sha256": "c1f256f7f8e18770ba188bccf633fc4cc21f3577256e4b9b24739ed8dc8b90e3",
+      "existing_entry": "focustrap.ts[DU7T]: F:浮层抽屉的键盘规则：Tab 环绕、打开时接管焦点、关闭时交还 | R:code:frontend/src/App.tsx | A:trapNext 只在越界时返回目标下标，否则 null 交还浏览器；focusOnOpen 只在浮层且焦点不在里面时为真；restoreOnClose 决定是否还给原元素 | S:中间顺序不得接管，否则会打断浏览器原生顺序；并排抽屉不得抢焦点"
+    },
+    {
+      "candidate_id": "f59659654a86ca21c1356ea07329a5c03e02f06584a8bf4844bf6aa80ba3ae1e",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "fe6ed2e59239b82dc627d6198435f3ee0a2d59f37def79fc728d6d1a7971ef84",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1564（门禁自愈：引用提交标题不再被当成文档承诺的 flag）、Round 1563（区 KQ 焦点交接）、Round 1562（自动化 5 连败→ 18 分钟 succeeded） | S:每轮更新；写命令行 flag 必须同行带 scripts/ 路径；推送失败贴完整错误原文；单轮超过 40 分钟视为失败"
+    }
+  ]
+}
