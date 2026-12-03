@@ -15,6 +15,7 @@ const CDP = process.env.CSVX_VISUAL_CDP ?? "http://127.0.0.1:9333";
 
 const { preflight } = await import("./lib/preflight.mjs");
 await preflight({ name: "check_visual_e2e", api: API, cdp: CDP, dist: true, apiEnv: "CSVX_VISUAL_API" });
+const { judgeVisual } = await import("./lib/visualjudge.mjs");
 const BASELINES = new URL("./visual-baselines.json", import.meta.url);
 // The pixels depend on the data, so the check owns its sheet instead of borrowing one:
 // a baseline taken over "whatever t.csv happened to hold" breaks the moment the fixture
@@ -282,12 +283,12 @@ if (previous.fixture && previous.fixture.sha256 !== sheetHash && !UPDATE) {
   ws.close();
   process.exit(0);
 }
-if (previous.build && previous.build.css !== build.css && !UPDATE) {
-  console.log(
-    `visual: the stylesheet changed since the baseline (${previous.build.css} → ${build.css}, ` +
-      `baseline from ${previous.build.commit})`,
-  );
-  console.log("visual: the comparison below is still meaningful — equal pixels mean the change did not move them");
+// The hash comparison decides *who* should act, not just that something moved: the same
+// pixels can shift because the CSS changed or because the renderer drifted. The judgement
+// per state comes from lib/visualjudge.mjs; here we only collect the fact.
+const cssChanged = previous.build?.css ? previous.build.css !== build.css : null;
+if (cssChanged && !UPDATE) {
+  console.log(`visual: stylesheet changed since the baseline (${previous.build.css} → ${build.css})`);
 }
 const mismatchedMachine =
   previous.stamp && (previous.stamp.chrome !== stamp.chrome || previous.stamp.platform !== stamp.platform);
@@ -299,6 +300,7 @@ if (mismatchedMachine && !UPDATE) {
 }
 
 const written = {};
+const judged = {};
 let compared = 0;
 for (const state of states) {
   await openSheet(SHEET);
@@ -328,6 +330,15 @@ for (const state of states) {
     ratio <= TOLERANCE,
     `${(ratio * 100).toFixed(2)}% > ${(TOLERANCE * 100).toFixed(2)}%`,
   );
+  // Who should update the baseline: CSS unchanged + pixels moved is drift (suspect);
+  // CSS changed + pixels moved means the style really changed (look at the diff first).
+  const judgement = judgeVisual({ hasBaseline: true, cssChanged, ratio, tolerance: TOLERANCE });
+  judged[state.name] = judgement;
+  console.log(`visual: ${state.name} verdict=${judgement.verdict} (${judgement.state})`);
+  if (judgement.verdict !== "same") {
+    console.log(`visual:   ${judgement.reason}`);
+    console.log(`visual:   ${judgement.advice}`);
+  }
 }
 
 if (UPDATE || Object.keys(written).length > 0) {
@@ -347,13 +358,20 @@ if (compared === 0 && Object.keys(written).length === 0) {
   check("at least one state was compared", false, "no baselines and not writing any");
 }
 
-if (compared > 0 && !UPDATE && previous.build && previous.build.css !== build.css) {
-  const passed = assertions.every((entry) => entry.ok);
-  console.log(
-    passed
-      ? `visual: pixels still match — re-run with --update to record build ${build.commit} as the baseline (optional)`
-      : "visual: pixels moved AND the stylesheet changed — check the CSS diff before updating",
-  );
+if (compared > 0 && !UPDATE) {
+  const tally = { same: 0, suspect: 0, changed: 0 };
+  for (const entry of Object.values(judged)) tally[entry.verdict] += 1;
+  console.log(`visual: verdicts same=${tally.same} suspect=${tally.suspect} changed=${tally.changed}`);
+  for (const [name, entry] of Object.entries(judged)) {
+    if (entry.verdict !== "same") console.log(`visual: ${name} → ${entry.verdict}：${entry.advice}`);
+  }
+  if (tally.changed > 0) {
+    console.log("visual: 样式变了，先看 CSS diff 再决定是否重定基线（--update）");
+  } else if (tally.suspect > 0) {
+    console.log("visual: CSS 未变但像素有漂移，先重跑确认可复现，再考虑 --update");
+  } else if (cssChanged === true) {
+    console.log("visual: 样式包变了但像素未动，基线仍然有效；如想记录新构建可 --update（可选）");
+  }
 }
 
 const failed = assertions.filter((entry) => !entry.ok);
