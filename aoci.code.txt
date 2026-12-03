@@ -8,7 +8,7 @@ CHANGELOG.md[SZ5L]: F:按版本记录变更、修复与实测证据 | R:- | A:�
 Cargo.toml[FV7T]: F:workspace 定义：成员、统一版本、依赖版本集中声明 | R:code:crates/core/Cargo.toml,code:crates/mcp/Cargo.toml,code:crates/agent/Cargo.toml,code:crates/cli/Cargo.toml | A:members core/mcp/agent/cli；workspace.dependencies csvx-core；version 4.2.0 是发布真相 | S:-
 LICENSE[SZ3T]: F:MIT 许可证全文 | R:- | A:标准 MIT 文本，版权人 Li Binzhuang，年份 2025 | S:-
 README.md[SG6L]: F:项目总览、命令表、上手与部署入口 | R:code:docs/BENCHMARKS.md,code:docs/CAPABILITIES.md,code:docs/DEPLOY.md | A:100GB 本机三项数字；bench JSON 链接；快速开始；命令表 | S:性能数字必须实测；本机非 SLA；文档测试校验默认端口
-progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1595（区 LU：打包可复现，两次 sha 相同；顺手修掉全局计数器的偶发测试）、Round 1594（区 LT 真机下载验证）、Round 1593（区 LS 命名归一） | S:每轮更新；量 sticky 不能用 getBoundingClientRect；全局状态取样类测试要互斥；名字类 bug 要 hook click 抓真值
+progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1596（区 LV：归档时间戳改为当天 00:00 UTC，同日可复现且日期真实）、Round 1595（区 LU 可复现打包）、Round 1594（区 LT 真机下载） | S:每轮更新；全局状态取样类测试要互斥；日期类常量自己算一遍再写；宁可失败也不静默拼接
 
 ===/<repository>/.github/workflows/===
 ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败
@@ -58,7 +58,7 @@ listing.rs[CQ7M]: F:目录列举：在 root 下列出可打开的 CSV 及大小�
 lookup.rs[DD8L]: F:跨表查找：引用表加载成映射，主表保持流式 | R:code:crates/core/src/workbook/rows.rs | A:未命中写 #N/A；max_keys 限制引用表规模；key 与 from-key 可用逗号写成复合键，各部分用单元分隔符拼接 | S:单键在 id 重复的参考表上会静默附上第一行，例如把 1,CDMX 配成 1,Puebla 的地区；复合键修的就是这个
 merge.rs[MP7L]: F:把切分产出的分片重新拼回一个文件 | R:code:crates/core/src/splitter.rs,code:crates/core/src/pack.rs | A:保留第一个表头丢弃其余，按文件名排序拼接（names.sort）；可读 tar 与 zip、含压缩分片；跳过 ._ 这类 AppleDouble 旁文件 | S:-
 orderscan.rs[OS7M]: F:排序（可叠加过滤）后返回指定窗口的 0-based 文件行，并保持与页面同序 | R:code:crates/core/src/csv_reader.rs,code:crates/core/src/filter.rs,code:crates/core/src/types.rs | A:先按 specs 过滤（全部命中才算），再按 keys 排序；数值列按 f64、文本列按字典序；相同键保文件序 | S:DuckDB 的 file_row_number 在本仓不可用；混合列必须两边都解析成功才按数值比；过滤列不存在时报错而不是静默跳过
-pack.rs[MP5S]: F:把分片文件装进 tar 或 zip 容器；另有逐卷追加的 ZipVolumeWriter（时间戳固定） | R:code:crates/core/src/merge.rs,code:crates/cli/src/serve.rs | A:pack_zip 要所有分片先落盘；ZipVolumeWriter 边导出边追加一档，内存里只留一卷；last_modified_time 固定为 zip 纪元，同数据两次打包字节相同 | S:条目顺序就是导出顺序，调用方不得重排；large_file 必须开（单卷可过 4GB）；恢复「用当前时间」会让跨代续传无法证明安全
+pack.rs[MP5M]: F:把分片文件装进 tar 或 zip 容器；另有逐卷追加的 ZipVolumeWriter，以及归档时间戳策略 | R:code:crates/core/src/merge.rs,code:crates/cli/src/serve.rs | A:pack_zip 要所有分片先落盘；ZipVolumeWriter 边导出边追加一档；archive_date_parts/archive_stamp 给出当天 00:00（UTC），同日打包字节相同 | S:条目顺序就是导出顺序，调用方不得重排；large_file 必须开（单卷可过 4GB）；改成「当前时间」会让跨代续传无法证明安全；跨午夜会拿两代时间戳，由客户端 CRC 拦下
 partition.rs[KD7M]: F:按列值拆成每个取值一个文件 | R:code:crates/core/src/sort.rs | A:先按该列排序再顺序写出，不为每个取值常驻写入器 | S:按取值直接开写入器会在高基数列上撞开文件数上限，所以排序是前提而不是优化
 pivot.rs[KA8L]: F:透视表：行键 × 列键 × 度量，单遍流式 | R:code:crates/core/src/aggregate.rs,code:crates/core/src/groupby.rs | A:内存随单元格数而非行数增长；列数与单元格数各有上限 | S:超限必须失败并说明，否则按 id 透视会先把机器吃满再报错
 preview.rs[CU6M]: F:终端预览与列统计：前 N 行、唯一/空值/top 与数值采样和 | R:code:crates/core/src/profile.rs | A:reservoir 采样；每列同时累计 numeric_count/sum/mean | S:统计只覆盖采样行；不做全量扫描

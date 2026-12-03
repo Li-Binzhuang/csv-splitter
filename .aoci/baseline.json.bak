@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-03T10:55:54Z",
+  "updated_at": "2026-12-03T11:11:03Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -82,9 +82,9 @@
     },
     "aoci.code.txt": {
       "role": "index",
-      "sha256": "33414547eebd7e177c93159c8ee74ccbf7dd5ab1137d45c6f6e215555ca9d91f",
-      "size": 207733,
-      "normalized_sha256": "33414547eebd7e177c93159c8ee74ccbf7dd5ab1137d45c6f6e215555ca9d91f"
+      "sha256": "6a1ff4d0081fb7081b0ce7cfcc37e53808fb61c76c656bdfa02ecd59e31fc8d5",
+      "size": 207935,
+      "normalized_sha256": "6a1ff4d0081fb7081b0ce7cfcc37e53808fb61c76c656bdfa02ecd59e31fc8d5"
     },
     "aoci.meta.txt": {
       "role": "index",
@@ -658,9 +658,9 @@
     },
     "crates/core/src/pack.rs": {
       "role": "index",
-      "sha256": "452b9cc2ce0deed32fb9290ae89e7babbfb58457379f28129694f2125601e528",
-      "size": 6453,
-      "normalized_sha256": "452b9cc2ce0deed32fb9290ae89e7babbfb58457379f28129694f2125601e528"
+      "sha256": "48428abd2e8904ba773751380e73feddb01ef5d7c470b8630c94831a17258f79",
+      "size": 7496,
+      "normalized_sha256": "48428abd2e8904ba773751380e73feddb01ef5d7c470b8630c94831a17258f79"
     },
     "crates/core/src/partition.rs": {
       "role": "index",
@@ -778,9 +778,9 @@
     },
     "crates/core/src/workbook/export.rs": {
       "role": "index",
-      "sha256": "e99a9e6406d641f8d028125f58216b17664d2d3164b2a151a24d920a84761504",
-      "size": 51921,
-      "normalized_sha256": "e99a9e6406d641f8d028125f58216b17664d2d3164b2a151a24d920a84761504"
+      "sha256": "d5f5777617090a7e32af64260e5512080712120d806a992874ae1a92be162173",
+      "size": 52464,
+      "normalized_sha256": "d5f5777617090a7e32af64260e5512080712120d806a992874ae1a92be162173"
     },
     "crates/core/src/workbook/journal.rs": {
       "role": "index",
@@ -1114,15 +1114,15 @@
     },
     "docs/NIGHT_CHECKPOINT.md": {
       "role": "index",
-      "sha256": "379caa74f947079e6c9be2cb28fb28a3221ac5e9a297dea87de4eb90288fd266",
-      "size": 2844,
-      "normalized_sha256": "379caa74f947079e6c9be2cb28fb28a3221ac5e9a297dea87de4eb90288fd266"
+      "sha256": "25d9d7d424449e29d96335369972085d0f16f037435ec99b16d873bec50b269e",
+      "size": 3234,
+      "normalized_sha256": "25d9d7d424449e29d96335369972085d0f16f037435ec99b16d873bec50b269e"
     },
     "docs/NIGHT_EVIDENCE.json": {
       "role": "index",
-      "sha256": "6df1ac0813b0b158916f86790964067fd56d1ed8357b16bf97d2a11b7716662c",
-      "size": 3313,
-      "normalized_sha256": "6df1ac0813b0b158916f86790964067fd56d1ed8357b16bf97d2a11b7716662c"
+      "sha256": "6b1cbe62330fdb2d09723fab7b431732cb553c6d5018c85ba981501edd70be60",
+      "size": 3317,
+      "normalized_sha256": "6b1cbe62330fdb2d09723fab7b431732cb553c6d5018c85ba981501edd70be60"
     },
     "docs/NIGHT_QUEUE.md": {
       "role": "index",
@@ -5190,9 +5190,9 @@
     },
     "progress.md": {
       "role": "index",
-      "sha256": "4ba5a864ba5256a0d6ecd84f5bd7e6979a10b987f6d5019cda4bf086bc073b90",
-      "size": 842274,
-      "normalized_sha256": "4ba5a864ba5256a0d6ecd84f5bd7e6979a10b987f6d5019cda4bf086bc073b90"
+      "sha256": "ada881436903c87d943d1eeed0046be0d61860d43b520c3ee4aa0d25b5703705",
+      "size": 846103,
+      "normalized_sha256": "ada881436903c87d943d1eeed0046be0d61860d43b520c3ee4aa0d25b5703705"
     },
     "scripts/agent_routes_smoke.py": {
       "role": "index",
