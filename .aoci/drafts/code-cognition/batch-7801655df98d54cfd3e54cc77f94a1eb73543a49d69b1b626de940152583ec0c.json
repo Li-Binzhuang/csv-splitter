@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "209a4de25e67f64eb0bcb46450b68168aa9c9344b097ed5899222f06a00981b9",
+  "batch_id": "7801655df98d54cfd3e54cc77f94a1eb73543a49d69b1b626de940152583ec0c",
+  "composite_identity": "7c3b41cbb00d6b3215a6ad2217aeec393c6ba618e2fc5a5bd09ccd491bec2365",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "f3c4072f2727da4b07f42fe49b123776231f13f858e8464a5720fbe20dfe3a59",
+  "targets": [
+    {
+      "candidate_id": "346c0e40bf29c64f707194eb22dc5a9c0d808a06674dbf772248f2490330f0e3",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "4ad71d38f5f700e16bc7f63f8e4e597906b25d233d198e1f590088fd20d5f06e",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "5b0d8cd89e8fd3ab8e93a261cb9600ac4f7b756510f2cd004982000babd62cd2",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "7bac049f062f30e7bf26b2f65ebe1cf9b64d5acd827bd57c9e61a213a681851f",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "e7358f08f0036f25d91c3979b4a64ecce2b9e80e6220d39d8ab415a3a6e327b1",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "11783e947aed9215801be48cbc8ef25e9f3255aacd971bb676375a1f34375988",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出与分卷（整包 ZIP 带进度、取消、续传、存盘前校验与失效说明、优先用服务端文件名）/预览/编码药丸/空表状态/分隔符/右键菜单/删行确认/提示条撤销/列宽行高与冻结持久化/压缩滚动与状态栏提示 | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/scrollmap.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/zipdownload.ts | A:行高用 configuredHeight 渲染；Shift+滚轮用原生非 passive 监听；超高表走 compressedRange；保存名优先取 Content-Disposition，读不到才用本地规则 | S:React onWheel 是 passive；用测量值去渲染尺寸会自锁；续传结果必须过 verifyZip 才能落盘"
+    },
+    {
+      "candidate_id": "e3cac87ade9461c56cd2b7140918de0ff008d22f6fef9af10665c8cdece77195",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "update",
+      "source_sha256": "c2a2ffd69d67b56238925a4e27d93ff67583d87e6354681e249dd9cb05b9ddf6",
+      "existing_entry": "filteredexport.ts[AU7T]: F:筛选导出：URL 带 where/whereAny+order+columns+limit+start+encoding，分卷与打包 ZIP 两个入口，并提供与服务端一致的兑底文件名 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterlogic.ts,code:frontend/src/lib/exportlimit.ts | A:mode 选择 where 或 whereAny；start 用于分卷；zipExportUrl 拼 archive=zip\u0026parts=N；zipExportName 与服务端同为 `{名}-{N}卷.zip` | S:导出由后端计算；下载名不得双扩展名；两套命名规则会漂移，本地只是兑底"
+    },
+    {
+      "candidate_id": "b9d2493e0ccaba56d076fe1fe20ca27dbf571bc7e764505602db992796710401",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "6bcda5e7ef37bdcc89340508aa20910162b3ed02ed9874711f413076adb70366",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1591（区 LQ：命名契约两侧一致，钉成测试）、Round 1590（区 LP：一套命名 + RFC 5987 中文名）、Round 1589（区 LO 跨域 expose 头） | S:每轮更新；量 sticky 不能用 getBoundingClientRect；校验器先拿好包自测；新增测试也会被 fmt/clippy 盯着"
+    }
+  ]
+}
