@@ -1,0 +1,43 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "e3e241d418afb35dfadc9d5729d56c98fde2e659c90dd891f195965b0cd8a4d7",
+  "batch_id": "55aadc4fbdd88ee01dcbdeb3591e0555d8a75b3d987b825f26ac938041a29f53",
+  "composite_identity": "1a4be03bb7846ddc9e7e1962979d36a54966627a855c9be3e73efd707aa14869",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b518a38a45a37efa5afd4aaff5f8b2a86f254c8a5a3f7a5b83c8f99a74f5e5af",
+  "targets": [
+    {
+      "candidate_id": "6962af2ea1832ee03b1a2b8ea604772c46ff0a0f88dbd48efa65caaa93e8a639",
+      "object_ref": "code:crates/core/src/pack.rs",
+      "path": "crates/core/src/pack.rs",
+      "change": "update",
+      "source_sha256": "64646d068c2f8f176d953072e1ca0564ae2365c5bdf875fe530935965584ea39",
+      "existing_entry": "pack.rs[MP5M]: F:把分片文件装进 tar 或 zip 容器；另有逐卷追加的 ZipVolumeWriter，以及归档时间戳策略 | R:code:crates/core/src/merge.rs,code:crates/cli/src/serve.rs | A:pack_zip 要所有分片先落盘；ZipVolumeWriter 边导出边追加一档；archive_date_parts/archive_stamp 给出当天 00:00（UTC），同日打包字节相同 | S:条目顺序就是导出顺序，调用方不得重排；large_file 必须开（单卷可过 4GB）；改成「当前时间」会让跨代续传无法证明安全；跨午夜会拿两代时间戳，由客户端 CRC 拦下"
+    },
+    {
+      "candidate_id": "3eed8af29f47ca1635d45bec97796006731d32924af62be7e125b375fb794eb5",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "2507afe7e7f10ebda8f02ed52074ed50290d14a47611a7056ce4eacd831f6853",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径，否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "983498156d202272f3cfe354157d865910092bd2a3638d5a5934cac83a373a65",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "458919d5d0dde894fc1df9db7f3a82431be845534cf049d6499b969ee7a2cbf0",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "b8f821d8df7714f79a97a8378ea194e4a90cbc5f1027fa6616009ba54f82398f",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "756fa969e30597ebda45269d2df86e92d62ae7b50b3531bd53f7e69f34ae43ca",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1596（区 LV：归档时间戳改为当天 00:00 UTC，同日可复现且日期真实）、Round 1595（区 LU 可复现打包）、Round 1594（区 LT 真机下载） | S:每轮更新；全局状态取样类测试要互斥；日期类常量自己算一遍再写；宁可失败也不静默拼接"
+    }
+  ]
+}
