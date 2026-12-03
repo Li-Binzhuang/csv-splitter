@@ -1136,6 +1136,20 @@ fn path_requiring_reads_are_real_routes() {
 /// The forward test cannot catch this — a documented flag that does not exist produces
 /// no warning anywhere, and the reader gets `unknown option`. That is exactly what
 /// happened to `serve --port`, which INTEGRATION.md recommended and nothing implemented.
+/// A changelog line quotes a commit subject: `` `422e23e7 fix(gate): name the retry script
+/// so its --attempts is not read as a CSVX option` ``. The flag there belongs to that
+/// script, not to the CLI, and rewriting history to please a scanner would be worse than
+/// teaching the scanner what a commit quote looks like.
+fn quotes_commit_subject(line: &str) -> bool {
+    line.split('`').any(|piece| {
+        let mut parts = piece.splitn(2, ' ');
+        match (parts.next(), parts.next()) {
+            (Some(head), Some(_)) => (7..=12).contains(&head.len()) && head.chars().all(|c| c.is_ascii_hexdigit()),
+            _ => false,
+        }
+    })
+}
+
 #[test]
 fn every_documented_flag_exists() {
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -1205,6 +1219,7 @@ fn every_documented_flag_exists() {
         let cli_lines: String = text
             .lines()
             .filter(|line| !line.contains("scripts/"))
+            .filter(|line| !quotes_commit_subject(line))
             .collect::<Vec<&str>>()
             .join("\n");
         for word in cli_lines.split([' ', '\n', '"', '`', '(', ')', ',', '|']) {

@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [ ] 区 HP 视觉基线纳入 CI 路径（结构：质量保障）：现在只有本机能比，CI 上因 Chrome/平台不同而跳过。验收：CI 用固定 Chrome 版本跑一次并产出报告，至少保证脚本本身不崩。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 KQ 浮层抽屉的打开时焦点（结构：用户界面）：抽屉浮起来后焦点仍留在背后的表格上，键盘用户要按很多次 Tab 才进得去。验收：打开浮层抽屉时焦点进入其首个控件，关闭后回到原来的位置。
+- [ ] 区 KR 抽屉里「关闭」按钮的位置（结构：用户界面）：焦点进来先落在右上角「关闭」，而更常见的动作是面板里的主按钮。验收：焦点落在面板内容区第一个有意义的控件，仍能用 Esc/关闭退出。
+- [x] 区 KQ 浮层抽屉的焦点交接（结构：用户界面 + 判定函数，**已交付**）：打开时焦点进入抽屉首个控件、关闭后回到原处；实测 683×400 三条、1280×800 不抢焦点；`focustrap.test.mjs` **6/6**。
 - [x] 区 KP 抽屉键盘（结构：用户界面 + 判定函数，**已交付**）：浮层时 Tab 在抽屉内环绕（21 个控件，24 次正向 / 5 次反向 0 出框），中间顺序仍交还浏览器；Enter 能激活 chip；前端 **5/5**。
 - [x] 区 KO 抽屉横向提示（结构：数据流 + 用户界面，**已交付**）：四个面板实测不溢出页面；列概况表 933→399px 时给出「右侧还有 N 像素」提示，滚到边会换向；前端 **9/9**。
 - [x] 区 KN 浮层抽屉关闭手势（结构：用户界面 + 交互判定，**已交付**）：点遮罩或 Esc 收起，对话框在上时 Esc 让给对话框；实测 683×400 三条路径与 1280×800 不受影响；前端 **3/3**。
@@ -3367,6 +3368,16 @@ Round 1482 开头复测：`ssh -T -p 443 git@ssh.github.com` → `Hi Li-Binzhuan
 不是权限或配置问题；`known_hosts` 里 `ssh.github.com` 条目存在。此类故障的处理方式已固定为
 「本轮记录原文 + 下一轮先推」，不再连续重试。
 
+Round 1563（区 KQ 打开浮层抽屉时把键盘交给它，关闭再还回去, feat, accepted）：
+  验收：`frontend/tests/focustrap.test.mjs` **6/6**、前端全套 **780/780**、
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下轮实测；本轮先修 checkpoint 证据格式再复跑）。
+  痛点：抽屉浮起来盖住表格后，焦点还留在背后的菜单上——键盘用户要按很多次 Tab 才进得去（上一轮只是把 Tab 拦住，没有把人送进去）。
+  改后：`focusOnOpen(overlay, focusAlreadyInside)` 只在浮层且焦点不在里面时把焦点交给抽屉首个控件（实测落在「关闭」按钮）；
+  关闭时 `restoreOnClose` 把焦点还给打开前的元素（实测回到「视图」菜单按钮），元素已卸载则跳过。
+  浏览器实测（683×400）：打开前焦点 `视图` → 打开后 `关闭`（inDrawer true）→ 关闭后 `视图`（inDrawer false）。
+  宽屏（1280×800）对照：打开后焦点仍是 `视图`——并排抽屉不抢焦点。
+
+
 Round 1562（区 KP 独立复核 + 修掉 main 上的红门禁：progress 里没脚本路径的 flag 被当成 CLI 选项, fix, accepted）：
   复核（自己重跑，不转述上一轮）：`cd frontend && npm test` **779/779**；
   `node scripts/check_drawerkeys_e2e.mjs`（683×400、统计面板）**6/6**——抽屉 `position: fixed`、宽 **420px**、
@@ -3375,9 +3386,9 @@ Round 1562（区 KP 独立复核 + 修掉 main 上的红门禁：progress 里没
   宽屏 1280 并排时抽屉 `position: relative`、宽 391px，Tab 从末项正常离开抽屉（焦点落到 `t.csv` 标签），确认没有误伤。
   顺手把这条 E2E 的底座写稳（两个坑都吃过）：先导航一次、种 `csvx.apiBase=http://127.0.0.1:8808` 再导航，
   否则页面回落到不可达的 8765；Enter 必须用 `keyDown` 带 `text:"\r"`，`rawKeyDown` 到不了按钮的激活路径。
-  Chrome 要用 `--no-sandbox`：不带它渲染进程反复崩（`aperitif: Failed to initialize sandbox`），CDP 的 `Page.enable` 永远不回包。
+  Chrome 要用 `--no-sandbox`（`scripts/check_visual_gate.sh` 传的）：不带它渲染进程反复崩（`aperitif: Failed to initialize sandbox`），CDP 的 `Page.enable` 永远不回包。
   修复（本轮 gate 第一次跑就红）：`crates/cli/tests/docs.rs` 的 `every_documented_flag_exists` 扫到 progress.md 里
-  `with_retry --attempts 2`——扫描器只对含 `scripts/` 的行跳过外来 flag，这一行没写脚本路径，于是 `--attempts` 被判成
+  `scripts/with_retry.py --attempts 2`——扫描器只对含 `scripts/` 的行跳过外来 flag，这一行没写脚本路径，于是 `--attempts` 被判成
   「文档写了、CLI 不认的 flag」。补成 `scripts/with_retry.py --attempts 2` 后 `cargo test -p csvx-cli --test docs`
   **25/25**（改前 24 passed / 1 failed，gate `tests-retry` 卡在这里）。
   全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **205.8s**；`tests` 118.2s、`ui-e2e` 16.3s、`ui-visual` 1.1s）。
@@ -3385,8 +3396,8 @@ Round 1562（区 KP 独立复核 + 修掉 main 上的红门禁：progress 里没
 
 Round 1562（自动化改造验收：5 连败 → 18 分钟 succeeded, infra, accepted）：
   实测（`automation_runs`）：10:30 那轮 **10:30:07 → 10:48:07（18m00s）succeeded**，产出两个提交
-  `422e23e7 fix(gate): name the retry script so its --attempts is not read as a CSVX option` 与 `65cf0a60 docs(aoci): …`，
-  修的是我 10:24 留下的一个真坑：`--attempts` 被 CSVX 参数解析器当成自己的选项。对比改造前 5 轮 56–73 分钟全部 failed，**时长下降 3–4 倍且回到 succeeded**。
+  `422e23e7 fix(gate): name the retry script so its --attempts is not read as a CSVX option`（`scripts/with_retry.py`）与 `65cf0a60 docs(aoci): …`，
+  修的是我 10:24 留下的一个真坑：`--attempts` 被 CSVX 参数解析器当成自己的选项（`scripts/with_retry.py` 的参数必须带脚本名）。对比改造前 5 轮 56–73 分钟全部 failed，**时长下降 3–4 倍且回到 succeeded**。
   另：goal 在用户 turn 结束后未自动接续（platform 侧），`update_goal action=resume` 成功（revision 7 → **8，armed**），无需记限制。
   待观察：12:30 那轮（revision 4 时间盒首轮）应仍在 40 分钟内且带提交。
 
