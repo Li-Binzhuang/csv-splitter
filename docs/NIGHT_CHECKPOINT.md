@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-03 14:36）
+# csvx 夜间检查点（2026-12-03 16:28）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1576**：区 LC 真实浏览器复验：大跳首帧 31–35ms、跳后零漂移、滚轮单调, accepted
+  - 证据：验收：`frontend/scripts/check_jump_e2e.mjs`（npm script `test:jump`）**17/17 checks passed**
+  - 证据：`frontend/tests/guards.test.mjs` **13/13**（既有）、前端全套 **822/822**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（见下）
+  - 证据：在真实 Chrome（`scripts/check_jump_e2e.mjs` 起的 headless）+ 真实 `csvx serve` + 5,000,000 行 `big.csv` 上跑
 - **Round 1575**：区 LB：冻结行行号正确，但揪出一个「拖滚动条后整张表跑飞」的严重 bug, fix, accepted
   - 证据：验收：`frontend/tests/guards.test.mjs` **13/13**、前端全套 **822/822**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **222.2s**，`ui-visual ok 1.3s`）
   - 证据：一、区 LB 本身（冻结 2 行，探针 `walk_lb12.mjs`）：滚到 5,000 / 179,849 / 10,520,500 px 时，冻结行始终是 **第 1、2 行**、首列值 0/1 不变
@@ -12,18 +16,15 @@
   - 证据：验收：`frontend/tests/guards.test.mjs` **12/12**（新增分层守护）、前端全套 **820/820**
   - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **211.1s**，`ui-visual ok 1.7s`）
   - 证据（待核）：实测（1000×700，冻结 2 行 + 首列）
-- **Round 1573**：区 KZ 冻结列原来是「滚走」而不是「钉住」, fix, accepted
-  - 证据：验收：`frontend/tests/guards.test.mjs` **12/12**、前端全套 **820/820**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **206.7s**，`ui-visual ok 1.7s`）
-  - 证据：于是 sticky 等于"停在自然位置"，一滚就跟着走（探针 `walk_kz5.mjs`）：滚 293px 后 `id` 从 120 → **103**、`cust_no` 从 222 → **183**（各自漂 17/39px）
-  - 证据：复测（探针 `walk_kz7.mjs`）：滚到 293px（到底）时 `id` 在 **124**、`cust_no` 在 **226**——与未滚动时（120/222）只差一个恒定的 4px（容器内边距）
 
 证据计数：可核查 7 条 / 待核 2 条
-证据趋势：当前 22%，上次 44% ↓，近 30 次最高 56%
+证据趋势：当前 22%，上次 22% →，近 30 次最高 56%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 HS 证据历史纳入 gate 产物
 - [ ] 区 HP 视觉基线纳入 CI 路径
+- [ ] 区 LD 大表横向跳转的首帧
 - [ ] 区 LW 拖到底也到不了表尾
 - [ ] 区 KL 分卷导出的打包 ZIP
 - [ ] 区 IN 视觉基线的「谁该更新」判据
@@ -32,19 +33,19 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `80b250f2 test(e2e): a big jump must not move the scrollbar afterwards`
+- `1e37a2d2 docs(aoci): index the anchoring fix and the jump probe`
 - `4620fe08 docs: LB gate numbers and the round record`
 - `45f772ee test(grid): measure the first paint after a big jump (11/34/30 ms) and file the scroll-height ceiling`
 - `e814ac79 docs: record the frozen-row round and the anchoring bug`
 - `4e815b26 fix(grid): stop the browser's scroll anchoring from dragging a virtualised sheet off screen`
 - `235fffff feat(grid): a heavier rule marks where the frozen rows end`
 - `5848c0fd docs(aoci): index the layer guard`
-- `dcc47be3 docs: LA gate numbers`
-- `4b21a9a8 test: pin the grid layer order that keeps a scrolled table readable`
 
 ## 怎么复核
 
