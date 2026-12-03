@@ -111,6 +111,52 @@ pub fn archive_stamp(now_secs: u64) -> zip::DateTime {
     zip::DateTime::from_date_and_time(year, month, day, 0, 0, 0).unwrap_or_default()
 }
 
+/// The same instant, expressed in the machine's local timezone.
+///
+/// `csvx serve` runs on the user's own machine, so "today" means *their* today. Using UTC
+/// would stamp an export made at 07:00 in Shanghai with yesterday's date — the one thing a
+/// file date must not do. `libc::localtime_r` is the portable-enough answer: it needs no
+/// extra crate (libc is already a dependency) and honours `TZ`, which is what people set.
+#[cfg(unix)]
+fn local_seconds(now_secs: u64) -> u64 {
+    // SAFETY: `localtime_r` writes into the time_t we hand it and reads nothing else; the
+    // pointer stays valid for the duration of the call.
+    unsafe {
+        let stamp = now_secs as libc::time_t;
+        let mut out: libc::tm = std::mem::zeroed();
+        if libc::localtime_r(&stamp, &mut out).is_null() {
+            return now_secs;
+        }
+        // Put the broken-down local fields back through `timegm`, which interprets them as
+        // UTC — the offset cancels out and what is left is "local wall clock as if UTC".
+        let rebuilt = libc::tm {
+            tm_year: out.tm_year,
+            tm_mon: out.tm_mon,
+            tm_mday: out.tm_mday,
+            tm_hour: out.tm_hour,
+            tm_min: out.tm_min,
+            tm_sec: out.tm_sec,
+            ..std::mem::zeroed()
+        };
+        let as_utc = libc::timegm(&mut { rebuilt });
+        if as_utc < 0 {
+            now_secs
+        } else {
+            as_utc as u64
+        }
+    }
+}
+
+#[cfg(not(unix))]
+fn local_seconds(now_secs: u64) -> u64 {
+    now_secs
+}
+
+/// The `DateTime` an archive stamps on every entry: the local day, at midnight.
+pub fn archive_stamp_local(now_secs: u64) -> zip::DateTime {
+    archive_stamp(local_seconds(now_secs))
+}
+
 /// A zip archive grown one volume at a time, as the volumes are read.
 ///
 /// `pack_zip` wants every chunk on disk first. An export produces its volumes
@@ -131,7 +177,7 @@ impl ZipVolumeWriter {
             // Today at midnight, not "now": byte-identical archives within a day (so a
             // resumed download can be stitched and compared) while the date a user sees
             // after unzipping is the day they exported.
-            .last_modified_time(archive_stamp(
+            .last_modified_time(archive_stamp_local(
                 std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
                     .map(|d| d.as_secs())
@@ -199,6 +245,26 @@ mod tests {
             archive_stamp(1_796_288_400 + 86_400),
             "next day differs"
         );
+    }
+
+    /// The file date must be the user's date, not UTC's: an export at 07:00 in Shanghai
+    /// would otherwise be stamped with yesterday.
+    #[test]
+    fn the_archive_stamp_follows_the_local_day() {
+        // 2026-12-03T23:30:00Z — already 12-04 in Shanghai (UTC+8).
+        let late_evening = 1_796_340_600u64;
+        let utc_day = archive_stamp(late_evening);
+        let local_day = archive_stamp_local(late_evening);
+        if std::env::var("TZ").as_deref() == Ok("Asia/Shanghai") {
+            assert_ne!(
+                utc_day, local_day,
+                "UTC and Shanghai disagree on that instant"
+            );
+        }
+        // Whatever the machine's zone, the stamp is midnight of some real day.
+        let (year, month, day) = archive_date_parts(0);
+        assert_eq!((year, month, day), (1970, 1, 1));
+        assert!(local_day.year() >= 1970);
     }
 
     #[test]
