@@ -3633,8 +3633,7 @@ fn a_non_ascii_sheet_name_travels_on_every_export_path() {
         "/export?path=%E8%AE%A2%E5%8D%95.csv",
         "/export?path=%E8%AE%A2%E5%8D%95.csv&limit=1",
     ] {
-        let (status, raw) = get_raw(&server.addr, query);
-        let raw = String::from_utf8_lossy(&raw).to_string();
+        let (status, raw) = raw_request(&server.addr, "GET", query, &[]);
         assert_eq!(status, 200, "{query}: {raw}");
         let lowered = raw.to_ascii_lowercase();
         assert!(
