@@ -138,9 +138,9 @@ export function exportDownloadName(options: {
 /** Collapse a trailing dot before the extension and guarantee exactly one extension. */
 export function normaliseDownloadName(name: string, format: string): string {
   const trimmed = name.trim().replace(/\.+$/, "");
-  const extension = format && format !== "csv" ? format : "csv";
+  const extension = (format || "csv").toLowerCase();
   const withoutExtraDots = trimmed.replace(new RegExp(`\\.{2,}${extension}$`, "i"), `.${extension}`);
-  if (withoutExtraDots.toLowerCase().endsWith(`.${extension.toLowerCase()}`)) return withoutExtraDots;
+  if (withoutExtraDots.toLowerCase().endsWith(`.${extension}`)) return withoutExtraDots;
   // No usable extension: put the one the export actually produced.
   return `${withoutExtraDots.replace(/\.+$/, "")}.${extension}`;
 }

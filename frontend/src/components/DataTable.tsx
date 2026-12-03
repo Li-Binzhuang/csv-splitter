@@ -185,7 +185,7 @@ import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
-import { exportCaption, exportFileName, filteredExportUrl, hasFilter, zipExportName, zipExportUrl, exportDownloadName } from "../lib/filteredexport";
+import { exportCaption, exportFileName, filteredExportUrl, hasFilter, zipExportName, zipExportUrl, exportDownloadName, normaliseDownloadName } from "../lib/filteredexport";
 import { exportEdge, partCount, partWarning } from "../lib/exportedges";
 import { downloadNote, partFacts } from "../lib/downloadnote";
 import { wheelIntent, wheelIsHorizontal } from "../lib/wheel";
@@ -2161,9 +2161,11 @@ export function DataTable({
       anchor.href = href;
       // The endpoint names the archive (`{stem}-{N}卷.zip`, Chinese names percent-encoded);
       // only fall back to the identical local rule when an older server sends no name.
-      anchor.download =
+      anchor.download = normaliseDownloadName(
         filenameFromDisposition(response.headers.get("content-disposition")) ??
-        zipExportName(path, parts.length);
+          zipExportName(path, parts.length),
+        "zip",
+      );
       document.body.appendChild(anchor);
       anchor.click();
       document.body.removeChild(anchor);

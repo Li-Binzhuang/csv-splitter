@@ -156,3 +156,14 @@ test("a download name never carries a double dot", async () => {
   assert.equal(normaliseDownloadName("orders", "xlsx"), "orders.xlsx");
   assert.equal(normaliseDownloadName("orders-gbk.csv", "csv"), "orders-gbk.csv");
 });
+
+// The same double-dot class of bug lives in the volume names: `订单.` + `-part1` is a file
+// nobody can open by double-clicking.
+test("volume names never carry a double dot either", async () => {
+  const { partFileName } = await import("../src/lib/exportparts.ts");
+  assert.equal(partFileName("orders.csv", "csv", 1), "orders-part1.csv");
+  assert.equal(partFileName("orders.csv", "csv", 2, "gbk"), "orders-part2-gbk.csv");
+  assert.equal(partFileName("订单.csv", "csv", 3), "订单-part3.csv");
+  assert.equal(partFileName("订单.csv", "xlsx", 1, "gbk"), "订单-part1.xlsx", "xlsx 自带编码，不加后缀");
+  assert.ok(!partFileName("订单..csv", "csv", 1).includes(".."), "双点已清掉");
+});

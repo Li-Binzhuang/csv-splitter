@@ -49,9 +49,15 @@ export function partsLead(total: number, limit: number = EXPORT_LIMIT): string {
 
 /** `orders-part2.csv` / `orders-part2.xlsx` — never the same name twice. */
 export function partFileName(path: string, format: string, index: number, encoding?: string): string {
-  const base = (path.split("/").pop() ?? path).replace(/\.[^.]+$/, "");
-  const suffix = encoding && encoding.toLowerCase() !== "utf-8" ? `-${encoding.toLowerCase()}` : "";
-  return `${base}-part${index}${suffix}.${format}`;
+  // `订单.` (a stem that already ends with a dot) would give `订单.-part1.csv`; strip the
+  // dots here so every download goes through the same shape as the single-file export.
+  const base = (path.split("/").pop() ?? path).replace(/\.[^.]+$/, "").replace(/\.+$/, "");
+  // xlsx/json/ndjson carry their own text encoding, so an encoding suffix there would be a
+  // claim the file cannot keep. Only the text formats name one.
+  const textFormat = format === "csv" || format === "tsv";
+  const suffix =
+    textFormat && encoding && encoding.toLowerCase() !== "utf-8" ? `-${encoding.toLowerCase()}` : "";
+  return `${base}-part${index}${suffix}.${format}`.replace(/\.{2,}/g, ".");
 }
 
 /** What each volume can be, and whether the choice of encoding applies to it. */
