@@ -1,6 +1,8 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
+> **下一步第一件事**：把 `crates/cli/src/serve.rs` 的 `respond_window_lines` 与 `export_zip` 的**记录级切卷**接到 5,000,000 行 `big.csv` 上再实测一次（本轮只在大表小样上验过），并用 `curl` 对比整包解出的每卷 CRC；随后处理路线图 `HS`。
+
 ## 当前目标
 
 继续 csvx 迭代：逐一校验 23 个 MCP 工具 schema 与 CLI 参数一致性；把 DSH 真实客户端验证做成可选脚本；继续加固/缩小 `crates/mcp`；保持 12 路由与 smoke 契约；每轮跑测试、全量 gate、AOCI、发布包，最多 push 一次。
@@ -2231,6 +2233,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 MG 大表上的记录级切卷实测（结构：验证方法）：本轮只在小样与 3 行样本上验了逐字节一致，5,000,000 行 `big.csv` 的每卷 CRC 还没比。验收：整包解出后逐卷 sha256 与逐卷窗口对比。
 - [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
 - [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
 - [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
@@ -3389,6 +3392,19 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1606（数据损坏修复：182.90 不再变成 182.9, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve` **210 passed**（新增 2 条）、`cargo test -p csvx-core record_tests` **5 passed**；
+  活服务实测：`/export?limit=100000` 与源文件 **sha256 都是 `5b6ddcecd9d2…`**；`archive=zip` 解出的 part1 与 `limit=2` 窗口 **sha256 都是 `de9d59b31a2e…`**。
+  一、**S2（重排版）**：字节拷贝路径的判据是 `limit < sql::DEFAULT_LIMIT(=1000)`，标准卷 100,000 行永远不满足 → 永远走 DuckDB，
+  而 DuckDB 会把 `182.90` 读成数字再写回 `182.9`。改成「任何正数 limit 都走流式拷贝」。
+  二、**S3（切卷劈开记录）**：`respond_window_lines` 与 `export_zip` 都用 `read_until(b'\n')` 按**物理行**切；带引号换行的合法 CSV 会在中间被劈成
+  `1,"a` / `bc"`。新增 `csvx_core::csv_reader::read_record`：跨行携带引号状态、只在**引号外**的换行结束记录、`""` 转义、字段起始才认引号（避免野引号吞掉整份文件），
+  两条路径都改用它。
+  三、**先写会红的用例**：`an_archive_volume_matches_the_window_copy` 第一版断言写成「窗口=表头+1 行」，实际 limit=2 是 2 行——**是我的预期错**，
+  按实际语义改断言后通过；这条正好证明引号内换行没被切开。
+  四、**`archive=zip` 此前零覆盖**：本轮补两条服务端测试（逐字节相等 + 卷名 + 每卷内容），不再只靠手工 curl。
+
 
 Round 1605（区 ME：前端 862 个用例第一次进 CI, feat, accepted）：
   验收：干净副本（仓库形状 + `scripts/endpoints.json`）`npm ci` 后 `npm test` **862 passed / 0 failed**；本机前端全套 **861/861**；
