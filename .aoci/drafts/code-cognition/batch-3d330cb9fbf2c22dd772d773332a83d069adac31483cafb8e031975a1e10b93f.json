@@ -1,0 +1,51 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "8de6795b331c94b4cf991790d8ec0e962e3a596c96b60d52ac0249eeef2efed3",
+  "batch_id": "3d330cb9fbf2c22dd772d773332a83d069adac31483cafb8e031975a1e10b93f",
+  "composite_identity": "c2de51cce81d97cc073dea8e59ff9424073344310fbe52ae06c03b7fea050e16",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "240f147f61671244940c8f5b4e53636cebf8ac6bf84176b8e6d9e5687aec7c0a",
+  "targets": [
+    {
+      "candidate_id": "597498d928025689007bb0cf86fee5716167eb13647b2729c37799a891f7aa15",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "29e1e7370e0fdebfa37742d4c7a8b85ebc5409115c23fd0232493c107d52c771",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+纯拷贝按 limit 截断+start 分卷+非 UTF-8 源自动转码）、筛选/OR/排序的行号映射、pager 缓存、archive=zip 单包下载、RFC 5987 文件名与跨域可读的下载头 | R:code:crates/core/src/filter.rs,code:crates/core/src/pack.rs,code:crates/core/src/encoding.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:打包命名 `{stem}-{N}卷.zip` 走 content_disposition()（ASCII 兑底 + filename* 真名）；cors_headers() 统一暴露长度/范围/文件名三个头 | S:非 ASCII 名必须走 filename*，否则会按 Latin-1 打歪；Expose-Headers 只能出现在一处；分卷必须从磁盘取字节"
+    },
+    {
+      "candidate_id": "37f5ac2c079753fe317326c78e25ed38ab8c7b3bf87967e0bc6cee7439b25c92",
+      "object_ref": "code:crates/core/src/csv_reader.rs",
+      "path": "crates/core/src/csv_reader.rs",
+      "change": "update",
+      "source_sha256": "86bd84a826295523d64c3c3db32b372f0ed5f0a8e84a1422ca63a638f739d835",
+      "existing_entry": "csv_reader.rs[CG9L]: F:CSV 记录读取：引号、嵌入换行、BOM、引号风格与字段切片 | R:code:crates/core/src/encoding.rs,code:crates/core/src/formula/totals.rs | A:RecordReader 按记录流式；QuoteStyle rfc4180/backslash/none；visit_fields 零分配；field_slices；push_csv_field 追写单字段；表头剔 BOM | S:按物理行切分会把带换行字段劈成两半；快路必须与全解析逐字段一致，不等不许用"
+    },
+    {
+      "candidate_id": "a1ef6e1938a640a47d5263db092bcc863e3032db816b464b3d952f87b48c6231",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "bb974cd6932fecb27b9d614d34ea491a7091fa7786250e1ca91a1c06f83dd8ba",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」；被跳过的阶段单列一行 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径（含 Chrome 启动参数），否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "c7962b57320148649e8ad760093d8c3fcd9c89f7087342f55ff685f2ef3667cf",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "035400b2f291ba805bacf4e2ea00df41a376dd62f1ae8cfd899c51e991fba090",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "6c4f4320e19acde88efce89c97204820a02788c83c15cad3c1fb312bf862c1f3",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "3e9d62a73134802e0c6add9b298e5c4ca2c2a5120ad9281d9cab5471c9fe65a1",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1605（区 ME：前端 862 用例进 CI）、Round 1604（区 HP：无浏览器基线体检）、Round 1603（区 MC：逐阶段 ok/skipped） | S:每轮更新；round 记录并入代码提交不单独开 docs 提交；CI 类改动要先在仓库形状的干净副本上验"
+    }
+  ]
+}
