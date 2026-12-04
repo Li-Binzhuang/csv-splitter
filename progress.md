@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：区 MK——把 `exportByteNote` 接到分卷下载（`partFacts`）、「导出列…」对话框、报告/图表导出三个入口，各补一条断言（区 MM 已落地，用户换个入口就又不知道手里是什么字节）。
+> **下一步第一件事**：AOCI 收口（scope 预演待批，批不了就跳过并记一条），然后继续用户可见项：导出对话框/进度/错误提示。
 
 ## 字节一致性收口（2026-12-04）
 
@@ -10946,6 +10946,21 @@ Round 1614（分卷对话框点名卷数, feat, accepted）：
   三、**关于「parts 默认值」**：对话框没有可编辑字段，发给服务端的 `parts` 一直由 `partCount(rows)` 现算——这条验收其实已被既有实现满足，
   本轮把它写成可读的句子并加了断言，避免下一轮再当成缺口重做。
   四、**顺带**：本轮开始时工作区还压着上一轮未提交的改动（已由并发写者提交为 `e07c4a40`），本轮先复跑其测试确认绿灯再动前端。
+
+Round 1616（真浏览器点一遍新功能 + 卷大小记住上次选择, feat, accepted）：
+  验收：探针 `walk_217.mjs`（真 Chrome + 真 serve，5,000,000 行 `big.csv`）：
+  选 100k → 提示「需要 **50** 卷」、按钮「（50 卷）」；切 200k → 提示「需要 **25** 卷（每卷最多 200,000 行，共 5,000,000 行）」、按钮「（25 卷）」；
+  实际打包请求 **`…&archive=zip&parts=25&limit=200000`**，落盘文件名 **`big-25卷.zip`**。
+  验收（第二项）：`frontend/tests/exportlimit.test.mjs` **4 passed**；浏览器探针 `walk_217b.mjs`：默认 100000 → 选 500000 → 按钮变「（10 卷）」→ **刷新后仍 500000**、按钮仍「（10 卷）」。
+  一、**先把新功能真跑一遍**：卷大小选择器（`PART_LIMITS`）是上一批的新东西，只在单测里验过。这次在真浏览器里点：切 200k 后
+  提示、按钮、请求参数、落盘文件名四处**同时**跟着变，不是只改了文案。
+  二、**顺手的用户可见项**：卷大小不记住——每天都要重选。新增 `loadPartLimit` / `savePartLimit`（`csvx.partslimit.v1`），
+  未知值归一化到默认、`localStorage` 被禁也不炸（测试覆盖抛异常分支）。刷新后 500000 仍在，浏览器复核见上。
+  三、**类型检查踩两次**：先用 `event.target.value`（string）传进 `savePartLimit(number)`，再发现自己把 `normalizePartLimit` 导入重复了；
+  `frontend/scripts/check_types.sh` 两次都直接点名行号，改完 `typecheck=ok`。
+  四、**提交重复的教训（PM 指出）**：`24354fc8` 与 `d5254215` 是同一处修复的两次提交——当时没先看未提交内容就分两次改。
+  已推送的历史不重写；记在这里，以后同一处改动一次提交。
+
 
 Round 1615（重编自证 parts=49 快速拒绝 + 拒绝文案不再瞎猜, fix, accepted）：
   验收：`cargo build -p csvx-cli` 后二进制 **Dec 4 16:24:16**（晚于 `e07c4a40` 的 14:30:33）；活服务实测（探针 `curl -w 'http=%{http_code} t=%{time_total}'`，5,000,000 行 `big.csv`）：

@@ -224,10 +224,10 @@ import {
 import { exportRefusalText } from "../lib/api";
 import { EXPORT_LIMIT } from "../lib/filteredexport";
 import {
-  DEFAULT_PART_LIMIT,
+  loadPartLimit,
   PART_LIMITS,
-  normalizePartLimit,
   partLimitLabel,
+  savePartLimit,
 } from "../lib/exportlimit";
 import {
   clearArmed,
@@ -686,7 +686,7 @@ export function DataTable({
   const [partsEncoding, setPartsEncoding] = useState("utf-8");
   // How many rows go into one volume. The single-file export stops at the reading cap,
   // but a volume is a file the user keeps, so "fewer, bigger files" is a fair request.
-  const [partsLimit, setPartsLimit] = useState(DEFAULT_PART_LIMIT);
+  const [partsLimit, setPartsLimit] = useState(() => loadPartLimit(globalThis.localStorage ?? null));
   const [total, setTotal] = useState(0);
   const [totalExact, setTotalExact] = useState(true);
   const [version, setVersion] = useState(0);
@@ -4269,7 +4269,7 @@ export function DataTable({
                 <select
                   value={partsLimit}
                   onChange={(event) => {
-                    const next = normalizePartLimit(event.target.value);
+                    const next = savePartLimit(globalThis.localStorage ?? null, Number(event.target.value));
                     setPartsLimit(next);
                     // Volume numbers restart, so a half-finished batch would skip rows.
                     setBatch(emptyBatch());

@@ -52,3 +52,31 @@ export function normalizeExportLimitAny(value: unknown): number {
   if ((PART_LIMITS as readonly number[]).includes(parsed)) return parsed;
   return DEFAULT_EXPORT_LIMIT;
 }
+
+/** The volume size the user picked last time. */
+const PARTS_LIMIT_KEY = "csvx.partslimit.v1";
+
+/**
+ * Volume size survives a reload.
+ *
+ * It is a preference, not part of the sheet: someone who exports 500,000-row volumes
+ * because their downstream tool chokes on more files should not re-pick it every morning.
+ * An unknown stored value falls back to the default instead of throwing.
+ */
+export function loadPartLimit(storage: Pick<Storage, "getItem"> | null): number {
+  try {
+    return normalizePartLimit(storage?.getItem(PARTS_LIMIT_KEY) ?? null);
+  } catch {
+    return DEFAULT_PART_LIMIT;
+  }
+}
+
+export function savePartLimit(storage: Pick<Storage, "setItem"> | null, limit: number): number {
+  const normalized = normalizePartLimit(limit);
+  try {
+    storage?.setItem(PARTS_LIMIT_KEY, String(normalized));
+  } catch {
+    // A blocked localStorage is not a reason to lose the current choice.
+  }
+  return normalized;
+}

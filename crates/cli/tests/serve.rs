@@ -3388,7 +3388,11 @@ fn a_volume_can_hold_more_than_one_hundred_thousand_rows() {
     );
     assert_eq!(status, 200, "{head}");
     let archive = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).unwrap();
-    assert_eq!(archive.len(), 1, "the archive split a 120,000-row sheet anyway");
+    assert_eq!(
+        archive.len(),
+        1,
+        "the archive split a 120,000-row sheet anyway"
+    );
 }
 
 /// A stale, empty journal must not turn a copy into a retyping engine pass.
