@@ -86,6 +86,24 @@ jobs:
       # The pixel comparison needs the machine that made the baseline, so it cannot run
       # here — but a baseline that is truncated, stale against the fixture, or missing its
       # stamp is wrong everywhere. This step needs no browser and catches exactly that.
+      # `npm ci` needs a node the lockfile was written for: the runner's default 16 cannot
+      # install this tree, and pinning it here keeps the frontend stage reproducible.
+      - name: Setup node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # The 861 frontend tests (lib logic, URL builders, naming rules) need no browser and
+      # no csvx binary — they were only ever run on a developer's machine, so a broken lib
+      # module could reach main as long as the Rust side was green.
+      - name: Frontend tests
+        run: |
+          set -o pipefail
+          node --version
+          cd frontend
+          npm ci --no-audit --no-fund 2>&1 | tail -5
+          npm test --silent 2>&1 | tee ../frontend.log | tail -20
+
       - name: Visual baseline is usable
         run: |
           cd frontend

@@ -1,0 +1,82 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "3a938e674ab446858740f8e8991b3deb98cbe9e3f5f3c49b33cc240e97bff836",
+  "batch_id": "f4c664885954118416b6c996a62cf27cc4bc599e20959dcd9ab13a8710086c96",
+  "composite_identity": "0abde27d7e81dccb6f6eff930a577ecbe6112659dab126adfcd90964c25fb986",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "b0c3d7ff6b1cb8055296f12c22cb8b7ff9b5310010feb32d68d6199a2e447025",
+  "targets": [
+    {
+      "candidate_id": "612949f43644143fdc53af9893d27ddb4b50fed4f9d2d89753ceeb28e8eb359c",
+      "object_ref": "code:.github/workflows/ci.yml",
+      "path": ".github/workflows/ci.yml",
+      "change": "update",
+      "source_sha256": "fc5472fa4a1b8ef9a486dd16e25a4cb6eeda36dc5bc05d2083d028f5582c837b",
+      "existing_entry": "ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy 工作区、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/backend-smoke.sh,code:scripts/release-decision.sh | A:单 job 串联；engine 与 CLI 两个测试步骤失败时各重试一次并留 warning annotation（本地单跑/两线程均绿的负载型 flake）；每步 tee 日志，失败时把测试名转成公开 annotation 并上传 artifact | S:曾因双 job + 缓存配额出现“跳过一半、红叉无信息”，故单 job；重试只限一次且日志保留，真 bug 仍会两次失败"
+    },
+    {
+      "candidate_id": "9fa62423a2a8d38f2bf50edc471a0862389f6c3cd962e80c166c5592a44797e8",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "c6a1267ccf74af227ca19383725204b6fb4b06b2eb1fca0c59039eb563b9be56",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」；被跳过的阶段单列一行 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径（含 Chrome 启动参数），否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "d97386e5a78426006ca6c8bee41d587621cefe1bd161538b0f8ad3eb34d65e2c",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "841cb561004c18a57d4ca93625899667ae2684b5aae49938b6129a06c96d711d",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "1fbbe4f689908e088705a4960ea066b5209c64dc2d8dadf0990c00be1419e728",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "a72de7b79d1c8fff928fe4bcd50e42f7a710111e7118b774a798570175a74004",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs | A:dev/build/test/test:api/test:visual/test:jump/test:notice/test:preflight/sync:endpoints/e2e:up/down/status/reclaim | S:新增纯测试必须登记进某个 npm 脚本，否则根本不跑；guards.test 会查「盘上每个测试文件都挂了脚本」"
+    },
+    {
+      "candidate_id": "f36ed3baadf0ddb3629797ca3920a491c13cab017abf35090c6d854d4e5a8e0c",
+      "object_ref": "code:frontend/scripts/check_visual_baseline.mjs",
+      "path": "frontend/scripts/check_visual_baseline.mjs",
+      "change": "create",
+      "source_sha256": "a93ab7fddc724679bbf557e7a1913d6a783f6ad11fa1f06a6ea682deae14f083"
+    },
+    {
+      "candidate_id": "d4393e1d6e05ec3e9adf2d1fbc71f8edbe12cceb06a0e067ab04e5aa05f29afb",
+      "object_ref": "code:frontend/scripts/check_visual_e2e.mjs",
+      "path": "frontend/scripts/check_visual_e2e.mjs",
+      "change": "update",
+      "source_sha256": "3cce19e5eca91649a1ba5cc297ede8a862c11fdd212a9f4d88ce899c390adb6c",
+      "existing_entry": "check_visual_e2e.mjs[SC7L]: F:像素级视觉回归：自写夹具，CDP 截图后画到 canvas 逐像素比对；基线带 Chrome/平台/启动 flags、夹具与构建身份；开表后断言看的确实是夹具 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/lib/visualjudge.mjs,code:frontend/scripts/lib/visualrender.mjs,code:frontend/scripts/visual-baselines.json,code:scripts/check_visual_gate.sh | A:自己拉起 headless Chrome（默认 9337，一次性 profile），端口被占则 skip；viewport 1280×800/dsf1；rendererDrift 有差异时打印 SKIPPED 并退出 **3**（由门禁转成记录型 skip） | S:root 必须与 serve 的 --root 一致；选表时给 \u003cselect\u003e 设不存在的值会静默不动（必须校表头）；flags 差异 CDP 看不见，只能靠基线里记的 flags 比；退出 0 会让「没比」冒充通过"
+    },
+    {
+      "candidate_id": "76ec4641b7106ee5504af1d26e39410b8afcf0f0e12d21dffe342730bc9173c3",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "585cdf26f72fc8fe06b380cfcf1a9b8d31ba98e2cae59cc8f51edf9047d548cd",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出（一律 fetch+blob、名字归一）与分卷（整包 ZIP 带进度、取消、续传、校验、名字归一）/预览/编码药丸/空表状态/分隔符/右键菜单/删行确认/提示条撤销/列宽行高与冻结持久化/压缩滚动与状态栏提示 | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/scrollmap.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/zipdownload.ts,code:frontend/src/lib/emptysheet.ts | A:导出与首屏示例都不再 window.open；zip 名也过 normaliseDownloadName；分卷名由 partFileName 统一处理；空表状态可由一步撤销恢复 | S:React onWheel 是 passive；用测量值去渲染尺寸会自锁；弹窗被拦时 window.open 会静默失败；`订单..csv` 这类名字双击打不开"
+    },
+    {
+      "candidate_id": "71364f2ed0b66924bdeaa093b7d6e7d4459b565b2aa4da20fc69fef6f4942266",
+      "object_ref": "code:frontend/src/lib/filteredexport.ts",
+      "path": "frontend/src/lib/filteredexport.ts",
+      "change": "update",
+      "source_sha256": "3f82b8c572e222512a45f9fd41ca46f18bd540faf08ce38d8f22721b4708044a",
+      "existing_entry": "filteredexport.ts[AU7S]: F:筛选导出：URL 参数、分卷与打包入口、与服务端一致的命名，以及下载名归一 | R:code:frontend/src/lib/api.ts,code:frontend/src/lib/filterlogic.ts,code:frontend/src/lib/exportlimit.ts | A:exportDownloadName 优先服务端 Content-Disposition，失败退回本地规则，再统一过 normaliseDownloadName（去尾部多余点、保证恰好一个扩展名，扩展名由调用方传入格式决定） | S:导出由后端计算；名字不得双扩展名（`订单..csv` 已实测出现过）；本地规则只是兑底"
+    },
+    {
+      "candidate_id": "9f6a4f9f767383664c158a58aa844c292441a7860c69965a17592ed27948db96",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "d4440681fade79ff01b0264ba1bc32bed614258e0e294c64ca61dc5edc0f9378",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1603（区 MC：逐阶段区分 ok/skipped）、Round 1602（区 MB：跳过用退出码 3）、Round 1601（区 LK：基线记 renderer flags） | S:每轮更新；round 记录并入同一条代码提交（不单独开 docs 提交）；Chrome 启动参数行必须同行带 scripts/ 路径"
+    }
+  ]
+}

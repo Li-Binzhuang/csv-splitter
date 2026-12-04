@@ -2231,7 +2231,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 ME CI 里跑前端测试（结构：质量保障）：`frontend` 的 861 个用例目前只在本地跑，CI 只有 Rust 侧。验收：CI 增加 `cd frontend && npm test`（无浏览器）并给出耗时。
+- [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
+- [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
 - [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
 - [x] 区 MC 跳过在 gate 汇总里的可见性（结构：运维流程，**已交付**）：`run_stage` 现在在每个阶段前后读 `scripts/lib/gate_skips.py count`，阶段内新增了跳过事件就打印 **`== ui-visual skipped (0.1s) ==`** 而不是 `ok`；末尾汇总仍列「跳过：…」明细。实测：`CSVX_SKIP_VISUAL=1 bash scripts/dev.sh gate` → `ui-visual skipped` 且 exit 0；不跳过时仍 `ui-visual ok (12.5s)`；`scripts/lib/gate_skips.py --self-test` 新增「count follows the file」用例，**0 failures**。
 - [x] 区 MB 跳过与通过的区分（结构：验证方法，**已交付**）：视觉阶段「渲染器不一致」时打印 SKIPPED 但退出码 0，门禁记成 ok。现 E2E 以 **exit 3** 表示「没比过」，`check_visual_gate.sh` 用 `set +e` + `PIPESTATUS[0]` 取真实退出码、3 → `gate_skips` 记账（阶段名改成 gate 打印的 **ui-visual**，此前写 `visual`），非 0 原样退出；`dev.sh` 在 timings 后打印跳过项。实测见 Round 1592（逼真漂移：`gate_rc=0` + `跳过：ui-visual ×1`；正常路径 `2/2 visual checks passed` + `visual: ok`）。
@@ -3388,6 +3389,18 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1605（区 ME：前端 862 个用例第一次进 CI, feat, accepted）：
+  验收：干净副本（仓库形状 + `scripts/endpoints.json`）`npm ci` 后 `npm test` **862 passed / 0 failed**；本机前端全套 **861/861**；
+  全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **237.3s**，`ui-e2e ok 17.0s`、`ui-visual ok 12.7s`）。
+  一、**问题**：CI 只有 Rust 侧。前端 861 个用例（lib 逻辑、URL 拼接、命名规则）只在开发机跑，**Rust 全绿就能把坏掉的前端模块合进 main**。
+  二、**改法**：CI 加两步——`actions/setup-node@v4`（node 20，runner 自带的 16 装不了这棵树）与 `Frontend tests`（`npm ci` + `npm test`，
+  失败日志 tee 到 `frontend.log`，被既有的注解步骤读取）。放在「Visual baseline」步骤之前：先跑能在任何机器上跑的，再判基线。
+  三、**先在干净副本上验，再进 CI**：把 `frontend/{src,tests,scripts,package*.json,tsconfig.json}` 与 `scripts/endpoints.json` 复制到 `/tmp`，
+  `npm ci` 装出 39 个包、`npm test` **862 passed**。第一次试验**漏了 `scripts/endpoints.json`**（测试里读 `../../scripts/endpoints.json`），
+  于是红了一条 `the generated copy matches the repo manifest`——**是我的模拟不完整，不是 CI 会红**；补上仓库形状后全绿。
+  四、**没法本地验的部分**：GitHub Actions 本身没跑过，只能验证「同样的命令在干净树上成立」。
+
 
 Round 1604（区 HP：CI 里也能判「这份视觉基线还能不能用」, feat, accepted）：
   验收：`frontend/scripts/check_visual_baseline.mjs` 的 `--self-test` **7/7**、前端全套 **861/861**、
