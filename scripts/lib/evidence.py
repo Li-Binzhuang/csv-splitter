@@ -76,6 +76,32 @@ to ignore the check.
     }
 
 
+def history_problems(history) -> list:
+    """Is the archive still an archive?
+
+    The trend above is only as trustworthy as the file it reads: if a round is appended
+    twice, or the tail is rewritten so round numbers go backwards, every verdict computed
+    from it is answering a question nobody asked. CI runs this so the shape of the record
+    rots loudly instead of quietly.
+    """
+    rows = history or []
+    problems = []
+    objects = [row for row in rows if isinstance(row, dict)]
+    if len(objects) != len(rows):
+        problems.append("history has non-object rows")
+    rounds = [row.get("round") for row in objects]
+    if any(not isinstance(n, int) or isinstance(n, bool) for n in rounds):
+        return problems + ["history has a row without an integer round"]
+    if rounds != sorted(rounds):
+        problems.append("history rounds are not in ascending order")
+    if len(set(rounds)) != len(rounds):
+        problems.append("history repeats a round")
+    shareless = [row.get("round") for row in objects if not isinstance(row.get("share"), (int, float))]
+    if shareless:
+        problems.append(f"history rows without a share: {shareless[:3]}")
+    return problems
+
+
 def line(result: dict) -> str:
     """One line for the gate log."""
     share = result.get("mean_share")
@@ -119,6 +145,15 @@ def self_test() -> int:
     rows = [{"share": 0.2}, {"share": "x"}, {"share": None}, {"share": 0.3}, {"share": 0.4}, {"share": 0.5}]
     check("non-numbers are ignored", trend(rows)["rounds"] == 4, str(trend(rows)))
     check("the line names the verdict", "evidence_trend=ok" in line(trend(flat_good)))
+
+    good = [{"round": 1, "share": 0.1}, {"round": 2, "share": 0.1}]
+    check("a climbing archive is clean", history_problems(good) == [], str(history_problems(good)))
+    backwards = [{"round": 2, "share": 0.1}, {"round": 1, "share": 0.1}]
+    check("a backwards archive is named", any("ascending" in p for p in history_problems(backwards)), str(history_problems(backwards)))
+    twice = [{"round": 1, "share": 0.1}, {"round": 1, "share": 0.2}]
+    check("a repeated round is named", any("repeats" in p for p in history_problems(twice)), str(history_problems(twice)))
+    check("a row without a share is named", history_problems([{"round": 1}]), str(history_problems([{"round": 1}])))
+    check("an empty archive has no problems", history_problems([]) == [])
     print(f"evidence_self_test_failures={failures}")
     return failures
 

@@ -244,13 +244,20 @@ def main() -> int:
     # A current checkpoint can still describe a project whose evidence is thinning: the
     # trend over the last few rounds is the part a single round cannot show.
     try:
-        from evidence import line as trend_line, trend
+        from evidence import history_problems, line as trend_line, trend
 
         history = json.load(open(HISTORY, encoding="utf-8"))
         evidence = trend(history)
         answer["evidence"] = evidence
         if evidence["verdict"] == "worsening":
             reasons = list(reasons) + [f"证据在变薄：{evidence['detail']}"]
+            answer["stale"] = True
+            answer["reasons"] = reasons
+        # The trend is only meaningful if the archive still climbs: CI reads this file
+        # from the checkout, so a rewritten tail would argue from a history it invented.
+        broken = history_problems(history)
+        if broken:
+            reasons = list(reasons) + [f"证据历史不可信：{problem}" for problem in broken]
             answer["stale"] = True
             answer["reasons"] = reasons
     except Exception as problem:  # a missing or unreadable history is not a gate failure

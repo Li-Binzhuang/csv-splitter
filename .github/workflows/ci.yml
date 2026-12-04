@@ -109,6 +109,31 @@ jobs:
           cd frontend
           node scripts/check_visual_baseline.mjs
 
+      - name: Evidence history still climbs
+        run: |
+          # The trend in docs/NIGHT_EVIDENCE.json is only worth reading if the file is an
+          # archive: rounds ascending, no round appended twice, every row carrying a share.
+          python3 scripts/lib/evidence.py --self-test
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, "scripts/lib")
+          from evidence import history_problems, line, trend
+          history = json.load(open("docs/NIGHT_EVIDENCE.json", encoding="utf-8"))
+          problems = history_problems(history)
+          for problem in problems:
+              print(f"::error title=evidence history::{problem}")
+          print(line(trend(history)))
+          print(f"evidence_rows={len(history)} problems={len(problems)}")
+          sys.exit(1 if problems else 0)
+          PY
+
+      - name: Keep the evidence history
+        uses: actions/upload-artifact@v4
+        with:
+          name: night-evidence
+          path: docs/NIGHT_EVIDENCE.json
+          retention-days: 30
+
       - name: Report failures as annotations
         if: failure()
         run: |
