@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：把 `crates/cli/src/serve.rs` 的 `respond_window_lines` 与 `export_zip` 的**记录级切卷**接到 5,000,000 行 `big.csv` 上再实测一次（本轮只在大表小样上验过），并用 `curl` 对比整包解出的每卷 CRC；随后处理路线图 `HS`。
+> **下一步第一件事**：处理路线图 `HS`（把证据历史纳入 gate 产物）——先读 `docs/NIGHT_EVIDENCE.json` 与 `check_night_checkpoint.py` 的现有契约，再决定产物放哪、谁读。
 
 ## 当前目标
 
@@ -2233,7 +2233,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 MG 大表上的记录级切卷实测（结构：验证方法）：本轮只在小样与 3 行样本上验了逐字节一致，5,000,000 行 `big.csv` 的每卷 CRC 还没比。验收：整包解出后逐卷 sha256 与逐卷窗口对比。
+- [ ] 区 MH 体积预算回归（结构：性能）：50 卷 264 MB 解包/69.5 MB 打包已测一次，但没有基线对比，也没进 gate-times。验收：把「5M 行打包体积与耗时」记成基线并在偏离 >20% 时提示。
+- [x] 区 MG 大表上的记录级切卷实测（结构：验证方法，**已交付**）：新建 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷逐一比 sha256），在 5,000,000 行 `big.csv` 上跑：**50 卷窗口 / 50 个解包卷，mismatches=0**，解包合计 **264,208,923** 字节；另核 window1 与源文件前 100,001 行 **sha 一致**（`23cf0b4d0f45…`，4,906,413 字节）。打包耗时 **9.1s** / 69.5 MB，50 次窗口取数 **35.4s**。
 - [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
 - [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
 - [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
@@ -3392,6 +3393,16 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1607（区 MG：5,000,000 行上逐卷对 sha，0 处不一致, accepted）：
+  验收：`scripts/check_volume_crc.sh big.csv 100000` → `volume_crc_mismatches=0 volumes=50 uncompressed_bytes=264208923`；
+  window1 与源文件前 100,001 行 sha 一致（`23cf0b4d0f45…`，4,906,413 字节）。
+  一、**为什么还要单独跑**：上一轮只在小样（3 行）与 3,000,000 行文件上验过「窗口=源」与「part1=窗口」，但**整包 50 卷逐一比对**没做过；
+  PM 也点名要 5M 行。这次把整条链路走完：50 次窗口取数（**35.4s**）→ 一次打包（**9.1s**、69.5 MB）→ 解包 → 逐卷 sha256。
+  二、**结果**：50 卷全部与对应窗口**逐字节相同**，解包合计 **264,208,923** 字节；window1 与源文件前 100,001 行相等，说明拷贝路径没有重排版。
+  三、**做成可复跑**：`scripts/check_volume_crc.sh <sheet> [每卷行数]`，默认走 8787、临时目录，跑完自己清理；以后改分卷逻辑只需一条命令复验。
+  四、**没做的**：没把这步放进 gate（5M 行要 45 秒且需要大夹具），保持按需跑。
+
 
 Round 1606（数据损坏修复：182.90 不再变成 182.9, fix, accepted）：
   验收：`cargo test -p csvx-cli --test serve` **210 passed**（新增 2 条）、`cargo test -p csvx-core record_tests` **5 passed**；
