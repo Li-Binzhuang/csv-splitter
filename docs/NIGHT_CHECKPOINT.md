@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-04 16:27）
+# csvx 夜间检查点（2026-12-04 16:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -38,11 +38,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
-- 工作区：有未提交改动
+- 未推送提交：**1**
+- 工作区：干净
 
 ## 最近提交
 
+- `24354fc8 fix(export): show the server's reason instead of guessing it from the status code`
 - `3cf000de docs(progress): note the concurrent-writer case that deferred the AOCI batch`
 - `20e4bda7 feat(export): the parts dialog names the volume count the server will insist on`
 - `e07c4a40 fix(export): refuse a too-small parts before packing, and name the real volume count`
@@ -50,7 +51,6 @@
 - `21092cf7 feat(export): the notice says whether the file is the source bytes or a rebuild`
 - `b08d8fca fix(export): a stale empty journal no longer retypes untouched cells`
 - `5f7cf56f fix(checkpoint): keep the script path when splitting evidence sentences`
-- `881f5beb feat(ci): refuse to read a trend out of a rewritten history`
 
 ## 怎么复核
 
