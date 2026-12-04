@@ -205,6 +205,7 @@ import {
   pendingParts,
   recordPartDone,
   recordPartFailed,
+  zipPackLabel,
   type BatchState,
 } from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
@@ -4326,7 +4327,9 @@ export function DataTable({
                 title={zipBlocked ?? undefined}
                 onClick={() => void deliverZip()}
               >
-                {zipRunning ? "正在打包…" : "打包成一个 ZIP 下载"}
+                {zipRunning
+                  ? "正在打包…"
+                  : zipPackLabel(partCount(matched && matched > 0 ? matched : total))}
               </button>
               {zipBlocked !== null ? (
                 <span className="hint zip-blocked">{zipBlocked}</span>

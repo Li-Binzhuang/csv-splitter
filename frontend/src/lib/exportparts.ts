@@ -44,7 +44,15 @@ export function partsLead(total: number, limit: number = EXPORT_LIMIT): string {
   if (parts.length === 1) {
     return `一次就能导完：${total.toLocaleString()} 行，没有超过 ${limit.toLocaleString()} 行的上限`;
   }
-  return `导出接口每次最多 ${limit.toLocaleString()} 行，${total.toLocaleString()} 行需要分 ${parts.length} 次，每次下载一卷`;
+  // Name the number the server will insist on. "分 50 次" made the reader divide it out
+  // themselves; the volume count is the one number the pack request needs, so say it.
+  return `这张表需要 ${parts.length} 卷（每卷最多 ${limit.toLocaleString()} 行，共 ${total.toLocaleString()} 行），每次下载一卷`;
+}
+
+/** The pack button says how many files it will put in the archive, not just "a ZIP". */
+export function zipPackLabel(parts: number): string {
+  const count = Math.max(1, Math.floor(parts));
+  return `打包成一个 ZIP 下载（${count} 卷）`;
 }
 
 /** `orders-part2.csv` / `orders-part2.xlsx` — never the same name twice. */

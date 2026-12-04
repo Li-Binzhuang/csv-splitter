@@ -1,7 +1,7 @@
 // Splitting an export that cannot leave in one file.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead } from "../src/lib/exportparts.ts";
+import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead, zipPackLabel } from "../src/lib/exportparts.ts";
 
 test("25 rows in volumes of 10 is three volumes, the last one short", () => {
   const parts = exportParts(25, 10);
@@ -27,7 +27,9 @@ test("the 5,000,000-row fixture needs 50 volumes", () => {
   assert.equal(parts.length, 50);
   assert.equal(parts.at(-1).start, 4_900_000);
   assert.equal(parts.at(-1).count, 100_000);
-  assert.match(partsLead(5_000_000, 100_000), /需要分 50 次/);
+  // The dialog must name the count the pack request has to carry, not "50 times".
+  assert.match(partsLead(5_000_000, 100_000), /需要 50 卷/);
+  assert.match(partsLead(5_000_000, 100_000), /每卷最多 100,000 行/);
 });
 
 test("nothing to export, and no divide-by-zero", () => {
@@ -186,4 +188,12 @@ test("volume names never carry a double dot either", async () => {
   assert.equal(partFileName("订单.csv", "csv", 3), "订单-part3.csv");
   assert.equal(partFileName("订单.csv", "xlsx", 1, "gbk"), "订单-part1.xlsx", "xlsx 自带编码，不加后缀");
   assert.ok(!partFileName("订单..csv", "csv", 1).includes(".."), "双点已清掉");
+});
+
+test("the pack button says how many volumes the archive will hold", () => {
+  // The server refuses a `parts` below the sheet's volume count, so the button that sends
+  // that number must show it: "a ZIP" hid the 50 files behind it.
+  assert.equal(zipPackLabel(50), "打包成一个 ZIP 下载（50 卷）");
+  assert.equal(zipPackLabel(0), "打包成一个 ZIP 下载（1 卷）");
+  assert.match(zipPackLabel(2.9), /（2 卷）/);
 });
