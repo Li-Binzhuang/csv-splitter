@@ -6519,43 +6519,40 @@ fn respond_window_lines(
     limit: usize,
     header: bool,
 ) -> io::Result<()> {
-    use std::io::{BufRead, BufReader, Write};
+    use std::io::{BufReader, Write};
 
     let file = std::fs::File::open(path)?;
-    let reader = BufReader::new(file);
+    let mut reader = BufReader::with_capacity(1 << 20, file);
     let mut body: Vec<u8> = Vec::new();
-    let budget = limit + usize::from(header);
-    let mut seen = 0usize;
-    for line in reader.split(b'\n') {
-        let line = match line {
-            Ok(line) => line,
-            Err(_) => break,
-        };
-        // The first line is the header; then rows are skipped until `start`.
-        if header && seen == 0 {
-            seen = 1;
-            body.extend_from_slice(&line);
-            continue;
-        }
-        if seen.saturating_sub(1) < start {
-            seen += 1;
-            continue;
-        }
-        if !body.is_empty() {
-            body.push(b'\n');
-        }
-        body.extend_from_slice(&line);
-        seen += 1;
-        if budget > 0 {
-            let data_rows = body.iter().filter(|byte| **byte == b'\n').count();
-            if data_rows + 1 >= budget {
+    let mut record = Vec::new();
+    // The header is one record, not one line: a quoted newline in the header would
+    // otherwise split it across two volumes.
+    if header {
+        let read = csvx_core::csv_reader::read_record(&mut reader, &mut record)?;
+        if read > 0 {
+            body.extend_from_slice(&record);
+            if body.last().copied() != Some(b'\n') {
                 body.push(b'\n');
-                break;
             }
         }
     }
-    if body.last().copied() != Some(b'\n') {
-        body.push(b'\n');
+    let mut skipped = 0usize;
+    while skipped < start {
+        if csvx_core::csv_reader::read_record(&mut reader, &mut record)? == 0 {
+            break;
+        }
+        skipped += 1;
+    }
+    let mut taken = 0usize;
+    while taken < limit {
+        if csvx_core::csv_reader::read_record(&mut reader, &mut record)? == 0 {
+            break;
+        }
+        body.extend_from_slice(&record);
+        if body.last().copied() != Some(b'\n') {
+            body.push(b'\n');
+        }
+        taken += 1;
     }
     write!(stream, "HTTP/1.1 200 OK\r\n")?;
     write!(stream, "Content-Type: text/csv; charset=utf-8\r\n")?;
@@ -6995,16 +6992,17 @@ fn export_zip(
     let mut writer = csvx_core::pack::ZipVolumeWriter::create(&archive, 1 << 20)?;
 
     let mut reader = BufReader::with_capacity(1 << 20, std::fs::File::open(source)?);
+    // Records, not physical lines: a quoted field may contain newlines, and cutting there
+    // produces volumes whose last row is half a row (`1,"a` / `bc"`).
     let mut header = Vec::new();
-    reader.read_until(b'\n', &mut header)?;
+    csvx_core::csv_reader::read_record(&mut reader, &mut header)?;
     let mut line = Vec::new();
     let mut index = 0usize;
     let mut eof = false;
     loop {
         if parts.is_some_and(|max| index >= max) {
             // One probe decides whether the archive is complete or truncated.
-            line.clear();
-            if reader.read_until(b'\n', &mut line)? > 0 {
+            if csvx_core::csv_reader::read_record(&mut reader, &mut line)? > 0 {
                 return respond_json(
                     stream,
                     422,
@@ -7022,8 +7020,7 @@ fn export_zip(
         body.extend_from_slice(&header);
         let mut rows = 0usize;
         while rows < limit {
-            line.clear();
-            if reader.read_until(b'\n', &mut line)? == 0 {
+            if csvx_core::csv_reader::read_record(&mut reader, &mut line)? == 0 {
                 eof = true;
                 break;
             }
@@ -7252,10 +7249,14 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
         .unwrap_or(false);
     // `limit` is not a no-op on a plain copy: without this check `/export?limit=1000`
     // answered with the entire file (245 MB for the 5,000,000-row fixture).
+    // Any positive window can be served as a byte copy: `respond_window_lines` streams the
+    // rows and keeps the original bytes. The old bound (`limit < DEFAULT_LIMIT`) meant a
+    // standard 100,000-row volume never took this path and went through SQL instead, which
+    // retypes the columns — 182.90 came back as 182.9 in every volume but the last.
     let plain_limit: Option<usize> = params
         .get("limit")
         .and_then(|v| v.parse::<usize>().ok())
-        .filter(|n| *n < sql::DEFAULT_LIMIT);
+        .filter(|n| *n > 0);
     if let Some(limit) = plain_limit {
         if format_is_csv(params)
             && !wants_encoding

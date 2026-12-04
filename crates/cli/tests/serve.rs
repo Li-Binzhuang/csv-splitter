@@ -3283,6 +3283,68 @@ fn the_sheet_carries_a_stamp_that_moves_after_a_write() {
     assert!(body.contains(&format!(r#""stamp":"{after}""#)), "{body}");
 }
 
+/// A paged copy must be a copy: the bytes of a volume are the source bytes.
+///
+/// This is the regression test for a real data-corruption bug. The byte-copy path was
+/// gated on `limit < 1000`, so every normal 100,000-row volume went through SQL, which
+/// retypes the columns — `182.90` came back as `182.9` for 9.9% of the rows.
+#[test]
+fn a_volume_copy_keeps_the_source_bytes() {
+    let dir = TempDir::new("volcopy");
+    // A decimal that SQL would shorten, a quote-contained newline, and an escaped quote.
+    let source =
+        "id,amount,note\n1,182.90,\"a\nbc\"\n2,957.60,\"he said \"\"hi\"\"\"\n3,2639.00,plain\n";
+    std::fs::write(dir.join("t.csv"), source).unwrap();
+    let server = start(&dir.0);
+
+    let (status, _head, body) =
+        raw_request_bytes(&server.addr, "GET", "/export?path=t.csv&limit=100000", &[]);
+    assert_eq!(status, 200);
+    assert_eq!(
+        String::from_utf8(body).unwrap(),
+        source,
+        "the window must equal the source, not a retyped view of it"
+    );
+}
+
+/// The archive is built from the same records, so its volumes hold the same bytes.
+#[test]
+fn an_archive_volume_matches_the_window_copy() {
+    let dir = TempDir::new("volzip");
+    let source = "id,amount,note\n1,182.90,\"a\nbc\"\n2,957.60,x\n3,2639.00,y\n";
+    std::fs::write(dir.join("t.csv"), source).unwrap();
+    let server = start(&dir.0);
+
+    let (status, head, zip_bytes) = raw_request_bytes(
+        &server.addr,
+        "GET",
+        "/export?path=t.csv&archive=zip&parts=2&limit=2",
+        &[],
+    );
+    assert_eq!(status, 200, "{head}");
+    let (_, window_head, window) =
+        raw_request_bytes(&server.addr, "GET", "/export?path=t.csv&limit=2", &[]);
+    assert_eq!(
+        String::from_utf8(window.clone()).unwrap(),
+        "id,amount,note\n1,182.90,\"a\nbc\"\n2,957.60,x\n",
+        "the window is the header plus two records, and the quoted newline stays inside the first"
+    );
+    assert!(!window_head.is_empty());
+
+    // Unzip in memory: the first volume must be byte-identical to that window.
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).unwrap();
+    let names: Vec<String> = (0..archive.len())
+        .map(|i| archive.by_index(i).unwrap().name().to_string())
+        .collect();
+    assert_eq!(names, vec!["t-part1.csv", "t-part2.csv"]);
+    let mut first = Vec::new();
+    std::io::Read::read_to_end(&mut archive.by_index(0).unwrap(), &mut first).unwrap();
+    assert_eq!(
+        first, window,
+        "part1 must be the same bytes as the equivalent window"
+    );
+}
+
 /// Like `raw_request`, but returns bytes: a gzip body is not UTF-8.
 fn raw_request_bytes(
     addr: &str,

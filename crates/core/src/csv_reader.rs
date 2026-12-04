@@ -931,12 +931,18 @@ mod record_tests {
     /// The bug this exists for: a quoted field holding a newline is one record, not two.
     #[test]
     fn a_quoted_newline_stays_inside_the_record() {
-        assert_eq!(records("id,note\n1,\"a\nbc\"\n2,x\n"), vec!["id,note\n", "1,\"a\nbc\"\n", "2,x\n"]);
+        assert_eq!(
+            records("id,note\n1,\"a\nbc\"\n2,x\n"),
+            vec!["id,note\n", "1,\"a\nbc\"\n", "2,x\n"]
+        );
     }
 
     #[test]
     fn an_escaped_quote_does_not_close_the_field() {
-        assert_eq!(records("1,\"he said \"\"hi\"\"\nok\"\n"), vec!["1,\"he said \"\"hi\"\"\nok\"\n"]);
+        assert_eq!(
+            records("1,\"he said \"\"hi\"\"\nok\"\n"),
+            vec!["1,\"he said \"\"hi\"\"\nok\"\n"]
+        );
     }
 
     #[test]
@@ -950,6 +956,9 @@ mod record_tests {
         let mut reader = BufReader::new(&b"a\"b,c\nd,e\n"[..]);
         let mut buf = Vec::new();
         assert!(read_record(&mut reader, &mut buf).unwrap() > 0);
-        assert_eq!(String::from_utf8(buf).unwrap(), "a\"b,c\nd,e\n".split_inclusive('\n').next().unwrap());
+        assert_eq!(
+            String::from_utf8(buf).unwrap(),
+            "a\"b,c\nd,e\n".split_inclusive('\n').next().unwrap()
+        );
     }
 }
