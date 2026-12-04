@@ -1,0 +1,43 @@
+// Which bytes did the user just receive: a copy, or the sheet rebuilt by the engine?
+import test from "node:test";
+import assert from "node:assert/strict";
+import { exportByteNote, exportNotice } from "../src/lib/exportbytes.ts";
+
+test("an untouched, unfiltered csv is a byte copy and says so", () => {
+  const note = exportByteNote({ edits: 0 });
+  assert.match(note, /按原字节导出/);
+  assert.match(note, /逐字节相同/);
+});
+
+test("applied edits are named, with the count, before any format claim", () => {
+  const note = exportByteNote({ edits: 3 });
+  assert.match(note, /按编辑后的值导出/);
+  assert.match(note, /3 处编辑/);
+  // The count is the point; a re-rendered file must never be called a copy.
+  assert.doesNotMatch(note, /逐字节相同/);
+});
+
+test("a filter or sort means the file was rebuilt, not copied", () => {
+  for (const facts of [{ edits: 0, where: "amount > 10" }, { edits: 0, order: "amount:desc" }]) {
+    const note = exportByteNote(facts);
+    assert.match(note, /重新生成/);
+    assert.doesNotMatch(note, /逐字节相同/);
+  }
+});
+
+test("xlsx/json/ndjson are conversions even with a clean sheet", () => {
+  const note = exportByteNote({ edits: 0, format: "xlsx" });
+  assert.match(note, /xlsx/);
+  assert.doesNotMatch(note, /逐字节相同/);
+  // csv is the only format that can be the source bytes.
+  assert.match(exportByteNote({ edits: 0, format: "csv" }), /按原字节导出/);
+});
+
+test("a negative edit count is treated as no edits, not as a claim", () => {
+  assert.match(exportByteNote({ edits: -1 }), /按原字节导出/);
+});
+
+test("the composed notice keeps both halves in one line", () => {
+  assert.equal(exportNotice("已交给浏览器下载：a.csv", "按原字节导出。"), "已交给浏览器下载：a.csv 按原字节导出。");
+  assert.equal(exportNotice("", "按原字节导出。"), "按原字节导出。");
+});

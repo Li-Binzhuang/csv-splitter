@@ -188,6 +188,7 @@ import { resolveShortcut } from "../lib/shortcuts";
 import { exportCaption, exportFileName, filteredExportUrl, hasFilter, zipExportName, zipExportUrl, zipFailureText, exportDownloadName, normaliseDownloadName, type ExportScope } from "../lib/filteredexport";
 import { exportEdge, partCount, partWarning } from "../lib/exportedges";
 import { downloadNote, partFacts } from "../lib/downloadnote";
+import { exportByteNote, exportNotice } from "../lib/exportbytes";
 import { wheelIntent, wheelIsHorizontal } from "../lib/wheel";
 import { tabMark } from "../lib/tabmarks";
 import {
@@ -3581,7 +3582,12 @@ export function DataTable({
           onClick={() => {
             const name = exportFileName(path, "csv");
             noteActivity("export", `导出 CSV · ${name}`);
-            setNotice(downloadNote({ name }));
+            setNotice(
+              exportNotice(
+                downloadNote({ name }),
+                exportByteNote({ edits: journal?.count ?? 0, where: exportScope.where, order: exportScope.order }),
+              ),
+            );
           }}
         >
           CSV
@@ -3592,7 +3598,9 @@ export function DataTable({
           onClick={() => {
             const name = exportFileName(path, "xlsx");
             noteActivity("export", `导出 xlsx · ${name}`);
-            setNotice(downloadNote({ name }));
+            setNotice(
+              exportNotice(downloadNote({ name }), exportByteNote({ edits: journal?.count ?? 0, format: "xlsx" })),
+            );
           }}
         >
           xlsx
@@ -3603,7 +3611,9 @@ export function DataTable({
           onClick={() => {
             const name = exportFileName(path, "json");
             noteActivity("export", `导出 JSON · ${name}`);
-            setNotice(downloadNote({ name }));
+            setNotice(
+              exportNotice(downloadNote({ name }), exportByteNote({ edits: journal?.count ?? 0, format: "json" })),
+            );
           }}
         >
           JSON
@@ -3614,7 +3624,9 @@ export function DataTable({
           onClick={() => {
             const name = exportFileName(path, "ndjson");
             noteActivity("export", `导出 NDJSON · ${name}`);
-            setNotice(downloadNote({ name }));
+            setNotice(
+              exportNotice(downloadNote({ name }), exportByteNote({ edits: journal?.count ?? 0, format: "ndjson" })),
+            );
           }}
         >
           NDJSON
