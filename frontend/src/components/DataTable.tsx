@@ -224,6 +224,12 @@ import {
 import { exportRefusalText } from "../lib/api";
 import { EXPORT_LIMIT } from "../lib/filteredexport";
 import {
+  DEFAULT_PART_LIMIT,
+  PART_LIMITS,
+  normalizePartLimit,
+  partLimitLabel,
+} from "../lib/exportlimit";
+import {
   clearArmed,
   clearPrompt,
   load as loadActivity,
@@ -678,6 +684,9 @@ export function DataTable({
   const [batchRunning, setBatchRunning] = useState(false);
   const [partsFormat, setPartsFormat] = useState<"csv" | "tsv" | "xlsx" | "json" | "ndjson">("csv");
   const [partsEncoding, setPartsEncoding] = useState("utf-8");
+  // How many rows go into one volume. The single-file export stops at the reading cap,
+  // but a volume is a file the user keeps, so "fewer, bigger files" is a fair request.
+  const [partsLimit, setPartsLimit] = useState(DEFAULT_PART_LIMIT);
   const [total, setTotal] = useState(0);
   const [totalExact, setTotalExact] = useState(true);
   const [version, setVersion] = useState(0);
@@ -2141,7 +2150,7 @@ export function DataTable({
       return;
     }
     const rows = matched && matched > 0 ? matched : total;
-    const parts = exportParts(rows);
+    const parts = exportParts(rows, partsLimit);
     if (parts.length === 0) return;
     const carried = resume ? zipPartial.current : null;
     if (!resume) zipPartial.current = null;
@@ -2154,7 +2163,7 @@ export function DataTable({
     try {
       const header = carried ? rangeHeader({ received: carried.received, total: carried.total }) : null;
       const response = await fetch(
-        zipExportUrl(exportScope, parts.length),
+        zipExportUrl(exportScope, parts.length, partsLimit),
         { signal: controller.signal, headers: header ? { Range: header } : undefined },
       );
       if (!response.ok && response.status !== 206) {
@@ -2245,7 +2254,7 @@ export function DataTable({
 
   const deliverParts = async (from: number) => {
     const rows = matched && matched > 0 ? matched : total;
-    const parts = exportParts(rows);
+    const parts = exportParts(rows, partsLimit);
     const columnsParam = partsColumnsParam(partsColumns ?? columns, columns);
     const queue = pendingParts(parts, batch).filter((part) => part.index >= from);
     if (queue.length === 0) return;
@@ -2255,7 +2264,10 @@ export function DataTable({
         exportScope,
         partsFormat,
         columnsParam,
-        part.count,
+        // The volume size, not this volume's row count: a short last volume (say 120,000
+        // rows of a 200,000-row window) is not one of the sizes the cap list knows, so
+        // normalising it fell back to 100,000 and quietly cut the tail off the file.
+        partsLimit,
         partsEncoding === "utf-8" ? undefined : partsEncoding,
         part.start,
       );
@@ -4238,11 +4250,11 @@ export function DataTable({
                 关闭
               </button>
             </header>
-            <p className="hint">{partsLead(matched && matched > 0 ? matched : total)}</p>
+            <p className="hint">{partsLead(matched && matched > 0 ? matched : total, partsLimit)}</p>
             {(() => {
               const rows = matched && matched > 0 ? matched : total;
               const edge = exportEdge({ matched: rows, hasFilter: hasFilter(exportScope) });
-              const warning = partWarning(partCount(rows));
+              const warning = partWarning(partCount(rows, partsLimit));
               return (
                 <>
                   {edge.warn || warning ? <p className="export-warn">{edge.warn || warning}</p> : null}
@@ -4251,6 +4263,25 @@ export function DataTable({
               );
             })()}
             <div className="parts-options">
+              {/* The number of files is the one thing people come here to change. */}
+              <label>
+                每卷行数
+                <select
+                  value={partsLimit}
+                  onChange={(event) => {
+                    const next = normalizePartLimit(event.target.value);
+                    setPartsLimit(next);
+                    // Volume numbers restart, so a half-finished batch would skip rows.
+                    setBatch(emptyBatch());
+                  }}
+                >
+                  {PART_LIMITS.map((option) => (
+                    <option key={option} value={option}>
+                      {partLimitLabel(option)}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label>
                 格式
                 <select
@@ -4329,7 +4360,7 @@ export function DataTable({
               >
                 {zipRunning
                   ? "正在打包…"
-                  : zipPackLabel(partCount(matched && matched > 0 ? matched : total))}
+                  : zipPackLabel(partCount(matched && matched > 0 ? matched : total, partsLimit))}
               </button>
               {zipBlocked !== null ? (
                 <span className="hint zip-blocked">{zipBlocked}</span>
@@ -4379,16 +4410,16 @@ export function DataTable({
               >
                 {batchRunning ? "正在按序下载…" : "全部下载（按序）"}
               </button>
-              <span className="hint">{batchProgress(exportParts(matched && matched > 0 ? matched : total), batch)}</span>
-              {nextPart(exportParts(matched && matched > 0 ? matched : total), batch) && !batchRunning ? (
+              <span className="hint">{batchProgress(exportParts(matched && matched > 0 ? matched : total, partsLimit), batch)}</span>
+              {nextPart(exportParts(matched && matched > 0 ? matched : total, partsLimit), batch) && !batchRunning ? (
                 <button
                   className="link-button"
                   onClick={() => {
-                    const remaining = pendingParts(exportParts(matched && matched > 0 ? matched : total), batch);
+                    const remaining = pendingParts(exportParts(matched && matched > 0 ? matched : total, partsLimit), batch);
                     void deliverParts(remaining[0]?.index ?? 1);
                   }}
                 >
-                  继续从第 {nextPart(exportParts(matched && matched > 0 ? matched : total), batch)?.index} 卷开始
+                  继续从第 {nextPart(exportParts(matched && matched > 0 ? matched : total, partsLimit), batch)?.index} 卷开始
                 </button>
               ) : null}
             </div>
@@ -4411,7 +4442,7 @@ export function DataTable({
               </ul>
             ) : null}
             <ul className="export-parts">
-              {exportParts(matched && matched > 0 ? matched : total).map((part) => (
+              {exportParts(matched && matched > 0 ? matched : total, partsLimit).map((part) => (
                 <li key={part.index}>
                   <span>{part.label}</span>
                   <a

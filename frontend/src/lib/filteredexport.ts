@@ -12,7 +12,7 @@ export interface ExportScope {
   mode?: "all" | "any";
 }
 
-import { DEFAULT_EXPORT_LIMIT, normalizeExportLimit } from "./exportlimit.ts";
+import { DEFAULT_EXPORT_LIMIT, normalizeExportLimitAny } from "./exportlimit.ts";
 
 export const EXPORT_LIMIT = DEFAULT_EXPORT_LIMIT;
 
@@ -29,7 +29,7 @@ export function filteredExportUrl(
     ...clause,
     order: scope.order || undefined,
     columns: columns || undefined,
-    limit: normalizeExportLimit(limit),
+    limit: normalizeExportLimitAny(limit),
     start,
     format,
     encoding,
@@ -59,7 +59,7 @@ export function exportCaption(scope: ExportScope, limit: number = EXPORT_LIMIT):
     .map(describeClause);
   if (where.length > 0) parts.push(`筛选：${where.join(" 且 ")}`);
   if (scope.order.trim() !== "") parts.push(`排序：${describeOrder(scope.order)}`);
-  parts.push(`最多 ${normalizeExportLimit(limit).toLocaleString()} 行`);
+  parts.push(`最多 ${normalizeExportLimitAny(limit).toLocaleString()} 行`);
   return parts.join("；");
 }
 
@@ -94,10 +94,14 @@ export function hasFilter(scope: ExportScope): boolean {
  * turned every filtered or selected-column pack into a guaranteed failure, so the URL holds
  * only what packing honours: the path, the archive flag and the volume count.
  */
-export function zipExportUrl(scope: ExportScope, parts: number): string {
+export function zipExportUrl(scope: ExportScope, parts: number, limit?: number): string {
   const url = exportUrl(scope.path);
   const separator = url.includes("?") ? "&" : "?";
   const extra = new URLSearchParams({ archive: "zip", parts: String(Math.max(1, Math.floor(parts))) });
+  // The packer counts volumes with the same limit the list was built from. Leaving it out
+  // made the two disagree as soon as a volume could exceed the server default: the dialog
+  // showed 10 files, the server computed 50, and the pack was refused with a 422.
+  if (limit !== undefined) extra.set("limit", String(Math.max(1, Math.floor(limit))));
   return `${url}${separator}${extra.toString()}`;
 }
 

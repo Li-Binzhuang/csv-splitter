@@ -2,7 +2,7 @@
 // Saying "the first 100,000 rows" is honest but useless on its own — the question a person
 // actually has is "so how do I get the rest?". Answer it with the volumes themselves.
 
-import { EXPORT_LIMIT } from "./filteredexport.ts";
+import { DEFAULT_PART_LIMIT } from "./exportlimit.ts";
 
 export interface ExportPart {
   /** 1-based volume number. */
@@ -16,7 +16,7 @@ export interface ExportPart {
 }
 
 /** Split `total` rows into volumes of at most `limit` rows. */
-export function exportParts(total: number, limit: number = EXPORT_LIMIT): ExportPart[] {
+export function exportParts(total: number, limit: number = DEFAULT_PART_LIMIT): ExportPart[] {
   const rows = Math.max(0, Math.floor(total));
   const size = Math.max(1, Math.floor(limit));
   if (rows === 0) return [];
@@ -38,7 +38,7 @@ export function partLabel(index: number, first: number, last: number): string {
 }
 
 /** One sentence the dialog shows above the list. */
-export function partsLead(total: number, limit: number = EXPORT_LIMIT): string {
+export function partsLead(total: number, limit: number = DEFAULT_PART_LIMIT): string {
   const parts = exportParts(total, limit);
   if (parts.length === 0) return "这张表没有可导出的行";
   if (parts.length === 1) {

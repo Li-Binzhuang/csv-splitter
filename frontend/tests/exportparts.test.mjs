@@ -197,3 +197,47 @@ test("the pack button says how many volumes the archive will hold", () => {
   assert.equal(zipPackLabel(0), "打包成一个 ZIP 下载（1 卷）");
   assert.match(zipPackLabel(2.9), /（2 卷）/);
 });
+
+// A volume is a file the user keeps, so "fewer, bigger files" is a fair request. The
+// 100,000 rows was the single-file reading cap leaking into the volume dialog.
+test("a volume can be asked to hold more than the reading cap", async () => {
+  const { exportParts, partsLead } = await import("../src/lib/exportparts.ts");
+  const { DEFAULT_PART_LIMIT, PART_LIMITS, normalizePartLimit, partLimitLabel } = await import(
+    "../src/lib/exportlimit.ts"
+  );
+  assert.deepEqual([...PART_LIMITS], [100_000, 200_000, 500_000]);
+  assert.equal(DEFAULT_PART_LIMIT, 100_000);
+  // Whatever arrives from a <select> is a string; the whitelist decides.
+  assert.equal(normalizePartLimit("200000"), 200_000);
+  assert.equal(normalizePartLimit(500_000), 500_000);
+  assert.equal(normalizePartLimit("1000"), 100_000, "a single-file cap is not a volume size");
+  assert.equal(partLimitLabel(200_000), "每卷 200,000 行");
+
+  const fiveMillion = exportParts(5_000_000, 500_000);
+  assert.equal(fiveMillion.length, 10, "5M rows in 500,000-row volumes is ten files, not fifty");
+  assert.equal(fiveMillion.at(-1).count, 500_000);
+  assert.match(partsLead(5_000_000, 500_000), /需要 10 卷（每卷最多 500,000 行/);
+});
+
+// The pack request counts volumes with one limit; if the frontend drops it the server
+// computes 50 and refuses the 10 the dialog showed.
+test("the pack URL carries the volume size the list was built from", async () => {
+  const { zipExportUrl } = await import("../src/lib/filteredexport.ts");
+  const scope = { path: "big.csv", where: "", order: "" };
+  const params = new URL(zipExportUrl(scope, 10, 500_000), "http://x").searchParams;
+  assert.equal(params.get("archive"), "zip");
+  assert.equal(params.get("parts"), "10");
+  assert.equal(params.get("limit"), "500000");
+  // No limit given (old callers): the URL stays exactly as it was.
+  assert.equal(new URL(zipExportUrl(scope, 10), "http://x").searchParams.get("limit"), null);
+});
+
+// A short last volume is not one of the sizes the cap list knows. Normalising its row
+// count fell back to 100,000 and cut the tail off the file.
+test("a size the cap list does not know is not rewritten to the fallback", async () => {
+  const { normalizeExportLimitAny } = await import("../src/lib/exportlimit.ts");
+  assert.equal(normalizeExportLimitAny(500_000), 500_000);
+  assert.equal(normalizeExportLimitAny(200_000), 200_000);
+  assert.equal(normalizeExportLimitAny("1000"), 1_000, "the columns dialog keeps its own sizes");
+  assert.equal(normalizeExportLimitAny("nonsense"), 100_000);
+});
