@@ -1,7 +1,7 @@
 {
   "version": 1,
   "created_at": "2026-11-19T03:23:25Z",
-  "updated_at": "2026-12-04T02:27:39Z",
+  "updated_at": "2026-12-04T06:31:12Z",
   "files": {
     ".gitattributes": {
       "role": "index",
@@ -442,9 +442,9 @@
     },
     "crates/cli/tests/serve.rs": {
       "role": "observe",
-      "sha256": "cc33f629ba7147292e3b38cc2f368f16bc1fd2a15a1a86d07183ce24f8ff3693",
-      "size": 276747,
-      "normalized_sha256": "cc33f629ba7147292e3b38cc2f368f16bc1fd2a15a1a86d07183ce24f8ff3693"
+      "sha256": "6854a1dc4a531f981f21feffc61230657a944b7b5f5870029d8e6fd39911f2ba",
+      "size": 283280,
+      "normalized_sha256": "6854a1dc4a531f981f21feffc61230657a944b7b5f5870029d8e6fd39911f2ba"
     },
     "crates/cli/tests/viewer.rs": {
       "role": "observe",
@@ -3993,6 +3993,12 @@
       "sha256": "d2929861d361c367deffc91fe5218260ce38c76006d242eaa534b4b9729b48b2",
       "size": 2468,
       "normalized_sha256": "d2929861d361c367deffc91fe5218260ce38c76006d242eaa534b4b9729b48b2"
+    },
+    "frontend/tests/exportbytes.test.mjs": {
+      "role": "observe",
+      "sha256": "ab186e005b940d9dcb761a7ed5b63beb269dd35416aec1e95b498b40de15d242",
+      "size": 1903,
+      "normalized_sha256": "ab186e005b940d9dcb761a7ed5b63beb269dd35416aec1e95b498b40de15d242"
     },
     "frontend/tests/exportcolumns.test.mjs": {
       "role": "observe",

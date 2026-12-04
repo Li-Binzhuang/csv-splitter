@@ -36,3 +36,20 @@ test("a downloaded export is named after the sheet, once", async () => {
   assert.equal(exportFileName("orders.csv", "csv", "gbk"), "orders-gbk.csv");
   assert.equal(exportFileName("orders.csv", "csv", "utf-8"), "orders.csv");
 });
+
+// The server's 422 now means several things: a format that cannot be packed, an encoding
+// that cannot be transcoded, or too few volumes. Answering all of them with "这种格式不能
+// 打包下载" told the user to change the wrong thing.
+test("a refusal says what the server said, not what the status usually means", async () => {
+  const { zipFailureText } = await import("../src/lib/filteredexport.ts");
+  const tooFew = "这张表有 5000000 行，每卷 100000 行，需要 50 卷；parts 给的是 49。把 parts 提到 50，或分几次下载";
+  assert.equal(zipFailureText(422, tooFew), `服务端：${tooFew}`);
+  assert.equal(
+    zipFailureText(400, "archive=zip only packages a plain copy"),
+    "服务端：archive=zip only packages a plain copy",
+  );
+  // An older server sends no detail: the sentence still has to say something usable.
+  assert.match(zipFailureText(422, null), /只有 CSV 分卷可以/);
+  assert.match(zipFailureText(400, "  "), /未筛选、未选列/);
+  assert.match(zipFailureText(500, "boom"), /HTTP 500（服务端：boom）/);
+});

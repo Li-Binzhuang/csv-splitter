@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：区 MM——分卷对话框加「每卷行数」选择（100,000 / 200,000 / 500,000），选完立刻重算「需要 N 卷」并让逐卷链接、ZIP 打包、下载命名全部跟着走（`exportParts`/`partCount`/`zipExportUrl` 已参数化，缺少的是把用户选择传进去）。
+> **下一步第一件事**：AOCI 收口——`aoci_maintain` → `aoci_update_entry`（上轮因源守卫漂移推迟）；随后继续用户可见项：导出/表格/对话框。
 
 ## 字节一致性收口（2026-12-04）
 
@@ -10931,6 +10931,19 @@ Round 1614（分卷对话框点名卷数, feat, accepted）：
   三、**关于「parts 默认值」**：对话框没有可编辑字段，发给服务端的 `parts` 一直由 `partCount(rows)` 现算——这条验收其实已被既有实现满足，
   本轮把它写成可读的句子并加了断言，避免下一轮再当成缺口重做。
   四、**顺带**：本轮开始时工作区还压着上一轮未提交的改动（已由并发写者提交为 `e07c4a40`），本轮先复跑其测试确认绿灯再动前端。
+
+Round 1615（重编自证 parts=49 快速拒绝 + 拒绝文案不再瞎猜, fix, accepted）：
+  验收：`cargo build -p csvx-cli` 后二进制 **Dec 4 16:24:16**（晚于 `e07c4a40` 的 14:30:33）；活服务实测（探针 `curl -w 'http=%{http_code} t=%{time_total}'`，5,000,000 行 `big.csv`）：
+  `parts=49` → **http=422 / t=0.017875s / 156 B**，文案「这张表有 5000000 行，每卷 100000 行，需要 50 卷；parts 给的是 49。把 parts 提到 50，或分几次下载」；
+  `parts=50` → http=200 / t=8.170630s / **69,488,229 B**。测试：`tests/filteredexport.test.mjs` **5 passed**（新增 `a refusal says what the server said, not what the status usually means`）。
+  一、**先认错**：上一轮我只 `cargo check` 就宣称修好，`target/debug/csvx` 还停在 14:24:29——**修完不重编等于没修**。这次先 `touch` 再 build，
+  并把二进制时间戳、http 码、耗时、文案原文都贴在这里。
+  二、**顺手修一个真会误导人的前端文案**：`zipFailureText(422, …)` 无论服务端说什么都回「这种格式不能打包下载（只有 CSV 分卷可以）」。
+  服务端 422 现在还包括「parts 太少」，于是用户被指导去改格式——改错了方向。现在**服务端有原话就原话**（400/422），没有才用旧句子。
+  三、**浏览器复核**（探针 `walk_216.mjs`）：分卷对话框显示「这张表需要 50 卷（每卷最多 100,000 行，共 5,000,000 行），每次下载一卷」，ZIP 按钮「打包成一个 ZIP 下载（50 卷）」；
+  同一张表 `parts=49` 的 422 原文已抓进上面。
+  四、**并发写者（PM 澄清）**：那是评审/实测子代理，只读为主。以后遇到 `.aoci/lock` 被占：等 30 秒重试一次，仍失败就把 AOCI 留到下轮，**不整轮挂起**。
+
 
 Round 1613（parts 不够时立刻说清要几卷, fix, accepted）：
   验收：`cargo test -p csvx-cli --test serve a_too_small_parts_is_refused_before_any_packing` 通过；活服务实测（5,000,000 行 `big.csv`）

@@ -1,0 +1,119 @@
+{
+  "version": "code-cognition-batch/v1",
+  "plan_id": "b2366279cc6f8ddced1042ad99f219cda59f23a9bb8b372c93ac6a999c3ba7a1",
+  "batch_id": "dfb3d1eedb11d2cf3231754a1a25757d779bf880773a94b7375125a319d759e4",
+  "composite_identity": "71311f2fe0ea7fe1b7108b3cae9d3bc5bce7837cb386e548d0e5382bf6ef805b",
+  "scope_policy_identity": "e0f548d87fe5462c412a1c54409871a60ddf2ae5c30609258ff8739fdfcc8e76",
+  "code_volume_path": "aoci.code.txt",
+  "code_volume_sha256": "5246b8762112cc7ac716d0a1ca51c5b0840918da23e7f2e48b76ba852ef51dda",
+  "targets": [
+    {
+      "candidate_id": "53d3a3295854b9ba49f3d5658452833e053cbc3ad955e965f5cb9759e954b715",
+      "object_ref": "code:.github/workflows/ci.yml",
+      "path": ".github/workflows/ci.yml",
+      "change": "update",
+      "source_sha256": "c6cc377713925aa03d675afa89985b0acdf10344a1611ebc601a3cb9f3d7cb01",
+      "existing_entry": "ci.yml[OV7S]: F:主 CI：格式化、引擎与 CLI 测试、性能守卫、clippy、前端 861+ 用例、视觉基线可用性、失败注解 | R:code:scripts/smoke.sh,code:scripts/regress.sh,code:scripts/release-decision.sh,code:frontend/scripts/check_visual_baseline.mjs,code:frontend/package.json | A:单 job 串联；engine 与 CLI 失败时各重试一次并留 warning annotation；Setup node 20 后跑 npm ci + npm test（日志 tee 到 frontend.log）；像素比对不在 CI（需同款 Chrome），只查基线可用性 | S:曾因双 job + 缓存配额出现「跳过一半、红叉无信息」，故单 job；前端测试依赖仓库根的 scripts/endpoints.json，裁剪工作树会莫名红"
+    },
+    {
+      "candidate_id": "8fe30faed0b6fe34772e69c54b745aebca657178810a98af3874bf46a9bd71ec",
+      "object_ref": "code:crates/cli/src/serve.rs",
+      "path": "crates/cli/src/serve.rs",
+      "change": "update",
+      "source_sha256": "d41fa096b6b19ea3b4f33dbe04a8fd3b746e546042e8348f73bce0825e811392",
+      "existing_entry": "serve.rs[EN8L]: F:本地 HTTP 后端：路由、编辑、导出（五格式+编码+不可映射即 422+按记录窗口拷贝+start 分卷+非 UTF-8 源自动转码）、筛选/OR/排序的行号映射、pager 缓存、archive=zip 单包下载、RFC 5987 文件名与跨域可读的下载头 | R:code:crates/core/src/filter.rs,code:crates/core/src/pack.rs,code:crates/core/src/csv_reader.rs,code:docs/API.md,code:crates/cli/tests/serve.rs | A:任何正数 limit 都走流式字节拷贝（不再按 DEFAULT_LIMIT 上限分流）；窗口与归档都用 csv_reader::read_record 按记录切；打包命名 `{stem}-{N}卷.zip` 走 content_disposition() | S:超过 DEFAULT_LIMIT 就走 SQL 会把 `182.90` 写成 `182.9`（已实测 9.9% 行受损）；按物理行切会劈开带引号换行的记录；非 ASCII 名必须走 filename*"
+    },
+    {
+      "candidate_id": "66ed1d8884d0d92ae63525544978bf9ac7e24f7bb39ae8a301ec925aecf0e430",
+      "object_ref": "code:crates/core/src/sheet.rs",
+      "path": "crates/core/src/sheet.rs",
+      "change": "update",
+      "source_sha256": "d1af67d85b45cb6686429d387ad1ae1e89e440ee172be82674cfd04ba3a5bfe6",
+      "existing_entry": "sheet.rs[CD8L]: F:一张表的门面：base 加 journal 呈现出的列、行数、窗口与导出 | R:code:crates/core/src/workbook/export.rs | A:首次访问经 workbook 算出最终列与行映射；打开时先 recover_compaction 修复中断的压实，再加载 journal；导出即物化编辑 | S:崩溃恢复必须先于 journal 加载，否则旧 op 会重放到快照上"
+    },
+    {
+      "candidate_id": "1271e56304418bcc997bfccb7662c73f04fc7bfb9b3c500b3ec82e7e40ef797d",
+      "object_ref": "code:docs/NIGHT_CHECKPOINT.md",
+      "path": "docs/NIGHT_CHECKPOINT.md",
+      "change": "update",
+      "source_sha256": "c803db38ea92854a49ba69156eaf6da642c24184ac21d64313c88666b8a60244",
+      "existing_entry": "NIGHT_CHECKPOINT.md[SG8T]: F:夜间检查点：最近 3 轮与各自证据行、未完成项、未推送提交数、工作区状态与复核命令 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py,code:progress.md,code:docs/NIGHT_EVIDENCE.json | A:顶部写可核查/待核计数与趋势；待核占比超过 50% 时 gate 会红；证据句里写明探针脚本名或测试名才算「可核查」；被跳过的阶段单列一行 | S:手改会被下次生成覆盖；正文里的 flag 必须同行带 scripts/ 路径（含 Chrome 启动参数），否则 docs.rs 扫描器会当成未实现 CLI 选项"
+    },
+    {
+      "candidate_id": "b53bffc277fa4190bb6599389aaa7830bd87c4f32f183ab4c4bbab224d3b5b0c",
+      "object_ref": "code:docs/NIGHT_EVIDENCE.json",
+      "path": "docs/NIGHT_EVIDENCE.json",
+      "change": "update",
+      "source_sha256": "b8a4d183c1b11c2e3af5157e736cc4cdecddd0421ebe3df5fa4641d1a1315d9b",
+      "existing_entry": "NIGHT_EVIDENCE.json[SN7T]: F:证据计数的滚动历史：每轮一条 round/named/pending/share/at，最多 30 条 | R:code:scripts/write_night_checkpoint.py,code:scripts/check_night_checkpoint.py | A:生成器追加并对同轮覆盖；守卫只比较最后一条是否落后于检查点 | S:不能手改；数字只能由重跑生成器得到"
+    },
+    {
+      "candidate_id": "760c2305a7565e46795cb406a31778dd0aca30977a663a90ab99d8ff78f45a28",
+      "object_ref": "code:frontend/package.json",
+      "path": "frontend/package.json",
+      "change": "update",
+      "source_sha256": "1e021721eaf02406fefe756096a57b583b166f084baef8d61bfb35b162295a48",
+      "existing_entry": "package.json[FV7T]: F:前端独立 npm 工程清单（React18+Vite+TS），不被 cargo workspace 管理 | R:code:frontend/scripts/lib/preflight.mjs,code:frontend/scripts/e2e_stack.mjs,code:frontend/scripts/check_visual_baseline.mjs | A:dev/build/test/test:api/test:visual/test:visual:baseline/test:jump/test:notice/test:preflight/sync:endpoints/e2e:up/down/status/reclaim；CI 用 npm ci + npm test | S:新增纯测试必须登记进某个 npm 脚本，否则根本不跑；guards.test 会查「盘上每个测试文件都挂了脚本」；测试会读仓库根的 scripts/endpoints.json"
+    },
+    {
+      "candidate_id": "39d122e8857571515921b15cbaa02b76d5fb7941fdb205cffc8c1dacd06ee8e6",
+      "object_ref": "code:frontend/scripts/check_types.sh",
+      "path": "frontend/scripts/check_types.sh",
+      "change": "create",
+      "source_sha256": "4615d6d0341176b893aec37eb196a68ef678ba6378fb57cb55acae9bf7124376"
+    },
+    {
+      "candidate_id": "2c7c646b6970793e5b699b7ca8643de9f6c04c5c363c2633e89637e719ca0afb",
+      "object_ref": "code:frontend/src/components/DataTable.tsx",
+      "path": "frontend/src/components/DataTable.tsx",
+      "change": "update",
+      "source_sha256": "70ea2890097324a470b67e37da66be01c8c99ca2c5b0ac47ee66c70276ad2677",
+      "existing_entry": "DataTable.tsx[AU9L]: F:虚拟表格壳与命令注册表：分页/编辑/筛选/排序/导出（一律 fetch+blob、名字归一）与分卷（整包 ZIP 带进度、取消、续传、校验、名字归一）/预览/编码药丸/空表状态/分隔符/右键菜单/删行确认/提示条撤销/列宽行高与冻结持久化/压缩滚动与状态栏提示 | R:code:frontend/src/lib/resize.ts,code:frontend/src/lib/frozenstore.ts,code:frontend/src/lib/scrollmap.ts,code:frontend/src/lib/filteredexport.ts,code:frontend/src/lib/zipdownload.ts,code:frontend/src/lib/emptysheet.ts | A:导出与首屏示例都不再 window.open；zip 名也过 normaliseDownloadName；分卷名由 partFileName 统一处理；空表状态可由一步撤销恢复 | S:React onWheel 是 passive；用测量值去渲染尺寸会自锁；弹窗被拦时 window.open 会静默失败；`订单..csv` 这类名字双击打不开"
+    },
+    {
+      "candidate_id": "36bf098f742aac2ed32bf88227ebbc2d4c5d5869a554d5dd147c2f0496fbaa43",
+      "object_ref": "code:frontend/src/lib/exportbytes.ts",
+      "path": "frontend/src/lib/exportbytes.ts",
+      "change": "create",
+      "source_sha256": "98a5f57b7fe1b2b77ec2a8d4008c71d932c43fb0857fadf96ff84aa739f7c2bf"
+    },
+    {
+      "candidate_id": "4ec6ffe74bb642cdf730e7c50709110575f3f428588a6f81642b19cccb854a09",
+      "object_ref": "code:progress.md",
+      "path": "progress.md",
+      "change": "update",
+      "source_sha256": "96a82f8d62c4e95babd9d525b076ff618097b1f176da087beba8fb9191ac25c3",
+      "existing_entry": "progress.md[XQ5L]: F:csvx 长期迭代进度：滚动路线图、每轮验收数字与踩坑、方向修订与交接，顶部保留「下一步第一件事」 | R:code:docs/SKILL_RECIPE.md,code:docs/NIGHT_CHECKPOINT.md,code:scripts/write_night_checkpoint.py | A:记录 Round 1606（数据损坏修复：182.90 不再变 182.9；分卷改按记录切）、Round 1605（区 ME：前端 862 用例进 CI）、Round 1604（区 HP：无浏览器基线体检） | S:每轮更新；顶部那行供自动化接手；round 记录并入代码提交；flag 行必须同行带 scripts/ 路径"
+    },
+    {
+      "candidate_id": "77b387f11a79f85227026dbfa1e6364f5f9307c4e4e08408701a828617806575",
+      "object_ref": "code:scripts/check_night_checkpoint.py",
+      "path": "scripts/check_night_checkpoint.py",
+      "change": "update",
+      "source_sha256": "e362f1b2d9125fedab440e6ba87beb03ad997c8bfd0d2c15c4d3bdbf89122864",
+      "existing_entry": "check_night_checkpoint.py[CG7S]: F:校验检查点：轮次一致、未完成项已列出、每轮证据点名、待核占比≤50%、证据历史不落后 | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md,code:docs/NIGHT_EVIDENCE.json | A:stale_reasons 接受注入的 history/history_error（self-test 11 条不依赖真实文件）；evidence_ratio 解析顶部计数 | S:只读三份文件；不自行重写检查点；计数行缺失时不报比例（旧格式兼容）"
+    },
+    {
+      "candidate_id": "74789065ec2605336f266b515783f068cd679d6a1ad77eea41a1bf489d753e6c",
+      "object_ref": "code:scripts/check_volume_crc.sh",
+      "path": "scripts/check_volume_crc.sh",
+      "change": "create",
+      "source_sha256": "6a23e3df7ee74e64e22d080e6a5906a1c04a0836c456fbf7b7f074159d97a207"
+    },
+    {
+      "candidate_id": "3d8dd41290b2cf5a3856ef971c34eaff12adbc53df6a356636f843e10ece56f2",
+      "object_ref": "code:scripts/lib/evidence.py",
+      "path": "scripts/lib/evidence.py",
+      "change": "create",
+      "source_sha256": "6d5757d5b436d4b20cc2ffa5abc8973e004dd202a43c2b9c1ecca52765da96a7"
+    },
+    {
+      "candidate_id": "4c5ce5a2b3d0dd4067e8a5f719de6ba4d0754bfb08ba4fbc0c6ce6a130f95c5e",
+      "object_ref": "code:scripts/write_night_checkpoint.py",
+      "path": "scripts/write_night_checkpoint.py",
+      "change": "update",
+      "source_sha256": "96d2bca51035c7d4786502fb94900da01746b7375ffc0c229b3eb882055e6225",
+      "existing_entry": "write_night_checkpoint.py[XO7M]: F:从 progress.md 与 git 生成检查点，写证据计数与趋势，并带上跳过摘要 | R:code:progress.md,code:docs/NIGHT_CHECKPOINT.md,code:docs/NIGHT_EVIDENCE.json,code:scripts/lib/gate_skips.py | A:evidence_lines 先点名后裸数字；EVIDENCE 正则含中文单位；remember 同轮覆盖；self-test 21 条 | S:单位表不全会把「40 秒 4012 次」当成没数字；可选记录读失败不得让检查点失败"
+    }
+  ]
+}

@@ -111,14 +111,22 @@ export function zipExportUrl(scope: ExportScope, parts: number): string {
  */
 export function zipFailureText(status: number, serverError?: string | null): string {
   const detail = (serverError ?? "").trim();
-  const tail = detail ? `（服务端：${detail}）` : "";
+  // The server knows why it said no — filters, an encoding it cannot pack, or (since the
+  // volume count moved up front) "需要 50 卷，parts 给的是 49". Guessing the reason from
+  // the status code turned that last case into a sentence about formats, which is not what
+  // the user did wrong. Prefer the server's sentence; keep the guess for old servers.
+  if (detail) {
+    // Keep the label: it tells the reader the sentence is not the app guessing.
+    if (status === 400 || status === 422) return `服务端：${detail}`;
+    return `打包失败：HTTP ${status}（服务端：${detail}），请稍后重试或逐卷下载。`;
+  }
   if (status === 400) {
-    return `打包只支持未筛选、未选列、UTF-8 编码的 CSV 整表${tail}。请清掉筛选/排序，或逐卷下载。`;
+    return "打包只支持未筛选、未选列、UTF-8 编码的 CSV 整表。请清掉筛选/排序，或逐卷下载。";
   }
   if (status === 422) {
-    return `这种格式不能打包下载（只有 CSV 分卷可以），请逐卷下载${tail}。`;
+    return "这种格式不能打包下载（只有 CSV 分卷可以），请逐卷下载。";
   }
-  return `打包失败：HTTP ${status}${tail}，请稍后重试或逐卷下载。`;
+  return `打包失败：HTTP ${status}，请稍后重试或逐卷下载。`;
 }
 
 /**
