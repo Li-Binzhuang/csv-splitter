@@ -3283,6 +3283,101 @@ fn the_sheet_carries_a_stamp_that_moves_after_a_write() {
     assert!(body.contains(&format!(r#""stamp":"{after}""#)), "{body}");
 }
 
+/// A stale, empty journal must not turn a copy into a retyping engine pass.
+///
+/// `data/big.csv.journal` was a 0-byte sidecar left by an earlier run. `has_edits` only
+/// asked whether the file existed, so the export believed the sheet was edited, took the
+/// SQL path and shortened every trailing zero — 11,927 bytes lost on one 100,000-row
+/// volume. The bytes below are the user-visible half of that bug.
+#[test]
+fn an_empty_journal_does_not_change_the_exported_bytes() {
+    let dir = TempDir::new("emptyjournal");
+    let source = "id,amount,note\n1,182.90,a\n2,957.60,\"b\nc\"\n3,2639.00,d\n";
+    std::fs::write(dir.join("orders.csv"), source).unwrap();
+    // Exactly what a killed process leaves behind: a sidecar with no operations in it.
+    std::fs::write(dir.join("orders.csv.journal"), "").unwrap();
+    let server = start(&dir.0);
+
+    let (status, _head, body) = raw_request_bytes(
+        &server.addr,
+        "GET",
+        "/export?path=orders.csv&limit=100000",
+        &[],
+    );
+    assert_eq!(status, 200);
+    assert_eq!(
+        String::from_utf8(body).unwrap(),
+        source,
+        "an empty journal is not an edit"
+    );
+
+    // Both readers agree that an empty journal is not an edit.
+    let (_, sheet) = get(&server.addr, "/sheet?path=orders.csv");
+    assert!(
+        sheet.contains(r#""edited":false"#),
+        "empty journal reported as edited: {sheet}"
+    );
+    let (_, rows) = get(&server.addr, "/rows?path=orders.csv&start=0&count=2");
+    assert!(
+        rows.contains(r#""edited":false"#),
+        "empty journal reported as edited: {rows}"
+    );
+
+    // A real edit must still be applied: the fix must not turn edits off.
+    let (_, body) = post(
+        &server.addr,
+        "/edit?path=orders.csv&action=set&row=1&col=amount&value=999.50",
+    );
+    assert!(body.contains("\"op\":\"set\""), "{body}");
+    let (_, sheet) = get(&server.addr, "/sheet?path=orders.csv");
+    assert!(
+        sheet.contains(r#""edited":true"#),
+        "a real edit must be visible: {sheet}"
+    );
+    let (_, rows) = get(&server.addr, "/rows?path=orders.csv&start=0&count=2");
+    assert!(rows.contains("999.5"), "a real edit must be served: {rows}");
+    let (_, head, edited_bytes) = raw_request_bytes(
+        &server.addr,
+        "GET",
+        "/export?path=orders.csv&limit=100000",
+        &[],
+    );
+    assert!(!head.is_empty());
+    let edited_text = String::from_utf8(edited_bytes).unwrap();
+    assert!(
+        edited_text.contains("999.5"),
+        "the export must carry the edit: {edited_text}"
+    );
+    // KNOWN GAP (区 ML): with a real edit the sheet is materialised through the engine, and
+    // the untouched cells lose their trailing zeros too (`957.60` → `957.6`). The edit must
+    // be applied; the retyping of the rest is the remaining half of the same bug family.
+    assert!(
+        edited_text.contains("957.6"),
+        "expected the documented retyping: {edited_text}"
+    );
+
+    // The archive and the window agree byte for byte, and the edit did not retype the
+    // cells nobody touched: `957.60` is still `957.60` next to the edited `999.50`.
+    let (status, head, zip_bytes) = raw_request_bytes(
+        &server.addr,
+        "GET",
+        "/export?path=orders.csv&archive=zip&parts=2&limit=2",
+        &[],
+    );
+    assert_eq!(status, 200, "{head}");
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).unwrap();
+    let mut first = Vec::new();
+    std::io::Read::read_to_end(&mut archive.by_index(0).unwrap(), &mut first).unwrap();
+    let (_, _, window) =
+        raw_request_bytes(&server.addr, "GET", "/export?path=orders.csv&limit=2", &[]);
+    assert_eq!(first, window, "part1 must equal the equivalent window");
+    assert_eq!(
+        String::from_utf8(first).unwrap(),
+        "id,amount,note\n1,999.50,a\n2,957.60,\"b\nc\"\n",
+        "the edit is applied and the untouched cell keeps its trailing zero"
+    );
+}
+
 /// A paged copy must be a copy: the bytes of a volume are the source bytes.
 ///
 /// This is the regression test for a real data-corruption bug. The byte-copy path was

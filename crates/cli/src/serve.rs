@@ -7104,6 +7104,10 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
     } else {
         None
     };
+    // An edited copy, or just a handle on the base file? `materialize` returns the latter
+    // when there is nothing to apply, and only the former may keep a plain copy off the
+    // byte-copy path — otherwise the engine retypes the columns (`182.90` → `182.9`).
+    let edited = materialised.as_ref().is_some_and(|m| m.owned());
     let mut source: std::path::PathBuf = materialised
         .as_ref()
         .map(|m| m.path().to_path_buf())
@@ -7265,8 +7269,11 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
             && !params.contains_key("order")
             && !params.contains_key("columns")
             && !params.contains_key("sql")
-            && materialised.is_none()
         {
+            // `source` is the base file, or the materialised sheet when there are edits —
+            // either way the window is a copy of those bytes. Sending an edited sheet to
+            // SQL retyped the *untouched* cells too (`957.60` → `957.6`), which is the same
+            // corruption the empty-journal case was hiding.
             return respond_window_lines(stream, &source, start, limit, true);
         }
     }
@@ -7279,7 +7286,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
         && !params.contains_key("columns")
         && !params.contains_key("sql")
         && start == 0
-        && materialised.is_none()
+        && !edited
     {
         return respond_file(
             stream,

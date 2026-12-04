@@ -362,6 +362,15 @@ impl Materialized {
     pub fn path(&self) -> &Path {
         &self.path
     }
+
+    /// Is this a real edited copy, or just a handle on the base file?
+    ///
+    /// Callers that want "the bytes a plain copy would produce" must ask this: a
+    /// materialisation with no edits owns nothing, and treating it as edited sends a
+    /// plain copy through the engine, which retypes the columns.
+    pub fn owned(&self) -> bool {
+        self.owned
+    }
 }
 
 impl Drop for Materialized {
@@ -435,8 +444,22 @@ fn unique_stamp() -> u128 {
 
 /// Whether a base file has any recorded edits — cheap check for callers that
 /// only want to know if the overlay path is needed.
+///
+/// The sidecar's *existence* is not the question. A zero-byte journal (a killed process, a
+/// test fixture left behind) has no operations and changes nothing, but treating it as
+/// "edited" pushed plain copies through SQL, which retypes the columns — `182.90` came back
+/// as `182.9` for every row of a sheet nobody had edited. A journal that cannot be read is
+/// still reported as edited: losing an edit silently is worse than a slower export.
 pub fn has_edits(base: &Path) -> bool {
-    Journal::sidecar(base).exists()
+    let sidecar = Journal::sidecar(base);
+    match std::fs::metadata(&sidecar) {
+        Ok(meta) if meta.len() > 0 => match Journal::load(&sidecar) {
+            Ok(journal) => !journal.ops().is_empty(),
+            Err(_) => true,
+        },
+        // No sidecar, or an empty one: nothing to apply.
+        _ => false,
+    }
 }
 
 /// Column shapes from the first `sample` records, without opening the sheet.

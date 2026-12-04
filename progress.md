@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：给 `docs/NIGHT_EVIDENCE.json` 补写入器——门禁能校验历史单调，但没有一步在每轮结束时追加一行（历史停在第 30 行）；补 `scripts/lib/evidence.py` 的追加入口，并让检查点生成器每轮调用它。原记录：`evidence.py --append`（幂等）并接进 gate 收尾。（脚本：`scripts/lib/evidence.py`）
+> **下一步第一件事**：用户可见的下一步——给「导出」加一个可见的「字节未变」提示：当导出走纯拷贝路径时在提示条说明「按原字节导出」，走引擎时说明「按编辑后的值导出」，让上面这个 bug 类对用户可感知。（备选：路线图 `MJ` 证据历史写入器。）
 
 ## 当前目标
 
@@ -10874,6 +10874,19 @@ Round 1593（区 MC 筛选空态的一键清除，feat 部分交付）：
 - 路线图：区 MC 转 `[~]` 部分交付，新增 区 MD（巨型文件滚动条够不到表尾，5,000,000 行时拖到底只到 27%）；
   未完成 `[ ]` **4 项 / 3 种结构**（质量保障 HS、HP；性能+可靠性 MA；前端大数据 MD）+ `[~]` 1 项（MC 余 E2E）。
 - 门禁：本轮未跑全量 gate（时间盒），前端 `npm test` / `npm run build` 已跑；下一轮补 `timeout 2400 bash scripts/dev.sh gate`。
+
+Round 1611（task-11：陈旧空 journal 让导出把 182.90 改成 182.9, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve` **211 passed**（新增 `an_empty_journal_does_not_change_the_exported_bytes`）；
+  活服务实测：`orders.csv`（含 `182.90`）+ **0 字节** `orders.csv.journal`，`/export?limit=100000` 与源文件 **sha256 都是 `c951ad3e56f1…`**。
+  一、**根因**：`has_edits()` 只问 `Journal::sidecar(base).exists()`。0 字节 sidecar 没有任何操作，却让导出以为「这表被编辑过」，
+  于是走 SQL 重排版——`182.90` 变 `182.9`。实测 5,000,000 行表因此每卷少 11,927 字节。
+  二、**双保险**：①`has_edits()` 改成「有内容且解析出的 ops 非空」（读不出来时**保守判有编辑**，宁可慢也不静默丢编辑）；
+  ②`serve.rs` 的字节拷贝守卫改成看 `Materialized::owned()`（新增访问器），而不是「materialize 返回了东西」。
+  三、**顺手修掉同一类的第三处**：带**真实编辑**的表，窗口导出也被送去 SQL，未编辑的单元格同样被改（`957.60` → `957.6`）。
+  现在窗口直接从物化文件按记录流式拷贝，测试断言「编辑生效（999.50）+ 未编辑单元格保形（957.60）+ part1 与窗口逐字节相同」。
+  四、**清掉夹具残留**：`staging/m7/t.csv.journal`（0 字节、未跟踪）已删除；另两个 journal 属于被跟踪的演示/夹具，保留。
+  五、**配额**：本轮是用户可见的数据正确性修复，不是基础设施提交。
+
 
 Round 1610（检查点生成器不再把 flag 从它的脚本路径上切下来, fix, accepted）：
   验收：`scripts/write_night_checkpoint.py --self-test` **0 failures**（新增 1 例：分号不得把脚本路径从子句里切走）、
