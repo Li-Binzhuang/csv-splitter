@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：AOCI 收口（scope 预演待批，批不了就跳过并记一条），然后继续用户可见项：导出对话框/进度/错误提示。
+> **下一步第一件事**：区 MK 剩下的一半——报告导出与图表图片导出也接上 `exportByteNote`（同一函数、各补一条断言），然后 AOCI 收口（scope 预演待批，批不了就跳过并记一条）。
 
 ## 字节一致性收口（2026-12-04）
 
@@ -2267,7 +2267,7 @@
 - [x] 区 MG 大表上的记录级切卷实测（结构：验证方法，**已交付**）：新建 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷逐一比 sha256），在 5,000,000 行 `big.csv` 上跑：**50 卷窗口 / 50 个解包卷，mismatches=0**，解包合计 **264,208,923** 字节；另核 window1 与源文件前 100,001 行 **sha 一致**（`23cf0b4d0f45…`，4,906,413 字节）。打包耗时 **9.1s** / 69.5 MB，50 次窗口取数 **35.4s**。
 - [ ] 区 MJ 证据历史没有写入器（结构：质量保障）：门禁能**校验**历史单调，但没有一步在每轮结束时**追加**一行，`docs/NIGHT_EVIDENCE.json` 停在第 30 行；历史不增长，趋势判断早晚退化成 `unknown`。验收：`evidence.py --append`（同一轮重复写不产生两行）+ 接进 gate 收尾，跑两轮验证行数 +1。（脚本：`scripts/lib/evidence.py`）
 - [ ] 区 MO 大卷的实测证据（结构：性能）：`MAX_VOLUME_ROWS=500_000` 只是把闸门抬高了，**没有测过** 5,000,000 行表按 500,000 行/卷下载时的单卷耗时、内存与 ZIP 打包时间（此前所有数字都是 100,000 行/卷：单卷 0.06s、50 卷 264 MB / 69.5 MB）。验收：`scripts/check_volume_crc.sh big.csv 500000` 在 5,000,000 行上跑通（10 卷、0 处 sha 不一致），并记录单卷耗时与 ZIP 体积，确认没有把「10 个文件」换成「10 次超时」。
-- [ ] 区 MK 字节来源提示只覆盖了表格导出区（结构：前端真实交互）：CSV/xlsx/JSON/NDJSON 四个按钮已说清「原字节 / 编辑后 / 重新生成」，但**分卷下载**（`partFacts`）、「导出列…」对话框、报告与图表导出仍然只说文件名；同一份 `exportByteNote` 没被复用，用户换个入口就又不知道手里是什么字节。验收：三个入口都接上同一函数、各补一条断言，并起栈实测一次分卷下载的提示文案。
+- [~] 区 MK 字节来源提示只覆盖了表格导出区（结构：前端真实交互，**部分交付**）：CSV/xlsx/JSON/NDJSON 四个按钮已说清「原字节 / 编辑后 / 重新生成」。已交付（Round 1610）：**分卷下载**（`partFacts` 那条 + 同一条 `exportByteNote`，格式/筛选/列子集都算进去）与**「导出列…」对话框**（新增 `edits` 入参，下载前就说明），`npm test` **875/875**、`build` 通过。剩余：**报告导出**与**图表图片导出**两个入口仍只说文件名；且分卷提示只经单测，未起栈实测文案。
 - [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
 - [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
 - [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
@@ -3565,6 +3565,17 @@ Round 1600（区 LZ：8 个包同时打，内存只涨 60 MB, accepted）：
   用**它自己的 renderer** 重设基线；`bash scripts/check_visual_gate.sh` 复跑 **2/2**、全量 gate 绿。
   这条比基线本身重要：**基线的参考系必须是测量它的那台浏览器**。
 
+
+Round 1610（区 MK：换一个入口也知道手里是什么字节, frontend, accepted）：
+  验收：`npm --prefix frontend test` **875 passed / 0 failed**（新增 `a column subset alone is enough to re-render the rows`）、`npm --prefix frontend run build` **✓ built in 433ms**。
+  一、**问题**：`exportByteNote` 只服务表格区那四个按钮。同一张表换个入口——点「下载这一卷」或打开「导出列…」——提示条又只剩一个文件名，
+  用户分不清手里是源文件原字节还是引擎重排过的值；而这两条路恰恰都会重排（分卷带筛选/格式转换、选列必然重建）。
+  二、**改法**（都调同一个函数，不另写一套措辞）：
+  - 分卷下载：`exportNotice(downloadNote(partFacts(...)), exportByteNote({edits, where, order, format: partsFormat, columns: partsColumnsParam(...)}))`——
+    `partsColumnsParam` 在全选时返回 `undefined`，所以「全选」不会被误报成「重新生成」。
+  - 导出列对话框：新增 `edits` 入参（组件原先不知道编辑数），在按钮上方就地说明这批文件是原字节还是重建的，**下载前**就说，而不是下载后才发现。
+  三、**测试**新增一条：只选部分列（无编辑、无筛选）也必须是「重新生成」，全选（`columns: ""`）仍是「按原字节导出」——这两句若互换，用户会以为改过列的文件和源文件逐字节相同。
+  四、**未做完**：报告导出、图表图片导出仍未接（结构不同，留给下一轮），所以本项保持 `[~]`。
 
 Round 1599（区 LY：文档里补一组「照着就能复跑」的实测数字, docs, accepted）：
   验收：`cargo test -p csvx-cli --test docs` **25/25**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **246.4s**，`ui-e2e ok 16.9s`、`ui-visual ok 12.4s`）。

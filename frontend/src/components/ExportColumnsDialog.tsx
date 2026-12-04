@@ -4,16 +4,19 @@ import { columnsParam, normalizePick, pickLabel, pickAll } from "../lib/exportco
 import { exportCaption, filteredExportUrl, type ExportScope } from "../lib/filteredexport";
 import { EXPORT_LIMITS, capWarning, exportLimitLabel, normalizeExportLimit } from "../lib/exportlimit";
 import { canExport, exportDisabledReason } from "../lib/exportdisable";
+import { exportByteNote } from "../lib/exportbytes";
 
 interface Props {
  columns: string[];
  scope: ExportScope;
  matched: number | null;
+ /** Applied journalled edits, so the note can say which bytes these are. */
+ edits: number;
  onClose: () => void;
 }
 
 // Pick the columns that leave the app. Links keep the current filter and order.
-export function ExportColumnsDialog({ columns, scope, matched, onClose }: Props) {
+export function ExportColumnsDialog({ columns, scope, matched, edits, onClose }: Props) {
   const [chosen, setChosen] = useState<string[]>(pickAll(columns).columns);
   const [limit, setLimit] = useState(100_000);
   const param = columnsParam(columns, chosen);
@@ -60,6 +63,8 @@ export function ExportColumnsDialog({ columns, scope, matched, onClose }: Props)
           ))}
         </div>
         {capWarning(matched, limit) ? <p className="hint warning">{capWarning(matched, limit)}</p> : null}
+        {/* Picking columns already rebuilds the rows; say it here instead of after the download. */}
+        <p className="hint">{exportByteNote({ edits, columns: param })}</p>
         <div className="report-controls">
           <button onClick={() => setChosen(pickAll(columns).columns)}>全选</button>
           <button onClick={() => setChosen([])}>全不选</button>

@@ -37,6 +37,16 @@ test("a negative edit count is treated as no edits, not as a claim", () => {
   assert.match(exportByteNote({ edits: -1 }), /按原字节导出/);
 });
 
+test("a column subset alone is enough to re-render the rows", () => {
+  // The 导出列 dialog passes the picked subset; even with no edits and no filter,
+  // the file is rebuilt, so it must not be called a byte copy.
+  const note = exportByteNote({ edits: 0, columns: "amount,name" });
+  assert.match(note, /重新生成/);
+  assert.doesNotMatch(note, /逐字节相同/);
+  // Picking every column is not a subset: the volume keeps the source bytes.
+  assert.match(exportByteNote({ edits: 0, columns: "" }), /按原字节导出/);
+});
+
 test("the composed notice keeps both halves in one line", () => {
   assert.equal(exportNotice("已交给浏览器下载：a.csv", "按原字节导出。"), "已交给浏览器下载：a.csv 按原字节导出。");
   assert.equal(exportNotice("", "按原字节导出。"), "按原字节导出。");

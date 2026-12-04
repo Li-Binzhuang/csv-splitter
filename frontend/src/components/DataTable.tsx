@@ -4469,7 +4469,20 @@ export function DataTable({
                         partsEncoding === "utf-8" ? undefined : partsEncoding,
                       );
                       const parts = partCount(matched && matched > 0 ? matched : total);
-                      setNotice(downloadNote(partFacts(part.index, parts, name)));
+                      // One volume is a file the user keeps, so it owes the same
+                      // "these are original / rebuilt bytes" sentence as the plain buttons.
+                      setNotice(
+                        exportNotice(
+                          downloadNote(partFacts(part.index, parts, name)),
+                          exportByteNote({
+                            edits: journal?.count ?? 0,
+                            where: exportScope.where,
+                            order: exportScope.order,
+                            format: partsFormat,
+                            columns: partsColumnsParam(partsColumns ?? columns, columns),
+                          }),
+                        ),
+                      );
                     }}
                   >
                     下载这一卷
@@ -4690,6 +4703,7 @@ export function DataTable({
           columns={ordered}
           scope={exportScope}
           matched={matched}
+          edits={journal?.count ?? 0}
           onClose={() => setExportOpen(false)}
         />
       ) : null}
