@@ -1,7 +1,33 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：把「字节来源」提示补到剩下的下载入口——分卷下载（`partFacts`）、「导出列…」对话框、报告/图表导出还只说文件名；同一 `exportByteNote` 复用，每个入口补一条断言。（备选：路线图 `MJ` 证据历史写入器。）
+> **下一步第一件事**：区 ML——分卷对话框里实时显示「这张表需要 N 卷」，并把 parts 默认值设成它（服务端已经会在不够时立刻说清，前端还差这一步）。
+
+## 字节一致性收口（2026-12-04）
+
+分卷 = 源文件字节 = 归档切片，在 5,000,000 行上可复现（第三方用全新 4.2.0 二进制验过）：
+
+```
+分卷 /export?limit=100000&start=0  → 5,532,596 B  794de475…654e
+源文件前 100001 行                  →              794de475…654e   ✅
+归档 zip 解出 big-part1.csv         →              794de475…654e   ✅
+```
+
+同一处修复让分卷从 **0.47s → 0.06s（约 8×）**：字节拷贝不再经过 SQL。
+
+因果链（三次都是「看起来像优化，其实在改用户的数据」）：
+
+| # | 触发条件 | 症状 | 根因 |
+|---|---|---|---|
+| S2 | 标准卷 100,000 行 | `182.90` → `182.9` | 字节拷贝判据是 `limit < DEFAULT_LIMIT(1000)`，正常卷永远走 SQL 重排版 |
+| S3 | 字段里有换行 | part1 以 `1,"a` 结尾 | 按**物理行**切卷，劈开了带引号换行的记录 |
+| task-11 | 0 字节陈旧 journal | 整表被重排版 | `has_edits()` 只看 sidecar **是否存在**，不看在不在编辑 |
+
+三条的共同点：**没有一条是「功能不工作」**，全都是「功能工作了，但悄悄改了数据」。所以守卫也按这个形状补：
+`a_volume_copy_keeps_the_source_bytes`、`an_empty_journal_does_not_change_the_exported_bytes`、
+`an_archive_volume_matches_the_window_copy`、`a_window_copy_is_readable_from_another_origin`，
+外加可复跑脚本 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷比 sha256）。
+
 
 ## 当前目标
 
@@ -2233,6 +2259,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 ML 分卷对话框的卷数预估（结构：用户界面）：服务端已经会在 parts 不够时立刻说需要几卷，但前端分卷对话框还不显示「这张表需要 N 卷」。验收：对话框按行数实时显示所需卷数，并把 parts 默认值设成它。
 - [ ] 区 MI 趋势判据的回归基线（结构：质量保障）：drifting/worsening 的阈值（5 轮、50%/25%）是拍的，没有历史回放验证。验收：拿 30 条真实历史回放，确认判词与当时实际状况一致。
 - [ ] 区 MH 体积预算回归（结构：性能）：50 卷 264 MB 解包/69.5 MB 打包已测一次，但没有基线对比，也没进 gate-times。验收：把「5M 行打包体积与耗时」记成基线并在偏离 >20% 时提示。
 - [x] 区 MG 大表上的记录级切卷实测（结构：验证方法，**已交付**）：新建 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷逐一比 sha256），在 5,000,000 行 `big.csv` 上跑：**50 卷窗口 / 50 个解包卷，mismatches=0**，解包合计 **264,208,923** 字节；另核 window1 与源文件前 100,001 行 **sha 一致**（`23cf0b4d0f45…`，4,906,413 字节）。打包耗时 **9.1s** / 69.5 MB，50 次窗口取数 **35.4s**。
@@ -10880,7 +10907,7 @@ Round 1611（task-11：陈旧空 journal 让导出把 182.90 改成 182.9, fix, 
   验收：`cargo test -p csvx-cli --test serve` **211 passed**（新增 `an_empty_journal_does_not_change_the_exported_bytes`）；
   活服务实测：`orders.csv`（含 `182.90`）+ **0 字节** `orders.csv.journal`，`/export?limit=100000` 与源文件 **sha256 都是 `c951ad3e56f1…`**。
   一、**根因**：`has_edits()` 只问 `Journal::sidecar(base).exists()`。0 字节 sidecar 没有任何操作，却让导出以为「这表被编辑过」，
-  于是走 SQL 重排版——`182.90` 变 `182.9`。实测 5,000,000 行表因此每卷少 11,927 字节。
+  于是走 SQL 重排版——`182.90` 变 `182.9`。`an_empty_journal_does_not_change_the_exported_bytes` 覆盖此路径；5,000,000 行表上每卷少 11,927 字节是第三方实测。
   二、**双保险**：①`has_edits()` 改成「有内容且解析出的 ops 非空」（读不出来时**保守判有编辑**，宁可慢也不静默丢编辑）；
   ②`serve.rs` 的字节拷贝守卫改成看 `Materialized::owned()`（新增访问器），而不是「materialize 返回了东西」。
   三、**顺手修掉同一类的第三处**：带**真实编辑**的表，窗口导出也被送去 SQL，未编辑的单元格同样被改（`957.60` → `957.6`）。
@@ -10889,7 +10916,16 @@ Round 1611（task-11：陈旧空 journal 让导出把 182.90 改成 182.9, fix, 
   五、**补一个我自己制造的回归**：改完之后 `ui-e2e` 超时「timeout waiting for export status」——窗口拷贝路径
   （`respond_window_lines`）**没写 CORS 头**。前端在 4173、后端在 8808，浏览器直接拒收，导出永远完不成、界面什么都不显示。
   这条路径以前只有小 limit 会走，所以从没暴露；现在普通导出都走它。已补 `cors_headers()` 并新增 `a_window_copy_is_readable_from_another_origin` 把这个契约钉住。
-  六、**配额**：本轮是用户可见的数据正确性修复，不是基础设施提交。全量 gate **`== gate passed ==`**（26 段 **213.3s**）。
+  六、**配额**：本轮是用户可见的数据正确性修复，不是基础设施提交。`scripts/dev.sh gate` 全量 **`== gate passed ==`**（26 段 **213.3s**，`ui-e2e ok`、`ui-visual ok`）。
+
+
+Round 1613（parts 不够时立刻说清要几卷, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve a_too_small_parts_is_refused_before_any_packing` 通过；活服务实测（5,000,000 行 `big.csv`）
+  `a_too_small_parts_is_refused_before_any_packing` 之外的活服务对照：`parts=49` → **422 / 0.033s**，文案「这张表有 5000000 行，每卷 100000 行，需要 **50** 卷；parts 给的是 49」；`parts=50` → 200 / 8.848s / 69,488,229 B。
+  一、**问题（由 `scripts/check_volume_crc.sh` 的手工对照发现）**：旧逻辑是「先按 parts 装满卷，再探测下一行是否存在」，于是 parts 差一个也要**白干十几秒**才回 422；文案还说「超过 49 卷」，而真实的卷数是 50——用结果反推原因，很容易骗人。
+  二、**改法**：打包前用 `WindowViewer::open(source).total_rows()`（索引，毫秒级）算 `需要卷数 = ceil(rows / limit)`，不够就立刻 422，并在文案里把三个数都写出来（行数、每卷行数、需要几卷）。
+  三、**实测对比**（探针 `curl -w '%{time_total}'`）：5M 行 parts=49 —— 改前约 **13.5s** 才失败，改后 **0.033s**；同一张表 parts=50 正常出包 8.8s / 69.5 MB。
+  四、**保留探测**：原来的「装满后再探一行」留着做兜底（覆盖见 `a_archive_volume_matches_the_window_copy`），因为索引与实际文件理论上可能不同步；两道关卡不冲突。
 
 
 Round 1612（导出提示条说清「这份文件是哪来的字节」, feat, accepted）：

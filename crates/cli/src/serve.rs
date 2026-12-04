@@ -6988,6 +6988,28 @@ fn export_zip(
         },
     };
 
+    // Refuse before building, not after: a 5M-row sheet costs ~13s of packing before the old
+    // code noticed that `parts` was too small, and the message said "超过 49 卷" when the
+    // honest number is how many volumes the sheet needs. The index answers in milliseconds.
+    if let Some(max) = parts {
+        if let Ok(viewer) = WindowViewer::open(source, delimiter(params)) {
+            let needed = (viewer.total_rows().max(1) as usize).div_ceil(limit.max(1));
+            if needed > max {
+                return respond_json(
+                    stream,
+                    422,
+                    &format!(
+                        r#"{{"error":{},"parameter":"parts"}}"#,
+                        json_str(&format!(
+                            "这张表有 {} 行，每卷 {limit} 行，需要 {needed} 卷；parts 给的是 {max}。把 parts 提到 {needed}，或分几次下载",
+                            viewer.total_rows()
+                        ))
+                    ),
+                );
+            }
+        }
+    }
+
     let stem = path
         .file_stem()
         .map(|name| name.to_string_lossy().to_string())

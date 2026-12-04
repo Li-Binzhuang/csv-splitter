@@ -3283,6 +3283,48 @@ fn the_sheet_carries_a_stamp_that_moves_after_a_write() {
     assert!(body.contains(&format!(r#""stamp":"{after}""#)), "{body}");
 }
 
+/// Too small a `parts` is refused before packing, and says how many volumes it needs.
+///
+/// The old code found out by filling `parts` volumes and then probing for a row: 13.5s of
+/// work on a 5M-row sheet, and a message that said "超过 49 卷" when the honest answer is
+/// "需要 50 卷". The index knows the row count up front, so this is a millisecond answer.
+#[test]
+fn a_too_small_parts_is_refused_before_any_packing() {
+    let dir = TempDir::new("partsrefuse");
+    let mut body = String::from("id,amount\n");
+    for row in 0..250 {
+        body.push_str(&format!("{row},{row}.90\n"));
+    }
+    std::fs::write(dir.join("t.csv"), body).unwrap();
+    let server = start(&dir.0);
+
+    // 250 rows at 100 per volume needs 3; asking for 2 must not build anything.
+    let (status, head, bytes) = raw_request_bytes(
+        &server.addr,
+        "GET",
+        "/export?path=t.csv&archive=zip&parts=2&limit=100",
+        &[],
+    );
+    assert_eq!(status, 422, "{head}");
+    let text = String::from_utf8_lossy(&bytes);
+    assert!(
+        text.contains("需要 3 卷"),
+        "the message must name the real volume count: {text}"
+    );
+    assert!(text.contains("parts 给的是 2"), "{text}");
+
+    // And the honest request still packs.
+    let (status, head, zip_bytes) = raw_request_bytes(
+        &server.addr,
+        "GET",
+        "/export?path=t.csv&archive=zip&parts=3&limit=100",
+        &[],
+    );
+    assert_eq!(status, 200, "{head}");
+    let archive = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).unwrap();
+    assert_eq!(archive.len(), 3);
+}
+
 /// The copy path is cross-origin too: the frontend lives on another port.
 ///
 /// This response was the one that forgot the CORS headers. Nothing caught it until plain
