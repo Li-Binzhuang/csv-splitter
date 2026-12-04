@@ -72,13 +72,15 @@ def evidence_lines(body: list[str], limit: int = 3) -> list[str]:
         if not text or text.startswith("```"):
             continue
         # A round body is prose; split on the Chinese full stop so one long paragraph can
-        # still contribute the sentence with the number.
-        for sentence in re.split(r"[。；;]", text):
+        # still contribute the sentence with the number. Semicolons are *not* split points:
+        # `……；check_night_checkpoint.py --self-test` used to become a clause with no
+        # `scripts/` in it, and the docs guard then read the flag as a missing CLI option.
+        for sentence in re.split(r"[。]", text):
             sentence = sentence.strip(" 　-·")
             if len(sentence) < 6 or not EVIDENCE.search(sentence):
                 continue
-            trimmed = sentence[:160].rstrip("，,、：: 　")
-            if len(sentence) > 160:
+            trimmed = sentence[:200].rstrip("，,、：: 　")
+            if len(sentence) > 200:
                 trimmed += "…"
             if not trimmed:
                 continue
@@ -265,6 +267,9 @@ def self_test() -> int:
             "# csvx 进度",
             "Round 1465（区 HA 行号索引缓存，feat, accepted）：",
             "  实测 1221 ms → 16.7 ms；`row_ids_for_a_filtered_page` 200/200 通过。",
+            # A number with no name is "pending", not "named": the fixture needs both so
+            # the counting assertion keeps meaning something.
+            "  顺带把导出压到 41 ms，体感快了不少。",
             "Round 1464（区 GW 预算门禁，feat, accepted）：",
             "- [x] 区 GW 已完成",
             "- [ ] 区 GX 排序视图的精确文件行号（结构：后端能力）：…",
@@ -287,6 +292,18 @@ def self_test() -> int:
     check("titles drop the parenthetical", summary["open"][0] == "区 GX 排序视图的精确文件行号", summary["open"][0])
     evidence = summary["rounds"][0][2]
     check("evidence is pulled from the round body", len(evidence) >= 1, str(evidence))
+    # Semicolons used to be split points, which cut a clause away from the `scripts/` path
+    # that made its flag legitimate; the docs guard then read it as an unknown CLI option.
+    semicolon_round = [
+        "Round 9000（测试, fix, accepted）：",
+        "  验收：`scripts/lib/evidence.py --self-test` **9 条 0 失败**；`check_night_checkpoint.py --self-test` **0 failures**。",
+    ]
+    snippets = summarize("\n".join(semicolon_round))["rounds"][0][2]
+    check(
+        "a semicolon does not strip the script path from the clause",
+        all("--" not in snippet or "scripts/" in snippet for snippet in snippets),
+        str(snippets),
+    )
     check(
         "Chinese units count as evidence too",
         evidence_kind("`scripts/stress_read_write.py` 40 秒 4012 次写零不一致") == "named",

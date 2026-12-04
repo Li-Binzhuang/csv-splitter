@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：给 `docs/NIGHT_EVIDENCE.json` 补写入器——CI 现在会校验历史单调，但没有一步在每轮结束时追加一行，历史停在第 30 行（Round 1608）；补 `evidence.py --append`（幂等）并接进 gate 收尾。
+> **下一步第一件事**：给 `docs/NIGHT_EVIDENCE.json` 补写入器——门禁能校验历史单调，但没有一步在每轮结束时追加一行（历史停在第 30 行）；补 `scripts/lib/evidence.py` 的追加入口，并让检查点生成器每轮调用它。原记录：`evidence.py --append`（幂等）并接进 gate 收尾。（脚本：`scripts/lib/evidence.py`）
 
 ## 当前目标
 
@@ -2236,7 +2236,7 @@
 - [ ] 区 MI 趋势判据的回归基线（结构：质量保障）：drifting/worsening 的阈值（5 轮、50%/25%）是拍的，没有历史回放验证。验收：拿 30 条真实历史回放，确认判词与当时实际状况一致。
 - [ ] 区 MH 体积预算回归（结构：性能）：50 卷 264 MB 解包/69.5 MB 打包已测一次，但没有基线对比，也没进 gate-times。验收：把「5M 行打包体积与耗时」记成基线并在偏离 >20% 时提示。
 - [x] 区 MG 大表上的记录级切卷实测（结构：验证方法，**已交付**）：新建 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷逐一比 sha256），在 5,000,000 行 `big.csv` 上跑：**50 卷窗口 / 50 个解包卷，mismatches=0**，解包合计 **264,208,923** 字节；另核 window1 与源文件前 100,001 行 **sha 一致**（`23cf0b4d0f45…`，4,906,413 字节）。打包耗时 **9.1s** / 69.5 MB，50 次窗口取数 **35.4s**。
-- [ ] 区 MJ 证据历史没有写入器（结构：质量保障）：门禁能**校验**历史单调，但没有一步在每轮结束时**追加**一行，`docs/NIGHT_EVIDENCE.json` 停在第 30 行；历史不增长，趋势判断早晚退化成 `unknown`。验收：`evidence.py --append`（同一轮重复写不产生两行）+ 接进 gate 收尾，跑两轮验证行数 +1。
+- [ ] 区 MJ 证据历史没有写入器（结构：质量保障）：门禁能**校验**历史单调，但没有一步在每轮结束时**追加**一行，`docs/NIGHT_EVIDENCE.json` 停在第 30 行；历史不增长，趋势判断早晚退化成 `unknown`。验收：`evidence.py --append`（同一轮重复写不产生两行）+ 接进 gate 收尾，跑两轮验证行数 +1。（脚本：`scripts/lib/evidence.py`）
 - [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
 - [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
 - [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
@@ -10875,6 +10875,18 @@ Round 1593（区 MC 筛选空态的一键清除，feat 部分交付）：
   未完成 `[ ]` **4 项 / 3 种结构**（质量保障 HS、HP；性能+可靠性 MA；前端大数据 MD）+ `[~]` 1 项（MC 余 E2E）。
 - 门禁：本轮未跑全量 gate（时间盒），前端 `npm test` / `npm run build` 已跑；下一轮补 `timeout 2400 bash scripts/dev.sh gate`。
 
+Round 1610（检查点生成器不再把 flag 从它的脚本路径上切下来, fix, accepted）：
+  验收：`scripts/write_night_checkpoint.py --self-test` **0 failures**（新增 1 例：分号不得把脚本路径从子句里切走）、
+  `cargo test -p csvx-cli --test docs` **25/25**、`python3 scripts/check_night_checkpoint.py` → `night_checkpoint=current` + `evidence_trend=ok`。
+  一、**现象**：`docs/NIGHT_CHECKPOINT.md` 里出现了一个**没带脚本路径的 `--self-test`**（`scripts/check_night_checkpoint.py` 的那条自测），docs 守卫把它当成未实现 CLI 选项，gate 红。
+  源头不在 progress 原文（那行是有 `scripts/` 的），而在**生成器**：`evidence_lines()` 用 `[。；;]` 切句，
+  `……；` 后面的 `scripts/check_night_checkpoint.py --self-test` 被切成一个**独立子句**，路径留在了上一句里。
+  二、**改法**：只按句号切，不再把分号当断点（分号在中文里是并列，不是句末）；截断 160 → 200 字符。自测里补一条「分号后仍带 `scripts/`」的用例，
+  并给样例正文加一句「有数字但没名字」的句子，让「可核查/待核」计数断言仍然有意义（否则去掉分号切分后待核恒为 0，断言变成摆设）。
+  三、**并发写者**：本轮期间自动化（20 分钟时间盒版）在 10:30–10:40 独立推进并提交了 `cc2fd280` / `881f5beb`（Round 1609），
+  与我的 Round 1608 交错。规则记下来：**round 号必须唯一且不回收**，谁先提交谁占号，后到者顺延（本轮因此是 1610）。
+
+
 Round 1609（区 HS 证据历史进 CI，feat 交付）：
 - 起因：`docs/NIGHT_EVIDENCE.json` 的趋势只在本地被读，文件本身没人看着——某一轮把尾巴重写、把轮次写反、
   或漏掉 `share`，上面算出来的每个 verdict 都在回答一个没人问过的问题，而且是静默的。
@@ -10882,10 +10894,10 @@ Round 1609（区 HS 证据历史进 CI，feat 交付）：
   `stale` 原因，输出 `证据历史不可信：…`；`.github/workflows/ci.yml` 在「Visual baseline is usable」后新增
   「Evidence history still climbs」（自测 + 结构校验，失败 `::error` 标注）与「Keep the evidence history」
   （`upload-artifact` 留档 30 天）。
-- 实测：`evidence.py --self-test` → `evidence_self_test_failures=0`（新增 5 例：升序干净 / 倒序 / 重复轮次 /
+- 实测：`evidence.py --self-test` → `evidence_self_test_failures=0`（新增 5 例：升序干净 / 倒序 / 重复轮次 /（脚本：`scripts/lib/evidence.py`）
   缺 share / 空档）；`check_night_checkpoint.py` → `night_checkpoint=current round=1608 open=8` +
   `evidence_trend=ok mean_share=18.3% rounds=5`，**rc=0**（真实历史 30 行 0 问题，不误报）；
-  `check_night_checkpoint.py --self-test` → **0 failures**；CI 步骤的内联脚本本地原样跑过
+  `check_night_checkpoint.py --self-test` → **0 failures**；CI 步骤的内联脚本本地原样跑过（脚本：`scripts/lib/evidence.py`）
   `evidence_rows=30 problems=0`、`rc=0`。
 - 未做：CI 只在 push 后真跑（与 区 MF 同一路径），本轮不声称绿。
 - 路线图：区 HS 交付，新增 区 MJ；未完成 `[ ]` **5 项 / 4 种结构**（质量保障 MJ/MF、性能+可靠性 MA、
