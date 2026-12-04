@@ -60,6 +60,12 @@ use std::sync::Arc;
 
 const MAX_ROWS_PER_REQUEST: u64 = 2_000;
 const MAX_SAMPLE: usize = 200_000;
+/// Largest window `/export` will copy, and therefore the largest volume `archive=zip`
+/// packs. It used to be a literal 100,000 in both places, which made "every volume is
+/// 100,000 rows" a property of the server rather than a choice: a 5M-row sheet had to
+/// arrive as 50 files with no way to ask for fewer. 500,000 keeps a volume inside one
+/// comfortable read while still cutting that sheet into ten files.
+const MAX_VOLUME_ROWS: usize = 500_000;
 
 /// `serve --check` — verify the configuration without starting the service.
 ///
@@ -6972,7 +6978,7 @@ fn export_zip(
         .and_then(|value| value.parse::<usize>().ok())
         .filter(|rows| *rows > 0)
         .unwrap_or(100_000)
-        .min(100_000);
+        .min(MAX_VOLUME_ROWS);
     let parts: Option<usize> = match params.get("parts") {
         None => None,
         Some(raw) => match raw.parse::<usize>() {
@@ -7085,7 +7091,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
         .get("limit")
         .and_then(|v| v.parse().ok())
         .unwrap_or(sql::DEFAULT_LIMIT)
-        .min(100_000);
+        .min(MAX_VOLUME_ROWS);
     // Splitting a 5,000,000-row export into 100,000-row volumes needs the first row of
     // each volume, not just its size. Without `start` the only advice was "use the CLI".
     let start: usize = match params.get("start") {

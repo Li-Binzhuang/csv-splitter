@@ -3346,6 +3346,51 @@ fn a_window_copy_is_readable_from_another_origin() {
     assert!(head.contains("Content-Disposition:"), "{head}");
 }
 
+/// Big volumes are a choice the caller makes, not a constant the server imposes.
+///
+/// 100,000 was a literal in both the window copy and the packer, so a 5,000,000-row
+/// sheet could only leave as 50 files. The frontend now offers 200,000 and 500,000;
+/// this is the half that proves the number survives the request.
+#[test]
+fn a_volume_can_hold_more_than_one_hundred_thousand_rows() {
+    const ROWS: usize = 120_000;
+    let dir = TempDir::new("bigvolume");
+    let mut text = String::with_capacity(ROWS * 7 + 4);
+    text.push_str("id\n");
+    for row in 0..ROWS {
+        text.push_str(&row.to_string());
+        text.push('\n');
+    }
+    std::fs::write(dir.join("big.csv"), &text).unwrap();
+    let server = start(&dir.0);
+
+    let (status, head, body) = raw_request_bytes(
+        &server.addr,
+        "GET",
+        "/export?path=big.csv&limit=200000",
+        &[],
+    );
+    assert_eq!(status, 200, "{head}");
+    let lines = body.iter().filter(|byte| **byte == b'\n').count();
+    assert_eq!(
+        lines,
+        ROWS + 1,
+        "limit=200000 was clamped to the old 100,000 ceiling: got {lines} lines"
+    );
+
+    // The packer reads the same number, so one archive covers the sheet at 200,000 rows
+    // a volume. At the old ceiling it needed two and refused `parts=1` with a 422.
+    let (status, head, zip_bytes) = raw_request_bytes(
+        &server.addr,
+        "GET",
+        "/export?path=big.csv&archive=zip&parts=1&limit=200000",
+        &[],
+    );
+    assert_eq!(status, 200, "{head}");
+    let archive = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).unwrap();
+    assert_eq!(archive.len(), 1, "the archive split a 120,000-row sheet anyway");
+}
+
 /// A stale, empty journal must not turn a copy into a retyping engine pass.
 ///
 /// `data/big.csv.journal` was a 0-byte sidecar left by an earlier run. `has_edits` only
