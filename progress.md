@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：区 ML——分卷对话框里实时显示「这张表需要 N 卷」，并把 parts 默认值设成它（服务端已经会在不够时立刻说清，前端还差这一步）。
+> **下一步第一件事**：区 MM——分卷对话框加「每卷行数」选择（100,000 / 200,000 / 500,000），选完立刻重算「需要 N 卷」并让逐卷链接、ZIP 打包、下载命名全部跟着走（`exportParts`/`partCount`/`zipExportUrl` 已参数化，缺少的是把用户选择传进去）。
 
 ## 字节一致性收口（2026-12-04）
 
@@ -2259,7 +2259,9 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 ML 分卷对话框的卷数预估（结构：用户界面）：服务端已经会在 parts 不够时立刻说需要几卷，但前端分卷对话框还不显示「这张表需要 N 卷」。验收：对话框按行数实时显示所需卷数，并把 parts 默认值设成它。
+- [x] 区 ML 分卷对话框的卷数预估（结构：用户界面，**已交付**）：`partsLead` 改成点名服务端要的那个数——「这张表需要 50 卷（每卷最多 100,000 行，共 5,000,000 行）」（原来写「需要分 50 次」，让读者自己除）；ZIP 按钮改成「打包成一个 ZIP 下载（50 卷）」，不再用「一个 ZIP」盖住 50 个文件。对话框本来就没有可编辑的 parts 字段，它发出的 `parts` 一直等于 `partCount(rows)`，所以「默认值」这件事已由同一处计算保证；测试 `tests/exportparts.test.mjs`（`需要 50 卷`、`zipPackLabel`），`npm test` **869 passed / 0 failed**。
+- [ ] 区 MM 分卷对话框的每卷行数（结构：用户界面）：每卷上限现在钉死 100,000 行；5M 行表想少下几个文件的人没有出口（服务端 `/export?limit=` 已支持更大值）。验收：对话框可选 100,000 / 200,000 / 500,000 行，选完立刻重算卷数，逐卷链接与 ZIP 打包都按新 limit 取数，并有单测证明卷数与 URL 同步变化。
+- [ ] 区 MN 前端卷数与后端卷数的一致性守卫（结构：契约测试）：前端 `partCount = ceil(rows/limit)`、后端 `ceil(total_rows/limit)`，两处各写一遍，靠人肉对齐；一旦后端把 header 算进行数，前端会少算一卷、ZIP 请求当场 422。验收：一个脚本用同一份夹具分别跑前端 `partCount` 与后端 `/export?parts=` 的 422 文案，断言两边的 N 相等。
 - [ ] 区 MI 趋势判据的回归基线（结构：质量保障）：drifting/worsening 的阈值（5 轮、50%/25%）是拍的，没有历史回放验证。验收：拿 30 条真实历史回放，确认判词与当时实际状况一致。
 - [ ] 区 MH 体积预算回归（结构：性能）：50 卷 264 MB 解包/69.5 MB 打包已测一次，但没有基线对比，也没进 gate-times。验收：把「5M 行打包体积与耗时」记成基线并在偏离 >20% 时提示。
 - [x] 区 MG 大表上的记录级切卷实测（结构：验证方法，**已交付**）：新建 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷逐一比 sha256），在 5,000,000 行 `big.csv` 上跑：**50 卷窗口 / 50 个解包卷，mismatches=0**，解包合计 **264,208,923** 字节；另核 window1 与源文件前 100,001 行 **sha 一致**（`23cf0b4d0f45…`，4,906,413 字节）。打包耗时 **9.1s** / 69.5 MB，50 次窗口取数 **35.4s**。
@@ -10918,6 +10920,17 @@ Round 1611（task-11：陈旧空 journal 让导出把 182.90 改成 182.9, fix, 
   这条路径以前只有小 limit 会走，所以从没暴露；现在普通导出都走它。已补 `cors_headers()` 并新增 `a_window_copy_is_readable_from_another_origin` 把这个契约钉住。
   六、**配额**：本轮是用户可见的数据正确性修复，不是基础设施提交。`scripts/dev.sh gate` 全量 **`== gate passed ==`**（26 段 **213.3s**，`ui-e2e ok`、`ui-visual ok`）。
 
+
+Round 1614（分卷对话框点名卷数, feat, accepted）：
+  验收：`npm test` **869 passed / 0 failed**；新增/改断言 `partsLead` 输出「需要 50 卷」「每卷最多 100,000 行」、`zipPackLabel(50)` = 「打包成一个 ZIP 下载（50 卷）」
+  （`frontend/tests/exportparts.test.mjs`）；上一轮的 `a_too_small_parts_is_refused_before_any_packing` 复跑 **1 passed**。
+  一、**问题**：对话框写「5,000,000 行需要分 50 次，每次下载一卷」。读者得自己做除法才知道请求要带 `parts=50`；ZIP 按钮更只写「打包成一个 ZIP 下载」，
+  50 个文件这件事在点下去之前完全不可见。服务端这一轮刚开始会用 422 点名真卷数，前端却还停在「次数」口径。
+  二、**改法**：`partsLead` 直接给「这张表需要 N 卷（每卷最多 L 行，共 T 行）」；新增 `zipPackLabel(parts)`，按钮显示「打包成一个 ZIP 下载（N 卷）」。
+  两处都用现有 `exportParts`/`partCount` 的同一份计算，所以没有任何新的口径。
+  三、**关于「parts 默认值」**：对话框没有可编辑字段，发给服务端的 `parts` 一直由 `partCount(rows)` 现算——这条验收其实已被既有实现满足，
+  本轮把它写成可读的句子并加了断言，避免下一轮再当成缺口重做。
+  四、**顺带**：本轮开始时工作区还压着上一轮未提交的改动（已由并发写者提交为 `e07c4a40`），本轮先复跑其测试确认绿灯再动前端。
 
 Round 1613（parts 不够时立刻说清要几卷, fix, accepted）：
   验收：`cargo test -p csvx-cli --test serve a_too_small_parts_is_refused_before_any_packing` 通过；活服务实测（5,000,000 行 `big.csv`）
