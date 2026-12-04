@@ -826,3 +826,130 @@ mod slice_tests {
         assert!(field_slices(b"\"a\\\"b\"", b',', QuoteStyle::Backslash).is_none());
     }
 }
+
+/// Read one CSV record, newline included, treating a newline inside quotes as data.
+///
+/// Splitting on `\n` is the cheap way to page a file and the wrong one: RFC 4180 lets a
+/// quoted field contain newlines, so a physical line can be half a record. Paging by
+/// physical lines then cuts a record in two (`1,"a` / `bc"`), and each volume holds bytes
+/// that no CSV reader can parse. This walks the bytes once, tracking quoting, and stops
+/// after the newline that actually ends the record.
+///
+/// Returns the number of bytes appended to `buf`, so `0` means end of file. The record is
+/// copied verbatim — no re-quoting, no normalisation — because the whole point of the
+/// copy path is that the bytes equal the source.
+pub fn read_record<R: BufRead>(reader: &mut R, buf: &mut Vec<u8>) -> io::Result<usize> {
+    buf.clear();
+    let mut total = 0usize;
+    // Quote state survives across physical lines: that is the whole point.
+    let mut in_quotes = false;
+    let mut at_field_start = true;
+    // A quote as the last byte of a chunk may be the first half of `""`; the next byte
+    // decides, so the decision is carried to the following line.
+    let mut pending_quote = false;
+    let mut line = Vec::new();
+    loop {
+        line.clear();
+        let read = reader.read_until(b'\n', &mut line)?;
+        if read == 0 {
+            return Ok(total);
+        }
+        let mut index = 0usize;
+        if pending_quote {
+            pending_quote = false;
+            if line.first() == Some(&b'"') {
+                index = 1; // `""` at a line break: still inside the quoted field
+            } else {
+                in_quotes = false; // the quote closed the field before the line break
+                at_field_start = false;
+            }
+        }
+        while index < line.len() {
+            let byte = line[index];
+            if in_quotes {
+                if byte == b'"' {
+                    if line.get(index + 1) == Some(&b'"') {
+                        index += 2; // escaped quote inside the field
+                        continue;
+                    }
+                    if index + 1 == line.len() {
+                        pending_quote = true; // resolve with the next line
+                    } else {
+                        in_quotes = false;
+                    }
+                }
+                // Newlines and delimiters inside quotes are data.
+            } else if byte == b'"' && at_field_start {
+                in_quotes = true;
+                at_field_start = false;
+                index += 1;
+                continue;
+            } else if byte == b',' {
+                at_field_start = true;
+            } else if byte == b'\n' {
+                // The record ends here — unless a pending quote check says otherwise.
+                buf.extend_from_slice(&line[..=index]);
+                total += index + 1;
+                return Ok(total);
+            } else {
+                at_field_start = false;
+            }
+            index += 1;
+        }
+        buf.extend_from_slice(&line);
+        total += line.len();
+        if !in_quotes && !pending_quote {
+            // A physical line that ends outside quotes ends the record; it may lack a
+            // trailing newline (last line of the file).
+            return Ok(total);
+        }
+    }
+}
+
+#[cfg(test)]
+mod record_tests {
+    use super::*;
+
+    fn records(text: &str) -> Vec<String> {
+        let mut reader = BufReader::new(text.as_bytes());
+        let mut out = Vec::new();
+        let mut buf = Vec::new();
+        loop {
+            let read = read_record(&mut reader, &mut buf).unwrap();
+            if read == 0 {
+                return out;
+            }
+            out.push(String::from_utf8(buf.clone()).unwrap());
+        }
+    }
+
+    #[test]
+    fn a_plain_line_is_one_record() {
+        assert_eq!(records("a,b\nc,d\n"), vec!["a,b\n", "c,d\n"]);
+    }
+
+    /// The bug this exists for: a quoted field holding a newline is one record, not two.
+    #[test]
+    fn a_quoted_newline_stays_inside_the_record() {
+        assert_eq!(records("id,note\n1,\"a\nbc\"\n2,x\n"), vec!["id,note\n", "1,\"a\nbc\"\n", "2,x\n"]);
+    }
+
+    #[test]
+    fn an_escaped_quote_does_not_close_the_field() {
+        assert_eq!(records("1,\"he said \"\"hi\"\"\nok\"\n"), vec!["1,\"he said \"\"hi\"\"\nok\"\n"]);
+    }
+
+    #[test]
+    fn a_last_line_without_a_newline_is_still_a_record() {
+        assert_eq!(records("a,b\nc,d"), vec!["a,b\n", "c,d"]);
+    }
+
+    #[test]
+    fn quotes_in_an_unquoted_field_do_not_swallow_the_file() {
+        // A stray quote is data; the record must still end at the next newline.
+        let mut reader = BufReader::new(&b"a\"b,c\nd,e\n"[..]);
+        let mut buf = Vec::new();
+        assert!(read_record(&mut reader, &mut buf).unwrap() > 0);
+        assert_eq!(String::from_utf8(buf).unwrap(), "a\"b,c\nd,e\n".split_inclusive('\n').next().unwrap());
+    }
+}
