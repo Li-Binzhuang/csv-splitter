@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-04 10:30）
+# csvx 夜间检查点（2026-12-04 10:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1608**：区 HS：证据在变薄，gate 现在看得见, feat, accepted
+  - 证据：验收：`python3 scripts/lib/evidence.py --self-test` **9 条 0 失败**
+  - 证据：`python3 scripts/check_night_checkpoint.py` 输出
+  - 证据：`evidence_trend=drifting mean_share=16.7% rounds=5 …` 且 exit 0
 - **Round 1607**：区 MG：5,000,000 行上逐卷对 sha，0 处不一致, accepted
   - 证据：window1 与源文件前 100,001 行 sha 一致（`23cf0b4d0f45…`，4,906,413 字节）
   - 证据（待核）：一、**为什么还要单独跑**：上一轮只在小样（3 行）与 3,000,000 行文件上验过「窗口=源」与「part1=窗口」，但**整包 50 卷逐一比对**没做过
@@ -12,18 +16,14 @@
   - 证据：验收：`cargo test -p csvx-cli --test serve` **210 passed**（新增 2 条）、`cargo test -p csvx-core record_tests` **5 passed**
   - 证据：三、**先写会红的用例**：`an_archive_volume_matches_the_window_copy` 第一版断言写成「窗口=表头+1 行」，实际 limit=2 是 2 行——**是我的预期错**
   - 证据（待核）：一、**S2（重排版）**：字节拷贝路径的判据是 `limit < sql::DEFAULT_LIMIT(=1000)`，标准卷 100,000 行永远不满足 → 永远走 DuckDB
-- **Round 1605**：区 ME：前端 862 个用例第一次进 CI, feat, accepted
-  - 证据：验收：干净副本（仓库形状 + `scripts/endpoints.json`）`npm ci` 后 `npm test` **862 passed / 0 failed**
-  - 证据：全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **237.3s**，`ui-e2e ok 17.0s`、`ui-visual ok 12.7s`）
-  - 证据：二、**改法**：CI 加两步——`actions/setup-node@v4`（node 20，runner 自带的 16 装不了这棵树）与 `Frontend tests`（`npm ci` + `npm test`
 
 证据计数：可核查 6 条 / 待核 3 条
-证据趋势：当前 33%，上次 12% ↑，近 30 次最高 44%
+证据趋势：当前 33%，上次 33% →，近 30 次最高 44%
 跳过：ui-visual ×2（最近 2026-12-03 20:45，CSVX_SKIP_VISUAL=1）；visual ×1（最近 2026-12-03 20:30，CSVX_SKIP_VISUAL=1）
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 HS 证据历史纳入 gate 产物
+- [ ] 区 MI 趋势判据的回归基线
 - [ ] 区 MH 体积预算回归
 - [ ] 区 MF CI 上真的跑一次
 - [ ] 区 MD 跳过记录的生命周期
@@ -34,11 +34,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `c129fae1 test(serve): check every packaged volume against its window, on five million rows`
 - `cc2fd280 test(scripts): ship the volume CRC checker that guards the byte-copy path`
 - `6cc5bf4b docs(aoci): index the record-aware paging and the copy-path fix`
 - `f7280169 docs(progress): record the corruption fix and the next first step`
@@ -46,7 +47,6 @@
 - `a96bdc77 fix(core): page CSV by record, not by physical line`
 - `b1721561 docs(aoci): index the CI frontend stage and the baseline checker`
 - `003089c5 feat(ci): run the frontend suite on every push`
-- `6e491737 feat(ci): check the committed visual baseline without a browser`
 
 ## 怎么复核
 

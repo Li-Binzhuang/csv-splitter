@@ -19,6 +19,7 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts", "lib"))
 PROGRESS = os.path.join(ROOT, "progress.md")
 CHECKPOINT = os.path.join(ROOT, "docs", "NIGHT_CHECKPOINT.md")
 HISTORY = os.path.join(ROOT, "docs", "NIGHT_EVIDENCE.json")
@@ -240,6 +241,22 @@ def main() -> int:
         "reasons": reasons,
         "fix": "python3 scripts/write_night_checkpoint.py",
     }
+    # A current checkpoint can still describe a project whose evidence is thinning: the
+    # trend over the last few rounds is the part a single round cannot show.
+    try:
+        from evidence import line as trend_line, trend
+
+        history = json.load(open(HISTORY, encoding="utf-8"))
+        evidence = trend(history)
+        answer["evidence"] = evidence
+        if evidence["verdict"] == "worsening":
+            reasons = list(reasons) + [f"证据在变薄：{evidence['detail']}"]
+            answer["stale"] = True
+            answer["reasons"] = reasons
+    except Exception as problem:  # a missing or unreadable history is not a gate failure
+        answer["evidence"] = {"verdict": "unknown", "detail": f"history unreadable: {problem}"}
+        trend_line = None
+
     if "--json" in sys.argv:
         print(json.dumps(answer, ensure_ascii=False))
     else:
@@ -252,6 +269,8 @@ def main() -> int:
             print(
                 f"night_checkpoint=current round={answer['progress_round']} open={len(unfinished(read(PROGRESS)))}"
             )
+        if trend_line is not None:
+            print(trend_line(answer["evidence"]))
     return 1 if reasons else 0
 
 

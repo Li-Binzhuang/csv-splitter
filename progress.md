@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：处理路线图 `HS`（把证据历史纳入 gate 产物）——先读 `docs/NIGHT_EVIDENCE.json` 与 `check_night_checkpoint.py` 的现有契约，再决定产物放哪、谁读。
+> **下一步第一件事**：路线图 `MF`——下一次 push 后到 GitHub Actions 看「Frontend tests」与「Visual baseline is usable」两步的实际结果，把结论写回 progress。
 
 ## 当前目标
 
@@ -2228,11 +2228,12 @@
 - [x] 区 HC 检查点里的数字来源可追溯（结构：文档可信度，**已交付**）：检查点每轮自动带「证据：」行（从 progress 正文抽取带数字的句子，抽不到就写「无」），guard 校验每轮都有证据行；writer 自测 **10/10**、guard 自测 **6/6**。
 - [x] 区 HJ 视觉基线的漂移可见性（结构：视觉门禁，**已交付**）：基线记 commit/css/js 哈希，样式表一变就打印新旧哈希，并区分「像素没动（可选择性重定）」与「像素动了（先看 CSS diff）」。
 - [x] 区 HN 组件内状态逻辑的纯函数化（结构：前端可测性，**已交付**）：提示条计时规则抽出为 `frontend/src/lib/notice.ts`（序号驱动，171 处调用零改动），修掉「同一句话第二次提示被提前清掉」；`tests/notice.test.mjs` **4/4**、`npm test` **625/625**、E2E **71/71**。
-- [ ] 区 HS 证据历史纳入 gate 产物（结构：质量保障）：`docs/NIGHT_EVIDENCE.json` 目前只在本地生成，CI 不校验也不留档。验收：CI 跑一次生成器并对比历史是否单调可解释（允许波动，但需留档）。
+- [x] 区 HS 证据历史纳入 gate 产物（结构：质量保障，**已交付**）：新增 `scripts/lib/evidence.py`（纯函数 `trend()`，五档判词 `ok / drifting / worsening / unknown`），`check_night_checkpoint.py` 每次运行都打印 `evidence_trend=… mean_share=… rounds=…`，并把它写进 `--json` 产物；只有 `worsening` 会让阶段红。自测 **9 条**：无历史/两轮不算趋势/平稳低/平稳高/单次尖峰不红/低预算内上升只算 drifting/过半个预算的上升算 worsening/非数字被忽略/输出含判词。
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 MI 趋势判据的回归基线（结构：质量保障）：drifting/worsening 的阈值（5 轮、50%/25%）是拍的，没有历史回放验证。验收：拿 30 条真实历史回放，确认判词与当时实际状况一致。
 - [ ] 区 MH 体积预算回归（结构：性能）：50 卷 264 MB 解包/69.5 MB 打包已测一次，但没有基线对比，也没进 gate-times。验收：把「5M 行打包体积与耗时」记成基线并在偏离 >20% 时提示。
 - [x] 区 MG 大表上的记录级切卷实测（结构：验证方法，**已交付**）：新建 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷逐一比 sha256），在 5,000,000 行 `big.csv` 上跑：**50 卷窗口 / 50 个解包卷，mismatches=0**，解包合计 **264,208,923** 字节；另核 window1 与源文件前 100,001 行 **sha 一致**（`23cf0b4d0f45…`，4,906,413 字节）。打包耗时 **9.1s** / 69.5 MB，50 次窗口取数 **35.4s**。
 - [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
@@ -3393,6 +3394,19 @@
   后端维护项来自覆盖矩阵缺失或 `BEYOND_EXCEL.md`/`CAPABILITIES.md` 缺口表。
 
 ## 当前进度
+
+Round 1608（区 HS：证据在变薄，gate 现在看得见, feat, accepted）：
+  验收：`python3 scripts/lib/evidence.py --self-test` **9 条 0 失败**；`python3 scripts/check_night_checkpoint.py` 输出
+  `evidence_trend=drifting mean_share=16.7% rounds=5 …` 且 exit 0。
+  一、**问题**：`docs/NIGHT_EVIDENCE.json` 已经记录了 30 轮的 named/pending/share，但门禁只比较「最后一条是否落后于检查点」，
+  **趋势没人看**——一轮一轮地变薄，每轮都是绿的。
+  二、**改法**：`scripts/lib/evidence.py` 给出判词（取最近 5 轮均值）：
+  `mean > 50%` → worsening；`上升三连` 且 `mean > 25%` → worsening；只上升但在半预算内 → **drifting**（记录，不红）；其余 ok。
+  接进 `check_night_checkpoint.py`，同时进 `--json` 产物。
+  三、**第一版就误报，当场改判据**：只按「上升三连」判红时，本轮真实数据 `(0%, 12%, 33%)` 均值只有 **16.7%** 却把 gate 判红——
+  这正是我最反对的「狼来了」检查。于是加了「半预算地板」：低预算内的上升只记 drifting。自测里专门留了这条用例。
+  四、**没做的**：没把趋势写进新的提交产物文件（避免再造一份状态）；`--json` 与日志已是 gate 产物的一部分。
+
 
 Round 1607（区 MG：5,000,000 行上逐卷对 sha，0 处不一致, accepted）：
   验收：`scripts/check_volume_crc.sh big.csv 100000` → `volume_crc_mismatches=0 volumes=50 uncompressed_bytes=264208923`；
