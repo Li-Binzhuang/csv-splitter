@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-04 18:26）
+# csvx 夜间检查点（2026-12-04 18:30）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -39,10 +39,11 @@
 ## 仓库状态
 
 - 未推送提交：**0**
-- 工作区：有未提交改动
+- 工作区：干净
 
 ## 最近提交
 
+- `7a038311 feat(export): remember the volume size you picked last time`
 - `c934e374 feat(export): pick how many rows a volume holds (100k / 200k / 500k)`
 - `e097803c docs(progress): the AOCI blocker is a pending scope change, not a lock`
 - `dc7a5712 feat(export): let a volume hold up to 500,000 rows`
@@ -50,7 +51,6 @@
 - `24354fc8 fix(export): show the server's reason instead of guessing it from the status code`
 - `3cf000de docs(progress): note the concurrent-writer case that deferred the AOCI batch`
 - `20e4bda7 feat(export): the parts dialog names the volume count the server will insist on`
-- `e07c4a40 fix(export): refuse a too-small parts before packing, and name the real volume count`
 
 ## 怎么复核
 
