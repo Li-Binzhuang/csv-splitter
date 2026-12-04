@@ -10943,6 +10943,11 @@ Round 1615（重编自证 parts=49 快速拒绝 + 拒绝文案不再瞎猜, fix,
   三、**浏览器复核**（探针 `walk_216.mjs`）：分卷对话框显示「这张表需要 50 卷（每卷最多 100,000 行，共 5,000,000 行），每次下载一卷」，ZIP 按钮「打包成一个 ZIP 下载（50 卷）」；
   同一张表 `parts=49` 的 422 原文已抓进上面。
   四、**并发写者（PM 澄清）**：那是评审/实测子代理，只读为主。以后遇到 `.aoci/lock` 被占：等 30 秒重试一次，仍失败就把 AOCI 留到下轮，**不整轮挂起**。
+  五、**AOCI 本轮没写进去（不是锁，是待批的作用域变更）**：`.aoci/transactions/scope-0a79f0ab4aa589190dbfa7fc.json`（14:31 生成）是一个
+  **managed-scope-change 预演**：`index_added=[]`、`index_removed=[]`、`observe_added=1`（把新文件纳入观察），策略身份未变（`e0f548d8…`）。
+  它挂住后，`aoci_maintain` 与 `aoci_overview check_only` 都回 `cognition_snapshot_unavailable`。我试了带 `approval_request` 的 `human_approval`
+  路径，工具回 `managed_scope_preview_invalid`（我没找到它要的 preview 文件，`staging/` 下只有 `00.post` 等三份）。按规矩**不手写索引、不硬改 `.aoci`**，
+  留给下一轮或人工点一次批准；其余交付不受影响（gate、测试都是绿）。
 
 
 Round 1613（parts 不够时立刻说清要几卷, fix, accepted）：
