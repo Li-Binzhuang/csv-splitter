@@ -6562,6 +6562,11 @@ fn respond_window_lines(
         "Content-Disposition: {}\r\n",
         content_disposition(&file_name_of(path))
     )?;
+    // The frontend lives on another port: without these headers the browser refuses the
+    // response, the export never completes, and the UI shows nothing at all. This path was
+    // the one response that forgot them, which only showed up once plain copies started
+    // taking it (the notice E2E timed out waiting for an export status).
+    write!(stream, "{}", cors_headers())?;
     write!(stream, "Connection: close\r\n\r\n")?;
     stream.write_all(&body)?;
     stream.flush()

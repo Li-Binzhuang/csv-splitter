@@ -3283,6 +3283,27 @@ fn the_sheet_carries_a_stamp_that_moves_after_a_write() {
     assert!(body.contains(&format!(r#""stamp":"{after}""#)), "{body}");
 }
 
+/// The copy path is cross-origin too: the frontend lives on another port.
+///
+/// This response was the one that forgot the CORS headers. Nothing caught it until plain
+/// copies started taking this path, and then the whole export silently never completed in
+/// the browser — a failure with no error message anywhere except a timed-out E2E.
+#[test]
+fn a_window_copy_is_readable_from_another_origin() {
+    let dir = TempDir::new("windowcors");
+    std::fs::write(dir.join("t.csv"), "id,amount\n1,182.90\n").unwrap();
+    let server = start(&dir.0);
+
+    let (status, head) = raw_request(&server.addr, "GET", "/export?path=t.csv&limit=100000", &[]);
+    assert_eq!(status, 200, "{head}");
+    assert!(head.contains("Access-Control-Allow-Origin: *"), "{head}");
+    assert!(
+        head.contains("Access-Control-Expose-Headers: Content-Length"),
+        "the size must be readable, or progress and resume fail silently: {head}"
+    );
+    assert!(head.contains("Content-Disposition:"), "{head}");
+}
+
 /// A stale, empty journal must not turn a copy into a retyping engine pass.
 ///
 /// `data/big.csv.journal` was a 0-byte sidecar left by an earlier run. `has_edits` only

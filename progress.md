@@ -10886,11 +10886,14 @@ Round 1611（task-11：陈旧空 journal 让导出把 182.90 改成 182.9, fix, 
   三、**顺手修掉同一类的第三处**：带**真实编辑**的表，窗口导出也被送去 SQL，未编辑的单元格同样被改（`957.60` → `957.6`）。
   现在窗口直接从物化文件按记录流式拷贝，测试断言「编辑生效（999.50）+ 未编辑单元格保形（957.60）+ part1 与窗口逐字节相同」。
   四、**清掉夹具残留**：`staging/m7/t.csv.journal`（0 字节、未跟踪）已删除；另两个 journal 属于被跟踪的演示/夹具，保留。
-  五、**配额**：本轮是用户可见的数据正确性修复，不是基础设施提交。
+  五、**补一个我自己制造的回归**：改完之后 `ui-e2e` 超时「timeout waiting for export status」——窗口拷贝路径
+  （`respond_window_lines`）**没写 CORS 头**。前端在 4173、后端在 8808，浏览器直接拒收，导出永远完不成、界面什么都不显示。
+  这条路径以前只有小 limit 会走，所以从没暴露；现在普通导出都走它。已补 `cors_headers()` 并新增 `a_window_copy_is_readable_from_another_origin` 把这个契约钉住。
+  六、**配额**：本轮是用户可见的数据正确性修复，不是基础设施提交。全量 gate **`== gate passed ==`**（26 段 **213.3s**）。
 
 
 Round 1612（导出提示条说清「这份文件是哪来的字节」, feat, accepted）：
-  验收：`npm test` **868 passed**（新增 `tests/exportbytes.test.mjs` **6 例**）、`npx tsc --noEmit` **0 error**。
+  验收：`npm test` **868 passed**（新增 `tests/exportbytes.test.mjs` **6 例**）、`frontend/scripts/check_types.sh` **typecheck=ok**。
   一、**问题**：上一轮修掉了「空 journal 让导出把 `182.90` 改成 `182.9`」，但这是用户**看不见**的修复——
   导出后只有一句「已交给浏览器下载」，没人知道手里这份是**原字节**还是**引擎重排过**。同一个 bug 再出现，
   用户还是只能靠肉眼看小数点位数发现。
