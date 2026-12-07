@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-07 20:24）
+# csvx 夜间检查点（2026-12-07 20:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1627**：滚到底部 33.8 ms 花在哪：两帧，不是计算, test, accepted
+- **Round 1628**：推翻上一轮的结论：33.8 ms 是测速器自己加的, fix, accepted
+  - 证据：验收：`frontend/scripts/bench_scroll.mjs` 改用 **MutationObserver** 后重测 7 次——31.8→**15.7 / 17.0 / 17.9 / 19.3 / 20.3 / 20.6 / 21.4 ms**
   - 证据：验收：新增可复现基准 `frontend/scripts/bench_scroll.mjs`，5,000,000 行实测（7 次采样）——
   - 证据：过程：`walk_238b.mjs` 里把时间拆成「内容首次变化」（14.9–32.3 ms）与「末行出现」（32.3–33.4 ms），两次都在 2 帧内；
-  - 证据：验收：`frontend/tests/reportpaths.test.mjs` **7 passed**、前端全套 **886/886**、`typecheck=ok`；真机实测（`walk_237.mjs`）
-- **Round 1626**：报表失败后能一键重试，且不再夹英文, feat, accepted
+- **Round 1627**：滚到底部 33.8 ms 花在哪：两帧，不是计算, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1625**：报表渲染可以取消，也会超时, feat, accepted
+- **Round 1626**：报表失败后能一键重试，且不再夹英文, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,7 +18,7 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 ND 滚到底少等一帧
+- [ ] 区 NF 首次到底
 - [ ] 区 NE 基准进 gate
 - [ ] 区 NC 报表超时的真实长耗时
 - [ ] 区 MZ 失败任务的「重试」按钮
@@ -45,6 +45,7 @@
 
 ## 最近提交
 
+- `44f3ac92 test(perf): a reproducible scroll-to-bottom benchmark, and where the 34ms goes`
 - `5fdb8b2c feat(report): a failed preview offers 重试, and stops quoting the browser`
 - `0e7ba71a feat(report): the preview can be cancelled, and gives up after 20 seconds`
 - `1719a7ec fix(ui): the browser's own error words are translated too`
@@ -52,7 +53,6 @@
 - `e0464d2f fix(export): every file-writing job explains a failed write`
 - `8a187eaa fix(export): copy and dedupe explain a failed write too`
 - `d8844165 fix(export): a write failure says which file and what to change`
-- `d3bc4b21 docs(progress): blocked request proves the report panel's failure message`
 
 ## 怎么复核
 

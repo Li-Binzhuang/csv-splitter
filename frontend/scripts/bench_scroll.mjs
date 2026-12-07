@@ -5,6 +5,11 @@
 // and whether that time is computation or frame scheduling. It prints a table and a one-line
 // verdict; it does not judge whether the number is good.
 //
+// The instrument matters as much as the number. The first version polled with rAF and read
+// 33.8 ms / 2.02 frames; polling can only notice a change at the *next* frame, so it charged
+// the measurement one extra frame. A MutationObserver sees the DOM change when it happens:
+// the same jump reads ~19 ms / 1.15 frames. If you change the probe, keep that in mind.
+//
 // Prerequisites (the benchmark drives a real page, it does not fake one):
 //   1. `csvx serve --root <dir with big.csv> --addr 127.0.0.1:8862`
 //   2. `python3 -m http.server 4173` inside `frontend/dist` (npm run build first)
@@ -70,6 +75,7 @@ const run = await evaluate(`(async () => {
     const last = rows[rows.length - 1];
     return last ? last.textContent.slice(0, 40) : '';
   };
+  const tbody = document.querySelector('.grid tbody');
   const once = () => new Promise((resolve) => {
     wrap.scrollTop = 0;
     // Two frames for React to settle at the top: capturing "before" too early compared the
@@ -77,19 +83,20 @@ const run = await evaluate(`(async () => {
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const before = lastText();
       const t0 = performance.now();
-      wrap.scrollTop = wrap.scrollHeight;
-      let firstChange = null;
-      let frames = 0;
-      const tick = () => {
-        frames += 1;
+      const observer = new MutationObserver(() => {
         const now = lastText();
-        if (firstChange === null && now !== before) firstChange = performance.now() - t0;
+        if (now === before) return;
         // The jump is done when the last row is not the one that was there before.
-        if (now !== before) { resolve({ firstChange, done: performance.now() - t0, frames }); return; }
-        if (frames > 120) { resolve({ firstChange, done: null, frames }); return; }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
+        observer.disconnect();
+        resolve({ done: performance.now() - t0 });
+      });
+      observer.observe(tbody, { childList: true, subtree: true, characterData: true });
+      wrap.scrollTop = wrap.scrollHeight;
+      // A jump that never changes the text is a failure, not a fast run.
+      setTimeout(() => {
+        observer.disconnect();
+        resolve({ done: null });
+      }, 500);
     }));
   });
   const out = [];
@@ -105,14 +112,18 @@ const median = sorted[Math.floor(sorted.length / 2)];
 const row = (label, value) => `${label.padEnd(26)} ${value}`;
 console.log(row("样本（ms）", sorted.map((s) => (s.done === null ? "timeout" : s.done.toFixed(1))).join(" · ")));
 console.log(row("中位数", median?.done === null ? "timeout" : `${median.done.toFixed(1)} ms`));
-console.log(row("内容首次变化（ms）", median?.firstChange ? median.firstChange.toFixed(1) : "n/a"));
-console.log(row("帧数", median?.frames ?? "n/a"));
+console.log(row("帧数", median?.done === null ? "n/a" : (median.done / (1000 / 60)).toFixed(2)));
 console.log(row("一屏 DOM（行 × 列）", `${shape.rows} × ${shape.cellsPerRow}（${shape.tds} 个 td，行高 ${shape.rowHeight}px）`));
 console.log(row("映射 10,000 次（ms）", run.mapMs10000.toFixed(2)));
 const oneFrame = 1000 / 60;
+const frames = median?.done === null || median === undefined ? null : median.done / oneFrame;
 const verdict =
-  median && median.done !== null && median.done <= oneFrame * 2.5
-    ? `≈ ${(median.done / oneFrame).toFixed(1)} 帧：时间花在两次提交各自的 rAF 上，不是算得慢`
-    : `超出两帧（${(median.done / oneFrame).toFixed(1)} 帧），需要拆解具体环节`;
+  frames === null
+    ? "测不到：跳转没有改变末行（界面没动或夹具不对）"
+    : frames <= 1.3
+      ? `≈ ${frames.toFixed(2)} 帧：一次提交加布局，已经贴着 60Hz 的下限，计算不是瓶颈`
+      : frames <= 2.3
+        ? `≈ ${frames.toFixed(2)} 帧：两次提交各等一帧，值得看能否合并`
+        : `≈ ${frames.toFixed(2)} 帧：超出一个刷新周期，需要拆解具体环节`;
 console.log(`结论（机械判据，非评价）：${verdict}`);
 ws.close();
