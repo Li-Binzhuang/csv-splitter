@@ -36,3 +36,16 @@ test("the panel renders the cleaned copy, not the raw response", () => {
   assert.ok(body.includes("stripReportRoot"), "面板必须过一遍 stripReportRoot");
   assert.ok(body.includes("srcDoc"), "清理过的 HTML 用 srcDoc 渲染");
 });
+
+// The preview used to go silently blank when the request failed; a reader cannot tell an
+// empty sheet from a dead server, and neither can they fix it.
+test("a failed preview says why instead of showing nothing", async () => {
+  const { reportFailureText } = await import("../src/lib/reportpaths.ts");
+  assert.match(reportFailureText(0, "Failed to fetch"), /连不上后端/);
+  assert.match(reportFailureText(404, ""), /已经不在原处/);
+  assert.match(reportFailureText(422, "unknown report spec"), /服务端不接受.*unknown report spec/);
+  assert.match(reportFailureText(500, "internal error"), /HTTP 500（internal error）/);
+  // A long body is trimmed to one readable line, not pasted whole.
+  const long = "x".repeat(400);
+  assert.ok(reportFailureText(500, long).length < 200, reportFailureText(500, long).length);
+});

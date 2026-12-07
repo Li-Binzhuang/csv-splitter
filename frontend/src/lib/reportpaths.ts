@@ -24,3 +24,18 @@ export function stripReportRoot(html: string, root: string | null): string {
   if (!root) return html;
   return html.split(root).join("");
 }
+
+/**
+ * Why the report preview is empty, in one sentence.
+ *
+ * The panel used to swallow a failed request (`catch(() => setShown(""))`) and show a blank
+ * box: no spinner, no message, nothing to tell the reader whether the sheet was empty or the
+ * server was down. A preview that cannot load has to say so.
+ */
+export function reportFailureText(status: number, body: string): string {
+  const detail = body.trim().replace(/\s+/g, " ").slice(0, 160);
+  if (status === 0) return `生成报表失败：连不上后端${detail ? `（${detail}）` : ""}`;
+  if (status === 404) return "生成报表失败：这张表已经不在原处了，刷新列表后再试";
+  if (status === 422) return `生成报表失败：这份报告的写法服务端不接受${detail ? `（${detail}）` : ""}`;
+  return `生成报表失败：HTTP ${status}${detail ? `（${detail}）` : ""}`;
+}

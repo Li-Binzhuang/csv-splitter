@@ -2275,6 +2275,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 MX 报表预览的真机验证（结构：验证方法）：`reportFailureText` 只到单测层；要在浏览器里制造 404/422 再点「生成」，确认提示出现。验收：真机两种失败各一次。
 - [x] 区 MW 区间条渲染不出来（结构：前端 bug，**已交付**）：根因找到了——**整个工具栏（筛选条/列可见性/区间条）都写在 `{toolsOpen ? … }` 里**，不打开「表格工具抽屉」就一个都不渲染，所以「预览填充」在正常操作下够不到。修法：把区间条**搬到抽屉外**（`<section className="workbench">` 之后、抽屉块之前），并把条件放宽到 `selection`。真机实测（`walk_226f.mjs`）：未开抽屉、点一格 → `.range-bar` 数量 **1**，文案「已选 1 个单元格 / 预览填充 / 复制 MD / 复制 / 取消选择」。前端 **881/881**、`typecheck=ok`。
 - [~] 区 MV 区间写入的真机验证（结构：验证方法，**部分交付**）：真浏览器（`walk_224*.mjs`）三种手势都点不出 `.range-bar`：①普通点击再 shift 点击 ②真实拖拽（含 `buttons:1`）③逐格点击。状态栏能看到「3 行 1 列」这类区间计数，但 `.range-bar`（含「预览填充」按钮）**始终不渲染**，所以「批量填充」这条路在真实页面里**够不到**；代码条件是 `focus && selection`，而 `selectCell` 在普通点击时 `setFocus(null)`，shift 分支只在 `extend && selection` 时设 focus——逻辑上应该成立，实际没成立，尚未定位。下一轮先查这个。
 - [ ] 区 MU 其它无撤销入口的写入（结构：交互）：区间写入已补，但清理对话框 `onSplitApplied` 等仍是纯提示。验收：逐个判断是否可撤销，能给入口的就给「撤销」按钮。
@@ -11134,6 +11135,15 @@ Round 1610（检查点生成器不再把 flag 从它的脚本路径上切下来,
 
 Round 1609（区 HS 证据历史进 CI，feat 交付）：
 Round 1618（把"引号里的英文提示"一次清干净, fix, accepted）：
+Round 1619（报表预览失败时不再是一片空白, fix, accepted）：
+  验收：`frontend/tests/reportpaths.test.mjs` **6 passed**（新增 `a failed preview says why instead of showing nothing`）、前端全套 **882/882**、`typecheck=ok`。
+  一、**换区**（按 PM 建议，不再在表格交互里越修越细）：这次看报告预览。`ReportPanel.show()` 里是
+  `.catch(() => setShown(""))`——请求失败就**静默清空**，读者分不清「表是空的」和「后端起不来」。
+  二、**改法**：新增 `reportFailureText(status, body)`——连不上后端 / 404 表不在了 / 422 报告写法不被接受 / 其它带状态码与截断后的正文；
+  面板对 `!response.ok` 与 `fetch` 抛错两路都调用它，正文压缩成一行并截到 160 字，避免把整页 HTML 塞进提示。
+  三、**没做的**：没在浏览器里点一遍（这一轮只到单测与类型层），下一轮可补。
+
+
   验收：前端 `tests/ui-language.test.mjs` **5 passed**（守卫新增「普通字符串字面量」一档）、全套 **881/881**、`typecheck=ok`。
   一、**怎么发现的**：本想用真浏览器验上一轮的「区间写入可撤销」，敲键后 journal 仍是空——查代码才明白批量写入走的是 `previewRange()`
   （选一块区域 → 「批量填充」对话框 → 确认），不是直接打字，**我的探针用错了手势，不是 bug**。

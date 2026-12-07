@@ -2,7 +2,7 @@ import { useState } from "react";
 import { gate, reportUrl, type GateResponse } from "../lib/api";
 import { formatError } from "../lib/errors";
 import { REPORT_KINDS, reportSpec } from "../lib/reportkinds";
-import { reportRoot, stripReportRoot } from "../lib/reportpaths";
+import { reportFailureText, reportRoot, stripReportRoot } from "../lib/reportpaths";
 
 interface Props {
   path: string;
@@ -31,9 +31,20 @@ export function ReportPanel({ path }: Props) {
     // The backend prints the absolute source path; the reader only needs the file name.
     // Fetch it here so the cleaned copy can be shown instead of the raw response.
     void fetch(next)
-      .then((response) => response.text())
-      .then((html) => setShown(stripReportRoot(html, reportRoot(html, path))))
-      .catch(() => setShown(""));
+      .then(async (response) => {
+        const text = await response.text();
+        if (!response.ok) {
+          setShown("");
+          setError(reportFailureText(response.status, text));
+          return;
+        }
+        setShown(stripReportRoot(text, reportRoot(text, path)));
+      })
+      // A rejected fetch is a network failure, and a blank box told the reader nothing.
+      .catch((problem) => {
+        setShown("");
+        setError(reportFailureText(0, problem instanceof Error ? problem.message : String(problem)));
+      });
   };
 
   const renderReport = () => show(specText);

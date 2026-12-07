@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-07 15:32）
+# csvx 夜间检查点（2026-12-07 16:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -16,6 +16,7 @@
 
 ## 未完成（结构不同的多项）
 
+- [ ] 区 MX 报表预览的真机验证
 - [ ] 区 MU 其它无撤销入口的写入
 - [ ] 区 MX 浏览器半边
 - [ ] 区 MY 解包结果的可读形状
@@ -39,6 +40,7 @@
 
 ## 最近提交
 
+- `f78c544c fix(ui): the range bar lives outside the tools drawer`
 - `e8a1b094 fix(ui): offer the range bar for a single selected cell too`
 - `2400162b docs(progress): round 1039 — the archive half of 区 MX is now guarded`
 - `5f42ac48 test(serve): a 200k-row two-volume archive is two full volumes`
@@ -46,7 +48,6 @@
 - `f5e5a443 fix(ui): 22 notices that were plain English string literals`
 - `fcbc76c2 feat(ui): a range write offers undo, and says so in Chinese`
 - `13732c9e fix(ui): the notices that were still English, found by a wider guard`
-- `293a50be fix(ui): the go-to dialog actually jumps, and lands on the row it was given`
 
 ## 怎么复核
 
