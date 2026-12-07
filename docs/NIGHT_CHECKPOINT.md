@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-07 16:33）
+# csvx 夜间检查点（2026-12-07 17:00）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -16,6 +16,7 @@
 
 ## 未完成（结构不同的多项）
 
+- [ ] 区 MY 报表面板的 404/422 文案
 - [ ] 区 MU 其它无撤销入口的写入
 - [ ] 区 MZ 浏览器真正收到的那份 ZIP
 - [ ] 区 MN 前端卷数与后端卷数的一致性守卫
@@ -27,7 +28,6 @@
 - [ ] 区 MD 跳过记录的生命周期
 - [ ] 区 MA 高并发打包的上限
 - [~] 区 IX 负载抖动（部分）
-- [~] 区 MX 报表预览的真机验证（部分）
 - [~] 区 MV 区间写入的真机验证（部分）
 - [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
@@ -39,6 +39,7 @@
 
 ## 最近提交
 
+- `3c5409b4 docs(progress): the report panel's failure path needs a blocked request, not a dead backend`
 - `1fb76443 test(e2e): the archive is opened and compared, not just announced`
 - `088ed117 feat(zip): an archive can be opened, not just judged sound`
 - `c89910e2 fix(report): a failed preview says why instead of going blank`
@@ -46,7 +47,6 @@
 - `e8a1b094 fix(ui): offer the range bar for a single selected cell too`
 - `2400162b docs(progress): round 1039 — the archive half of 区 MX is now guarded`
 - `5f42ac48 test(serve): a 200k-row two-volume archive is two full volumes`
-- `a080c7b4 docs(ui): the range bar never renders, so 预览填充 is unreachable in the real page`
 
 ## 怎么复核
 
