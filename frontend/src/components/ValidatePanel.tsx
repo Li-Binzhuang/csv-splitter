@@ -52,12 +52,12 @@ export function ValidatePanel({ path }: Props) {
 
   const add = () => {
     if (!column) {
-      setError("pick a column first");
+      setError("先选一列");
       return;
     }
     const wire = buildCheck(column, rule, value);
     if (!wire) {
-      setError("this rule needs a value");
+      setError("这条规则需要一个值");
       return;
     }
     setError("");
@@ -66,7 +66,7 @@ export function ValidatePanel({ path }: Props) {
 
   const run = async () => {
     if (checks.length === 0) {
-      setError("add at least one rule");
+      setError("至少加一条规则");
       return;
     }
     setBusy(true);

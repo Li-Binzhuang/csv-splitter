@@ -1550,7 +1550,7 @@ export function DataTable({
   const toggleColumnVisibility = (name: string) => {
     const next = toggleVisible(columns, hidden, name);
     if (next === hidden) {
-      setNotice("at least one column has to stay visible");
+      setNotice("至少要保留一列可见");
       return;
     }
     setHidden(next);
@@ -2059,7 +2059,7 @@ export function DataTable({
       );
     } catch (problem) {
       if (formatError(problem).includes("reload")) {
-        await afterWrite("that cell changed since you opened it — nothing was written; reloaded");
+        await afterWrite("这个单元格在你打开后已被改过——没有写入，已重新加载");
       } else {
         setNotice(formatError(problem));
       }
@@ -2070,7 +2070,7 @@ export function DataTable({
 
   const prewarmCache = async () => {
     setBusy(true);
-    setNotice("warming the columnar cache…");
+    setNotice("正在预热列式缓存…");
     try {
       const started = await startParquet(path);
       let status = await fetchJob(started.job);
@@ -2080,7 +2080,7 @@ export function DataTable({
         status = await fetchJob(started.job);
       }
       setNotice(jobLine(status));
-      if (warmed(status)) setNotice("cache warm — sorted and filtered deep pages now seek the index");
+      if (warmed(status)) setNotice("缓存已预热——排序与筛选的深页会直接定位索引");
     } catch (problem) {
       setNotice(formatError(problem));
     } finally {
@@ -2431,11 +2431,11 @@ export function DataTable({
   const addColumnFilter = () => {
     const clause = buildClause(filterColumn, filterOp, filterValue);
     if (!clause) {
-      setNotice("that filter needs a column and a value (or an empty/notempty op)");
+      setNotice("这个筛选需要列和值（或用「为空/不为空」操作）");
       return;
     }
     if (clauses.includes(clause)) {
-      setNotice("that filter is already active");
+      setNotice("这个筛选已经在用了");
       return;
     }
     applyClauses([...clauses, clause]);
@@ -2521,7 +2521,7 @@ export function DataTable({
 
   const loadTop = async () => {
     if (!topColumn) {
-      setNotice("pick a column to inspect");
+      setNotice("先选一列来查看");
       return;
     }
     setBusy(true);
@@ -2551,7 +2551,7 @@ export function DataTable({
     }
     const term = searchTerm.trim();
     if (!term || !replaceColumn) {
-      setNotice("search for something and pick a column first");
+      setNotice("先搜索内容并选一列");
       return;
     }
     setBusy(true);
@@ -2564,12 +2564,12 @@ export function DataTable({
         limit: MAX_REPLACE_ROWS,
       });
       if (hits.rows.length === 0) {
-        setNotice("search matched no rows");
+        setNotice("没有匹配到任何行");
         return;
       }
       const ops = replaceOps(hits.rows, replaceColumn, replaceValue);
       if (ops === null) {
-        setNotice("that value contains ';', which the transaction grammar cannot encode");
+        setNotice("这个值含有分号（;），事务格式无法表达");
         return;
       }
       setPreview(await previewEdit(path, ops));
@@ -2587,7 +2587,7 @@ export function DataTable({
     if (!selection || !focus || rangeCells.length === 0) return;
     const ops = rangeOps(rangeCells, columns, rangeValue);
     if (!ops) {
-      setNotice("that selection has no writable cells");
+      setNotice("这个选区里没有可写的单元格");
       return;
     }
     setBusy(true);
@@ -2728,7 +2728,7 @@ export function DataTable({
       setCopyHistory((current) => pushCopy(current, entry));
       setNotice(copySummary(entry, copyCount(copyHistory) + 1));
     } catch {
-      setNotice("clipboard is not available in this browser context");
+      setNotice("当前浏览器环境不支持剪贴板");
     }
   };
 
@@ -2846,7 +2846,7 @@ export function DataTable({
       "reset-row-height": () => resetRowHeight(),
       "reset-column-order": () => {
         persistOrder([]);
-        setNotice("column order reset to the sheet's own order");
+        setNotice("列顺序已恢复为表格原始顺序");
       },
       "reset-widths": () => {
         const count = resetWidthCount(loadWidths(), path);
@@ -4592,7 +4592,7 @@ export function DataTable({
                 applyClauses([clause]);
                 setNotice(`已筛选：${describeClause(clause)}`);
               } else {
-                setNotice("this cell is empty; pick a value in the filter dialog");
+                setNotice("这个单元格是空的；在筛选对话框里选一个值");
                 setFilterDialog(column);
               }
             }
@@ -4762,7 +4762,7 @@ export function DataTable({
                 onClose={() => setDetailRow(null)}
                 onCopy={(text) => {
                   void navigator.clipboard?.writeText(text);
-                  setNotice("row copied as TSV");
+                  setNotice("已把整行复制为 TSV");
                 }}
               />
             );

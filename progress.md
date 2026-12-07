@@ -2259,6 +2259,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 MV 区间写入的真机验证（结构：验证方法）：`previewRange` → 「批量填充」对话框这条路只在单测与代码层验过，没在浏览器里点通。验收：驱动对话框填值并确认，断言提示出现「撤销粘贴」按钮且点后数据回滚。
 - [ ] 区 MU 其它无撤销入口的写入（结构：交互）：区间写入已补，但清理对话框 `onSplitApplied` 等仍是纯提示。验收：逐个判断是否可撤销，能给入口的就给「撤销」按钮。
 - [x] 区 MT 提示条的撤销能力（结构：交互，**已交付**）：批量区间写入（`pendingRange` 一笔事务）原本提示「applied N cell(s) in one transaction」且**不给撤销入口**——明明有日志可回滚。现在改成「已把 N 个单元格作为一笔写入——点「撤销粘贴」可以恢复刚才粘贴的那一块」，并把 `afterWrite(...)` 的消息纳入语言守卫范围。`tests/ui-language.test.mjs` **5 passed**、前端 **881/881**。
 - [x] 区 MS 模板字符串里的英文文案（结构：文案 + 守卫，**已交付**）：语言守卫新增一条「模板字符串也算界面文案」，一眼扫出 9 处纯英文提示（`row ${shown}`、`hit ${n}`、`view link copied`、`no profile for …`、`${column}: filter cleared` 等），全部翻成中文；`tests/ui-language.test.mjs` **5 passed**、前端全套 **881/881**、`typecheck=ok`。
@@ -11113,6 +11114,18 @@ Round 1610（检查点生成器不再把 flag 从它的脚本路径上切下来,
 
 
 Round 1609（区 HS 证据历史进 CI，feat 交付）：
+Round 1618（把"引号里的英文提示"一次清干净, fix, accepted）：
+  验收：前端 `tests/ui-language.test.mjs` **5 passed**（守卫新增「普通字符串字面量」一档）、全套 **881/881**、`typecheck=ok`。
+  一、**怎么发现的**：本想用真浏览器验上一轮的「区间写入可撤销」，敲键后 journal 仍是空——查代码才明白批量写入走的是 `previewRange()`
+  （选一块区域 → 「批量填充」对话框 → 确认），不是直接打字，**我的探针用错了手势，不是 bug**。
+  二、**但顺着这条线看到一个真问题**：那三处提示全英文——`search matched no rows`、`that selection has no writable cells`、
+  `that value contains ';', which the transaction grammar cannot encode`。语言守卫只读过**反引号模板**，没读**引号字面量**。
+  三、**修**：扩展守卫到 `setNotice("…")` 这类字面量，一次扫出 **22 处**英文提示，分散在 `PivotDialog` / `ValidateFormDialog` /
+  `ReportBuilderDialog` / `ValidatePanel` / `notice.ts` / `DataTable`，全部翻成中文（例如「至少加一个值字段」「这个选区里没有可写的单元格」
+  「这个值含有分号（;），事务格式无法表达」），守卫随后 0 offender。
+  四、**没做的**：区间写入的**真机验证**仍缺（需要驱动「批量填充」对话框里的输入与确认按钮），留给下一轮；这一轮的证据是语言层与单测层。
+
+
 - 起因：`docs/NIGHT_EVIDENCE.json` 的趋势只在本地被读，文件本身没人看着——某一轮把尾巴重写、把轮次写反、
   或漏掉 `share`，上面算出来的每个 verdict 都在回答一个没人问过的问题，而且是静默的。
 - 改：`scripts/lib/evidence.py` 新增 `history_problems()`（纯函数）；`check_night_checkpoint.py` 把它并进

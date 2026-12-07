@@ -52,7 +52,7 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
     const spec = specOverride ?? specText;
     const output = formatOverride ?? format;
     if (spec === "") {
-      setError("tick at least one section");
+      setError("至少勾选一个小节");
       return;
     }
     setBusy(true);

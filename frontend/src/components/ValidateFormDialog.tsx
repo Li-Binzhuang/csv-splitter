@@ -34,7 +34,7 @@ export function ValidateFormDialog({ path, columns, onClose }: Props) {
 
   const run = async () => {
     if (checks.length === 0) {
-      setError("add at least one rule");
+      setError("至少加一条规则");
       return;
     }
     setBusy(true);

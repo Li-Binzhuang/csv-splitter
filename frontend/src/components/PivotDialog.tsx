@@ -61,7 +61,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
 
   const run = async () => {
     if (values.length === 0) {
-      setError("add at least one value field");
+      setError("至少加一个值字段");
       return;
     }
     setBusy(true);

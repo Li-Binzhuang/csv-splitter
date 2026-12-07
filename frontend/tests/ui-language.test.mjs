@@ -78,6 +78,14 @@ test("template-literal notices are read by users too", () => {
   for (const file of tsxFiles(root)) {
     const name = file.slice(root.length);
     const body = readFileSync(file, "utf8");
+    // Plain string literals too: `setNotice("search matched no rows")` is not a template,
+    // and the first version of this rule only looked at backticks.
+    for (const match of body.matchAll(/(?:setNotice|setBusy|setError|setHint|afterWrite)\(\s*"((?:[^"\\]|\\.)*)"/g)) {
+      const literal = match[1];
+      if (/[A-Za-z]{3,}/.test(literal) && !/[\u4e00-\u9fff]/.test(literal) && isSentence(literal.trim())) {
+        offenders.push(`${name}: ${literal.trim().slice(0, 60)}`);
+      }
+    }
     for (const match of body.matchAll(/(?:setNotice|setBusy|setError|setHint|afterWrite)\(\s*`([^`]*)`/g)) {
       const template = match[1].replace(/\$\{[^}]*\}/g, " ");
       if (!/[A-Za-z]/.test(template)) continue;
