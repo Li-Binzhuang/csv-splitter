@@ -11181,6 +11181,14 @@ Round 1620（写入失败时说清「该改什么」，不再只报 errno, fix, 
 Round 1621（同样的失败说明覆盖到 copy / dedupe, fix, accepted）：
 Round 1622（四条写文件作业全部说人话，helper 收进 core, fix, accepted）：
 Round 1623（作业提示从「parquet · running · 62%」变成中文, fix, accepted）：
+Round 1624（浏览器自己的英文错误也翻成中文, fix, accepted）：
+  验收：`frontend/tests/errors.test.mjs` **6 passed**（新增 `the browser's jargon is translated, not forwarded`）、前端全套 **885/885**、`typecheck=ok`。
+  一、`describeError` 里剩下的漏网是**浏览器自己说的话**：`Failed to fetch`、`Load failed`（Safari）、`The operation was aborted`、
+  `Unexpected token < in JSON…`——这些恰恰是用户最常撞见的错误，之前要么原文透出，要么被塞进「连不上本地服务（Failed to fetch）」的括号里。
+  二、**改法**：四类各给一句话（连不上本地服务 / 已取消 / 后端返回的内容看不懂 / 其余去掉 `Error:` 前缀后原样显示），
+  并把「先运行 csvx serve」补成「先运行 csvx serve，再刷新这一页」——只说前半句等于让用户对着白页猜下一步。
+
+
   验收：`frontend/tests/jobs.test.mjs` **3 passed**（改写为 `the line names the job and its state in Chinese`）、前端全套 **884/884**、`typecheck=ok`。
   一、**内部术语透给用户**：作业提示原本是 `parquet · running · 62% · 12s`——四个英文词，而且 `parquet` 是用户从没选过的内部格式名。
   二、**改法**：`jobs.ts` 加 `jobKindText`/`jobStateText` 两张表（列式缓存/建索引/预热缓存/拆分/复制/去重/分卷/合并/重排列/转码/查找填充/合并表/导出编辑后的表；

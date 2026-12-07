@@ -54,3 +54,16 @@ test("a file with no header row is explained, not blamed on the data", async () 
   assert.equal(stripPath("/private/tmp/edge/empty.csv has no header row"), "empty.csv has no header row");
   assert.equal(stripPath("nothing changed"), "nothing changed");
 });
+
+// The browser's own failures are English jargon and they are the most common errors a
+// user meets; each one gets a sentence that says what to do, and no English parenthetical.
+test("the browser's jargon is translated, not forwarded", async () => {
+  const { describeError, formatError } = await import("../src/lib/errors.ts");
+  assert.equal(describeError(new TypeError("Failed to fetch")).message, "连不上本地服务");
+  assert.equal(describeError(new TypeError("Load failed")).message, "连不上本地服务");
+  assert.equal(describeError(new DOMException("The operation was aborted", "AbortError")).message, "已取消");
+  assert.match(describeError(new SyntaxError("Unexpected token < in JSON at position 0")).message, /看不懂/);
+  // A wrapped error keeps its words; the "Error:" prefix does not.
+  assert.equal(formatError(new Error("Cannot read properties of undefined")), "Cannot read properties of undefined");
+  assert.equal(formatError(new TypeError("boom")), "boom");
+});

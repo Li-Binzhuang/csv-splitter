@@ -62,11 +62,19 @@ export function describeError(problem: unknown): Failure {
     }
   }
   const text = problem instanceof Error ? problem.message : String(problem);
-  // A TypeError with "fetch" is how a browser reports a refused connection.
-  if (/fetch|network|refused/i.test(text)) {
-    return { message: `连不上本地服务（${text}）`, hint: "先运行 csvx serve" };
+  // The browser's own words for these four failures are English jargon ("Failed to fetch",
+  // "Load failed"). They are the most common errors a user meets, so they get sentences.
+  if (/fetch|network|refused|load failed|connection/i.test(text)) {
+    return { message: "连不上本地服务", hint: "先运行 csvx serve，再刷新这一页" };
   }
-  return { message: text, hint: "" };
+  if (/abort/i.test(text)) {
+    return { message: "已取消", hint: "" };
+  }
+  if (/unexpected token|json|parse|syntax/i.test(text)) {
+    return { message: "后端返回的内容看不懂", hint: "刷新一次；还不行就看服务端日志" };
+  }
+  // `Error: something` reads as a leak; the message alone is enough.
+  return { message: text.replace(/^\w*Error:\s*/, ""), hint: "" };
 }
 
 /** "message — hint" for banners, or just the message. */
