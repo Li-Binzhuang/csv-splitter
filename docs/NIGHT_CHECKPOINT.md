@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-07 10:38）
+# csvx 夜间检查点（2026-12-07 12:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -22,6 +22,7 @@
 
 ## 未完成（结构不同的多项）
 
+- [ ] 区 MQ 压缩滚动的「比例」与实际是否一致
 - [ ] 区 MN 前端卷数与后端卷数的一致性守卫
 - [ ] 区 MI 趋势判据的回归基线
 - [ ] 区 MH 体积预算回归
@@ -30,7 +31,6 @@
 - [ ] 区 MP 字节提示的端到端文案
 - [ ] 区 MF CI 上真的跑一次
 - [ ] 区 MD 跳过记录的生命周期
-- [ ] 区 MD 巨型文件的滚动条够不到表尾
 - [ ] 区 MA 高并发打包的上限
 - [~] 区 IX 负载抖动（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
@@ -42,6 +42,7 @@
 
 ## 最近提交
 
+- `93beadaf docs(progress): name the directory instead of the npm flag the docs guard rejects`
 - `0cd8a6f7 feat(report): generated reports and chart PNGs never claim to be source bytes`
 - `51839be2 feat(export): the packing line says how many volumes it is writing`
 - `7e2a416e feat(export): a volume and the column dialog say which bytes they hand over`
@@ -49,7 +50,6 @@
 - `7a038311 feat(export): remember the volume size you picked last time`
 - `c934e374 feat(export): pick how many rows a volume holds (100k / 200k / 500k)`
 - `e097803c docs(progress): the AOCI blocker is a pending scope change, not a lock`
-- `dc7a5712 feat(export): let a volume hold up to 500,000 rows`
 
 ## 怎么复核
 
