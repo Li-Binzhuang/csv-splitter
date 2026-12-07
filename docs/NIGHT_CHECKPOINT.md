@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-07 21:00）
+# csvx 夜间检查点（2026-12-07 21:02）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1640**：后端常遇的英文报错，在前端翻成中文, fix, accepted
+- **Round 1641**：GBK 文件本来就能直接打开——`is not valid UTF-8` 只在真坏时出现, test, accepted
   - 证据：验收：`frontend/tests/errors.test.mjs` **7 passed**（新增 `familiar backend failures read in Chinese, without changing the API`）、前端全套 **891/891**、`typecheck=ok`
   - 证据：验收：`cargo test -p csvx-cli --test serve a_transaction_with_an_unreadable_entry_changes_nothing` 通过、serve 套件 **219 passed**、core 套件 **933 passed**；
   - 证据：验收：`frontend/tests/cellops.test.mjs` **2 passed**（新文件，已接入 `npm test`）、前端全套 **890/890**、`typecheck=ok`；
-- **Round 1639**：后端本来就整笔拒绝，只是话说不明白, fix, accepted
+- **Round 1640**：后端常遇的英文报错，在前端翻成中文, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1638**：单格编辑也拦分号：三条写入路径现在口径一致, fix, accepted
+- **Round 1639**：后端本来就整笔拒绝，只是话说不明白, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,7 +18,7 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 NR 打开非 UTF-8 文件的整条路径
+- [ ] 区 NS 混合编码文件的乱码提醒
 - [ ] 区 NL `refreshMeta` 里两路都要行数
 - [ ] 区 NE 基准进 gate
 - [ ] 区 NC 报表超时的真实长耗时
@@ -45,6 +45,7 @@
 
 ## 最近提交
 
+- `0de569fc fix(ui): three backend sentences users meet are read in Chinese`
 - `1c2f1ef7 fix(core): a refused transaction says nothing was applied, in words a person reads`
 - `a355472c fix(sheet): the single-cell edit refuses a value with a semicolon too`
 - `78a41ee4 fix(sheet): a value with a semicolon can no longer become two writes`
@@ -52,7 +53,6 @@
 - `7f62f045 fix(ui): 预览填充 works for a single selected cell`
 - `8e12cebd fix(api): two identical row windows in flight are one request`
 - `3d5d424c revert(web): drop the tail prefetch — three A/B runs found no benefit`
-- `e6cf2cd8 docs(progress): a second compressed sheet shows no prefetch benefit`
 
 ## 怎么复核
 
