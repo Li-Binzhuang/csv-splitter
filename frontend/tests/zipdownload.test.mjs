@@ -111,3 +111,22 @@ test("the served name wins, including a percent-encoded Chinese one", async () =
     "坏转义要退回普通形式，而不是丢弃名字",
   );
 });
+
+// "正在打包…" leaves the user guessing how much is left. The archive's volume count is
+// known before the first byte arrives, so the line can say it.
+test("the packing line names how many volumes it is writing", async () => {
+  const { zipStatusText } = await import("../src/lib/zipdownload.ts");
+  assert.equal(
+    zipStatusText({ received: 512 * 1024, total: 1024 * 1024 }, false, 25),
+    "正在打包 25 卷…50%（512 KB / 1.0 MB）",
+  );
+  assert.equal(
+    zipStatusText({ received: 2048, total: null }, false, 25),
+    "正在打包 25 卷…已接收 2.0 KB",
+    "an unknown size still names the volumes",
+  );
+  assert.equal(zipStatusText({ received: 10, total: 10 }, true, 3), "已打包 3 卷（10 B）");
+  // No count (an older call site): keep the sentence generic rather than printing "0 卷".
+  assert.match(zipStatusText({ received: 1, total: null }, false), /正在打包…/);
+  assert.match(zipStatusText({ received: 1, total: 1 }, true), /已打包完成/);
+});

@@ -33,15 +33,18 @@ export function zipPercent(progress: ZipProgress): number | null {
 }
 
 /** One line for the dialog: what is happening, and how far along it is. */
-export function zipStatusText(progress: ZipProgress, done = false): string {
+export function zipStatusText(progress: ZipProgress, done = false, parts?: number): string {
   const percent = zipPercent(progress);
+  // "正在打包…" says nothing about how much is left to *wait for*. The archive holds a
+  // known number of volumes — the number the user picked in the dialog — so name it when
+  // the caller knows it, and keep the old wording when it does not.
+  const scope = parts && parts > 0 ? ` ${parts} 卷` : "";
   if (done) {
-    return progress.total
-      ? `已打包完成（${formatBytes(progress.total)}）`
-      : `已打包完成（${formatBytes(progress.received)}）`;
+    const size = progress.total ? formatBytes(progress.total) : formatBytes(progress.received);
+    return scope ? `已打包${scope}（${size}）` : `已打包完成（${size}）`;
   }
-  if (percent === null) return `正在打包…已接收 ${formatBytes(progress.received)}`;
-  return `正在打包…${percent}%（${formatBytes(progress.received)} / ${formatBytes(progress.total ?? 0)}）`;
+  if (percent === null) return `正在打包${scope}…已接收 ${formatBytes(progress.received)}`;
+  return `正在打包${scope}…${percent}%（${formatBytes(progress.received)} / ${formatBytes(progress.total ?? 0)}）`;
 }
 
 /**

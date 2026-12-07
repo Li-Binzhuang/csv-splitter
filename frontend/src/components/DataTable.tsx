@@ -2129,6 +2129,8 @@ export function DataTable({
    * failure only marks that volume, and the done list is never cleared.
    */
   const [zipRunning, setZipRunning] = useState(false);
+  // How many volumes the running pack will contain, so the progress line can say it.
+  const [zipParts, setZipParts] = useState(0);
   const [zipProgress, setZipProgress] = useState<{ received: number; total: number | null } | null>(null);
   // One handle per run: cancelling is the only way out of a 300 MB download started by
   // accident, and a stale handle would abort the wrong request.
@@ -2158,6 +2160,7 @@ export function DataTable({
     const controller = new AbortController();
     zipAbort.current = controller;
     setZipRunning(true);
+    setZipParts(parts.length);
     const startAt = carried ? carried.received : 0;
     setZipProgress({ received: startAt, total: carried?.total ?? null });
     try {
@@ -4359,7 +4362,7 @@ export function DataTable({
                 onClick={() => void deliverZip()}
               >
                 {zipRunning
-                  ? "正在打包…"
+                  ? zipStatusText({ received: 0, total: null }, false, zipParts)
                   : zipPackLabel(partCount(matched && matched > 0 ? matched : total, partsLimit))}
               </button>
               {zipBlocked !== null ? (
@@ -4367,7 +4370,7 @@ export function DataTable({
               ) : zipRunning ? (
                 <>
                   <span className="hint zip-progress">
-                    {zipStatusText(zipProgress ?? { received: 0, total: null })}
+                    {zipStatusText(zipProgress ?? { received: 0, total: null }, false, zipParts)}
                   </span>
                   <button
                     className="link-button"
