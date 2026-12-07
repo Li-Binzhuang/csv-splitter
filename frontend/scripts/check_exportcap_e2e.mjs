@@ -285,6 +285,26 @@ console.log(`dropped column: ${dropped}; volume header: ${header}; rows=${rows}`
 check("the dropped column is gone from the volume header", dropped !== "" && !header.split(",").includes(dropped), header);
 check("the volume still holds header plus 100,000 rows", rows === 100001, `rows=${rows}`);
 
+// The refusal tells the user to clear the picked columns; one click must do it.
+const unblocked = await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.parts-batch button')]
+    .find((node) => node.textContent.trim() === '改回全部列');
+  if (!button) return false;
+  button.click();
+  return true;
+})()`);
+check("the blocked ZIP offers a one-click way back to all columns", unblocked, String(unblocked));
+await sleep(400);
+const state = await evaluate(`(() => {
+  const button = document.querySelector('.parts-batch button.button-link');
+  return {
+    disabled: Boolean(button?.disabled),
+    checked: document.querySelectorAll('.dialog .parts-columns input[type=checkbox]:checked').length,
+    total: document.querySelectorAll('.dialog .parts-columns input[type=checkbox]').length,
+  };
+})()`);
+check("after the click every column is back and packing is allowed", state.checked === state.total && !state.disabled, JSON.stringify(state));
+
 const failed = assertions.filter((entry) => !entry.ok);
 console.log(`\n${assertions.length - failed.length}/${assertions.length} checks passed`);
 ws.close();

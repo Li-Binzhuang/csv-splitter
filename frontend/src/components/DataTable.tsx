@@ -4373,7 +4373,21 @@ export function DataTable({
                   : zipPackLabel(partCount(matched && matched > 0 ? matched : total, partsLimit))}
               </button>
               {zipBlocked !== null ? (
-                <span className="hint zip-blocked">{zipBlocked}</span>
+                <>
+                  <span className="hint zip-blocked">{zipBlocked}</span>
+                  {/* The refusal says "clear the picked columns"; give the one click it asks for. */}
+                  {partsColumns ? (
+                    <button
+                      className="link-button"
+                      onClick={() => {
+                        setPartsColumns(null);
+                        setBatch(emptyBatch());
+                      }}
+                    >
+                      改回全部列
+                    </button>
+                  ) : null}
+                </>
               ) : zipRunning ? (
                 <>
                   <span className="hint zip-progress">
