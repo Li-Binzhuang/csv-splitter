@@ -1849,22 +1849,6 @@ export function DataTable({
     ensureBlocks(range.from, range.to);
   }, [range.from, range.to, ensureBlocks, version]);
 
-  // Dragging the scrollbar to the end jumps straight from the top to the last rows, so there
-  // is no "approaching" moment to prefetch at: the visible-window effect above asks for the
-  // tail block only after the jump, and the user waits for that one round trip (measured:
-  // ~18 ms, of which the fetch is most of it). Fetch the final block once when the sheet is
-  // big enough that the jump is a real distance, so the drag lands on rows already in hand.
-  const tailWarmedFor = useRef<string>("");
-  useEffect(() => {
-    // Only compressed sheets need it: measured jumps on 50k / 200k / 1,000,000 rows all
-    // arrive with zero requests (their blocks are already held), while the 5,000,000-row
-    // jump fetched the tail once. A compressed sheet is exactly the case where a drag spans
-    // the whole file, so that is the condition, not a row count picked by hand.
-    if (!total || !compressed) return;
-    if (tailWarmedFor.current === path) return;
-    tailWarmedFor.current = path;
-    ensureBlocks(Math.max(0, total - BLOCK_SIZE), total - 1);
-  }, [total, compressed, path, ensureBlocks]);
 
   useEffect(() => {
     const node = headRef.current;
