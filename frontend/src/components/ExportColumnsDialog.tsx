@@ -10,13 +10,15 @@ interface Props {
  columns: string[];
  scope: ExportScope;
  matched: number | null;
+ /** Rows in the sheet when the count is exact; null when it is only a lower bound. */
+ total: number | null;
  /** Applied journalled edits, so the note can say which bytes these are. */
  edits: number;
  onClose: () => void;
 }
 
 // Pick the columns that leave the app. Links keep the current filter and order.
-export function ExportColumnsDialog({ columns, scope, matched, edits, onClose }: Props) {
+export function ExportColumnsDialog({ columns, scope, matched, total, edits, onClose }: Props) {
   const [chosen, setChosen] = useState<string[]>(pickAll(columns).columns);
   const [limit, setLimit] = useState(100_000);
   const param = columnsParam(columns, chosen);
@@ -64,7 +66,7 @@ export function ExportColumnsDialog({ columns, scope, matched, edits, onClose }:
         </div>
         {capWarning(matched, limit) ? <p className="hint warning">{capWarning(matched, limit)}</p> : null}
         {/* Picking columns already rebuilds the rows; say it here instead of after the download. */}
-        <p className="hint">{exportByteNote({ edits, columns: param, limit, total: matched })}</p>
+        <p className="hint">{exportByteNote({ edits, columns: param, limit, total: matched ?? total })}</p>
         <div className="report-controls">
           <button onClick={() => setChosen(pickAll(columns).columns)}>全选</button>
           <button onClick={() => setChosen([])}>全不选</button>

@@ -4706,6 +4706,7 @@ export function DataTable({
           columns={ordered}
           scope={exportScope}
           matched={matched}
+          total={totalExact ? total : null}
           edits={journal?.count ?? 0}
           onClose={() => setExportOpen(false)}
         />

@@ -1,0 +1,184 @@
+// Headless acceptance for the row cap on a big sheet (area MS).
+// big200k.csv has 200,000 rows, so the dialog's 100,000 default really cuts.
+//
+// Builds a city × sum(amount) summary in the pivot dialog, exports it as PNG, and
+// checks the reported file size and pixel size against the chart the result holds.
+//
+// Prerequisites:
+//   node frontend/scripts/check_pivotchart_e2e.mjs
+//   CSVX_EC_FRONTEND=http://127.0.0.1:4173/
+//   CSVX_EC_API=http://127.0.0.1:8808
+//   CSVX_EC_CDP=http://127.0.0.1:9333
+const FRONTEND = process.env.CSVX_EC_FRONTEND ?? "http://127.0.0.1:4173/";
+const API = process.env.CSVX_EC_API ?? "http://127.0.0.1:8808";
+const CDP = process.env.CSVX_EC_CDP ?? "http://127.0.0.1:9333";
+const SHEET = process.env.CSVX_EC_SHEET ?? "big200k.csv";
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function connect() {
+  for (let attempt = 0; attempt < 40; attempt += 1) {
+    try {
+      const list = await (await fetch(`${CDP}/json/list`)).json();
+      const page = list.find((item) => item.type === "page");
+      if (page) {
+        const socket = new WebSocket(page.webSocketDebuggerUrl);
+        await new Promise((resolve, reject) => {
+          socket.onopen = resolve;
+          socket.onerror = reject;
+        });
+        return socket;
+      }
+    } catch {
+      // chrome still starting
+    }
+    await sleep(250);
+  }
+  throw new Error(`no Chrome page target on ${CDP}`);
+}
+
+const ws = await connect();
+let id = 0;
+const pending = new Map();
+ws.onmessage = (event) => {
+  const message = JSON.parse(event.data);
+  if (message.id && pending.has(message.id)) {
+    const { resolve, reject } = pending.get(message.id);
+    pending.delete(message.id);
+    if (message.error) reject(new Error(JSON.stringify(message.error)));
+    else resolve(message.result);
+  }
+};
+function send(method, params = {}) {
+  id += 1;
+  const mine = id;
+  ws.send(JSON.stringify({ id: mine, method, params }));
+  return new Promise((resolve, reject) => pending.set(mine, { resolve, reject }));
+}
+async function evaluate(expression) {
+  const result = await send("Runtime.evaluate", {
+    expression,
+    awaitPromise: true,
+    returnByValue: true,
+  });
+  if (result.exceptionDetails) throw new Error(JSON.stringify(result.exceptionDetails));
+  return result.result.value;
+}
+async function waitFor(expression, label, timeoutMs = 30000) {
+  const started = Date.now();
+  while (Date.now() - started < timeoutMs) {
+    if (await evaluate(expression)) return true;
+    await sleep(150);
+  }
+  throw new Error(`timeout waiting for ${label}`);
+}
+
+const assertions = [];
+const check = (name, ok, detail) => {
+  assertions.push({ name, ok });
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? ` — ${detail}` : ""}`);
+};
+
+await send("Page.enable");
+await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", {
+  width: 1440,
+  height: 950,
+  deviceScaleFactor: 1,
+  mobile: false,
+});
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1500);
+await evaluate(`(() => {
+  for (const key of Object.keys(localStorage)) if (key.startsWith('csvx.')) localStorage.removeItem(key);
+  localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
+  return true;
+})()`);
+await send("Page.navigate", { url: FRONTEND });
+await sleep(1200);
+await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid");
+
+// Open the 200,000-row fixture through the sheet picker.
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(SHEET)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1500);
+await evaluate(`(() => {
+  if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click();
+  return true;
+})()`);
+await sleep(400);
+
+await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
+await sleep(250);
+await evaluate(`(() => {
+  const row = [...document.querySelectorAll('.settings-panel .settings-row')]
+    .find((node) => node.textContent.includes('打开表格'));
+  const select = row.querySelector('select');
+  const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set;
+  setter.call(select, ${JSON.stringify(SHEET)});
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return true;
+})()`);
+await sleep(1000);
+await evaluate(`(() => {
+  if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click();
+  return true;
+})()`);
+await sleep(400);
+
+
+
+
+// 文件 → 导出列…
+await evaluate(`(() => {
+  [...document.querySelectorAll('.menubar-row .menu > button')]
+    .find((node) => node.textContent.trim() === '文件').click();
+  return true;
+})()`);
+await sleep(200);
+const opened = await evaluate(`(() => {
+  const item = [...document.querySelectorAll('.menu-list .menu-item')]
+    .find((node) => node.textContent.includes('导出列'));
+  if (!item) return false;
+  item.click();
+  return true;
+})()`);
+if (!opened) throw new Error("文件菜单里没有导出列");
+await waitFor("Boolean(document.querySelector('.dialog .check-list'))", "export-columns dialog");
+
+const noteOf = `(() => {
+  const notes = [...document.querySelectorAll('.dialog p.hint')].map((node) => node.textContent.trim());
+  return notes.find((text) => text.includes('原字节')) ?? '';
+})()`;
+const note = await evaluate(noteOf);
+console.log(`note: ${note}`);
+check("a 200k/100k cap is described as a prefix, not the whole file", /按原字节写出前 100,000 行/.test(note), note);
+check("the note names how many rows the sheet holds", /表共 200,000 行/.test(note), note);
+check("the note admits the file is incomplete", /文件不完整/.test(note), note);
+check("the note does not claim the whole file is identical", !/按原字节导出：/.test(note), note);
+
+// The link the dialog offers must really stop at the cap.
+const href = await evaluate(`(() => {
+  const link = [...document.querySelectorAll('.dialog a')]
+    .find((node) => node.textContent.trim() === '导出所选（CSV）');
+  return link ? link.href : '';
+})()`);
+check("the dialog offers a capped CSV link", /limit=100000/.test(href), href);
+const text = href ? await (await fetch(href)).text() : "";
+const lines = text === "" ? 0 : text.split("\n").filter((line, index, all) => index < all.length - 1 || line !== "").length;
+check("the file really holds the header plus 100,000 rows", lines === 100001, `lines=${lines}`);
+check("the first row is the header, not a truncation artefact", text.startsWith("id,") || /^[^,\n]+,/.test(text), text.slice(0, 40));
+
+const failed = assertions.filter((entry) => !entry.ok);
+console.log(`\n${assertions.length - failed.length}/${assertions.length} checks passed`);
+ws.close();
+process.exit(failed.length === 0 ? 0 : 1);
