@@ -15,8 +15,8 @@ interface Props {
  /** Applied journalled edits, so the note can say which bytes these are. */
  edits: number;
  onClose: () => void;
- /** Opens the existing 分卷导出 dialog; offered only when the cap really cuts. */
- onOpenParts: () => void;
+ /** Opens the existing 分卷导出 dialog with the columns picked here; offered only when the cap really cuts. */
+ onOpenParts: (picked: string[]) => void;
 }
 
 // Pick the columns that leave the app. Links keep the current filter and order.
@@ -76,7 +76,7 @@ export function ExportColumnsDialog({ columns, scope, matched, total, edits, onC
           {capped ? (
             <>
               {" "}
-              <button className="link-button" onClick={onOpenParts}>
+              <button className="link-button" onClick={() => onOpenParts(picked)}>
                 分卷导出全部…
               </button>
             </>

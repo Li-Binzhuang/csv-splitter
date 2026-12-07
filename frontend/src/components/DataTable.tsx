@@ -4716,7 +4716,10 @@ export function DataTable({
           total={totalExact ? total : null}
           edits={journal?.count ?? 0}
           onClose={() => setExportOpen(false)}
-          onOpenParts={() => {
+          onOpenParts={(picked) => {
+            // Carry the pick across: the volumes should write the columns the user just
+            // chose, not silently go back to every column. null means "all of them".
+            setPartsColumns(picked.length < columns.length ? picked : null);
             setExportOpen(false);
             setPartsOpen(true);
           }}

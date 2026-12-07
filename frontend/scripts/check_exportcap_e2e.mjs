@@ -219,6 +219,54 @@ console.log(`zip note: ${zipNote}`);
 check("the archive notice says it is generated, not the source bytes", /不是源文件的原字节/.test(zipNote), zipNote);
 check("the archive notice names the 分卷 ZIP", /分卷 ZIP/.test(zipNote), zipNote);
 
+// Second pass: a dropped column must survive the jump into the volume dialog.
+await evaluate(`(() => {
+  [...document.querySelectorAll('.dialog header button')].find((node) => node.textContent.trim() === '关闭')?.click();
+  return true;
+})()`);
+await sleep(300);
+await evaluate(`(() => {
+  [...document.querySelectorAll('.menubar-row .menu > button')]
+    .find((node) => node.textContent.trim() === '文件').click();
+  return true;
+})()`);
+await sleep(200);
+await evaluate(`(() => {
+  [...document.querySelectorAll('.menu-list .menu-item')]
+    .find((node) => node.textContent.includes('导出列')).click();
+  return true;
+})()`);
+await waitFor("Boolean(document.querySelector('.dialog .check-list'))", "export-columns dialog (second pass)");
+await evaluate(`(() => {
+  document.querySelector('.dialog .check-list input[type=checkbox]').click();
+  return true;
+})()`);
+await sleep(300);
+await evaluate(`(() => {
+  [...document.querySelectorAll('.dialog p.hint button')]
+    .find((node) => node.textContent.includes('分卷导出全部')).click();
+  return true;
+})()`);
+await waitFor(
+  `[...document.querySelectorAll('.dialog h2')].some((node) => node.textContent.trim() === '分卷导出')`,
+  "parts dialog (second pass)",
+);
+const unchecked = await evaluate(
+  `[...document.querySelectorAll('.dialog .parts-columns input[type=checkbox]')].filter((node) => !node.checked).length`,
+);
+const totalColumns = await evaluate(
+  `document.querySelectorAll('.dialog .parts-columns input[type=checkbox]').length`,
+);
+check("the column dropped in 导出列 stays dropped in 分卷", unchecked === 1, `${unchecked}/${totalColumns} unchecked`);
+const blocked = await evaluate(
+  `(() => {
+    const button = document.querySelector('.parts-batch button.button-link');
+    const reason = document.querySelector('.zip-blocked')?.textContent ?? '';
+    return { disabled: Boolean(button?.disabled), reason };
+  })()`,
+);
+check("packing is blocked because a subset was picked", blocked.disabled && /部分列/.test(blocked.reason), JSON.stringify(blocked));
+
 const failed = assertions.filter((entry) => !entry.ok);
 console.log(`\n${assertions.length - failed.length}/${assertions.length} checks passed`);
 ws.close();
