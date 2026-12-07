@@ -67,3 +67,19 @@ test("the composed notice keeps both halves in one line", () => {
   assert.equal(exportNotice("已交给浏览器下载：a.csv", "按原字节导出。"), "已交给浏览器下载：a.csv 按原字节导出。");
   assert.equal(exportNotice("", "按原字节导出。"), "按原字节导出。");
 });
+
+test("a row cap on a plain copy stops claiming the whole file", () => {
+  // 导出列 defaults to a 100,000-row cap. On a 5M-row sheet the bytes are still a
+  // copy, but of a prefix — saying "内容与源文件逐字节相同" would be a lie about the file.
+  const capped = exportByteNote({ edits: 0, limit: 100_000, total: 5_000_000 });
+  assert.match(capped, /按原字节写出前 100,000 行/);
+  assert.match(capped, /表共 5,000,000 行/);
+  assert.match(capped, /文件不完整/);
+  assert.doesNotMatch(capped, /按原字节导出：/);
+  // Nothing above the cap is lost: it is still a full byte copy.
+  assert.match(exportByteNote({ edits: 0, limit: 100_000, total: 3 }), /内容与源文件逐字节相同/);
+  // Unknown row count cannot be proven to fit, so it must not promise completeness.
+  assert.match(exportByteNote({ edits: 0, limit: 1_000, total: null }), /文件不完整/);
+  // No cap (0 / absent) keeps the old sentence.
+  assert.match(exportByteNote({ edits: 0, limit: 0, total: 5_000_000 }), /内容与源文件逐字节相同/);
+});

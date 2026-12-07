@@ -64,7 +64,7 @@ export function ExportColumnsDialog({ columns, scope, matched, edits, onClose }:
         </div>
         {capWarning(matched, limit) ? <p className="hint warning">{capWarning(matched, limit)}</p> : null}
         {/* Picking columns already rebuilds the rows; say it here instead of after the download. */}
-        <p className="hint">{exportByteNote({ edits, columns: param })}</p>
+        <p className="hint">{exportByteNote({ edits, columns: param, limit, total: matched })}</p>
         <div className="report-controls">
           <button onClick={() => setChosen(pickAll(columns).columns)}>全选</button>
           <button onClick={() => setChosen([])}>全不选</button>
