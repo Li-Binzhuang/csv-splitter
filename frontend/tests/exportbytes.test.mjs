@@ -47,6 +47,22 @@ test("a column subset alone is enough to re-render the rows", () => {
   assert.match(exportByteNote({ edits: 0, columns: "" }), /按原字节导出/);
 });
 
+test("a report is generated, never called a copy of the source file", () => {
+  const note = exportByteNote({ edits: 0, generated: "报告" });
+  assert.match(note, /生成的报告/);
+  assert.match(note, /不是源文件的原字节/);
+  assert.doesNotMatch(note, /逐字节相同/);
+});
+
+test("a chart PNG is generated from the current view and names the edits it applies", () => {
+  const note = exportByteNote({ edits: 2, generated: "PNG 图表" });
+  assert.match(note, /PNG 图表/);
+  assert.match(note, /2 处编辑/);
+  assert.doesNotMatch(note, /按原字节导出/);
+  // Blank generated text falls back to the ordinary export sentence.
+  assert.match(exportByteNote({ edits: 0, generated: "  " }), /按原字节导出/);
+});
+
 test("the composed notice keeps both halves in one line", () => {
   assert.equal(exportNotice("已交给浏览器下载：a.csv", "按原字节导出。"), "已交给浏览器下载：a.csv 按原字节导出。");
   assert.equal(exportNotice("", "按原字节导出。"), "按原字节导出。");

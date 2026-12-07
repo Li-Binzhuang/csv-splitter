@@ -26,6 +26,7 @@ import {
 import { describeError, formatError } from "../lib/errors";
 import { ChartDialog } from "./ChartDialog";
 import { chartPngName, exportChartPng } from "../lib/chartexport";
+import { exportByteNote } from "../lib/exportbytes";
 import { themeColors, themeLabel } from "../lib/charttheme";
 import {
   boardHead,
@@ -346,6 +347,11 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
                     setExportError("");
                     setExporting(chart.id);
                     void exportChartPng(svg, chartPngName(path, chart.title || chart.x))
+                      .then(() =>
+                        setNote(
+                          `已导出 PNG。${exportByteNote({ edits: 0, generated: "PNG 图表" })}`,
+                        ),
+                      )
                       .catch((problem) => setExportError(formatError(problem)))
                       .finally(() => setExporting(""));
                   }}

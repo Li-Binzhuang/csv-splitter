@@ -18,6 +18,11 @@ export interface ExportByteFacts {
   format?: ExportFormat;
   /** A column subset re-renders the rows even when nothing else changed. */
   columns?: string;
+  /**
+   * A file the app produces rather than exports: a report rendered by the backend,
+   * or a chart PNG drawn in the browser. It can never be the source bytes.
+   */
+  generated?: string;
 }
 
 /**
@@ -27,6 +32,12 @@ export interface ExportByteFacts {
  */
 export function exportByteNote(facts: ExportByteFacts): string {
   const edits = Number.isFinite(facts.edits) && facts.edits > 0 ? Math.floor(facts.edits) : 0;
+  const generated = (facts.generated ?? "").trim();
+  if (generated) {
+    return `这是按当前数据生成的${generated}，不是源文件的原字节；${
+      edits > 0 ? `${edits} 处编辑已应用` : "未被编辑的值按原样写出"
+    }。`;
+  }
   if (edits > 0) {
     return `按编辑后的值导出：${edits} 处编辑已应用（源文件不动）。`;
   }

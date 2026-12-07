@@ -4,6 +4,7 @@ import { parseTemplates, removeTemplate, saveTemplate, templateSummary, template
 import { printReport } from "../lib/reportpdf";
 import { previewLineCount, previewSummary } from "../lib/reportpreview";
 import { reportUrl } from "../lib/api";
+import { exportByteNote } from "../lib/exportbytes";
 import { formatError } from "../lib/errors";
 import {
   REPORT_SECTIONS,
@@ -189,6 +190,9 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
         {error ? <div className="error">{error}</div> : null}
 
         {body ? <p className="hint">{previewSummary(title, previewLineCount(body))}</p> : null}
+        {body ? (
+          <p className="hint">{exportByteNote({ edits: 0, generated: "报告" })}</p>
+        ) : null}
         {body ? (
           format === "html" ? (
             <iframe className="report-preview" title="report" srcDoc={body} sandbox="" />

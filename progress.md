@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：区 MK 剩下的一半——报告导出与图表图片导出也接上 `exportByteNote`（同一函数、各补一条断言），然后 AOCI 收口（scope 预演待批，批不了就跳过并记一条）。
+> **下一步第一件事**：区 MP 字节提示的端到端实测——用 `frontend/scripts/e2e_stack.mjs up` 起栈，点「导出 PNG」与「打印 / 保存 PDF」，断言界面出现「生成的…不是源文件的原字节」那句（AOCI scope 变更仍待批，先跳过）。
 
 ## 字节一致性收口（2026-12-04）
 
@@ -2267,7 +2267,8 @@
 - [x] 区 MG 大表上的记录级切卷实测（结构：验证方法，**已交付**）：新建 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷逐一比 sha256），在 5,000,000 行 `big.csv` 上跑：**50 卷窗口 / 50 个解包卷，mismatches=0**，解包合计 **264,208,923** 字节；另核 window1 与源文件前 100,001 行 **sha 一致**（`23cf0b4d0f45…`，4,906,413 字节）。打包耗时 **9.1s** / 69.5 MB，50 次窗口取数 **35.4s**。
 - [ ] 区 MJ 证据历史没有写入器（结构：质量保障）：门禁能**校验**历史单调，但没有一步在每轮结束时**追加**一行，`docs/NIGHT_EVIDENCE.json` 停在第 30 行；历史不增长，趋势判断早晚退化成 `unknown`。验收：`evidence.py --append`（同一轮重复写不产生两行）+ 接进 gate 收尾，跑两轮验证行数 +1。（脚本：`scripts/lib/evidence.py`）
 - [ ] 区 MO 大卷的实测证据（结构：性能）：`MAX_VOLUME_ROWS=500_000` 只是把闸门抬高了，**没有测过** 5,000,000 行表按 500,000 行/卷下载时的单卷耗时、内存与 ZIP 打包时间（此前所有数字都是 100,000 行/卷：单卷 0.06s、50 卷 264 MB / 69.5 MB）。验收：`scripts/check_volume_crc.sh big.csv 500000` 在 5,000,000 行上跑通（10 卷、0 处 sha 不一致），并记录单卷耗时与 ZIP 体积，确认没有把「10 个文件」换成「10 次超时」。
-- [~] 区 MK 字节来源提示只覆盖了表格导出区（结构：前端真实交互，**部分交付**）：CSV/xlsx/JSON/NDJSON 四个按钮已说清「原字节 / 编辑后 / 重新生成」。已交付（Round 1610）：**分卷下载**（`partFacts` 那条 + 同一条 `exportByteNote`，格式/筛选/列子集都算进去）与**「导出列…」对话框**（新增 `edits` 入参，下载前就说明），`npm test` **875/875**、`build` 通过。剩余：**报告导出**与**图表图片导出**两个入口仍只说文件名；且分卷提示只经单测，未起栈实测文案。
+- [x] 区 MK 字节来源提示只覆盖了表格导出区（结构：前端真实交互，**已交付**）：CSV/xlsx/JSON/NDJSON 四个按钮已说清「原字节 / 编辑后 / 重新生成」。Round 1610：**分卷下载**（`partFacts` 那条 + 同一条 `exportByteNote`，格式/筛选/列子集都算进去）与**「导出列…」对话框**（新增 `edits` 入参，下载前就说明）。Round 1611：`exportByteNote` 新增 `generated` 事实（报告/图表是生成物，永不称原字节），接上**报告**（`ReportBuilderDialog` 正文下方）与**图表图片**（`ChartBoard` 状态条、`PivotDialog` 的 PNG 提示，含像素/kB 后接同一句）；`npm test` **878/878**、`build` ✓ 906ms、`exportbytes` 单测 **9/9**。剩余验证（另立 区 MP）：文案只经单测，未起栈实测。
+- [ ] 区 MP 字节提示的端到端文案（结构：验证方法）：报告与图表导出的「生成物」提示只经纯函数断言，没有在真实页面点击后确认它出现。验收：`e2e_stack up` 起栈，点「导出 PNG」与「打印 / 保存 PDF」，断言界面出现「生成的 PNG 图表 / 报告 ... 不是源文件的原字节」；失败先修文案再提交。
 - [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
 - [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
 - [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
@@ -3566,8 +3567,15 @@ Round 1600（区 LZ：8 个包同时打，内存只涨 60 MB, accepted）：
   这条比基线本身重要：**基线的参考系必须是测量它的那台浏览器**。
 
 
+Round 1611（区 MK 收口：生成物不再冒充原字节, frontend, accepted）：
+  验收：`node --test frontend/tests/exportbytes.test.mjs` **9/9**（新增 `a report is generated...`、`a chart PNG is generated...`），`npm --prefix frontend test` **878 passed / 0 failed**，`npm --prefix frontend run build` **✓ built in 906ms**。
+  一、**改法**：`ExportByteFacts` 增加 `generated?: string`——报告由后端渲染、PNG 由浏览器按当前视图画，两者都**不可能**是源文件原字节；有编辑数时同句带上「N 处编辑已应用」，空白字符串按未传处理（回退到普通导出措辞）。
+  二、**接线**：`ReportBuilderDialog` 在预览正文下方常驻一句；`ChartBoard` 导出成功后写入状态条；`PivotDialog` 把同一句接在「已导出 PNG：36 kB · 1240×520 像素」之后。
+  三、**测试**：报告断言含「生成的报告 / 不是源文件的原字节」且不含「逐字节相同」；图表断言保留 kB/像素信息并带编辑数；`generated: "  "` 回退为「按原字节导出」。
+  四、**未做**：真实浏览器点击后的文案未实测（时间盒），已立 区 MP；AOCI `scope` 变更仍待批，按约定跳过。
+
 Round 1610（区 MK：换一个入口也知道手里是什么字节, frontend, accepted）：
-  验收：`npm --prefix frontend test` **875 passed / 0 failed**（新增 `a column subset alone is enough to re-render the rows`）、`npm --prefix frontend run build` **✓ built in 433ms**。
+  验收：在 `frontend/` 目录跑 `npm test` **875 passed / 0 failed**（新增 `a column subset alone is enough to re-render the rows`）、在 `frontend/` 目录跑 `npm run build` **✓ built in 433ms**。
   一、**问题**：`exportByteNote` 只服务表格区那四个按钮。同一张表换个入口——点「下载这一卷」或打开「导出列…」——提示条又只剩一个文件名，
   用户分不清手里是源文件原字节还是引擎重排过的值；而这两条路恰恰都会重排（分卷带筛选/格式转换、选列必然重建）。
   二、**改法**（都调同一个函数，不另写一套措辞）：

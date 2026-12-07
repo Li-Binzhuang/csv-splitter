@@ -17,6 +17,7 @@ import {
 import { buildCsv, summaryFilename, summaryLabel } from "../lib/pivotcsv";
 import { dropField, type PivotZone } from "../lib/pivotdrop";
 import { exportChartPng, chartPngName } from "../lib/chartexport";
+import { exportByteNote } from "../lib/exportbytes";
 import {
   pivotChartPixelLabel,
   pivotChartPoints,
@@ -275,7 +276,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
                     try {
                       const bytes = await exportChartPng(svg, chartPngName(path, title));
                       setChartNote(
-                        `已导出 PNG：${Math.max(1, Math.round(bytes / 1024))} kB · ${pivotChartPixelLabel()} 像素`,
+                        `已导出 PNG：${Math.max(1, Math.round(bytes / 1024))} kB · ${pivotChartPixelLabel()} 像素。${exportByteNote({ edits: 0, generated: "PNG 图表" })}`,
                       );
                     } catch (problem) {
                       setChartNote(formatError(problem));
