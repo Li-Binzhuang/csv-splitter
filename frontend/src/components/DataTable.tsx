@@ -2589,7 +2589,9 @@ export function DataTable({
   };
 
   const previewRange = async () => {
-    if (!selection || !focus || rangeCells.length === 0) return;
+    // The bar shows for a plain selection now, so this guard must not still demand a focus:
+    // with one cell selected the button was visible and did nothing at all.
+    if (!selection || rangeCells.length === 0) return;
     const ops = rangeOps(rangeCells, columns, rangeValue);
     if (!ops) {
       setNotice("这个选区里没有可写的单元格");
