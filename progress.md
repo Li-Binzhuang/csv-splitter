@@ -2275,7 +2275,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 NA 其余写文件作业的失败说明（结构：错误提示）：`/concat`、`/partition`、`/columns`、`/convert` 仍直接吐 errno。验收：逐个换成 `write_failure`，并共用一条测试。
+- [ ] 区 NB 前端如何显示作业失败（结构：交互）：后端已给可执行原因，前端作业面板是否原样显示、是否有重试入口还没验。验收：真机制造一次失败，看面板文案与按钮。
+- [x] 区 NA 其余写文件作业的失败说明（结构：错误提示，**已交付**）：`/columns`、`/convert`、`/concat`、`/partition` 全部改用共享的 `csvx_core::errors::write_failure`（定义收到 core，CLI 委托，partition 直接调用），一条测试同时断言四条作业都报「没有写入权限」且不含 `os error`。
 - [ ] 区 MZ 失败任务的「重试」按钮（结构：交互）：导出失败会给出可执行原因，但作业面板只能看不能重试。验收：失败作业旁边给「重试」，点了用同样参数再发一次。
 - [ ] 区 MY 报表面板的 404/422 文案（结构：错误提示）：已真机验过「连不上后端」，但「表不在了(404)」与「报告写法不被接受(422)」只在单测里验过。验收：删掉表后点渲染验 404；构造非法 spec 验 422。
 - [x] 区 MX 报表预览的真机验证（结构：验证方法，**已交付**）：按上一轮的结论改用 `Network.setBlockedURLs(["*/report*"])`——只拦报表请求、保留表格与抽屉，面板仍在（数量 1），点「渲染」后错误区出现 **「生成报表失败：连不上后端（Failed to fetch）」**。探针 `walk_230.mjs`。这条路以前是白屏，现在会告诉用户是后端的错。
@@ -11178,6 +11179,16 @@ Round 1619（报表预览失败时不再是一片空白, fix, accepted）：
 Round 1620（区 MX 浏览器半边 + 区 MY 解包形状：打开那个 ZIP, feat, accepted）：
 Round 1620（写入失败时说清「该改什么」，不再只报 errno, fix, accepted）：
 Round 1621（同样的失败说明覆盖到 copy / dedupe, fix, accepted）：
+Round 1622（四条写文件作业全部说人话，helper 收进 core, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve the_reshape_convert_concat_and_partition_jobs_explain_a_failed_write` 通过、serve 套件 **218 passed**、core 套件通过。
+  一、**扫描剩余路径**：`/columns`、`/convert`、`/concat`、`/partition` 四条作业仍直接吐 errno。前三条换成 `write_failure` 后，
+  `/partition` 依旧报 `Permission denied (os error 13)`——因为它把错误发在 **core** 的 `partition::run_partition` 里，CLI 的 helper 够不到。
+  二、**复用而不是复制**：新增 `crates/core/src/errors.rs::write_failure`（同一个 helper 的唯一定义），`serve.rs` 的同名函数改成**委托**，
+  `partition::run_partition` 在 PermissionDenied / StorageFull / ResourceBusy 三类上调用它并带上用户选的那个输出目录。
+  三、**测试踩了三次参数名**（都被服务端自己的提示纠正）：`/convert` 没有 `format` 只有 `to`，且只收 `utf-8`/`utf-8-bom`；`/partition` 没有 `rows` 只有 `by`。
+  这条测试现在一次覆盖四条作业：全部 `failed`、全部含「没有写入权限」、且**不含** `os error`。
+
+
   验收：`cargo test -p csvx-cli --test serve the_copy_and_dedupe_jobs_also_name_the_fix` 通过、serve 套件 **217 passed**。
   一、上一轮只改了 `edit-export` 的失败分支；`/copy` 与 `/dedupe` 仍在 `ProgressEvent::Error(e.to_string())` 里直接吐 errno。
   两处都换成 `write_failure(&out, &e)`，于是「只读目录里复制/去重」也会说「没有写入权限：copy.csv 所在的目录不允许写入……」。

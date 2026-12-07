@@ -52,8 +52,20 @@ impl Default for PartitionConfig {
 }
 
 pub fn run_partition(config: PartitionConfig, tx: ProgressSender) {
+    // The parts are written under the directory the user picked; a failure there has a fix
+    // ("make it writable", "free some space") and the raw errno does not say which.
+    let output = config
+        .output
+        .clone()
+        .unwrap_or_else(|| config.input.clone());
     if let Err(e) = run_inner(config, &tx) {
-        let _ = tx.send(ProgressEvent::Error(e.to_string()));
+        let message = match e.kind() {
+            io::ErrorKind::PermissionDenied
+            | io::ErrorKind::StorageFull
+            | io::ErrorKind::ResourceBusy => crate::errors::write_failure(&output, &e),
+            _ => e.to_string(),
+        };
+        let _ = tx.send(ProgressEvent::Error(message));
     }
 }
 

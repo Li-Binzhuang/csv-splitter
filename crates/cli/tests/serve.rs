@@ -3490,6 +3490,62 @@ fn an_empty_journal_does_not_change_the_exported_bytes() {
     );
 }
 
+/// Every job that writes a file names the fix, not just the ones we happened to test first.
+#[test]
+fn the_reshape_convert_concat_and_partition_jobs_explain_a_failed_write() {
+    let dir = TempDir::new("readonlyreshape");
+    std::fs::write(dir.join("a.csv"), "city,amount\nparis,10\n").unwrap();
+    std::fs::write(dir.join("b.csv"), "city,amount\nlyon,20\n").unwrap();
+    let server = start(&dir.0);
+
+    let metadata = std::fs::metadata(&dir.0).unwrap();
+    let original = metadata.permissions().clone();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut permissions = metadata.permissions();
+        permissions.set_mode(0o500);
+        std::fs::set_permissions(&dir.0, permissions).unwrap();
+    }
+
+    // One request per job: all four end by writing a new file into the same directory.
+    let requests = [
+        "/columns?path=a.csv&out=cols.csv&keep=city",
+        "/convert?path=a.csv&out=conv.csv&to=utf-8",
+        "/concat?paths=a.csv,b.csv&out=cat.csv",
+        "/partition?path=a.csv&out=parts&by=city",
+    ];
+    for request in requests {
+        let (status, body) = post(&server.addr, request);
+        assert_eq!(status, 202, "{request} -> {body}");
+    }
+
+    let mut jobs = String::new();
+    for _ in 0..50 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let (_, body) = get(&server.addr, "/jobs");
+        jobs = body;
+        if jobs.matches("\"state\":\"failed\"").count() >= requests.len() {
+            break;
+        }
+    }
+    std::fs::set_permissions(&dir.0, original).unwrap();
+
+    let failed = jobs.matches("\"state\":\"failed\"").count();
+    assert!(
+        failed >= 4,
+        "expected four failed jobs, saw {failed}: {jobs}"
+    );
+    assert!(
+        jobs.matches("没有写入权限").count() >= 4,
+        "each job must say what to change: {jobs}"
+    );
+    assert!(
+        !jobs.contains("os error"),
+        "and none may leak the errno: {jobs}"
+    );
+}
+
 /// The same rule on the other jobs that produce a file: copy and dedupe.
 #[test]
 fn the_copy_and_dedupe_jobs_also_name_the_fix() {

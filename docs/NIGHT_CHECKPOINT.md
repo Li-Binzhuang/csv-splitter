@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-07 18:01）
+# csvx 夜间检查点（2026-12-07 18:25）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -16,7 +16,7 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 NA 其余写文件作业的失败说明
+- [ ] 区 NB 前端如何显示作业失败
 - [ ] 区 MZ 失败任务的「重试」按钮
 - [ ] 区 MY 报表面板的 404/422 文案
 - [ ] 区 MU 其它无撤销入口的写入
@@ -41,6 +41,7 @@
 
 ## 最近提交
 
+- `8a187eaa fix(export): copy and dedupe explain a failed write too`
 - `d8844165 fix(export): a write failure says which file and what to change`
 - `d3bc4b21 docs(progress): blocked request proves the report panel's failure message`
 - `3c5409b4 docs(progress): the report panel's failure path needs a blocked request, not a dead backend`
@@ -48,7 +49,6 @@
 - `088ed117 feat(zip): an archive can be opened, not just judged sound`
 - `c89910e2 fix(report): a failed preview says why instead of going blank`
 - `f78c544c fix(ui): the range bar lives outside the tools drawer`
-- `e8a1b094 fix(ui): offer the range bar for a single selected cell too`
 
 ## 怎么复核
 

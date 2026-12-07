@@ -1088,7 +1088,7 @@ fn start_convert(
                 .ok();
             }
             Err(e) => {
-                tx.send(ProgressEvent::Error(e.to_string())).ok();
+                tx.send(ProgressEvent::Error(write_failure(&out, &e))).ok();
             }
         }
     });
@@ -1216,7 +1216,7 @@ fn start_columns_reshape(
                 .ok();
             }
             Err(e) => {
-                tx.send(ProgressEvent::Error(e.to_string())).ok();
+                tx.send(ProgressEvent::Error(write_failure(&out, &e))).ok();
             }
         }
     });
@@ -1364,7 +1364,7 @@ fn start_concat(
                 .ok();
             }
             Err(e) => {
-                tx.send(ProgressEvent::Error(e.to_string())).ok();
+                tx.send(ProgressEvent::Error(write_failure(&out, &e))).ok();
             }
         }
     });
@@ -4393,7 +4393,7 @@ fn start_sort(
             match csvx_core::sheet::materialize(&input, &read, &tx) {
                 Ok(m) => Some(m),
                 Err(e) => {
-                    tx.send(ProgressEvent::Error(e.to_string())).ok();
+                    tx.send(ProgressEvent::Error(write_failure(&out, &e))).ok();
                     return;
                 }
             }
@@ -7085,28 +7085,9 @@ fn export_zip(
     )
 }
 
-/// A write failure in words a person can act on.
-///
-/// The job used to report `Permission denied (os error 13)`: true, unhelpful, and in the
-/// wrong language for this UI. The three failures a local file tool actually meets each get
-/// a sentence that says what to change.
+/// The CLI's name for the shared wording (see `csvx_core::errors::write_failure`).
 fn write_failure(path: &Path, error: &std::io::Error) -> String {
-    let name = path
-        .file_name()
-        .map(|value| value.to_string_lossy().to_string())
-        .unwrap_or_else(|| path.display().to_string());
-    match error.kind() {
-        std::io::ErrorKind::PermissionDenied => format!(
-            "没有写入权限：{name} 所在的目录不允许写入。换一个保存位置，或让这个目录可写后再试"
-        ),
-        std::io::ErrorKind::StorageFull => {
-            format!("磁盘空间不足，{name} 没写完。清理一些空间，或换个磁盘保存")
-        }
-        std::io::ErrorKind::ResourceBusy => {
-            format!("{name} 正被其它程序占用。先关掉打开它的程序（Excel 等），再重试")
-        }
-        _ => format!("写入 {name} 失败：{error}"),
-    }
+    csvx_core::errors::write_failure(path, error)
 }
 
 fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) -> io::Result<()> {
