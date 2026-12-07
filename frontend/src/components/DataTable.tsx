@@ -40,6 +40,7 @@ import { canReplay, replayDetail, replayLabel, sameView } from "../lib/replay";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
+  TAIL_PREFETCH_ROWS,
   WindowCache,
   blocksFor,
   visibleRange,
@@ -1848,6 +1849,19 @@ export function DataTable({
   useEffect(() => {
     ensureBlocks(range.from, range.to);
   }, [range.from, range.to, ensureBlocks, version]);
+
+  // Dragging the scrollbar to the end jumps straight from the top to the last rows, so there
+  // is no "approaching" moment to prefetch at: the visible-window effect above asks for the
+  // tail block only after the jump, and the user waits for that one round trip (measured:
+  // ~18 ms, of which the fetch is most of it). Fetch the final block once when the sheet is
+  // big enough that the jump is a real distance, so the drag lands on rows already in hand.
+  const tailWarmedFor = useRef<string>("");
+  useEffect(() => {
+    if (!total || total < TAIL_PREFETCH_ROWS) return;
+    if (tailWarmedFor.current === path) return;
+    tailWarmedFor.current = path;
+    ensureBlocks(Math.max(0, total - BLOCK_SIZE), total - 1);
+  }, [total, path, ensureBlocks]);
 
   useEffect(() => {
     const node = headRef.current;
