@@ -1463,9 +1463,9 @@ export function DataTable({
         where: query.where,
         order: query.order,
       }));
-      setNotice(`view link copied: ${hash}`);
+      setNotice(`已复制视图链接：${hash}`);
     } catch {
-      setNotice(`copy this link: ${hash}`);
+      setNotice(`可手抄这个链接：${hash}`);
     }
   };
 
@@ -1694,7 +1694,7 @@ export function DataTable({
       return next;
     });
     saveWidthsBounded(clearStoredWidth(loadWidths(), path, column));
-    setNotice(`${column}: back to autofit width`);
+    setNotice(`${column}：已恢复自适应列宽`);
   };
 
   const beginRowResize = (startY: number) => {
@@ -2351,7 +2351,7 @@ export function DataTable({
     setSearchHit(target);
     setStart(target);
     setSelection({ row: target, col: 0 });
-    setNotice(`hit ${target + 1}`);
+    setNotice(`命中第 ${target + 1} 行`);
   };
 
   const runSearch = async () => {
@@ -2366,7 +2366,7 @@ export function DataTable({
       setHitsTruncated(result.truncated);
       if (result.matched === 0) {
         setSearchHit(null);
-        setNotice(`search "${term}": no matches (${result.scanned} scanned)`);
+        setNotice(`没搜到「${term}」（已扫描 ${result.scanned} 行）`);
       } else {
         const first = result.rows[0] - 1;
         setSearchHit(first);
@@ -2530,7 +2530,7 @@ export function DataTable({
       const profile = await fetchAnalyze(path, 100);
       const column = profile.columns.find((entry) => entry.name === topColumn);
       if (!column) {
-        setNotice(`no profile for ${topColumn}`);
+        setNotice(`这一列还没有统计画像：${topColumn}`);
         return;
       }
       setTopList(topValues(column.top));
@@ -5396,7 +5396,7 @@ export function DataTable({
               overrideFor(typeOverrides, path, column),
             );
             void navigator.clipboard?.writeText(typeCopyText(column, kind));
-            setNotice(`${column}: data type copied`);
+            setNotice(`${column}：已复制数据类型`);
           }}
           onDuplicates={() => {
             const column = colMenu.column ?? "";
@@ -5461,7 +5461,7 @@ export function DataTable({
             const column = colMenu.column ?? "";
             const next = clausesWithoutColumn(clauses, column);
             applyClauses(next);
-            setNotice(`${column}: filter cleared`);
+            setNotice(`${column}：已清掉筛选`);
           }}
           onSort={(direction) => {
             const column = colMenu.column ?? "";
@@ -5477,7 +5477,7 @@ export function DataTable({
             const locked = lockWidth(loadWidths(), path, column, current);
             saveWidthsBounded(locked.store);
             setManualWidths((values) => ({ ...values, [column]: locked.width }));
-            setNotice(`${column}: width locked at ${locked.width}px`);
+            setNotice(`${column}：列宽已锁定为 ${locked.width}px`);
           }}
           onWidthReset={() => resetColumnWidth(colMenu.column ?? "")}
           onBatchStyle={(target) => {
@@ -5535,7 +5535,7 @@ export function DataTable({
             setFormulaSeed(null);
           }}
           onApplied={(message) => {
-            setNotice(`added formula column: ${message}`);
+            setNotice(`已添加公式列：${message}`);
             cacheRef.current.clear();
             pendingRef.current.clear();
             setVersion((value) => value + 1);

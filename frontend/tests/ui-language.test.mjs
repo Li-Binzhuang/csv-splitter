@@ -69,6 +69,25 @@ test("no screen shows plain English sentences", () => {
   assert.deepEqual(offenders, [], offenders.join("\n"));
 });
 
+test("template-literal notices are read by users too", () => {
+  // `setNotice(`row ${shown}`)` slipped past every earlier rule: it is not JSX text, not a
+  // placeholder, not a lib string, and the sentence only exists after interpolation. Any
+  // template handed to a notice/busy/label setter must still be Chinese-or-technical.
+  const root = new URL("../src/", import.meta.url).pathname;
+  const offenders = [];
+  for (const file of tsxFiles(root)) {
+    const name = file.slice(root.length);
+    const body = readFileSync(file, "utf8");
+    for (const match of body.matchAll(/(?:setNotice|setBusy|setError|setHint)\(\s*`([^`]*)`/g)) {
+      const template = match[1].replace(/\$\{[^}]*\}/g, " ");
+      if (!/[A-Za-z]/.test(template)) continue;
+      if (/[\u4e00-\u9fff]/.test(template)) continue;
+      if (isSentence(template.trim())) offenders.push(`${name}: ${match[1].trim().slice(0, 60)}`);
+    }
+  }
+  assert.deepEqual(offenders, [], offenders.join("\n"));
+});
+
 test("library notices are not plain English either", () => {
   // `formatError`, "nothing to paste", "row 42 · 7 column(s)" — the strings the libs hand
   // to the UI are read by users just as much as the JSX text is.
