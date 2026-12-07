@@ -2275,6 +2275,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 NA 其余写文件作业的失败说明（结构：错误提示）：`/concat`、`/partition`、`/columns`、`/convert` 仍直接吐 errno。验收：逐个换成 `write_failure`，并共用一条测试。
 - [ ] 区 MZ 失败任务的「重试」按钮（结构：交互）：导出失败会给出可执行原因，但作业面板只能看不能重试。验收：失败作业旁边给「重试」，点了用同样参数再发一次。
 - [ ] 区 MY 报表面板的 404/422 文案（结构：错误提示）：已真机验过「连不上后端」，但「表不在了(404)」与「报告写法不被接受(422)」只在单测里验过。验收：删掉表后点渲染验 404；构造非法 spec 验 422。
 - [x] 区 MX 报表预览的真机验证（结构：验证方法，**已交付**）：按上一轮的结论改用 `Network.setBlockedURLs(["*/report*"])`——只拦报表请求、保留表格与抽屉，面板仍在（数量 1），点「渲染」后错误区出现 **「生成报表失败：连不上后端（Failed to fetch）」**。探针 `walk_230.mjs`。这条路以前是白屏，现在会告诉用户是后端的错。
@@ -11176,6 +11177,15 @@ Round 1619（报表预览失败时不再是一片空白, fix, accepted）：
 
 Round 1620（区 MX 浏览器半边 + 区 MY 解包形状：打开那个 ZIP, feat, accepted）：
 Round 1620（写入失败时说清「该改什么」，不再只报 errno, fix, accepted）：
+Round 1621（同样的失败说明覆盖到 copy / dedupe, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve the_copy_and_dedupe_jobs_also_name_the_fix` 通过、serve 套件 **217 passed**。
+  一、上一轮只改了 `edit-export` 的失败分支；`/copy` 与 `/dedupe` 仍在 `ProgressEvent::Error(e.to_string())` 里直接吐 errno。
+  两处都换成 `write_failure(&out, &e)`，于是「只读目录里复制/去重」也会说「没有写入权限：copy.csv 所在的目录不允许写入……」。
+  二、**测试踩了一次参数名**：`/dedupe` 用的是 `by=` 而不是 `keys=`，第一版断言直接 400（`unknown parameter keys`）——
+  好在这类错误服务端会说清参数名，照着改即可。
+  三、**没做的**：`/concat`、`/partition`、`/columns`、`/convert` 的失败分支还没过；它们各自的输出路径变量名不同，下一轮逐个接。
+
+
   验收：`cargo test -p csvx-cli --test serve a_permission_failure_tells_the_user_what_to_change` 通过、serve 套件 **216 passed**；
   活服务实测：只读目录里导出 → job `state=failed`，`error` 原文 **「没有写入权限：out.csv 所在的目录不允许写入。换一个保存位置，或让这个目录可写后再试」**（改前是 `Permission denied (os error 13)`）。
   一、**怎么找到的**：想挑一件用户可见的代码活，就去试「导出失败路径」——在只读目录里 `/edit?action=export&out=out.csv`，

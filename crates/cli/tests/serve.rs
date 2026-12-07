@@ -3490,6 +3490,55 @@ fn an_empty_journal_does_not_change_the_exported_bytes() {
     );
 }
 
+/// The same rule on the other jobs that produce a file: copy and dedupe.
+#[test]
+fn the_copy_and_dedupe_jobs_also_name_the_fix() {
+    let dir = TempDir::new("readonlycopy");
+    std::fs::write(dir.join("t.csv"), "city,amount\nparis,10\nparis,20\n").unwrap();
+    let server = start(&dir.0);
+
+    let metadata = std::fs::metadata(&dir.0).unwrap();
+    let original = metadata.permissions().clone();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mut permissions = metadata.permissions();
+        permissions.set_mode(0o500);
+        std::fs::set_permissions(&dir.0, permissions).unwrap();
+    }
+
+    let (status, body) = post(&server.addr, "/copy?path=t.csv&out=copy.csv");
+    assert_eq!(status, 202, "{body}");
+    let (status, body) = post(&server.addr, "/dedupe?path=t.csv&by=city&out=dedupe.csv");
+    assert_eq!(status, 202, "{body}");
+
+    let mut errors = Vec::new();
+    for _ in 0..40 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let (_, jobs) = get(&server.addr, "/jobs");
+        errors = jobs
+            .matches("没有写入权限")
+            .count()
+            .to_string()
+            .chars()
+            .collect();
+        if !errors.is_empty() && errors[0] > '1' {
+            break;
+        }
+        errors.clear();
+    }
+    std::fs::set_permissions(&dir.0, original).unwrap();
+    let (_, jobs) = get(&server.addr, "/jobs");
+    assert!(
+        jobs.matches("没有写入权限").count() >= 2,
+        "copy and dedupe must both explain the failure: {jobs}"
+    );
+    assert!(
+        !jobs.contains("os error 13"),
+        "and not leak the errno: {jobs}"
+    );
+}
+
 /// A write that fails says what to fix, not which syscall failed.
 ///
 /// A read-only directory used to produce `Permission denied (os error 13)` in the job's

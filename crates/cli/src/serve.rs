@@ -1145,7 +1145,8 @@ fn start_copy(
                 .ok();
             }
             Err(e) => {
-                tx.send(ProgressEvent::Error(e.to_string())).ok();
+                // Same rule as the edit-export job: name the file and the fix, not the errno.
+                tx.send(ProgressEvent::Error(write_failure(&out, &e))).ok();
             }
         }
     });
@@ -2358,7 +2359,7 @@ fn start_dedupe(
                 .ok();
             }
             Err(e) => {
-                tx.send(ProgressEvent::Error(e.to_string())).ok();
+                tx.send(ProgressEvent::Error(write_failure(&out, &e))).ok();
             }
         }
     });
