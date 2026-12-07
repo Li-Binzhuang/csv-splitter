@@ -4375,7 +4375,7 @@ export function DataTable({
               {zipBlocked !== null ? (
                 <>
                   <span className="hint zip-blocked">{zipBlocked}</span>
-                  {/* The refusal says "clear the picked columns"; give the one click it asks for. */}
+                  {/* 拒绝文案让用户「清掉所选列」，那就给出这一下点击。 */}
                   {partsColumns ? (
                     <button
                       className="link-button"
@@ -5513,9 +5513,12 @@ export function DataTable({
           columns={columns}
           onClose={() => setGoOpen(false)}
           onGo={(row, col, shown) => {
+            // This dialog used to announce "row 1000000" and leave the grid at the top:
+            // an English sentence with no jump behind it. Route it through the same code
+            // the inline box uses, so the scroll, the history and the wording match.
+            jumpToRow(String(shown));
             setJumpRow(row);
             if (col !== null) setSelection({ row, col });
-            setNotice(`row ${shown}`);
           }}
         />
       ) : null}

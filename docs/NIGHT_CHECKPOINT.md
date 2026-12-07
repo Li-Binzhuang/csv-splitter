@@ -1,55 +1,50 @@
-# csvx 夜间检查点（2026-12-07 12:24）
+# csvx 夜间检查点（2026-12-07 13:04）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1617**：打包进度说出「几卷」，以及冷启动 64 小时的判断, feat, accepted
-  - 证据：验收：前端 `tests/zipdownload.test.mjs` **11 passed**（新增 `the packing line names how many volumes it is writing`）；全套 **876/876**；`typecheck=ok`
-  - 证据（待核）：一、**用户可见**：状态栏原来说「正在打包…45%（272 KB / 1.4 MB）」，看不出要等几个文件
-  - 证据（待核）：「正在打包 **25 卷**…45%（…）」「已打包 25 卷（69.5 MB）」；调用方不给卷数时保持旧文案（不硬塞「0 卷」）
-- **Round 1616**：真浏览器点一遍新功能 + 卷大小记住上次选择, feat, accepted
-  - 证据：验收：探针 `walk_217.mjs`（真 Chrome + 真 serve，5,000,000 行 `big.csv`）
-  - 证据：验收（第二项）：`frontend/tests/exportlimit.test.mjs` **4 passed**；浏览器探针 `walk_217b.mjs`：默认 100000 → 选 500000 → 按钮变「（10 卷）」→ **刷新后仍 500000**、按钮仍「（10 卷）」
-  - 证据（待核）：选 100k → 提示「需要 **50** 卷」、按钮「（50 卷）」；切 200k → 提示「需要 **25** 卷（每卷最多 200,000 行，共 5,000,000 行）」、按钮「（25 卷）」；
-- **Round 1615**：重编自证 parts=49 快速拒绝 + 拒绝文案不再瞎猜, fix, accepted
-  - 证据：测试：`tests/filteredexport.test.mjs` **5 passed**（新增 `a refusal says what the server said, not what the status usually means`）
-  - 证据：三、**浏览器复核**（探针 `walk_216.mjs`）：分卷对话框显示「这张表需要 50 卷（每卷最多 100,000 行，共 5,000,000 行），每次下载一卷」，ZIP 按钮「打包成一个 ZIP 下载（50 卷）」；
-  - 证据（待核）：验收：`cargo build -p csvx-cli` 后二进制 **Dec 4 16:24:16**（晚于 `e07c4a40` 的 14:30:33）；活服务实测（探针 `curl -w 'http=%{http_code} t=%{time_total}'`，5,000,000 行 `big.csv`）
+- **Round 1625**：ZIP 被拦下时给一键「改回全部列」, feat, accepted
+  - 证据：验收：`check_exportcap_e2e.mjs` **19/19**（big200k.csv）：勾掉 1 列 → ZIP 被拦 → 点「改回全部列」→ 列复选框 **3/3** 全勾、ZIP 按钮 `disabled=false`；`typecheck=ok`、`npm run build` 通过
+- **Round 1624**：勾掉的列真的没进卷：表头 city,amount，100,001 行, test, accepted
+  - 证据：验收：`check_exportcap_e2e.mjs` **17/17**（big200k.csv，勾掉 `id`）：从分卷对话框取「下载这一卷」的 href 直接 `fetch`，表头实测 **`city,amount`**、行数 **100,001**（表头 + 100,000）；前四条界面断言与 ZIP 断言仍绿
+- **Round 1623**：勾掉的列跟着走进分卷对话框, feat, accepted
+  - 证据：验收：`check_exportcap_e2e.mjs` **15/15**（big200k.csv）：第一遍全选点「分卷导出全部…」→ 2 卷 + ZIP 提示带字节句；关掉重开「导出列…」勾掉 1 列再点同一按钮 → 分卷对话框 **1/3 未勾**，ZIP 按钮 `disabled=true`、理由实测「打包只支持整表的全部列：已选了部分列，清掉选列，或逐卷下载」；`check_export…
 
-证据计数：可核查 5 条 / 待核 4 条
-证据趋势：当前 44%，上次 33% ↑，近 30 次最高 56%
+证据计数：可核查 3 条 / 待核 0 条
+证据趋势：当前 0%，上次 44% ↓，近 30 次最高 56%
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 MR 压缩滚动下的行号定位
+- [ ] 区 MS 跳转对话框的英文文案清查
+- [ ] 区 MX ZIP 里装了什么
 - [ ] 区 MN 前端卷数与后端卷数的一致性守卫
 - [ ] 区 MI 趋势判据的回归基线
 - [ ] 区 MH 体积预算回归
 - [ ] 区 MJ 证据历史没有写入器
 - [ ] 区 MO 大卷的实测证据
-- [ ] 区 MP 字节提示的端到端文案
 - [ ] 区 MF CI 上真的跑一次
 - [ ] 区 MD 跳过记录的生命周期
 - [ ] 区 MA 高并发打包的上限
 - [~] 区 IX 负载抖动（部分）
+- [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**7**
 - 工作区：有未提交改动
 
 ## 最近提交
 
-- `22f20b65 docs(progress): the 5M-row scrollbar already reaches the last row`
-- `93beadaf docs(progress): name the directory instead of the npm flag the docs guard rejects`
-- `0cd8a6f7 feat(report): generated reports and chart PNGs never claim to be source bytes`
-- `51839be2 feat(export): the packing line says how many volumes it is writing`
-- `7e2a416e feat(export): a volume and the column dialog say which bytes they hand over`
-- `33b1e835 feat(export): remember the volume size, and prove the selector drives the request`
-- `7a038311 feat(export): remember the volume size you picked last time`
-- `c934e374 feat(export): pick how many rows a volume holds (100k / 200k / 500k)`
+- `b82fe4cb feat(export): one click clears the picked columns that block packing`
+- `bd0f86f0 test(e2e): prove the dropped column never reaches the volume file`
+- `04b3d467 feat(export): a column dropped in 导出列 stays dropped in 分卷`
+- `9cd474dd feat(export): a capped note now offers the volume path, and the ZIP says what it is`
+- `7432bf36 fix(export): the capped-copy note now names the sheet's exact row count`
+- `4bd6901a fix(export): a capped copy no longer claims to be the whole file`
+- `00190307 test(e2e): the report's print path really builds a frame and says these are new bytes`
+- `57231f5c test(e2e): a real click proves the PNG export says it is not the source bytes`
 
 ## 怎么复核
 

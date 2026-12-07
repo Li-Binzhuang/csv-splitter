@@ -74,7 +74,11 @@ export function scrollTopForRow(row: number, total: number, rowHeight: number): 
   }
   // The last row owns the far end of the scrollbar, so the end of the file is reachable.
   if (target >= total - 1) return MAX_SCROLL;
-  return Math.min(MAX_SCROLL, target * scrollStep(total, rowHeight));
+  // Exact inverse of `rowFromScrollTop`, which reads `floor(top / MAX_SCROLL * (total-1))`.
+  // `target * scrollStep(...)` looked equivalent but landed one row early: jumping to row
+  // 1,000,000 put row 999,999 at the top, and the header said 999,999 while the user asked
+  // for a million.
+  return Math.min(MAX_SCROLL, Math.ceil((target * MAX_SCROLL) / (total - 1)));
 }
 
 export interface CompressedRangeOptions {

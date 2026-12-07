@@ -165,3 +165,18 @@ test("a compressed sheet says so, and a normal one says nothing", async () => {
   assert.match(String(note), /覆盖约 2\.2 倍的行/, String(note));
   assert.match(String(note), /拖到底即末行/, String(note));
 });
+
+// Jumping to a row and reading it back must land on that row, not the one before it.
+// `scrollTopForRow` used `row * scrollStep(...)` while `rowFromScrollTop` divides by
+// MAX_SCROLL, so the two were only approximately inverse: asking for row 1,000,000 put
+// 999,999 at the top of the viewport.
+test("a jump lands on the row that was asked for", async () => {
+  const { MAX_SCROLL, rowFromScrollTop, scrollTopForRow } = await import("../src/lib/scrollmap.ts");
+  const total = 5_000_000;
+  const rowHeight = 25;
+  for (const row of [0, 1, 999, 1_000_000, 2_500_000, 4_000_000, total - 1]) {
+    assert.equal(rowFromScrollTop(scrollTopForRow(row, total, rowHeight), total, rowHeight), row, `row ${row}`);
+  }
+  assert.equal(scrollTopForRow(total - 1, total, rowHeight), MAX_SCROLL, "the last row owns the end");
+  assert.equal(rowFromScrollTop(MAX_SCROLL, total, rowHeight), total - 1);
+});
