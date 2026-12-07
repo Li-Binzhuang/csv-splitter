@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-07 15:03）
+# csvx 夜间检查点（2026-12-07 15:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -28,7 +28,6 @@
 - [ ] 区 MD 跳过记录的生命周期
 - [ ] 区 MA 高并发打包的上限
 - [~] 区 IX 负载抖动（部分）
-- [~] 区 MW 区间条渲染不出来（部分）
 - [~] 区 MV 区间写入的真机验证（部分）
 - [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
@@ -40,6 +39,7 @@
 
 ## 最近提交
 
+- `e8a1b094 fix(ui): offer the range bar for a single selected cell too`
 - `2400162b docs(progress): round 1039 — the archive half of 区 MX is now guarded`
 - `5f42ac48 test(serve): a 200k-row two-volume archive is two full volumes`
 - `a080c7b4 docs(ui): the range bar never renders, so 预览填充 is unreachable in the real page`
@@ -47,7 +47,6 @@
 - `fcbc76c2 feat(ui): a range write offers undo, and says so in Chinese`
 - `13732c9e fix(ui): the notices that were still English, found by a wider guard`
 - `293a50be fix(ui): the go-to dialog actually jumps, and lands on the row it was given`
-- `b82fe4cb feat(export): one click clears the picked columns that block packing`
 
 ## 怎么复核
 

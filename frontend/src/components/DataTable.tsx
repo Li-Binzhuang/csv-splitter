@@ -3000,6 +3000,48 @@ export function DataTable({
 
   return (
     <section className="workbench">
+      {selection ? (
+        <section className="range-bar">
+          <span>
+            已选 {rangeSize} 个单元格{rangeSize > rangeCells.length ? "（已按上限截断）" : ""}
+          </span>
+          <input
+            value={rangeValue}
+            placeholder="填入每个单元格的值"
+            onChange={(event) => setRangeValue(event.target.value)}
+            size={18}
+          />
+          <button onClick={() => void previewRange()} disabled={busy}>
+            预览填充
+          </button>
+          <button onClick={() => void copyWindowMarkdown()} disabled={busy} title="复制当前窗口为 Markdown 表格">
+            复制 MD
+          </button>
+          {selectedRows.size > 0 ? (
+            <>
+              <button onClick={() => void exportSelectedRows()} disabled={busy} title="导出选中行为 CSV">
+                导出选中行 CSV
+              </button>
+              <button className="chip active" onClick={() => { setSelectedRows(new Set()); setNotice("已清除行选择"); }}>
+                {selectionSummary(selectedRows)} ✕
+              </button>
+            </>
+          ) : null}
+          <button onClick={() => void copySelection()} disabled={busy}>
+            复制
+          </button>
+          <button
+            onClick={() => {
+              setFocus(null);
+              setPreview(null);
+              setPendingRange(null);
+            }}
+            disabled={busy}
+          >
+            取消选择
+          </button>
+        </section>
+      ) : null}
       <style>{printPageRule(printConfig)}</style>
       {printChrome(printConfig).header ? (
         <div className="print-chrome print-chrome-header">{printChrome(printConfig).header}</div>
@@ -3218,48 +3260,6 @@ export function DataTable({
         </section>
       ) : null}
 
-      {selection ? (
-        <section className="range-bar">
-          <span>
-            已选 {rangeSize} 个单元格{rangeSize > rangeCells.length ? "（已按上限截断）" : ""}
-          </span>
-          <input
-            value={rangeValue}
-            placeholder="填入每个单元格的值"
-            onChange={(event) => setRangeValue(event.target.value)}
-            size={18}
-          />
-          <button onClick={() => void previewRange()} disabled={busy}>
-            预览填充
-          </button>
-          <button onClick={() => void copyWindowMarkdown()} disabled={busy} title="复制当前窗口为 Markdown 表格">
-            复制 MD
-          </button>
-          {selectedRows.size > 0 ? (
-            <>
-              <button onClick={() => void exportSelectedRows()} disabled={busy} title="导出选中行为 CSV">
-                导出选中行 CSV
-              </button>
-              <button className="chip active" onClick={() => { setSelectedRows(new Set()); setNotice("已清除行选择"); }}>
-                {selectionSummary(selectedRows)} ✕
-              </button>
-            </>
-          ) : null}
-          <button onClick={() => void copySelection()} disabled={busy}>
-            复制
-          </button>
-          <button
-            onClick={() => {
-              setFocus(null);
-              setPreview(null);
-              setPendingRange(null);
-            }}
-            disabled={busy}
-          >
-            取消选择
-          </button>
-        </section>
-      ) : null}
 
       {columns.length > 0 ? (
         <section className="top-values">
