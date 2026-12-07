@@ -288,10 +288,49 @@ export function setApiBase(base: string): void {
   globalThis.localStorage?.setItem("csvx.apiBase", base.trim());
 }
 
+/**
+ * Identical GETs already in flight are answered once.
+ *
+ * Opening a big sheet asked for `start=0&count=1` twice within two milliseconds — the
+ * sheet metadata and the row window each want to know the size — so the browser made two
+ * identical requests and the file was read twice. Joining the second call to the first
+ * costs nothing and removes a duplicate round trip from the open path.
+ *
+ * Only GET-ish calls go through here: anything with a body (edits, exports) must not be
+ * merged, because two "identical" writes are two writes.
+ */
+const inFlight = new Map<string, Promise<unknown>>();
+
+function deduped<T>(key: string, run: () => Promise<T>): Promise<T> {
+  const running = inFlight.get(key);
+  if (running) return running as Promise<T>;
+  const started = run().finally(() => {
+    inFlight.delete(key);
+  });
+  inFlight.set(key, started);
+  return started;
+}
+
 async function request<T>(
   endpoint: string,
   params: Record<string, string | number | boolean | undefined> = {},
   init: RequestInit = {},
+): Promise<T> {
+  if (init.method === undefined || init.method === "GET") {
+    const key = `${endpoint}?${new URLSearchParams(
+      Object.entries(params)
+        .filter(([, value]) => value !== undefined)
+        .map(([key, value]) => [key, String(value)]),
+    ).toString()}`;
+    return deduped(key, () => perform<T>(endpoint, params, init));
+  }
+  return perform<T>(endpoint, params, init);
+}
+
+async function perform<T>(
+  endpoint: string,
+  params: Record<string, string | number | boolean | undefined>,
+  init: RequestInit,
 ): Promise<T> {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
