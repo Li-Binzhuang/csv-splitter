@@ -2594,7 +2594,12 @@ export function DataTable({
     if (!selection || rangeCells.length === 0) return;
     const ops = rangeOps(rangeCells, columns, rangeValue);
     if (!ops) {
-      setNotice("这个选区里没有可写的单元格");
+      // Two different refusals: nothing to write into, and a value the grammar cannot carry.
+      setNotice(
+        rangeValue.includes(";") || /[\r\n]/.test(rangeValue)
+          ? "这个值含有分号或换行，事务格式无法表达：拆成两次写入，或先把分号去掉"
+          : "这个选区里没有可写的单元格",
+      );
       return;
     }
     setBusy(true);

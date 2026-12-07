@@ -52,12 +52,21 @@ export function cellsInRange(
  * `columns[cell.col]` resolves the header name; unknown columns are skipped so
  * a stale schema cannot produce a batch the backend rejects wholesale.
  */
-export function rangeOps(cells: Cell[], columns: string[], value: string): string {
+/**
+ * The transaction text for "put this value in every cell of the range".
+ *
+ * `null` when the value cannot be written at all. The grammar joins operations with `;`, so
+ * a value containing one would silently become two operations — `set:1:amount:a` followed by
+ * the fragment `b` — and the user would be told something was written that they never asked
+ * for. Refusing is the only safe answer; the caller shows why.
+ */
+export function rangeOps(cells: Cell[], columns: string[], value: string): string | null {
+  if (value.includes(";") || value.includes("\n") || value.includes("\r")) return null;
   const ops: string[] = [];
   for (const cell of cells) {
     const column = columns[cell.col];
     if (!column) continue;
     ops.push(`set:${cell.row + 1}:${column}:${value}`);
   }
-  return ops.join(";");
+  return ops.length === 0 ? null : ops.join(";");
 }

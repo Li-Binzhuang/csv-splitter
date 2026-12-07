@@ -49,3 +49,16 @@ test("unknown columns are skipped, not emitted", () => {
   );
   assert.equal(ops, "set:1:id:x", "the stale column never reaches the backend");
 });
+
+
+// The op grammar joins operations with `;`. A value with one would become two operations,
+// and the reader would be told something was written that they never asked for.
+test("a value the grammar cannot carry is refused, not spliced in", () => {
+  const cells = [{ row: 0, col: 0 }, { row: 1, col: 0 }];
+  assert.equal(rangeOps(cells, ["amount"], "a;b"), null);
+  assert.equal(rangeOps(cells, ["amount"], "two\nlines"), null);
+  // A colon is fine: it only ever appears inside the value segment.
+  assert.equal(rangeOps(cells, ["amount"], "10:30"), "set:1:amount:10:30;set:2:amount:10:30");
+  // Nothing writable is also null, so the caller has one branch to handle.
+  assert.equal(rangeOps(cells, [""], "x"), null);
+});
