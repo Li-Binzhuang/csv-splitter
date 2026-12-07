@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-07 20:01）
+# csvx 夜间检查点（2026-12-07 20:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1626**：报表失败后能一键重试，且不再夹英文, feat, accepted
+- **Round 1627**：滚到底部 33.8 ms 花在哪：两帧，不是计算, test, accepted
+  - 证据：验收：新增可复现基准 `frontend/scripts/bench_scroll.mjs`，5,000,000 行实测（7 次采样）——
+  - 证据：过程：`walk_238b.mjs` 里把时间拆成「内容首次变化」（14.9–32.3 ms）与「末行出现」（32.3–33.4 ms），两次都在 2 帧内；
   - 证据：验收：`frontend/tests/reportpaths.test.mjs` **7 passed**、前端全套 **886/886**、`typecheck=ok`；真机实测（`walk_237.mjs`）
-  - 证据：验收：`frontend/tests/reportpaths.test.mjs` **7 passed**（新增 `a report that never arrives says so and says what to do`）、前端全套 **886/886**、`typecheck=ok`；
-  - 证据：真机实测（`walk_236b.mjs`，用 `Network.emulateNetworkConditions` 把请求压到 10 秒）：点渲染后按钮变成 **「生成中…」+「取消」**，点取消后提示 **「已取消这次生成」**
-- **Round 1625**：报表渲染可以取消，也会超时, feat, accepted
+- **Round 1626**：报表失败后能一键重试，且不再夹英文, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1625**：ZIP 被拦下时给一键「改回全部列」, feat, accepted
+- **Round 1625**：报表渲染可以取消，也会超时, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,6 +18,8 @@
 
 ## 未完成（结构不同的多项）
 
+- [ ] 区 ND 滚到底少等一帧
+- [ ] 区 NE 基准进 gate
 - [ ] 区 NC 报表超时的真实长耗时
 - [ ] 区 MZ 失败任务的「重试」按钮
 - [ ] 区 MY 报表面板的 404/422 文案
@@ -43,6 +45,7 @@
 
 ## 最近提交
 
+- `5fdb8b2c feat(report): a failed preview offers 重试, and stops quoting the browser`
 - `0e7ba71a feat(report): the preview can be cancelled, and gives up after 20 seconds`
 - `1719a7ec fix(ui): the browser's own error words are translated too`
 - `fb555d9c fix(ui): job notices say 列式缓存 · 进行中, not parquet · running`
@@ -50,7 +53,6 @@
 - `8a187eaa fix(export): copy and dedupe explain a failed write too`
 - `d8844165 fix(export): a write failure says which file and what to change`
 - `d3bc4b21 docs(progress): blocked request proves the report panel's failure message`
-- `3c5409b4 docs(progress): the report panel's failure path needs a blocked request, not a dead backend`
 
 ## 怎么复核
 
