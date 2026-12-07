@@ -2515,9 +2515,13 @@ export function DataTable({
     }
   };
 
-  const rangeCells =
-    focus && selection ? cellsInRange(selection, focus) : [];
-  const rangeSize = focus && selection ? cellCount(selection, focus) : 0;
+  // A click sets `selection` and clears `focus`, so gating the whole bar on both made it
+  // unreachable in the real page: the batch-fill entry point never appeared. One selected
+  // cell is a range of one, and it is the honest thing to offer there.
+  const rangeAnchor = selection ?? null;
+  const rangeEnd = focus ?? selection;
+  const rangeCells = rangeAnchor && rangeEnd ? cellsInRange(rangeAnchor, rangeEnd) : [];
+  const rangeSize = rangeAnchor && rangeEnd ? cellCount(rangeAnchor, rangeEnd) : 0;
 
   const loadTop = async () => {
     if (!topColumn) {
@@ -3214,7 +3218,7 @@ export function DataTable({
         </section>
       ) : null}
 
-      {focus && selection ? (
+      {selection ? (
         <section className="range-bar">
           <span>
             已选 {rangeSize} 个单元格{rangeSize > rangeCells.length ? "（已按上限截断）" : ""}
