@@ -15,14 +15,19 @@ interface Props {
  /** Applied journalled edits, so the note can say which bytes these are. */
  edits: number;
  onClose: () => void;
+ /** Opens the existing 分卷导出 dialog; offered only when the cap really cuts. */
+ onOpenParts: () => void;
 }
 
 // Pick the columns that leave the app. Links keep the current filter and order.
-export function ExportColumnsDialog({ columns, scope, matched, total, edits, onClose }: Props) {
+export function ExportColumnsDialog({ columns, scope, matched, total, edits, onClose, onOpenParts }: Props) {
   const [chosen, setChosen] = useState<string[]>(pickAll(columns).columns);
   const [limit, setLimit] = useState(100_000);
   const param = columnsParam(columns, chosen);
   const picked = normalizePick(columns, chosen);
+  const rowsKnown = matched ?? total;
+  // The sentence says "incomplete"; this is the way out of that state.
+  const capped = limit > 0 && (rowsKnown === null || rowsKnown > limit);
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -66,7 +71,17 @@ export function ExportColumnsDialog({ columns, scope, matched, total, edits, onC
         </div>
         {capWarning(matched, limit) ? <p className="hint warning">{capWarning(matched, limit)}</p> : null}
         {/* Picking columns already rebuilds the rows; say it here instead of after the download. */}
-        <p className="hint">{exportByteNote({ edits, columns: param, limit, total: matched ?? total })}</p>
+        <p className="hint">
+          {exportByteNote({ edits, columns: param, limit, total: rowsKnown })}
+          {capped ? (
+            <>
+              {" "}
+              <button className="link-button" onClick={onOpenParts}>
+                分卷导出全部…
+              </button>
+            </>
+          ) : null}
+        </p>
         <div className="report-controls">
           <button onClick={() => setChosen(pickAll(columns).columns)}>全选</button>
           <button onClick={() => setChosen([])}>全不选</button>

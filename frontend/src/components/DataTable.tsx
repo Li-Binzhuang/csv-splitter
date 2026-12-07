@@ -2234,7 +2234,14 @@ export function DataTable({
       window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
       zipPartial.current = null;
       setZipProgress({ received: received || blob.size, total: absoluteTotal ?? blob.size });
-      setNotice(`已打包 ${parts.length} 卷，正在下载 ${anchor.download}`);
+      // An archive is built, not copied: the volumes inside are re-packed, so it owes
+      // the same "not the source bytes" sentence as every other generated file.
+      setNotice(
+        exportNotice(
+          `已打包 ${parts.length} 卷，正在下载 ${anchor.download}`,
+          exportByteNote({ edits: journal?.count ?? 0, generated: "分卷 ZIP" }),
+        ),
+      );
     } catch (problem) {
       const cancelled = problem instanceof DOMException && problem.name === "AbortError";
       // Keep what arrived: a second click continues from here instead of re-downloading.
@@ -4709,6 +4716,10 @@ export function DataTable({
           total={totalExact ? total : null}
           edits={journal?.count ?? 0}
           onClose={() => setExportOpen(false)}
+          onOpenParts={() => {
+            setExportOpen(false);
+            setPartsOpen(true);
+          }}
         />
       ) : null}
       {detailRow !== null

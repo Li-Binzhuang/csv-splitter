@@ -178,6 +178,47 @@ const lines = text === "" ? 0 : text.split("\n").filter((line, index, all) => in
 check("the file really holds the header plus 100,000 rows", lines === 100001, `lines=${lines}`);
 check("the first row is the header, not a truncation artefact", text.startsWith("id,") || /^[^,\n]+,/.test(text), text.slice(0, 40));
 
+// The note says the file is incomplete; it must also offer a way to get all of it.
+const offered = await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.dialog p.hint button')]
+    .find((node) => node.textContent.includes('分卷导出全部'));
+  if (!button) return false;
+  button.click();
+  return true;
+})()`);
+check("a capped note links to 分卷导出全部", offered, String(offered));
+await waitFor(
+  `[...document.querySelectorAll('.dialog h2')].some((node) => node.textContent.trim() === '分卷导出')`,
+  "parts dialog",
+);
+const volumes = await evaluate(
+  `[...document.querySelectorAll('.dialog a')].filter((node) => node.textContent.trim() === '下载这一卷').length`,
+);
+check("200,000 rows at 100,000 per volume is exactly 2 volumes", volumes === 2, `${volumes} volumes`);
+const lead = await evaluate(`document.querySelector('.dialog p.hint')?.textContent?.trim() ?? ''`);
+console.log(`parts lead: ${lead}`);
+check("the parts dialog says the row count it counted", /200,000|2 卷|2 个/.test(lead), lead);
+
+// Packing the volumes into one archive is the bulk path; it is generated, not copied.
+const packed = await evaluate(`(() => {
+  const button = document.querySelector('.parts-batch button.button-link');
+  if (!button || button.disabled) return false;
+  button.click();
+  return true;
+})()`);
+check("the parts dialog offers one archive for all volumes", packed, String(packed));
+await waitFor(
+  `[...document.querySelectorAll('.notice, .status-bar, .notice-bar')].some((node) => /已打包/.test(node.textContent))`,
+  "zip notice",
+  30000,
+);
+const zipNote = await evaluate(
+  `[...document.querySelectorAll('.notice, .status-bar, .notice-bar')].map((node) => node.textContent.trim()).find((text) => /已打包/.test(text)) ?? ''`,
+);
+console.log(`zip note: ${zipNote}`);
+check("the archive notice says it is generated, not the source bytes", /不是源文件的原字节/.test(zipNote), zipNote);
+check("the archive notice names the 分卷 ZIP", /分卷 ZIP/.test(zipNote), zipNote);
+
 const failed = assertions.filter((entry) => !entry.ok);
 console.log(`\n${assertions.length - failed.length}/${assertions.length} checks passed`);
 ws.close();
