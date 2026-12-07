@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-07 18:25）
+# csvx 夜间检查点（2026-12-07 18:30）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -9,14 +9,15 @@
 - **Round 1624**：勾掉的列真的没进卷：表头 city,amount，100,001 行, test, accepted
   - 证据：验收：`check_exportcap_e2e.mjs` **17/17**（big200k.csv，勾掉 `id`）：从分卷对话框取「下载这一卷」的 href 直接 `fetch`，表头实测 **`city,amount`**、行数 **100,001**（表头 + 100,000）；前四条界面断言与 ZIP 断言仍绿
 - **Round 1623**：勾掉的列跟着走进分卷对话框, feat, accepted
-  - 证据：验收：`check_exportcap_e2e.mjs` **15/15**（big200k.csv）：第一遍全选点「分卷导出全部…」→ 2 卷 + ZIP 提示带字节句；关掉重开「导出列…」勾掉 1 列再点同一按钮 → 分卷对话框 **1/3 未勾**，ZIP 按钮 `disabled=true`、理由实测「打包只支持整表的全部列：已选了部分列，清掉选列，或逐卷下载」；`check_export…
+  - 证据：验收：`frontend/tests/jobs.test.mjs` **3 passed**（改写为 `the line names the job and its state in Chinese`）、前端全套 **884/884**、`typecheck=ok`
+  - 证据：验收：`cargo test -p csvx-cli --test serve the_reshape_convert_concat_and_partition_jobs_explain_a_failed_write` 通过、serve 套件 **218 passed**、core 套件通过
+  - 证据：验收：`cargo test -p csvx-cli --test serve the_copy_and_dedupe_jobs_also_name_the_fix` 通过、serve 套件 **217 passed**
 
-证据计数：可核查 3 条 / 待核 0 条
+证据计数：可核查 5 条 / 待核 0 条
 证据趋势：当前 0%，上次 44% ↓，近 30 次最高 56%
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 NB 前端如何显示作业失败
 - [ ] 区 MZ 失败任务的「重试」按钮
 - [ ] 区 MY 报表面板的 404/422 文案
 - [ ] 区 MU 其它无撤销入口的写入
@@ -41,6 +42,7 @@
 
 ## 最近提交
 
+- `e0464d2f fix(export): every file-writing job explains a failed write`
 - `8a187eaa fix(export): copy and dedupe explain a failed write too`
 - `d8844165 fix(export): a write failure says which file and what to change`
 - `d3bc4b21 docs(progress): blocked request proves the report panel's failure message`
@@ -48,7 +50,6 @@
 - `1fb76443 test(e2e): the archive is opened and compared, not just announced`
 - `088ed117 feat(zip): an archive can be opened, not just judged sound`
 - `c89910e2 fix(report): a failed preview says why instead of going blank`
-- `f78c544c fix(ui): the range bar lives outside the tools drawer`
 
 ## 怎么复核
 

@@ -12,9 +12,17 @@ test("finished states cover done, failed and cancelled", () => {
   assert.equal(isFinished({ ...done, state: "failed" }), true);
 });
 
-test("the line shows kind, state, percent and seconds", () => {
-  assert.equal(jobLine(running), "parquet · running · 62% · 12s");
-  assert.equal(jobLine(done), "parquet · done · 100% · 12s");
+test("the line names the job and its state in Chinese", () => {
+  // "parquet · running · 62% · 12s" was four English tokens in a Chinese interface, and
+  // "parquet" is an internal format the reader never picked.
+  assert.equal(jobLine(running), "列式缓存 · 进行中 · 62% · 12s");
+  assert.equal(jobLine(done), "列式缓存 · 完成 · 100% · 12s");
+  assert.equal(
+    jobLine({ ...done, kind: "edit-export", state: "failed", error: "没有写入权限：out.csv 所在的目录不允许写入。" }),
+    "导出编辑后的表 · 失败 · 100% · 12s · 没有写入权限：out.csv 所在的目录不允许写入。",
+  );
+  // An unknown kind or state is shown as the backend spelled it, never dropped.
+  assert.equal(jobLine({ ...running, kind: "shiny", state: "spinning" }), "shiny · spinning · 62% · 12s");
 });
 
 test("a finished parquet job means the cache is warm", () => {
