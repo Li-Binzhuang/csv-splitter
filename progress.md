@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：区 MP 字节提示的端到端实测——用 `frontend/scripts/e2e_stack.mjs up` 起栈，点「导出 PNG」与「打印 / 保存 PDF」，断言界面出现「生成的…不是源文件的原字节」那句（AOCI scope 变更仍待批，先跳过）。
+> **下一步第一件事**：区 MP 的另一半——报告对话框的「打印 / 保存 PDF」实测：起栈后打开报表面板生成 HTML 报表，断言「这是按当前数据生成的报告，不是源文件的原字节」出现，点按钮后出现打印 iframe 且无报错。
 
 ## 字节一致性收口（2026-12-04）
 
@@ -2259,6 +2259,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 MQ 其余导出入口也带字节提示（结构：前端一致性）：区 MK/MP 只覆盖了表格四类导出、分卷对话框与图表/报告；「导出列…」对话框、分卷 ZIP 下载、快照导出是否也说出「原字节 / 重新生成」没核过。验收：逐个入口打开，断言提示条出现且三种判词与 `exportByteNote` 一致；缺失的先补接线再测。
 - [ ] 区 MR 压缩滚动下的行号定位（结构：前端大数据）：拖动映射线性已验证，但「跳转到第 N 行」在压缩态是否落在正确的视口位置没测。验收：跳到 1,000,000 / 4,000,000 行，首行内容与编号要对得上。
 - [x] 区 MQ 压缩滚动的「比例」与实际是否一致（结构：前端大数据，**已交付**）：`frontend/src/lib/scrollmap.ts` 的映射在 5,000,000 行、行高 25px 上逐个对账：拖 10% → 第 **499,999** 行（10.00%）、50% → **2,499,999**（50.00%）、90% → **4,499,999**（90.00%），映射是**线性**的；状态栏那句「约 3.8 倍」= `contentHeight/MAX_SCROLL = 3.79`，与实际一致。
 - [x] 区 ML 分卷对话框的卷数预估（结构：用户界面，**已交付**）：`partsLead` 改成点名服务端要的那个数——「这张表需要 50 卷（每卷最多 100,000 行，共 5,000,000 行）」（原来写「需要分 50 次」，让读者自己除）；ZIP 按钮改成「打包成一个 ZIP 下载（50 卷）」，不再用「一个 ZIP」盖住 50 个文件。对话框本来就没有可编辑的 parts 字段，它发出的 `parts` 一直等于 `partCount(rows)`，所以「默认值」这件事已由同一处计算保证；测试 `tests/exportparts.test.mjs`（`需要 50 卷`、`zipPackLabel`），`npm test` **869 passed / 0 failed**。
@@ -2270,7 +2271,7 @@
 - [ ] 区 MJ 证据历史没有写入器（结构：质量保障）：门禁能**校验**历史单调，但没有一步在每轮结束时**追加**一行，`docs/NIGHT_EVIDENCE.json` 停在第 30 行；历史不增长，趋势判断早晚退化成 `unknown`。验收：`evidence.py --append`（同一轮重复写不产生两行）+ 接进 gate 收尾，跑两轮验证行数 +1。（脚本：`scripts/lib/evidence.py`）
 - [ ] 区 MO 大卷的实测证据（结构：性能）：`MAX_VOLUME_ROWS=500_000` 只是把闸门抬高了，**没有测过** 5,000,000 行表按 500,000 行/卷下载时的单卷耗时、内存与 ZIP 打包时间（此前所有数字都是 100,000 行/卷：单卷 0.06s、50 卷 264 MB / 69.5 MB）。验收：`scripts/check_volume_crc.sh big.csv 500000` 在 5,000,000 行上跑通（10 卷、0 处 sha 不一致），并记录单卷耗时与 ZIP 体积，确认没有把「10 个文件」换成「10 次超时」。
 - [x] 区 MK 字节来源提示只覆盖了表格导出区（结构：前端真实交互，**已交付**）：CSV/xlsx/JSON/NDJSON 四个按钮已说清「原字节 / 编辑后 / 重新生成」。Round 1610：**分卷下载**（`partFacts` 那条 + 同一条 `exportByteNote`，格式/筛选/列子集都算进去）与**「导出列…」对话框**（新增 `edits` 入参，下载前就说明）。Round 1611：`exportByteNote` 新增 `generated` 事实（报告/图表是生成物，永不称原字节），接上**报告**（`ReportBuilderDialog` 正文下方）与**图表图片**（`ChartBoard` 状态条、`PivotDialog` 的 PNG 提示，含像素/kB 后接同一句）；`npm test` **878/878**、`build` ✓ 906ms、`exportbytes` 单测 **9/9**。剩余验证（另立 区 MP）：文案只经单测，未起栈实测。
-- [ ] 区 MP 字节提示的端到端文案（结构：验证方法）：报告与图表导出的「生成物」提示只经纯函数断言，没有在真实页面点击后确认它出现。验收：`e2e_stack up` 起栈，点「导出 PNG」与「打印 / 保存 PDF」，断言界面出现「生成的 PNG 图表 / 报告 ... 不是源文件的原字节」；失败先修文案再提交。
+- [ ] 区 MP 字节提示的端到端文案（结构：验证方法）：**图表 PNG 一半已实测**（`check_pivotchart_e2e.mjs` 7/7，见 Round 1618）；剩报告对话框的「打印 / 保存 PDF」未点过。验收：起栈生成 HTML 报表，断言「这是按当前数据生成的报告，不是源文件的原字节」出现，点按钮后出现打印 iframe 且无报错。
 - [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
 - [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
 - [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
@@ -10967,6 +10968,12 @@ Round 1614（分卷对话框点名卷数, feat, accepted）：
   三、**关于「parts 默认值」**：对话框没有可编辑字段，发给服务端的 `parts` 一直由 `partCount(rows)` 现算——这条验收其实已被既有实现满足，
   本轮把它写成可读的句子并加了断言，避免下一轮再当成缺口重做。
   四、**顺带**：本轮开始时工作区还压着上一轮未提交的改动（已由并发写者提交为 `e07c4a40`），本轮先复跑其测试确认绿灯再动前端。
+
+Round 1618（图表 PNG 的字节提示在真浏览器里点出来了, test, accepted）：
+  验收：`node scripts/check_pivotchart_e2e.mjs` **7/7**（CSVX_PC_API=http://127.0.0.1:8808 CSVX_PC_SHEET=t.csv，栈由 `e2e_stack.mjs up` 起）——提示条实测原文「已导出 PNG：**24 kB** · **1240×520** 像素。这是按当前数据生成的PNG 图表，不是源文件的原字节；未被编辑的值按原样写出。」；新增两条断言：`the note says the file is generated, not the source bytes`、`the note names the PNG chart as what was generated`。
+  一、**问题**：区 MP 指出「生成物提示只经纯函数断言」。跑真页面第一步就撞上**脚本自己过期**：UI 早改成中文，脚本还在找 `add as row` / `add as value` / `summarize`，`find(...)` 返回 undefined 直接 TypeError——即这条 E2E 自本地化后**从未真正跑过**，「测过了」是假的。
+  二、**改法**：脚本改按真实按钮文案（加为行 / 加为值 / 汇总）点击；导出后新增两条断言，把「不是源文件的原字节」与「生成的PNG 图表」钉在提示条上。
+  三、**未做**：报告对话框的「打印 / 保存 PDF」这条路径仍未实测（下一步第一件事）。
 
 Round 1617（打包进度说出「几卷」，以及冷启动 64 小时的判断, feat, accepted）：
   验收：前端 `tests/zipdownload.test.mjs` **11 passed**（新增 `the packing line names how many volumes it is writing`）；全套 **876/876**；`typecheck=ok`。

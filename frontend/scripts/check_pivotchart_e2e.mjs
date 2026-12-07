@@ -145,7 +145,7 @@ await evaluate(`(() => {
 await sleep(300);
 await evaluate(`(() => {
   [...document.querySelectorAll('.dialog.pivot .dialog-grid button')]
-    .find((node) => node.textContent.trim() === 'add as row').click();
+    .find((node) => node.textContent.trim() === '加为行').click();
   return true;
 })()`);
 await sleep(200);
@@ -159,13 +159,13 @@ await evaluate(`(() => {
 await sleep(200);
 await evaluate(`(() => {
   [...document.querySelectorAll('.dialog.pivot .dialog-grid button')]
-    .find((node) => node.textContent.trim() === 'add as value').click();
+    .find((node) => node.textContent.trim() === '加为值').click();
   return true;
 })()`);
 await sleep(200);
 await evaluate(`(() => {
   [...document.querySelectorAll('.dialog.pivot .dialog-actions button')]
-    .find((node) => node.textContent.trim() === 'summarize').click();
+    .find((node) => node.textContent.trim() === '汇总').click();
   return true;
 })()`);
 await waitFor("Boolean(document.querySelector('.pivot-result table'))", "pivot result table", 25000);
@@ -199,6 +199,12 @@ check("the export reports the file it wrote", /已导出 PNG/.test(note), note);
 const kb = Number((note.match(/(\d+) kB/) ?? [])[1] ?? "0");
 check("the PNG is not an empty file", kb > 0, `${kb} kB`);
 check("the PNG is rasterised at twice the canvas size", /1240×520 像素/.test(note), note);
+check(
+  "the note says the file is generated, not the source bytes",
+  /不是源文件的原字节/.test(note),
+  note,
+);
+check("the note names the PNG chart as what was generated", /生成的PNG 图表/.test(note), note);
 
 const failed = assertions.filter((entry) => !entry.ok);
 console.log(`\n${assertions.length - failed.length}/${assertions.length} checks passed`);
