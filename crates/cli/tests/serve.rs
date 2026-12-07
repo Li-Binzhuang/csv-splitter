@@ -3552,6 +3552,89 @@ fn an_archive_volume_matches_the_window_copy() {
     );
 }
 
+/// At the size the UI actually offers, a two-volume archive is two full volumes.
+///
+/// The browser check only watched the "已打包" notice appear; nobody opened the file it
+/// pointed at. This is the half that opens it: 200,000 rows at 100,000 a volume must
+/// leave as exactly two members, each one header plus 100,000 records, and each member
+/// must be the same bytes as the window it claims to be (`182.90` staying `182.90`).
+#[test]
+fn a_two_volume_archive_holds_two_full_volumes() {
+    const ROWS: usize = 200_000;
+    const PER_VOLUME: usize = 100_000;
+    let dir = TempDir::new("bigzip");
+    let mut text = String::with_capacity(ROWS * 14 + 8);
+    text.push_str("id,amount\n");
+    for row in 0..ROWS {
+        // A trailing zero SQL would drop, so a retyped volume becomes a byte mismatch.
+        text.push_str(&format!("{row},{row}.50\n"));
+    }
+    std::fs::write(dir.join("big.csv"), &text).unwrap();
+    let server = start(&dir.0);
+
+    let (status, head, zip_bytes) = raw_request_bytes(
+        &server.addr,
+        "GET",
+        "/export?path=big.csv&archive=zip&parts=2&limit=100000",
+        &[],
+    );
+    assert_eq!(status, 200, "{head}");
+
+    let mut archive = zip::ZipArchive::new(std::io::Cursor::new(zip_bytes)).unwrap();
+    assert_eq!(
+        archive.len(),
+        2,
+        "200,000 rows at 100,000 per volume is two volumes, not {}",
+        archive.len()
+    );
+    let names: Vec<String> = (0..archive.len())
+        .map(|i| archive.by_index(i).unwrap().name().to_string())
+        .collect();
+    assert_eq!(names, vec!["big-part1.csv", "big-part2.csv"]);
+
+    for index in 0..archive.len() {
+        let mut volume = Vec::new();
+        std::io::Read::read_to_end(&mut archive.by_index(index).unwrap(), &mut volume).unwrap();
+        let volume_text = String::from_utf8(volume.clone()).expect("volumes are UTF-8");
+        let lines = volume_text
+            .split('\n')
+            .filter(|line| !line.is_empty())
+            .count();
+        assert_eq!(
+            lines,
+            PER_VOLUME + 1,
+            "volume {} must hold the header plus {PER_VOLUME} records, got {lines}",
+            index + 1
+        );
+        assert_eq!(
+            volume_text.lines().next(),
+            Some("id,amount"),
+            "every volume carries its own header"
+        );
+        // The first data row names where this volume starts; a shifted boundary shows here.
+        let first_data = index * PER_VOLUME;
+        let expected_first = format!("{first_data},{first_data}.50");
+        assert_eq!(
+            volume_text.lines().nth(1),
+            Some(expected_first.as_str()),
+            "volume {} must start at row {first_data}",
+            index + 1
+        );
+
+        // Byte equality is stronger than a hash: the copy path must not retype anything.
+        let window_path = format!("/export?path=big.csv&limit=100000&start={first_data}");
+        let (window_status, window_head, window) =
+            raw_request_bytes(&server.addr, "GET", &window_path, &[]);
+        assert_eq!(window_status, 200, "{window_head}");
+        assert_eq!(
+            volume,
+            window,
+            "volume {} must be the same bytes as the window at start={first_data}",
+            index + 1
+        );
+    }
+}
+
 /// Like `raw_request`, but returns bytes: a gzip body is not UTF-8.
 fn raw_request_bytes(
     addr: &str,
