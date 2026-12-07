@@ -67,3 +67,19 @@ test("the browser's jargon is translated, not forwarded", async () => {
   assert.equal(formatError(new Error("Cannot read properties of undefined")), "Cannot read properties of undefined");
   assert.equal(formatError(new TypeError("boom")), "boom");
 });
+
+// A few backend sentences reach the notice often enough to deserve a readable line. The API
+// text stays as it is (it is the contract); the translation lives here.
+test("familiar backend failures read in Chinese, without changing the API", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const missing = describeError({ message: "no such file inside the served directory", status: 404 });
+  assert.match(missing.message, /不在服务目录/);
+  assert.match(missing.hint, /刷新文件列表/);
+  const outside = describeError({ message: "out must stay inside root", status: 400 });
+  assert.match(outside.message, /保存位置必须在/);
+  const binary = describeError({ message: "crates/x.csv is not valid UTF-8", status: 422 });
+  assert.match(binary.message, /不是 UTF-8/);
+  // Anything unfamiliar keeps the backend's own words rather than a vague stand-in.
+  const other = describeError({ message: "unknown parameter keys", status: 400 });
+  assert.equal(other.message, "unknown parameter keys");
+});

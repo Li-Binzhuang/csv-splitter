@@ -33,6 +33,33 @@ export function stripPath(message: string): string {
   );
 }
 
+/**
+ * Backend sentences that reach the notice often enough to be worth saying properly.
+ *
+ * These are API messages, so the text is part of the contract and the Rust side keeps it;
+ * translating here means the contract stays stable and the reader still gets Chinese. Only
+ * messages whose *meaning* is grasped without the request are listed — a developer-facing
+ * "unknown parameter" stays as it is, because hiding it would make a real integration bug
+ * harder to see.
+ */
+const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
+  {
+    pattern: /no such file inside the served directory/i,
+    message: "这个文件不在服务目录里了",
+    hint: "可能被移动、改名或删掉：刷新文件列表再选一次",
+  },
+  {
+    pattern: /out must stay inside root/i,
+    message: "保存位置必须在这张表所在的目录里",
+    hint: "换一个保存位置再试",
+  },
+  {
+    pattern: /is not valid UTF-8/i,
+    message: "文件里有不是 UTF-8 的字节",
+    hint: "用「转换为 UTF-8」先转码，再打开它",
+  },
+];
+
 export function describeError(problem: unknown): Failure {
   const api = apiFailure(problem);
   if (api && /no header row|has no header|cannot read header/i.test(api.message)) {
@@ -43,6 +70,8 @@ export function describeError(problem: unknown): Failure {
     };
   }
   if (api) {
+    const known = KNOWN_MESSAGES.find((entry) => entry.pattern.test(api.message));
+    if (known) return { message: known.message, hint: known.hint ?? "" };
     switch (api.status) {
       case 400:
         return { message: api.message, hint: "检查请求里的字段" };

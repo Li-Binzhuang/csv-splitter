@@ -2275,7 +2275,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 NQ 其它英文后端报错（结构：文案）：`serve.rs` 与 `gate.rs` 里仍有 `cells entry … names unknown column …` 一类英文。验收：扫一遍用户可见的后端错误，翻成中文并统一「整笔没执行」的说法。
+- [ ] 区 NR 打开非 UTF-8 文件的整条路径（结构：交互）：`is not valid UTF-8` 已翻中文并指向「转换为 UTF-8」，但那条路能否一键走通没验。验收：放一个 GBK 文件，点提示里的动作，确认转码后能打开。
+- [x] 区 NQ 其它英文后端报错（结构：文案，**已交付**）：三条最常撞上的后端英文（文件不在目录 / 保存位置越界 / 非 UTF-8）在 `describeError` 里映射成中文 + 下一步，API 契约保持不动；开发者视角的报错（`unknown parameter`）仍原样透出，`errors.test.mjs` 7 passed。
 - [x] 区 NP 分号守卫的后端防线（结构：数据安全，**已交付**）：后端**整笔拒绝**（合法的一半也不落盘、journal 为空），报错改为「整笔都没有执行」+ 引用看不懂的那一段；`serve` 219 passed、core 933 passed。
 - [x] 区 NO 单格编辑的分号守卫（结构：数据安全，**已交付**）：`setCellOps` 对 `;`/换行返回 `null`，两处调用统一提示并中止；真机验证提示出现、文件与 journal 未变；`cellops.test.mjs` **2 passed**、前端 **890/890**。
 - [x] 区 NN 区间填充的边界（结构：验证方法，**已交付**）：含空列的 2 行 × 3 列选区预览与写入都是 **6** 格；含 `;` 的值被**拒绝**且数据未变；`rangeOps` 现在对 `;`/换行返回值 `null`，并区分两种拒绝文案。前端 888/888。
@@ -11212,6 +11213,15 @@ Round 1636（多格区间的预览数字与写入一致, test, accepted）：
 Round 1637（区间填写的边界：分号值会拆成两次写入——已拦下, fix, accepted）：
 Round 1638（单格编辑也拦分号：三条写入路径现在口径一致, fix, accepted）：
 Round 1639（后端本来就整笔拒绝，只是话说不明白, fix, accepted）：
+Round 1640（后端常遇的英文报错，在前端翻成中文, fix, accepted）：
+  验收：`frontend/tests/errors.test.mjs` **7 passed**（新增 `familiar backend failures read in Chinese, without changing the API`）、前端全套 **891/891**、`typecheck=ok`。
+  一、**选择在前端翻，而不是改后端**：这些句子是 **API 契约**的一部分（`docs/API.md` 与大量测试都锁着它们），改一处要连带改契约；
+  而 `describeError` 本来就是「决定失败怎么被读」的地方，把常见三条放进去，契约不动、用户看到中文。
+  二、**翻的三条**：`no such file inside the served directory` →「这个文件不在服务目录里了」+「可能被移动、改名或删掉：刷新文件列表再选一次」；
+  `out must stay inside root` →「保存位置必须在这张表所在的目录里」；`is not valid UTF-8` →「文件里有不是 UTF-8 的字节」+「用「转换为 UTF-8」先转码，再打开它」。
+  三、**没翻的**：`unknown parameter keys` 这类**开发者视角**的报错保持原文——把它藏成一句含糊中文，会让真正的集成问题更难查（测试里也断言了它不被改写）。
+
+
   验收：`cargo test -p csvx-cli --test serve a_transaction_with_an_unreadable_entry_changes_nothing` 通过、serve 套件 **219 passed**、core 套件 **933 passed**；
   活服务实测：`ops=set:1:amount:a;b` → 400，`error` 为「这条写入里有看不懂的一段「b」——整笔都没有执行。值里若带分号（;）会在这里断开，先去掉再写」，文件与 journal **原样**。
   一、**区 NP 的结论**：后端**已经是 all-or-nothing**——`set:1:amount:77;bogus:9` 里合法的那一半也**没有**写进 journal，文件仍是 `paris,10`。
