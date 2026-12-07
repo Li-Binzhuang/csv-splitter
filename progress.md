@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：区 MP 的另一半——报告对话框的「打印 / 保存 PDF」实测：起栈后打开报表面板生成 HTML 报表，断言「这是按当前数据生成的报告，不是源文件的原字节」出现，点按钮后出现打印 iframe 且无报错。
+> **下一步第一件事**：区 MQ——把「原字节 / 重新生成」这句接到还没接的导出入口（「导出列…」对话框、分卷 ZIP 下载、快照导出），逐个打开点一遍，断言提示条与 `exportByteNote` 三种判词一致。
 
 ## 字节一致性收口（2026-12-04）
 
@@ -2271,7 +2271,7 @@
 - [ ] 区 MJ 证据历史没有写入器（结构：质量保障）：门禁能**校验**历史单调，但没有一步在每轮结束时**追加**一行，`docs/NIGHT_EVIDENCE.json` 停在第 30 行；历史不增长，趋势判断早晚退化成 `unknown`。验收：`evidence.py --append`（同一轮重复写不产生两行）+ 接进 gate 收尾，跑两轮验证行数 +1。（脚本：`scripts/lib/evidence.py`）
 - [ ] 区 MO 大卷的实测证据（结构：性能）：`MAX_VOLUME_ROWS=500_000` 只是把闸门抬高了，**没有测过** 5,000,000 行表按 500,000 行/卷下载时的单卷耗时、内存与 ZIP 打包时间（此前所有数字都是 100,000 行/卷：单卷 0.06s、50 卷 264 MB / 69.5 MB）。验收：`scripts/check_volume_crc.sh big.csv 500000` 在 5,000,000 行上跑通（10 卷、0 处 sha 不一致），并记录单卷耗时与 ZIP 体积，确认没有把「10 个文件」换成「10 次超时」。
 - [x] 区 MK 字节来源提示只覆盖了表格导出区（结构：前端真实交互，**已交付**）：CSV/xlsx/JSON/NDJSON 四个按钮已说清「原字节 / 编辑后 / 重新生成」。Round 1610：**分卷下载**（`partFacts` 那条 + 同一条 `exportByteNote`，格式/筛选/列子集都算进去）与**「导出列…」对话框**（新增 `edits` 入参，下载前就说明）。Round 1611：`exportByteNote` 新增 `generated` 事实（报告/图表是生成物，永不称原字节），接上**报告**（`ReportBuilderDialog` 正文下方）与**图表图片**（`ChartBoard` 状态条、`PivotDialog` 的 PNG 提示，含像素/kB 后接同一句）；`npm test` **878/878**、`build` ✓ 906ms、`exportbytes` 单测 **9/9**。剩余验证（另立 区 MP）：文案只经单测，未起栈实测。
-- [ ] 区 MP 字节提示的端到端文案（结构：验证方法）：**图表 PNG 一半已实测**（`check_pivotchart_e2e.mjs` 7/7，见 Round 1618）；剩报告对话框的「打印 / 保存 PDF」未点过。验收：起栈生成 HTML 报表，断言「这是按当前数据生成的报告，不是源文件的原字节」出现，点按钮后出现打印 iframe 且无报错。
+- [x] 区 MP 字节提示的端到端文案（结构：验证方法，**已交付**）：两条真页面路径都点过——图表 PNG `check_pivotchart_e2e.mjs` **7/7**（提示条原文含「生成的PNG 图表，不是源文件的原字节」，24 kB / 1240×520）；报告 `check_reportprint_e2e.mjs` **5/5**（「这是按当前数据生成的报告，不是源文件的原字节」、点「打印 / 保存 PDF」后 iframe 数 1→2、无 `.error`）。
 - [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
 - [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
 - [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
@@ -10968,6 +10968,12 @@ Round 1614（分卷对话框点名卷数, feat, accepted）：
   三、**关于「parts 默认值」**：对话框没有可编辑字段，发给服务端的 `parts` 一直由 `partCount(rows)` 现算——这条验收其实已被既有实现满足，
   本轮把它写成可读的句子并加了断言，避免下一轮再当成缺口重做。
   四、**顺带**：本轮开始时工作区还压着上一轮未提交的改动（已由并发写者提交为 `e07c4a40`），本轮先复跑其测试确认绿灯再动前端。
+
+Round 1619（报告「打印 / 保存 PDF」也在真页面点过了, test, accepted）：
+  验收：新建 `node scripts/check_reportprint_e2e.mjs` **5/5**（`e2e_stack.mjs up` 起栈，t.csv）——`数据 → 生成报表` 勾「概览」→ 生成 HTML，页面实测提示「这是按当前数据生成的报告，不是源文件的原字节；未被编辑的值按原样写出。」；点「打印 / 保存 PDF」后 iframe 峰值 **2**（预览 1 + 打印 1）、`.error` 为空。
+  一、**做法**：打印帧会自己 `remove()`（afterprint 后 100ms），所以用 MutationObserver 记「曾出现过的最大 iframe 数」，而不是点完再查——否则测的是「帧还在不在」，不是「帧建没建」。
+  二、**顺手确认**：报表示例化文案（`exportByteNote({edits:0, generated:"报告"})`）在**生成后立刻**就显示，不需要先点打印；打印按钮只在 html 格式出现（md 下没有，这是有意的）。
+  三、**未做**：区 MQ（导出列对话框、分卷 ZIP、快照导出的提示接线）仍未核。
 
 Round 1618（图表 PNG 的字节提示在真浏览器里点出来了, test, accepted）：
   验收：`node scripts/check_pivotchart_e2e.mjs` **7/7**（CSVX_PC_API=http://127.0.0.1:8808 CSVX_PC_SHEET=t.csv，栈由 `e2e_stack.mjs up` 起）——提示条实测原文「已导出 PNG：**24 kB** · **1240×520** 像素。这是按当前数据生成的PNG 图表，不是源文件的原字节；未被编辑的值按原样写出。」；新增两条断言：`the note says the file is generated, not the source bytes`、`the note names the PNG chart as what was generated`。
