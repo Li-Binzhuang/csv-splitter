@@ -201,6 +201,60 @@ export async function verifyZip(bytes: Uint8Array): Promise<string | null> {
   return null;
 }
 
+export interface ZipMember {
+  name: string;
+  /** The entry's bytes after inflation — the CSV a user would get by unpacking. */
+  data: Uint8Array;
+}
+
+/**
+ * Unpack an archive into its members.
+ *
+ * `verifyZip` only answers "is this sound?", which is the right question for a resumed
+ * download and the wrong one for a test: it cannot say *which* volumes arrived or what
+ * they hold. Walking the same central directory and returning the bodies lets a check
+ * compare the archive against the per-volume downloads byte for byte.
+ *
+ * Throws a sentence (not a bare exception) on a truncated or malformed archive, because
+ * every caller so far shows it to a person.
+ */
+export async function zipMembers(bytes: Uint8Array): Promise<ZipMember[]> {
+  if (bytes.length < 22) throw new Error("文件太小，不是完整的 zip");
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let eocd = -1;
+  const lowest = Math.max(0, bytes.length - 22 - 0xffff);
+  for (let at = bytes.length - 22; at >= lowest; at -= 1) {
+    if (view.getUint32(at, true) === 0x06054b50) {
+      eocd = at;
+      break;
+    }
+  }
+  if (eocd < 0) throw new Error("找不到 zip 目录（文件可能被截断）");
+  const count = view.getUint16(eocd + 10, true);
+  const size = view.getUint32(eocd + 12, true);
+  const directoryStart = view.getUint32(eocd + 16, true);
+  if (directoryStart + size > bytes.length) throw new Error("目录越过了文件末尾（文件被截断）");
+  const members: ZipMember[] = [];
+  let at = directoryStart;
+  for (let index = 0; index < count; index += 1) {
+    if (at + 46 > bytes.length || view.getUint32(at, true) !== 0x02014b50) {
+      throw new Error(`第 ${index + 1} 个目录项坏了`);
+    }
+    const facts = entryFacts(bytes, view, at);
+    if (typeof facts === "string") throw new Error(facts);
+    const payload = bytes.subarray(facts.start, facts.start + facts.size);
+    const method = view.getUint16(at + 10, true);
+    const plain = method === 0 ? payload : await inflateRaw(payload);
+    if (!plain) throw new Error(`条目 ${facts.name} 解压失败（压缩包不完整）`);
+    members.push({ name: facts.name, data: plain });
+    const nameLength = view.getUint16(at + 28, true);
+    const extraLength = view.getUint16(at + 30, true);
+    const commentLength = view.getUint16(at + 32, true);
+    at += 46 + nameLength + extraLength + commentLength;
+  }
+  return members;
+}
+
 /**
  * What to tell someone whose resumed archive turned out unusable.
  *

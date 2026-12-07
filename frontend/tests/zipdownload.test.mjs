@@ -130,3 +130,32 @@ test("the packing line names how many volumes it is writing", async () => {
   assert.match(zipStatusText({ received: 1, total: null }, false), /正在打包…/);
   assert.match(zipStatusText({ received: 1, total: 1 }, true), /已打包完成/);
 });
+
+// The archive is the bulk path, so a test has to be able to open it and compare bodies
+// with the per-volume files. `verifyZip` only says "sound / not sound"; this asks what is
+// inside and how big it is.
+test("an archive can be opened and its members read back", async () => {
+  const { zipMembers } = await import("../src/lib/zipdownload.ts");
+  const { buildZip } = await import("../src/lib/zipexport.ts");
+  const encoder = new TextEncoder();
+  const part1 = encoder.encode("id,amount\n1,1.50\n2,2.50\n3,3.50\n");
+  const part2 = encoder.encode("id,amount\n4,4.50\n5,5.50\n");
+  const zip = buildZip([
+    { name: "big-part1.csv", data: part1 },
+    { name: "big-part2.csv", data: part2 },
+  ]);
+  const members = await zipMembers(zip);
+  assert.deepEqual(members.map((member) => member.name), ["big-part1.csv", "big-part2.csv"]);
+  assert.deepEqual(members[0].data, part1, "第一卷要逐字节还原");
+  assert.deepEqual(members[1].data, part2, "第二卷要逐字节还原");
+  const lines = (bytes) => new TextDecoder().decode(bytes).split("\n").filter((line, index, all) => index < all.length - 1 || line !== "").length;
+  assert.equal(lines(members[0].data), 4, "表头 + 3 行");
+});
+
+test("a truncated archive names the problem instead of returning half a list", async () => {
+  const { zipMembers } = await import("../src/lib/zipdownload.ts");
+  const { buildZip } = await import("../src/lib/zipexport.ts");
+  const zip = buildZip([{ name: "a.csv", data: new TextEncoder().encode("id\n1\n") }]);
+  await assert.rejects(() => zipMembers(zip.subarray(0, zip.length - 10)), /目录|截断/);
+  await assert.rejects(() => zipMembers(new Uint8Array(3)), /太小/);
+});
