@@ -51,10 +51,13 @@ pub fn parse_ops(text: &str, total: u64, columns: &[String]) -> Result<Vec<Op>, 
         }
         let mut pieces = part.splitn(4, ':');
         let kind = pieces.next().unwrap_or_default().trim();
+        // Shown in the UI through the notice, so it names the entry and what it means:
+        // a stray semicolon in a cell value is the common cause, and the whole batch is
+        // refused rather than half-applied.
         let syntax = || {
             error(
                 TransactionErrorKind::Syntax,
-                format!("transaction entry '{part}' is not valid"),
+                format!("这条写入里有看不懂的一段「{part}」——整笔都没有执行。值里若带分号（;）会在这里断开，先去掉再写"),
             )
         };
         match kind {
@@ -78,8 +81,8 @@ pub fn parse_ops(text: &str, total: u64, columns: &[String]) -> Result<Vec<Op>, 
                     return Err(error(
                         TransactionErrorKind::UnknownColumn,
                         format!(
-                            "transaction entry '{part}' names unknown column '{column}' (available: {})",
-                            columns.join(", ")
+                            "没有叫「{column}」的列——整笔都没有执行。可用的列有：{}",
+                            columns.join("、")
                         ),
                     ));
                 }

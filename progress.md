@@ -2275,7 +2275,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 NP 分号守卫的后端防线（结构：数据安全）：前端三处都拦了，但 `/edit?action=transaction` 收到含分号操作串时会怎样（拒绝还是拆成两笔）没核。验收：直接给后端发一条 `set:1:amount:a;b`，看它怎么处理。
+- [ ] 区 NQ 其它英文后端报错（结构：文案）：`serve.rs` 与 `gate.rs` 里仍有 `cells entry … names unknown column …` 一类英文。验收：扫一遍用户可见的后端错误，翻成中文并统一「整笔没执行」的说法。
+- [x] 区 NP 分号守卫的后端防线（结构：数据安全，**已交付**）：后端**整笔拒绝**（合法的一半也不落盘、journal 为空），报错改为「整笔都没有执行」+ 引用看不懂的那一段；`serve` 219 passed、core 933 passed。
 - [x] 区 NO 单格编辑的分号守卫（结构：数据安全，**已交付**）：`setCellOps` 对 `;`/换行返回 `null`，两处调用统一提示并中止；真机验证提示出现、文件与 journal 未变；`cellops.test.mjs` **2 passed**、前端 **890/890**。
 - [x] 区 NN 区间填充的边界（结构：验证方法，**已交付**）：含空列的 2 行 × 3 列选区预览与写入都是 **6** 格；含 `;` 的值被**拒绝**且数据未变；`rangeOps` 现在对 `;`/换行返回值 `null`，并区分两种拒绝文案。前端 888/888。
 - [x] 区 NM 区间填写的多格验证（结构：验证方法，**已交付**）：2 行 × 2 列选区下，预览「4 处修改 / 影响 4 行」、实际写入 4 格、提示「4 个单元格」、撤销全部还原，四处数字一致（`walk_247*.mjs`）。
@@ -11210,6 +11211,17 @@ Round 1635（「预览填充」按钮点了没反应：守卫还要求 focus, fi
 Round 1636（多格区间的预览数字与写入一致, test, accepted）：
 Round 1637（区间填写的边界：分号值会拆成两次写入——已拦下, fix, accepted）：
 Round 1638（单格编辑也拦分号：三条写入路径现在口径一致, fix, accepted）：
+Round 1639（后端本来就整笔拒绝，只是话说不明白, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve a_transaction_with_an_unreadable_entry_changes_nothing` 通过、serve 套件 **219 passed**、core 套件 **933 passed**；
+  活服务实测：`ops=set:1:amount:a;b` → 400，`error` 为「这条写入里有看不懂的一段「b」——整笔都没有执行。值里若带分号（;）会在这里断开，先去掉再写」，文件与 journal **原样**。
+  一、**区 NP 的结论**：后端**已经是 all-or-nothing**——`set:1:amount:77;bogus:9` 里合法的那一半也**没有**写进 journal，文件仍是 `paris,10`。
+  前端三处守卫是「别让用户走到这一步」，后端这条是「走了也不会坏」，两层都在，可以放心。
+  二、**顺手修的**：那两条报错原来是英文且像语法手册——`transaction entry 'bogus:9' is not valid`、`names unknown column 'x' (available: …)`。
+  改成「这条写入里有看不懂的一段「bogus:9」——整笔都没有执行……」与「没有叫「x」的列——整笔都没有执行。可用的列有：…」，
+  两条都点明**整笔没执行**（用户最怕的是「改了一半」），并给出下一步。
+  三、**测试守住两件事**：拒绝时**不能**应用合法的一半、报错里**要引用**那一段看不懂的文本。
+
+
   验收：`frontend/tests/cellops.test.mjs` **2 passed**（新文件，已接入 `npm test`）、前端全套 **890/890**、`typecheck=ok`；
   真浏览器（`walk_249.mjs`，双击 B2 输入 `a;b` 回车）：提示**「这个值含有分号或换行，事务格式无法表达：把它拆成两次写入，或先去掉分号与换行」**，
   文件与 journal **原样未动**（`cat t.csv` 仍是 `paris,10`，`/rows` 返回 `10`），编辑器保留用户输入等他改。

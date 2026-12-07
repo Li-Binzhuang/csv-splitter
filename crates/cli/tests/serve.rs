@@ -3490,6 +3490,43 @@ fn an_empty_journal_does_not_change_the_exported_bytes() {
     );
 }
 
+/// A transaction the parser cannot read is refused as a whole, and says so readably.
+///
+/// The front end refuses to build such a request, but the endpoint is public: `a;b` arrives
+/// as two entries, the second one meaningless. Nothing may be half-applied, and the message
+/// has to name the piece rather than echo a grammar rule.
+#[test]
+fn a_transaction_with_an_unreadable_entry_changes_nothing() {
+    let dir = TempDir::new("badtx");
+    std::fs::write(dir.join("t.csv"), "city,amount\nparis,10\nlyon,20\n").unwrap();
+    let server = start(&dir.0);
+
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=transaction&ops=set:1:amount:77;bogus:9",
+    );
+    assert!(status >= 400, "the batch must be refused: {status} {body}");
+    assert!(
+        body.contains("整笔都没有执行"),
+        "and say nothing was applied: {body}"
+    );
+    assert!(
+        body.contains("bogus:9"),
+        "and quote the piece it could not read: {body}"
+    );
+
+    // Not even the valid half reached the journal.
+    let (_, rows) = get(&server.addr, "/rows?path=t.csv&start=0&count=2");
+    assert!(
+        rows.contains("\"10\""),
+        "the first cell must be untouched: {rows}"
+    );
+    assert!(
+        !rows.contains("\"77\""),
+        "the valid entry must not have been applied: {rows}"
+    );
+}
+
 /// Every job that writes a file names the fix, not just the ones we happened to test first.
 #[test]
 fn the_reshape_convert_concat_and_partition_jobs_explain_a_failed_write() {

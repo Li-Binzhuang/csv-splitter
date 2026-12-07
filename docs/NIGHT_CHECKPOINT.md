@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-07 20:58）
+# csvx 夜间检查点（2026-12-07 20:59）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1638**：单格编辑也拦分号：三条写入路径现在口径一致, fix, accepted
+- **Round 1639**：后端本来就整笔拒绝，只是话说不明白, fix, accepted
+  - 证据：验收：`cargo test -p csvx-cli --test serve a_transaction_with_an_unreadable_entry_changes_nothing` 通过、serve 套件 **219 passed**、core 套件 **933 passed**；
   - 证据：验收：`frontend/tests/cellops.test.mjs` **2 passed**（新文件，已接入 `npm test`）、前端全套 **890/890**、`typecheck=ok`；
   - 证据：并更新 `paste.test.mjs` 的断言（它此前锁着英文原文）
-  - 证据：验收：`frontend/tests/ranges.test.mjs` **5 passed**（新增 `a value the grammar cannot carry is refused, not spliced in`）、前端全套 **888/888**、`typecheck=ok`；
-- **Round 1637**：区间填写的边界：分号值会拆成两次写入——已拦下, fix, accepted
+- **Round 1638**：单格编辑也拦分号：三条写入路径现在口径一致, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1636**：多格区间的预览数字与写入一致, test, accepted
+- **Round 1637**：区间填写的边界：分号值会拆成两次写入——已拦下, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,7 +18,7 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 NP 分号守卫的后端防线
+- [ ] 区 NQ 其它英文后端报错
 - [ ] 区 NL `refreshMeta` 里两路都要行数
 - [ ] 区 NE 基准进 gate
 - [ ] 区 NC 报表超时的真实长耗时
@@ -45,6 +45,7 @@
 
 ## 最近提交
 
+- `a355472c fix(sheet): the single-cell edit refuses a value with a semicolon too`
 - `78a41ee4 fix(sheet): a value with a semicolon can no longer become two writes`
 - `e76d503a docs(progress): a 2x2 range fill writes exactly what the preview promised`
 - `7f62f045 fix(ui): 预览填充 works for a single selected cell`
@@ -52,7 +53,6 @@
 - `3d5d424c revert(web): drop the tail prefetch — three A/B runs found no benefit`
 - `e6cf2cd8 docs(progress): a second compressed sheet shows no prefetch benefit`
 - `0a37c1ce fix(web): prefetch only when the scroll is compressed, not above a guessed row count`
-- `083a09a8 feat(web): prefetch the tail block so the drag to the end needs no network`
 
 ## 怎么复核
 
