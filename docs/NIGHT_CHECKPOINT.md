@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-07 10:31）
+# csvx 夜间检查点（2026-12-07 10:38）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -27,21 +27,22 @@
 - [ ] 区 MH 体积预算回归
 - [ ] 区 MJ 证据历史没有写入器
 - [ ] 区 MO 大卷的实测证据
+- [ ] 区 MP 字节提示的端到端文案
 - [ ] 区 MF CI 上真的跑一次
 - [ ] 区 MD 跳过记录的生命周期
 - [ ] 区 MD 巨型文件的滚动条够不到表尾
 - [ ] 区 MA 高并发打包的上限
 - [~] 区 IX 负载抖动（部分）
-- [~] 区 MK 字节来源提示只覆盖了表格导出区（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
 
 ## 仓库状态
 
-- 未推送提交：**2**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `0cd8a6f7 feat(report): generated reports and chart PNGs never claim to be source bytes`
 - `51839be2 feat(export): the packing line says how many volumes it is writing`
 - `7e2a416e feat(export): a volume and the column dialog say which bytes they hand over`
 - `33b1e835 feat(export): remember the volume size, and prove the selector drives the request`
@@ -49,7 +50,6 @@
 - `c934e374 feat(export): pick how many rows a volume holds (100k / 200k / 500k)`
 - `e097803c docs(progress): the AOCI blocker is a pending scope change, not a lock`
 - `dc7a5712 feat(export): let a volume hold up to 500,000 rows`
-- `d5254215 fix(export): a refused pack repeats the server's sentence instead of guessing`
 
 ## 怎么复核
 

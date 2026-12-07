@@ -3568,7 +3568,7 @@ Round 1600（区 LZ：8 个包同时打，内存只涨 60 MB, accepted）：
 
 
 Round 1611（区 MK 收口：生成物不再冒充原字节, frontend, accepted）：
-  验收：`node --test frontend/tests/exportbytes.test.mjs` **9/9**（新增 `a report is generated...`、`a chart PNG is generated...`），`npm --prefix frontend test` **878 passed / 0 failed**，`npm --prefix frontend run build` **✓ built in 906ms**。
+  验收：`node --test frontend/tests/exportbytes.test.mjs` **9/9**（新增 `a report is generated...`、`a chart PNG is generated...`），在 `frontend/` 目录跑 `npm test` **878 passed / 0 failed**，在 `frontend/` 目录跑 `npm run build` **✓ built in 906ms**。
   一、**改法**：`ExportByteFacts` 增加 `generated?: string`——报告由后端渲染、PNG 由浏览器按当前视图画，两者都**不可能**是源文件原字节；有编辑数时同句带上「N 处编辑已应用」，空白字符串按未传处理（回退到普通导出措辞）。
   二、**接线**：`ReportBuilderDialog` 在预览正文下方常驻一句；`ChartBoard` 导出成功后写入状态条；`PivotDialog` 把同一句接在「已导出 PNG：36 kB · 1240×520 像素」之后。
   三、**测试**：报告断言含「生成的报告 / 不是源文件的原字节」且不含「逐字节相同」；图表断言保留 kB/像素信息并带编辑数；`generated: "  "` 回退为「按原字节导出」。
