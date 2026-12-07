@@ -267,6 +267,24 @@ const blocked = await evaluate(
 );
 check("packing is blocked because a subset was picked", blocked.disabled && /部分列/.test(blocked.reason), JSON.stringify(blocked));
 
+// The UI state is one thing; the file a user gets is the one that matters.
+const dropped = await evaluate(
+  `(() => {
+    const boxes = [...document.querySelectorAll('.dialog .parts-columns input[type=checkbox]')];
+    const off = boxes.find((node) => !node.checked);
+    return off ? off.parentElement.textContent.trim() : '';
+  })()`,
+);
+const volumeHref = await evaluate(
+  `[...document.querySelectorAll('.dialog a')].find((node) => node.textContent.trim() === '下载这一卷')?.href ?? ''`,
+);
+const volume = volumeHref ? await (await fetch(volumeHref)).text() : "";
+const header = volume.split("\n")[0] ?? "";
+const rows = volume === "" ? 0 : volume.split("\n").filter((line, index, all) => index < all.length - 1 || line !== "").length;
+console.log(`dropped column: ${dropped}; volume header: ${header}; rows=${rows}`);
+check("the dropped column is gone from the volume header", dropped !== "" && !header.split(",").includes(dropped), header);
+check("the volume still holds header plus 100,000 rows", rows === 100001, `rows=${rows}`);
+
 const failed = assertions.filter((entry) => !entry.ok);
 console.log(`\n${assertions.length - failed.length}/${assertions.length} checks passed`);
 ws.close();
