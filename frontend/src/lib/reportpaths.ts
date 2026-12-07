@@ -39,3 +39,13 @@ export function reportFailureText(status: number, body: string): string {
   if (status === 422) return `生成报表失败：这份报告的写法服务端不接受${detail ? `（${detail}）` : ""}`;
   return `生成报表失败：HTTP ${status}${detail ? `（${detail}）` : ""}`;
 }
+
+/**
+ * How a report that never comes back is described.
+ *
+ * The preview had no timeout and no way to stop: a slow report left the panel untouched
+ * for as long as the server felt like taking, with nothing to click.
+ */
+export function reportTimeoutText(seconds: number): string {
+  return `生成的报表 ${Math.round(seconds)} 秒还没回来，已放弃这次请求。表很大时先缩小范围（筛选或加行数上限），或稍后重试`;
+}

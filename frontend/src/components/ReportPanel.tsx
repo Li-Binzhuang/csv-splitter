@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { gate, reportUrl, type GateResponse } from "../lib/api";
 import { formatError } from "../lib/errors";
 import { REPORT_KINDS, reportSpec } from "../lib/reportkinds";
-import { reportFailureText, reportRoot, stripReportRoot } from "../lib/reportpaths";
+import { reportFailureText, reportRoot, reportTimeoutText, stripReportRoot } from "../lib/reportpaths";
 
 interface Props {
   path: string;
@@ -23,14 +23,29 @@ export function ReportPanel({ path }: Props) {
   const [error, setError] = useState("");
 
   const [shown, setShown] = useState("");
+  // A report on a big sheet can take a while; before this it simply never gave up, and the
+  // reader had nothing to click. Twenty seconds, and a 取消 to stop early.
+  const [rendering, setRendering] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const cancelRender = () => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setRendering(false);
+  };
 
   const show = (specTextValue: string) => {
     setError("");
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setRendering(true);
+    const timer = globalThis.setTimeout(() => controller.abort("timeout"), 20_000);
     const next = reportUrl(path, { specText: specTextValue.trim() || "summary", format });
     setUrl(next);
     // The backend prints the absolute source path; the reader only needs the file name.
     // Fetch it here so the cleaned copy can be shown instead of the raw response.
-    void fetch(next)
+    void fetch(next, { signal: controller.signal })
       .then(async (response) => {
         const text = await response.text();
         if (!response.ok) {
@@ -43,7 +58,20 @@ export function ReportPanel({ path }: Props) {
       // A rejected fetch is a network failure, and a blank box told the reader nothing.
       .catch((problem) => {
         setShown("");
-        setError(reportFailureText(0, problem instanceof Error ? problem.message : String(problem)));
+        // `abort("timeout")` and the 取消 button both land here; they are not the same thing.
+        const reason = controller.signal.reason;
+        if (reason === "timeout") {
+          setError(reportTimeoutText(20));
+        } else if (problem instanceof DOMException && problem.name === "AbortError") {
+          setError("已取消这次生成");
+        } else {
+          setError(reportFailureText(0, problem instanceof Error ? problem.message : String(problem)));
+        }
+      })
+      .finally(() => {
+        globalThis.clearTimeout(timer);
+        if (abortRef.current === controller) abortRef.current = null;
+        setRendering(false);
       });
   };
 
@@ -117,9 +145,14 @@ export function ReportPanel({ path }: Props) {
             <option value="md">md</option>
           </select>
         </label>
-        <button onClick={renderReport} disabled={busy}>
-          渲染
+        <button onClick={renderReport} disabled={busy || rendering}>
+          {rendering ? "生成中…" : "渲染"}
         </button>
+        {rendering ? (
+          <button className="link-button" onClick={cancelRender}>
+            取消
+          </button>
+        ) : null}
         </div>
       </details>
 

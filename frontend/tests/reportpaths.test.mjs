@@ -49,3 +49,14 @@ test("a failed preview says why instead of showing nothing", async () => {
   const long = "x".repeat(400);
   assert.ok(reportFailureText(500, long).length < 200, reportFailureText(500, long).length);
 });
+
+// A report that never comes back used to leave the panel untouched forever; now the reader
+// is told the wait was given up, and why, in the same sentence style as the other failures.
+test("a report that never arrives says so and says what to do", async () => {
+  const { reportTimeoutText } = await import("../src/lib/reportpaths.ts");
+  const text = reportTimeoutText(20);
+  assert.match(text, /20 秒还没回来/);
+  assert.match(text, /缩小范围/);
+  // Whole seconds, no decimals leaking from a millisecond conversion.
+  assert.match(reportTimeoutText(20.4), /20 秒/);
+});

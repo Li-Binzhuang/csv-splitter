@@ -2275,6 +2275,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 NC 报表超时的真实长耗时（结构：性能）：20 秒是估的，没有用 500 万行表量过 `csvx report` 实际要多久。验收：大表实测一次，按实测决定是否调阈值或让它可配。
 - [x] 区 NB 前端如何显示作业失败（结构：交互，**已交付**）：`jobLine` 现在拼「列式缓存 · 失败 · 100% · 12s · 没有写入权限：out.csv…」，未知 kind/state 原样透出；前端 **884/884**。作业面板真机截图与「重试」入口仍未做（转 区 MZ）。
 - [x] 区 NA 其余写文件作业的失败说明（结构：错误提示，**已交付**）：`/columns`、`/convert`、`/concat`、`/partition` 全部改用共享的 `csvx_core::errors::write_failure`（定义收到 core，CLI 委托，partition 直接调用），一条测试同时断言四条作业都报「没有写入权限」且不含 `os error`。
 - [ ] 区 MZ 失败任务的「重试」按钮（结构：交互）：导出失败会给出可执行原因，但作业面板只能看不能重试。验收：失败作业旁边给「重试」，点了用同样参数再发一次。
@@ -11182,6 +11183,15 @@ Round 1621（同样的失败说明覆盖到 copy / dedupe, fix, accepted）：
 Round 1622（四条写文件作业全部说人话，helper 收进 core, fix, accepted）：
 Round 1623（作业提示从「parquet · running · 62%」变成中文, fix, accepted）：
 Round 1624（浏览器自己的英文错误也翻成中文, fix, accepted）：
+Round 1625（报表渲染可以取消，也会超时, feat, accepted）：
+  验收：`frontend/tests/reportpaths.test.mjs` **7 passed**（新增 `a report that never arrives says so and says what to do`）、前端全套 **886/886**、`typecheck=ok`；
+  真机实测（`walk_236b.mjs`，用 `Network.emulateNetworkConditions` 把请求压到 10 秒）：点渲染后按钮变成 **「生成中…」+「取消」**，点取消后提示 **「已取消这次生成」**。
+  一、**问题**：报表渲染既没有超时也没有取消——后端慢或挂住时，面板一片安静，用户只能刷新整页。
+  二、**改法**：`AbortController` + 20 秒超时；`abort("timeout")` 与手点「取消」走同一个 `catch` 但**分两种提示**：
+  超时说「生成的报表 20 秒还没回来，已放弃这次请求……先缩小范围或稍后重试」，手点说「已取消这次生成」；`finally` 里清定时器并复位按钮。
+  三、**没做的**：超时秒数没有做成可配置（20 秒是拍的），大表用户可能要更久。
+
+
   验收：`frontend/tests/errors.test.mjs` **6 passed**（新增 `the browser's jargon is translated, not forwarded`）、前端全套 **885/885**、`typecheck=ok`。
   一、`describeError` 里剩下的漏网是**浏览器自己说的话**：`Failed to fetch`、`Load failed`（Safari）、`The operation was aborted`、
   `Unexpected token < in JSON…`——这些恰恰是用户最常撞见的错误，之前要么原文透出，要么被塞进「连不上本地服务（Failed to fetch）」的括号里。
