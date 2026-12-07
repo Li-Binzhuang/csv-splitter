@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-07 17:00）
+# csvx 夜间检查点（2026-12-07 17:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -16,6 +16,7 @@
 
 ## 未完成（结构不同的多项）
 
+- [ ] 区 MZ 失败任务的「重试」按钮
 - [ ] 区 MY 报表面板的 404/422 文案
 - [ ] 区 MU 其它无撤销入口的写入
 - [ ] 区 MZ 浏览器真正收到的那份 ZIP
@@ -39,6 +40,7 @@
 
 ## 最近提交
 
+- `d3bc4b21 docs(progress): blocked request proves the report panel's failure message`
 - `3c5409b4 docs(progress): the report panel's failure path needs a blocked request, not a dead backend`
 - `1fb76443 test(e2e): the archive is opened and compared, not just announced`
 - `088ed117 feat(zip): an archive can be opened, not just judged sound`
@@ -46,7 +48,6 @@
 - `f78c544c fix(ui): the range bar lives outside the tools drawer`
 - `e8a1b094 fix(ui): offer the range bar for a single selected cell too`
 - `2400162b docs(progress): round 1039 — the archive half of 区 MX is now guarded`
-- `5f42ac48 test(serve): a 200k-row two-volume archive is two full volumes`
 
 ## 怎么复核
 

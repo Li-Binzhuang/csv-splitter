@@ -2275,6 +2275,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 MZ 失败任务的「重试」按钮（结构：交互）：导出失败会给出可执行原因，但作业面板只能看不能重试。验收：失败作业旁边给「重试」，点了用同样参数再发一次。
 - [ ] 区 MY 报表面板的 404/422 文案（结构：错误提示）：已真机验过「连不上后端」，但「表不在了(404)」与「报告写法不被接受(422)」只在单测里验过。验收：删掉表后点渲染验 404；构造非法 spec 验 422。
 - [x] 区 MX 报表预览的真机验证（结构：验证方法，**已交付**）：按上一轮的结论改用 `Network.setBlockedURLs(["*/report*"])`——只拦报表请求、保留表格与抽屉，面板仍在（数量 1），点「渲染」后错误区出现 **「生成报表失败：连不上后端（Failed to fetch）」**。探针 `walk_230.mjs`。这条路以前是白屏，现在会告诉用户是后端的错。
 - [x] 区 MW 区间条渲染不出来（结构：前端 bug，**已交付**）：根因找到了——**整个工具栏（筛选条/列可见性/区间条）都写在 `{toolsOpen ? … }` 里**，不打开「表格工具抽屉」就一个都不渲染，所以「预览填充」在正常操作下够不到。修法：把区间条**搬到抽屉外**（`<section className="workbench">` 之后、抽屉块之前），并把条件放宽到 `selection`。真机实测（`walk_226f.mjs`）：未开抽屉、点一格 → `.range-bar` 数量 **1**，文案「已选 1 个单元格 / 预览填充 / 复制 MD / 复制 / 取消选择」。前端 **881/881**、`typecheck=ok`。
@@ -11174,6 +11175,17 @@ Round 1619（报表预览失败时不再是一片空白, fix, accepted）：
 - 门禁：时间盒 20 分钟，未跑全量 gate。风险面只在两个 python 脚本与一个 CI 步骤，两个自测 0 failures。
 
 Round 1620（区 MX 浏览器半边 + 区 MY 解包形状：打开那个 ZIP, feat, accepted）：
+Round 1620（写入失败时说清「该改什么」，不再只报 errno, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve a_permission_failure_tells_the_user_what_to_change` 通过、serve 套件 **216 passed**；
+  活服务实测：只读目录里导出 → job `state=failed`，`error` 原文 **「没有写入权限：out.csv 所在的目录不允许写入。换一个保存位置，或让这个目录可写后再试」**（改前是 `Permission denied (os error 13)`）。
+  一、**怎么找到的**：想挑一件用户可见的代码活，就去试「导出失败路径」——在只读目录里 `/edit?action=export&out=out.csv`，
+  job 的 `error` 直接是 `Permission denied (os error 13)`：**真实、无用、还是英文**。
+  二、**改法**：新增 `write_failure(path, io::Error)`，按 `ErrorKind` 给一句可执行的话——权限不足（换位置或让目录可写）、
+  磁盘满（清理或换盘）、文件被占用（关掉 Excel 再试）、其余才退回原文；`edit-export` 的失败分支改用它，并带上文件名。
+  三、**测试**：`chmod 500` 服务根目录后发起导出，轮询 `/jobs` 直到 failed，断言含「没有写入权限」且**不含** `os error 13`；测试结束恢复权限。
+  四、**没做的**：前端把这条 `error` 直接显示（已是现状），但「重试」按钮没有——留作下一项。
+
+
   验收：`check_exportcap_e2e.mjs` **22/22**（其中新增 3 条：恰好 2 个成员 / 每个 100,001 行 / 与逐卷链接逐字节相等，`2 vs 2`）、`frontend/tests/zipdownload.test.mjs` **13/13**、`npm --prefix frontend run build` 通过。
   一、**上一轮留下的坑**：服务端已经证明「ZIP 里是两整卷」（`a_two_volume_archive_holds_two_full_volumes`），但浏览器 E2E 走到「已打包」就停了——一个字节都没看，等于没验。
   二、**改法**：`zipdownload.ts` 新增 `zipMembers(bytes)`——走与 `verifyZip` 同一条中央目录解析，但返回**成员名 + 解压后的字节**（store 与 deflate 都解），坏包抛一句中文；E2E 里劫持 `window.fetch` 记下真实的 `archive=zip` URL，取回后用 `zipMembers` 断言成员数、每卷行数（100,001）以及与「下载这一卷」链接的**逐字节相等**。

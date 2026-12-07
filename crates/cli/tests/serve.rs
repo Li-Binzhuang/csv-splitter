@@ -3490,6 +3490,54 @@ fn an_empty_journal_does_not_change_the_exported_bytes() {
     );
 }
 
+/// A write that fails says what to fix, not which syscall failed.
+///
+/// A read-only directory used to produce `Permission denied (os error 13)` in the job's
+/// error field: accurate, useless, and in the wrong language for a Chinese UI.
+#[test]
+fn a_permission_failure_tells_the_user_what_to_change() {
+    let dir = TempDir::new("readonlyout");
+    std::fs::write(dir.join("t.csv"), "city,amount\nparis,10\n").unwrap();
+    let server = start(&dir.0);
+
+    // Make the served directory unwritable for the duration of the write.
+    let mut permissions = std::fs::metadata(&dir.0).unwrap().permissions();
+    let original = permissions.clone();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        permissions.set_mode(0o500);
+    }
+    std::fs::set_permissions(&dir.0, permissions).unwrap();
+
+    let (status, body) = post(&server.addr, "/edit?path=t.csv&action=export&out=out.csv");
+    assert_eq!(status, 202, "{body}");
+
+    // The job fails asynchronously; poll until it reports a reason.
+    let mut error = String::new();
+    for _ in 0..40 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let (_, jobs) = get(&server.addr, "/jobs");
+        if jobs.contains("\"state\":\"failed\"") {
+            error = jobs;
+            break;
+        }
+    }
+    std::fs::set_permissions(&dir.0, original).unwrap();
+    assert!(
+        !error.is_empty(),
+        "the job never reported a failure: {error}"
+    );
+    assert!(
+        error.contains("没有写入权限"),
+        "a permission failure must say what to change: {error}"
+    );
+    assert!(
+        !error.contains("os error 13"),
+        "and not leak the raw errno: {error}"
+    );
+}
+
 /// A paged copy must be a copy: the bytes of a volume are the source bytes.
 ///
 /// This is the regression test for a real data-corruption bug. The byte-copy path was
