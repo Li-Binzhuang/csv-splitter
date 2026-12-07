@@ -40,7 +40,6 @@ import { canReplay, replayDetail, replayLabel, sameView } from "../lib/replay";
 import { DELIMITER_OPTIONS, delimiterLabel, loadDelimiter, saveDelimiter } from "../lib/delimiter";
 import {
   BLOCK_SIZE,
-  TAIL_PREFETCH_ROWS,
   WindowCache,
   blocksFor,
   visibleRange,
@@ -1857,11 +1856,15 @@ export function DataTable({
   // big enough that the jump is a real distance, so the drag lands on rows already in hand.
   const tailWarmedFor = useRef<string>("");
   useEffect(() => {
-    if (!total || total < TAIL_PREFETCH_ROWS) return;
+    // Only compressed sheets need it: measured jumps on 50k / 200k / 1,000,000 rows all
+    // arrive with zero requests (their blocks are already held), while the 5,000,000-row
+    // jump fetched the tail once. A compressed sheet is exactly the case where a drag spans
+    // the whole file, so that is the condition, not a row count picked by hand.
+    if (!total || !compressed) return;
     if (tailWarmedFor.current === path) return;
     tailWarmedFor.current = path;
     ensureBlocks(Math.max(0, total - BLOCK_SIZE), total - 1);
-  }, [total, path, ensureBlocks]);
+  }, [total, compressed, path, ensureBlocks]);
 
   useEffect(() => {
     const node = headRef.current;

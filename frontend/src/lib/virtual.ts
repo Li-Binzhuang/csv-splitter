@@ -4,15 +4,6 @@
 export const ROW_HEIGHT = 24;
 export const BLOCK_SIZE = 200;
 
-/**
- * Above this many rows, fetch the final block up front.
- *
- * The scrollbar can carry a reader from row 1 to the last row in one drag, with no
- * "approaching the end" moment to prefetch at, so the tail block is otherwise fetched only
- * after they land. One extra 200-row request while the sheet opens buys a jump that needs no
- * fetch at all; below this size the jump is short enough that the request would be waste.
- */
-export const TAIL_PREFETCH_ROWS = 100_000;
 export const OVERSCAN = 10;
 
 export interface VisibleRange {
