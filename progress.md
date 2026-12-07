@@ -1,7 +1,7 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：区 MX 的浏览器半边——`check_exportcap_e2e.mjs` 里「已打包」之后仍只读提示文案：让它在浏览器里 `fetch` 那个 ZIP 的 href、走现成的 `verifyZip`/`zipdownload.ts` 解出成员，断言 2 个成员、每个 100,001 行、与逐卷 href 字节相等（服务端半边已由 `a_two_volume_archive_holds_two_full_volumes` 守住）。
+> **下一步第一件事**：区 MZ——E2E 现在比对的是 Node 再请求一次同一 URL 的 ZIP 字节，不是浏览器里那一份；用 CDP `Network.getResponseBody`（或让页面把 blob 字节回传）核对「浏览器实际收到的 ZIP」与逐卷链接字节相等，把这条路径也钉住。
 
 ## Round 1039（2026-12-07 14:30–14:50）区 MX 服务端半边：打开那个 ZIP
 
@@ -2288,12 +2288,13 @@
 - [x] 区 MV 勾掉的列真的没写进卷里（结构：正确性，**已交付**）：`check_exportcap_e2e.mjs` 现 **17/17**——勾掉 `id` 后取回「下载这一卷」的文件，表头实测 `city,amount`（无 `id`）、行数 **100,001**（表头 + 100,000）。
 - [x] 区 MW 被 ZIP 拦下后的出路（结构：前端引导，**已交付**）：「已选了部分列」旁多了一个「改回全部列」，一点把 `partsColumns` 清成 `null` 并重置批状态；实测点后 3/3 列全勾、ZIP 按钮 `disabled=false`。
 - [x] 区 MX 服务端半边：ZIP 里装了什么（结构：正确性，**已交付**）：新测试 `a_two_volume_archive_holds_two_full_volumes`（serve，**2.04s**）在 200,000 行 `big.csv` 上要 `parts=2&limit=100000`——解包断言**恰好 2 个成员** `big-part1.csv`/`big-part2.csv`、每卷 **100,001 行**（表头 + 100,000）、每卷自带表头、第二卷首数据行是 `100000,100000.50`，且每卷与 `start=卷首` 的窗口**逐字节相等**（比 sha256 更强，顺带盯住 `182.90` 不允许被 SQL 重排）。
-- [ ] 区 MX 浏览器半边（结构：正确性）：E2E 仍只读「已打包」文案。验收：在 `check_exportcap_e2e.mjs` 里 fetch ZIP href，用 `zipdownload.ts` 的目录解析解出成员，断言 2 个成员、每个 100,001 行、与逐卷 href 字节相等。
-- [ ] 区 MY 解包结果的可读形状（结构：前端库）：`verifyZip` 只回「有没有问题」这一句，拿不到成员名/行数，所以 E2E 想核对内容还得自己再解析一遍目录。验收：新增纯函数 `zipMembers(bytes)`（名字 + 解压字节 + 行数），`tests/zipdownload.test.mjs` 用一份内存里造的两卷夹具断言名字与行数。
+- [x] 区 MX 浏览器半边（结构：正确性，**已交付**）：`check_exportcap_e2e.mjs` **22/22**——页面里劫持 `fetch` 记下真实的 `archive=zip` URL，取回后 `zipMembers` 解包断言恰好 2 个成员 `big200k-part1.csv`/`big200k-part2.csv`、每个 **100,001 行**（表头 + 100,000），且每个成员与「下载这一卷」链接字节相等（`2 vs 2`）。
+- [x] 区 MY 解包结果的可读形状（结构：前端库，**已交付**）：`zipdownload.ts` 新增 `zipMembers(bytes) → {name, data}[]`（复用 `entryFacts`，store/deflate 都解，坏包抛中文句子）；`tests/zipdownload.test.mjs` **13/13**（新增 2 条：两卷夹具逐字节还原 + 表头/行数；截断包按「目录/截断」「太小」报错，不返回半个列表）。
 - [x] 区 MR 压缩滚动下的行号定位（结构：前端大数据，**已交付**）：修了两处——①`scrollTopForRow` 改成 `rowFromScrollTop` 的**精确逆映射**（原来 `row * scrollStep` 只近似，跳 1,000,000 落到 999,999）；②「跳转到行…」对话框（`GoToDialog`）过去只弹一句英文 `row 1000000` 却**根本不滚动**，现在走与内联输入框同一条 `jumpToRow` 代码。真浏览器实测（5,000,000 行）：跳 1,000,000 → 首行 **999966**、提示「已跳到第 1,000,000 行」；跳 4,000,000 → 首行 **3999966**。`tests/scrollmap.test.mjs` **8 passed**（新增 `a jump lands on the row that was asked for`），前端 **880/880**。
 - [x] 区 MQ 压缩滚动的「比例」与实际是否一致（结构：前端大数据，**已交付**）：`frontend/src/lib/scrollmap.ts` 的映射在 5,000,000 行、行高 25px 上逐个对账：拖 10% → 第 **499,999** 行（10.00%）、50% → **2,499,999**（50.00%）、90% → **4,499,999**（90.00%），映射是**线性**的；状态栏那句「约 3.8 倍」= `contentHeight/MAX_SCROLL = 3.79`，与实际一致。
 - [x] 区 ML 分卷对话框的卷数预估（结构：用户界面，**已交付**）：`partsLead` 改成点名服务端要的那个数——「这张表需要 50 卷（每卷最多 100,000 行，共 5,000,000 行）」（原来写「需要分 50 次」，让读者自己除）；ZIP 按钮改成「打包成一个 ZIP 下载（50 卷）」，不再用「一个 ZIP」盖住 50 个文件。对话框本来就没有可编辑的 parts 字段，它发出的 `parts` 一直等于 `partCount(rows)`，所以「默认值」这件事已由同一处计算保证；测试 `tests/exportparts.test.mjs`（`需要 50 卷`、`zipPackLabel`），`npm test` **869 passed / 0 failed**。
 - [x] 区 MM 分卷对话框的每卷行数（结构：用户界面，**已交付**）：`MAX_VOLUME_ROWS=500_000` 取代两处字面量 100,000（服务端 `/export` 与 `archive=zip` 各一处）；`PART_LIMITS = 100,000 / 200,000 / 500,000` 进对话框，切档立刻重算卷数与 ZIP 按钮、并清空批次（卷号会重排）。顺手修掉两个**静默截断**：逐卷 URL 原来把「本卷行数」当 limit 传，末卷 120,000 行不在白名单里会被回落到 100,000 行（文件尾部被切掉），改传每卷行数；ZIP URL 原来不带 limit，服务端按 100,000 算 50 卷、拒绝界面上那 10 卷。测试 `a_volume_can_hold_more_than_one_hundred_thousand_rows`（serve：`limit=200000` 返回 **120,001 行**，同一张表 `parts=1` 打包出 **1 卷**）+ `tests/exportparts.test.mjs` 3 条（5,000,000 行 ÷ 500,000 = **10 卷**；URL 带 `limit=500000`；未知尺寸不被回落），`npm test` **873 passed / 0 failed**、`npm run build` 通过、serve 导出组 **23 passed**。
+- [ ] 区 MZ 浏览器真正收到的那份 ZIP（结构：验证方法）：E2E 里的字节来自 Node 对同一 URL 的**第二次请求**，不是页面那次；两次之间服务端重新生成了一遍。验收：用 CDP `Network.getResponseBody` 或在页面里把 blob 的 `arrayBuffer()` 回传，核对与逐卷链接字节相等。
 - [ ] 区 MN 前端卷数与后端卷数的一致性守卫（结构：契约测试）：前端 `partCount = ceil(rows/limit)`、后端 `ceil(total_rows/limit)`，两处各写一遍，靠人肉对齐；一旦后端把 header 算进行数，前端会少算一卷、ZIP 请求当场 422。验收：一个脚本用同一份夹具分别跑前端 `partCount` 与后端 `/export?parts=` 的 422 文案，断言两边的 N 相等。
 - [ ] 区 MI 趋势判据的回归基线（结构：质量保障）：drifting/worsening 的阈值（5 轮、50%/25%）是拍的，没有历史回放验证。验收：拿 30 条真实历史回放，确认判词与当时实际状况一致。
 - [ ] 区 MH 体积预算回归（结构：性能）：50 卷 264 MB 解包/69.5 MB 打包已测一次，但没有基线对比，也没进 gate-times。验收：把「5M 行打包体积与耗时」记成基线并在偏离 >20% 时提示。
@@ -11170,3 +11171,9 @@ Round 1619（报表预览失败时不再是一片空白, fix, accepted）：
 - 路线图：区 HS 交付，新增 区 MJ；未完成 `[ ]` **5 项 / 4 种结构**（质量保障 MJ/MF、性能+可靠性 MA、
   前端大数据 MD、运维流程 MD）+ `[~]` 1 项（MC 余 E2E）。
 - 门禁：时间盒 20 分钟，未跑全量 gate。风险面只在两个 python 脚本与一个 CI 步骤，两个自测 0 failures。
+
+Round 1620（区 MX 浏览器半边 + 区 MY 解包形状：打开那个 ZIP, feat, accepted）：
+  验收：`check_exportcap_e2e.mjs` **22/22**（其中新增 3 条：恰好 2 个成员 / 每个 100,001 行 / 与逐卷链接逐字节相等，`2 vs 2`）、`frontend/tests/zipdownload.test.mjs` **13/13**、`npm --prefix frontend run build` 通过。
+  一、**上一轮留下的坑**：服务端已经证明「ZIP 里是两整卷」（`a_two_volume_archive_holds_two_full_volumes`），但浏览器 E2E 走到「已打包」就停了——一个字节都没看，等于没验。
+  二、**改法**：`zipdownload.ts` 新增 `zipMembers(bytes)`——走与 `verifyZip` 同一条中央目录解析，但返回**成员名 + 解压后的字节**（store 与 deflate 都解），坏包抛一句中文；E2E 里劫持 `window.fetch` 记下真实的 `archive=zip` URL，取回后用 `zipMembers` 断言成员数、每卷行数（100,001）以及与「下载这一卷」链接的**逐字节相等**。
+  三、**如实记的缺口**：E2E 取的是 Node 对同一 URL 的第二次请求，不是页面那一次 blob 的字节（所以新增 区 MZ）。

@@ -9,6 +9,8 @@
 //   CSVX_EC_FRONTEND=http://127.0.0.1:4173/
 //   CSVX_EC_API=http://127.0.0.1:8808
 //   CSVX_EC_CDP=http://127.0.0.1:9333
+import { zipMembers } from "../src/lib/zipdownload.ts";
+
 const FRONTEND = process.env.CSVX_EC_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_EC_API ?? "http://127.0.0.1:8808";
 const CDP = process.env.CSVX_EC_CDP ?? "http://127.0.0.1:9333";
@@ -195,11 +197,27 @@ const volumes = await evaluate(
   `[...document.querySelectorAll('.dialog a')].filter((node) => node.textContent.trim() === '下载这一卷').length`,
 );
 check("200,000 rows at 100,000 per volume is exactly 2 volumes", volumes === 2, `${volumes} volumes`);
+// Keep the per-volume links: the archive below has to hold exactly these bytes.
+const volumeHrefs = await evaluate(
+  `[...document.querySelectorAll('.dialog a')].filter((node) => node.textContent.trim() === '下载这一卷').map((node) => node.href)`,
+);
 const lead = await evaluate(`document.querySelector('.dialog p.hint')?.textContent?.trim() ?? ''`);
 console.log(`parts lead: ${lead}`);
 check("the parts dialog says the row count it counted", /200,000|2 卷|2 个/.test(lead), lead);
 
 // Packing the volumes into one archive is the bulk path; it is generated, not copied.
+// Record the URL the page really asks for, so the archive can be opened afterwards
+// instead of trusting the 已打包 notice.
+await evaluate(`(() => {
+  const original = window.fetch;
+  window.__csvxArchiveUrl = '';
+  window.fetch = (...args) => {
+    const url = typeof args[0] === 'string' ? args[0] : args[0]?.url ?? '';
+    if (url.includes('archive=zip')) window.__csvxArchiveUrl = url;
+    return original(...args);
+  };
+  return true;
+})()`);
 const packed = await evaluate(`(() => {
   const button = document.querySelector('.parts-batch button.button-link');
   if (!button || button.disabled) return false;
@@ -218,6 +236,34 @@ const zipNote = await evaluate(
 console.log(`zip note: ${zipNote}`);
 check("the archive notice says it is generated, not the source bytes", /不是源文件的原字节/.test(zipNote), zipNote);
 check("the archive notice names the 分卷 ZIP", /分卷 ZIP/.test(zipNote), zipNote);
+
+// The notice is a sentence. The file is the deliverable: open it and compare.
+await waitFor("Boolean(window.__csvxArchiveUrl)", "archive request URL", 10000);
+const archiveUrl = await evaluate("window.__csvxArchiveUrl");
+const archiveBytes = new Uint8Array(await (await fetch(archiveUrl)).arrayBuffer());
+const members = await zipMembers(archiveBytes);
+check(
+  "the archive holds exactly two members",
+  members.length === 2,
+  members.map((member) => member.name).join(", "),
+);
+const lineCount = (bytes) => {
+  const text = new TextDecoder().decode(bytes);
+  return text.split("\n").filter((line, index, all) => index < all.length - 1 || line !== "").length;
+};
+check(
+  "every member holds the header plus 100,000 rows",
+  members.length === 2 && members.every((member) => lineCount(member.data) === 100001),
+  members.map((member) => `${member.name}=${lineCount(member.data)}`).join(" "),
+);
+const volumesFetched = await Promise.all(volumeHrefs.map(async (href) => new Uint8Array(await (await fetch(href)).arrayBuffer())));
+const sameBytes =
+  members.length === volumeHrefs.length &&
+  members.every((member, index) => {
+    const other = volumesFetched[index];
+    return Boolean(other) && member.data.length === other.length && member.data.every((byte, at) => byte === other[at]);
+  });
+check("each member equals the per-volume download byte for byte", sameBytes, `${members.length} vs ${volumesFetched.length}`);
 
 // Second pass: a dropped column must survive the jump into the volume dialog.
 await evaluate(`(() => {
