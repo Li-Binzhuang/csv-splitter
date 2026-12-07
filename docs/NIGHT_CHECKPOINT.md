@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-07 20:45）
+# csvx 夜间检查点（2026-12-07 20:47）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1631**：预取阈值从「拍的数字」换成「压缩滚动」这个条件, fix, accepted
+- **Round 1632**：预取在第二张压缩表上没有收益——A/B 实测, test, accepted
   - 证据：验收：前端 **886/886**、`typecheck=ok`；真浏览器实测（`walk_241.mjs`，5,000,000 行，5 次跳转）
   - 证据：三、**两个数字并列**（都在 0 取数下）：临时探针 `6.7–11 ms`；`bench_scroll.mjs` 的中位数 `17.8 ms`（它每次先回顶等两帧再测，含这段开销）
   - 证据：验收：`frontend/scripts/bench_scroll.mjs` 改为**等到真值**（fixture 里 `user5000000` 出现在数据格）后再计时，5–7 次采样
-- **Round 1630**：尾部预取：滚到底不再等取数, feat, accepted
+- **Round 1631**：预取阈值从「拍的数字」换成「压缩滚动」这个条件, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1629**：基准的第二处测量错误：行号不是数据, fix, accepted
+- **Round 1630**：尾部预取：滚到底不再等取数, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,7 +18,7 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 NI 压缩滚动下预取的收益复核
+- [ ] 区 NJ 5M 行预取收益的复测与说明
 - [ ] 区 NE 基准进 gate
 - [ ] 区 NC 报表超时的真实长耗时
 - [ ] 区 MZ 失败任务的「重试」按钮
@@ -45,6 +45,7 @@
 
 ## 最近提交
 
+- `0a37c1ce fix(web): prefetch only when the scroll is compressed, not above a guessed row count`
 - `083a09a8 feat(web): prefetch the tail block so the drag to the end needs no network`
 - `87a680f1 fix(perf): the benchmark was timing row numbers, not data`
 - `589ffabb fix(perf): the scroll benchmark was measuring its own extra frame`
@@ -52,7 +53,6 @@
 - `5fdb8b2c feat(report): a failed preview offers 重试, and stops quoting the browser`
 - `0e7ba71a feat(report): the preview can be cancelled, and gives up after 20 seconds`
 - `1719a7ec fix(ui): the browser's own error words are translated too`
-- `fb555d9c fix(ui): job notices say 列式缓存 · 进行中, not parquet · running`
 
 ## 怎么复核
 
