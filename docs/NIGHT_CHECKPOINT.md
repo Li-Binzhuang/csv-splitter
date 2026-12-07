@@ -22,7 +22,7 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 MQ 压缩滚动的「比例」与实际是否一致
+- [ ] 区 MR 压缩滚动下的行号定位
 - [ ] 区 MN 前端卷数与后端卷数的一致性守卫
 - [ ] 区 MI 趋势判据的回归基线
 - [ ] 区 MH 体积预算回归
@@ -37,11 +37,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `22f20b65 docs(progress): the 5M-row scrollbar already reaches the last row`
 - `93beadaf docs(progress): name the directory instead of the npm flag the docs guard rejects`
 - `0cd8a6f7 feat(report): generated reports and chart PNGs never claim to be source bytes`
 - `51839be2 feat(export): the packing line says how many volumes it is writing`
@@ -49,7 +50,6 @@
 - `33b1e835 feat(export): remember the volume size, and prove the selector drives the request`
 - `7a038311 feat(export): remember the volume size you picked last time`
 - `c934e374 feat(export): pick how many rows a volume holds (100k / 200k / 500k)`
-- `e097803c docs(progress): the AOCI blocker is a pending scope change, not a lock`
 
 ## 怎么复核
 
