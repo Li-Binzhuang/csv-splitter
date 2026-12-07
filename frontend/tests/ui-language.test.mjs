@@ -78,7 +78,7 @@ test("template-literal notices are read by users too", () => {
   for (const file of tsxFiles(root)) {
     const name = file.slice(root.length);
     const body = readFileSync(file, "utf8");
-    for (const match of body.matchAll(/(?:setNotice|setBusy|setError|setHint)\(\s*`([^`]*)`/g)) {
+    for (const match of body.matchAll(/(?:setNotice|setBusy|setError|setHint|afterWrite)\(\s*`([^`]*)`/g)) {
       const template = match[1].replace(/\$\{[^}]*\}/g, " ");
       if (!/[A-Za-z]/.test(template)) continue;
       if (/[\u4e00-\u9fff]/.test(template)) continue;

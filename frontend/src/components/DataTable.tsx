@@ -2743,7 +2743,9 @@ export function DataTable({
     try {
       const result = await applyTransaction(path, pendingRange.ops);
       setPendingRange(null);
-      await afterWrite(`applied ${result.applied ?? 0} cell(s) in one transaction`);
+      // This write is journalled, so the notice can offer the same 撤销 the single-cell
+      // path offers; and the sentence is what the user reads, not a log line.
+      await afterWrite(`已把 ${result.applied ?? 0} 个单元格作为一笔写入`, "paste");
     } catch (problem) {
       setNotice(formatError(problem));
     } finally {

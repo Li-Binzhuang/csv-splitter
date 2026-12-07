@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-07 13:31）
+# csvx 夜间检查点（2026-12-07 14:00）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -16,7 +16,7 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 MT 提示条的撤销能力
+- [ ] 区 MU 其它无撤销入口的写入
 - [ ] 区 MX ZIP 里装了什么
 - [ ] 区 MN 前端卷数与后端卷数的一致性守卫
 - [ ] 区 MI 趋势判据的回归基线
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `13732c9e fix(ui): the notices that were still English, found by a wider guard`
 - `293a50be fix(ui): the go-to dialog actually jumps, and lands on the row it was given`
 - `b82fe4cb feat(export): one click clears the picked columns that block packing`
 - `bd0f86f0 test(e2e): prove the dropped column never reaches the volume file`
@@ -44,7 +45,6 @@
 - `9cd474dd feat(export): a capped note now offers the volume path, and the ZIP says what it is`
 - `7432bf36 fix(export): the capped-copy note now names the sheet's exact row count`
 - `4bd6901a fix(export): a capped copy no longer claims to be the whole file`
-- `00190307 test(e2e): the report's print path really builds a frame and says these are new bytes`
 
 ## 怎么复核
 
