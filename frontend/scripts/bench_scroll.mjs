@@ -5,16 +5,22 @@
 // and whether that time is computation or frame scheduling. It prints a table and a one-line
 // verdict; it does not judge whether the number is good.
 //
-// The instrument matters as much as the number. The first version polled with rAF and read
-// 33.8 ms / 2.02 frames; polling can only notice a change at the *next* frame, so it charged
-// the measurement one extra frame. A MutationObserver sees the DOM change when it happens:
-// the same jump reads ~19 ms / 1.15 frames. If you change the probe, keep that in mind.
+// Two traps are already paid for here; do not reintroduce them:
+//   1. Polling with rAF can only notice a change at the *next* frame, so it charges the
+//      measurement one extra frame (33.8 ms / 2.02 frames vs a true ~18 ms).
+//   2. Row numbers are computed from `total` and appear before the cells do. Waiting for
+//      "the last row changed" therefore times the cheap part: it reads 2 ms warm and misses
+//      the block fetch entirely. The probe now waits for a real value from the file.
 //
 // Prerequisites (the benchmark drives a real page, it does not fake one):
 //   1. `csvx serve --root <dir with big.csv> --addr 127.0.0.1:8862`
 //   2. `python3 -m http.server 4173` inside `frontend/dist` (npm run build first)
 //   3. headless Chrome with --remote-debugging-port=9333
 //   4. the page must already be showing the big sheet (API base set in localStorage)
+//
+// "首跳" means the first measurement in this page session, not the first ever: a page that
+// has already scrolled to the bottom may hold that block, so reload the page to measure a
+// genuinely cold jump.
 //
 // Usage: node frontend/scripts/bench_scroll.mjs [samples] [port]
 import { setTimeout as delay } from "node:timers/promises";
@@ -70,6 +76,9 @@ if (!shape.rows) {
 
 const run = await evaluate(`(async () => {
   const wrap = document.querySelector('.grid-wrap.virtual');
+  // The last row of this fixture holds 5000000/user5000000. The row number alone appears
+  // before the data, so it cannot be the signal.
+  const dataReady = () => (document.querySelector('.grid tbody')?.textContent ?? '').includes('user5000000');
   const lastText = () => {
     const rows = document.querySelectorAll('.grid tbody tr:not(.spacer)');
     const last = rows[rows.length - 1];
@@ -77,6 +86,7 @@ const run = await evaluate(`(async () => {
   };
   const tbody = document.querySelector('.grid tbody');
   const once = () => new Promise((resolve) => {
+    const seen = performance.getEntriesByType("resource").filter((e) => e.name.includes("/rows")).length;
     wrap.scrollTop = 0;
     // Two frames for React to settle at the top: capturing "before" too early compared the
     // bottom text with itself and every sample timed out.
@@ -85,18 +95,21 @@ const run = await evaluate(`(async () => {
       const t0 = performance.now();
       const observer = new MutationObserver(() => {
         const now = lastText();
-        if (now === before) return;
-        // The jump is done when the last row is not the one that was there before.
+        if (now === before && !dataReady()) return;
+        if (!dataReady()) return;
+        // Done only when the values are on screen, not when the row numbers move.
         observer.disconnect();
-        resolve({ done: performance.now() - t0 });
+        const fetched =
+          performance.getEntriesByType("resource").filter((e) => e.name.includes("/rows")).length - seen;
+        resolve({ done: performance.now() - t0, fetched });
       });
       observer.observe(tbody, { childList: true, subtree: true, characterData: true });
       wrap.scrollTop = wrap.scrollHeight;
-      // A jump that never changes the text is a failure, not a fast run.
+      // A jump whose values never arrive is a failure, not a fast run.
       setTimeout(() => {
         observer.disconnect();
-        resolve({ done: null });
-      }, 500);
+        resolve({ done: null, fetched: 0 });
+      }, 5000);
     }));
   });
   const out = [];
@@ -107,10 +120,15 @@ const run = await evaluate(`(async () => {
   return { samples: out, mapMs10000: performance.now() - mapT0, sink };
 })()`);
 
-const sorted = [...run.samples].sort((a, b) => (a.done ?? 1e9) - (b.done ?? 1e9));
+// Split cold from warm: the first jump pays the block fetch, the rest should not.
+const cold = run.samples[0];
+const warm = run.samples.slice(1);
+const sorted = [...warm].sort((a, b) => (a.done ?? 1e9) - (b.done ?? 1e9));
+const coldRow = cold ? (cold.done === null ? "timeout" : `${cold.done.toFixed(1)} ms（取数 ${cold.fetched} 次）`) : "n/a";
 const median = sorted[Math.floor(sorted.length / 2)];
 const row = (label, value) => `${label.padEnd(26)} ${value}`;
-console.log(row("样本（ms）", sorted.map((s) => (s.done === null ? "timeout" : s.done.toFixed(1))).join(" · ")));
+console.log(row("首跳（本页首次，ms）", coldRow));
+console.log(row("样本（热，ms）", sorted.map((s) => (s.done === null ? "timeout" : s.done.toFixed(1))).join(" · ")));
 console.log(row("中位数", median?.done === null ? "timeout" : `${median.done.toFixed(1)} ms`));
 console.log(row("帧数", median?.done === null ? "n/a" : (median.done / (1000 / 60)).toFixed(2)));
 console.log(row("一屏 DOM（行 × 列）", `${shape.rows} × ${shape.cellsPerRow}（${shape.tds} 个 td，行高 ${shape.rowHeight}px）`));
