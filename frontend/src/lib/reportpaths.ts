@@ -34,7 +34,12 @@ export function stripReportRoot(html: string, root: string | null): string {
  */
 export function reportFailureText(status: number, body: string): string {
   const detail = body.trim().replace(/\s+/g, " ").slice(0, 160);
-  if (status === 0) return `生成报表失败：连不上后端${detail ? `（${detail}）` : ""}`;
+  // "Failed to fetch" is the browser's word, not the reader's: the sentence already says
+  // the backend could not be reached, so the parenthetical only repeats it in English.
+  const jargon = /fetch|network|load failed|connection/i.test(detail);
+  if (status === 0) {
+    return jargon ? "生成报表失败：连不上后端" : `生成报表失败：连不上后端${detail ? `（${detail}）` : ""}`;
+  }
   if (status === 404) return "生成报表失败：这张表已经不在原处了，刷新列表后再试";
   if (status === 422) return `生成报表失败：这份报告的写法服务端不接受${detail ? `（${detail}）` : ""}`;
   return `生成报表失败：HTTP ${status}${detail ? `（${detail}）` : ""}`;

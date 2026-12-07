@@ -1,22 +1,20 @@
-# csvx 夜间检查点（2026-12-07 19:31）
+# csvx 夜间检查点（2026-12-07 20:01）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1626**：报表失败后能一键重试，且不再夹英文, feat, accepted
+  - 证据：验收：`frontend/tests/reportpaths.test.mjs` **7 passed**、前端全套 **886/886**、`typecheck=ok`；真机实测（`walk_237.mjs`）
+  - 证据：验收：`frontend/tests/reportpaths.test.mjs` **7 passed**（新增 `a report that never arrives says so and says what to do`）、前端全套 **886/886**、`typecheck=ok`；
+  - 证据：真机实测（`walk_236b.mjs`，用 `Network.emulateNetworkConditions` 把请求压到 10 秒）：点渲染后按钮变成 **「生成中…」+「取消」**，点取消后提示 **「已取消这次生成」**
 - **Round 1625**：报表渲染可以取消，也会超时, feat, accepted
-  - 证据：验收：`frontend/tests/reportpaths.test.mjs` **7 passed**（新增 `a report that never arrives says so and says what to do`）、前端全套 **886/886**、`typecheck=ok`；
-  - 证据：真机实测（`walk_236b.mjs`，用 `Network.emulateNetworkConditions` 把请求压到 10 秒）：点渲染后按钮变成 **「生成中…」+「取消」**，点取消后提示 **「已取消这次生成」**
-  - 证据：验收：`frontend/tests/errors.test.mjs` **6 passed**（新增 `the browser's jargon is translated, not forwarded`）、前端全套 **885/885**、`typecheck=ok`
+  - 证据：无（本轮正文里没有可核查的数字）
 - **Round 1625**：ZIP 被拦下时给一键「改回全部列」, feat, accepted
-  - 证据：验收：`frontend/tests/reportpaths.test.mjs` **7 passed**（新增 `a report that never arrives says so and says what to do`）、前端全套 **886/886**、`typecheck=ok`；
-  - 证据：真机实测（`walk_236b.mjs`，用 `Network.emulateNetworkConditions` 把请求压到 10 秒）：点渲染后按钮变成 **「生成中…」+「取消」**，点取消后提示 **「已取消这次生成」**
-  - 证据：验收：`frontend/tests/errors.test.mjs` **6 passed**（新增 `the browser's jargon is translated, not forwarded`）、前端全套 **885/885**、`typecheck=ok`
-- **Round 1624**：浏览器自己的英文错误也翻成中文, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
-证据计数：可核查 6 条 / 待核 0 条
-证据趋势：当前 0%，上次 44% ↓，近 30 次最高 56%
+证据计数：可核查 3 条 / 待核 0 条
+证据趋势：当前 0%，上次 0% →，近 30 次最高 56%
 
 ## 未完成（结构不同的多项）
 
@@ -45,6 +43,7 @@
 
 ## 最近提交
 
+- `0e7ba71a feat(report): the preview can be cancelled, and gives up after 20 seconds`
 - `1719a7ec fix(ui): the browser's own error words are translated too`
 - `fb555d9c fix(ui): job notices say 列式缓存 · 进行中, not parquet · running`
 - `e0464d2f fix(export): every file-writing job explains a failed write`
@@ -52,7 +51,6 @@
 - `d8844165 fix(export): a write failure says which file and what to change`
 - `d3bc4b21 docs(progress): blocked request proves the report panel's failure message`
 - `3c5409b4 docs(progress): the report panel's failure path needs a blocked request, not a dead backend`
-- `1fb76443 test(e2e): the archive is opened and compared, not just announced`
 
 ## 怎么复核
 

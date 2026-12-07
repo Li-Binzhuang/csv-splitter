@@ -42,6 +42,9 @@ test("the panel renders the cleaned copy, not the raw response", () => {
 test("a failed preview says why instead of showing nothing", async () => {
   const { reportFailureText } = await import("../src/lib/reportpaths.ts");
   assert.match(reportFailureText(0, "Failed to fetch"), /连不上后端/);
+  // The browser's own words stay out of the sentence: it already says what happened.
+  assert.equal(reportFailureText(0, "Failed to fetch"), "生成报表失败：连不上后端");
+  assert.equal(reportFailureText(0, "Load failed"), "生成报表失败：连不上后端");
   assert.match(reportFailureText(404, ""), /已经不在原处/);
   assert.match(reportFailureText(422, "unknown report spec"), /服务端不接受.*unknown report spec/);
   assert.match(reportFailureText(500, "internal error"), /HTTP 500（internal error）/);

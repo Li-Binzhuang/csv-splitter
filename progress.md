@@ -11184,6 +11184,15 @@ Round 1622（四条写文件作业全部说人话，helper 收进 core, fix, acc
 Round 1623（作业提示从「parquet · running · 62%」变成中文, fix, accepted）：
 Round 1624（浏览器自己的英文错误也翻成中文, fix, accepted）：
 Round 1625（报表渲染可以取消，也会超时, feat, accepted）：
+Round 1626（报表失败后能一键重试，且不再夹英文, feat, accepted）：
+  验收：`frontend/tests/reportpaths.test.mjs` **7 passed**、前端全套 **886/886**、`typecheck=ok`；真机实测（`walk_237.mjs`）：
+  拦住 `/report` → 提示「生成报表失败：连不上后端**重试**」→ 解除拦截点「重试」→ **错误消失、报表渲染出来**（面板出现「行数」）。
+  一、**补上一轮缺的一半**：上一轮让失败有原因，但没有出口——用户只能改条件重来。现在错误行里带「重试」，并且记下**上次问的是什么报告**
+  （`askedSpec`），重试问的是同一份，而不是按钮当前状态。
+  二、**顺手**：真机看到提示还是「连不上后端（Failed to fetch）」——上一轮我把浏览器术语翻在了 `describeError`，但报表这条走的是自己的
+  `reportFailureText`。现在识别 `fetch/network/load failed` 一类正文就**不再夹括号**，句子只留中文结论。
+
+
   验收：`frontend/tests/reportpaths.test.mjs` **7 passed**（新增 `a report that never arrives says so and says what to do`）、前端全套 **886/886**、`typecheck=ok`；
   真机实测（`walk_236b.mjs`，用 `Network.emulateNetworkConditions` 把请求压到 10 秒）：点渲染后按钮变成 **「生成中…」+「取消」**，点取消后提示 **「已取消这次生成」**。
   一、**问题**：报表渲染既没有超时也没有取消——后端慢或挂住时，面板一片安静，用户只能刷新整页。

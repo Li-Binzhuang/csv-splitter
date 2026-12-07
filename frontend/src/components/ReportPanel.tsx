@@ -26,6 +26,9 @@ export function ReportPanel({ path }: Props) {
   // A report on a big sheet can take a while; before this it simply never gave up, and the
   // reader had nothing to click. Twenty seconds, and a 取消 to stop early.
   const [rendering, setRendering] = useState(false);
+  // What the last render asked for: a failure offers 重试, and 重试 must ask for the same
+  // report rather than whatever the buttons say now.
+  const [askedSpec, setAskedSpec] = useState("");
   const abortRef = useRef<AbortController | null>(null);
 
   const cancelRender = () => {
@@ -36,6 +39,7 @@ export function ReportPanel({ path }: Props) {
 
   const show = (specTextValue: string) => {
     setError("");
+    setAskedSpec(specTextValue);
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
@@ -99,7 +103,14 @@ export function ReportPanel({ path }: Props) {
   return (
     <section className="report-panel">
       <h2>报表与门禁</h2>
-      {error ? <div className="error">{error}</div> : null}
+      {error ? (
+        <div className="error">
+          {error}
+          <button className="link-button" onClick={() => show(askedSpec || specText)} disabled={rendering}>
+            重试
+          </button>
+        </div>
+      ) : null}
 
       {/* One button per report: nobody should have to learn `summary / columns,b`. */}
       <div className="report-kinds">
