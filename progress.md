@@ -2275,7 +2275,8 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 NO 单格编辑的分号守卫（结构：数据安全）：区间路径已拦 `;`，单格 `edit` 是否也会把值拼进事务语法还没核。验收：核对 `editOps`/`set:` 拼接处，有洞就补。
+- [ ] 区 NP 分号守卫的后端防线（结构：数据安全）：前端三处都拦了，但 `/edit?action=transaction` 收到含分号操作串时会怎样（拒绝还是拆成两笔）没核。验收：直接给后端发一条 `set:1:amount:a;b`，看它怎么处理。
+- [x] 区 NO 单格编辑的分号守卫（结构：数据安全，**已交付**）：`setCellOps` 对 `;`/换行返回 `null`，两处调用统一提示并中止；真机验证提示出现、文件与 journal 未变；`cellops.test.mjs` **2 passed**、前端 **890/890**。
 - [x] 区 NN 区间填充的边界（结构：验证方法，**已交付**）：含空列的 2 行 × 3 列选区预览与写入都是 **6** 格；含 `;` 的值被**拒绝**且数据未变；`rangeOps` 现在对 `;`/换行返回值 `null`，并区分两种拒绝文案。前端 888/888。
 - [x] 区 NM 区间填写的多格验证（结构：验证方法，**已交付**）：2 行 × 2 列选区下，预览「4 处修改 / 影响 4 行」、实际写入 4 格、提示「4 个单元格」、撤销全部还原，四处数字一致（`walk_247*.mjs`）。
 - [ ] 区 NL `refreshMeta` 里两路都要行数（结构：前端清理）：在途去重把它变成一次网络，但代码里仍是两处调用。验收：合并成一处，行为不变且测试仍绿。
@@ -11208,6 +11209,18 @@ Round 1634（打开大表时同一个请求发了两遍, fix, accepted）：
 Round 1635（「预览填充」按钮点了没反应：守卫还要求 focus, fix, accepted）：
 Round 1636（多格区间的预览数字与写入一致, test, accepted）：
 Round 1637（区间填写的边界：分号值会拆成两次写入——已拦下, fix, accepted）：
+Round 1638（单格编辑也拦分号：三条写入路径现在口径一致, fix, accepted）：
+  验收：`frontend/tests/cellops.test.mjs` **2 passed**（新文件，已接入 `npm test`）、前端全套 **890/890**、`typecheck=ok`；
+  真浏览器（`walk_249.mjs`，双击 B2 输入 `a;b` 回车）：提示**「这个值含有分号或换行，事务格式无法表达：把它拆成两次写入，或先去掉分号与换行」**，
+  文件与 journal **原样未动**（`cat t.csv` 仍是 `paris,10`，`/rows` 返回 `10`），编辑器保留用户输入等他改。
+  一、**补上的洞**：`setCellOps()` 直接把值拼进 `set:行:列:值`，没有守卫——和上一轮区间路径同一个洞；现在值含 `;`/换行时返回 `null`，
+  两个调用点（`stageEdit` 与 `commitCell` 的预览）都改用统一的 `UNWRITABLE_VALUE` 文案并中止。
+  二、**顺手统一**：`paste.ts` 的同类报错原来是英文 ``row 1, column 1 contains ';'``，改成「第 1 行、第 1 列含有分号（;），剪贴板里先把它去掉」，
+  并更新 `paste.test.mjs` 的断言（它此前锁着英文原文）。
+  三、**一次误判**：真机截图里拒绝后单元格显示为空，一度以为写坏了；查 `/rows` 与文件都没变——**空是因为编辑器输入框覆盖在单元格上**，`textContent` 读不到值。
+  测 UI 状态时要读输入框而不是 `textContent`。
+
+
   验收：`frontend/tests/ranges.test.mjs` **5 passed**（新增 `a value the grammar cannot carry is refused, not spliced in`）、前端全套 **888/888**、`typecheck=ok`；
   真浏览器（`walk_248.mjs` / `walk_248b.mjs`，含空列与行号列的夹具）：
   | 场景 | 实测 |

@@ -865,9 +865,17 @@ export function journal(path: string): Promise<JournalResponse> {
 // `/edit` addresses rows one-based and columns by name (see
 // crates/core/src/workbook/transaction.rs), while the `/rows` window is zero-based,
 // so callers pass the table index and the header name; we translate here.
-export function setCellOps(tableRow: number, columnName: string, value: string): string {
+export function setCellOps(tableRow: number, columnName: string, value: string): string | null {
+  // Operations are joined with `;`, so a value containing one would arrive as a second
+  // operation — a cell changed that the reader never edited. The paste, replace and range
+  // paths all refuse this; the single-cell path is the last one to join them.
+  if (value.includes(";") || /[\r\n]/.test(value)) return null;
   return `set:${tableRow + 1}:${columnName}:${value}`;
 }
+
+/** Why a value cannot be written, in the words the notice uses. */
+export const UNWRITABLE_VALUE =
+  "这个值含有分号或换行，事务格式无法表达：把它拆成两次写入，或先去掉分号与换行";
 
 /** The sentence to show when an export is refused before a file is written. */
 export function exportRefusalText(status: number, body: string): string | null {

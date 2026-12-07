@@ -25,6 +25,8 @@ test("pastes that would leave the sheet or its columns are refused", () => {
 test("a semicolon in a value cannot be represented, so nothing is planned", () => {
   const plan = buildPastePlan("a;b\tc", 0, 0, columns, 100);
   assert.equal(plan.ops, "");
-  assert.match(plan.error ?? "", /contains ';'/);
+  // The message is read by the person pasting, so it names the cell in Chinese rather than
+  // saying "row 1, column 1 contains ';'".
+  assert.match(plan.error ?? "", /第 1 行、第 1 列含有分号/);
   assert.equal(buildPastePlan("", 0, 0, columns, 100).error, "没有可粘贴的内容");
 });

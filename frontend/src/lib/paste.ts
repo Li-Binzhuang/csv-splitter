@@ -50,7 +50,7 @@ export function buildPastePlan(
     for (let width = 0; width < rows[offset].length; width += 1) {
       const value = rows[offset][width];
       if (value.includes(";")) {
-        return { ...empty, error: `row ${offset + 1}, column ${width + 1} contains ';'` };
+        return { ...empty, error: `第 ${offset + 1} 行、第 ${width + 1} 列含有分号（;），剪贴板里先把它去掉` };
       }
       const column = columns[col + width];
       if (!column) continue;

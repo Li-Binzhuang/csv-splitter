@@ -19,6 +19,7 @@ import {
   analyze as fetchAnalyze,
   sheet as fetchSheet,
   setCellOps,
+  UNWRITABLE_VALUE,
   setCellWithExpect,
   undo,
   type CellResponse,
@@ -1528,6 +1529,12 @@ export function DataTable({
     const column = columns[commitCell.col];
     if (!column) return;
     const ops = setCellOps(commitCell.row, column, commitCell.value);
+    if (!ops) {
+      setSelection({ row: commitCell.row, col: commitCell.col });
+      setDraft(null);
+      setNotice(UNWRITABLE_VALUE);
+      return;
+    }
     setSelection({ row: commitCell.row, col: commitCell.col });
     setDraft(null);
     setBusy(true);
@@ -1989,6 +1996,10 @@ export function DataTable({
       return;
     }
     const ops = setCellOps(fileRow(selection.row), columns[selection.col] ?? "", draft);
+    if (!ops) {
+      setNotice(UNWRITABLE_VALUE);
+      return;
+    }
     setBusy(true);
     setNotice("");
     try {
