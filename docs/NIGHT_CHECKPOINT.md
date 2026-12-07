@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-07 20:53）
+# csvx 夜间检查点（2026-12-07 20:54）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1635**：「预览填充」按钮点了没反应：守卫还要求 focus, fix, accepted
+- **Round 1636**：多格区间的预览数字与写入一致, test, accepted
+  - 证据：验收：真浏览器（`walk_247.mjs` / `walk_247c.mjs`，4 行 × 4 列夹具），Shift 选 2 行 × 2 列
   - 证据：验收：前端 **887/887**、`typecheck=ok`；真浏览器完整往返（`walk_246b.mjs` / `walk_246c.mjs`，4 行夹具）
   - 证据：验收：`frontend/tests/apidedupe.test.mjs` **1 passed**（新增，已接入 `npm test`）、前端全套 **887/887**、`typecheck=ok`；
-  - 证据：真浏览器（`walk_245c.mjs`，5,000,000 行）：`/rows` 请求 **3 → 2**，重复的 `start=0&count=1` 消失，行数与首格就绪 **14.7–15.5 ms**
-- **Round 1634**：打开大表时同一个请求发了两遍, fix, accepted
+- **Round 1635**：「预览填充」按钮点了没反应：守卫还要求 focus, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1633**：5M 上重跑 A/B：预取收益不成立，删除, fix, accepted
+- **Round 1634**：打开大表时同一个请求发了两遍, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,7 +18,7 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 NM 区间填写的多格验证
+- [ ] 区 NN 区间填充的边界
 - [ ] 区 NL `refreshMeta` 里两路都要行数
 - [ ] 区 NE 基准进 gate
 - [ ] 区 NC 报表超时的真实长耗时
@@ -45,6 +45,7 @@
 
 ## 最近提交
 
+- `7f62f045 fix(ui): 预览填充 works for a single selected cell`
 - `8e12cebd fix(api): two identical row windows in flight are one request`
 - `3d5d424c revert(web): drop the tail prefetch — three A/B runs found no benefit`
 - `e6cf2cd8 docs(progress): a second compressed sheet shows no prefetch benefit`
@@ -52,7 +53,6 @@
 - `083a09a8 feat(web): prefetch the tail block so the drag to the end needs no network`
 - `87a680f1 fix(perf): the benchmark was timing row numbers, not data`
 - `589ffabb fix(perf): the scroll benchmark was measuring its own extra frame`
-- `44f3ac92 test(perf): a reproducible scroll-to-bottom benchmark, and where the 34ms goes`
 
 ## 怎么复核
 
