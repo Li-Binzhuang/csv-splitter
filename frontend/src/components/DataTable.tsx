@@ -3217,7 +3217,7 @@ export function DataTable({
       {focus && selection ? (
         <section className="range-bar">
           <span>
-            selection {rangeSize} cell(s){rangeSize > rangeCells.length ? " (capped)" : ""}
+            已选 {rangeSize} 个单元格{rangeSize > rangeCells.length ? "（已按上限截断）" : ""}
           </span>
           <input
             value={rangeValue}

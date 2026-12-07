@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-07 14:24）
+# csvx 夜间检查点（2026-12-07 14:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -16,7 +16,7 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 MV 区间写入的真机验证
+- [ ] 区 MW 区间条渲染不出来
 - [ ] 区 MU 其它无撤销入口的写入
 - [ ] 区 MX ZIP 里装了什么
 - [ ] 区 MN 前端卷数与后端卷数的一致性守卫
@@ -28,6 +28,7 @@
 - [ ] 区 MD 跳过记录的生命周期
 - [ ] 区 MA 高并发打包的上限
 - [~] 区 IX 负载抖动（部分）
+- [~] 区 MV 区间写入的真机验证（部分）
 - [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
 
@@ -38,6 +39,7 @@
 
 ## 最近提交
 
+- `f5e5a443 fix(ui): 22 notices that were plain English string literals`
 - `fcbc76c2 feat(ui): a range write offers undo, and says so in Chinese`
 - `13732c9e fix(ui): the notices that were still English, found by a wider guard`
 - `293a50be fix(ui): the go-to dialog actually jumps, and lands on the row it was given`
@@ -45,7 +47,6 @@
 - `bd0f86f0 test(e2e): prove the dropped column never reaches the volume file`
 - `04b3d467 feat(export): a column dropped in 导出列 stays dropped in 分卷`
 - `9cd474dd feat(export): a capped note now offers the volume path, and the ZIP says what it is`
-- `7432bf36 fix(export): the capped-copy note now names the sheet's exact row count`
 
 ## 怎么复核
 
