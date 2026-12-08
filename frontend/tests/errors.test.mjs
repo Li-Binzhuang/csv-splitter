@@ -96,3 +96,23 @@ test("a chart with too many categories explains itself without --flags", async (
   assert.match(failure.hint, /取值更少的列/);
   assert.ok(!failure.hint.includes("--"), failure.hint);
 });
+
+// The refusals core writes for the CLI reach the app through jobs and panels. Each one has to
+// read like the limit it is, not like a flag list.
+test("the batch refusals read the same way once they reach the app", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const cases = [
+    "more than 100 distinct rows; raise --max-keys or dedupe by column",
+    "the reference has more than 100000 keys; raise --max-keys, or look up against a smaller table",
+    "other.csv has a different header (a,b); pass --ignore-header to append anyway",
+    "more than 1000 groups; raise --max-groups or group by a lower-cardinality column",
+    "more than 100 distinct values in 'city'; raise --max-columns or pivot on a lower-cardinality column",
+    "more than 10000 row keys; raise --max-cells or pivot on fewer columns",
+  ];
+  for (const message of cases) {
+    const failure = describeError({ message, status: 422 });
+    assert.notEqual(failure.message, message, `not translated: ${message}`);
+    assert.ok(!failure.hint.includes("--"), `hint still names a flag: ${failure.hint}`);
+    assert.match(failure.message + failure.hint, /[\u4e00-\u9fff]/, "and it is Chinese");
+  }
+});

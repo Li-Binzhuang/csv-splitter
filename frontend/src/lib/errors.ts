@@ -53,6 +53,39 @@ const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
     message: "保存位置必须在这张表所在的目录里",
     hint: "换一个保存位置再试",
   },
+  // The batch commands write their refusals for the CLI, and the app shows those strings
+  // through job notices and panels. Each one leads with the limit and ends with the action;
+  // none of these translations mentions a flag.
+  {
+    pattern: /more than \d+ distinct rows/i,
+    message: "去重后剩下的组合超过了上限",
+    hint: "先按某一列去重，或缩小到要处理的那一部分再来一次",
+  },
+  {
+    pattern: /reference has more than \d+ keys/i,
+    message: "参照表里的键太多，一次查不完",
+    hint: "换一张更小的参照表，或先筛选出要匹配的行",
+  },
+  {
+    pattern: /has a different header .*ignore-header/i,
+    message: "这张表的表头和当前文件不一致",
+    hint: "只想并入表头相同的行就改选文件；确实要直接追加，用「忽略表头」选项",
+  },
+  {
+    pattern: /more than \d+ groups/i,
+    message: "分组数超过了上限",
+    hint: "换一个取值更少的列来分组，或先加筛选缩小范围",
+  },
+  {
+    pattern: /more than \d+ distinct values in '[^']*'.*max-columns/i,
+    message: "这一列的取值太多，透视会生成太多列",
+    hint: "换一个取值更少的列做列字段，或先加筛选",
+  },
+  {
+    pattern: /more than \d+ row keys/i,
+    message: "透视的行组合太多，一张表放不下",
+    hint: "少选几个行字段，或先加筛选缩小范围",
+  },
   {
     // `more than 5000 categories in 'city'; raise --max-points or chart a lower-cardinality
     // column` — a chart refusal that names a CLI flag the reader of this screen never saw.

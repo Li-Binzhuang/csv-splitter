@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 13:02）
+# csvx 夜间检查点（2026-12-08 13:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1649**：分卷失败的提示在跟 CLI 用户说话, fix, accepted
+- **Round 1650**：其余拒绝句里的 CLI 旗标：六族全部翻成人话, fix, accepted
+  - 证据：验收：`frontend/tests/errors.test.mjs` **9 passed**（新增 `the batch refusals read the same way once they reach the app`，六个真实串逐条断言「已翻译 / 提示里无 `--` / 是中文」）
   - 证据：验收：`cargo test -p csvx-cli --test serve a_partition_with_too_many_keys_explains_the_way_out` 通过、serve 套件 **220 passed**；
   - 证据：验收：前端 `tests/ui-language.test.mjs` **5 passed**、全套 **895/895**、`typecheck=ok`；真机（`walk_261.mjs`，2,000,000 行）
-  - 证据：验收：`frontend/tests/errors.test.mjs` **8 passed**（新增 `a chart with too many categories explains itself without --flags`）、前端全套 **895/895**、`typecheck=ok`
-- **Round 1648**：报告里的 `sampled` 行话，在前端加了说明, fix, accepted
+- **Round 1649**：分卷失败的提示在跟 CLI 用户说话, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1647**：截断清单：四个入口逐个核对，只有一处的「话」要改, fix, accepted
+- **Round 1648**：报告里的 `sampled` 行话，在前端加了说明, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,7 +18,6 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 NZ 其它作业拒绝信息里的 CLI 旗标
 - [ ] 区 NY 报告本身是英文
 - [ ] 区 NW 图表取数是否也截断
 - [ ] 区 NV 筛选导出的上限本身
@@ -49,6 +48,7 @@
 
 ## 最近提交
 
+- `7a80133b fix(partition): the refusal names the column and the way out, not a CLI flag`
 - `450b2a3d fix(report): say what the report's sample column means, where it is read`
 - `0c7240b9 fix(chart): a chart that refuses says why in Chinese, and drops the CLI flag`
 - `2cbe8eeb docs(progress): only two export paths truncate; every file-writing job is complete`
@@ -56,7 +56,6 @@
 - `75e230e4 fix(convert): the row ceiling belongs to the format, not to the dialog`
 - `4d0d1381 test(export): the E2E opens the archive the browser saved, not a second request`
 - `1524c233 docs(progress): note the push failure on the conversion fix`
-- `d096e433 fix(convert): 全部行 meant 1,000 rows, and xlsx stops at 100,000`
 
 ## 怎么复核
 

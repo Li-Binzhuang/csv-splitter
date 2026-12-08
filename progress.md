@@ -2313,7 +2313,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 NZ 其它作业拒绝信息里的 CLI 旗标（结构：文案）：`/partition` 已改；`/dedupe`、`/lookup`、`/merge`、`/concat` 的拒绝句里可能还有 `--flag`。验收：grep 一遍 `crates/core` 的错误串，把旗标换成界面动作。
+- [x] 区 NZ 其它作业拒绝信息里的 CLI 旗标（结构：文案，**已交付**）：`dedupe`/`lookup`/`concat`/`groupby`/`pivot`(×2)/`chart` 七处拒绝句在 `describeError` 里翻译成中文 + 下一步，`jobLine()` 也过同一层；`write_failure` 不再把「拒绝」误包装成「写入失败」。`errors.test.mjs` 9 passed、前端 896/896、serve 220 passed。
 - [ ] 区 NY 报告本身是英文（结构：文案）：报告由 CLI 生成，标题与列名仍是英文（`# CSV report`、`## Summary`），中文界面里读起来割裂。验收：评估让报告接受 `lang` 参数或在前端用一份映射说明，先给出取舍。
 - [x] 区 NX 报告里的 `sampled` 行话（结构：文案，**已交付**）：面板在报告上方加一行说明「「采样」列是这一列用了多少行样本、「明细」是取了几行明细」，并翻掉一句残留英文占位；真机渲染确认。
 - [ ] 区 NW 图表取数是否也截断（结构：数据完整性）：`/chart` 需要 `x`/`y`，背后取数是否走窗口通道未核。验收：给 2,000,000 行表画一张图，确认统计覆盖全表（例如用已知分布的列对总数）。
@@ -11270,6 +11270,18 @@ Round 1646（把「悄悄截断」这一族扫了一遍：只有两处会截，�
 Round 1647（截断清单：四个入口逐个核对，只有一处的「话」要改, fix, accepted）：
 Round 1648（报告里的 `sampled` 行话，在前端加了说明, fix, accepted）：
 Round 1649（分卷失败的提示在跟 CLI 用户说话, fix, accepted）：
+Round 1650（其余拒绝句里的 CLI 旗标：六族全部翻成人话, fix, accepted）：
+  验收：`frontend/tests/errors.test.mjs` **9 passed**（新增 `the batch refusals read the same way once they reach the app`，六个真实串逐条断言「已翻译 / 提示里无 `--` / 是中文」）、
+  前端全套 **896/896**、serve **220 passed**、`typecheck=ok`。
+  一、**grep 出来的六族**：`dedupe`「more than N distinct rows; raise --max-keys」、`lookup`「reference has more than N keys」、
+  `concat`「has a different header … pass --ignore-header」、`groupby`「more than N groups; raise --max-groups」、
+  `pivot` 两条（`--max-columns` / `--max-cells`），加上上一轮的 `chart` 共七处，全部在 `describeError` 的已知消息表里翻译。
+  二、**作业错误也走翻译**：`jobLine()` 以前把 `job.error` **原样拼**到提示里（所以表格里能看到英文原句），现在过一遍 `describeError`。
+  三、**顺手修了一个误导性包装**：`dedupe` 超限实际是「拒绝」，但错误经写文件路径时被 `write_failure` 包成「写入 d.csv 失败：more than 5 distinct rows…」——
+  文件没问题、上限才是原因。`write_failure` 现在只对**真正的 OS 写失败**（权限/磁盘满/占用）套那句包装，其余原样返回调用方自己的话。
+  四、**踩的小坑**：`jobs.ts` 里 `import … from "./errors"` 在 Node ESM 下解析失败（要写 `./errors.ts`），全量套件才发现。
+
+
   验收：`cargo test -p csvx-cli --test serve a_partition_with_too_many_keys_explains_the_way_out` 通过、serve 套件 **220 passed**；
   活服务实测（2,000,000 行、`by=id`）：job `failed`，`error` = **「「id」有超过 512 个不同取值，按它分卷会产生太多文件——改成按行数分卷（每卷固定行数），或先筛选出要拆的那部分」**
   （改前：`'id' has more than 512 distinct values; partitioning would create too many files (use -n or --by-size instead)`）。

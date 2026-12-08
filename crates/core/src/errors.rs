@@ -25,6 +25,9 @@ pub fn write_failure(path: &Path, error: &io::Error) -> String {
         io::ErrorKind::ResourceBusy => {
             format!("{name} 正被其它程序占用。先关掉打开它的程序（Excel 等），再重试")
         }
-        _ => format!("写入 {name} 失败：{error}"),
+        // Anything else is a refusal, not a write that went wrong: "写入 X 失败：more than 5
+        // distinct rows" said the file was the problem when the limit was. Keep the message
+        // the caller wrote, so it can be read (and translated) on its own.
+        _ => error.to_string(),
     }
 }

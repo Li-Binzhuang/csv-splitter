@@ -1,3 +1,5 @@
+import { describeError } from "./errors.ts";
+
 // Background jobs (`POST /parquet`, `/index`, `/warm`) return an id; `GET /job` polls it.
 // The UI only formats the backend's state machine.
 
@@ -59,7 +61,12 @@ export function jobLine(job: JobStatus): string {
   const percent = Math.max(0, Math.min(100, Math.round(job.fraction * 100)));
   const seconds = Math.max(0, Math.round(job.elapsed / (job.elapsed > 1000 ? 1000 : 1)));
   const base = `${jobKindText(job.kind)} · ${jobStateText(job.state)} · ${percent}% · ${seconds}s`;
-  return job.state === "failed" && job.error ? `${base} · ${job.error}` : base;
+  // Job errors come from the backend as API text; a reader who never typed a CLI flag should
+  // still understand the refusal, so it goes through the same translator as other failures.
+  if (job.state === "failed" && job.error) {
+    return `${base} · ${describeError({ message: job.error, status: 422 }).message}`;
+  }
+  return base;
 }
 
 /** The cache is ready when the parquet job says done. */
