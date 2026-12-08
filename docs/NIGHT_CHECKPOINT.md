@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 19:31）
+# csvx 夜间检查点（2026-12-08 20:02）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1663**：洞察面板整块中文化 + 工具抽屉两处英文, fix, accepted
+- **Round 1664**：走通测试：去重与门禁都在 5 步内，但两处「找到了却不懂」, fix, accepted
   - 证据：验收：前端 **905/905**、`ui-language.test.mjs` **5 passed**、`typecheck=ok`；真机（`walk_275.mjs`）
   - 证据：验收：`frontend/tests/journal.test.mjs` **4 passed`（两条断言同步更新）、前端全套 **905/905**、`typecheck=ok`
   - 证据：验收：前端全套 **905/905**、`menus.test.mjs`/`commandpalette.test.mjs` **18 passed**、`typecheck=ok`；真机（`walk_272.mjs`）
-- **Round 1662**：编辑记录面板的摘要从 `2 op(s) · can undo` 改成中文, fix, accepted
+- **Round 1663**：洞察面板整块中文化 + 工具抽屉两处英文, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1661**：可发现性第 2、3 问：去重/门禁 2 步可达，历史记录三要素齐全, fix, accepted
+- **Round 1662**：编辑记录面板的摘要从 `2 op(s) · can undo` 改成中文, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -48,6 +48,7 @@
 
 ## 最近提交
 
+- `e359763e fix(ui): the insights panel speaks Chinese, and two drawer strings do too`
 - `4076b8b9 fix(ui): the journal header speaks Chinese, not op(s)/can undo/redoable`
 - `afdf0527 fix(ui): the write notice says what compare-and-set meant, in Chinese`
 - `c6164d64 feat(ui): 透视表 has a menu entry, and stops being an English button in a drawer`
@@ -55,7 +56,6 @@
 - `21b5d615 fix(jobs): a write job that replaces a file says so, like the CLI does`
 - `b28aef8e docs(audit): the close-path conclusions replace the open questions`
 - `abf1a49a test(ui): no dialog applies its change from an onChange handler`
-- `eec5aec7 docs(audit): cancel, Esc and backdrop close the same way`
 
 ## 怎么复核
 

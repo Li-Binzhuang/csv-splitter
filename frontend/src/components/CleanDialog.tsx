@@ -155,6 +155,9 @@ export function CleanDialog({
               </div>
             </label>
             <p className="hint">
+              同一组重复里，保留最先出现的那一行，其余的不会写进新表。
+            </p>
+            <p className="hint">
               输出到新表：{out}（原始文件不变；去重会先套用当前编辑）
             </p>
             <div className="clean-actions">

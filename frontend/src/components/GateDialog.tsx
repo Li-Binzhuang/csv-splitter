@@ -72,6 +72,10 @@ export function GateDialog({ path, columns, onClose }: Props) {
           </button>
         </header>
 
+        <p className="hint">
+          检查这张表够不够发布条件：行数够不够、空值多不多、指定的列有没有重复。不通过只报告问题，不会改动数据。
+        </p>
+
         <div className="dialog-grid">
           <label>
             最少行数
