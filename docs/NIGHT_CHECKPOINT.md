@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 18:01）
+# csvx 夜间检查点（2026-12-08 18:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1659**：同一族补第二处：`/edit?action=export` 覆盖同名文件也明说了, fix, accepted
+- **Round 1660**：新风险面：可发现性——透视表藏在一个英文按钮后面, fix, accepted
+  - 证据：验收：前端全套 **905/905**、`menus.test.mjs`/`commandpalette.test.mjs` **18 passed**、`typecheck=ok`；真机（`walk_272.mjs`）
   - 证据：验收：`cargo test -p csvx-cli --test serve an_edit_export_that_replaces_a_file_says_so` 通过、serve 套件 **222 passed**；
   - 证据：验收：`cargo test -p csvx-cli --test serve a_job_that_replaces_an_existing_file_says_so` 通过、serve 套件 **221 passed**；
-  - 证据：验收：`frontend/tests/dialogkeys.test.mjs` **2 passed**（新增 `dialogs apply on confirm, never from an onChange handler`）、前端全套 **905/905**
-- **Round 1658**：新风险面：不可逆操作；`/copy` 覆盖同名文件曾经完全静默, fix, accepted
+- **Round 1659**：同一族补第二处：`/edit?action=export` 覆盖同名文件也明说了, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1657**：把三条关闭路径的结论写进数据丢失清单, test, accepted
+- **Round 1658**：新风险面：不可逆操作；`/copy` 覆盖同名文件曾经完全静默, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -19,6 +19,7 @@
 ## 未完成（结构不同的多项）
 
 - [ ] 区 NB：生成夹具这条路上的 24 条断言复跑
+- [ ] 区 OD 命令面板的常驻入口
 - [ ] 区 NY 报告本身是英文
 - [ ] 区 NV 筛选导出的上限本身
 - [ ] 区 NA 区 MZ 的浏览器验收 + 200k 夹具
@@ -48,6 +49,7 @@
 
 ## 最近提交
 
+- `3be701f0 fix(export): the edit-export job also says when it replaces a file`
 - `21b5d615 fix(jobs): a write job that replaces a file says so, like the CLI does`
 - `b28aef8e docs(audit): the close-path conclusions replace the open questions`
 - `abf1a49a test(ui): no dialog applies its change from an onChange handler`
@@ -55,7 +57,6 @@
 - `d7bb00a4 fix(closeguard): a draft that was never submitted counts as unsaved work`
 - `4d1a8118 docs(audit): the data-loss risk list, and write refusals that say nothing changed`
 - `d3e264ba test(e2e): the big sheet is generated, not remembered`
-- `62d7d43b docs: the truncation audit as a table, plus the empty-worksheet message`
 
 ## 怎么复核
 

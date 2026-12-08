@@ -2850,6 +2850,7 @@ export function DataTable({
       filter: () => setFilterDialog(columns[0] ?? ""),
       sort: () => setSortOpen(true),
       group: () => setPivotOpen(true),
+      pivot: () => setPivotOpen(true),
       density: () => toggleDensity(),
       format: () => setFormatOpen(true),
       "rule-manager": () => setRuleManagerOpen(true),
@@ -3361,7 +3362,7 @@ export function DataTable({
           </select>
         </label>
         <button onClick={() => setPivotOpen(true)} disabled={busy || columns.length === 0}>
-          group…
+          透视表…
         </button>
         <label className="filter-mode" title="这些条件如何组合">
           {modeLabel(filterMode)}

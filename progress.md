@@ -2351,6 +2351,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 OD 命令面板的常驻入口（结构：可发现性）：Ctrl+K 或「帮助 → 搜索命令」之外没有入口，新用户不知道它存在。验收：在工具栏给出一个可见的「搜索」框或按钮，并说明快捷键。
 - [x] 区 OC 对话框实时应用型的取消语义（结构：交互，**已交付，前提不成立**）：全部 `*Dialog*.tsx` 都没有在 `onChange` 里调父级 setter，取消/Esc/遮罩一致；新增静态守卫 `dialogs apply on confirm, never from an onChange handler`。
 - [x] 区 OA 关闭页面时未提交草稿的提醒（结构：数据丢失，**已交付**）：草稿（`draft !== null`）现在也算 staged，关标签时弹出「还有 1 处改动没有提交…」；真机验证。
 - [x] 区 OB 导出失败残留文件（结构：数据丢失，**已交付**）：只读目录里导出失败后 `ls` 只有 `t.csv`，**没有半个文件**；错误文案已是「没有写入权限…」。
@@ -11321,6 +11322,15 @@ Round 1656（没有「实时应用」的对话框：取消从来不是谎话, te
 Round 1657（把三条关闭路径的结论写进数据丢失清单, test, accepted）：
 Round 1658（新风险面：不可逆操作；`/copy` 覆盖同名文件曾经完全静默, fix, accepted）：
 Round 1659（同一族补第二处：`/edit?action=export` 覆盖同名文件也明说了, fix, accepted）：
+Round 1660（新风险面：可发现性——透视表藏在一个英文按钮后面, fix, accepted）：
+  验收：前端全套 **905/905**、`menus.test.mjs`/`commandpalette.test.mjs` **18 passed**、`typecheck=ok`；真机（`walk_272.mjs`）：
+  数据菜单里出现 **「透视表…」**，点开即分组汇总对话框。新文档 `docs/FINDABILITY_AUDIT.md`。
+  一、**测绘**：六个能力里五个 2 步可达（清洗/门禁/列概况/分卷导出/报表），**透视表不合格**——
+  它没有菜单项，只能先开「表格工具抽屉」，再找一个叫 **`group…`** 的英文按钮：一个完整能力，藏在英文单词后面，还要多一层抽屉。
+  二、**改法三处**：菜单加 `pivot`「透视表…」；命令表加 `pivot: () => setPivotOpen(true)`（保留 `group` 别名，旧搜索词仍能命中）；抽屉里的按钮文字改成「透视表…」。
+  三、**顺带记下两条未处理**：命令面板本身要 Ctrl+K 或「帮助 → 搜索命令」才能打开，菜单里没有常驻入口；工具抽屉仍有英文按钮（归上一类语言问题）。
+
+
   验收：`cargo test -p csvx-cli --test serve an_edit_export_that_replaces_a_file_says_so` 通过、serve 套件 **222 passed**；
   活服务实测：`out.csv` 预先存在时跑 `/edit?action=export&out=out.csv` → job `done`，`messages: ["覆盖了同名文件 out.csv", "1 rows × 2 columns"]`（改前只有后者）。
   一、**上一轮列出的未覆盖项**里，`/edit?action=export` 实测**确实静默覆盖**：原 `IMPORTANT` 内容被替换，job 只说「1 rows × 2 columns」。
