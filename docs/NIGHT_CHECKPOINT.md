@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 12:31）
+# csvx 夜间检查点（2026-12-08 13:02）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1648**：报告里的 `sampled` 行话，在前端加了说明, fix, accepted
+- **Round 1649**：分卷失败的提示在跟 CLI 用户说话, fix, accepted
+  - 证据：验收：`cargo test -p csvx-cli --test serve a_partition_with_too_many_keys_explains_the_way_out` 通过、serve 套件 **220 passed**；
   - 证据：验收：前端 `tests/ui-language.test.mjs` **5 passed**、全套 **895/895**、`typecheck=ok`；真机（`walk_261.mjs`，2,000,000 行）
   - 证据：验收：`frontend/tests/errors.test.mjs` **8 passed**（新增 `a chart with too many categories explains itself without --flags`）、前端全套 **895/895**、`typecheck=ok`
-  - 证据：验收：`frontend/tests/exportedges.test.mjs` **6 passed**（新增 `an export larger than one download says so`）、前端全套 **894/894**、`typecheck=ok`；
-- **Round 1647**：截断清单：四个入口逐个核对，只有一处的「话」要改, fix, accepted
+- **Round 1648**：报告里的 `sampled` 行话，在前端加了说明, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1646**：把「悄悄截断」这一族扫了一遍：只有两处会截，其余都完整, test, accepted
+- **Round 1647**：截断清单：四个入口逐个核对，只有一处的「话」要改, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,6 +18,7 @@
 
 ## 未完成（结构不同的多项）
 
+- [ ] 区 NZ 其它作业拒绝信息里的 CLI 旗标
 - [ ] 区 NY 报告本身是英文
 - [ ] 区 NW 图表取数是否也截断
 - [ ] 区 NV 筛选导出的上限本身
@@ -48,6 +49,7 @@
 
 ## 最近提交
 
+- `450b2a3d fix(report): say what the report's sample column means, where it is read`
 - `0c7240b9 fix(chart): a chart that refuses says why in Chinese, and drops the CLI flag`
 - `2cbe8eeb docs(progress): only two export paths truncate; every file-writing job is complete`
 - `ac2e93ac fix(export): a filtered export past 100,000 rows says it is a prefix`
@@ -55,7 +57,6 @@
 - `4d0d1381 test(export): the E2E opens the archive the browser saved, not a second request`
 - `1524c233 docs(progress): note the push failure on the conversion fix`
 - `d096e433 fix(convert): 全部行 meant 1,000 rows, and xlsx stops at 100,000`
-- `4e6c6f84 test(perf): the scroll sentinel is an argument, and the current reading is 1.12 frames`
 
 ## 怎么复核
 

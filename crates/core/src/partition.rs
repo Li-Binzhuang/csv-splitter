@@ -194,8 +194,10 @@ fn write_partitions(
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidData,
                     format!(
-                        "'{}' has more than {} distinct values; partitioning would create \
-                         too many files (use -n or --by-size instead)",
+                        // The app shows this sentence straight to the reader, who has never
+                        // typed -n or --by-size: name the column, the limit, and what to do
+                        // in the interface instead.
+                        "「{}」有超过 {} 个不同取值，按它分卷会产生太多文件——改成按行数分卷（每卷固定行数），或先筛选出要拆的那部分",
                         config.column, config.max_partitions
                     ),
                 ));

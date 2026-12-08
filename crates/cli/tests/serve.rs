@@ -3490,6 +3490,43 @@ fn an_empty_journal_does_not_change_the_exported_bytes() {
     );
 }
 
+/// Partitioning by a column with too many values is refused in words the app can show.
+///
+/// The job used to answer "…partitioning would create too many files (use -n or --by-size
+/// instead)" — advice about CLI flags, in English, to someone clicking a button. Nothing may
+/// be written either: a half-written set of partitions would look complete.
+#[test]
+fn a_partition_with_too_many_keys_explains_the_way_out() {
+    let dir = TempDir::new("parttoomany");
+    let mut csv = String::from("id,city\n");
+    for row in 0..600 {
+        csv.push_str(&format!("{row},c{}\n", row % 3));
+    }
+    std::fs::write(dir.join("many.csv"), csv).unwrap();
+    let server = start(&dir.0);
+
+    let (status, body) = post(&server.addr, "/partition?path=many.csv&out=parts&by=id");
+    assert_eq!(status, 202, "{body}");
+
+    let mut error = String::new();
+    for _ in 0..60 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let (_, jobs) = get(&server.addr, "/jobs");
+        if jobs.contains("\"state\":\"failed\"") {
+            error = jobs;
+            break;
+        }
+    }
+    assert!(!error.is_empty(), "the job never failed: {error}");
+    assert!(error.contains("不同取值"), "explain the limit: {error}");
+    assert!(error.contains("按行数分卷"), "and the way out: {error}");
+    assert!(
+        !error.contains("-n") && !error.contains("--by-size"),
+        "no CLI flags: {error}"
+    );
+    assert!(!dir.join("parts").exists(), "nothing may be written");
+}
+
 /// A transaction the parser cannot read is refused as a whole, and says so readably.
 ///
 /// The front end refuses to build such a request, but the endpoint is public: `a;b` arrives

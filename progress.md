@@ -2313,6 +2313,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 NZ 其它作业拒绝信息里的 CLI 旗标（结构：文案）：`/partition` 已改；`/dedupe`、`/lookup`、`/merge`、`/concat` 的拒绝句里可能还有 `--flag`。验收：grep 一遍 `crates/core` 的错误串，把旗标换成界面动作。
 - [ ] 区 NY 报告本身是英文（结构：文案）：报告由 CLI 生成，标题与列名仍是英文（`# CSV report`、`## Summary`），中文界面里读起来割裂。验收：评估让报告接受 `lang` 参数或在前端用一份映射说明，先给出取舍。
 - [x] 区 NX 报告里的 `sampled` 行话（结构：文案，**已交付**）：面板在报告上方加一行说明「「采样」列是这一列用了多少行样本、「明细」是取了几行明细」，并翻掉一句残留英文占位；真机渲染确认。
 - [ ] 区 NW 图表取数是否也截断（结构：数据完整性）：`/chart` 需要 `x`/`y`，背后取数是否走窗口通道未核。验收：给 2,000,000 行表画一张图，确认统计覆盖全表（例如用已知分布的列对总数）。
@@ -11268,6 +11269,16 @@ Round 1645（筛选后的大表导出只给前 10 万行，而提示藏在抽屉
 Round 1646（把「悄悄截断」这一族扫了一遍：只有两处会截，其余都完整, test, accepted）：
 Round 1647（截断清单：四个入口逐个核对，只有一处的「话」要改, fix, accepted）：
 Round 1648（报告里的 `sampled` 行话，在前端加了说明, fix, accepted）：
+Round 1649（分卷失败的提示在跟 CLI 用户说话, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve a_partition_with_too_many_keys_explains_the_way_out` 通过、serve 套件 **220 passed**；
+  活服务实测（2,000,000 行、`by=id`）：job `failed`，`error` = **「「id」有超过 512 个不同取值，按它分卷会产生太多文件——改成按行数分卷（每卷固定行数），或先筛选出要拆的那部分」**
+  （改前：`'id' has more than 512 distinct values; partitioning would create too many files (use -n or --by-size instead)`）。
+  一、**清单第 3 项的实际结论**：`dedupe`/`partition` 的**输出不设行数上限**（`DEFAULT_MAX_KEYS = 100_000_000`、`DEFAULT_MAX_PARTITIONS = 512`），
+  超限时是**拒绝执行**而不是截断——所以不会悄悄少数据。但拒绝的话术是给命令行用户的：英文 + `-n / --by-size`。
+  二、**改法**：句子里带上**列名**、**上限 512**、以及界面里能做的下一步（按行数分卷 / 先筛选）；并复核「拒绝时不写任何文件」（测试断言 `parts` 目录不存在）。
+  三、**测试同时钉三件事**：说清上限、给出路、**不出现 `-n`/`--by-size`**。
+
+
   验收：前端 `tests/ui-language.test.mjs` **5 passed**、全套 **895/895**、`typecheck=ok`；真机（`walk_261.mjs`，2,000,000 行）：
   报表面板渲染出 `report-frame`，其上方显示——
   「报告里「采样」那一列，是这一列的统计用了多少行样本；「明细」后面的数字是取了几行明细。两者都不是整张表的行数——整表行数在「概览」里写着。」
