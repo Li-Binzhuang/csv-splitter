@@ -763,7 +763,9 @@ export function DataTable({
   // Staged edits are not in the file yet: the shell asks before a tab is closed.
   useEffect(() => {
     // `pendingOps` holds the staged operation string; one staging round is one edit.
-    onStaged?.(pendingOps ? 1 : 0);
+    // A draft is also unsaved work: a value typed into a cell but not committed lives only in
+    // this component, so closing the tab loses it just like a previewed edit would.
+    onStaged?.(pendingOps || draft !== null ? 1 : 0);
   }, [pendingOps, onStaged]);
   const [pendingRange, setPendingRange] = useState<{ ops: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -1319,7 +1321,7 @@ export function DataTable({
     where: query.where,
     order: query.order,
     journalCount: journal?.count ?? 0,
-    staged: pendingOps ? 1 : 0,
+    staged: pendingOps || draft !== null ? 1 : 0,
   });
   useEffect(() => {
     onMark?.(tabMarkNow);

@@ -1,26 +1,24 @@
-# csvx 夜间检查点（2026-12-08 15:01）
+# csvx 夜间检查点（2026-12-08 16:01）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1653**：新风险面：数据丢失清单 + 写盘拒绝说人话, fix, accepted
+- **Round 1654**：未提交的草稿也算「没保存」：关标签会拦下, fix, accepted
+  - 证据：验收：前端全套 **904/904**、`typecheck=ok`；真机（`walk_268.mjs`，`t.csv`）
   - 证据：验收：`frontend/tests/errors.test.mjs` **11 passed**、前端全套 **904/904**、`typecheck=ok`；新文档 `docs/DATA_LOSS_AUDIT.md`（7 条风险面 + 实测量 + 复现命令）
   - 证据：验收：`frontend/tests/errors.test.mjs` **10 passed**、前端全套 **897/897**、`typecheck=ok`；文档 `docs/TRUNCATION_AUDIT.md` 新建（13 个入口 + 复现脚本）
-  - 证据：验收：前端全套 **896/896**、`typecheck=ok`；服务端实测 + 真机（`walk_264b.mjs`，2,000,000 行）
-- **Round 1652**：清单清零：两项审计写进 `docs/TRUNCATION_AUDIT.md`, fix, accepted
+- **Round 1653**：新风险面：数据丢失清单 + 写盘拒绝说人话, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1651**：图表是对全表的精确汇总——并把这件事说出来, feat, accepted
+- **Round 1652**：清单清零：两项审计写进 `docs/TRUNCATION_AUDIT.md`, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
-证据趋势：当前 0%，上次 0% →，近 30 次最高 44%
+证据趋势：当前 0%，上次 0% →，近 30 次最高 0%
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 NB：生成夹具这条路上的 24 条断言复跑
-- [ ] 区 OA 关闭页面时未提交草稿的提醒
-- [ ] 区 OB 导出失败残留文件
 - [ ] 区 NY 报告本身是英文
 - [ ] 区 NV 筛选导出的上限本身
 - [ ] 区 NA 区 MZ 的浏览器验收 + 200k 夹具
@@ -50,6 +48,7 @@
 
 ## 最近提交
 
+- `4d1a8118 docs(audit): the data-loss risk list, and write refusals that say nothing changed`
 - `d3e264ba test(e2e): the big sheet is generated, not remembered`
 - `62d7d43b docs: the truncation audit as a table, plus the empty-worksheet message`
 - `ffed21e2 feat(charts): a chart says how many rows it aggregated`
@@ -57,7 +56,6 @@
 - `7a80133b fix(partition): the refusal names the column and the way out, not a CLI flag`
 - `450b2a3d fix(report): say what the report's sample column means, where it is read`
 - `0c7240b9 fix(chart): a chart that refuses says why in Chinese, and drops the CLI flag`
-- `2cbe8eeb docs(progress): only two export paths truncate; every file-writing job is complete`
 
 ## 怎么复核
 

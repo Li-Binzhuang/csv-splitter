@@ -2351,8 +2351,8 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 OA 关闭页面时未提交草稿的提醒（结构：数据丢失）：`closeguard.ts` 存在，但是否覆盖「正在输入、还没回车」的草稿没验。验收：在单元格里输入不提交，关标签页，看是否拦下并说明。
-- [ ] 区 OB 导出失败残留文件（结构：数据丢失）：只读目录里导出失败时，目标路径是否留下半个文件未核（Round 1639 只验了文案）。验收：失败后 `ls` 目标目录，应为空。
+- [x] 区 OA 关闭页面时未提交草稿的提醒（结构：数据丢失，**已交付**）：草稿（`draft !== null`）现在也算 staged，关标签时弹出「还有 1 处改动没有提交…」；真机验证。
+- [x] 区 OB 导出失败残留文件（结构：数据丢失，**已交付**）：只读目录里导出失败后 `ls` 只有 `t.csv`，**没有半个文件**；错误文案已是「没有写入权限…」。
 - [x] 区 NZ 其它作业拒绝信息里的 CLI 旗标（结构：文案，**已交付**）：`dedupe`/`lookup`/`concat`/`groupby`/`pivot`(×2)/`chart` 七处拒绝句在 `describeError` 里翻译成中文 + 下一步，`jobLine()` 也过同一层；`write_failure` 不再把「拒绝」误包装成「写入失败」。`errors.test.mjs` 9 passed、前端 896/896、serve 220 passed。
 - [ ] 区 NY 报告本身是英文（结构：文案）：报告由 CLI 生成，标题与列名仍是英文（`# CSV report`、`## Summary`），中文界面里读起来割裂。验收：评估让报告接受 `lang` 参数或在前端用一份映射说明，先给出取舍。
 - [x] 区 NX 报告里的 `sampled` 行话（结构：文案，**已交付**）：面板在报告上方加一行说明「「采样」列是这一列用了多少行样本、「明细」是取了几行明细」，并翻掉一句残留英文占位；真机渲染确认。
@@ -11314,6 +11314,16 @@ Round 1650（其余拒绝句里的 CLI 旗标：六族全部翻成人话, fix, a
 Round 1651（图表是对全表的精确汇总——并把这件事说出来, feat, accepted）：
 Round 1652（清单清零：两项审计写进 `docs/TRUNCATION_AUDIT.md`, fix, accepted）：
 Round 1653（新风险面：数据丢失清单 + 写盘拒绝说人话, fix, accepted）：
+Round 1654（未提交的草稿也算「没保存」：关标签会拦下, fix, accepted）：
+  验收：前端全套 **904/904**、`typecheck=ok`；真机（`walk_268.mjs`，`t.csv`）：
+  双击 B2 → 输入「未提交的值」**不按回车** → 点标签页 ×：弹出
+  **「关掉这个标签？「t.csv」还有 1 处改动没有提交，关掉标签会丢掉它们。已经提交过的改动都写进文件了，不会因为关标签而消失。」**（按钮：丢弃并关闭 / 取消）。
+  一、**`区 OA` 的结论**：`closeguard.ts` 原来只数 `pendingOps`（预览过、没确认的写入），**正在输入、还没回车的草稿不算**——
+  关标签会把它连着内存一起丢掉，而且一句提示都没有。
+  二、**改法**：`staged` 在两处（`onStaged` 回调与 `tabMarkNow`）都改成 `pendingOps || draft !== null`；文案不用改（「1 处改动没有提交」对草稿同样准确）。
+  三、**顺带验了 `区 OB`**：只读目录里导出失败——job `failed`、错误是「没有写入权限：out.csv 所在的目录不允许写入…」、**目录里没有留下任何半个文件**（`ls` 只有 `t.csv`）。
+
+
   验收：`frontend/tests/errors.test.mjs` **11 passed**、前端全套 **904/904**、`typecheck=ok`；新文档 `docs/DATA_LOSS_AUDIT.md`（7 条风险面 + 实测量 + 复现命令）。
   一、**测绘结论**（读实现 + 实测）：
   - 编辑写盘是「加锁读 → 追加 → `tmp` → `rename`」，**只读目录实测**：返回 500、`t.csv` 未变、**没有半份 journal**；
