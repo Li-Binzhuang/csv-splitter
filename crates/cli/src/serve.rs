@@ -1121,6 +1121,7 @@ fn start_copy(
     let delimiter = delimiter(params);
     let result_path = out.clone();
     let id = jobs.submit("copy", move |tx| {
+        note_overwrite(&tx, &out);
         let materialised = if apply_edits {
             let read = csvx_core::sheet::ReadOptions { delimiter };
             match csvx_core::sheet::materialize(&input, &read, &tx) {
@@ -1208,6 +1209,7 @@ fn start_columns_reshape(
     let delimiter = delimiter(params);
     let result_path = out.clone();
     let id = jobs.submit("columns", move |tx| {
+        note_overwrite(&tx, &out);
         match csvx_core::reshape::reshape(&input, delimiter, &spec, &out, &tx) {
             Ok(_) => {
                 tx.send(ProgressEvent::Finished {
@@ -1331,6 +1333,7 @@ fn start_concat(
         .is_some_and(|v| v == "1" || v == "true");
     let result_path = out.clone();
     let id = jobs.submit("concat", move |tx| {
+        note_overwrite(&tx, &out);
         metrics::shared().record_engine(planned.label());
         // `byName=1` aligns same-named columns first, so exports with a different column
         // order concatenate instead of failing on a header mismatch.
@@ -2328,6 +2331,7 @@ fn start_dedupe(
         .is_some_and(|v| v == "1" || v == "true");
 
     let id = jobs.submit("dedupe", move |tx| {
+        note_overwrite(&tx, &out);
         // `apply-edits=1` deduplicates the edited sheet: the output is a flattened view of
         // the edits, not a copy of the base file.
         let materialised = if apply_edits {
@@ -7086,6 +7090,22 @@ fn export_zip(
 }
 
 /// The CLI's name for the shared wording (see `csvx_core::errors::write_failure`).
+/// Say that a job is replacing a file that already exists.
+///
+/// `csvx columns -o existing.csv` prints "note: overwriting existing …" before it writes; the
+/// HTTP jobs did it silently, so a caller could lose a file without a word anywhere. The note
+/// goes into the job's messages, which is where the UI and the CLI both read them.
+fn note_overwrite(tx: &csvx_core::types::ProgressSender, target: &Path) {
+    if target.exists() {
+        let name = target
+            .file_name()
+            .map(|value| value.to_string_lossy().to_string())
+            .unwrap_or_else(|| target.display().to_string());
+        tx.send(ProgressEvent::Info(format!("覆盖了同名文件 {name}")))
+            .ok();
+    }
+}
+
 fn write_failure(path: &Path, error: &std::io::Error) -> String {
     csvx_core::errors::write_failure(path, error)
 }

@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 17:00）
+# csvx 夜间检查点（2026-12-08 17:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1657**：把三条关闭路径的结论写进数据丢失清单, test, accepted
+- **Round 1658**：新风险面：不可逆操作；`/copy` 覆盖同名文件曾经完全静默, fix, accepted
+  - 证据：验收：`cargo test -p csvx-cli --test serve a_job_that_replaces_an_existing_file_says_so` 通过、serve 套件 **221 passed**；
   - 证据：验收：`frontend/tests/dialogkeys.test.mjs` **2 passed**（新增 `dialogs apply on confirm, never from an onChange handler`）、前端全套 **905/905**
   - 证据：所以「点外面关不掉」这种不一致目前不存在；键盘契约另有 `dialogkeys.test.mjs` 守着
-  - 证据：验收：前端全套 **904/904**、`typecheck=ok`；真机（`walk_268.mjs`，`t.csv`）
-- **Round 1656**：没有「实时应用」的对话框：取消从来不是谎话, test, accepted
+- **Round 1657**：把三条关闭路径的结论写进数据丢失清单, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1655**：三条关闭路径一致：取消 / Esc / 点遮罩, test, accepted
+- **Round 1656**：没有「实时应用」的对话框：取消从来不是谎话, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -48,6 +48,7 @@
 
 ## 最近提交
 
+- `b28aef8e docs(audit): the close-path conclusions replace the open questions`
 - `abf1a49a test(ui): no dialog applies its change from an onChange handler`
 - `eec5aec7 docs(audit): cancel, Esc and backdrop close the same way`
 - `d7bb00a4 fix(closeguard): a draft that was never submitted counts as unsaved work`
@@ -55,7 +56,6 @@
 - `d3e264ba test(e2e): the big sheet is generated, not remembered`
 - `62d7d43b docs: the truncation audit as a table, plus the empty-worksheet message`
 - `ffed21e2 feat(charts): a chart says how many rows it aggregated`
-- `90692c53 fix(ui): seven batch refusals read in Chinese, and a refusal is not a write failure`
 
 ## 怎么复核
 

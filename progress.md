@@ -11319,6 +11319,17 @@ Round 1654（未提交的草稿也算「没保存」：关标签会拦下, fix, 
 Round 1655（三条关闭路径一致：取消 / Esc / 点遮罩, test, accepted）：
 Round 1656（没有「实时应用」的对话框：取消从来不是谎话, test, accepted）：
 Round 1657（把三条关闭路径的结论写进数据丢失清单, test, accepted）：
+Round 1658（新风险面：不可逆操作；`/copy` 覆盖同名文件曾经完全静默, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve a_job_that_replaces_an_existing_file_says_so` 通过、serve 套件 **221 passed**；
+  活服务实测：`/copy?out=existing.csv`（文件早已存在）→ job `done`，`messages: ["覆盖了同名文件 existing.csv"]`。新文档 `docs/IRREVERSIBLE_AUDIT.md`。
+  一、**测绘结果**：行删除 / 清规则 / 清批注 / 删视图 / 删工作表**都有确认**，且确认文案写明「能不能恢复」（清批注甚至直说「找不回来」）。
+  二、**发现的洞**：`/copy`、`/columns`、`/concat`、`/dedupe` 四条作业覆盖同名文件时**一句话都没有**；而 CLI（`csvx columns -o …`）会打印
+  `note: overwriting existing …`——同一个动作，两条通道两种态度。
+  三、**改法**：新增 `note_overwrite(tx, target)`，作业启动时若目标存在就往 `messages` 写「覆盖了同名文件 X」，四条作业接入。
+  不改成「拒绝覆盖」：CLI 一直是提示+覆盖，改语义会破坏脚本；这里要的是**同样的事说同样的话**。
+  四、**踩坑**：`ProgressSender` 不是 `csvx_core::jobs::` 的公开类型（那是私有 use），正确路径是 `csvx_core::types::ProgressSender`——编译器报 private 才找到。
+
+
   验收：`docs/DATA_LOSS_AUDIT.md` 的「待验证」改成「已关闭的疑点」表（4 条，各带证据与轮次），只留 2 条真未验的。
   一、**收尾动作**：前几轮分别在 progress 里记了结论，但审计文档里还挂着旧的「待验证」条目——文档与事实不同步，等于给后来者留了假线索。
   现在四条都标了**结论 + 证据 + 轮次**：草稿关标签（已修、真机验证）、导出残文件（无残留）、三条关闭路径（一致）、对话框不在 onChange 里应用（静态守卫）。
