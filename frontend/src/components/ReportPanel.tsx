@@ -168,6 +168,12 @@ export function ReportPanel({ path }: Props) {
       </details>
 
       {url ? (
+        <p className="hint report-glossary">
+          报告里「采样」那一列，是这一列的统计用了多少行样本；「明细」后面的数字是取了几行明细。
+          两者都不是整张表的行数——整表行数在「概览」里写着。
+        </p>
+      ) : null}
+      {url ? (
         <iframe
           className="report-frame"
           title="csvx 报表"
@@ -175,7 +181,7 @@ export function ReportPanel({ path }: Props) {
           srcDoc={shown || undefined}
         />
       ) : (
-        <p className="hint">render sends the spec to the backend; the frame shows its HTML.</p>
+        <p className="hint">点上面的报告按钮，后端生成后在这里显示。</p>
       )}
 
       <div className="report-controls">
