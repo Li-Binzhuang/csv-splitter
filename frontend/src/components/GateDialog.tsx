@@ -4,6 +4,7 @@ import { gate, type GateResponse } from "../lib/api";
 import { formatError } from "../lib/errors";
 import { busyMessage } from "../lib/loadprogress";
 import { gateBrief } from "../lib/validateform";
+import { gateFailureText } from "../lib/gatefailures";
 
 interface Props {
   path: string;
@@ -120,7 +121,7 @@ export function GateDialog({ path, columns, onClose }: Props) {
             {result.failures?.length ? (
               <ul className="check-list">
                 {result.failures.map((failure, index) => (
-                  <li key={index}>{failure}</li>
+                  <li key={index}>{gateFailureText(failure)}</li>
                 ))}
               </ul>
             ) : null}
