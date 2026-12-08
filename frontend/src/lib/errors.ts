@@ -94,6 +94,13 @@ const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
     hint: "换一个取值更少的列来分组，或先筛选出要画的那一部分",
   },
   {
+    // An empty worksheet answers 422 with this line; the generic 422 hint ("现有数据无法满足
+    // 这个条件") made an empty sheet sound like a broken filter.
+    pattern: /xlsx worksheet has no rows/i,
+    message: "这个工作表是空的，还没有数据行",
+    hint: "选上方的工作表标签查看别的表，或往这张表里粘贴数据",
+  },
+  {
     pattern: /is not valid UTF-8/i,
     message: "文件里有不是 UTF-8 的字节",
     hint: "用「转换为 UTF-8」先转码，再打开它",

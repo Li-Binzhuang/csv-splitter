@@ -11272,6 +11272,16 @@ Round 1648（报告里的 `sampled` 行话，在前端加了说明, fix, accepte
 Round 1649（分卷失败的提示在跟 CLI 用户说话, fix, accepted）：
 Round 1650（其余拒绝句里的 CLI 旗标：六族全部翻成人话, fix, accepted）：
 Round 1651（图表是对全表的精确汇总——并把这件事说出来, feat, accepted）：
+Round 1652（清单清零：两项审计写进 `docs/TRUNCATION_AUDIT.md`, fix, accepted）：
+  验收：`frontend/tests/errors.test.mjs` **10 passed**、前端全套 **897/897**、`typecheck=ok`；文档 `docs/TRUNCATION_AUDIT.md` 新建（13 个入口 + 复现脚本）。
+  一、**清单剩两项的结论**：
+  - **`dedupe` 输出上限**：`by=id`（2,000,000 个不同键）实测输出 **2,000,001 行**——`DEFAULT_MAX_KEYS = 100_000_000` 事实上不设限；超限时是**拒绝**（`maxKeys=5` 那次）而不是截断。
+  - **`xlsx --sheet` 多 sheet**：真造了一个两 sheet 工作簿（先 `/export?format=xlsx`，再 `action=add&sheet=Extra`），界面上 tab 栏列出两张表、**切换标签会换数据**；编辑写入 `*.csvx-edit.xlsx` 旁挂文件，原文件只读。**不合并、不隐藏**。
+  二、**顺带修的一处**：切到空工作表时提示是英文 `xlsx worksheet has no rows`，还被套上通用 422 文案「现有数据无法满足这个条件」（把空表说成筛选问题）。
+  现在：「这个工作表是空的，还没有数据行」+「选上方的工作表标签查看别的表，或往这张表里粘贴数据」。
+  三、**方法沉淀**：清单落成 `docs/TRUNCATION_AUDIT.md`（入口 / 实测数字 / 行为 / 是否安全 / 复现命令），后续每一轮都能对着它核对，不用再重新测绘。
+
+
   验收：前端全套 **896/896**、`typecheck=ok`；服务端实测 + 真机（`walk_264b.mjs`，2,000,000 行）：
   | 证据 | 数值 |
   |---|---|

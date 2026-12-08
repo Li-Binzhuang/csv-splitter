@@ -116,3 +116,11 @@ test("the batch refusals read the same way once they reach the app", async () =>
     assert.match(failure.message + failure.hint, /[\u4e00-\u9fff]/, "and it is Chinese");
   }
 });
+
+// An empty worksheet is not a failed filter: it needs its own sentence, not the generic 422 hint.
+test("an empty worksheet says so in its own words", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const empty = describeError({ message: "xlsx worksheet has no rows", status: 422 });
+  assert.match(empty.message, /工作表是空的/);
+  assert.match(empty.hint, /工作表标签/);
+});

@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 14:02）
+# csvx 夜间检查点（2026-12-08 14:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1651**：图表是对全表的精确汇总——并把这件事说出来, feat, accepted
+- **Round 1652**：清单清零：两项审计写进 `docs/TRUNCATION_AUDIT.md`, fix, accepted
+  - 证据：验收：`frontend/tests/errors.test.mjs` **10 passed**、前端全套 **897/897**、`typecheck=ok`；文档 `docs/TRUNCATION_AUDIT.md` 新建（13 个入口 + 复现脚本）
   - 证据：验收：前端全套 **896/896**、`typecheck=ok`；服务端实测 + 真机（`walk_264b.mjs`，2,000,000 行）
   - 证据：验收：`frontend/tests/errors.test.mjs` **9 passed**（新增 `the batch refusals read the same way once they reach the app`，六个真实串逐条断言「已翻译 / 提示里无 `--` / 是中文」）
-  - 证据：验收：`cargo test -p csvx-cli --test serve a_partition_with_too_many_keys_explains_the_way_out` 通过、serve 套件 **220 passed**；
-- **Round 1650**：其余拒绝句里的 CLI 旗标：六族全部翻成人话, fix, accepted
+- **Round 1651**：图表是对全表的精确汇总——并把这件事说出来, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1649**：分卷失败的提示在跟 CLI 用户说话, fix, accepted
+- **Round 1650**：其余拒绝句里的 CLI 旗标：六族全部翻成人话, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -47,6 +47,7 @@
 
 ## 最近提交
 
+- `ffed21e2 feat(charts): a chart says how many rows it aggregated`
 - `90692c53 fix(ui): seven batch refusals read in Chinese, and a refusal is not a write failure`
 - `7a80133b fix(partition): the refusal names the column and the way out, not a CLI flag`
 - `450b2a3d fix(report): say what the report's sample column means, where it is read`
@@ -54,7 +55,6 @@
 - `2cbe8eeb docs(progress): only two export paths truncate; every file-writing job is complete`
 - `ac2e93ac fix(export): a filtered export past 100,000 rows says it is a prefix`
 - `75e230e4 fix(convert): the row ceiling belongs to the format, not to the dialog`
-- `4d0d1381 test(export): the E2E opens the archive the browser saved, not a second request`
 
 ## 怎么复核
 
