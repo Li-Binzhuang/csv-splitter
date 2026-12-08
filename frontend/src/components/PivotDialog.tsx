@@ -90,7 +90,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
       <section className="dialog pivot" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
-          <h2>分组汇总</h2>
+          <h2>透视表</h2>
           <button className="link-button" onClick={onClose}>
             关闭
           </button>
@@ -141,7 +141,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
           >
             <h3>列（拖入）</h3>
             <select value={cols} onChange={(event) => setCols(event.target.value)}>
-              <option value="">（不分组）</option>
+              <option value="">（不按列展开）</option>
               {columns.map((entry) => (
                 <option key={entry} value={entry}>
                   {entry}
@@ -159,7 +159,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
               {values.map((entry) => (
                 <li key={entry.column}>
                   <span>
-                    {entry.column} · {entry.op}
+                    {entry.column} · {aggOpLabel(entry.op)}
                   </span>
                   <button
                     className="link-button"
@@ -230,7 +230,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
               </tbody>
             </table>
             {result.rows.length > 30 ? (
-              <p className="hint">{summaryLabel(result.rows.length, result.columns.length)}, first 30 shown</p>
+              <p className="hint">{summaryLabel(result.rows.length, result.columns.length)}，这里显示前 30 行</p>
             ) : null}
             <div className="report-controls">
               <button
@@ -295,7 +295,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
 
         <footer className="dialog-actions">
           <button onClick={() => void run()} disabled={busy}>
-            汇总
+            {busy ? "正在汇总…" : "生成透视表"}
           </button>
         </footer>
       </section>
