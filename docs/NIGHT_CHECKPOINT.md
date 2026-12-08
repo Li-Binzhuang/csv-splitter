@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 11:33）
+# csvx 夜间检查点（2026-12-08 12:03）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1645**：筛选后的大表导出只给前 10 万行，而提示藏在抽屉里, fix, accepted
+- **Round 1646**：把「悄悄截断」这一族扫了一遍：只有两处会截，其余都完整, test, accepted
   - 证据：验收：`frontend/tests/exportedges.test.mjs` **6 passed**（新增 `an export larger than one download says so`）、前端全套 **894/894**、`typecheck=ok`；
   - 证据：真浏览器（`walk_259c.mjs`，2,000,000 行 + `where=city=city1`）：状态栏「共 **181,819** 行」，提示条——
   - 证据：验收：`frontend/tests/convert.test.mjs` **4 passed**（新增 `only the formats built row by row have a row ceiling`）、前端全套 **893/893**、`typecheck=ok`；
-- **Round 1644**：上一轮的修复会误伤 CSV：上限要跟着格式走, fix, accepted
+- **Round 1645**：筛选后的大表导出只给前 10 万行，而提示藏在抽屉里, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1643**：「全部行」其实只给 1,000 行；xlsx 转换另有 10 万行上限, fix, accepted
+- **Round 1644**：上一轮的修复会误伤 CSV：上限要跟着格式走, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,6 +18,7 @@
 
 ## 未完成（结构不同的多项）
 
+- [ ] 区 NW 图表取数是否也截断
 - [ ] 区 NV 筛选导出的上限本身
 - [ ] 区 NA 区 MZ 的浏览器验收 + 200k 夹具
 - [ ] 区 NS 混合编码文件的乱码提醒
@@ -46,6 +47,7 @@
 
 ## 最近提交
 
+- `ac2e93ac fix(export): a filtered export past 100,000 rows says it is a prefix`
 - `75e230e4 fix(convert): the row ceiling belongs to the format, not to the dialog`
 - `4d0d1381 test(export): the E2E opens the archive the browser saved, not a second request`
 - `1524c233 docs(progress): note the push failure on the conversion fix`
@@ -53,7 +55,6 @@
 - `4e6c6f84 test(perf): the scroll sentinel is an argument, and the current reading is 1.12 frames`
 - `7dcb79ad docs(progress): GBK sheets open as-is; the UTF-8 error only fires on real damage`
 - `0de569fc fix(ui): three backend sentences users meet are read in Chinese`
-- `1c2f1ef7 fix(core): a refused transaction says nothing was applied, in words a person reads`
 
 ## 怎么复核
 
