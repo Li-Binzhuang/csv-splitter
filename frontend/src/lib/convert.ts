@@ -19,6 +19,17 @@ export const CONVERT_FORMATS: FormatInfo[] = [
   { id: "ndjson", label: "NDJSON", extension: ".ndjson", hint: "逐行 JSON，便于流式处理" },
 ];
 
+/**
+ * True for formats the backend builds row by row in memory (json, ndjson, xlsx).
+ *
+ * Those go through the SQL path, which clamps at 100,000 rows; CSV is a byte copy and
+ * streams the whole file, so applying the same cap to it would have truncated a download
+ * that used to be complete.
+ */
+export function materialisesRows(id: string): boolean {
+  return id === "xlsx" || id === "json" || id === "ndjson";
+}
+
 export function formatInfo(id: string): FormatInfo | null {
   return CONVERT_FORMATS.find((entry) => entry.id === id) ?? null;
 }

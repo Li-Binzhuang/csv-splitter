@@ -6,6 +6,7 @@ import { formatBytes } from "../lib/zipdownload";
 import {
   CONVERT_FORMATS,
   convertName,
+  materialisesRows,
   formatInfo,
   rowLimit,
   type ConvertFormat,
@@ -43,11 +44,10 @@ export function ConvertDialog({ path, where, onClose }: Props) {
       alive = false;
     };
   }, [path]);
-  const wanted = rows || (total > 0 ? total : 0);
-  // 100,000 is the row ceiling of the SQL path that materialises json/ndjson/xlsx
-  // (`sql.rs` clamps the limit there, and docs/API.md says so). Asking for more used to
-  // promise 500,000 and deliver 100,000; the honest thing is to name the real ceiling.
-  const capped = wanted > MATERIALISED_ROW_CAP ? MATERIALISED_ROW_CAP : wanted;
+  // Only the materialising formats have a ceiling: CSV is a byte copy and streams every row,
+  // so capping it would bring back a truncation the reader never had.
+  const wanted = rows || (total > 0 && materialisesRows(format) ? total : 0);
+  const capped = materialisesRows(format) && wanted > MATERIALISED_ROW_CAP ? MATERIALISED_ROW_CAP : wanted;
   const truncated = total > capped && capped > 0;
   // A 5,000,000-row conversion takes seconds; a plain link gave the reader nothing to look at
   // until the browser's own download bar appeared. Fetch it here instead, so the dialog can

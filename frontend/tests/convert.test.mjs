@@ -5,6 +5,7 @@ import {
   CONVERT_FORMATS,
   convertName,
   formatInfo,
+  materialisesRows,
   rowLimit,
 } from "../src/lib/convert.ts";
 
@@ -28,4 +29,15 @@ test("row limits are positive, clamped and blank means all", () => {
   assert.equal(rowLimit("1000"), 1000);
   assert.equal(rowLimit("9999999"), 1_000_000);
   assert.equal(rowLimit("12.9"), 12);
+});
+
+
+// CSV is a byte copy and streams every row; json, ndjson and xlsx are built row by row and
+// go through the SQL path, which clamps at 100,000. Capping CSV would have truncated a
+// download that used to be complete — the cap has to follow the format.
+test("only the formats built row by row have a row ceiling", () => {
+  assert.equal(materialisesRows("csv"), false, "a byte copy has no ceiling");
+  assert.equal(materialisesRows("xlsx"), true);
+  assert.equal(materialisesRows("json"), true);
+  assert.equal(materialisesRows("ndjson"), true);
 });

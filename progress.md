@@ -2313,8 +2313,9 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 NU 其它按「整表」承诺却走 SQL 通道的地方（结构：数据完整性）：xlsx/json/ndjson 已对齐；预览、统计、报告里若也有「全部」字样走同一通道，会同样截断。验收：列出候选并逐个核对。
 - [ ] 区 NA 区 MZ 的浏览器验收 + 200k 夹具（结构：验证方法 + 测试夹具）：`e2e_stack.mjs` 默认只造 4 行的 `t.csv`，`big200k.csv` 不存在，`check_exportcap_e2e.mjs` 因此在小表上炸在 `parts dialog`；新加的两条字节断言一次都没在真浏览器里跑过。验收：让 `e2e_stack.mjs up` 可选生成 200,000 行夹具（或文档化一行生成命令），再跑 E2E 两条断言绿；若 `clone()` 让归档翻倍吃内存，改用 CDP `Network.getResponseBody`。
-- [ ] 区 NT json/ndjson 导出的同一截断（结构：数据完整性）：xlsx 已按真实上限说明，json/ndjson 走同一条 SQL 通道、同样只出 10 万行，界面还在说「全部行」。验收：两者都按上限说明，并在超出时提示改走分卷。
+- [x] 区 NT json/ndjson 导出的同一截断（结构：数据完整性，**已交付**）：上限现在按**格式**分流（`materialisesRows`），xlsx/json/ndjson 请求 `min(行数, 100,000)` 并说明上限，CSV 保持整表流式；`convert.test.mjs` 4 passed、前端 893/893。
 - [ ] 区 NS 混合编码文件的乱码提醒（结构：交互）：表头 GBK、正文 UTF-8 的文件会静默显示 `鍖椾含`，chip 仍标 GBK。验收：检测到「解码后出现成片替换字符/私用区」时给一条提醒，说明可能混了编码。
 - [x] 区 NR 打开非 UTF-8 文件的整条路径（结构：交互，**已交付，前提被否**）：GBK 文件自动识别可直接打开（首行 `北京`、chip「编码 GBK」），不需要转码；`is not valid UTF-8` 只在真正解码失败的字节上出现。
 - [x] 区 NQ 其它英文后端报错（结构：文案，**已交付**）：三条最常撞上的后端英文（文件不在目录 / 保存位置越界 / 非 UTF-8）在 `describeError` 里映射成中文 + 下一步，API 契约保持不动；开发者视角的报错（`unknown parameter`）仍原样透出，`errors.test.mjs` 7 passed。
@@ -11258,6 +11259,19 @@ Round 1640（后端常遇的英文报错，在前端翻成中文, fix, accepted�
 Round 1641（GBK 文件本来就能直接打开——`is not valid UTF-8` 只在真坏时出现, test, accepted）：
 Round 1642（「两次 commit 合成一次」这个前提已经不成立；基准现在 1.12 帧, test, accepted）：
 Round 1643（「全部行」其实只给 1,000 行；xlsx 转换另有 10 万行上限, fix, accepted）：
+Round 1644（上一轮的修复会误伤 CSV：上限要跟着格式走, fix, accepted）：
+  验收：`frontend/tests/convert.test.mjs` **4 passed**（新增 `only the formats built row by row have a row ceiling`）、前端全套 **893/893**、`typecheck=ok`；
+  真浏览器（`walk_257.mjs`，2,000,000 行）：
+  | 格式 | 对话框文案 | 请求 |
+  |---|---|---|
+  | xlsx | 前 **100,000** 行（共 2,000,000 行；一次最多转换 100,000 行（后端上限），其余请用「分卷导出」） | `limit=100000` |
+  | CSV | **全部行** | 不带 `limit`（字节拷贝，整表流式） |
+  一、**自己引入又自己发现的回归**：上一轮把 `min(总行数, 100_000)` 套在**所有格式**上，于是 CSV 从「整表下载」变成「只下 10 万行」——
+  与刚修的静默截断**是同一类错**，只是换了个格式。
+  二、**改法**：新增 `materialisesRows(format)`（xlsx/json/ndjson 为真），只有这些格式才请求行数并施加上限；CSV 留空不带 limit，保持流式整表。
+  三、**为什么这类错反复出现**：上限住在**后端的一条通道**里（SQL 钳 100,000），而不是住在**格式**上；前端只要按「格式」分流，就不会错到别的格式头上。
+
+
   五、**推送失败（本轮三次）**：`git push origin main` 全部返回 `Connection closed by 198.18.0.112 port 443`（代理轮换中的地址），按规矩不再重试，本地保留 `d096e433` 与这条记录，下一轮开头第一件事就是 push。
   验收：真浏览器（`walk_254*` / `walk_255*` / `walk_256.mjs`，2,000,000 行）：
   | 场景 | 改前 | 改后 |
