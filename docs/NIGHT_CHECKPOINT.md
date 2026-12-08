@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 20:25）
+# csvx 夜间检查点（2026-12-08 20:30）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1665**：透视表点进去之后：四处不一致都修了, fix, accepted
+- **Round 1666**：去重走到底：5 次点击，4 行 → 2 行, test, accepted
+  - 证据：验收：真机（`walk_278.mjs`，夹具 `dup.csv` 4 行：paris/paris/lyon/paris）——
   - 证据：验收：前端 **905/905**、`typecheck=ok`；真机走查（`walk_277d.mjs`）——数据 → 透视表 → 选 city「加为行」→ 选 amount「加为值」→ **生成透视表**
   - 证据：验收：前端 **905/905**、`ui-language.test.mjs` **5 passed**、`typecheck=ok`；真机（`walk_275.mjs`）
-  - 证据：验收：`frontend/tests/journal.test.mjs` **4 passed`（两条断言同步更新）、前端全套 **905/905**、`typecheck=ok`
-- **Round 1664**：走通测试：去重与门禁都在 5 步内，但两处「找到了却不懂」, fix, accepted
+- **Round 1665**：透视表点进去之后：四处不一致都修了, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1663**：洞察面板整块中文化 + 工具抽屉两处英文, fix, accepted
+- **Round 1664**：走通测试：去重与门禁都在 5 步内，但两处「找到了却不懂」, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -48,6 +48,7 @@
 
 ## 最近提交
 
+- `7186d6fa fix(pivot): the dialog agrees with its menu entry, and reads in Chinese`
 - `fa547265 feat(ui): dedupe says which row survives, and 门禁 explains what it is`
 - `e359763e fix(ui): the insights panel speaks Chinese, and two drawer strings do too`
 - `4076b8b9 fix(ui): the journal header speaks Chinese, not op(s)/can undo/redoable`
@@ -55,7 +56,6 @@
 - `c6164d64 feat(ui): 透视表 has a menu entry, and stops being an English button in a drawer`
 - `3be701f0 fix(export): the edit-export job also says when it replaces a file`
 - `21b5d615 fix(jobs): a write job that replaces a file says so, like the CLI does`
-- `b28aef8e docs(audit): the close-path conclusions replace the open questions`
 
 ## 怎么复核
 
