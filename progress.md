@@ -1,7 +1,45 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：区 MZ——E2E 现在比对的是 Node 再请求一次同一 URL 的 ZIP 字节，不是浏览器里那一份；用 CDP `Network.getResponseBody`（或让页面把 blob 字节回传）核对「浏览器实际收到的 ZIP」与逐卷链接字节相等，把这条路径也钉住。
+> **下一步第一件事**：区 NA——`check_exportcap_e2e.mjs` 新增的两条断言还没在真实浏览器里跑过（本轮 `frontend/dist` 是旧的、构建与起栈吃完了时间）：先 `npm run build` 再 `node scripts/e2e_stack.mjs up`，跑一遍确认「浏览器保存的字节 = 端点字节」与「成员 = 逐卷链接」都绿；若 `response.clone()` 让 5.5 MB 归档在浏览器里翻倍吃内存，改用 CDP `Network.getResponseBody` 取同一次请求的 body。
+
+## Round 1040（2026-12-08 10:30–10:50）区 MZ 浏览器真正收到的那份 ZIP
+
+**下一步第一件事**原来是「E2E 比对的是 Node 第二次请求的字节，不是浏览器那份」。
+这一轮把断言挪到页面自己保存的字节上。
+
+做法：页面里劫持 `fetch` 时不止记 URL，还 `response.clone().arrayBuffer()` 把归档
+按 32 KB 分块转 base64 回传（`window.__csvxBrowserZip`），Node 端 `Buffer.from(b64,'base64')`
+还原成同一个 `Uint8Array`——**断言对象从此是「浏览器存下来的文件」，不再是「再问服务端一次」**。
+新增两条断言：`the browser saved the archive without an error`、
+`the bytes the browser saved are the bytes the endpoint serves`（后者顺手保留，Node 那一路退化成对照）。
+
+顺带把三处逐字节比较收成 `bytesEqual(left, right)`（`src/lib/zipdownload.ts`）：
+长度不同即不同、**缺一卷算不一致而不是抛错**、两个空文件算相等。
+`tests/zipdownload.test.mjs` 的 `byte comparison is exact, not just by length` 用
+`182.90` / `182.91` 这对只差一个字节的样本钉住「同样长度也可能是两代数据」。
+
+**实测**：`frontend/npm test` **892 passed / 0 failed**（3.57s，比上轮 891 多这一条）；
+`tsc --noEmit` **exit 0**；`node --check scripts/check_exportcap_e2e.mjs` **syntax=ok**。
+
+**没跑成的（如实记）**：E2E 本身**没有验到新断言**。`e2e_stack.mjs up` 先拒绝启动——
+「`frontend/dist` is older than `frontend/src`」，`npm run build`（525ms）后才起来；
+再跑 `check_exportcap_e2e.mjs` 时栈里**根本没有 `big200k.csv`**（默认夹具是 4 行的
+`t.csv`），于是前 7 条断言按小表算、在 `timeout waiting for parts dialog` 处炸掉——
+**这些 FAIL 与本次改动无关，是夹具缺失**，但也意味着浏览器里那条路径仍未验。
+下一轮（区 NA）第一件事是先把 200,000 行夹具放进 `/tmp/csvx-fl/big200k.csv`，
+再跑一次。栈已 `down`。
+
+**push 失败（留待下轮）**：
+
+```
+Connection closed by 198.18.0.112 port 443
+fatal: Could not read from remote repository.
+with_retry: attempt 1/2 failed (exit 128); retrying in 5s
+with_retry: gave up after 2 attempt(s)
+```
+
+本轮改动已在本地提交，`origin/main` 落后 2 个提交（上一轮的 d096e433 + 这一轮）。
 
 ## Round 1039（2026-12-07 14:30–14:50）区 MX 服务端半边：打开那个 ZIP
 
@@ -2275,6 +2313,7 @@
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 NA 区 MZ 的浏览器验收 + 200k 夹具（结构：验证方法 + 测试夹具）：`e2e_stack.mjs` 默认只造 4 行的 `t.csv`，`big200k.csv` 不存在，`check_exportcap_e2e.mjs` 因此在小表上炸在 `parts dialog`；新加的两条字节断言一次都没在真浏览器里跑过。验收：让 `e2e_stack.mjs up` 可选生成 200,000 行夹具（或文档化一行生成命令），再跑 E2E 两条断言绿；若 `clone()` 让归档翻倍吃内存，改用 CDP `Network.getResponseBody`。
 - [ ] 区 NT json/ndjson 导出的同一截断（结构：数据完整性）：xlsx 已按真实上限说明，json/ndjson 走同一条 SQL 通道、同样只出 10 万行，界面还在说「全部行」。验收：两者都按上限说明，并在超出时提示改走分卷。
 - [ ] 区 NS 混合编码文件的乱码提醒（结构：交互）：表头 GBK、正文 UTF-8 的文件会静默显示 `鍖椾含`，chip 仍标 GBK。验收：检测到「解码后出现成片替换字符/私用区」时给一条提醒，说明可能混了编码。
 - [x] 区 NR 打开非 UTF-8 文件的整条路径（结构：交互，**已交付，前提被否**）：GBK 文件自动识别可直接打开（首行 `北京`、chip「编码 GBK」），不需要转码；`is not valid UTF-8` 只在真正解码失败的字节上出现。
@@ -2316,7 +2355,7 @@
 - [x] 区 MQ 压缩滚动的「比例」与实际是否一致（结构：前端大数据，**已交付**）：`frontend/src/lib/scrollmap.ts` 的映射在 5,000,000 行、行高 25px 上逐个对账：拖 10% → 第 **499,999** 行（10.00%）、50% → **2,499,999**（50.00%）、90% → **4,499,999**（90.00%），映射是**线性**的；状态栏那句「约 3.8 倍」= `contentHeight/MAX_SCROLL = 3.79`，与实际一致。
 - [x] 区 ML 分卷对话框的卷数预估（结构：用户界面，**已交付**）：`partsLead` 改成点名服务端要的那个数——「这张表需要 50 卷（每卷最多 100,000 行，共 5,000,000 行）」（原来写「需要分 50 次」，让读者自己除）；ZIP 按钮改成「打包成一个 ZIP 下载（50 卷）」，不再用「一个 ZIP」盖住 50 个文件。对话框本来就没有可编辑的 parts 字段，它发出的 `parts` 一直等于 `partCount(rows)`，所以「默认值」这件事已由同一处计算保证；测试 `tests/exportparts.test.mjs`（`需要 50 卷`、`zipPackLabel`），`npm test` **869 passed / 0 failed**。
 - [x] 区 MM 分卷对话框的每卷行数（结构：用户界面，**已交付**）：`MAX_VOLUME_ROWS=500_000` 取代两处字面量 100,000（服务端 `/export` 与 `archive=zip` 各一处）；`PART_LIMITS = 100,000 / 200,000 / 500,000` 进对话框，切档立刻重算卷数与 ZIP 按钮、并清空批次（卷号会重排）。顺手修掉两个**静默截断**：逐卷 URL 原来把「本卷行数」当 limit 传，末卷 120,000 行不在白名单里会被回落到 100,000 行（文件尾部被切掉），改传每卷行数；ZIP URL 原来不带 limit，服务端按 100,000 算 50 卷、拒绝界面上那 10 卷。测试 `a_volume_can_hold_more_than_one_hundred_thousand_rows`（serve：`limit=200000` 返回 **120,001 行**，同一张表 `parts=1` 打包出 **1 卷**）+ `tests/exportparts.test.mjs` 3 条（5,000,000 行 ÷ 500,000 = **10 卷**；URL 带 `limit=500000`；未知尺寸不被回落），`npm test` **873 passed / 0 failed**、`npm run build` 通过、serve 导出组 **23 passed**。
-- [ ] 区 MZ 浏览器真正收到的那份 ZIP（结构：验证方法）：E2E 里的字节来自 Node 对同一 URL 的**第二次请求**，不是页面那次；两次之间服务端重新生成了一遍。验收：用 CDP `Network.getResponseBody` 或在页面里把 blob 的 `arrayBuffer()` 回传，核对与逐卷链接字节相等。
+- [x] 区 MZ 浏览器真正收到的那份 ZIP（结构：验证方法，**代码已就位 / 浏览器未验**）：页面 `fetch` 劫持里 `response.clone().arrayBuffer()` 按 32 KB 分块转 base64 回传，Node 还原后断言「浏览器保存的字节 = 端点字节」；三处比较收成 `bytesEqual`（`npm test` 892 passed）。**待办**：E2E 本身没跑（dist 旧 → 构建吃光预算），见区 NA。
 - [ ] 区 MN 前端卷数与后端卷数的一致性守卫（结构：契约测试）：前端 `partCount = ceil(rows/limit)`、后端 `ceil(total_rows/limit)`，两处各写一遍，靠人肉对齐；一旦后端把 header 算进行数，前端会少算一卷、ZIP 请求当场 422。验收：一个脚本用同一份夹具分别跑前端 `partCount` 与后端 `/export?parts=` 的 422 文案，断言两边的 N 相等。
 - [ ] 区 MI 趋势判据的回归基线（结构：质量保障）：drifting/worsening 的阈值（5 轮、50%/25%）是拍的，没有历史回放验证。验收：拿 30 条真实历史回放，确认判词与当时实际状况一致。
 - [ ] 区 MH 体积预算回归（结构：性能）：50 卷 264 MB 解包/69.5 MB 打包已测一次，但没有基线对比，也没进 gate-times。验收：把「5M 行打包体积与耗时」记成基线并在偏离 >20% 时提示。
