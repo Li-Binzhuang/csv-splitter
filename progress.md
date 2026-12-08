@@ -11219,6 +11219,7 @@ Round 1640（后端常遇的英文报错，在前端翻成中文, fix, accepted�
 Round 1641（GBK 文件本来就能直接打开——`is not valid UTF-8` 只在真坏时出现, test, accepted）：
 Round 1642（「两次 commit 合成一次」这个前提已经不成立；基准现在 1.12 帧, test, accepted）：
 Round 1643（「全部行」其实只给 1,000 行；xlsx 转换另有 10 万行上限, fix, accepted）：
+  五、**推送失败（本轮三次）**：`git push origin main` 全部返回 `Connection closed by 198.18.0.112 port 443`（代理轮换中的地址），按规矩不再重试，本地保留 `d096e433` 与这条记录，下一轮开头第一件事就是 push。
   验收：真浏览器（`walk_254*` / `walk_255*` / `walk_256.mjs`，2,000,000 行）：
   | 场景 | 改前 | 改后 |
   |---|---|---|

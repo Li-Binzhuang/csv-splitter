@@ -159,3 +159,19 @@ test("a truncated archive names the problem instead of returning half a list", a
   await assert.rejects(() => zipMembers(zip.subarray(0, zip.length - 10)), /目录|截断/);
   await assert.rejects(() => zipMembers(new Uint8Array(3)), /太小/);
 });
+
+// "Same size" is not "same file": two volumes can be 5.5 MB each and differ in one field.
+// The E2E compares three sides (archive member / per-volume link / what the browser
+// saved), so the comparison itself has to be exact and has to survive a missing side.
+test("byte comparison is exact, not just by length", async () => {
+  const { bytesEqual } = await import("../src/lib/zipdownload.ts");
+  const one = new Uint8Array([105, 100, 10, 49, 44, 49, 46, 53, 48]);
+  const same = new Uint8Array([105, 100, 10, 49, 44, 49, 46, 53, 48]);
+  const repriced = new Uint8Array([105, 100, 10, 49, 44, 49, 46, 53, 49]);
+  assert.equal(bytesEqual(one, same), true, "逐字节相同");
+  assert.equal(bytesEqual(one, repriced), false, "同样长度、差一个字节，必须报不同（182.90 vs 182.91）");
+  assert.equal(bytesEqual(one, one.subarray(0, 8)), false, "长度不同即不同");
+  assert.equal(bytesEqual(one, null), false, "缺一卷算不一致，不是抛错");
+  assert.equal(bytesEqual(null, undefined), false);
+  assert.equal(bytesEqual(new Uint8Array(0), new Uint8Array(0)), true, "两个空文件确实相等");
+});

@@ -9,7 +9,7 @@
 //   CSVX_EC_FRONTEND=http://127.0.0.1:4173/
 //   CSVX_EC_API=http://127.0.0.1:8808
 //   CSVX_EC_CDP=http://127.0.0.1:9333
-import { zipMembers } from "../src/lib/zipdownload.ts";
+import { bytesEqual, zipMembers } from "../src/lib/zipdownload.ts";
 
 const FRONTEND = process.env.CSVX_EC_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_EC_API ?? "http://127.0.0.1:8808";
@@ -211,10 +211,30 @@ check("the parts dialog says the row count it counted", /200,000|2 卷|2 个/.te
 await evaluate(`(() => {
   const original = window.fetch;
   window.__csvxArchiveUrl = '';
+  window.__csvxBrowserZip = '';
+  window.__csvxBrowserZipError = '';
+  const toBase64 = (bytes) => {
+    let binary = '';
+    const chunk = 0x8000;
+    for (let at = 0; at < bytes.length; at += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(at, at + chunk));
+    }
+    return btoa(binary);
+  };
   window.fetch = (...args) => {
     const url = typeof args[0] === 'string' ? args[0] : args[0]?.url ?? '';
-    if (url.includes('archive=zip')) window.__csvxArchiveUrl = url;
-    return original(...args);
+    const request = original(...args);
+    if (url.includes('archive=zip')) {
+      window.__csvxArchiveUrl = url;
+      // Tee the response the page is consuming, so the assertion later compares the
+      // bytes the browser actually saved — not a second request from Node.
+      request.then((response) => response.clone().arrayBuffer()).then((buffer) => {
+        window.__csvxBrowserZip = toBase64(new Uint8Array(buffer));
+      }).catch((error) => {
+        window.__csvxBrowserZipError = String(error);
+      });
+    }
+    return request;
   };
   return true;
 })()`);
@@ -240,7 +260,19 @@ check("the archive notice names the 分卷 ZIP", /分卷 ZIP/.test(zipNote), zip
 // The notice is a sentence. The file is the deliverable: open it and compare.
 await waitFor("Boolean(window.__csvxArchiveUrl)", "archive request URL", 10000);
 const archiveUrl = await evaluate("window.__csvxArchiveUrl");
-const archiveBytes = new Uint8Array(await (await fetch(archiveUrl)).arrayBuffer());
+// The deliverable is the file the browser saved, so open *those* bytes. Asking Node to
+// request the same URL again would pass even if the page saved something else.
+await waitFor("Boolean(window.__csvxBrowserZip || window.__csvxBrowserZipError)", "browser archive bytes", 30000);
+const zipError = await evaluate("window.__csvxBrowserZipError ?? ''");
+check("the browser saved the archive without an error", !zipError, zipError || "ok");
+const browserBase64 = await evaluate("window.__csvxBrowserZip ?? ''");
+const archiveBytes = new Uint8Array(Buffer.from(browserBase64, "base64"));
+const servedBytes = new Uint8Array(await (await fetch(archiveUrl)).arrayBuffer());
+check(
+  "the bytes the browser saved are the bytes the endpoint serves",
+  bytesEqual(archiveBytes, servedBytes),
+  `${archiveBytes.length} vs ${servedBytes.length}`,
+);
 const members = await zipMembers(archiveBytes);
 check(
   "the archive holds exactly two members",
@@ -259,10 +291,7 @@ check(
 const volumesFetched = await Promise.all(volumeHrefs.map(async (href) => new Uint8Array(await (await fetch(href)).arrayBuffer())));
 const sameBytes =
   members.length === volumeHrefs.length &&
-  members.every((member, index) => {
-    const other = volumesFetched[index];
-    return Boolean(other) && member.data.length === other.length && member.data.every((byte, at) => byte === other[at]);
-  });
+  members.every((member, index) => bytesEqual(member.data, volumesFetched[index]));
 check("each member equals the per-volume download byte for byte", sameBytes, `${members.length} vs ${volumesFetched.length}`);
 
 // Second pass: a dropped column must survive the jump into the volume dialog.

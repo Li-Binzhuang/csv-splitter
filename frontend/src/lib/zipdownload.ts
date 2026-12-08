@@ -289,3 +289,19 @@ export function filenameFromDisposition(header: string | null): string | null {
   const plain = header.match(/filename\s*=\s*"?([^";]+)"?/i);
   return plain ? plain[1].trim() : null;
 }
+
+/**
+ * Are these the same bytes, exactly?
+ *
+ * "Same size" is not the same archive: two volumes can both be 5.5 MB and differ in one
+ * field. Comparisons here run between a member inside the archive, the per-volume
+ * download and what the browser actually saved, so a missing side must answer false
+ * rather than throw — a dropped volume is a mismatch, not a crash.
+ */
+export function bytesEqual(left: Uint8Array | null | undefined, right: Uint8Array | null | undefined): boolean {
+  if (!left || !right || left.length !== right.length) return false;
+  for (let index = 0; index < left.length; index += 1) {
+    if (left[index] !== right[index]) return false;
+  }
+  return true;
+}
