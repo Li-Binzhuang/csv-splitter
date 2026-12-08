@@ -34,3 +34,16 @@ test("only large splits get a sentence, and the big one says what to do", () => 
   assert.match(partWarning(240), /240 个文件/);
   assert.match(partWarning(240), /提高每卷行数/);
 });
+
+// A single download carries at most EXPORT_LIMIT rows. Past that the file is a prefix and the
+// reader cannot tell, so the link has to say it and point at 分卷导出.
+test("an export larger than one download says so", () => {
+  const big = exportEdge({ matched: 181_818, hasFilter: true });
+  assert.match(big.warn, /181,818 行/);
+  assert.match(big.warn, /100,000 行/);
+  assert.match(big.warn, /分卷导出/);
+  // Exactly at the cap still fits in one file, so nothing to warn about.
+  assert.equal(exportEdge({ matched: 100_000, hasFilter: false }).warn, "");
+  // The zero-row message keeps its own words.
+  assert.match(exportEdge({ matched: 0, hasFilter: true }).warn, /只有表头/);
+});

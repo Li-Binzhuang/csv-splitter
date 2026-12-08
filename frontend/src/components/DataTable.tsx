@@ -1221,6 +1221,19 @@ export function DataTable({
     [path, query],
   );
 
+  // A filtered result bigger than one download is a prefix, and the export line that says so
+  // lives in the tools drawer — a reader who never opens it would ship truncated data. Say it
+  // once per (sheet, filter) where it cannot be missed.
+  const cappedWarned = useRef<string>("");
+  useEffect(() => {
+    const key = `${path}|${query.where}|${filterMode}`;
+    if (matched === null || matched <= EXPORT_LIMIT || cappedWarned.current === key) return;
+    cappedWarned.current = key;
+    setNotice(
+      `当前筛选有 ${matched.toLocaleString()} 行，单次下载最多 ${EXPORT_LIMIT.toLocaleString()} 行——要全部数据请用「分卷导出」`,
+    );
+  }, [matched, path, query.where, filterMode]);
+
   const ensureBlocks = useCallback(
     (from: number, to: number) => {
       for (const block of blocksFor(from, to)) {

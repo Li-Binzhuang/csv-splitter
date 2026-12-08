@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 11:03）
+# csvx 夜间检查点（2026-12-08 11:33）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1644**：上一轮的修复会误伤 CSV：上限要跟着格式走, fix, accepted
+- **Round 1645**：筛选后的大表导出只给前 10 万行，而提示藏在抽屉里, fix, accepted
+  - 证据：验收：`frontend/tests/exportedges.test.mjs` **6 passed**（新增 `an export larger than one download says so`）、前端全套 **894/894**、`typecheck=ok`；
+  - 证据：真浏览器（`walk_259c.mjs`，2,000,000 行 + `where=city=city1`）：状态栏「共 **181,819** 行」，提示条——
   - 证据：验收：`frontend/tests/convert.test.mjs` **4 passed**（新增 `only the formats built row by row have a row ceiling`）、前端全套 **893/893**、`typecheck=ok`；
-  - 证据：真浏览器（`walk_257.mjs`，2,000,000 行）
-  - 证据：验收：真浏览器（`walk_254*` / `walk_255*` / `walk_256.mjs`，2,000,000 行）
-- **Round 1643**：「全部行」其实只给 1,000 行；xlsx 转换另有 10 万行上限, fix, accepted
+- **Round 1644**：上一轮的修复会误伤 CSV：上限要跟着格式走, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1642**：「两次 commit 合成一次」这个前提已经不成立；基准现在 1.12 帧, test, accepted
+- **Round 1643**：「全部行」其实只给 1,000 行；xlsx 转换另有 10 万行上限, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,7 +18,7 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 NU 其它按「整表」承诺却走 SQL 通道的地方
+- [ ] 区 NV 筛选导出的上限本身
 - [ ] 区 NA 区 MZ 的浏览器验收 + 200k 夹具
 - [ ] 区 NS 混合编码文件的乱码提醒
 - [ ] 区 NL `refreshMeta` 里两路都要行数
@@ -41,11 +41,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**3**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `75e230e4 fix(convert): the row ceiling belongs to the format, not to the dialog`
 - `4d0d1381 test(export): the E2E opens the archive the browser saved, not a second request`
 - `1524c233 docs(progress): note the push failure on the conversion fix`
 - `d096e433 fix(convert): 全部行 meant 1,000 rows, and xlsx stops at 100,000`
@@ -53,7 +54,6 @@
 - `7dcb79ad docs(progress): GBK sheets open as-is; the UTF-8 error only fires on real damage`
 - `0de569fc fix(ui): three backend sentences users meet are read in Chinese`
 - `1c2f1ef7 fix(core): a refused transaction says nothing was applied, in words a person reads`
-- `a355472c fix(sheet): the single-cell edit refuses a value with a semicolon too`
 
 ## 怎么复核
 

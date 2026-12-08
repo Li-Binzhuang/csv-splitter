@@ -2313,7 +2313,8 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 NU 其它按「整表」承诺却走 SQL 通道的地方（结构：数据完整性）：xlsx/json/ndjson 已对齐；预览、统计、报告里若也有「全部」字样走同一通道，会同样截断。验收：列出候选并逐个核对。
+- [ ] 区 NV 筛选导出的上限本身（结构：数据完整性）：现在只能说「最多 10 万行」，用户仍拿不到 181,819 行的完整筛选结果（分卷导出不支持筛选）。验收：让分卷导出接受 `where`，或给「按筛选结果分卷」一条路。
+- [x] 区 NU 其它按「整表」承诺却走 SQL 通道的地方（结构：数据完整性，**已交付第一批**）：筛选导出确认会截断（不带 limit 只给 1,000 行；界面带 100,000 仍会截断 181,819 行的结果），已在 `exportEdge` + 提示条两处说明并指向分卷；报告走 CLI 不经过该通道，`查找全部` 有 `truncated` 标记。
 - [ ] 区 NA 区 MZ 的浏览器验收 + 200k 夹具（结构：验证方法 + 测试夹具）：`e2e_stack.mjs` 默认只造 4 行的 `t.csv`，`big200k.csv` 不存在，`check_exportcap_e2e.mjs` 因此在小表上炸在 `parts dialog`；新加的两条字节断言一次都没在真浏览器里跑过。验收：让 `e2e_stack.mjs up` 可选生成 200,000 行夹具（或文档化一行生成命令），再跑 E2E 两条断言绿；若 `clone()` 让归档翻倍吃内存，改用 CDP `Network.getResponseBody`。
 - [x] 区 NT json/ndjson 导出的同一截断（结构：数据完整性，**已交付**）：上限现在按**格式**分流（`materialisesRows`），xlsx/json/ndjson 请求 `min(行数, 100,000)` 并说明上限，CSV 保持整表流式；`convert.test.mjs` 4 passed、前端 893/893。
 - [ ] 区 NS 混合编码文件的乱码提醒（结构：交互）：表头 GBK、正文 UTF-8 的文件会静默显示 `鍖椾含`，chip 仍标 GBK。验收：检测到「解码后出现成片替换字符/私用区」时给一条提醒，说明可能混了编码。
@@ -11260,6 +11261,17 @@ Round 1641（GBK 文件本来就能直接打开——`is not valid UTF-8` 只在
 Round 1642（「两次 commit 合成一次」这个前提已经不成立；基准现在 1.12 帧, test, accepted）：
 Round 1643（「全部行」其实只给 1,000 行；xlsx 转换另有 10 万行上限, fix, accepted）：
 Round 1644（上一轮的修复会误伤 CSV：上限要跟着格式走, fix, accepted）：
+Round 1645（筛选后的大表导出只给前 10 万行，而提示藏在抽屉里, fix, accepted）：
+  验收：`frontend/tests/exportedges.test.mjs` **6 passed**（新增 `an export larger than one download says so`）、前端全套 **894/894**、`typecheck=ok`；
+  真浏览器（`walk_259c.mjs`，2,000,000 行 + `where=city=city1`）：状态栏「共 **181,819** 行」，提示条——
+  **「当前筛选有 181,819 行，单次下载最多 100,000 行——要全部数据请用「分卷导出」」**。
+  一、**实测漏洞**：`/export?path=big.csv&where=city=city1`（不带 limit）返回 **1,001 行**（1,000 数据行）——筛选导出静默截断。
+  前端链接其实带了 `limit=100000`，所以界面上的「导出当前筛选结果」是**10 万行封顶**；超过就悄悄只给前缀。
+  二、**两道提醒**：①`exportEdge()` 在 `matched > 100,000` 时给一行说明（贴在导出链接旁）；
+  ②**关键**：那行说明住在**表格工具抽屉**里（老问题），抽屉不开就看不见——所以再加一条**提示条**，`matched` 一超过上限就说一次（每张表每个筛选各一次）。
+  三、**测试教训**：第一次探针等了 9 秒才读，结果 `none`——提示条**约 5 秒自动消失**；2.5 秒读就看到了。以后验提示要在消失前读。
+
+
   验收：`frontend/tests/convert.test.mjs` **4 passed**（新增 `only the formats built row by row have a row ceiling`）、前端全套 **893/893**、`typecheck=ok`；
   真浏览器（`walk_257.mjs`，2,000,000 行）：
   | 格式 | 对话框文案 | 请求 |
