@@ -11318,6 +11318,13 @@ Round 1653（新风险面：数据丢失清单 + 写盘拒绝说人话, fix, acc
 Round 1654（未提交的草稿也算「没保存」：关标签会拦下, fix, accepted）：
 Round 1655（三条关闭路径一致：取消 / Esc / 点遮罩, test, accepted）：
 Round 1656（没有「实时应用」的对话框：取消从来不是谎话, test, accepted）：
+Round 1657（把三条关闭路径的结论写进数据丢失清单, test, accepted）：
+  验收：`docs/DATA_LOSS_AUDIT.md` 的「待验证」改成「已关闭的疑点」表（4 条，各带证据与轮次），只留 2 条真未验的。
+  一、**收尾动作**：前几轮分别在 progress 里记了结论，但审计文档里还挂着旧的「待验证」条目——文档与事实不同步，等于给后来者留了假线索。
+  现在四条都标了**结论 + 证据 + 轮次**：草稿关标签（已修、真机验证）、导出残文件（无残留）、三条关闭路径（一致）、对话框不在 onChange 里应用（静态守卫）。
+  二、**留下的两条**：撤销栈 10 万次的耗时（性能项）、实时生效面板将来加「取消」时的语义决定（设计项）。
+
+
   验收：`frontend/tests/dialogkeys.test.mjs` **2 passed**（新增 `dialogs apply on confirm, never from an onChange handler`）、前端全套 **905/905**。
   一、**`区 OC` 的前提不成立**：脚本扫遍 `*Dialog*.tsx` 的 `onChange`，**没有一处**在改动时调用父级 setter；
   `FreezePaneDialog` / `FreezeDialog` 都是本地 state + 「应用冻结/确定」才 `onApply`，取消/Esc/遮罩都只是 `onClose`。
