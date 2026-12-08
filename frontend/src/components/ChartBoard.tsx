@@ -330,6 +330,13 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
               <header>
                 <strong>{chart.title || "未命名图表"}</strong>
                 <span>{chartSummary(chart)} · {themeLabel(chart.theme)}</span>
+                {/* The backend reports how many rows it scanned; say it, so a chart on a big
+                    sheet reads as a whole-file aggregate rather than a guess. */}
+                {data[chart.id]?.rows ? (
+                  <span className="hint chart-basis">
+                    基于 {data[chart.id].rows.toLocaleString()} 行精确汇总
+                  </span>
+                ) : null}
                 {refBadgeLabel(chart.lines) ? (
                   <span className="hint" title={refLineSummary(chart.lines)}>
                     {refBadgeLabel(chart.lines)}

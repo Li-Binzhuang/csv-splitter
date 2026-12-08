@@ -2316,7 +2316,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 NZ 其它作业拒绝信息里的 CLI 旗标（结构：文案，**已交付**）：`dedupe`/`lookup`/`concat`/`groupby`/`pivot`(×2)/`chart` 七处拒绝句在 `describeError` 里翻译成中文 + 下一步，`jobLine()` 也过同一层；`write_failure` 不再把「拒绝」误包装成「写入失败」。`errors.test.mjs` 9 passed、前端 896/896、serve 220 passed。
 - [ ] 区 NY 报告本身是英文（结构：文案）：报告由 CLI 生成，标题与列名仍是英文（`# CSV report`、`## Summary`），中文界面里读起来割裂。验收：评估让报告接受 `lang` 参数或在前端用一份映射说明，先给出取舍。
 - [x] 区 NX 报告里的 `sampled` 行话（结构：文案，**已交付**）：面板在报告上方加一行说明「「采样」列是这一列用了多少行样本、「明细」是取了几行明细」，并翻掉一句残留英文占位；真机渲染确认。
-- [ ] 区 NW 图表取数是否也截断（结构：数据完整性）：`/chart` 需要 `x`/`y`，背后取数是否走窗口通道未核。验收：给 2,000,000 行表画一张图，确认统计覆盖全表（例如用已知分布的列对总数）。
+- [x] 区 NW 图表取数是否也截断（结构：数据完整性，**已交付**）：实测 `/chart` 返回 `rows: 2000000`，city0 的柱值与 `/query` 的 `sum(amount)` 完全一致（45,454,590），类别超 5,000 时拒绝而非截断；图表卡新增「基于 N 行精确汇总」。
 - [ ] 区 NV 筛选导出的上限本身（结构：数据完整性）：现在只能说「最多 10 万行」，用户仍拿不到 181,819 行的完整筛选结果（分卷导出不支持筛选）。验收：让分卷导出接受 `where`，或给「按筛选结果分卷」一条路。
 - [x] 区 NU 其它按「整表」承诺却走 SQL 通道的地方（结构：数据完整性，**已交付第一批**）：筛选导出确认会截断（不带 limit 只给 1,000 行；界面带 100,000 仍会截断 181,819 行的结果），已在 `exportEdge` + 提示条两处说明并指向分卷；报告走 CLI 不经过该通道，`查找全部` 有 `truncated` 标记。
 - [ ] 区 NA 区 MZ 的浏览器验收 + 200k 夹具（结构：验证方法 + 测试夹具）：`e2e_stack.mjs` 默认只造 4 行的 `t.csv`，`big200k.csv` 不存在，`check_exportcap_e2e.mjs` 因此在小表上炸在 `parts dialog`；新加的两条字节断言一次都没在真浏览器里跑过。验收：让 `e2e_stack.mjs up` 可选生成 200,000 行夹具（或文档化一行生成命令），再跑 E2E 两条断言绿；若 `clone()` 让归档翻倍吃内存，改用 CDP `Network.getResponseBody`。
@@ -11271,6 +11271,18 @@ Round 1647（截断清单：四个入口逐个核对，只有一处的「话」�
 Round 1648（报告里的 `sampled` 行话，在前端加了说明, fix, accepted）：
 Round 1649（分卷失败的提示在跟 CLI 用户说话, fix, accepted）：
 Round 1650（其余拒绝句里的 CLI 旗标：六族全部翻成人话, fix, accepted）：
+Round 1651（图表是对全表的精确汇总——并把这件事说出来, feat, accepted）：
+  验收：前端全套 **896/896**、`typecheck=ok`；服务端实测 + 真机（`walk_264b.mjs`，2,000,000 行）：
+  | 证据 | 数值 |
+  |---|---|
+  | `/chart?x=city&y=amount:sum&type=bar` | `rows: 2000000`，0.78 s，11 个类别 |
+  | city0 的点和 `/query` 的 `sum(amount)` | **45,454,590 = 45,454,590**（完全一致） |
+  | 真机图表卡新增一行 | **「基于 2,000,000 行精确汇总」** |
+  一、**区 NW 收口**：图表**不做采样**——它扫全表再聚合，类别超过 5,000 时**报错**而不是截断（上一轮已把那条话翻成中文）。这条是清单里最后一块「数据是否完整」的疑点。
+  二、**顺手补的话**：图表卡原先只写「city → amount:sum」，读者无法判断它是全表还是抽样。后端本来就回 `rows`，前端现在把它显示出来（`基于 N 行精确汇总`），大表上这张图才算「有依据」。
+  三、**验证方式**：直接往 `csvx.charts.v1:big.csv` 里塞一条图表规格，打开图表板看渲染——省掉「选列/选聚合」那一串对话框，仍验证的是真实渲染路径。
+
+
   验收：`frontend/tests/errors.test.mjs` **9 passed**（新增 `the batch refusals read the same way once they reach the app`，六个真实串逐条断言「已翻译 / 提示里无 `--` / 是中文」）、
   前端全套 **896/896**、serve **220 passed**、`typecheck=ok`。
   一、**grep 出来的六族**：`dedupe`「more than N distinct rows; raise --max-keys」、`lookup`「reference has more than N keys」、
