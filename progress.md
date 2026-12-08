@@ -2313,6 +2313,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 NX 报告里的 `sampled` 行话（结构：文案）：`columns` 小节把采样行数写成 `sampled` 一列，普通用户看不懂。验收：表头改成「采样行数」并在脚注说明为什么要采样。
 - [ ] 区 NW 图表取数是否也截断（结构：数据完整性）：`/chart` 需要 `x`/`y`，背后取数是否走窗口通道未核。验收：给 2,000,000 行表画一张图，确认统计覆盖全表（例如用已知分布的列对总数）。
 - [ ] 区 NV 筛选导出的上限本身（结构：数据完整性）：现在只能说「最多 10 万行」，用户仍拿不到 181,819 行的完整筛选结果（分卷导出不支持筛选）。验收：让分卷导出接受 `where`，或给「按筛选结果分卷」一条路。
 - [x] 区 NU 其它按「整表」承诺却走 SQL 通道的地方（结构：数据完整性，**已交付第一批**）：筛选导出确认会截断（不带 limit 只给 1,000 行；界面带 100,000 仍会截断 181,819 行的结果），已在 `exportEdge` + 提示条两处说明并指向分卷；报告走 CLI 不经过该通道，`查找全部` 有 `truncated` 标记。
@@ -11264,6 +11265,22 @@ Round 1643（「全部行」其实只给 1,000 行；xlsx 转换另有 10 万行
 Round 1644（上一轮的修复会误伤 CSV：上限要跟着格式走, fix, accepted）：
 Round 1645（筛选后的大表导出只给前 10 万行，而提示藏在抽屉里, fix, accepted）：
 Round 1646（把「悄悄截断」这一族扫了一遍：只有两处会截，其余都完整, test, accepted）：
+Round 1647（截断清单：四个入口逐个核对，只有一处的「话」要改, fix, accepted）：
+  验收：`frontend/tests/errors.test.mjs` **8 passed**（新增 `a chart with too many categories explains itself without --flags`）、前端全套 **895/895**、`typecheck=ok`。
+  审计结果（读代码 + 对 2,000,000 行夹具实测）：
+  | 入口 | 实际行为 | 会不会悄悄少数据 |
+  |---|---|---|
+  | `report` 的 `rows:<n>` | 默认 **20** 行，spec 里写数字 | 不会；数字就写在 spec 里 |
+  | `report` 的 `columns` 小节 | `empty/distinct` 来自 **schema 采样**，表格里有一列 `sampled` 写明采样行数 | 不会（但 `sampled` 是行话，见下） |
+  | `report` 的 summary | 实测 `rows: 2000000`（0.33 s，走 CLI 全表） | 不会 |
+  | `chart` | 类别超过 `max_points` = **5,000** 时**报错**，不截断；聚合扫全表（每 50 万行发一次进度） | 不会；但**报错是英文**且点了 `--max-points` 这个 CLI 旗标 |
+  | `dedupe` / `partition` | 实测全量：dedupe 12 行（11 组 + 表头）；partition 11 个 `.zst` 成员，前两个 181,819 / 181,820 行 | 不会 |
+  | `xlsx` 多 sheet | `/xlsx` 一次转**一个** sheet（默认第一个）；面板有 tab 栏显示当前 sheet | 不会；但「下载文件」给的是原始字节（完整） |
+  **本轮修的一处**：chart 那条拒绝信息——`more than 5000 categories in 'city'; raise --max-points or chart a lower-cardinality column`
+  翻成「这一列的不同取值太多了，画不出这么多点」+「换一个取值更少的列来分组，或先筛选出要画的那一部分」
+  （`describeError` 的已知消息表里加一条正则，API 契约不动）；测试断言提示里**不出现 `--`**。
+
+
   验收：2,000,000 行 × 6 列夹具，逐个入口实测（`curl` + 行数/成员数，命令与数字如下）：
   | 入口 | 结果 | 结论 |
   |---|---|---|

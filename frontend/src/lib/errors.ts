@@ -54,6 +54,13 @@ const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
     hint: "换一个保存位置再试",
   },
   {
+    // `more than 5000 categories in 'city'; raise --max-points or chart a lower-cardinality
+    // column` — a chart refusal that names a CLI flag the reader of this screen never saw.
+    pattern: /more than (\d+) categories in '([^']+)'/i,
+    message: "这一列的不同取值太多了，画不出这么多点",
+    hint: "换一个取值更少的列来分组，或先筛选出要画的那一部分",
+  },
+  {
     pattern: /is not valid UTF-8/i,
     message: "文件里有不是 UTF-8 的字节",
     hint: "用「转换为 UTF-8」先转码，再打开它",

@@ -83,3 +83,16 @@ test("familiar backend failures read in Chinese, without changing the API", asyn
   const other = describeError({ message: "unknown parameter keys", status: 400 });
   assert.equal(other.message, "unknown parameter keys");
 });
+
+// A chart that refuses because a column has too many categories says so in Chinese, and does
+// not name a CLI flag the reader of this screen has never seen.
+test("a chart with too many categories explains itself without --flags", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const failure = describeError({
+    message: "more than 5000 categories in 'city'; raise --max-points or chart a lower-cardinality column",
+    status: 422,
+  });
+  assert.match(failure.message, /不同取值太多/);
+  assert.match(failure.hint, /取值更少的列/);
+  assert.ok(!failure.hint.includes("--"), failure.hint);
+});
