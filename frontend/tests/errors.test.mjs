@@ -124,3 +124,13 @@ test("an empty worksheet says so in its own words", async () => {
   assert.match(empty.message, /工作表是空的/);
   assert.match(empty.hint, /工作表标签/);
 });
+
+// A journal that cannot be written says the edit did not save, not `os error 13`.
+test("a refused write says the edit was not saved", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const denied = describeError({ message: "Permission denied (os error 13)", status: 500 });
+  assert.match(denied.message, /没有写入权限/);
+  assert.match(denied.message, /没有保存/);
+  const full = describeError({ message: "No space left on device (os error 28)", status: 500 });
+  assert.match(full.message, /磁盘空间不足/);
+});

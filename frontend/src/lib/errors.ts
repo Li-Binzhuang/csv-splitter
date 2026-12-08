@@ -44,6 +44,17 @@ export function stripPath(message: string): string {
  */
 const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
   {
+    // A write the filesystem refused: the banner used to read `Permission denied (os error 13)`.
+    pattern: /permission denied \(os error \d+\)/i,
+    message: "没有写入权限，这次修改没有保存",
+    hint: "换一个保存位置，或让这个文件所在的目录可写后再试",
+  },
+  {
+    pattern: /no space left on device|os error 28\b/i,
+    message: "磁盘空间不足，这次修改没有保存",
+    hint: "清理一些空间，或换个磁盘保存后再试",
+  },
+  {
     pattern: /no such file inside the served directory/i,
     message: "这个文件不在服务目录里了",
     hint: "可能被移动、改名或删掉：刷新文件列表再选一次",

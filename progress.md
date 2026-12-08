@@ -2351,6 +2351,8 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
+- [ ] 区 OA 关闭页面时未提交草稿的提醒（结构：数据丢失）：`closeguard.ts` 存在，但是否覆盖「正在输入、还没回车」的草稿没验。验收：在单元格里输入不提交，关标签页，看是否拦下并说明。
+- [ ] 区 OB 导出失败残留文件（结构：数据丢失）：只读目录里导出失败时，目标路径是否留下半个文件未核（Round 1639 只验了文案）。验收：失败后 `ls` 目标目录，应为空。
 - [x] 区 NZ 其它作业拒绝信息里的 CLI 旗标（结构：文案，**已交付**）：`dedupe`/`lookup`/`concat`/`groupby`/`pivot`(×2)/`chart` 七处拒绝句在 `describeError` 里翻译成中文 + 下一步，`jobLine()` 也过同一层；`write_failure` 不再把「拒绝」误包装成「写入失败」。`errors.test.mjs` 9 passed、前端 896/896、serve 220 passed。
 - [ ] 区 NY 报告本身是英文（结构：文案）：报告由 CLI 生成，标题与列名仍是英文（`# CSV report`、`## Summary`），中文界面里读起来割裂。验收：评估让报告接受 `lang` 参数或在前端用一份映射说明，先给出取舍。
 - [x] 区 NX 报告里的 `sampled` 行话（结构：文案，**已交付**）：面板在报告上方加一行说明「「采样」列是这一列用了多少行样本、「明细」是取了几行明细」，并翻掉一句残留英文占位；真机渲染确认。
@@ -11311,6 +11313,18 @@ Round 1649（分卷失败的提示在跟 CLI 用户说话, fix, accepted）：
 Round 1650（其余拒绝句里的 CLI 旗标：六族全部翻成人话, fix, accepted）：
 Round 1651（图表是对全表的精确汇总——并把这件事说出来, feat, accepted）：
 Round 1652（清单清零：两项审计写进 `docs/TRUNCATION_AUDIT.md`, fix, accepted）：
+Round 1653（新风险面：数据丢失清单 + 写盘拒绝说人话, fix, accepted）：
+  验收：`frontend/tests/errors.test.mjs` **11 passed**、前端全套 **904/904**、`typecheck=ok`；新文档 `docs/DATA_LOSS_AUDIT.md`（7 条风险面 + 实测量 + 复现命令）。
+  一、**测绘结论**（读实现 + 实测）：
+  - 编辑写盘是「加锁读 → 追加 → `tmp` → `rename`」，**只读目录实测**：返回 500、`t.csv` 未变、**没有半份 journal**；
+  - 并发两客户端：`update_locked` 持排他锁，不会出现「各读一份、后者覆盖前者」；
+  - 撤销栈**无深度上限**（不静默丢历史），代价是超长 journal 变慢；
+  - 编辑**立即写盘**，没有「未保存缓冲区」；原文件从不改写，编辑只在 `.journal` 旁挂文件里。
+  二、**本轮修的**：写盘被拒绝时提示原文是 `Permission denied (os error 13)`（英文 errno）。现在
+  「没有写入权限，**这次修改没有保存**」+「换一个保存位置…」；磁盘满同理。**先说清「什么都没改」**，这是用户最关心的。
+  三、**待验证**（写进文档）：`closeguard.ts` 是否覆盖「正在输入未提交」的草稿；只读目录里导出失败是否留半个文件；撤销栈 10 万次后的耗时。
+
+
   验收：`frontend/tests/errors.test.mjs` **10 passed**、前端全套 **897/897**、`typecheck=ok`；文档 `docs/TRUNCATION_AUDIT.md` 新建（13 个入口 + 复现脚本）。
   一、**清单剩两项的结论**：
   - **`dedupe` 输出上限**：`by=id`（2,000,000 个不同键）实测输出 **2,000,001 行**——`DEFAULT_MAX_KEYS = 100_000_000` 事实上不设限；超限时是**拒绝**（`maxKeys=5` 那次）而不是截断。
