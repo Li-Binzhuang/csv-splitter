@@ -18,11 +18,11 @@ export function redoLines(journal: JournalView): string[] {
   return journal.redo.map((op) => `${op.tag}: ${op.description}`);
 }
 
-/** "3 op(s) · can undo · 1 redoable" for the panel header. */
+/** "3 处改动 · 可撤销 · 1 处可重做" for the panel header. */
 export function journalSummary(journal: JournalView): string {
-  const parts = [`${journal.operations.length} op(s)`];
-  if (journal.canUndo) parts.push("can undo");
-  if (journal.canRedo) parts.push(`${journal.redo.length} redoable`);
+  const parts = [`${journal.operations.length} 处改动`];
+  if (journal.canUndo) parts.push("可撤销");
+  if (journal.canRedo) parts.push(`${journal.redo.length} 处可重做`);
   return parts.join(" · ");
 }
 

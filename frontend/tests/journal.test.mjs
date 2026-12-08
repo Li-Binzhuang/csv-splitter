@@ -25,8 +25,8 @@ test("redo lines are separate from applied lines", () => {
 });
 
 test("summary reflects the backend booleans", () => {
-  assert.equal(journalSummary(journal), "2 op(s) · can undo · 1 redoable");
-  assert.equal(journalSummary({ operations: [], redo: [], canUndo: false, canRedo: false }), "0 op(s)");
+  assert.equal(journalSummary(journal), "2 处改动 · 可撤销 · 1 处可重做");
+  assert.equal(journalSummary({ operations: [], redo: [], canUndo: false, canRedo: false }), "0 处改动");
 });
 
 test("the last operation is the newest edit", () => {

@@ -28,7 +28,7 @@ export interface QuickTool {
 }
 
 export const QUICK_TOOLS: QuickTool[] = [
-  { id: "undo", label: "撤销", title: "撤销上一次编辑（与 CLI 共享 journal）" },
+  { id: "undo", label: "撤销", title: "撤销上一次编辑（与命令行共用同一份记录）" },
   { id: "redo", label: "重做", title: "重做上一次撤销" },
   { id: "filter", label: "筛选", title: "打开筛选条件构建器" },
   { id: "sort", label: "排序", title: "打开排序构建器" },

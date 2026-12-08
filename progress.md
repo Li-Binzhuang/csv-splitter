@@ -11324,6 +11324,15 @@ Round 1658（新风险面：不可逆操作；`/copy` 覆盖同名文件曾经�
 Round 1659（同一族补第二处：`/edit?action=export` 覆盖同名文件也明说了, fix, accepted）：
 Round 1660（新风险面：可发现性——透视表藏在一个英文按钮后面, fix, accepted）：
 Round 1661（可发现性第 2、3 问：去重/门禁 2 步可达，历史记录三要素齐全, fix, accepted）：
+Round 1662（编辑记录面板的摘要从 `2 op(s) · can undo` 改成中文, fix, accepted）：
+  验收：`frontend/tests/journal.test.mjs` **4 passed`（两条断言同步更新）、前端全套 **905/905**、`typecheck=ok`。
+  一、**扫出的行话**：`journalSummary()` 原样返回 `2 op(s) · can undo · 1 redoable`——三个英文术语拼在一行摘要里，
+  显示在编辑记录面板头部；`撤销` 的提示语也写着「与 CLI 共享 journal」。
+  二、**改法**：摘要变 **「2 处改动 · 可撤销 · 1 处可重做」**；提示语变「撤销上一次编辑（与命令行共用同一份记录）」。
+  三、**复扫**：用 7 个术语（op(s)/can undo/redoable/materialise/atomic/CAS/staged）再扫一遍 `frontend/src` 里**中英混排的用户可见字符串**，
+  只剩 `tabmarks.ts` 的两处——那是 `title` 里的数字拼接，不含术语本身，属正常。
+
+
   验收：真机（`walk_273.mjs`）：
   | 能力 | 路径 | 实测 |
   |---|---|---|
