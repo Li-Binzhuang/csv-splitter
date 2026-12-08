@@ -15,7 +15,8 @@
 | 删除工作表（xlsx） | 面板内二次确认区，「删除只影响派生副本，原始工作簿保持不变」 | 原型不动 | 安全 |
 | 编辑写盘（`.journal`） | 立即写盘；基文件从不改写 | 可撤销 | 安全 |
 | 导出失败 | 只读目录实测：job `failed`、无残留文件 | — | 安全 |
-| **`/copy` 等作业覆盖同名文件** | **改前完全静默**；CLI 会打印 `note: overwriting existing …`，HTTP 作业不会 | **被覆盖的内容找不回** | **本轮修** |
+| **`/copy` 等作业覆盖同名文件** | **改前完全静默**；CLI 会打印 `note: overwriting existing …`，HTTP 作业不会 | **被覆盖的内容找不回** | 已修（`Round 1658`） |
+| **`/edit?action=export` 覆盖同名文件** | 同样静默；实测 `out.csv` 原有内容被替换、job `messages` 只有 `1 rows × 2 columns` | 找不回 | 已修（`Round 1659`） |
 
 ## 本轮修
 
@@ -33,7 +34,7 @@ POST /copy?path=a.csv&out=existing.csv   # existing.csv 早已存在
 
 ## 仍未覆盖
 
-1. `/partition`、`/edit?action=export` 的目标是目录或新建文件，未做同名检测（分卷写目录，语义不同）。
+1. `/partition` 的目标是**目录**（打包成 tar 或写多个成员），「同名文件」的语义不适用；重复运行会生成新的归档，旧的不受影响。
 2. 界面里没有「另存为到已有文件名」的入口——这些作业目前只从 API/CLI 触发，所以本条影响面是脚本用户。
 
 ## 复现

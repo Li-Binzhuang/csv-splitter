@@ -2822,6 +2822,7 @@ fn edit_apply(
             }
         };
         let id = jobs.submit_cancellable("edit-export", move |tx, cancel| {
+            note_overwrite(&tx, &result_path);
             let cancel_ref = cancel.clone();
             let options = workbook::ExportOptions {
                 only: only.as_ref(),

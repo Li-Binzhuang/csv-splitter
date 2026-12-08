@@ -3527,6 +3527,32 @@ fn a_partition_with_too_many_keys_explains_the_way_out() {
     assert!(!dir.join("parts").exists(), "nothing may be written");
 }
 
+/// The same note on the export that materialises the edits.
+#[test]
+fn an_edit_export_that_replaces_a_file_says_so() {
+    let dir = TempDir::new("overwriteedit");
+    std::fs::write(dir.join("t.csv"), "city,amount\nparis,10\n").unwrap();
+    std::fs::write(dir.join("out.csv"), "IMPORTANT\nx\n").unwrap();
+    let server = start(&dir.0);
+
+    let (status, body) = post(&server.addr, "/edit?path=t.csv&action=export&out=out.csv");
+    assert_eq!(status, 202, "{body}");
+
+    let mut jobs = String::new();
+    for _ in 0..40 {
+        std::thread::sleep(std::time::Duration::from_millis(100));
+        let (_, body) = get(&server.addr, "/jobs");
+        jobs = body;
+        if jobs.contains("\"state\":\"done\"") {
+            break;
+        }
+    }
+    assert!(
+        jobs.contains("覆盖了同名文件 out.csv"),
+        "the overwrite must be reported: {jobs}"
+    );
+}
+
 /// Replacing an existing file is said out loud, like the CLI's "note: overwriting existing".
 #[test]
 fn a_job_that_replaces_an_existing_file_says_so() {

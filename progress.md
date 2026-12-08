@@ -11320,6 +11320,14 @@ Round 1655（三条关闭路径一致：取消 / Esc / 点遮罩, test, accepted
 Round 1656（没有「实时应用」的对话框：取消从来不是谎话, test, accepted）：
 Round 1657（把三条关闭路径的结论写进数据丢失清单, test, accepted）：
 Round 1658（新风险面：不可逆操作；`/copy` 覆盖同名文件曾经完全静默, fix, accepted）：
+Round 1659（同一族补第二处：`/edit?action=export` 覆盖同名文件也明说了, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test serve an_edit_export_that_replaces_a_file_says_so` 通过、serve 套件 **222 passed**；
+  活服务实测：`out.csv` 预先存在时跑 `/edit?action=export&out=out.csv` → job `done`，`messages: ["覆盖了同名文件 out.csv", "1 rows × 2 columns"]`（改前只有后者）。
+  一、**上一轮列出的未覆盖项**里，`/edit?action=export` 实测**确实静默覆盖**：原 `IMPORTANT` 内容被替换，job 只说「1 rows × 2 columns」。
+  二、**改法**：同一处 `note_overwrite(&tx, &result_path)`；它与 `/copy` 等四条作业共用同一个 helper，所以「覆盖」这件事在**五条**写文件作业上口径一致。
+  三、**文档同步**：`docs/IRREVERSIBLE_AUDIT.md` 把本条从「仍未覆盖」移进表格并标注「已修（Round 1659）」，剩下的只有 `/partition`（目标是目录，语义不同）。
+
+
   验收：`cargo test -p csvx-cli --test serve a_job_that_replaces_an_existing_file_says_so` 通过、serve 套件 **221 passed**；
   活服务实测：`/copy?out=existing.csv`（文件早已存在）→ job `done`，`messages: ["覆盖了同名文件 existing.csv"]`。新文档 `docs/IRREVERSIBLE_AUDIT.md`。
   一、**测绘结果**：行删除 / 清规则 / 清批注 / 删视图 / 删工作表**都有确认**，且确认文案写明「能不能恢复」（清批注甚至直说「找不回来」）。
