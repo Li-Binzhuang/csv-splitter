@@ -3353,7 +3353,9 @@ export function DataTable({
               setNotice(`view: ${viewLabel(entry)}`);
             }}
           >
-            <option value="">{history.length === 0 ? "no saved views" : `${history.length} view(s)`}</option>
+            <option value="">
+              {history.length === 0 ? "还没有保存过的视图" : `已保存 ${history.length} 个视图`}
+            </option>
             {history.map((entry, index) => (
               <option key={`${entry.where}-${entry.order}-${index}`} value={index}>
                 {viewLabel(entry)}
@@ -5849,7 +5851,7 @@ export function DataTable({
 
       {journal && journal.operations.length > 0 ? (
         <aside className="journal">
-          <h3>journal (shared with CLI)</h3>
+          <h3>改动记录（与命令行共享）</h3>
           <ul>
             {journal.operations
               .slice(-6)

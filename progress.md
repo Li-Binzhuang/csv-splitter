@@ -2351,7 +2351,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
 - [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
-- [ ] 区 OD 命令面板的常驻入口（结构：可发现性）：Ctrl+K 或「帮助 → 搜索命令」之外没有入口，新用户不知道它存在。验收：在工具栏给出一个可见的「搜索」框或按钮，并说明快捷键。
+- [x] 区 OD 命令面板的常驻入口（结构：可发现性，**前提不成立**）：`palette-button`「搜索命令」早就在菜单栏里，tooltip 写明 Ctrl+K；上一轮误判为本轮更正。顺带把洞察面板整块中文化。
 - [x] 区 OC 对话框实时应用型的取消语义（结构：交互，**已交付，前提不成立**）：全部 `*Dialog*.tsx` 都没有在 `onChange` 里调父级 setter，取消/Esc/遮罩一致；新增静态守卫 `dialogs apply on confirm, never from an onChange handler`。
 - [x] 区 OA 关闭页面时未提交草稿的提醒（结构：数据丢失，**已交付**）：草稿（`draft !== null`）现在也算 staged，关标签时弹出「还有 1 处改动没有提交…」；真机验证。
 - [x] 区 OB 导出失败残留文件（结构：数据丢失，**已交付**）：只读目录里导出失败后 `ls` 只有 `t.csv`，**没有半个文件**；错误文案已是「没有写入权限…」。
@@ -11325,6 +11325,17 @@ Round 1659（同一族补第二处：`/edit?action=export` 覆盖同名文件也
 Round 1660（新风险面：可发现性——透视表藏在一个英文按钮后面, fix, accepted）：
 Round 1661（可发现性第 2、3 问：去重/门禁 2 步可达，历史记录三要素齐全, fix, accepted）：
 Round 1662（编辑记录面板的摘要从 `2 op(s) · can undo` 改成中文, fix, accepted）：
+Round 1663（洞察面板整块中文化 + 工具抽屉两处英文, fix, accepted）：
+  验收：前端 **905/905**、`ui-language.test.mjs` **5 passed**、`typecheck=ok`；真机（`walk_275.mjs`）：
+  视图 → 洞察面板 → **「洞察 / 图表 / 能力 / 分类列 / 数值列 / 聚合 / 图表类型 / 折线 / 柱状 / 画图」**，
+  其中聚合下拉显示 **求和 / 计数 / 平均 / 最小 / 最大**（值仍是 `sum/count/mean/min/max`，只换显示）。
+  一、**`区 OD` 的前提也不成立**：命令面板**早就有一个可见的「搜索命令」按钮**（`palette-button`，tooltip 里写着 Ctrl+K）——
+  上一轮把它列为「没有常驻入口」是误判。已在本轮记录里更正。
+  二、**扫出的真问题**：洞察面板整块是英文（`insights` / `chart` / `capabilities` / `aggregate` / `type` / `row(s) aggregated by /chart`），
+  语言守卫没拦是因为它按「整句」判断，单个单词不算句子。另有两处工具抽屉文案：`no saved views`、`journal (shared with CLI)`（后者上一轮已改标题，正文这次也顺手确认）。
+  三、**改法**：面板标题/页签/标签/选项/说明全部中文；聚合选项加 `AGG_LABELS` 映射（**接口值不动**，只改显示）。
+
+
   验收：`frontend/tests/journal.test.mjs` **4 passed`（两条断言同步更新）、前端全套 **905/905**、`typecheck=ok`。
   一、**扫出的行话**：`journalSummary()` 原样返回 `2 op(s) · can undo · 1 redoable`——三个英文术语拼在一行摘要里，
   显示在编辑记录面板头部；`撤销` 的提示语也写着「与 CLI 共享 journal」。

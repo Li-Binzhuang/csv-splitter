@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 19:01）
+# csvx 夜间检查点（2026-12-08 19:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1662**：编辑记录面板的摘要从 `2 op(s) · can undo` 改成中文, fix, accepted
+- **Round 1663**：洞察面板整块中文化 + 工具抽屉两处英文, fix, accepted
+  - 证据：验收：前端 **905/905**、`ui-language.test.mjs` **5 passed**、`typecheck=ok`；真机（`walk_275.mjs`）
   - 证据：验收：`frontend/tests/journal.test.mjs` **4 passed`（两条断言同步更新）、前端全套 **905/905**、`typecheck=ok`
   - 证据：验收：前端全套 **905/905**、`menus.test.mjs`/`commandpalette.test.mjs` **18 passed**、`typecheck=ok`；真机（`walk_272.mjs`）
-  - 证据：验收：`cargo test -p csvx-cli --test serve an_edit_export_that_replaces_a_file_says_so` 通过、serve 套件 **222 passed**；
-- **Round 1661**：可发现性第 2、3 问：去重/门禁 2 步可达，历史记录三要素齐全, fix, accepted
+- **Round 1662**：编辑记录面板的摘要从 `2 op(s) · can undo` 改成中文, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1660**：新风险面：可发现性——透视表藏在一个英文按钮后面, fix, accepted
+- **Round 1661**：可发现性第 2、3 问：去重/门禁 2 步可达，历史记录三要素齐全, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -19,7 +19,6 @@
 ## 未完成（结构不同的多项）
 
 - [ ] 区 NB：生成夹具这条路上的 24 条断言复跑
-- [ ] 区 OD 命令面板的常驻入口
 - [ ] 区 NY 报告本身是英文
 - [ ] 区 NV 筛选导出的上限本身
 - [ ] 区 NA 区 MZ 的浏览器验收 + 200k 夹具
@@ -49,6 +48,7 @@
 
 ## 最近提交
 
+- `4076b8b9 fix(ui): the journal header speaks Chinese, not op(s)/can undo/redoable`
 - `afdf0527 fix(ui): the write notice says what compare-and-set meant, in Chinese`
 - `c6164d64 feat(ui): 透视表 has a menu entry, and stops being an English button in a drawer`
 - `3be701f0 fix(export): the edit-export job also says when it replaces a file`
@@ -56,7 +56,6 @@
 - `b28aef8e docs(audit): the close-path conclusions replace the open questions`
 - `abf1a49a test(ui): no dialog applies its change from an onChange handler`
 - `eec5aec7 docs(audit): cancel, Esc and backdrop close the same way`
-- `d7bb00a4 fix(closeguard): a draft that was never submitted counts as unsaved work`
 
 ## 怎么复核
 
