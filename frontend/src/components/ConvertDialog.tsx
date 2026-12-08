@@ -1,6 +1,8 @@
 import { DialogKeys } from "./DialogKeys";
-import { useState } from "react";
-import { exportUrl } from "../lib/api";
+import { useEffect, useState } from "react";
+import { exportUrl, sheet as sheetMeta } from "../lib/api";
+import { formatError } from "../lib/errors";
+import { formatBytes } from "../lib/zipdownload";
 import {
   CONVERT_FORMATS,
   convertName,
@@ -8,6 +10,9 @@ import {
   rowLimit,
   type ConvertFormat,
 } from "../lib/convert";
+
+/** Rows a materialised (non-CSV) export can carry; see `crates/core/src/sql.rs`. */
+const MATERIALISED_ROW_CAP = 100_000;
 
 interface Props {
   path: string;
@@ -23,12 +28,90 @@ export function ConvertDialog({ path, where, onClose }: Props) {
   const [filtered, setFiltered] = useState(Boolean(where));
   const info = formatInfo(format);
   const rows = rowLimit(limit);
+  // Without a limit the endpoint falls back to its own default (1,000 rows) while this dialog
+  // said "全部行" — a conversion that quietly kept a thousand rows and dropped the rest. Ask
+  // the sheet how tall it is and ask for that many (the backend caps a volume at 500,000).
+  const [total, setTotal] = useState(0);
+  useEffect(() => {
+    let alive = true;
+    void sheetMeta(path)
+      .then((meta) => {
+        if (alive) setTotal(meta.rows);
+      })
+      .catch(() => setTotal(0));
+    return () => {
+      alive = false;
+    };
+  }, [path]);
+  const wanted = rows || (total > 0 ? total : 0);
+  // 100,000 is the row ceiling of the SQL path that materialises json/ndjson/xlsx
+  // (`sql.rs` clamps the limit there, and docs/API.md says so). Asking for more used to
+  // promise 500,000 and deliver 100,000; the honest thing is to name the real ceiling.
+  const capped = wanted > MATERIALISED_ROW_CAP ? MATERIALISED_ROW_CAP : wanted;
+  const truncated = total > capped && capped > 0;
+  // A 5,000,000-row conversion takes seconds; a plain link gave the reader nothing to look at
+  // until the browser's own download bar appeared. Fetch it here instead, so the dialog can
+  // show the bytes arriving and then say where the file went.
+  const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState("");
+  const [done, setDone] = useState("");
+  const [problem, setProblem] = useState("");
   const href = exportUrl(path, {
     format,
-    limit: rows,
+    limit: capped || undefined,
     where: filtered && where ? where : undefined,
   });
   const name = convertName(path, format);
+
+  const run = async () => {
+    setBusy(true);
+    setProblem("");
+    setDone("");
+    setProgress("正在生成…");
+    try {
+      const response = await fetch(href);
+      if (!response.ok) {
+        const body = await response.text();
+        setProgress("");
+        setProblem(`生成失败：HTTP ${response.status}${body ? `（${body.slice(0, 120)}）` : ""}`);
+        return;
+      }
+      const total = Number(response.headers.get("content-length") ?? 0);
+      const chunks: BlobPart[] = [];
+      let received = 0;
+      const reader = response.body?.getReader();
+      if (reader) {
+        for (;;) {
+          const { done: finished, value } = await reader.read();
+          if (finished) break;
+          if (!value) continue;
+          chunks.push(value as BlobPart);
+          received += value.byteLength;
+          setProgress(
+            total > 0
+              ? `正在生成…${Math.min(100, Math.round((received / total) * 100))}%（${formatBytes(received)} / ${formatBytes(total)}）`
+              : `正在生成…已收到 ${formatBytes(received)}`,
+          );
+        }
+      }
+      const blob = new Blob(chunks);
+      const objectUrl = URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = objectUrl;
+      anchor.download = name;
+      document.body.appendChild(anchor);
+      anchor.click();
+      document.body.removeChild(anchor);
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 10_000);
+      setProgress("");
+      setDone(`已生成 ${formatBytes(blob.size)}，正在下载 ${name}`);
+    } catch (error) {
+      setProgress("");
+      setProblem(formatError(error));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -71,15 +154,23 @@ export function ConvertDialog({ path, where, onClose }: Props) {
         <p className="hint">{info?.hint ?? ""}</p>
         <p className="hint">
           {name}
-          {rows ? ` · 前 ${rows.toLocaleString()} 行` : " · 全部行"}
+          {rows
+            ? ` · 前 ${rows.toLocaleString()} 行`
+            : truncated
+              ? ` · 前 ${capped.toLocaleString()} 行（共 ${total.toLocaleString()} 行；一次最多转换 ${capped.toLocaleString()} 行（后端上限），其余请用「分卷导出」）`
+              : " · 全部行"}
           {filtered && where ? ` · filter ${where}` : ""}
         </p>
         <p className="hint">由后端写出文件；原文件不会被改动。</p>
 
+        {progress ? <p className="hint convert-progress">{progress}</p> : null}
+        {done ? <p className="hint convert-done">{done}</p> : null}
+        {problem ? <p className="error">{problem}</p> : null}
+
         <footer className="dialog-actions">
-          <a className="button-link" href={href} download={name} onClick={() => setTimeout(onClose, 0)}>
-            下载 {name}
-          </a>
+          <button className="primary" onClick={() => void run()} disabled={busy}>
+            {busy ? "正在生成…" : `生成并下载 ${name}`}
+          </button>
         </footer>
       </section>
     </div>

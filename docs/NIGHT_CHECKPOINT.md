@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 10:07）
+# csvx 夜间检查点（2026-12-08 10:27）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1642**：「两次 commit 合成一次」这个前提已经不成立；基准现在 1.12 帧, test, accepted
+- **Round 1643**：「全部行」其实只给 1,000 行；xlsx 转换另有 10 万行上限, fix, accepted
+  - 证据：验收：真浏览器（`walk_254*` / `walk_255*` / `walk_256.mjs`，2,000,000 行）
   - 证据：验收：`frontend/scripts/bench_scroll.mjs 7 9333 'row2000000'`（2,000,000 行 × 6 列、92 MB、压缩滚动）——
   - 证据：验收：`frontend/tests/errors.test.mjs` **7 passed**（新增 `familiar backend failures read in Chinese, without changing the API`）、前端全套 **891/891**、`typecheck=ok`
-  - 证据：验收：`cargo test -p csvx-cli --test serve a_transaction_with_an_unreadable_entry_changes_nothing` 通过、serve 套件 **219 passed**、core 套件 **933 passed**；
-- **Round 1641**：GBK 文件本来就能直接打开——`is not valid UTF-8` 只在真坏时出现, test, accepted
+- **Round 1642**：「两次 commit 合成一次」这个前提已经不成立；基准现在 1.12 帧, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1640**：后端常遇的英文报错，在前端翻成中文, fix, accepted
+- **Round 1641**：GBK 文件本来就能直接打开——`is not valid UTF-8` 只在真坏时出现, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,6 +18,7 @@
 
 ## 未完成（结构不同的多项）
 
+- [ ] 区 NT json/ndjson 导出的同一截断
 - [ ] 区 NS 混合编码文件的乱码提醒
 - [ ] 区 NL `refreshMeta` 里两路都要行数
 - [ ] 区 NE 基准进 gate
@@ -45,6 +46,7 @@
 
 ## 最近提交
 
+- `4e6c6f84 test(perf): the scroll sentinel is an argument, and the current reading is 1.12 frames`
 - `7dcb79ad docs(progress): GBK sheets open as-is; the UTF-8 error only fires on real damage`
 - `0de569fc fix(ui): three backend sentences users meet are read in Chinese`
 - `1c2f1ef7 fix(core): a refused transaction says nothing was applied, in words a person reads`
@@ -52,7 +54,6 @@
 - `78a41ee4 fix(sheet): a value with a semicolon can no longer become two writes`
 - `e76d503a docs(progress): a 2x2 range fill writes exactly what the preview promised`
 - `7f62f045 fix(ui): 预览填充 works for a single selected cell`
-- `8e12cebd fix(api): two identical row windows in flight are one request`
 
 ## 怎么复核
 
