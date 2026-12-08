@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-07 21:02）
+# csvx 夜间检查点（2026-12-08 10:07）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1641**：GBK 文件本来就能直接打开——`is not valid UTF-8` 只在真坏时出现, test, accepted
+- **Round 1642**：「两次 commit 合成一次」这个前提已经不成立；基准现在 1.12 帧, test, accepted
+  - 证据：验收：`frontend/scripts/bench_scroll.mjs 7 9333 'row2000000'`（2,000,000 行 × 6 列、92 MB、压缩滚动）——
   - 证据：验收：`frontend/tests/errors.test.mjs` **7 passed**（新增 `familiar backend failures read in Chinese, without changing the API`）、前端全套 **891/891**、`typecheck=ok`
   - 证据：验收：`cargo test -p csvx-cli --test serve a_transaction_with_an_unreadable_entry_changes_nothing` 通过、serve 套件 **219 passed**、core 套件 **933 passed**；
-  - 证据：验收：`frontend/tests/cellops.test.mjs` **2 passed**（新文件，已接入 `npm test`）、前端全套 **890/890**、`typecheck=ok`；
-- **Round 1640**：后端常遇的英文报错，在前端翻成中文, fix, accepted
+- **Round 1641**：GBK 文件本来就能直接打开——`is not valid UTF-8` 只在真坏时出现, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1639**：后端本来就整笔拒绝，只是话说不明白, fix, accepted
+- **Round 1640**：后端常遇的英文报错，在前端翻成中文, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -45,6 +45,7 @@
 
 ## 最近提交
 
+- `7dcb79ad docs(progress): GBK sheets open as-is; the UTF-8 error only fires on real damage`
 - `0de569fc fix(ui): three backend sentences users meet are read in Chinese`
 - `1c2f1ef7 fix(core): a refused transaction says nothing was applied, in words a person reads`
 - `a355472c fix(sheet): the single-cell edit refuses a value with a semicolon too`
@@ -52,7 +53,6 @@
 - `e76d503a docs(progress): a 2x2 range fill writes exactly what the preview promised`
 - `7f62f045 fix(ui): 预览填充 works for a single selected cell`
 - `8e12cebd fix(api): two identical row windows in flight are one request`
-- `3d5d424c revert(web): drop the tail prefetch — three A/B runs found no benefit`
 
 ## 怎么复核
 

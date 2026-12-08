@@ -22,11 +22,16 @@
 // has already scrolled to the bottom may hold that block, so reload the page to measure a
 // genuinely cold jump.
 //
-// Usage: node frontend/scripts/bench_scroll.mjs [samples] [port]
+// Usage: node frontend/scripts/bench_scroll.mjs [samples] [port] [sentinel]
+//
+// The sentinel is a string that only exists in the LAST row of the fixture (a value from the
+// file, not a row number: row numbers are computed from `total` and appear before the cells
+// are fetched). Defaults to `user5000000`, the tail of the bundled fixture.
 import { setTimeout as delay } from "node:timers/promises";
 
 const samples = Number(process.argv[2] ?? 7);
 const port = process.argv[3] ?? "9333";
+const sentinel = process.argv[4] ?? "user5000000";
 
 const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
 const page = list.find((entry) => entry.type === "page");
@@ -76,9 +81,9 @@ if (!shape.rows) {
 
 const run = await evaluate(`(async () => {
   const wrap = document.querySelector('.grid-wrap.virtual');
-  // The last row of this fixture holds 5000000/user5000000. The row number alone appears
-  // before the data, so it cannot be the signal.
-  const dataReady = () => (document.querySelector('.grid tbody')?.textContent ?? '').includes('user5000000');
+  // A value that exists only in the fixture's last row — never the row number, which appears
+  // before the cells are fetched.
+  const dataReady = () => (document.querySelector('.grid tbody')?.textContent ?? '').includes(${JSON.stringify(sentinel)});
   const lastText = () => {
     const rows = document.querySelectorAll('.grid tbody tr:not(.spacer)');
     const last = rows[rows.length - 1];
