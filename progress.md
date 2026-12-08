@@ -1,7 +1,45 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：区 NA——`check_exportcap_e2e.mjs` 新增的两条断言还没在真实浏览器里跑过（本轮 `frontend/dist` 是旧的、构建与起栈吃完了时间）：先 `npm run build` 再 `node scripts/e2e_stack.mjs up`，跑一遍确认「浏览器保存的字节 = 端点字节」与「成员 = 逐卷链接」都绿；若 `response.clone()` 让 5.5 MB 归档在浏览器里翻倍吃内存，改用 CDP `Network.getResponseBody` 取同一次请求的 body。
+> **下一步第一件事**：区 NB——用「生成夹具」这条路径再跑一次 `check_exportcap_e2e.mjs` 的 24 条断言（`node scripts/e2e_stack.mjs up --rows 200000` 已把 big200k.csv 写好，再接 3 个 CSVX_EC_* 环境变量），确认夹具内容换成确定值后 24/24 仍绿；绿了就把 `--rows` 写进 `docs/FRONTEND_MILESTONES.md` 的 E2E 使用说明。
+
+## Round 1041（2026-12-08 14:30–14:50）区 NA 浏览器字节 = 端点字节，且夹具不再靠记忆
+
+**下一步第一件事**原来是「先补 `/tmp/csvx-fl/big200k.csv` 夹具，再跑 exportcap E2E」。
+
+**一、把上轮没验到的那两条断言，真的在浏览器里跑绿了。**
+`npm run build` → `node scripts/e2e_stack.mjs up`（serve 已在 8808，root `/tmp/csvx-fl`，
+version 4.2.0；static 4173、chrome 9333 由本轮拉起）→ `check_exportcap_e2e.mjs`：
+**24/24 checks passed**，关键是那两条原本只「写下来」的断言：
+- `PASS the browser saved the archive without an error — ok`
+- `PASS the bytes the browser saved are the bytes the endpoint serves — 730204 vs 730204`
+
+也就是说 `response.clone().arrayBuffer()` 那条路在 5.5 MB→730 KB 的两卷归档上没有炸内存，
+浏览器存下来的字节与端点字节逐字节相同。顺带 24 条里其余断言都在：2 卷、
+每卷 header+100,000 行、每卷与逐卷下载逐字节相同、丢列后 ZIP 被挡并提供一键回到全列。
+
+**二、把「夹具靠人记」这个失败模式修掉（本轮唯一代码改动）。**
+新增 `frontend/scripts/lib/sheetfixture.mjs`：`csvForRows(n)` 用 `Math.imul` 从行号派生
+amount（1..1000），**不用 Math.random**，同一行号在任何机器上都是同一个数；
+`rowsFromArgs(argv)` 解析 `--rows N`，缺失返回 0、非法就报错而不是静默。
+`e2e_stack.mjs up --rows 200000` 在**任何短路之前**写夹具——这点是特意为「栈已经在跑、
+于是跳过 fixture」的老坑设计的。
+
+**实测**：`node --test tests/sheetfixture.test.mjs` **6 passed / 0 failed**（74 ms）；
+`frontend npm test` **903 passed / 0 failed**（3.01 s，上一轮 892）；
+`node --check scripts/e2e_stack.mjs` syntax=ok；
+`rm -f big200k.csv && node scripts/e2e_stack.mjs up --rows 200000` 打印
+`fixture: /tmp/csvx-fl/big200k.csv (200000 rows, generated)`，`wc -l` **200001**，
+首两行 `city,amount` / `paris,1`，且栈已 up 时仍然照写（这正是上轮的坑）。
+
+**本轮新增未完成项（结构一：交付验证）**
+- [ ] 区 NB：生成夹具这条路上的 24 条断言复跑（上面那 24/24 用的是 Python random 夹具）。
+- [ ] 把 `--rows` 写进 `docs/FRONTEND_MILESTONES.md` 的 E2E 使用说明，并让 `printEnv()`
+  在 `--rows` 时多打一行 `CSVX_EC_SHEET=big200k.csv`（现在要人自己想起来）。
+
+**本轮新增未完成项（结构二：产品行为）**
+- [ ] 分卷对话框：两卷时直接给出「下载第 1 卷 / 第 2 卷」两个按钮，而不是只给一句
+  提示 + 一个全量 ZIP（现在逐卷要用户自己改 URL）。
 
 ## Round 1040（2026-12-08 10:30–10:50）区 MZ 浏览器真正收到的那份 ZIP
 

@@ -6,6 +6,7 @@
 // one of them cost ten minutes and produced a wall of "start what you need" text.
 //
 //   node scripts/e2e_stack.mjs up        # start, then print the exact env combos
+//   node scripts/e2e_stack.mjs up --rows 200000   # ...and write big200k.csv first
 //   node scripts/e2e_stack.mjs status    # what is already listening
 //   node scripts/e2e_stack.mjs down      # stop what `up` started
 import { execFileSync, spawn } from "node:child_process";
@@ -13,6 +14,8 @@ import { access, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+
+import { BIG_SHEET, csvForRows, rowsFromArgs } from "./lib/sheetfixture.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = dirname(HERE);
@@ -23,6 +26,7 @@ const WEB_PORT = process.env.CSVX_E2E_WEB_PORT ?? "4173";
 const CDP_PORT = process.env.CSVX_E2E_CDP_PORT ?? "9333";
 const ROOT = process.env.CSVX_E2E_ROOT ?? "/tmp/csvx-fl";
 const SHEET = process.env.CSVX_E2E_SHEET ?? "t.csv";
+const BIG_SHEET_PATH = process.env.CSVX_E2E_BIG_SHEET ?? BIG_SHEET;
 
 const CHROME_CANDIDATES = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -117,6 +121,19 @@ async function fixture() {
   return sheet;
 }
 
+/**
+ * `up --rows N` writes the big sheet the export-cap E2E counts, before anything else.
+ *
+ * Written before the "already up" short-circuit on purpose: reusing a live stack is the
+ * ordinary case, and that is exactly where a missing fixture used to hide.
+ */
+async function bigFixture(rowCount) {
+  await mkdir(ROOT, { recursive: true });
+  const sheet = join(ROOT, BIG_SHEET_PATH);
+  await writeFile(sheet, csvForRows(rowCount));
+  return sheet;
+}
+
 async function status() {
   const rows = [
     ["serve", API_PORT, `http://127.0.0.1:${API_PORT}/health`],
@@ -134,6 +151,10 @@ async function status() {
 }
 
 async function up() {
+  // The big sheet lands before any short-circuit, so a live stack also gets it.
+  const rows = rowsFromArgs(process.argv.slice(3));
+  const big = rows > 0 ? await bigFixture(rows) : "";
+  if (big) console.log(`fixture: ${big} (${rows} rows, generated)`);
   // Serving a stale bundle is the same mistake as opening an old page: say it before the
   // E2E fails somewhere far away.
   const { distFreshness } = await import("./lib/preflight.mjs");
@@ -146,7 +167,7 @@ async function up() {
     console.log("\nthe stack is already up; the env combos below work as they are");
     return printEnv();
   }
-  const sheet = await fixture();
+  const sheet = big || (await fixture());
   const started = [];
   const processes = [];
 
@@ -295,7 +316,7 @@ else if (command === "down") await down();
 else if (command === "reclaim") await reclaimPorts();
 else if (command === "status") await status();
 else {
-  console.error(`usage: node scripts/e2e_stack.mjs up|status|down`);
+  console.error(`usage: node scripts/e2e_stack.mjs up [--rows N]|status|down`);
   process.exit(2);
 }
 // A detached serve or Chrome must not keep the process alive once the work is done.
