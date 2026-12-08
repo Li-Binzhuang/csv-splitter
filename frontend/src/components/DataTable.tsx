@@ -2082,7 +2082,7 @@ export function DataTable({
       await afterWrite(
         warnings.length > 0
           ? `已写入 1 格；校验提示：${warnings.join("；")}`
-          : "applied 1 cell (compare-and-set ok)",
+          : "已写入 1 格（与你打开时一致）",
       );
     } catch (problem) {
       if (formatError(problem).includes("reload")) {
