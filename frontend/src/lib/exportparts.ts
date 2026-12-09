@@ -49,6 +49,17 @@ export function partsLead(total: number, limit: number = DEFAULT_PART_LIMIT): st
   return `这张表需要 ${parts.length} 卷（每卷最多 ${limit.toLocaleString()} 行，共 ${total.toLocaleString()} 行），每次下载一卷`;
 }
 
+/**
+ * Two or three volumes are still "one click each" work, so the dialog puts them at the
+ * top as real download buttons. Past three the list at the bottom is the right place:
+ * that many buttons would bury the ZIP option the dialog exists to offer.
+ */
+export const QUICK_PART_MAX = 3;
+
+export function quickPartLinks(parts: ExportPart[]): ExportPart[] {
+  return parts.length >= 2 && parts.length <= QUICK_PART_MAX ? parts : [];
+}
+
 /** The pack button says how many files it will put in the archive, not just "a ZIP". */
 export function zipPackLabel(parts: number): string {
   const count = Math.max(1, Math.floor(parts));

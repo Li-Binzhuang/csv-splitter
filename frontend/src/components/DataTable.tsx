@@ -204,6 +204,7 @@ import {
   partsColumnsParam,
   partsLead,
   pendingParts,
+  quickPartLinks,
   recordPartDone,
   recordPartFailed,
   zipPackLabel,
@@ -4426,6 +4427,57 @@ export function DataTable({
                 })}
               </div>
             </details>
+            {/* Two or three volumes: the links at the bottom are already correct, but
+                the person came here to get volume 1 and volume 2 — put them where the
+                click is instead of making them scroll to the list. */}
+            {(() => {
+              const parts = exportParts(matched && matched > 0 ? matched : total, partsLimit);
+              const quick = quickPartLinks(parts);
+              if (quick.length === 0) return null;
+              return (
+                <div className="parts-batch parts-quick">
+                  {quick.map((part) => {
+                    const name = partFileName(
+                      path,
+                      partsFormat,
+                      part.index,
+                      partsEncoding === "utf-8" ? undefined : partsEncoding,
+                    );
+                    return (
+                      <a
+                        key={part.index}
+                        className="button-link"
+                        href={filteredExportUrl(
+                          exportScope,
+                          partsFormat,
+                          partsColumnsParam(partsColumns ?? columns, columns),
+                          part.count,
+                          partsEncoding === "utf-8" ? undefined : partsEncoding,
+                          part.start,
+                        )}
+                        download={name}
+                        onClick={() => {
+                          setNotice(
+                            exportNotice(
+                              downloadNote(partFacts(part.index, parts.length, name)),
+                              exportByteNote({
+                                edits: journal?.count ?? 0,
+                                where: exportScope.where,
+                                order: exportScope.order,
+                                format: partsFormat,
+                                columns: partsColumnsParam(partsColumns ?? columns, columns),
+                              }),
+                            ),
+                          );
+                        }}
+                      >
+                        下载第 {part.index} 卷
+                      </a>
+                    );
+                  })}
+                </div>
+              );
+            })()}
             {/* Fifty downloads is fifty chances to give up; the server can stream every
                 volume into one archive, so offer that as the first choice. */}
             <div className="parts-batch">

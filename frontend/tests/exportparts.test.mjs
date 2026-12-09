@@ -1,7 +1,7 @@
 // Splitting an export that cannot leave in one file.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead, zipPackLabel } from "../src/lib/exportparts.ts";
+import { PART_FORMATS, encodingOptionsFor, exportParts, partFileName, partsLead, quickPartLinks, zipPackLabel } from "../src/lib/exportparts.ts";
 
 test("25 rows in volumes of 10 is three volumes, the last one short", () => {
   const parts = exportParts(25, 10);
@@ -240,4 +240,25 @@ test("a size the cap list does not know is not rewritten to the fallback", async
   assert.equal(normalizeExportLimitAny(200_000), 200_000);
   assert.equal(normalizeExportLimitAny("1000"), 1_000, "the columns dialog keeps its own sizes");
   assert.equal(normalizeExportLimitAny("nonsense"), 100_000);
+});
+
+// Two volumes is the case where "download volume 1" and "download volume 2" are the whole
+// job; the user had to go find the list at the bottom of the dialog to do it.
+test("two or three volumes get their own buttons, fifty get none", () => {
+  assert.deepEqual(quickPartLinks(exportParts(150_000, 100_000)).map((part) => part.index), [1, 2]);
+  const three = exportParts(250_000, 100_000);
+  assert.equal(three.length, 3);
+  assert.deepEqual(quickPartLinks(three).map((part) => part.index), [1, 2, 3]);
+  assert.deepEqual(quickPartLinks(exportParts(5_000_000, 100_000)), []);
+  // One volume has nothing to pick between; the plain export buttons already cover it.
+  assert.deepEqual(quickPartLinks(exportParts(7, 10)), []);
+});
+
+// Wiring, not just the helper: a test on the helper alone would stay green if the dialog
+// never called it.
+test("the partition dialog renders the quick volume buttons it computes", async () => {
+  const { readFileSync } = await import("node:fs");
+  const table = readFileSync(new URL("../src/components/DataTable.tsx", import.meta.url), "utf8");
+  assert.match(table, /quickPartLinks\(/, "the dialog must call quickPartLinks");
+  assert.match(table, /下载第 \{part\.index\} 卷/, "each quick button must name its volume");
 });
