@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 11:05）
+# csvx 夜间检查点（2026-12-09 11:06）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1687**：`tests-sql` 的「2.4× 变慢」是并发噪声，不是回归；基线不拿来污染, test, accepted
+  - 证据：验收：同一台机器、无并发时 `cargo test -p csvx-core --features sql --quiet` → **`real 7.56s`**（966 passed + 4 + 3），基线记的是 **7.37s**——
+  - 证据：一、**差点做错的事**：`check_gate_times.py --update` 会把「这一次」的读数写成基线——我跑了一次，它把 `tests` 从 109.6 记成 **146.63**
+  - 证据：`tests-sql` 从 7.37 记成 **17.52**
 - **Round 1686**：跑全量 gate，把三处漂移都修平；gate 现在通过, fix, accepted
-  - 证据：验收：`bash scripts/dev.sh gate` → **== gate passed ==**（26 段；`tests-sql` 7.37s → 17.52s 被记成 slowdown，但不失败）
-  - 证据：二、**clippy-core**：`crates/cli/tests/serve.rs` 的只读目录用例里 `errors` 变量「赋值后未再读取」——简化为直接判断 `jobs.matches(…).count() >= 2`
-  - 证据：验收：`node frontend/scripts/check_params.mjs http://127.0.0.1:8808` → **`params=ok (41 个调用点)`**；`bash scripts/check_ui_e2e.sh` → **params=ok + 4/4 notice checks passed**；
-- **Round 1685**：新增「前端参数 vs 接口 /spec」对照检查，并接进 gate 的 e2e 阶段, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1684**：把「手拼查询串」这条路封掉；导出预览摘要中文化, fix, accepted
+- **Round 1685**：新增「前端参数 vs 接口 /spec」对照检查，并接进 gate 的 e2e 阶段, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -51,6 +51,7 @@
 
 ## 最近提交
 
+- `62c00599 chore: make the full gate pass again after today's edits`
 - `52a231db test(e2e): compare what api.ts sends with what /spec accepts`
 - `29d3f53f fix(api): no hand-built query strings, and the export preview speaks Chinese`
 - `c90f0af3 fix(api): a stray '?' made 单元格详情 unusable`
@@ -58,7 +59,6 @@
 - `fb119acf fix(ui): 插入 → 备注… stops being a dead menu item`
 - `e4b0b3be fix(ui): 格式转换 keeps its word order, and an anagram title is now a test failure`
 - `5c827620 fix(menus): one dialog, one menu name — 分组汇总 becomes a search keyword`
-- `dedaa1a8 fix(ui): 数据校验 keeps its menu name, and reports in Chinese`
 
 ## 怎么复核
 

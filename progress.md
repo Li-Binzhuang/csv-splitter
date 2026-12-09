@@ -11396,6 +11396,14 @@ Round 1683（`单元格详情` 整条功能是死的：多拼了一个 `?`；顺
 Round 1684（把「手拼查询串」这条路封掉；导出预览摘要中文化, fix, accepted）：
 Round 1685（新增「前端参数 vs 接口 /spec」对照检查，并接进 gate 的 e2e 阶段, test, accepted）：
 Round 1686（跑全量 gate，把三处漂移都修平；gate 现在通过, fix, accepted）：
+Round 1687（`tests-sql` 的「2.4× 变慢」是并发噪声，不是回归；基线不拿来污染, test, accepted）：
+  验收：同一台机器、无并发时 `cargo test -p csvx-core --features sql --quiet` → **`real 7.56s`**（966 passed + 4 + 3），基线记的是 **7.37s**——
+  差 2.6%，属噪声；gate 里那次 17.52s 是**与其它阶段/浏览器栈并发**时的读数。
+  一、**差点做错的事**：`check_gate_times.py --update` 会把「这一次」的读数写成基线——我跑了一次，它把 `tests` 从 109.6 记成 **146.63**、
+  `tests-sql` 从 7.37 记成 **17.52**。**用一次被污染的运行当基线，会掩盖将来的真回归**，所以已 `git checkout` 还原。
+  二、**顺手清场**：把遗留的 headless Chrome、`http.server 4173`、测试用 serve 进程都停掉（`csvx serve` 计数 0），下次 gate 更干净。
+
+
   验收：`bash scripts/dev.sh gate` → **== gate passed ==**（26 段；`tests-sql` 7.37s → 17.52s 被记成 slowdown，但不失败）。
   一、**fmt**：`/edit` 那条 `WRITE_ONLY_PARAMS` 太长，`cargo fmt` 重排。
   二、**clippy-core**：`crates/cli/tests/serve.rs` 的只读目录用例里 `errors` 变量「赋值后未再读取」——简化为直接判断 `jobs.matches(…).count() >= 2`。
