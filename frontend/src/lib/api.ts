@@ -1,7 +1,7 @@
 // Thin client for the `csvx serve` HTTP API. The frontend owns no computation:
 // every number it shows comes from the backend (formula/xlsx engines stay there).
 import { PATHS } from "./paths.ts";
-import { describeError } from "./errors.ts";
+import { refusalParts } from "./refusal.ts";
 
 export interface SchemaColumn {
   name: string;
@@ -889,14 +889,9 @@ export function exportRefusalText(status: number, body: string): string | null {
   // sentence ("no such file inside the served directory"), and the old code turned that into
   // "HTTP 400" — the one thing a reader cannot act on.
   if (status < 400) return null;
-  try {
-    const parsed = JSON.parse(body) as { error?: string; hint?: string };
-    if (parsed.error) {
-      const shown = describeError({ message: parsed.error, status });
-      return parsed.hint ? `${shown.message}——${shown.hint}` : shown.message;
-    }
-  } catch {
-    // fall through: an unparsable body still means "refused"
+  const parts = refusalParts(status, body);
+  if (parts.parsed) {
+    return parts.hint ? `${parts.message}——${parts.hint}` : parts.message;
   }
   if (status === 422) {
     return "这个编码写不出表里的某些字符：换一个编码（如 UTF-8）再导出。";
