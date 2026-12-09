@@ -11456,6 +11456,18 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1728（macOS 的红是**没装依赖**，不是测试坏；工作流补 Node + npm ci, fix, accepted）：
+  验收：`bash scripts/check_ui_e2e.sh` 两条分支都验过——**移走 `node_modules`** → **「ui-e2e: skipped (frontend/node_modules is missing — run npm ci in frontend/ to cover the browser stage)」**；
+  **恢复后** → **「4/4 notice checks passed」+「ui-e2e: ok」**；`sh -n scripts/check_ui_e2e.sh` 通过。
+  一、**上一轮加的「失败阶段自述」立刻见效**，macOS 日志直接给出：
+  `| ui-e2e: bundle is stale; building` / `| sh: tsc: command not found` / `== stage ui-e2e failed after 0.5s ==`——
+  **没有这两行，这条会一直看起来像「E2E 坏了」**。
+  二、**根因**：`.github/workflows/macos.yml` 从未装 Node 与前端依赖，ui-e2e 只能失败。
+  修法两层：①workflow 加 `setup-node@v4`（24）+ `npm ci`，让 macOS **真的覆盖浏览器阶段**；②`check_ui_e2e.sh` 在缺 `node_modules` 时**记录跳过**（而不是以 `tsc: not found` 失败）——
+  没装机器的依赖不是回归。
+  三、**为什么两层都要**：workflow 修的是 CI 的覆盖；脚本修的是**任何一台没装依赖的机器**（含全新 clone 的开发者）。
+
+
 Round 1727（E2E 的「点菜单」收成一处；`区 ND` 两种初态都验过, test, accepted）：
   验收：新增 `frontend/scripts/lib/menuitem.mjs`；`node --check` 对两个改过的脚本通过；
   真机（`walk_380.mjs`）对**同一 helper** 跑两种初态——**菜单本来关** → `dialog-open`；**先手动点开菜单**（实测 `Boolean(document.querySelector('.menu-list')) === true`）→ 仍 `dialog-open`。
