@@ -234,8 +234,7 @@ export interface FormulaResult {
 
 /** Ask the engine to evaluate one expression for a row; the browser never computes. */
 export async function evaluateFormula(path: string, expr: string, row: number): Promise<FormulaResult> {
-  const query = new URLSearchParams({ path, expr, row: String(row) });
-  return request(`${PATHS.formula}?${query.toString()}`);
+  return request(PATHS.formula, { path, expr, row });
 }
 
 export interface JournalResponse {
@@ -462,7 +461,7 @@ export function rows(options: {
 
 // `keys=` answers "我选的那一行去哪了？" after inserts/deletes.
 export function cell(path: string, row: number, column: string): Promise<CellResponse> {
-  return request(`${PATHS.cell}?path=${encodeURIComponent(path)}&row=${row}&col=${encodeURIComponent(column)}`);
+  return request(PATHS.cell, { path, row, col: column });
 }
 
 export function rowsByKeys(path: string, keys: string): Promise<RowsByKeysResponse> {
@@ -682,10 +681,12 @@ export async function exportPreview(
   path: string,
   options: { where?: string; limit?: number } = {},
 ): Promise<Record<string, string>[]> {
-  const query = new URLSearchParams({ path, format: "json" });
-  if (options.where) query.set("where", options.where);
-  if (options.limit) query.set("limit", String(options.limit));
-  return request(`${PATHS.export}?${query.toString()}`);
+  return request(PATHS.export, {
+    path,
+    format: "json",
+    where: options.where,
+    limit: options.limit,
+  });
 }
 
 export function fileUrl(path: string): string {

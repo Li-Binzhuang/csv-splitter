@@ -11393,6 +11393,14 @@ Round 1680（「同一组字换个顺序」也是两个名字：格式转换 vs 
 Round 1681（插入 → 备注… 点是没反应的死菜单项；注释标题还是英文, fix, accepted）：
 Round 1682（给「死菜单项」加静态守卫：菜单 id 必须有处理器, test, accepted）：
 Round 1683（`单元格详情` 整条功能是死的：多拼了一个 `?`；顺带中文化, fix, accepted）：
+Round 1684（把「手拼查询串」这条路封掉；导出预览摘要中文化, fix, accepted）：
+  验收：前端 **917/917**（`apidedupe.test.mjs` 3 passed 新增「api.ts 不得手拼查询串」；`exportview.test.mjs` 3 passed 同步更新）、`typecheck=ok`；
+  真机（`walk_298*.mjs`）：导出预览请求是干净的 `/export?path=f.csv&format=json&limit=100`，摘要显示 **「预览 2 行 · 2 列 · 上限 100 行」**（改前 `2 row(s) previewed · 2 column(s) · limit 100`）。
+  一、**根因收口**：上一轮那个多余 `?` 来自「有的调用自己拼查询串、`perform()` 又拼一次」。这一轮把 `formula` / `cell` / `exportPreview`
+  三处手拼都改成走 `request(endpoint, params)`，并加守卫：`api.ts` 里**不得出现 `request(\`${PATHS.x}?` 这种手拼**。
+  二、**为什么值得做**：`?` 那类 bug 只在「手拼 + 再加分隔符」的组合下出现；把组合去掉，比记住「别再手拼」可靠。
+
+
   验收：前端 **916/916**（`apidedupe.test.mjs` 2 passed 新增「不重复拼分隔符」；`cell.test.mjs` 3 passed 同步更新）、`typecheck=ok`；
   真机（`walk_297h.mjs`）：请求从 **`/cell?...&col=city?`** 变成 **`/cell?...&col=city`**，详情块显示
   **「city · 第 1 行 / 共 2 行 · 原生第 0 行」**（改前是 `column not found` 报错，功能完全不可用）。

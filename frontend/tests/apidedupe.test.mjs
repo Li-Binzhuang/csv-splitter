@@ -69,3 +69,12 @@ test("an endpoint that carries its own query is not given a second separator", (
       assert.match(calls[0], /col=city$/);
     });
 });
+
+// Hand-built query strings are how the stray '?' bug got in: one call site assembled the URL
+// itself while perform() added another separator. All requests now go through params.
+test("api.ts never assembles a query string by hand", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../src/lib/api.ts", import.meta.url), "utf8");
+  const offenders = [...source.matchAll(/request\(`\$\{PATHS\.[a-zA-Z]+\}\?/g)].map((m) => m[0]);
+  assert.deepEqual(offenders, []);
+});

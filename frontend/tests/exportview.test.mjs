@@ -15,8 +15,8 @@ test("lines are header plus tab-separated rows", () => {
 });
 
 test("summary counts rows, columns and the limit", () => {
-  assert.equal(previewSummary(rows, 100), "3 row(s) previewed · 2 column(s) · limit 100");
-  assert.equal(previewSummary([], 100), "0 row(s) previewed · 0 column(s) · limit 100");
+  assert.equal(previewSummary(rows, 100), "预览 3 行 · 2 列 · 上限 100 行");
+  assert.equal(previewSummary([], 100), "预览 0 行 · 0 列 · 上限 100 行");
 });
 
 test("truncation is exact at the limit", () => {

@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 10:45）
+# csvx 夜间检查点（2026-12-09 10:47）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1683**：`单元格详情` 整条功能是死的：多拼了一个 `?`；顺带中文化, fix, accepted
+- **Round 1684**：把「手拼查询串」这条路封掉；导出预览摘要中文化, fix, accepted
+  - 证据：验收：前端 **917/917**（`apidedupe.test.mjs` 3 passed 新增「api.ts 不得手拼查询串」；`exportview.test.mjs` 3 passed 同步更新）、`typecheck=ok`；
+  - 证据：真机（`walk_298*.mjs`）：导出预览请求是干净的 `/export?path=f.csv&format=json&limit=100`，摘要显示 **「预览 2 行 · 2 列 · 上限 100 行」**（改前 `2 row(s) previewed · 2 column(s) · limit 100`）
   - 证据：验收：前端 **916/916**（`apidedupe.test.mjs` 2 passed 新增「不重复拼分隔符」；`cell.test.mjs` 3 passed 同步更新）、`typecheck=ok`；
-  - 证据：验收：前端 **915/915**（`menus.test.mjs` 9 passed，新增 `every menu command has somebody to handle it`）、`typecheck=ok`
-  - 证据：验收：前端 **914/914**、`typecheck=ok`；真机（`walk_295*.mjs`）
-- **Round 1682**：给「死菜单项」加静态守卫：菜单 id 必须有处理器, test, accepted
+- **Round 1683**：`单元格详情` 整条功能是死的：多拼了一个 `?`；顺带中文化, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1681**：插入 → 备注… 点是没反应的死菜单项；注释标题还是英文, fix, accepted
+- **Round 1682**：给「死菜单项」加静态守卫：菜单 id 必须有处理器, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -50,6 +50,7 @@
 
 ## 最近提交
 
+- `c90f0af3 fix(api): a stray '?' made 单元格详情 unusable`
 - `2077df12 test(menus): a menu command without a handler is now a test failure`
 - `fb119acf fix(ui): 插入 → 备注… stops being a dead menu item`
 - `e4b0b3be fix(ui): 格式转换 keeps its word order, and an anagram title is now a test failure`
@@ -57,7 +58,6 @@
 - `dedaa1a8 fix(ui): 数据校验 keeps its menu name, and reports in Chinese`
 - `6d64801b feat(e2e): the stack prints the export-cap env combo, and only when the big sheet is there`
 - `5ee3a21b test(e2e): the exportcap second pass opens the menu instead of guessing it is closed`
-- `0b275d0e fix(cellrules): a malformed stored rule is skipped instead of breaking the notice`
 
 ## 怎么复核
 

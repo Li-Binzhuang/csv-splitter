@@ -14,10 +14,10 @@ export function previewLines(rows: ExportRow[], maxRows = 5): string[] {
   return [header, ...body];
 }
 
-/** "100 rows previewed · 3 columns · limit 100" */
+/** 「预览 100 行 · 3 列 · 上限 100 行」 */
 export function previewSummary(rows: ExportRow[], limit: number): string {
   const columns = rows.length > 0 ? Object.keys(rows[0]).length : 0;
-  return `${rows.length} row(s) previewed · ${columns} column(s) · limit ${limit}`;
+  return `预览 ${rows.length.toLocaleString()} 行 · ${columns} 列 · 上限 ${limit.toLocaleString()} 行`;
 }
 
 /** True when the preview hit the limit, so the file is bigger than what we showed. */
