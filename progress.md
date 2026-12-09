@@ -11457,7 +11457,7 @@ Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
 Round 1717（分卷打包失败也带「重试」，且重试是**续传**而不是重来, fix, accepted）：
-  验收：前端 **931/931**、`typecheck=ok`；改动点：`deliverZip` 的 catch 分支改为 `setNotice(message, sticky, retry)`，
+  验收：前端 `npm test` → **931/931 passed**、`typecheck=ok`；改动点：`deliverZip` 的 catch 分支改为 `setNotice(message, sticky, retry)`，
   重试调用 `deliverZip(true)`（走 Range 只取缺失的尾部，已保留的字节不重下）。
   一、**为什么**：单文件导出早就有「重试」，**分卷打包没有**——同一条路径两种体验；用户被 400/网络中断后只能重开对话框。
   二、**一个刻意的例外**：**取消不加重试**（`cancelled` 分支 retry 传 null）——「已取消打包」是用户自己的决定，
