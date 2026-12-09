@@ -97,6 +97,10 @@ PY_TIMES
     # A generated checkpoint that nobody regenerated describes a project that no longer
     # exists: this stage compares it with progress.md and fails when it lags behind.
     run_stage night-checkpoint python3 scripts/check_night_checkpoint.py
+    # The trend verdict's thresholds were reasoned, not measured. Replaying the recorded history
+    # checks the invariants a verdict must obey (no "ok" while over budget, no "worsening" without
+    # a reason) and keeps the judgement deterministic.
+    run_stage evidence-replay python3 scripts/replay_evidence_trend.py --quiet
     # The endpoint check probes a real serve, so it needs a binary. It used to assume one was
     # already built: on a fresh CI runner the stage failed in 0.3s with "no csvx binary", which
     # reads like a broken route rather than a missing build. Build first, explicitly.

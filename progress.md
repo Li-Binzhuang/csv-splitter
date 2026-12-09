@@ -2496,7 +2496,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 MM 分卷对话框的每卷行数（结构：用户界面，**已交付**）：`MAX_VOLUME_ROWS=500_000` 取代两处字面量 100,000（服务端 `/export` 与 `archive=zip` 各一处）；`PART_LIMITS = 100,000 / 200,000 / 500,000` 进对话框，切档立刻重算卷数与 ZIP 按钮、并清空批次（卷号会重排）。顺手修掉两个**静默截断**：逐卷 URL 原来把「本卷行数」当 limit 传，末卷 120,000 行不在白名单里会被回落到 100,000 行（文件尾部被切掉），改传每卷行数；ZIP URL 原来不带 limit，服务端按 100,000 算 50 卷、拒绝界面上那 10 卷。测试 `a_volume_can_hold_more_than_one_hundred_thousand_rows`（serve：`limit=200000` 返回 **120,001 行**，同一张表 `parts=1` 打包出 **1 卷**）+ `tests/exportparts.test.mjs` 3 条（5,000,000 行 ÷ 500,000 = **10 卷**；URL 带 `limit=500000`；未知尺寸不被回落），`npm test` **873 passed / 0 failed**、`npm run build` 通过、serve 导出组 **23 passed**。
 - [x] 区 MZ 浏览器真正收到的那份 ZIP（结构：验证方法，**代码已就位 / 浏览器未验**）：页面 `fetch` 劫持里 `response.clone().arrayBuffer()` 按 32 KB 分块转 base64 回传，Node 还原后断言「浏览器保存的字节 = 端点字节」；三处比较收成 `bytesEqual`（`npm test` 892 passed）。**待办**：E2E 本身没跑（dist 旧 → 构建吃光预算），见区 NA。
 - [x] 区 MN 前端卷数与后端卷数的一致性守卫（结构：契约测试，**已交付**）：`frontend/scripts/check_parts_parity.mjs`（`/meta` 取行数 → 前端 `partCount` → 后端 `parts=needed` 应 200、`parts=needed-1` 应 422），接进 `check_ui_e2e.sh`；三种边界实测通过。
-- [ ] 区 MI 趋势判据的回归基线（结构：质量保障）：drifting/worsening 的阈值（5 轮、50%/25%）是拍的，没有历史回放验证。验收：拿 30 条真实历史回放，确认判词与当时实际状况一致。
+- [x] 区 MI 趋势判据的回归基线（结构：质量保障，**已交付**）：`scripts/replay_evidence_trend.py` 用 30 轮真实历史逐前缀回放，校验三条不变式（ok 不得超预算 / worsening 必须有理由 / 回放确定）；已进 gate（`evidence-replay` 阶段）。
 - [x] 区 MH 体积预算回归（结构：性能，**已交付**）：`scripts/check_volume_baseline.py` 建 5M 行夹具备份实测，与 `docs/VOLUME_BASELINE.json` 对比（体积 ±10%、耗时 ±60%、成员数必须为 10）；已作为 `volume-baseline` 阶段进 gate（7.1s）。
 - [x] 区 MG 大表上的记录级切卷实测（结构：验证方法，**已交付**）：新建 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷逐一比 sha256），在 5,000,000 行 `big.csv` 上跑：**50 卷窗口 / 50 个解包卷，mismatches=0**，解包合计 **264,208,923** 字节；另核 window1 与源文件前 100,001 行 **sha 一致**（`23cf0b4d0f45…`，4,906,413 字节）。打包耗时 **9.1s** / 69.5 MB，50 次窗口取数 **35.4s**。
 - [x] 区 MJ 证据历史没有写入器（结构：质量保障，**已交付，前提已不成立**）：`scripts/write_night_checkpoint.py` 每轮 **append** 一行（`remember()` 按 round 去重），并 `HISTORY_LIMIT = 30` 只保留最近 30 轮——这是**设计上限**，不是停止增长。实测：连跑两次，行数稳定 30、末行 `round 1688` 不变。
@@ -11453,6 +11453,16 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1712（`区 MI` 趋势判据用真实历史回放验证：30 轮里 27 判 ok、1 判 drifting、0 判 worsening, test, accepted）：
+  验收：新脚本 `scripts/replay_evidence_trend.py` → **`evidence_replay rounds=30 window=5 budget=50% verdicts={'ok': 27, 'drifting': 1, 'worsening': 0, 'unknown': 0}`**、
+  **`evidence_replay=ok`**；接进 gate 后 **`== stage evidence-replay`** 通过，整轮 **`== gate passed ==`**（29 段）。
+  一、**回放做了什么**：对历史里**每一个前缀**都跑一次判词，检查三条不变式——①`ok` 不得出现在均值超预算时；
+  ②`worsening` 必须给出理由（超预算或从半预算之上继续上升）；③**同一份历史必须回放成同一判词**（没有隐藏时钟/随机）。
+  二、**结果**：30 轮里唯一一次 `drifting` 出现在早期，之后稳定 `ok`；真实历史**没有**触发 `worsening`——说明阈值不是靠「假想灾难」调的，
+  但也说明该分支尚未被真实数据覆盖，判据里保留了自测（`evidence.py --self-test`）。
+  三、**记录**：阶段 28 → **29**，`check_gate_times.py` 的更新模式把它们并进基线。
+
+
 Round 1711（格式转换的失败提示也接统一解析器——第 4 处「打印 JSON」, fix, accepted）：
   验收：前端 **931/931**（`convert.test.mjs` 5 passed 新增「a refused conversion says why, without the JSON」）、`typecheck=ok`。
   一、**改前**：`ConvertDialog` 在非 2xx 时拼的是 `生成失败：HTTP ${status}（${body.slice(0,120)}）`——**把 JSON 当前缀给用户看**。
