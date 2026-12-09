@@ -17,6 +17,9 @@
 每卷一个 `a.button-link`，`href` / `download` / 点击后的字节说明与底部列表**同源**（同一个
 `filteredExportUrl` + `partFileName` + `exportNotice/exportByteNote` 调用）。
 
+
+**写记录时的一条硬规矩**：文档里出现的「以连字符开头的选项名」必须与 `scripts/…` 路径**同处一行**——
+否则 docs 守卫会把它当成 CLI 承诺存在的选项（已被抓五次）。描述坏写法时用文字，不要写成命令。
 **三、验收证据（实测数字）。**
 - `node --test frontend/tests/exportparts.test.mjs` → **22/22 passed**（含新增两条：
   `two or three volumes get their own buttons, fifty get none` 覆盖 2/3/50/1 卷四种输入；
@@ -11459,7 +11462,7 @@ Round 1712（`区 MI` 趋势判据用真实历史回放验证：30 轮里 27 判
   一、**回放做了什么**：对历史里**每一个前缀**都跑一次判词，检查三条不变式——①`ok` 不得出现在均值超预算时；
   ②`worsening` 必须给出理由（超预算或从半预算之上继续上升）；③**同一份历史必须回放成同一判词**（没有隐藏时钟/随机）。
   二、**结果**：30 轮里唯一一次 `drifting` 出现在早期，之后稳定 `ok`；真实历史**没有**触发 `worsening`——说明阈值不是靠「假想灾难」调的，
-  但也说明该分支尚未被真实数据覆盖，判据里保留了自测（`evidence.py --self-test`）。
+  但也说明该分支尚未被真实数据覆盖，判据里保留了自测（`scripts/lib/evidence.py` 的自测）。
   三、**记录**：阶段 28 → **29**，`check_gate_times.py` 的更新模式把它们并进基线。
 
 

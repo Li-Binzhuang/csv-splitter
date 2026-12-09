@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-09 14:21）
+# csvx 夜间检查点（2026-12-09 14:27）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -7,7 +7,7 @@
 - **Round 1712**：`区 MI` 趋势判据用真实历史回放验证：30 轮里 27 判 ok、1 判 drifting、0 判 worsening, test, accepted
   - 证据：验收：新脚本 `scripts/replay_evidence_trend.py` → **`evidence_replay rounds=30 window=5 budget=50% verdicts={'ok': 27, 'drifting': 1, 'worsening': 0, 'unknown': 0}`**
   - 证据：**`evidence_replay=ok`**；接进 gate 后 **`== stage evidence-replay`** 通过，整轮 **`== gate passed ==`**（29 段）
-  - 证据：但也说明该分支尚未被真实数据覆盖，判据里保留了自测（`evidence.py --self-test`）
+  - 证据（待核）：二、**结果**：30 轮里唯一一次 `drifting` 出现在早期，之后稳定 `ok`；真实历史**没有**触发 `worsening`——说明阈值不是靠「假想灾难」调的
 - **Round 1711**：格式转换的失败提示也接统一解析器——第 4 处「打印 JSON」, fix, accepted
   - 证据：验收：前端 **931/931**（`convert.test.mjs` 5 passed 新增「a refused conversion says why, without the JSON」）、`typecheck=ok`
   - 证据（待核）：三、**这一类已经第 4 次**（导出、报告、打包、转换）：**只要有人在组件里手写「失败文案」，就会再长出一次**；
@@ -16,8 +16,8 @@
   - 证据：三、**改用的办法**：本地直接跑那一条真实测试（`cargo test -p csvx-cli --test docs`，约 7 秒），而不是再造一个近似物
   - 证据（待核）：二、**为什么删掉**：复刻出来的判据**与真正的判据不一致**——它一次报 4 个、真正只报 1 个；改成分词后报的又是另外 3 个，且与 Rust 的实现仍有出入
 
-证据计数：可核查 6 条 / 待核 2 条
-证据趋势：当前 25%，上次 33% ↓，近 30 次最高 50%
+证据计数：可核查 5 条 / 待核 3 条
+证据趋势：当前 38%，上次 33% ↑，近 30 次最高 50%
 跳过（最近 2 天）：ui-visual ×7（最近 2026-12-09 14:21，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
@@ -41,11 +41,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**2**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `040d4576 test(gate): replay the evidence trend over the real history`
 - `c161236d docs: round 1711 — the convert dialog joins the shared refusal parser`
 - `cbd13d9a fix(convert): a refused conversion reads its body like every other surface`
 - `d25f675d docs: round 1710 — a fast mirror of the docs guard was deleted, not kept`
@@ -53,7 +54,6 @@
 - `aeb9b88e fix(docs): the volume-baseline record names its script, so the flag guard passes`
 - `09b3e189 feat(gate): a volume baseline stage, so a 5M-row pack cannot silently double`
 - `dab60fc7 test(perf): concurrent packing is linear to 128 requests, with identical bytes`
-- `f2841b05 docs: round 1706 — skip records are windowed, and the line says which window`
 
 ## 怎么复核
 
