@@ -37,3 +37,23 @@ test("every section answers the same query the same way", () => {
   }
   assert.ok(SHORTCUTS.length > 0 && USAGE_TIPS.length > 0);
 });
+
+// The third rule is a longest-shared-run search, which is quadratic in the query. Rules grow and notices do too, so
+// the panel must stay interactive: a keystroke that takes 200ms is a keystroke the box drops.
+test("the matcher stays interactive at help-panel scale", () => {
+  const rows = Array.from({ length: 400 }, (_, index) => `完全无关的一段话编号${index}：甲乙丙丁戊己庚辛壬癸`);
+  const query = "这个文件不在服务目录里了".repeat(8);
+  const start = performance.now();
+  const hits = rows.filter((row) => matchesHelpQuery([row], query)).length;
+  const elapsed = performance.now() - start;
+  assert.equal(hits, 0, "不相干的行不该命中");
+  assert.ok(elapsed < 20, `400 行 × ${query.length} 字花了 ${elapsed.toFixed(2)}ms，超过 20ms 的交互预算`);
+
+  // And the pathological case: a long shared run, so the early exit never fires.
+  const shared = "撤销";
+  const long = shared.repeat(200);
+  const startShared = performance.now();
+  matchesHelpQuery([long], long);
+  const elapsedShared = performance.now() - startShared;
+  assert.ok(elapsedShared < 50, `200×重复片段花了 ${elapsedShared.toFixed(2)}ms`);
+});
