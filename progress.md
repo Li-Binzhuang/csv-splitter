@@ -1,7 +1,54 @@
 # csvx 迭代进度
 <!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
 
-> **下一步第一件事**：区 NB——用「生成夹具」这条路径再跑一次 `check_exportcap_e2e.mjs` 的 24 条断言（`node scripts/e2e_stack.mjs up --rows 200000` 已把 big200k.csv 写好，再接 3 个 CSVX_EC_* 环境变量），确认夹具内容换成确定值后 24/24 仍绿；绿了就把 `--rows` 写进 `docs/FRONTEND_MILESTONES.md` 的 E2E 使用说明。
+> **下一步第一件事**：区 NC——分卷对话框里两卷时直接给出「下载第 1 卷 / 第 2 卷」两个按钮（现在只给一句提示 + 一个全量 ZIP，逐卷要用户自己改 URL）；先读 `PartitionDialog` 的按钮区，再在 `check_exportcap_e2e.mjs` 里补一条「两个按钮的 href 各指向 limit/offset 正确的卷」的断言。
+
+## Round 1042（2026-12-09 10:30–10:55）区 NB 生成夹具下的 24/24，以及菜单第二次打开的偶发失败
+
+**下一步第一件事**原来是「用生成夹具复跑 exportcap E2E，绿了就把 `--rows` 写进文档」。
+本轮做完了，中间撞到一个真实失败并修掉。
+
+**一、生成夹具下先炸了一次，原因不是夹具（第一分钟结论）。**
+第一次跑：前 20 条断言全绿（含 `bytes ... 654567 vs 654567`），在「丢列后 `分卷导出全部`」
+那一步抛 `TypeError: Cannot read properties of undefined (reading 'click')`。
+定位到 `openMenuItem` 之前的手写菜单点击：菜单是**切换式**的（`MenuBar` 的 `onClick`
+是 `open === id ? null : id`），第一趟把「文件」菜单留着没关，第二趟的盲点把菜单**关掉**了，
+于是 `.menu-list .menu-item` 找不到「导出列…」。这与夹具无关，是脚本的时序假设。
+
+**二、修法：把打开菜单变成一个可重试的动作（本轮唯一代码改动 A）。**
+新增 `openMenuItem(menuLabel, itemLabel)`：先 `Escape`（MenuBar 里有 keydown 监听）把
+可能的已开菜单关掉，再点菜单按钮，等 200ms 找条目；找不到就整组重试，最多 3 次，
+第三次仍失败才报「文件菜单里没有导出列」。两处菜单打开（首趟、第二趟）都走它。
+
+**实测（同一条命令，修前后对比）**：
+- 修前：`PASS`×20 后 `Error: {"text":"Uncaught"... reading 'click'}`，进程非 0 退出；
+- 修后：**24/24 checks passed**，含 `the bytes the browser saved are the bytes the endpoint serves
+  — 654567 vs 654567`、`each member equals the per-volume download byte for byte — 2 vs 2`、
+  `the dropped column is gone from the volume header — amount`、
+  `after the click every column is back and packing is allowed — {"disabled":false,"checked":2,"total":2}`。
+
+**三、`--rows` 的用法以后由栈自己打印（代码改动 B + 文档）。**
+新增 `frontend/scripts/lib/stackenv.mjs`：`envCombos({apiPort,webPort,cdpPort,root,sheet})`
+在 `sheet === BIG_SHEET` 时**才**追加那行 `CSVX_EC_*`，否则不打印——避免给出「指向 t.csv 的
+导出上限验收」这种会骗人的组合。`e2e_stack.mjs` 的 `printEnv(sheet)` 改用它，
+`up --rows 200000` 与「栈已 up」两条路径都会把这一行带出来。
+实测 `node --test tests/stackenv.test.mjs` **4 passed / 0 failed**（56 ms），
+`npm test` **912 passed / 0 failed**（6.20 s，上轮 903；新文件已挂进 test 脚本，
+否则 `guards.test.mjs` 的「每个测试文件都要挂到 npm 脚本」会当场拦下——本轮先被它拦了一次）；
+`node scripts/e2e_stack.mjs up --rows 200000` 实际打印出
+`CSVX_EC_FRONTEND=http://127.0.0.1:4173/ CSVX_EC_API=http://127.0.0.1:8808 CSVX_EC_CDP=http://127.0.0.1:9333 CSVX_EC_SHEET=big200k.csv node scripts/check_exportcap_e2e.mjs`；
+`docs/FRONTEND_MILESTONES.md` 新增「浏览器 E2E 栈怎么起（含 20 万行夹具）」一节。
+
+**本轮勾掉**：区 NB（生成夹具下 24 条断言复跑）；`--rows` 写进 E2E 使用说明。
+
+**本轮新增未完成项（结构一：交付验证）**
+- [ ] 区 ND：`openMenuItem` 的重试在「菜单本来已开」和「菜单本来已关」两种初态下各跑一次
+  （现在只验证了后者的那一趟成功路径，前者只是被 Escape 兜住）。
+- [ ] E2E 里其它手写菜单点击（`check_*_e2e.mjs` 里还有若干）是否也有同样的切换式假设，做一次清点。
+
+**本轮新增未完成项（结构二：产品行为）**
+- [ ] 区 NC：分卷对话框两卷时直接给「下载第 1 卷 / 第 2 卷」两个按钮，不再让用户改 URL。
+- [ ] 分卷对话框的「清掉选列」那句提示应带一个按钮（现在只是文字），与「一键回到全列」对齐。
 
 ## Round 1041（2026-12-08 14:30–14:50）区 NA 浏览器字节 = 端点字节，且夹具不再靠记忆
 

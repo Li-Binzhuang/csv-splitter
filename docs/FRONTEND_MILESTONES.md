@@ -321,6 +321,32 @@ UX2.7 右键菜单与顶部工具栏（文件/编辑/视图/数据/格式）；U
 | M39 | 冻结列快捷开关（chip 📌，前缀冻结） | 已验收 | `npm test` frozen 增 1 条（前缀/取消/越界）；smoke `sheet reports frozen columns`（数组且 columns ≥1）；build gzip 61.43 |
 | F9 | /ops 与 /spec 只读面板（api catalog） | 已验收 | `npm test` catalog 2 条；smoke `spec and ops describe the contract`；build gzip 59.44 |
 
+## 浏览器 E2E 栈怎么起（含 20 万行夹具）
+
+一条命令拉起 serve(8808)/static(4173)/headless Chrome(9333)，并把要用的环境变量打印出来：
+
+```bash
+cd frontend
+npm run build                                  # dist 比 src 旧时 up 会拒绝启动
+node scripts/e2e_stack.mjs up --rows 200000    # 先写 /tmp/csvx-fl/big200k.csv，再起栈
+```
+
+`--rows N` 的夹具由行号派生（同一行号在任何机器上都是同一个 amount），所以两次跑出来的
+字节可直接逐字节比较；`up` 在「栈已经在跑」的短路**之前**写夹具，不会出现「表没换、
+断言按 4 行的 t.csv 算」那种假失败。
+
+打印出来的最后一行就是导出上限那条验收，直接粘贴即可：
+
+```bash
+CSVX_EC_FRONTEND=http://127.0.0.1:4173/ CSVX_EC_API=http://127.0.0.1:8808 \
+CSVX_EC_CDP=http://127.0.0.1:9333 CSVX_EC_SHEET=big200k.csv \
+node scripts/check_exportcap_e2e.mjs           # 期望 24/24 checks passed
+```
+
+`CSVX_EC_SHEET` 缺省是 `big200k.csv`，但 serve 根目录里没有这张表时它不会报「表不存在」，
+而是让断言按小表算、在分卷对话框处超时——所以 `--rows` 之后请照抄打印出来的那行。
+收尾：`node scripts/e2e_stack.mjs down`。
+
 ## DoD（每项必达）
 
 - 用户可见价值（新能力或真实修复；禁止微项、排版、纯测试刷数）；

@@ -16,6 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { BIG_SHEET, csvForRows, rowsFromArgs } from "./lib/sheetfixture.mjs";
+import { envCombos } from "./lib/stackenv.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FRONTEND = dirname(HERE);
@@ -165,7 +166,7 @@ async function up() {
   }
   if (await status()) {
     console.log("\nthe stack is already up; the env combos below work as they are");
-    return printEnv();
+    return printEnv(big ? BIG_SHEET : "");
   }
   const sheet = big || (await fixture());
   const started = [];
@@ -223,15 +224,20 @@ async function up() {
   );
   console.log(`\nstarted: ${started.join(", ") || "nothing (all were already up)"}`);
   console.log(`fixture: ${sheet} (serve root ${ROOT})`);
-  return printEnv();
+  return printEnv(sheet.endsWith(BIG_SHEET) ? BIG_SHEET : "");
 }
 
-function printEnv() {
+function printEnv(sheet = "") {
   console.log("\nenv combs for this stack:");
-  console.log(`  CSVX_FE_API=http://127.0.0.1:${API_PORT} CSVX_FE_ROOT=${ROOT} npm run test:api`);
-  console.log(`  CSVX_NOTICE_API=http://127.0.0.1:${API_PORT} npm run test:notice`);
-  console.log(`  CSVX_OLD_API=http://127.0.0.1:${API_PORT} npm run test:oldsrv`);
-  console.log(`  CSVX_VISUAL_API=http://127.0.0.1:${API_PORT} npm run test:visual`);
+  for (const line of envCombos({
+    apiPort: API_PORT,
+    webPort: WEB_PORT,
+    cdpPort: CDP_PORT,
+    root: ROOT,
+    sheet,
+  })) {
+    console.log(`  ${line}`);
+  }
   console.log(`\nstop it with: node scripts/e2e_stack.mjs down`);
 }
 

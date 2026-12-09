@@ -59,7 +59,7 @@ export function ValidateFormDialog({ path, columns, onClose }: Props) {
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
-          <h2>检查数据</h2>
+          <h2>数据校验</h2>
           <button className="link-button" onClick={onClose}>
             关闭
           </button>
@@ -99,7 +99,7 @@ export function ValidateFormDialog({ path, columns, onClose }: Props) {
             添加规则
           </button>
           <label>
-            limit rows (optional)
+            检查前多少行（可留空 = 全表）
             <input
               value={limit}
               onChange={(event) => setLimit(event.target.value)}

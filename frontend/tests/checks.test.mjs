@@ -25,9 +25,9 @@ test("summary counts rows and failures", () => {
     counts: [],
     columns: [],
   };
-  assert.equal(summarize(report), "6,003 row(s) checked · ok");
+  assert.equal(summarize(report), "已检查 6,003 行 · 通过");
   assert.equal(
     summarize({ ...report, ok: false, violations: [{ row: 2, column: "city", rule: "not-empty", value: "" }] }),
-    "6,003 row(s) checked · 1 violation(s)",
+    "已检查 6,003 行 · 1 处不合规",
   );
 });

@@ -23,11 +23,11 @@ export function parseChecks(text: string, max = MAX_CHECKS): string[] {
     .slice(0, max);
 }
 
-/** `n check(s) · ok/failed` summary for the panel header. */
+/** 「已检查 2,000 行 · 通过」 summary for the panel header. */
 export function summarize(report: CheckReport): string {
-  const base = `${report.checked.toLocaleString()} row(s) checked`;
+  const base = `已检查 ${report.checked.toLocaleString()} 行`;
   if (report.violations.length === 0) {
-    return `${base} · ok`;
+    return `${base} · 通过`;
   }
-  return `${base} · ${report.violations.length} violation(s)`;
+  return `${base} · ${report.violations.length} 处不合规`;
 }
