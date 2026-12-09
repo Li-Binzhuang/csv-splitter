@@ -2455,7 +2455,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 NW 图表取数是否也截断（结构：数据完整性，**已交付**）：实测 `/chart` 返回 `rows: 2000000`，city0 的柱值与 `/query` 的 `sum(amount)` 完全一致（45,454,590），类别超 5,000 时拒绝而非截断；图表卡新增「基于 N 行精确汇总」。
 - [ ] 区 NV 筛选导出的上限本身（结构：数据完整性）：现在只能说「最多 10 万行」，用户仍拿不到 181,819 行的完整筛选结果（分卷导出不支持筛选）。验收：让分卷导出接受 `where`，或给「按筛选结果分卷」一条路。
 - [x] 区 NU 其它按「整表」承诺却走 SQL 通道的地方（结构：数据完整性，**已交付第一批**）：筛选导出确认会截断（不带 limit 只给 1,000 行；界面带 100,000 仍会截断 181,819 行的结果），已在 `exportEdge` + 提示条两处说明并指向分卷；报告走 CLI 不经过该通道，`查找全部` 有 `truncated` 标记。
-- [ ] 区 NA 区 MZ 的浏览器验收 + 200k 夹具（结构：验证方法 + 测试夹具）：`e2e_stack.mjs` 默认只造 4 行的 `t.csv`，`big200k.csv` 不存在，`check_exportcap_e2e.mjs` 因此在小表上炸在 `parts dialog`；新加的两条字节断言一次都没在真浏览器里跑过。验收：让 `e2e_stack.mjs up` 可选生成 200,000 行夹具（或文档化一行生成命令），再跑 E2E 两条断言绿；若 `clone()` 让归档翻倍吃内存，改用 CDP `Network.getResponseBody`。
+- [x] 区 NA 200k 夹具与浏览器验收（**已交付**）：`e2e_stack.mjs up --rows 200000` 生成 `big200k.csv`（确定性金额，不用 random），随后对真浏览器跑 `check_exportcap_e2e.mjs` → **27/27 checks passed**（含「丢列后卷头只剩 amount」「每卷 100,001 行 = 表头 + 100,000」「只选部分列时打包被禁用并给出一键恢复」）。
 - [x] 区 NT json/ndjson 导出的同一截断（结构：数据完整性，**已交付**）：上限现在按**格式**分流（`materialisesRows`），xlsx/json/ndjson 请求 `min(行数, 100,000)` 并说明上限，CSV 保持整表流式；`convert.test.mjs` 4 passed、前端 893/893。
 - [x] 区 NS 混合编码的乱码提醒（**已交付**）：`lib/sourceencoding.ts` 的 `looksMisdecoded()`/`misdecodedHint()` 在加载时检查**表头**，命中「按 X 解不出来的字符」就提示混编码；真机：表头含 U+FFFD 的 `bad.csv` → 「表头里有按 UTF-8 解不出来的字符——文件里可能混了两种编码；换一个编码重新打开试试」，正常表 `ok.csv` → 无提示。**刻意不覆盖**经典 GBK-as-UTF-8（`鍖椾含`）：那需要字频表，误报会让人忽略提示。
 - [x] 区 NR 打开非 UTF-8 文件的整条路径（结构：交互，**已交付，前提被否**）：GBK 文件自动识别可直接打开（首行 `北京`、chip「编码 GBK」），不需要转码；`is not valid UTF-8` 只在真正解码失败的字节上出现。
@@ -11456,6 +11456,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1734（`区 NA` 关闭：200k 夹具下**真浏览器**跑通 27/27, test, accepted）：
+  验收：`node scripts/e2e_stack.mjs up --rows 200000`（生成 `big200k.csv`）→ `node scripts/check_exportcap_e2e.mjs` →
+  **`27/27 checks passed`**；其中关键三条实测：**「打包只支持整表的全部列…」（部分选列时禁用打包并给出一键恢复）**、
+  **「dropped column: city; volume header: amount」**、**「volume still holds header plus 100,000 rows — rows=100001」**；跑完 `e2e_stack.mjs down` 收尾。
+  一、**夹具不再是「记得拷一份」**：`--rows` 由 `sheetfixture.mjs` **确定性生成**（金额来自行号，不用 `Math.random`），同一行号在任何机器上都是同一个数字。
+  二、**为什么之前炸在对话框**：4 行的 `t.csv` 上「分卷导出」这一屏根本不会出现，7 条断言因此**在错误的表上静默跑过**——直到某条等不到对话框才暴露。
+  三、**跑法固定下来**：`up --rows 200000` →（起 Chrome）→ 脚本 → `down`，三段命令即可复现。
+
+
 Round 1733（`区 MF` 关闭：两步在 ubuntu CI 上真的绿了；macOS 的 ui-e2e 也通过了，下一处是 bash 3.2, fix, accepted）：
   验收：CI run `48258758408`（**success 6m1s**）里两步的输出：
   「Evidence trend replays」→ **`evidence_replay=ok`**（`rounds=30 window=5`）；「Volume baseline still holds」→ **`volume_baseline bytes=35,128,494 seconds=6.974 members=10`**。
