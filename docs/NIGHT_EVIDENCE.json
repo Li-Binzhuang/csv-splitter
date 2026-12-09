@@ -1,12 +1,5 @@
 [
   {
-    "round": 1678,
-    "named": 3,
-    "pending": 0,
-    "share": 0.0,
-    "at": "2026-12-09 10:33"
-  },
-  {
     "round": 1679,
     "named": 3,
     "pending": 0,
@@ -204,6 +197,13 @@
   },
   {
     "round": 1708,
+    "named": 5,
+    "pending": 2,
+    "share": 0.286,
+    "at": "2026-12-09 13:51"
+  },
+  {
+    "round": 1709,
     "named": 5,
     "pending": 2,
     "share": 0.286,

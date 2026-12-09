@@ -4,6 +4,8 @@
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1709**：CI 又抓到我一次「文档里写了不存在的 flag」；网络恢复后 22 笔全部推送成功
+  - 证据：报 `progress.md: --update`；修后本地 `cargo test -p csvx-cli --test docs` → **25 passed**
 - **Round 1708**：`区 MH` 体积/耗时基线进 gate：`volume-baseline` 阶段, test, accepted
   - 证据：验收：新脚本 `scripts/check_volume_baseline.py` —— `--self-test` → **`volume_baseline_self_test=ok`**（三条判据：带内通过 / 体积越界报错 / 成员数不符报错）；
   - 证据：随后不带参数跑 → **`volume_baseline bytes=35128494 seconds=5.268 members=10 fixture_ms=1248`**，exit 0；
@@ -12,8 +14,6 @@
   - 证据：验收（工具新增 `scripts/check_concurrency.py`，`--self-test` 通过；活服实测 `--levels 8,16,32` → `concurrency=ok`，每次产物同为 `3,536,635` B）：500,000 行夹具，每卷 100,000 行 × 5 卷；每个并发数跑两轮
   - 证据（待核）：验收（本机、500,000 行夹具 15 MB，每卷 100,000 行 × 5 卷 = 3,536,635 B/次；每个并发数跑两轮）
   - 证据（待核）：| 8 | 0.67–0.69s | 8/8 · 0 | 0.65–0.68s | 0.67–0.68s |
-- **Round 1706**：`区 MD` 跳过记录的生命周期：按天开窗，并在文案里写明窗口, fix, accepted
-  - 证据：验收：`python3 scripts/lib/gate_skips.py --self-test` → **`gate_skips_self_test_failures=0`**（4 条仍全过）；
 
 证据计数：可核查 5 条 / 待核 2 条
 证据趋势：当前 29%，上次 29% →，近 30 次最高 50%
@@ -41,11 +41,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `aeb9b88e fix(docs): the volume-baseline record names its script, so the flag guard passes`
 - `09b3e189 feat(gate): a volume baseline stage, so a 5M-row pack cannot silently double`
 - `dab60fc7 test(perf): concurrent packing is linear to 128 requests, with identical bytes`
 - `f2841b05 docs: round 1706 — skip records are windowed, and the line says which window`
@@ -53,7 +54,6 @@
 - `88ecfac5 docs: round 1705 — gate green, and both red stages were noise or wording`
 - `76c57d03 docs: round 1704 — the pack refusal path joins the shared parser`
 - `16c47878 refactor(pack): the last hand-rolled refusal path uses the shared parser too`
-- `23578140 docs: round 1703 — one refusal parser replaces three partial ones`
 
 ## 怎么复核
 

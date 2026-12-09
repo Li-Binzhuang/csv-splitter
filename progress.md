@@ -11453,6 +11453,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1709（CI 又抓到我一次「文档里写了不存在的 flag」；网络恢复后 22 笔全部推送成功）：
+  验收：`git push` → **`07b4d622..09b3a...` 推送成功**（积压 **22** 笔一次性推完）；CI run `48238451084` → **`every_documented_flag_exists` 失败**，
+  报 `progress.md: --update`；修后本地 `cargo test -p csvx-cli --test docs` → **25 passed**。
+  一、**根因**：Round 1708 的记录把「更新模式」写成了一行独立的 **`--update`**，而判据会扫描 `progress.md` 里**所有不含 `scripts/` 路径的行**——
+  于是 `--update` 看起来像是文档承诺存在的命令行选项。改成「`scripts/check_volume_baseline.py` 的更新模式」。
+  二、**为什么本机没发现**：我是在 gate 通过**之后**才写下 Round 1708 的，docs 测试没有再跑一次——**CI 是唯一重跑全部检查的地方**。
+  三、**教训（第三次）**：`progress.md` 里的**每一个**以连字符开头的词都会被当成 flag 检查；写记录时要把它**绑在脚本路径上**。
+
+
 Round 1708（`区 MH` 体积/耗时基线进 gate：`volume-baseline` 阶段, test, accepted）：
   验收：新脚本 `scripts/check_volume_baseline.py` —— `--self-test` → **`volume_baseline_self_test=ok`**（三条判据：带内通过 / 体积越界报错 / 成员数不符报错）；
   `scripts/check_volume_baseline.py` 的更新模式记录基线 **5M 行 → `bytes=35,128,494`、`seconds=5.168`、`members=10`、`fixture_ms=1,261`**；
