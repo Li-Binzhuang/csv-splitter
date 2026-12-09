@@ -41,9 +41,9 @@
 **本轮勾掉**：区 NC（两卷两个按钮，href 与列表逐卷链接一致）。
 
 **本轮新增未完成项（结构一：交付验证）**
-- [ ] 区 ND：`openMenuItem` 的重试在「菜单本来已开」和「菜单本来已关」两种初态下各跑一次
+- [x] 区 ND：（**已交付**）抽出 `frontend/scripts/lib/menuitem.mjs` 的 `openMenuItem()`——先按 Escape、再点菜单、找不到项就重试，并**在两种初态下各验一次**（菜单本来关 / 本来开，都得到 `dialog-open`）。
   （现在只验证了后者的成功路径，前者只是被 Escape 兜住）。
-- [ ] E2E 里其它手写菜单点击（`check_*_e2e.mjs` 里还有若干）是否也有同样的切换式假设，做一次清点。
+- [x] E2E 手写菜单点击清点（**已交付**）：`check_exportcolumns_e2e.mjs` 的盲点（无 Escape、无重试）与 `check_filteredit_e2e.mjs` 的两处已改用共享 helper；`check_exportcap_e2e.mjs` 本来就带 Escape+重试（helper 即从其实现抽出）。
 
 **本轮新增未完成项（结构二：产品行为）**
 - [x] 3 卷以上按卷号跳转（**已交付**）：>8 卷时对话框出现「共 N 卷；知道卷号可以直接跳」+ 输入框，`partAt()` 与列表共用同一份数据；输入越界会说明范围。
@@ -89,9 +89,9 @@
 **本轮勾掉**：区 NB（生成夹具下 24 条断言复跑）；`--rows` 写进 E2E 使用说明。
 
 **本轮新增未完成项（结构一：交付验证）**
-- [ ] 区 ND：`openMenuItem` 的重试在「菜单本来已开」和「菜单本来已关」两种初态下各跑一次
+- [x] 区 ND：（**已交付**）抽出 `frontend/scripts/lib/menuitem.mjs` 的 `openMenuItem()`——先按 Escape、再点菜单、找不到项就重试，并**在两种初态下各验一次**（菜单本来关 / 本来开，都得到 `dialog-open`）。
   （现在只验证了后者的那一趟成功路径，前者只是被 Escape 兜住）。
-- [ ] E2E 里其它手写菜单点击（`check_*_e2e.mjs` 里还有若干）是否也有同样的切换式假设，做一次清点。
+- [x] E2E 手写菜单点击清点（**已交付**）：`check_exportcolumns_e2e.mjs` 的盲点（无 Escape、无重试）与 `check_filteredit_e2e.mjs` 的两处已改用共享 helper；`check_exportcap_e2e.mjs` 本来就带 Escape+重试（helper 即从其实现抽出）。
 
 **本轮新增未完成项（结构二：产品行为）**
 - [x] 区 NC：分卷对话框两卷时直接给「下载第 1 卷 / 第 2 卷」两个按钮，不再让用户改 URL。（Round 1043，E2E 27/27）
@@ -11456,6 +11456,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1727（E2E 的「点菜单」收成一处；`区 ND` 两种初态都验过, test, accepted）：
+  验收：新增 `frontend/scripts/lib/menuitem.mjs`；`node --check` 对两个改过的脚本通过；
+  真机（`walk_380.mjs`）对**同一 helper** 跑两种初态——**菜单本来关** → `dialog-open`；**先手动点开菜单**（实测 `Boolean(document.querySelector('.menu-list')) === true`）→ 仍 `dialog-open`。
+  一、**清点结果**：`check_exportcap_e2e.mjs` 本来就带「先 Escape、失败重试」（helper 就是从那实现抽出来的）；
+  `check_exportcolumns_e2e.mjs` 是**纯盲点**（不 Escape、不重试，只靠页面恰好是新加载的）；`check_filteredit_e2e.mjs` 有两处盲点。三处现已统一。
+  二、**helper 多给一样东西**：三次都失败时**把菜单现有项列出来**（`现有：备注 / 批注列表 …`），失败信息从「没找到」变成「有什么」。
+  三、**风险控制**：只改测试脚手架，不动产品代码；两个脚本都 `node --check` 过。
+
+
 Round 1726（`区 MZ` 收尾：作业失败可重试；并纠正路线图里「作业面板」这个不存在的表面, test, accepted）：
   验收：真机（`walk_370*.mjs`）：视图 → 预热列式缓存 → 正常时 **「缓存已预热——排序与筛选的深页会直接定位索引」**；
   删掉表后再点 → **「这个文件不在服务目录里了——可能被移动、改名或删掉：刷新文件列表再选一次」+「重试」**（动作按钮实测为 `['重试']`）。

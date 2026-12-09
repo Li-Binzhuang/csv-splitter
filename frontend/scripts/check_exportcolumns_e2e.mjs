@@ -15,6 +15,10 @@ const SHEET = process.env.CSVX_EC_SHEET ?? "t.csv";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// Menus toggle; the shared helper presses Escape first and retries, so a run that starts with a menu
+// already open behaves like a fresh one.
+import { openMenuItem } from "./lib/menuitem.mjs";
+
 async function connect() {
   for (let attempt = 0; attempt < 40; attempt += 1) {
     try {
@@ -118,20 +122,7 @@ await sleep(400);
 
 
 // 文件 → 导出列…
-await evaluate(`(() => {
-  [...document.querySelectorAll('.menubar-row .menu > button')]
-    .find((node) => node.textContent.trim() === '文件').click();
-  return true;
-})()`);
-await sleep(200);
-const opened = await evaluate(`(() => {
-  const item = [...document.querySelectorAll('.menu-list .menu-item')]
-    .find((node) => node.textContent.includes('导出列'));
-  if (!item) return false;
-  item.click();
-  return true;
-})()`);
-if (!opened) throw new Error("文件菜单里没有导出列");
+await openMenuItem({ evaluate, sleep }, '文件', '导出列');
 await waitFor("Boolean(document.querySelector('.dialog .check-list'))", "export-columns dialog");
 
 const noteOf = `(() => {

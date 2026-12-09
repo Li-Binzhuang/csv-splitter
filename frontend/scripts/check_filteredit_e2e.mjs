@@ -27,6 +27,8 @@ const CLAUSE = "city=CDMX";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+import { openMenuItem } from "./lib/menuitem.mjs";
+
 async function connect() {
   for (let attempt = 0; attempt < 40; attempt += 1) {
     try {
@@ -149,17 +151,7 @@ await waitFor(
 // The sheet may still be read-only; unlock when the grid says so.
 const lockedNow = await evaluate(`document.querySelector('.grid-wrap')?.dataset.locked`);
 if (lockedNow === "true") {
-  await evaluate(`(() => {
-    [...document.querySelectorAll('.menubar-row .menu > button')]
-      .find((node) => node.textContent.trim() === '编辑').click();
-    return true;
-  })()`);
-  await sleep(200);
-  await evaluate(`(() => {
-    [...document.querySelectorAll('.menu-list .menu-item')]
-      .find((node) => node.textContent.includes('锁定 / 解锁编辑')).click();
-    return true;
-  })()`);
+  await openMenuItem({ evaluate, sleep }, '编辑', '锁定 / 解锁编辑');
   await sleep(500);
 }
 
@@ -235,18 +227,9 @@ await evaluate(`(() => {
   const opener = window.open;
   window.open = function (url) { window.__csvxExportSeen.push(String(url ?? "")); return null; };
   window.__csvxExportRestore = () => { window.open = opener; };
-  const button = [...document.querySelectorAll('.menubar-row .menu > button')]
-    .find((node) => node.textContent.trim() === '文件');
-  button.click();
   return true;
 })()`);
-await sleep(300);
-await evaluate(`(() => {
-  const item = [...document.querySelectorAll('.menu-list .menu-item')]
-    .find((node) => node.textContent.trim().startsWith('导出 CSV'));
-  if (item) item.click();
-  return true;
-})()`);
+await openMenuItem({ evaluate, sleep }, '文件', '导出 CSV');
 await sleep(800);
 const exportUrl = await evaluate("window.__csvxExportSeen[0] ?? null");
 await evaluate("window.__csvxExportRestore?.()");
