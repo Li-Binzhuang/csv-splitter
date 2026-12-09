@@ -66,4 +66,8 @@ fi
 node scripts/e2e_stack.mjs up >/dev/null
 check_params
 CSVX_NOTICE_API="$API" npm run test:notice --silent | tail -2
+# The pivot chart script is a second view of the same stack. It sat unwired for two rounds while a dialog rename broke it;
+# scripts/check_e2e_wiring.py now fails when a new E2E script is neither wired nor explained.
+CSVX_PC_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" CSVX_PC_API="$API" \
+  node scripts/check_pivotchart_e2e.mjs | tail -2
 echo "ui-e2e: ok"

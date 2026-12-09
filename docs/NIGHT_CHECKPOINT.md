@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 20:25）
+# csvx 夜间检查点（2026-12-09 20:33）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1781**：`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什么进不去, ci, accepted
+  - 证据：验收：`bash scripts/check_ui_e2e.sh` → **`4/4 notice checks passed` + `7/7 checks passed` + `ui-e2e: ok`**（pivotchart 首次进 gate）；
+  - 证据：`python3 scripts/check_e2e_wiring.py` → **`e2e_wiring=ok scripts=26 wired=6 exempt=20`**；自测 6 条通过；
+  - 证据：一、**范围发现得比预想大**：不是 3 个，而是 **26 个 E2E 脚本里只有 6 个被任何门禁调用**——这正是 `check_pivotchart_e2e` 烂两轮没人发现的土壤
 - **Round 1780**：`区 NF` 关闭：pivotchart E2E 改用共享菜单助手；**顺带发现它早已坏了两轮**
-  - 证据：验收：`node frontend/scripts/check_pivotchart_e2e.mjs` → **7/7 checks passed**（修前直接抛 `Cannot read properties of undefined (reading 'click')`）
-  - 证据：验收：前端 `npm test` → **983/983 passed**（`helpempty.test.mjs` 6 条，新增留出集守卫）；留出集 10 条实测
-  - 证据：验收：前端 `npm test` → **982/982 passed**（`helpempty.test.mjs` 5 条改为「精确性」断言：4 条该给建议、2 条**必须沉默**）；
-- **Round 1779**：`区 O30` 关闭：留出集复测——90% 正确率，阈值不是拟合出来的, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1778**：`区 O22` 关闭：建议列表加**置信度阈值**——不确定时宁可沉默, fix, accepted
+- **Round 1779**：`区 O30` 关闭：留出集复测——90% 正确率，阈值不是拟合出来的, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -21,7 +21,6 @@
 
 - [ ] 区 NW 报表**取值**的多语言
 - [ ] 区 O4 `archive=zip` 是否接受 `where`
-- [ ] 区 O31 三个 E2E 脚本不在门禁里
 - [~] 区 IX 负载抖动（部分）
 - [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
@@ -33,6 +32,7 @@
 
 ## 最近提交
 
+- `829af672 fix(e2e): the pivot chart script has been broken since the dialog was renamed`
 - `bf86b7c1 test(help): the suggestion threshold survives a holdout it was not tuned on`
 - `6a996ad9 docs: note the network outage and what is waiting to be pushed`
 - `e92a4eab fix(help): suggestions appear only when they are likely right`
@@ -40,7 +40,6 @@
 - `7b6a2d80 refactor(a11y): the restore decision is a named function with four cases`
 - `b4c4eba8 feat(a11y): closing a dialog puts the keyboard back where it was`
 - `3aa7fc0b feat(a11y): every dialog has a name, not just a role`
-- `bc148f0a feat(a11y): every dialog says it is a dialog`
 
 ## 怎么复核
 

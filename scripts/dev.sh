@@ -145,6 +145,9 @@ PY_TIMES
     # The backend's English refusals are inventoried and classified by hand; this fails when the source gains one
     # nobody classified, or keeps one the code no longer emits.
     run_stage refusals python3 scripts/check_refusals_sync.py
+    # An E2E script nobody runs rots: check_pivotchart_e2e stayed broken for two rounds after a dialog rename. Every
+    # browser script must be wired into a stage or carry a reason it cannot be.
+    run_stage e2e-wiring python3 scripts/check_e2e_wiring.py
     # The two writers (goal session and the 2-hour automation) must never overlap; the
     # rule lives in a script so both ask the same question instead of trusting prose.
     # `--runs` lets a caller fold in the fallback's last result (exit 2 = needs a look).

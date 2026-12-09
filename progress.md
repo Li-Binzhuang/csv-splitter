@@ -11944,6 +11944,18 @@ Round 1777（`区 O29` 关闭：纯按钮对话框的初始焦点落到**主操�
 Round 1778（`区 O22` 关闭：建议列表加**置信度阈值**——不确定时宁可沉默, fix, accepted）：
 Round 1779（`区 O30` 关闭：留出集复测——90% 正确率，阈值不是拟合出来的, test, accepted）：
 Round 1780（`区 NF` 关闭：pivotchart E2E 改用共享菜单助手；**顺带发现它早已坏了两轮**）：
+Round 1781（`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什么进不去, ci, accepted）：
+  验收：`bash scripts/check_ui_e2e.sh` → **`4/4 notice checks passed` + `7/7 checks passed` + `ui-e2e: ok`**（pivotchart 首次进 gate）；
+  `python3 scripts/check_e2e_wiring.py` → **`e2e_wiring=ok scripts=26 wired=6 exempt=20`**；自测 6 条通过；
+  **反例验证**：新建 `check_newthing_e2e.mjs` → 守卫输出「**这些 E2E 脚本没有被任何门禁调用，也没有写理由：- check_newthing_e2e.mjs**」并失败。
+  一、**范围发现得比预想大**：不是 3 个，而是 **26 个 E2E 脚本里只有 6 个被任何门禁调用**——这正是 `check_pivotchart_e2e` 烂两轮没人发现的土壤。
+  二、**不做「全部接进去」**：20 个里有些**根本不该进**（需要真实打印管线、需要 Agent 应答流、headless 下不稳定），
+  硬塞进 gate 只会换来「永远跳过」的假绿。所以是**清单 + 理由**：每条写清缺什么，将来条件具备就接。
+  三、**两个真 bug**：①`e2e_stack` 的静态站是 4173，我第一次传了 `$FRONTEND/dist/` 当 URL → `Cannot navigate to invalid URL`；
+  ②`pivotchart` 的按钮文案在 `7186d6fa` 改过（上一轮已修），这次接进门禁后**第一次跑就是绿的**，说明修复是对的。
+  四、**守卫的边界**：清单里出现**磁盘上不存在的脚本**（僵尸条目）也报红——否则删了脚本还会留一条假豁免。
+
+
   验收：`node frontend/scripts/check_pivotchart_e2e.mjs` → **7/7 checks passed**（修前直接抛 `Cannot read properties of undefined (reading 'click')`）。
   一、**为什么坏**：`7186d6fa` 把对话框按钮从「汇总」改成「生成透视表」，**脚本里的字面量没跟着改**；
   它不在 gate 里，所以没人发现——**E2E 脚本一旦不在门禁里，就会悄悄腐烂**。
@@ -13102,4 +13114,4 @@ Round 1780（`区 NF` 关闭：pivotchart E2E 改用共享菜单助手；**顺�
 - [x] 区 O29 初始焦点策略（**已交付**）：新增 `dialogInitialFocus()`（有输入框→输入框；否则→`data-primary`；都没有→第一个可用控件；空对话框→-1），`DialogKeys` 改用它；`ResetSizeDialog`/`ExportBundleDialog` 的主操作标了 `data-primary`；真机实测「视图 → 列宽/行高复位…」打开后**焦点在主操作按钮上**（`hasAttribute('data-primary') = true`）。**破坏性对话框故意不标**——焦点留在「取消」，Enter 不该删东西。
 - [x] 区 O30 留出集复测（**已交付**）：另写 **10 条**调参时没出现过的查询（「没权限改」「存不下」「表头对不上」…）跑生产实现，**有建议 10/10、top1 正确 9/10 = 90%**（样本内 89%），结论：阈值**没有过拟合**；已固化为测试 `the confidence threshold survives a holdout it was not tuned on`（断言覆盖率 ≥8/10、正确率 ≥80%）。
 
-- [ ] 区 O31 三个 E2E 脚本不在门禁里（结构：守卫接线）：`check_pivotchart_e2e` / `check_visual_e2e` / `check_notice_e2e` 已腐烂过一次；验收：能进 gate 的进（带超时与跳过条件），进不去的在脚本头写「为什么不在门禁里」，否则删掉。
+- [x] 区 O31 E2E 接线（**已交付**）：`check_pivotchart_e2e` 接进 `ui-e2e` 阶段（**7/7 通过**，notice 4/4 也通过）；新增 `scripts/check_e2e_wiring.py` + `docs/E2E_WIRING.json`（**26 个脚本、6 个已接线、20 个逐条写理由**），gate 新增 `e2e-wiring` 阶段：**新脚本不接线也不写理由就红**。
