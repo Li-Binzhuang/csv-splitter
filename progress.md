@@ -11453,6 +11453,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1711（格式转换的失败提示也接统一解析器——第 4 处「打印 JSON」, fix, accepted）：
+  验收：前端 **931/931**（`convert.test.mjs` 5 passed 新增「a refused conversion says why, without the JSON」）、`typecheck=ok`。
+  一、**改前**：`ConvertDialog` 在非 2xx 时拼的是 `生成失败：HTTP ${status}（${body.slice(0,120)}）`——**把 JSON 当前缀给用户看**。
+  二、**改法**：抽 `convertRefusal(status, body)` 进 `lib/convert.ts`（基于 `refusalParts`），对话框只调用它——
+  这样才**可单测**；原来那段逻辑内联在组件里，只能靠真机点，覆盖不到。
+  三、**这一类已经第 4 次**（导出、报告、打包、转换）：**只要有人在组件里手写「失败文案」，就会再长出一次**；
+  现在四处都指向同一个解析器，新增面只要 import 就够。
+
+
 Round 1710（想给 docs flag 判据做个「本地快照」，做了一半发现它必然说谎，删掉, test, accepted）：
   验收：`cargo test -p csvx-cli --test docs` → **25 passed**；`bash scripts/dev.sh gate` → **`== gate passed ==`**（28 段）。
   一、**做了什么**：为了不再靠 CI 才发现「文档里写了不存在的 flag」，写了 `scripts/check_docs_flags.py`（读 CLI 源码取已接受集合 + 复刻 Rust 的分词规则）。

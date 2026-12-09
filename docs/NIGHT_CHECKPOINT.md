@@ -1,22 +1,21 @@
-# csvx 夜间检查点（2026-12-09 14:01）
+# csvx 夜间检查点（2026-12-09 14:17）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1711**：格式转换的失败提示也接统一解析器——第 4 处「打印 JSON」, fix, accepted
+  - 证据：验收：前端 **931/931**（`convert.test.mjs` 5 passed 新增「a refused conversion says why, without the JSON」）、`typecheck=ok`
+  - 证据（待核）：三、**这一类已经第 4 次**（导出、报告、打包、转换）：**只要有人在组件里手写「失败文案」，就会再长出一次**；
 - **Round 1710**：想给 docs flag 判据做个「本地快照」，做了一半发现它必然说谎，删掉, test, accepted
   - 证据：验收：`cargo test -p csvx-cli --test docs` → **25 passed**；`bash scripts/dev.sh gate` → **`== gate passed ==`**（28 段）
   - 证据：三、**改用的办法**：本地直接跑那一条真实测试（`cargo test -p csvx-cli --test docs`，约 7 秒），而不是再造一个近似物
   - 证据（待核）：二、**为什么删掉**：复刻出来的判据**与真正的判据不一致**——它一次报 4 个、真正只报 1 个；改成分词后报的又是另外 3 个，且与 Rust 的实现仍有出入
 - **Round 1709**：CI 又抓到我一次「文档里写了不存在的 flag」；网络恢复后 22 笔全部推送成功
   - 证据：报「进度文件里出现了更新模式的选项名」；修后本地 `cargo test -p csvx-cli --test docs` → **25 passed**
-- **Round 1708**：`区 MH` 体积/耗时基线进 gate：`volume-baseline` 阶段, test, accepted
-  - 证据：验收：新脚本 `scripts/check_volume_baseline.py` —— `--self-test` → **`volume_baseline_self_test=ok`**（三条判据：带内通过 / 体积越界报错 / 成员数不符报错）；
-  - 证据：随后不带参数跑 → **`volume_baseline bytes=35128494 seconds=5.268 members=10 fixture_ms=1248`**，exit 0；
-  - 证据：`bash scripts/dev.sh gate` → **`== volume-baseline ok (7.1s) ==`**，整轮 **`== gate passed ==`**；基线从 27 → **28 段**
 
-证据计数：可核查 6 条 / 待核 1 条
-证据趋势：当前 14%，上次 29% ↓，近 30 次最高 50%
+证据计数：可核查 4 条 / 待核 2 条
+证据趋势：当前 33%，上次 14% ↑，近 30 次最高 50%
 跳过（最近 2 天）：ui-visual ×6（最近 2026-12-09 14:01，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
@@ -41,19 +40,19 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `cbd13d9a fix(convert): a refused conversion reads its body like every other surface`
+- `d25f675d docs: round 1710 — a fast mirror of the docs guard was deleted, not kept`
 - `a3422073 docs: round 1709 — CI caught a flag name again, and the 22-commit backlog pushed`
 - `aeb9b88e fix(docs): the volume-baseline record names its script, so the flag guard passes`
 - `09b3e189 feat(gate): a volume baseline stage, so a 5M-row pack cannot silently double`
 - `dab60fc7 test(perf): concurrent packing is linear to 128 requests, with identical bytes`
 - `f2841b05 docs: round 1706 — skip records are windowed, and the line says which window`
 - `d38537e7 fix(gate): the skip summary says which window it counted`
-- `88ecfac5 docs: round 1705 — gate green, and both red stages were noise or wording`
-- `76c57d03 docs: round 1704 — the pack refusal path joins the shared parser`
 
 ## 怎么复核
 
