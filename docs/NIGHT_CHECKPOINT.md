@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 10:23）
+# csvx 夜间检查点（2026-12-09 10:25）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1673**：条件格式走到底：3 步着色；顺手把两处英文占位改成「例如」, test, accepted
+- **Round 1674**：xlsx 新增工作表走到底：3 步 + 输入, test, accepted
+  - 证据：验收：真机（`walk_287*.mjs`，先 `/export?format=xlsx` 生成 `book.xlsx`）——**视图 → xlsx 工作簿 → 新增工作表… → 输入 Extra → 确定** = **3 次点击 + 一次输入**
   - 证据：验收：真机（`walk_286.mjs` / `walk_286b.mjs`，4 行夹具）——**格式 → 条件格式… → 选 `amount` / `>` / 填 15 → 添加规则** = **3 次点击**
   - 证据：验收：真机（`walk_285.mjs`，3 行夹具）——**视图 → 报表面板 → 渲染** = **3 次点击**
-  - 证据：验收：真机（`walk_284.mjs` / `walk_284b.mjs`，`a.csv` 1 行 + `b.csv` 2 行）——**文件 → 导入追加… → 追加并打开** = **3 次点击**
-- **Round 1672**：报表走到底：3 步出报告；正文英文给了一句解释, test, accepted
+- **Round 1673**：条件格式走到底：3 步着色；顺手把两处英文占位改成「例如」, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1671**：导入追加走到底：3 步，新表 3 行, test, accepted
+- **Round 1672**：报表走到底：3 步出报告；正文英文给了一句解释, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -48,6 +48,7 @@
 
 ## 最近提交
 
+- `f67ecf67 test(ui): conditional formatting walked to coloured cells, and its placeholders speak Chinese`
 - `38620e3e test(ui): the report panel walked to a rendered report in three clicks`
 - `32b88282 test(ui): the import dialog walked to a three-row sheet in three clicks`
 - `72b328d3 fix(ui): the replace notice promised one undo and now has the button`
@@ -55,7 +56,6 @@
 - `0532c1b2 test(ui): the parts export walked to a delivered file in three clicks`
 - `b82776d6 feat(gate): the failure list reads as sentences, not inequalities`
 - `3885c7be test(ui): dedupe walked to a result, not just to an enabled button`
-- `7186d6fa fix(pivot): the dialog agrees with its menu entry, and reads in Chinese`
 
 ## 怎么复核
 
