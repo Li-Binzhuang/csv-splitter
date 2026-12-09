@@ -11456,6 +11456,16 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1724（前端自己抛的英文哨兵也进翻译表：`canvas unavailable`, fix, accepted）：
+  验收：前端 `npm test` → **934/934 passed**（`errors.test.mjs` 13 条，新增「a canvas-less browser is described, not named」：
+  断言 `describeError(new Error("canvas unavailable"))` 得到「绘图表面」字样且**不含 `canvas`**）。
+  一、**发现路径**：写了个脚手架扫 `frontend/src/lib/*.ts` 里「两个以上英文单词、无中文」的字符串字面量，命中 `canvas unavailable`；
+  查调用链发现它经 `formatError` 直接显示给用户。
+  二、**根因（结构性）**：`describeError` 只在**带 HTTP 状态**的消息上查 `KNOWN_MESSAGES`，而**前端自己 throw 的哨兵没有状态**，
+  于是永远绕过翻译表。现在 `problem instanceof Error` 时**先查表**。
+  三、**顺带的验证方法**：这类问题用「扫字符串」比「点界面」快——界面要点到出错分支才看得见。
+
+
 Round 1723（数据目录面板的英文空态改为中文；并给「界面夹英文」加了一条守卫, fix, accepted）：
   验收：前端 `npm test` → **933/933 passed**（`ui-language.test.mjs` 7 条，新增「no English sentences are left in dialog copy」）；
   **反例验证**：把旧句 `reads the backend's own contract; nothing is kept in the browser.` 塞回组件 → 测试**按文件名+原文报出**；
