@@ -204,3 +204,14 @@ test("narrow rules win over the catch-alls, wherever they sit", async () => {
     "lookup must try KNOWN_MESSAGES first",
   );
 });
+
+// The help panel answers 「这个错是什么意思」 from the same rules the notices use, so the two cannot disagree.
+test("the help list is built from the rules, not written twice", async () => {
+  const { refusalHelp } = await import("../src/lib/errors.ts");
+  const rows = refusalHelp();
+  assert.ok(rows.length >= 15, `expected the translated refusals, got ${rows.length}`);
+  assert.ok(rows.every((row) => row.message && row.hint), "each row needs what it means and what to do");
+  const ids = new Set(rows.map((row) => row.id));
+  assert.equal(ids.size, rows.length, "ids must be unique, they are the table keys");
+  assert.ok(rows.some((row) => /撤销/.test(row.message)));
+});

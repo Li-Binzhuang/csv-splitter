@@ -298,3 +298,16 @@ export function formatError(problem: unknown): string {
   const failure = describeError(problem);
   return failure.hint ? `${failure.message} — ${failure.hint}` : failure.message;
 }
+
+/**
+ * The refusal sentences, phrased for the help panel: what it means, what to do.
+ *
+ * Built from the same rules the translator uses, so the help cannot drift from the behaviour — the failure mode
+ * this repository keeps hitting (two places describing one thing).
+ */
+export function refusalHelp(): { id: string; message: string; hint: string }[] {
+  return [...KNOWN_MESSAGES, ...GENERIC_MESSAGES]
+    .filter((entry) => entry.hint)
+    .map((entry) => ({ id: entry.id, message: entry.message, hint: entry.hint ?? "" }));
+}
+

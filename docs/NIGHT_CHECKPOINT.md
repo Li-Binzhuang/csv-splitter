@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 19:17）
+# csvx 夜间检查点（2026-12-09 19:18）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1763**：`区 O14` 关闭：规则 id 由位置编号改成语义名，插入新规则不再牵连全表, fix, accepted
+- **Round 1764**：`区 O15` 关闭：帮助面板里的「出错时这些话是什么意思」，直接由翻译表生成, fix, accepted
+  - 证据：验收：前端 `npm test` → **965/965 passed**（`errors.test.mjs` 18 条，新增「the help list is built from the rules, not written twice」
   - 证据：验收：前端 `npm test` → **964/964 passed**（`refusals.test.mjs` 4 条，新增「rule ids are semantic, not positional」）；
   - 证据：`python3 scripts/check_refusals_sync.py` → **`refusals_sync=ok total=79`**；运行时重映射 **34/34 命中、unmatched 0、规则数 27**
-  - 证据：验收：前端 `npm test` → **963/963 passed**；`python3 scripts/check_refusals_sync.py` → **`refusals_sync=ok total=79`**；
-- **Round 1762**：`区 O13` 关闭：清单里的每条映射都指向**规则名**，悬空引用会红, fix, accepted
+- **Round 1763**：`区 O14` 关闭：规则 id 由位置编号改成语义名，插入新规则不再牵连全表, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1761**：`区 O12` 关闭：core 的英文报错也进清单——45 → 79 条；期间抓出守卫自身的一个 bug, fix, accepted
+- **Round 1762**：`区 O13` 关闭：清单里的每条映射都指向**规则名**，悬空引用会红, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -21,7 +21,6 @@
 
 - [ ] 区 NW 报表**取值**的多语言
 - [ ] 区 O4 `archive=zip` 是否接受 `where`
-- [ ] 区 O15 拒绝句清单进 `/spec` 的可发现性
 - [~] 区 IX 负载抖动（部分）
 - [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
@@ -33,6 +32,7 @@
 
 ## 最近提交
 
+- `f588c3e7 refactor(errors): rule ids are names now, so inserting a rule cannot shift the inventory`
 - `48f5a70d refactor(errors): mapped refusals name the rule that handles them`
 - `8e2d6f09 test(ui): the refusal inventory covers core too — 45 to 79 sentences — and the guard had a bug`
 - `67163c15 feat(gate): the refusal inventory is checked against the source it describes`
@@ -40,7 +40,6 @@
 - `85f8e99d refactor(errors): catch-all rules live in their own list, consulted last`
 - `c2e4d61e fix(ui): three refusals I had filed as unreachable are reachable — mapped, and the rest now say why`
 - `16875ea5 test(ui): every backend refusal is either translated or explained, and the list is generated`
-- `29cacdb9 fix(ui): a stale write is explained in Chinese, and the reload path actually runs`
 
 ## 怎么复核
 
