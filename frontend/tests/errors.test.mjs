@@ -233,3 +233,21 @@ test("only a failure offers the help lookup", async () => {
     assert.equal(isErrorNotice(success), false, success);
   }
 });
+
+// The help entry sends a whole notice sentence as the query («… — 可能被移动、改名或删掉：刷新文件列表再选一次»), while
+// the rows are short. Plain includes matched nothing, so asking for help right after an error led to an empty page.
+test("a whole notice sentence still finds its explanation", async () => {
+  const { filterRefusalHelp, refusalHelp } = await import("../src/lib/errors.ts");
+  const rows = refusalHelp();
+  const notice = "这个文件不在服务目录里了 — 可能被移动、改名或删掉：刷新文件列表再选一次";
+  const hits = filterRefusalHelp(rows, notice);
+  assert.ok(hits.length >= 1, "整句查询必须能定位到条目");
+  assert.match(hits[0].message, /文件不在服务目录/);
+
+  // A short query keeps working, and an empty query lists everything.
+  assert.ok(filterRefusalHelp(rows, "撤销").some((row) => /撤销/.test(row.message)));
+  assert.equal(filterRefusalHelp(rows, "").length, rows.length);
+  // A reworded sentence still lands on the closest row rather than on nothing.
+  const reworded = filterRefusalHelp(rows, "文件不在服务目录里了，请重新选一次");
+  assert.ok(reworded.length >= 1);
+});

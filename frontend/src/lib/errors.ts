@@ -311,3 +311,39 @@ export function refusalHelp(): { id: string; message: string; hint: string }[] {
     .map((entry) => ({ id: entry.id, message: entry.message, hint: entry.hint ?? "" }));
 }
 
+
+/**
+ * Which help rows answer this query.
+ *
+ * The query is usually a whole notice sentence («这个文件不在服务目录里了 — 可能被移动、改名或删掉：刷新文件列表再选一次»),
+ * while the rows are short («这个文件不在服务目录里了»). Plain `includes` cannot bridge that, and an empty result is a
+ * dead end right after the reader asked for help. So the match also counts when a row's sentence appears inside the
+ * query, or when the two share a long enough run of characters.
+ */
+export function filterRefusalHelp(
+  rows: { id: string; message: string; hint: string }[],
+  query: string,
+): { id: string; message: string; hint: string }[] {
+  const needle = query.trim();
+  if (needle === "") return rows;
+  const direct = rows.filter((row) => row.message.includes(needle) || row.hint.includes(needle));
+  if (direct.length > 0) return direct;
+  const inside = rows.filter((row) => needle.includes(row.message));
+  if (inside.length > 0) return inside;
+  // Last resort: the longest shared run, so a reworded sentence still finds its explanation.
+  const overlap = (a: string, b: string): number => {
+    let best = 0;
+    for (let start = 0; start < a.length; start += 1) {
+      for (let length = best + 1; start + length <= a.length; length += 1) {
+        if (b.includes(a.slice(start, start + length))) best = length;
+        else break;
+      }
+    }
+    return best;
+  };
+  const scored = rows
+    .map((row) => ({ row, score: Math.max(overlap(needle, row.message), overlap(needle, row.hint)) }))
+    .filter((entry) => entry.score >= 5)
+    .sort((left, right) => right.score - left.score);
+  return scored.length > 0 ? scored.map((entry) => entry.row) : [];
+}

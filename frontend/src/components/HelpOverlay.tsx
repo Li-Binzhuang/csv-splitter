@@ -2,7 +2,7 @@ import { useState } from "react";
 import { SHORTCUTS, filterShortcuts, shortcutSearchLabel } from "../lib/shortcuts";
 import { filterTips } from "../lib/helptips";
 import { GUARD_PATHS } from "../lib/guards";
-import { refusalHelp } from "../lib/errors";
+import { filterRefusalHelp, refusalHelp } from "../lib/errors";
 
 // A modal list of the table bindings. It renders the same constant the table's
 // handlers are written against, so the help cannot drift from the behaviour.
@@ -82,12 +82,7 @@ export function HelpOverlay({
         <p className="hint">照着「怎么办」那一列做就行；都是界面自己会说的话。</p>
         <table className="book-table">
           <tbody>
-            {refusalHelp()
-              .filter((entry) => {
-                const needle = query.trim();
-                return needle === "" || entry.message.includes(needle) || entry.hint.includes(needle);
-              })
-              .map((entry) => (
+            {filterRefusalHelp(refusalHelp(), query).map((entry) => (
                 <tr key={entry.id}>
                   <td className="help-keys">{entry.message}</td>
                   <td>{entry.hint}</td>

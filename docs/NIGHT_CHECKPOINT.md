@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 19:21）
+# csvx 夜间检查点（2026-12-09 19:22）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1765**：`区 O17` 关闭：错误提示旁给「这是什么意思」，一键把该句带进帮助, fix, accepted
+- **Round 1766**：`区 O18` 关闭：整句查询原来一条也搜不到——三级匹配修好, fix, accepted
+  - 证据：验收：前端 `npm test` → **967/967 passed**（`errors.test.mjs` 20 条，新增「a whole notice sentence still finds its explanation」）；
   - 证据：验收：前端 `npm test` → **966/966 passed**（`errors.test.mjs` 19 条，新增「only a failure offers the help lookup」：5 条失败句为真、3 条成功句为假）；
   - 证据：验收：前端 `npm test` → **965/965 passed**（`errors.test.mjs` 18 条，新增「the help list is built from the rules, not written twice」
-  - 证据：验收：前端 `npm test` → **964/964 passed**（`refusals.test.mjs` 4 条，新增「rule ids are semantic, not positional」）；
-- **Round 1764**：`区 O15` 关闭：帮助面板里的「出错时这些话是什么意思」，直接由翻译表生成, fix, accepted
+- **Round 1765**：`区 O17` 关闭：错误提示旁给「这是什么意思」，一键把该句带进帮助, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1763**：`区 O14` 关闭：规则 id 由位置编号改成语义名，插入新规则不再牵连全表, fix, accepted
+- **Round 1764**：`区 O15` 关闭：帮助面板里的「出错时这些话是什么意思」，直接由翻译表生成, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -33,6 +33,7 @@
 
 ## 最近提交
 
+- `06232558 feat(ui): an error notice can hand its own sentence to the help panel`
 - `d5cb23c3 feat(help): the help panel explains the refusals, generated from the translator itself`
 - `f588c3e7 refactor(errors): rule ids are names now, so inserting a rule cannot shift the inventory`
 - `48f5a70d refactor(errors): mapped refusals name the rule that handles them`
@@ -40,7 +41,6 @@
 - `67163c15 feat(gate): the refusal inventory is checked against the source it describes`
 - `c5092184 test(ui): every mapped refusal is fed through the translator, not just spotted in the source`
 - `85f8e99d refactor(errors): catch-all rules live in their own list, consulted last`
-- `c2e4d61e fix(ui): three refusals I had filed as unreachable are reachable — mapped, and the rest now say why`
 
 ## 怎么复核
 
