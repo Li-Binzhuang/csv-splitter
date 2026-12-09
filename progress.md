@@ -11456,6 +11456,18 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1716（把「裸数字」问题前移到写作现场：生成器直接警告, fix, accepted）：
+  验收：`python3 scripts/write_night_checkpoint.py --self-test` → **`night_checkpoint_self_test_failures=0`**；
+  **反例验证**：临时追加一轮只写「**12.3s**」→ 生成器 stderr 出现
+  **「warning: round 9999（测试用的空轮次…）只有裸数字，没有点名测试——补一条「测试名 → N passed」」**；
+  删除该临时轮次后 `check_night_checkpoint.py` → **`night_checkpoint=current round=1715`**。
+  一、**为什么做**：`check_night_checkpoint` 会拒绝「有数字但没点名测试」的轮次，而 macOS 的 gate **第一个阶段**就跑它——
+  于是一条本该在本地发现的写作问题，变成 CI 上**30 秒的失败**，且只报「stale」，不告诉你要补什么。
+  二、**踩到的副作用**：反例里的 round 9999 被写进了 `docs/NIGHT_EVIDENCE.json`（历史按轮次记忆），**审计文件里不该留测试轮次**，
+  已手工移除并重算，`rounds=5` 的均值与趋势恢复正常。
+  三、**一条原则**：把检查放在**人能立刻改的那一刻**（写作时），而不是**最贵的时刻**（CI）。
+
+
 Round 1715（CI 三平台现状更新：ubuntu 绿、Windows 绿、macOS 红在 `tests` 且看不到是哪条, fix, accepted）：
   验收：`gh run list` → **CI success（6m43s，`1dc40491`）**、**Windows check success（10m38s）**、**macOS gate failure（19m51s）**；
   macOS 日志里现在**能读到阶段名**（`== stage tests failed after 372.1s ==`），但**读不到是哪条测试**——修了 `gate.sh` 的输出顺序。
