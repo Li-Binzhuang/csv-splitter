@@ -91,7 +91,7 @@ jobs:
       - name: Setup node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "24"
 
       # The 861 frontend tests (lib logic, URL builders, naming rules) need no browser and
       # no csvx binary — they were only ever run on a developer's machine, so a broken lib
