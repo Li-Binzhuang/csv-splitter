@@ -11447,6 +11447,16 @@ Round 1690（`区 MN` 卷数一致性守卫：前端 partCount 与后端 /export
 Round 1691（失败提示不再 4 秒消失；`nothing to undo/redo` 中文化, fix, accepted）：
 Round 1692（CI 上的 macOS gate 一直是红的：它没先构建二进制, fix, accepted）：
 Round 1693（CI 三平台：ubuntu 绿、Windows 绿、macOS 仍红但日志被自家过滤器吃掉了, fix, accepted）：
+Round 1694（`区 MU` 的一处：分列后现在能一键撤销, fix, accepted）：
+  验收：前端 **922/922**（`undoaction.test.mjs` 6 passed 新增「a column split offers one undo」）、`typecheck=ok`；真机（`walk_306*.mjs`）：
+  **数据 → 数据清洗… → 文本分列**（`who` 列、分隔符 `|`、新列名 `who,country`）→ 「分列并应用」→ 表头变成 `# / who / country / amount`，
+  提示 **「已分列：split 'who' by '|' into who, country——点「撤销分列」可以恢复刚才拆出来的列与值」**，旁边就是「**撤销分列**」按钮；
+  点它之后表头回到 `# / who / amount`，数据 `Puebla|MX` 原样恢复。
+  一、**根因**：`onSplitApplied` 调 `afterWrite(message)` **没给 undo subject**，所以提示只有句子没有按钮——而 `split-column` 本身是**一次 journal 操作**，撤销本来就能整笔回退。
+  二、**修法**：新增 undo subject `split`（「撤销分列 / 刚才拆出来的列与值」），与 `replace` 同一套机制。
+  三、**还没中文的一处**：服务端 `result.description` 是英文（`split 'who' by '|' into who, country`）——它来自后端操作描述，属 `区 NY` 同类（后端生成文本），先记下。
+
+
   验收：`gh run list` → **CI success（5m20s）**、**Windows check success（10m38s，改前红）**、**macOS gate failure（22m18s）**；
   Windows 的红因已修：`crates/core/src/process.rs` 直接调 `libc::kill`，Windows 上不存在 → 改为**按平台分支**（unix `kill(pid,0)`；Windows `OpenProcess` + `ERROR_INVALID_PARAMETER`/`ERROR_ACCESS_DENIED` 语义），
   并用临时 crate 单独 `cargo check --target x86_64-pc-windows-msvc` 验过 Windows 分支可编译（整 crate 交叉检查被 zstd/bzip2 的 C 构建挡住）。
