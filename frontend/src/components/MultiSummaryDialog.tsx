@@ -1,7 +1,7 @@
 import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { concatFiles, groupBy, job, schema, sheet as sheetMeta, type PivotResponse } from "../lib/api";
-import { AGG_OPS, type AggOp } from "../lib/pivotbuild";
+import { AGG_OPS, aggOpLabel, type AggOp } from "../lib/pivotbuild";
 import { defaultSummaryFiles, summaryFileName, summaryMessage, summaryReady, totalOf } from "../lib/multisum";
 import { formatError } from "../lib/errors";
 
@@ -131,7 +131,7 @@ export function MultiSummaryDialog({ path, files, onClose }: Props) {
             <select value={op} onChange={(event) => setOp(event.target.value as AggOp)}>
               {AGG_OPS.map((entry) => (
                 <option key={entry} value={entry}>
-                  {entry}
+                  {aggOpLabel(entry)}
                 </option>
               ))}
             </select>

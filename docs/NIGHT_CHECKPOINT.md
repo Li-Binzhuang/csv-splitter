@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 12:58）
+# csvx 夜间检查点（2026-12-09 13:01）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1694**：`区 MU` 的一处：分列后现在能一键撤销, fix, accepted
+- **Round 1695**：多表汇总走到底：3 步出结果；聚合下拉原来是英文, fix, accepted
+  - 证据：验收：前端 **922/922**、`typecheck=ok`；真机（`walk_308*.mjs`，`a.csv` 打开、`b.csv` / `c.csv` 可选）
   - 证据：验收：前端 **922/922**（`undoaction.test.mjs` 6 passed 新增「a column split offers one undo」）、`typecheck=ok`；真机（`walk_306*.mjs`）
   - 证据：一、**顺手修的可观测性**：macOS 22 分钟的红色日志里**找不到失败的阶段名**——`gate.sh` 失败时只 grep 编译/测试噪音
-  - 证据：验收：`gh run view 48219883482` → **`== stage endpoints failed after 0.3s ==`**；本机复现：移走 `target/debug/csvx` 后跑 `python3 scripts/check_endpoints.py`
-- **Round 1693**：CI 三平台：ubuntu 绿、Windows 绿、macOS 仍红但日志被自家过滤器吃掉了, fix, accepted
+- **Round 1694**：`区 MU` 的一处：分列后现在能一键撤销, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1692**：CI 上的 macOS gate 一直是红的：它没先构建二进制, fix, accepted
+- **Round 1693**：CI 三平台：ubuntu 绿、Windows 绿、macOS 仍红但日志被自家过滤器吃掉了, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -44,11 +44,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**2**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `7c51ed31 docs: round 1694 — split now offers 撤销分列, and the server's description is still English`
 - `032670e2 fix(ui): a column split offers 撤销分列 instead of a sentence you cannot act on`
 - `07b4d622 docs: record the CI triage — Windows fixed, macOS still red, logs now name the stage`
 - `6cedb903 fix(gate): name the failed stage before the compiler noise`
@@ -56,7 +57,6 @@
 - `48702ba1 feat(frontend): two- and three-volume exports get their own download buttons`
 - `df33a83f fix(core): process liveness compiles on Windows, where libc::kill does not exist`
 - `325161cd chore: regenerate the checkpoint after round 1692`
-- `3e9ab057 fix(ci): the frontend suite needs a Node that understands TypeScript`
 
 ## 怎么复核
 

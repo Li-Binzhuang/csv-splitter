@@ -11448,6 +11448,16 @@ Round 1691（失败提示不再 4 秒消失；`nothing to undo/redo` 中文化, 
 Round 1692（CI 上的 macOS gate 一直是红的：它没先构建二进制, fix, accepted）：
 Round 1693（CI 三平台：ubuntu 绿、Windows 绿、macOS 仍红但日志被自家过滤器吃掉了, fix, accepted）：
 Round 1694（`区 MU` 的一处：分列后现在能一键撤销, fix, accepted）：
+Round 1695（多表汇总走到底：3 步出结果；聚合下拉原来是英文, fix, accepted）：
+  验收：前端 **922/922**、`typecheck=ok`；真机（`walk_308*.mjs`，`a.csv` 打开、`b.csv` / `c.csv` 可选）：
+  **数据 → 多表汇总…** → 勾选 `b.csv`+`c.csv`（勾完提示变「将合并 2 份表后按 city 汇总 → multi-summary.csv」）→ **合并并汇总**
+  → 结果 **「合并 4 行 → 汇总 2 组 / nice 11 / paris 8」**，并给出「汇总计数合计：19（应与合并行数一致时选 count）」。
+  一、**修的一处**：聚合下拉直接渲染 `sum/count/mean/min/max`，改成 **求和 / 计数 / 平均 / 最小值 / 最大值**（复用 `aggOpLabel`，与透视表一致）。
+  二、**观察**：当前打开的表**不在候选列表里**（与「导入追加」同样的排除逻辑），所以至少要另外两份同构表才能用；
+  新建文件后**需要刷新页面**候选列表才会更新（列表在挂载时取一次）——记为潜在小问题，未改。
+  三、**网络**：`github.com` 与 `crates.io` 均 `000`（全局断网），本轮提交只留本地。
+
+
   验收：前端 **922/922**（`undoaction.test.mjs` 6 passed 新增「a column split offers one undo」）、`typecheck=ok`；真机（`walk_306*.mjs`）：
   **数据 → 数据清洗… → 文本分列**（`who` 列、分隔符 `|`、新列名 `who,country`）→ 「分列并应用」→ 表头变成 `# / who / country / amount`，
   提示 **「已分列：split 'who' by '|' into who, country——点「撤销分列」可以恢复刚才拆出来的列与值」**，旁边就是「**撤销分列**」按钮；
