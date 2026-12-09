@@ -104,6 +104,16 @@ jobs:
           npm ci --no-audit --no-fund 2>&1 | tail -5
           npm test --silent 2>&1 | tee ../frontend.log | tail -20
 
+      - name: Evidence trend replays over the real history
+        run: python3 scripts/replay_evidence_trend.py --quiet
+
+      - name: Volume baseline still holds
+        run: |
+          # The same check the gate runs, on the platform most contributors use: a 5M-row pack must
+          # stay 10 volumes and must not double in size.
+          cargo build -p csvx-cli --quiet
+          python3 scripts/check_volume_baseline.py
+
       - name: Visual baseline is usable
         run: |
           cd frontend
