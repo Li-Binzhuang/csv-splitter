@@ -11915,6 +11915,15 @@ Round 1747（`区 NY` 关闭：`--lang zh` 只翻译报表家具，数据一个�
 Round 1748（`区 NX` 关闭：两标签之间不再「串味」——修前在 a 上点撤销会把 b 的编辑撤掉, fix, accepted）：
 Round 1749（`区 O1` 关闭：表格工具栏全中文，内部计数加解释；顺带发现抽屉里还有三处英文, fix, accepted）：
 Round 1750（macOS 的 `clippy-core` 红：我把函数插在了别人的文档注释中间, fix, accepted）：
+Round 1751（把「忘了跑 `-D warnings` 的 clippy」变成钩子，并实测它会拦住, fix, accepted）：
+  验收：`scripts/install_git_hooks.sh` 装好后，**故意**在 `report.rs` 里制造「文档注释后空行」→ `git commit` →
+  钩子输出 **「pre-commit: clippy -D warnings reported something — run: cargo clippy --workspace --all-targets -- -D warnings」**，提交被拒；
+  还原该行后 `cargo clippy … -D warnings` 无输出（通过）。
+  一、**为什么不再靠记性**：上一轮的失败是「本机只跑了 `cargo check` 与相关单测」，而 gate 的判据是 `--workspace --all-targets -D warnings`——
+  **同类第二次出现（先是 docs flag 守卫，这次是 clippy）说明该上机制**：钩子在**暂存了 `crates/**` 时**跑同一条命令。
+  二、**代价**：增量 clippy 约 20 秒，只在改 Rust 时触发；文档改动只跑那条 docs 守卫。
+
+
   验收：`cargo clippy --workspace --all-targets -- -D warnings` → **`0` 条 error**（修前 1 条：`empty line after doc comment` at `report.rs:317`）；
   `cargo fmt --check` 通过；`cargo test -p csvx-cli --test cli report_lang_zh` → **1 passed**。
   一、**根因**：新增 `furniture()` 时，我把它的文档注释插在 `cmd_report` 的**文档注释与函数之间**，
