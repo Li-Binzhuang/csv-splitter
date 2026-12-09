@@ -29,6 +29,10 @@ if [ "$code" -ne 0 ]; then
   # The stage that failed is the one line a reader needs; it used to be missing from CI logs
   # because the filter below only matched compiler/test noise and then filled its 20 lines.
   grep -E "== stage .* failed" "$log" | head -3 || true
+  # Then *which test*, before the noise: the CLI's own tests print "error: ..." as expected stderr,
+  # so a plain error grep fills its budget and the failing test name never appears. The macOS gate
+  # failed in `tests` twice with only that noise in the log.
+  grep -E "^(---- .* stdout ----|test .* FAILED|assertion .* failed)" "$log" | head -6 || true
   grep -E "^error|FAILED|panicked|Diff in" "$log" | grep -v "== stage" | head -20 || true
 fi
 tail -n 5 "$log"
