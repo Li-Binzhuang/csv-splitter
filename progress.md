@@ -11456,6 +11456,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1735（`区 NV` 的一手事实：**单卷导出本来就支持筛选**，只有 ZIP 打包不支持, test, accepted）：
+  验收（活服务实测，300,000 行夹具 / 其中 paris 100,000 行）：
+  `GET /export?path=f.csv&format=csv&where=city%3Dparis&limit=50000&start=0` → **200，445,012 B，50,001 行**（含表头，首行 `paris,0`）；
+  同参数 `archive=zip` → **400**。即：**按筛选结果分卷下载可行，打包不行**。
+  一、**这条改写了任务的前提**：`区 NV` 写「分卷导出不支持筛选」，实测**支持**——**只有 ZIP 打包**会拒绝筛选（`archive=zip` 只接受整表纯拷贝）。
+  二、**因此问题从「缺能力」变成「文案与入口」**：如果界面上写「最多 10 万行」而实际可按筛选分卷，用户会被自己劝退。
+  三、**下一步**：把「筛选后的分卷下载」在真机走一遍（需要先在界面上成功应用一个筛选），再决定是改文案还是补入口；**本轮不猜**。
+
+
 Round 1734（`区 NA` 关闭：200k 夹具下**真浏览器**跑通 27/27, test, accepted）：
   一条短证据：`check_exportcap_e2e.mjs` → 27/27 passed。
   验收：`node scripts/e2e_stack.mjs up --rows 200000`（生成 `big200k.csv`）→ `node scripts/check_exportcap_e2e.mjs` →
