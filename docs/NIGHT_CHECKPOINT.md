@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 18:47）
+# csvx 夜间检查点（2026-12-09 18:49）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1752**：`区 O3` 关闭：抽屉与周边最后一层英文清掉，真机复验, fix, accepted
+- **Round 1753**：`区 NV` 关闭：筛选结果**本来就能全量导出**，只是打包不行；把拒绝语改成指路, fix, accepted
+  - 证据：验收：前端 `npm test` → **953/953 passed**（`exportparts.test.mjs` 24 条，新增一条断言拒绝语含「打包只能装未筛选的整表 / 每一卷都按当前筛选 / 逐卷下载」）；
   - 证据：验收：前端 `npm test` → **953/953 passed**（`sheetswitch.test.mjs` 4 条，新增「the drawer's helpers speak Chinese too」：frozen/protection/findall 三个 helper + 抽屉不得出现 `bars on/off`、`autofit on/off`、`row(s)`）；
   - 证据：验收：`cargo clippy --workspace --all-targets -- -D warnings` → **`0` 条 error**（修前 1 条：`empty line after doc comment` at `report.rs:317`）；
-  - 证据：`cargo fmt --check` 通过；`cargo test -p csvx-cli --test cli report_lang_zh` → **1 passed**
-- **Round 1751**：把「忘了跑 `-D warnings` 的 clippy」变成钩子，并实测它会拦住, fix, accepted
+- **Round 1752**：`区 O3` 关闭：抽屉与周边最后一层英文清掉，真机复验, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1750**：macOS 的 `clippy-core` 红：我把函数插在了别人的文档注释中间, fix, accepted
+- **Round 1751**：把「忘了跑 `-D warnings` 的 clippy」变成钩子，并实测它会拦住, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -19,7 +19,6 @@
 
 ## 未完成（结构不同的多项）
 
-- [ ] 区 NV 筛选导出的上限本身
 - [ ] 区 NW 报表**取值**的多语言
 - [ ] 区 O2 两标签同时改**同一张表**的冲突提示
 - [~] 区 IX 负载抖动（部分）
@@ -33,6 +32,7 @@
 
 ## 最近提交
 
+- `3d6d188d fix(ui): the tools drawer and the helpers behind it speak Chinese`
 - `e3d42e67 chore(hooks): run clippy -D warnings on Rust changes, because a note did not stop me`
 - `9637f826 fix(report): my furniture() split cmd_report's doc comment in half`
 - `babe7420 fix(ui): the table tools toolbar speaks Chinese, and its counters explain themselves`
@@ -40,7 +40,6 @@
 - `f4c0a587 fix(ui): a notice belongs to the sheet that was written, not to the window`
 - `4466e68c test(frontend): register menuitem in the npm test list`
 - `96442766 feat(menu): a disabled row says why it is inert, never reported as missing`
-- `11806dbf docs: round 1044 record and night checkpoint`
 
 ## 怎么复核
 

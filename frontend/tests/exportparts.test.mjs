@@ -274,3 +274,13 @@ test("a typed volume number resolves to the list row it names", async () => {
   assert.equal(partAt(parts, 0), null);
   assert.equal(partAt(parts, 3.8)?.index, 3);
 });
+
+// 「最多 100,000 行」 leaves the reader without an answer when their filter matches more. The refusal
+// must name the way that works: the volume buttons, which honour the filter.
+test("a filtered pack refusal points at the volumes that do work", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../src/components/DataTable.tsx", import.meta.url), "utf8");
+  assert.match(source, /打包只能装未筛选的整表/);
+  assert.match(source, /每一卷都按当前筛选/);
+  assert.match(source, /逐卷下载/);
+});

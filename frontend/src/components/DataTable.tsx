@@ -576,7 +576,12 @@ function zipRefusal(options: {
   allColumns: string[];
   encoding: string;
 }): string | null {
-  if (hasFilter(options.scope)) return "打包只支持未筛选的整表：先清掉筛选与排序，或逐卷下载";
+  // The refusal has to answer the reader's actual question: they filtered, and now they cannot pack.
+  // Telling them only what the packer dislikes leaves "so how do I get all 200,000 rows?" unanswered —
+  // the volume buttons next to it do exactly that, so the sentence points at them.
+  if (hasFilter(options.scope)) {
+    return "打包只能装未筛选的整表。筛到 200,000 行这种结果也能全部导出：用下面的卷按钮逐卷下载，每一卷都按当前筛选，或先清掉筛选再打包";
+  }
   if (options.format !== "csv") {
     return `打包只写 CSV 分卷，当前格式是 ${options.format.toUpperCase()}：换成 CSV，或逐卷下载`;
   }
