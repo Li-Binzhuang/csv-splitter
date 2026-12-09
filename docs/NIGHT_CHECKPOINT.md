@@ -1,20 +1,20 @@
-# csvx 夜间检查点（2026-12-09 19:32）
+# csvx 夜间检查点（2026-12-09 19:33）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1771**：`区 O23` 关闭：帮助面板的键盘可用了——焦点进得去、留得住、还回来, fix, accepted
+- **Round 1772**：`区 O24` 关闭：每次按键都有播报——屏幕阅读器知道搜到了几条, fix, accepted
+  - 证据：验收：前端 `npm test` → **977/977 passed**（`helpempty.test.mjs` 4 条，新增「the count is announced, and says nothing when the box is empty」）；
   - 证据：验收：前端 `npm test` → **976/976 passed**（`helpfilter.test.mjs` 6 条，新增「the focus trap wraps at both ends」）；`typecheck=ok`、构建通过；
   - 证据：验收：前端 `npm test` → **975/975 passed**（`helpempty.test.mjs` 3 条）；真机（帮助，输入 `磁盘满了`）空态实测
-  - 证据：验收：前端 `npm test` → **974/974 passed**（新增 `helpempty.test.mjs` 2 条）；`typecheck=ok`、构建通过；
-- **Round 1770**：`区 O21` 关闭：**不降阈值**，改成空态给「也许你想找的是」——改写查询 top1 5/8, fix, accepted
+- **Round 1771**：`区 O23` 关闭：帮助面板的键盘可用了——焦点进得去、留得住、还回来, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1769**：`区 O20` 关闭：帮助面板的空结果有了人话和出口, fix, accepted
+- **Round 1770**：`区 O21` 关闭：**不降阈值**，改成空态给「也许你想找的是」——改写查询 top1 5/8, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
-证据趋势：当前 0%，上次 0% →，近 30 次最高 17%
+证据趋势：当前 0%，上次 0% →，近 30 次最高 0%
 跳过（最近 2 天）：scroll-bench ×7（最近 2026-12-09 17:32，no median in the benchmark output）；ui-e2e ×1（最近 2026-12-09 15:46，frontend/node_modules is missing — run npm ci in frontend/ to cover the browser stage）；ui-visual ×19（最近 2026-12-09 19:14，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
@@ -33,6 +33,7 @@
 
 ## 最近提交
 
+- `d9efd210 feat(help): the panel holds focus, and only gives it back if it had it`
 - `a7f2f829 feat(help): a paraphrase that matches nothing gets '也许你想找的是'`
 - `37b61b56 fix(help): a search that matches nothing says so, and offers the way back`
 - `2a3f7967 test(help): the matcher has a budget, measured before changing algorithms`
@@ -40,7 +41,6 @@
 - `9232e710 fix(help): a whole notice sentence now finds its explanation`
 - `06232558 feat(ui): an error notice can hand its own sentence to the help panel`
 - `d5cb23c3 feat(help): the help panel explains the refusals, generated from the translator itself`
-- `f588c3e7 refactor(errors): rule ids are names now, so inserting a rule cannot shift the inventory`
 
 ## 怎么复核
 

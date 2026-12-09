@@ -33,3 +33,11 @@ test("an unmatched paraphrase offers its closest rows", async () => {
   assert.deepEqual(closestHelpRows(rows, "zzzz", 3), []);
   assert.deepEqual(closestHelpRows(rows, "", 3), []);
 });
+
+// A redraw is silent. Someone using a screen reader types 「撤销」 and needs to hear whether the search narrowed anything.
+test("the count is announced, and says nothing when the box is empty", async () => {
+  const { helpCountLabel } = await import("../src/lib/helpempty.ts");
+  assert.equal(helpCountLabel(4, "撤销"), "找到 4 条");
+  assert.equal(helpCountLabel(0, "zzzz"), "没有匹配的条目");
+  assert.equal(helpCountLabel(53, "  "), "共 53 条帮助");
+});

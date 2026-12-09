@@ -4,7 +4,7 @@ import { USAGE_TIPS, filterTips } from "../lib/helptips";
 import { GUARD_PATHS } from "../lib/guards";
 import { filterRefusalHelp, refusalHelp } from "../lib/errors";
 import { closestHelpRows, matchesHelpQuery } from "../lib/helpfilter";
-import { emptyHelpNotice } from "../lib/helpempty";
+import { emptyHelpNotice, helpCountLabel } from "../lib/helpempty";
 import { preferredFocusIndex, restoreOnClose, trapNext } from "../lib/focustrap";
 
 // A modal list of the table bindings. It renders the same constant the table's
@@ -110,6 +110,10 @@ export function HelpOverlay({
             ) : null}
           </p>
         ) : null}
+        {/* A redraw is silent: this is what a screen reader hears after each keystroke. */}
+        <p className="hint help-count" role="status" aria-live="polite">
+          {helpCountLabel(shown.length + tips.length + guards.length + refusals.length, query)}
+        </p>
         <p className="hint">{shortcutSearchLabel(shown.length, SHORTCUTS.length)}</p>
         <table className="book-table">
           <tbody>
