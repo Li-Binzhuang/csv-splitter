@@ -44,6 +44,13 @@ export function stripPath(message: string): string {
  */
 const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
   {
+    // A browser without a 2D context (some headless setups, or a canvas exhausted by other tabs):
+    // the sentence is ours, so it can say what the user can do instead of naming the API.
+    pattern: /^canvas unavailable$/i,
+    message: "这个浏览器没给绘图表面，图表没法导出成图片",
+    hint: "换一个浏览器标签页再试，或在图表上右键另存",
+  },
+  {
     // The journal has nothing to take back; the CLI's word for it is "nothing to undo".
     pattern: /^nothing to undo$/i,
     message: "还没有可撤销的改动",
@@ -137,6 +144,12 @@ export function describeError(problem: unknown): Failure {
       message: `这个文件没有表头行（${stripPath(api.message).split(" ")[0]}）`,
       hint: "确认它是表格文件，或先用「导入追加…」把表头和数据补进来",
     };
+  }
+  // Our own throws ("canvas unavailable") carry no status, so they never reached the table: a
+  // sentinel written by the frontend is exactly the kind of message we can translate for free.
+  if (!api && problem instanceof Error) {
+    const known = KNOWN_MESSAGES.find((entry) => entry.pattern.test(problem.message));
+    if (known) return { message: known.message, hint: known.hint ?? "" };
   }
   if (api) {
     const known = KNOWN_MESSAGES.find((entry) => entry.pattern.test(api.message));

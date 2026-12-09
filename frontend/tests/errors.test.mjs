@@ -145,3 +145,12 @@ test("nothing to undo / redo reads as a state, not an English phrase", async () 
   const redo = describeError({ message: "nothing to redo", status: 409 });
   assert.match(redo.message, /还没有被撤销的改动/);
 });
+
+// The chart export throws our own English sentinel; the reader should not see it.
+test("a canvas-less browser is described, not named", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const shown = describeError(new Error("canvas unavailable"));
+  assert.match(shown.message, /绘图表面/);
+  assert.match(shown.hint, /浏览器/);
+  assert.doesNotMatch(shown.message, /canvas/i);
+});
