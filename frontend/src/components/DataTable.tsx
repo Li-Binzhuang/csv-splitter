@@ -2916,6 +2916,15 @@ export function DataTable({
       pin: () => setFreezeOpen(true),
       workspace: () => setWorkspaceOpen(true),
       comments: () => setCommentsOpen(true),
+      // The cell context menu wired this id locally only, so 插入 → 备注… looked live and did
+      // nothing. It now opens for the selected cell, and says what is missing when there is none.
+      "add-note": () => {
+        if (!selection) {
+          setNotice("先选中一个单元格，再添加备注");
+          return;
+        }
+        setNoteTarget({ row: selection.row, col: selection.col });
+      },
       dictionary: () => setDictionaryOpen(true),
       daterange: () => setDateRangeOpen(true),
       cellrules: () => setCellRulesOpen(true),

@@ -34,7 +34,7 @@ export function CommentDialog({
       <section className="dialog comment-thread-dialog" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
-          <h2>note · {cellAddress(row, col)}</h2>
+          <h2>备注 · {cellAddress(row, col)}</h2>
           <button className="link-button" onClick={onClose}>
             关闭
           </button>
