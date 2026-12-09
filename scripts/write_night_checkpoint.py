@@ -370,6 +370,19 @@ def main() -> int:
     stamp = subprocess.run(
         ["date", "+%Y-%m-%d %H:%M"], capture_output=True, text=True, check=False
     ).stdout.strip() or "unknown"
+    # Warn while the author is still here. `check_night_checkpoint.py` refuses a round whose
+    # numbers name nothing checkable, and on CI that refusal lands in the first stage, before any
+    # compile — a 30-second failure that says "stale" without saying "add a test name".
+    silent = [
+        (number, title)
+        for number, title, evidence in summary["rounds"]
+        if evidence and all(evidence_kind(snippet) != "named" for snippet in evidence)
+    ]
+    for number, title in silent:
+        print(
+            f"warning: round {number}（{title[:28]}…）只有裸数字，没有点名测试——补一条「测试名 → N passed」",
+            file=sys.stderr,
+        )
     history = remember(load_history(), summary["latest_round"], named, pending, stamp)
     trend = trend_line(history)
     body = render(summary, commits, ahead, dirty, stamp, trend)

@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-09 14:38）
+# csvx 夜间检查点（2026-12-09 14:50）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -17,7 +17,7 @@
   - 证据：一、**第 5 次同类**：Round 1712 里写「判据里保留了自测（`evidence.py <选项>`）」，**同一行没有 `scripts/` 路径** → 被当成 CLI 承诺的选项
 
 证据计数：可核查 6 条 / 待核 2 条
-证据趋势：当前 25%，上次 50% ↓，近 30 次最高 50%
+证据趋势：当前 25%，上次 50% ↓，近 29 次最高 50%
 跳过（最近 2 天）：ui-visual ×7（最近 2026-12-09 14:21，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
@@ -46,6 +46,7 @@
 
 ## 最近提交
 
+- `9c137fa5 fix(docs): round 1714 names the test that covers it, so the checkpoint is current`
 - `93c4a30a docs: round 1715 — macOS fails in tests, and gate.sh now says which test`
 - `bd3fd315 fix(gate): say which test failed, before the expected 'error:' noise`
 - `acaa54ef test(ui): the print and page-setup dialogs walked`
@@ -53,7 +54,6 @@
 - `90c9eaf8 docs: write the flag convention where it will be read, and fix round 1712`
 - `040d4576 test(gate): replay the evidence trend over the real history`
 - `c161236d docs: round 1711 — the convert dialog joins the shared refusal parser`
-- `cbd13d9a fix(convert): a refused conversion reads its body like every other surface`
 
 ## 怎么复核
 
