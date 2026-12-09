@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 10:35）
+# csvx 夜间检查点（2026-12-09 10:36）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1679**：一个对话框不许有两个菜单名：合并「分组汇总」与「透视表」，旧叫法进关键词, fix, accepted
+- **Round 1680**：「同一组字换个顺序」也是两个名字：格式转换 vs 转换格式，并加静态守卫, fix, accepted
+  - 证据：验收：前端 **914/914**（`menus.test.mjs` 8 passed，新增 `no dialog title is just its menu label rearranged`）、`typecheck=ok`；真机（`walk_294.mjs`）
+  - 证据：二、**处置**：标题改为「格式转换」；并把这条判据加成静态守卫（`menus.test.mjs`），以后新对话框若把标题写成菜单名的异序版会被拦下
   - 证据：验收：前端 **913/913**（`commandpalette.test.mjs` 12 passed，新增 keyword 断言）、`typecheck=ok`；真机（`walk_293.mjs`）
-  - 证据：验收：前端 **912/912**（`checks.test.mjs` 3 passed 同步更新；顺带把漏挂的 `tests/stackenv.test.mjs` 接进 `npm test`）、`typecheck=ok`；
-  - 证据：真机（`walk_292*.mjs`）：**数据 → 数据校验… → 选 `amount` / 「必须是数字」→ 添加规则 → 开始检查** = **4 次点击 + 选择**
-- **Round 1678**：数据校验走到底；菜单名与对话框名不一致 + 结果是英文, fix, accepted
+- **Round 1679**：一个对话框不许有两个菜单名：合并「分组汇总」与「透视表」，旧叫法进关键词, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1677**：校验规则走到底；顺手修掉「坏规则把提示条打成 TypeError」, fix, accepted
+- **Round 1678**：数据校验走到底；菜单名与对话框名不一致 + 结果是英文, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -50,6 +50,7 @@
 
 ## 最近提交
 
+- `5c827620 fix(menus): one dialog, one menu name — 分组汇总 becomes a search keyword`
 - `dedaa1a8 fix(ui): 数据校验 keeps its menu name, and reports in Chinese`
 - `6d64801b feat(e2e): the stack prints the export-cap env combo, and only when the big sheet is there`
 - `5ee3a21b test(e2e): the exportcap second pass opens the menu instead of guessing it is closed`
@@ -57,7 +58,6 @@
 - `7348f334 test(ui): snapshot compare walked to a verdict in four clicks`
 - `a6489d03 test(ui): a column group walked to a narrower grid`
 - `24b83ced test(ui): adding a worksheet walked to a second tab in three clicks`
-- `f67ecf67 test(ui): conditional formatting walked to coloured cells, and its placeholders speak Chinese`
 
 ## 怎么复核
 

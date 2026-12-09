@@ -118,7 +118,7 @@ export function ConvertDialog({ path, where, onClose }: Props) {
       <section className="dialog" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
-          <h2>转换格式</h2>
+          <h2>格式转换</h2>
           <button className="link-button" onClick={onClose}>
             关闭
           </button>

@@ -87,3 +87,33 @@ test("a dialog label that already ends in … is not decorated twice", async () 
   assert.match(body, /label\.endsWith\("…"\)/);
   assert.ok(MENUS.flatMap((menu) => menu.items).some((item) => item.label.endsWith("…")));
 });
+
+// A dialog whose title is the same words in a different order reads like a different
+// feature (格式转换… opened a panel titled 转换格式). Titles must not be anagrams of their
+// menu label.
+test("no dialog title is just its menu label rearranged", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const menus = readFileSync(new URL("../src/lib/menus.ts", import.meta.url), "utf8");
+  const labels = [...menus.matchAll(/\{ id: "[^"]+", label: "([^"]+)", kind: "dialog"/g)].map(
+    (match) => match[1].replace("…", "").replace(/\s/g, ""),
+  );
+  const dir = new URL("../src/components/", import.meta.url).pathname;
+  const titles = [];
+  for (const entry of readdirSync(dir)) {
+    if (!entry.endsWith(".tsx")) continue;
+    const body = readFileSync(join(dir, entry), "utf8");
+    for (const match of body.matchAll(/<h2[^>]*>([^<{]+)<\/h2>/g)) {
+      titles.push({ title: match[1].trim().replace(/\s/g, ""), file: entry });
+    }
+  }
+  const anagrams = [];
+  for (const label of labels) {
+    for (const { title, file } of titles) {
+      if (title !== label && [...title].sort().join("") === [...label].sort().join("")) {
+        anagrams.push(`${label} ←→ ${title} (${file})`);
+      }
+    }
+  }
+  assert.deepEqual(anagrams, []);
+});
