@@ -43,10 +43,27 @@ def record(stage: str, reason: str) -> list[dict]:
     return events
 
 
-def summary() -> dict:
-    """{stage: {count, last, reason}} over the recorded events."""
+# The events live outside the repo and survive across days, so a week of one-off skips reads as
+# "still skipping now". The window makes the number mean what it looks like: recent history.
+WINDOW_DAYS = int(os.environ.get("CSVX_GATE_SKIPS_DAYS", "2"))
+
+
+def _parse(stamp: str) -> float | None:
+    try:
+        return time.mktime(time.strptime(stamp, "%Y-%m-%d %H:%M"))
+    except (TypeError, ValueError):
+        return None
+
+
+def summary(window_days: int | None = None) -> dict:
+    """{stage: {count, last, reason}} over the recorded events inside the window."""
+    days = WINDOW_DAYS if window_days is None else window_days
+    cutoff = time.time() - days * 86400 if days > 0 else None
     out: dict = {}
     for event in load():
+        stamp = _parse(event.get("at", ""))
+        if cutoff is not None and stamp is not None and stamp < cutoff:
+            continue
         stage = event.get("stage", "?")
         entry = out.setdefault(stage, {"count": 0, "last": "", "reason": ""})
         entry["count"] += 1
@@ -64,7 +81,8 @@ def line() -> str:
         f"{stage} ×{entry['count']}（最近 {entry['last']}，{entry['reason']}）"
         for stage, entry in sorted(detail.items())
     ]
-    return "跳过：" + "；".join(parts)
+    window = f"最近 {WINDOW_DAYS} 天" if WINDOW_DAYS > 0 else "全部记录"
+    return f"跳过（{window}）：" + "；".join(parts)
 
 
 def self_test() -> int:

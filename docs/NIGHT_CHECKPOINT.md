@@ -17,7 +17,7 @@
 
 证据计数：可核查 5 条 / 待核 2 条
 证据趋势：当前 29%，上次 50% ↓，近 30 次最高 50%
-跳过：ui-visual ×4（最近 2026-12-09 13:32，baseline is from another renderer）
+跳过（最近 2 天）：ui-visual ×4（最近 2026-12-09 13:32，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
 
@@ -44,11 +44,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**17**
+- 未推送提交：**18**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `88ecfac5 docs: round 1705 — gate green, and both red stages were noise or wording`
 - `76c57d03 docs: round 1704 — the pack refusal path joins the shared parser`
 - `16c47878 refactor(pack): the last hand-rolled refusal path uses the shared parser too`
 - `23578140 docs: round 1703 — one refusal parser replaces three partial ones`
@@ -56,7 +57,6 @@
 - `8e9de21f docs: round 1702 — report failures parse their body instead of showing it`
 - `10d9f416 fix(report): the failure text reads the JSON body instead of printing it`
 - `1c00bcb6 docs: round 1701 — export refusals are read for any 4xx and offer 重试`
-- `bd3b5bbc fix(ui): a refused export says why and offers 重试, for any 4xx`
 
 ## 怎么复核
 
