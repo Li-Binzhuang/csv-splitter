@@ -41,3 +41,31 @@ test("two identical row windows in flight are one request", async () => {
     globalThis.fetch = realFetch;
   }
 });
+
+// `cell()` hand-builds its query string. perform() used to append `?` unconditionally, so the
+// last value arrived with a stray question mark (`col=city?`) and the backend answered
+// "column not found" — a whole feature dead behind one character.
+test("an endpoint that carries its own query is not given a second separator", () => {
+  const calls = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    calls.push(String(url));
+    return new Response(JSON.stringify({ row: 1, column: "city", value: "paris" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  };
+  return import("../src/lib/api.ts")
+    .then(async (api) => {
+      api.setApiBase?.("http://127.0.0.1:1");
+      await api.cell("i.csv", 1, "city");
+    })
+    .finally(() => {
+      globalThis.fetch = original;
+    })
+    .then(() => {
+      assert.equal(calls.length, 1, calls.join("\n"));
+      assert.ok(!calls[0].endsWith("?"), `trailing separator: ${calls[0]}`);
+      assert.match(calls[0], /col=city$/);
+    });
+});

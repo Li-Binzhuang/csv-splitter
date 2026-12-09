@@ -11,13 +11,13 @@ test("empty cells are labelled, not blank", () => {
 });
 
 test("row keys name their family", () => {
-  assert.equal(keyLabel("b:12"), "base 12");
-  assert.equal(keyLabel("v:3"), "virtual 3");
-  assert.equal(keyLabel(""), "(unnamed row)");
+  assert.equal(keyLabel("b:12"), "原生第 12 行");
+  assert.equal(keyLabel("v:3"), "插入第 3 行");
+  assert.equal(keyLabel(""), "（未命名行）");
   assert.equal(keyLabel("x:1"), "x:1");
 });
 
 test("position and description keep the API's 1-based row", () => {
-  assert.equal(positionLabel(cell), "row 2 of 6003");
-  assert.equal(describeCell(cell), "city · row 2 of 6003 · base 1");
+  assert.equal(positionLabel(cell), "第 2 行 / 共 6,003 行");
+  assert.equal(describeCell(cell), "city · 第 2 行 / 共 6,003 行 · 原生第 1 行");
 });

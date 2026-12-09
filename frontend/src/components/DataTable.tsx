@@ -2841,10 +2841,20 @@ export function DataTable({
         if (selection) void runRowOp(deleteRowOp(selection.row), rowOpsLabel("delete", selection.row));
       },
       "edit-cell": () => {
-        if (selection) beginEdit(selection.row, selection.col, cellText(selection.row, selection.col));
+        if (!selection) {
+          setNotice("先选中一个单元格，再编辑");
+          return;
+        }
+        beginEdit(selection.row, selection.col, cellText(selection.row, selection.col));
       },
       "inspect-cell": () => {
-        if (selection) void inspectCell(selection.row, selection.col);
+        // Both of these need a cell; without one they used to do nothing at all, which reads
+        // as a broken menu rather than a missing step.
+        if (!selection) {
+          setNotice("先选中一个单元格，再看详情");
+          return;
+        }
+        void inspectCell(selection.row, selection.col);
       },
       copy: () => void copySelection(),
       filter: () => setFilterDialog(columns[0] ?? ""),

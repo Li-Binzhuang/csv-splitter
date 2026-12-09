@@ -11392,6 +11392,18 @@ Round 1679（一个对话框不许有两个菜单名：合并「分组汇总」�
 Round 1680（「同一组字换个顺序」也是两个名字：格式转换 vs 转换格式，并加静态守卫, fix, accepted）：
 Round 1681（插入 → 备注… 点是没反应的死菜单项；注释标题还是英文, fix, accepted）：
 Round 1682（给「死菜单项」加静态守卫：菜单 id 必须有处理器, test, accepted）：
+Round 1683（`单元格详情` 整条功能是死的：多拼了一个 `?`；顺带中文化, fix, accepted）：
+  验收：前端 **916/916**（`apidedupe.test.mjs` 2 passed 新增「不重复拼分隔符」；`cell.test.mjs` 3 passed 同步更新）、`typecheck=ok`；
+  真机（`walk_297h.mjs`）：请求从 **`/cell?...&col=city?`** 变成 **`/cell?...&col=city`**，详情块显示
+  **「city · 第 1 行 / 共 2 行 · 原生第 0 行」**（改前是 `column not found` 报错，功能完全不可用）。
+  一、**根因**：`cell()` 自己拼好了查询串，`perform()` 又**无条件**拼了一个 `?` + 空参数 → URL 末尾多一个问号，
+  后端把列名解析成 `city?`，于是「column not found」。**一个字符让整条功能死掉**，而且报错信息看着像用户填错列。
+  二、**改法**：`perform()` 只在参数非空时拼 `?`；加断言：URL 不得以 `?` 结尾。
+  三、**顺带**：详情文字原为 `city · row 1 of 2 · base 0`，改为「第 1 行 / 共 2 行 · 原生第 0 行」。
+  四、**这一类值得注意**：`applied 1 cell`/`row(s) checked` 这类「能显示但英文」是表层；**这一条是整条功能不可用**，
+  只有真机点一遍才会发现——再次说明走查不能只看代码。
+
+
   验收：前端 **915/915**（`menus.test.mjs` 9 passed，新增 `every menu command has somebody to handle it`）、`typecheck=ok`。
   一、**守卫怎么算**：菜单里所有 `id:`，排除四类「在别处分发」的——顶层菜单（`file/data/edit/...`）、面板（`PANELS` → `panel:` 前缀）、
   单元格右键菜单（`CELL_MENU`）、快速工具条（`QUICK_TOOLS` 有自己的分发器），其余必须在 **DataTable 的命令表**或 **App 的 runCommand** 里出现。

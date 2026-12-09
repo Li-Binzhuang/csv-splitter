@@ -7,16 +7,16 @@ export function displayValue(cell: CellResponse): string {
   return cell.value === "" ? "（空）" : cell.value;
 }
 
-/** Internal row key → plain words ("base 12"); anything else unchanged. */
+/** Internal row key → plain words ("原生第 12 行"); anything else unchanged. */
 export function keyLabel(key: string): string {
-  if (key.startsWith("b:")) return `base ${key.slice(2)}`;
-  if (key.startsWith("v:")) return `virtual ${key.slice(2)}`;
-  return key === "" ? "(unnamed row)" : key;
+  if (key.startsWith("b:")) return `原生第 ${key.slice(2)} 行`;
+  if (key.startsWith("v:")) return `插入第 ${key.slice(2)} 行`;
+  return key === "" ? "（未命名行）" : key;
 }
 
-/** "row 12 of 6003" — the row is 1-based, exactly as the API requires. */
+/** "第 12 行 / 共 6003 行" — the row is 1-based, exactly as the API requires. */
 export function positionLabel(cell: CellResponse): string {
-  return `row ${cell.row} of ${cell.total}`;
+  return `第 ${cell.row} 行 / 共 ${cell.total.toLocaleString()} 行`;
 }
 
 export function describeCell(cell: CellResponse): string {

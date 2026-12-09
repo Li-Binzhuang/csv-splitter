@@ -337,7 +337,11 @@ async function perform<T>(
     if (value === undefined) continue;
     query.set(key, String(value));
   }
-  const url = `${apiBase()}${endpoint}?${query.toString()}`;
+  // `cell()` already builds its own query string, so appending an unconditional `?` put a
+  // stray question mark on the end of the last value: `col=city?`, and the backend answered
+  // "column not found". Only add the separator when there is something to add.
+  const extra = query.toString();
+  const url = extra === "" ? `${apiBase()}${endpoint}` : `${apiBase()}${endpoint}?${extra}`;
   let response: Response;
   try {
     response = await fetch(url, init);
