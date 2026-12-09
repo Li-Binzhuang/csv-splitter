@@ -10,6 +10,7 @@
 //   CSVX_EC_API=http://127.0.0.1:8808
 //   CSVX_EC_CDP=http://127.0.0.1:9333
 import { bytesEqual, zipMembers } from "../src/lib/zipdownload.ts";
+import { menuOpenStep } from "./lib/menuopen.mjs";
 
 const FRONTEND = process.env.CSVX_EC_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_EC_API ?? "http://127.0.0.1:8808";
@@ -140,24 +141,40 @@ await sleep(400);
 
 
 
+// Which dropdown the bar is showing right now, or null.
+async function openMenuLabel() {
+  return await evaluate(`(() => {
+    const button = [...document.querySelectorAll('.menubar-row .menu > button')]
+      .find((node) => node.getAttribute('aria-expanded') === 'true');
+    return button ? button.textContent.trim() : null;
+  })()`);
+}
+
 // Menus toggle: a click on an already-open menu closes it instead of reopening
-// it, so a blind click is only right half the time. Close first, then click, and
-// retry once if the dropdown did not come up.
+// it, so a blind click is only right half the time. menuOpenStep decides from
+// the state on screen whether the target is already up (use it, no click) or a
+// different one is (Escape, then click). Retry once if the dropdown did not come
+// up, because an unrelated dialog may have swallowed the first click.
 async function openMenuItem(menuLabel, itemLabel) {
   for (let attempt = 0; attempt < 3; attempt += 1) {
-    await evaluate(`(() => {
-      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-      return true;
-    })()`);
-    await sleep(120);
-    await evaluate(`(() => {
-      const button = [...document.querySelectorAll('.menubar-row .menu > button')]
-        .find((node) => node.textContent.trim() === ${JSON.stringify(menuLabel)});
-      if (!button) throw new Error(${JSON.stringify(`no menu button ${menuLabel}`)});
-      button.click();
-      return true;
-    })()`);
-    await sleep(200);
+    const step = menuOpenStep(await openMenuLabel(), menuLabel);
+    if (step.pressEscape) {
+      await evaluate(`(() => {
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        return true;
+      })()`);
+      await sleep(120);
+    }
+    if (step.clickMenu) {
+      await evaluate(`(() => {
+        const button = [...document.querySelectorAll('.menubar-row .menu > button')]
+          .find((node) => node.textContent.trim() === ${JSON.stringify(menuLabel)});
+        if (!button) throw new Error(${JSON.stringify(`no menu button ${menuLabel}`)});
+        button.click();
+        return true;
+      })()`);
+      await sleep(200);
+    }
     const clicked = await evaluate(`(() => {
       const item = [...document.querySelectorAll('.menu-list .menu-item')]
         .find((node) => node.textContent.includes(${JSON.stringify(itemLabel)}));
