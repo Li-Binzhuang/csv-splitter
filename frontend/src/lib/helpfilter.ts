@@ -16,10 +16,14 @@ export function matchesHelpQuery(fields: readonly string[], query: string): bool
   // enough to be words — a one-character key ("V") is inside almost any sentence, which is how 「Ctrl+Shift+V」 matched
   // eight rows.
   if (haystack.some((field) => field.length >= 5 && needle.includes(field))) return true;
-  // The run-based fallback exists for Chinese sentences (a whole notice as the query). Applied to Latin keys it is
-  // useless: 「Ctrl+Shift+V」 shares "shift" with eight rows, so every shortcut looked like a match.
+  // Chinese sentences get two fallbacks, because people paraphrase: 「文件找不到」 vs 「这个文件不在服务目录里了」 share
+  // only 2-character runs. Bigram overlap is what actually bridges that, so it is tried first; the longest-run rule
+  // stays for a whole notice pasted in. Both are Chinese-only — applied to Latin keys they are useless (「Ctrl+Shift+V」
+  // shares "shift" with eight rows, so every shortcut looked like a match).
   const cjk = /[\u4e00-\u9fa5]/.test(needle);
-  return cjk && haystack.some((field) => longestSharedRun(field, needle) >= 5);
+  if (!cjk) return false;
+  if (haystack.some((field) => bigramScore(field, needle) >= 0.5)) return true;
+  return haystack.some((field) => longestSharedRun(field, needle) >= 5);
 }
 
 /** The longest run of characters that appears in both strings; used only to rank/shortlist. */
@@ -32,4 +36,43 @@ export function longestSharedRun(left: string, right: string): number {
     }
   }
   return best;
+}
+
+/**
+ * How much of the query the field covers, in overlapping 2-character chunks.
+ *
+ * 「写不进去」 and 「没有写入权限，这次修改没有保存」 share 写入, so the row scores 1/3 · 2 = …; a threshold of 0.5 keeps
+ * rows that cover half the query's chunks, which is how a paraphrase finds its explanation without dragging in
+ * everything that shares one character.
+ */
+export function bigramScore(field: string, query: string): number {
+  const chars = [...query].filter((char) => /[\u4e00-\u9fa5]/.test(char));
+  if (chars.length < 2) return 0;
+  const chunks = new Set<string>();
+  for (let index = 0; index + 1 < chars.length; index += 1) chunks.add(chars[index] + chars[index + 1]);
+  let hits = 0;
+  for (const chunk of chunks) if (field.includes(chunk)) hits += 1;
+  return chunks.size === 0 ? 0 : hits / chunks.size;
+}
+
+/**
+ * The rows closest to a query that matched nothing.
+ *
+ * Paraphrases share one two-character chunk with a row («文件找不到» vs «这个文件不在服务目录里了»), which is far below the
+ * match threshold — and lowering that threshold would drown the panel in near-misses for every short query. So the
+ * empty state shows the three closest rows instead, under a heading that says they are guesses.
+ */
+export function closestHelpRows<T extends { message: string; hint: string }>(
+  rows: readonly T[],
+  query: string,
+  limit = 3,
+): T[] {
+  const needle = query.trim();
+  if (needle === "" || !/[\u4e00-\u9fa5]/.test(needle)) return [];
+  return rows
+    .map((row) => ({ row, score: Math.max(bigramScore(row.message, needle), bigramScore(row.hint, needle)) }))
+    .filter((entry) => entry.score > 0)
+    .sort((left, right) => right.score - left.score)
+    .slice(0, limit)
+    .map((entry) => entry.row);
 }

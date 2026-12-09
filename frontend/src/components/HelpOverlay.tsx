@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { SHORTCUTS, filterShortcuts, shortcutSearchLabel } from "../lib/shortcuts";
-import { filterTips } from "../lib/helptips";
+import { USAGE_TIPS, filterTips } from "../lib/helptips";
 import { GUARD_PATHS } from "../lib/guards";
 import { filterRefusalHelp, refusalHelp } from "../lib/errors";
-import { matchesHelpQuery } from "../lib/helpfilter";
+import { closestHelpRows, matchesHelpQuery } from "../lib/helpfilter";
 import { emptyHelpNotice } from "../lib/helpempty";
 
 // A modal list of the table bindings. It renders the same constant the table's
@@ -21,7 +21,13 @@ export function HelpOverlay({
   const tips = filterTips(query);
   const guards = GUARD_PATHS.filter((guard) => matchesHelpQuery([guard.label, guard.cost], query));
   const refusals = filterRefusalHelp(refusalHelp(), query);
-  const empty = emptyHelpNotice(shown.length + tips.length + guards.length + refusals.length, 1, query);
+  const allRefusals = refusalHelp();
+  const total = SHORTCUTS.length + USAGE_TIPS.length + GUARD_PATHS.length + allRefusals.length;
+  const empty = emptyHelpNotice(shown.length + tips.length + guards.length + refusals.length, total, query);
+  // A paraphrase rarely matches verbatim («文件找不到» vs «这个文件不在服务目录里了»); rather than lower the match
+  // threshold for everyone, the empty state offers the closest rows as guesses, each one click from its own sentence.
+  // Suggestions come from the whole list, not from the (empty) filtered one.
+  const suggestions = empty ? closestHelpRows(allRefusals, query, 3) : [];
   return (
     <div className="help-backdrop" onClick={onClose}>
       <section
@@ -51,6 +57,22 @@ export function HelpOverlay({
             <button type="button" className="link-button" onClick={() => setQuery("")}>
               清空搜索
             </button>
+            {suggestions.length > 0 ? (
+              <>
+                <br />
+                也许你想找的是：
+                {suggestions.map((row) => (
+                  <button
+                    key={row.id}
+                    type="button"
+                    className="link-button help-suggestion"
+                    onClick={() => setQuery(row.message)}
+                  >
+                    {row.message}
+                  </button>
+                ))}
+              </>
+            ) : null}
           </p>
         ) : null}
         <p className="hint">{shortcutSearchLabel(shown.length, SHORTCUTS.length)}</p>
