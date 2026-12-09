@@ -104,7 +104,7 @@ export function FormulaColumnDialog({ path, columns, seedFormula, onClose, onApp
           {slots.map((slot, index) =>
             slot === "column" ? (
               <label key={index}>
-                column {index + 1}
+                列 {index + 1}
                 <select value={args[index] ?? ""} onChange={(event) => setArg(index, event.target.value)}>
                   <option value="">选择列</option>
                   {columns.map((column) => (
@@ -116,7 +116,7 @@ export function FormulaColumnDialog({ path, columns, seedFormula, onClose, onApp
               </label>
             ) : (
               <label key={index}>
-                number {index + 1}
+                数字 {index + 1}
                 <input
                   value={args[index] ?? ""}
                   onChange={(event) => setArg(index, event.target.value)}
@@ -128,11 +128,11 @@ export function FormulaColumnDialog({ path, columns, seedFormula, onClose, onApp
         </div>
 
         <p className="hint">
-          {formula ? `${name.trim() || "(name)"} = ${formula}` : "fill every slot to see the formula"}
+          {formula ? `${name.trim() || "（列名）"} = ${formula}` : "把每个槽都填上，这里会显示将要计算的内容"}
         </p>
         {name && !nameOk ? <div className="error">列名必须以字母开头</div> : null}
         {error ? <div className="error">{error}</div> : null}
-        <p className="hint">the backend evaluates this per row; one undo removes the column.</p>
+        <p className="hint">由后端逐行计算，一步撤销就能删掉这一列。</p>
 
         <footer className="dialog-actions">
           <button onClick={() => void apply()} disabled={busy || !ready}>
