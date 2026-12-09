@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 13:09）
+# csvx 夜间检查点（2026-12-09 13:12）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1699**：`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted
+- **Round 1700**：`区 MZ` 的一半：失败提示带「重试」，用同样参数再发一次, fix, accepted
+  - 证据：验收：前端 **924/924**、`typecheck=ok`；真机（`walk_313*.mjs`）
   - 证据：验收：前端 **924/924**（`reportpaths.test.mjs` 8 passed 新增「the report budget follows the spec's real cost」）、`typecheck=ok`；
   - 证据：验收：前端 **923/923**（`ui-language.test.mjs` 6 passed，新增 `aggregate enums are rendered through their labels, not raw`）
-  - 证据：验收：前端 **922/922**、`typecheck=ok`；真机（`walk_308*.mjs`，`a.csv` 打开、`b.csv` / `c.csv` 可选）
-- **Round 1698**：`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted
+- **Round 1699**：`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1697**：链接列 / 图片列两个对话框走通, test, accepted
+- **Round 1698**：`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -42,19 +42,19 @@
 
 ## 仓库状态
 
-- 未推送提交：**6**
+- 未推送提交：**8**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `2d9b1a21 feat(ui): a failed job can be retried from the notice, with the same arguments`
+- `8907e700 fix(report): the timeout follows the spec's measured cost, not a guess`
 - `d87228d8 test(perf): 5M rows at 500k per volume measured — 34 MB zip in 4.9s, one volume in 0.10s`
 - `b05bf52a test(ui): the link and image column dialogs walked`
 - `5240ea4b test(ui): enum members may not be rendered raw`
 - `0b14064e fix(ui): the multi-summary aggregate picker reads in Chinese, and the flow is walked`
 - `7c51ed31 docs: round 1694 — split now offers 撤销分列, and the server's description is still English`
 - `032670e2 fix(ui): a column split offers 撤销分列 instead of a sentence you cannot act on`
-- `07b4d622 docs: record the CI triage — Windows fixed, macOS still red, logs now name the stage`
-- `6cedb903 fix(gate): name the failed stage before the compiler noise`
 
 ## 怎么复核
 
