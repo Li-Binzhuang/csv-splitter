@@ -11335,6 +11335,14 @@ Round 1669（图表板走到底：3 步出一张图, test, accepted）：
 Round 1670（查找替换走到底：4 步；「一次撤销」原来没有按钮, fix, accepted）：
 Round 1671（导入追加走到底：3 步，新表 3 行, test, accepted）：
 Round 1672（报表走到底：3 步出报告；正文英文给了一句解释, test, accepted）：
+Round 1673（条件格式走到底：3 步着色；顺手把两处英文占位改成「例如」, test, accepted）：
+  验收：真机（`walk_286.mjs` / `walk_286b.mjs`，4 行夹具）——**格式 → 条件格式… → 选 `amount` / `>` / 填 15 → 添加规则** = **3 次点击**：
+  规则列表出现「amount > 15 / 移除」，关闭后表格里 **`20`、`30` 两格立刻着色**（只改显示，数据不动，对话框里就这么写着）。
+  一、**顺手修的语言残留**：条件格式与筛选对话框的值输入框占位符是 `e.g. 1000` / `e.g. paris` → **「例如 1000」/「例如 paris」**。
+  这类占位符语言守卫不查（它只查句子），只能靠走查发现。
+  二、**文档**：`docs/FINDABILITY_AUDIT.md` 增加条件格式一行（3 步 + 着色实测）。
+
+
   验收：真机（`walk_285.mjs`，3 行夹具）——**视图 → 报表面板 → 渲染** = **3 次点击**：
   正文出现「CSV report / source: rep.csv / Summary / rows: 3 / columns: 2」，面板上方同时显示术语说明。
   一、**`区 NY` 的处置**：报告正文由后端生成（`crates/cli/src/commands/report.rs`），英文是**字段名**（`rows/columns/sampled`）。

@@ -154,7 +154,7 @@ export function FilterDialog({
                     onClose();
                   }
                 }}
-                placeholder={kinds.get(column) === "number" ? "e.g. 1000" : "e.g. paris"}
+                placeholder={kinds.get(column) === "number" ? "例如 1000" : "例如 paris"}
               />
             </label>
           ) : null}

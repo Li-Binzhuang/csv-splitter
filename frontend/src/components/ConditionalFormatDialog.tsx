@@ -108,7 +108,7 @@ export function ConditionalFormatDialog({ path, columns, kinds, rules, onChange,
               <input
                 value={value}
                 onChange={(event) => setValue(event.target.value)}
-                placeholder={kinds.get(column) === "number" ? "e.g. 1000" : "e.g. paris"}
+                placeholder={kinds.get(column) === "number" ? "例如 1000" : "例如 paris"}
                 size={12}
               />
             </label>
