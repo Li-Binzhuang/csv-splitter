@@ -11450,6 +11450,14 @@ Round 1693（CI 三平台：ubuntu 绿、Windows 绿、macOS 仍红但日志被�
 Round 1694（`区 MU` 的一处：分列后现在能一键撤销, fix, accepted）：
 Round 1695（多表汇总走到底：3 步出结果；聚合下拉原来是英文, fix, accepted）：
 Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓住回归, test, accepted）：
+Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
+  验收：真机（`walk_309*.mjs`）：
+  **插入 → 链接列…** → 「扫描前 2 行；发现 2 个含 URL 的列（home、logo）」「1 个 URL（扫描 2 行）」+ 列出 `https://example.com/paris`，按钮「复制全部链接 / 打开全部（1）」。
+  **插入 → 图片列…** → 选 `logo` → 应用 → 表格里出现 `<img src="https://example.com/p.png">`；`not-a-url` 仍按文本显示。
+  一、**两个对话框都是 2 步可达**，文案已中文，且都在动手前说明「会扫描多少行 / 只渲染什么协议」。
+  二、**文档**：`docs/FINDABILITY_AUDIT.md` 增加到 **18 项**走通记录。
+
+
   验收：前端 **923/923**（`ui-language.test.mjs` 6 passed，新增 `aggregate enums are rendered through their labels, not raw`）。
   **反向验证**：临时把 `MultiSummaryDialog` 的 `{aggOpLabel(entry)}` 改回 `{entry}` → 该测试**不再通过**；还原后恢复 6 passed。
   一、**为什么加**：「枚举值直接渲染」这类英文已经出现三次（洞察面板、多表汇总、更早的条件格式占位符）——
