@@ -177,3 +177,16 @@ export function batchProgress(parts: readonly PartRow[], state: BatchState): str
 export function pendingParts(parts: readonly PartRow[], state: BatchState): PartRow[] {
   return parts.filter((part) => !state.done.includes(part.index));
 }
+
+/**
+ * The volume with this 1-based index, or null when the number is outside 1..count.
+ *
+ * Fifty volumes make a long list; a reader who knows they want volume 37 should be able to
+ * type it rather than scroll. The lookup takes what the dialog already computed, so the
+ * typed number and the list can never disagree about what "volume 37" means.
+ */
+export function partAt(parts: readonly ExportPart[], index: number): ExportPart | null {
+  if (!Number.isFinite(index)) return null;
+  const wanted = Math.floor(index);
+  return parts.find((part) => part.index === wanted) ?? null;
+}

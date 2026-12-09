@@ -202,6 +202,7 @@ import {
   partFileName,
   partsColumnOrder,
   partsColumnsParam,
+  partAt,
   partsLead,
   pendingParts,
   quickPartLinks,
@@ -686,6 +687,8 @@ export function DataTable({
   // IQ: which columns go in every volume, and how the batch is going.
   const [partsColumns, setPartsColumns] = useState<string[] | null>(null);
   const [batch, setBatch] = useState<BatchState>(emptyBatch());
+  // With fifty volumes the list is long; a reader who knows the number types it instead of scrolling.
+  const [partWanted, setPartWanted] = useState("");
   const [batchRunning, setBatchRunning] = useState(false);
   const [partsFormat, setPartsFormat] = useState<"csv" | "tsv" | "xlsx" | "json" | "ndjson">("csv");
   const [partsEncoding, setPartsEncoding] = useState("utf-8");
@@ -4615,6 +4618,48 @@ export function DataTable({
                   </li>
                 ))}
               </ul>
+            ) : null}
+            {exportParts(matched && matched > 0 ? matched : total, partsLimit).length > 8 ? (
+              <p className="hint parts-jump">
+                共 {exportParts(matched && matched > 0 ? matched : total, partsLimit).length} 卷；知道卷号可以直接跳：
+                <input
+                  value={partWanted}
+                  onChange={(event) => setPartWanted(event.target.value)}
+                  placeholder="卷号"
+                  inputMode="numeric"
+                  size={4}
+                  aria-label="按卷号下载"
+                />
+                <button
+                  className="link-button"
+                  onClick={() => {
+                    const parts = exportParts(matched && matched > 0 ? matched : total, partsLimit);
+                    const wanted = partAt(parts, Number(partWanted));
+                    if (!wanted) {
+                      setNotice(`没有第 ${partWanted || "?"} 卷——这张表一共 ${parts.length} 卷`, true);
+                      return;
+                    }
+                    const name = partFileName(
+                      path,
+                      partsFormat,
+                      wanted.index,
+                      partsEncoding === "utf-8" ? undefined : partsEncoding,
+                    );
+                    const href = filteredExportUrl(
+                      exportScope,
+                      partsFormat,
+                      partsColumnsParam(partsColumns ?? columns, columns),
+                      wanted.count,
+                      partsEncoding === "utf-8" ? undefined : partsEncoding,
+                      wanted.start,
+                    );
+                    setNotice(downloadNote(partFacts(wanted.index, parts.length, name)));
+                    window.open(href, "_blank", "noopener");
+                  }}
+                >
+                  下载这一卷
+                </button>
+              </p>
             ) : null}
             <ul className="export-parts">
               {exportParts(matched && matched > 0 ? matched : total, partsLimit).map((part) => (

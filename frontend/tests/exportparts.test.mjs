@@ -262,3 +262,15 @@ test("the partition dialog renders the quick volume buttons it computes", async 
   assert.match(table, /quickPartLinks\(/, "the dialog must call quickPartLinks");
   assert.match(table, /下载第 \{part\.index\} 卷/, "each quick button must name its volume");
 });
+
+// A typed volume number must mean the same volume as the list row with that number.
+test("a typed volume number resolves to the list row it names", async () => {
+  const { exportParts, partAt } = await import("../src/lib/exportparts.ts");
+  const parts = exportParts(500_000, 10_000);
+  assert.equal(parts.length, 50);
+  assert.equal(partAt(parts, 37)?.index, 37);
+  assert.equal(partAt(parts, 1)?.index, 1);
+  assert.equal(partAt(parts, 51), null);
+  assert.equal(partAt(parts, 0), null);
+  assert.equal(partAt(parts, 3.8)?.index, 3);
+});
