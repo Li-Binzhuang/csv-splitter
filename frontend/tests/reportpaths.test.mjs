@@ -63,3 +63,13 @@ test("a report that never arrives says so and says what to do", async () => {
   // Whole seconds, no decimals leaking from a millisecond conversion.
   assert.match(reportTimeoutText(20.4), /20 秒/);
 });
+
+// The budget has to follow the work: a quality pass over five million rows measured 8.8s, so a
+// flat 20s was mostly margin and mostly wrong for slower machines.
+test("the report budget follows the spec's real cost", async () => {
+  const { reportBudgetSeconds } = await import("../src/lib/reportpaths.ts");
+  assert.equal(reportBudgetSeconds("summary"), 20);
+  assert.equal(reportBudgetSeconds("" ), 20);
+  assert.equal(reportBudgetSeconds("quality"), 60);
+  assert.equal(reportBudgetSeconds(" Quality "), 60);
+});

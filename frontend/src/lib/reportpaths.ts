@@ -54,3 +54,15 @@ export function reportFailureText(status: number, body: string): string {
 export function reportTimeoutText(seconds: number): string {
   return `生成的报表 ${Math.round(seconds)} 秒还没回来，已放弃这次请求。表很大时先缩小范围（筛选或加行数上限），或稍后重试`;
 }
+
+/** How long a spec may take before the panel gives up, in seconds.
+ *
+ * Measured on a 5,000,000-row sheet (151 MB): summary 0.30–0.33s, columns 0.29s,
+ * **quality 8.79–8.82s** — the quality pass scans every column, so a flat 20s budget was only
+ * 2.3× its real cost and would fire first on a slower machine or a bigger sheet.
+ */
+export function reportBudgetSeconds(spec: string): number {
+  const name = spec.trim().toLowerCase() || "summary";
+  if (name === "quality") return 60;
+  return 20;
+}

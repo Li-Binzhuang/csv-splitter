@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { gate, reportUrl, type GateResponse } from "../lib/api";
 import { formatError } from "../lib/errors";
 import { REPORT_KINDS, reportSpec } from "../lib/reportkinds";
-import { reportFailureText, reportRoot, reportTimeoutText, stripReportRoot } from "../lib/reportpaths";
+import { reportBudgetSeconds, reportFailureText, reportRoot, reportTimeoutText, stripReportRoot } from "../lib/reportpaths";
 
 interface Props {
   path: string;
@@ -44,7 +44,8 @@ export function ReportPanel({ path }: Props) {
     const controller = new AbortController();
     abortRef.current = controller;
     setRendering(true);
-    const timer = globalThis.setTimeout(() => controller.abort("timeout"), 20_000);
+    const budget = reportBudgetSeconds(specTextValue);
+    const timer = globalThis.setTimeout(() => controller.abort("timeout"), budget * 1000);
     const next = reportUrl(path, { specText: specTextValue.trim() || "summary", format });
     setUrl(next);
     // The backend prints the absolute source path; the reader only needs the file name.
@@ -65,7 +66,7 @@ export function ReportPanel({ path }: Props) {
         // `abort("timeout")` and the 取消 button both land here; they are not the same thing.
         const reason = controller.signal.reason;
         if (reason === "timeout") {
-          setError(reportTimeoutText(20));
+          setError(reportTimeoutText(budget));
         } else if (problem instanceof DOMException && problem.name === "AbortError") {
           setError("已取消这次生成");
         } else {
