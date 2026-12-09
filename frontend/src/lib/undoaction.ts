@@ -1,7 +1,14 @@
 // The delete confirmation promises "可以用「撤销」恢复" — so the notice afterwards has to
 // carry that click. Only journal-backed operations can promise it; the rest say nothing.
 
-export type UndoSubject = "delete-row" | "insert-row" | "edit-cell" | "paste" | "rules" | "notes";
+export type UndoSubject =
+  | "delete-row"
+  | "insert-row"
+  | "edit-cell"
+  | "paste"
+  | "replace"
+  | "rules"
+  | "notes";
 
 export interface UndoOffer {
   /** Text next to the notice, or "" when no undo is offered. */
@@ -15,6 +22,9 @@ const OFFERS: Record<UndoSubject, UndoOffer> = {
   "insert-row": { label: "撤销插入", describes: "刚才插入的空行" },
   "edit-cell": { label: "撤销修改", describes: "刚才改过的单元格" },
   paste: { label: "撤销粘贴", describes: "刚才粘贴的那一块" },
+  // A replace writes one journal block, so one undo takes the whole batch back — the same
+  // promise the success message already made, now with a button next to it.
+  replace: { label: "撤销替换", describes: "刚才替换掉的所有单元格" },
   // Not journalled: offering a button that cannot work would be worse than silence.
   rules: { label: "", describes: "" },
   notes: { label: "", describes: "" },

@@ -25,3 +25,15 @@ test("the notice names what comes back, not just the button", () => {
 test("when there is no undo the notice is just the fact", () => {
   assert.equal(undoNotice("rules", "已清除全部规则"), "已清除全部规则");
 });
+
+// A replace writes one journal block, so one undo takes the whole batch back. The success
+// message already said so; the button next to it has to exist for that to be true.
+test("a replace offers one undo for the whole batch", async () => {
+  const { undoAvailable, undoNotice, undoOffer } = await import("../src/lib/undoaction.ts");
+  assert.equal(undoAvailable("replace"), true);
+  assert.equal(undoOffer("replace").label, "撤销替换");
+  const text = undoNotice("replace", "替换 2 处");
+  assert.match(text, /替换 2 处/);
+  assert.match(text, /撤销替换/);
+  assert.match(text, /刚才替换掉的所有单元格/);
+});

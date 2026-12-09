@@ -5268,7 +5268,7 @@ export function DataTable({
           onClose={() => setReplaceOpen(false)}
           onApplied={(message) => {
             setReplaceOpen(false);
-            void afterWrite(message);
+            void afterWrite(message, "replace");
             setVersion((value) => value + 1);
           }}
         />
