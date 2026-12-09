@@ -42,6 +42,19 @@ export function stripPath(message: string): string {
  * "unknown parameter" stays as it is, because hiding it would make a real integration bug
  * harder to see.
  */
+// Catch-all rules. They are consulted *after* KNOWN_MESSAGES, so a specific sentence can never be
+// swallowed by a broader one just because of where it sits in the file.
+const GENERIC_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
+  {
+    // The backend wraps its own failures ("cannot filter: …", "cannot open the sheet: …"). The wrapper is
+    // English and the cause is often English too; the honest thing is to say what step failed and keep the
+    // cause for whoever reads the log, rather than pretending to translate it.
+    pattern: /^cannot [a-z][a-z ]{2,40}: (.+)$/i,
+    message: "这一步没做成",
+    hint: "把上面那句细节发给我们，或换一条更小的操作再试",
+  },
+];
+
 const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
   {
     // A picked column is gone from the sheet (renamed or deleted elsewhere) — reachable from the export dialog
@@ -60,14 +73,6 @@ const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
     pattern: /^no such directory inside the served root$/i,
     message: "这个目录不在了",
     hint: "刷新目录列表再选一次",
-  },
-  {
-    // The backend wraps its own failures ("cannot filter: …", "cannot open the sheet: …"). The wrapper is
-    // English and the cause is often English too; the honest thing is to say what step failed and keep the
-    // cause for whoever reads the log, rather than pretending to translate it.
-    pattern: /^cannot [a-z][a-z ]{2,40}: (.+)$/i,
-    message: "这一步没做成",
-    hint: "把上面那句细节发给我们，或换一条更小的操作再试",
   },
   {
     pattern: /^column '([^']+)' is not in this sheet/i,
@@ -191,11 +196,17 @@ export function describeError(problem: unknown): Failure {
   // Our own throws ("canvas unavailable") carry no status, so they never reached the table: a
   // sentinel written by the frontend is exactly the kind of message we can translate for free.
   if (!api && problem instanceof Error) {
-    const known = KNOWN_MESSAGES.find((entry) => entry.pattern.test(problem.message));
+    // Same precedence as the API branch: specific first, catch-alls last. Without the second lookup our own
+    // thrown wrappers ("cannot filter: …") fell through to the raw English.
+    const known =
+      KNOWN_MESSAGES.find((entry) => entry.pattern.test(problem.message)) ??
+      GENERIC_MESSAGES.find((entry) => entry.pattern.test(problem.message));
     if (known) return { message: known.message, hint: known.hint ?? "" };
   }
   if (api) {
-    const known = KNOWN_MESSAGES.find((entry) => entry.pattern.test(api.message));
+    const known =
+      KNOWN_MESSAGES.find((entry) => entry.pattern.test(api.message)) ??
+      GENERIC_MESSAGES.find((entry) => entry.pattern.test(api.message));
     if (known) return { message: known.message, hint: known.hint ?? "" };
     switch (api.status) {
       case 400:

@@ -169,8 +169,12 @@ test("a stale write is described, not quoted", async () => {
 // and keeps the detail, instead of seeing the wrapper verbatim.
 test("a wrapped backend failure names the step, not the English", async () => {
   const { describeError } = await import("../src/lib/errors.ts");
-  const wrapped = describeError(new Error("cannot filter: no such file inside the served directory"));
-  assert.equal(wrapped.message, "这一步没做成");
+  // An unknown cause falls back to the wrapper; a known one wins, because the specific sentence is more use
+  // than 「这一步没做成」. That precedence is the point of keeping the catch-alls in their own list.
+  const unknown = describeError(new Error("cannot filter: we lost the plot"));
+  assert.equal(unknown.message, "这一步没做成");
+  const known = describeError(new Error("cannot filter: no such file inside the served directory"));
+  assert.match(known.message, /不在服务目录/);
   const column = describeError(new Error("column 'prices' is not in this sheet; available: city, amount"));
   assert.match(column.message, /表里没有这一列/);
   const order = describeError(new Error("cannot order by 'nope': available columns: city, amount"));
@@ -184,4 +188,19 @@ test("refusals the interface can reach are in Chinese too", async () => {
   assert.match(describeError(new Error("cannot export unknown column 'prices': available columns: city")).message, /导出的列在表里找不到了/);
   assert.match(describeError(new Error("too many requests in flight; retry after a moment")).message, /请求太多/);
   assert.match(describeError(new Error("no such directory inside the served root")).message, /目录不在了/);
+});
+
+// A specific rule must never be swallowed by a broader one because of where it sits in the file. The catch-alls
+// live in their own list and are consulted last, so file order stops mattering.
+test("narrow rules win over the catch-alls, wherever they sit", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../src/lib/errors.ts", import.meta.url), "utf8");
+  const generic = source.slice(source.indexOf("const GENERIC_MESSAGES"), source.indexOf("const KNOWN_MESSAGES"));
+  assert.ok(generic.includes("^cannot [a-z]"), "the wrapper rule belongs in GENERIC_MESSAGES");
+  const known = source.slice(source.indexOf("const KNOWN_MESSAGES"), source.indexOf("function apiFailure"));
+  assert.ok(!/\^cannot \[a-z\]\[a-z \]\{2,40\}/.test(known), "the wrapper must not sit in KNOWN_MESSAGES too");
+  assert.ok(
+    source.indexOf("KNOWN_MESSAGES.find") < source.indexOf("GENERIC_MESSAGES.find"),
+    "lookup must try KNOWN_MESSAGES first",
+  );
 });
