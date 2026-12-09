@@ -11497,7 +11497,7 @@ Round 1740（`区 NE` 关闭：滚动基准进 gate，中位数与同机基线�
   `bash scripts/dev.sh gate` → **`== gate passed ==`**，新增阶段 `scroll-bench`（`gate_times` 已并入基线）。
   一、**基准以前要四步手工**（serve / 静态站 / Chrome / 页面先打开大表），所以从没人跑；现在这一阶段**自己起全部四样**。
   二、**踩回同一坑**：`bench_scroll.mjs` 的 prepare 先导航再写 localStorage，第二次导航**只改 hash** → 文档不重载 → 页面仍用默认端口 8765；
-  修法是**第二次导航再换一个 `?v=`**（`?v=` 相同等于没换）。这正是我几周前记下的教训，这次在脚本里复发了。
+  修法是**第二次导航再换一个 `?v=`**（`?v=` 相同等于没换）。这条教训已**下沉为机制**（见 Round 1744 的 `openSheet`），文档里不再保留「提醒自己」。
   三、**判据**：中位数 **18.0ms ≈ 1.08 帧**，贴着 60Hz 下限；基线 20.2ms，上限 ×1.6，且**只在同一台机器上比较**（跨机墙钟不可比，与体积基线同一原则）。
 
 
@@ -11879,6 +11879,15 @@ Round 1700（`区 MZ` 的一半：失败提示带「重试」，用同样参数�
 Round 1741（`区 NB` 结账：夹具断言早已跑过，本轮补一条更强的证据, test, accepted）：
 Round 1742（**macOS gate 首次全绿**；`区 NL` 核对后决定不改）, test, accepted）：
 Round 1743（命令面板能按文件名打开表：40 个文件的目录不再只能滚动下拉, fix, accepted）：
+Round 1744（把「只改 hash 不重载」的教训变成机制：`openSheet()` 共享助手, fix, accepted）：
+  验收：前端 `npm test` → **943/943 passed**（新增 `opensheet.test.mjs` 3 条）；`bash scripts/check_scroll_bench.sh` → **`scroll_bench median=17.4ms`**、**`scroll_bench=ok`**（基准已改走该助手）。
+  一、**判据（PM 给的）**：同类 bug 第二次出现，说明第一次的修法不对——**修法应该是「让错误不可能发生」**。所以：
+  `frontend/scripts/lib/opensheet.mjs` 把四步封装死：**换 `?v=` 导航 → 写 API base/关首次卡片 → 再用**另一个** `?v=` + `#path=` 导航 → 等真行**。
+  二、**测试替身直接验顺序**（不开浏览器）：`Page.navigate` 必须两次、两次 URL **除 fragment 外必须不同**、`setBase` 必须夹在两次导航之间、
+  等不到行时错误里**带页面原文**。这三条正是过去三次踩坑的形态。
+  三、**降级记忆**：`progress.md` 里那条「提醒自己」改成「已下沉为机制」；规则现在只写在 helper 注释里，新的脚本**没有机会再犯**。
+
+
   验收：前端 `npm test` → **940/940 passed**（`commandpalette.test.mjs` 13 条，新增「the palette can find a sheet by name」：3 个文件、60 个文件截断到 40、`open:` 前缀解析）；
   真机（`nx4/nx5.mjs`，目录里 **40** 个 `orders-*.csv`）：命令面板输入 `orders-037` → 候选 **「orders-037.csv 打开 › 文件」** → 回车 → 标签页变为 `['orders-001.csv', 'orders-037.csv']`。
   一、**问题**：文件多时唯一的入口是设置面板的 `<select>`——**不能搜索**，只能滚或首字母跳；而命令面板此前只搜**命令**。

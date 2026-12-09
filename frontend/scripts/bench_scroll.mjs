@@ -64,35 +64,16 @@ const evaluate = async (expression) => {
   return result.result?.value;
 };
 
-// Optional: open the page ourselves. The benchmark used to require a human (or another script) to have
-// put the big sheet on screen first, which is why it never ran in the gate. With CSVX_BENCH_PREPARE=1 it
-// navigates, points the page at CSVX_BENCH_API and waits for real rows before measuring.
+// Optional: open the page ourselves. The four manual steps (serve, static host, Chrome, a page already
+// showing the big sheet) are why this benchmark never ran in the gate. `openSheet` owns the navigation
+// half — see lib/opensheet.mjs for why a hash-only navigation is not enough.
 if (process.env.CSVX_BENCH_PREPARE === "1") {
-  const url = process.env.CSVX_BENCH_URL ?? "http://127.0.0.1:4173/";
-  const api = process.env.CSVX_BENCH_API ?? "";
-  const sheet = process.env.CSVX_BENCH_SHEET ?? "";
-  await send("Page.enable");
-  // A fresh query string, not just a new hash: navigating to the same URL with a different fragment
-  // does NOT reload the document, so the page keeps the API base it was compiled against and every
-  // request goes to the default port. That cost a red gate run.
-  const bust = `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`;
-  await send("Page.navigate", { url: bust });
-  await delay(1200);
-  // The first-run card covers the grid, and a benchmark that measures a covered page reports "no rows".
-  await evaluate(`localStorage.setItem('csvx.apiBase', ${JSON.stringify(api)});
-    localStorage.setItem('csvx.firstrun.dismissed', '1'); 'ok'`);
-  // A *second* fresh query string: reusing the first one leaves the root unchanged, and a same-document
-  // navigation never applies the API base that was just written.
-  const reload = `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}`;
-  await send("Page.navigate", { url: `${reload}#path=${encodeURIComponent(sheet)}` });
-  for (let attempt = 0; attempt < 120; attempt += 1) {
-    const rows = await evaluate(`document.querySelectorAll('.grid tbody tr').length`);
-    if (rows > 0) break;
-    if (process.env.CSVX_BENCH_DEBUG === "1" && attempt % 10 === 9) {
-      console.error("waiting for rows:", await evaluate(`document.body.innerText.replace(/\\s+/g, ' ').slice(0, 120)`));
-    }
-    await delay(200);
-  }
+  const { openSheet } = await import("./lib/opensheet.mjs");
+  await openSheet(process.env.CSVX_BENCH_API ?? "", {
+    url: process.env.CSVX_BENCH_URL ?? "http://127.0.0.1:4173/",
+    sheet: process.env.CSVX_BENCH_SHEET ?? "",
+    cdp: { send, evaluate, delay },
+  });
 }
 
 // Warm up: the first scroll pays costs the second one will not (fonts, style cache).
