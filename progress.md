@@ -11446,6 +11446,17 @@ Round 1689（`区 MJ` 前提不成立：证据历史一直在写，30 行是设�
 Round 1690（`区 MN` 卷数一致性守卫：前端 partCount 与后端 /export parts 对齐, test, accepted）：
 Round 1691（失败提示不再 4 秒消失；`nothing to undo/redo` 中文化, fix, accepted）：
 Round 1692（CI 上的 macOS gate 一直是红的：它没先构建二进制, fix, accepted）：
+Round 1693（CI 三平台：ubuntu 绿、Windows 绿、macOS 仍红但日志被自家过滤器吃掉了, fix, accepted）：
+  验收：`gh run list` → **CI success（5m20s）**、**Windows check success（10m38s，改前红）**、**macOS gate failure（22m18s）**；
+  Windows 的红因已修：`crates/core/src/process.rs` 直接调 `libc::kill`，Windows 上不存在 → 改为**按平台分支**（unix `kill(pid,0)`；Windows `OpenProcess` + `ERROR_INVALID_PARAMETER`/`ERROR_ACCESS_DENIED` 语义），
+  并用临时 crate 单独 `cargo check --target x86_64-pc-windows-msvc` 验过 Windows 分支可编译（整 crate 交叉检查被 zstd/bzip2 的 C 构建挡住）。
+  一、**顺手修的可观测性**：macOS 22 分钟的红色日志里**找不到失败的阶段名**——`gate.sh` 失败时只 grep 编译/测试噪音，
+  而 CLI 帮助测试的**预期 stderr** 以 `error:` 开头，20 行预算被吃光。现在**先单独打印 `== stage X failed ==`**，再打噪音。
+  二、**踩坑**：第一版加的模式是 `== stage .* failed ==`，实际行是 `failed after 120s ==`——**模式末尾的 `==` 匹配不上**，
+  用样例日志验证后改成 `== stage .* failed`。
+  三、**并发情况**：origin/main 上出现两笔不是我提交的 frontend 变更（`48702ba1`、`691a97e7`，卷下载按钮），本地已同步；不 rebase、不 force。
+
+
   验收：`gh run view 48219883482` → **`== stage endpoints failed after 0.3s ==`**；本机复现：移走 `target/debug/csvx` 后跑 `python3 scripts/check_endpoints.py`
   → 立刻 `no csvx binary`。修法：gate 在 endpoints 之前加 **`run_stage build cargo build -p csvx-cli`**（实测 0.44s，增量构建）；
   之后移走二进制 → 跑 build 阶段 → `endpoints_checked=32 missing=[]`；全量 gate → **== gate passed ==**（27 段，`build` 0.44s / `endpoints` 2.04s）。

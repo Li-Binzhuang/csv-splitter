@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 11:56）
+# csvx 夜间检查点（2026-12-09 12:37）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1692**：CI 上的 macOS gate 一直是红的：它没先构建二进制, fix, accepted
+- **Round 1693**：CI 三平台：ubuntu 绿、Windows 绿、macOS 仍红但日志被自家过滤器吃掉了, fix, accepted
+  - 证据：一、**顺手修的可观测性**：macOS 22 分钟的红色日志里**找不到失败的阶段名**——`gate.sh` 失败时只 grep 编译/测试噪音
   - 证据：验收：`gh run view 48219883482` → **`== stage endpoints failed after 0.3s ==`**；本机复现：移走 `target/debug/csvx` 后跑 `python3 scripts/check_endpoints.py`
   - 证据：之后移走二进制 → 跑 build 阶段 → `endpoints_checked=32 missing=[]`；全量 gate → **== gate passed ==**（27 段，`build` 0.44s / `endpoints` 2.04s）
-  - 证据：跑一次 `cargo test -p csvx-cli --test docs` 才发现（测试 25 passed 才说明干净）
-- **Round 1691**：失败提示不再 4 秒消失；`nothing to undo/redo` 中文化, fix, accepted
+- **Round 1692**：CI 上的 macOS gate 一直是红的：它没先构建二进制, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1690**：`区 MN` 卷数一致性守卫：前端 partCount 与后端 /export parts 对齐, test, accepted
+- **Round 1691**：失败提示不再 4 秒消失；`nothing to undo/redo` 中文化, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -20,7 +20,7 @@
 ## 未完成（结构不同的多项）
 
 - [ ] 区 ND：`openMenuItem` 的重试在「菜单本来已开」和「菜单本来已关」两种初态下各跑一次
-- [ ] 区 NC：分卷对话框两卷时直接给「下载第 1 卷 / 第 2 卷」两个按钮，不再让用户改 URL。
+- [ ] 区 ND：`openMenuItem` 的重试在「菜单本来已开」和「菜单本来已关」两种初态下各跑一次
 - [ ] 区 NB：生成夹具这条路上的 24 条断言复跑
 - [ ] 区 NY 报告本身是英文
 - [ ] 区 NV 筛选导出的上限本身
@@ -45,18 +45,18 @@
 ## 仓库状态
 
 - 未推送提交：**0**
-- 工作区：干净
+- 工作区：有未提交改动
 
 ## 最近提交
 
+- `6cedb903 fix(gate): name the failed stage before the compiler noise`
+- `691a97e7 test(frontend): the two volume buttons point at the per-volume URLs`
+- `48702ba1 feat(frontend): two- and three-volume exports get their own download buttons`
+- `df33a83f fix(core): process liveness compiles on Windows, where libc::kill does not exist`
+- `325161cd chore: regenerate the checkpoint after round 1692`
 - `3e9ab057 fix(ci): the frontend suite needs a Node that understands TypeScript`
 - `f8ca4089 fix(ci): the gate builds the binary before probing routes`
 - `7969f6b3 fix(ui): a failure notice waits to be read, and undo says why in Chinese`
-- `93c2bc55 test(e2e): the volume count is checked against the server that enforces it`
-- `6474fbfa docs: 区 MJ was already done — 30 rows is the cap, not a stopped writer`
-- `f2eb7b1f test(ui): the comments list walked, and header-row notes are invisible`
-- `b07e7443 docs: the tests-sql slowdown was contention, and the baseline stays clean`
-- `62c00599 chore: make the full gate pass again after today's edits`
 
 ## 怎么复核
 
