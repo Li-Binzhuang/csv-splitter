@@ -2907,8 +2907,10 @@ fn edit_apply(
                 stream,
                 409,
                 &format!(
+                    // The reader sees these lines in the app, not in a terminal: say what the
+                    // state is and what to do next, in the same language as the rest of the UI.
                     r#"{{"error":"nothing to undo","parameter":"action","hint":{}}}"#,
-                    json_str("the journal is empty; make an edit first")
+                    json_str("还没有可撤销的改动——先改一处，再来撤销")
                 ),
             ),
             count => respond_json(
@@ -2955,7 +2957,7 @@ fn edit_apply(
             0 => respond_json(
                 stream,
                 409,
-                r#"{"error":"nothing to redo","parameter":"action","hint":"run action=undo first, or make a new edit"}"#,
+                r#"{"error":"nothing to redo","parameter":"action","hint":"还没有被撤销的改动——先撤销一步，再来重做"}"#,
             ),
             count => respond_json(
                 stream,

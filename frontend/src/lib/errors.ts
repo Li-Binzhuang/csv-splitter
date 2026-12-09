@@ -44,6 +44,17 @@ export function stripPath(message: string): string {
  */
 const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
   {
+    // The journal has nothing to take back; the CLI's word for it is "nothing to undo".
+    pattern: /^nothing to undo$/i,
+    message: "还没有可撤销的改动",
+    hint: "先改一处，再来撤销",
+  },
+  {
+    pattern: /^nothing to redo$/i,
+    message: "还没有被撤销的改动",
+    hint: "先撤销一步，再来重做",
+  },
+  {
     // A write the filesystem refused: the banner used to read `Permission denied (os error 13)`.
     pattern: /permission denied \(os error \d+\)/i,
     message: "没有写入权限，这次修改没有保存",

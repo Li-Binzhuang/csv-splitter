@@ -134,3 +134,14 @@ test("a refused write says the edit was not saved", async () => {
   const full = describeError({ message: "No space left on device (os error 28)", status: 500 });
   assert.match(full.message, /磁盘空间不足/);
 });
+
+// Both surfaces can say this: the server's 409 and the CLI's stderr. Saying it in Chinese does
+// not depend on which one answered.
+test("nothing to undo / redo reads as a state, not an English phrase", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const undo = describeError({ message: "nothing to undo", status: 409 });
+  assert.match(undo.message, /还没有可撤销的改动/);
+  assert.match(undo.hint, /先改一处/);
+  const redo = describeError({ message: "nothing to redo", status: 409 });
+  assert.match(redo.message, /还没有被撤销的改动/);
+});

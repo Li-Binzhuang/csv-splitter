@@ -775,8 +775,13 @@ export function DataTable({
   // A counter separate from the text: showing the same sentence twice must still restart
   // the countdown, and React would skip the effect if only the text were watched.
   const [noticeSeq, setNoticeSeq] = useState(0);
-  const setNotice = useCallback((text: string) => {
+  // A failure stays on screen until it is read: four seconds is enough for "已复制", not for a
+  // sentence that explains why a job stopped. `noticeSticky` keeps error lines up, the same way
+  // the error state already does.
+  const [noticeSticky, setNoticeSticky] = useState(false);
+  const setNotice = useCallback((text: string, sticky = false) => {
     setNoticeText(text);
+    setNoticeSticky(sticky);
     setNoticeSeq((previous) => nextNoticeSeq(previous));
   }, []);
   const [coordinateFix, setCoordinateFix] = useState<EditCoordinateFix | null>(null);
@@ -785,11 +790,15 @@ export function DataTable({
   // carries an undo, an error or progress is not transient — it waits for the user.
   useEffect(() => {
     if (!noticeStartsTimer(notice)) return;
-    const life = noticeLife({ hasUndo: noticeUndo !== null, isError: state === "error", busy });
+    const life = noticeLife({
+      hasUndo: noticeUndo !== null,
+      isError: state === "error" || noticeSticky,
+      busy,
+    });
     if (life.autoDismissMs === null) return;
     const timer = setTimeout(() => setNoticeText(""), life.autoDismissMs);
     return () => clearTimeout(timer);
-  }, [notice, noticeSeq, noticeUndo, busy, state]);
+  }, [notice, noticeSeq, noticeUndo, busy, state, noticeSticky]);
   const [filterDialog, setFilterDialog] = useState<string | null>(null);
   const [sortOpen, setSortOpen] = useState(false);
   const [pivotOpen, setPivotOpen] = useState(false);
@@ -1562,7 +1571,7 @@ export function DataTable({
       .catch((problem: unknown) => {
         setPreview(null);
         setPendingOps(null);
-        setNotice(formatError(problem));
+        setNotice(formatError(problem), true);
       })
       .finally(() => setBusy(false));
     // The nonce changes on every submission, even for the same cell and value.
@@ -1705,7 +1714,7 @@ export function DataTable({
       saveWidthsBounded({ ...loadWidths(), [path]: { ...storedWidths(loadWidths(), path), [column]: width } });
       setNotice(columnFitHint(column, width));
     } catch (problem) {
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     }
   };
 
@@ -2027,7 +2036,7 @@ export function DataTable({
     } catch (problem) {
       setPreview(null);
       setPendingOps(null);
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2088,7 +2097,7 @@ export function DataTable({
       if (formatError(problem).includes("reload")) {
         await afterWrite("这个单元格在你打开后已被改过——没有写入，已重新加载");
       } else {
-        setNotice(formatError(problem));
+        setNotice(formatError(problem), true);
       }
     } finally {
       setBusy(false);
@@ -2109,7 +2118,7 @@ export function DataTable({
       setNotice(jobLine(status));
       if (warmed(status)) setNotice("缓存已预热——排序与筛选的深页会直接定位索引");
     } catch (problem) {
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2128,7 +2137,7 @@ export function DataTable({
       setExportRows(rows);
     } catch (problem) {
       setExportRows(null);
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2143,7 +2152,7 @@ export function DataTable({
       setDetail(await cell(path, row + 1, column));
     } catch (problem) {
       setDetail(null);
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2367,7 +2376,7 @@ export function DataTable({
       }
       await afterWrite(`已重做 · 日志剩 ${result.applied ?? 0} 条`);
     } catch (problem) {
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2404,7 +2413,7 @@ export function DataTable({
         setSelection({ row: first, col: 0 });
       }
     } catch (problem) {
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2536,7 +2545,7 @@ export function DataTable({
       });
       await afterWrite(receipt.notice, subject, receipt);
     } catch (problem) {
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2569,7 +2578,7 @@ export function DataTable({
       setNotice(`${topColumn}: ${column.distinct} distinct value(s)`);
     } catch (problem) {
       setTopList([]);
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2608,7 +2617,7 @@ export function DataTable({
     } catch (problem) {
       setPreview(null);
       setPendingRange(null);
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2636,7 +2645,7 @@ export function DataTable({
     } catch (problem) {
       setPreview(null);
       setPendingRange(null);
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2667,7 +2676,7 @@ export function DataTable({
       saveWidthsBounded({ ...loadWidths(), [path]: merged });
       setNotice(autofitSummary(Object.keys(widths).length));
     } catch (problem) {
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2701,7 +2710,7 @@ export function DataTable({
       setTimeout(() => URL.revokeObjectURL(href), 1000);
       setNotice(`已导出 ${picked.length} 行（选中 ${rows.length} 行）`);
     } catch (problem) {
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2722,7 +2731,7 @@ export function DataTable({
       await navigator.clipboard?.writeText(text);
       setNotice(markdownSummary(response.rows.length, response.columns.length));
     } catch (problem) {
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }
@@ -2785,7 +2794,7 @@ export function DataTable({
       // path offers; and the sentence is what the user reads, not a log line.
       await afterWrite(`已把 ${result.applied ?? 0} 个单元格作为一笔写入`, "paste");
     } catch (problem) {
-      setNotice(formatError(problem));
+      setNotice(formatError(problem), true);
     } finally {
       setBusy(false);
     }

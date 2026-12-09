@@ -11400,6 +11400,17 @@ Round 1687（`tests-sql` 的「2.4× 变慢」是并发噪声，不是回归；�
 Round 1688（批注列表走到底：2 步、搜索可用；顺带确认「表头批注不显示」是既有行为, test, accepted）：
 Round 1689（`区 MJ` 前提不成立：证据历史一直在写，30 行是设计上限, test, accepted）：
 Round 1690（`区 MN` 卷数一致性守卫：前端 partCount 与后端 /export parts 对齐, test, accepted）：
+Round 1691（失败提示不再 4 秒消失；`nothing to undo/redo` 中文化, fix, accepted）：
+  验收：前端 **919/919**（`noticetime.test.mjs` 6 passed 新增「a sticky notice waits for the reader」、`errors.test.mjs` 12 passed）、`typecheck=ok`；
+  serve 的 undo 相关 **4 passed**；真机（`walk_303.mjs`）：点「撤销」（日志为空）→ 提示 **「还没有可撤销的改动 — 先改一处，再来撤销」**，
+  **6 秒后仍在**（改前是 `nothing to undo — 刷新一下再看最新值`，且属于会消失的普通提示）。
+  一、**两类问题一起修**：①`noticeLife` 只在 `state === "error"` 时粘住提示，**作业失败/接口 409 走的是普通提示**，4 秒后消失——
+  用户来不及看清原因；新增 `setNotice(text, sticky)`，把 **17 处 `formatError` 失败路径**都标成 sticky。
+  ②`nothing to undo` / `nothing to redo` 两条**服务端 409 文案**（CLI 与 HTTP 共用同一句）中文化，前端 `KNOWN_MESSAGES` 也补了同样两条，
+  这样无论哪一侧先答，读到的都是同一句中文。
+  二、**观察**：提示条原本就有「错误/撤销/忙碌时不自动消失」的规则，**缺的只是把「失败」也算进这个集合**。
+
+
   验收：`node frontend/scripts/check_parts_parity.mjs <base> <path> auto 2` → **`parts_parity=ok`** 三种边界都过：
   `5 行 / 每卷 2 → 3 卷`、`4 行（整除）→ 2 卷`、`100,001 行 / 每卷 100,000 → 2 卷`；
   接进 `scripts/check_ui_e2e.sh`（`e2e_stack up` 之后）→ 实跑输出 **`params=ok (41 个调用点)` / `parts_parity=ok rows=3 limit=2 needed=2` / `4/4 notice checks passed`**。

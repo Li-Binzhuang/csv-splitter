@@ -32,3 +32,12 @@ test("a stale timer cannot clear a newer notice", () => {
   assert.equal(stillCurrent("已复制", "已删除第 3 行"), false);
   assert.equal(stillCurrent("", ""), false);
 });
+
+// A failure sentence explains why a job stopped; four seconds is not enough to read it, so a
+// sticky notice must not start the countdown (the error/busy/undo cases already behave so).
+test("a sticky notice waits for the reader", async () => {
+  const { noticeLife } = await import("../src/lib/noticetime.ts");
+  // isError is what the component sets for a sticky failure; the default still fades.
+  assert.equal(noticeLife({ hasUndo: false, isError: true, busy: false }).autoDismissMs, null);
+  assert.notEqual(noticeLife({ hasUndo: false, isError: false, busy: false }).autoDismissMs, null);
+});
