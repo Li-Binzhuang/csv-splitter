@@ -11453,6 +11453,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1701（导出的失败路径：4xx 只认 422 → 现在都读；且两个分支都带「重试」, fix, accepted）：
+  验收：前端 **925/925**（`exportedges.test.mjs` 7 passed 新增「any refusal body is read, not just 422」）、`typecheck=ok`；真机（`walk_314*.mjs`）：
+  表被删后点「导出 CSV」→ 提示 **「这个文件不在服务目录里了——可能被移动、改名或删掉：刷新文件列表再选一次」+「重试」**（改前是 `导出失败：HTTP 400`，无按钮）；
+  恢复文件后点「重试」→ 提示消失，**下载目录里出现 `t.csv`**。
+  一、**两处根因**：①`exportRefusalText` 只处理 422，而「文件不在了」是 **400**，于是把后端的完整中文说明丢成了 `HTTP 400`；
+  ②`runExport` 的非 2xx 分支与 catch 分支都没接「重试」，尽管参数就在手上。
+  二、**修法**：`exportRefusalText` 对**所有 4xx** 解析 `error`/`hint` 并走 `describeError`（422 仍保留「编码写不出」的兜底句）；两个分支都传 retry 闭包。
+
+
 Round 1700（`区 MZ` 的一半：失败提示带「重试」，用同样参数再发一次, fix, accepted）：
   验收：前端 **924/924**、`typecheck=ok`；真机（`walk_313*.mjs`）：
   先把已打开的表从磁盘删掉 → **视图 → 预热列式缓存** → 提示 **「这个文件不在服务目录里了——可能被移动、改名或删掉：刷新文件列表再选一次」+ 「重试」按钮**；
