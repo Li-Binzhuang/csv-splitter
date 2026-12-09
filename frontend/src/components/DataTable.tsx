@@ -2849,7 +2849,6 @@ export function DataTable({
       copy: () => void copySelection(),
       filter: () => setFilterDialog(columns[0] ?? ""),
       sort: () => setSortOpen(true),
-      group: () => setPivotOpen(true),
       pivot: () => setPivotOpen(true),
       density: () => toggleDensity(),
       format: () => setFormatOpen(true),

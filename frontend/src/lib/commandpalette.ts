@@ -14,6 +14,8 @@ export interface PaletteCommand {
   /** Section header inside that menu ("条件格式"). */
   section: string;
   kind: MenuItem["kind"];
+  /** Words that should find this row even though the label does not contain them. */
+  keywords?: readonly string[];
 }
 
 /**
@@ -33,6 +35,7 @@ export function paletteCommands(menus = MENUS): PaletteCommand[] {
         menu: menu.label,
         section: item.section ?? "",
         kind: item.kind,
+        keywords: item.keywords,
       });
     }
   }
@@ -50,7 +53,8 @@ function matches(row: PaletteCommand, needle: string): boolean {
   return (
     row.label.toLowerCase().includes(needle) ||
     row.menu.toLowerCase().includes(needle) ||
-    row.section.toLowerCase().includes(needle)
+    row.section.toLowerCase().includes(needle) ||
+    (row.keywords ?? []).some((word) => word.toLowerCase().includes(needle))
   );
 }
 

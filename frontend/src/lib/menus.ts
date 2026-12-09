@@ -12,6 +12,8 @@ export interface MenuItem {
   hint?: string;
   /** Items with the same section render under one header. */
   section?: string;
+  /** Words the command palette should also match, when the label alone would lose them. */
+  keywords?: string[];
 }
 
 export interface MenuGroup {
@@ -135,10 +137,17 @@ export const MENUS: MenuGroup[] = [
       { id: "filterfav", label: "筛选收藏夹…", kind: "dialog", section: "筛选与排序" },
       { id: "range-filter", label: "数值区间筛选…", kind: "dialog", section: "筛选与排序" },
       { id: "snapshot-compare", label: "快照对比…", kind: "dialog", section: "对比" },
-      { id: "group", label: "分组汇总…", kind: "dialog", section: "汇总与分析" },
       // The pivot dialog was reachable only from a toolbar button labelled "group…", which
       // lives inside the tools drawer: an English word, two levels deep, for a whole feature.
-      { id: "pivot", label: "透视表…", kind: "dialog", section: "汇总与分析" },
+      // 分组汇总… used to be a second menu item opening this same dialog, so the menu showed
+      // two names for one thing. The old name lives on as a search keyword.
+      {
+        id: "pivot",
+        label: "透视表…",
+        kind: "dialog",
+        section: "汇总与分析",
+        keywords: ["分组汇总", "分组", "group"],
+      },
       { id: "multisum", label: "多表汇总…", kind: "dialog", section: "汇总与分析" },
       { id: "insert-formula", label: "插入函数列…", kind: "dialog", section: "汇总与分析" },
       { id: "stats", label: "列概况", kind: "dialog", section: "汇总与分析" },

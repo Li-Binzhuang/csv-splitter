@@ -108,3 +108,15 @@ test("the palette can find every menu command, and has a visible way in", async 
   const help = MENUS.find((menu) => menu.id === "help");
   assert.ok(help.items.some((item) => item.id === "palette"), "帮助 菜单里要有搜索命令的入口");
 });
+
+// 分组汇总… and 透视表… were two menu entries opening one dialog, so the menu offered two
+// names for the same thing. The entry is gone; the words still find it.
+test("a keyword finds the command whose label dropped that word", async () => {
+  const { paletteCommands, filterCommands } = await import("../src/lib/commandpalette.ts");
+  const rows = paletteCommands();
+  assert.equal(rows.filter((row) => row.label.startsWith("分组汇总")).length, 0);
+  const hit = filterCommands(rows, "分组汇总");
+  assert.ok(hit.length > 0, "分组汇总 must still find something");
+  assert.equal(hit[0].label, "透视表…");
+  assert.equal(filterCommands(rows, "group")[0]?.label, "透视表…");
+});
