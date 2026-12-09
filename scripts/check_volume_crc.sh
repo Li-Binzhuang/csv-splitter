@@ -25,7 +25,10 @@ echo "sheet=$SHEET rows=$total rows_per_volume=$ROWS volumes=$volumes"
 for ((i = 0; i < volumes; i++)); do
   curl -sf -o "$WORK/window/w$((i + 1)).csv" "$API/export?path=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$SHEET")&limit=$ROWS&start=$((i * ROWS))"
 done
-curl -sf -o "$WORK/archive.zip" "$API/export?path=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$SHEET")&archive=zip&parts=$volumes"
+# `limit` must travel with `parts`: volumes are `limit` rows each, and /export refuses a
+# parts count smaller than the sheet needs (422). Without it the default 100k limit asked for
+# 50 volumes while parts said 10, so this script's own archive step was refused.
+curl -sf -o "$WORK/archive.zip" "$API/export?path=$(python3 -c "import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))" "$SHEET")&archive=zip&parts=$volumes&limit=$ROWS"
 unzip -q "$WORK/archive.zip" -d "$WORK/parts"
 
 python3 - "$WORK" "$volumes" <<'PY'
