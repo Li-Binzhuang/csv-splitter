@@ -11913,6 +11913,7 @@ Round 1745（`区 NX` 关闭：工作流五步成了 gate 阶段，每步预算 
 Round 1746（`区 NZ` 关闭：五步耗时留下时间序列，能回答「这周是不是悄悄变慢了」, fix, accepted）：
 Round 1747（`区 NY` 关闭：`--lang zh` 只翻译报表家具，数据一个字符都不动, fix, accepted）：
 Round 1748（`区 NX` 关闭：两标签之间不再「串味」——修前在 a 上点撤销会把 b 的编辑撤掉, fix, accepted）：
+  补记：本轮 `report.rs`/`serve.rs` 的改动未过 `cargo fmt`（CI 的 Format 步骤红），已 `cargo fmt` 并复跑 `report_lang_zh` → **1 passed**。
   验收：前端 `npm test` → **951/951 passed**（新增 `sheetswitch.test.mjs` 2 条）；真机（`/tmp/mt*.mjs`）：
   开 `a.csv`+`b.csv` → 在 b 编辑 amount→555.55（标签变 `b.csv · 已改 1`）→ 点 a 的标签 → **提示为空、a 无「已改」标记**；b 的标记保留。
   **修前实测**：切到 a 后仍显示 b 的「已写入 1 格…+撤销修改」，在 a 上点撤销 → **b 的 journal 变 `count: 0`、redo 里出现该 op**，而 a 的 journal 始终是 0——**在没动过的表上撤销，改的是另一张表**。

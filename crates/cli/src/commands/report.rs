@@ -682,7 +682,11 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
             }
             "columns" => {
                 if format == "md" {
-                    body.push_str(&format!("## {}\n\n| {} |\n|---|---|---|---|---|---|\n", furniture(&lang, "Columns"), furniture(&lang, "# | name | kind | empty | sampled | distinct")));
+                    body.push_str(&format!(
+                        "## {}\n\n| {} |\n|---|---|---|---|---|---|\n",
+                        furniture(&lang, "Columns"),
+                        furniture(&lang, "# | name | kind | empty | sampled | distinct")
+                    ));
                     for column in &schema {
                         body.push_str(&format!(
                             "| {} | {} | {} | {} | {} | {} |\n",
@@ -782,7 +786,10 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
                     }
                     body.push('\n');
                 } else {
-                    body.push_str(&format!("<h2>{}</h2><table><tr>", furniture(&lang, "Date counts")));
+                    body.push_str(&format!(
+                        "<h2>{}</h2><table><tr>",
+                        furniture(&lang, "Date counts")
+                    ));
                     for header in &headers {
                         body.push_str(&format!("<th>{}</th>", html_escape(header)));
                     }
@@ -830,7 +837,11 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
                     }
                     body.push('\n');
                 } else {
-                    body.push_str(&format!("<h2>{}</h2><table><tr>{}</tr>\n", furniture(&lang, "Quality"), furniture(&lang, "<th>severity</th><th>column</th><th>finding</th>")));
+                    body.push_str(&format!(
+                        "<h2>{}</h2><table><tr>{}</tr>\n",
+                        furniture(&lang, "Quality"),
+                        furniture(&lang, "<th>severity</th><th>column</th><th>finding</th>")
+                    ));
                     for (severity, column, message) in &findings {
                         body.push_str(&format!(
                             "<tr><td>{}</td><td>{}</td><td>{}</td></tr>\n",

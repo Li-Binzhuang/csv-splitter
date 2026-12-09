@@ -605,7 +605,10 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
         ],
     ),
     ("/download", &["path", "delim"]),
-    ("/report", &["path", "spec", "specText", "format", "title", "lang"]),
+    (
+        "/report",
+        &["path", "spec", "specText", "format", "title", "lang"],
+    ),
     (
         "/gate",
         &["path", "minRows", "maxEmpty", "unique", "uniqueGlobal"],
