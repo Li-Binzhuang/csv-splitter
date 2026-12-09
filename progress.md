@@ -11334,6 +11334,14 @@ Round 1668（分卷导出走到底：3 步出文件, test, accepted）：
 Round 1669（图表板走到底：3 步出一张图, test, accepted）：
 Round 1670（查找替换走到底：4 步；「一次撤销」原来没有按钮, fix, accepted）：
 Round 1671（导入追加走到底：3 步，新表 3 行, test, accepted）：
+Round 1672（报表走到底：3 步出报告；正文英文给了一句解释, test, accepted）：
+  验收：真机（`walk_285.mjs`，3 行夹具）——**视图 → 报表面板 → 渲染** = **3 次点击**：
+  正文出现「CSV report / source: rep.csv / Summary / rows: 3 / columns: 2」，面板上方同时显示术语说明。
+  一、**`区 NY` 的处置**：报告正文由后端生成（`crates/cli/src/commands/report.rs`），英文是**字段名**（`rows/columns/sampled`）。
+  前端能做的只有**解释**，所以在术语说明前加了一句：「报告正文由后端按报告格式生成，里面出现的英文是它的字段名（rows / columns / sampled），不是漏翻。」
+  真正的翻译要在后端加 `lang` 参数，会动报告契约——已写进 `docs/NIGHT_QUEUE.md` 等用户决定，不夜里拍板。
+
+
   验收：真机（`walk_284.mjs` / `walk_284b.mjs`，`a.csv` 1 行 + `b.csv` 2 行）——**文件 → 导入追加… → 追加并打开** = **3 次点击**：
   对话框自述三件事：**「表头一致，可按行追加」**、**「导入前 1 行 + 源表 2 行 → 3 行」**、**「→ a-imported.csv（原表不变）」**；
   点「追加并打开」后新标签 `a-imported.csv` 打开，状态栏 **共 3 行**，数据 `paris/10`、`lyon/20`、`nice/30`。

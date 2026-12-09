@@ -169,6 +169,7 @@ export function ReportPanel({ path }: Props) {
 
       {url ? (
         <p className="hint report-glossary">
+          报告正文由后端按报告格式生成，里面出现的英文是它的字段名（rows / columns / sampled），不是漏翻。
           报告里「采样」那一列，是这一列的统计用了多少行样本；「明细」后面的数字是取了几行明细。
           两者都不是整张表的行数——整表行数在「概览」里写着。
         </p>

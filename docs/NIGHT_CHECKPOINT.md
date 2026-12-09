@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 10:21）
+# csvx 夜间检查点（2026-12-09 10:22）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1671**：导入追加走到底：3 步，新表 3 行, test, accepted
+- **Round 1672**：报表走到底：3 步出报告；正文英文给了一句解释, test, accepted
+  - 证据：验收：真机（`walk_285.mjs`，3 行夹具）——**视图 → 报表面板 → 渲染** = **3 次点击**
   - 证据：验收：真机（`walk_284.mjs` / `walk_284b.mjs`，`a.csv` 1 行 + `b.csv` 2 行）——**文件 → 导入追加… → 追加并打开** = **3 次点击**
   - 证据：验收：前端 **907/907**（`undoaction.test.mjs` 5 passed）、`typecheck=ok`；真机（`walk_282*` / `walk_283.mjs`）
-  - 证据：验收：真机（`walk_281.mjs` / `walk_281b.mjs`，3 行夹具）——**「插入图表…」→ 选分类列 `city` / 数值列 `amount` → 「插入图表」** = **3 次点击**
-- **Round 1670**：查找替换走到底：4 步；「一次撤销」原来没有按钮, fix, accepted
+- **Round 1671**：导入追加走到底：3 步，新表 3 行, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1669**：图表板走到底：3 步出一张图, test, accepted
+- **Round 1670**：查找替换走到底：4 步；「一次撤销」原来没有按钮, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -48,6 +48,7 @@
 
 ## 最近提交
 
+- `32b88282 test(ui): the import dialog walked to a three-row sheet in three clicks`
 - `72b328d3 fix(ui): the replace notice promised one undo and now has the button`
 - `fa4105d9 test(ui): the chart board walked to a rendered card in three clicks`
 - `0532c1b2 test(ui): the parts export walked to a delivered file in three clicks`
@@ -55,7 +56,6 @@
 - `3885c7be test(ui): dedupe walked to a result, not just to an enabled button`
 - `7186d6fa fix(pivot): the dialog agrees with its menu entry, and reads in Chinese`
 - `fa547265 feat(ui): dedupe says which row survives, and 门禁 explains what it is`
-- `e359763e fix(ui): the insights panel speaks Chinese, and two drawer strings do too`
 
 ## 怎么复核
 
