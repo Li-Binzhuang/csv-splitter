@@ -142,6 +142,9 @@ PY_TIMES
     # Each step has a budget of twice its recorded time, because "the fifth step got slower" is how a
     # product feels broken while every unit test stays green.
     run_stage workflow bash scripts/check_workflow_gate.sh
+    # The backend's English refusals are inventoried and classified by hand; this fails when the source gains one
+    # nobody classified, or keeps one the code no longer emits.
+    run_stage refusals python3 scripts/check_refusals_sync.py
     # The two writers (goal session and the 2-hour automation) must never overlap; the
     # rule lives in a script so both ask the same question instead of trusting prose.
     # `--runs` lets a caller fold in the fallback's last result (exit 2 = needs a look).

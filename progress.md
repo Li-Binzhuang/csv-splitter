@@ -11924,6 +11924,16 @@ Round 1756（`区 O6` 关闭：45 条后端拒绝句建立清单与守卫，不�
 Round 1757（`区 O7` 关闭：抽检 raw 分类，3 条判断是错的——已提升并补理由, fix, accepted）：
 Round 1758（`区 O9` 关闭：映射表按「先具体后通用」拆开；顺带修好非 HTTP 错误漏翻, fix, accepted）：
 Round 1759（`区 O10` 关闭：把清单里每条 mapped 句子**当样例喂进翻译器**，覆盖从「文件里有没有」变成「运行时认不认」, fix, accepted）：
+Round 1760（`区 O8` 关闭：清单与源码的同步进了 gate，加一句英文拒绝就会红, fix, accepted）：
+  验收：`python3 scripts/check_refusals_sync.py --self-test` → **`refusals_sync_self_test=ok`**；
+  `bash scripts/dev.sh gate` → **`refusals_sync=ok total=45`**、**`== gate passed ==`**（阶段 31 → **32**）；
+  **反例验证**：临时往 `serve.rs` 塞一句 `this refusal is brand new and unmapped` → 脚本输出
+  **「源码里有清单未登记的拒绝句：- this refusal is brand new and unmapped」+「修法：…--update 后逐条分类」**、`refusals_sync=dirty`；还原后 `ok`。
+  一、**两个方向的腐烂都查**：新增未登记（读者会撞见英文）、清单里有而源码已删（清单在说谎）。
+  二、**报错要能照做**：不只说「不同步」，还给出**下一步命令**（生成 → 逐条分类）。
+  三、**成本**：0.1 秒，纯 python，无依赖——所以它可以留在每一轮 gate 里。
+
+
   验收：前端 `npm test` → **963/963 passed**（新增 `refusal-samples.test.mjs` 2 条：普通 `Error` 路径 + API 失败路径）；
   **反例验证**：往 `mapped` 追加一条 `this sentence has no mapping at all` → 测试输出 **`'this sentence has no mapping at all → this sentence has no mapping at all'`** 并失败；还原后全绿。
   一、**为什么之前的守卫不够**：`refusals.test.mjs` 只在**源码文本**上找痕迹（字符串包含），一个写错的正则、或后端改了措辞，它都会绿；
@@ -12880,6 +12890,6 @@ Round 1759（`区 O10` 关闭：把清单里每条 mapped 句子**当样例喂�
 - [x] 区 O5 「最多 10 万行」措辞（**已交付**）：`exportLimitLabel` 改为**「单个文件最多 N 行」**，`capWarning` 改为「当前匹配 N 行；这个文件会写到 M 行，其余用「分卷导出」拿」，`exportCaption` 改为**「每卷最多 N 行」**——三处都不再把「每文件上限」读成「总量上限」。
 - [x] 区 O6 后端英文错误句的**系统性**覆盖（**已交付**）：`scripts/list_backend_refusals.py` 扫 `serve.rs` + `commands/*.rs` 得出 **45 条**拒绝句，分类为 **mapped 23 / raw 22**（raw 每条都写了「为什么可以留英文」）；`errors.ts` 新增**通用包装**「这一步没做成」+「表里没有这一列」+「排序用的列不在表里」三条映射；`frontend/tests/refusals.test.mjs` 三条守卫：mapped 必须有映射、raw 必须写理由、清单非空且有序。
 - [x] 区 O7 raw 条目复核（**已交付**）：抽检发现 **3 条其实可达**（`cannot export unknown column`、`too many requests in flight`、`no such directory inside the served root`）→ 已提升为 mapped 并补中文；剩余 **19 条**逐条给了**具体理由**（不再用同一句模板），例如「校验对话框自己先解析表达式」「按钮禁用态先挡住」，并把复核结论写进清单。
-- [ ] 区 O8 把「拒绝句清单」接进 gate（结构：守卫接线）：`scripts/list_backend_refusals.py` 目前要手动跑，新增的后端句子不会自动进清单；验收：gate 里加一步「清单与源码同步」，源码出现新拒绝句而清单没更新就红。
+- [x] 区 O8 拒绝句清单接进 gate（**已交付**）：`scripts/check_refusals_sync.py` 比对「源码扫出来的句子」与 `docs/BACKEND_REFUSALS.json`，**新增未登记**或**清单里有而源码已删**都报红并给出修法；自测 3 条通过；gate 新增 `refusals` 阶段，实测 **`refusals_sync=ok total=45`**。
 - [x] 区 O9 映射顺序敏感性（**已交付**）：把「通用包装」从 `KNOWN_MESSAGES` 拆到 `GENERIC_MESSAGES`，查找链改成**先具体后通用**（`??` 串联），顺序不再依赖文件里的先后；两条守卫钉住：①窄规则必须先命中；②包装规则不得同时出现在两张表里。顺带修好一处真 bug：**非 HTTP 的 `Error` 此前只查具体表**，`cannot filter: …` 这类我们自己的包装会漏成英文。
 - [x] 区 O10 映射覆盖守卫（**已交付**）：`frontend/tests/refusal-samples.test.mjs` 把清单里**每条 mapped 句子**填好占位符后当样例喂给 `describeError`，断言①都是中文、②都不同于原文——覆盖文件级「有没有规则」与运行时「规则是否还匹配」两件事。**反例验证**：往 mapped 塞一条无映射的英文句 → 测试输出把它列出来并失败。

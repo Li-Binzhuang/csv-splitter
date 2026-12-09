@@ -1,27 +1,26 @@
-# csvx 夜间检查点（2026-12-09 19:02）
+# csvx 夜间检查点（2026-12-09 19:08）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1759**：`区 O10` 关闭：把清单里每条 mapped 句子**当样例喂进翻译器**，覆盖从「文件里有没有」变成「运行时认不认」, fix, accepted
+- **Round 1760**：`区 O8` 关闭：清单与源码的同步进了 gate，加一句英文拒绝就会红, fix, accepted
+  - 证据：验收：`python3 scripts/check_refusals_sync.py --self-test` → **`refusals_sync_self_test=ok`**；
+  - 证据：`bash scripts/dev.sh gate` → **`refusals_sync=ok total=45`**、**`== gate passed ==`**（阶段 31 → **32**）；
   - 证据：验收：前端 `npm test` → **963/963 passed**（新增 `refusal-samples.test.mjs` 2 条：普通 `Error` 路径 + API 失败路径）；
-  - 证据：一、**为什么之前的守卫不够**：`refusals.test.mjs` 只在**源码文本**上找痕迹（字符串包含），一个写错的正则、或后端改了措辞，它都会绿；
-  - 证据：验收：前端 `npm test` → **961/961 passed**（`errors.test.mjs` 17 条：新增「narrow rules win over the catch-alls, wherever they sit」，并改写「a wrapped backend failure」）；
-- **Round 1758**：`区 O9` 关闭：映射表按「先具体后通用」拆开；顺带修好非 HTTP 错误漏翻, fix, accepted
+- **Round 1759**：`区 O10` 关闭：把清单里每条 mapped 句子**当样例喂进翻译器**，覆盖从「文件里有没有」变成「运行时认不认」, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1757**：`区 O7` 关闭：抽检 raw 分类，3 条判断是错的——已提升并补理由, fix, accepted
+- **Round 1758**：`区 O9` 关闭：映射表按「先具体后通用」拆开；顺带修好非 HTTP 错误漏翻, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
 证据趋势：当前 0%，上次 0% →，近 30 次最高 60%
-跳过（最近 2 天）：scroll-bench ×7（最近 2026-12-09 17:32，no median in the benchmark output）；ui-e2e ×1（最近 2026-12-09 15:46，frontend/node_modules is missing — run npm ci in frontend/ to cover the browser stage）；ui-visual ×17（最近 2026-12-09 19:01，baseline is from another renderer）
+跳过（最近 2 天）：scroll-bench ×7（最近 2026-12-09 17:32，no median in the benchmark output）；ui-e2e ×1（最近 2026-12-09 15:46，frontend/node_modules is missing — run npm ci in frontend/ to cover the browser stage）；ui-visual ×18（最近 2026-12-09 19:07，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
 
 - [ ] 区 NW 报表**取值**的多语言
 - [ ] 区 O4 `archive=zip` 是否接受 `where`
-- [ ] 区 O8 把「拒绝句清单」接进 gate
 - [~] 区 IX 负载抖动（部分）
 - [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
@@ -33,6 +32,7 @@
 
 ## 最近提交
 
+- `c5092184 test(ui): every mapped refusal is fed through the translator, not just spotted in the source`
 - `85f8e99d refactor(errors): catch-all rules live in their own list, consulted last`
 - `c2e4d61e fix(ui): three refusals I had filed as unreachable are reachable — mapped, and the rest now say why`
 - `16875ea5 test(ui): every backend refusal is either translated or explained, and the list is generated`
@@ -40,7 +40,6 @@
 - `760db010 fix(export): the cap is per file, and three sentences now say so`
 - `7f43c455 fix(export): a filtered pack refusal says how to get all the rows`
 - `3d6d188d fix(ui): the tools drawer and the helpers behind it speak Chinese`
-- `e3d42e67 chore(hooks): run clippy -D warnings on Rust changes, because a note did not stop me`
 
 ## 怎么复核
 
