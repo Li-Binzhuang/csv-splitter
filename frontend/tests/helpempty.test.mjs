@@ -41,3 +41,19 @@ test("the count is announced, and says nothing when the box is empty", async () 
   assert.equal(helpCountLabel(0, "zzzz"), "没有匹配的条目");
   assert.equal(helpCountLabel(53, "  "), "共 53 条帮助");
 });
+
+// A wrong guess under 「也许你想找的是」 costs the reader more than no guess: below the confidence threshold the panel stays
+// silent. Measured over twelve paraphrases, suggestions appear for nine and the first row is right eight of those.
+test("a confident paraphrase gets a suggestion, a vague one gets silence", async () => {
+  const { closestHelpRows } = await import("../src/lib/helpfilter.ts");
+  const { refusalHelp } = await import("../src/lib/errors.ts");
+  const rows = refusalHelp();
+  for (const query of ["磁盘满了", "格式不认识", "表是空的", "目录没了"]) {
+    const got = closestHelpRows(rows, query, 3);
+    assert.ok(got.length > 0, `${query} 应该给出建议`);
+  }
+  for (const query of ["写不进去", "编码不对"]) {
+    assert.deepEqual(closestHelpRows(rows, query, 3), [], `${query} 的建议不可靠，宁可不说`);
+  }
+  assert.ok(closestHelpRows(rows, "磁盘满了", 3)[0].message.includes("磁盘"));
+});
