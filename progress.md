@@ -11914,6 +11914,16 @@ Round 1746（`区 NZ` 关闭：五步耗时留下时间序列，能回答「这�
 Round 1747（`区 NY` 关闭：`--lang zh` 只翻译报表家具，数据一个字符都不动, fix, accepted）：
 Round 1748（`区 NX` 关闭：两标签之间不再「串味」——修前在 a 上点撤销会把 b 的编辑撤掉, fix, accepted）：
 Round 1749（`区 O1` 关闭：表格工具栏全中文，内部计数加解释；顺带发现抽屉里还有三处英文, fix, accepted）：
+Round 1750（macOS 的 `clippy-core` 红：我把函数插在了别人的文档注释中间, fix, accepted）：
+  验收：`cargo clippy --workspace --all-targets -- -D warnings` → **`0` 条 error**（修前 1 条：`empty line after doc comment` at `report.rs:317`）；
+  `cargo fmt --check` 通过；`cargo test -p csvx-cli --test cli report_lang_zh` → **1 passed**。
+  一、**根因**：新增 `furniture()` 时，我把它的文档注释插在 `cmd_report` 的**文档注释与函数之间**，
+  于是原来的注释**没有归属**——Rust 报「文档注释后面有空行」，Linux 的 clippy 版本没报，macOS 的 stable 报了。
+  二、**为什么本机没发现**：我只跑了 `cargo check` 与相关单测（PM 要求轻量检查），**没跑 `-D warnings` 的 clippy**；
+  gate 里的 clippy 条件与本机不同（`--workspace --all-targets -D warnings`）。
+  三、**改法**：把原注释**挪回它描述的函数上方**，`furniture()` 只留自己的注释；不删注释、不改行为。
+
+
   验收：前端 `npm test` → **952/952 passed**（`sheetswitch.test.mjs` 3 条，新增「the table toolbar speaks Chinese and explains its counters」）；
   真机（`视图 → 表格工具`，`orders.csv` 20,120 行）抽屉实测：**「⏮ 首行 ◀ 第 1–24 行 / 20,120 · 已绘制 24 ▶ 末行 ⏭ 待撤销 1 · 缓存 1 · 渲染 0ms ↶ 撤销 ↷ 重做」**，
   计数区 `title` = **「改动日志条数 · 已缓存行数 · 上次渲染耗时」**。

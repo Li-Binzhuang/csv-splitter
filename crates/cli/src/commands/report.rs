@@ -310,12 +310,6 @@ fn report_quality(
     Ok(findings)
 }
 
-/// A small deterministic report renderer: the spec is CSV rows, not a GUI.
-///
-/// The spec is intentionally dull: `section,arg` (summary/columns/rows), plus an
-/// optional `title,...` row. Markdown is the default; `--format html` gives a
-/// standalone file that can be opened locally.
-
 /// The report's own furniture, in the requested language.
 ///
 /// Only headings and table labels are translated: column names, values and findings are the data,
@@ -346,6 +340,11 @@ fn furniture(lang: &str, key: &str) -> String {
     zh.to_string()
 }
 
+/// A small deterministic report renderer: the spec is CSV rows, not a GUI.
+///
+/// The spec is intentionally dull: `section,arg` (summary/columns/rows), plus an
+/// optional `title,...` row. Markdown is the default; `--format html` gives a
+/// standalone file that can be opened locally.
 pub(crate) fn cmd_report(args: &[String]) -> i32 {
     let mut p = Parser::new(args);
     let mut input: Option<PathBuf> = None;
