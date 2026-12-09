@@ -74,9 +74,14 @@ def main(argv: list[str]) -> int:
             previous = json.loads(TARGET.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             previous = {}
-        mapped = [entry for entry in previous.get("mapped", []) if entry in refusals]
+        mapped = [
+            entry for entry in previous.get("mapped", [])
+            if (entry["text"] if isinstance(entry, dict) else entry) in refusals
+        ]
         raw = [entry for entry in previous.get("raw", []) if entry.get("text") in refusals]
-        known = {entry for entry in mapped} | {entry["text"] for entry in raw}
+        known = {entry["text"] if isinstance(entry, dict) else entry for entry in mapped} | {
+            entry["text"] for entry in raw
+        }
         for text in refusals:
             if text not in known:
                 raw.append({"text": text, "why": ""})

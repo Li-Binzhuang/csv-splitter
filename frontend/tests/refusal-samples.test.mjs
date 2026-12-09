@@ -27,7 +27,8 @@ const hasChinese = (text) => /[\u4e00-\u9fa5]/.test(text);
 test("every mapped refusal comes back in Chinese", async () => {
   const { describeError } = await import("../src/lib/errors.ts");
   const leaked = [];
-  for (const template of inventory.mapped) {
+  for (const entry of inventory.mapped) {
+    const template = entry.text;
     const text = sample(template);
     const shown = describeError(new Error(text));
     if (!hasChinese(shown.message) || shown.message === text) leaked.push(`${text} → ${shown.message}`);
@@ -38,7 +39,8 @@ test("every mapped refusal comes back in Chinese", async () => {
 test("the same sentences translate when they arrive as an API failure", async () => {
   const { describeError } = await import("../src/lib/errors.ts");
   const leaked = [];
-  for (const template of inventory.mapped) {
+  for (const entry of inventory.mapped) {
+    const template = entry.text;
     const text = sample(template);
     const shown = describeError({ status: 400, message: text });
     if (!hasChinese(shown.message)) leaked.push(`${text} → ${shown.message}`);

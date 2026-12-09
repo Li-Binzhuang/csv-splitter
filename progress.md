@@ -11926,6 +11926,16 @@ Round 1758（`区 O9` 关闭：映射表按「先具体后通用」拆开；顺�
 Round 1759（`区 O10` 关闭：把清单里每条 mapped 句子**当样例喂进翻译器**，覆盖从「文件里有没有」变成「运行时认不认」, fix, accepted）：
 Round 1760（`区 O8` 关闭：清单与源码的同步进了 gate，加一句英文拒绝就会红, fix, accepted）：
 Round 1761（`区 O12` 关闭：core 的英文报错也进清单——45 → 79 条；期间抓出守卫自身的一个 bug, fix, accepted）：
+Round 1762（`区 O13` 关闭：清单里的每条映射都指向**规则名**，悬空引用会红, fix, accepted）：
+  验收：前端 `npm test` → **963/963 passed**；`python3 scripts/check_refusals_sync.py` → **`refusals_sync=ok total=79`**；
+  `docs/BACKEND_REFUSALS.json` 的 mapped 由字符串变为 **`{text, rule}`**，运行时探测 **34 条全部命中真实规则**（unmatched 0）；
+  **反例验证**：把一条 `rule` 改成 `not-a-rule` → 测试输出 **`'cannot create a temp dir: {e} → not-a-rule'`** 并失败，还原后全绿。
+  一、**为什么不能只靠字符串猜**：原来测试用「句子里的词是否出现在源码」判断有没有映射——**近似、易假阳**；
+  现在清单直接记 **id**，测试只需检查 id 存在，**判断从「猜」变成「查」**。
+  二、**id 是稳定的短名**（`known-01`、`generic-01`），不随文案改；改句子只改 `text`，规则名不动。
+  三、**结构变化带来的连锁修改**：生成器、同步检查、两个前端测试都要认新形状——都改在**同一笔**提交里，避免半新半旧。
+
+
   验收：`python3 scripts/check_refusals_sync.py` → **`refusals_sync=ok total=79`**（mapped **34** / raw **45**）；
   `bash scripts/dev.sh gate` → **`== gate passed ==`**（32 段）；前端 `npm test` → **963/963 passed**。
   一、**为什么 core 必须在内**：`/export`、`/gate`、`/filter` 的拒绝句来自 `crates/core`，**同一双眼睛在看**；
@@ -12905,4 +12915,4 @@ Round 1761（`区 O12` 关闭：core 的英文报错也进清单——45 → 79 
 - [x] 区 O9 映射顺序敏感性（**已交付**）：把「通用包装」从 `KNOWN_MESSAGES` 拆到 `GENERIC_MESSAGES`，查找链改成**先具体后通用**（`??` 串联），顺序不再依赖文件里的先后；两条守卫钉住：①窄规则必须先命中；②包装规则不得同时出现在两张表里。顺带修好一处真 bug：**非 HTTP 的 `Error` 此前只查具体表**，`cannot filter: …` 这类我们自己的包装会漏成英文。
 - [x] 区 O10 映射覆盖守卫（**已交付**）：`frontend/tests/refusal-samples.test.mjs` 把清单里**每条 mapped 句子**填好占位符后当样例喂给 `describeError`，断言①都是中文、②都不同于原文——覆盖文件级「有没有规则」与运行时「规则是否还匹配」两件事。**反例验证**：往 mapped 塞一条无映射的英文句 → 测试输出把它列出来并失败。
 - [x] 区 O12 扫描范围扩到 `crates/core`（**已交付**）：清单 **45 → 79 条**（mapped 34 / raw 45），新增映射四族：`cannot …: no column 'X'` → 表里没有这一列、`cannot export/order by 'X': not …` → 这一列在结果里找不到、`cannot parse 'X'; …` → 这个写法看不懂、`Unknown archive format` → 这个归档格式不认识；45 条 raw **逐条写理由**，gate `refusals_sync=ok total=79`。
-- [ ] 区 O13 `errors.ts` 的表与清单**互相引用**（结构：可维护性）：清单里 mapped 的句子没有记录「对应哪张表哪条规则」；验收：给每条 mapped 加规则名，`refusal-samples` 用它定位，避免今后只能按字符串猜。
+- [x] 区 O13 清单与规则表互相引用（**已交付**）：`errors.ts` 每条规则加了 **`id`**（`known-01…`/`generic-01`），清单里 mapped 变成 **`{text, rule}`**，34 条全部指向真实 id；守卫两条：**每条都要有规则名**、**规则名必须真的存在**（悬空 id 报红）。

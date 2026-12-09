@@ -14,7 +14,8 @@ const errors = readFileSync(new URL("../src/lib/errors.ts", import.meta.url), "u
 
 test("every mapped refusal has a pattern in the translator", () => {
   const missing = [];
-  for (const text of inventory.mapped) {
+  for (const entry of inventory.mapped) {
+    const text = entry.text;
     // The translator holds regexes, not the sentences, so look for the distinguishing words of each entry.
     const probe = text
       .replace(/^cannot [a-z][a-z ]{2,40}: .*$/i, "cannot ")
@@ -45,5 +46,12 @@ test("every untranslated refusal says why it may stay English", () => {
 
 test("the inventory is not empty, and both halves are sorted", () => {
   assert.ok(inventory.mapped.length > 0, "mapped 为空说明生成脚本坏了");
-  assert.deepEqual(inventory.mapped, [...inventory.mapped].sort());
+  const unnamed = inventory.mapped.filter((entry) => !entry.rule);
+  assert.deepEqual(unnamed.map((entry) => entry.text), [], "每条 mapped 都要写规则名");
+  // And the rule must exist: a name that points at nothing is worse than no name.
+  const named = new Set([...errors.matchAll(/id: "([^"]+)"/g)].map((match) => match[1]));
+  const dangling = inventory.mapped.filter((entry) => !named.has(entry.rule));
+  assert.deepEqual(dangling.map((entry) => `${entry.text} → ${entry.rule}`), [], "规则名必须真实存在");
+  const texts = inventory.mapped.map((entry) => entry.text);
+  assert.deepEqual(texts, [...texts].sort());
 });

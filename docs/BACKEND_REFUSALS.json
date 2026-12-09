@@ -1,39 +1,141 @@
 {
   "mapped": [
-    "Unknown archive format",
-    "cannot build the index: {e}",
-    "cannot compare the files: {e}",
-    "cannot create a temp dir: {e}",
-    "cannot drop: no column '{name}'",
-    "cannot export column '{name}': it is not in this sheet (have: {})",
-    "cannot export unknown column '{name}': available columns: {}",
-    "cannot filter: {e}",
-    "cannot materialise the sheet: {e}",
-    "cannot open the sheet: {e}",
-    "cannot order by '{missing}': available columns: {}",
-    "cannot order by '{missing}': {}",
-    "cannot order by '{name}': not an output column",
-    "cannot order by '{order}': not an output column",
-    "cannot order the export: {e}",
-    "cannot parse '{expr}'; use col=value, col~text, col>number, col empty",
-    "cannot profile the columns: {e}",
-    "cannot read the columns: {e}",
-    "cannot read the header: {e}",
-    "cannot read the journal: {e}",
-    "cannot read the layout: {e}",
-    "cannot read the result: {e}",
-    "cannot read the source: {e}",
-    "cannot rename: no column '{from}'",
-    "cannot save the journal: {e}",
-    "cannot save the layout: {e}",
-    "cannot select columns: {e}",
-    "cannot sort for uniqueness: {e}",
-    "cannot sort: {e}",
-    "cannot split: no column '{column}'",
-    "no such directory inside the served root",
-    "no such file inside the served directory",
-    "the value changed; nothing was written",
-    "too many requests in flight; retry after a moment"
+    {
+      "text": "Unknown archive format",
+      "rule": "known-04"
+    },
+    {
+      "text": "cannot build the index: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot compare the files: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot create a temp dir: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot drop: no column '{name}'",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot export column '{name}': it is not in this sheet (have: {})",
+      "rule": "known-02"
+    },
+    {
+      "text": "cannot export unknown column '{name}': available columns: {}",
+      "rule": "known-05"
+    },
+    {
+      "text": "cannot filter: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot materialise the sheet: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot open the sheet: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot order by '{missing}': available columns: {}",
+      "rule": "known-09"
+    },
+    {
+      "text": "cannot order by '{missing}': {}",
+      "rule": "known-09"
+    },
+    {
+      "text": "cannot order by '{name}': not an output column",
+      "rule": "known-02"
+    },
+    {
+      "text": "cannot order by '{order}': not an output column",
+      "rule": "known-02"
+    },
+    {
+      "text": "cannot order the export: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot parse '{expr}'; use col=value, col~text, col>number, col empty",
+      "rule": "known-03"
+    },
+    {
+      "text": "cannot profile the columns: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot read the columns: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot read the header: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot read the journal: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot read the layout: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot read the result: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot read the source: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot rename: no column '{from}'",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot save the journal: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot save the layout: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot select columns: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot sort for uniqueness: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot sort: {e}",
+      "rule": "generic-01"
+    },
+    {
+      "text": "cannot split: no column '{column}'",
+      "rule": "generic-01"
+    },
+    {
+      "text": "no such directory inside the served root",
+      "rule": "known-07"
+    },
+    {
+      "text": "no such file inside the served directory",
+      "rule": "known-16"
+    },
+    {
+      "text": "the value changed; nothing was written",
+      "rule": "known-10"
+    },
+    {
+      "text": "too many requests in flight; retry after a moment",
+      "rule": "known-06"
+    }
   ],
   "raw": [
     {

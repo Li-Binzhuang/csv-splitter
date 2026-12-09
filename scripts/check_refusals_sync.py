@@ -20,7 +20,10 @@ from list_backend_refusals import TARGET, extract  # noqa: E402
 
 
 def problems(source: list[str], inventory: dict) -> list[str]:
-    mapped = set(inventory.get("mapped", []))
+    # Entries are {text, rule} now, so the text is what identifies a sentence.
+    mapped = {
+        entry["text"] if isinstance(entry, dict) else entry for entry in inventory.get("mapped", [])
+    }
     raw = {entry.get("text") for entry in inventory.get("raw", [])}
     known = mapped | raw
     found = set(source)
