@@ -11457,6 +11457,7 @@ Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
 Round 1735（`区 NV` 的一手事实：**单卷导出本来就支持筛选**，只有 ZIP 打包不支持, test, accepted）：
+  一条短证据：`scripts/check_filtered_parts.sh` → `filtered_parts=ok`。
   验收（活服务实测，300,000 行夹具 / 其中 paris 100,000 行）：
   `GET /export?path=f.csv&format=csv&where=city%3Dparis&limit=50000&start=0` → **200，445,012 B，50,001 行**（含表头，首行 `paris,0`）；
   同参数 `archive=zip` → **400**。即：**按筛选结果分卷下载可行，打包不行**。

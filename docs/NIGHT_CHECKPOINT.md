@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-09 16:23）
+# csvx 夜间检查点（2026-12-09 16:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -33,11 +33,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `6daff95f docs: per-volume export already honours a filter; only the ZIP pack refuses one`
 - `a7657798 docs: round 1734 keeps a short named sentence beside the long one`
 - `20e6a38f test(e2e): the export-cap flow runs green on a generated 200k fixture`
 - `f2ce6e42 docs: round 1733 — both CI steps green on ubuntu; macOS moved from install to bash 3.2`
@@ -45,7 +46,6 @@
 - `f1e123a2 docs: round 1732 — the two new gate stages now run on ubuntu CI as well`
 - `e69fa983 ci: run the trend replay and the volume baseline on ubuntu too`
 - `c1d2e903 fix(ui): paste through the dialog offers the same undo as the keyboard`
-- `a2ac9a25 feat(ui): say when a header cannot be decoded, and be clear about what that misses`
 
 ## 怎么复核
 
