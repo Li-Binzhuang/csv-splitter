@@ -10,7 +10,9 @@ export function normalizeExportLimit(value: unknown): number {
 }
 
 export function exportLimitLabel(limit: number): string {
-  return `最多 ${normalizeExportLimit(limit).toLocaleString()} 行`;
+  // One file, not one export: the rest of the rows leave in further volumes, so「最多」must not be
+  // read as a total (the parts dialog says the same, and a test pins both).
+  return `单个文件最多 ${normalizeExportLimit(limit).toLocaleString()} 行`;
 }
 
 /** A one-line warning when the current filter probably exceeds the cap. */
@@ -18,7 +20,7 @@ export function capWarning(matched: number | null, limit: number): string {
   if (matched === null || matched <= 0) return "";
   const cap = normalizeExportLimit(limit);
   return matched > cap
-    ? `当前匹配 ${matched.toLocaleString()} 行，导出将被截到 ${cap.toLocaleString()} 行`
+    ? `当前匹配 ${matched.toLocaleString()} 行；这个文件会写到 ${cap.toLocaleString()} 行，其余用「分卷导出」拿`
     : "";
 }
 

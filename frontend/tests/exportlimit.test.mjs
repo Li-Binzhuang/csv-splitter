@@ -16,8 +16,8 @@ test("only the advertised caps survive normalisation", () => {
 });
 
 test("the label says the cap in readable numbers", () => {
-  assert.equal(exportLimitLabel(1000), "最多 1,000 行");
-  assert.equal(exportLimitLabel(100000), "最多 100,000 行");
+  assert.equal(exportLimitLabel(1000), "单个文件最多 1,000 行");
+  assert.equal(exportLimitLabel(100000), "单个文件最多 100,000 行");
 });
 
 test("a filter larger than the cap warns before the download", () => {

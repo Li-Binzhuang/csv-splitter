@@ -1274,7 +1274,7 @@ export function DataTable({
     if (matched === null || matched <= EXPORT_LIMIT || cappedWarned.current === key) return;
     cappedWarned.current = key;
     setNotice(
-      `当前筛选有 ${matched.toLocaleString()} 行，单次下载最多 ${EXPORT_LIMIT.toLocaleString()} 行——要全部数据请用「分卷导出」`,
+      `当前筛选有 ${matched.toLocaleString()} 行；单个文件最多 ${EXPORT_LIMIT.toLocaleString()} 行，全部数据可以用「分卷导出」逐卷拿到`,
     );
   }, [matched, path, query.where, filterMode]);
 

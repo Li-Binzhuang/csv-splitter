@@ -28,7 +28,7 @@ export function exportEdge(input: ExportEdgeInput): ExportEdge {
   // reader has no way to tell: say it next to the link and point at 分卷导出.
   if (input.matched > EXPORT_LIMIT) {
     return {
-      warn: `当前有 ${input.matched.toLocaleString()} 行，单次下载最多 ${EXPORT_LIMIT.toLocaleString()} 行——要全部数据请用「分卷导出」`,
+      warn: `当前有 ${input.matched.toLocaleString()} 行；单个文件最多 ${EXPORT_LIMIT.toLocaleString()} 行，全部数据可以用「分卷导出」逐卷拿到`,
       blocked: "",
     };
   }

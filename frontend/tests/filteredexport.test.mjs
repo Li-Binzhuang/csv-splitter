@@ -17,13 +17,13 @@ test("the export URL carries path, where, order and the row cap", () => {
 test("the caption names the filter and the order in Chinese", () => {
   assert.equal(
     exportCaption(scope),
-    "筛选：city 等于 Puebla 且 amount 不小于 500；排序：amount 降序；最多 100,000 行",
+    "筛选：city 等于 Puebla 且 amount 不小于 500；排序：amount 降序；每卷最多 100,000 行",
   );
   assert.equal(hasFilter({ path: "x.csv", where: "", order: "" }), false);
 });
 
 test("an unfiltered export still explains its cap", () => {
-  assert.equal(exportCaption({ path: "x.csv", where: "", order: "" }), "最多 100,000 行");
+  assert.equal(exportCaption({ path: "x.csv", where: "", order: "" }), "每卷最多 100,000 行");
 });
 
 test("a downloaded export is named after the sheet, once", async () => {

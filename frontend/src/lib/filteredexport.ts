@@ -51,7 +51,7 @@ function describeOrder(order: string): string {
 
 import { refusalParts } from "./refusal.ts";
 
-/** "筛选：city 等于 Puebla；排序：amount 降序；最多 100,000 行" */
+/** 「筛选：city 等于 Puebla；排序：amount 降序；每卷最多 100,000 行」 */
 export function exportCaption(scope: ExportScope, limit: number = EXPORT_LIMIT): string {
   const parts: string[] = [];
   const where = scope.where
@@ -61,7 +61,7 @@ export function exportCaption(scope: ExportScope, limit: number = EXPORT_LIMIT):
     .map(describeClause);
   if (where.length > 0) parts.push(`筛选：${where.join(" 且 ")}`);
   if (scope.order.trim() !== "") parts.push(`排序：${describeOrder(scope.order)}`);
-  parts.push(`最多 ${normalizeExportLimitAny(limit).toLocaleString()} 行`);
+  parts.push(`每卷最多 ${normalizeExportLimitAny(limit).toLocaleString()} 行`);
   return parts.join("；");
 }
 
