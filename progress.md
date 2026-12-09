@@ -13083,3 +13083,7 @@ Round 1778（`区 O22` 关闭：建议列表加**置信度阈值**——不确�
 - [x] 区 O27 对话框关闭后的焦点回位（**已交付**）：`DialogKeys` 记录打开前的焦点元素、**在打开期间用 `focusin` 跟踪焦点是否还在框内**，关闭时仅在「焦点仍在框内」才还回去（复用 `restoreOnClose`）；真机实测：Esc 关闭后**焦点回到「数据」菜单**（不再是 `body`）。
 - [x] 区 O28 回位判断可测（**已交付**）：新增 `shouldRestoreFocus({focusWasInside, hasOrigin})`（两个事实都为真才回位），`DialogKeys` 改为调用它；`helpfilter.test.mjs` 新增 4 条断言（含「读者已移开焦点」「触发按钮已不在」）；重构后真机复验：Esc 关闭 → 焦点回「数据」菜单。
 - [x] 区 O29 初始焦点策略（**已交付**）：新增 `dialogInitialFocus()`（有输入框→输入框；否则→`data-primary`；都没有→第一个可用控件；空对话框→-1），`DialogKeys` 改用它；`ResetSizeDialog`/`ExportBundleDialog` 的主操作标了 `data-primary`；真机实测「视图 → 列宽/行高复位…」打开后**焦点在主操作按钮上**（`hasAttribute('data-primary') = true`）。**破坏性对话框故意不标**——焦点留在「取消」，Enter 不该删东西。
+- [ ] 区 O30 建议的**阈值 0.5 是样本内选定的**（结构：方法论）：12 条样本既用来调参又用来评测，有乐观偏差；验收：另建 10 条**留出集**（不在调参时出现）复测精确率，写进文档。
+
+> **网络中断（Round 1778，19:52）**：`git push` 连续 4 次失败（`Please make sure you have the correct access rights` / `Connection closed by 198.18.3.107 port 22` / `github 000`）。
+> 本地已有 1 笔未推送提交（`e92a4eab` 的后续 progress 改动），**不阻塞**：继续本地推进，下轮开头重试推送。

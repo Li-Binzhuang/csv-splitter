@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-09 19:50）
+# csvx 夜间检查点（2026-12-09 19:52）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -21,17 +21,19 @@
 
 - [ ] 区 NW 报表**取值**的多语言
 - [ ] 区 O4 `archive=zip` 是否接受 `where`
+- [ ] 区 O30 建议的**阈值 0.5 是样本内选定的**
 - [~] 区 IX 负载抖动（部分）
 - [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `e92a4eab fix(help): suggestions appear only when they are likely right`
 - `b45df83c feat(a11y): a button-only dialog opens on its main action, except when that action deletes`
 - `7b6a2d80 refactor(a11y): the restore decision is a named function with four cases`
 - `b4c4eba8 feat(a11y): closing a dialog puts the keyboard back where it was`
@@ -39,7 +41,6 @@
 - `bc148f0a feat(a11y): every dialog says it is a dialog`
 - `6ccd3005 feat(help): every keystroke is announced — 找到 4 条 / 没有匹配的条目`
 - `d9efd210 feat(help): the panel holds focus, and only gives it back if it had it`
-- `a7f2f829 feat(help): a paraphrase that matches nothing gets '也许你想找的是'`
 
 ## 怎么复核
 
