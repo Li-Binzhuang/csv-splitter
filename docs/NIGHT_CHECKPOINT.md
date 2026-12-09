@@ -1,20 +1,20 @@
-# csvx 夜间检查点（2026-12-09 18:54）
+# csvx 夜间检查点（2026-12-09 18:56）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1756**：`区 O6` 关闭：45 条后端拒绝句建立清单与守卫，不再「撞见一条补一条」, fix, accepted
+- **Round 1757**：`区 O7` 关闭：抽检 raw 分类，3 条判断是错的——已提升并补理由, fix, accepted
+  - 证据：验收：前端 `npm test` → **960/960 passed**（`errors.test.mjs` 16 条，新增「refusals the interface can reach are in Chinese too」）；
   - 证据：验收：前端 `npm test` → **959/959 passed**（新增 `refusals.test.mjs` 3 条）；`python3 scripts/list_backend_refusals.py` → **`backend_refusals=45`**
   - 证据：验收：前端 `npm test` → **955/955 passed**（`errors.test.mjs` 14 条，新增「a stale write is described, not quoted」）；
-  - 证据：真机（`/tmp/o2*.mjs`）：页面打开 `s.csv`（显示 `amount=10`）→ 另一端 `POST /edit` 改成 555（journal 变 2 条）→ 在页面改成 444 →
-- **Round 1755**：`区 O2` 关闭：并发写入**不会静默覆盖**，但拒绝语是英文——已修, fix, accepted
+- **Round 1756**：`区 O6` 关闭：45 条后端拒绝句建立清单与守卫，不再「撞见一条补一条」, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1754**：`区 O5` 关闭：三处「最多 10 万行」改成「单个文件/每卷」，不再读成总量上限, fix, accepted
+- **Round 1755**：`区 O2` 关闭：并发写入**不会静默覆盖**，但拒绝语是英文——已修, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
-证据趋势：当前 0%，上次 0% →，近 30 次最高 67%
+证据趋势：当前 0%，上次 0% →，近 30 次最高 60%
 跳过（最近 2 天）：scroll-bench ×7（最近 2026-12-09 17:32，no median in the benchmark output）；ui-e2e ×1（最近 2026-12-09 15:46，frontend/node_modules is missing — run npm ci in frontend/ to cover the browser stage）；ui-visual ×16（最近 2026-12-09 18:43，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
@@ -32,6 +32,7 @@
 
 ## 最近提交
 
+- `16875ea5 test(ui): every backend refusal is either translated or explained, and the list is generated`
 - `29cacdb9 fix(ui): a stale write is explained in Chinese, and the reload path actually runs`
 - `760db010 fix(export): the cap is per file, and three sentences now say so`
 - `7f43c455 fix(export): a filtered pack refusal says how to get all the rows`
@@ -39,7 +40,6 @@
 - `e3d42e67 chore(hooks): run clippy -D warnings on Rust changes, because a note did not stop me`
 - `9637f826 fix(report): my furniture() split cmd_report's doc comment in half`
 - `babe7420 fix(ui): the table tools toolbar speaks Chinese, and its counters explain themselves`
-- `ceb42aee style(report): cargo fmt after the lang change`
 
 ## 怎么复核
 

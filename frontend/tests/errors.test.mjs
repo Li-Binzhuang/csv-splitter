@@ -176,3 +176,12 @@ test("a wrapped backend failure names the step, not the English", async () => {
   const order = describeError(new Error("cannot order by 'nope': available columns: city, amount"));
   assert.match(order.message, /排序用的列不在表里/);
 });
+
+// Three refusals the interface really can produce: a picked column that vanished, a 429 from two overlapping
+// jobs, and a directory deleted between listing and opening.
+test("refusals the interface can reach are in Chinese too", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  assert.match(describeError(new Error("cannot export unknown column 'prices': available columns: city")).message, /导出的列在表里找不到了/);
+  assert.match(describeError(new Error("too many requests in flight; retry after a moment")).message, /请求太多/);
+  assert.match(describeError(new Error("no such directory inside the served root")).message, /目录不在了/);
+});

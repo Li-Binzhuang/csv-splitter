@@ -3,6 +3,7 @@
     "cannot build the index: {e}",
     "cannot compare the files: {e}",
     "cannot create a temp dir: {e}",
+    "cannot export unknown column '{name}': available columns: {}",
     "cannot filter: {e}",
     "cannot materialise the sheet: {e}",
     "cannot open the sheet: {e}",
@@ -21,97 +22,87 @@
     "cannot select columns: {e}",
     "cannot sort for uniqueness: {e}",
     "cannot sort: {e}",
+    "no such directory inside the served root",
     "no such file inside the served directory",
-    "the value changed; nothing was written"
+    "the value changed; nothing was written",
+    "too many requests in flight; retry after a moment"
   ],
   "raw": [
     {
-      "text": "cannot export unknown column '{name}': available columns: {}",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
-    },
-    {
       "text": "cannot parse the check {text:?}: {e}",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "校验对话框自己先解析表达式，语法错在本地就报；后端这条只在脚本直接调用时出现"
     },
     {
       "text": "cannot read parts/a.csv",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "合并对话框只列存在的文件；文件被外部删掉时前端会先刷新列表"
     },
     {
       "text": "cannot read {}: {e}",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "包在具体路径上，前端对同一情况有更具体的「文件不在服务目录里了」"
     },
     {
       "text": "cannot write {}: {e}",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "写入失败会带 errno，前端用「没有写入权限 / 磁盘空间不足」等专门映射覆盖"
     },
     {
       "text": "could not be proven unique",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "唯一性检查的脚本期措辞，界面走的是 /validate 的逐行结果"
     },
     {
       "text": "duplicate pipeline step {name}",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
-    },
-    {
-      "text": "no such directory inside the served root",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "流水线由界面按顺序生成，用户无法自己拼出重复步骤"
     },
     {
       "text": "nothing to redo",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "前后端都有中文映射（撤销/重做按钮的禁用态先挡住），这条只在脚本里出现"
     },
     {
       "text": "nothing to undo",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "同上：按钮禁用态先挡住，映射也已存在（「还没有可撤销的改动」）"
     },
     {
       "text": "this file cannot be read (encoding, header, shape)",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "聚合型提示，界面用更具体的三条（编码/表头/形状）分别报"
     },
     {
       "text": "this file has 1000 rows",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "这是断言式提示，不是错误；界面不展示"
     },
     {
       "text": "this job cannot be cancelled",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "作业面板按钮先按状态禁用，正常操作发不出这条"
     },
     {
       "text": "this sheet has no rows to evaluate against",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "校验/聚合入口在空表时按钮禁用，并给空态文案"
     },
     {
       "text": "too many or too-long headers",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
-    },
-    {
-      "text": "too many requests in flight; retry after a moment",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "导入时前端先按列数校验"
     },
     {
       "text": "unknown action",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "动作名由界面固定传，用户不可编辑"
     },
     {
       "text": "unknown client: {client} (expected {})",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "Agent API 的客户端名，前端不调用该接口"
     },
     {
       "text": "unknown endpoint",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "路由不存在属于开发期错误，界面不会拼错端点"
     },
     {
       "text": "unknown kind '{kind}'",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "列类型由后端给出，界面按它渲染，不会自造"
     },
     {
       "text": "unknown option: {other}",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "参数名由界面固定传"
     },
     {
       "text": "unknown pipeline step",
-      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+      "why": "同 duplicate pipeline step：步骤由界面生成"
     }
   ]
 }

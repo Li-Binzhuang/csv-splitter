@@ -11921,6 +11921,17 @@ Round 1753（`区 NV` 关闭：筛选结果**本来就能全量导出**，只是
 Round 1754（`区 O5` 关闭：三处「最多 10 万行」改成「单个文件/每卷」，不再读成总量上限, fix, accepted）：
 Round 1755（`区 O2` 关闭：并发写入**不会静默覆盖**，但拒绝语是英文——已修, fix, accepted）：
 Round 1756（`区 O6` 关闭：45 条后端拒绝句建立清单与守卫，不再「撞见一条补一条」, fix, accepted）：
+Round 1757（`区 O7` 关闭：抽检 raw 分类，3 条判断是错的——已提升并补理由, fix, accepted）：
+  验收：前端 `npm test` → **960/960 passed**（`errors.test.mjs` 16 条，新增「refusals the interface can reach are in Chinese too」）；
+  `docs/BACKEND_REFUSALS.json` 由 **mapped 23 / raw 22** 变为 **mapped 26 / raw 19**；19 条 raw **逐条**写了具体理由（脚本比对：未覆盖 0 条）。
+  一、**抽检结论（打自己脸）**：三条被判「接口不会发出」的句子，其实**界面能发出来**——
+  ①选了列之后别人改名 → `cannot export unknown column`；②连点两次导出/作业 → **429** `too many requests in flight`；
+  ③目录在列出来之后被删 → `no such directory inside the served root`。三条都补了中文。
+  二、**为什么模板式理由不可接受**：上一轮 22 条全写「前端在发请求前就挡住了」——**没验证过**。这次每条都写了**具体机制**（哪个禁用态、哪次本地解析），
+  才能被下一个人核对。
+  三、**教训**：「我判断发不出来」不等于「发不出来」；**分类要有可核对的具体理由**，否则清单只是自我安慰。
+
+
   验收：前端 `npm test` → **959/959 passed**（新增 `refusals.test.mjs` 3 条）；`python3 scripts/list_backend_refusals.py` → **`backend_refusals=45`**，
   `scripts/list_backend_refusals.py` 的更新模式写出后 `docs/BACKEND_REFUSALS.json` 为 **mapped 23 / raw 22**；**反例验证**：把一条 mapped 挪进 raw 且不给理由 → 守卫**报红**，还原后全绿。
   一、**做法**：清单**由代码生成**（扫 `serve.rs` 与 `commands/*.rs` 的字符串字面量），分类**由人做**（每条要么进 `errors.ts`，要么写明为什么可以留英文）。
@@ -12848,3 +12859,4 @@ Round 1756（`区 O6` 关闭：45 条后端拒绝句建立清单与守卫，不�
 - [ ] 区 O4 `archive=zip` 是否接受 `where`（结构：后端能力 / 契约）：真正的「筛选后打包」需要重写打包管线（当前按行区间切片文件）；验收：先量 20 万行筛选结果的打包成本与内存，再决定做不做、怎么做。
 - [x] 区 O5 「最多 10 万行」措辞（**已交付**）：`exportLimitLabel` 改为**「单个文件最多 N 行」**，`capWarning` 改为「当前匹配 N 行；这个文件会写到 M 行，其余用「分卷导出」拿」，`exportCaption` 改为**「每卷最多 N 行」**——三处都不再把「每文件上限」读成「总量上限」。
 - [x] 区 O6 后端英文错误句的**系统性**覆盖（**已交付**）：`scripts/list_backend_refusals.py` 扫 `serve.rs` + `commands/*.rs` 得出 **45 条**拒绝句，分类为 **mapped 23 / raw 22**（raw 每条都写了「为什么可以留英文」）；`errors.ts` 新增**通用包装**「这一步没做成」+「表里没有这一列」+「排序用的列不在表里」三条映射；`frontend/tests/refusals.test.mjs` 三条守卫：mapped 必须有映射、raw 必须写理由、清单非空且有序。
+- [x] 区 O7 raw 条目复核（**已交付**）：抽检发现 **3 条其实可达**（`cannot export unknown column`、`too many requests in flight`、`no such directory inside the served root`）→ 已提升为 mapped 并补中文；剩余 **19 条**逐条给了**具体理由**（不再用同一句模板），例如「校验对话框自己先解析表达式」「按钮禁用态先挡住」，并把复核结论写进清单。

@@ -44,6 +44,24 @@ export function stripPath(message: string): string {
  */
 const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
   {
+    // A picked column is gone from the sheet (renamed or deleted elsewhere) — reachable from the export dialog
+    // with a stale selection, so it is a reader's sentence, not a developer's.
+    pattern: /^cannot export unknown column '([^']+)'/i,
+    message: "导出的列在表里找不到了",
+    hint: "刷新后重新选列——表里的列名可能刚被改过",
+  },
+  {
+    // 429 while several jobs or exports overlap; the UI can produce this simply by clicking twice fast.
+    pattern: /^too many requests in flight/i,
+    message: "同时进行的请求太多了",
+    hint: "等一秒再试——只留一个导出或作业在跑",
+  },
+  {
+    pattern: /^no such directory inside the served root$/i,
+    message: "这个目录不在了",
+    hint: "刷新目录列表再选一次",
+  },
+  {
     // The backend wraps its own failures ("cannot filter: …", "cannot open the sheet: …"). The wrapper is
     // English and the cause is often English too; the honest thing is to say what step failed and keep the
     // cause for whoever reads the log, rather than pretending to translate it.
