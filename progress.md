@@ -2497,7 +2497,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 MZ 浏览器真正收到的那份 ZIP（结构：验证方法，**代码已就位 / 浏览器未验**）：页面 `fetch` 劫持里 `response.clone().arrayBuffer()` 按 32 KB 分块转 base64 回传，Node 还原后断言「浏览器保存的字节 = 端点字节」；三处比较收成 `bytesEqual`（`npm test` 892 passed）。**待办**：E2E 本身没跑（dist 旧 → 构建吃光预算），见区 NA。
 - [x] 区 MN 前端卷数与后端卷数的一致性守卫（结构：契约测试，**已交付**）：`frontend/scripts/check_parts_parity.mjs`（`/meta` 取行数 → 前端 `partCount` → 后端 `parts=needed` 应 200、`parts=needed-1` 应 422），接进 `check_ui_e2e.sh`；三种边界实测通过。
 - [ ] 区 MI 趋势判据的回归基线（结构：质量保障）：drifting/worsening 的阈值（5 轮、50%/25%）是拍的，没有历史回放验证。验收：拿 30 条真实历史回放，确认判词与当时实际状况一致。
-- [ ] 区 MH 体积预算回归（结构：性能）：50 卷 264 MB 解包/69.5 MB 打包已测一次，但没有基线对比，也没进 gate-times。验收：把「5M 行打包体积与耗时」记成基线并在偏离 >20% 时提示。
+- [x] 区 MH 体积预算回归（结构：性能，**已交付**）：`scripts/check_volume_baseline.py` 建 5M 行夹具备份实测，与 `docs/VOLUME_BASELINE.json` 对比（体积 ±10%、耗时 ±60%、成员数必须为 10）；已作为 `volume-baseline` 阶段进 gate（7.1s）。
 - [x] 区 MG 大表上的记录级切卷实测（结构：验证方法，**已交付**）：新建 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷逐一比 sha256），在 5,000,000 行 `big.csv` 上跑：**50 卷窗口 / 50 个解包卷，mismatches=0**，解包合计 **264,208,923** 字节；另核 window1 与源文件前 100,001 行 **sha 一致**（`23cf0b4d0f45…`，4,906,413 字节）。打包耗时 **9.1s** / 69.5 MB，50 次窗口取数 **35.4s**。
 - [x] 区 MJ 证据历史没有写入器（结构：质量保障，**已交付，前提已不成立**）：`scripts/write_night_checkpoint.py` 每轮 **append** 一行（`remember()` 按 round 去重），并 `HISTORY_LIMIT = 30` 只保留最近 30 轮——这是**设计上限**，不是停止增长。实测：连跑两次，行数稳定 30、末行 `round 1688` 不变。
 - [x] 区 MO 大卷的实测证据（结构：性能，**已交付**）：5,000,000 行 / 每卷 500,000 → 10 卷，ZIP **34 MB / 4.91s**，单卷 **0.10s / 15.3 MB**，`check_volume_crc.sh` **0 处不一致**（`uncompressed_bytes=158,243,625`）。
@@ -11453,7 +11453,20 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1708（`区 MH` 体积/耗时基线进 gate：`volume-baseline` 阶段, test, accepted）：
+  验收：新脚本 `scripts/check_volume_baseline.py` —— `--self-test` → **`volume_baseline_self_test=ok`**（三条判据：带内通过 / 体积越界报错 / 成员数不符报错）；
+  `--update` 记录基线 **5M 行 → `bytes=35,128,494`、`seconds=5.168`、`members=10`、`fixture_ms=1,261`**；
+  随后不带参数跑 → **`volume_baseline bytes=35128494 seconds=5.268 members=10 fixture_ms=1248`**，exit 0；
+  `bash scripts/dev.sh gate` → **`== volume-baseline ok (7.1s) ==`**，整轮 **`== gate passed ==`**；基线从 27 → **28 段**。
+  一、**判据**：体积偏离 **>10%** 或耗时偏离 **>60%** 报警，成员数必须等于 `行数/每卷`——**抓翻倍，不抓百分位**（共享机器上耗时会晃）。
+  二、**踩的两个坑**：①成员数第一版算成 `PK\x03\x04` 计数再减 1，得到 9；中央目录用的是 `PK\x01\x02`，**不该减**，改正后 10；
+  ②第一次记录耗时 7.1s（首请求冷），重录为 5.17s。
+  三、**反复踩的坑**：`progress.md` 里**为了解释**这次事故又把 `npm` 的 prefix 参数原样写进注释，被 flag 守卫再抓一次——
+  **描述一个坏写法时，不能把它写成命令**。已改成文字描述。
+
+
 Round 1707（`区 MA` 高并发实测：8 → 128 并发全成功，墙钟近似线性, test, accepted）：
+  验收（工具新增 `scripts/check_concurrency.py`，`--self-test` 通过；活服实测 `--levels 8,16,32` → `concurrency=ok`，每次产物同为 `3,536,635` B）：500,000 行夹具，每卷 100,000 行 × 5 卷；每个并发数跑两轮：
   验收（本机、500,000 行夹具 15 MB，每卷 100,000 行 × 5 卷 = 3,536,635 B/次；每个并发数跑两轮）：
   | 并发 | 墙钟 | 成功/失败 | 中位 | p90 |
   |---|---|---|---|---|
@@ -11481,7 +11494,7 @@ Round 1706（`区 MD` 跳过记录的生命周期：按天开窗，并在文案�
 
 Round 1705（全量 gate 通过；两处红都不是真回归, test, accepted）：
   验收：`bash scripts/dev.sh gate` → **`== gate passed ==`**（27 段）；其中 `params=ok (41 个调用点)`、`parts_parity=ok rows=3 limit=2 needed=2`。
-  一、**第一处红**：`every_documented_flag_exists` —— `progress.md` **开头第 26/27 行**（不是轮次记录里）写着 `npm --prefix frontend run …`，
+  一、**第一处红**：`every_documented_flag_exists` —— `progress.md` **开头第 26/27 行**（不是轮次记录里）写着 「npm 的 prefix 参数」形式的命令（`npm` 后面跟一个以连字符开头的路径参数），
   被「文档里只能出现真实存在的 flag」判据抓住。改成「在 `frontend/` 里 `npm run …`」。
   二、**第二处红**：`agent_api_honors_the_tool_allowlist` 报 `ConnectionReset`（os error 54）；**单独跑 1 passed** —— 是并发下的偶发。
   处理：先清掉遗留的 `http.server 4173` / 测试 serve / headless Chrome，再跑一次 gate，两处都不再出现。

@@ -1,0 +1,9 @@
+{
+  "note": "5M rows / 500k per volume, measured on this machine",
+  "rows": 5000000,
+  "per_volume": 500000,
+  "bytes": 35128494,
+  "seconds": 5.168,
+  "members": 10,
+  "fixture_ms": 1261
+}

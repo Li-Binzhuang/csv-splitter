@@ -127,6 +127,10 @@ PY_TIMES
     # silently breaks ( `-12.50` → `-12.5` ). The check builds its own fixture, starts
     # a serve for the `/export` path and exits non-zero on any cell mismatch.
     run_stage export-fidelity python3 scripts/check_export_fidelity.py --http
+    # The volume pack is where a silent regression is expensive (10 files must stay 10 files, and
+    # the ZIP must not double). It builds its own 5M-row fixture, measures, and compares against
+    # docs/VOLUME_BASELINE.json; `--self-test` runs the comparison logic without a build.
+    run_stage volume-baseline python3 scripts/check_volume_baseline.py
     # The two writers (goal session and the 2-hour automation) must never overlap; the
     # rule lives in a script so both ask the same question instead of trusting prose.
     # `--runs` lets a caller fold in the fallback's last result (exit 2 = needs a look).
