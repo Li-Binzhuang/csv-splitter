@@ -73,3 +73,20 @@ test("the report budget follows the spec's real cost", async () => {
   assert.equal(reportBudgetSeconds("quality"), 60);
   assert.equal(reportBudgetSeconds(" Quality "), 60);
 });
+
+// A JSON body is a sentence in a box. Showing the box is how 「HTTP 400」 grew curly braces; the
+// missing-file case (400, not 404) also used to miss its mapping entirely.
+test("report failures read the JSON body instead of showing it", async () => {
+  const { reportFailureText } = await import("../src/lib/reportpaths.ts");
+  const missing = JSON.stringify({
+    error: "no such file inside the served directory",
+    hint: "pass path=<relative path inside the served directory>",
+  });
+  assert.equal(reportFailureText(400, missing), "生成报表失败：这张表已经不在原处了，刷新列表后再试");
+  const badSpec = JSON.stringify({ error: 'error: unknown report section "nope"' });
+  const specText = reportFailureText(422, badSpec);
+  assert.match(specText, /写法服务端不接受/);
+  assert.match(specText, /unknown report section/);
+  assert.doesNotMatch(specText, /error:/);
+  assert.doesNotMatch(specText, /\{/);
+});

@@ -3,6 +3,8 @@
 // opened `orders.csv` in this app and already knows which file it is. Strip the served
 // root before showing the report, and let the backend keep writing what it writes.
 
+import { describeError } from "./errors.ts";
+
 /** The directory the report was run from, derived from the source line it prints. */
 export function reportRoot(html: string, relativePath: string): string | null {
   const wanted = relativePath.replace(/^\/+/, "");
@@ -33,16 +35,37 @@ export function stripReportRoot(html: string, root: string | null): string {
  * server was down. A preview that cannot load has to say so.
  */
 export function reportFailureText(status: number, body: string): string {
-  const detail = body.trim().replace(/\s+/g, " ").slice(0, 160);
+  const raw = body.trim().replace(/\s+/g, " ");
+  // The body is usually JSON with a sentence inside it. Showing the JSON to a reader is how
+  // 「HTTP 400」 grew curly braces: parse it, translate it, and keep the raw text only when it
+  // really is prose (an HTML error page, a proxy notice).
+  let message = raw.slice(0, 160);
+  let hint = "";
+  try {
+    const parsed = JSON.parse(body) as { error?: string; hint?: string };
+    if (parsed.error) {
+      // The engineering surface repeats "error:" in the text; the sentence does not need it.
+      const cleaned = parsed.error.replace(/^error:\s*/i, "");
+      const shown = describeError({ message: cleaned, status });
+      message = shown.message;
+      hint = parsed.hint ? describeError({ message: parsed.hint, status }).message : "";
+    }
+  } catch {
+    // Not JSON: keep the trimmed text.
+  }
   // "Failed to fetch" is the browser's word, not the reader's: the sentence already says
   // the backend could not be reached, so the parenthetical only repeats it in English.
-  const jargon = /fetch|network|load failed|connection/i.test(detail);
+  const jargon = /fetch|network|load failed|connection/i.test(message);
   if (status === 0) {
-    return jargon ? "生成报表失败：连不上后端" : `生成报表失败：连不上后端${detail ? `（${detail}）` : ""}`;
+    return jargon ? "生成报表失败：连不上后端" : `生成报表失败：连不上后端${message ? `（${message}）` : ""}`;
   }
-  if (status === 404) return "生成报表失败：这张表已经不在原处了，刷新列表后再试";
-  if (status === 422) return `生成报表失败：这份报告的写法服务端不接受${detail ? `（${detail}）` : ""}`;
-  return `生成报表失败：HTTP ${status}${detail ? `（${detail}）` : ""}`;
+  if (/no such file|不在服务目录/i.test(raw) || status === 404) {
+    return "生成报表失败：这张表已经不在原处了，刷新列表后再试";
+  }
+  if (status === 422) {
+    return `生成报表失败：这份报告的写法服务端不接受${message ? `（${message}）` : ""}`;
+  }
+  return `生成报表失败：HTTP ${status}${message ? `（${message}）` : ""}${hint ? `——${hint}` : ""}`;
 }
 
 /**
