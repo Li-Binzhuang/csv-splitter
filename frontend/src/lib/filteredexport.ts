@@ -49,6 +49,8 @@ function describeOrder(order: string): string {
   return parts.join("，");
 }
 
+import { refusalParts } from "./refusal.ts";
+
 /** "筛选：city 等于 Puebla；排序：amount 降序；最多 100,000 行" */
 export function exportCaption(scope: ExportScope, limit: number = EXPORT_LIMIT): string {
   const parts: string[] = [];
@@ -114,15 +116,17 @@ export function zipExportUrl(scope: ExportScope, parts: number, limit?: number):
  * the way out; the server's own `error` field is appended when it sent one.
  */
 export function zipFailureText(status: number, serverError?: string | null): string {
-  const detail = (serverError ?? "").trim();
-  // The server knows why it said no — filters, an encoding it cannot pack, or (since the
-  // volume count moved up front) "需要 50 卷，parts 给的是 49". Guessing the reason from
-  // the status code turned that last case into a sentence about formats, which is not what
-  // the user did wrong. Prefer the server's sentence; keep the guess for old servers.
-  if (detail) {
-    // Keep the label: it tells the reader the sentence is not the app guessing.
-    if (status === 400 || status === 422) return `服务端：${detail}`;
-    return `打包失败：HTTP ${status}（服务端：${detail}），请稍后重试或逐卷下载。`;
+  // The server knows why it said no — filters, an encoding it cannot pack, or "需要 50 卷，
+  // parts 给的是 49". Guessing from the status code turned that last case into a sentence about
+  // formats, which is not what the user did wrong; the shared parser prefers the body and only
+  // falls back to a status-shaped sentence for old servers that send none.
+  const body = serverError ?? "";
+  const parts = refusalParts(status, body);
+  if (body.trim() !== "") {
+    const sentence = parts.hint ? `${parts.message}——${parts.hint}` : parts.message;
+    // A 4xx body explains what the caller did; a 5xx body does not, so the status label stays to
+    // say "this is on the server, not on your filter".
+    return status >= 500 ? `打包失败：HTTP ${status}（服务端：${sentence}）` : `服务端：${sentence}`;
   }
   if (status === 400) {
     return "打包只支持未筛选、未选列、UTF-8 编码的 CSV 整表。请清掉筛选/排序，或逐卷下载。";

@@ -588,13 +588,16 @@ function zipRefusal(options: {
   return null;
 }
 
-/** The server's own sentence for a refused pack request (`{"error":...}`), when it sent one. */
+/**
+ * The raw body of a refused pack request. It stays raw on purpose: `zipFailureText` owns the
+ * parsing, so the same sentence and hint rules apply here as on the export and report paths.
+ */
 async function zipRefusalDetail(response: Response): Promise<string | null> {
   try {
-    const body = (await response.json()) as { error?: unknown } | null;
-    return typeof body?.error === "string" && body.error.trim() !== "" ? body.error.trim() : null;
+    const text = await response.text();
+    return text.trim() === "" ? null : text;
   } catch {
-    // An older server answers in plain text; the status alone still gets a sentence.
+    // A broken stream still gets a status-shaped sentence from the caller.
     return null;
   }
 }
