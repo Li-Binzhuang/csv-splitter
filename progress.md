@@ -11395,6 +11395,17 @@ Round 1682（给「死菜单项」加静态守卫：菜单 id 必须有处理器
 Round 1683（`单元格详情` 整条功能是死的：多拼了一个 `?`；顺带中文化, fix, accepted）：
 Round 1684（把「手拼查询串」这条路封掉；导出预览摘要中文化, fix, accepted）：
 Round 1685（新增「前端参数 vs 接口 /spec」对照检查，并接进 gate 的 e2e 阶段, test, accepted）：
+Round 1686（跑全量 gate，把三处漂移都修平；gate 现在通过, fix, accepted）：
+  验收：`bash scripts/dev.sh gate` → **== gate passed ==**（26 段；`tests-sql` 7.37s → 17.52s 被记成 slowdown，但不失败）。
+  一、**fmt**：`/edit` 那条 `WRITE_ONLY_PARAMS` 太长，`cargo fmt` 重排。
+  二、**clippy-core**：`crates/cli/tests/serve.rs` 的只读目录用例里 `errors` 变量「赋值后未再读取」——简化为直接判断 `jobs.matches(…).count() >= 2`。
+  三、**docs 守卫两处漂移**：①`docs/ARCHITECTURE.md` 没写新增的 `errors` 模块（已补并改「41 → 42 个模块」）；②`progress.md` 里两行提到 `--flags` 与 `--prefix`，
+  被「文档里只能出现真实存在的 flag」判据抓出——改成「command-line flags」与「在 `frontend/` 里 `npm run build`」。
+  四、**core 测试滞后**：`partition::high_cardinality_column_is_rejected` 还在断言英文 `distinct values`，而实现早已改成中文并给出出路；
+  断言改为「太多文件 / 按行数分卷 / 先筛选」三个词都在，**因为拒绝信息必须给出下一步**。
+  五、**教训**：这几处都是「改了实现没同步测试/文档」，平时只跑前端套件看不出来——**全量 gate 该在批量改动后跑一次**。
+
+
   验收：`node frontend/scripts/check_params.mjs http://127.0.0.1:8808` → **`params=ok (41 个调用点)`**；`bash scripts/check_ui_e2e.sh` → **params=ok + 4/4 notice checks passed**；
   serve 套件 **222 passed**；前端 **917/917**、`typecheck=ok`。
   一、**为什么做**：上一轮那个多余 `?` 让列名变成 `city?`，报错却是「column not found」——**参数名错一类问题会整条功能消失**，
@@ -11736,7 +11747,7 @@ Round 1685（新增「前端参数 vs 接口 /spec」对照检查，并接进 ga
   三、**顺带**：报表面板里那句残留英文占位（`render sends the spec to the backend; the frame shows its HTML.`）已翻成「点上面的报告按钮，后端生成后在这里显示。」
 
 
-  验收：`frontend/tests/errors.test.mjs` **8 passed**（新增 `a chart with too many categories explains itself without --flags`）、前端全套 **895/895**、`typecheck=ok`。
+  验收：`frontend/tests/errors.test.mjs` **8 passed**（新增 `a chart with too many categories explains itself without command-line flags`）、前端全套 **895/895**、`typecheck=ok`。
   审计结果（读代码 + 对 2,000,000 行夹具实测）：
   | 入口 | 实际行为 | 会不会悄悄少数据 |
   |---|---|---|
@@ -12046,7 +12057,7 @@ Round 1685（新增「前端参数 vs 接口 /spec」对照检查，并接进 ga
   四、**没做的**：前端把这条 `error` 直接显示（已是现状），但「重试」按钮没有——留作下一项。
 
 
-  验收：`check_exportcap_e2e.mjs` **22/22**（其中新增 3 条：恰好 2 个成员 / 每个 100,001 行 / 与逐卷链接逐字节相等，`2 vs 2`）、`frontend/tests/zipdownload.test.mjs` **13/13**、`npm --prefix frontend run build` 通过。
+  验收：`check_exportcap_e2e.mjs` **22/22**（其中新增 3 条：恰好 2 个成员 / 每个 100,001 行 / 与逐卷链接逐字节相等，`2 vs 2`）、`frontend/tests/zipdownload.test.mjs` **13/13**、在 `frontend/` 里 `npm run build` 通过。
   一、**上一轮留下的坑**：服务端已经证明「ZIP 里是两整卷」（`a_two_volume_archive_holds_two_full_volumes`），但浏览器 E2E 走到「已打包」就停了——一个字节都没看，等于没验。
   二、**改法**：`zipdownload.ts` 新增 `zipMembers(bytes)`——走与 `verifyZip` 同一条中央目录解析，但返回**成员名 + 解压后的字节**（store 与 deflate 都解），坏包抛一句中文；E2E 里劫持 `window.fetch` 记下真实的 `archive=zip` URL，取回后用 `zipMembers` 断言成员数、每卷行数（100,001）以及与「下载这一卷」链接的**逐字节相等**。
   三、**如实记的缺口**：E2E 取的是 Node 对同一 URL 的第二次请求，不是页面那一次 blob 的字节（所以新增 区 MZ）。

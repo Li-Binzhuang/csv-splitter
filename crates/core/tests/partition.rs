@@ -145,10 +145,14 @@ fn high_cardinality_column_is_rejected() {
     let mut cfg = base(&input, &archive, "uid");
     cfg.max_partitions = 5;
     let events = run(cfg);
+    // The refusal has to name the way out, not just the limit: "too many" is a fact, while
+    // "split by rows, or filter first" is what the reader can do next.
     assert!(
-        events
-            .iter()
-            .any(|e| matches!(e, ProgressEvent::Error(msg) if msg.contains("distinct values"))),
+        events.iter().any(|e| matches!(
+            e,
+            ProgressEvent::Error(msg)
+                if msg.contains("太多文件") && msg.contains("按行数分卷") && msg.contains("先筛选")
+        )),
         "{events:?}"
     );
 }

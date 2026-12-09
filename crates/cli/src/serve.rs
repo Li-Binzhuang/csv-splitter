@@ -554,7 +554,10 @@ fn handle(
 const WRITE_ONLY_PARAMS: &[(&str, &[&str])] = &[
     // `preview=1` is accepted on the transaction action: it returns the diff without
     // writing. The spec has to say so, or every client-side check reads it as an error.
-    ("/edit", &["action", "row", "col", "value", "expect", "ops", "preview"]),
+    (
+        "/edit",
+        &["action", "row", "col", "value", "expect", "ops", "preview"],
+    ),
     ("/columns", &["keep", "drop", "rename", "out"]),
 ];
 

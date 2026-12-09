@@ -3694,20 +3694,12 @@ fn the_copy_and_dedupe_jobs_also_name_the_fix() {
     let (status, body) = post(&server.addr, "/dedupe?path=t.csv&by=city&out=dedupe.csv");
     assert_eq!(status, 202, "{body}");
 
-    let mut errors = Vec::new();
     for _ in 0..40 {
         std::thread::sleep(std::time::Duration::from_millis(100));
         let (_, jobs) = get(&server.addr, "/jobs");
-        errors = jobs
-            .matches("没有写入权限")
-            .count()
-            .to_string()
-            .chars()
-            .collect();
-        if !errors.is_empty() && errors[0] > '1' {
+        if jobs.matches("没有写入权限").count() >= 2 {
             break;
         }
-        errors.clear();
     }
     std::fs::set_permissions(&dir.0, original).unwrap();
     let (_, jobs) = get(&server.addr, "/jobs");

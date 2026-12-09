@@ -89,7 +89,7 @@ CLI、HTTP、MCP 共用的操作名称、效果（read/preview/apply/job）与�
 
 ## 模块地图 / Module map
 
-core 里 41 个模块，按职责分组（文件名即模块名）：
+core 里 42 个模块，按职责分组（文件名即模块名）：
 
 | 组 | 模块 |
 |---|---|
@@ -100,7 +100,7 @@ core 里 41 个模块，按职责分组（文件名即模块名）：
 | **结构比对** | `schema`（列集合的增/减/移位；CLI 与 `GET /schema?diff=` 共用同一份实现）|
 | **切分与压缩** | `splitter` `split_parallel` `merge` `compress` `pack` `decompress` `partition` `check` |
 | **面向客户端** | `sheet` `book` `listing` `jobs` `cache` `demo` |
-| **共用工具** | `json`（唯一的 JSON 字符串转义）、`types`、`engine`（native 与 DuckDB 的选择器）、`contract`（CLI/HTTP/MCP 共用的操作与错误码目录）、`ops`（schema/view/filter 的 typed 请求/响应）、`process`（`kill(pid, 0)` 判活，锁与缓存回收共用，不依赖 `ps`）|
+| **共用工具** | `errors`（写盘失败的可读解释：权限/磁盘满/被占用，其余原样返回）、`json`（唯一的 JSON 字符串转义）、`types`、`engine`（native 与 DuckDB 的选择器）、`contract`（CLI/HTTP/MCP 共用的操作与错误码目录）、`ops`（schema/view/filter 的 typed 请求/响应）、`process`（`kill(pid, 0)` 判活，锁与缓存回收共用，不依赖 `ps`）|
 | **入口** | `crates/cli/src/main.rs`（命令行）· `serve.rs`（HTTP 后端，前端由别人接）· `crates/mcp`（MCP stdio 薄适配）· `crates/agent`（Agent API：axum + 审批/审计）|
 
 ## 不变式在哪守 / Where the invariants live

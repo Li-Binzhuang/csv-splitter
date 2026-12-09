@@ -1,20 +1,21 @@
-# csvx 夜间检查点（2026-12-09 10:50）
+# csvx 夜间检查点（2026-12-09 11:05）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1685**：新增「前端参数 vs 接口 /spec」对照检查，并接进 gate 的 e2e 阶段, test, accepted
+- **Round 1686**：跑全量 gate，把三处漂移都修平；gate 现在通过, fix, accepted
+  - 证据：验收：`bash scripts/dev.sh gate` → **== gate passed ==**（26 段；`tests-sql` 7.37s → 17.52s 被记成 slowdown，但不失败）
+  - 证据：二、**clippy-core**：`crates/cli/tests/serve.rs` 的只读目录用例里 `errors` 变量「赋值后未再读取」——简化为直接判断 `jobs.matches(…).count() >= 2`
   - 证据：验收：`node frontend/scripts/check_params.mjs http://127.0.0.1:8808` → **`params=ok (41 个调用点)`**；`bash scripts/check_ui_e2e.sh` → **params=ok + 4/4 notice checks passed**；
-  - 证据：验收：前端 **917/917**（`apidedupe.test.mjs` 3 passed 新增「api.ts 不得手拼查询串」；`exportview.test.mjs` 3 passed 同步更新）、`typecheck=ok`；
-  - 证据：真机（`walk_298*.mjs`）：导出预览请求是干净的 `/export?path=f.csv&format=json&limit=100`，摘要显示 **「预览 2 行 · 2 列 · 上限 100 行」**（改前 `2 row(s) previewed · 2 column(s) · limit 100`）
-- **Round 1684**：把「手拼查询串」这条路封掉；导出预览摘要中文化, fix, accepted
+- **Round 1685**：新增「前端参数 vs 接口 /spec」对照检查，并接进 gate 的 e2e 阶段, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1683**：`单元格详情` 整条功能是死的：多拼了一个 `?`；顺带中文化, fix, accepted
+- **Round 1684**：把「手拼查询串」这条路封掉；导出预览摘要中文化, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
 证据趋势：当前 0%，上次 0% →，近 30 次最高 0%
+跳过：ui-visual ×1（最近 2026-12-09 11:05，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
 
@@ -50,6 +51,7 @@
 
 ## 最近提交
 
+- `52a231db test(e2e): compare what api.ts sends with what /spec accepts`
 - `29d3f53f fix(api): no hand-built query strings, and the export preview speaks Chinese`
 - `c90f0af3 fix(api): a stray '?' made 单元格详情 unusable`
 - `2077df12 test(menus): a menu command without a handler is now a test failure`
@@ -57,7 +59,6 @@
 - `e4b0b3be fix(ui): 格式转换 keeps its word order, and an anagram title is now a test failure`
 - `5c827620 fix(menus): one dialog, one menu name — 分组汇总 becomes a search keyword`
 - `dedaa1a8 fix(ui): 数据校验 keeps its menu name, and reports in Chinese`
-- `6d64801b feat(e2e): the stack prints the export-cap env combo, and only when the big sheet is there`
 
 ## 怎么复核
 
