@@ -16,6 +16,7 @@ Set CSVX_VOLUME_BASELINE_SKIP=1 to skip (recorded as a skip by the caller).
 
 import json
 import os
+import platform
 import pathlib
 import subprocess
 import sys
@@ -84,9 +85,22 @@ def measure() -> dict:
         }
 
 
+def machine_id() -> str:
+    """A coarse fingerprint of the box the numbers came from.
+
+    Wall time is only comparable within one machine: a GitHub macOS runner took 14.4 s for the pack
+    this laptop does in 5.5 s, which is the machine, not the code. Bytes and the member count are
+    machine-independent and stay enforced everywhere.
+    """
+    return f"{sys.platform}-{platform.machine()}-{os.cpu_count()}"
+
+
 def compare(measured: dict, baseline: dict) -> list[str]:
     problems = []
+    same_machine = baseline.get("machine", "") == machine_id()
     for key in ("bytes", "seconds"):
+        if key == "seconds" and not same_machine:
+            continue
         old = baseline.get(key, 0)
         new = measured.get(key, 0)
         if old <= 0:
@@ -108,7 +122,7 @@ def compare(measured: dict, baseline: dict) -> list[str]:
 
 def main(argv: list[str]) -> int:
     if "--self-test" in argv:
-        base = {"bytes": 1000, "seconds": 2.0, "platform": sys.platform}
+        base = {"bytes": 1000, "seconds": 2.0, "platform": sys.platform, "machine": machine_id()}
         assert compare({"bytes": 1050, "seconds": 2.5, "members": 10}, base) == []
         # A 3x slower machine is within the cross-platform band; only a doubling is a regression.
         assert compare({"bytes": 1000, "seconds": 3.9, "members": 10}, base) == []
@@ -116,6 +130,11 @@ def main(argv: list[str]) -> int:
         assert len(bad) == 1 and "bytes" in bad[0], bad
         slow = compare({"bytes": 1000, "seconds": 4.5, "members": 10}, base)
         assert slow and "seconds" in slow[0], slow
+        # Another machine: the 3x slower wall time is not a regression, the bytes still are.
+        foreign_base = {**base, "machine": "elsewhere"}
+        assert compare({"bytes": 1000, "seconds": 9.0, "members": 10}, foreign_base) == [], "time must be skipped"
+        bad_bytes = compare({"bytes": 3000, "seconds": 9.0, "members": 10}, foreign_base)
+        assert bad_bytes and "bytes" in bad_bytes[0], bad_bytes
         missing = compare({"bytes": 1000, "seconds": 2.0, "members": 9}, base)
         assert missing and "members" in missing[0], missing
         print("volume_baseline_self_test=ok")
@@ -126,6 +145,7 @@ def main(argv: list[str]) -> int:
         baseline = {
             "note": "5M rows / 500k per volume, measured on this machine",
             "platform": sys.platform,
+            "machine": machine_id(),
             **measured,
         }
         BASELINE.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
@@ -138,6 +158,11 @@ def main(argv: list[str]) -> int:
         print("volume_baseline=absent（先跑 --update 记录一次）")
         return 0
     problems = compare(measured, baseline)
+    if baseline.get("machine", "") and baseline["machine"] != machine_id():
+        print(
+            f"volume_baseline: 时间不与基线比较（基线机器 {baseline['machine']}，本次 {machine_id()}）"
+            "——只有同一台机器上的墙钟才可比；体积与成员数仍然强制。"
+        )
     print(
         f"volume_baseline bytes={measured['bytes']} seconds={measured['seconds']} "
         f"members={measured['members']} fixture_ms={measured['fixture_ms']}"

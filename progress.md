@@ -11492,6 +11492,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1739（体积基线的**时间只在同一台机器上比较**；macOS runner 2.6× 慢不算回归, fix, accepted）：
+  验收：`python3 scripts/check_volume_baseline.py --self-test` → **`volume_baseline_self_test=ok`**（新增两条：异机不比较时间、异机体积累仍报警）；
+  `scripts/check_volume_baseline.py` 的重录模式写入基线 **`seconds=5.287`、`machine=darwin-arm64-*`**；随后实跑 **`volume_baseline seconds=5.295`**（同机，带内）。
+  一、**macOS 的真因**（这一轮的失败日志）：`volume_baseline seconds=14.412`，**偏离 164%**，而字节数 `35,128,494`、成员 `10` 全一致——
+  **runner 打包比本机慢 2.6 倍**，不是代码变慢。
+  二、**改法**：基线记录 `machine`（平台+架构+核数）；**机器不同就跳过时间比较并打印原因**，体积与成员数照旧强制。
+  三、**为什么不是把带宽放到 300%**：那样同机真回归（2× 慢）也会被放过；**跨机器比墙钟本身没有意义**，问题在判据而不是阈值。
+
+
 Round 1738（工作流第 1 步补上「不用系统对话框」的入口：`⚙ → 打开表格` 下拉, test, accepted）：
   验收（真机）：`⚙` 打开设置面板 → 「打开表格」下拉选中 `orders.csv` → **618 ms** 后状态行「共 20,120 行」，
   标签页标题变为 **`orders.csv · 已改 1`**（`已改 1` 即 journal 里那笔 `set row 5 'amount'`）。

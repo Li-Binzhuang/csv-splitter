@@ -1,10 +1,11 @@
 {
   "note": "5M rows / 500k per volume, measured on this machine",
   "platform": "darwin",
+  "machine": "darwin-arm64-10",
   "rows": 5000000,
   "per_volume": 500000,
   "bytes": 35128494,
-  "seconds": 5.456,
+  "seconds": 5.287,
   "members": 10,
-  "fixture_ms": 1222
+  "fixture_ms": 1300
 }
