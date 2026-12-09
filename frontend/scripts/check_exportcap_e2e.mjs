@@ -182,13 +182,28 @@ async function openMenuItem(menuLabel, itemLabel) {
       item.click();
       return true;
     })()`);
-    if (clicked) return;
+    if (clicked) return step;
   }
   throw new Error(`${menuLabel}菜单里没有${itemLabel}`);
 }
 
-// 文件 → 导出列…
-await openMenuItem('文件', '导出列');
+// 文件 → 导出列… — reached twice, once from each menu-bar state, because the
+// button is a toggle and only one of the two states survives a blind click.
+await evaluate(`(() => {
+  const button = [...document.querySelectorAll('.menubar-row .menu > button')]
+    .find((node) => node.textContent.trim() === '文件');
+  button.click();
+  return true;
+})()`);
+await sleep(200);
+const preOpen = await openMenuLabel();
+check("the fixture really starts with the 文件 menu already open", preOpen === '文件', String(preOpen));
+const stepOpen = await openMenuItem('文件', '导出列');
+check(
+  "an already-open menu is reused: no Escape, no toggling click",
+  stepOpen.pressEscape === false && stepOpen.clickMenu === false,
+  JSON.stringify(stepOpen),
+);
 await waitFor("Boolean(document.querySelector('.dialog .check-list'))", "export-columns dialog");
 
 const noteOf = `(() => {
@@ -350,7 +365,12 @@ await evaluate(`(() => {
   return true;
 })()`);
 await sleep(300);
-await openMenuItem('文件', '导出列');
+const stepClosed = await openMenuItem('文件', '导出列');
+check(
+  "the closed bar takes the click path, with no Escape sent",
+  stepClosed.pressEscape === false && stepClosed.clickMenu === true,
+  JSON.stringify(stepClosed),
+);
 await waitFor("Boolean(document.querySelector('.dialog .check-list'))", "export-columns dialog (second pass)");
 await evaluate(`(() => {
   document.querySelector('.dialog .check-list input[type=checkbox]').click();
