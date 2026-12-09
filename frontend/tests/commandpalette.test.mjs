@@ -120,3 +120,18 @@ test("a keyword finds the command whose label dropped that word", async () => {
   assert.equal(hit[0].label, "透视表…");
   assert.equal(filterCommands(rows, "group")[0]?.label, "透视表…");
 });
+
+// With forty sheets in a directory the only way to switch was a <select> nobody can search.
+test("the palette can find a sheet by name", async () => {
+  const { fileCommands, filterCommands, openedFile } = await import("../src/lib/commandpalette.ts");
+  const commands = fileCommands(["orders-001.csv", "orders-037.csv", "big.csv"]);
+  assert.equal(commands.length, 3);
+  assert.equal(openedFile(commands[1].id), "orders-037.csv");
+  assert.equal(openedFile("filter"), null);
+  const hits = filterCommands(commands, "orders-037");
+  assert.equal(hits.length, 1);
+  assert.equal(hits[0].label, "orders-037.csv");
+  // A directory with more sheets than the cap keeps the list usable rather than alphabetical soup.
+  const capped = fileCommands(Array.from({ length: 60 }, (_, i) => `f${i}.csv`));
+  assert.equal(capped.length, 40);
+});

@@ -33,6 +33,7 @@ import { BookPanel } from "./components/BookPanel";
 import { CatalogPanel } from "./components/CatalogPanel";
 import { HelpOverlay } from "./components/HelpOverlay";
 import { CommandPalette } from "./components/CommandPalette";
+import { openedFile } from "./lib/commandpalette";
 import { MenuBar } from "./components/MenuBar";
 import { SettingsMenu } from "./components/SettingsMenu";
 import { WorkTabs } from "./components/WorkTabs";
@@ -380,6 +381,12 @@ export function App() {
 
   const runCommand = (id: string) => {
     setExportOpen(false);
+    const file = openedFile(id);
+    if (file) {
+      setPaletteOpen(false);
+      openFile(file, dir);
+      return;
+    }
     if (id === "palette") {
       setPaletteOpen(true);
       return;
@@ -915,7 +922,11 @@ export function App() {
         />
       ) : null}
       {paletteOpen ? (
-        <CommandPalette onRun={runCommand} onClose={() => setPaletteOpen(false)} />
+        <CommandPalette
+          files={files}
+          onRun={runCommand}
+          onClose={() => setPaletteOpen(false)}
+        />
       ) : null}
     </main>
   );

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
+  fileCommands,
   filterCommands,
   paletteCommands,
   paletteGroup,
@@ -10,12 +11,17 @@ import {
 interface Props {
   onRun: (id: string) => void;
   onClose: () => void;
+  /** Sheets the palette can open by name, so a 40-file directory is searchable. */
+  files?: readonly string[];
 }
 
 // Ctrl+K: type a few words, pick a command, press Enter. Every row is a real
 // menu command, so the palette never offers something the menus cannot do.
-export function CommandPalette({ onRun, onClose }: Props) {
-  const commands = useMemo(() => paletteCommands(), []);
+export function CommandPalette({ onRun, onClose, files = [] }: Props) {
+  const commands = useMemo(
+    () => [...paletteCommands(), ...fileCommands(files)],
+    [files],
+  );
   const [query, setQuery] = useState("");
   const [index, setIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);

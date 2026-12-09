@@ -97,3 +97,31 @@ export function stepIndex(current: number, length: number, delta: 1 | -1): numbe
   if (current < 0) return delta === 1 ? 0 : length - 1;
   return (current + delta + length) % length;
 }
+
+/**
+ * The sheets themselves, as palette entries.
+ *
+ * With forty files in a directory the settings dropdown is the only way to switch, and a
+ * `<select>` cannot be searched — you scroll and hope. The palette already answers "where is
+ * that command"; answering "where is that file" costs one entry per sheet and no new surface.
+ * The id carries the path so the caller does not have to parse a label back into a name.
+ */
+export function fileCommands(files: readonly string[], limit = 40): PaletteCommand[] {
+  const unique = [...new Set(files.filter((name) => name.trim() !== ""))];
+  return unique
+    .slice(0, limit)
+    .map((name) => ({
+      id: `open:${name}`,
+      label: name,
+      menu: "打开",
+      section: "文件",
+      kind: "action" as const,
+      keywords: [name.replace(/\.[^.]+$/, "")],
+    }));
+}
+
+/** True when the palette row id names a sheet to open rather than a command to run. */
+export function openedFile(id: string): string | null {
+  return id.startsWith("open:") ? id.slice("open:".length) : null;
+}
+

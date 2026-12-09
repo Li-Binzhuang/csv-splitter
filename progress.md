@@ -11878,6 +11878,15 @@ Round 1701（导出的失败路径：4xx 只认 422 → 现在都读；且两个
 Round 1700（`区 MZ` 的一半：失败提示带「重试」，用同样参数再发一次, fix, accepted）：
 Round 1741（`区 NB` 结账：夹具断言早已跑过，本轮补一条更强的证据, test, accepted）：
 Round 1742（**macOS gate 首次全绿**；`区 NL` 核对后决定不改）, test, accepted）：
+Round 1743（命令面板能按文件名打开表：40 个文件的目录不再只能滚动下拉, fix, accepted）：
+  验收：前端 `npm test` → **940/940 passed**（`commandpalette.test.mjs` 13 条，新增「the palette can find a sheet by name」：3 个文件、60 个文件截断到 40、`open:` 前缀解析）；
+  真机（`nx4/nx5.mjs`，目录里 **40** 个 `orders-*.csv`）：命令面板输入 `orders-037` → 候选 **「orders-037.csv 打开 › 文件」** → 回车 → 标签页变为 `['orders-001.csv', 'orders-037.csv']`。
+  一、**问题**：文件多时唯一的入口是设置面板的 `<select>`——**不能搜索**，只能滚或首字母跳；而命令面板此前只搜**命令**。
+  二、**改法**：`fileCommands(files, limit=40)` 把表变成面板条目（id 带 `open:` 前缀），`openedFile()` 解出路径；面板合并两类条目，
+  `App.runCommand` 见到 `open:` 直接 `openFile(path, dir)`——**不新增界面**，复用一个已经存在的搜索框。
+  三、**边界**：条目上限 40，避免一次塞进几千个文件把面板变成目录列表。
+
+
   验收：`gh run view 48272805285` → **`== gate passed ==`、`== gate exit=0 ==`，25m31s**（`ui-e2e ok 96.7s`、`volume-baseline` 跳过时间比较、`scroll-bench` 同机比较）；
   `区 NL`：活服务实测 `/meta?path=n.csv` 的 `rows=2` 与 `/rows` 的 `total=2, totalExact=true` **一致**，插入一行后仍一致。
   一、**macOS 从「永远红」到绿，靠的不是一个大修**，而是四小步：装依赖 → bash 3.2 展开 → 视觉阶段把「测不到」记为跳过 → 体积基线只在同机比时间。
@@ -12675,3 +12684,7 @@ Round 1742（**macOS gate 首次全绿**；`区 NL` 核对后决定不改）, te
   一、**上一轮留下的坑**：服务端已经证明「ZIP 里是两整卷」（`a_two_volume_archive_holds_two_full_volumes`），但浏览器 E2E 走到「已打包」就停了——一个字节都没看，等于没验。
   二、**改法**：`zipdownload.ts` 新增 `zipMembers(bytes)`——走与 `verifyZip` 同一条中央目录解析，但返回**成员名 + 解压后的字节**（store 与 deflate 都解），坏包抛一句中文；E2E 里劫持 `window.fetch` 记下真实的 `archive=zip` URL，取回后用 `zipMembers` 断言成员数、每卷行数（100,001）以及与「下载这一卷」链接的**逐字节相等**。
   三、**如实记的缺口**：E2E 取的是 Node 对同一 URL 的第二次请求，不是页面那一次 blob 的字节（所以新增 区 MZ）。
+
+
+## 滚动路线图新增（Round 1743）
+- [ ] 区 NX 工作流五步耗时进 gate（结构：性能回归）：`docs/WORKFLOW_AUDIT.md` 的五个数字（213/120/155/117/220 ms）目前靠手测；验收：像 `scroll-bench` 一样自起栈、把中位数写进 gate-times，任何一步慢 2× 报警。
