@@ -55,7 +55,7 @@ export function PasteDialog({ path, row, col, columns, total, onClose, onApplied
     setError("");
     try {
       const result = await applyTransaction(path, next.ops);
-      onApplied(`pasted ${next.cells} cell(s) in one transaction (${result.applied ?? 0} operation(s))`);
+      onApplied(`已把 ${next.cells} 个单元格作为一笔写入（${result.applied ?? 0} 步）`);
       onClose();
     } catch (problem) {
       setError(formatError(problem));
@@ -75,7 +75,7 @@ export function PasteDialog({ path, row, col, columns, total, onClose, onApplied
           </button>
         </header>
         <p className="hint">
-          paste into row {row + 1}, column {columns[col] ?? "?"} · tab-separated rows become one transaction
+          从第 {row + 1} 行「{columns[col] ?? "?"}」列开始粘贴 · 一段制表符分隔的行算一笔写入
         </p>
         <textarea
           className="paste-box"
@@ -93,7 +93,7 @@ export function PasteDialog({ path, row, col, columns, total, onClose, onApplied
           </button>
           {plan && !plan.error ? (
             <span className="matched">
-              {plan.rows} row(s) × {plan.cols} column(s) · {plan.cells} cell(s)
+              {plan.rows} 行 × {plan.cols} 列 · 共 {plan.cells} 格
             </span>
           ) : null}
         </div>

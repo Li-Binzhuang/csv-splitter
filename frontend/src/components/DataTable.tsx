@@ -5438,7 +5438,9 @@ export function DataTable({
           columns={columns}
           total={total}
           onClose={() => setPasteOpen(false)}
-          onApplied={(message) => void afterWrite(message)}
+          // The dialog already promises "one transaction" and the journal holds one block, so the
+          // notice can offer the same undo the keyboard paste does.
+          onApplied={(message) => void afterWrite(message, "paste")}
         />
       ) : null}
       {printOpen ? (
