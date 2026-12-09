@@ -218,6 +218,22 @@ check("200,000 rows at 100,000 per volume is exactly 2 volumes", volumes === 2, 
 const volumeHrefs = await evaluate(
   `[...document.querySelectorAll('.dialog a')].filter((node) => node.textContent.trim() === '下载这一卷').map((node) => node.href)`,
 );
+// Two volumes are also two buttons at the top of the dialog, not just rows in the list.
+const quickHrefs = await evaluate(
+  `[...document.querySelectorAll('.dialog .parts-quick a')].map((node) => [node.textContent.trim(), node.href])`,
+);
+check(
+  "two volumes are two buttons at the top, not just list rows",
+  quickHrefs.length === 2,
+  `${quickHrefs.length} buttons`,
+);
+const quickLabels = quickHrefs.map(([label]) => label).join("|");
+check("the quick buttons name their volume", quickLabels === "下载第 1 卷|下载第 2 卷", quickLabels);
+check(
+  "the quick buttons point at the same per-volume URLs as the list",
+  JSON.stringify(quickHrefs.map(([, href]) => href)) === JSON.stringify(volumeHrefs),
+  `${quickHrefs.map(([, href]) => href).join(" ")} vs ${volumeHrefs.join(" ")}`,
+);
 const lead = await evaluate(`document.querySelector('.dialog p.hint')?.textContent?.trim() ?? ''`);
 console.log(`parts lead: ${lead}`);
 check("the parts dialog says the row count it counted", /200,000|2 卷|2 个/.test(lead), lead);

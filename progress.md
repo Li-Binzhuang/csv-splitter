@@ -1,7 +1,51 @@
-# csvx 迭代进度
-<!-- goal-budget: roundsStarted=1024 maxGoalRounds=8192 goal=goal-050edfeb-b5e1-44c1-b1e9-f6507ea9b69e rev=22 -->
+> **下一步第一件事**：区 ND——`openMenuItem` 的重试在「菜单本来已开」和「菜单本来已关」两种初态下各跑一次（现在只验证了后者的成功路径）；先读 `check_exportcap_e2e.mjs` 里 `openMenuItem` 的定义，再写一条先手动打开「文件」菜单、之后直接调 `openMenuItem('文件','导出列…')` 的断言。
 
-> **下一步第一件事**：区 NC——分卷对话框里两卷时直接给出「下载第 1 卷 / 第 2 卷」两个按钮（现在只给一句提示 + 一个全量 ZIP，逐卷要用户自己改 URL）；先读 `PartitionDialog` 的按钮区，再在 `check_exportcap_e2e.mjs` 里补一条「两个按钮的 href 各指向 limit/offset 正确的卷」的断言。
+## Round 1043（2026-12-09 12:30–12:50）区 NC 分卷对话框两卷变两个按钮
+
+**下一步第一件事**原来是「区 NC：两卷时直接给『下载第 1 卷 / 第 2 卷』两个按钮」。
+本轮做完了，且顺手把 E2E 断言补齐。
+
+**一、问题（第一分钟读到的现状）。**
+`DataTable.tsx` 的分卷对话框把每一卷都渲染在底部 `<ul className="export-parts">` 里，
+`<li>` 是「第 N 卷 · 第 x–y 行」+ 一个「下载这一卷」。两卷时用户要先略过上面的 ZIP 区，
+再往下滚才找得到逐卷链接；对话框顶部只有一句「一次请求、一个文件…」和全量 ZIP。
+
+**二、改动（代码）。**
+`lib/exportparts.ts` 新增 `quickPartLinks(parts)` 与 `QUICK_PART_MAX = 3`：
+卷数 2–3 时返回整组卷，>3 或 1 卷返回空——更多的按钮会把对话框存在的意义（全量 ZIP）埋掉。
+对话框在 ZIP 区之前新增一段 `.parts-quick`（复用 `.parts-batch` 的 flex 样式，不新增 CSS），
+每卷一个 `a.button-link`，`href` / `download` / 点击后的字节说明与底部列表**同源**（同一个
+`filteredExportUrl` + `partFileName` + `exportNotice/exportByteNote` 调用）。
+
+**三、验收证据（实测数字）。**
+- `node --test frontend/tests/exportparts.test.mjs` → **22/22 passed**（含新增两条：
+  `two or three volumes get their own buttons, fifty get none` 覆盖 2/3/50/1 卷四种输入；
+  `the partition dialog renders the quick volume buttons it computes` 读 `DataTable.tsx`
+  源码确认对话框真的调了 `quickPartLinks` 且按钮文案是 `下载第 {part.index} 卷`——只测 helper
+  的话对话框不接线也会绿）。
+- `npm --prefix frontend run typecheck` → `typecheck=ok`。
+- `npm --prefix frontend run build` 成功（`dist/assets/index-*.js` 刷新）。
+- `node frontend/scripts/e2e_stack.mjs up --rows 200000` + `node frontend/scripts/check_exportcap_e2e.mjs`
+  → **27/27 checks passed**（上轮 24，新增 3 条全绿）：
+  - `two volumes are two buttons at the top, not just list rows — 2 buttons`
+  - `the quick buttons name their volume — 下载第 1 卷|下载第 2 卷`
+  - `the quick buttons point at the same per-volume URLs as the list —
+    ...&limit=100000&apply-edits=1 ...&limit=100000&start=100000&apply-edits=1 vs 同左`
+  - 既有断言仍绿：`the bytes the browser saved are the bytes the endpoint serves — 654567 vs 654567`、
+    `each member equals the per-volume download byte for byte — 2 vs 2`、
+    `the dropped column is gone from the volume header — amount`。
+
+**本轮勾掉**：区 NC（两卷两个按钮，href 与列表逐卷链接一致）。
+
+**本轮新增未完成项（结构一：交付验证）**
+- [ ] 区 ND：`openMenuItem` 的重试在「菜单本来已开」和「菜单本来已关」两种初态下各跑一次
+  （现在只验证了后者的成功路径，前者只是被 Escape 兜住）。
+- [ ] E2E 里其它手写菜单点击（`check_*_e2e.mjs` 里还有若干）是否也有同样的切换式假设，做一次清点。
+
+**本轮新增未完成项（结构二：产品行为）**
+- [ ] 3 卷以上（4–8 卷）时，分卷对话框能否给一个「按卷号跳转」的快捷输入（现在只能滚列表）；
+  先量一下 4–8 卷时列表的滚动高度，再决定要不要做。
+- [ ] 分卷对话框的「清掉选列」那句提示应带一个按钮（现在只是文字），与「一键回到全列」对齐。
 
 ## Round 1042（2026-12-09 10:30–10:55）区 NB 生成夹具下的 24/24，以及菜单第二次打开的偶发失败
 
@@ -47,7 +91,7 @@
 - [ ] E2E 里其它手写菜单点击（`check_*_e2e.mjs` 里还有若干）是否也有同样的切换式假设，做一次清点。
 
 **本轮新增未完成项（结构二：产品行为）**
-- [ ] 区 NC：分卷对话框两卷时直接给「下载第 1 卷 / 第 2 卷」两个按钮，不再让用户改 URL。
+- [x] 区 NC：分卷对话框两卷时直接给「下载第 1 卷 / 第 2 卷」两个按钮，不再让用户改 URL。（Round 1043，E2E 27/27）
 - [ ] 分卷对话框的「清掉选列」那句提示应带一个按钮（现在只是文字），与「一键回到全列」对齐。
 
 ## Round 1041（2026-12-08 14:30–14:50）区 NA 浏览器字节 = 端点字节，且夹具不再靠记忆
