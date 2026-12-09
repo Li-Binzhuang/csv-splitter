@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 11:10）
+# csvx 夜间检查点（2026-12-09 11:12）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1688**：批注列表走到底：2 步、搜索可用；顺带确认「表头批注不显示」是既有行为, test, accepted
+- **Round 1690**：`区 MN` 卷数一致性守卫：前端 partCount 与后端 /export parts 对齐, test, accepted
+  - 证据：接进 `scripts/check_ui_e2e.sh`（`e2e_stack up` 之后）→ 实跑输出 **`params=ok (41 个调用点)` / `parts_parity=ok rows=3 limit=2 needed=2` / `4/4 notice checks passed`**
+  - 证据：验收：`python3 scripts/write_night_checkpoint.py` 连跑两次 → `docs/NIGHT_EVIDENCE.json` **行数稳定 30**、末行 `{"round": 1688, "named": 3, "pending": 0, "share": 0.0}` 不变
   - 证据：验收：同一台机器、无并发时 `cargo test -p csvx-core --features sql --quiet` → **`real 7.56s`**（966 passed + 4 + 3），基线记的是 **7.37s**——
-  - 证据：一、**差点做错的事**：`check_gate_times.py --update` 会把「这一次」的读数写成基线——我跑了一次，它把 `tests` 从 109.6 记成 **146.63**
-  - 证据：`tests-sql` 从 7.37 记成 **17.52**
-- **Round 1687**：`tests-sql` 的「2.4× 变慢」是并发噪声，不是回归；基线不拿来污染, test, accepted
+- **Round 1689**：`区 MJ` 前提不成立：证据历史一直在写，30 行是设计上限, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1686**：跑全量 gate，把三处漂移都修平；gate 现在通过, fix, accepted
+- **Round 1688**：批注列表走到底：2 步、搜索可用；顺带确认「表头批注不显示」是既有行为, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -32,10 +32,8 @@
 - [ ] 区 MZ 失败任务的「重试」按钮
 - [ ] 区 MY 报表面板的 404/422 文案
 - [ ] 区 MU 其它无撤销入口的写入
-- [ ] 区 MN 前端卷数与后端卷数的一致性守卫
 - [ ] 区 MI 趋势判据的回归基线
 - [ ] 区 MH 体积预算回归
-- [ ] 区 MJ 证据历史没有写入器
 - [ ] 区 MO 大卷的实测证据
 - [ ] 区 MF CI 上真的跑一次
 - [ ] 区 MD 跳过记录的生命周期
@@ -46,11 +44,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**2**
+- 未推送提交：**3**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `6474fbfa docs: 区 MJ was already done — 30 rows is the cap, not a stopped writer`
 - `f2eb7b1f test(ui): the comments list walked, and header-row notes are invisible`
 - `b07e7443 docs: the tests-sql slowdown was contention, and the baseline stays clean`
 - `62c00599 chore: make the full gate pass again after today's edits`
@@ -58,7 +57,6 @@
 - `29d3f53f fix(api): no hand-built query strings, and the export preview speaks Chinese`
 - `c90f0af3 fix(api): a stray '?' made 单元格详情 unusable`
 - `2077df12 test(menus): a menu command without a handler is now a test failure`
-- `fb119acf fix(ui): 插入 → 备注… stops being a dead menu item`
 
 ## 怎么复核
 

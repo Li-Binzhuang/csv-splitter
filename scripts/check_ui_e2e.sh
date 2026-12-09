@@ -29,6 +29,11 @@ fi
 # found"), and only a live server knows the answer, so it runs here beside the browser check.
 check_params() {
   node "$FRONTEND/scripts/check_params.mjs" "$API"
+  # The volume count is computed twice (browser partCount, server /export parts). If they drift
+  # the browser offers a volume the server refuses; this asks the live server about the same
+  # boundaries the function decides, including the exact-division case.
+  # Rows come from /meta, so the same check works on the e2e sheet whatever it holds.
+  node "$FRONTEND/scripts/check_parts_parity.mjs" "$API" "${CSVX_E2E_SHEET:-t.csv}" auto 2
 }
 
 if ! command -v node >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then

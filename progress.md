@@ -2451,7 +2451,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 ML 分卷对话框的卷数预估（结构：用户界面，**已交付**）：`partsLead` 改成点名服务端要的那个数——「这张表需要 50 卷（每卷最多 100,000 行，共 5,000,000 行）」（原来写「需要分 50 次」，让读者自己除）；ZIP 按钮改成「打包成一个 ZIP 下载（50 卷）」，不再用「一个 ZIP」盖住 50 个文件。对话框本来就没有可编辑的 parts 字段，它发出的 `parts` 一直等于 `partCount(rows)`，所以「默认值」这件事已由同一处计算保证；测试 `tests/exportparts.test.mjs`（`需要 50 卷`、`zipPackLabel`），`npm test` **869 passed / 0 failed**。
 - [x] 区 MM 分卷对话框的每卷行数（结构：用户界面，**已交付**）：`MAX_VOLUME_ROWS=500_000` 取代两处字面量 100,000（服务端 `/export` 与 `archive=zip` 各一处）；`PART_LIMITS = 100,000 / 200,000 / 500,000` 进对话框，切档立刻重算卷数与 ZIP 按钮、并清空批次（卷号会重排）。顺手修掉两个**静默截断**：逐卷 URL 原来把「本卷行数」当 limit 传，末卷 120,000 行不在白名单里会被回落到 100,000 行（文件尾部被切掉），改传每卷行数；ZIP URL 原来不带 limit，服务端按 100,000 算 50 卷、拒绝界面上那 10 卷。测试 `a_volume_can_hold_more_than_one_hundred_thousand_rows`（serve：`limit=200000` 返回 **120,001 行**，同一张表 `parts=1` 打包出 **1 卷**）+ `tests/exportparts.test.mjs` 3 条（5,000,000 行 ÷ 500,000 = **10 卷**；URL 带 `limit=500000`；未知尺寸不被回落），`npm test` **873 passed / 0 failed**、`npm run build` 通过、serve 导出组 **23 passed**。
 - [x] 区 MZ 浏览器真正收到的那份 ZIP（结构：验证方法，**代码已就位 / 浏览器未验**）：页面 `fetch` 劫持里 `response.clone().arrayBuffer()` 按 32 KB 分块转 base64 回传，Node 还原后断言「浏览器保存的字节 = 端点字节」；三处比较收成 `bytesEqual`（`npm test` 892 passed）。**待办**：E2E 本身没跑（dist 旧 → 构建吃光预算），见区 NA。
-- [ ] 区 MN 前端卷数与后端卷数的一致性守卫（结构：契约测试）：前端 `partCount = ceil(rows/limit)`、后端 `ceil(total_rows/limit)`，两处各写一遍，靠人肉对齐；一旦后端把 header 算进行数，前端会少算一卷、ZIP 请求当场 422。验收：一个脚本用同一份夹具分别跑前端 `partCount` 与后端 `/export?parts=` 的 422 文案，断言两边的 N 相等。
+- [x] 区 MN 前端卷数与后端卷数的一致性守卫（结构：契约测试，**已交付**）：`frontend/scripts/check_parts_parity.mjs`（`/meta` 取行数 → 前端 `partCount` → 后端 `parts=needed` 应 200、`parts=needed-1` 应 422），接进 `check_ui_e2e.sh`；三种边界实测通过。
 - [ ] 区 MI 趋势判据的回归基线（结构：质量保障）：drifting/worsening 的阈值（5 轮、50%/25%）是拍的，没有历史回放验证。验收：拿 30 条真实历史回放，确认判词与当时实际状况一致。
 - [ ] 区 MH 体积预算回归（结构：性能）：50 卷 264 MB 解包/69.5 MB 打包已测一次，但没有基线对比，也没进 gate-times。验收：把「5M 行打包体积与耗时」记成基线并在偏离 >20% 时提示。
 - [x] 区 MG 大表上的记录级切卷实测（结构：验证方法，**已交付**）：新建 `scripts/check_volume_crc.sh`（逐卷窗口 vs 解包卷逐一比 sha256），在 5,000,000 行 `big.csv` 上跑：**50 卷窗口 / 50 个解包卷，mismatches=0**，解包合计 **264,208,923** 字节；另核 window1 与源文件前 100,001 行 **sha 一致**（`23cf0b4d0f45…`，4,906,413 字节）。打包耗时 **9.1s** / 69.5 MB，50 次窗口取数 **35.4s**。
@@ -11399,6 +11399,16 @@ Round 1686（跑全量 gate，把三处漂移都修平；gate 现在通过, fix,
 Round 1687（`tests-sql` 的「2.4× 变慢」是并发噪声，不是回归；基线不拿来污染, test, accepted）：
 Round 1688（批注列表走到底：2 步、搜索可用；顺带确认「表头批注不显示」是既有行为, test, accepted）：
 Round 1689（`区 MJ` 前提不成立：证据历史一直在写，30 行是设计上限, test, accepted）：
+Round 1690（`区 MN` 卷数一致性守卫：前端 partCount 与后端 /export parts 对齐, test, accepted）：
+  验收：`node frontend/scripts/check_parts_parity.mjs <base> <path> auto 2` → **`parts_parity=ok`** 三种边界都过：
+  `5 行 / 每卷 2 → 3 卷`、`4 行（整除）→ 2 卷`、`100,001 行 / 每卷 100,000 → 2 卷`；
+  接进 `scripts/check_ui_e2e.sh`（`e2e_stack up` 之后）→ 实跑输出 **`params=ok (41 个调用点)` / `parts_parity=ok rows=3 limit=2 needed=2` / `4/4 notice checks passed`**。
+  一、**脚本怎么判**：拿 `/meta` 的 `rows` 喂前端 `partCount()` 得到 needed，然后向活服务要 `parts=needed`（应 200）与 `parts=needed-1`（应 422）；
+  两个都对才算一致——这正是「前端画得出、后端拒掉」的那种漂移。
+  二、**先踩的两个坑**：①`HEAD` 请求在服务端不被支持（返回 0），改 GET 并 `body.cancel()`；②`parts` **只对 `archive=zip` 生效**，
+  普通 CSV 会忽略它并只按 `limit` 截断（我第一版就是这样拿到 200 + 18 字节），脚本因此改成必须带 `archive=zip`。
+
+
   验收：`python3 scripts/write_night_checkpoint.py` 连跑两次 → `docs/NIGHT_EVIDENCE.json` **行数稳定 30**、末行 `{"round": 1688, "named": 3, "pending": 0, "share": 0.0}` 不变
   （`remember()` 按 round 去重 + `HISTORY_LIMIT = 30`）；历史里已有 1686/1687/1688 三行，说明**每轮都在追加**。
   一、**为什么之前以为它没写入器**：条目里写「停在 30 行」，而 30 正是代码里的上限常量——把**设计上限**误读成**停止工作**。
