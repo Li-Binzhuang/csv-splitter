@@ -105,7 +105,10 @@ fi
 set +e
 CSVX_VISUAL_FLAGS="--no-sandbox --disable-gpu" \
 CSVX_VISUAL_API="$API" CSVX_VISUAL_CDP="http://127.0.0.1:${CDP_PORT}" \
-  npm run test:visual --silent "${extra[@]}" 2>&1 | tail -4
+  # macOS still ships bash 3.2, where an empty array under `set -u` is an unbound variable:
+  # `"${extra[@]}"` aborted the stage with `extra[@]: unbound variable` while the same line was
+  # fine on Linux. The `${arr[@]+...}` form expands to nothing when empty and stays portable.
+  npm run test:visual --silent ${extra[@]+"${extra[@]}"} 2>&1 | tail -4
 visual_rc=${PIPESTATUS[0]}
 set -e
 # Code 3 is the E2E saying "the baseline belongs to another renderer, nothing was compared".
