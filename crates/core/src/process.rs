@@ -13,6 +13,11 @@ pub fn process_alive(pid: u32) -> bool {
     if pid == 0 || pid > MAX_PID {
         return false;
     }
+    aliveness(pid)
+}
+
+#[cfg(unix)]
+fn aliveness(pid: u32) -> bool {
     // SAFETY: signal 0 delivers nothing; it only asks the kernel about the PID.
     let result = unsafe { libc::kill(pid as libc::pid_t, 0) };
     if result == 0 {
@@ -22,6 +27,33 @@ pub fn process_alive(pid: u32) -> bool {
         std::io::Error::last_os_error().raw_os_error(),
         Some(libc::EPERM)
     )
+}
+
+/// The same question on Windows: ask for a query handle and see what the kernel says.
+///
+/// `ERROR_INVALID_PARAMETER` is the documented "no such process"; `ERROR_ACCESS_DENIED`
+/// means the process exists but belongs to someone else, which is the `EPERM` case above.
+#[cfg(windows)]
+fn aliveness(pid: u32) -> bool {
+    use windows_sys::Win32::Foundation::{
+        CloseHandle, ERROR_ACCESS_DENIED, ERROR_INVALID_PARAMETER,
+    };
+    use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION};
+
+    // SAFETY: the handle is closed immediately; no memory is passed across the boundary.
+    let handle = unsafe { OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid) };
+    if !handle.is_null() {
+        unsafe { CloseHandle(handle) };
+        return true;
+    }
+    let code = std::io::Error::last_os_error().raw_os_error();
+    code == Some(ERROR_ACCESS_DENIED as i32) || code != Some(ERROR_INVALID_PARAMETER as i32)
+}
+
+/// Platforms with neither probe keep the old optimistic answer; nothing ships there.
+#[cfg(not(any(unix, windows)))]
+fn aliveness(_pid: u32) -> bool {
+    true
 }
 
 #[cfg(test)]

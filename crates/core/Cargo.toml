@@ -32,3 +32,8 @@ criterion = "0.8.2"
 [[bench]]
 name = "throughput"
 harness = false
+
+# Liveness probing needs a syscall: `kill(pid, 0)` on unix, `OpenProcess` on Windows.
+# Keeping it out of the shared list means the unix build does not pull in Windows headers.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_System_Threading"] }
