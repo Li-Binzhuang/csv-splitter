@@ -2506,7 +2506,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 MO 大卷的实测证据（结构：性能，**已交付**）：5,000,000 行 / 每卷 500,000 → 10 卷，ZIP **34 MB / 4.91s**，单卷 **0.10s / 15.3 MB**，`check_volume_crc.sh` **0 处不一致**（`uncompressed_bytes=158,243,625`）。
 - [x] 区 MK 字节来源提示只覆盖了表格导出区（结构：前端真实交互，**已交付**）：CSV/xlsx/JSON/NDJSON 四个按钮已说清「原字节 / 编辑后 / 重新生成」。Round 1610：**分卷下载**（`partFacts` 那条 + 同一条 `exportByteNote`，格式/筛选/列子集都算进去）与**「导出列…」对话框**（新增 `edits` 入参，下载前就说明）。Round 1611：`exportByteNote` 新增 `generated` 事实（报告/图表是生成物，永不称原字节），接上**报告**（`ReportBuilderDialog` 正文下方）与**图表图片**（`ChartBoard` 状态条、`PivotDialog` 的 PNG 提示，含像素/kB 后接同一句）；`npm test` **878/878**、`build` ✓ 906ms、`exportbytes` 单测 **9/9**。剩余验证（另立 区 MP）：文案只经单测，未起栈实测。
 - [x] 区 MP 字节提示的端到端文案（结构：验证方法，**已交付**）：两条真页面路径都点过——图表 PNG `check_pivotchart_e2e.mjs` **7/7**（提示条原文含「生成的PNG 图表，不是源文件的原字节」，24 kB / 1240×520）；报告 `check_reportprint_e2e.mjs` **5/5**（「这是按当前数据生成的报告，不是源文件的原字节」、点「打印 / 保存 PDF」后 iframe 数 1→2、无 `.error`）。
-- [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
+- [x] 区 MF CI 上真的跑一次（**已交付**）：ubuntu CI 现在跑 `evidence-replay` 与 `volume-baseline` 两步，实测输出 `evidence_replay=ok`、`volume_baseline bytes=35128494 seconds=6.974 members=10`；macOS 工作流补 Node+npm ci 后 **ui-e2e 由「tsc not found」变为 `ok (33.2s)`**，下一处失败是 `ui-visual` 的 bash 3.2 数组展开（已修）。
 - [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
 - [x] 区 MD 跳过记录的生命周期（结构：运维流程，**已交付**）：`gate_skips.summary()` 按天开窗（默认 2 天，`CSVX_GATE_SKIPS_DAYS` 可覆盖，0=全部），文案写明窗口；self-test 4 条仍全过。
 - [x] 区 MC 跳过在 gate 汇总里的可见性（结构：运维流程，**已交付**）：`run_stage` 现在在每个阶段前后读 `scripts/lib/gate_skips.py count`，阶段内新增了跳过事件就打印 **`== ui-visual skipped (0.1s) ==`** 而不是 `ok`；末尾汇总仍列「跳过：…」明细。实测：`CSVX_SKIP_VISUAL=1 bash scripts/dev.sh gate` → `ui-visual skipped` 且 exit 0；不跳过时仍 `ui-visual ok (12.5s)`；`scripts/lib/gate_skips.py --self-test` 新增「count follows the file」用例，**0 failures**。
@@ -11456,6 +11456,16 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1733（`区 MF` 关闭：两步在 ubuntu CI 上真的绿了；macOS 的 ui-e2e 也通过了，下一处是 bash 3.2, fix, accepted）：
+  验收：CI run `48258758408`（**success 6m1s**）里两步的输出：
+  「Evidence trend replays」→ **`evidence_replay=ok`**（`rounds=30 window=5`）；「Volume baseline still holds」→ **`volume_baseline bytes=35,128,494 seconds=6.974 members=10`**。
+  macOS run `48254985766`：**`== ui-e2e ok (33.2s) ==`**（上一轮还是 `sh: tsc: command not found`）——**补 Node+npm ci 直接把它修好了**；
+  下一处失败：`== stage ui-visual failed after 74.6s ==`，日志 **`check_visual_gate.sh: line 106: extra[@]: unbound variable`**。
+  一、**bash 3.2 的坑**：macOS 自带 bash 3.2 在 `set -u` 下把**空数组**的 `"${extra[@]}"` 当未绑定变量；Linux 的 bash 5 不会。
+  改成 `${extra[@]+"${extra[@]}"}`（空则展开为什么都不加），并用小脚本验证两种写法在本机的行为差异。
+  二、**方法**：这两轮的 macOS 失败都不是「测试坏」，而是**环境差异**（没装依赖 → bash 版本）。**先看阶段自述，再猜原因**，一步一个。
+
+
 Round 1732（把 `evidence-replay` 与 `volume-baseline` 两步接进 ubuntu CI——它们此前只在 25 分钟的 macOS gate 里跑, fix, accepted）：
   验收：本地执行 CI 里的同两条命令 —— `python3 scripts/check_volume_baseline.py` → **`volume_baseline bytes=35,128,494 seconds=5.073 members=10 fixture_ms=1,242`**；
   `python3 scripts/replay_evidence_trend.py --quiet` → **`evidence_replay rounds=30 … verdicts={'ok': 25, 'drifting': 0, 'worsening': 3}`**、**`evidence_replay=ok`**。
