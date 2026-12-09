@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { restoreOnClose } from "../lib/focustrap";
+import { shouldRestoreFocus } from "../lib/focustrap";
 
 /**
  * Keyboard behaviour every dialog owes the user: Esc closes it, the first thing you can
@@ -65,7 +65,7 @@ export function DialogKeys({ onClose }: { onClose: () => void }) {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("focusin", onFocusIn);
       // Only if focus was still inside when it closed: if the reader moved on, that is where they meant to be.
-      if (restoreOnClose(focusWasInside)) openedFrom?.focus?.();
+      if (shouldRestoreFocus({ focusWasInside, hasOrigin: Boolean(openedFrom) })) openedFrom?.focus?.();
     };
   }, [onClose]);
 

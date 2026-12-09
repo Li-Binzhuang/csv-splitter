@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 19:41）
+# csvx 夜间检查点（2026-12-09 19:43）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1775**：`区 O27` 关闭：对话框关掉后键盘回到触发它的按钮——并且只在「焦点还在框内」时, fix, accepted
+- **Round 1776**：`区 O28` 关闭：回位决策抽成具名函数，四条断言钉住, test, accepted
+  - 证据：验收：前端 `npm test` → **980/980 passed**（`helpfilter.test.mjs` 7 条，新增「focus returns only when it should」）；
   - 证据：验收：前端 `npm test` → **979/979 passed**；`typecheck=ok`、构建通过；真机（数据 → 列说明 → Esc）实测
   - 证据：验收：前端 `npm test` → **979/979 passed**（`dialogroles.test.mjs` 2 条：三属性齐全 + 悬空 id）；`typecheck=ok`、构建通过；
-  - 证据：验收：前端 `npm test` → **978/978 passed**（新增 `dialogroles.test.mjs` 1 条）；`typecheck=ok`、构建通过；
-- **Round 1774**：`区 O26` 关闭：每个对话框都有了「名字」——`aria-labelledby` 指向它自己的标题, fix, accepted
+- **Round 1775**：`区 O27` 关闭：对话框关掉后键盘回到触发它的按钮——并且只在「焦点还在框内」时, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1773**：`区 O25` 关闭：54 个对话框都成了真正的 dialog，并有守卫盯住新增的, fix, accepted
+- **Round 1774**：`区 O26` 关闭：每个对话框都有了「名字」——`aria-labelledby` 指向它自己的标题, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -33,6 +33,7 @@
 
 ## 最近提交
 
+- `b4c4eba8 feat(a11y): closing a dialog puts the keyboard back where it was`
 - `3aa7fc0b feat(a11y): every dialog has a name, not just a role`
 - `bc148f0a feat(a11y): every dialog says it is a dialog`
 - `6ccd3005 feat(help): every keystroke is announced — 找到 4 条 / 没有匹配的条目`
@@ -40,7 +41,6 @@
 - `a7f2f829 feat(help): a paraphrase that matches nothing gets '也许你想找的是'`
 - `37b61b56 fix(help): a search that matches nothing says so, and offers the way back`
 - `2a3f7967 test(help): the matcher has a budget, measured before changing algorithms`
-- `c80ff78e refactor(help): one matcher for the four help sections, and the two traps it exposed`
 
 ## 怎么复核
 

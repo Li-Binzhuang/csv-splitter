@@ -11940,6 +11940,15 @@ Round 1772（`区 O24` 关闭：每次按键都有播报——屏幕阅读器知
 Round 1773（`区 O25` 关闭：54 个对话框都成了真正的 dialog，并有守卫盯住新增的, fix, accepted）：
 Round 1774（`区 O26` 关闭：每个对话框都有了「名字」——`aria-labelledby` 指向它自己的标题, fix, accepted）：
 Round 1775（`区 O27` 关闭：对话框关掉后键盘回到触发它的按钮——并且只在「焦点还在框内」时, fix, accepted）：
+Round 1776（`区 O28` 关闭：回位决策抽成具名函数，四条断言钉住, test, accepted）：
+  验收：前端 `npm test` → **980/980 passed**（`helpfilter.test.mjs` 7 条，新增「focus returns only when it should」）；
+  重构后真机复验：**对话框打开时焦点在框内 = true、Esc 关闭后焦点 = 「数据」菜单**（`焦点不在 body 上 = true`）。
+  一、**内联判断不可测**：`if (restoreOnClose(focusWasInside))` 只有「是/否」两个值，而真正的规则是**两个事实的合取**
+  （焦点还在框内 **且** 触发元素还在）——第二个事实在上一轮的实现里根本没考虑。
+  二、**具名让第三种情况浮出来**：`hasOrigin: false`（触发按钮随行删除而消失）时**不回位**，否则会把焦点丢给 `body`。
+  三、**重构后必须复验**：这次不是只跑单测，还重跑了真机脚本——**测试绿不等于行为对**。
+
+
   验收：前端 `npm test` → **979/979 passed**；`typecheck=ok`、构建通过；真机（数据 → 列说明 → Esc）实测：
   对话框打开时 **焦点在框内 = true**，关闭后 **`document.activeElement` 是「数据」菜单**（第一次实现时是 `body`，`焦点不在 body 上 = false`）。
   一、**第一次实现是错的**：清理函数里用 `dialog.contains(document.activeElement)` 判断——**React 已经卸载了节点**，永远 false，
@@ -13054,3 +13063,4 @@ Round 1775（`区 O27` 关闭：对话框关掉后键盘回到触发它的按钮
 - [x] 区 O25 其它浮层的可访问性（**已交付**）：**54 个对话框**全部补上 `role="dialog"` + `aria-modal="true"`（脚本按根 `section` 类名批量改，`DialogKeys.tsx` 是共享行为组件、不渲染浮层，显式排除）；新增守卫 `dialogroles.test.mjs`（缺任一属性即红）；真机实测「数据 → 列说明」浮层：**`['dialog','true','列说明']`**、Esc 关闭。
 - [x] 区 O26 浮层的可访问名（**已交付**）：**54 个对话框**的 `section` 加 `aria-labelledby`，其 `h2` 加对应 `id`；守卫扩展为「role + aria-modal + aria-labelledby 三者缺一即红」并新增**悬空 id 检查**；真机实测「数据 → 列说明」浮层的可访问名 = **`column-notes-dialog-title` → 「列说明」**。
 - [x] 区 O27 对话框关闭后的焦点回位（**已交付**）：`DialogKeys` 记录打开前的焦点元素、**在打开期间用 `focusin` 跟踪焦点是否还在框内**，关闭时仅在「焦点仍在框内」才还回去（复用 `restoreOnClose`）；真机实测：Esc 关闭后**焦点回到「数据」菜单**（不再是 `body`）。
+- [x] 区 O28 回位判断可测（**已交付**）：新增 `shouldRestoreFocus({focusWasInside, hasOrigin})`（两个事实都为真才回位），`DialogKeys` 改为调用它；`helpfilter.test.mjs` 新增 4 条断言（含「读者已移开焦点」「触发按钮已不在」）；重构后真机复验：Esc 关闭 → 焦点回「数据」菜单。

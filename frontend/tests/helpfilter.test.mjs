@@ -71,3 +71,12 @@ test("the focus trap wraps at both ends", async () => {
   assert.equal(trapNext({ overlay: true, count: 0, index: 0, backwards: false }), null, "没有可聚焦项时不拦截");
   assert.equal(trapNext({ overlay: false, count: 5, index: 0, backwards: false }), null, "非浮层不拦截");
 });
+
+// Closing hands focus back only when it was inside and there is somewhere to hand it: both facts, not one.
+test("focus returns only when it should", async () => {
+  const { shouldRestoreFocus } = await import("../src/lib/focustrap.ts");
+  assert.equal(shouldRestoreFocus({ focusWasInside: true, hasOrigin: true }), true);
+  assert.equal(shouldRestoreFocus({ focusWasInside: false, hasOrigin: true }), false, "读者已经移开焦点，别抢回来");
+  assert.equal(shouldRestoreFocus({ focusWasInside: true, hasOrigin: false }), false, "触发按钮已经不在了");
+  assert.equal(shouldRestoreFocus({ focusWasInside: false, hasOrigin: false }), false);
+});

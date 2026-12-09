@@ -65,3 +65,14 @@ export function restoreOnClose(hadFocus: boolean): boolean {
 export function focusTargetScope(hasContentTarget: boolean): "content" | "drawer" {
   return hasContentTarget ? "content" : "drawer";
 }
+
+/**
+ * Should focus go back to whatever opened the surface?
+ *
+ * Two facts decide it, and both have to be true: focus was still inside when it closed (the reader did not move on),
+ * and there is something to return to (the trigger may be gone — the row was deleted, the dialog replaced itself).
+ * Kept here rather than inline so the decision can be tested without a browser.
+ */
+export function shouldRestoreFocus(facts: { focusWasInside: boolean; hasOrigin: boolean }): boolean {
+  return facts.focusWasInside && facts.hasOrigin;
+}
