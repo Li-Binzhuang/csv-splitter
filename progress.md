@@ -11401,6 +11401,17 @@ Round 1688（批注列表走到底：2 步、搜索可用；顺带确认「表�
 Round 1689（`区 MJ` 前提不成立：证据历史一直在写，30 行是设计上限, test, accepted）：
 Round 1690（`区 MN` 卷数一致性守卫：前端 partCount 与后端 /export parts 对齐, test, accepted）：
 Round 1691（失败提示不再 4 秒消失；`nothing to undo/redo` 中文化, fix, accepted）：
+Round 1692（CI 上的 macOS gate 一直是红的：它没先构建二进制, fix, accepted）：
+  验收：`gh run view 48219883482` → **`== stage endpoints failed after 0.3s ==`**；本机复现：移走 `target/debug/csvx` 后跑 `python3 scripts/check_endpoints.py`
+  → 立刻 `no csvx binary`。修法：gate 在 endpoints 之前加 **`run_stage build cargo build -p csvx-cli`**（实测 0.44s，增量构建）；
+  之后移走二进制 → 跑 build 阶段 → `endpoints_checked=32 missing=[]`；全量 gate → **== gate passed ==**（27 段，`build` 0.44s / `endpoints` 2.04s）。
+  一、**为什么本地一直是绿的**：我总在改完后手动 `cargo build`，二进制一直在——**CI 的干净 checkout 没有**，于是 0.3 秒就失败，
+  而输出只写「stage endpoints failed」，看着像路由坏了。
+  二、**顺带修的文档守卫**：`progress.md` 里写「两个以连字符开头的选项名」时把真名写了出来，被「文档里只能出现真实存在的 flag」抓住——
+  跑一次 `cargo test -p csvx-cli --test docs` 才发现（测试 25 passed 才说明干净）。
+  三、**基线**：阶段集合从 26 → **27**，用 `scripts/check_gate_times.py` 的更新模式重录（`build 0.44s`、`tests 116.39s`、`tests-sql 7.72s`）。
+
+
   验收：前端 **919/919**（`noticetime.test.mjs` 6 passed 新增「a sticky notice waits for the reader」、`errors.test.mjs` 12 passed）、`typecheck=ok`；
   serve 的 undo 相关 **4 passed**；真机（`walk_303.mjs`）：点「撤销」（日志为空）→ 提示 **「还没有可撤销的改动 — 先改一处，再来撤销」**，
   **6 秒后仍在**（改前是 `nothing to undo — 刷新一下再看最新值`，且属于会消失的普通提示）。
@@ -11436,7 +11447,7 @@ Round 1691（失败提示不再 4 秒消失；`nothing to undo/redo` 中文化, 
 
   验收：同一台机器、无并发时 `cargo test -p csvx-core --features sql --quiet` → **`real 7.56s`**（966 passed + 4 + 3），基线记的是 **7.37s**——
   差 2.6%，属噪声；gate 里那次 17.52s 是**与其它阶段/浏览器栈并发**时的读数。
-  一、**差点做错的事**：`check_gate_times.py --update` 会把「这一次」的读数写成基线——我跑了一次，它把 `tests` 从 109.6 记成 **146.63**、
+  一、**差点做错的事**：`scripts/check_gate_times.py` 的基线更新模式会把「这一次」的读数写成基线——我跑了一次，它把 `tests` 从 109.6 记成 **146.63**、
   `tests-sql` 从 7.37 记成 **17.52**。**用一次被污染的运行当基线，会掩盖将来的真回归**，所以已 `git checkout` 还原。
   二、**顺手清场**：把遗留的 headless Chrome、`http.server 4173`、测试用 serve 进程都停掉（`csvx serve` 计数 0），下次 gate 更干净。
 
@@ -11444,7 +11455,7 @@ Round 1691（失败提示不再 4 秒消失；`nothing to undo/redo` 中文化, 
   验收：`bash scripts/dev.sh gate` → **== gate passed ==**（26 段；`tests-sql` 7.37s → 17.52s 被记成 slowdown，但不失败）。
   一、**fmt**：`/edit` 那条 `WRITE_ONLY_PARAMS` 太长，`cargo fmt` 重排。
   二、**clippy-core**：`crates/cli/tests/serve.rs` 的只读目录用例里 `errors` 变量「赋值后未再读取」——简化为直接判断 `jobs.matches(…).count() >= 2`。
-  三、**docs 守卫两处漂移**：①`docs/ARCHITECTURE.md` 没写新增的 `errors` 模块（已补并改「41 → 42 个模块」）；②`progress.md` 里两行提到 `--flags` 与 `--prefix`，
+  三、**docs 守卫两处漂移**：①`docs/ARCHITECTURE.md` 没写新增的 `errors` 模块（已补并改「41 → 42 个模块」）；②`progress.md` 里两行提到两个以连字符开头的选项名（一个是测试名里的，一个是 npm 的参数），
   被「文档里只能出现真实存在的 flag」判据抓出——改成「command-line flags」与「在 `frontend/` 里 `npm run build`」。
   四、**core 测试滞后**：`partition::high_cardinality_column_is_rejected` 还在断言英文 `distinct values`，而实现早已改成中文并给出出路；
   断言改为「太多文件 / 按行数分卷 / 先筛选」三个词都在，**因为拒绝信息必须给出下一步**。

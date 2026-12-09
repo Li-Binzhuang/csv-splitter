@@ -97,6 +97,10 @@ PY_TIMES
     # A generated checkpoint that nobody regenerated describes a project that no longer
     # exists: this stage compares it with progress.md and fails when it lags behind.
     run_stage night-checkpoint python3 scripts/check_night_checkpoint.py
+    # The endpoint check probes a real serve, so it needs a binary. It used to assume one was
+    # already built: on a fresh CI runner the stage failed in 0.3s with "no csvx binary", which
+    # reads like a broken route rather than a missing build. Build first, explicitly.
+    run_stage build cargo build -p csvx-cli
     # A renamed route breaks the app in a way that only shows up as a UI timeout; this
     # stage asks a real serve about every path the app and the harnesses use.
     run_stage endpoints python3 scripts/check_endpoints.py
