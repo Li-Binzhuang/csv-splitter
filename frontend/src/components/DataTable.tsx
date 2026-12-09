@@ -780,9 +780,13 @@ export function DataTable({
   // sentence that explains why a job stopped. `noticeSticky` keeps error lines up, the same way
   // the error state already does.
   const [noticeSticky, setNoticeSticky] = useState(false);
-  const setNotice = useCallback((text: string, sticky = false) => {
+  // A failed job can be retried with the same arguments; the notice carries that closure so the
+  // reader does not have to reopen a dialog and re-enter what they already typed.
+  const [noticeRetry, setNoticeRetry] = useState<(() => void) | null>(null);
+  const setNotice = useCallback((text: string, sticky = false, retry: (() => void) | null = null) => {
     setNoticeText(text);
     setNoticeSticky(sticky);
+    setNoticeRetry(() => retry);
     setNoticeSeq((previous) => nextNoticeSeq(previous));
   }, []);
   const [coordinateFix, setCoordinateFix] = useState<EditCoordinateFix | null>(null);
@@ -2118,8 +2122,12 @@ export function DataTable({
       }
       setNotice(jobLine(status));
       if (warmed(status)) setNotice("缓存已预热——排序与筛选的深页会直接定位索引");
+      else if (!isFinished(status) || status.state === "failed") {
+        // The job stopped; offering the same request again is one click, not a redone dialog.
+        setNotice(`${jobLine(status)}——可以重试`, true, () => void prewarmCache());
+      }
     } catch (problem) {
-      setNotice(formatError(problem), true);
+      setNotice(formatError(problem), true, () => void prewarmCache());
     } finally {
       setBusy(false);
     }
@@ -3755,6 +3763,20 @@ export function DataTable({
           >
             ×
           </button>
+          {noticeRetry ? (
+            <button
+              type="button"
+              className="notice-action"
+              onClick={() => {
+                const again = noticeRetry;
+                setNoticeRetry(null);
+                setNotice("");
+                again();
+              }}
+            >
+              重试
+            </button>
+          ) : null}
           {noticeUndo && undoAvailable(noticeUndo) ? (
             <button
               type="button"
