@@ -1,4 +1,40 @@
-> **下一步第一件事**：区 ND——`openMenuItem` 的重试在「菜单本来已开」和「菜单本来已关」两种初态下各跑一次（现在只验证了后者的成功路径）；先读 `check_exportcap_e2e.mjs` 里 `openMenuItem` 的定义，再写一条先手动打开「文件」菜单、之后直接调 `openMenuItem('文件','导出列…')` 的断言。
+> **下一步第一件事**：区 NE——`menuOpenStep` 把「目标菜单开着、但目标项是禁用按钮」也当成一种初态：现在这种情况要重试三次才抛出「菜单里没有 X」，错误信息说的是「没有」而真相是「有但点不动」；先读 `MenuBar.tsx` 里 `menu-item` 的渲染，确认禁用态怎么标（`disabled` 属性还是有 class），再让 `menuOpenStep` 多返回一个 `itemDisabled` 并用一条单测固定住新的错误文案。
+
+## Round 1044（2026-12-09 16:30–16:52）区 ND 菜单初态两种各跑一次
+
+**下一步第一件事**原来是「区 ND——`openMenuItem` 的重试在『菜单本来已开』和『菜单本来已关』两种初态下各跑一次」。
+本轮做完了：先把计划抽成可测的纯函数，再让 E2E 从两种初态各走一次。
+
+**一、问题。**
+`check_exportcap_e2e.mjs` 的 `openMenuItem` 无条件先发 Escape 再点菜单按钮。
+按钮是 toggle：菜单本来开着时这一下会把它关掉，只能靠第 2 次重试兜底；而 Escape
+还会顺手关掉调用方想留着的对话框。也就是说重试逻辑只验证了「本来已关」那一条路径。
+
+**二、改动。**
+`frontend/scripts/lib/menuopen.mjs` 新增 `menuOpenStep(openLabel, targetLabel)`：
+本来就开着目标菜单 → 不 Escape 不点击（直接用）；开着别的菜单 → 先 Escape 再点；
+什么都没开 → 直接点，不发 Escape。E2E 侧新增 `openMenuLabel()` 从 `aria-expanded`
+读真实状态（`MenuBar.tsx` 就是按这个属性渲染 `.menu-button.open`），并按计划执行；
+`openMenuItem` 改为返回它实际用过的 step，断言才有据可依。
+
+**三、验收证据（实测数字）。**
+- `node --test frontend/tests/menuopen.test.mjs` → **4/4 passed**（三种初态 + 一条读源码确认
+  E2E 真的按 plan 分支、真的读 `aria-expanded`，而不是继续无条件 Escape+click）。
+- `node frontend/scripts/check_exportcap_e2e.mjs` → **30/30 checks passed**（上轮 27，新增 3）：
+  - `the fixture really starts with the 文件 menu already open — 文件`
+  - `an already-open menu is reused: no Escape, no toggling click — {"pressEscape":false,"clickMenu":false}`
+  - `the closed bar takes the click path, with no Escape sent — {"pressEscape":false,"clickMenu":true}`
+  - 既有 27 条仍全绿，含 `the bytes the browser saved are the bytes the endpoint serves — 654567 vs 654567`。
+
+**本轮未完成项（结构一：测试健壮性）**
+1. 另外三个 E2E 脚本（`check_pivotchart_e2e` / `check_visual_e2e` / `check_notice_e2e`）各自的菜单
+   操作是否也能改用 `menuOpenStep`，尚未核对；若仍是无条件 Escape+click，同一条缺陷还在。
+2. `menuOpenStep` 只按 `aria-expanded` 判状态，还没覆盖「菜单开着但目标项被禁用」这一种：此时
+   点击命中禁用按钮，重试三次后才抛「菜单里没有 X」，错误信息会说谎。
+
+**本轮未完成项（结构二：产品行为）**
+3. 分卷对话框里「打包只支持整表全部列」的禁用理由目前只在鼠标悬停/title 上看得到，
+   键盘 Tab 到那个按钮时读不到原因（可访问性），需要一条可见的说明行。
 
 ## Round 1043（2026-12-09 12:30–12:50）区 NC 分卷对话框两卷变两个按钮
 
