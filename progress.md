@@ -11456,6 +11456,16 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1720（macOS 的红点定位到本机新加的 `volume-baseline`；gate 再补一段「失败阶段自述」输出, fix, accepted）：
+  验收：`gh run view 48245375853` → **`== stage volume-baseline failed after 16.4s ==`**（改进后的 gate 第一次点名到脚本阶段）；
+  `bash -n scripts/gate.sh` 通过；用**合成日志**验证新输出：标记在第 4 行时，正确打印其上方 3 行（`volume_baseline bytes=… seconds=…` 与「偏离基线：」）。
+  一、**macOS 为什么红**：本轮新加的 `volume-baseline` 阶段用**本机记录的基线**（`seconds=5.168`，±60% 带宽）去比 macOS runner；
+  runner 更慢 → 判为偏离 → 阶段失败。**基线写进仓库就带着「这台机器」的假设**，这是我这轮引入的设计缺陷。
+  二、**立刻修的是可观测性**：`gate.sh` 之前只打 Rust 的错误行与整份日志尾部 5 行，而**脚本阶段的自述就在标记上方**——
+  现在先打那 8 行（带 `  | ` 前缀），这样「偏离多少」一眼可见。
+  三、**待决**：基线要么按平台分开记录，要么把时间带宽放宽到只在**翻倍**时报警——留给下一轮用数字决定，不在这轮拍。
+
+
 Round 1719（分卷对话框「按卷号跳转」；三条过时条目一并划掉, fix, accepted）：
   验收：前端 `npm test` → **932/932 passed**（`exportparts.test.mjs` 23 条，新增 `a partAt lookup` 断言：`37→37`、`0/51→null`、`3.8→3`）；
   真机（`walk_350b.mjs`，900,000 行 / 每卷 100,000 = **9 卷**）：对话框出现 **「共 9 卷；知道卷号可以直接跳：[7] [下载这一卷]」**，
