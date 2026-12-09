@@ -11453,9 +11453,19 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1710（想给 docs flag 判据做个「本地快照」，做了一半发现它必然说谎，删掉, test, accepted）：
+  验收：`cargo test -p csvx-cli --test docs` → **25 passed**；`bash scripts/dev.sh gate` → **`== gate passed ==`**（28 段）。
+  一、**做了什么**：为了不再靠 CI 才发现「文档里写了不存在的 flag」，写了 `scripts/check_docs_flags.py`（读 CLI 源码取已接受集合 + 复刻 Rust 的分词规则）。
+  二、**为什么删掉**：复刻出来的判据**与真正的判据不一致**——它一次报 4 个、真正只报 1 个；改成分词后报的又是另外 3 个，且与 Rust 的实现仍有出入
+  （`--sheet（新能力`、`--all-sheets；…` 这类中文标点接续的边界）。**两个判据不一致时，多出来的那个就是噪音**，比没做更糟：会让人去「修」本来没问题的行。
+  三、**改用的办法**：本地直接跑那一条真实测试（`cargo test -p csvx-cli --test docs`，约 7 秒），而不是再造一个近似物。
+  四、**顺手修掉的真问题**：Round 1709 的记录里为了说明事故，把那个选项名**又原样写了一次**——第 4 次同样的坑。现在改成文字描述，`progress.md` 与生成的检查点都不再包含该字面量。
+  五、**教训**：**不要为了绕过慢检查而重写检查**；慢 7 秒可以等，判据分叉不能。
+
+
 Round 1709（CI 又抓到我一次「文档里写了不存在的 flag」；网络恢复后 22 笔全部推送成功）：
   验收：`git push` → **`07b4d622..09b3a...` 推送成功**（积压 **22** 笔一次性推完）；CI run `48238451084` → **`every_documented_flag_exists` 失败**，
-  报 `progress.md: --update`；修后本地 `cargo test -p csvx-cli --test docs` → **25 passed**。
+  报「进度文件里出现了更新模式的选项名」；修后本地 `cargo test -p csvx-cli --test docs` → **25 passed**。
   一、**根因**：Round 1708 的记录把「更新模式」写成了一行独立的 **`--update`**，而判据会扫描 `progress.md` 里**所有不含 `scripts/` 路径的行**——
   于是 `--update` 看起来像是文档承诺存在的命令行选项。改成「`scripts/check_volume_baseline.py` 的更新模式」。
   二、**为什么本机没发现**：我是在 gate 通过**之后**才写下 Round 1708 的，docs 测试没有再跑一次——**CI 是唯一重跑全部检查的地方**。
