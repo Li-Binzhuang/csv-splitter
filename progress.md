@@ -11456,6 +11456,16 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1732（把 `evidence-replay` 与 `volume-baseline` 两步接进 ubuntu CI——它们此前只在 25 分钟的 macOS gate 里跑, fix, accepted）：
+  验收：本地执行 CI 里的同两条命令 —— `python3 scripts/check_volume_baseline.py` → **`volume_baseline bytes=35,128,494 seconds=5.073 members=10 fixture_ms=1,242`**；
+  `python3 scripts/replay_evidence_trend.py --quiet` → **`evidence_replay rounds=30 … verdicts={'ok': 25, 'drifting': 0, 'worsening': 3}`**、**`evidence_replay=ok`**。
+  一、**为什么该进 CI**：这两步加进 gate 后，**只有本机或 macOS 工作流能看到**（后者一轮 25 分钟），
+  而它们很便宜——回放读一个 JSON（0.1s），基线建一个 5M 行夹具（7s + 增量编译）。
+  二、**回放给出的一个真实信号**：`worsening` 从昨天的 0 变成 **3**——规则是「均值过半预算且最近三轮上升」，
+  这是**我自己的证据占比在升高**，不是代码问题；gate 那一行仍报 `mean 35% within 50%`。
+  三、**下一步（下轮）**：push 后看 Actions 里这两步的结论，再划掉 `区 MF`。
+
+
 Round 1731（`区 MU` 收尾：粘贴对话框补「撤销粘贴」；顺带清掉其三句英文, fix, accepted）：
   验收：前端 `npm test` → **935/935 passed**、`typecheck=ok`；真机（`walk_412.mjs`，完整流程）：
   对话框变为 **「从第 1 行「city」列开始粘贴 · 一段制表符分隔的行算一笔写入」**，预览 **「1 行 × 1 列 · 共 1 格」**，

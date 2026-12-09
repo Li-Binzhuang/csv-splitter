@@ -1,20 +1,22 @@
-# csvx 夜间检查点（2026-12-09 16:11）
+# csvx 夜间检查点（2026-12-09 16:12）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1732**：把 `evidence-replay` 与 `volume-baseline` 两步接进 ubuntu CI——它们此前只在 25 分钟的 macOS gate 里跑, fix, accepted
+  - 证据：验收：本地执行 CI 里的同两条命令 —— `python3 scripts/check_volume_baseline.py` → **`volume_baseline bytes=35,128,494 seconds=5.073 members=10 fixture_ms=1,242`**；
+  - 证据：`python3 scripts/replay_evidence_trend.py --quiet` → **`evidence_replay rounds=30 … verdicts={'ok': 25, 'drifting': 0, 'worsening': 3}`**、**`evidence_replay=ok`**
+  - 证据（待核）：一、**为什么该进 CI**：这两步加进 gate 后，**只有本机或 macOS 工作流能看到**（后者一轮 25 分钟）
 - **Round 1731**：`区 MU` 收尾：粘贴对话框补「撤销粘贴」；顺带清掉其三句英文, fix, accepted
   - 证据：验收：前端 `npm test` → **935/935 passed**、`typecheck=ok`；真机（`walk_412.mjs`，完整流程）
   - 证据（待核）：对话框变为 **「从第 1 行「city」列开始粘贴 · 一段制表符分隔的行算一笔写入」**，预览 **「1 行 × 1 列 · 共 1 格」**
   - 证据（待核）：写入后提示 **「已把 1 个单元格作为一笔写入（1 步）」+「撤销粘贴」**（动作实测 `['撤销粘贴']`）
 - **Round 1730**：`区 NS` 混合编码提醒上线；并明确它**故意不覆盖**哪种乱码, fix, accepted
   - 证据：验收：前端 `npm test` → **935/935 passed**（`sourceencoding.test.mjs` 5 条）；真机（`walk_400.mjs`）
-- **Round 1729**：`区 MY` 报表面板两条失败文案真机验过；顺带纠正「404」这个假设, test, accepted
-  - 证据：无（本轮正文里没有可核查的数字）
 
-证据计数：可核查 2 条 / 待核 2 条
-证据趋势：当前 50%，上次 0% ↑，近 30 次最高 67%
+证据计数：可核查 4 条 / 待核 3 条
+证据趋势：当前 43%，上次 50% ↓，近 30 次最高 67%
 跳过（最近 2 天）：ui-e2e ×1（最近 2026-12-09 15:46，frontend/node_modules is missing — run npm ci in frontend/ to cover the browser stage）；ui-visual ×8（最近 2026-12-09 15:18，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
@@ -32,19 +34,19 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `e69fa983 ci: run the trend replay and the volume baseline on ubuntu too`
+- `c1d2e903 fix(ui): paste through the dialog offers the same undo as the keyboard`
 - `a2ac9a25 feat(ui): say when a header cannot be decoded, and be clear about what that misses`
 - `7bb8e4a6 test(ui): both report failures walked, and the 404 assumption corrected`
 - `2f944b17 docs: round 1728 — macOS had no frontend install, and the stage now says so`
 - `4f660063 fix(ci): the macOS gate was failing on a missing install, not a broken test`
 - `14431ea7 test(e2e): one menu opener, verified from both initial states`
 - `2418a5c9 docs: round 1726 — the 'job panel' does not exist; retry belongs on the notice`
-- `a5bcb50f docs: round 1725 — the guard is installed where it costs seconds, not a CI round trip`
-- `75667c17 fix(docs): bind the baseline-update record to its script, and hook the guard locally`
 
 ## 怎么复核
 
