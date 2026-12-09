@@ -190,3 +190,36 @@ test("aggregate enums are rendered through their labels, not raw", async () => {
   }
   assert.deepEqual(offenders, []);
 });
+
+// One English sentence in the middle of a Chinese dialog is worth more than a missing feature: it is
+// read exactly where the user is deciding what to do. The formula dialog had four of them.
+test("no English sentences are left in dialog copy", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const dir = new URL("../src/components/", import.meta.url).pathname;
+  const offenders = [];
+  // Copy, not code: a sentence that is the whole child of an element (`>Some words here<`), or the
+  // value of a placeholder/title attribute. Anything with call syntax, dots or arrows is an
+  // expression and is skipped on sight — the previous attempt reported removeEventListener.
+  const childText = />\s*([A-Za-z][A-Za-z0-9 ,.'’\-]{14,})\s*</g;
+  const attribute = /(?:placeholder|title|aria-label)="([A-Za-z][A-Za-z0-9 ,.'’\-]{14,})"/g;
+  const looksLikeCopy = (text) =>
+    /[A-Za-z] [A-Za-z]/.test(text) &&
+    !/[(){}[\]=>;:!]/.test(text) &&
+    !/^(className|style|href|src|on[A-Z])/.test(text);
+  for (const entry of readdirSync(dir)) {
+    if (!entry.endsWith(".tsx")) continue;
+    const body = readFileSync(join(dir, entry), "utf8");
+    for (const pattern of [childText, attribute]) {
+      for (const match of body.matchAll(pattern)) {
+        const text = match[1].trim();
+        if (/[\u4e00-\u9fa5]/.test(text)) continue;
+        if (!looksLikeCopy(text)) continue;
+        // A technical example the user types (summary,columns,quality) is a value, not a sentence.
+        if (/^[A-Za-z0-9_,.\- ]+$/.test(text) && !/\s[a-z]{3,}\s/.test(text)) continue;
+        offenders.push(`${entry}: ${text.slice(0, 70)}`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, []);
+});

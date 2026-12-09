@@ -55,7 +55,7 @@ export function CatalogPanel() {
           ))}
         </div>
       ) : (
-        <p className="hint">reads the backend's own contract; nothing is kept in the browser.</p>
+        <p className="hint">这些内容直接读后端的接口说明，浏览器里不留副本。</p>
       )}
     </CollapsibleSection>
   );
