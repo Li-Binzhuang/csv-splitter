@@ -11488,7 +11488,7 @@ Round 1722（插入函数列是**全下拉的**，但对话框里混着 4 句英
 
 Round 1721（`volume-baseline` 改成「只有翻倍才算回归」+ 记录平台；gate 复跑通过, fix, accepted）：
   验收：`python3 scripts/check_volume_baseline.py --self-test` → **`volume_baseline_self_test=ok`**（新增两条：3× 慢通过 / 4.5s vs 基线 2.0s 报错）；
-  `--update` 记录平台基线 **`platform=darwin`、`bytes=35,128,494`、`seconds=5.456`、`members=10`、`fixture_ms=1,222`**；
+  `scripts/check_volume_baseline.py` 的更新模式记录平台基线 **`platform=darwin`、`bytes=35,128,494`、`seconds=5.456`、`members=10`、`fixture_ms=1,222`**；
   随后实测 **`volume_baseline … seconds=5.245`**（带内）；`bash scripts/dev.sh gate` → **`== volume-baseline ok (7.0s) ==`**、整轮 **`== gate passed ==`**。
   一、**上一轮 macOS 为什么红**：同一夹具、同样字节数（35,128,494）、同样 10 个成员，**只是 runner 打包慢 2–3 倍**——基线带着「这台机器」的假设。
   二、**改法**：时间带宽 60% → **100%**（**只有翻倍才算回归**），基线记录 `sys.platform`，不一致时**在错误信息里点名机器**而不是归咎于代码；
