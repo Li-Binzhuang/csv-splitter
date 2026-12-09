@@ -209,7 +209,12 @@ try {
   record("5 重开页面", reloadMs, Boolean(again) && kept && undoAfter && reloadMs <= budget("reload"), `编辑仍在=${kept}，撤销可用=${undoAfter}`);
 
   const failed = steps.filter((step) => !step.ok);
-  console.log(`workflow_steps=${steps.length} failed=${failed.length} total_ms=${steps.reduce((sum, step) => sum + step.ms, 0)}`);
+  const totalMs = steps.reduce((sum, step) => sum + step.ms, 0);
+  console.log(`workflow_steps=${steps.length} failed=${failed.length} total_ms=${totalMs}`);
+  // Machine-readable row for the history file: the stage compares budgets, the series answers
+  // "has this been creeping up for a week?".
+  const keyed = { open: steps[0].ms, filter: steps[1].ms, edit: steps[2].ms, export: steps[3].ms, reload: steps[4].ms };
+  console.log(`workflow_json=${JSON.stringify({ steps: keyed, total_ms: totalMs })}`);
   if (process.argv.includes("--json")) console.log(JSON.stringify(steps));
   process.exitCode = failed.length === 0 ? 0 : 1;
 } finally {

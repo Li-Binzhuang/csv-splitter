@@ -11881,6 +11881,14 @@ Round 1742（**macOS gate 首次全绿**；`区 NL` 核对后决定不改）, te
 Round 1743（命令面板能按文件名打开表：40 个文件的目录不再只能滚动下拉, fix, accepted）：
 Round 1744（把「只改 hash 不重载」的教训变成机制：`openSheet()` 共享助手, fix, accepted）：
 Round 1745（`区 NX` 关闭：工作流五步成了 gate 阶段，每步预算 2×；两次连跑稳定, fix, accepted）：
+Round 1746（`区 NZ` 关闭：五步耗时留下时间序列，能回答「这周是不是悄悄变慢了」, fix, accepted）：
+  验收：`python3 scripts/lib/workflow_history.py` → **`workflow_history_self_test_failures=0`**（5 条：首轮为基准/持平/缺失步不编造/行数/异机不混）；
+  `bash scripts/check_workflow_gate.sh` 连跑后 **`docs/WORKFLOW_HISTORY.json` 有 2 条**；`bash scripts/dev.sh gate` →
+  **`workflow_trend runs=3：open 1430→1424ms 持平；filter 1828→1831ms 持平；edit 215→221ms 持平；export 2812→2815ms 持平；reload 1433→1435ms 持平`**、**`== gate passed ==`**。
+  一、**为什么预算不够**：2× 预算只能回答「是不是翻倍」，而用户抱怨的往往是**一周涨了 15%**——预算永远不响。序列才看得见漂移。
+  二、**判据**：`change > 20%` 标 ↑、`< -20%` 标 ↓，其余「持平」；**异机数据不混算**（同一原则第三次使用：体积基线、滚动基准、现在的工作流趋势）。
+
+
   验收：`bash scripts/check_workflow_gate.sh` 连跑两次 —— 两次都 **`workflow_steps=5 failed=0`**、`total_ms` **7708 / 7720**；
   `bash scripts/dev.sh gate` → **`== workflow ok (8.8s) ==`**、**`== gate passed ==`**（阶段 30 → **31**，`gate_times` 已并入）。
   一、**测出了什么**：①打开+导入 1430ms（20,120 行，状态行「共 20,120 行」）；②筛选 1828ms → **共 4,053 行**（city=paris）；
@@ -12708,3 +12716,4 @@ Round 1745（`区 NX` 关闭：工作流五步成了 gate 阶段，每步预算 
 
 ## 滚动路线图新增（Round 1743）
 - [x] 区 NX 工作流五步耗时进 gate（**已交付**）：`scripts/check_workflow_gate.sh` 自起 serve/静态站/Chrome，跑 `check_workflow_e2e.mjs` 五步，每步预算 = `docs/WORKFLOW_BASELINE.json` 的 **2×**；gate 新增 `workflow` 阶段，实测 **`workflow_steps=5 failed=0 total_ms=7719`** → `workflow ok (8.8s)`。
+- [x] 区 NZ 五个耗时的趋势记账（**已交付**）：每次 `workflow` 阶段追加一行到 `docs/WORKFLOW_HISTORY.json`（保留 60 条），`scripts/lib/workflow_history.py` 输出 `workflow_trend runs=3：open 1430→1424ms 持平；…`；模块自测 5 条全过。

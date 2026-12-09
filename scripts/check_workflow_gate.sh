@@ -82,6 +82,30 @@ output=$(CSVX_WF_API="http://127.0.0.1:${API_PORT}" \
   }
 echo "$output" | tail -7
 
+# One row per run, so a budget cannot hide a slow drift.
+python3 - "$output" <<'PY'
+import json, os, platform, sys, time
+sys.path.insert(0, os.path.join(os.environ.get("ROOT_DIR", "."), "scripts"))
+sys.path.insert(0, "scripts")
+from lib.workflow_history import append, line
+
+payload = ""
+for row in sys.argv[1].splitlines():
+    if row.startswith("workflow_json="):
+        payload = row.split("=", 1)[1]
+if payload:
+    data = json.loads(payload)
+    rows = append(
+        {
+            "at": time.strftime("%Y-%m-%d %H:%M"),
+            "machine": f"{sys.platform}-{platform.machine()}-{os.cpu_count()}",
+            "total_ms": data["total_ms"],
+            "steps": data["steps"],
+        }
+    )
+    print(line(rows))
+PY
+
 # The budgets come from docs/WORKFLOW_BASELINE.json (audit numbers × 2), or from CSVX_WF_LIMIT_MS.
 python3 - "$BASELINE" <<'PY'
 import json, pathlib, sys
