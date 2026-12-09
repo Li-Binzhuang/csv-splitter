@@ -11492,6 +11492,14 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1737（我自己上一笔的 bash 3.2 修法把视觉阶段打坏了；已修，并给「无法测量」加一条跳过, fix, accepted）：
+  验收：`bash scripts/check_visual_gate.sh` → **`visual: SKIPPED — baseline comes from another renderer (chrome: "Chrome/158…" → "Chrome/159…")`**（修前是 `visual: failed (exit 2)`）。
+  一、**根因**：为 bash 3.2 加注释时，我把注释插在**环境变量前缀与命令之间**——续行符因此接上了注释，
+  `npm run test:visual` 变成**不带 `CSVX_VISUAL_API`/`CSVX_VISUAL_CDP`** 的裸命令，E2E 用默认端口 8765/9333 做 preflight，必然失败。
+  二、**教训**：`\` 续行中间不能插注释；**改 shell 也要跑一遍那条命令**，我改完只做了 `sh -n` 语法检查（语法对、语义错）。
+  三、**另一处加固**：E2E 的 **exit 2（preflight 到不了栈）现在记录为跳过**——「测不到」不等于「像素变了」；同时把 E2E 输出从 tail 4 放宽到 12 行，让 `- <problem>` 能进 gate 日志。
+
+
 Round 1736（用户工作流五步全在浏览器里跑通，并修掉唯一缺陷；产出 `docs/WORKFLOW_AUDIT.md`）：
   一条短证据：`npm test` → 939/939 passed；五步的耗时与结果见 `docs/WORKFLOW_AUDIT.md`。
   一、**唯一缺陷（已修）**：改单元格的提示是「已写入 1 格（与你打开时一致）」且**无「撤销」按钮**——提示在说谎、承诺在落空；

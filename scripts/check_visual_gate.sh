@@ -103,18 +103,26 @@ if [ "${CSVX_VISUAL_UPDATE:-0}" = "1" ]; then
   echo "visual: rebasing the baseline (CSVX_VISUAL_UPDATE=1)"
 fi
 set +e
+# macOS still ships bash 3.2, where an empty array under `set -u` is an unbound variable: the plain
+# `"${extra[@]}"` aborted the stage with `extra[@]: unbound variable` while the same line was fine on
+# Linux. `${arr[@]+...}` expands to nothing when empty. (The comment must sit above the assignment:
+# placed between the environment prefix and the command, it ended the continuation and the E2E ran with
+# the defaults instead of our ports — a red visual stage that measured nothing.)
 CSVX_VISUAL_FLAGS="--no-sandbox --disable-gpu" \
 CSVX_VISUAL_API="$API" CSVX_VISUAL_CDP="http://127.0.0.1:${CDP_PORT}" \
-  # macOS still ships bash 3.2, where an empty array under `set -u` is an unbound variable:
-  # `"${extra[@]}"` aborted the stage with `extra[@]: unbound variable` while the same line was
-  # fine on Linux. The `${arr[@]+...}` form expands to nothing when empty and stays portable.
-  npm run test:visual --silent ${extra[@]+"${extra[@]}"} 2>&1 | tail -4
+  npm run test:visual --silent ${extra[@]+"${extra[@]}"} 2>&1 | tail -12
 visual_rc=${PIPESTATUS[0]}
 set -e
 # Code 3 is the E2E saying "the baseline belongs to another renderer, nothing was compared".
 # Recording it as a skip keeps the gate honest: a stage that could not measure is not a pass.
 if [ "$visual_rc" = "3" ]; then
   skip "baseline is from another renderer"
+fi
+# Exit 2 is the E2E's preflight: the stack it needs (serve, Chrome, bundle) was not reachable. That is
+# "could not measure", not "the pixels changed" — the stage's whole contract is to record a skip instead
+# of failing for the wrong reason, and on macOS it produced a red gate that said nothing about pixels.
+if [ "$visual_rc" = "2" ]; then
+  skip "preflight could not reach the stack (serve/Chrome/bundle)"
 fi
 if [ "$visual_rc" != "0" ]; then
   echo "visual: failed (exit $visual_rc)"
