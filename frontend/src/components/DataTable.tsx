@@ -28,7 +28,7 @@ import {
   type SchemaResponse,
   sheet,
 } from "../lib/api";
-import { encodingBadge } from "../lib/sourceencoding";
+import { encodingBadge, misdecodedHint } from "../lib/sourceencoding";
 import { emptySheetState } from "../lib/emptysheet";
 import { busyMessage, loadingMessage } from "../lib/loadprogress";
 import { lastRowIndex, rowCountChip } from "../lib/statusbar";
@@ -755,6 +755,10 @@ export function DataTable({
         if (!alive) return;
         setSourceEncoding(meta.encoding ?? "");
         setDetectedDelimiter(meta.delimiter ?? "");
+        // A header that decodes to replacement characters is a mixed-encoding file; say so once,
+        // where the encoding chip already sits, instead of letting the grid show tofu silently.
+        const hint = misdecodedHint((meta.columns ?? []).join("，"), meta.encoding ?? "");
+        if (hint) setNotice(hint, true);
       })
       .catch((problem: unknown) => {
         // Not a banner: the empty state below explains it where the rows would have been.

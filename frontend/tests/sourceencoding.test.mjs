@@ -33,3 +33,18 @@ test("a book path becomes the relative path the API accepts", () => {
   assert.equal(sheetPathInRoot("", root), "");
   assert.equal(sheetPathInRoot("/data/sheets/", root), "");
 });
+
+// A mixed-encoding file decodes to text the codec never produced; the tell is rare radicals,
+// private-use characters or U+FFFD, which ordinary Chinese does not contain.
+test("mis-decoded text is recognised, ordinary Chinese is not", async () => {
+  const { looksMisdecoded, misdecodedHint } = await import("../src/lib/sourceencoding.ts");
+  assert.equal(looksMisdecoded("城市,金额"), false);
+  assert.equal(looksMisdecoded("paris,10"), false);
+  // The classic GBK-read-as-UTF-8 case (鍖椾含) lands in the ordinary CJK block and is NOT claimed:
+  // catching it needs a frequency table, and a false alarm on real Chinese would train people to
+  // ignore the warning. Only characters a correct decode cannot produce are counted.
+  assert.equal(looksMisdecoded("鍖椾含,10"), false);
+  assert.equal(looksMisdecoded("城市\uFFFD"), true);
+  assert.match(misdecodedHint("城市\uFFFD\uFFFD", "gbk"), /混了两种编码/);
+  assert.equal(misdecodedHint("城市,10", "gbk"), "");
+});
