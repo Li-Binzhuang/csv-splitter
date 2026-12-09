@@ -27,7 +27,7 @@ export function SizeTemplatesDialog({
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog size-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog size-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>尺寸模板</h2>
         <p className="hint">

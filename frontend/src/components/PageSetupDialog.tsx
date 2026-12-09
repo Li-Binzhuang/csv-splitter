@@ -32,7 +32,7 @@ export function PageSetupDialog({ path, totalRows, totalCols, setup, onApply, on
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog page-setup-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog page-setup-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>分页预览</h2>

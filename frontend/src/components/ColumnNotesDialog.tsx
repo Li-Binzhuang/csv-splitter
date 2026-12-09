@@ -15,7 +15,7 @@ export function ColumnNotesDialog({ columns, notes, onSave, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog notes-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog notes-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>列说明</h2>
         <p className="hint">{noteSummary(draft)}（仅文档用途，不改数据）</p>

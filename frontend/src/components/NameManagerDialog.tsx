@@ -47,7 +47,7 @@ export function NameManagerDialog({ path, selection, store, onChange, onJump, on
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog name-manager-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog name-manager-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>单元格名称</h2>

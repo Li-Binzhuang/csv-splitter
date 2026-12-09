@@ -86,7 +86,7 @@ export function ImportDialog({ path, files, onClose, onOpenFile }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog import-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog import-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>导入追加</h2>
         <label>

@@ -52,7 +52,7 @@ export function ReplaceDialog({ path, columns, onClose, onApplied }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog replace-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog replace-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>查找替换</h2>
         <label>

@@ -20,7 +20,7 @@ export function DateRangeDialog({ columns, onApply, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog date-range-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog date-range-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>日期范围筛选</h2>
         {options.length === 0 ? (

@@ -10,7 +10,7 @@ interface Props {
 export function ResetSizeDialog({ onApply, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog reset-size-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog reset-size-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>尺寸复位</h2>
         <p className="hint">{sizeResetConfirm()}</p>

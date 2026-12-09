@@ -117,7 +117,7 @@ export function ConvertDialog({ path, where, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>格式转换</h2>

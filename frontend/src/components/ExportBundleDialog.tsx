@@ -74,7 +74,7 @@ export function ExportBundleDialog({ path, where, order, columns, windowRows, on
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog bundle-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog bundle-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>导出视图 ZIP</h2>
         <p className="hint">

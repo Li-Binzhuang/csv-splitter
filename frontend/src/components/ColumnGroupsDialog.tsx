@@ -19,7 +19,7 @@ export function ColumnGroupsDialog({ columns, groups, onCreate, onToggle, onDele
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog groups-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog groups-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>列分组</h2>
         <label>

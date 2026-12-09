@@ -20,7 +20,7 @@ export function DataDictionaryDialog({ path, schema, sampled, notes, onClose }: 
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog dictionary-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog dictionary-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>数据字典</h2>
         <label>

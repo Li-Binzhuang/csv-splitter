@@ -25,7 +25,7 @@ export function WorkspaceDialog({
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog workspace-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog workspace-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>工作区快照</h2>
         <label>

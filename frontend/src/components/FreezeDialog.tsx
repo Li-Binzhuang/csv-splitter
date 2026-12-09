@@ -17,7 +17,7 @@ export function FreezeDialog({ columns, initial, onApply, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog freeze-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog freeze-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>冻结列</h2>
         <p className="hint">冻结前 N 列：它们固定可见，其余列横向滚动。</p>

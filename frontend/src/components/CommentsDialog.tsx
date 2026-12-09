@@ -21,7 +21,7 @@ export function CommentsDialog({ path, columns, store, onJump, onDelete, onClose
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog comments-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog comments-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>批注列表</h2>
         <label>

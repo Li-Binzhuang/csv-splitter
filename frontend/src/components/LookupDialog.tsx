@@ -95,7 +95,7 @@ export function LookupDialog({ path, files, onClose, onOpenFile }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog lookup-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog lookup-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>跨表引用列</h2>
         <label>

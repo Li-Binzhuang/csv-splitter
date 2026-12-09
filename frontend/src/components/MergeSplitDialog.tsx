@@ -98,7 +98,7 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog merge-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog merge-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>合并 / 拆分文件</h2>
         <div className="clean-tabs">

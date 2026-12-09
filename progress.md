@@ -11937,6 +11937,15 @@ Round 1769（`区 O20` 关闭：帮助面板的空结果有了人话和出口, f
 Round 1770（`区 O21` 关闭：**不降阈值**，改成空态给「也许你想找的是」——改写查询 top1 5/8, fix, accepted）：
 Round 1771（`区 O23` 关闭：帮助面板的键盘可用了——焦点进得去、留得住、还回来, fix, accepted）：
 Round 1772（`区 O24` 关闭：每次按键都有播报——屏幕阅读器知道搜到了几条, fix, accepted）：
+Round 1773（`区 O25` 关闭：54 个对话框都成了真正的 dialog，并有守卫盯住新增的, fix, accepted）：
+  验收：前端 `npm test` → **978/978 passed**（新增 `dialogroles.test.mjs` 1 条）；`typecheck=ok`、构建通过；
+  真机（数据 → 列说明）浮层属性实测 **`['dialog','true','列说明']`**、**Esc 关闭**；
+  **反例验证**：删掉 `CleanDialog.tsx` 的 `role`/`aria-modal` → 守卫输出 **`+ 'CleanDialog.tsx'`** 并失败，还原后全绿。
+  一、**键盘部分早就有**：`DialogKeys` 统一给了 Esc、初始焦点、Tab 陷阱——缺的是**ARIA 语义**，55 个里只有 4 个写了。
+  二、**批量改也要有例外表**：`DialogKeys.tsx` 名字像对话框但**不渲染浮层**，显式列进 `HELPERS` 而不是靠正则排除。
+  三、**守卫比改动更重要**：新增一个 `*Dialog.tsx` 忘了写 `role` 时，这里先红，而不是等到用屏幕阅读器的人。
+
+
   验收：前端 `npm test` → **977/977 passed**（`helpempty.test.mjs` 4 条，新增「the count is announced, and says nothing when the box is empty」）；
   真机实测：`.help-count` 属性 **`aria-live=polite` + `role=status`**，文案随查询变化 **「共 53 条帮助」→「找到 4 条」→「没有匹配的条目」→ 回到「共 53 条帮助」**。
   一、**重绘是静默的**：四张表重画，屏幕阅读器听不到任何变化；用户输入「撤销」后无法判断是否缩小了范围。
@@ -13023,3 +13032,4 @@ Round 1772（`区 O24` 关闭：每次按键都有播报——屏幕阅读器知
 - [ ] 区 O22 「也许你想找的是」的**排序质量**（结构：相关性）：bigram 覆盖率 top1 5/8，但「文件找不到」会排到「这一列在结果里找不到」；验收：把 hint 也参与打分、或按类别加权，用同一组样本回归并写清提升幅度。
 - [x] 区 O23 帮助面板的键盘焦点（**已交付**）：`role="dialog"` + `aria-modal="true"`；打开时**搜索框获得焦点**；Tab 由已有的 `trapNext()` 兜住（**浮层两端回环**），关闭时**只有焦点还在面板内才还回去**；真机实测：打开后焦点 `INPUT`、**12 次 Tab 全在面板内**、Esc 关闭。
 - [x] 区 O24 屏幕阅读器播报（**已交付**）：新增 `helpCountLabel()`；帮助面板顶部 `<p role="status" aria-live="polite">` 播报「共 53 条帮助 / 找到 4 条 / 没有匹配的条目」；真机实测三种状态下属性与文案：**`['polite','status','共 53 条帮助']` / 「找到 4 条」 / 「没有匹配的条目」**。
+- [x] 区 O25 其它浮层的可访问性（**已交付**）：**54 个对话框**全部补上 `role="dialog"` + `aria-modal="true"`（脚本按根 `section` 类名批量改，`DialogKeys.tsx` 是共享行为组件、不渲染浮层，显式排除）；新增守卫 `dialogroles.test.mjs`（缺任一属性即红）；真机实测「数据 → 列说明」浮层：**`['dialog','true','列说明']`**、Esc 关闭。

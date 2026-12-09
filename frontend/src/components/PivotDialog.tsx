@@ -87,7 +87,7 @@ export function PivotDialog({ path, columns, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog pivot" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog pivot" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>透视表</h2>

@@ -53,7 +53,7 @@ export function QualityDialog({ path, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog quality-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog quality-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>数据质量</h2>
         {profile ? (

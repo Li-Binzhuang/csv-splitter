@@ -122,7 +122,7 @@ export function FilterFavouritesDialog({
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog fav-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog fav-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>筛选收藏夹 <span className="hint">{favCountLabel(favourites.length)}</span></h2>
         <p className="hint">{sourceSheetLabel(path)}</p>

@@ -87,7 +87,7 @@ export function MultiSummaryDialog({ path, files, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog multi-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog multi-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>多表汇总</h2>
         <label>

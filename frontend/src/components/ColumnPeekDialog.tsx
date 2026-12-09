@@ -41,7 +41,7 @@ export function ColumnPeekDialog({ path, column, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog peek" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog peek" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>{peekTitle(column)}</h2>

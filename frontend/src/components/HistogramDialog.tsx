@@ -61,7 +61,7 @@ export function HistogramDialog({ path, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog histogram-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog histogram-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <h2>数值分布</h2>
         {numericColumns.length === 0 && profile ? (

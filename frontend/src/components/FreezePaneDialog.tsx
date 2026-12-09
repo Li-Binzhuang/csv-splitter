@@ -30,7 +30,7 @@ export function FreezePaneDialog({ visibleColumns, frozenRows, frozenColumns, on
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog freeze-pane-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog freeze-pane-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>冻结窗格</h2>

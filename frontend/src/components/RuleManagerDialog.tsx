@@ -20,7 +20,7 @@ export function RuleManagerDialog({ path, rules, onChange, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog rule-manager-dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog rule-manager-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>条件格式管理器</h2>

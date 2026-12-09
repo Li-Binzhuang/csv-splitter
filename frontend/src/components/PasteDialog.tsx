@@ -66,7 +66,7 @@ export function PasteDialog({ path, row, col, columns, total, onClose, onApplied
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
           <h2>粘贴</h2>
