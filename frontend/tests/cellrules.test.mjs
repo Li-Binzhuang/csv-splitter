@@ -28,3 +28,14 @@ test("violations count across rows, unique counts duplicates after the first", (
   assert.equal(countViolations(rows, columns, checks), 3);
   assert.equal(countViolations(rows, columns, ["city:not-empty"]), 1);
 });
+
+// A stored entry that is not a string (old shape, hand-edited storage) is skipped. It used
+// to reach .trim() and surface as `e.trim is not a function` while writing a cell.
+test("a malformed stored rule is skipped, not thrown", async () => {
+  const { parseCellRule, warningsFor } = await import("../src/lib/cellrules.ts");
+  const junk = [{ column: "amount", rule: "unique" }];
+  assert.equal(parseCellRule(junk), null);
+  assert.deepEqual(warningsFor("20", junk, "amount"), []);
+  // A good entry next to a bad one still works.
+  assert.deepEqual(warningsFor("abc", [junk, "amount:numeric"], "amount"), ["必须是数字"]);
+});

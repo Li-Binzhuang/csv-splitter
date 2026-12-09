@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 10:27）
+# csvx 夜间检查点（2026-12-09 10:30）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1676**：快照对比走到底：4 步出结论, test, accepted
+- **Round 1677**：校验规则走到底；顺手修掉「坏规则把提示条打成 TypeError」, fix, accepted
+  - 证据：验收：前端 **908/908**（`cellrules.test.mjs` 3 passed，新增「malformed stored rule is skipped」）、`typecheck=ok`；真机（`walk_290*` / `walk_291b.mjs`）
   - 证据：验收：真机（`walk_289*.mjs`，2 行夹具）——**数据 → 快照对比… → 保存当前结果（A）→ 保存当前结果（B）** = **4 次点击**
   - 证据：验收：真机（`walk_288*.mjs`，3 列夹具）——**数据 → 列分组… → 填组名「金额组」+ 选 `amount` → 创建分组 → 折叠** = **4 次点击 + 输入**
-  - 证据：验收：真机（`walk_287*.mjs`，先 `/export?format=xlsx` 生成 `book.xlsx`）——**视图 → xlsx 工作簿 → 新增工作表… → 输入 Extra → 确定** = **3 次点击 + 一次输入**
-- **Round 1675**：列分组走到底：折叠后表头真的少一列, test, accepted
+- **Round 1676**：快照对比走到底：4 步出结论, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1674**：xlsx 新增工作表走到底：3 步 + 输入, test, accepted
+- **Round 1675**：列分组走到底：折叠后表头真的少一列, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -48,6 +48,7 @@
 
 ## 最近提交
 
+- `7348f334 test(ui): snapshot compare walked to a verdict in four clicks`
 - `a6489d03 test(ui): a column group walked to a narrower grid`
 - `24b83ced test(ui): adding a worksheet walked to a second tab in three clicks`
 - `f67ecf67 test(ui): conditional formatting walked to coloured cells, and its placeholders speak Chinese`
@@ -55,7 +56,6 @@
 - `32b88282 test(ui): the import dialog walked to a three-row sheet in three clicks`
 - `72b328d3 fix(ui): the replace notice promised one undo and now has the button`
 - `fa4105d9 test(ui): the chart board walked to a rendered card in three clicks`
-- `0532c1b2 test(ui): the parts export walked to a delivered file in three clicks`
 
 ## 怎么复核
 

@@ -15,6 +15,10 @@ export interface CellRule {
 export type CellRuleStore = Record<string, string[]>;
 
 export function parseCellRule(check: string): CellRule | null {
+  // Storage keyed by sheet can outlive a shape change, and a browser that was edited by
+  // hand can hold anything. A malformed entry must be skipped, not thrown at the reader as
+  // `e.trim is not a function` in the middle of writing a cell.
+  if (typeof check !== "string") return null;
   const text = check.trim();
   if (!text) return null;
   const numeric = text.match(/^(.+?)(>=|<=|>|<|=)(.+)$/);
