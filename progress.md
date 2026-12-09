@@ -11394,6 +11394,18 @@ Round 1681（插入 → 备注… 点是没反应的死菜单项；注释标题�
 Round 1682（给「死菜单项」加静态守卫：菜单 id 必须有处理器, test, accepted）：
 Round 1683（`单元格详情` 整条功能是死的：多拼了一个 `?`；顺带中文化, fix, accepted）：
 Round 1684（把「手拼查询串」这条路封掉；导出预览摘要中文化, fix, accepted）：
+Round 1685（新增「前端参数 vs 接口 /spec」对照检查，并接进 gate 的 e2e 阶段, test, accepted）：
+  验收：`node frontend/scripts/check_params.mjs http://127.0.0.1:8808` → **`params=ok (41 个调用点)`**；`bash scripts/check_ui_e2e.sh` → **params=ok + 4/4 notice checks passed**；
+  serve 套件 **222 passed**；前端 **917/917**、`typecheck=ok`。
+  一、**为什么做**：上一轮那个多余 `?` 让列名变成 `city?`，报错却是「column not found」——**参数名错一类问题会整条功能消失**，
+  而 `/spec` 就摆着每个路由接受的参数，没人对照。现在脚本把 `api.ts` 里的 `request(PATHS.x, {...})` 与 `/spec` 的
+  `params` + `writeOnlyParams`（取并集）比对。
+  二、**跑出来的第一件事**：`/edit` 实际接受 `preview=1`（事务预演），但 **spec 没写**——这是「接口对自己的能力说谎」。
+  已把 `preview` 加进 `WRITE_ONLY_PARAMS`，serve 套件 222 仍全过。
+  三、**接入位置**：`scripts/check_ui_e2e.sh` 在 `e2e_stack up` 之后、浏览器走查之前执行，所以全量 gate 会自动带这条检查。
+  四、**踩坑**：第一次跑报 `/edit 收到 preview` 仍失败，因为 8808 上跑的是**改前的旧二进制**；杀掉重起后通过——检查本身依赖「跑的是当前二进制」。
+
+
   验收：前端 **917/917**（`apidedupe.test.mjs` 3 passed 新增「api.ts 不得手拼查询串」；`exportview.test.mjs` 3 passed 同步更新）、`typecheck=ok`；
   真机（`walk_298*.mjs`）：导出预览请求是干净的 `/export?path=f.csv&format=json&limit=100`，摘要显示 **「预览 2 行 · 2 列 · 上限 100 行」**（改前 `2 row(s) previewed · 2 column(s) · limit 100`）。
   一、**根因收口**：上一轮那个多余 `?` 来自「有的调用自己拼查询串、`perform()` 又拼一次」。这一轮把 `formula` / `cell` / `exportPreview`

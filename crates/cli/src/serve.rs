@@ -552,7 +552,9 @@ fn handle(
 /// route, so these belong to the write side only. The handlers below use this same table,
 /// which is why it can be published without a second copy drifting from the code.
 const WRITE_ONLY_PARAMS: &[(&str, &[&str])] = &[
-    ("/edit", &["action", "row", "col", "value", "expect", "ops"]),
+    // `preview=1` is accepted on the transaction action: it returns the diff without
+    // writing. The spec has to say so, or every client-side check reads it as an error.
+    ("/edit", &["action", "row", "col", "value", "expect", "ops", "preview"]),
     ("/columns", &["keep", "drop", "rename", "out"]),
 ];
 

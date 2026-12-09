@@ -24,6 +24,13 @@ if [ "${CSVX_SKIP_UI_E2E:-0}" = "1" ]; then
   skip "CSVX_SKIP_UI_E2E=1"
 fi
 
+# Every parameter api.ts sends must be one /spec says the route accepts. A typo here removes a
+# feature rather than degrading it (`col` sent as `column` made 单元格详情 answer "column not
+# found"), and only a live server knows the answer, so it runs here beside the browser check.
+check_params() {
+  node "$FRONTEND/scripts/check_params.mjs" "$API"
+}
+
 if ! command -v node >/dev/null 2>&1 || ! command -v python3 >/dev/null 2>&1; then
   skip "node or python3 missing"
 fi
@@ -45,5 +52,6 @@ if ! node -e '
 fi
 
 node scripts/e2e_stack.mjs up >/dev/null
+check_params
 CSVX_NOTICE_API="$API" npm run test:notice --silent | tail -2
 echo "ui-e2e: ok"
