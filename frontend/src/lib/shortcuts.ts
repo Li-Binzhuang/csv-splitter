@@ -1,6 +1,8 @@
 // Keyboard help text, kept next to the code that implements the bindings so the
 // overlay cannot advertise a key the table does not handle.
 
+import { matchesHelpQuery } from "./helpfilter.ts";
+
 export interface Shortcut {
   keys: string;
   action: string;
@@ -65,13 +67,7 @@ export function shortcutCount(): number {
 
 /** Case-insensitive search across keys and actions; empty query returns all. */
 export function filterShortcuts(query: string, shortcuts: readonly Shortcut[] = SHORTCUTS): Shortcut[] {
-  const needle = query.trim().toLowerCase();
-  if (needle === "") return [...shortcuts];
-  return shortcuts.filter(
-    (shortcut) =>
-      shortcut.keys.toLowerCase().includes(needle) ||
-      shortcut.action.toLowerCase().includes(needle),
-  );
+  return shortcuts.filter((shortcut) => matchesHelpQuery([shortcut.keys, shortcut.action], query));
 }
 
 export function shortcutSearchLabel(count: number, total: number): string {

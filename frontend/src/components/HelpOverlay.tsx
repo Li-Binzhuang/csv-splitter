@@ -3,6 +3,7 @@ import { SHORTCUTS, filterShortcuts, shortcutSearchLabel } from "../lib/shortcut
 import { filterTips } from "../lib/helptips";
 import { GUARD_PATHS } from "../lib/guards";
 import { filterRefusalHelp, refusalHelp } from "../lib/errors";
+import { matchesHelpQuery } from "../lib/helpfilter";
 
 // A modal list of the table bindings. It renders the same constant the table's
 // handlers are written against, so the help cannot drift from the behaviour.
@@ -68,7 +69,7 @@ export function HelpOverlay({
         <p className="hint">这些点下去有东西会没，所以都会先弹一句、等你确认。</p>
         <table className="book-table">
           <tbody>
-            {GUARD_PATHS.filter((guard) => guard.label.includes(query.trim()) || query.trim() === "").map((guard) => (
+            {GUARD_PATHS.filter((guard) => matchesHelpQuery([guard.label, guard.cost], query)).map((guard) => (
               <tr key={guard.id}>
                 <td className="help-keys">{guard.label}</td>
                 <td>{guard.cost}</td>

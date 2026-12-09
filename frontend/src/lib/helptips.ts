@@ -2,6 +2,8 @@
 // not keys — they are a button that appears in the corner — so they get their own list,
 // and each row names the exact label that button carries.
 
+import { matchesHelpQuery } from "./helpfilter.ts";
+
 export interface UsageTip {
   /** The words on screen, so the row can be matched by eye. */
   label: string;
@@ -51,7 +53,5 @@ export const USAGE_TIPS: readonly UsageTip[] = [
 
 /** Filters the tips the same way the shortcut list is filtered: plain substring. */
 export function filterTips(query: string, tips: readonly UsageTip[] = USAGE_TIPS): UsageTip[] {
-  const needle = query.trim();
-  if (needle === "") return [...tips];
-  return tips.filter((tip) => tip.label.includes(needle) || tip.where.includes(needle));
+  return tips.filter((tip) => matchesHelpQuery([tip.label, tip.where], query));
 }

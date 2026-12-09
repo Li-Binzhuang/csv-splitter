@@ -1,3 +1,5 @@
+import { longestSharedRun } from "./helpfilter.ts";
+
 // One place that decides how an API failure reads. The backend already sends a
 // precise message; the status adds the *next step* the user needs.
 
@@ -331,18 +333,11 @@ export function filterRefusalHelp(
   const inside = rows.filter((row) => needle.includes(row.message));
   if (inside.length > 0) return inside;
   // Last resort: the longest shared run, so a reworded sentence still finds its explanation.
-  const overlap = (a: string, b: string): number => {
-    let best = 0;
-    for (let start = 0; start < a.length; start += 1) {
-      for (let length = best + 1; start + length <= a.length; length += 1) {
-        if (b.includes(a.slice(start, start + length))) best = length;
-        else break;
-      }
-    }
-    return best;
-  };
   const scored = rows
-    .map((row) => ({ row, score: Math.max(overlap(needle, row.message), overlap(needle, row.hint)) }))
+    .map((row) => ({
+      row,
+      score: Math.max(longestSharedRun(needle, row.message), longestSharedRun(needle, row.hint)),
+    }))
     .filter((entry) => entry.score >= 5)
     .sort((left, right) => right.score - left.score);
   return scored.length > 0 ? scored.map((entry) => entry.row) : [];
