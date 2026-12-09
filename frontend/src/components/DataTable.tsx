@@ -953,7 +953,7 @@ export function DataTable({
         const response = await fetch(url);
         if (!response.ok) {
           const detail = exportRefusalText(response.status, await response.text());
-          setNotice(detail ?? `导出失败：HTTP ${response.status}`);
+          setNotice(detail ?? `导出失败：HTTP ${response.status}`, true, () => runExport(format, encoding));
           return;
         }
         const blob = await response.blob();
@@ -973,7 +973,9 @@ export function DataTable({
         setTimeout(() => URL.revokeObjectURL(href), 1000);
         announceExportDone(exportDoneLabel(label + suffix, total, true), url);
       } catch (problem) {
-        setNotice(`导出失败：${formatError(problem)}`);
+        // The arguments are already in hand here, so the reader does not have to pick the format
+        // and encoding again — the notice offers the same export.
+        setNotice(`导出失败：${formatError(problem)}`, true, () => runExport(format, encoding));
       } finally {
         setExporting(null);
       }

@@ -1,6 +1,7 @@
 // Thin client for the `csvx serve` HTTP API. The frontend owns no computation:
 // every number it shows comes from the backend (formula/xlsx engines stay there).
 import { PATHS } from "./paths.ts";
+import { describeError } from "./errors.ts";
 
 export interface SchemaColumn {
   name: string;
@@ -884,12 +885,21 @@ export const UNWRITABLE_VALUE =
 
 /** The sentence to show when an export is refused before a file is written. */
 export function exportRefusalText(status: number, body: string): string | null {
-  if (status !== 422) return null;
+  // Every refusal is worth reading, not just 422: a deleted sheet answers 400 with a good
+  // sentence ("no such file inside the served directory"), and the old code turned that into
+  // "HTTP 400" — the one thing a reader cannot act on.
+  if (status < 400) return null;
   try {
-    const parsed = JSON.parse(body) as { error?: string; row?: number; column?: string };
-    if (parsed.error) return parsed.error;
+    const parsed = JSON.parse(body) as { error?: string; hint?: string };
+    if (parsed.error) {
+      const shown = describeError({ message: parsed.error, status });
+      return parsed.hint ? `${shown.message}——${shown.hint}` : shown.message;
+    }
   } catch {
     // fall through: an unparsable body still means "refused"
   }
-  return "这个编码写不出表里的某些字符：换一个编码（如 UTF-8）再导出。";
+  if (status === 422) {
+    return "这个编码写不出表里的某些字符：换一个编码（如 UTF-8）再导出。";
+  }
+  return null;
 }

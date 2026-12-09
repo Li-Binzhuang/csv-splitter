@@ -47,3 +47,16 @@ test("an export larger than one download says so", () => {
   // The zero-row message keeps its own words.
   assert.match(exportEdge({ matched: 0, hasFilter: true }).warn, /只有表头/);
 });
+
+// A deleted sheet answers 400 with a real sentence. Only treating 422 as readable turned it into
+// "HTTP 400" — the one thing a reader cannot act on.
+test("any refusal body is read, not just 422", async () => {
+  const { exportRefusalText } = await import("../src/lib/api.ts");
+  const body = JSON.stringify({
+    error: "no such file inside the served directory",
+    hint: "pass path=<relative path inside the served directory>",
+  });
+  const text = exportRefusalText(400, body);
+  assert.match(text, /文件不在服务目录/);
+  assert.equal(exportRefusalText(200, "{}"), null);
+});
