@@ -11456,6 +11456,16 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1721（`volume-baseline` 改成「只有翻倍才算回归」+ 记录平台；gate 复跑通过, fix, accepted）：
+  验收：`python3 scripts/check_volume_baseline.py --self-test` → **`volume_baseline_self_test=ok`**（新增两条：3× 慢通过 / 4.5s vs 基线 2.0s 报错）；
+  `--update` 记录平台基线 **`platform=darwin`、`bytes=35,128,494`、`seconds=5.456`、`members=10`、`fixture_ms=1,222`**；
+  随后实测 **`volume_baseline … seconds=5.245`**（带内）；`bash scripts/dev.sh gate` → **`== volume-baseline ok (7.0s) ==`**、整轮 **`== gate passed ==`**。
+  一、**上一轮 macOS 为什么红**：同一夹具、同样字节数（35,128,494）、同样 10 个成员，**只是 runner 打包慢 2–3 倍**——基线带着「这台机器」的假设。
+  二、**改法**：时间带宽 60% → **100%**（**只有翻倍才算回归**），基线记录 `sys.platform`，不一致时**在错误信息里点名机器**而不是归咎于代码；
+  体积仍 10%、成员数仍精确——**这两项与机器无关**。
+  三、**原则**：跨机器检查只能问「是否翻倍」，不能问「是否快了 20%」；后者属于同机基准。
+
+
 Round 1720（macOS 的红点定位到本机新加的 `volume-baseline`；gate 再补一段「失败阶段自述」输出, fix, accepted）：
   验收：`gh run view 48245375853` → **`== stage volume-baseline failed after 16.4s ==`**（改进后的 gate 第一次点名到脚本阶段）；
   `bash -n scripts/gate.sh` 通过；用**合成日志**验证新输出：标记在第 4 行时，正确打印其上方 3 行（`volume_baseline bytes=… seconds=…` 与「偏离基线：」）。
