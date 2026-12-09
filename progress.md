@@ -2505,7 +2505,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 MP 字节提示的端到端文案（结构：验证方法，**已交付**）：两条真页面路径都点过——图表 PNG `check_pivotchart_e2e.mjs` **7/7**（提示条原文含「生成的PNG 图表，不是源文件的原字节」，24 kB / 1240×520）；报告 `check_reportprint_e2e.mjs` **5/5**（「这是按当前数据生成的报告，不是源文件的原字节」、点「打印 / 保存 PDF」后 iframe 数 1→2、无 `.error`）。
 - [ ] 区 MF CI 上真的跑一次（结构：质量保障）：新增的前端/基线两步只能在 GitHub 上验证，本地只验了同一条命令。验收：下一次 push 后看 Actions 结果，把结论写回 progress。
 - [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
-- [ ] 区 MD 跳过记录的生命周期（结构：运维流程）：`/tmp` 里的跳过记录会跨天累积（已见 `visual ×1` 旧事件），检查点读的是累计值。验收：决定按天/按运行归档，或标注时间窗。
+- [x] 区 MD 跳过记录的生命周期（结构：运维流程，**已交付**）：`gate_skips.summary()` 按天开窗（默认 2 天，`CSVX_GATE_SKIPS_DAYS` 可覆盖，0=全部），文案写明窗口；self-test 4 条仍全过。
 - [x] 区 MC 跳过在 gate 汇总里的可见性（结构：运维流程，**已交付**）：`run_stage` 现在在每个阶段前后读 `scripts/lib/gate_skips.py count`，阶段内新增了跳过事件就打印 **`== ui-visual skipped (0.1s) ==`** 而不是 `ok`；末尾汇总仍列「跳过：…」明细。实测：`CSVX_SKIP_VISUAL=1 bash scripts/dev.sh gate` → `ui-visual skipped` 且 exit 0；不跳过时仍 `ui-visual ok (12.5s)`；`scripts/lib/gate_skips.py --self-test` 新增「count follows the file」用例，**0 failures**。
 - [x] 区 MB 跳过与通过的区分（结构：验证方法，**已交付**）：视觉阶段「渲染器不一致」时打印 SKIPPED 但退出码 0，门禁记成 ok。现 E2E 以 **exit 3** 表示「没比过」，`check_visual_gate.sh` 用 `set +e` + `PIPESTATUS[0]` 取真实退出码、3 → `gate_skips` 记账（阶段名改成 gate 打印的 **ui-visual**，此前写 `visual`），非 0 原样退出；`dev.sh` 在 timings 后打印跳过项。实测见 Round 1592（逼真漂移：`gate_rc=0` + `跳过：ui-visual ×1`；正常路径 `2/2 visual checks passed` + `visual: ok`）。
 - [x] 区 MD 巨型文件的滚动条够不到表尾（结构：前端大数据，**已交付**）：真浏览器实测 5,000,000 行 `big.csv`——`scrollHeight=33000514`（压缩映射封顶）、拖到底 `scrollTop=32999844`，屏幕上最后一行是 **`5000000, user5000000, city3, 80.00, false`**；状态栏同时显示「滚动已压缩：同样的拖动距离覆盖约 3.7 倍的行，拖到底即末行」。探针 `walk_219.mjs`。
@@ -11453,6 +11453,17 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1706（`区 MD` 跳过记录的生命周期：按天开窗，并在文案里写明窗口, fix, accepted）：
+  验收：`python3 scripts/lib/gate_skips.py --self-test` → **`gate_skips_self_test_failures=0`**（4 条仍全过）；
+  实跑 `line()` → **「跳过（最近 2 天）：ui-visual ×4（最近 2026-12-09 13:32，…）」**；`write_night_checkpoint.py` 生成后检查点里就是这句话，
+  `check_night_checkpoint.py` → `night_checkpoint=current round=1705`。
+  一、**问题**：跳过事件存在 `/tmp`、跨天累积，**一周前的一次跳过会被读成「现在还在跳过」**——检查点的数字会误导。
+  二、**改法**：`summary(window_days)` 按天开窗（默认 **2 天**，`CSVX_GATE_SKIPS_DAYS` 可覆盖，`0` = 全部），
+  并且**把窗口写进文案**（「跳过（最近 2 天）：…」），这样「×4」的含义不再靠猜。
+  三、**为什么不是按运行归档**：一次运行结束后就没有「本轮跳过」的上下文了，按天比按运行更容易在检查点里复现；
+  要精确到运行，得把 run id 带进事件，收益不抵复杂度。
+
+
 Round 1705（全量 gate 通过；两处红都不是真回归, test, accepted）：
   验收：`bash scripts/dev.sh gate` → **`== gate passed ==`**（27 段）；其中 `params=ok (41 个调用点)`、`parts_parity=ok rows=3 limit=2 needed=2`。
   一、**第一处红**：`every_documented_flag_exists` —— `progress.md` **开头第 26/27 行**（不是轮次记录里）写着 `npm --prefix frontend run …`，
