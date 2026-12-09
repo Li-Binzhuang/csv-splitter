@@ -11456,6 +11456,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1725（docs 守卫第 6 次；这次不再靠记性：本地 pre-commit 跑**真的那条测试**, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test docs` → **25 passed**；新增 `scripts/install_git_hooks.sh`（`sh -n` 通过、执行后装上 `.git/hooks/pre-commit`）；
+  **反例验证**：往 `progress.md` 追加一行带假 flag 的内容并 `git commit` → **hook 拒绝，`git log -1` 仍是上一笔 `64aae905`**；修好后本次提交为 `75667c17`。
+  一、**第 6 次同类**：Round 1721 把「更新模式」写成**独占一行的裸选项名**，没有 `scripts/` 路径绑在一行——CI 抓到、本地 gate 没抓到（因为那句是在 gate 之后写的）。
+  二、**为什么这次不同**：Round 1710 我试过写「判据的副本」，结果**副本与原判据不一致**（多报 4 个），已删；
+  这次换的是**跑真测试**——5–7 秒，但**判据只有一份**。
+  三、**可复现**：hook 装在 `.git/` 里不会进仓库，所以配了 `scripts/install_git_hooks.sh`，任何人 clone 后执行一次即可。
+
+
 Round 1724（前端自己抛的英文哨兵也进翻译表：`canvas unavailable`, fix, accepted）：
   验收：前端 `npm test` → **934/934 passed**（`errors.test.mjs` 13 条，新增「a canvas-less browser is described, not named」：
   断言 `describeError(new Error("canvas unavailable"))` 得到「绘图表面」字样且**不含 `canvas`**）。
