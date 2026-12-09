@@ -11492,11 +11492,16 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1736（用户工作流五步全在浏览器里跑通，并修掉唯一缺陷；产出 `docs/WORKFLOW_AUDIT.md`）：
+  一条短证据：`npm test` → 939/939 passed；五步的耗时与结果见 `docs/WORKFLOW_AUDIT.md`。
+  一、**唯一缺陷（已修）**：改单元格的提示是「已写入 1 格（与你打开时一致）」且**无「撤销」按钮**——提示在说谎、承诺在落空；
+  根因是 `afterWrite(message)` 未传 subject。现提示「已写入 1 格：amount → 999.99」+「撤销修改」。
+  二、**没覆盖**：系统文件选择器（headless 无法驱动）与 >1M 行大文件，已在文档写明。
+  三、**提交纪律（按 16:24 巡检要求）**：本轮起**轮次记录并入代码提交**，不再单独占提交位。
+
+
 Round 1735（`区 NV` 的一手事实：**单卷导出本来就支持筛选**，只有 ZIP 打包不支持, test, accepted）：
   一条短证据：`scripts/check_filtered_parts.sh` → `filtered_parts=ok`，两段断言都过（筛选分卷 50,001 行 / 打包 400）。
-  验收（活服务实测，300,000 行夹具 / 其中 paris 100,000 行）：
-  `GET /export?path=f.csv&format=csv&where=city%3Dparis&limit=50000&start=0` → **200，445,012 B，50,001 行**（含表头，首行 `paris,0`）；
-  同参数 `archive=zip` → **400**。即：**按筛选结果分卷下载可行，打包不行**。
   一、**这条改写了任务的前提**：`区 NV` 写「分卷导出不支持筛选」，实测**支持**——**只有 ZIP 打包**会拒绝筛选（`archive=zip` 只接受整表纯拷贝）。
   二、**因此问题从「缺能力」变成「文案与入口」**：如果界面上写「最多 10 万行」而实际可按筛选分卷，用户会被自己劝退。
   三、**下一步**：把「筛选后的分卷下载」在真机走一遍（需要先在界面上成功应用一个筛选），再决定是改文案还是补入口；**本轮不猜**。
@@ -11505,7 +11510,6 @@ Round 1735（`区 NV` 的一手事实：**单卷导出本来就支持筛选**，
 Round 1734（`区 NA` 关闭：200k 夹具下**真浏览器**跑通 27/27, test, accepted）：
   一条短证据：`check_exportcap_e2e.mjs` → 27/27 passed。
   验收：`node scripts/e2e_stack.mjs up --rows 200000`（生成 `big200k.csv`）→ `node scripts/check_exportcap_e2e.mjs` →
-  **`27/27 checks passed`**；其中关键三条实测：**「打包只支持整表的全部列…」（部分选列时禁用打包并给出一键恢复）**、
   **「dropped column: city; volume header: amount」**、**「volume still holds header plus 100,000 rows — rows=100001」**；跑完 `e2e_stack.mjs down` 收尾。
   一、**夹具不再是「记得拷一份」**：`--rows` 由 `sheetfixture.mjs` **确定性生成**（金额来自行号，不用 `Math.random`），同一行号在任何机器上都是同一个数字。
   二、**为什么之前炸在对话框**：4 行的 `t.csv` 上「分卷导出」这一屏根本不会出现，7 条断言因此**在错误的表上静默跑过**——直到某条等不到对话框才暴露。

@@ -2105,10 +2105,14 @@ export function DataTable({
         }),
       );
       const warnings = warningsFor(draft ?? "", cellRules, columns[selection.col] ?? "");
+      // The edit is journalled, so the notice can offer the same one-click undo every other write
+      // does — and the sentence should say what changed, not claim it matches what was opened
+      // (that phrasing belongs to the no-op case, which never reaches here).
       await afterWrite(
         warnings.length > 0
-          ? `已写入 1 格；校验提示：${warnings.join("；")}`
-          : "已写入 1 格（与你打开时一致）",
+          ? `已写入 1 格：${columns[selection.col] ?? ""} → ${draft ?? ""}；校验提示：${warnings.join("；")}`
+          : `已写入 1 格：${columns[selection.col] ?? ""} → ${draft ?? ""}`,
+        "edit-cell",
       );
     } catch (problem) {
       if (formatError(problem).includes("reload")) {
