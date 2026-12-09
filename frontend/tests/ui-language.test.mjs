@@ -168,3 +168,25 @@ test("result lines are not English either", () => {
   }
   assert.deepEqual(offenders, [], offenders.join("\n"));
 });
+
+// Enum members are wire values ("sum", "count"), not words a reader should see. Every place
+// that lists them must go through a label function — this bit us twice (洞察面板, 多表汇总)
+// because `<option>{entry}</option>` looks like data, not copy.
+test("aggregate enums are rendered through their labels, not raw", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const dir = new URL("../src/components/", import.meta.url).pathname;
+  const offenders = [];
+  for (const entry of readdirSync(dir)) {
+    if (!entry.endsWith(".tsx")) continue;
+    const body = readFileSync(join(dir, entry), "utf8");
+    for (const match of body.matchAll(/AGG_OPS\.map\(\((\w+)\)\s*=>\s*\(([\s\S]*?)\)\)/g)) {
+      const [, variable, block] = match;
+      const child = block.match(/<option[^>]*>\s*\{([^}]+)\}\s*<\/option>/);
+      if (child && !child[1].includes("(")) {
+        offenders.push(`${entry}: {${child[1].trim()}} should be a label call, got AGG_OPS member ${variable}`);
+      }
+    }
+  }
+  assert.deepEqual(offenders, []);
+});

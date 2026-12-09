@@ -11449,6 +11449,15 @@ Round 1692（CI 上的 macOS gate 一直是红的：它没先构建二进制, fi
 Round 1693（CI 三平台：ubuntu 绿、Windows 绿、macOS 仍红但日志被自家过滤器吃掉了, fix, accepted）：
 Round 1694（`区 MU` 的一处：分列后现在能一键撤销, fix, accepted）：
 Round 1695（多表汇总走到底：3 步出结果；聚合下拉原来是英文, fix, accepted）：
+Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓住回归, test, accepted）：
+  验收：前端 **923/923**（`ui-language.test.mjs` 6 passed，新增 `aggregate enums are rendered through their labels, not raw`）。
+  **反向验证**：临时把 `MultiSummaryDialog` 的 `{aggOpLabel(entry)}` 改回 `{entry}` → 该测试**不再通过**；还原后恢复 6 passed。
+  一、**为什么加**：「枚举值直接渲染」这类英文已经出现三次（洞察面板、多表汇总、更早的条件格式占位符）——
+  它们都长成 `<option>{entry}</option>`，**看着像数据绑定，其实是用户可见文案**，语言守卫按句子判句自然抓不到。
+  二、**guard 的边界**：只拦 `AGG_OPS.map(...)` 里的裸值渲染（当前唯一的枚举源）；列名类 `<option>{column}</option>` 属于真实数据，不拦。
+  三、**网络**：`git push` 仍失败（`Connection closed by 198.18.0.202 port 443`，exit 128），本轮不再重试。
+
+
   验收：前端 **922/922**、`typecheck=ok`；真机（`walk_308*.mjs`，`a.csv` 打开、`b.csv` / `c.csv` 可选）：
   **数据 → 多表汇总…** → 勾选 `b.csv`+`c.csv`（勾完提示变「将合并 2 份表后按 city 汇总 → multi-summary.csv」）→ **合并并汇总**
   → 结果 **「合并 4 行 → 汇总 2 组 / nice 11 / paris 8」**，并给出「汇总计数合计：19（应与合并行数一致时选 count）」。
