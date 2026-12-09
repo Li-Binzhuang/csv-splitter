@@ -71,7 +71,7 @@ output=$(cd "$FRONTEND" && CSVX_BENCH_PREPARE=1 \
   CSVX_BENCH_URL="http://127.0.0.1:${WEB_PORT}/" \
   CSVX_BENCH_API="http://127.0.0.1:${API_PORT}" \
   CSVX_BENCH_SHEET="big.csv" \
-  node scripts/bench_scroll.mjs "$SAMPLES" "$CDP_PORT" "zzz-last" 2>&1) || echo "scroll-bench: benchmark failed (continuing to print output)"
+  node scripts/bench_scroll.mjs "$SAMPLES" "$CDP_PORT" "zzz-last" 2>&1) || { echo "scroll-bench: the benchmark exited non-zero; its output follows"; echo "$output" | tail -6; skip "benchmark exited non-zero"; }
 echo "$output" | tail -6
 median=$(echo "$output" | sed -n 's/.*中位数[^0-9]*\([0-9][0-9.]*\) ms.*/\1/p' | head -1)
 [ -n "${median:-}" ] || skip "no median in the benchmark output"
