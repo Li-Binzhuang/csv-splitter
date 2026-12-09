@@ -11456,6 +11456,14 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1713（docs 守卫第 5 次抓到我：把「规矩」写进文件开头, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test docs` → **25 passed**；CI 上一笔（`d25f675d`）的 CI run **success（5m30s）**，确认前两次的修法有效。
+  一、**第 5 次同类**：Round 1712 里写「判据里保留了自测（`evidence.py <选项>`）」，**同一行没有 `scripts/` 路径** → 被当成 CLI 承诺的选项。
+  二、**不再逐行救火**：把规矩写进 `progress.md` **开头的惯例段**（和其他验收规则并排）——「文档里以连字符开头的选项名必须与 `scripts/…` 同处一行；
+  描述坏写法用文字，不要写成命令」。写这句话时本身也**避开了那个 token**，否则守卫会抓我为它写的规矩。
+  三、**观察**：这类错误的成本不在修（一分钟），在**往返**——本地 gate 通过 → 推 → CI 红 → 再修。把规矩前置到「写的时候看得见的地方」比事后更省。
+
+
 Round 1712（`区 MI` 趋势判据用真实历史回放验证：30 轮里 27 判 ok、1 判 drifting、0 判 worsening, test, accepted）：
   验收：新脚本 `scripts/replay_evidence_trend.py` → **`evidence_replay rounds=30 window=5 budget=50% verdicts={'ok': 27, 'drifting': 1, 'worsening': 0, 'unknown': 0}`**、
   **`evidence_replay=ok`**；接进 gate 后 **`== stage evidence-replay`** 通过，整轮 **`== gate passed ==`**（29 段）。
