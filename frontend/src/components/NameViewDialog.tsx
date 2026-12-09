@@ -22,9 +22,9 @@ export function NameViewDialog({ current, suggested = "", existing = [], onSave,
   if (confirming) {
     return (
       <div className="dialog-backdrop" onClick={onClose}>
-        <section className="dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+        <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="name-view-dialog-title" onClick={(event) => event.stopPropagation()}>
           <DialogKeys onClose={onClose} />
-          <h2>覆盖命名视图</h2>
+          <h2 id="name-view-dialog-title">覆盖命名视图</h2>
           <p className="hint">{overwriteViewPrompt(clean)}</p>
           <p className="hint">确认项：{overwriteItemCount()}</p>
           <div className="clean-actions">

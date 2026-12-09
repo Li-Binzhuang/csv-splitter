@@ -86,9 +86,9 @@ export function ImportDialog({ path, files, onClose, onOpenFile }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog import-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog import-dialog" role="dialog" aria-modal="true" aria-labelledby="import-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>导入追加</h2>
+        <h2 id="import-dialog-title">导入追加</h2>
         <label>
           选择要导入的 CSV
           <select value={source} onChange={(event) => setSource(event.target.value)}>

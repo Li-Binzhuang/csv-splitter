@@ -89,10 +89,10 @@ export function RangeFilterDialog({ path, columns, onApply, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog range-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog range-dialog" role="dialog" aria-modal="true" aria-labelledby="range-filter-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
-          <h2>数值区间筛选</h2>
+          <h2 id="range-filter-dialog-title">数值区间筛选</h2>
           <button className="link-button" onClick={onClose}>
             关闭
           </button>

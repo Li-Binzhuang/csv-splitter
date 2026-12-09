@@ -65,9 +65,9 @@ export function TimelineDialog({ path, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog timeline-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog timeline-dialog" role="dialog" aria-modal="true" aria-labelledby="timeline-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>时间线</h2>
+        <h2 id="timeline-dialog-title">时间线</h2>
         <div className="dialog-grid">
           <label>
             日期列

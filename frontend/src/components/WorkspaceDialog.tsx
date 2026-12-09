@@ -25,9 +25,9 @@ export function WorkspaceDialog({
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog workspace-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog workspace-dialog" role="dialog" aria-modal="true" aria-labelledby="workspace-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>工作区快照</h2>
+        <h2 id="workspace-dialog-title">工作区快照</h2>
         <label>
           保存当前视图为
           <input

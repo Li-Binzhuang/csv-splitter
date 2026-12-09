@@ -38,10 +38,10 @@ export function NumberFormatDialog({ columns, kinds, rules, onChange, onClose }:
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="number-format-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
-          <h2>数字格式</h2>
+          <h2 id="number-format-dialog-title">数字格式</h2>
           <button className="link-button" onClick={onClose}>
             关闭
           </button>

@@ -11,9 +11,9 @@ interface Props {
 export function DeleteViewDialog({ name, onConfirm, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="delete-view-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>删除命名视图</h2>
+        <h2 id="delete-view-dialog-title">删除命名视图</h2>
         <p className="hint">{deleteViewPrompt(name)}</p>
         <ul className="reset-view-list">
           <li>{name}</li>

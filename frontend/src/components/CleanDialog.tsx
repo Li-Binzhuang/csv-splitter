@@ -92,9 +92,9 @@ export function CleanDialog({
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog clean-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog clean-dialog" role="dialog" aria-modal="true" aria-labelledby="clean-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>数据清洗</h2>
+        <h2 id="clean-dialog-title">数据清洗</h2>
         <div className="clean-tabs">
           <button className={tab === "split" ? "chip active" : "chip"} onClick={() => setTab("split")}>
             文本分列

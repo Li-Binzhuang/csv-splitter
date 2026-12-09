@@ -27,9 +27,9 @@ export function SizeTemplatesDialog({
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog size-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog size-dialog" role="dialog" aria-modal="true" aria-labelledby="size-templates-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>尺寸模板</h2>
+        <h2 id="size-templates-dialog-title">尺寸模板</h2>
         <p className="hint">
           当前 {Object.keys(widths).length} 列宽 · 行高 {height === null ? "自动" : `${height}px`}
         </p>

@@ -11938,6 +11938,16 @@ Round 1770（`区 O21` 关闭：**不降阈值**，改成空态给「也许你�
 Round 1771（`区 O23` 关闭：帮助面板的键盘可用了——焦点进得去、留得住、还回来, fix, accepted）：
 Round 1772（`区 O24` 关闭：每次按键都有播报——屏幕阅读器知道搜到了几条, fix, accepted）：
 Round 1773（`区 O25` 关闭：54 个对话框都成了真正的 dialog，并有守卫盯住新增的, fix, accepted）：
+Round 1774（`区 O26` 关闭：每个对话框都有了「名字」——`aria-labelledby` 指向它自己的标题, fix, accepted）：
+  验收：前端 `npm test` → **979/979 passed**（`dialogroles.test.mjs` 2 条：三属性齐全 + 悬空 id）；`typecheck=ok`、构建通过；
+  真机（数据 → 列说明）`[role=dialog]` 的 `aria-labelledby` = **`column-notes-dialog-title`**，指向的 `h2` 文本 **「列说明」**；
+  **反例验证**：把 `PasteDialog` 的 `id` 改名 → 守卫输出 **`+ 'PasteDialog.tsx → paste-dialog-title'`** 并失败。
+  一、**批量脚本的第一个坑**：`<section …>` 属性跨行时，正则找到了**箭头函数的 `=>`** 里的 `>`，把属性插进 `onClick` 里——
+  `typecheck` 一次报 3 个文件，逐个修好（`WorkspaceDialog`/`ValidateFormDialog`/`TimelineDialog` 之后统一正则处理剩余 47 个）。
+  二、**悬空 id 是静默失败**：`aria-labelledby` 指向不存在的 id 时没有报错，屏幕阅读器只是**什么都不读**——所以守卫要**两段**。
+  三、**命名可推导**：`CleanDialog.tsx` → `clean-dialog-title`，看文件名就知道 id，改文件名时会同时改到（守卫会抓）。
+
+
   验收：前端 `npm test` → **978/978 passed**（新增 `dialogroles.test.mjs` 1 条）；`typecheck=ok`、构建通过；
   真机（数据 → 列说明）浮层属性实测 **`['dialog','true','列说明']`**、**Esc 关闭**；
   **反例验证**：删掉 `CleanDialog.tsx` 的 `role`/`aria-modal` → 守卫输出 **`+ 'CleanDialog.tsx'`** 并失败，还原后全绿。
@@ -13033,3 +13043,4 @@ Round 1773（`区 O25` 关闭：54 个对话框都成了真正的 dialog，并�
 - [x] 区 O23 帮助面板的键盘焦点（**已交付**）：`role="dialog"` + `aria-modal="true"`；打开时**搜索框获得焦点**；Tab 由已有的 `trapNext()` 兜住（**浮层两端回环**），关闭时**只有焦点还在面板内才还回去**；真机实测：打开后焦点 `INPUT`、**12 次 Tab 全在面板内**、Esc 关闭。
 - [x] 区 O24 屏幕阅读器播报（**已交付**）：新增 `helpCountLabel()`；帮助面板顶部 `<p role="status" aria-live="polite">` 播报「共 53 条帮助 / 找到 4 条 / 没有匹配的条目」；真机实测三种状态下属性与文案：**`['polite','status','共 53 条帮助']` / 「找到 4 条」 / 「没有匹配的条目」**。
 - [x] 区 O25 其它浮层的可访问性（**已交付**）：**54 个对话框**全部补上 `role="dialog"` + `aria-modal="true"`（脚本按根 `section` 类名批量改，`DialogKeys.tsx` 是共享行为组件、不渲染浮层，显式排除）；新增守卫 `dialogroles.test.mjs`（缺任一属性即红）；真机实测「数据 → 列说明」浮层：**`['dialog','true','列说明']`**、Esc 关闭。
+- [x] 区 O26 浮层的可访问名（**已交付**）：**54 个对话框**的 `section` 加 `aria-labelledby`，其 `h2` 加对应 `id`；守卫扩展为「role + aria-modal + aria-labelledby 三者缺一即红」并新增**悬空 id 检查**；真机实测「数据 → 列说明」浮层的可访问名 = **`column-notes-dialog-title` → 「列说明」**。

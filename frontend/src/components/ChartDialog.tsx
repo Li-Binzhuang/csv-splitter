@@ -27,8 +27,8 @@ export function ChartDialog({ columns, initial, onSave, onClose }: Props) {
 
   return (
     <div className="chart-dialog-backdrop" onClick={onClose}>
-      <section className="chart-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
-        <h2>{initial ? "编辑图表" : "插入图表"}</h2>
+      <section className="chart-dialog" role="dialog" aria-modal="true" aria-labelledby="chart-dialog-title" onClick={(event) => event.stopPropagation()}>
+        <h2 id="chart-dialog-title">{initial ? "编辑图表" : "插入图表"}</h2>
         <label>
           图表标题
           <input value={title} onChange={(event) => setTitle(event.target.value)} />

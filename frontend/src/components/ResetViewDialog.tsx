@@ -11,9 +11,9 @@ interface Props {
 export function ResetViewDialog({ onApply, onClose }: Props) {
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog reset-view-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog reset-view-dialog" role="dialog" aria-modal="true" aria-labelledby="reset-view-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>重置全部视图</h2>
+        <h2 id="reset-view-dialog-title">重置全部视图</h2>
         <p className="hint">{resetConfirm()}</p>
         <ul className="reset-view-list">
           {VIEW_RESET_ITEMS.map((item) => (

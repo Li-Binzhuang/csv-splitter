@@ -17,7 +17,26 @@ test("every floating dialog is a dialog to assistive technology", () => {
     .filter((name) => !HELPERS.has(name))
     .filter((name) => {
       const source = readFileSync(join(dir.pathname, name), "utf8");
-      return !/role="dialog"/.test(source) || !/aria-modal="true"/.test(source);
+      // role + aria-modal say "this is a dialog"; aria-labelledby says which one. Without it a screen reader opens a
+      // dialog and reads nothing but the first control.
+      return (
+        !/role="dialog"/.test(source) ||
+        !/aria-modal="true"/.test(source) ||
+        !/aria-labelledby="/.test(source)
+      );
     });
-  assert.deepEqual(missing, [], "这些对话框缺少 role=dialog / aria-modal");
+  assert.deepEqual(missing, [], "这些对话框缺少 role=dialog / aria-modal / aria-labelledby");
+});
+
+test("each label points at a title that exists", () => {
+  const files = readdirSync(dir).filter((name) => name.endsWith("Dialog.tsx") && !HELPERS.has(name));
+  const dangling = [];
+  for (const name of files) {
+    const source = readFileSync(join(dir.pathname, name), "utf8");
+    for (const match of source.matchAll(/aria-labelledby="([^"]+)"/g)) {
+      // The id must be rendered by the same file: a label pointing at nothing is silent, which is worse than no label.
+      if (!source.includes(`id="${match[1]}"`)) dangling.push(`${name} → ${match[1]}`);
+    }
+  }
+  assert.deepEqual(dangling, [], "aria-labelledby 指向了不存在的 id");
 });

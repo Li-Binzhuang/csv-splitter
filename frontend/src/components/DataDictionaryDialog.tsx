@@ -20,9 +20,9 @@ export function DataDictionaryDialog({ path, schema, sampled, notes, onClose }: 
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog dictionary-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog dictionary-dialog" role="dialog" aria-modal="true" aria-labelledby="data-dictionary-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>数据字典</h2>
+        <h2 id="data-dictionary-dialog-title">数据字典</h2>
         <label>
           搜索列名、类型或示例值
           <input value={query} onChange={(event) => setQuery(event.target.value)} />

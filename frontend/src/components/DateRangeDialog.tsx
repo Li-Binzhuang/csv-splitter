@@ -20,9 +20,9 @@ export function DateRangeDialog({ columns, onApply, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog date-range-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog date-range-dialog" role="dialog" aria-modal="true" aria-labelledby="date-range-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>日期范围筛选</h2>
+        <h2 id="date-range-dialog-title">日期范围筛选</h2>
         {options.length === 0 ? (
           <p className="hint">这张表没有识别出日期列；可先在「列类型」里把列标为日期。</p>
         ) : (

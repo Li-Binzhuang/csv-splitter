@@ -13,9 +13,9 @@ export function HiddenColumnsDialog({ hidden, onRestore, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog hidden-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog hidden-dialog" role="dialog" aria-modal="true" aria-labelledby="hidden-columns-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>隐藏列预览</h2>
+        <h2 id="hidden-columns-dialog-title">隐藏列预览</h2>
         <p className="hint">{previewSummary(preview)}</p>
         <ul className="hidden-list">
           {preview.names.map((name) => (

@@ -27,9 +27,9 @@ export function CellRulesDialog({ columns, rules, onSave, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog cellrules-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog cellrules-dialog" role="dialog" aria-modal="true" aria-labelledby="cell-rules-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>校验规则</h2>
+        <h2 id="cell-rules-dialog-title">校验规则</h2>
         <p className="hint">编辑单元格时按这些规则提示；保存后本表沿用，后端校验仍以「数据校验…」为准。</p>
         <div className="dialog-grid">
           <label>

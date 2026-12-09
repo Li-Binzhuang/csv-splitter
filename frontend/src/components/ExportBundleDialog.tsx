@@ -74,9 +74,9 @@ export function ExportBundleDialog({ path, where, order, columns, windowRows, on
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog bundle-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog bundle-dialog" role="dialog" aria-modal="true" aria-labelledby="export-bundle-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>导出视图 ZIP</h2>
+        <h2 id="export-bundle-dialog-title">导出视图 ZIP</h2>
         <p className="hint">
           当前视图 {windowRows.toLocaleString()} 行 · {columns.length} 列；
           {where ? `筛选 ${where}` : "无筛选"}；{order ? `排序 ${order}` : "无排序"}

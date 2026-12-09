@@ -101,10 +101,10 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog report-builder" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog report-builder" role="dialog" aria-modal="true" aria-labelledby="report-builder-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
-          <h2>生成报表</h2>
+          <h2 id="report-builder-dialog-title">生成报表</h2>
           <button className="link-button" onClick={onClose}>
             关闭
           </button>

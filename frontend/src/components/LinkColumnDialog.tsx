@@ -63,9 +63,9 @@ export function LinkColumnDialog({ path, columns, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog link-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog link-dialog" role="dialog" aria-modal="true" aria-labelledby="link-column-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>链接列</h2>
+        <h2 id="link-column-dialog-title">链接列</h2>
         {busy ? <p className="hint">读取样本窗口…</p> : null}
         {sample ? (
           <p className="hint">

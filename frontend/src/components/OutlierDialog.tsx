@@ -62,9 +62,9 @@ export function OutlierDialog({ path, onMark, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog outlier-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog outlier-dialog" role="dialog" aria-modal="true" aria-labelledby="outlier-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>异常值标记</h2>
+        <h2 id="outlier-dialog-title">异常值标记</h2>
         {numericColumns.length === 0 && profile ? <p className="hint">没有识别出数值列。</p> : null}
         {numericColumns.length > 0 ? (
           <div className="dialog-grid">

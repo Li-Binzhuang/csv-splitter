@@ -14,9 +14,9 @@ export function ImageColumnDialog({ columns, current, onApply, onClose }: Props)
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog image-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog image-dialog" role="dialog" aria-modal="true" aria-labelledby="image-column-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>图片列</h2>
+        <h2 id="image-column-dialog-title">图片列</h2>
         <p className="hint">只渲染 http(s)/data 图片 URL；其他值保持文本。图片由浏览器直接加载。</p>
         <label>
           图片 URL 列

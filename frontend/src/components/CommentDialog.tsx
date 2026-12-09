@@ -31,10 +31,10 @@ export function CommentDialog({
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog comment-thread-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog comment-thread-dialog" role="dialog" aria-modal="true" aria-labelledby="comment-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
-          <h2>备注 · {cellAddress(row, col)}</h2>
+          <h2 id="comment-dialog-title">备注 · {cellAddress(row, col)}</h2>
           <button className="link-button" onClick={onClose}>
             关闭
           </button>

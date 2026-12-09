@@ -87,9 +87,9 @@ export function MultiSummaryDialog({ path, files, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog multi-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog multi-dialog" role="dialog" aria-modal="true" aria-labelledby="multi-summary-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>多表汇总</h2>
+        <h2 id="multi-summary-dialog-title">多表汇总</h2>
         <label>
           选择同构表（≥2）
           <div className="merge-files">

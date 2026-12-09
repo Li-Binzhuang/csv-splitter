@@ -53,9 +53,9 @@ export function QualityDialog({ path, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog quality-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog quality-dialog" role="dialog" aria-modal="true" aria-labelledby="quality-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>数据质量</h2>
+        <h2 id="quality-dialog-title">数据质量</h2>
         {profile ? (
           <>
             <p className="hint">{qualityBrief({ rows, emptyCells, mixedColumns, duplicateValues: duplicates })}</p>

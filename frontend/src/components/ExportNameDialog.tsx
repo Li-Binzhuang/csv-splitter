@@ -16,9 +16,9 @@ export function ExportNameDialog({ path, template, onSave, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog exportname-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog exportname-dialog" role="dialog" aria-modal="true" aria-labelledby="export-name-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>导出命名</h2>
+        <h2 id="export-name-dialog-title">导出命名</h2>
         <label>
           文件名模板
           <input value={draft} onChange={(event) => setDraft(event.target.value)} />

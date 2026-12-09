@@ -61,9 +61,9 @@ export function HistogramDialog({ path, onClose }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog histogram-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog histogram-dialog" role="dialog" aria-modal="true" aria-labelledby="histogram-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>数值分布</h2>
+        <h2 id="histogram-dialog-title">数值分布</h2>
         {numericColumns.length === 0 && profile ? (
           <p className="hint">没有识别出数值列。</p>
         ) : (

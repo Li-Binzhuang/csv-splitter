@@ -122,9 +122,9 @@ export function FilterFavouritesDialog({
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog fav-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog fav-dialog" role="dialog" aria-modal="true" aria-labelledby="filter-favourites-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>筛选收藏夹 <span className="hint">{favCountLabel(favourites.length)}</span></h2>
+        <h2 id="filter-favourites-dialog-title">筛选收藏夹 <span className="hint">{favCountLabel(favourites.length)}</span></h2>
         <p className="hint">{sourceSheetLabel(path)}</p>
         <p className="hint">
           当前 {clauses.length} 条筛选（{mode === "any" ? "任一" : "全部"}）；收藏后只替换筛选，不影响排序与数据。

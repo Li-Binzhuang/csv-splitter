@@ -52,9 +52,9 @@ export function ReplaceDialog({ path, columns, onClose, onApplied }: Props) {
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog replace-dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog replace-dialog" role="dialog" aria-modal="true" aria-labelledby="replace-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
-        <h2>查找替换</h2>
+        <h2 id="replace-dialog-title">查找替换</h2>
         <label>
           查找
           <input autoFocus value={find} onChange={(event) => setFind(event.target.value)} />

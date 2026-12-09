@@ -105,10 +105,10 @@ export function FilterDialog({
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
-      <section className="dialog" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+      <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="filter-dialog-title" onClick={(event) => event.stopPropagation()}>
         <DialogKeys onClose={onClose} />
         <header className="section-head">
-          <h2>筛选行</h2>
+          <h2 id="filter-dialog-title">筛选行</h2>
           <button className="link-button" onClick={onClose}>
             关闭
           </button>
