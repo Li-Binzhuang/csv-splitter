@@ -135,6 +135,9 @@ PY_TIMES
     # the ZIP must not double). It builds its own 5M-row fixture, measures, and compares against
     # docs/VOLUME_BASELINE.json; `--self-test` runs the comparison logic without a build.
     run_stage volume-baseline python3 scripts/check_volume_baseline.py
+    # Scroll latency on a 200k sheet: the benchmark existed but needed four manual steps, so nobody ran
+    # it. The stage owns its serve/host/Chrome, records the median and compares on the same machine only.
+    run_stage scroll-bench bash scripts/check_scroll_bench.sh
     # The two writers (goal session and the 2-hour automation) must never overlap; the
     # rule lives in a script so both ask the same question instead of trusting prose.
     # `--runs` lets a caller fold in the fallback's last result (exit 2 = needs a look).

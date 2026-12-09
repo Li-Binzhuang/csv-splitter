@@ -1,0 +1,5 @@
+{
+  "note": "200,000-row sheet, scroll to the last row; median of 5 samples, same machine only",
+  "median_ms": 20.2,
+  "machine": "darwin-arm64-10"
+}

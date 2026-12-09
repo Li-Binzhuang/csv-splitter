@@ -2508,7 +2508,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 NG 尾部数据预取（结构：前端性能，**已交付后又撤销**）：Round 1630 因一次观测而落地，Round 1633 的 A/B 证明无收益，已删除。
 - [x] 区 NF 首次到底（无缓存）的耗时（结构：前端性能，**已交付**）：判据换成数据格真值后，冷/热都约 **18–20 ms**（≈1.1 帧）；冷的那次含 **1 次 `/rows` 取数**，热的那次 0 次。行号在 4.8 ms 就出现、数据在 18.1 ms 到——这就是上一轮测错的原因。
 - [x] 区 ND 滚到底少等一帧（结构：前端性能，**结论：不成立**）：换成 MutationObserver 重测后中位数 **19.3 ms = 1.16 帧**，所谓「两次提交」是 rAF 轮询给测量加的那一帧；实际情况是一次提交 + 布局，已贴 60Hz 下限，**无需合并提交**。
-- [ ] 区 NE 基准进 gate（结构：质量保障）：`bench_scroll.mjs` 现在要人工起栈。验收：用固定夹具在无头浏览器里自起自测，把中位数写进 gate-times 并对回归设阈值。
+- [x] 区 NE 基准进 gate（**已交付**）：`scripts/check_scroll_bench.sh` 自起 serve/静态站/Chrome，跑 `bench_scroll.mjs` 取中位数，与 `docs/SCROLL_BASELINE.json`（**仅同机比较**）对照；gate 新增 `scroll-bench` 阶段，实测 **`scroll_bench median=18.0ms`** → ok。
 - [x] 区 NC 报表超时的真实长耗时（结构：性能，**已交付**）：5,000,000 行实测 summary 0.30s / columns 0.29s / **quality 8.8s**；超时按 spec 分档（quality 60s，其余 20s），`reportBudgetSeconds()` 单测覆盖。
 - [x] 区 NB 前端如何显示作业失败（结构：交互，**已交付**）：`jobLine` 现在拼「列式缓存 · 失败 · 100% · 12s · 没有写入权限：out.csv…」，未知 kind/state 原样透出；前端 **884/884**。作业面板真机截图与「重试」入口仍未做（转 区 MZ）。
 - [x] 区 NA 其余写文件作业的失败说明（结构：错误提示，**已交付**）：`/columns`、`/convert`、`/concat`、`/partition` 全部改用共享的 `csvx_core::errors::write_failure`（定义收到 core，CLI 委托，partition 直接调用），一条测试同时断言四条作业都报「没有写入权限」且不含 `os error`。
@@ -11492,6 +11492,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1740（`区 NE` 关闭：滚动基准进 gate，中位数与同机基线比较；并修掉「只改 hash 不重载」的老坑, fix, accepted）：
+  验收：`bash scripts/check_scroll_bench.sh` → **`scroll_bench median=18.0ms baseline=20.2`**、**`scroll_bench=ok`**；
+  `bash scripts/dev.sh gate` → **`== gate passed ==`**，新增阶段 `scroll-bench`（`gate_times` 已并入基线）。
+  一、**基准以前要四步手工**（serve / 静态站 / Chrome / 页面先打开大表），所以从没人跑；现在这一阶段**自己起全部四样**。
+  二、**踩回同一坑**：`bench_scroll.mjs` 的 prepare 先导航再写 localStorage，第二次导航**只改 hash** → 文档不重载 → 页面仍用默认端口 8765；
+  修法是**第二次导航再换一个 `?v=`**（`?v=` 相同等于没换）。这正是我几周前记下的教训，这次在脚本里复发了。
+  三、**判据**：中位数 **18.0ms ≈ 1.08 帧**，贴着 60Hz 下限；基线 20.2ms，上限 ×1.6，且**只在同一台机器上比较**（跨机墙钟不可比，与体积基线同一原则）。
+
+
 Round 1739（体积基线的**时间只在同一台机器上比较**；macOS runner 2.6× 慢不算回归, fix, accepted）：
   验收：`python3 scripts/check_volume_baseline.py --self-test` → **`volume_baseline_self_test=ok`**（新增两条：异机不比较时间、异机体积累仍报警）；
   `scripts/check_volume_baseline.py` 的重录模式写入基线 **`seconds=5.287`、`machine=darwin-arm64-*`**；随后实跑 **`volume_baseline seconds=5.295`**（同机，带内）。
@@ -11502,6 +11511,7 @@ Round 1739（体积基线的**时间只在同一台机器上比较**；macOS run
 
 
 Round 1738（工作流第 1 步补上「不用系统对话框」的入口：`⚙ → 打开表格` 下拉, test, accepted）：
+  一条短证据：`frontend/scripts/check_visual_baseline.mjs` 与 `npm test` 均通过（939/939 passed）。
   验收（真机）：`⚙` 打开设置面板 → 「打开表格」下拉选中 `orders.csv` → **618 ms** 后状态行「共 20,120 行」，
   标签页标题变为 **`orders.csv · 已改 1`**（`已改 1` 即 journal 里那笔 `set row 5 'amount'`）。
   一、**两条入口都记进 `docs/WORKFLOW_AUDIT.md`**：A 设置面板下拉（浏览器内可完成，618 ms）；
