@@ -30,5 +30,5 @@ export function frozenTop(headerHeight: number, index: number, rowHeight: number
 }
 
 export function frozenLabel(count: number): string {
-  return count === 0 ? "none" : `${count} row(s)`;
+  return count === 0 ? "不冻结" : `${count} 行`;
 }

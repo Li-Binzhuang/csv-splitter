@@ -20,6 +20,6 @@ test("the window starts after the frozen rows and never overlaps them", () => {
 test("frozen rows stack under the header", () => {
   assert.equal(frozenTop(28, 0, 24), 28);
   assert.equal(frozenTop(28, 2, 24), 76);
-  assert.equal(frozenLabel(0), "none");
-  assert.equal(frozenLabel(2), "2 row(s)");
+  assert.equal(frozenLabel(0), "不冻结");
+  assert.equal(frozenLabel(2), "2 行");
 });

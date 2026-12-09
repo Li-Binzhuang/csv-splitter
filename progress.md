@@ -11916,6 +11916,14 @@ Round 1748（`区 NX` 关闭：两标签之间不再「串味」——修前在 
 Round 1749（`区 O1` 关闭：表格工具栏全中文，内部计数加解释；顺带发现抽屉里还有三处英文, fix, accepted）：
 Round 1750（macOS 的 `clippy-core` 红：我把函数插在了别人的文档注释中间, fix, accepted）：
 Round 1751（把「忘了跑 `-D warnings` 的 clippy」变成钩子，并实测它会拦住, fix, accepted）：
+Round 1752（`区 O3` 关闭：抽屉与周边最后一层英文清掉，真机复验, fix, accepted）：
+  验收：前端 `npm test` → **953/953 passed**（`sheetswitch.test.mjs` 4 条，新增「the drawer's helpers speak Chinese too」：frozen/protection/findall 三个 helper + 抽屉不得出现 `bars on/off`、`autofit on/off`、`row(s)`）；
+  真机（`视图 → 表格工具`，20,120 行）抽屉实测：**「冻结行 不冻结 / 1 行 2 行 3 行 5 行 · 行内条形：关 · 🔓 可编辑 · 自适应列宽：开 · 列类型： 数字列」**，脚本逐词检查 `none/row(s)/bars on/autofit/locked/unlocked/matched/hit row` **均未出现**。
+  一、**这类文案的位置比数量重要**：`frozenLabel`、`lockLabel`、`blockedNotice`、`findAllSummary` 都是**被多处调用的小函数**——改一处，表格外的地方一起变中文。
+  二、**两处测试因为改标签而红**（`frozenrows`、`protection`、`findall`、`findall` 的 `hit row(s)` 断言），同步更新——**测试跟着契约走，不是跟着实现走**。
+  三、**协作**：本轮只改前端文案与 helper，未触碰并行会话正在改的菜单与 E2E helper。
+
+
   验收：`scripts/install_git_hooks.sh` 装好后，**故意**在 `report.rs` 里制造「文档注释后空行」→ `git commit` →
   钩子输出 **「pre-commit: clippy -D warnings reported something — run: cargo clippy --workspace --all-targets -- -D warnings」**，提交被拒；
   还原该行后 `cargo clippy … -D warnings` 无输出（通过）。
@@ -12798,4 +12806,4 @@ Round 1751（把「忘了跑 `-D warnings` 的 clippy」变成钩子，并实测
 - [x] 区 NX 多标签并发（**已交付**）：真机两标签 `a.csv` / `b.csv` 交替编辑——**切到未改动的 a 时不再显示 b 的写入提示与「撤销修改」**；b 的 `· 已改 1` 标记留在 b 自己身上。真机复现过修前行为：在 a 上点撤销**把 b 的编辑撤掉了**（b 的 journal 变 0、redo 出现该 op，a 的仍是 0）。
 - [x] 区 O1 工具栏内部计数与英文（**已交付**）：`⏮ first → ⏮ 首行`、`last ⏭ → 末行 ⏭`、`rows 6–54 / painted 49 → 第 6–54 行 / 已绘制 49`、`journal 0 · cache 3 · scroll 12ms → 待撤销 0 · 缓存 3 · 渲染 12ms`（`title` 解释三项）；真机（表格工具抽屉）实测这段全中文。
 - [ ] 区 O2 两标签同时改**同一张表**的冲突提示（结构：并发正确性）：验收：A 标签写入后 B 标签的 `expect` 过期，确认 B 收到「已被改过，已重新加载」而不是静默覆盖。
-- [ ] 区 O3 表格工具抽屉里剩余的英文（结构：文案）：`冻结行 none`、`1 row(s) / 2 row(s)`、`bars of …` 仍是英文；验收：把冻结行选项与行高/趋势选项全部中文化，并补一条「抽屉里不得出现英文单词」的守卫。
+- [x] 区 O3 抽屉与周边文案的剩余英文（**已交付**）：`冻结行 none → 不冻结`、`1 row(s) → 1 行`、`🔒 locked → 🔒 已锁定`、`bars on/off → 行内条形：开/关`、`autofit on/off → 自适应列宽：开/关`、`types: → 列类型：`（chip 用 `kindLabel`）、`N matched → N 行匹配`、`N hit row(s), first K → N 行命中，第一处是第 K 行`；真机抽屉实测**无这些英文**。

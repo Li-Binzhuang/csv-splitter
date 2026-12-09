@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 18:43）
+# csvx 夜间检查点（2026-12-09 18:47）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1751**：把「忘了跑 `-D warnings` 的 clippy」变成钩子，并实测它会拦住, fix, accepted
+- **Round 1752**：`区 O3` 关闭：抽屉与周边最后一层英文清掉，真机复验, fix, accepted
+  - 证据：验收：前端 `npm test` → **953/953 passed**（`sheetswitch.test.mjs` 4 条，新增「the drawer's helpers speak Chinese too」：frozen/protection/findall 三个 helper + 抽屉不得出现 `bars on/off`、`autofit on/off`、`row(s)`）；
   - 证据：验收：`cargo clippy --workspace --all-targets -- -D warnings` → **`0` 条 error**（修前 1 条：`empty line after doc comment` at `report.rs:317`）；
   - 证据：`cargo fmt --check` 通过；`cargo test -p csvx-cli --test cli report_lang_zh` → **1 passed**
-  - 证据：验收：前端 `npm test` → **952/952 passed**（`sheetswitch.test.mjs` 3 条，新增「the table toolbar speaks Chinese and explains its counters」）；
-- **Round 1750**：macOS 的 `clippy-core` 红：我把函数插在了别人的文档注释中间, fix, accepted
+- **Round 1751**：把「忘了跑 `-D warnings` 的 clippy」变成钩子，并实测它会拦住, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1749**：`区 O1` 关闭：表格工具栏全中文，内部计数加解释；顺带发现抽屉里还有三处英文, fix, accepted
+- **Round 1750**：macOS 的 `clippy-core` 红：我把函数插在了别人的文档注释中间, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -22,7 +22,6 @@
 - [ ] 区 NV 筛选导出的上限本身
 - [ ] 区 NW 报表**取值**的多语言
 - [ ] 区 O2 两标签同时改**同一张表**的冲突提示
-- [ ] 区 O3 表格工具抽屉里剩余的英文
 - [~] 区 IX 负载抖动（部分）
 - [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
@@ -34,6 +33,7 @@
 
 ## 最近提交
 
+- `e3d42e67 chore(hooks): run clippy -D warnings on Rust changes, because a note did not stop me`
 - `9637f826 fix(report): my furniture() split cmd_report's doc comment in half`
 - `babe7420 fix(ui): the table tools toolbar speaks Chinese, and its counters explain themselves`
 - `ceb42aee style(report): cargo fmt after the lang change`
@@ -41,7 +41,6 @@
 - `4466e68c test(frontend): register menuitem in the npm test list`
 - `96442766 feat(menu): a disabled row says why it is inert, never reported as missing`
 - `11806dbf docs: round 1044 record and night checkpoint`
-- `a3eba7ef feat(report): --lang zh translates the report's furniture, never its data`
 
 ## 怎么复核
 

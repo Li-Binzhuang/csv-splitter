@@ -14,13 +14,13 @@ test("the list is capped and reports how many were omitted", () => {
 
 test("the summary says when it is showing only the first page", () => {
   assert.equal(findAllSummary(findAllList([])), "没有命中的行");
-  assert.equal(findAllSummary(findAllList([1, 2, 3])), "3 hit row(s)");
+  assert.equal(findAllSummary(findAllList([1, 2, 3])), "3 行命中");
   assert.match(findAllSummary(findAllList([1, 2, 3], 2)), /showing the first 2/);
 });
 
 test("a truncated search never claims an exact total", () => {
   const list = findAllList([1, 2, 3], 2);
-  assert.match(findAllSummary(list, true), /≥ 3 hit row\(s\)/);
+  assert.match(findAllSummary(list, true), /≥ 3 行命中/);
 });
 
 test("labels are 1-based like the row gutter", () => {

@@ -34,3 +34,22 @@ test("the table toolbar speaks Chinese and explains its counters", () => {
   }
   assert.match(source, /title="改动日志条数 · 已缓存行数 · 上次渲染耗时"/);
 });
+
+// The tools drawer and its helpers were the last English island: 「冻结行 none」, 「1 row(s)」,
+// 「🔒 locked」, 「bars on」, 「autofit off」 and search summaries reading 「3 hit row(s)」.
+test("the drawer's helpers speak Chinese too", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const frozen = read("../src/lib/frozenrows.ts");
+  assert.ok(frozen.includes("不冻结") && frozen.includes(" 行`"), "frozenLabel must be Chinese");
+  const protection = read("../src/lib/protection.ts");
+  assert.ok(protection.includes("已锁定") && protection.includes("可编辑"), "lockLabel must be Chinese");
+  assert.ok(protection.includes("这张表已锁定"), "blockedNotice must be Chinese");
+  const findall = read("../src/lib/findall.ts");
+  assert.ok(findall.includes("行命中"), "search summaries must be Chinese");
+  assert.ok(!/hit row\(s\)/.test(findall), "no hit row(s) left");
+  const drawer = read("../src/components/DataTable.tsx");
+  for (const english of ["bars on", "bars off", "autofit on", "autofit off", "row(s)"]) {
+    assert.ok(!drawer.includes(english), `drawer must not render ${english}`);
+  }
+});

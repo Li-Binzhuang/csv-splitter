@@ -3232,33 +3232,33 @@ export function DataTable({
           >
             {FROZEN_ROW_OPTIONS.map((count) => (
               <option key={count} value={count}>
-                {count === 0 ? "none" : frozenLabel(count)}
+                {count === 0 ? "不冻结" : frozenLabel(count)}
               </option>
             ))}
           </select>
         </label>
         <button onClick={() => setBarsOn((current) => !current)} title="在数字单元格后画条形">
-          {barsOn ? "bars on" : "bars off"}
+          {barsOn ? "行内条形：开" : "行内条形：关"}
         </button>
         <button onClick={toggleSheetLock} title="锁定或解锁这张表的编辑">
           {lockLabel(locked)}
         </button>
         <button onClick={toggleAutofit} title="按屏幕上的文字加宽列">
-          {autofit ? "autofit on" : "autofit off"}
+          {autofit ? "自适应列宽：开" : "自适应列宽：关"}
         </button>
       </header>
 
       {columns.length > 0 && kindCounts(schema?.columns).length > 0 ? (
         <section className="kind-filter">
-          <span className="recent-label">types:</span>
+          <span className="recent-label">列类型：</span>
           {kindCounts(schema?.columns).map((entry) => (
             <button
               key={entry.kind}
               className={`chip kind-chip kind-${entry.kind}`}
               onClick={() => toggleKindVisibility(entry.kind)}
-              title={`show/hide every ${entry.kind} column`}
+              title={`显示或隐藏所有${kindLabel(entry.kind)}列`}
             >
-              {entry.kind} {entry.count}
+              {kindLabel(entry.kind)} {entry.count}
             </button>
           ))}
         </section>
@@ -3679,9 +3679,9 @@ export function DataTable({
           </button>
         ) : null}
         <span className="matched">
-          {matched === null ? "" : `${matched.toLocaleString()} matched`}
+          {matched === null ? "" : `${matched.toLocaleString()} 行匹配`}
           {searchHit !== null
-            ? ` · ${hits.length} hit row(s), first ${searchHit + 1}`
+            ? ` · ${hits.length} 行命中，第一处是第 ${searchHit + 1} 行`
             : ""}
         </span>
         {outlierMark ? (

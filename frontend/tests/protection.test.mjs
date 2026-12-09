@@ -28,5 +28,5 @@ test("mutation is refused while locked", () => {
   assert.equal(editable({}, "a.csv"), true, "unlocked sheet is editable");
   assert.equal(editable({ "a.csv": true }, "a.csv"), false, "locked sheet refuses");
   assert.equal(editable({ "b.csv": true }, "a.csv"), true, "another sheet's lock does not apply");
-  assert.match(blockedNotice(), /locked/);
+  assert.match(blockedNotice(), /锁定/);
 });

@@ -24,11 +24,11 @@ export function canMutate(locked: boolean): boolean {
 }
 
 export function lockLabel(locked: boolean): string {
-  return locked ? "🔒 locked" : "🔓 unlocked";
+  return locked ? "🔒 已锁定" : "🔓 可编辑";
 }
 
 export function blockedNotice(): string {
-  return "this sheet is locked — unlock it from 编辑 → 锁定 / 解锁编辑";
+  return "这张表已锁定——从「编辑 → 锁定 / 解锁编辑」解锁后再改";
 }
 
 export function loadLocked(): LockState {

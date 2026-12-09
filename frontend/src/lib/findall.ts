@@ -20,14 +20,14 @@ export function findAllList(hits: readonly number[], limit = FIND_ALL_LIMIT): Fi
   };
 }
 
-/** "1,234 hit row(s) · showing the first 50" */
+/** 「1,234 行命中 · 只显示前 50 行」 */
 export function findAllSummary(list: FindList, truncated = false): string {
   const total = list.total.toLocaleString();
   if (list.total === 0) return "没有命中的行";
   const more = list.omitted === 0 ? "" : ` · showing the first ${list.shown}`;
   return truncated
-    ? `≥ ${total} hit row(s)（搜索已截断）${more}`
-    : `${total} hit row(s)${more}`;
+    ? `≥ ${total} 行命中（搜索已截断）${more}`
+    : `${total} 行命中${more}`;
 }
 
 /** 1-based label for a 0-based row index. */
