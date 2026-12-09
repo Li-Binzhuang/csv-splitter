@@ -605,7 +605,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
         ],
     ),
     ("/download", &["path", "delim"]),
-    ("/report", &["path", "spec", "specText", "format", "title"]),
+    ("/report", &["path", "spec", "specText", "format", "title", "lang"]),
     (
         "/gate",
         &["path", "minRows", "maxEmpty", "unique", "uniqueGlobal"],
@@ -5075,6 +5075,13 @@ fn report_endpoint(
     let mut command = std::process::Command::new(binary);
     command.args(["report", path.to_str().unwrap_or("")]);
     command.args(["--root", root.to_str().unwrap_or("")]);
+    if let Some(lang) = params.get("lang").filter(|value| !value.trim().is_empty()) {
+        let lang = lang.trim().to_ascii_lowercase();
+        if !matches!(lang.as_str(), "en" | "zh") {
+            return bad_request(stream, "lang must be en or zh", "lang", "lang=zh");
+        }
+        command.args(["--lang", &lang]);
+    }
     if let Some(text) = spec_text {
         command.args(["--spec-text", text]);
     } else if let Some(raw) = spec_file {

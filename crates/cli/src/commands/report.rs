@@ -315,6 +315,37 @@ fn report_quality(
 /// The spec is intentionally dull: `section,arg` (summary/columns/rows), plus an
 /// optional `title,...` row. Markdown is the default; `--format html` gives a
 /// standalone file that can be opened locally.
+
+/// The report's own furniture, in the requested language.
+///
+/// Only headings and table labels are translated: column names, values and findings are the data,
+/// and renaming them would make the report disagree with the file it describes.
+fn furniture(lang: &str, key: &str) -> String {
+    if lang != "zh" {
+        return key.to_string();
+    }
+    let zh = match key {
+        "CSV report" => "数据报表",
+        "Summary" => "概览",
+        "Columns" => "列概览",
+        "Date counts" => "日期计数",
+        "Quality" => "质量检查",
+        "Rows" => "行样本",
+        "# | name | kind | empty | sampled | distinct" => "# | 列名 | 类型 | 空值 | 抽样 | 去重",
+        "<th>#</th><th>name</th><th>kind</th><th>empty</th><th>sampled</th><th>distinct</th>" => {
+            "<th>#</th><th>列名</th><th>类型</th><th>空值</th><th>抽样</th><th>去重</th>"
+        }
+        "severity | column | finding" => "级别 | 列 | 发现",
+        "<th>severity</th><th>column</th><th>finding</th>" => {
+            "<th>级别</th><th>列</th><th>发现</th>"
+        }
+        "rows" => "行数",
+        "columns" => "列数",
+        other => other,
+    };
+    zh.to_string()
+}
+
 pub(crate) fn cmd_report(args: &[String]) -> i32 {
     let mut p = Parser::new(args);
     let mut input: Option<PathBuf> = None;
@@ -322,6 +353,10 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
     let mut spec_text: Option<String> = None;
     let mut report_root: Option<PathBuf> = None;
     let mut title = "CSV report".to_string();
+    // `--lang zh` translates the report's own furniture (title and section headings). Values, column
+    // names and findings stay exactly as they are in the file: a report that renames data is not a
+    // translation, it is a different report.
+    let mut lang = "en".to_string();
     let mut out: Option<PathBuf> = None;
     let mut format = "md".to_string();
     let mut format_explicit = false;
@@ -345,6 +380,13 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
             },
             "--root" => match p.value("--root") {
                 Ok(v) => report_root = Some(PathBuf::from(v)),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+            "--lang" => match p.value("--lang") {
+                Ok(v) => lang = v.trim().to_lowercase(),
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -422,6 +464,9 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
         }
     };
 
+    if lang == "zh" && title == "CSV report" {
+        title = furniture(&lang, "CSV report");
+    }
     let mut sections: Vec<(String, String)> = vec![
         ("summary".to_string(), String::new()),
         ("columns".to_string(), String::new()),
@@ -618,18 +663,26 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
         match kind.as_str() {
             "summary" => {
                 if format == "md" {
-                    body.push_str("## Summary\n\n");
-                    body.push_str(&format!("- rows: {rows}\n- columns: {}\n\n", columns.len()));
+                    body.push_str(&format!("## {}\n\n", furniture(&lang, "Summary")));
+                    body.push_str(&format!(
+                        "- {}: {rows}\n- {}: {}\n\n",
+                        furniture(&lang, "rows"),
+                        furniture(&lang, "columns"),
+                        columns.len()
+                    ));
                 } else {
                     body.push_str(&format!(
-                        "<h2>Summary</h2><ul><li>rows: {rows}</li><li>columns: {}</li></ul>\n",
+                        "<h2>{}</h2><ul><li>{}: {rows}</li><li>{}: {}</li></ul>\n",
+                        furniture(&lang, "Summary"),
+                        furniture(&lang, "rows"),
+                        furniture(&lang, "columns"),
                         columns.len()
                     ));
                 }
             }
             "columns" => {
                 if format == "md" {
-                    body.push_str("## Columns\n\n| # | name | kind | empty | sampled | distinct |\n|---|---|---|---|---|---|\n");
+                    body.push_str(&format!("## {}\n\n| {} |\n|---|---|---|---|---|---|\n", furniture(&lang, "Columns"), furniture(&lang, "# | name | kind | empty | sampled | distinct")));
                     for column in &schema {
                         body.push_str(&format!(
                             "| {} | {} | {} | {} | {} | {} |\n",
@@ -643,7 +696,7 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
                     }
                     body.push('\n');
                 } else {
-                    body.push_str("<h2>Columns</h2><table><tr><th>#</th><th>name</th><th>kind</th><th>empty</th><th>sampled</th><th>distinct</th></tr>\n");
+                    body.push_str(&format!("<h2>{}</h2><table><tr>{}</tr>\n", furniture(&lang, "Columns"), furniture(&lang, "<th>#</th><th>name</th><th>kind</th><th>empty</th><th>sampled</th><th>distinct</th>")));
                     for column in &schema {
                         body.push_str(&format!(
                             "<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>\n",
@@ -686,7 +739,7 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
                     }
                     body.push('\n');
                 } else {
-                    body.push_str("<h2>Rows</h2><table><tr>");
+                    body.push_str(&format!("<h2>{}</h2><table><tr>", furniture(&lang, "Rows")));
                     for column in &window.columns {
                         body.push_str(&format!("<th>{}</th>", html_escape(column)));
                     }
@@ -710,7 +763,7 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
                     }
                 };
                 if format == "md" {
-                    body.push_str("## Date counts\n\n|");
+                    body.push_str(&format!("## {}\n\n|", furniture(&lang, "Date counts")));
                     for header in &headers {
                         body.push_str(&format!(" {} |", md_cell(header)));
                     }
@@ -729,7 +782,7 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
                     }
                     body.push('\n');
                 } else {
-                    body.push_str("<h2>Date counts</h2><table><tr>");
+                    body.push_str(&format!("<h2>{}</h2><table><tr>", furniture(&lang, "Date counts")));
                     for header in &headers {
                         body.push_str(&format!("<th>{}</th>", html_escape(header)));
                     }
@@ -762,8 +815,11 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
                         Err(e) => return report_failure("report", e),
                     };
                 if format == "md" {
-                    body.push_str("## Quality\n\n");
-                    body.push_str("| severity | column | finding |\n|---|---|---|\n");
+                    body.push_str(&format!("## {}\n\n", furniture(&lang, "Quality")));
+                    body.push_str(&format!(
+                        "| {} |\n|---|---|---|\n",
+                        furniture(&lang, "severity | column | finding")
+                    ));
                     for (severity, column, message) in &findings {
                         body.push_str(&format!(
                             "| {} | {} | {} |\n",
@@ -774,7 +830,7 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
                     }
                     body.push('\n');
                 } else {
-                    body.push_str("<h2>Quality</h2><table><tr><th>severity</th><th>column</th><th>finding</th></tr>\n");
+                    body.push_str(&format!("<h2>{}</h2><table><tr>{}</tr>\n", furniture(&lang, "Quality"), furniture(&lang, "<th>severity</th><th>column</th><th>finding</th>")));
                     for (severity, column, message) in &findings {
                         body.push_str(&format!(
                             "<tr><td>{}</td><td>{}</td><td>{}</td></tr>\n",

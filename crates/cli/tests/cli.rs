@@ -23404,3 +23404,47 @@ fn mcp_job_submit_rejects_the_cache_stats_tool() {
     assert!(stdout.contains("cannot be submitted as a job"), "{stdout}");
     assert!(stdout.contains(r#""code":"job_start_error""#), "{stdout}");
 }
+
+/// `--lang zh` translates the report's own furniture and nothing else: the column names and the
+/// values stay exactly as they are in the file, because a report that renames data is a different
+/// report.
+#[test]
+fn report_lang_zh_translates_headings_but_not_data() {
+    let dir = TempDir::new("reportlang");
+    std::fs::write(dir.join("t.csv"), "city,amount\nparis,10\nlyon,20\n").unwrap();
+    let zh = Command::new(bin())
+        .args([
+            "report",
+            dir.join("t.csv").to_str().unwrap(),
+            "--spec-text",
+            "summary\ncolumns",
+            "--lang",
+            "zh",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(zh.status.code(), Some(0));
+    let text = String::from_utf8_lossy(&zh.stdout);
+    assert!(text.contains("# 数据报表"), "{text}");
+    assert!(text.contains("## 概览"), "{text}");
+    assert!(text.contains("## 列概览"), "{text}");
+    assert!(text.contains("| 列名 |"), "{text}");
+    // The data is not translated, and the English words that named the furniture are gone.
+    assert!(text.contains("| city |"), "{text}");
+    assert!(!text.contains("## Summary"), "{text}");
+    assert!(!text.contains("# CSV report"), "{text}");
+
+    // Without the flag the output is unchanged.
+    let en = Command::new(bin())
+        .args([
+            "report",
+            dir.join("t.csv").to_str().unwrap(),
+            "--spec-text",
+            "summary",
+        ])
+        .output()
+        .unwrap();
+    let english = String::from_utf8_lossy(&en.stdout);
+    assert!(english.contains("# CSV report"), "{english}");
+    assert!(english.contains("## Summary"), "{english}");
+}

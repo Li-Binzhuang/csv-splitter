@@ -164,7 +164,7 @@ amount（1..1000），**不用 Math.random**，同一行号在任何机器上都
 
 **本轮新增未完成项（结构一：交付验证）**
 - [x] 区 NB 生成夹具下的断言复跑（**早已交付**，Round 1042）：生成夹具下 **24/24 checks passed**（含字节比对 `654567 vs 654567`），`--rows` 已写进 E2E 用法；本轮再验更强的一次：200k 夹具下 `check_exportcap_e2e.mjs` **27/27 passed**（Round 1734）。
-- [ ] 把 `--rows` 写进 `docs/FRONTEND_MILESTONES.md` 的 E2E 使用说明，并让 `printEnv()`
+- [x] 把 `--rows` 写进 E2E 使用说明（**已交付**，Round 1042）：`docs/FRONTEND_MILESTONES.md` 有「浏览器 E2E 栈怎么起（含 20 万行夹具）」一节，`printEnv()` 由 `lib/stackenv.mjs` 在 `sheet === BIG_SHEET` 时才打印 `CSVX_EC_*`。
   在 `--rows` 时多打一行 `CSVX_EC_SHEET=big200k.csv`（现在要人自己想起来）。
 
 **本轮新增未完成项（结构二：产品行为）**
@@ -2486,7 +2486,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 OA 关闭页面时未提交草稿的提醒（结构：数据丢失，**已交付**）：草稿（`draft !== null`）现在也算 staged，关标签时弹出「还有 1 处改动没有提交…」；真机验证。
 - [x] 区 OB 导出失败残留文件（结构：数据丢失，**已交付**）：只读目录里导出失败后 `ls` 只有 `t.csv`，**没有半个文件**；错误文案已是「没有写入权限…」。
 - [x] 区 NZ 其它作业拒绝信息里的 CLI 旗标（结构：文案，**已交付**）：`dedupe`/`lookup`/`concat`/`groupby`/`pivot`(×2)/`chart` 七处拒绝句在 `describeError` 里翻译成中文 + 下一步，`jobLine()` 也过同一层；`write_failure` 不再把「拒绝」误包装成「写入失败」。`errors.test.mjs` 9 passed、前端 896/896、serve 220 passed。
-- [ ] 区 NY 报告本身是英文（结构：文案）：报告由 CLI 生成，标题与列名仍是英文（`# CSV report`、`## Summary`），中文界面里读起来割裂。验收：评估让报告接受 `lang` 参数或在前端用一份映射说明，先给出取舍。
+- [x] 区 NY 报告正文是英文（**已交付**）：后端新增 `--lang en|zh`（默认 en，行为不变）与 `/report?lang=`，只翻译**报表自身家具**（标题「数据报表」、节标题「概览/列概览/日期计数/质量检查/行样本」、表头「列名/类型/空值/抽样/去重」「级别/列/发现」），**列名与取值一律不动**——改了就不是同一份报表；前端 `reportUrl()` 默认带 `lang=zh`。测试：CLI `report_lang_zh_translates_headings_but_not_data`、前端 `report links ask for the Chinese furniture`。
 - [x] 区 NX 报告里的 `sampled` 行话（结构：文案，**已交付**）：面板在报告上方加一行说明「「采样」列是这一列用了多少行样本、「明细」是取了几行明细」，并翻掉一句残留英文占位；真机渲染确认。
 - [x] 区 NW 图表取数是否也截断（结构：数据完整性，**已交付**）：实测 `/chart` 返回 `rows: 2000000`，city0 的柱值与 `/query` 的 `sum(amount)` 完全一致（45,454,590），类别超 5,000 时拒绝而非截断；图表卡新增「基于 N 行精确汇总」。
 - [ ] 区 NV 筛选导出的上限本身（结构：数据完整性）：现在只能说「最多 10 万行」，用户仍拿不到 181,819 行的完整筛选结果（分卷导出不支持筛选）。验收：让分卷导出接受 `where`，或给「按筛选结果分卷」一条路。
@@ -11882,6 +11882,15 @@ Round 1743（命令面板能按文件名打开表：40 个文件的目录不再�
 Round 1744（把「只改 hash 不重载」的教训变成机制：`openSheet()` 共享助手, fix, accepted）：
 Round 1745（`区 NX` 关闭：工作流五步成了 gate 阶段，每步预算 2×；两次连跑稳定, fix, accepted）：
 Round 1746（`区 NZ` 关闭：五步耗时留下时间序列，能回答「这周是不是悄悄变慢了」, fix, accepted）：
+Round 1747（`区 NY` 关闭：`--lang zh` 只翻译报表家具，数据一个字符都不动, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test cli report_lang_zh` → **1 passed**；前端 `npm test` → **944/944 passed**；`cargo test -p csvx-cli --test docs` → **25 passed**、`--test contract` → **6 passed**。
+  实测 `csvx report t.csv --spec-text $'summary\ncolumns\nquality' --lang zh` → 标题 **`# 数据报表`**、**`## 概览`（- 行数: 2 / - 列数: 2）**、
+  **`## 列概览`（表头 `| # | 列名 | 类型 | 空值 | 抽样 | 去重 |`，数据行仍是 `| 1 | city | text |`）**、**`## 质量检查`（`| 级别 | 列 | 发现 |`）**；不带 flag 时输出与旧版一致。
+  一、**边界划在哪**：只翻译「家具」（标题/节标题/表头）；**列名、取值、发现内容一律不改**——报表若改数据名，就和它描述的文件不一致了。
+  二、**服务端**：`/report` 接受 `lang`（`en|zh`，其他值 400 并说明），参数表 `SPEC_PARAMS` 同步——`/spec` 才会说真话。
+  三、**踩到的一处**：`--spec-text` 是**按行**解析的，`summary,columns` 会被当成一个未知 kind、静默回落到默认节；测试第一版就这么写，红了才发现。
+
+
   验收：`python3 scripts/lib/workflow_history.py` → **`workflow_history_self_test_failures=0`**（5 条：首轮为基准/持平/缺失步不编造/行数/异机不混）；
   `bash scripts/check_workflow_gate.sh` 连跑后 **`docs/WORKFLOW_HISTORY.json` 有 2 条**；`bash scripts/dev.sh gate` →
   **`workflow_trend runs=3：open 1430→1424ms 持平；filter 1828→1831ms 持平；edit 215→221ms 持平；export 2812→2815ms 持平；reload 1433→1435ms 持平`**、**`== gate passed ==`**。

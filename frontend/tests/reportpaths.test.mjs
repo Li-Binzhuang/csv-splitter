@@ -90,3 +90,14 @@ test("report failures read the JSON body instead of showing it", async () => {
   assert.doesNotMatch(specText, /error:/);
   assert.doesNotMatch(specText, /\{/);
 });
+
+// The report's own furniture (title, headings) is Chinese, because the interface is; column names and
+// values are not translated, because they are the data.
+test("report links ask for the Chinese furniture", async () => {
+  const { reportUrl } = await import("../src/lib/api.ts");
+  const url = new URL(reportUrl("orders.csv", { specText: "summary", format: "html" }));
+  assert.equal(url.searchParams.get("lang"), "zh");
+  assert.equal(url.searchParams.get("specText"), "summary");
+  const titled = new URL(reportUrl("orders.csv", { specText: "summary", format: "md", title: "月报" }));
+  assert.equal(titled.searchParams.get("title"), "月报");
+});

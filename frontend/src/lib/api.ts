@@ -773,11 +773,15 @@ export function querySql(path: string, sql: string, limit = 10_000): Promise<Que
   return request(PATHS.query, { path, sql, limit });
 }
 
-export function reportUrl(path: string, spec: ReportSpec): string {
+export function reportUrl(path: string, spec: ReportSpec, lang = "zh"): string {
   const query = new URLSearchParams({
     path,
     specText: spec.specText,
     format: spec.format ?? "html",
+    // The interface is Chinese, so the report's furniture is too: `lang=zh` translates the title and
+    // section headings on the backend, where the strings live. Values and column names stay as they
+    // are in the file — renaming data would make the report disagree with its source.
+    lang,
   });
   if (spec.title) query.set("title", spec.title);
   return `${apiBase()}/report?${query.toString()}`;
