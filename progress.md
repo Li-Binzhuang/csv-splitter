@@ -1,4 +1,34 @@
-> **下一步第一件事**：区 NE——`menuOpenStep` 把「目标菜单开着、但目标项是禁用按钮」也当成一种初态：现在这种情况要重试三次才抛出「菜单里没有 X」，错误信息说的是「没有」而真相是「有但点不动」；先读 `MenuBar.tsx` 里 `menu-item` 的渲染，确认禁用态怎么标（`disabled` 属性还是有 class），再让 `menuOpenStep` 多返回一个 `itemDisabled` 并用一条单测固定住新的错误文案。
+> **下一步第一件事**：区 NF——另外三个 E2E 脚本（`check_pivotchart_e2e` / `check_visual_e2e` / `check_notice_e2e`）是否仍是无条件 Escape+click；先 grep 它们的 `querySelector('.menubar-row')` 与 `item.click()`，把命中处换成 `frontend/scripts/lib/menuitem.mjs` 的 `openMenuItem`，每条各跑一次对应 E2E 固定住。
+
+## Round 1045（2026-12-09 18:30–18:50）区 NE 禁用行不再被说成「没有」
+
+**下一步第一件事**原来是「`menuOpenStep` 把『菜单开着但目标项禁用』当成一种初态，让错误信息不再说谎」。
+本轮做完后发现根因比 helper 更深：`MenuBar.tsx` 的 `menu-item` **根本没渲染任何禁用标记**，所以页面上不存在
+「存在但点不动」的行，helper 也就永远只能说「没有」。因此本轮把禁用态从模型一路补到 E2E 探针。
+
+**一、改动。**
+- `frontend/src/lib/menus.ts`：`MenuItem` 新增 `disabled?: boolean` 与 `disabledReason?: string`（禁用行保留在菜单里，
+  不隐藏——否则菜单形状会随状态变）。
+- `frontend/src/components/MenuBar.tsx`：行渲染 `disabled`、`aria-disabled`、`title=理由`，并在行文本里追加
+  ` — 理由`（`<em>`），键盘 Tab 过去能听到原因，不只靠鼠标悬停。
+- `frontend/scripts/lib/menuitem.mjs`：探针改为返回 `{found, disabled, reason}`；新增纯函数
+  `menuItemOutcome()`（`retry` / `disabled` / `clicked`）与 `disabledItemMessage()`。禁用行**首轮**直接抛
+  「「X」在「文件」菜单里，但当前不可用：理由」，不再重试三次后才错误地报「菜单里没有 X」；真正缺失的项仍走三次重试与原文案。
+
+**二、验收证据（实测数字）。**
+- `node --test frontend/tests/menuitem.test.mjs` → **5/5 passed**（新增文件：启用=一次探针零 listing；
+  禁用=一次探针即抛、断言 `doesNotMatch(/没有/)` 且含理由；无理由文案；缺失=3 次探针后列出菜单现状；
+  源码断言 MenuBar 真渲染 `disabled` / `aria-disabled` / 行内理由）。
+- `node --test frontend/tests/menuitem.test.mjs frontend/tests/menuopen.test.mjs frontend/tests/menus.test.mjs`
+  → **18/18 passed**。
+- 在 `frontend/` 目录里 `npm run build` → `✓ built in 456ms`（`dist/assets/index-CRczOMVw.js` 549.53 kB）。
+
+**本轮勾掉**：区 NE / Round 1044 未完成项 2（禁用项不再被误报为缺失）。
+
+**本轮新增未完成项（结构一：E2E 健壮性）**
+1. 另外三个 E2E（`check_pivotchart_e2e` / `check_visual_e2e` / `check_notice_e2e`）是否仍无条件 Escape+click，尚未核对。
+2. 新加的禁用文案只有单测，没有一条浏览器 E2E 固定住「探针真的读 `disabled` 属性」。
+3. `disabled` / `disabledReason` 目前**没有任何真实菜单项在用**（模型字段是空的），还没有接线到「无文档时禁用导出」。
 
 ## Round 1044（2026-12-09 16:30–16:52）区 ND 菜单初态两种各跑一次
 
@@ -29,8 +59,7 @@
 **本轮未完成项（结构一：测试健壮性）**
 1. 另外三个 E2E 脚本（`check_pivotchart_e2e` / `check_visual_e2e` / `check_notice_e2e`）各自的菜单
    操作是否也能改用 `menuOpenStep`，尚未核对；若仍是无条件 Escape+click，同一条缺陷还在。
-2. `menuOpenStep` 只按 `aria-expanded` 判状态，还没覆盖「菜单开着但目标项被禁用」这一种：此时
-   点击命中禁用按钮，重试三次后才抛「菜单里没有 X」，错误信息会说谎。
+2. [x] ~~`menuOpenStep` 只按 `aria-expanded` 判状态……~~（**已交付，Round 1045**：`menuItemOutcome` + 行渲染 `disabled`，禁用首轮抛「当前不可用」，不再误报缺失）。
 
 **本轮未完成项（结构二：产品行为）**
 3. 分卷对话框里「打包只支持整表全部列」的禁用理由目前只在鼠标悬停/title 上看得到，

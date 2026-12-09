@@ -743,6 +743,17 @@ export function DataTable({
   }, [configuredHeight, total, scrollTop, density]);
 
   // One cheap request per sheet: the file's own encoding, for the status line.
+  // Switching tabs must not carry the previous sheet's notice or its 撤销 with it. The write notice
+  // belongs to the file that was written: leaving it on screen let someone on an untouched sheet press
+  // 撤销 and take back an edit made in the other tab, while the sentence still said 已撤销上一步.
+  useEffect(() => {
+    setNoticeText("");
+    setNoticeSticky(false);
+    setNoticeRetry(() => null);
+    setNoticeUndo(null);
+    setNoticeSeq((previous) => nextNoticeSeq(previous));
+  }, [path]);
+
   useEffect(() => {
     if (!path) {
       setSourceEncoding("");
@@ -3177,10 +3188,14 @@ export function DataTable({
           disabled={busy || !journal?.canUndo}
           title={hasLiveEdit(activity) ? "撤销上一次改动" : "没有可撤销的改动了"}
         >
-          ↶ undo
+          ↶ 撤销
         </button>
-        <button onClick={() => void runHistory("redo")} disabled={busy || !journal?.canRedo}>
-          ↷ redo
+        <button
+          onClick={() => void runHistory("redo")}
+          disabled={busy || !journal?.canRedo}
+          title="重做刚才撤销的那一步"
+        >
+          ↷ 重做
         </button>
         <button
           onClick={() => selection && void inspectCell(selection.row, selection.col)}

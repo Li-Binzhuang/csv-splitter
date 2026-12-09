@@ -55,13 +55,19 @@ export function MenuBar({ onCommand }: Props) {
                   {group.items.map((item) => (
                     <button
                       key={`${menu.id}-${item.id}-${item.label}`}
-                      className="menu-item"
+                      className={item.disabled ? "menu-item disabled" : "menu-item"}
                       role="menuitem"
+                      disabled={item.disabled}
+                      aria-disabled={item.disabled || undefined}
+                      title={item.disabled ? item.disabledReason : undefined}
                       onClick={() => run(item)}
                     >
                       {item.label}
                       {/* Labels already ending in … ("分卷导出…") must not get a second one. */}
                       {item.kind === "dialog" && !item.label.endsWith("…") ? <em> …</em> : null}
+                      {/* Said in the row itself, so a keyboard user hears why it did nothing
+                          instead of only finding the reason by hovering the mouse. */}
+                      {item.disabled && item.disabledReason ? <em> — {item.disabledReason}</em> : null}
                     </button>
                   ))}
                 </div>

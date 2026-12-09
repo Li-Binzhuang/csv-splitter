@@ -14,6 +14,14 @@ export interface MenuItem {
   section?: string;
   /** Words the command palette should also match, when the label alone would lose them. */
   keywords?: string[];
+  /**
+   * A menu row that is showing but cannot run right now. Disabled rows stay in
+   * the menu on purpose — hiding them makes the menu a different shape every
+   * time — so the reason has to travel with them: `disabledReason` is what the
+   * row says out loud (title, and the accessible name) when it is inert.
+   */
+  disabled?: boolean;
+  disabledReason?: string;
 }
 
 export interface MenuGroup {
