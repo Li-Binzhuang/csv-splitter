@@ -44,6 +44,13 @@ export function stripPath(message: string): string {
  */
 const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
   {
+    // A write whose `expect` no longer matches: someone (another window, the CLI) changed the cell first.
+    // The HTTP status is 409, the body is English, and it used to reach the reader verbatim.
+    pattern: /^the value changed; nothing was written$/i,
+    message: "这个格子在别处被改过了，这次的修改没有写入",
+    hint: "刷新一下看最新值，再改一次",
+  },
+  {
     // A browser without a 2D context (some headless setups, or a canvas exhausted by other tabs):
     // the sentence is ours, so it can say what the user can do instead of naming the API.
     pattern: /^canvas unavailable$/i,

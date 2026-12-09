@@ -154,3 +154,13 @@ test("a canvas-less browser is described, not named", async () => {
   assert.match(shown.hint, /浏览器/);
   assert.doesNotMatch(shown.message, /canvas/i);
 });
+
+// A write refused because someone else changed the cell first: 409, English body, and it used to be shown
+// verbatim in a Chinese notice.
+test("a stale write is described, not quoted", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const shown = describeError(new Error("the value changed; nothing was written"));
+  assert.match(shown.message, /在别处被改过了/);
+  assert.match(shown.hint, /刷新一下/);
+  assert.doesNotMatch(shown.message, /value changed/i);
+});

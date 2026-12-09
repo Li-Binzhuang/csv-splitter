@@ -2131,7 +2131,9 @@ export function DataTable({
         "edit-cell",
       );
     } catch (problem) {
-      if (formatError(problem).includes("reload")) {
+      // Two spellings of the same situation: our own "reload" sentinel, and the backend's 409 body.
+      const stale = formatError(problem);
+      if (stale.includes("reload") || /被改过了|value changed/i.test(stale)) {
         await afterWrite("这个单元格在你打开后已被改过——没有写入，已重新加载");
       } else {
         setNotice(formatError(problem), true);
