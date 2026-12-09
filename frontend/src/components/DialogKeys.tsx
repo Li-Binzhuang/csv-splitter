@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { shouldRestoreFocus } from "../lib/focustrap";
+import { dialogInitialFocus, shouldRestoreFocus } from "../lib/focustrap";
 
 /**
  * Keyboard behaviour every dialog owes the user: Esc closes it, the first thing you can
@@ -33,11 +33,17 @@ export function DialogKeys({ onClose }: { onClose: () => void }) {
         ),
       ).filter((node) => node.offsetParent !== null);
 
-    // Land on the first field, not on the close button: the point of opening a dialog is
-    // to fill something in.
+    // Land on the first field, else the dialog's main action: the point of opening a dialog is to fill something in, and
+    // a button-only dialog should put Enter on its action rather than on whichever button happens to sit first.
     const nodes = focusable();
-    const firstField = nodes.find((node) => /^(INPUT|SELECT|TEXTAREA)$/.test(node.tagName));
-    (firstField ?? nodes[0])?.focus();
+    const target = dialogInitialFocus(
+      nodes.map((node) => ({
+        field: /^(INPUT|SELECT|TEXTAREA)$/.test(node.tagName),
+        primary: node.hasAttribute("data-primary"),
+        enabled: true,
+      })),
+    );
+    if (target >= 0) nodes[target]?.focus();
 
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {

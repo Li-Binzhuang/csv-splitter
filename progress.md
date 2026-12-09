@@ -11941,6 +11941,14 @@ Round 1773（`区 O25` 关闭：54 个对话框都成了真正的 dialog，并�
 Round 1774（`区 O26` 关闭：每个对话框都有了「名字」——`aria-labelledby` 指向它自己的标题, fix, accepted）：
 Round 1775（`区 O27` 关闭：对话框关掉后键盘回到触发它的按钮——并且只在「焦点还在框内」时, fix, accepted）：
 Round 1776（`区 O28` 关闭：回位决策抽成具名函数，四条断言钉住, test, accepted）：
+Round 1777（`区 O29` 关闭：纯按钮对话框的初始焦点落到**主操作**，破坏性的留在「取消」, fix, accepted）：
+  验收：前端 `npm test` → **981/981 passed**（`helpfilter.test.mjs` 8 条，新增 5 条策略断言：输入框优先 / 主操作 / 无标注保持原样 / **禁用主操作不拿焦点** / 空对话框 -1）；
+  真机（视图 → 列宽/行高复位…）：对话框「尺寸复位」打开后 `document.activeElement` = **BUTTON「将重置 2 项尺寸设…」**、`data-primary = true`。
+  一、**破坏性对话框是刻意不标的**：`DeleteViewDialog` 焦点仍在「取消」——**Enter 不该删东西**；这条写进 `dialogInitialFocus` 的注释，避免后人「顺手统一」。
+  二、**策略可测**：焦点选择从组件里抽成纯函数，含**禁用控件**这一条（`exportButton` busy 时不能拿焦点）。
+  三、**探测踩坑**：菜单标签是「列宽/行高复位…」，我按「尺寸复位」（`h2` 文案）去点，脚本两次报「菜单里没有」——**菜单项与标题不同名**，探测要按菜单项找。
+
+
   验收：前端 `npm test` → **980/980 passed**（`helpfilter.test.mjs` 7 条，新增「focus returns only when it should」）；
   重构后真机复验：**对话框打开时焦点在框内 = true、Esc 关闭后焦点 = 「数据」菜单**（`焦点不在 body 上 = true`）。
   一、**内联判断不可测**：`if (restoreOnClose(focusWasInside))` 只有「是/否」两个值，而真正的规则是**两个事实的合取**
@@ -13064,3 +13072,4 @@ Round 1776（`区 O28` 关闭：回位决策抽成具名函数，四条断言钉
 - [x] 区 O26 浮层的可访问名（**已交付**）：**54 个对话框**的 `section` 加 `aria-labelledby`，其 `h2` 加对应 `id`；守卫扩展为「role + aria-modal + aria-labelledby 三者缺一即红」并新增**悬空 id 检查**；真机实测「数据 → 列说明」浮层的可访问名 = **`column-notes-dialog-title` → 「列说明」**。
 - [x] 区 O27 对话框关闭后的焦点回位（**已交付**）：`DialogKeys` 记录打开前的焦点元素、**在打开期间用 `focusin` 跟踪焦点是否还在框内**，关闭时仅在「焦点仍在框内」才还回去（复用 `restoreOnClose`）；真机实测：Esc 关闭后**焦点回到「数据」菜单**（不再是 `body`）。
 - [x] 区 O28 回位判断可测（**已交付**）：新增 `shouldRestoreFocus({focusWasInside, hasOrigin})`（两个事实都为真才回位），`DialogKeys` 改为调用它；`helpfilter.test.mjs` 新增 4 条断言（含「读者已移开焦点」「触发按钮已不在」）；重构后真机复验：Esc 关闭 → 焦点回「数据」菜单。
+- [x] 区 O29 初始焦点策略（**已交付**）：新增 `dialogInitialFocus()`（有输入框→输入框；否则→`data-primary`；都没有→第一个可用控件；空对话框→-1），`DialogKeys` 改用它；`ResetSizeDialog`/`ExportBundleDialog` 的主操作标了 `data-primary`；真机实测「视图 → 列宽/行高复位…」打开后**焦点在主操作按钮上**（`hasAttribute('data-primary') = true`）。**破坏性对话框故意不标**——焦点留在「取消」，Enter 不该删东西。

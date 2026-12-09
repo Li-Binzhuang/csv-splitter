@@ -76,3 +76,31 @@ export function focusTargetScope(hasContentTarget: boolean): "content" | "drawer
 export function shouldRestoreFocus(facts: { focusWasInside: boolean; hasOrigin: boolean }): boolean {
   return facts.focusWasInside && facts.hasOrigin;
 }
+
+export interface DialogControl {
+  /** The control is a text field (input/select/textarea). */
+  field: boolean;
+  /** The control is the dialog's main action, not its escape hatch. */
+  primary: boolean;
+  /** The control is available (not disabled, visible). */
+  enabled: boolean;
+}
+
+/**
+ * Where focus lands when a dialog opens.
+ *
+ * The first field, because filling something in is why the dialog opened. With no field, the *main action* — a dialog made
+ * only of buttons used to focus whichever came first, and in a destructive dialog that is 取消, so Enter dismissed instead of
+ * acting. When no control is marked primary the first one wins, which keeps the old behaviour for dialogs that only have one.
+ *
+ * A destructive dialog deliberately leaves 取消 un-marked and 删除 also un-marked: focus stays on 取消, because Enter should
+ * not delete a view.
+ */
+export function dialogInitialFocus(controls: readonly DialogControl[]): number {
+  const usable = controls.map((control, index) => ({ control, index })).filter(({ control }) => control.enabled);
+  if (usable.length === 0) return -1;
+  const field = usable.find(({ control }) => control.field);
+  if (field) return field.index;
+  const primary = usable.find(({ control }) => control.primary);
+  return primary ? primary.index : usable[0].index;
+}

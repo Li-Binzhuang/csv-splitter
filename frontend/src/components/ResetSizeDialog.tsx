@@ -22,7 +22,7 @@ export function ResetSizeDialog({ onApply, onClose }: Props) {
         <p className="hint">{sizeResetDone()} 后由「自适应列宽」重新测量。</p>
         <div className="clean-actions">
           <button onClick={onClose}>取消</button>
-          <button className="primary" onClick={onApply}>
+          <button className="primary" data-primary onClick={onApply}>
             {sizeResetSummary()}
           </button>
         </div>

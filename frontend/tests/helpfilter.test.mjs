@@ -80,3 +80,17 @@ test("focus returns only when it should", async () => {
   assert.equal(shouldRestoreFocus({ focusWasInside: true, hasOrigin: false }), false, "触发按钮已经不在了");
   assert.equal(shouldRestoreFocus({ focusWasInside: false, hasOrigin: false }), false);
 });
+
+// Where focus lands decides what Enter does. A dialog made only of buttons used to focus whichever came first — in a
+// destructive dialog that is 取消, which is right, but in 重置尺寸 it was also 取消 while 应用重置 was the point.
+test("the dialog's first focus is the field, else its main action", async () => {
+  const { dialogInitialFocus } = await import("../src/lib/focustrap.ts");
+  const field = (primary = false) => ({ field: true, primary, enabled: true });
+  const button = (primary = false) => ({ field: false, primary, enabled: true });
+
+  assert.equal(dialogInitialFocus([button(), field(), button(true)]), 1, "有输入框就落到输入框");
+  assert.equal(dialogInitialFocus([button(), button(true), button()]), 1, "纯按钮落到主操作");
+  assert.equal(dialogInitialFocus([button(), button()]), 0, "没有主操作标注时保持原样");
+  assert.equal(dialogInitialFocus([button(false), { ...button(true), enabled: false }]), 0, "禁用的主操作不能拿焦点");
+  assert.equal(dialogInitialFocus([]), -1, "没有控件时返回 -1，调用方不 focus");
+});
