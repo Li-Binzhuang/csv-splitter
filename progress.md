@@ -11387,6 +11387,16 @@ Round 1674（xlsx 新增工作表走到底：3 步 + 输入, test, accepted）�
 Round 1675（列分组走到底：折叠后表头真的少一列, test, accepted）：
 Round 1676（快照对比走到底：4 步出结论, test, accepted）：
 Round 1677（校验规则走到底；顺手修掉「坏规则把提示条打成 TypeError」, fix, accepted）：
+Round 1678（数据校验走到底；菜单名与对话框名不一致 + 结果是英文, fix, accepted）：
+  验收：前端 **912/912**（`checks.test.mjs` 3 passed 同步更新；顺带把漏挂的 `tests/stackenv.test.mjs` 接进 `npm test`）、`typecheck=ok`；
+  真机（`walk_292*.mjs`）：**数据 → 数据校验… → 选 `amount` / 「必须是数字」→ 添加规则 → 开始检查** = **4 次点击 + 选择**。
+  一、**命名不一致（同类第二例）**：菜单项叫「数据校验…」，对话框标题却写「检查数据」——点开前后两个名字。已统一为 **数据校验**。
+  二、**英文残留**：行数上限标签 `limit rows (optional)` → 「检查前多少行（可留空 = 全表）」；
+  结果摘要 `200,000 row(s) checked · ok` → **「已检查 200,000 行 · 通过」**（`lib/checks.ts` 的 `summarize`），不合规时是「N 处不合规」。
+  三、**顺手修的守卫失败**：`guards.test.mjs` 报「新测试文件必须挂到某个 npm 脚本」——`tests/stackenv.test.mjs`（4 条测试，依赖 `scripts/lib/stackenv.mjs` 与 `sheetfixture.mjs`）在磁盘上但没接线。
+  已接进 `npm test`，套件从 908 → **912**。
+
+
   验收：前端 **908/908**（`cellrules.test.mjs` 3 passed，新增「malformed stored rule is skipped」）、`typecheck=ok`；真机（`walk_290*` / `walk_291b.mjs`）：
   **数据 → 校验规则… → 选 `amount` / 「必须是数字」→ 添加规则 → 保存规则** = **4 次点击 + 两处选择**，提示「已保存 1 条校验规则」；
   再把 `10` 改成 `abc` 回车：**「校验提示：必须是数字（仍可确认写入）」**，**第一次回车不写入**（文件仍是 `paris,10`）。

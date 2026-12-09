@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-09 10:30）
+# csvx 夜间检查点（2026-12-09 10:33）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1678**：数据校验走到底；菜单名与对话框名不一致 + 结果是英文, fix, accepted
+  - 证据：验收：前端 **912/912**（`checks.test.mjs` 3 passed 同步更新；顺带把漏挂的 `tests/stackenv.test.mjs` 接进 `npm test`）、`typecheck=ok`；
+  - 证据：真机（`walk_292*.mjs`）：**数据 → 数据校验… → 选 `amount` / 「必须是数字」→ 添加规则 → 开始检查** = **4 次点击 + 选择**
+  - 证据：三、**顺手修的守卫失败**：`guards.test.mjs` 报「新测试文件必须挂到某个 npm 脚本」——`tests/stackenv.test.mjs`（4 条测试，依赖 `scripts/lib/stackenv.mjs` 与 `sheetfixture.mjs`）在磁盘上但没接线
 - **Round 1677**：校验规则走到底；顺手修掉「坏规则把提示条打成 TypeError」, fix, accepted
-  - 证据：验收：前端 **908/908**（`cellrules.test.mjs` 3 passed，新增「malformed stored rule is skipped」）、`typecheck=ok`；真机（`walk_290*` / `walk_291b.mjs`）
-  - 证据：验收：真机（`walk_289*.mjs`，2 行夹具）——**数据 → 快照对比… → 保存当前结果（A）→ 保存当前结果（B）** = **4 次点击**
-  - 证据：验收：真机（`walk_288*.mjs`，3 列夹具）——**数据 → 列分组… → 填组名「金额组」+ 选 `amount` → 创建分组 → 折叠** = **4 次点击 + 输入**
-- **Round 1676**：快照对比走到底：4 步出结论, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1675**：列分组走到底：折叠后表头真的少一列, test, accepted
+- **Round 1676**：快照对比走到底：4 步出结论, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -18,6 +18,8 @@
 
 ## 未完成（结构不同的多项）
 
+- [ ] 区 ND：`openMenuItem` 的重试在「菜单本来已开」和「菜单本来已关」两种初态下各跑一次
+- [ ] 区 NC：分卷对话框两卷时直接给「下载第 1 卷 / 第 2 卷」两个按钮，不再让用户改 URL。
 - [ ] 区 NB：生成夹具这条路上的 24 条断言复跑
 - [ ] 区 NY 报告本身是英文
 - [ ] 区 NV 筛选导出的上限本身
@@ -43,19 +45,19 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**2**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `6d64801b feat(e2e): the stack prints the export-cap env combo, and only when the big sheet is there`
+- `5ee3a21b test(e2e): the exportcap second pass opens the menu instead of guessing it is closed`
+- `0b275d0e fix(cellrules): a malformed stored rule is skipped instead of breaking the notice`
 - `7348f334 test(ui): snapshot compare walked to a verdict in four clicks`
 - `a6489d03 test(ui): a column group walked to a narrower grid`
 - `24b83ced test(ui): adding a worksheet walked to a second tab in three clicks`
 - `f67ecf67 test(ui): conditional formatting walked to coloured cells, and its placeholders speak Chinese`
 - `38620e3e test(ui): the report panel walked to a rendered report in three clicks`
-- `32b88282 test(ui): the import dialog walked to a three-row sheet in three clicks`
-- `72b328d3 fix(ui): the replace notice promised one undo and now has the button`
-- `fa4105d9 test(ui): the chart board walked to a rendered card in three clicks`
 
 ## 怎么复核
 
