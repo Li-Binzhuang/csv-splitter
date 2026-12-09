@@ -107,7 +107,10 @@ const shape = await evaluate(`(() => {
   };
 })()`);
 if (!shape.rows) {
-  throw new Error("no rows on screen — open the big sheet in the page first");
+  // Say what the page actually shows. "no rows on screen" sent me looking at the fixture while the page
+  // was reporting 无法读取目录：cannot reach csvx serve — a wrong API base, not a missing sheet.
+  const text = await evaluate(`document.body.innerText.replace(/\\s+/g, ' ').slice(0, 160)`);
+  throw new Error(`no rows on screen — the page reads: ${text}`);
 }
 
 const run = await evaluate(`(async () => {
