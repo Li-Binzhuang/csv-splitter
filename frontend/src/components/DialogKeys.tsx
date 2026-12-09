@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { restoreOnClose } from "../lib/focustrap";
 
 /**
  * Keyboard behaviour every dialog owes the user: Esc closes it, the first thing you can
@@ -6,6 +7,10 @@ import { useEffect, useRef } from "react";
  * behind the overlay.
  *
  * It lives in one component so twenty dialogs cannot each get it slightly wrong.
+ *
+ * Closing also hands focus back to whatever opened the dialog. Without it the keyboard is left on a control that no
+ * longer exists (or at the top of the page), so the next Tab starts from the wrong place — the reader has to find the
+ * button again every time.
  */
 export function DialogKeys({ onClose }: { onClose: () => void }) {
   const host = useRef<HTMLSpanElement | null>(null);
@@ -13,6 +18,13 @@ export function DialogKeys({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     const dialog = host.current?.closest(".dialog") as HTMLElement | null;
     if (!dialog) return;
+    const openedFrom = document.activeElement as HTMLElement | null;
+    // Track focus while the dialog is open: by cleanup time React has already detached the node, so
+    // `dialog.contains(document.activeElement)` is false no matter what the reader was doing.
+    let focusWasInside = true;
+    const onFocusIn = (event: FocusEvent) => {
+      focusWasInside = dialog.contains(event.target as Node);
+    };
 
     const focusable = () =>
       Array.from(
@@ -48,7 +60,13 @@ export function DialogKeys({ onClose }: { onClose: () => void }) {
     };
 
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    document.addEventListener("focusin", onFocusIn);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("focusin", onFocusIn);
+      // Only if focus was still inside when it closed: if the reader moved on, that is where they meant to be.
+      if (restoreOnClose(focusWasInside)) openedFrom?.focus?.();
+    };
   }, [onClose]);
 
   return <span ref={host} hidden />;

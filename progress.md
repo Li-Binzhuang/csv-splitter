@@ -11939,6 +11939,15 @@ Round 1771（`区 O23` 关闭：帮助面板的键盘可用了——焦点进得
 Round 1772（`区 O24` 关闭：每次按键都有播报——屏幕阅读器知道搜到了几条, fix, accepted）：
 Round 1773（`区 O25` 关闭：54 个对话框都成了真正的 dialog，并有守卫盯住新增的, fix, accepted）：
 Round 1774（`区 O26` 关闭：每个对话框都有了「名字」——`aria-labelledby` 指向它自己的标题, fix, accepted）：
+Round 1775（`区 O27` 关闭：对话框关掉后键盘回到触发它的按钮——并且只在「焦点还在框内」时, fix, accepted）：
+  验收：前端 `npm test` → **979/979 passed**；`typecheck=ok`、构建通过；真机（数据 → 列说明 → Esc）实测：
+  对话框打开时 **焦点在框内 = true**，关闭后 **`document.activeElement` 是「数据」菜单**（第一次实现时是 `body`，`焦点不在 body 上 = false`）。
+  一、**第一次实现是错的**：清理函数里用 `dialog.contains(document.activeElement)` 判断——**React 已经卸载了节点**，永远 false，
+  于是焦点留在 `body`。改成**打开期间用 `focusin` 记录**，关闭时读最后一次的值。
+  二、**「还在框内」这个条件是关键**：用户点了别处再关，**不该把焦点抢回来**——`restoreOnClose()` 就是这条规则的具名。
+  三、**一处实现，55 个对话框受益**：`DialogKeys` 是共享组件，没有逐个改。
+
+
   验收：前端 `npm test` → **979/979 passed**（`dialogroles.test.mjs` 2 条：三属性齐全 + 悬空 id）；`typecheck=ok`、构建通过；
   真机（数据 → 列说明）`[role=dialog]` 的 `aria-labelledby` = **`column-notes-dialog-title`**，指向的 `h2` 文本 **「列说明」**；
   **反例验证**：把 `PasteDialog` 的 `id` 改名 → 守卫输出 **`+ 'PasteDialog.tsx → paste-dialog-title'`** 并失败。
@@ -13044,3 +13053,4 @@ Round 1774（`区 O26` 关闭：每个对话框都有了「名字」——`aria-
 - [x] 区 O24 屏幕阅读器播报（**已交付**）：新增 `helpCountLabel()`；帮助面板顶部 `<p role="status" aria-live="polite">` 播报「共 53 条帮助 / 找到 4 条 / 没有匹配的条目」；真机实测三种状态下属性与文案：**`['polite','status','共 53 条帮助']` / 「找到 4 条」 / 「没有匹配的条目」**。
 - [x] 区 O25 其它浮层的可访问性（**已交付**）：**54 个对话框**全部补上 `role="dialog"` + `aria-modal="true"`（脚本按根 `section` 类名批量改，`DialogKeys.tsx` 是共享行为组件、不渲染浮层，显式排除）；新增守卫 `dialogroles.test.mjs`（缺任一属性即红）；真机实测「数据 → 列说明」浮层：**`['dialog','true','列说明']`**、Esc 关闭。
 - [x] 区 O26 浮层的可访问名（**已交付**）：**54 个对话框**的 `section` 加 `aria-labelledby`，其 `h2` 加对应 `id`；守卫扩展为「role + aria-modal + aria-labelledby 三者缺一即红」并新增**悬空 id 检查**；真机实测「数据 → 列说明」浮层的可访问名 = **`column-notes-dialog-title` → 「列说明」**。
+- [x] 区 O27 对话框关闭后的焦点回位（**已交付**）：`DialogKeys` 记录打开前的焦点元素、**在打开期间用 `focusin` 跟踪焦点是否还在框内**，关闭时仅在「焦点仍在框内」才还回去（复用 `restoreOnClose`）；真机实测：Esc 关闭后**焦点回到「数据」菜单**（不再是 `body`）。
