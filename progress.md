@@ -11457,6 +11457,7 @@ Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
 Round 1734（`区 NA` 关闭：200k 夹具下**真浏览器**跑通 27/27, test, accepted）：
+  一条短证据：`check_exportcap_e2e.mjs` → 27/27 passed。
   验收：`node scripts/e2e_stack.mjs up --rows 200000`（生成 `big200k.csv`）→ `node scripts/check_exportcap_e2e.mjs` →
   **`27/27 checks passed`**；其中关键三条实测：**「打包只支持整表的全部列…」（部分选列时禁用打包并给出一键恢复）**、
   **「dropped column: city; volume header: amount」**、**「volume still holds header plus 100,000 rows — rows=100001」**；跑完 `e2e_stack.mjs down` 收尾。
