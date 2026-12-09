@@ -11453,6 +11453,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1703（抽出统一的「拒绝响应」解析器，替掉三份各丢一块的实现, fix, accepted）：
+  验收：前端 **930/930**（新增 `refusal.test.mjs` 4 passed，并接进 `npm test`——**守卫先抓到它没接线**）、`typecheck=ok`。
+  一、**三份实现在同一件事上各错一处**：`exportRefusalText` 只认 422；`reportFailureText` 只映射 404/422 且**原样打印 JSON**；`zipFailureText` 先按状态码猜、再参考 body。
+  二、**抽出 `lib/refusal.ts`**：`refusalParts(status, body)` → `{message, hint, parsed}`（解析 JSON、去掉后端自带的 `error:` 前缀、走 `describeError` 翻译；非 JSON 才保留原文）；
+  `refusalIsMissingFile(body)` → 由 **body 判断「文件不在了」**，不再依赖状态码是 400 还是 404。
+  三、**一个刻意的取舍**：后端 hint 常是**给终端看的英文**（`pass path=<…>`），翻译不了就**不显示**——把英文拼在中文句子后面像漏翻。测试里明确断言「hint 为空」。
+  四、**教训**：同一件事写三遍，三份会用三种方式错；把它们收成一份，bug 也只能有一种。
+
+
 Round 1702（报告失败提示原样打印 JSON——与导出同一类问题，一起修）, fix, accepted）：
   验收：前端 **926/926**（`reportpaths.test.mjs` 9 passed 新增「report failures read the JSON body」）、`typecheck=ok`；真机（`walk_317*.mjs`）：
   面板打开后把表删掉 → 点「渲染」→ 提示 **「生成报表失败：这张表已经不在原处了，刷新列表后再试」+「重试」**；
