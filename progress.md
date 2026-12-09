@@ -23,8 +23,8 @@
   `the partition dialog renders the quick volume buttons it computes` 读 `DataTable.tsx`
   源码确认对话框真的调了 `quickPartLinks` 且按钮文案是 `下载第 {part.index} 卷`——只测 helper
   的话对话框不接线也会绿）。
-- `npm --prefix frontend run typecheck` → `typecheck=ok`。
-- `npm --prefix frontend run build` 成功（`dist/assets/index-*.js` 刷新）。
+- 在 `frontend/` 里 `npm run typecheck` → `typecheck=ok`。
+- 在 `frontend/` 里 `npm run build` 成功（`dist/assets/index-*.js` 刷新）。
 - `node frontend/scripts/e2e_stack.mjs up --rows 200000` + `node frontend/scripts/check_exportcap_e2e.mjs`
   → **27/27 checks passed**（上轮 24，新增 3 条全绿）：
   - `two volumes are two buttons at the top, not just list rows — 2 buttons`
@@ -11453,6 +11453,16 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1705（全量 gate 通过；两处红都不是真回归, test, accepted）：
+  验收：`bash scripts/dev.sh gate` → **`== gate passed ==`**（27 段）；其中 `params=ok (41 个调用点)`、`parts_parity=ok rows=3 limit=2 needed=2`。
+  一、**第一处红**：`every_documented_flag_exists` —— `progress.md` **开头第 26/27 行**（不是轮次记录里）写着 `npm --prefix frontend run …`，
+  被「文档里只能出现真实存在的 flag」判据抓住。改成「在 `frontend/` 里 `npm run …`」。
+  二、**第二处红**：`agent_api_honors_the_tool_allowlist` 报 `ConnectionReset`（os error 54）；**单独跑 1 passed** —— 是并发下的偶发。
+  处理：先清掉遗留的 `http.server 4173` / 测试 serve / headless Chrome，再跑一次 gate，两处都不再出现。
+  三、**观察**：`tests-sql` 又被记成 7.72s → 14.04s（1.8×），与 Round 1687 的结论一致——**gate 与其它负载并发时的读数**，不改基线。
+  四、**教训**：`progress.md` 是**整份**被 flag 判据扫描的，写文档里的命令示例也会让 gate 变红。
+
+
 Round 1704（打包失败提示也接上统一解析器；4xx 与 5xx 的分工写清, fix, accepted）：
   验收：前端 **930/930**（`filteredexport.test.mjs` + `exportparts.test.mjs` 共 27 passed）、`typecheck=ok`。
   一、**最后一处手写解析**：`zipFailureText` 先按状态码猜、`zipRefusalDetail` 自己 `response.json()` 取 `error` —— 与 Round 1703 抽出的解析器重复。
