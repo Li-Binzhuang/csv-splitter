@@ -11456,6 +11456,16 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1722（插入函数列是**全下拉的**，但对话框里混着 4 句英文——已清, fix, accepted）：
+  验收：前端 `npm test` → **932/932 passed**、`typecheck=ok`；真机（`walk_362*.mjs`）：数据 → 插入函数列… →
+  选「聚合 · 整列合计」后槽位标签为 **「列 1」**（原 `column 1`），提示为 **「把每个槽都填上，这里会显示将要计算的内容」**
+  与 **「由后端逐行计算，一步撤销就能删掉这一列。」**；对整段对话框文本跑 `/column \d|number \d|the backend|fill every slot/` → **`false`**（无英文残留）。
+  一、**这条功能本身符合零代码铁律**：九个预设写成「聚合 · 整列合计 sum(col)」这类名字，用户**只挑下拉**，不需要写表达式；表达式只在提示里作为**结果预览**出现。
+  二、**修的却是语言**：`column 1`/`number 1`/`(name)`/`the backend evaluates this per row…` 四句英文**混在中文对话框里**——
+  在选择「算什么」的那一屏，英文标签比任何功能缺失都更劝退。
+  三、**文档**：`docs/FINDABILITY_AUDIT.md` 增到 **23 项**（插入函数列、单元格名称）。
+
+
 Round 1721（`volume-baseline` 改成「只有翻倍才算回归」+ 记录平台；gate 复跑通过, fix, accepted）：
   验收：`python3 scripts/check_volume_baseline.py --self-test` → **`volume_baseline_self_test=ok`**（新增两条：3× 慢通过 / 4.5s vs 基线 2.0s 报错）；
   `--update` 记录平台基线 **`platform=darwin`、`bytes=35,128,494`、`seconds=5.456`、`members=10`、`fixture_ms=1,222`**；
