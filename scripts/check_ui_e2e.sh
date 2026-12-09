@@ -45,8 +45,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# The bundle under test must be the code in the tree.
 cd "$FRONTEND"
+# A machine without the frontend's dev dependencies cannot build the bundle, and the failure that
+# produced was `sh: tsc: command not found` inside a stage named ui-e2e — which reads like a broken
+# test rather than a missing install. Say what is missing and record the skip.
+if [ ! -d node_modules ]; then
+  skip "frontend/node_modules is missing — run npm ci in frontend/ to cover the browser stage"
+fi
+
+# The bundle under test must be the code in the tree.
 if ! node -e '
   const { distFreshness } = await import("./scripts/lib/preflight.mjs");
   const base = new URL("./", "file://" + process.cwd() + "/").pathname.replace(/\/$/, "");

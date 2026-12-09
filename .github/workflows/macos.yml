@@ -31,5 +31,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      # The gate's ui-e2e stage builds the bundle and opens a browser; without Node and the
+      # frontend's dev dependencies it can only skip, which leaves macOS covering half the gate.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: frontend dependencies
+        run: npm ci --no-audit --no-fund
+        working-directory: frontend
       - name: gate
         run: bash scripts/gate.sh
