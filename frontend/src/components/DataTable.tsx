@@ -5331,7 +5331,7 @@ export function DataTable({
           onClose={() => setCleanOpen(false)}
           onSplitApplied={(message) => {
             setCleanOpen(false);
-            void afterWrite(message);
+            void afterWrite(message, "split");
             setVersion((value) => value + 1);
           }}
           onOpenFile={(next) => {

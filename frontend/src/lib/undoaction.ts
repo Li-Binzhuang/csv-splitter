@@ -7,6 +7,7 @@ export type UndoSubject =
   | "edit-cell"
   | "paste"
   | "replace"
+  | "split"
   | "rules"
   | "notes";
 
@@ -25,6 +26,9 @@ const OFFERS: Record<UndoSubject, UndoOffer> = {
   // A replace writes one journal block, so one undo takes the whole batch back — the same
   // promise the success message already made, now with a button next to it.
   replace: { label: "撤销替换", describes: "刚才替换掉的所有单元格" },
+  // Splitting a column is one journalled operation too: the new columns and their values go
+  // back together, so the notice can offer the same one-click undo the other writes do.
+  split: { label: "撤销分列", describes: "刚才拆出来的列与值" },
   // Not journalled: offering a button that cannot work would be worse than silence.
   rules: { label: "", describes: "" },
   notes: { label: "", describes: "" },

@@ -37,3 +37,14 @@ test("a replace offers one undo for the whole batch", async () => {
   assert.match(text, /撤销替换/);
   assert.match(text, /刚才替换掉的所有单元格/);
 });
+
+// Splitting a column is journalled like the other writes, so its notice offers the same
+// one-click undo instead of a sentence the reader cannot act on.
+test("a column split offers one undo for the whole operation", async () => {
+  const { undoAvailable, undoOffer, undoNotice } = await import("../src/lib/undoaction.ts");
+  assert.equal(undoAvailable("split"), true);
+  assert.equal(undoOffer("split").label, "撤销分列");
+  const text = undoNotice("split", "已分列：city 拆成 2 列");
+  assert.match(text, /撤销分列/);
+  assert.match(text, /刚才拆出来的列与值/);
+});
