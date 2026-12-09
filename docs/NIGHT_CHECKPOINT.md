@@ -1,20 +1,21 @@
-# csvx 夜间检查点（2026-12-09 16:45）
+# csvx 夜间检查点（2026-12-09 16:51）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1738**：工作流第 1 步补上「不用系统对话框」的入口：`⚙ → 打开表格` 下拉, test, accepted
+  - 证据（待核）：验收（真机）：`⚙` 打开设置面板 → 「打开表格」下拉选中 `orders.csv` → **618 ms** 后状态行「共 20,120 行」
+  - 证据（待核）：一、**两条入口都记进 `docs/WORKFLOW_AUDIT.md`**：A 设置面板下拉（浏览器内可完成，618 ms）；
 - **Round 1737**：我自己上一笔的 bash 3.2 修法把视觉阶段打坏了；已修，并给「无法测量」加一条跳过, fix, accepted
   - 证据：`npm run test:visual` 变成**不带 `CSVX_VISUAL_API`/`CSVX_VISUAL_CDP`** 的裸命令，E2E 用默认端口 8765/9333 做 preflight，必然失败
   - 证据（待核）：三、**另一处加固**：E2E 的 **exit 2（preflight 到不了栈）现在记录为跳过**——「测不到」不等于「像素变了」；同时把 E2E 输出从 tail 4 放宽到 12 行，让 `- <problem>` 能进 gate 日志
 - **Round 1736**：用户工作流五步全在浏览器里跑通，并修掉唯一缺陷；产出 `docs/WORKFLOW_AUDIT.md`
   - 证据：一条短证据：`npm test` → 939/939 passed；五步的耗时与结果见 `docs/WORKFLOW_AUDIT.md`
-- **Round 1735**：`区 NV` 的一手事实：**单卷导出本来就支持筛选**，只有 ZIP 打包不支持, test, accepted
-  - 证据：一条短证据：`scripts/check_filtered_parts.sh` → `filtered_parts=ok`，两段断言都过（筛选分卷 50,001 行 / 打包 400）
 
-证据计数：可核查 3 条 / 待核 1 条
-证据趋势：当前 25%，上次 25% →，近 30 次最高 67%
-跳过（最近 2 天）：ui-e2e ×1（最近 2026-12-09 15:46，frontend/node_modules is missing — run npm ci in frontend/ to cover the browser stage）；ui-visual ×10（最近 2026-12-09 16:45，baseline is from another renderer）
+证据计数：可核查 2 条 / 待核 3 条
+证据趋势：当前 60%，上次 25% ↑，近 30 次最高 67%
+跳过（最近 2 天）：ui-e2e ×1（最近 2026-12-09 15:46，frontend/node_modules is missing — run npm ci in frontend/ to cover the browser stage）；ui-visual ×11（最近 2026-12-09 16:49，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
 
@@ -34,6 +35,7 @@
 
 ## 最近提交
 
+- `b406c458 fix(gate): my own bash 3.2 edit broke the visual stage by commenting inside a line continuation`
 - `d4ff4803 fix(ui): a cell write says what changed and offers 撤销；plus the five-step workflow audit`
 - `9d04f5ee docs: round 1044 — the menu helper now starts from either bar state`
 - `2180dd2e test(e2e): reach 文件→导出列 from both menu-bar states, one assertion each`
@@ -41,7 +43,6 @@
 - `1df4810b docs: round 1735 evidence carries both the script name and the numbers`
 - `c52857ce test(export): a script that asks the filtered-parts question out loud`
 - `6daff95f docs: per-volume export already honours a filter; only the ZIP pack refuses one`
-- `a7657798 docs: round 1734 keeps a short named sentence beside the long one`
 
 ## 怎么复核
 

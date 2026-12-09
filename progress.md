@@ -11492,6 +11492,14 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1738（工作流第 1 步补上「不用系统对话框」的入口：`⚙ → 打开表格` 下拉, test, accepted）：
+  验收（真机）：`⚙` 打开设置面板 → 「打开表格」下拉选中 `orders.csv` → **618 ms** 后状态行「共 20,120 行」，
+  标签页标题变为 **`orders.csv · 已改 1`**（`已改 1` 即 journal 里那笔 `set row 5 'amount'`）。
+  一、**两条入口都记进 `docs/WORKFLOW_AUDIT.md`**：A 设置面板下拉（浏览器内可完成，618 ms）；
+  B `文件 → 打开表格…`（拉起**系统文件选择器**，headless 驱动不了，真实浏览器里同样两次点击）。
+  二、**顺带确认**：重开页面会恢复上次打开的表（首屏直接是 `filtered.csv`），并且**改动标记随文件走**（`已改 1`）。
+
+
 Round 1737（我自己上一笔的 bash 3.2 修法把视觉阶段打坏了；已修，并给「无法测量」加一条跳过, fix, accepted）：
   验收：`bash scripts/check_visual_gate.sh` → **`visual: SKIPPED — baseline comes from another renderer (chrome: "Chrome/158…" → "Chrome/159…")`**（修前是 `visual: failed (exit 2)`）。
   一、**根因**：为 bash 3.2 加注释时，我把注释插在**环境变量前缀与命令之间**——续行符因此接上了注释，
