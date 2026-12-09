@@ -21,8 +21,14 @@ test("every mapped refusal has a pattern in the translator", () => {
       .replace(/\{[a-z_]+[^}]*\}/gi, "")
       .replace(/[:;].*$/, "")
       .trim();
-    const stem = probe.split(/\s+/).slice(0, 3).join("[\\s\\S]*?");
-    const needle = new RegExp(stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\[/g, "\\["), "i");
+    // Escape each word, then join with a wildcard. Escaping the joined string instead turned the wildcard into
+    // literal characters, so any sentence whose words are not adjacent in the source read as unmapped.
+    const stem = probe
+      .split(/\s+/)
+      .slice(0, 3)
+      .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+      .join("[\\s\\S]*?");
+    const needle = new RegExp(stem, "i");
     const covered =
       text.startsWith("cannot ") && /^cannot [a-z][a-z ]{2,40}: \(\.\+\)/m.test(errors) === false
         ? errors.includes("^cannot [a-z][a-z ]{2,40}: (.+)$")

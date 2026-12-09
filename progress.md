@@ -11925,6 +11925,17 @@ Round 1757（`区 O7` 关闭：抽检 raw 分类，3 条判断是错的——已
 Round 1758（`区 O9` 关闭：映射表按「先具体后通用」拆开；顺带修好非 HTTP 错误漏翻, fix, accepted）：
 Round 1759（`区 O10` 关闭：把清单里每条 mapped 句子**当样例喂进翻译器**，覆盖从「文件里有没有」变成「运行时认不认」, fix, accepted）：
 Round 1760（`区 O8` 关闭：清单与源码的同步进了 gate，加一句英文拒绝就会红, fix, accepted）：
+Round 1761（`区 O12` 关闭：core 的英文报错也进清单——45 → 79 条；期间抓出守卫自身的一个 bug, fix, accepted）：
+  验收：`python3 scripts/check_refusals_sync.py` → **`refusals_sync=ok total=79`**（mapped **34** / raw **45**）；
+  `bash scripts/dev.sh gate` → **`== gate passed ==`**（32 段）；前端 `npm test` → **963/963 passed**。
+  一、**为什么 core 必须在内**：`/export`、`/gate`、`/filter` 的拒绝句来自 `crates/core`，**同一双眼睛在看**；
+  只扫 CLI 等于「一半的英文没登记」——上一轮的清单就是这样漏的。
+  二、**扫描器要能分辨「句子」与「token」**：`duplicateValues`、`invalid_request`、跨行 `format!` 片段都被误收；
+  现在有**显式非句子表** + 换行/`///`/单 token 过滤（**列出来比调正则更清楚**）。
+  三、**抓出守卫自己的 bug**：`refusals.test.mjs` 先把词拼成 `[\s\S]*?` 通配再转义，**通配被转义成字面量**，导致「词不相邻」的句子被误判未映射（`Unknown archive format` 就是这样红出来的）。
+  改成**逐词转义再用通配连接**。
+
+
   验收：`python3 scripts/check_refusals_sync.py --self-test` → **`refusals_sync_self_test=ok`**；
   `bash scripts/dev.sh gate` → **`refusals_sync=ok total=45`**、**`== gate passed ==`**（阶段 31 → **32**）；
   **反例验证**：临时往 `serve.rs` 塞一句 `this refusal is brand new and unmapped` → 脚本输出
@@ -12893,3 +12904,5 @@ Round 1760（`区 O8` 关闭：清单与源码的同步进了 gate，加一句�
 - [x] 区 O8 拒绝句清单接进 gate（**已交付**）：`scripts/check_refusals_sync.py` 比对「源码扫出来的句子」与 `docs/BACKEND_REFUSALS.json`，**新增未登记**或**清单里有而源码已删**都报红并给出修法；自测 3 条通过；gate 新增 `refusals` 阶段，实测 **`refusals_sync=ok total=45`**。
 - [x] 区 O9 映射顺序敏感性（**已交付**）：把「通用包装」从 `KNOWN_MESSAGES` 拆到 `GENERIC_MESSAGES`，查找链改成**先具体后通用**（`??` 串联），顺序不再依赖文件里的先后；两条守卫钉住：①窄规则必须先命中；②包装规则不得同时出现在两张表里。顺带修好一处真 bug：**非 HTTP 的 `Error` 此前只查具体表**，`cannot filter: …` 这类我们自己的包装会漏成英文。
 - [x] 区 O10 映射覆盖守卫（**已交付**）：`frontend/tests/refusal-samples.test.mjs` 把清单里**每条 mapped 句子**填好占位符后当样例喂给 `describeError`，断言①都是中文、②都不同于原文——覆盖文件级「有没有规则」与运行时「规则是否还匹配」两件事。**反例验证**：往 mapped 塞一条无映射的英文句 → 测试输出把它列出来并失败。
+- [x] 区 O12 扫描范围扩到 `crates/core`（**已交付**）：清单 **45 → 79 条**（mapped 34 / raw 45），新增映射四族：`cannot …: no column 'X'` → 表里没有这一列、`cannot export/order by 'X': not …` → 这一列在结果里找不到、`cannot parse 'X'; …` → 这个写法看不懂、`Unknown archive format` → 这个归档格式不认识；45 条 raw **逐条写理由**，gate `refusals_sync=ok total=79`。
+- [ ] 区 O13 `errors.ts` 的表与清单**互相引用**（结构：可维护性）：清单里 mapped 的句子没有记录「对应哪张表哪条规则」；验收：给每条 mapped 加规则名，`refusal-samples` 用它定位，避免今后只能按字符串猜。

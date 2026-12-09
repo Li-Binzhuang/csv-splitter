@@ -1,15 +1,21 @@
 {
   "mapped": [
+    "Unknown archive format",
     "cannot build the index: {e}",
     "cannot compare the files: {e}",
     "cannot create a temp dir: {e}",
+    "cannot drop: no column '{name}'",
+    "cannot export column '{name}': it is not in this sheet (have: {})",
     "cannot export unknown column '{name}': available columns: {}",
     "cannot filter: {e}",
     "cannot materialise the sheet: {e}",
     "cannot open the sheet: {e}",
     "cannot order by '{missing}': available columns: {}",
     "cannot order by '{missing}': {}",
+    "cannot order by '{name}': not an output column",
+    "cannot order by '{order}': not an output column",
     "cannot order the export: {e}",
+    "cannot parse '{expr}'; use col=value, col~text, col>number, col empty",
     "cannot profile the columns: {e}",
     "cannot read the columns: {e}",
     "cannot read the header: {e}",
@@ -17,11 +23,13 @@
     "cannot read the layout: {e}",
     "cannot read the result: {e}",
     "cannot read the source: {e}",
+    "cannot rename: no column '{from}'",
     "cannot save the journal: {e}",
     "cannot save the layout: {e}",
     "cannot select columns: {e}",
     "cannot sort for uniqueness: {e}",
     "cannot sort: {e}",
+    "cannot split: no column '{column}'",
     "no such directory inside the served root",
     "no such file inside the served directory",
     "the value changed; nothing was written",
@@ -103,6 +111,110 @@
     {
       "text": "unknown pipeline step",
       "why": "同 duplicate pipeline step：步骤由界面生成"
+    },
+    {
+      "text": "already finished",
+      "why": "作业状态机的内部断言，界面只在作业列表里看到「已完成」"
+    },
+    {
+      "text": "cannot be cancelled",
+      "why": "同上：取消按钮按状态禁用，正常操作发不出"
+    },
+    {
+      "text": "cannot compact while a redo branch exists; clear it first",
+      "why": "压缩入口在界面上有前置条件检查（有 redo 分支时禁用）"
+    },
+    {
+      "text": "cannot freeze {count} columns; the sheet has {}",
+      "why": "冻结列的份数由界面按当前列数生成，用户无法超额"
+    },
+    {
+      "text": "cannot insert after '{reference}': no such column",
+      "why": "参照列由界面从列表里选，选不到时先刷新"
+    },
+    {
+      "text": "cannot read the CSV",
+      "why": "更具体的三条（编码/表头/形状）在界面上先行给出"
+    },
+    {
+      "text": "cannot rename: {e}",
+      "why": "包装在更具体原因外层，界面拿到的是内层句子"
+    },
+    {
+      "text": "cannot undo past a compacted snapshot while a redo branch exists",
+      "why": "同 compact：界面的撤销/重做在压缩后按状态禁用"
+    },
+    {
+      "text": "could not be stopped",
+      "why": "作业停止失败属于运维信号，界面提示「取消失败，重试」"
+    },
+    {
+      "text": "duplicate lookup {name}",
+      "why": "查找列由界面逐个选择，用户无法输入重名"
+    },
+    {
+      "text": "duplicate output {name}",
+      "why": "输出列名由界面生成（含序号），不会撞名"
+    },
+    {
+      "text": "duplicate rule",
+      "why": "规则列表在界面上按 id 去重，用户无法新增重复规则"
+    },
+    {
+      "text": "duplicate rule color must be 6 or 8 hex digits",
+      "why": "颜色由取色器给出，永远是 6 位"
+    },
+    {
+      "text": "duplicate sheet {name}",
+      "why": "工作表名由界面按现有表去重生成"
+    },
+    {
+      "text": "is not #RRGGBB",
+      "why": "同上：颜色来自取色器"
+    },
+    {
+      "text": "is not supported",
+      "why": "能力开关（如 DuckDB/SQL）在界面里按构建能力隐藏入口"
+    },
+    {
+      "text": "missing ')' after function arguments",
+      "why": "函数列由下拉拼装，括号不会丢；这条只在手写表达式时出现"
+    },
+    {
+      "text": "missing ')' in formula",
+      "why": "同上：界面不提供手写公式框，入口是预设函数 + 槽位"
+    },
+    {
+      "text": "missing column name in '{expr}'",
+      "why": "条件是界面拼的，列名来自下拉"
+    },
+    {
+      "text": "no such column",
+      "why": "更具体的「表里没有这一列」先匹配"
+    },
+    {
+      "text": "only A1 has a stored value",
+      "why": "公式/名称管理面板的提示，界面另有说明"
+    },
+    {
+      "text": "this build cannot convert formats (no DuckDB feature)",
+      "why": "当前构建的能力说明，界面按 /spec 的能力位决定是否显示入口"
+    },
+    {
+      "text": "this build has no `sql` feature; rebuild with --features sql",
+      "why": "同上：SQL 入口在能力缺失时不渲染"
+    },
+    {
+      "text": "this file already has a compacted snapshot",
+      "why": "压缩按钮在已压缩时禁用"
+    },
+    {
+      "text": "unknown property '{other}' (use name, width, frozen, format)",
+      "why": "属性名由界面固定传（name/width/frozen/format）"
+    },
+    {
+      "text": "unsupported index version",
+      "why": "索引版本属于构建期信息，界面只提示「重建索引」"
     }
   ]
 }

@@ -57,6 +57,30 @@ const GENERIC_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = 
 
 const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
   {
+    // The core crate phrases the same situation several ways (rename, split, drop, insert-after): the column the
+    // caller named is not in the sheet. One sentence covers them all, because the remedy is identical.
+    pattern: /^cannot [a-z][a-z -]{2,20}: no column '([^']+)'/i,
+    message: "表里没有这一列",
+    hint: "刷新一下列清单，或先确认表头拼写",
+  },
+  {
+    pattern: /^cannot (?:export|order by) (?:column )?'([^']+)': .*(?:not in this sheet|not an output column)/i,
+    message: "这一列在结果里找不到",
+    hint: "刷新后重新选列——筛选或改名之后列可能变了",
+  },
+  {
+    // The filter/order expression the backend parsed is not the shape it accepts; the backend's own text lists the
+    // shapes, and that part is worth keeping verbatim.
+    pattern: /^cannot parse '([^']+)'; (.+)$/i,
+    message: "这个写法看不懂",
+    hint: "用「列=值」「列~文本」「列>数字」「列 empty」这几种写法",
+  },
+  {
+    pattern: /^unknown archive format$/i,
+    message: "这个归档格式不认识",
+    hint: "只支持 CSV 分卷的 ZIP；先用「分卷导出」再打包",
+  },
+  {
     // A picked column is gone from the sheet (renamed or deleted elsewhere) — reachable from the export dialog
     // with a stale selection, so it is a reader's sentence, not a developer's.
     pattern: /^cannot export unknown column '([^']+)'/i,
