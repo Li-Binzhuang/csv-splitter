@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-08 21:01）
+# csvx 夜间检查点（2026-12-09 10:03）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1667**：门禁走到底：3 步出结果；失败原因原来是不等式, fix, accepted
+- **Round 1668**：分卷导出走到底：3 步出文件, test, accepted
+  - 证据：验收：真机（`walk_280.mjs` / `walk_280b.mjs`，3 行夹具）——**文件 → 分卷导出… → 打包成一个 ZIP 下载（1 卷）** = **3 次点击**
   - 证据：验收：前端 **906/906**（新增 `tests/gatefailures.test.mjs` 1 passed）、`typecheck=ok`；真机（`walk_279.mjs`，2 行 / 1 空值的表）
   - 证据：验收：真机（`walk_278.mjs`，夹具 `dup.csv` 4 行：paris/paris/lyon/paris）——
-  - 证据：验收：前端 **905/905**、`typecheck=ok`；真机走查（`walk_277d.mjs`）——数据 → 透视表 → 选 city「加为行」→ 选 amount「加为值」→ **生成透视表**
-- **Round 1666**：去重走到底：5 次点击，4 行 → 2 行, test, accepted
+- **Round 1667**：门禁走到底：3 步出结果；失败原因原来是不等式, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1665**：透视表点进去之后：四处不一致都修了, fix, accepted
+- **Round 1666**：去重走到底：5 次点击，4 行 → 2 行, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -48,6 +48,7 @@
 
 ## 最近提交
 
+- `b82776d6 feat(gate): the failure list reads as sentences, not inequalities`
 - `3885c7be test(ui): dedupe walked to a result, not just to an enabled button`
 - `7186d6fa fix(pivot): the dialog agrees with its menu entry, and reads in Chinese`
 - `fa547265 feat(ui): dedupe says which row survives, and 门禁 explains what it is`
@@ -55,7 +56,6 @@
 - `4076b8b9 fix(ui): the journal header speaks Chinese, not op(s)/can undo/redoable`
 - `afdf0527 fix(ui): the write notice says what compare-and-set meant, in Chinese`
 - `c6164d64 feat(ui): 透视表 has a menu entry, and stops being an English button in a drawer`
-- `3be701f0 fix(export): the edit-export job also says when it replaces a file`
 
 ## 怎么复核
 
