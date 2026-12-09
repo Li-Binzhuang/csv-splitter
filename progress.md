@@ -11453,6 +11453,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1702（报告失败提示原样打印 JSON——与导出同一类问题，一起修）, fix, accepted）：
+  验收：前端 **926/926**（`reportpaths.test.mjs` 9 passed 新增「report failures read the JSON body」）、`typecheck=ok`；真机（`walk_317*.mjs`）：
+  面板打开后把表删掉 → 点「渲染」→ 提示 **「生成报表失败：这张表已经不在原处了，刷新列表后再试」+「重试」**；
+  改前该场景显示 `生成报表失败：HTTP 400（{"error":"no such file inside the served directory",...}）`——**把 JSON 当句子给用户看**。
+  一、**根因**：`reportFailureText` 只映射 404/422，而「文件不在了」是 **400**；422 分支还把原始 JSON 拼进括号，并重复后端自带的 `error:` 前缀。
+  二、**修法**：解析响应体 → 用 `describeError` 翻译 → 任意状态码只要命中「no such file」都归到「表不在了」；句子不再含花括号或 `error:`。
+  三、**同一教训第二次**（上一次是导出 `exportRefusalText` 只认 422）：**错误处理按状态码分支，就会漏掉「换个状态码说同一件事」的情况**。
+
+
 Round 1701（导出的失败路径：4xx 只认 422 → 现在都读；且两个分支都带「重试」, fix, accepted）：
   验收：前端 **925/925**（`exportedges.test.mjs` 7 passed 新增「any refusal body is read, not just 422」）、`typecheck=ok`；真机（`walk_314*.mjs`）：
   表被删后点「导出 CSV」→ 提示 **「这个文件不在服务目录里了——可能被移动、改名或删掉：刷新文件列表再选一次」+「重试」**（改前是 `导出失败：HTTP 400`，无按钮）；
