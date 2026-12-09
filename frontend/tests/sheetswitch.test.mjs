@@ -22,3 +22,15 @@ test("the toolbar speaks the interface's language", () => {
   assert.doesNotMatch(source, /↶ undo/);
   assert.doesNotMatch(source, /↷ redo/);
 });
+
+// The toolbar was the last English strip in a Chinese interface: 「⏮ first / rows 6–54 / painted 49 /
+// journal 0 · cache 3 · scroll 12ms」. The numbers are useful, the words were not.
+test("the table toolbar speaks Chinese and explains its counters", () => {
+  for (const label of ["⏮ 首行", "末行 ⏭", "第 {range.from + 1}–{range.to} 行", "已绘制", "待撤销", "缓存", "渲染"]) {
+    assert.ok(source.includes(label), `toolbar must render ${label}`);
+  }
+  for (const english of ["⏮ first", "last ⏭", "painted ", "journal {", "cache {cacheSize}", "scroll {renderMs}"]) {
+    assert.ok(!source.includes(english), `toolbar must not render ${english}`);
+  }
+  assert.match(source, /title="改动日志条数 · 已缓存行数 · 上次渲染耗时"/);
+});

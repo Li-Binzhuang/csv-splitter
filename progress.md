@@ -11913,6 +11913,15 @@ Round 1745（`区 NX` 关闭：工作流五步成了 gate 阶段，每步预算 
 Round 1746（`区 NZ` 关闭：五步耗时留下时间序列，能回答「这周是不是悄悄变慢了」, fix, accepted）：
 Round 1747（`区 NY` 关闭：`--lang zh` 只翻译报表家具，数据一个字符都不动, fix, accepted）：
 Round 1748（`区 NX` 关闭：两标签之间不再「串味」——修前在 a 上点撤销会把 b 的编辑撤掉, fix, accepted）：
+Round 1749（`区 O1` 关闭：表格工具栏全中文，内部计数加解释；顺带发现抽屉里还有三处英文, fix, accepted）：
+  验收：前端 `npm test` → **952/952 passed**（`sheetswitch.test.mjs` 3 条，新增「the table toolbar speaks Chinese and explains its counters」）；
+  真机（`视图 → 表格工具`，`orders.csv` 20,120 行）抽屉实测：**「⏮ 首行 ◀ 第 1–24 行 / 20,120 · 已绘制 24 ▶ 末行 ⏭ 待撤销 1 · 缓存 1 · 渲染 0ms ↶ 撤销 ↷ 重做」**，
+  计数区 `title` = **「改动日志条数 · 已缓存行数 · 上次渲染耗时」**。
+  一、**改的是「看不懂的四个词」**：`journal / cache / scroll` 对用户没有意义，而数字本身有用——**翻译 + 用 `title` 说明**，而不是删掉。
+  二、**顺带发现**：同一抽屉里仍有 `冻结行 none`、`1 row(s) / 2 row(s)`、`bars of …`——已记为 `区 O3`，**不在这轮顺手改**（一次只改一类，结论才好核）。
+  三、**踩的坑**：首次尝试在 `about:blank` 上写 `localStorage`（会抛 Uncaught），页面因此没连上后端；**先导航再写存储**，这也是 `openSheet()` 里那四步存在的理由。
+
+
   补记：本轮 `report.rs`/`serve.rs` 的改动未过 `cargo fmt`（CI 的 Format 步骤红），已 `cargo fmt` 并复跑 `report_lang_zh` → **1 passed**。
   验收：前端 `npm test` → **951/951 passed**（新增 `sheetswitch.test.mjs` 2 条）；真机（`/tmp/mt*.mjs`）：
   开 `a.csv`+`b.csv` → 在 b 编辑 amount→555.55（标签变 `b.csv · 已改 1`）→ 点 a 的标签 → **提示为空、a 无「已改」标记**；b 的标记保留。
@@ -12768,5 +12777,6 @@ Round 1748（`区 NX` 关闭：两标签之间不再「串味」——修前在 
 - [x] 区 NZ 五个耗时的趋势记账（**已交付**）：每次 `workflow` 阶段追加一行到 `docs/WORKFLOW_HISTORY.json`（保留 60 条），`scripts/lib/workflow_history.py` 输出 `workflow_trend runs=3：open 1430→1424ms 持平；…`；模块自测 5 条全过。
 - [ ] 区 NW 报表**取值**的多语言（结构：契约 + 文案）：`--lang zh` 目前只翻家具，`kind`（`text`/`number`）、`finding`（`column x looks like a date`）仍是英文——它们是**数据描述**，要不要翻需要先决定边界。验收：先给出两种方案的取舍（后端翻 vs 前端词表），再落地一种并写进 `docs/`。
 - [x] 区 NX 多标签并发（**已交付**）：真机两标签 `a.csv` / `b.csv` 交替编辑——**切到未改动的 a 时不再显示 b 的写入提示与「撤销修改」**；b 的 `· 已改 1` 标记留在 b 自己身上。真机复现过修前行为：在 a 上点撤销**把 b 的编辑撤掉了**（b 的 journal 变 0、redo 出现该 op，a 的仍是 0）。
-- [ ] 区 O1 工具栏「journal N · cache N · scroll Nms」这类内部计数（结构：可发现性）：验收：判断它该留在开发者视图还是给个说明，别让用户读到 `journal 0 · cache 3` 就发懵。
+- [x] 区 O1 工具栏内部计数与英文（**已交付**）：`⏮ first → ⏮ 首行`、`last ⏭ → 末行 ⏭`、`rows 6–54 / painted 49 → 第 6–54 行 / 已绘制 49`、`journal 0 · cache 3 · scroll 12ms → 待撤销 0 · 缓存 3 · 渲染 12ms`（`title` 解释三项）；真机（表格工具抽屉）实测这段全中文。
 - [ ] 区 O2 两标签同时改**同一张表**的冲突提示（结构：并发正确性）：验收：A 标签写入后 B 标签的 `expect` 过期，确认 B 收到「已被改过，已重新加载」而不是静默覆盖。
+- [ ] 区 O3 表格工具抽屉里剩余的英文（结构：文案）：`冻结行 none`、`1 row(s) / 2 row(s)`、`bars of …` 仍是英文；验收：把冻结行选项与行高/趋势选项全部中文化，并补一条「抽屉里不得出现英文单词」的守卫。

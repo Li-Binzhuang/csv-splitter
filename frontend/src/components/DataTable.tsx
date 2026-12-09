@@ -3159,15 +3159,15 @@ export function DataTable({
           </header>
           <div className="tools-drawer-body">
       <header className="tools-flow">
-        <button onClick={() => setStart(0)} disabled={busy || scrollTop === 0}>
-          ⏮ first
+        <button onClick={() => setStart(0)} disabled={busy || scrollTop === 0} title="回到第一行">
+          ⏮ 首行
         </button>
         <button onClick={() => setStart(rowAtTop - (viewport / rowHeight))} disabled={busy}>
           ◀
         </button>
         <span className="range">
-          rows {range.from + 1}–{range.to} / {totalExact ? "" : "≥"}
-          {total.toLocaleString()} · painted {renderedRows}
+          第 {range.from + 1}–{range.to} 行 / {totalExact ? "" : "≥"}
+          {total.toLocaleString()} · 已绘制 {renderedRows}
         </span>
         <button onClick={() => setStart(rowAtTop + viewport / rowHeight)} disabled={busy}>
           ▶
@@ -3176,11 +3176,16 @@ export function DataTable({
           onClick={() => setStart(Math.max(0, total - Math.floor(viewport / rowHeight)))}
           disabled={busy || total === 0}
         >
-          last ⏭
+          末行 ⏭
         </button>
         <span className="spacer" />
-        <span className="journal-state">
-          journal {journal?.count ?? 0} · cache {cacheSize} · scroll {renderMs}ms
+        {/* Internal counters, kept but explained: 「journal 0 · cache 3」 was four words a reader could not
+            act on. The numbers stay for whoever needs them, behind a title that names them. */}
+        <span
+          className="journal-state"
+          title="改动日志条数 · 已缓存行数 · 上次渲染耗时"
+        >
+          待撤销 {journal?.count ?? 0} · 缓存 {cacheSize} · 渲染 {renderMs}ms
         </span>
         {activeLine ? <span className="stat-line">{statLine(activeLine)}</span> : null}
         <button
