@@ -2297,15 +2297,17 @@ export function DataTable({
       // Keep what arrived: a second click continues from here instead of re-downloading.
       const kept = zipPartial.current;
       if (kept && kept.received <= 0) zipPartial.current = null;
-      setNotice(
-        cancelled
-          ? kept && kept.received > 0
-            ? `已取消打包，已保留 ${formatBytes(kept.received)}，可继续`
-            : "已取消打包"
-          : problem instanceof Error
-            ? problem.message
-            : String(problem),
-      );
+      const message = cancelled
+        ? kept && kept.received > 0
+          ? `已取消打包，已保留 ${formatBytes(kept.received)}，可继续`
+          : "已取消打包"
+        : problem instanceof Error
+          ? problem.message
+          : String(problem);
+      // A refusal is not a cancellation: the pack can be asked for again with the same volumes,
+      // and after a resume the kept bytes are already accounted for. Offering 重试 here is the
+      // same contract the single-file export keeps.
+      setNotice(message, !cancelled, cancelled ? null : () => void deliverZip(true));
     } finally {
       zipAbort.current = null;
       setZipRunning(false);
