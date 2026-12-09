@@ -11912,6 +11912,16 @@ Round 1744（把「只改 hash 不重载」的教训变成机制：`openSheet()`
 Round 1745（`区 NX` 关闭：工作流五步成了 gate 阶段，每步预算 2×；两次连跑稳定, fix, accepted）：
 Round 1746（`区 NZ` 关闭：五步耗时留下时间序列，能回答「这周是不是悄悄变慢了」, fix, accepted）：
 Round 1747（`区 NY` 关闭：`--lang zh` 只翻译报表家具，数据一个字符都不动, fix, accepted）：
+Round 1748（`区 NX` 关闭：两标签之间不再「串味」——修前在 a 上点撤销会把 b 的编辑撤掉, fix, accepted）：
+  验收：前端 `npm test` → **951/951 passed**（新增 `sheetswitch.test.mjs` 2 条）；真机（`/tmp/mt*.mjs`）：
+  开 `a.csv`+`b.csv` → 在 b 编辑 amount→555.55（标签变 `b.csv · 已改 1`）→ 点 a 的标签 → **提示为空、a 无「已改」标记**；b 的标记保留。
+  **修前实测**：切到 a 后仍显示 b 的「已写入 1 格…+撤销修改」，在 a 上点撤销 → **b 的 journal 变 `count: 0`、redo 里出现该 op**，而 a 的 journal 始终是 0——**在没动过的表上撤销，改的是另一张表**。
+  一、**根因**：`notice`/`noticeUndo` 是表单实例状态，但**切标签不重置**；write 归属的文件变了，提示还留在屏幕上。
+  二、**修法**：`useEffect(..., [path])` 里复位 `noticeText/sticky/retry/undo/seq`；并把工具栏的 `↶ undo / ↷ redo` 改成 `↶ 撤销 / ↷ 重做`（中文界面里另一处英文）。
+  三、**协作情况（如实记）**：本轮工作区里**另一个会话并行提交**了 `11806dbf`/`173b274c`，其 `git add -A` **把我未提交的 DataTable 改动一并带进了它的提交**；
+  我把剩下的改动（撤销/重做文案、两个测试、`package.json` 接线）补成这一笔，没有 rebase、没有 force。
+
+
   验收：`cargo test -p csvx-cli --test cli report_lang_zh` → **1 passed**；前端 `npm test` → **944/944 passed**；`cargo test -p csvx-cli --test docs` → **25 passed**、`--test contract` → **6 passed**。
   实测 `csvx report t.csv --spec-text $'summary\ncolumns\nquality' --lang zh` → 标题 **`# 数据报表`**、**`## 概览`（- 行数: 2 / - 列数: 2）**、
   **`## 列概览`（表头 `| # | 列名 | 类型 | 空值 | 抽样 | 去重 |`，数据行仍是 `| 1 | city | text |`）**、**`## 质量检查`（`| 级别 | 列 | 发现 |`）**；不带 flag 时输出与旧版一致。
@@ -12756,4 +12766,6 @@ Round 1747（`区 NY` 关闭：`--lang zh` 只翻译报表家具，数据一个�
 - [x] 区 NX 工作流五步耗时进 gate（**已交付**）：`scripts/check_workflow_gate.sh` 自起 serve/静态站/Chrome，跑 `check_workflow_e2e.mjs` 五步，每步预算 = `docs/WORKFLOW_BASELINE.json` 的 **2×**；gate 新增 `workflow` 阶段，实测 **`workflow_steps=5 failed=0 total_ms=7719`** → `workflow ok (8.8s)`。
 - [x] 区 NZ 五个耗时的趋势记账（**已交付**）：每次 `workflow` 阶段追加一行到 `docs/WORKFLOW_HISTORY.json`（保留 60 条），`scripts/lib/workflow_history.py` 输出 `workflow_trend runs=3：open 1430→1424ms 持平；…`；模块自测 5 条全过。
 - [ ] 区 NW 报表**取值**的多语言（结构：契约 + 文案）：`--lang zh` 目前只翻家具，`kind`（`text`/`number`）、`finding`（`column x looks like a date`）仍是英文——它们是**数据描述**，要不要翻需要先决定边界。验收：先给出两种方案的取舍（后端翻 vs 前端词表），再落地一种并写进 `docs/`。
-- [ ] 区 NX 工作流里**第 6 步**：并发/多标签（结构：并发）：一次打开两张表、在两标签间切换时，撤销链、缓存与 `orders.csv · 已改 1` 标记是否各自独立。验收：真机两标签交替编辑，确认撤销各管各的。
+- [x] 区 NX 多标签并发（**已交付**）：真机两标签 `a.csv` / `b.csv` 交替编辑——**切到未改动的 a 时不再显示 b 的写入提示与「撤销修改」**；b 的 `· 已改 1` 标记留在 b 自己身上。真机复现过修前行为：在 a 上点撤销**把 b 的编辑撤掉了**（b 的 journal 变 0、redo 出现该 op，a 的仍是 0）。
+- [ ] 区 O1 工具栏「journal N · cache N · scroll Nms」这类内部计数（结构：可发现性）：验收：判断它该留在开发者视图还是给个说明，别让用户读到 `journal 0 · cache 3` 就发懵。
+- [ ] 区 O2 两标签同时改**同一张表**的冲突提示（结构：并发正确性）：验收：A 标签写入后 B 标签的 `expect` 过期，确认 B 收到「已被改过，已重新加载」而不是静默覆盖。
