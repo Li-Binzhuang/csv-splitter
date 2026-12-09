@@ -57,3 +57,17 @@ test("the matcher stays interactive at help-panel scale", () => {
   const elapsedShared = performance.now() - startShared;
   assert.ok(elapsedShared < 50, `200×重复片段花了 ${elapsedShared.toFixed(2)}ms`);
 });
+
+// A dialog Tab can walk out of is a dialog the keyboard cannot use. The overlay reuses the drawer's trapNext so both
+// floating surfaces behave the same way; this pins the ends of the trap.
+test("the focus trap wraps at both ends", async () => {
+  const { trapNext } = await import("../src/lib/focustrap.ts");
+  const overlay = (index, backwards = false, count = 5) => trapNext({ overlay: true, count, index, backwards });
+  assert.equal(overlay(-1), 0, "焦点在面板外时进入第一项");
+  assert.equal(overlay(-1, true), 4, "Shift+Tab 从外面进来落在最后一项");
+  assert.equal(overlay(0, true), 4, "第一项 Shift+Tab 回到最后一项");
+  assert.equal(overlay(4), 0, "最后一项 Tab 回到第一项");
+  assert.equal(overlay(2), null, "中间项交给浏览器");
+  assert.equal(trapNext({ overlay: true, count: 0, index: 0, backwards: false }), null, "没有可聚焦项时不拦截");
+  assert.equal(trapNext({ overlay: false, count: 5, index: 0, backwards: false }), null, "非浮层不拦截");
+});

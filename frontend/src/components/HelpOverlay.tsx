@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SHORTCUTS, filterShortcuts, shortcutSearchLabel } from "../lib/shortcuts";
 import { USAGE_TIPS, filterTips } from "../lib/helptips";
 import { GUARD_PATHS } from "../lib/guards";
 import { filterRefusalHelp, refusalHelp } from "../lib/errors";
 import { closestHelpRows, matchesHelpQuery } from "../lib/helpfilter";
 import { emptyHelpNotice } from "../lib/helpempty";
+import { preferredFocusIndex, restoreOnClose, trapNext } from "../lib/focustrap";
 
 // A modal list of the table bindings. It renders the same constant the table's
 // handlers are written against, so the help cannot drift from the behaviour.
@@ -17,6 +18,37 @@ export function HelpOverlay({
   initialQuery?: string;
 }) {
   const [query, setQuery] = useState(initialQuery);
+  const sheet = useRef<HTMLElement | null>(null);
+
+  // The search box takes focus on open (that is what a help panel is for), Tab stays inside the sheet, and closing
+  // puts focus back where it was — otherwise the reader is left typing into a table they cannot see.
+  useEffect(() => {
+    const openedFrom = document.activeElement as HTMLElement | null;
+    const input = sheet.current?.querySelector<HTMLInputElement>(".help-search input");
+    if (preferredFocusIndex([{ header: false }]) >= 0) input?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !sheet.current) return;
+      const focusables = [...sheet.current.querySelectorAll<HTMLElement>("button, input, [tabindex]")].filter(
+        (element) => !element.hasAttribute("disabled"),
+      );
+      if (focusables.length === 0) return;
+      const current = focusables.indexOf(document.activeElement as HTMLElement);
+      // trapNext returns null when the browser's own move is already inside the sheet.
+      const next = trapNext({ overlay: true, count: focusables.length, index: current, backwards: event.shiftKey });
+      if (next === null) return;
+      event.preventDefault();
+      focusables[next]?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      // Only hand focus back if it was inside the sheet when it closed — closing because the
+      // reader clicked somewhere else should not yank focus away from that place.
+      if (restoreOnClose(sheet.current?.contains(document.activeElement) ?? false)) {
+        openedFrom?.focus?.();
+      }
+    };
+  }, []);
   const shown = filterShortcuts(query);
   const tips = filterTips(query);
   const guards = GUARD_PATHS.filter((guard) => matchesHelpQuery([guard.label, guard.cost], query));
@@ -31,7 +63,10 @@ export function HelpOverlay({
   return (
     <div className="help-backdrop" onClick={onClose}>
       <section
+        ref={sheet}
         className="help-sheet"
+        role="dialog"
+        aria-modal="true"
         onClick={(event) => event.stopPropagation()}
         aria-label="键盘快捷键"
       >
