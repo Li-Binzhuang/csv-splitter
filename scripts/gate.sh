@@ -26,7 +26,10 @@ log=$(mktemp)
 bash scripts/dev.sh gate >"$log" 2>&1
 code=$?
 if [ "$code" -ne 0 ]; then
-  grep -E "^error|FAILED|panicked|Diff in" "$log" | head -20 || true
+  # The stage that failed is the one line a reader needs; it used to be missing from CI logs
+  # because the filter below only matched compiler/test noise and then filled its 20 lines.
+  grep -E "== stage .* failed" "$log" | head -3 || true
+  grep -E "^error|FAILED|panicked|Diff in" "$log" | grep -v "== stage" | head -20 || true
 fi
 tail -n 5 "$log"
 rm -f "$log"
