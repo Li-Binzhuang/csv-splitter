@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-09 11:08）
+# csvx 夜间检查点（2026-12-09 11:10）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -46,11 +46,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**2**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `f2eb7b1f test(ui): the comments list walked, and header-row notes are invisible`
 - `b07e7443 docs: the tests-sql slowdown was contention, and the baseline stays clean`
 - `62c00599 chore: make the full gate pass again after today's edits`
 - `52a231db test(e2e): compare what api.ts sends with what /spec accepts`
@@ -58,7 +59,6 @@
 - `c90f0af3 fix(api): a stray '?' made 单元格详情 unusable`
 - `2077df12 test(menus): a menu command without a handler is now a test failure`
 - `fb119acf fix(ui): 插入 → 备注… stops being a dead menu item`
-- `e4b0b3be fix(ui): 格式转换 keeps its word order, and an anagram title is now a test failure`
 
 ## 怎么复核
 
