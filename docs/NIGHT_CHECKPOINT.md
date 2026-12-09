@@ -1,9 +1,11 @@
-# csvx 夜间检查点（2026-12-09 13:21）
+# csvx 夜间检查点（2026-12-09 13:22）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1704**：打包失败提示也接上统一解析器；4xx 与 5xx 的分工写清, fix, accepted
+  - 证据：验收：前端 **930/930**（`filteredexport.test.mjs` + `exportparts.test.mjs` 共 27 passed）、`typecheck=ok`
 - **Round 1703**：抽出统一的「拒绝响应」解析器，替掉三份各丢一块的实现, fix, accepted
   - 证据：验收：前端 **930/930**（新增 `refusal.test.mjs` 4 passed，并接进 `npm test`——**守卫先抓到它没接线**）、`typecheck=ok`
   - 证据（待核）：一、**三份实现在同一件事上各错一处**：`exportRefusalText` 只认 422；`reportFailureText` 只映射 404/422 且**原样打印 JSON**；`zipFailureText` 先按状态码猜、再参考 body
@@ -11,11 +13,9 @@
 - **Round 1702**：报告失败提示原样打印 JSON——与导出同一类问题，一起修）, fix, accepted
   - 证据：验收：前端 **926/926**（`reportpaths.test.mjs` 9 passed 新增「report failures read the JSON body」）、`typecheck=ok`；真机（`walk_317*.mjs`）
   - 证据（待核）：一、**根因**：`reportFailureText` 只映射 404/422，而「文件不在了」是 **400**；422 分支还把原始 JSON 拼进括号，并重复后端自带的 `error:` 前缀
-- **Round 1701**：导出的失败路径：4xx 只认 422 → 现在都读；且两个分支都带「重试」, fix, accepted
-  - 证据：验收：前端 **925/925**（`exportedges.test.mjs` 7 passed 新增「any refusal body is read, not just 422」）、`typecheck=ok`；真机（`walk_314*.mjs`）
 
 证据计数：可核查 3 条 / 待核 3 条
-证据趋势：当前 50%，上次 17% ↑，近 30 次最高 50%
+证据趋势：当前 50%，上次 50% →，近 30 次最高 50%
 跳过：ui-visual ×3（最近 2026-12-09 11:36，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
@@ -43,19 +43,19 @@
 
 ## 仓库状态
 
-- 未推送提交：**14**
+- 未推送提交：**16**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `16c47878 refactor(pack): the last hand-rolled refusal path uses the shared parser too`
+- `23578140 docs: round 1703 — one refusal parser replaces three partial ones`
 - `42e6aa44 refactor(errors): one parser for refusal bodies, because three copies each lost a piece`
 - `8e9de21f docs: round 1702 — report failures parse their body instead of showing it`
 - `10d9f416 fix(report): the failure text reads the JSON body instead of printing it`
 - `1c00bcb6 docs: round 1701 — export refusals are read for any 4xx and offer 重试`
 - `bd3b5bbc fix(ui): a refused export says why and offers 重试, for any 4xx`
 - `eba35103 docs: round 1700 — a failed prewarm offers 重试 and the retry actually succeeds`
-- `2d9b1a21 feat(ui): a failed job can be retried from the notice, with the same arguments`
-- `8907e700 fix(report): the timeout follows the spec's measured cost, not a guess`
 
 ## 怎么复核
 

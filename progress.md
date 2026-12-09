@@ -11453,6 +11453,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1704（打包失败提示也接上统一解析器；4xx 与 5xx 的分工写清, fix, accepted）：
+  验收：前端 **930/930**（`filteredexport.test.mjs` + `exportparts.test.mjs` 共 27 passed）、`typecheck=ok`。
+  一、**最后一处手写解析**：`zipFailureText` 先按状态码猜、`zipRefusalDetail` 自己 `response.json()` 取 `error` —— 与 Round 1703 抽出的解析器重复。
+  现在 `zipRefusalDetail` 只**交出原始 body**，解析交给 `refusalParts`（谁解析=一处）。
+  二、**保留的一处分寸**：**5xx 仍带状态标签**（`打包失败：HTTP 500（服务端：…）`）——服务器出错不是用户的筛选造成的，标签本身是信息；
+  **4xx 只说「服务端：…」**，因为正文已经在解释用户做了什么。
+  三、**测试逼出来的**：改完先跑出一个失败（500 的期望变了），判断「哪个更好」后才改代码而不是改测试。
+
+
 Round 1703（抽出统一的「拒绝响应」解析器，替掉三份各丢一块的实现, fix, accepted）：
   验收：前端 **930/930**（新增 `refusal.test.mjs` 4 passed，并接进 `npm test`——**守卫先抓到它没接线**）、`typecheck=ok`。
   一、**三份实现在同一件事上各错一处**：`exportRefusalText` 只认 422；`reportFailureText` 只映射 404/422 且**原样打印 JSON**；`zipFailureText` 先按状态码猜、再参考 body。
