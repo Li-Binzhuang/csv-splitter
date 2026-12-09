@@ -1,0 +1,43 @@
+// Every English refusal the backend can hand to the interface is either translated or explicitly allowed to
+// stay English with a reason. Rounds 1701–1755 translated them one at a time, always after somebody hit one;
+// this test makes the next unmapped sentence fail here instead of in front of a reader.
+//
+// docs/BACKEND_REFUSALS.json is produced by scripts/list_backend_refusals.py and classified by hand.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const inventory = JSON.parse(
+  readFileSync(new URL("../../docs/BACKEND_REFUSALS.json", import.meta.url), "utf8"),
+);
+const errors = readFileSync(new URL("../src/lib/errors.ts", import.meta.url), "utf8");
+
+test("every mapped refusal has a pattern in the translator", () => {
+  const missing = [];
+  for (const text of inventory.mapped) {
+    // The translator holds regexes, not the sentences, so look for the distinguishing words of each entry.
+    const probe = text
+      .replace(/^cannot [a-z][a-z ]{2,40}: .*$/i, "cannot ")
+      .replace(/\{[a-z_]+[^}]*\}/gi, "")
+      .replace(/[:;].*$/, "")
+      .trim();
+    const stem = probe.split(/\s+/).slice(0, 3).join("[\\s\\S]*?");
+    const needle = new RegExp(stem.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\[/g, "\\["), "i");
+    const covered =
+      text.startsWith("cannot ") && /^cannot [a-z][a-z ]{2,40}: \(\.\+\)/m.test(errors) === false
+        ? errors.includes("^cannot [a-z][a-z ]{2,40}: (.+)$")
+        : needle.test(errors) || errors.includes(probe.slice(0, 12));
+    if (!covered) missing.push(text);
+  }
+  assert.deepEqual(missing, [], "这些后端拒绝句没有对应的中文映射");
+});
+
+test("every untranslated refusal says why it may stay English", () => {
+  const unexplained = inventory.raw.filter((entry) => !entry.why || entry.why.trim().length < 6);
+  assert.deepEqual(unexplained.map((entry) => entry.text), []);
+});
+
+test("the inventory is not empty, and both halves are sorted", () => {
+  assert.ok(inventory.mapped.length > 0, "mapped 为空说明生成脚本坏了");
+  assert.deepEqual(inventory.mapped, [...inventory.mapped].sort());
+});

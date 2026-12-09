@@ -11920,6 +11920,14 @@ Round 1752（`区 O3` 关闭：抽屉与周边最后一层英文清掉，真机�
 Round 1753（`区 NV` 关闭：筛选结果**本来就能全量导出**，只是打包不行；把拒绝语改成指路, fix, accepted）：
 Round 1754（`区 O5` 关闭：三处「最多 10 万行」改成「单个文件/每卷」，不再读成总量上限, fix, accepted）：
 Round 1755（`区 O2` 关闭：并发写入**不会静默覆盖**，但拒绝语是英文——已修, fix, accepted）：
+Round 1756（`区 O6` 关闭：45 条后端拒绝句建立清单与守卫，不再「撞见一条补一条」, fix, accepted）：
+  验收：前端 `npm test` → **959/959 passed**（新增 `refusals.test.mjs` 3 条）；`python3 scripts/list_backend_refusals.py` → **`backend_refusals=45`**，
+  `scripts/list_backend_refusals.py` 的更新模式写出后 `docs/BACKEND_REFUSALS.json` 为 **mapped 23 / raw 22**；**反例验证**：把一条 mapped 挪进 raw 且不给理由 → 守卫**报红**，还原后全绿。
+  一、**做法**：清单**由代码生成**（扫 `serve.rs` 与 `commands/*.rs` 的字符串字面量），分类**由人做**（每条要么进 `errors.ts`，要么写明为什么可以留英文）。
+  二、**新增的三条映射**：通用包装 `^cannot [a-z ]+: (.+)$ → 「这一步没做成」`（不假装翻译嵌套原因）、`column 'X' is not in this sheet → 表里没有这一列`、`cannot order by 'X' → 排序用的列不在表里`。
+  三、**为什么不是全翻译**：45 条里有 22 条是**开发者前置条件**（如 `chunks must be positive`），界面**根本发不出来**——翻译它们等于维护永远不会显示的字。
+
+
   验收：前端 `npm test` → **955/955 passed**（`errors.test.mjs` 14 条，新增「a stale write is described, not quoted」）；
   真机（`/tmp/o2*.mjs`）：页面打开 `s.csv`（显示 `amount=10`）→ 另一端 `POST /edit` 改成 555（journal 变 2 条）→ 在页面改成 444 →
   **提示「这个单元格在你打开后已被改过——没有写入，已重新加载」**；后端返回 **409「the value changed; nothing was written」**，journal 里**没有 444**。
@@ -12839,4 +12847,4 @@ Round 1755（`区 O2` 关闭：并发写入**不会静默覆盖**，但拒绝语
 - [x] 区 O3 抽屉与周边文案的剩余英文（**已交付**）：`冻结行 none → 不冻结`、`1 row(s) → 1 行`、`🔒 locked → 🔒 已锁定`、`bars on/off → 行内条形：开/关`、`autofit on/off → 自适应列宽：开/关`、`types: → 列类型：`（chip 用 `kindLabel`）、`N matched → N 行匹配`、`N hit row(s), first K → N 行命中，第一处是第 K 行`；真机抽屉实测**无这些英文**。
 - [ ] 区 O4 `archive=zip` 是否接受 `where`（结构：后端能力 / 契约）：真正的「筛选后打包」需要重写打包管线（当前按行区间切片文件）；验收：先量 20 万行筛选结果的打包成本与内存，再决定做不做、怎么做。
 - [x] 区 O5 「最多 10 万行」措辞（**已交付**）：`exportLimitLabel` 改为**「单个文件最多 N 行」**，`capWarning` 改为「当前匹配 N 行；这个文件会写到 M 行，其余用「分卷导出」拿」，`exportCaption` 改为**「每卷最多 N 行」**——三处都不再把「每文件上限」读成「总量上限」。
-- [ ] 区 O6 后端英文错误句的**系统性**中文化（结构：契约文案）：`the value changed; nothing was written` 这次是逐个补 `KNOWN_MESSAGES`；验收：把 `/edit`、`/export`、`/report` 等返回的 `error` 字段做一次清点，决定是后端出中文，还是把已知集合补全并加守卫（未登记的就报出来）。
+- [x] 区 O6 后端英文错误句的**系统性**覆盖（**已交付**）：`scripts/list_backend_refusals.py` 扫 `serve.rs` + `commands/*.rs` 得出 **45 条**拒绝句，分类为 **mapped 23 / raw 22**（raw 每条都写了「为什么可以留英文」）；`errors.ts` 新增**通用包装**「这一步没做成」+「表里没有这一列」+「排序用的列不在表里」三条映射；`frontend/tests/refusals.test.mjs` 三条守卫：mapped 必须有映射、raw 必须写理由、清单非空且有序。

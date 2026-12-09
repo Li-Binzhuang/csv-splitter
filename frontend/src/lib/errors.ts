@@ -44,6 +44,24 @@ export function stripPath(message: string): string {
  */
 const KNOWN_MESSAGES: { pattern: RegExp; message: string; hint?: string }[] = [
   {
+    // The backend wraps its own failures ("cannot filter: …", "cannot open the sheet: …"). The wrapper is
+    // English and the cause is often English too; the honest thing is to say what step failed and keep the
+    // cause for whoever reads the log, rather than pretending to translate it.
+    pattern: /^cannot [a-z][a-z ]{2,40}: (.+)$/i,
+    message: "这一步没做成",
+    hint: "把上面那句细节发给我们，或换一条更小的操作再试",
+  },
+  {
+    pattern: /^column '([^']+)' is not in this sheet/i,
+    message: "表里没有这一列",
+    hint: "刷新一下列清单，或先确认表头拼写",
+  },
+  {
+    pattern: /^cannot order by '([^']+)'/i,
+    message: "排序用的列不在表里",
+    hint: "点表头排序，或在排序设置里重新选列",
+  },
+  {
     // A write whose `expect` no longer matches: someone (another window, the CLI) changed the cell first.
     // The HTTP status is 409, the body is English, and it used to reach the reader verbatim.
     pattern: /^the value changed; nothing was written$/i,

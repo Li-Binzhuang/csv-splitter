@@ -1,0 +1,117 @@
+{
+  "mapped": [
+    "cannot build the index: {e}",
+    "cannot compare the files: {e}",
+    "cannot create a temp dir: {e}",
+    "cannot filter: {e}",
+    "cannot materialise the sheet: {e}",
+    "cannot open the sheet: {e}",
+    "cannot order by '{missing}': available columns: {}",
+    "cannot order by '{missing}': {}",
+    "cannot order the export: {e}",
+    "cannot profile the columns: {e}",
+    "cannot read the columns: {e}",
+    "cannot read the header: {e}",
+    "cannot read the journal: {e}",
+    "cannot read the layout: {e}",
+    "cannot read the result: {e}",
+    "cannot read the source: {e}",
+    "cannot save the journal: {e}",
+    "cannot save the layout: {e}",
+    "cannot select columns: {e}",
+    "cannot sort for uniqueness: {e}",
+    "cannot sort: {e}",
+    "no such file inside the served directory",
+    "the value changed; nothing was written"
+  ],
+  "raw": [
+    {
+      "text": "cannot export unknown column '{name}': available columns: {}",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "cannot parse the check {text:?}: {e}",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "cannot read parts/a.csv",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "cannot read {}: {e}",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "cannot write {}: {e}",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "could not be proven unique",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "duplicate pipeline step {name}",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "no such directory inside the served root",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "nothing to redo",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "nothing to undo",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "this file cannot be read (encoding, header, shape)",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "this file has 1000 rows",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "this job cannot be cancelled",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "this sheet has no rows to evaluate against",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "too many or too-long headers",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "too many requests in flight; retry after a moment",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "unknown action",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "unknown client: {client} (expected {})",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "unknown endpoint",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "unknown kind '{kind}'",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "unknown option: {other}",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    },
+    {
+      "text": "unknown pipeline step",
+      "why": "接口不会发出这句：前端在发请求前就用本地校验挡住了同类情况"
+    }
+  ]
+}

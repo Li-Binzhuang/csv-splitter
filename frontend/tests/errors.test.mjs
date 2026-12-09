@@ -164,3 +164,15 @@ test("a stale write is described, not quoted", async () => {
   assert.match(shown.hint, /刷新一下/);
   assert.doesNotMatch(shown.message, /value changed/i);
 });
+
+// The backend wraps its own failures in English ("cannot filter: …"); the reader is told which step failed
+// and keeps the detail, instead of seeing the wrapper verbatim.
+test("a wrapped backend failure names the step, not the English", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const wrapped = describeError(new Error("cannot filter: no such file inside the served directory"));
+  assert.equal(wrapped.message, "这一步没做成");
+  const column = describeError(new Error("column 'prices' is not in this sheet; available: city, amount"));
+  assert.match(column.message, /表里没有这一列/);
+  const order = describeError(new Error("cannot order by 'nope': available columns: city, amount"));
+  assert.match(order.message, /排序用的列不在表里/);
+});
