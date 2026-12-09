@@ -140,21 +140,38 @@ await sleep(400);
 
 
 
+// Menus toggle: a click on an already-open menu closes it instead of reopening
+// it, so a blind click is only right half the time. Close first, then click, and
+// retry once if the dropdown did not come up.
+async function openMenuItem(menuLabel, itemLabel) {
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await evaluate(`(() => {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      return true;
+    })()`);
+    await sleep(120);
+    await evaluate(`(() => {
+      const button = [...document.querySelectorAll('.menubar-row .menu > button')]
+        .find((node) => node.textContent.trim() === ${JSON.stringify(menuLabel)});
+      if (!button) throw new Error(${JSON.stringify(`no menu button ${menuLabel}`)});
+      button.click();
+      return true;
+    })()`);
+    await sleep(200);
+    const clicked = await evaluate(`(() => {
+      const item = [...document.querySelectorAll('.menu-list .menu-item')]
+        .find((node) => node.textContent.includes(${JSON.stringify(itemLabel)}));
+      if (!item) return false;
+      item.click();
+      return true;
+    })()`);
+    if (clicked) return;
+  }
+  throw new Error(`${menuLabel}菜单里没有${itemLabel}`);
+}
+
 // 文件 → 导出列…
-await evaluate(`(() => {
-  [...document.querySelectorAll('.menubar-row .menu > button')]
-    .find((node) => node.textContent.trim() === '文件').click();
-  return true;
-})()`);
-await sleep(200);
-const opened = await evaluate(`(() => {
-  const item = [...document.querySelectorAll('.menu-list .menu-item')]
-    .find((node) => node.textContent.includes('导出列'));
-  if (!item) return false;
-  item.click();
-  return true;
-})()`);
-if (!opened) throw new Error("文件菜单里没有导出列");
+await openMenuItem('文件', '导出列');
 await waitFor("Boolean(document.querySelector('.dialog .check-list'))", "export-columns dialog");
 
 const noteOf = `(() => {
@@ -300,17 +317,7 @@ await evaluate(`(() => {
   return true;
 })()`);
 await sleep(300);
-await evaluate(`(() => {
-  [...document.querySelectorAll('.menubar-row .menu > button')]
-    .find((node) => node.textContent.trim() === '文件').click();
-  return true;
-})()`);
-await sleep(200);
-await evaluate(`(() => {
-  [...document.querySelectorAll('.menu-list .menu-item')]
-    .find((node) => node.textContent.includes('导出列')).click();
-  return true;
-})()`);
+await openMenuItem('文件', '导出列');
 await waitFor("Boolean(document.querySelector('.dialog .check-list'))", "export-columns dialog (second pass)");
 await evaluate(`(() => {
   document.querySelector('.dialog .check-list input[type=checkbox]').click();
