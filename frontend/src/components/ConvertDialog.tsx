@@ -2,6 +2,7 @@ import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
 import { exportUrl, sheet as sheetMeta } from "../lib/api";
 import { formatError } from "../lib/errors";
+import { convertRefusal } from "../lib/convert";
 import { formatBytes } from "../lib/zipdownload";
 import {
   CONVERT_FORMATS,
@@ -71,9 +72,10 @@ export function ConvertDialog({ path, where, onClose }: Props) {
     try {
       const response = await fetch(href);
       if (!response.ok) {
-        const body = await response.text();
+        // Same rule as the export, report and pack paths: read the sentence out of the body
+        // rather than pasting the JSON after "HTTP 400".
         setProgress("");
-        setProblem(`生成失败：HTTP ${response.status}${body ? `（${body.slice(0, 120)}）` : ""}`);
+        setProblem(convertRefusal(response.status, await response.text()));
         return;
       }
       const total = Number(response.headers.get("content-length") ?? 0);

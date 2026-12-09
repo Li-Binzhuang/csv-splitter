@@ -41,3 +41,14 @@ test("only the formats built row by row have a row ceiling", () => {
   assert.equal(materialisesRows("json"), true);
   assert.equal(materialisesRows("ndjson"), true);
 });
+
+// The conversion dialog appended the raw body after "HTTP 400"; the sentence has to come from the
+// shared refusal parser like every other surface.
+test("a refused conversion says why, without the JSON", async () => {
+  const { convertRefusal } = await import("../src/lib/convert.ts");
+  const body = JSON.stringify({ error: "no such file inside the served directory" });
+  const text = convertRefusal(400, body);
+  assert.match(text, /这个文件不在服务目录里了/);
+  assert.doesNotMatch(text, /\{/);
+  assert.match(convertRefusal(500, "boom"), /生成失败：/);
+});

@@ -1,3 +1,4 @@
+import { refusalParts } from "./refusal.ts";
 // Conversion form: the target format decides the filename and the `/export`
 // query; the browser downloads the bytes the backend produces, nothing here
 // re-encodes a file.
@@ -49,4 +50,15 @@ export function rowLimit(text: string): number | undefined {
   const parsed = Number(trimmed);
   if (!Number.isFinite(parsed) || parsed <= 0) return undefined;
   return Math.min(1_000_000, Math.trunc(parsed));
+}
+
+/**
+ * What to say when the conversion request is refused.
+ *
+ * The dialog used to append the raw body after "HTTP 400", which put JSON in front of the reader.
+ * The sentence belongs to `refusalParts`; this wrapper only adds the prefix the dialog uses.
+ */
+export function convertRefusal(status: number, body: string): string {
+  const { message, hint } = refusalParts(status, body);
+  return `生成失败：${message}${hint ? `——${hint}` : ""}`;
 }
