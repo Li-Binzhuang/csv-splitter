@@ -213,7 +213,7 @@ import {
 } from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
-import { nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
+import { isErrorNotice, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
 import { overflowEdges, overflowHint } from "../lib/scrollcue";
 import { cancelStagedMessage, previewKeyAction } from "../lib/sheetstate";
@@ -633,6 +633,8 @@ interface Props {
   commands?: { current: Record<string, (arg?: string) => void> | null };
   /** Open a derived file produced by a cleaning job. */
   onOpenFile?: (path: string) => void;
+  /** Open the help panel with a query, so an error can hand its own sentence over. */
+  onOpenHelp?: (query: string) => void;
   /** Reports how many rows the current view would export, so the menu can say so. */
   onRows?: (info: { rows: number; exact: boolean }) => void;
   /** Reports staged-but-unapplied edits, so closing the tab can warn first. */
@@ -648,6 +650,7 @@ export function DataTable({
   commitCell,
   commands,
   onOpenFile,
+  onOpenHelp,
   onRows,
   onStaged,
   onHelp,
@@ -3796,6 +3799,18 @@ export function DataTable({
       {notice && state !== "error" ? (
         <div className="notice">
           <span>{notice}</span>
+          {/* An error's own sentence is the search key: the help panel already explains it, and this is how a
+              reader finds that out without being told to go looking. */}
+          {onOpenHelp && isErrorNotice(notice) ? (
+            <button
+              type="button"
+              className="notice-help"
+              title="在帮助里查这句话"
+              onClick={() => onOpenHelp(notice)}
+            >
+              这是什么意思
+            </button>
+          ) : null}
           <button
             type="button"
             className="notice-close"

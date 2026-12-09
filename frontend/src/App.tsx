@@ -712,6 +712,10 @@ export function App() {
                       ? { where: shared.where, order: shared.order }
                       : undefined
                   }
+                  onOpenHelp={(query) => {
+                    setHelpQuery(query);
+                    setHelpOpen(true);
+                  }}
                   onActive={reportActive}
                   commitCell={commitCell}
                   commands={commands}

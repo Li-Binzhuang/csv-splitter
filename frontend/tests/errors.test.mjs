@@ -215,3 +215,21 @@ test("the help list is built from the rules, not written twice", async () => {
   assert.equal(ids.size, rows.length, "ids must be unique, they are the table keys");
   assert.ok(rows.some((row) => /撤销/.test(row.message)));
 });
+
+// 「这是什么意思」 belongs on failures only: the help panel explains refusals by their sentence, so offering it on
+// 「已写入 1 格」 would send people to a page with nothing for them.
+test("only a failure offers the help lookup", async () => {
+  const { isErrorNotice } = await import("../src/lib/notice.ts");
+  for (const failure of [
+    "已写入 0 格；没有写入权限",
+    "这个文件不在服务目录里了",
+    "导出的列在表里找不到了",
+    "同时进行的请求太多了",
+    "这个单元格在你打开后已被改过——没有写入，已重新加载",
+  ]) {
+    assert.equal(isErrorNotice(failure), true, failure);
+  }
+  for (const success of ["已写入 1 格", "缓存已预热——排序与筛选的深页会直接定位索引", "已打包 1 卷，正在下载 z-1卷.zip"]) {
+    assert.equal(isErrorNotice(success), false, success);
+  }
+});

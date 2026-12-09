@@ -18,3 +18,14 @@ export function noticeStartsTimer(text: string): boolean {
 export function nextNoticeSeq(previous: number): number {
   return previous + 1;
 }
+
+/**
+ * Does this notice describe a failure?
+ *
+ * The help panel explains refusals by their sentence, so only a failure is worth a 「这是什么意思」; offering it on
+ * 「已写入 1 格」 would send people to a page that has nothing for them.
+ */
+export function isErrorNotice(text: string): boolean {
+  return /失败|错误|没有写入|不在|找不到|不认识|看不懂|太多了|不允许|被改过/.test(text);
+}
+
