@@ -11456,6 +11456,15 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1715（CI 三平台现状更新：ubuntu 绿、Windows 绿、macOS 红在 `tests` 且看不到是哪条, fix, accepted）：
+  验收：`gh run list` → **CI success（6m43s，`1dc40491`）**、**Windows check success（10m38s）**、**macOS gate failure（19m51s）**；
+  macOS 日志里现在**能读到阶段名**（`== stage tests failed after 372.1s ==`），但**读不到是哪条测试**——修了 `gate.sh` 的输出顺序。
+  一、**根因**：`gate.sh` 失败时 grep `^error`，而 CLI 自己的测试把 `error: --by-column …` 当**预期 stderr** 打出来，20 行预算被噪音吃光。
+  二、**改法**：先打 `---- <name> stdout ----` 与 `test <name> ... FAILED`（最多 6 行），再打噪音；用合成日志验过模式匹配。
+  三、**学到的一条**：macOS 工作流有 **paths 过滤**（只对 `crates/**`、`Cargo.toml`、`Cargo.lock`、`scripts/gate.sh` 触发），
+  所以纯文档提交不会跑 macOS——**本轮的文档修复不会触发它**，下次改 Rust 或 gate.sh 才会带上。
+
+
 Round 1714（打印预览与分页预览走通：两个对话框都 2 步、都在动手前说清范围, test, accepted）：
   验收：真机（`walk_331*.mjs`）：
   **视图 → 打印预览…** → 「p.csv · 当前窗口 2 行」、页眉/页脚可填、纸张 A4/Letter、方向横/纵、每页行数，并自述 **「预计 1 页（每页 40 行估算）」**
