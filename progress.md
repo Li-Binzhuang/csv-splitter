@@ -11927,6 +11927,15 @@ Round 1759（`区 O10` 关闭：把清单里每条 mapped 句子**当样例喂�
 Round 1760（`区 O8` 关闭：清单与源码的同步进了 gate，加一句英文拒绝就会红, fix, accepted）：
 Round 1761（`区 O12` 关闭：core 的英文报错也进清单——45 → 79 条；期间抓出守卫自身的一个 bug, fix, accepted）：
 Round 1762（`区 O13` 关闭：清单里的每条映射都指向**规则名**，悬空引用会红, fix, accepted）：
+Round 1763（`区 O14` 关闭：规则 id 由位置编号改成语义名，插入新规则不再牵连全表, fix, accepted）：
+  验收：前端 `npm test` → **964/964 passed**（`refusals.test.mjs` 4 条，新增「rule ids are semantic, not positional」）；
+  `python3 scripts/check_refusals_sync.py` → **`refusals_sync=ok total=79`**；运行时重映射 **34/34 命中、unmatched 0、规则数 27**。
+  **插入验证**：在两条规则之间插入一条新规则后重跑映射 → **`unmatched: []`**（用位置编号时，这条会让后面全部错位）。
+  一、**位置编号的隐患不是理论**：`known-07` 这种名字一旦插入规则就整体位移，而**清单里存的是字符串**——不会报错，只会指错句子。
+  二、**语义名更短也更能说明问题**：`stale-write`、`disk-full`、`permission-denied`、`sheet-empty`——读清单就知道覆盖了什么。
+  三、**改动集中在一笔**：`errors.ts` 27 个 id、清单 34 条 `rule`、一个测试，一起改完再跑，避免中间态。
+
+
   验收：前端 `npm test` → **963/963 passed**；`python3 scripts/check_refusals_sync.py` → **`refusals_sync=ok total=79`**；
   `docs/BACKEND_REFUSALS.json` 的 mapped 由字符串变为 **`{text, rule}`**，运行时探测 **34 条全部命中真实规则**（unmatched 0）；
   **反例验证**：把一条 `rule` 改成 `not-a-rule` → 测试输出 **`'cannot create a temp dir: {e} → not-a-rule'`** 并失败，还原后全绿。
@@ -12916,3 +12925,5 @@ Round 1762（`区 O13` 关闭：清单里的每条映射都指向**规则名**�
 - [x] 区 O10 映射覆盖守卫（**已交付**）：`frontend/tests/refusal-samples.test.mjs` 把清单里**每条 mapped 句子**填好占位符后当样例喂给 `describeError`，断言①都是中文、②都不同于原文——覆盖文件级「有没有规则」与运行时「规则是否还匹配」两件事。**反例验证**：往 mapped 塞一条无映射的英文句 → 测试输出把它列出来并失败。
 - [x] 区 O12 扫描范围扩到 `crates/core`（**已交付**）：清单 **45 → 79 条**（mapped 34 / raw 45），新增映射四族：`cannot …: no column 'X'` → 表里没有这一列、`cannot export/order by 'X': not …` → 这一列在结果里找不到、`cannot parse 'X'; …` → 这个写法看不懂、`Unknown archive format` → 这个归档格式不认识；45 条 raw **逐条写理由**，gate `refusals_sync=ok total=79`。
 - [x] 区 O13 清单与规则表互相引用（**已交付**）：`errors.ts` 每条规则加了 **`id`**（`known-01…`/`generic-01`），清单里 mapped 变成 **`{text, rule}`**，34 条全部指向真实 id；守卫两条：**每条都要有规则名**、**规则名必须真的存在**（悬空 id 报红）。
+- [x] 区 O14 规则 id 语义化（**已交付**）：27 条规则从 `known-01…` 改为**语义名**（`column-missing`/`stale-write`/`permission-denied`/`sheet-empty`…），清单 mapped 的 `rule` 全部随之更新（34/34 命中、unmatched 0）；守卫「规则名不能用位置编号」；**插入验证**：在中间插一条新规则后重跑映射，**unmatched 仍为 0**（位置编号时代这条会整体失配）。
+- [ ] 区 O15 拒绝句清单进 `/spec` 的可发现性（结构：产品化）：这些句子用户只在出错时看到；验收：在帮助面板里加一节「常见错误与下一步」，内容由清单的 mapped 部分生成，避免两处不一致。

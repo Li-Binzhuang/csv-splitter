@@ -49,7 +49,7 @@ const GENERIC_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: s
     // The backend wraps its own failures ("cannot filter: …", "cannot open the sheet: …"). The wrapper is
     // English and the cause is often English too; the honest thing is to say what step failed and keep the
     // cause for whoever reads the log, rather than pretending to translate it.
-    id: "generic-01",
+    id: "wrapped-failure",
     pattern: /^cannot [a-z][a-z ]{2,40}: (.+)$/i,
     message: "这一步没做成",
     hint: "把上面那句细节发给我们，或换一条更小的操作再试",
@@ -60,13 +60,13 @@ const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: str
   {
     // The core crate phrases the same situation several ways (rename, split, drop, insert-after): the column the
     // caller named is not in the sheet. One sentence covers them all, because the remedy is identical.
-    id: "known-01",
+    id: "column-missing",
     pattern: /^cannot [a-z][a-z -]{2,20}: no column '([^']+)'/i,
     message: "表里没有这一列",
     hint: "刷新一下列清单，或先确认表头拼写",
   },
   {
-    id: "known-02",
+    id: "result-column-missing",
     pattern: /^cannot (?:export|order by) (?:column )?'([^']+)': .*(?:not in this sheet|not an output column)/i,
     message: "这一列在结果里找不到",
     hint: "刷新后重新选列——筛选或改名之后列可能变了",
@@ -74,13 +74,13 @@ const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: str
   {
     // The filter/order expression the backend parsed is not the shape it accepts; the backend's own text lists the
     // shapes, and that part is worth keeping verbatim.
-    id: "known-03",
+    id: "condition-unparsable",
     pattern: /^cannot parse '([^']+)'; (.+)$/i,
     message: "这个写法看不懂",
     hint: "用「列=值」「列~文本」「列>数字」「列 empty」这几种写法",
   },
   {
-    id: "known-04",
+    id: "archive-formats-unknown",
     pattern: /^unknown archive format$/i,
     message: "这个归档格式不认识",
     hint: "只支持 CSV 分卷的 ZIP；先用「分卷导出」再打包",
@@ -88,32 +88,32 @@ const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: str
   {
     // A picked column is gone from the sheet (renamed or deleted elsewhere) — reachable from the export dialog
     // with a stale selection, so it is a reader's sentence, not a developer's.
-    id: "known-05",
+    id: "export-column-missing",
     pattern: /^cannot export unknown column '([^']+)'/i,
     message: "导出的列在表里找不到了",
     hint: "刷新后重新选列——表里的列名可能刚被改过",
   },
   {
     // 429 while several jobs or exports overlap; the UI can produce this simply by clicking twice fast.
-    id: "known-06",
+    id: "too-many-requests",
     pattern: /^too many requests in flight/i,
     message: "同时进行的请求太多了",
     hint: "等一秒再试——只留一个导出或作业在跑",
   },
   {
-    id: "known-07",
+    id: "directory-missing",
     pattern: /^no such directory inside the served root$/i,
     message: "这个目录不在了",
     hint: "刷新目录列表再选一次",
   },
   {
-    id: "known-08",
+    id: "column-missing-named",
     pattern: /^column '([^']+)' is not in this sheet/i,
     message: "表里没有这一列",
     hint: "刷新一下列清单，或先确认表头拼写",
   },
   {
-    id: "known-09",
+    id: "order-column-missing",
     pattern: /^cannot order by '([^']+)'/i,
     message: "排序用的列不在表里",
     hint: "点表头排序，或在排序设置里重新选列",
@@ -121,7 +121,7 @@ const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: str
   {
     // A write whose `expect` no longer matches: someone (another window, the CLI) changed the cell first.
     // The HTTP status is 409, the body is English, and it used to reach the reader verbatim.
-    id: "known-10",
+    id: "stale-write",
     pattern: /^the value changed; nothing was written$/i,
     message: "这个格子在别处被改过了，这次的修改没有写入",
     hint: "刷新一下看最新值，再改一次",
@@ -129,45 +129,45 @@ const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: str
   {
     // A browser without a 2D context (some headless setups, or a canvas exhausted by other tabs):
     // the sentence is ours, so it can say what the user can do instead of naming the API.
-    id: "known-11",
+    id: "canvas-unavailable",
     pattern: /^canvas unavailable$/i,
     message: "这个浏览器没给绘图表面，图表没法导出成图片",
     hint: "换一个浏览器标签页再试，或在图表上右键另存",
   },
   {
     // The journal has nothing to take back; the CLI's word for it is "nothing to undo".
-    id: "known-12",
+    id: "undo-empty",
     pattern: /^nothing to undo$/i,
     message: "还没有可撤销的改动",
     hint: "先改一处，再来撤销",
   },
   {
-    id: "known-13",
+    id: "redo-empty",
     pattern: /^nothing to redo$/i,
     message: "还没有被撤销的改动",
     hint: "先撤销一步，再来重做",
   },
   {
     // A write the filesystem refused: the banner used to read `Permission denied (os error 13)`.
-    id: "known-14",
+    id: "permission-denied",
     pattern: /permission denied \(os error \d+\)/i,
     message: "没有写入权限，这次修改没有保存",
     hint: "换一个保存位置，或让这个文件所在的目录可写后再试",
   },
   {
-    id: "known-15",
+    id: "disk-full",
     pattern: /no space left on device|os error 28\b/i,
     message: "磁盘空间不足，这次修改没有保存",
     hint: "清理一些空间，或换个磁盘保存后再试",
   },
   {
-    id: "known-16",
+    id: "file-missing",
     pattern: /no such file inside the served directory/i,
     message: "这个文件不在服务目录里了",
     hint: "可能被移动、改名或删掉：刷新文件列表再选一次",
   },
   {
-    id: "known-17",
+    id: "save-outside-root",
     pattern: /out must stay inside root/i,
     message: "保存位置必须在这张表所在的目录里",
     hint: "换一个保存位置再试",
@@ -176,37 +176,37 @@ const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: str
   // through job notices and panels. Each one leads with the limit and ends with the action;
   // none of these translations mentions a flag.
   {
-    id: "known-18",
+    id: "dedupe-over-limit",
     pattern: /more than \d+ distinct rows/i,
     message: "去重后剩下的组合超过了上限",
     hint: "先按某一列去重，或缩小到要处理的那一部分再来一次",
   },
   {
-    id: "known-19",
+    id: "lookup-keys-over-limit",
     pattern: /reference has more than \d+ keys/i,
     message: "参照表里的键太多，一次查不完",
     hint: "换一张更小的参照表，或先筛选出要匹配的行",
   },
   {
-    id: "known-20",
+    id: "header-mismatch",
     pattern: /has a different header .*ignore-header/i,
     message: "这张表的表头和当前文件不一致",
     hint: "只想并入表头相同的行就改选文件；确实要直接追加，用「忽略表头」选项",
   },
   {
-    id: "known-21",
+    id: "group-over-limit",
     pattern: /more than \d+ groups/i,
     message: "分组数超过了上限",
     hint: "换一个取值更少的列来分组，或先加筛选缩小范围",
   },
   {
-    id: "known-22",
+    id: "pivot-values-over-limit",
     pattern: /more than \d+ distinct values in '[^']*'.*max-columns/i,
     message: "这一列的取值太多，透视会生成太多列",
     hint: "换一个取值更少的列做列字段，或先加筛选",
   },
   {
-    id: "known-23",
+    id: "pivot-rows-over-limit",
     pattern: /more than \d+ row keys/i,
     message: "透视的行组合太多，一张表放不下",
     hint: "少选几个行字段，或先加筛选缩小范围",
@@ -214,7 +214,7 @@ const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: str
   {
     // `more than 5000 categories in 'city'; raise --max-points or chart a lower-cardinality
     // column` — a chart refusal that names a CLI flag the reader of this screen never saw.
-    id: "known-24",
+    id: "chart-points-over-limit",
     pattern: /more than (\d+) categories in '([^']+)'/i,
     message: "这一列的不同取值太多了，画不出这么多点",
     hint: "换一个取值更少的列来分组，或先筛选出要画的那一部分",
@@ -222,13 +222,13 @@ const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: str
   {
     // An empty worksheet answers 422 with this line; the generic 422 hint ("现有数据无法满足
     // 这个条件") made an empty sheet sound like a broken filter.
-    id: "known-25",
+    id: "sheet-empty",
     pattern: /xlsx worksheet has no rows/i,
     message: "这个工作表是空的，还没有数据行",
     hint: "选上方的工作表标签查看别的表，或往这张表里粘贴数据",
   },
   {
-    id: "known-26",
+    id: "bytes-not-utf8",
     pattern: /is not valid UTF-8/i,
     message: "文件里有不是 UTF-8 的字节",
     hint: "用「转换为 UTF-8」先转码，再打开它",

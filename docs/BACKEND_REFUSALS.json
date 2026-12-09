@@ -2,139 +2,139 @@
   "mapped": [
     {
       "text": "Unknown archive format",
-      "rule": "known-04"
+      "rule": "archive-formats-unknown"
     },
     {
       "text": "cannot build the index: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot compare the files: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot create a temp dir: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot drop: no column '{name}'",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot export column '{name}': it is not in this sheet (have: {})",
-      "rule": "known-02"
+      "rule": "result-column-missing"
     },
     {
       "text": "cannot export unknown column '{name}': available columns: {}",
-      "rule": "known-05"
+      "rule": "export-column-missing"
     },
     {
       "text": "cannot filter: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot materialise the sheet: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot open the sheet: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot order by '{missing}': available columns: {}",
-      "rule": "known-09"
+      "rule": "order-column-missing"
     },
     {
       "text": "cannot order by '{missing}': {}",
-      "rule": "known-09"
+      "rule": "order-column-missing"
     },
     {
       "text": "cannot order by '{name}': not an output column",
-      "rule": "known-02"
+      "rule": "result-column-missing"
     },
     {
       "text": "cannot order by '{order}': not an output column",
-      "rule": "known-02"
+      "rule": "result-column-missing"
     },
     {
       "text": "cannot order the export: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot parse '{expr}'; use col=value, col~text, col>number, col empty",
-      "rule": "known-03"
+      "rule": "condition-unparsable"
     },
     {
       "text": "cannot profile the columns: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot read the columns: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot read the header: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot read the journal: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot read the layout: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot read the result: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot read the source: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot rename: no column '{from}'",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot save the journal: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot save the layout: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot select columns: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot sort for uniqueness: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot sort: {e}",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "cannot split: no column '{column}'",
-      "rule": "generic-01"
+      "rule": "wrapped-failure"
     },
     {
       "text": "no such directory inside the served root",
-      "rule": "known-07"
+      "rule": "directory-missing"
     },
     {
       "text": "no such file inside the served directory",
-      "rule": "known-16"
+      "rule": "file-missing"
     },
     {
       "text": "the value changed; nothing was written",
-      "rule": "known-10"
+      "rule": "stale-write"
     },
     {
       "text": "too many requests in flight; retry after a moment",
-      "rule": "known-06"
+      "rule": "too-many-requests"
     }
   ],
   "raw": [

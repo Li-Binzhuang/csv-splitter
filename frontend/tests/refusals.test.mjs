@@ -55,3 +55,10 @@ test("the inventory is not empty, and both halves are sorted", () => {
   const texts = inventory.mapped.map((entry) => entry.text);
   assert.deepEqual(texts, [...texts].sort());
 });
+
+// Rule ids are names, not positions: inserting a rule must not rename the ones after it, or the whole inventory
+// silently points at the wrong sentences. A positional id (known-07) is exactly the shape that breaks.
+test("rule ids are semantic, not positional", () => {
+  const positional = [...errors.matchAll(/id: "(known|generic|rule)-\d+"/g)].map((match) => match[0]);
+  assert.deepEqual(positional, [], "规则名不能用位置编号——插入一条会让后面全部失配");
+});
