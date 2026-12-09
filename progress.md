@@ -11923,6 +11923,16 @@ Round 1755（`区 O2` 关闭：并发写入**不会静默覆盖**，但拒绝语
 Round 1756（`区 O6` 关闭：45 条后端拒绝句建立清单与守卫，不再「撞见一条补一条」, fix, accepted）：
 Round 1757（`区 O7` 关闭：抽检 raw 分类，3 条判断是错的——已提升并补理由, fix, accepted）：
 Round 1758（`区 O9` 关闭：映射表按「先具体后通用」拆开；顺带修好非 HTTP 错误漏翻, fix, accepted）：
+Round 1759（`区 O10` 关闭：把清单里每条 mapped 句子**当样例喂进翻译器**，覆盖从「文件里有没有」变成「运行时认不认」, fix, accepted）：
+  验收：前端 `npm test` → **963/963 passed**（新增 `refusal-samples.test.mjs` 2 条：普通 `Error` 路径 + API 失败路径）；
+  **反例验证**：往 `mapped` 追加一条 `this sentence has no mapping at all` → 测试输出 **`'this sentence has no mapping at all → this sentence has no mapping at all'`** 并失败；还原后全绿。
+  一、**为什么之前的守卫不够**：`refusals.test.mjs` 只在**源码文本**上找痕迹（字符串包含），一个写错的正则、或后端改了措辞，它都会绿；
+  样例测试是**运行时**断言——规则必须真的命中。
+  二、**占位符填充**：`{e}`/`{name}`/`{text:?}`/`{}` 分别填 `disk is full`/`prices`/`"amount > 0"`/`city`，让句子保持可读；
+  这样也顺带验证了正则里的引号与冒号处理。
+  三、**两条路径都测**：`describeError(new Error(text))` 与 `describeError({status: 400, message: text})` ——它们**查表顺序一致**是上一轮刚保证的。
+
+
   验收：前端 `npm test` → **961/961 passed**（`errors.test.mjs` 17 条：新增「narrow rules win over the catch-alls, wherever they sit」，并改写「a wrapped backend failure」）；
   `typecheck=ok`。
   一、**问题不是「顺序没排好」，而是「顺序会被排坏」**：通用规则 `^cannot …: (.+)$` 和具体规则都在同一张表里，谁在前谁生效——
@@ -12872,3 +12882,4 @@ Round 1758（`区 O9` 关闭：映射表按「先具体后通用」拆开；顺�
 - [x] 区 O7 raw 条目复核（**已交付**）：抽检发现 **3 条其实可达**（`cannot export unknown column`、`too many requests in flight`、`no such directory inside the served root`）→ 已提升为 mapped 并补中文；剩余 **19 条**逐条给了**具体理由**（不再用同一句模板），例如「校验对话框自己先解析表达式」「按钮禁用态先挡住」，并把复核结论写进清单。
 - [ ] 区 O8 把「拒绝句清单」接进 gate（结构：守卫接线）：`scripts/list_backend_refusals.py` 目前要手动跑，新增的后端句子不会自动进清单；验收：gate 里加一步「清单与源码同步」，源码出现新拒绝句而清单没更新就红。
 - [x] 区 O9 映射顺序敏感性（**已交付**）：把「通用包装」从 `KNOWN_MESSAGES` 拆到 `GENERIC_MESSAGES`，查找链改成**先具体后通用**（`??` 串联），顺序不再依赖文件里的先后；两条守卫钉住：①窄规则必须先命中；②包装规则不得同时出现在两张表里。顺带修好一处真 bug：**非 HTTP 的 `Error` 此前只查具体表**，`cannot filter: …` 这类我们自己的包装会漏成英文。
+- [x] 区 O10 映射覆盖守卫（**已交付**）：`frontend/tests/refusal-samples.test.mjs` 把清单里**每条 mapped 句子**填好占位符后当样例喂给 `describeError`，断言①都是中文、②都不同于原文——覆盖文件级「有没有规则」与运行时「规则是否还匹配」两件事。**反例验证**：往 mapped 塞一条无映射的英文句 → 测试输出把它列出来并失败。
