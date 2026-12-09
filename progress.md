@@ -11880,6 +11880,17 @@ Round 1741（`区 NB` 结账：夹具断言早已跑过，本轮补一条更强�
 Round 1742（**macOS gate 首次全绿**；`区 NL` 核对后决定不改）, test, accepted）：
 Round 1743（命令面板能按文件名打开表：40 个文件的目录不再只能滚动下拉, fix, accepted）：
 Round 1744（把「只改 hash 不重载」的教训变成机制：`openSheet()` 共享助手, fix, accepted）：
+Round 1745（`区 NX` 关闭：工作流五步成了 gate 阶段，每步预算 2×；两次连跑稳定, fix, accepted）：
+  验收：`bash scripts/check_workflow_gate.sh` 连跑两次 —— 两次都 **`workflow_steps=5 failed=0`**、`total_ms` **7708 / 7720**；
+  `bash scripts/dev.sh gate` → **`== workflow ok (8.8s) ==`**、**`== gate passed ==`**（阶段 30 → **31**，`gate_times` 已并入）。
+  一、**测出了什么**：①打开+导入 1430ms（20,120 行，状态行「共 20,120 行」）；②筛选 1828ms → **共 4,053 行**（city=paris）；
+  ③编辑 amount→777.77 **215ms**，提示「已写入 1 格：amount → 777.77」，**撤销按钮存在**；④导出请求带 `where=city+in+paris`；
+  ⑤重开 **1433ms**，**编辑仍在 + 撤销可用**。
+  二、**两次红都是测试写法问题，不是产品问题**：第一版按 `thead` 的列序取单元格，**滤镜视图会少一个行号格**——改成按「行与表头格数差」偏移；
+  第二版在**骨架格（`…`）**上双击，编辑器不出现——改成**等真实文本**再双击。稳定后连跑两次一致。
+  三、**预算取 2× 而非绝对毫秒**：手测数字是 213ms（不含固定 1.2s 稳定等待），gate 里含等待约 1.4s；**比值才是判据**。
+
+
   验收：前端 `npm test` → **943/943 passed**（新增 `opensheet.test.mjs` 3 条）；`bash scripts/check_scroll_bench.sh` → **`scroll_bench median=17.4ms`**、**`scroll_bench=ok`**（基准已改走该助手）。
   一、**判据（PM 给的）**：同类 bug 第二次出现，说明第一次的修法不对——**修法应该是「让错误不可能发生」**。所以：
   `frontend/scripts/lib/opensheet.mjs` 把四步封装死：**换 `?v=` 导航 → 写 API base/关首次卡片 → 再用**另一个** `?v=` + `#path=` 导航 → 等真行**。
@@ -12696,4 +12707,4 @@ Round 1744（把「只改 hash 不重载」的教训变成机制：`openSheet()`
 
 
 ## 滚动路线图新增（Round 1743）
-- [ ] 区 NX 工作流五步耗时进 gate（结构：性能回归）：`docs/WORKFLOW_AUDIT.md` 的五个数字（213/120/155/117/220 ms）目前靠手测；验收：像 `scroll-bench` 一样自起栈、把中位数写进 gate-times，任何一步慢 2× 报警。
+- [x] 区 NX 工作流五步耗时进 gate（**已交付**）：`scripts/check_workflow_gate.sh` 自起 serve/静态站/Chrome，跑 `check_workflow_e2e.mjs` 五步，每步预算 = `docs/WORKFLOW_BASELINE.json` 的 **2×**；gate 新增 `workflow` 阶段，实测 **`workflow_steps=5 failed=0 total_ms=7719`** → `workflow ok (8.8s)`。

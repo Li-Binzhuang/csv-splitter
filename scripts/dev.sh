@@ -138,6 +138,10 @@ PY_TIMES
     # Scroll latency on a 200k sheet: the benchmark existed but needed four manual steps, so nobody ran
     # it. The stage owns its serve/host/Chrome, records the median and compares on the same machine only.
     run_stage scroll-bench bash scripts/check_scroll_bench.sh
+    # The five steps from docs/WORKFLOW_AUDIT.md, re-measured: open, filter, edit+undo, export, reload.
+    # Each step has a budget of twice its recorded time, because "the fifth step got slower" is how a
+    # product feels broken while every unit test stays green.
+    run_stage workflow bash scripts/check_workflow_gate.sh
     # The two writers (goal session and the 2-hour automation) must never overlap; the
     # rule lives in a script so both ask the same question instead of trusting prose.
     # `--runs` lets a caller fold in the fallback's last result (exit 2 = needs a look).

@@ -1,0 +1,12 @@
+{
+  "note": "five-step workflow, measured by scripts/check_workflow_gate.sh; budgets are 2x the median",
+  "machine": "darwin-arm64-10",
+  "steps": {
+    "open": 1430,
+    "filter": 1830,
+    "edit": 220,
+    "export": 2810,
+    "reload": 1430
+  },
+  "total_ms": 7720
+}
