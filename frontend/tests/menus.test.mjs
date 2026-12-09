@@ -117,3 +117,39 @@ test("no dialog title is just its menu label rearranged", async () => {
   }
   assert.deepEqual(anagrams, []);
 });
+
+// A menu item that sends a command id nobody handles looks available and does nothing —
+// exactly what 插入 → 备注… did before it was wired. Top-level menus, panels and the cell
+// context menu are dispatched elsewhere, so they are excluded; everything else must have a
+// handler in the table's command map or the app's runCommand.
+test("every menu command has somebody to handle it", async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
+  const menuSrc = read("../src/lib/menus.ts");
+  const table = read("../src/components/DataTable.tsx");
+  const app = read("../src/App.tsx");
+
+  const topLevel = new Set([...menuSrc.matchAll(/^ {4}id: "([a-z0-9-]+)",\n {4}label:/gm)].map((m) => m[1]));
+  const panels = new Set([...menuSrc.matchAll(/\{ id: "([a-z0-9-]+)", label: "[^"]*" \}/g)].map((m) => m[1]));
+  const cell = new Set(
+    [...menuSrc.slice(menuSrc.indexOf("export const CELL_MENU")).matchAll(/\{ id: "([a-z0-9-]+)"/g)].map((m) => m[1]),
+  );
+
+  const block = table.slice(table.indexOf("commands.current = {"), table.indexOf("\n    };", table.indexOf("commands.current = {")));
+  const handlers = new Set([
+    ...[...block.matchAll(/^ {6}"?([a-z0-9-]+)"?: \(/gm)].map((m) => m[1]),
+    ...[...table.matchAll(/id === "([a-z0-9-]+)"/g)].map((m) => m[1]),
+    ...[...app.matchAll(/id === "([a-z0-9-]+)"/g)].map((m) => m[1]),
+  ]);
+  // The quick bar has its own dispatcher (undo/redo/filter/sort, and an 导出 dropdown).
+  const quick = new Set(
+    [...menuSrc.slice(menuSrc.indexOf("export const QUICK_TOOLS"), menuSrc.indexOf("export interface PanelEntry"))
+      .matchAll(/\{ id: "([a-z0-9-]+)"/g)].map((m) => m[1]),
+  );
+
+  const ids = [...menuSrc.matchAll(/id: "([a-z0-9-]+)"/g)].map((m) => m[1]);
+  const unhandled = [...new Set(ids)].filter(
+    (id) => !topLevel.has(id) && !panels.has(id) && !cell.has(id) && !quick.has(id) && !handlers.has(id),
+  );
+  assert.deepEqual(unhandled, []);
+});
