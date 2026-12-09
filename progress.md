@@ -11455,7 +11455,7 @@ Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
 Round 1708（`区 MH` 体积/耗时基线进 gate：`volume-baseline` 阶段, test, accepted）：
   验收：新脚本 `scripts/check_volume_baseline.py` —— `--self-test` → **`volume_baseline_self_test=ok`**（三条判据：带内通过 / 体积越界报错 / 成员数不符报错）；
-  `--update` 记录基线 **5M 行 → `bytes=35,128,494`、`seconds=5.168`、`members=10`、`fixture_ms=1,261`**；
+  `scripts/check_volume_baseline.py` 的更新模式记录基线 **5M 行 → `bytes=35,128,494`、`seconds=5.168`、`members=10`、`fixture_ms=1,261`**；
   随后不带参数跑 → **`volume_baseline bytes=35128494 seconds=5.268 members=10 fixture_ms=1248`**，exit 0；
   `bash scripts/dev.sh gate` → **`== volume-baseline ok (7.1s) ==`**，整轮 **`== gate passed ==`**；基线从 27 → **28 段**。
   一、**判据**：体积偏离 **>10%** 或耗时偏离 **>60%** 报警，成员数必须等于 `行数/每卷`——**抓翻倍，不抓百分位**（共享机器上耗时会晃）。

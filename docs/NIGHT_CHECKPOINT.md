@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-09 13:45）
+# csvx 夜间检查点（2026-12-09 13:51）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -41,11 +41,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**21**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `09b3e189 feat(gate): a volume baseline stage, so a 5M-row pack cannot silently double`
 - `dab60fc7 test(perf): concurrent packing is linear to 128 requests, with identical bytes`
 - `f2841b05 docs: round 1706 — skip records are windowed, and the line says which window`
 - `d38537e7 fix(gate): the skip summary says which window it counted`
@@ -53,7 +54,6 @@
 - `76c57d03 docs: round 1704 — the pack refusal path joins the shared parser`
 - `16c47878 refactor(pack): the last hand-rolled refusal path uses the shared parser too`
 - `23578140 docs: round 1703 — one refusal parser replaces three partial ones`
-- `42e6aa44 refactor(errors): one parser for refusal bodies, because three copies each lost a piece`
 
 ## 怎么复核
 
