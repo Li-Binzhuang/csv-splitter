@@ -11456,6 +11456,16 @@ Round 1696（枚举值不许直接渲染：加静态守卫，反向验证能抓�
 Round 1697（链接列 / 图片列两个对话框走通, test, accepted）：
 Round 1698（`区 MO` 大卷实测：5,000,000 行 / 每卷 500,000 = 10 卷，4.91s 打包, test, accepted）：
 Round 1699（`区 NC`：报告的 20 秒超时是估的，实测后按 spec 分档, fix, accepted）：
+Round 1723（数据目录面板的英文空态改为中文；并给「界面夹英文」加了一条守卫, fix, accepted）：
+  验收：前端 `npm test` → **933/933 passed**（`ui-language.test.mjs` 7 条，新增「no English sentences are left in dialog copy」）；
+  **反例验证**：把旧句 `reads the backend's own contract; nothing is kept in the browser.` 塞回组件 → 测试**按文件名+原文报出**；
+  删掉后恢复全绿。
+  一、**守卫的难点是「文案」与「代码」的区分**：第一版把 `window.removeEventListener(` 也当成句子报了出来；
+  最终规则 = **整行就是元素子文本** 或 **placeholder/title 的值**，且**不含调用语法/点号/箭头**，并要求「至少两个英文单词」。
+  二、**为什么值得**：这已经是**同一天第二处**（上一处是插入函数列的四句）；靠人眼扫组件扫不干净，靠测试扫才收敛。
+  三、**留了一个例外**：`summary,columns,quality` 这类**用户要输入的示例值**不算英文句子（它是值，不是文案）。
+
+
 Round 1722（插入函数列是**全下拉的**，但对话框里混着 4 句英文——已清, fix, accepted）：
   验收：前端 `npm test` → **932/932 passed**、`typecheck=ok`；真机（`walk_362*.mjs`）：数据 → 插入函数列… →
   选「聚合 · 整列合计」后槽位标签为 **「列 1」**（原 `column 1`），提示为 **「把每个槽都填上，这里会显示将要计算的内容」**
