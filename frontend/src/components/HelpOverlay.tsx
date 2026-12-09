@@ -4,6 +4,7 @@ import { filterTips } from "../lib/helptips";
 import { GUARD_PATHS } from "../lib/guards";
 import { filterRefusalHelp, refusalHelp } from "../lib/errors";
 import { matchesHelpQuery } from "../lib/helpfilter";
+import { emptyHelpNotice } from "../lib/helpempty";
 
 // A modal list of the table bindings. It renders the same constant the table's
 // handlers are written against, so the help cannot drift from the behaviour.
@@ -17,6 +18,10 @@ export function HelpOverlay({
 }) {
   const [query, setQuery] = useState(initialQuery);
   const shown = filterShortcuts(query);
+  const tips = filterTips(query);
+  const guards = GUARD_PATHS.filter((guard) => matchesHelpQuery([guard.label, guard.cost], query));
+  const refusals = filterRefusalHelp(refusalHelp(), query);
+  const empty = emptyHelpNotice(shown.length + tips.length + guards.length + refusals.length, 1, query);
   return (
     <div className="help-backdrop" onClick={onClose}>
       <section
@@ -40,6 +45,14 @@ export function HelpOverlay({
           />
         </label>
         <div className="help-body">
+        {empty ? (
+          <p className="hint help-empty" role="status">
+            {empty}{" "}
+            <button type="button" className="link-button" onClick={() => setQuery("")}>
+              清空搜索
+            </button>
+          </p>
+        ) : null}
         <p className="hint">{shortcutSearchLabel(shown.length, SHORTCUTS.length)}</p>
         <table className="book-table">
           <tbody>
@@ -56,7 +69,7 @@ export function HelpOverlay({
         <p className="hint">都是点一下的事，不需要记住任何语法。</p>
         <table className="book-table">
           <tbody>
-            {filterTips(query).map((tip) => (
+            {tips.map((tip) => (
               <tr key={tip.label}>
                 <td className="help-keys">{tip.label}</td>
                 <td>{tip.where}</td>
@@ -69,7 +82,7 @@ export function HelpOverlay({
         <p className="hint">这些点下去有东西会没，所以都会先弹一句、等你确认。</p>
         <table className="book-table">
           <tbody>
-            {GUARD_PATHS.filter((guard) => matchesHelpQuery([guard.label, guard.cost], query)).map((guard) => (
+            {guards.map((guard) => (
               <tr key={guard.id}>
                 <td className="help-keys">{guard.label}</td>
                 <td>{guard.cost}</td>
@@ -83,7 +96,7 @@ export function HelpOverlay({
         <p className="hint">照着「怎么办」那一列做就行；都是界面自己会说的话。</p>
         <table className="book-table">
           <tbody>
-            {filterRefusalHelp(refusalHelp(), query).map((entry) => (
+            {refusals.map((entry) => (
                 <tr key={entry.id}>
                   <td className="help-keys">{entry.message}</td>
                   <td>{entry.hint}</td>
