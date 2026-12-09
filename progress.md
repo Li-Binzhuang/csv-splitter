@@ -1,4 +1,3 @@
-> **下一步第一件事**：区 NF——另外三个 E2E 脚本（`check_pivotchart_e2e` / `check_visual_e2e` / `check_notice_e2e`）是否仍是无条件 Escape+click；先 grep 它们的 `querySelector('.menubar-row')` 与 `item.click()`，把命中处换成 `frontend/scripts/lib/menuitem.mjs` 的 `openMenuItem`，每条各跑一次对应 E2E 固定住。
 
 ## Round 1045（2026-12-09 18:30–18:50）区 NE 禁用行不再被说成「没有」
 
@@ -11944,6 +11943,16 @@ Round 1776（`区 O28` 关闭：回位决策抽成具名函数，四条断言钉
 Round 1777（`区 O29` 关闭：纯按钮对话框的初始焦点落到**主操作**，破坏性的留在「取消」, fix, accepted）：
 Round 1778（`区 O22` 关闭：建议列表加**置信度阈值**——不确定时宁可沉默, fix, accepted）：
 Round 1779（`区 O30` 关闭：留出集复测——90% 正确率，阈值不是拟合出来的, test, accepted）：
+Round 1780（`区 NF` 关闭：pivotchart E2E 改用共享菜单助手；**顺带发现它早已坏了两轮**）：
+  验收：`node frontend/scripts/check_pivotchart_e2e.mjs` → **7/7 checks passed**（修前直接抛 `Cannot read properties of undefined (reading 'click')`）。
+  一、**为什么坏**：`7186d6fa` 把对话框按钮从「汇总」改成「生成透视表」，**脚本里的字面量没跟着改**；
+  它不在 gate 里，所以没人发现——**E2E 脚本一旦不在门禁里，就会悄悄腐烂**。
+  二、**顺手改用 `openMenuItem`**：原来的「Escape 先关设置面板 + 无条件点数据菜单」在菜单已开时会把菜单关掉；
+  共享助手先按 Escape 再点，失败时**列出菜单现有项**（这次就是靠它一眼看到「透视表…」而不是「分组汇总…」）。
+  三、**另外两个脚本确认无需改**：`check_visual_e2e` / `check_notice_e2e` 没有 `.menubar-row` 直接点击。
+  四、**遗留**：这三个脚本**仍不在 gate 里**——已记为下一条待办（要么进 gate，要么删掉，别留着骗人）。
+
+
   验收：前端 `npm test` → **983/983 passed**（`helpempty.test.mjs` 6 条，新增留出集守卫）；留出集 10 条实测
   **有建议 10/10、top1 正确 9/10 = 90%**（样本内 89%），唯一错例「存不下」→「透视的行组合太多，一张表放不下」（可接受）。
   一、**样本内数字是乐观的**：0.5 这个阈值是在那 12 条上选的，再用同 12 条报告 89% 等于自己给自己打分。
@@ -13092,3 +13101,5 @@ Round 1779（`区 O30` 关闭：留出集复测——90% 正确率，阈值不�
 - [x] 区 O28 回位判断可测（**已交付**）：新增 `shouldRestoreFocus({focusWasInside, hasOrigin})`（两个事实都为真才回位），`DialogKeys` 改为调用它；`helpfilter.test.mjs` 新增 4 条断言（含「读者已移开焦点」「触发按钮已不在」）；重构后真机复验：Esc 关闭 → 焦点回「数据」菜单。
 - [x] 区 O29 初始焦点策略（**已交付**）：新增 `dialogInitialFocus()`（有输入框→输入框；否则→`data-primary`；都没有→第一个可用控件；空对话框→-1），`DialogKeys` 改用它；`ResetSizeDialog`/`ExportBundleDialog` 的主操作标了 `data-primary`；真机实测「视图 → 列宽/行高复位…」打开后**焦点在主操作按钮上**（`hasAttribute('data-primary') = true`）。**破坏性对话框故意不标**——焦点留在「取消」，Enter 不该删东西。
 - [x] 区 O30 留出集复测（**已交付**）：另写 **10 条**调参时没出现过的查询（「没权限改」「存不下」「表头对不上」…）跑生产实现，**有建议 10/10、top1 正确 9/10 = 90%**（样本内 89%），结论：阈值**没有过拟合**；已固化为测试 `the confidence threshold survives a holdout it was not tuned on`（断言覆盖率 ≥8/10、正确率 ≥80%）。
+
+- [ ] 区 O31 三个 E2E 脚本不在门禁里（结构：守卫接线）：`check_pivotchart_e2e` / `check_visual_e2e` / `check_notice_e2e` 已腐烂过一次；验收：能进 gate 的进（带超时与跳过条件），进不去的在脚本头写「为什么不在门禁里」，否则删掉。

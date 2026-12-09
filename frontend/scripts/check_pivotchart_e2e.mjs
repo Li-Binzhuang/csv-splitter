@@ -8,6 +8,8 @@
 //   CSVX_PC_FRONTEND=http://127.0.0.1:4173/
 //   CSVX_PC_API=http://127.0.0.1:8765
 //   CSVX_PC_CDP=http://127.0.0.1:9333
+import { openMenuItem } from "./lib/menuitem.mjs";
+
 const FRONTEND = process.env.CSVX_PC_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_PC_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_PC_CDP ?? "http://127.0.0.1:9333";
@@ -115,21 +117,11 @@ await evaluate(`(() => {
 })()`);
 await sleep(400);
 
-// Open 数据 → 分组汇总…
-await evaluate(`(() => {
-  [...document.querySelectorAll('.menubar-row .menu > button')]
-    .find((node) => node.textContent.trim() === '数据').click();
-  return true;
-})()`);
-await sleep(200);
-const opened = await evaluate(`(() => {
-  const item = [...document.querySelectorAll('.menu-list .menu-item')]
-    .find((node) => /分组汇总|透视/.test(node.textContent));
-  if (!item) return false;
-  item.click();
-  return true;
-})()`);
-if (!opened) throw new Error("菜单里没有分组汇总");
+// Open 数据 → 分组汇总… The helper presses Escape first: a blind click on an already-open menu closes it and the
+// item that follows is never there.
+await openMenuItem({ evaluate, sleep }, "数据", "透视表…");
+await waitFor("Boolean(document.querySelector('.dialog.pivot'))", "pivot dialog");
+const opened = true;
 await waitFor("Boolean(document.querySelector('.dialog.pivot'))", "pivot dialog");
 
 // rows: city; values: amount · sum
@@ -165,7 +157,7 @@ await evaluate(`(() => {
 await sleep(200);
 await evaluate(`(() => {
   [...document.querySelectorAll('.dialog.pivot .dialog-actions button')]
-    .find((node) => node.textContent.trim() === '汇总').click();
+    .find((node) => node.textContent.trim() === '生成透视表').click();
   return true;
 })()`);
 await waitFor("Boolean(document.querySelector('.pivot-result table'))", "pivot result table", 25000);
