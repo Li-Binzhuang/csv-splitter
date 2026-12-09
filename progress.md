@@ -12726,3 +12726,5 @@ Round 1747（`区 NY` 关闭：`--lang zh` 只翻译报表家具，数据一个�
 ## 滚动路线图新增（Round 1743）
 - [x] 区 NX 工作流五步耗时进 gate（**已交付**）：`scripts/check_workflow_gate.sh` 自起 serve/静态站/Chrome，跑 `check_workflow_e2e.mjs` 五步，每步预算 = `docs/WORKFLOW_BASELINE.json` 的 **2×**；gate 新增 `workflow` 阶段，实测 **`workflow_steps=5 failed=0 total_ms=7719`** → `workflow ok (8.8s)`。
 - [x] 区 NZ 五个耗时的趋势记账（**已交付**）：每次 `workflow` 阶段追加一行到 `docs/WORKFLOW_HISTORY.json`（保留 60 条），`scripts/lib/workflow_history.py` 输出 `workflow_trend runs=3：open 1430→1424ms 持平；…`；模块自测 5 条全过。
+- [ ] 区 NW 报表**取值**的多语言（结构：契约 + 文案）：`--lang zh` 目前只翻家具，`kind`（`text`/`number`）、`finding`（`column x looks like a date`）仍是英文——它们是**数据描述**，要不要翻需要先决定边界。验收：先给出两种方案的取舍（后端翻 vs 前端词表），再落地一种并写进 `docs/`。
+- [ ] 区 NX 工作流里**第 6 步**：并发/多标签（结构：并发）：一次打开两张表、在两标签间切换时，撤销链、缓存与 `orders.csv · 已改 1` 标记是否各自独立。验收：真机两标签交替编辑，确认撤销各管各的。

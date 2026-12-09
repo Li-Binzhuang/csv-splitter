@@ -20,17 +20,20 @@
 ## 未完成（结构不同的多项）
 
 - [ ] 区 NV 筛选导出的上限本身
+- [ ] 区 NW 报表**取值**的多语言
+- [ ] 区 NX 工作流里**第 6 步**：并发/多标签
 - [~] 区 IX 负载抖动（部分）
 - [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `a3eba7ef feat(report): --lang zh translates the report's furniture, never its data`
 - `e0232933 feat(gate): the workflow timings keep a series, not just a budget`
 - `66c3cb77 feat(gate): the five-step workflow is a stage, with a budget per step`
 - `504ef638 refactor(scripts): one openSheet helper, so the hash-navigation bug cannot come back`
@@ -38,7 +41,6 @@
 - `0633871e test(scroll): the benchmark quotes the page when it sees no rows; macOS gate is green`
 - `6b289f78 test(scroll): one failure message instead of two; and 区 NB was already done in round 1042`
 - `9ada10c1 feat(gate): a scroll benchmark that starts its own stack, and a lesson that came back`
-- `b20bb362 fix(baseline): wall time is only compared on the machine that recorded it`
 
 ## 怎么复核
 
