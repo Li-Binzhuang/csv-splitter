@@ -11,6 +11,13 @@
 # Success prints the script's own last line and stays quiet. Failure prints every `FAIL`
 # line (capped, because a red run is a debugging session, not a transcript), then the
 # last three lines so the summary is still there.
+#
+# The failure marker is a check line that STARTS with `FAIL` (column 1). A survey on
+# 2026-12-10 found all 27 frontend/scripts/check_*_e2e.mjs printing through one
+# `${ok ? "PASS" : "FAIL"}` template and no `✗`-style private marker, so `^FAIL` is exactly
+# as wide as the scripts it wraps. Anything that dies without a FAIL line (a throw, an exit
+# before the first assertion) goes to the crash branch below instead of disappearing, and
+# the pinned sample for a non-FAIL marker lives in scripts/test_e2e_stage.sh.
 run_checked_e2e() {
   local name="$1" log="$2"
   shift 2

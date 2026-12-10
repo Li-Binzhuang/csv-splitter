@@ -1,3 +1,4 @@
+- 当前在做什么：**失败标记只有一种**——普查 27 个 `check_*_e2e.mjs`，全部行首 `FAIL`、零私有标记；契约写进 helper 注释，自测固定一条非 `FAIL` 样例（本轮）。
 - 当前在做什么：`scripts/check_web_assets.py`——**不启服务**校验 `index.html` 引用的资源都在包里；`release-check.sh` 解包后第一件事就跑它。
 - 当前在做什么：`release-check.sh` 现在**从 tarball 里验前端**（`/` 标题必须是 `csvx workbench`、引用到的 `/assets/*` 必须 200 且在包内）；`package.sh` 也随带 `web/`。
 - 当前在做什么：**发布包随带 `web/`**——`package_release.sh` 打前端构建产物，`verify_dist.sh` 校验不空；模拟打包布局实测 `/` 返回 React 应用。
@@ -9,9 +10,26 @@
 - 当前在做什么：首屏「先试一件事」三个按钮**逐个点过**——`统计某一列` 修前是静默无操作（`panel:*` 命令在外壳，按钮只查表格自己的注册表），现已走外壳并加守卫。
 - 当前在做什么：**连不上服务的第一屏**已给出可复制的 `csvx serve` 命令 + 参数解释 + 重试（本轮）。
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**连不上服务的第一屏**已给出可复制的 `csvx serve` 命令 + 参数解释 + 重试（本轮）。
-- 已经做完、待验证的：实测 **notice 14s / range·names·freeze·focus 各 8s / pivot·values 7s / exportcolumns·palette 5s / tabs 3s**；阶段 74.9 s 几乎全在这些脚本里，**不在启动**。
-- 明天第一件事：把 `notice-only`（14 s）的固定 `sleep` 换成等条件，目标 ≤ 8 s；再给 8 s 那一组做同样处理，阶段目标 ≤ 45 s。
+- 当前在做什么：**连不上服务的第一屏**已给出可复制的 `csvx serve` 命令 + 参数解释 + 重试；本轮清掉失败标记的不一致。
+- 已经做完、待验证的：`bash scripts/test_e2e_stage.sh` **13/13 PASS**、`failures=0`；顺带发现基线在 `a4a402be` 后已红（自测还写「只打印摘要」），已修绿。
+- 明天第一件事：区 O39——helper 失败时不给 **log 路径**，红的时候看不了全部断言；输出里补可复制路径，自测断言该文件存在。
+
+
+## Round 1047（2026-12-10 18:30–18:45）区 O38 失败标记普查：27/27 只讲 FAIL，外加一条非 FAIL 样例
+
+**下一步第一件事**：区 O39——`run_checked_e2e` 失败时只说「哪个脚本」，不给日志路径；验收：失败输出里打印可复制的 log 路径，并在 `test_e2e_stage.sh` 断言该路径存在且可读。
+
+**一、普查（O38 的验收要求）。** `frontend/scripts/check_*_e2e.mjs` 共 **27 个**：`grep -l '"FAIL"'` **27/27**，`✗|✘|✖|❌` **0**。失败行只有两种模板——`${ok ? "PASS" : "FAIL"}` 23 处、`${ok ? "ok  " : "FAIL"}` 4 处——失败时都是**行首 FAIL**，所以 helper 的 `^FAIL` 与脚本实际发出的标记**等宽**，不是更窄。没断言的崩溃（throw / 退出前无断言）本来就落到「no FAIL line」分支。
+
+**二、改动。**
+- `scripts/lib/e2e_stage.sh`：把契约写进注释（行首 `FAIL`、普查日期与 27/27、崩溃分支兜底、样例在自测里）。
+- `scripts/test_e2e_stage.sh`：新增第 5 条——固定样例 `✗ the tab did not open` + `exit 1` 必须落到「no FAIL line」，且末 3 行仍显示该行（把「不认非 FAIL 标记」这个洞写明而不是隐藏）；新增第 6 条——从源码普查 27 个脚本全部讲 `FAIL`、无人用私有标记（少于 20 个脚本也算红，防止普查空跑）。
+
+**三、顺手修掉的两处基线红。** ① `a4a402be` 给 helper 加了每脚本计时行，但自测第 1 条仍断言「只打印摘要」，HEAD 上跑 `bash scripts/test_e2e_stage.sh` 直接 **EXIT=1**；改成「计时行 + 摘要，且摘要仍在末尾」。② 新第 6 条在 `set -euo pipefail` 下用空 grep 赋值会**静默退出**（连失败行都不打），补 `|| true`。
+
+**验收**：`bash scripts/test_e2e_stage.sh` → **13/13 PASS，`e2e_stage_self_test_failures=0`，EXIT=0**；第 6 条打印 `all 27 check scripts emit line-start FAIL, none uses a private marker`。
+
+**本轮勾掉**：区 O38（失败标记一致性普查 + 契约注释 + 非 FAIL 固定样例）。
 
 
 ## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
@@ -13406,6 +13424,7 @@ Round 1800（`release-check.sh` 开始验前端：正例绿、两个反例都红
 - [x] 区 O33 gate 的**墙钟预算**（**已交付**）：`check_gate_times.py` 新增 `budget_report()` 与 `CSVX_GATE_BUDGET_SECONDS`（默认 **300 s**）；超支打印 `over budget: total 376.0s > 300.0s by 76.0s; the cost sits in:` 并按绝对耗时点名前 3 段（含 `+92.7s vs baseline` 这样的增量归因）；普通跑只警告、`scripts/check_gate_times.py --strict` 才退 1；self-test **13/13 PASS**，真实一轮 `total=228.2s budget=300.0s`。
 - [x] 区 O34 E2E 失败的**可读性**（**已交付**）：新增 `scripts/lib/e2e_stage.sh` 的 `run_checked_e2e()`（失败打全部 `^FAIL` 行 + 末 3 行，无 FAIL 行时明说「崩在断言前」）；tabs / palette / focus 三条统一走它；`scripts/test_e2e_stage.sh` **9/9 PASS**（含「没有任何一条仍被 tail -2 吞掉」的源码断言）。
 - [x] 区 O37 notice / pivotchart 的失败可读性（**已交付**）：两条改走 `run_checked_e2e`，`check_ui_e2e.sh` 全文件不再有 `| tail -2`；`scripts/test_e2e_stage.sh` **9/9 PASS**（5 次 helper 调用 + 5/5 脚本在场 + 「任何 tail -2 都算失败」）。
-- [ ] 区 O38（结构：失败标记的**一致性**）：`run_checked_e2e` 只认行首 `FAIL`；全部 `check_*_e2e.mjs` 是否都用同一个标记还没普查；验收：`grep` 出所有失败标记（`FAIL` / `✗` / `failed`），把 helper 能识别的写进注释并在自测里固定一条非 `FAIL` 标记的样例。
+- [x] 区 O38 失败标记的**一致性**（**已交付**，Round 1047）：普查 **27/27** 个 `check_*_e2e.mjs` 全部行首 `FAIL`、零私有标记（`✗|✘|✖|❌` 0 命中）；契约写进 `scripts/lib/e2e_stage.sh` 注释，自测新增「非 `FAIL` 标记落到崩溃分支」固定样例与源码普查，**13/13 PASS**。
+- [ ] 区 O39（结构：失败后的**证据可达性**）：helper 失败时只说「哪个脚本失败了」，不给 log 路径——想看完所有断言还得猜文件在哪；验收：失败输出里打印可复制的 log 路径（`log=<path>`），并在 `test_e2e_stage.sh` 断言该路径存在且可读。
 - [ ] 区 O35（结构：数字的**来历**）：`DEFAULT_BUDGET = 300` 是拍的，不是量出来的；验收：连跑 3 次 gate 取总时长中位数，预算写成「中位数 × 1.25」并注明是哪三次、什么日期。
 - [ ] 区 O36（结构：清单**真实性**）：`docs/E2E_WIRING.json` 剩下的豁免还没实测——上一轮只抽了 3 条，还剩约 17 条；验收：再抽 5 条实际跑一次，跑不了的理由改写成「实测结果」而不是判断。

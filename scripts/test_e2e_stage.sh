@@ -10,10 +10,14 @@ failures=0
 ok() { printf 'PASS %s\n' "$1"; }
 bad() { printf 'FAIL %s\n' "$1"; failures=$((failures + 1)); }
 
-# 1. Success: only the script's own last line, nothing else on stdout.
+# 1. Success: a timing line then the script's own last line. The timing is the whole point
+#    of the per-script numbers (`75s` lives in these scripts, not in startup), so the contract
+#    is "quiet except for the duration and the summary", not "summary only".
 success_out="$(run_checked_e2e quiet "$TMP/quiet.log" bash -c 'echo "check one"; echo "12/12 passed"')"
-[ "$success_out" = "12/12 passed" ] && ok "success prints the summary line only" \
-  || bad "success printed: ${success_out}"
+case "$success_out" in
+  "  quiet: "*"s"*"12/12 passed") ok "success prints the duration then the summary" ;;
+  *) bad "success printed: ${success_out}" ;;
+esac
 
 # 2. Failure: every FAIL line is there, plus the tail, and the return code is 1.
 set +e
@@ -64,5 +68,30 @@ done
   || bad "helper calls=${calls}, scripts present=${wired}/5"
 grep -qE '\| tail -2' "$ROOT_DIR/scripts/check_ui_e2e.sh" \
   && bad "a failure is still piped through tail -2" || ok "no failing run is piped through tail -2"
+# 5. The marker contract: a check failure is a line starting with `FAIL`. A script that
+#    invents its own marker (✗, "failed") is not recognised as a check failure — the crash
+#    branch says so and the tail still shows the line, so the gap is stated instead of
+#    hidden. This sample is the fixed example: change the helper's regex and it turns red.
+set +e
+odd_out="$(run_checked_e2e odd "$TMP/odd.log" bash -c 'echo "✗ the tab did not open"; echo "0/2 passed"; exit 1' 2>&1)"
+set -e
+case "$odd_out" in
+  *"no FAIL line"*) ok "a non-FAIL marker lands in the crash branch" ;;
+  *) bad "a non-FAIL marker was treated as a check failure: ${odd_out}" ;;
+esac
+case "$odd_out" in
+  *"✗ the tab did not open"*) ok "the non-FAIL line is still shown through the tail" ;;
+  *) bad "the non-FAIL line vanished: ${odd_out}" ;;
+esac
+
+# 6. Survey: the helper's `^FAIL` must be no narrower than the scripts it wraps.
+scripts_dir="$ROOT_DIR/frontend/scripts"
+all_e2e="$(ls "$scripts_dir"/check_*_e2e.mjs 2>/dev/null | wc -l | tr -d ' ')"
+speaking="$(grep -l '"FAIL"' "$scripts_dir"/check_*_e2e.mjs 2>/dev/null | wc -l | tr -d ' ')"
+exotic="$(grep -lE '✗|✘|✖|❌' "$scripts_dir"/check_*_e2e.mjs 2>/dev/null | wc -l | tr -d ' ' || true)"
+[ "$all_e2e" -ge 20 ] && [ "$speaking" -eq "$all_e2e" ] && [ "$exotic" -eq 0 ] \
+  && ok "all ${all_e2e} check scripts emit line-start FAIL, none uses a private marker" \
+  || bad "check scripts=${all_e2e}, speaking FAIL=${speaking}, exotic markers=${exotic}"
+
 printf 'e2e_stage_self_test_failures=%s\n' "$failures"
 [ "$failures" -eq 0 ]
