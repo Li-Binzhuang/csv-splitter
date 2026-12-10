@@ -144,6 +144,10 @@ release web/: 3 files
 - `verify_dist.sh` 增加 `web` 检查：有 `web/` 就必须有 `index.html` 且含 `<title`——**空目录比没有更糟**，它会被发现、然后静默回落；
 - 实测（模拟打包布局：二进制 + `web/` 同级、从 `/tmp` 启动）：启动日志指向 `<pkg>/web (the built frontend)`，
   `/` 返回 **`<title>csvx workbench</title>`**，`/assets/index-*.js` → **200 / 595,926 B**。
+- **门禁**：`scripts/release-check.sh` 现在从**解包出来的产物**起 serve 并断言
+  **`/` 的标题是 `csvx workbench`**、`index.html` 引用的**每个 `/assets/*` 都 200 且在包内**；
+  `scripts/package.sh` 也随带 `web/`，让「被检查的包」和「用户下载的包」形状一致。
+  两个反例都验过：换掉标题 → `FAIL: / is not the built frontend`；删掉 `index-*.js` → `FAIL: … answered 404`。
 
 ## 顺带修掉一个真 bug：日志写进关闭的管道会**杀死服务**
 

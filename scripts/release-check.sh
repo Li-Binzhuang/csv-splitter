@@ -70,6 +70,31 @@ case "$HEALTH" in *'"ready":true'*) printf '  ok   /health ready\n' ;; *) echo "
 case "$SPEC" in *'"reads"'*) printf '  ok   /spec answered\n' ;; *) echo "FAIL: /spec $SPEC" >&2; exit 1 ;; esac
 case "$ROW" in *'"rowKeys"'*) printf '  ok   /rows answered with keys\n' ;; *) echo "FAIL: /rows $ROW" >&2; exit 1 ;; esac
 
+# The frontend is the product a first-time user meets, and shipping the binary alone used to mean an installed release could only
+# show the built-in page. Two checks, from the unpacked artifact only:
+#   1. the page that is actually served is the real app, not the fallback;
+#   2. every asset that page references is inside the tarball — a stale or half-copied dist otherwise looks fine here and breaks
+#      on the user's machine.
+if [ -d ./web ]; then
+  PAGE="$(curl -s "127.0.0.1:8790/")"
+  case "$PAGE" in
+    *"<title>csvx workbench</title>"*) printf '  ok   / serves the built frontend\n' ;;
+    *) echo "FAIL: / is not the built frontend (still the built-in viewer?)" >&2; exit 1 ;;
+  esac
+  ASSETS="$(printf '%s' "$PAGE" | grep -oE '/assets/[A-Za-z0-9._-]+\.(js|css)' | sort -u)"
+  [ -n "$ASSETS" ] || { echo "FAIL: index.html references no assets" >&2; exit 1; }
+  for asset in $ASSETS; do
+    code="$(curl -s -o /dev/null -w '%{http_code}' "127.0.0.1:8790$asset")"
+    [ "$code" = "200" ] || { echo "FAIL: $asset answered $code" >&2; exit 1; }
+    [ -f "./web${asset}" ] || { echo "FAIL: $asset is served but missing from the tarball" >&2; exit 1; }
+  done
+  printf '  ok   %s referenced asset(s) present and served\n' "$(printf '%s\n' "$ASSETS" | wc -l | tr -d ' ')"
+else
+  # Not a failure: a release built without a frontend still works, it just shows the built-in viewer. Say so loudly, because a
+  # green check here must not be read as "the app shipped".
+  printf '  warn no web/ in the artifact — / falls back to the built-in viewer\n'
+fi
+
 kill -TERM "$SPID"
 for _ in $(seq 1 40); do kill -0 "$SPID" 2>/dev/null || break; sleep 0.25; done
 if kill -0 "$SPID" 2>/dev/null; then echo "FAIL: server did not exit on SIGTERM" >&2; exit 1; fi

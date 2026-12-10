@@ -1,3 +1,4 @@
+- 当前在做什么：`release-check.sh` 现在**从 tarball 里验前端**（`/` 标题必须是 `csvx workbench`、引用到的 `/assets/*` 必须 200 且在包内）；`package.sh` 也随带 `web/`。
 - 当前在做什么：**发布包随带 `web/`**——`package_release.sh` 打前端构建产物，`verify_dist.sh` 校验不空；模拟打包布局实测 `/` 返回 React 应用。
 - 当前在做什么：**EPIPE 是全局问题**——给 `csvx` 装 panic hook，`csvx --help | head -5` 不再 panic（原本退出码 101），遇到 EPIPE 安静退出 0。
 - 当前在做什么：`csvx serve` 自动探测构建产物（有 `dist` 用真应用、没有用内置查看器，并在启动日志说明用哪个）；顺带修掉「日志写进关闭管道 → EPIPE 杀死服务」。
@@ -12057,6 +12058,17 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1800（`release-check.sh` 开始验前端：正例绿、两个反例都红, ci, accepted）：
+  验收：`bash scripts/release-check.sh` → **`ok / serves the built frontend`** + **`ok 2 referenced asset(s) present and served`**、**整体 passed**；
+  **反例验证**：①把包内 `index.html` 的标题换掉 → **`FAIL: / is not the built frontend`**；②删掉被引用的 `index-*.js` → **`FAIL: … answered 404`**；正例仍绿。
+  一、**门禁盲区的补法**：`release-check.sh` 原来只跑 `--version / demo / serve / SIGTERM`，**完全不碰前端**——
+  今天刚把前端塞进 tarball，却没有任何东西保证塞对了、塞新了。
+  二、**顺手让 `package.sh` 也带 `web/`**：否则 release-check 验的包（单二进制）和用户下载的包（`package_release.sh`）**形状不同**，
+  「检查通过」就说明不了用户那台机器上的事。
+  三、**两个断言都从解包产物出发**：标题是 `csvx workbench`（真应用）而不是内置 viewer；`index.html` 引用到的每个资源**既 200、又在包内**——
+  陈旧 dist 或缺文件在这里就红，不会等到用户机器上才露。
+
+
   验收：`package_release.sh` 打包时 `release web/: 3 files`；`verify_dist.sh` 新增 `web` 检查（有 `web/` 必须有 `index.html` 且含 `<title`）；
   模拟打包布局（二进制与 `web/` 同级、从 `/tmp` 启动）实测：启动日志 **`<pkg>/web (the built frontend)`**、`/` → **`<title>csvx workbench</title>`**、
   `/assets/index-*.js` → **200 / 595,926 B**。

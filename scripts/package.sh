@@ -61,12 +61,20 @@ fi
 cp "$SRC" "staging/$BIN$EXT"
 chmod +x "staging/$BIN$EXT" 2>/dev/null || true
 
+# The frontend rides along as `web/`, the first place `csvx serve` looks for a viewer. Shipping the binary alone means an installed
+# artifact can only show the built-in page, and every first-run affordance lives in the React app — so the artifact a check opens
+# has to be the same shape as the one a user downloads.
+if [ -d frontend/dist ] && [ -f frontend/dist/index.html ]; then
+  rm -rf "staging/web"
+  cp -R frontend/dist "staging/web"
+fi
+
 rm -f "dist/$name.tar.gz" "dist/$name.zip" "dist/$name.tar.gz.sha256" "dist/$name.zip.sha256"
 if [ "$EXT" = ".exe" ]; then
-  ( cd staging && zip -q "../dist/$name.zip" "$BIN$EXT" )
+  ( cd staging && if [ -d web ]; then zip -qr "../dist/$name.zip" "$BIN$EXT" web; else zip -q "../dist/$name.zip" "$BIN$EXT"; fi )
   asset="dist/$name.zip"
 else
-  ( cd staging && tar czf "../dist/$name.tar.gz" "$BIN" )
+  ( cd staging && if [ -d web ]; then tar czf "../dist/$name.tar.gz" "$BIN" web; else tar czf "../dist/$name.tar.gz" "$BIN"; fi )
   asset="dist/$name.tar.gz"
 fi
 

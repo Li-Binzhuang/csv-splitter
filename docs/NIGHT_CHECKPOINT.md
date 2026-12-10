@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-10 18:01）
+# csvx 夜间检查点（2026-12-10 18:26）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1799**：发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted
+- **Round 1800**：`release-check.sh` 开始验前端：正例绿、两个反例都红, ci, accepted
+  - 证据：验收：`bash scripts/release-check.sh` → **`ok / serves the built frontend`** + **`ok 2 referenced asset(s) present and served`**、**整体 passed**；
   - 证据：验收：`cargo test -p csvx-cli --test cli a_reader_that_closes_early` → **1 passed**；`--test cli` **556 passed**；clippy 干净
   - 证据：验收：`cargo test -p csvx-cli --test serve` → **224 passed**；`--test docs` → **25 passed**；
-  - 证据：验收：`cargo test -p csvx-cli --test serve web_root` → **1 passed**；`cargo test -p csvx-cli --test docs` → **25 passed**；
-- **Round 1798**：`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted
+- **Round 1799**：发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1797**：自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted
+- **Round 1798**：`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -35,6 +35,7 @@
 
 ## 最近提交
 
+- `c6e1bac7 feat(release): the tarball carries the frontend, so an installed release shows the real app`
 - `4e355aa9 fix(cli): csvx | head no longer panics with a broken pipe`
 - `3893fbba feat(serve): find the built app next to the binary, and stop letting a closed pipe kill the server`
 - `b8f36ecf feat(serve): --web serves the real app, because --open was opening a different one`
@@ -42,7 +43,6 @@
 - `9147d36d test(e2e): the three first-run buttons are clicked on every gate run`
 - `02728ce7 fix(first-run): 统计某一列 was a button that did nothing`
 - `751c9daa feat(first-run): the screen for 'the server is not running' hands over the command`
-- `63511b5e feat(first-run): an empty folder offers a sample instead of a dead end`
 
 ## 怎么复核
 
