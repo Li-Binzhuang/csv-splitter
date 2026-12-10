@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Run one browser E2E inside a gate stage and make a failure readable.
+#
+# `node some_e2e.mjs | tail -2` shows the last two lines of a run. When a script with
+# 27 assertions fails, those two lines are the summary and the shell's own exit path —
+# the failing label, the one thing that says what broke, has scrolled out of reach.
+# Sourced by scripts/check_ui_e2e.sh; scripts/test_e2e_stage.sh proves the behaviour.
+
+# run_checked_e2e <name> <log> <command...>
+#
+# Success prints the script's own last line and stays quiet. Failure prints every `FAIL`
+# line (capped, because a red run is a debugging session, not a transcript), then the
+# last three lines so the summary is still there.
+run_checked_e2e() {
+  local name="$1" log="$2"
+  shift 2
+  if "$@" >"$log" 2>&1; then
+    tail -1 "$log"
+    return 0
+  fi
+  echo "ui-e2e: ${name} failed" >&2
+  local fail_lines
+  fail_lines="$(grep -E '^FAIL' "$log" | head -10 || true)"
+  if [ -n "$fail_lines" ]; then
+    printf '%s\n' "$fail_lines" >&2
+  else
+    # A script that dies before asserting (unsettled await, bad fixture) has no FAIL line:
+    # its stack trace is the only evidence, and saying so beats printing nothing.
+    echo "  (no FAIL line: the script stopped before its first failed check)" >&2
+  fi
+  tail -3 "$log" >&2
+  return 1
+}

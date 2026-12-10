@@ -122,6 +122,7 @@ await send("Emulation.setDeviceMetricsOverride", {
   mobile: false,
 });
 await send("Page.navigate", { url: freshUrl(FRONTEND) });
+await send("Page.bringToFront");
 await sleep(1500);
 await evaluate(`(() => {
   for (const key of Object.keys(localStorage)) if (key.startsWith('csvx.')) localStorage.removeItem(key);
@@ -129,6 +130,9 @@ await evaluate(`(() => {
   return true;
 })()`);
 await send("Page.navigate", { url: freshUrl(FRONTEND) });
+// The second navigation is the one that matters: without bringing the tab forward, `element.focus()` updates
+// activeElement but React's onFocus never runs, so data-grid-focus stays "none" and the wait below times out.
+await send("Page.bringToFront");
 await sleep(1200);
 await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid");
 await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);

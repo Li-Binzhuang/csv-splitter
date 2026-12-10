@@ -10,6 +10,8 @@
 set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 FRONTEND="$ROOT_DIR/frontend"
+# shellcheck source=scripts/lib/e2e_stage.sh
+. "$ROOT_DIR/scripts/lib/e2e_stage.sh"
 API="http://127.0.0.1:8808"
 
 # A skip is recorded, not just printed: a suite that always skips is a suite that covers
@@ -74,16 +76,16 @@ CSVX_PC_SHEET="${CSVX_E2E_SHEET:-t.csv}" \
   CSVX_PC_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" CSVX_PC_API="$API" \
   timeout 180 node scripts/check_pivotchart_e2e.mjs | tail -2
 # Three more scripts the audit of 区 O32 found were only "exempt" on paper: each runs green against this same stack.
-CSVX_TABS_API="$API" CSVX_TABS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
-  node scripts/check_tabs_e2e.mjs | tail -2
-CSVX_PALETTE_API="$API" CSVX_PALETTE_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
-  node scripts/check_palette_e2e.mjs | tail -2
-CSVX_FOCUS_API="$API" CSVX_FOCUS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
-  node scripts/check_focus_e2e.mjs > /tmp/csvx-focus-e2e.log 2>&1 || {
-    # tail -2 hides which check failed; when this stage goes red, the failing line has to be in the log.
-    grep -E '^FAIL' /tmp/csvx-focus-e2e.log | head -5
-    tail -2 /tmp/csvx-focus-e2e.log
-    exit 1
-  }
-tail -1 /tmp/csvx-focus-e2e.log
+# A failure has to name the check that broke, so all three go through run_checked_e2e (scripts/lib/e2e_stage.sh):
+# `tail -2` used to keep the summary and lose the failing label.
+E2E_LOG_DIR="${CSVX_E2E_LOG_DIR:-${TMPDIR:-/tmp}}"
+run_checked_e2e tabs-only "$E2E_LOG_DIR/csvx-tabs-e2e.log" \
+  env CSVX_TABS_API="$API" CSVX_TABS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_tabs_e2e.mjs
+run_checked_e2e palette-only "$E2E_LOG_DIR/csvx-palette-e2e.log" \
+  env CSVX_PALETTE_API="$API" CSVX_PALETTE_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_palette_e2e.mjs
+run_checked_e2e focus-only "$E2E_LOG_DIR/csvx-focus-e2e.log" \
+  env CSVX_FOCUS_API="$API" CSVX_FOCUS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  timeout 180 node scripts/check_focus_e2e.mjs
 echo "ui-e2e: ok"
