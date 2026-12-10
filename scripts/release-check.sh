@@ -44,6 +44,17 @@ tar xzf "$OLDPWD/$ASSET"
 
 printf '  ok   unpacked artifact (%s bytes)\n' "$(wc -c < "./csvx" | tr -d ' ')"
 
+# Cheapest consistency check available: does the page only point at files that are actually in the tarball? It needs no server, so it
+# runs before anything else touches the artifact — a stale dist copied with a newer index.html fails here, not on a user's screen.
+if [ -d ./web ]; then
+  if ! python3 "$OLDPWD/scripts/check_web_assets.py" ./web > web-assets.log 2>&1; then
+    cat web-assets.log >&2
+    echo "FAIL: the shipped frontend references files it does not contain" >&2
+    exit 1
+  fi
+  printf '  ok   %s\n' "$(tail -1 web-assets.log)"
+fi
+
 VERSION="$(./csvx --version)"
 case "$VERSION" in
   csvx*) printf '  ok   --version: %s\n' "$VERSION" ;;

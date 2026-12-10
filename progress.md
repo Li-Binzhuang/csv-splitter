@@ -1,3 +1,4 @@
+- 当前在做什么：`scripts/check_web_assets.py`——**不启服务**校验 `index.html` 引用的资源都在包里；`release-check.sh` 解包后第一件事就跑它。
 - 当前在做什么：`release-check.sh` 现在**从 tarball 里验前端**（`/` 标题必须是 `csvx workbench`、引用到的 `/assets/*` 必须 200 且在包内）；`package.sh` 也随带 `web/`。
 - 当前在做什么：**发布包随带 `web/`**——`package_release.sh` 打前端构建产物，`verify_dist.sh` 校验不空；模拟打包布局实测 `/` 返回 React 应用。
 - 当前在做什么：**EPIPE 是全局问题**——给 `csvx` 装 panic hook，`csvx --help | head -5` 不再 panic（原本退出码 101），遇到 EPIPE 安静退出 0。
@@ -12058,6 +12059,17 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1801（陈旧 dist 的最便宜检查：**不启服务**，只读两份文件, ci, accepted）：
+  验收：`python3 scripts/check_web_assets.py --self-test` → **`web_assets_self_test=ok`**（3 条：缺 css / 齐全 / 无引用）；
+  `bash scripts/release-check.sh` → **`ok web_assets=ok referenced=2`** 出现在**解包之后、起服务之前**；
+  **反例**：从包内删掉 `index-*.css` → **`web_assets=dirty`、退出码 1**，并点名缺哪个。
+  一、**放在最前面是有意的**：这条检查不需要服务、不需要网络、不需要浏览器——**解包后立刻能判**。
+  陈旧 dist（`index.html` 指向 `index-OLD.js`）就是在这里被抓住，而不是等用户打开页面。
+  二、**与上一轮的分工**：`check_web_assets.py` 抓「包内自相矛盾」（快、便宜）；`release-check` 的标题与 `/assets` 请求抓
+  「服务真的能把它送出去」（慢、但覆盖路由与静态服务）。两条都要，**一条便宜一条真实**。
+  三、**自测含「无引用」这一条**：页面根本没有 `/assets/` 时不算通过——那说明拿错了文件，而不是「没有缺失」。
+
+
 Round 1800（`release-check.sh` 开始验前端：正例绿、两个反例都红, ci, accepted）：
   验收：`bash scripts/release-check.sh` → **`ok / serves the built frontend`** + **`ok 2 referenced asset(s) present and served`**、**整体 passed**；
   **反例验证**：①把包内 `index.html` 的标题换掉 → **`FAIL: / is not the built frontend`**；②删掉被引用的 `index-*.js` → **`FAIL: … answered 404`**；正例仍绿。

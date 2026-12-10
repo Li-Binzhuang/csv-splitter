@@ -148,6 +148,9 @@ release web/: 3 files
   **`/` 的标题是 `csvx workbench`**、`index.html` 引用的**每个 `/assets/*` 都 200 且在包内**；
   `scripts/package.sh` 也随带 `web/`，让「被检查的包」和「用户下载的包」形状一致。
   两个反例都验过：换掉标题 → `FAIL: / is not the built frontend`；删掉 `index-*.js` → `FAIL: … answered 404`。
+- **不启服务的一致性检查**：`scripts/check_web_assets.py` 只读两份文件——`index.html` 引用的 `/assets/*` 必须真的在包里。
+  `release-check.sh` 在**解包后第一件事**就跑它：陈旧 dist（`index.html` 指向 `index-OLD.js`）或缺文件在这里就红，
+  不用等用户打开页面。自测 3 条（缺 css / 齐全 / 无引用），实测缺 1 个 css → `web_assets=dirty`、退出码 1。
 
 ## 顺带修掉一个真 bug：日志写进关闭的管道会**杀死服务**
 
