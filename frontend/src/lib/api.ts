@@ -277,11 +277,23 @@ export class ApiError extends Error {
 
 const DEFAULT_BASE = "http://127.0.0.1:8765";
 
+/**
+ * The API address this page should talk to.
+ *
+ * Order: what the user chose, then a build-time override, then the server that served this page (it writes
+ * `<meta name="csvx-api" content="http://addr:port">`), then the documented default. The meta tag matters because the same bundle is
+ * served by `csvx serve --web` on whatever port it bound, by a static host in tests, and by Vite in development — guessing from
+ * `location` would be wrong for two of those. Without it, `csvx serve` on its default 8787 opened a page that called 8765 and said
+ * 「连不上本地服务」 while the server was running right there.
+ */
 export function apiBase(): string {
   const stored = globalThis.localStorage?.getItem("csvx.apiBase");
   const fromEnv = (import.meta as unknown as { env?: Record<string, string> }).env
     ?.VITE_CSVX_API;
-  return (stored || fromEnv || DEFAULT_BASE).replace(/\/+$/, "");
+  const servedBy = globalThis.document
+    ?.querySelector?.('meta[name="csvx-api"]')
+    ?.getAttribute("content");
+  return (stored || fromEnv || servedBy || DEFAULT_BASE).replace(/\/+$/, "");
 }
 
 export function setApiBase(base: string): void {

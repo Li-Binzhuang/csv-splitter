@@ -1,3 +1,4 @@
+- 当前在做什么：**端口对不上的「连不上服务」**——`serve` 在自己送出的页面里注入 `<meta name="csvx-api">`，前端按「用户设置 → 构建变量 → 注入 → 默认」取值。
 - 当前在做什么：**失败标记只有一种**——普查 27 个 `check_*_e2e.mjs`，全部行首 `FAIL`、零私有标记；契约写进 helper 注释，自测固定一条非 `FAIL` 样例（本轮）。
 - 当前在做什么：`scripts/check_web_assets.py`——**不启服务**校验 `index.html` 引用的资源都在包里；`release-check.sh` 解包后第一件事就跑它。
 - 当前在做什么：`release-check.sh` 现在**从 tarball 里验前端**（`/` 标题必须是 `csvx workbench`、引用到的 `/assets/*` 必须 200 且在包内）；`package.sh` 也随带 `web/`。
@@ -12077,6 +12078,14 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1802（`serve` 默认 8787、前端默认 8765——页面说「连不上」而服务就在那儿, fix, accepted）：
+  验收：前端 `npm test` → **992/992 passed**（新增 `servedby.test.mjs` 3 条）；`cargo test -p csvx-cli --test serve web_root` → **1 passed**（断言页面含 `name="csvx-api"` 且地址等于实际绑定）；
+  实测：`serve --web frontend/dist` 的 `/` 含 **`csvx-api" content="http://127.0.0.1:8996"`**；同一份 `dist` 由静态站托管时**没有**这行（0 次匹配）。
+  一、**这是「第一印象」里最难查的一种**：服务明明在跑，页面说连不上——用户会以为装坏了。
+  二、**不能靠 `location` 猜**：同一份 bundle 还被静态站（测试）和 Vite（开发）托管，猜会错两种；**让服务它的那台自己说**最准。
+  三、**优先级要写清楚**：用户设置 > 构建期变量 > 注入的 meta > 文档默认——三条单测把顺序钉住，避免以后有人「顺手合并」。
+
+
 Round 1801（陈旧 dist 的最便宜检查：**不启服务**，只读两份文件, ci, accepted）：
   验收：`python3 scripts/check_web_assets.py --self-test` → **`web_assets_self_test=ok`**（3 条：缺 css / 齐全 / 无引用）；
   `bash scripts/release-check.sh` → **`ok web_assets=ok referenced=2`** 出现在**解包之后、起服务之前**；

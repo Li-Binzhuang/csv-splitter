@@ -164,6 +164,28 @@ release web/: 3 files
 原本会让进程 **panic（退出码 101，打印 `failed printing to stdout: Broken pipe`）**，读起来像 csvx 的 bug，其实是读端先走了。
 现在遇到 EPIPE **安静退出 0**；其他 panic 仍走默认 hook。守卫：`a_reader_that_closes_early_does_not_panic_the_tool`。
 
+## 端口对不上的「连不上服务」（本轮修）
+
+`csvx serve` 默认端口是 **8787**，而这个前端 bundle 的默认 API 是 **8765**。于是：
+
+```
+敲 csvx serve --open → 浏览器打开 http://127.0.0.1:8787/
+                     → 页面去连 8765 → 「连不上本地服务」
+```
+
+**服务就在那里，页面却说连不上。** 页面也不能自己从 `location` 猜地址：同一份 bundle 还会被静态站（测试）和 Vite（开发）托管，猜错两种情况。
+
+修法：**服务它的那台服务器自己说**。`csvx serve` 在它送出的 `index.html` 的 `<head>` 里注入一行：
+
+```html
+<meta name="csvx-api" content="http://127.0.0.1:8787">
+```
+
+前端 `apiBase()` 的优先级变成：**用户设置 → 构建期变量 → 注入的 meta → 文档默认值**。
+
+实测：`serve --web frontend/dist` 的 `/` 含 `csvx-api" content="http://127.0.0.1:8996"`；静态站（同一份 dist）**没有**这一行（0 次匹配）。
+单测 3 条覆盖优先级（注入 > 默认、用户选择 > 注入、无注入 → 8765）。
+
 ## 仍缺什么（记录）
 
 - **服务起来了但目录是空的**：现在是「先看一个示例」（1 次点击 / 105 ms 见首行）——已修。

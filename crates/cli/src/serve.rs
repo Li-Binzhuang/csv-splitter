@@ -437,6 +437,7 @@ fn handle(
         route: format!("{method} {}", target.split('?').next().unwrap_or(target)),
         started: std::time::Instant::now(),
         accept_gzip,
+        local: stream.local_addr().ok(),
     });
     let (path, query_string) = match target.split_once('?') {
         Some((p, q)) => (p, q),
@@ -529,7 +530,7 @@ fn handle(
                 200,
                 "text/html; charset=utf-8",
                 "inline",
-                &bytes,
+                &inject_api_hint(&bytes),
             ),
             None => respond_html(&mut stream, 200, VIEWER_HTML),
         },
@@ -1839,6 +1840,28 @@ fn asset_type(path: &str) -> &'static str {
         Some("json") => "application/json; charset=utf-8",
         _ => "application/octet-stream",
     }
+}
+
+/// Tell the page which server is serving it.
+///
+/// The app's default is the documented port 8765, but `csvx serve` defaults to 8787 — so a first-time user could run the command the
+/// docs give, watch the browser open, and land on 「连不上本地服务」 while the server was running right there. The page cannot guess
+/// its own API address from `location` either: the same bundle is also served by static hosts during tests and by Vite in development.
+/// So the server that ships the page says it, in one meta tag, and only pages served by `csvx serve` get the hint.
+fn inject_api_hint(html: &[u8]) -> Vec<u8> {
+    let text = String::from_utf8_lossy(html);
+    let Some(local) = http_ctx::current_local_addr() else {
+        return html.to_vec();
+    };
+    let tag = format!(r#"<meta name="csvx-api" content="http://{local}">"#);
+    let injected = match text.find("<head>") {
+        Some(at) => {
+            let after = at + "<head>".len();
+            format!("{}{}{}", &text[..after], tag, &text[after..])
+        }
+        None => format!("{tag}{text}"),
+    };
+    injected.into_bytes()
 }
 
 fn health_endpoint(stream: &mut TcpStream, root: &Path) -> io::Result<()> {
@@ -9825,6 +9848,8 @@ mod http_ctx {
         pub accept_gzip: bool,
         /// `Range: bytes=start-end`, already parsed into numbers.
         pub range: Option<(u64, Option<u64>)>,
+        /// The address this request arrived on, so a served page can be told which server is serving it.
+        pub local: Option<std::net::SocketAddr>,
     }
 
     impl Default for Request {
@@ -9836,6 +9861,7 @@ mod http_ctx {
                 started: std::time::Instant::now(),
                 accept_gzip: false,
                 range: None,
+                local: None,
             }
         }
     }
@@ -9850,6 +9876,11 @@ mod http_ctx {
 
     pub fn current() -> Request {
         CURRENT.with(|c| c.borrow().clone())
+    }
+
+    /// The address of the listening socket for the request in flight.
+    pub fn current_local_addr() -> Option<std::net::SocketAddr> {
+        CURRENT.with(|c| c.borrow().local)
     }
 }
 
