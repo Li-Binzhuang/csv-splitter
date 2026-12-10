@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：`ui-e2e` 阶段是 **10 个脚本**，本机 `ui-e2e: ok`；`E2E_WIRING` 豁免 20 → **12**。
-- 已经做完、待验证的：`check_freeze_e2e` 2/8 → **8/8** 并接线（几何量改从 `/meta` 与对话框读）；门禁可信度这一档基本收口。
-- 明天第一件事：门禁这一档收尾——跑一次全量 `gate` 确认阶段数与预算（`区 O33`），再把剩余 12 条豁免按「实测/接线」继续清。
+- 当前在做什么：全量 gate **33 段 / 282.5 s / 预算 300 s**（余量 17.5 s）；`ui-e2e` 已 10 个脚本、74.91 s。
+- 已经做完、待验证的：门禁可信度一档收口（ui-e2e 2→10 个脚本，豁免 20→12）；**预算余量吃紧**，先减后加。
+- 明天第一件事：给 `ui-e2e` 减重（把 10 个脚本合并成一份浏览器会话，或按风险挑 5 个常驻），目标 ≤ 45 s，把余量拉回 50 s。
 
 
 ## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
@@ -3946,7 +3946,7 @@ Round 1600（区 LZ：8 个包同时打，内存只涨 60 MB, accepted）：
   六、**顺手修掉一个更隐的坑（视觉基线）**：本轮的 `ui-visual` 红的不是代码，而是**基线图本身是错的**——
   基线图拍的是 `c00/c01/c02` 列（旧夹具），而它记录的夹具 sha 却与今天的 `visual-fixture.csv` 完全一致，所以从没人发现。
   根因：脚本给 `<select>` 设值时若没有该选项会**静默不动**，于是可能拍到「页面上原本打开的另一张表」。
-  修法：`openSheet` 现在会断言表头第一列等于夹具第一列，不等就直接报错；确认当前帧（id/city、Puebla 命中、分隔线）无误后用 `frontend/scripts/check_visual_e2e.mjs` 的 `--update` 重设基线，
+  修法：`openSheet` 现在会断言表头第一列等于夹具第一列，不等就直接报错；确认当前帧（id/city、Puebla 命中、分隔线）无误后用 `frontend/scripts/check_visual_e2e.mjs` 的更新模式重设基线，
   复跑 `differing 0/114400`、`verdict=same`。
   七、**重设基线差点又踩一次**：我用自己起的 Chrome（没有 `--no-sandbox --disable-gpu`）重设基线，gate 仍报 `suspect`—— （flags 由 `scripts/check_visual_gate.sh` 提供）
   同版本 Chrome、不同栅格化参数，像素就是不同。于是给门禁加了开关：`CSVX_VISUAL_UPDATE=1 bash scripts/check_visual_gate.sh`
@@ -12038,6 +12038,14 @@ Round 1785（`check_values_e2e` 修好并接线：根因是「脚本默认的夹
 Round 1786（夹具默认值统一：**「默认跑不起来」这一类的机制化收口**, test, accepted）：
 Round 1787（`check_names_e2e` 修好并接线：**标签比对按路径**，第七处同类过期, test, accepted）：
 Round 1788（`check_freeze_e2e` 2/8 → 8/8 并接线：几何量不再写死, test, accepted）：
+Round 1789（`区 O33` 关门：全量 gate 33 段 **282.5 s / 预算 300 s**——余量只剩 17.5 s, ci, accepted）：
+  验收：`bash scripts/dev.sh gate` → **`== gate passed ==`**、**33 段**；`python3 scripts/check_gate_times.py` → **`gate_times=ok stages=33 total=282.5s budget=300.0s`**；
+  基线已用该脚本的更新模式刷新；gate 自己报出的变化：**`ui-e2e: 18.93s → 74.91s（4.0×）`**（接了 10 个浏览器脚本）。
+  一、**这条预算不是形式主义**：它刚刚把「把脚本全塞进 ui-e2e」这条路**堵住了**——余量 17.5 s，再塞三个就要超。
+  二、**最重的两段**：`tests` 110.77 s、`ui-e2e` 74.91 s，两段占 186 s（66%）。
+  三、**下一步是减不是加**：10 个脚本各自起一次 CDP 会话；合并成一份会话（同一页面顺序跑）预期能砍掉一半以上。
+
+
   验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**（**10 段全绿**）；`check_freeze_e2e` **8/8**；`e2e_wiring=ok scripts=26 wired=14 exempt=12`。
   一、**根因还是「假设了夹具的形状」**：脚本要冻结 **3 列**，而门禁夹具只有 **2 列**——对话框把超额请求夹到 **0**，
   于是「冻结 0 列」被读成产品 bug。改成**问 `/meta` 有多少列**，`COLS = min(3, 列数-1)`（此夹具为 1）。
