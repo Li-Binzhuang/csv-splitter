@@ -111,7 +111,33 @@ csvx serve --root . --addr 127.0.0.1:8899   [复制命令] [重试]
 - **路径越界被拒**（`/assets/../secret.txt` → 非 200），与「服务目录」同一条规则；
 - 实测：`/` 返回 React 的 `index.html`；`/assets/index-f8g9qaPH.js` → **200 / text/javascript / 595,926 B**；越界 → **404**。
 
-**默认仍是内置查看器**是有意的：新装的二进制旁边通常没有 `dist`，此时它必须还能用。`--web` 是显式选择，下一步可以做「有 dist 就自动用」。
+**默认仍是内置查看器**是有意的：新装的二进制旁边通常没有 `dist`，此时它必须还能用。
+
+## 自动探测（本轮）
+
+不传 `--web` 时，`csvx serve` 自己找构建产物：**二进制所在目录**（`web/`、`frontend/dist/`）→ **当前目录**（`frontend/dist/`），
+**只有真的含 `index.html` 才算**。找到就用真应用，找不到就用内置查看器，并且**启动日志明说用的是哪一个**：
+
+```
+csvx API on http://127.0.0.1:8960  (root: /tmp/auto)
+  app   viewer                 frontend/dist (the built frontend)
+```
+
+```
+csvx API on http://127.0.0.1:8961  (root: /tmp/auto)
+  app   viewer                 the built-in viewer (no frontend next to this binary; pass --web <dir> for the full app)
+```
+
+实测：在仓库目录里跑 → `/` 返回 React 的 `<title>csvx workbench</title>`；在 `/tmp` 里跑 → 内置查看器。
+`--no-web` 强制内置（测试与脚本要可预测的页面，所以 `serve` 的测试 harness 全部带它）。
+
+## 顺带修掉一个真 bug：日志写进关闭的管道会**杀死服务**
+
+测试里，harness 只读 `csvx serve` 的**第一行**就把管道关掉 → 第二行 `println!` 触发 **EPIPE panic** → 整个服务崩掉，
+连接被 reset（`Connection reset by peer`）。真实世界里，`csvx serve | head -1` 或「只读首行再关管道」的 supervisor 都会踩到。
+
+修法：`serve` 的启动日志改走 `say()`，**写失败被忽略**——**日志永远不该是致命的**。实测 `serve | head -1` 之后
+`/health` 仍返回 **200**。
 
 ## 仍缺什么（记录）
 

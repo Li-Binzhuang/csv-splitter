@@ -1,3 +1,4 @@
+- 当前在做什么：`csvx serve` 自动探测构建产物（有 `dist` 用真应用、没有用内置查看器，并在启动日志说明用哪个）；顺带修掉「日志写进关闭管道 → EPIPE 杀死服务」。
 - 当前在做什么：发现 `--open` 打开的是**内置极简查看器**而非 React 产品界面；新增 `--web <dir>` 把构建产物挂到 `/`（含资源与越界防护）。
 - 当前在做什么：`csvx serve` 在**终端里**默认自动打开浏览器（地址取实际绑定值）；管道/CI/SSH 一律不弹窗，`--open`/`--no-open` 可强制。
 - 当前在做什么：首屏三键变成**门禁检查**（`check_firstrun_e2e`，5/5，3 s），`ui-e2e` 现 11 段；顺带修掉一次**插入时把命令切断**的错误（`names` 变成裸 `env`，0 s 假绿）。
@@ -12051,6 +12052,17 @@ Round 1793（首屏三个按钮逐个点过：`统计某一列` 原来是**静�
 Round 1794（首屏三键进 gate：`first-run` 5/5，**顺带抓出一次「插命令把命令切断」**, test, accepted）：
 Round 1795（`csvx serve` 敲完，界面自己出现——但**只在终端里**才弹, feat, accepted）：
 Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 把构建产物挂到 `/`, feat, accepted）：
+Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
+  验收：`cargo test -p csvx-cli --test serve` → **224 passed**；`--test docs` → **25 passed**；
+  实测：仓库目录里跑 → `/` 是 React（`<title>csvx workbench</title>`）、启动日志 `frontend/dist (the built frontend)`；
+  `/tmp` 里跑 → `the built-in viewer (… pass --web <dir> …)`；**`serve | head -1` 之后 `/health` 仍 200**。
+  一、**自动探测的判据是「真的含 `index.html`」**：一个叫 `dist` 却装着别的东西的目录不是界面，静默用它比明说更糟。
+  二、**启动日志必须说明用的是哪一个**——两种界面长得完全不同，用户不该猜「我的 build 生效了吗」。
+  三、**测试红了三次才挖到真 bug**：`serve` 的 harness 只读首行就关管道，第二行 `println!` 触发 **EPIPE panic** 把服务打死
+  （`Connection reset`）。这不是测试的错——`csvx serve | head -1` 在任何 supervisor 里都会踩到。改为 `say()` 忽略写失败：
+  **日志永远不该致命**。
+
+
   验收：`cargo test -p csvx-cli --test serve web_root` → **1 passed**；`cargo test -p csvx-cli --test docs` → **25 passed**；
   真机实测：`--web frontend/dist` 时 `/` 返回 React `index.html`、`/assets/index-f8g9qaPH.js` → **200 / text/javascript / 595,926 B**、
   `/assets/../secret.txt` → **非 200**。

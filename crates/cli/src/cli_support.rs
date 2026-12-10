@@ -467,8 +467,9 @@ const COMMAND_OPTIONS: &[(&str, &[(&str, &str)])] = &[
             ("--no-open", "Do not open a browser (scripts, CI, headless boxes)"),
             (
                 "--web",
-                "Serve a built frontend from this directory at / (default: the built-in viewer)",
+                "Serve a built frontend from this directory at / (auto-detected when one sits beside the binary)",
             ),
+            ("--no-web", "Serve the built-in viewer even if a frontend was found"),
         ],
     ),
     (

@@ -145,6 +145,14 @@ pub fn check(addr: &str, root: &Path) -> i32 {
     }
 }
 
+/// One line to stdout, where a closed pipe is not an error.
+///
+/// `csvx serve` is meant to run for hours, often under something that watches its first line. EPIPE must not become a panic.
+fn say(line: &str) {
+    use std::io::Write;
+    let _ = writeln!(std::io::stdout(), "{line}");
+}
+
 pub struct ServerConfig {
     pub addr: String,
     /// Every request path must resolve inside this directory.
@@ -167,19 +175,32 @@ pub fn run(cfg: ServerConfig) -> io::Result<()> {
     if !local.ip().is_loopback() {
         eprintln!("warning: listening on {local}, not loopback — anyone who can reach this port can read files under {}", root.display());
     }
-    if let Some(web) = &cfg.web {
-        let index = web.join("index.html");
-        if index.is_file() {
-            WEB_ROOT.set(web.clone()).ok();
-        } else {
-            println!(
-                "  !     {:<22} {} has no index.html — serving the built-in viewer",
-                "web",
-                web.display()
-            );
+    // A reader that takes the first line and closes the pipe (a supervisor, a test harness, `head -1`) must not kill the
+    // server: writing to a closed stdout raises EPIPE, and `println!` treats that as fatal. Logging may never be fatal.
+    say(&format!(
+        "csvx API on http://{local}  (root: {})",
+        root.display()
+    ));
+    // Which viewer this process is serving. Said out loud, because the two look nothing alike and a user should not have to
+    // guess which one they are looking at — or whether their `npm run build` was picked up.
+    match &cfg.web {
+        Some(web) => {
+            if web.join("index.html").is_file() {
+                WEB_ROOT.set(web.clone()).ok();
+                say(&format!("  app   {:<22} {} (the built frontend)", "viewer", web.display()));
+            } else {
+                say(&format!(
+                    "  !     {:<22} {} has no index.html — serving the built-in viewer",
+                    "viewer",
+                    web.display()
+                ));
+            }
         }
+        None => say(&format!(
+            "  app   {:<22} the built-in viewer (no frontend next to this binary; pass --web <dir> for the full app)",
+            "viewer"
+        )),
     }
-    println!("csvx API on http://{local}  (root: {})", root.display());
     if cfg.open {
         // The address is the one the listener actually bound, so the browser opens the page the server is serving.
         super::browser::open(&format!("http://{local}/"));

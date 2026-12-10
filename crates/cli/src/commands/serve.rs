@@ -9,6 +9,7 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
     // `--web <dir>` serves a built frontend at `/`. Without it the binary serves its own self-contained page, which is what a
     // fresh install has: nobody has run `npm run build` yet.
     let mut web: Option<PathBuf> = None;
+    let mut web_explicit = false;
     // Default on **only for a person at a terminal**. The point is that a first-time user does not have to know their own port;
     // the constraint is that scripts, tests and supervisors must never have a browser launched at them — their stdout is a pipe,
     // so the terminal check is the honest signal. `--open` / `--no-open` override it either way.
@@ -43,8 +44,17 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
                 }
             },
             "--check" => check = true,
+            // Serve the self-contained viewer even when a built frontend is sitting next to the binary. Tests and scripts want
+            // the page they can predict; discovery is a convenience for people, not a default for programs.
+            "--no-web" => {
+                web = None;
+                web_explicit = true;
+            }
             "--web" => match p.value("--web") {
-                Ok(value) => web = Some(PathBuf::from(value)),
+                Ok(value) => {
+                    web = Some(PathBuf::from(value));
+                    web_explicit = true;
+                }
                 Err(e) => {
                     eprintln!("error: {e}");
                     return 2;
@@ -71,6 +81,12 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
     if check {
         return serve::check(&addr, &root);
     }
+    if !web_explicit {
+        // Look for a built frontend where a release actually puts one: beside the binary (`<bin>/../frontend/dist` for a repo
+        // build, `<bin>/web` for a packaged one), then the working directory. Found means the real app; not found means the
+        // self-contained viewer, which is why that stays the default rather than a special case.
+        web = discover_web();
+    }
     if check && open {
         // `--check` prints and exits; opening a browser for a validation pass would be a surprise.
         open = false;
@@ -87,4 +103,24 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
             1
         }
     }
+}
+
+/// A built frontend sitting next to this binary, if there is one.
+///
+/// Order matters: the binary's own directory first (that is what a release ships), then the current directory (a checkout).
+/// A path is only accepted when it actually contains `index.html` — a directory named `dist` that holds something else is not
+/// a viewer, and silently serving the old one would be worse than saying so.
+fn discover_web() -> Option<PathBuf> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("web"));
+            candidates.push(dir.join("frontend/dist"));
+            candidates.push(dir.join("../frontend/dist"));
+        }
+    }
+    candidates.push(PathBuf::from("frontend/dist"));
+    candidates
+        .into_iter()
+        .find(|candidate| candidate.join("index.html").is_file())
 }

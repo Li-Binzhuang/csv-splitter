@@ -89,7 +89,7 @@ fn start_with_env(root: &PathBuf, env: &[(&str, &str)]) -> Server {
     child
         .args(["serve", "--root"])
         .arg(root)
-        .args(["--addr", "127.0.0.1:0"]);
+        .args(["--addr", "127.0.0.1:0", "--no-web"]);
     for (name, value) in env {
         child.env(name, value);
     }
