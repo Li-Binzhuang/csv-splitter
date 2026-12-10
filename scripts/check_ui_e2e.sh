@@ -66,19 +66,22 @@ if ! node -e '
 fi
 
 node scripts/e2e_stack.mjs up >/dev/null
+E2E_LOG_DIR="${CSVX_E2E_LOG_DIR:-${TMPDIR:-/tmp}}"
 check_params
-CSVX_NOTICE_API="$API" npm run test:notice --silent | tail -2
+run_checked_e2e notice-only "$E2E_LOG_DIR/csvx-notice-e2e.log" \
+  env CSVX_NOTICE_API="$API" npm run test:notice --silent
 # The pivot chart script is a second view of the same stack. It sat unwired for two rounds while a dialog rename broke it;
 # scripts/check_e2e_wiring.py now fails when a new E2E script is neither wired nor explained.
 # The sheet is the stack's own fixture (t.csv), not the orders.csv these scripts default to. Passing the wrong name made
 # the script wait for a grid that never came — an unsettled top-level await with no message, which reads like a hang.
-CSVX_PC_SHEET="${CSVX_E2E_SHEET:-t.csv}" \
+run_checked_e2e pivotchart "$E2E_LOG_DIR/csvx-pivotchart-e2e.log" \
+  env CSVX_PC_SHEET="${CSVX_E2E_SHEET:-t.csv}" \
   CSVX_PC_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" CSVX_PC_API="$API" \
-  timeout 180 node scripts/check_pivotchart_e2e.mjs | tail -2
+  timeout 180 node scripts/check_pivotchart_e2e.mjs
 # Three more scripts the audit of 区 O32 found were only "exempt" on paper: each runs green against this same stack.
-# A failure has to name the check that broke, so all three go through run_checked_e2e (scripts/lib/e2e_stage.sh):
+# A failure has to name the check that broke, so every script below goes through run_checked_e2e
+# (scripts/lib/e2e_stage.sh):
 # `tail -2` used to keep the summary and lose the failing label.
-E2E_LOG_DIR="${CSVX_E2E_LOG_DIR:-${TMPDIR:-/tmp}}"
 run_checked_e2e tabs-only "$E2E_LOG_DIR/csvx-tabs-e2e.log" \
   env CSVX_TABS_API="$API" CSVX_TABS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_tabs_e2e.mjs

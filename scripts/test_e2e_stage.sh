@@ -54,13 +54,15 @@ grep -q 'scripts/lib/e2e_stage.sh' "$ROOT_DIR/scripts/check_ui_e2e.sh" \
   && ok "the ui-e2e stage sources the helper" || bad "the ui-e2e stage does not source the helper"
 calls="$(grep -c '^run_checked_e2e ' "$ROOT_DIR/scripts/check_ui_e2e.sh" || true)"
 wired=0
-for script in check_tabs_e2e.mjs check_palette_e2e.mjs check_focus_e2e.mjs; do
-  grep -q "node scripts/${script}" "$ROOT_DIR/scripts/check_ui_e2e.sh" && wired=$((wired + 1))
+# `notice` runs through the npm script (frontend/package.json: test:notice), which is why it is
+# matched by that name and not by its file.
+for marker in scripts/check_tabs_e2e.mjs scripts/check_palette_e2e.mjs scripts/check_focus_e2e.mjs \
+  scripts/check_pivotchart_e2e.mjs test:notice; do
+  grep -q "${marker}" "$ROOT_DIR/scripts/check_ui_e2e.sh" && wired=$((wired + 1))
 done
-[ "$calls" -ge 3 ] && [ "$wired" -eq 3 ] && ok "all three scripts go through the helper (${calls} calls)" \
-  || bad "helper calls=${calls}, scripts present=${wired}/3"
-grep -qE 'check_(tabs|palette|focus)_e2e.mjs \| tail -2' "$ROOT_DIR/scripts/check_ui_e2e.sh" \
+[ "$calls" -ge 5 ] && [ "$wired" -eq 5 ] && ok "every wired script goes through the helper (${calls} calls, ${wired}/5 scripts)" \
+  || bad "helper calls=${calls}, scripts present=${wired}/5"
+grep -qE '\| tail -2' "$ROOT_DIR/scripts/check_ui_e2e.sh" \
   && bad "a failure is still piped through tail -2" || ok "no failing run is piped through tail -2"
-
 printf 'e2e_stage_self_test_failures=%s\n' "$failures"
 [ "$failures" -eq 0 ]

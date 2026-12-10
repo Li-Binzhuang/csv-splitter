@@ -1,9 +1,8 @@
 
 ## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
 
-**下一步第一件事**：区 O37——`scripts/check_ui_e2e.sh` 里 **pivotchart 与 notice** 两条仍是 `| tail -2`（同一个病，
-本轮只治了三条）；做法照搬 `scripts/lib/e2e_stage.sh` 的 `run_checked_e2e`，并在 `scripts/test_e2e_stage.sh` 里
-加一条「这两条也走 helper」的源码断言。
+**下一步第一件事**：区 O38——`run_checked_e2e` 只认行首 `FAIL`，先普查全部 `check_*_e2e.mjs` 用的失败标记
+（`FAIL` / `✗` / `failed`…），把 helper 认得的写清，并在 `scripts/test_e2e_stage.sh` 固定一条非 `FAIL` 标记的样例。
 
 **下一步第一件事**原来是「给 gate 定一个墙钟预算（例如 300 s），超了要在日志里点名是哪个阶段涨的」。
 上一轮已经把 timings 对比做出来了（谁比基线慢），但**总时长没有人管**：32 个阶段各自都「差不多」，
@@ -67,6 +66,18 @@ with_retry: gave up after 2 attempt(s)
   且没有任何一条失败仍被 `tail -2` 吞掉。
 
 **本轮也勾掉**：区 O34（E2E 失败可读性统一）。
+
+
+### 同轮第三步：区 O37 notice 与 pivotchart 也走同一个 helper
+
+同一个病只剩这两条（`npm run test:notice | tail -2`、`check_pivotchart_e2e.mjs | tail -2`），照搬第一步的写法：
+
+- `scripts/check_ui_e2e.sh`：`notice-only` / `pivotchart` 两条改为 `run_checked_e2e`；`E2E_LOG_DIR` 提到
+  `e2e_stack.mjs up` 之后定义一次（原来只在末段有）；全文件现在**没有一处 `| tail -2`**。
+- `scripts/test_e2e_stage.sh`：断言从 3 条扩到 **5 条**（notice 用 `test:notice` 匹配，因为它走 npm script
+  `node scripts/check_notice_e2e.mjs`），并加「任何 `| tail -2` 都算失败」的全文件断言。**9/9 PASS**。
+
+**本轮也勾掉**：区 O37（notice / pivotchart 的失败可读性）。
 
 
 ## Round 1045（2026-12-09 18:30–18:50）区 NE 禁用行不再被说成「没有」
@@ -13188,6 +13199,7 @@ Round 1781（`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什�
 - [ ] 区 O32 20 条豁免里有多少是**过期的**（结构：清单真实性）：我按「需要特殊环境」写了理由，但没有逐条验证（例如 `check_focus_e2e` 说「已由纯函数覆盖」——那是判断不是事实）；验收：抽 5 条实际跑一次，能跑的接进门禁，跑不了的把理由改写成实测结果。
 - [x] 区 O33 gate 的**墙钟预算**（**已交付**）：`check_gate_times.py` 新增 `budget_report()` 与 `CSVX_GATE_BUDGET_SECONDS`（默认 **300 s**）；超支打印 `over budget: total 376.0s > 300.0s by 76.0s; the cost sits in:` 并按绝对耗时点名前 3 段（含 `+92.7s vs baseline` 这样的增量归因）；普通跑只警告、`scripts/check_gate_times.py --strict` 才退 1；self-test **13/13 PASS**，真实一轮 `total=228.2s budget=300.0s`。
 - [x] 区 O34 E2E 失败的**可读性**（**已交付**）：新增 `scripts/lib/e2e_stage.sh` 的 `run_checked_e2e()`（失败打全部 `^FAIL` 行 + 末 3 行，无 FAIL 行时明说「崩在断言前」）；tabs / palette / focus 三条统一走它；`scripts/test_e2e_stage.sh` **9/9 PASS**（含「没有任何一条仍被 tail -2 吞掉」的源码断言）。
-- [ ] 区 O37（结构：**可观测性**的漏网之鱼）：`check_ui_e2e.sh` 里还有 pivotchart 与 notice 两条是 `| tail -2`，本轮只改了三条；验收：同样的注入式自测证明这两条红了也能看到失败标签。
+- [x] 区 O37 notice / pivotchart 的失败可读性（**已交付**）：两条改走 `run_checked_e2e`，`check_ui_e2e.sh` 全文件不再有 `| tail -2`；`scripts/test_e2e_stage.sh` **9/9 PASS**（5 次 helper 调用 + 5/5 脚本在场 + 「任何 tail -2 都算失败」）。
+- [ ] 区 O38（结构：失败标记的**一致性**）：`run_checked_e2e` 只认行首 `FAIL`；全部 `check_*_e2e.mjs` 是否都用同一个标记还没普查；验收：`grep` 出所有失败标记（`FAIL` / `✗` / `failed`），把 helper 能识别的写进注释并在自测里固定一条非 `FAIL` 标记的样例。
 - [ ] 区 O35（结构：数字的**来历**）：`DEFAULT_BUDGET = 300` 是拍的，不是量出来的；验收：连跑 3 次 gate 取总时长中位数，预算写成「中位数 × 1.25」并注明是哪三次、什么日期。
 - [ ] 区 O36（结构：清单**真实性**）：`docs/E2E_WIRING.json` 剩下的豁免还没实测——上一轮只抽了 3 条，还剩约 17 条；验收：再抽 5 条实际跑一次，跑不了的理由改写成「实测结果」而不是判断。
