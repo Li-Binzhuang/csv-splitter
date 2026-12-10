@@ -715,6 +715,7 @@ export function App() {
                       ? { where: shared.where, order: shared.order }
                       : undefined
                   }
+                  onPanel={(panel) => setDrawer(panel as Exclude<Drawer, null>)}
                   onOpenHelp={(query) => {
                     setHelpQuery(query);
                     setHelpOpen(true);

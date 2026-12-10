@@ -635,6 +635,8 @@ interface Props {
   onOpenFile?: (path: string) => void;
   /** Open the help panel with a query, so an error can hand its own sentence over. */
   onOpenHelp?: (query: string) => void;
+  /** Open a right-hand drawer (统计/图表…). The shell owns which one is open. */
+  onPanel?: (panel: string) => void;
   /** Reports how many rows the current view would export, so the menu can say so. */
   onRows?: (info: { rows: number; exact: boolean }) => void;
   /** Reports staged-but-unapplied edits, so closing the tab can warn first. */
@@ -651,6 +653,7 @@ export function DataTable({
   commands,
   onOpenFile,
   onOpenHelp,
+  onPanel,
   onRows,
   onStaged,
   onHelp,
@@ -3952,6 +3955,12 @@ export function DataTable({
                 }
                 if (step.id === "filter") {
                   setFilterDialog(columns[0] ?? "");
+                  return;
+                }
+                // `panel:*` commands are the shell's (it owns the drawer), not this component's: looking only in
+                // commands.current made 统计某一列 a button that did nothing at all.
+                if (step.id.startsWith("panel:")) {
+                  onPanel?.(step.id.slice("panel:".length));
                   return;
                 }
                 commands?.current?.[step.id]?.();

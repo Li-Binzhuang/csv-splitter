@@ -34,3 +34,18 @@ test("the normal case needs no button at all", () => {
   assert.equal(plan.action, "none");
   assert.equal(plan.label, "");
 });
+
+// A first-run button that does nothing is worse than no button: 统计某一列 asked `commands.current["panel:stats"]`, but the drawer
+// belongs to the shell, so the click was a silent no-op. The step now dispatches through the shell like the menu does.
+test("every first-run step lands somewhere the shell can reach", async () => {
+  const { FIRST_RUN_STEPS } = await import("../src/lib/firstrun.ts");
+  const { MENUS } = await import("../src/lib/menus.ts");
+  const menuIds = new Set(MENUS.flatMap((menu) => menu.items.map((item) => item.id)));
+  for (const step of FIRST_RUN_STEPS) {
+    const shellHandled = step.id.startsWith("panel:") || step.id === "export-sample";
+    assert.ok(
+      shellHandled || menuIds.has(step.id),
+      `${step.label}（${step.id}）既不是 shell 处理的，也不在任何菜单里`,
+    );
+  }
+});
