@@ -70,4 +70,17 @@ CSVX_NOTICE_API="$API" npm run test:notice --silent | tail -2
 # scripts/check_e2e_wiring.py now fails when a new E2E script is neither wired nor explained.
 CSVX_PC_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" CSVX_PC_API="$API" \
   node scripts/check_pivotchart_e2e.mjs | tail -2
+# Three more scripts the audit of 区 O32 found were only "exempt" on paper: each runs green against this same stack.
+CSVX_TABS_API="$API" CSVX_TABS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_tabs_e2e.mjs | tail -2
+CSVX_PALETTE_API="$API" CSVX_PALETTE_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_palette_e2e.mjs | tail -2
+CSVX_FOCUS_API="$API" CSVX_FOCUS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_focus_e2e.mjs > /tmp/csvx-focus-e2e.log 2>&1 || {
+    # tail -2 hides which check failed; when this stage goes red, the failing line has to be in the log.
+    grep -E '^FAIL' /tmp/csvx-focus-e2e.log | head -5
+    tail -2 /tmp/csvx-focus-e2e.log
+    exit 1
+  }
+tail -1 /tmp/csvx-focus-e2e.log
 echo "ui-e2e: ok"

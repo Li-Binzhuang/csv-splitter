@@ -10,7 +10,7 @@
     },
     {
       "script": "check_exportcap_e2e.mjs",
-      "why": "27 条断言里有下载与 ZIP 检查，需要独立的下载目录；目前按轮次手工跑"
+      "why": "27 条断言里含下载与 ZIP 检查，需要独立下载目录；按轮次手工跑（最近一次 27/27）"
     },
     {
       "script": "check_exportcolumns_e2e.mjs",
@@ -23,10 +23,6 @@
     {
       "script": "check_flow_e2e.mjs",
       "why": "五步工作流已有专用门禁 scripts/check_workflow_gate.sh（带独立夹具与预算）"
-    },
-    {
-      "script": "check_focus_e2e.mjs",
-      "why": "焦点行为已由 focustrap/dialogkeys 等纯函数单测覆盖"
     },
     {
       "script": "check_freeze_e2e.mjs",
@@ -43,10 +39,6 @@
     {
       "script": "check_pages_e2e.mjs",
       "why": "分页行为已有 pagination 单测覆盖"
-    },
-    {
-      "script": "check_palette_e2e.mjs",
-      "why": "命令面板已有 commandpalette/palette 单测覆盖"
     },
     {
       "script": "check_presets_e2e.mjs",
@@ -71,10 +63,6 @@
     {
       "script": "check_snapshots_e2e.mjs",
       "why": "快照对比已有 snapshotdiff 单测覆盖"
-    },
-    {
-      "script": "check_tabs_e2e.mjs",
-      "why": "多标签已有 worktabs/sheetswitch 单测覆盖（含跨标签撤销的回归）"
     },
     {
       "script": "check_values_e2e.mjs",

@@ -19,6 +19,13 @@ const API = process.env.CSVX_TABS_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_TABS_CDP ?? "http://127.0.0.1:9333";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Page.navigate to the URL the page already has does not reload the document, so state survives between stages: a dialog
+// left open by one script hid the grid from the next. Every navigation carries a new ?v=.
+let navigateSeq = 0;
+function freshUrl(url) {
+  navigateSeq += 1;
+  return `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}-${navigateSeq}`;
+}
 
 async function connect() {
   for (let attempt = 0; attempt < 40; attempt += 1) {
@@ -147,7 +154,7 @@ const check = (name, ok, detail) => {
 
 await send("Page.enable");
 await send("Runtime.enable");
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: freshUrl(FRONTEND) });
 await sleep(1500);
 await evaluate(`(() => {
   localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
@@ -155,7 +162,7 @@ await evaluate(`(() => {
   localStorage.removeItem('csvx.recent.v1');
   return true;
 })()`);
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: freshUrl(FRONTEND) });
 await sleep(1200);
 await waitFor("document.querySelectorAll('[data-work-tab]').length >= 1", "the first tab");
 
@@ -186,7 +193,9 @@ check("one aria-selected tab", three.selectedCount === 1, `selected=${three.sele
 check("tablist role announced", three.roleTablist, "role=tablist aria-label=打开的文件");
 check(
   "the newest file becomes the active tab",
-  three.active === newest,
+  // The label carries the unsaved-edits marker (「orders.csv · 已改 1」) when the sheet has history, so the tab is
+  // identified by its path, not by the whole label.
+  typeof three.active === "string" && three.active.split(" · ")[0] === newest,
   `active=${three.active} expected=${newest}`,
 );
 check(
@@ -220,7 +229,7 @@ if (toOpen.length === 0) {
     `tabs=${afterClose.tabs} active=${afterClose.active}`,
   );
 
-  await send("Page.navigate", { url: FRONTEND });
+  await send("Page.navigate", { url: freshUrl(FRONTEND) });
   await sleep(1800);
   await waitFor("document.querySelectorAll('[data-work-tab]').length >= 1", "restored tabs");
   const restored = await state();

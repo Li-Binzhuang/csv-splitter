@@ -16,6 +16,13 @@ const CDP = process.env.CSVX_FOCUS_CDP ?? "http://127.0.0.1:9333";
 const SHEET = process.env.CSVX_FOCUS_SHEET ?? "orders.csv";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Page.navigate to the URL the page already has does not reload the document, so state survives between stages: a dialog
+// left open by one script hid the grid from the next. Every navigation carries a new ?v=.
+let navigateSeq = 0;
+function freshUrl(url) {
+  navigateSeq += 1;
+  return `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}-${navigateSeq}`;
+}
 const assertions = [];
 function check(label, ok, detail = "") {
   assertions.push({ label, ok: Boolean(ok) });
@@ -111,14 +118,14 @@ await send("Emulation.setDeviceMetricsOverride", {
   deviceScaleFactor: 1,
   mobile: false,
 });
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: freshUrl(FRONTEND) });
 await sleep(1500);
 await evaluate(`(() => {
   for (const key of Object.keys(localStorage)) if (key.startsWith('csvx.')) localStorage.removeItem(key);
   localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
   return true;
 })()`);
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: freshUrl(FRONTEND) });
 await sleep(1200);
 await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid");
 await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
@@ -164,11 +171,18 @@ const look = () =>
 
 // 1. Focus with nothing selected: there is nothing to point at, so the box keeps a ring.
 await evaluate(`(() => {
+  // Blur first: if the grid already had focus (a previous script in the same page), wrap.focus() fires no focus event
+  // and the component never learns it owns the keyboard — data-grid-focus stays "none" and this check failed only when
+  // the stage ran it after another script.
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   const wrap = document.querySelector('.grid-wrap.virtual');
   wrap.focus();
   return document.activeElement === wrap;
 })()`);
-await sleep(300);
+await waitFor(
+  `document.querySelector('.grid-wrap.virtual')?.getAttribute('data-grid-focus') === 'grid'`,
+  "the grid takes focus",
+);
 let state = await look();
 console.log(`\nfocus, no cursor: ${JSON.stringify(state)}`);
 check("the box takes keyboard focus", state.focused === true, String(state.activeElement));

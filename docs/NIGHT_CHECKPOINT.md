@@ -21,6 +21,8 @@
 
 - [ ] 区 NW 报表**取值**的多语言
 - [ ] 区 O4 `archive=zip` 是否接受 `where`
+- [ ] 区 O32 20 条豁免里有多少是**过期的**
+- [ ] 区 O33 gate 阶段数的**预算**
 - [~] 区 IX 负载抖动（部分）
 - [~] 区 MQ 其余导出入口也带字节提示（部分）
 - [~] 区 MC 筛选 0 行的空态给一键清除（部分）
@@ -32,6 +34,7 @@
 
 ## 最近提交
 
+- `2d01e262 ci(gate): an E2E script is either wired into a stage or says why it cannot be`
 - `829af672 fix(e2e): the pivot chart script has been broken since the dialog was renamed`
 - `bf86b7c1 test(help): the suggestion threshold survives a holdout it was not tuned on`
 - `6a996ad9 docs: note the network outage and what is waiting to be pushed`
@@ -39,7 +42,6 @@
 - `b45df83c feat(a11y): a button-only dialog opens on its main action, except when that action deletes`
 - `7b6a2d80 refactor(a11y): the restore decision is a named function with four cases`
 - `b4c4eba8 feat(a11y): closing a dialog puts the keyboard back where it was`
-- `3aa7fc0b feat(a11y): every dialog has a name, not just a role`
 
 ## 怎么复核
 

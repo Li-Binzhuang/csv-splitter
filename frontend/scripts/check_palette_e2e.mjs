@@ -16,6 +16,13 @@ const API = process.env.CSVX_PALETTE_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_PALETTE_CDP ?? "http://127.0.0.1:9333";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Page.navigate to the URL the page already has does not reload the document, so state survives between stages: a dialog
+// left open by one script hid the grid from the next. Every navigation carries a new ?v=.
+let navigateSeq = 0;
+function freshUrl(url) {
+  navigateSeq += 1;
+  return `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}-${navigateSeq}`;
+}
 
 async function connect() {
   for (let attempt = 0; attempt < 40; attempt += 1) {
@@ -99,14 +106,14 @@ await send("Emulation.setDeviceMetricsOverride", {
   deviceScaleFactor: 1,
   mobile: false,
 });
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: freshUrl(FRONTEND) });
 await sleep(1500);
 await evaluate(`(() => {
   for (const key of Object.keys(localStorage)) if (key.startsWith('csvx.')) localStorage.removeItem(key);
   localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
   return true;
 })()`);
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: freshUrl(FRONTEND) });
 await sleep(1200);
 await waitFor("Boolean(document.querySelector('.grid-wrap.virtual'))", "grid");
 
@@ -114,12 +121,19 @@ const expected = paletteCommands();
 await openPalette();
 const initialRows = await rows();
 const summary = await evaluate(`document.querySelector('.palette-summary').textContent.trim()`);
-console.log(`palette: ${initialRows} row(s), expected ${expected.length}, summary: ${summary}`);
+// The palette holds two kinds of row: the menu's commands, and one per file in the directory (id `open:<path>`),
+// so the expectation is the sum. Comparing against the menu count alone read as a product bug for two rounds.
+// File rows carry the command id in `data-palette-row` (`open:<path>`); the wrapper has no `dataset.id`.
+const fileRows = await evaluate(
+  `[...document.querySelectorAll('.palette-row')].filter((node) => (node.dataset.paletteRow || '').startsWith('open:')).length`,
+);
+const wanted = expected.length + fileRows;
+console.log(`palette: ${initialRows} row(s) = ${expected.length} commands + ${fileRows} files, summary: ${summary}`);
 
 check(
-  "palette rows equal the distinct menu command count",
-  initialRows === expected.length && initialRows >= 50,
-  `rows=${initialRows} expected=${expected.length}`,
+  "palette rows equal the menu commands plus the file entries",
+  initialRows === wanted && initialRows >= 50,
+  `rows=${initialRows} expected=${wanted}（菜单 ${expected.length} + 文件 ${fileRows}）`,
 );
 check("the summary states the command count", /个命令/.test(summary), summary);
 check(
@@ -157,13 +171,13 @@ await evaluate(`(() => {
 await sleep(700);
 const paletteClosed = await evaluate("!document.querySelector('.command-palette')");
 const filterOpen = await evaluate(
-  `Boolean([...document.querySelectorAll('.dialog-backdrop')].find((node) => /filter rows/.test(node.textContent)))`,
+  `Boolean([...document.querySelectorAll('.dialog-backdrop')].find((node) => /筛选行/.test(node.textContent)))`,
 );
 check("Enter runs the command and closes the palette", paletteClosed && filterOpen, `closed=${paletteClosed} filter=${filterOpen}`);
 
 // Close the filter dialog, then reopen and leave with Esc.
 await evaluate(`(() => {
-  const dialog = [...document.querySelectorAll('.dialog-backdrop')].find((node) => /filter rows/.test(node.textContent));
+  const dialog = [...document.querySelectorAll('.dialog-backdrop')].find((node) => /筛选行/.test(node.textContent));
   const close = dialog.querySelector('.link-button');
   close.click();
   return true;
