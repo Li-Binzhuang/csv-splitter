@@ -23448,3 +23448,29 @@ fn report_lang_zh_translates_headings_but_not_data() {
     assert!(english.contains("# CSV report"), "{english}");
     assert!(english.contains("## Summary"), "{english}");
 }
+
+/// A reader that takes the first bytes and closes must not make the tool panic.
+///
+/// `csvx serve | head -1` did exactly that until the startup log learned to ignore EPIPE: the second `println!` hit a closed pipe,
+/// which Rust treats as fatal, and the server died. The other commands were measured after the fix and do not reproduce it — their
+/// output is built and written once, so a short read still leaves the write inside the pipe buffer — but the property is worth
+/// pinning, because the next command that logs in a loop will meet it.
+#[test]
+fn a_reader_that_closes_early_does_not_panic_the_tool() {
+    use std::process::{Command, Stdio};
+    let mut child = Command::new(env!("CARGO_BIN_EXE_csvx"))
+        .arg("--help")
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .expect("spawn");
+    // Drop the pipe immediately: the child writes into a closed reader.
+    drop(child.stdout.take());
+    let output = child.wait_with_output().expect("wait");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(!stderr.contains("panicked"), "{stderr}");
+    assert!(
+        !stderr.contains("Broken pipe"),
+        "the tool reported a broken pipe instead of ending quietly: {stderr}"
+    );
+}

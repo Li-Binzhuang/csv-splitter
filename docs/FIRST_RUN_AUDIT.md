@@ -139,6 +139,10 @@ csvx API on http://127.0.0.1:8961  (root: /tmp/auto)
 修法：`serve` 的启动日志改走 `say()`，**写失败被忽略**——**日志永远不该是致命的**。实测 `serve | head -1` 之后
 `/health` 仍返回 **200**。
 
+**同一类问题在 CLI 里是全局的**：给 `csvx` 装了一条 EPIPE 感知的 panic hook——`csvx --help | head -5` 这类用法
+原本会让进程 **panic（退出码 101，打印 `failed printing to stdout: Broken pipe`）**，读起来像 csvx 的 bug，其实是读端先走了。
+现在遇到 EPIPE **安静退出 0**；其他 panic 仍走默认 hook。守卫：`a_reader_that_closes_early_does_not_panic_the_tool`。
+
 ## 仍缺什么（记录）
 
 - **服务起来了但目录是空的**：现在是「先看一个示例」（1 次点击 / 105 ms 见首行）——已修。

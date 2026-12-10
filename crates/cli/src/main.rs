@@ -56,6 +56,18 @@ use commands::view::cmd_view;
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 fn main() -> ExitCode {
+    // A closed stdout is not a crash. `csvx preview big.csv | head` is a normal thing to type, and `println!` treats the resulting
+    // EPIPE as fatal — the tool then exits 101 with "failed printing to stdout: Broken pipe", which reads like a bug in csvx
+    // rather than a reader that stopped listening. Caught here, once, instead of teaching every command to write carefully.
+    let default_hook = std::panic::take_hook();
+    std::panic::set_hook(Box::new(move |info| {
+        let text = info.to_string();
+        if text.contains("Broken pipe") || text.contains("os error 32") {
+            // The reader went away; nothing left to say and nobody to say it to.
+            std::process::exit(0);
+        }
+        default_hook(info);
+    }));
     let args: Vec<String> = std::env::args().skip(1).collect();
     let code = match args.first().map(String::as_str) {
         Some("split") => cmd_split(&args[1..]),

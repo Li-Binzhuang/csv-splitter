@@ -1,3 +1,4 @@
+- 当前在做什么：**EPIPE 是全局问题**——给 `csvx` 装 panic hook，`csvx --help | head -5` 不再 panic（原本退出码 101），遇到 EPIPE 安静退出 0。
 - 当前在做什么：`csvx serve` 自动探测构建产物（有 `dist` 用真应用、没有用内置查看器，并在启动日志说明用哪个）；顺带修掉「日志写进关闭管道 → EPIPE 杀死服务」。
 - 当前在做什么：发现 `--open` 打开的是**内置极简查看器**而非 React 产品界面；新增 `--web <dir>` 把构建产物挂到 `/`（含资源与越界防护）。
 - 当前在做什么：`csvx serve` 在**终端里**默认自动打开浏览器（地址取实际绑定值）；管道/CI/SSH 一律不弹窗，`--open`/`--no-open` 可强制。
@@ -12053,6 +12054,16 @@ Round 1794（首屏三键进 gate：`first-run` 5/5，**顺带抓出一次「插
 Round 1795（`csvx serve` 敲完，界面自己出现——但**只在终端里**才弹, feat, accepted）：
 Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 把构建产物挂到 `/`, feat, accepted）：
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
+Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
+  验收：`cargo test -p csvx-cli --test cli a_reader_that_closes_early` → **1 passed**；`--test cli` **556 passed**；clippy 干净。
+  复现（修前）：把 stdout 立刻丢弃跑 `csvx --help` → stderr 出现 **`failed printing to stdout: Broken pipe (os error 32)`** 且 panic。
+  修后：`csvx --help | head -1` / `preview … | head -1` **退出码 0、无 panic**。
+  一、**这是上一轮那笔的同一类，但范围大得多**：上一轮只治了 `serve` 的日志；本轮实测发现**任意命令**都可能踩到
+  （`--help` 就会），因为它不是 serve 的问题，是 **`println!` 把 EPIPE 当致命**。
+  二、**修法选「装一次 hook」而不是改几百处 `println!`**：EPIPE 时安静退出 0（读端走了，没什么可说、也没人可听），**其他 panic 照旧**。
+  三、**守卫写成测试**：`a_reader_that_closes_early_does_not_panic_the_tool` 断言 stderr 里没有 `panicked` / `Broken pipe`。
+
+
   验收：`cargo test -p csvx-cli --test serve` → **224 passed**；`--test docs` → **25 passed**；
   实测：仓库目录里跑 → `/` 是 React（`<title>csvx workbench</title>`）、启动日志 `frontend/dist (the built frontend)`；
   `/tmp` 里跑 → `the built-in viewer (… pass --web <dir> …)`；**`serve | head -1` 之后 `/health` 仍 200**。
