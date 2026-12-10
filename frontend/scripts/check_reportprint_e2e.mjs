@@ -11,7 +11,9 @@
 const FRONTEND = process.env.CSVX_RP_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_RP_API ?? "http://127.0.0.1:8808";
 const CDP = process.env.CSVX_RP_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_RP_SHEET ?? "t.csv";
+const SHEET = fixtureSheet("RP", "t.csv");
+
+import { fixtureSheet } from "./lib/fixture.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

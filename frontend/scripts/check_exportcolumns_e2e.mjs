@@ -11,12 +11,13 @@
 const FRONTEND = process.env.CSVX_EC_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_EC_API ?? "http://127.0.0.1:8808";
 const CDP = process.env.CSVX_EC_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_EC_SHEET ?? "t.csv";
+const SHEET = fixtureSheet("EC", "t.csv");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Menus toggle; the shared helper presses Escape first and retries, so a run that starts with a menu
 // already open behaves like a fresh one.
+import { fixtureSheet } from "./lib/fixture.mjs";
 import { openMenuItem } from "./lib/menuitem.mjs";
 
 async function connect() {

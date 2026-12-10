@@ -9,13 +9,14 @@
 //   CSVX_EC_FRONTEND=http://127.0.0.1:4173/
 //   CSVX_EC_API=http://127.0.0.1:8808
 //   CSVX_EC_CDP=http://127.0.0.1:9333
+import { fixtureSheet } from "./lib/fixture.mjs";
 import { bytesEqual, zipMembers } from "../src/lib/zipdownload.ts";
 import { menuOpenStep } from "./lib/menuopen.mjs";
 
 const FRONTEND = process.env.CSVX_EC_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_EC_API ?? "http://127.0.0.1:8808";
 const CDP = process.env.CSVX_EC_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_EC_SHEET ?? "big200k.csv";
+const SHEET = fixtureSheet("EC", "big200k.csv");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

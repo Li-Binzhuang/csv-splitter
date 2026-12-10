@@ -12,9 +12,11 @@
 const FRONTEND = process.env.CSVX_FREEZE_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_FREEZE_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_FREEZE_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_FREEZE_SHEET ?? "orders.csv";
+const SHEET = fixtureSheet("FREEZE", "orders.csv");
 const ROWS = 2;
 const COLS = 3;
+
+import { fixtureSheet } from "./lib/fixture.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

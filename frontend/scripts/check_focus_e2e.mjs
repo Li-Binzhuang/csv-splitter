@@ -13,7 +13,9 @@
 const FRONTEND = process.env.CSVX_FOCUS_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_FOCUS_API ?? "http://127.0.0.1:8809";
 const CDP = process.env.CSVX_FOCUS_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_FOCUS_SHEET ?? "orders.csv";
+const SHEET = fixtureSheet("FOCUS", "orders.csv");
+
+import { fixtureSheet } from "./lib/fixture.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // Page.navigate to the URL the page already has does not reload the document, so state survives between stages: a dialog

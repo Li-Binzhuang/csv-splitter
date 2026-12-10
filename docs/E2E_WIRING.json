@@ -22,7 +22,7 @@
     },
     {
       "script": "check_freeze_e2e.mjs",
-      "why": "冻结行列的行为已有 frozen/frozenrows/frozenpane 单测覆盖"
+      "why": "实测**2/8**：冻结预览与列冻结断言不符（`只冻结 2 行` / `0 columns`）；夹具默认已改走 fixtureSheet，断言待修"
     },
     {
       "script": "check_layout_e2e.mjs",
@@ -30,7 +30,7 @@
     },
     {
       "script": "check_names_e2e.mjs",
-      "why": "命名视图已有 viewstate/namedviews 单测覆盖"
+      "why": "实测跑**不过**：等 `sheet tab` 超时（与 values 同源，标签比对方式仍按整串）；夹具默认已改走 fixtureSheet，标签比对待修"
     },
     {
       "script": "check_pages_e2e.mjs",

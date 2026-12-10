@@ -10,6 +10,7 @@
 //
 //   CSVX_WF_API=http://127.0.0.1:9100 CSVX_WF_WEB=http://127.0.0.1:4175 \
 //   CSVX_WF_CDP=http://127.0.0.1:9340 node frontend/scripts/check_workflow_e2e.mjs [--json]
+import { fixtureSheet } from "./lib/fixture.mjs";
 import { readFileSync } from "node:fs";
 import { connect } from "./lib/cdp.mjs";
 import { openSheet } from "./lib/opensheet.mjs";
@@ -17,7 +18,7 @@ import { openSheet } from "./lib/opensheet.mjs";
 const API = process.env.CSVX_WF_API ?? "http://127.0.0.1:9100";
 const WEB = process.env.CSVX_WF_WEB ?? "http://127.0.0.1:4175/";
 const CDP = process.env.CSVX_WF_CDP ?? "http://127.0.0.1:9340";
-const SHEET = process.env.CSVX_WF_SHEET ?? "orders.csv";
+const SHEET = fixtureSheet("WF", "orders.csv");
 const LIMIT = Number(process.env.CSVX_WF_LIMIT ?? 0);
 const BASELINE_PATH = process.env.CSVX_WF_BASELINE ?? "";
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

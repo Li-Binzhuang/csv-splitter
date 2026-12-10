@@ -13,9 +13,11 @@
 const FRONTEND = process.env.CSVX_JUMP_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_JUMP_API ?? "http://127.0.0.1:8808";
 const CDP = process.env.CSVX_JUMP_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_JUMP_SHEET ?? "big.csv";
+const SHEET = fixtureSheet("JUMP", "big.csv");
 // 300 ms is the number in the roadmap item: past it the jump reads as a hang.
 const BUDGET_MS = Number(process.env.CSVX_JUMP_BUDGET_MS ?? "300");
+
+import { fixtureSheet } from "./lib/fixture.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const assertions = [];

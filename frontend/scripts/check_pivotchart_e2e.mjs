@@ -8,12 +8,13 @@
 //   CSVX_PC_FRONTEND=http://127.0.0.1:4173/
 //   CSVX_PC_API=http://127.0.0.1:8765
 //   CSVX_PC_CDP=http://127.0.0.1:9333
+import { fixtureSheet } from "./lib/fixture.mjs";
 import { openMenuItem } from "./lib/menuitem.mjs";
 
 const FRONTEND = process.env.CSVX_PC_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_PC_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_PC_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_PC_SHEET ?? "orders.csv";
+const SHEET = fixtureSheet("PC", "orders.csv");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

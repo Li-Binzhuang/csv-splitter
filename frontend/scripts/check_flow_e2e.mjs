@@ -11,9 +11,11 @@
 const FRONTEND = process.env.CSVX_FLOW_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_FLOW_API ?? "http://127.0.0.1:8802";
 const CDP = process.env.CSVX_FLOW_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_FLOW_SHEET ?? "big.csv";
+const SHEET = fixtureSheet("FLOW", "big.csv");
 const LO = 10;
 const HI = 20;
+
+import { fixtureSheet } from "./lib/fixture.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

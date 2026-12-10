@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-10 12:07）
+# csvx 夜间检查点（2026-12-10 12:26）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1785**：`check_values_e2e` 修好并接线：根因是「脚本默认的夹具不存在」, test, accepted
+- **Round 1786**：夹具默认值统一：**「默认跑不起来」这一类的机制化收口**, test, accepted
+  - 证据：验收：前端 `npm test` → **985/985 passed**（新增 `e2efixture.test.mjs` 2 条）；`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**（**8 段**）；
+  - 证据：`e2e_wiring=ok scripts=26 wired=12 exempt=14`；**20 个脚本**的表名默认值现在都经 `fixtureSheet()`
   - 证据：验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，七段 **4/4 · 7/7 · 5/5 · 6/6 · 3/3 · 7/7 · 18/18**；
-  - 证据：验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，六段 **4/4 · 7/7 · 5/5 · 6/6 · 3/3 · 18/18**；`e2e_wiring=ok scripts=26 wired=10 exempt=16`
-  - 证据：一、**`check_exportcolumns_e2e` 3/3 通过 → 接线**（此前理由是「跑一次约 40s，等预算」——**没有测过**）
-- **Round 1784**：`check_range_e2e` 修好并接线：口径来自对话框，不再写死 1000/5000, test, accepted
+- **Round 1785**：`check_values_e2e` 修好并接线：根因是「脚本默认的夹具不存在」, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1783**：`区 O32` 第二批抽样：1 条接线、2 条实测跑不过并改成事实, test, accepted
+- **Round 1784**：`check_range_e2e` 修好并接线：口径来自对话框，不再写死 1000/5000, test, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -29,11 +29,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `3f946118 docs: note that the values fix is committed locally and waiting on the network`
 - `174b4fa7 test(e2e): the values script defaulted to a fixture the gate does not have`
 - `d7b056bf fix(e2e): the range script reads its bounds from the dialog, not from constants`
 - `7848f0e6 test(e2e): second audit batch — one wires in, two are measured failures`
@@ -41,7 +42,6 @@
 - `0eef384b test(e2e): the last two quiet failures are loud now`
 - `c025d43f test(e2e): a failing browser check names the assertion that failed`
 - `6b37f805 perf(gate): the whole gate has a wall-clock budget, and going over it names the stages`
-- `05191756 test(e2e): three scripts that were exempt on paper now run in the ui-e2e stage`
 
 ## 怎么复核
 

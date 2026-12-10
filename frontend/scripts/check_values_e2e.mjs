@@ -13,8 +13,10 @@
 const FRONTEND = process.env.CSVX_VALUES_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_VALUES_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_VALUES_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_VALUES_SHEET ?? "big.csv";
+const SHEET = fixtureSheet("VALUES", "big.csv");
 const COLUMN = process.env.CSVX_VALUES_COLUMN ?? "city";
+
+import { fixtureSheet } from "./lib/fixture.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // Page.navigate to the URL the page already has does not reload the document; a fresh ?v= does, so the script always

@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：`ui-e2e` 阶段已是 **8 个脚本**，本机 `ui-e2e: ok`；`E2E_WIRING` 豁免 20 → **14**。
-- 已经做完、待验证的：`check_values_e2e` 已修好并接线（根因：脚本默认 `big.csv`，门禁夹具只有 `t.csv`）。 **（网络中断：`174b4fa7` 本地已提交、待推送；SSH 与 api.github.com 均不可达）**
-- 明天第一件事：再抽 3 条豁免实测（优先 `check_flow_e2e` / `check_names_e2e` / `check_rules_e2e`），能跑的接线、跑不过的写成带症状的事实。
+- 当前在做什么：E2E 脚本的**夹具默认值**统一走 `scripts/lib/fixture.mjs` 的 `fixtureSheet()`（默认 `t.csv`），并由 `frontend/tests/e2efixture.test.mjs` 守住。
+- 已经做完、待验证的：`ui-e2e` 8 段全绿；`names`/`freeze` 实测失败已写成带症状的事实（等 `sheet tab` / 2/8 断言不符）。
+- 明天第一件事：修 `check_names_e2e` 的标签比对与 `check_freeze_e2e` 的冻结断言，修好后接线。
 
 
 ## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
@@ -12035,6 +12035,15 @@ Round 1782（`区 O32` 抽样实测：三条「豁免」全是判断，实测都
 Round 1783（`区 O32` 第二批抽样：1 条接线、2 条实测跑不过并改成事实, test, accepted）：
 Round 1784（`check_range_e2e` 修好并接线：口径来自对话框，不再写死 1000/5000, test, accepted）：
 Round 1785（`check_values_e2e` 修好并接线：根因是「脚本默认的夹具不存在」, test, accepted）：
+Round 1786（夹具默认值统一：**「默认跑不起来」这一类的机制化收口**, test, accepted）：
+  验收：前端 `npm test` → **985/985 passed**（新增 `e2efixture.test.mjs` 2 条）；`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**（**8 段**）；
+  `e2e_wiring=ok scripts=26 wired=12 exempt=14`；**20 个脚本**的表名默认值现在都经 `fixtureSheet()`。
+  一、**不是再修一个脚本，而是抽掉这一类**：`pivotchart`（orders.csv）、`values`（big.csv）、`range`（写死 1000/5000）三次同源故障，
+  根子都是「脚本假设了自己的夹具」。现在**共享默认 = 门禁真实创建的那张表**（`t.csv`），旧默认只是历史值、优先级最低。
+  二、**守卫盯形状**：`const SHEET = process.env.X_SHEET ?? "*.csv"` 这种写法直接报红——**它就是「默认跑不起来」的形状**。
+  三、**两个新实测失败**（`names` 等 `sheet tab` 超时、`freeze` 2/8 断言不符）已写进清单，带症状，不是「待查」。
+
+
   验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，**8 段全过**；`e2e_wiring=ok scripts=26 wired=12 exempt=14`。
   一、**排错顺序值得记**：先怀疑「标签文案带 `×`」（加归一化，无害）；再看 DOM 发现内层 `[role=tab]` 文本干净；
   最后才发现根因——**脚本默认 `big.csv`，而门禁夹具只有 `t.csv`**，于是设置里的 select 设了个不存在的值、标签永远等不到。

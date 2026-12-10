@@ -9,12 +9,13 @@
 //   CSVX_PAGES_FRONTEND=http://127.0.0.1:4173/
 //   CSVX_PAGES_API=http://127.0.0.1:8765
 //   CSVX_PAGES_CDP=http://127.0.0.1:9333
+import { fixtureSheet } from "./lib/fixture.mjs";
 import { pageCount } from "../src/lib/pagination.ts";
 
 const FRONTEND = process.env.CSVX_PAGES_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_PAGES_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_PAGES_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_PAGES_SHEET ?? "orders.csv";
+const SHEET = fixtureSheet("PAGES", "orders.csv");
 const ROWS_PER_PAGE = 10;
 const COLS_PER_PAGE = 2;
 

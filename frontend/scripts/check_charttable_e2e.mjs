@@ -11,8 +11,10 @@
 const FRONTEND = process.env.CSVX_CT_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_CT_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_CT_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_CT_SHEET ?? "orders.csv";
+const SHEET = fixtureSheet("CT", "orders.csv");
 const CHART = { x: "city", y: "amount", agg: "sum", kind: "bar" };
+
+import { fixtureSheet } from "./lib/fixture.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 

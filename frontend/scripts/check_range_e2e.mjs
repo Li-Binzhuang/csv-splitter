@@ -12,13 +12,15 @@
 const FRONTEND = process.env.CSVX_RANGE_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_RANGE_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_RANGE_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_RANGE_SHEET ?? "orders.csv";
+const SHEET = fixtureSheet("RANGE", "orders.csv");
 const COLUMN = process.env.CSVX_RANGE_COLUMN ?? "amount";
 // The bounds come from the dialog's own range, not from constants: the column's min/max clamp the inputs, so a sheet whose
 // values run 10–30 silently turned 1000/5000 into 30/30 and the condition read 「不小于 30」. Deriving them makes the script
 // work on any fixture.
 let LO = 1000;
 let HI = 5000;
+
+import { fixtureSheet } from "./lib/fixture.mjs";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
