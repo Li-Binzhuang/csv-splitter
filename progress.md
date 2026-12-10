@@ -1,3 +1,8 @@
+## 夜间接力（每轮开工先读这三行）
+- 当前在做什么：`ui-e2e` 阶段刚从 2 个脚本扩到 5 个（notice / pivotchart / tabs / palette / focus），本机 `ui-e2e: ok`。
+- 已经做完、待验证的：`docs/E2E_WIRING.json` 里 17 条豁免仍是**判断**，抽了 3 条实测都能跑，已接线；剩 17 条待抽样。
+- 明天第一件事：把 `区 O32` 剩下的豁免再抽 3 条实测（优先 `check_exportcolumns_e2e` / `check_range_e2e` / `check_values_e2e`），能跑的接线。
+
 
 ## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
 
@@ -12026,6 +12031,17 @@ Round 1778（`区 O22` 关闭：建议列表加**置信度阈值**——不确�
 Round 1779（`区 O30` 关闭：留出集复测——90% 正确率，阈值不是拟合出来的, test, accepted）：
 Round 1780（`区 NF` 关闭：pivotchart E2E 改用共享菜单助手；**顺带发现它早已坏了两轮**）：
 Round 1781（`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什么进不去, ci, accepted）：
+Round 1782（`区 O32` 抽样实测：三条「豁免」全是判断，实测都能跑——已接线，`ui-e2e` 变 5 个脚本, test, accepted）：
+  验收：`bash scripts/check_ui_e2e.sh` → **exit=0**、**`ui-e2e: ok`**，五个脚本分别 **4/4 · 7/7 · 9/9 · 6/6 · 18/18**；
+  `python3 scripts/check_e2e_wiring.py` → **`e2e_wiring=ok scripts=26 wired=9 exempt=17`**。
+  一、**四处「测试自身」的坏点**（不是产品 bug，但会让门禁永远红）：①tab 标签现在带「· 已改 1」，断言用整串相等；②筛选对话框标题已中文化，
+  脚本还在找 `filter rows`；③palette 期望值只算菜单命令，漏了 `open:` 文件行；④`data-grid-focus` 我写成等 `grid`，实际值是 **`wrap`**。
+  二、**一个环境真相**：后台标签页**收不到 focus 事件**——`element.focus()` 会改 `activeElement` 但 React 的 `onFocus` 不跑，
+  所以在阶段里（前一个脚本之后）必现超时；每个脚本开头补 `Page.bringToFront` 才稳定。
+  三、**同 URL 的 `Page.navigate` 不重载文档**：前一个脚本留下的对话框会挡住下一个——所有导航都带新的 `?v=`。
+  四、**接进来的价值**：这三个脚本此前只在「我记得去跑」的时候跑；现在每次 gate 都跑。
+
+
   验收：`bash scripts/check_ui_e2e.sh` → **`4/4 notice checks passed` + `7/7 checks passed` + `ui-e2e: ok`**（pivotchart 首次进 gate）；
   `python3 scripts/check_e2e_wiring.py` → **`e2e_wiring=ok scripts=26 wired=6 exempt=20`**；自测 6 条通过；
   **反例验证**：新建 `check_newthing_e2e.mjs` → 守卫输出「**这些 E2E 脚本没有被任何门禁调用，也没有写理由：- check_newthing_e2e.mjs**」并失败。
@@ -13196,7 +13212,7 @@ Round 1781（`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什�
 - [x] 区 O30 留出集复测（**已交付**）：另写 **10 条**调参时没出现过的查询（「没权限改」「存不下」「表头对不上」…）跑生产实现，**有建议 10/10、top1 正确 9/10 = 90%**（样本内 89%），结论：阈值**没有过拟合**；已固化为测试 `the confidence threshold survives a holdout it was not tuned on`（断言覆盖率 ≥8/10、正确率 ≥80%）。
 
 - [x] 区 O31 E2E 接线（**已交付**）：`check_pivotchart_e2e` 接进 `ui-e2e` 阶段（**7/7 通过**，notice 4/4 也通过）；新增 `scripts/check_e2e_wiring.py` + `docs/E2E_WIRING.json`（**26 个脚本、6 个已接线、20 个逐条写理由**），gate 新增 `e2e-wiring` 阶段：**新脚本不接线也不写理由就红**。
-- [ ] 区 O32 20 条豁免里有多少是**过期的**（结构：清单真实性）：我按「需要特殊环境」写了理由，但没有逐条验证（例如 `check_focus_e2e` 说「已由纯函数覆盖」——那是判断不是事实）；验收：抽 5 条实际跑一次，能跑的接进门禁，跑不了的把理由改写成实测结果。
+- [x] 区 O32 豁免抽样实测（**已交付，部分**）：抽 3 条——`check_tabs_e2e` **9/9**、`check_palette_e2e` **6/6**、`check_focus_e2e` **18/18**，三条全部接进 `ui-e2e`（`docs/E2E_WIRING.json` 豁免 20 → **17**）；修掉四处脚本自身的问题（tab 标签带「· 已改 1」、筛选对话框标题已中文化、palette 期望值漏算文件行、`data-grid-focus` 期望值写成 `grid` 实为 `wrap`），并统一加 `Page.bringToFront`（后台页收不到 focus 事件）。剩 17 条豁免仍是判断，继续抽样。
 - [x] 区 O33 gate 的**墙钟预算**（**已交付**）：`check_gate_times.py` 新增 `budget_report()` 与 `CSVX_GATE_BUDGET_SECONDS`（默认 **300 s**）；超支打印 `over budget: total 376.0s > 300.0s by 76.0s; the cost sits in:` 并按绝对耗时点名前 3 段（含 `+92.7s vs baseline` 这样的增量归因）；普通跑只警告、`scripts/check_gate_times.py --strict` 才退 1；self-test **13/13 PASS**，真实一轮 `total=228.2s budget=300.0s`。
 - [x] 区 O34 E2E 失败的**可读性**（**已交付**）：新增 `scripts/lib/e2e_stage.sh` 的 `run_checked_e2e()`（失败打全部 `^FAIL` 行 + 末 3 行，无 FAIL 行时明说「崩在断言前」）；tabs / palette / focus 三条统一走它；`scripts/test_e2e_stage.sh` **9/9 PASS**（含「没有任何一条仍被 tail -2 吞掉」的源码断言）。
 - [x] 区 O37 notice / pivotchart 的失败可读性（**已交付**）：两条改走 `run_checked_e2e`，`check_ui_e2e.sh` 全文件不再有 `| tail -2`；`scripts/test_e2e_stage.sh` **9/9 PASS**（5 次 helper 调用 + 5/5 脚本在场 + 「任何 tail -2 都算失败」）。

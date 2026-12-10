@@ -187,8 +187,8 @@ await evaluate(`(() => {
   return document.activeElement === wrap;
 })()`);
 await waitFor(
-  `document.querySelector('.grid-wrap.virtual')?.getAttribute('data-grid-focus') === 'grid'`,
-  "the grid takes focus",
+  `document.querySelector('.grid-wrap.virtual')?.getAttribute('data-grid-focus') === 'wrap'`,
+  "the grid takes focus (data-grid-focus=wrap)",
 );
 let state = await look();
 console.log(`\nfocus, no cursor: ${JSON.stringify(state)}`);
