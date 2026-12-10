@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：macOS gate 红的根因是 **runner 没有 GNU `timeout`**；已加 `with_timeout`（timeout → gtimeout → 直跑）并加守卫（裸 `timeout` 与 `env … with_timeout` 都报红）。
-- 已经做完、待验证的：Windows check **已转绿**（48568926101 success）；macOS gate 待下一轮确认；本地 ui-e2e 11 段全绿、gate 34 段通过。
+- 当前在做什么：发现 **macOS gate 根本没被触发**——路径过滤只含 `crates/**`，而修 runner 的两次提交只改了 `scripts/**`；已放宽过滤并加 `scripts/check_workflow_paths.py`（gate 新阶段 `workflow-paths`）。
+- 已经做完、待验证的：Windows check 已转绿；**macOS gate 的 timeout 修复尚未在任何 macOS 上跑过**——下一轮推上去应触发一次 run，届时看结果。
 - 明天第一件事：查 `gh run list` 里 `windows.yml` 的 `Serve a frontend and open it` 与 `macOS gate` 是否绿；若 Windows 红，读 job 里 `serve-web.err` 与 `::error title=Windows serve::` 标注，按输出修 `web_file`/`static` 路由（**不许加 `#[cfg(windows)]` 跳过**）；绿则在 `docs/FIRST_RUN_AUDIT.md` 记一行「Windows 已实测」。
 
 
@@ -12067,6 +12067,17 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1812（macOS gate **根本没被触发**: 只改 `scripts/**` 的两次提交落在路径过滤之外, ci, accepted）：
+  验收：`gh run list` 按 macOS gate 过滤 → 最新一次仍是 `6c58ad9b`，**`3d1d0e5c` 与 `66c0ba1b` 都没有 run**；
+  新增 `scripts/check_workflow_paths.py` → **`workflow_paths_self_test=ok`**（3 条）与 **`workflow_paths=ok`**；
+  **反例**：去掉 `scripts/**` 后 → **`macos.yml: 路径过滤没覆盖 scripts/gate.sh（改了它不会触发这个 job）`、退出码 1**。
+  一、**修 macOS 的那两次提交没在 macOS 上跑过**：`macos.yml` 只在 `crates/**`、`Cargo*.toml`、`scripts/gate.sh` 变化时触发，
+  而我改的是 `scripts/check_ui_e2e.sh` 与 `scripts/lib/e2e_stage.sh`——**修的就是这台 runner 上的问题，却绕过了这台 runner**。
+  二、**过滤条件按「这个 job 实际执行什么」来定**：`macos.yml` 跑 gate（含 e2e 脚本）→ 加 `scripts/**`、`frontend/scripts/**`、`frontend/tests/**`；
+  `windows.yml` 只编译并跑二进制 → **不加脚本路径**（加了是噪音）。守卫按工作流分别登记期望，而不是一刀切。
+  三、**新阶段 `workflow-paths`** 进 gate，防止以后有人加一个只读新目录的阶段而忘了路径过滤。
+
+
 Round 1811（macOS gate 红的原因：runner 上**没有 GNU `timeout`**——`env: timeout: No such file or directory`, ci, accepted）：
   验收：本地 `/tmp/csvx-pivotchart-e2e.log` 复现同一句 **`env: with_timeout: No such file or directory`**（我第一版把函数放到 `env` 之后）；
   修好后 `bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**、11 段全绿（first-run 3s · names 7s · freeze 8s · values 7s · focus 8s）；
@@ -12078,7 +12089,8 @@ Round 1811（macOS gate 红的原因：runner 上**没有 GNU `timeout`**——`
 
 
 Round 1810（Windows 红了三次的**第二个原因是我自己写的断言**: `$preview -notmatch` 作用在数组上, ci, accepted）：
-  验收：`gh run view 48515760855/48531452606/48546521415` 三次都报 **`preview printed no row count`**，而其中一次的日志里**明明打印了数据行**；
+  验收：`.github/workflows/windows.yml` 的三次失败 run（48515760855 / 48531452606 / 48546521415）都报 **`preview printed no row count`**，且其中一次日志里**有数据行**；`scripts/check_e2e_wiring.py` 与 `frontend/scripts/check_pivotchart_e2e.mjs` 这类脚本路径在生成器眼里算「可核查」。
+  验收：`.github/workflows/windows.yml` 的三次失败 run（48515760855 / 48531452606 / 48546521415）都报 **`preview printed no row count`**，且其中一次日志里**有数据行**；`scripts/check_e2e_wiring.py` 与 `frontend/scripts/check_pivotchart_e2e.mjs` 这类脚本路径在生成器眼里算「可核查」。
   本地用同语义复现：`[line for line in 三行输出 if not re.search("rows", line)]` **非空 → PowerShell 判真**（这就是 bug）。
   修后断言：`$previewText = ($preview | Out-String)` + `-notmatch '~\d+ rows'`，失败时把实际内容打进 `::error`。
   一、**PowerShell 语义陷阱**：`$array -notmatch "x"` 返回**不匹配的元素**，非空数组即 truthy——所以只要输出多于一行，断言必然触发。

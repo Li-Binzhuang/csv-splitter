@@ -8,17 +8,24 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    # The gate is more than cargo: it runs the e2e stage, and that stage is written in scripts/. Two commits that changed only
+    # scripts/check_ui_e2e.sh and scripts/lib/e2e_stage.sh — the fix for the missing `timeout` on this very runner — did not trigger
+    # this workflow at all, so the fix went unverified here. Anything the gate executes belongs in the filter.
     paths:
       - "crates/**"
       - "Cargo.toml"
       - "Cargo.lock"
-      - "scripts/gate.sh"
+      - "scripts/**"
+      - "frontend/scripts/**"
+      - "frontend/tests/**"
   pull_request:
     paths:
       - "crates/**"
       - "Cargo.toml"
       - "Cargo.lock"
-      - "scripts/gate.sh"
+      - "scripts/**"
+      - "frontend/scripts/**"
+      - "frontend/tests/**"
 
 permissions:
   contents: read
