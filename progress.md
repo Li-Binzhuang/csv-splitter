@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：全量 gate **33 段 / 282.5 s / 预算 300 s**（余量 17.5 s）；`ui-e2e` 已 10 个脚本、74.91 s。
-- 已经做完、待验证的：门禁可信度一档收口（ui-e2e 2→10 个脚本，豁免 20→12）；**预算余量吃紧**，先减后加。
-- 明天第一件事：给 `ui-e2e` 减重（把 10 个脚本合并成一份浏览器会话，或按风险挑 5 个常驻），目标 ≤ 45 s，把余量拉回 50 s。
+- 当前在做什么：`ui-e2e` 每段脚本**各自计时**并打进日志（10 段合计约 73 s），下一步按数字减重。
+- 已经做完、待验证的：实测 **notice 14s / range·names·freeze·focus 各 8s / pivot·values 7s / exportcolumns·palette 5s / tabs 3s**；阶段 74.9 s 几乎全在这些脚本里，**不在启动**。
+- 明天第一件事：把 `notice-only`（14 s）的固定 `sleep` 换成等条件，目标 ≤ 8 s；再给 8 s 那一组做同样处理，阶段目标 ≤ 45 s。
 
 
 ## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
@@ -12039,6 +12039,16 @@ Round 1786（夹具默认值统一：**「默认跑不起来」这一类的机�
 Round 1787（`check_names_e2e` 修好并接线：**标签比对按路径**，第七处同类过期, test, accepted）：
 Round 1788（`check_freeze_e2e` 2/8 → 8/8 并接线：几何量不再写死, test, accepted）：
 Round 1789（`区 O33` 关门：全量 gate 33 段 **282.5 s / 预算 300 s**——余量只剩 17.5 s, ci, accepted）：
+Round 1790（`ui-e2e` 的 74.9 s 定位到具体脚本：**计时进日志**, ci, accepted）：
+  验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，日志逐段给出耗时：
+  **notice 14s · range 8s · names 8s · freeze 8s · focus 8s · pivot 7s · values 7s · exportcolumns 5s · palette 5s · tabs 3s**（合计 ≈73 s）。
+  一、**先量再减**：上一轮猜「10 个脚本各起一次 CDP 会话」，实测**阶段 74.9 s ≈ 脚本自身 73 s**——**开销不在启动**，
+  而在每个脚本里的固定 `sleep`。没有这次的数字，减重会减错地方。
+  二、**顺带修掉一个真实缺陷**：后 5 个脚本原来直接 `node … | tail -2`，**失败时只留最后两行、丢掉失败标签**；
+  现在 10 个全部走 `run_checked_e2e`（计时 + 失败时打印 `^FAIL` 行）。
+  三、**下一刀明确**：`notice-only` 14 s 最大，把它的固定 `sleep` 换成等条件，目标 ≤ 8 s；8 s 那一组同法处理。
+
+
   验收：`bash scripts/dev.sh gate` → **`== gate passed ==`**、**33 段**；`python3 scripts/check_gate_times.py` → **`gate_times=ok stages=33 total=282.5s budget=300.0s`**；
   基线已用该脚本的更新模式刷新；gate 自己报出的变化：**`ui-e2e: 18.93s → 74.91s（4.0×）`**（接了 10 个浏览器脚本）。
   一、**这条预算不是形式主义**：它刚刚把「把脚本全塞进 ui-e2e」这条路**堵住了**——余量 17.5 s，再塞三个就要超。

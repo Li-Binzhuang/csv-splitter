@@ -14,7 +14,13 @@
 run_checked_e2e() {
   local name="$1" log="$2"
   shift 2
+  # Time each script: the stage is 75s and the budget has 17s of headroom, so "which script eats the time" has to be
+  # answerable from the log instead of guessed.
+  local started ended
+  started=$(date +%s)
   if "$@" >"$log" 2>&1; then
+    ended=$(date +%s)
+    echo "  ${name}: $((ended - started))s"
     tail -1 "$log"
     return 0
   fi

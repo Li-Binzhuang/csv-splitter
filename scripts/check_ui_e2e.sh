@@ -88,24 +88,28 @@ run_checked_e2e tabs-only "$E2E_LOG_DIR/csvx-tabs-e2e.log" \
 run_checked_e2e palette-only "$E2E_LOG_DIR/csvx-palette-e2e.log" \
   env CSVX_PALETTE_API="$API" CSVX_PALETTE_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_palette_e2e.mjs
-run_checked_e2e focus-only "$E2E_LOG_DIR/csvx-focus-e2e.log" \
+run_checked_e2e exportcolumns "$E2E_LOG_DIR/csvx-exportcolumns-e2e.log" \
   env CSVX_EC_API="$API" CSVX_EC_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
-  node scripts/check_exportcolumns_e2e.mjs | tail -2
-# Range filter: the script now reads its bounds from the dialog instead of hardcoding 1000/5000, which a 10–30 column
+  node scripts/check_exportcolumns_e2e.mjs
+# Range filter: the script reads its bounds from the dialog instead of hardcoding 1000/5000, which a 10–30 column
 # silently clamped to 30.
-CSVX_RANGE_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_RANGE_API="$API" \
+run_checked_e2e range "$E2E_LOG_DIR/csvx-range-e2e.log" \
+  env CSVX_RANGE_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_RANGE_API="$API" \
   CSVX_RANGE_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
-  node scripts/check_range_e2e.mjs | tail -2
-# The sheet name matters: this script defaults to big.csv, which the stack does not create, so the tab wait never matched.
-CSVX_NAMES_API="$API" CSVX_NAMES_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
-  node scripts/check_names_e2e.mjs | tail -2
-# Freeze panes: the script asks /meta how many columns the sheet has, because freezing more columns than exist is clamped to 0
-# and the whole check then read as a product failure.
-CSVX_FREEZE_API="$API" CSVX_FREEZE_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
-  node scripts/check_freeze_e2e.mjs | tail -2
-CSVX_VALUES_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_VALUES_API="$API" \
+  node scripts/check_range_e2e.mjs
+# Names compares the tab path, not the whole label (the label carries 「· 已改 N」).
+run_checked_e2e names "$E2E_LOG_DIR/csvx-names-e2e.log" \
+  env CSVX_NAMES_API="$API" CSVX_NAMES_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_names_e2e.mjs
+# Freeze asks /meta how many columns the sheet has: freezing more columns than exist is clamped to 0, which read as a bug.
+run_checked_e2e freeze "$E2E_LOG_DIR/csvx-freeze-e2e.log" \
+  env CSVX_FREEZE_API="$API" CSVX_FREEZE_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_freeze_e2e.mjs
+run_checked_e2e values "$E2E_LOG_DIR/csvx-values-e2e.log" \
+  env CSVX_VALUES_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_VALUES_API="$API" \
   CSVX_VALUES_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
-  node scripts/check_values_e2e.mjs | tail -2
-CSVX_FOCUS_API="$API" CSVX_FOCUS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_values_e2e.mjs
+run_checked_e2e focus "$E2E_LOG_DIR/csvx-focus-e2e.log" \
+  env CSVX_FOCUS_API="$API" CSVX_FOCUS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   timeout 180 node scripts/check_focus_e2e.mjs
 echo "ui-e2e: ok"
