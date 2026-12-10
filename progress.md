@@ -1,3 +1,4 @@
+- 当前在做什么：`csvx serve` 在**终端里**默认自动打开浏览器（地址取实际绑定值）；管道/CI/SSH 一律不弹窗，`--open`/`--no-open` 可强制。
 - 当前在做什么：首屏三键变成**门禁检查**（`check_firstrun_e2e`，5/5，3 s），`ui-e2e` 现 11 段；顺带修掉一次**插入时把命令切断**的错误（`names` 变成裸 `env`，0 s 假绿）。
 - 当前在做什么：首屏「先试一件事」三个按钮**逐个点过**——`统计某一列` 修前是静默无操作（`panel:*` 命令在外壳，按钮只查表格自己的注册表），现已走外壳并加守卫。
 - 当前在做什么：**连不上服务的第一屏**已给出可复制的 `csvx serve` 命令 + 参数解释 + 重试（本轮）。
@@ -12047,6 +12048,16 @@ Round 1791（首次使用：空文件夹从「死路」变成「一次点击看�
 Round 1792（第一屏修的是**连不上服务**那一屏：命令可复制、地址取自页面, feat, accepted）：
 Round 1793（首屏三个按钮逐个点过：`统计某一列` 原来是**静默无操作**, fix, accepted）：
 Round 1794（首屏三键进 gate：`first-run` 5/5，**顺带抓出一次「插命令把命令切断」**, test, accepted）：
+Round 1795（`csvx serve` 敲完，界面自己出现——但**只在终端里**才弹, feat, accepted）：
+  验收：`cargo test -p csvx-cli` 的 browser 模块（`cargo test -p csvx-cli browser`） → **3 passed**；`cargo test -p csvx-cli --test docs` → **25 passed**；
+  实测三种场景：**管道**（脚本）只有 banner、不弹；**`--open` 强制** → `opened http://127.0.0.1:8931/ in your browser`；
+  **`CI=1`** → `(no desktop here — open http://127.0.0.1:8921/ yourself)`、**退出码 0、不卡住**。
+  一、**默认值定成「只有终端才开」**：第一次写的是「默认开」，`docs` 测试立刻红（它 spawn 一个 serve 并连端口，被浏览器抢了）——
+  这条红很有价值：**脚本/测试/supervisor 绝不能收到一个被弹出的浏览器**，而它们的 stdout 是管道，正是最诚实的信号。
+  二、**地址取 `listener.local_addr()`**，不是常量；与「连不上服务」那笔同一条教训（别让用户跑 A 端口、页面等 B 端口）。
+  三、**失败不是错误**：打不开浏览器就印一行「自己开 <url>」，服务继续跑。
+
+
   验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，**11 段**：notice 15s · pivot 6s · tabs 8s · palette 5s ·
   exportcolumns 5s · range 8s · **first-run 3s** · names 7s · freeze 8s · values 7s · focus 8s；`e2e_wiring=ok scripts=27 wired=15 exempt=12`。
   一、**新脚本 `check_firstrun_e2e.mjs` 三键逐个点**：`看看取值 → 筛选行`、`统计某一列 → 统计面板`、`先导一小段 → 「已导出前 1,000 行」`，**5/5**。

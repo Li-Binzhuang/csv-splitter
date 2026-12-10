@@ -6,6 +6,7 @@
 
 use std::process::ExitCode;
 
+mod browser;
 mod cli_support;
 mod commands;
 mod serve;

@@ -149,6 +149,8 @@ pub struct ServerConfig {
     pub addr: String,
     /// Every request path must resolve inside this directory.
     pub root: PathBuf,
+    /// Open the viewer in a browser once the socket is listening. Failure is reported, never fatal.
+    pub open: bool,
 }
 
 pub fn run(cfg: ServerConfig) -> io::Result<()> {
@@ -163,6 +165,10 @@ pub fn run(cfg: ServerConfig) -> io::Result<()> {
         eprintln!("warning: listening on {local}, not loopback — anyone who can reach this port can read files under {}", root.display());
     }
     println!("csvx API on http://{local}  (root: {})", root.display());
+    if cfg.open {
+        // The address is the one the listener actually bound, so the browser opens the page the server is serving.
+        super::browser::open(&format!("http://{local}/"));
+    }
     install_signal_handlers();
     let flag = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     // The handler writes the global; this thread owns the copy the loop reads.

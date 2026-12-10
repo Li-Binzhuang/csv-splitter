@@ -6,6 +6,10 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
     let mut root: Option<PathBuf> = None;
     let mut addr = "127.0.0.1:8787".to_string();
     let mut check = false;
+    // Default on **only for a person at a terminal**. The point is that a first-time user does not have to know their own port;
+    // the constraint is that scripts, tests and supervisors must never have a browser launched at them — their stdout is a pipe,
+    // so the terminal check is the honest signal. `--open` / `--no-open` override it either way.
+    let mut open = std::io::IsTerminal::is_terminal(&std::io::stdout());
 
     while let Some(arg) = p.next() {
         match arg.as_str() {
@@ -36,6 +40,8 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
                 }
             },
             "--check" => check = true,
+            "--open" => open = true,
+            "--no-open" => open = false,
             "-h" | "--help" => {
                 print_command_help("serve");
                 return 0;
@@ -55,7 +61,11 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
     if check {
         return serve::check(&addr, &root);
     }
-    match serve::run(serve::ServerConfig { addr, root }) {
+    if check && open {
+        // `--check` prints and exits; opening a browser for a validation pass would be a surprise.
+        open = false;
+    }
+    match serve::run(serve::ServerConfig { addr, root, open }) {
         Ok(()) => 0,
         Err(e) => {
             eprintln!("error: {e}");

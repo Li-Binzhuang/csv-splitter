@@ -460,6 +460,11 @@ const COMMAND_OPTIONS: &[(&str, &[(&str, &str)])] = &[
                 "Verify the configuration and exit (root readable, port bindable)",
             ),
             ("--root", "Directory to serve / list"),
+            (
+                "--open",
+                "Open the viewer in a browser once listening (default; ignored without a desktop)",
+            ),
+            ("--no-open", "Do not open a browser (scripts, CI, headless boxes)"),
         ],
     ),
     (
