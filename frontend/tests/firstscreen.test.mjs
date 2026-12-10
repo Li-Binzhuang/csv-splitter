@@ -49,3 +49,12 @@ test("every first-run step lands somewhere the shell can reach", async () => {
     );
   }
 });
+
+// The strip celebrates the sample sheet; the thing a new reader usually wants next is their own data, and finding that meant hunting
+// through the 文件 menu on their own. Say the way there.
+test("the first-run strip also says how to bring your own table", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../src/components/DataTable.tsx", import.meta.url), "utf8");
+  assert.match(source, /换成你自己的表格/);
+  assert.match(source, /文件 → 打开表格/);
+});

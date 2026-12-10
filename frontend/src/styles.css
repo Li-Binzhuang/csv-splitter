@@ -3513,6 +3513,11 @@ td {
   color: var(--accent, #2563eb);
 }
 
+.first-run-own {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .first-run-dismiss {
   margin-left: auto;
   color: var(--muted);

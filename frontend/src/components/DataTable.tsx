@@ -3924,6 +3924,8 @@ export function DataTable({
         // Three usable next steps instead of a menu bar and a wall of numbers.
         <div className="first-run" role="note">
           <span className="first-run-lead">这张表已经打开，先试一件事：</span>
+          {/* 三件事都在演示这张表；用户真正想做的通常是「换成我自己的」——把它说出来，否则他得自己找到「文件」菜单。 */}
+          <span className="hint first-run-own">换成你自己的表格：文件 → 打开表格…（或点右上角 ⚙ 选文件夹）</span>
           {FIRST_RUN_STEPS.map((step) => (
             <button
               key={step.id}
