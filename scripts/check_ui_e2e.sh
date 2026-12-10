@@ -97,6 +97,8 @@ CSVX_RANGE_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_RANGE_API="$API" \
   CSVX_RANGE_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_range_e2e.mjs | tail -2
 # The sheet name matters: this script defaults to big.csv, which the stack does not create, so the tab wait never matched.
+CSVX_NAMES_API="$API" CSVX_NAMES_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_names_e2e.mjs | tail -2
 CSVX_VALUES_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_VALUES_API="$API" \
   CSVX_VALUES_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_values_e2e.mjs | tail -2

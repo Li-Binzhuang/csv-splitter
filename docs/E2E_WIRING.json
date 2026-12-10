@@ -29,10 +29,6 @@
       "why": "布局尺寸需要固定的视口与字体，headless 下不稳定"
     },
     {
-      "script": "check_names_e2e.mjs",
-      "why": "实测跑**不过**：等 `sheet tab` 超时（与 values 同源，标签比对方式仍按整串）；夹具默认已改走 fixtureSheet，标签比对待修"
-    },
-    {
       "script": "check_pages_e2e.mjs",
       "why": "分页行为已有 pagination 单测覆盖"
     },

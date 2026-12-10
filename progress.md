@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：E2E 脚本的**夹具默认值**统一走 `scripts/lib/fixture.mjs` 的 `fixtureSheet()`（默认 `t.csv`），并由 `frontend/tests/e2efixture.test.mjs` 守住。
-- 已经做完、待验证的：`ui-e2e` 8 段全绿；`names`/`freeze` 实测失败已写成带症状的事实（等 `sheet tab` / 2/8 断言不符）。
-- 明天第一件事：修 `check_names_e2e` 的标签比对与 `check_freeze_e2e` 的冻结断言，修好后接线。
+- 当前在做什么：`ui-e2e` 阶段是 **9 个脚本**（含新增 `check_names_e2e`），本机 `ui-e2e: ok`；`E2E_WIRING` 豁免 20 → **13**。
+- 已经做完、待验证的：`check_names_e2e` 修好（标签比对按路径）并接线 **7/7**；`check_freeze_e2e` 仍 2/8。
+- 明天第一件事：修 `check_freeze_e2e` 的三处冻结断言（只冻结 2 行 / 0 columns），修好后接线。
 
 
 ## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
@@ -12036,6 +12036,13 @@ Round 1783（`区 O32` 第二批抽样：1 条接线、2 条实测跑不过并�
 Round 1784（`check_range_e2e` 修好并接线：口径来自对话框，不再写死 1000/5000, test, accepted）：
 Round 1785（`check_values_e2e` 修好并接线：根因是「脚本默认的夹具不存在」, test, accepted）：
 Round 1786（夹具默认值统一：**「默认跑不起来」这一类的机制化收口**, test, accepted）：
+Round 1787（`check_names_e2e` 修好并接线：**标签比对按路径**，第七处同类过期, test, accepted）：
+  验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**（**9 段全绿**）；`e2e_wiring=ok scripts=26 wired=13 exempt=13`；`check_names_e2e` **7/7**。
+  一、**「标签文案带后缀」已经是第七次**（`· 已改 1`、`×`）：每次都是**整串相等**的断言过期。这次一次性把 `names` 也改成按路径比对。
+  二、**接线节奏稳定了**：每轮「实测一条 → 修 → 接线 → 跑阶段 → 更新清单」，账户从 20 条豁免降到 **13**。
+  三、**下一件**：`check_freeze_e2e` 2/8（三处冻结断言），症状已知，不在本轮顺手改。
+
+
   验收：前端 `npm test` → **985/985 passed**（新增 `e2efixture.test.mjs` 2 条）；`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**（**8 段**）；
   `e2e_wiring=ok scripts=26 wired=12 exempt=14`；**20 个脚本**的表名默认值现在都经 `fixtureSheet()`。
   一、**不是再修一个脚本，而是抽掉这一类**：`pivotchart`（orders.csv）、`values`（big.csv）、`range`（写死 1000/5000）三次同源故障，

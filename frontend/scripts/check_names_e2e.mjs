@@ -100,7 +100,8 @@ const openSheet = async () => {
     return true;
   })()`);
   await waitFor(
-    `document.querySelector('.work-tab.active [role="tab"]')?.textContent.trim() === ${JSON.stringify(SHEET)}`,
+    // The tab label can carry the edit marker, so compare the path it starts with.
+    `(document.querySelector('.work-tab.active [role="tab"]')?.textContent.trim() ?? '').split(' · ')[0] === ${JSON.stringify(SHEET)}`,
     "sheet tab",
   );
   await sleep(600);
