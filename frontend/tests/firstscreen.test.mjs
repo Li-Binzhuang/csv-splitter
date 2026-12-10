@@ -70,3 +70,12 @@ test("the empty state offers both the sample and another folder", async () => {
   assert.match(menu, /folderRef\.current\?\.focus\(\)/, "打开面板时应把光标送到目录框");
   assert.match(menu, /aria-label="服务目录"/);
 });
+
+// 「第二天」的两条路：标签会被恢复（0 次点击），关掉标签后落点条给「重新打开最近的文件」（1 次点击）。两者都不需要记路径。
+test("the day-after path is zero or one click, never a path to remember", () => {
+  const withRecent = landingPlan({ ...base, landing: true, hasRecent: true });
+  assert.equal(withRecent.action, "recent");
+  assert.match(withRecent.label, /最近/);
+  const withoutRecent = landingPlan({ ...base, landing: true, hasRecent: false });
+  assert.equal(withoutRecent.action, "open-first");
+});
