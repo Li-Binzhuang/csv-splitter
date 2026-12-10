@@ -153,6 +153,9 @@ const check = (name, ok, detail) => {
 };
 
 await send("Page.enable");
+// A background page receives no focus events: `element.focus()` changes activeElement but React's onFocus never runs, so
+// the grid's data-grid-focus stays "none" and the focus script times out — only when this script runs after another stage.
+await send("Page.bringToFront");
 await send("Runtime.enable");
 await send("Page.navigate", { url: freshUrl(FRONTEND) });
 await sleep(1500);

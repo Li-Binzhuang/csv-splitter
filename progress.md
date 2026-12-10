@@ -1,4 +1,56 @@
 
+## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
+
+**下一步第一件事**：区 O34——把 `scripts/check_ui_e2e.sh` 里三条新接 E2E 的失败输出统一成「打印全部 `FAIL` 行 + 末两行」，
+并用一次注入的假失败证明它真的会打印（现在只有 `check_focus_e2e` 有兜底）。
+
+**下一步第一件事**是「给 gate 定一个墙钟预算（例如 300 s），超了要在日志里点名是哪个阶段涨的」。
+上一轮已经把 timings 对比做出来了（谁比基线慢），但**总时长没有人管**：32 个阶段各自都「差不多」，
+加起来可以是 230 s 也可以是 400 s，日志里只有一句 `total=`。本轮给总量定上限，并让超支时点名。
+
+**一、改动。**
+- `scripts/check_gate_times.py`：新增 `DEFAULT_BUDGET = 300.0` 与 `budget_seconds()`
+  （读 `CSVX_GATE_BUDGET_SECONDS`，非数字/负数回落默认值并明说）；新增纯函数
+  `budget_report(current, budget, baseline, top=3)`：不超支返回 `None`，超支返回
+  `total / budget / excess` 与**按绝对耗时排的前 3 个阶段**，并附带「相对基线的增量」（`grew`），
+  让「今天慢」和「因为它变慢了」是两句话。
+- `main()`：超支时打印 `over budget: total X > Y by Z; the cost sits in:` 再逐行点名，
+  并给出「要花这笔钱就显式记下来：`CSVX_GATE_BUDGET_SECONDS=<seconds>`」。
+  **普通跑不红**（机器负载高不该把 gate 弄红），`scripts/check_gate_times.py --strict`（CI 用的那个）才算失败。
+- 顶部 docstring 补了三行说明这个预算的边界（为什么默认只警告、strict 才致命）。
+
+**二、验收证据（实测数字）。**
+- `python3 scripts/check_gate_times.py --self-test` → **13/13 PASS**（新增 5 条：未超支不出声、
+  超支只点最贵的 3 段（`tests/build/lint`，2 s 的 fmt、1 s 的 shiny 不点名）、增量按基线归因
+  （`tests` 116→250 = `+134.0s`）、`excess = total - budget`、环境变量覆盖 120 与垃圾值回落 300）。
+- 真实 timings（本机上一轮 gate）：`gate_times=ok stages=32 total=228.2s budget=300.0s` —— 离预算还有 71.8 s。
+- 合成超支（同文件把 `tests` 改 210 s、`ui-e2e` 改 74 s）：
+  `over budget: total 376.0s > 300.0s by 76.0s; the cost sits in:` → `tests: 210.00s (+92.7s vs baseline)`、
+  `ui-e2e: 74.00s (+55.1s vs baseline)`、`install-offline: 11.97s (+0.0s vs baseline)`；`scripts/check_gate_times.py --strict` 退出码 **1**，普通跑 **0**。
+
+**本轮勾掉**：区 O33（gate 墙钟预算 + 超支点名）。
+
+**本轮新增未完成项**
+1. 区 O34（结构：E2E 真实性的失败可读性）：`scripts/check_ui_e2e.sh` 里新接的三条只有 `check_focus_e2e`
+   做了 `grep '^FAIL'` 兜底，`check_tabs_e2e` / `check_palette_e2e` 仍只 `tail -2`——红了看不出哪条断言。
+   验收：三条统一「失败时打印全部 FAIL 行 + 末两行」，并用一次注入的假失败证明它真的打印。
+2. 区 O35（结构：数据的来历）：`DEFAULT_BUDGET = 300` 是拍的，不是量出来的。验收：连着跑 3 次 gate，
+   取总时长中位数，把预算写成「中位数 × 1.25」并注明是哪三次、什么日期。
+3. 区 O36（结构：清单真实性）：`docs/E2E_WIRING.json` 剩下的豁免还没实测——上一轮只抽了 3 条，
+   还剩约 17 条，其中至少应该再抽 5 条跑一次，跑不了的理由改写成「实测结果」而不是判断。
+
+**push**：`git push origin main` 失败，完整原文：
+```
+
+fatal: Could not read from remote repository.
+
+Please make sure you have the correct access rights
+and the repository exists.
+with_retry: gave up after 2 attempt(s)
+```
+按规约本轮不再推第三次，留待下一轮开头重试。
+
+
 ## Round 1045（2026-12-09 18:30–18:50）区 NE 禁用行不再被说成「没有」
 
 **下一步第一件事**原来是「`menuOpenStep` 把『菜单开着但目标项禁用』当成一种初态，让错误信息不再说谎」。
@@ -13116,4 +13168,7 @@ Round 1781（`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什�
 
 - [x] 区 O31 E2E 接线（**已交付**）：`check_pivotchart_e2e` 接进 `ui-e2e` 阶段（**7/7 通过**，notice 4/4 也通过）；新增 `scripts/check_e2e_wiring.py` + `docs/E2E_WIRING.json`（**26 个脚本、6 个已接线、20 个逐条写理由**），gate 新增 `e2e-wiring` 阶段：**新脚本不接线也不写理由就红**。
 - [ ] 区 O32 20 条豁免里有多少是**过期的**（结构：清单真实性）：我按「需要特殊环境」写了理由，但没有逐条验证（例如 `check_focus_e2e` 说「已由纯函数覆盖」——那是判断不是事实）；验收：抽 5 条实际跑一次，能跑的接进门禁，跑不了的把理由改写成实测结果。
-- [ ] 区 O33 gate 阶段数的**预算**（结构：性能）：现在是 33 段、约 230 s；E2E 接线后还会涨；验收：给 gate 定一个墙钟预算（例如 300 s），超了要在日志里点名是哪个阶段涨的。
+- [x] 区 O33 gate 的**墙钟预算**（**已交付**）：`check_gate_times.py` 新增 `budget_report()` 与 `CSVX_GATE_BUDGET_SECONDS`（默认 **300 s**）；超支打印 `over budget: total 376.0s > 300.0s by 76.0s; the cost sits in:` 并按绝对耗时点名前 3 段（含 `+92.7s vs baseline` 这样的增量归因）；普通跑只警告、`scripts/check_gate_times.py --strict` 才退 1；self-test **13/13 PASS**，真实一轮 `total=228.2s budget=300.0s`。
+- [ ] 区 O34（结构：E2E 失败的**可读性**）：`scripts/check_ui_e2e.sh` 新接的三条里只有 `check_focus_e2e` 用 `grep '^FAIL'` 兜底，`check_tabs_e2e` / `check_palette_e2e` 仍只 `tail -2`；验收：三条统一「失败时打印全部 FAIL 行 + 末两行」，并用一次注入的假失败证明真的会打印。
+- [ ] 区 O35（结构：数字的**来历**）：`DEFAULT_BUDGET = 300` 是拍的，不是量出来的；验收：连跑 3 次 gate 取总时长中位数，预算写成「中位数 × 1.25」并注明是哪三次、什么日期。
+- [ ] 区 O36（结构：清单**真实性**）：`docs/E2E_WIRING.json` 剩下的豁免还没实测——上一轮只抽了 3 条，还剩约 17 条；验收：再抽 5 条实际跑一次，跑不了的理由改写成「实测结果」而不是判断。

@@ -107,6 +107,9 @@ async function press(key, { code, vk, modifiers = 0 } = {}) {
 }
 
 await send("Page.enable");
+// A background page receives no focus events: `element.focus()` changes activeElement but React's onFocus never runs, so
+// the grid's data-grid-focus stays "none" and the focus script times out — only when this script runs after another stage.
+await send("Page.bringToFront");
 await send("Runtime.enable");
 // The dist rebuild rewrites the same index.html path; a cached copy would silently
 // test the previous build.

@@ -12,6 +12,11 @@ nobody notices until the loop is unbearable.
 
 A stage is "slower" when it costs more than RATIO × baseline **and** the baseline was at
 least MIN_BASELINE seconds: 10 ms → 20 ms is noise, 4 s → 8 s is a regression.
+
+The whole gate also has a wall-clock budget (DEFAULT_BUDGET, or CSVX_GATE_BUDGET_SECONDS).
+Over budget the run still passes here — a loaded machine must not turn the gate red — but
+it names the stages that make up the cost, because "the gate is slow now" without a name
+leaves the next round guessing. `--strict` is what CI calls, and there it is fatal.
 """
 
 import json
@@ -75,6 +80,53 @@ def regressions(current: dict, baseline: dict, ratio: float = RATIO, floor: floa
     return findings
 
 
+DEFAULT_BUDGET = 300.0
+
+
+def budget_seconds() -> float:
+    """The ceiling on the whole gate, overridable for a slower machine or a deliberate raise.
+
+    The gate is the loop the whole day runs inside, so it needs a number the same way
+    the test suite has one. 300 s leaves room over the current ~230 s without becoming
+    a rule nobody respects.
+    """
+    raw = os.environ.get("CSVX_GATE_BUDGET_SECONDS")
+    if not raw:
+        return DEFAULT_BUDGET
+    try:
+        value = float(raw)
+    except ValueError:
+        print(f"gate times: CSVX_GATE_BUDGET_SECONDS={raw!r} is not a number, using {DEFAULT_BUDGET}")
+        return DEFAULT_BUDGET
+    return value if value > 0 else DEFAULT_BUDGET
+
+
+def budget_report(current: dict, budget: float, baseline: dict | None = None, top: int = 3) -> dict | None:
+    """None under budget; otherwise the total and the stages that make up the cost.
+
+    A total over budget without naming anyone leaves the next round guessing which of
+    thirty stages grew. Ranking by absolute cost finds the excess: it almost never comes
+    from ten 1 s stages, it comes from the two big ones. Growth against the baseline is
+    attached when there is one, so "slow today" and "slow because it got slower" are
+    different sentences.
+    """
+    total = sum(current.values())
+    if total <= budget:
+        return None
+    named = []
+    for name, seconds in sorted(current.items(), key=lambda item: item[1], reverse=True)[:top]:
+        before = baseline.get(name) if baseline else None
+        named.append(
+            {
+                "stage": name,
+                "current": seconds,
+                "before": before,
+                "grew": None if before is None else seconds - before,
+            }
+        )
+    return {"total": total, "budget": budget, "excess": total - budget, "named": named}
+
+
 def load(path: str) -> dict:
     with open(path, encoding="utf-8") as handle:
         return json.load(handle)
@@ -106,6 +158,28 @@ def self_test() -> int:
     check_kind = regressions({"shiny": 2.0}, {"tests": 100.0})
     print(f"{'PASS' if check_kind == [] else 'FAIL'} a new stage is not a slowdown · {check_kind}")
     failures += 0 if check_kind == [] else 1
+    under = budget_report({"tests": 116.0, "build": 4.0}, 300.0, base)
+    print(f"{'PASS' if under is None else 'FAIL'} under budget says nothing · {under}")
+    failures += 0 if under is None else 1
+    over = budget_report({"tests": 250.0, "build": 30.0, "lint": 30.0, "fmt": 2.0, "shiny": 1.0}, 300.0, base)
+    ok = over is not None and [item["stage"] for item in over["named"]] == ["tests", "build", "lint"]
+    print(f"{'PASS' if ok else 'FAIL'} over budget names the expensive stages · {[i['stage'] for i in (over or {'named': []})['named']]}")
+    failures += 0 if ok else 1
+    ok = over is not None and over["named"][0]["grew"] == 134.0 and over["named"][1]["before"] == 4.0
+    print(f"{'PASS' if ok else 'FAIL'} growth is attributed against the baseline · {(over or {}).get('named', [{}])[0]}")
+    failures += 0 if ok else 1
+    ok = over is not None and round(over["excess"], 1) == 13.0
+    print(f"{'PASS' if ok else 'FAIL'} the excess is the total minus the budget · {(over or {}).get('excess')}")
+    failures += 0 if ok else 1
+    os.environ["CSVX_GATE_BUDGET_SECONDS"] = "120"
+    overridden = budget_seconds()
+    del os.environ["CSVX_GATE_BUDGET_SECONDS"]
+    os.environ["CSVX_GATE_BUDGET_SECONDS"] = "not-a-number"
+    garbage = budget_seconds()
+    del os.environ["CSVX_GATE_BUDGET_SECONDS"]
+    ok = overridden == 120.0 and garbage == DEFAULT_BUDGET
+    print(f"{'PASS' if ok else 'FAIL'} the budget is overridable and garbage falls back · {overridden}/{garbage}")
+    failures += 0 if ok else 1
     print(f"gate_times_self_test_failures={failures}")
     return 0 if failures == 0 else 1
 
@@ -140,8 +214,10 @@ def main() -> int:
     findings = regressions(current, baseline)
     added, removed = structural_changes(current, baseline)
     total = sum(current.values())
-    if not findings and not added and not removed:
-        print(f"gate_times=ok stages={len(current)} total={total:.1f}s")
+    budget = budget_seconds()
+    over = budget_report(current, budget, baseline)
+    if not findings and not added and not removed and not over:
+        print(f"gate_times=ok stages={len(current)} total={total:.1f}s budget={budget:.1f}s")
         return 0
 
     print(f"gate_times=changed stages={len(current)} slowdowns={len(findings)} added={len(added)} removed={len(removed)}")
@@ -151,10 +227,22 @@ def main() -> int:
         print(f"  added:  {name} ({current[name]:.2f}s)")
     for name in removed:
         print(f"  gone:   {name} (was {baseline[name]:.2f}s)")
+    if over:
+        print(
+            f"  over budget: total {over['total']:.1f}s > {over['budget']:.1f}s by {over['excess']:.1f}s; the cost sits in:"
+        )
+        for item in over["named"]:
+            grew = "" if item["grew"] is None else f" ({item['grew']:+.1f}s vs baseline)"
+            print(f"    {item['stage']}: {item['current']:.2f}s{grew}")
+        print("  to spend it on purpose, record it: CSVX_GATE_BUDGET_SECONDS=<seconds>")
     if added or removed:
         print("  the stage set changed on purpose; record it with:")
         print("    python3 scripts/check_gate_times.py --update   # keeps stages this run did not touch")
-    return 1 if "--strict" in sys.argv else 0
+    # Over budget is advice in a normal run (a loaded machine must not turn the gate red),
+    # but --strict is what CI calls, and there it is a failure.
+    if "--strict" in sys.argv and (findings or added or removed or over):
+        return 1
+    return 0
 
 
 if __name__ == "__main__":
