@@ -41,10 +41,6 @@
       "why": "样式预设已有 stylepreset 单测覆盖"
     },
     {
-      "script": "check_range_e2e.mjs",
-      "why": "实测跑**不过**：`setBound` 设 1000/5000 后对话里读到「amount 不小于 30」，区间描述与期望不符；脚本需要修，不是环境问题"
-    },
-    {
       "script": "check_replies_e2e.mjs",
       "why": "依赖 Agent 应答流；ui-e2e 只起 serve，不起 agent"
     },

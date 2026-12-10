@@ -91,6 +91,11 @@ run_checked_e2e palette-only "$E2E_LOG_DIR/csvx-palette-e2e.log" \
 run_checked_e2e focus-only "$E2E_LOG_DIR/csvx-focus-e2e.log" \
   env CSVX_EC_API="$API" CSVX_EC_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_exportcolumns_e2e.mjs | tail -2
+# Range filter: the script now reads its bounds from the dialog instead of hardcoding 1000/5000, which a 10–30 column
+# silently clamped to 30.
+CSVX_RANGE_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_RANGE_API="$API" \
+  CSVX_RANGE_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_range_e2e.mjs | tail -2
 CSVX_FOCUS_API="$API" CSVX_FOCUS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   timeout 180 node scripts/check_focus_e2e.mjs
 echo "ui-e2e: ok"

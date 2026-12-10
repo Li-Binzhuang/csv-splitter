@@ -14,8 +14,11 @@ const API = process.env.CSVX_RANGE_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_RANGE_CDP ?? "http://127.0.0.1:9333";
 const SHEET = process.env.CSVX_RANGE_SHEET ?? "orders.csv";
 const COLUMN = process.env.CSVX_RANGE_COLUMN ?? "amount";
-const LO = 1000;
-const HI = 5000;
+// The bounds come from the dialog's own range, not from constants: the column's min/max clamp the inputs, so a sheet whose
+// values run 10–30 silently turned 1000/5000 into 30/30 and the condition read 「不小于 30」. Deriving them makes the script
+// work on any fixture.
+let LO = 1000;
+let HI = 5000;
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -179,6 +182,16 @@ const boundsText = await evaluate(
 console.log(`bounds: ${boundsText}`);
 check("the dialog reads the column's real range", /范围/.test(boundsText), boundsText.slice(0, 60));
 
+const span = await evaluate(`(() => {
+  const slider = document.querySelector('.range-dialog input[type=range]');
+  if (!slider) return null;
+  return { min: Number(slider.min), max: Number(slider.max) };
+})()`);
+if (span && Number.isFinite(span.min) && Number.isFinite(span.max) && span.max > span.min) {
+  // A quarter and three quarters of the real range: inside it, so nothing clamps, and still two distinct bounds.
+  LO = Math.round(span.min + (span.max - span.min) * 0.25);
+  HI = Math.round(span.min + (span.max - span.min) * 0.75);
+}
 await setBound(0, LO);
 await setBound(1, HI);
 await sleep(300);
@@ -201,8 +214,9 @@ await sleep(1500);
 
 // The filtered count lands after the first filtered page; wait for it.
 await waitFor(
-  `/filtered [\\d,]+/.test(document.querySelector('.table-footer')?.textContent ?? '')`,
-  "filtered row count in the status bar",
+  // The footer says 「已筛选 N 行」; the English "filtered N" it used to match was translated away.
+  `/已筛选 [\\d,]+ 行|筛选后 [\\d,]+ 行/.test(document.querySelector('.table-footer')?.textContent ?? '')`,
+  "filtered row count in the status bar（已筛选 N 行）",
   25000,
 );
 await sleep(500);
@@ -227,7 +241,10 @@ const truth = await (
 ).json();
 const expected = Number(truth.rows[0][0]);
 const filtered = await (await fetch(`${API}/filter?path=${encodeURIComponent(SHEET)}&where=${encodeURIComponent(`${COLUMN}>=${LO}|${COLUMN}<=${HI}`)}&limit=1`)).json();
-const shown = Number((state.status.match(/filtered ([\d,]+)/) ?? [])[1]?.replace(/,/g, "") ?? "-1");
+// The footer reads 「已筛选 N 行」; matching the old English "filtered N" produced -1 on every run.
+const shown = Number(
+  (state.status.match(/(?:已筛选|筛选后)\s*([\d,]+)\s*行/) ?? [])[1]?.replace(/,/g, "") ?? "-1",
+);
 console.log(`sql truth=${expected} filter=${filtered.matched} status rows=${shown}`);
 check(
   "the grid's row count equals the true count inside the bounds",

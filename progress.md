@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：`ui-e2e` 阶段已是 **6 个脚本**（notice / pivotchart / tabs / palette / focus / exportcolumns），本机 `ui-e2e: ok`。
-- 已经做完、待验证的：`docs/E2E_WIRING.json` 豁免 20 → **16**；其中 `check_range_e2e`/`check_values_e2e` 已实测**跑不过**（脚本自身问题，理由改成事实）。
-- 明天第一件事：修 `check_range_e2e`（区间描述读到 30 而非 1000/5000）与 `check_values_e2e`（等 `sheet tab` 超时），修好后接线。
+- 当前在做什么：`ui-e2e` 阶段已是 **7 个脚本**（notice / pivotchart / tabs / palette / exportcolumns / range / focus），本机 `ui-e2e: ok`。
+- 已经做完、待验证的：`E2E_WIRING` 豁免 20 → **15**；`check_range_e2e` 已修好并接线（口径来自对话框而非写死 1000/5000）。
+- 明天第一件事：修 `check_values_e2e`（等 `sheet tab` 超时，起始页假设与现在「打开表格」流程不一致）后接线；再抽 3 条豁免实测。
 
 
 ## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
@@ -12033,6 +12033,15 @@ Round 1780（`区 NF` 关闭：pivotchart E2E 改用共享菜单助手；**顺�
 Round 1781（`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什么进不去, ci, accepted）：
 Round 1782（`区 O32` 抽样实测：三条「豁免」全是判断，实测都能跑——已接线，`ui-e2e` 变 5 个脚本, test, accepted）：
 Round 1783（`区 O32` 第二批抽样：1 条接线、2 条实测跑不过并改成事实, test, accepted）：
+Round 1784（`check_range_e2e` 修好并接线：口径来自对话框，不再写死 1000/5000, test, accepted）：
+  验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，七段 **4/4 · 7/7 · 5/5 · 6/6 · 3/3 · 7/7 · 18/18**；
+  `e2e_wiring=ok scripts=26 wired=11 exempt=15`。
+  一、**根因不是「脚本坏」而是「假设了夹具」**：`t.csv` 的 amount 只有 10–30，对话框的 min/max 会把输入**夹到 30**，
+  于是 1000/5000 变成 30/30，条件读成「不小于 30」。改成**从对话框读 min/max 取四分位**，任何夹具都能跑。
+  二、**两处英文文案过期**：等 `filtered N`、解析 `filtered (N)` —— 界面早就是「已筛选 N 行」，两处都改成中文。
+  三、**「实测失败」的价值**：上一轮把它记成事实（「读到 30 而非 1000/5000」），这一轮才有的放矢——**记录要带症状，不是只标「失败」**。
+
+
   验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，六段 **4/4 · 7/7 · 5/5 · 6/6 · 3/3 · 18/18**；`e2e_wiring=ok scripts=26 wired=10 exempt=16`。
   一、**`check_exportcolumns_e2e` 3/3 通过 → 接线**（此前理由是「跑一次约 40s，等预算」——**没有测过**）。
   二、**两条实测跑不过，理由从判断改成事实**：`check_range_e2e` 设 1000/5000 后对话描述是「amount 不小于 30」；
