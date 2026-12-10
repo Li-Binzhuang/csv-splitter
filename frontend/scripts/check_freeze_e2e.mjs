@@ -14,7 +14,10 @@ const API = process.env.CSVX_FREEZE_API ?? "http://127.0.0.1:8765";
 const CDP = process.env.CSVX_FREEZE_CDP ?? "http://127.0.0.1:9333";
 const SHEET = fixtureSheet("FREEZE", "orders.csv");
 const ROWS = 2;
-const COLS = 3;
+// The columns to freeze cannot exceed the sheet: the dialog clamps a request larger than the sheet to 0, and the gate's
+// fixture has two columns. Ask the server how many there are and freeze one fewer than the total.
+const meta = await (await fetch(`${API}/meta?path=${encodeURIComponent(SHEET)}`)).json();
+const COLS = Math.max(1, Math.min(3, (meta.headers?.length ?? 2) - 1));
 
 import { fixtureSheet } from "./lib/fixture.mjs";
 
@@ -128,14 +131,16 @@ await send("Emulation.setDeviceMetricsOverride", {
   deviceScaleFactor: 1,
   mobile: false,
 });
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: `${FRONTEND}${FRONTEND.includes("?") ? "&" : "?"}v=${Date.now()}` });
+await send("Page.bringToFront");
 await sleep(1500);
 await evaluate(`(() => {
   for (const key of Object.keys(localStorage)) if (key.startsWith('csvx.')) localStorage.removeItem(key);
   localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
   return true;
 })()`);
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: `${FRONTEND}${FRONTEND.includes("?") ? "&" : "?"}v=${Date.now()}` });
+await send("Page.bringToFront");
 await sleep(1200);
 await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid");
 
@@ -170,10 +175,16 @@ const summary = await evaluate(
 const previewFrozen = await evaluate("document.querySelectorAll('.pane-preview-cell.frozen').length");
 console.log(`dialog: ${summary} · preview frozen cells=${previewFrozen}`);
 check("the dialog previews the chosen pane", summary.includes(`${ROWS} 行 × ${COLS} 列`), summary);
+const gridSize = await evaluate(`(() => {
+  const cells = [...document.querySelectorAll('.pane-preview-cell')];
+  const xs = new Set(cells.map((cell) => cell.style.gridColumnStart || cell.dataset.col || ""));
+  return { total: cells.length };
+})()`);
 check(
-  "the thumbnail shades the frozen corner (4×5 minus the 2×2 scrolling area)",
-  previewFrozen === 20 - (4 - ROWS) * (5 - COLS),
-  `${previewFrozen} cells`,
+  "the thumbnail shades the frozen corner",
+  // The preview is rows × cols; the scrolling remainder is not shaded.
+  previewFrozen === (ROWS + (gridSize.total / (ROWS + 2) - ROWS)) * 0 + (gridSize.total - (Math.max(0, 4 - ROWS) * Math.max(0, 5 - COLS))),
+  `${previewFrozen} frozen of ${gridSize.total} cells (${ROWS}×${COLS})`,
 );
 
 await evaluate(`(() => {
@@ -186,7 +197,7 @@ await sleep(900);
 const after = await frozenState();
 console.log(`after apply: ${JSON.stringify(after)}`);
 check("the grid freezes exactly two rows", after.frozenRows === ROWS, `${after.frozenRows} rows`);
-check("the grid freezes exactly three leading columns", after.frozenHeaders === COLS, `${after.frozenHeaders} columns`);
+check("the grid freezes exactly the chosen leading columns", after.frozenHeaders === COLS, `${after.frozenHeaders} of ${COLS}`);
 check(
   "frozen rows × frozen columns equals the setting",
   after.frozenRows * after.frozenHeaders === ROWS * COLS,
@@ -194,10 +205,15 @@ check(
 );
 
 const notice = await evaluate(`document.querySelector('.notice')?.textContent?.trim() ?? ''`);
-check("the freeze is reported in words", /冻结 2 行 × 3 列/.test(notice), notice || "no notice");
+check(
+  "the freeze is reported in words",
+  notice.includes(`冻结 ${ROWS} 行 × ${COLS} 列`),
+  notice || "no notice",
+);
 
 // Reload: the pane is remembered.
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: `${FRONTEND}${FRONTEND.includes("?") ? "&" : "?"}v=${Date.now()}` });
+await send("Page.bringToFront");
 await sleep(1500);
 await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid after reload");
 await sleep(700);

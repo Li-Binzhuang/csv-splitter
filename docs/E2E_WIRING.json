@@ -21,10 +21,6 @@
       "why": "五步工作流已有专用门禁 scripts/check_workflow_gate.sh（带独立夹具与预算）"
     },
     {
-      "script": "check_freeze_e2e.mjs",
-      "why": "实测**2/8**：冻结预览与列冻结断言不符（`只冻结 2 行` / `0 columns`）；夹具默认已改走 fixtureSheet，断言待修"
-    },
-    {
       "script": "check_layout_e2e.mjs",
       "why": "布局尺寸需要固定的视口与字体，headless 下不稳定"
     },
