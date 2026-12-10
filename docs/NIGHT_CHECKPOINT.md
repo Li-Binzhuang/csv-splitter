@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-10 12:06）
+# csvx 夜间检查点（2026-12-10 12:07）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -29,11 +29,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `174b4fa7 test(e2e): the values script defaulted to a fixture the gate does not have`
 - `d7b056bf fix(e2e): the range script reads its bounds from the dialog, not from constants`
 - `7848f0e6 test(e2e): second audit batch — one wires in, two are measured failures`
 - `1aa3bdde test(e2e): three exempt scripts were judgements, not facts — all three run green and are wired`
@@ -41,7 +42,6 @@
 - `c025d43f test(e2e): a failing browser check names the assertion that failed`
 - `6b37f805 perf(gate): the whole gate has a wall-clock budget, and going over it names the stages`
 - `05191756 test(e2e): three scripts that were exempt on paper now run in the ui-e2e stage`
-- `2d01e262 ci(gate): an E2E script is either wired into a stage or says why it cannot be`
 
 ## 怎么复核
 

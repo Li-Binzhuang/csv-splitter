@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：`ui-e2e` 阶段已是 **8 个脚本**，本机 `ui-e2e: ok`；`E2E_WIRING` 豁免 20 → **14**。
-- 已经做完、待验证的：`check_values_e2e` 已修好并接线（根因：脚本默认 `big.csv`，门禁夹具只有 `t.csv`）。
+- 已经做完、待验证的：`check_values_e2e` 已修好并接线（根因：脚本默认 `big.csv`，门禁夹具只有 `t.csv`）。 **（网络中断：`174b4fa7` 本地已提交、待推送；SSH 与 api.github.com 均不可达）**
 - 明天第一件事：再抽 3 条豁免实测（优先 `check_flow_e2e` / `check_names_e2e` / `check_rules_e2e`），能跑的接线、跑不过的写成带症状的事实。
 
 
