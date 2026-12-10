@@ -98,6 +98,12 @@ run_checked_e2e range "$E2E_LOG_DIR/csvx-range-e2e.log" \
   CSVX_RANGE_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_range_e2e.mjs
 # Names compares the tab path, not the whole label (the label carries 「· 已改 N」).
+# The first-run strip: three buttons a new user meets first. One of them was a silent no-op for two rounds, so they are clicked
+# here on every gate run instead of once by hand.
+run_checked_e2e first-run "$E2E_LOG_DIR/csvx-firstrun-e2e.log" \
+  env CSVX_FR_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_FR_API="$API" \
+  CSVX_FR_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_firstrun_e2e.mjs
 run_checked_e2e names "$E2E_LOG_DIR/csvx-names-e2e.log" \
   env CSVX_NAMES_API="$API" CSVX_NAMES_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_names_e2e.mjs
