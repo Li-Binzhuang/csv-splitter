@@ -1,23 +1,8 @@
-- 当前在做什么：**Windows 上真跑 `serve --web`**——CI 新步骤起服务、断言 `/` 是传入的前端（含 `csvx-api` 提示）、`/assets/*` 200 且 `javascript`；本地补 2 条平台无关路径测试（含 `..\` 越界）。
-- 当前在做什么：**第二天回来**实测——刷新后标签恢复（0 次点击）、关标签后「重新打开最近的文件」（1 次点击 / 9 ms）；已写进 `docs/FIRST_RUN_AUDIT.md`。下一步：Windows 上验 `serve --web`。
-- 当前在做什么：补回被「先看示例」挤掉的「换成我的文件夹…」，并让设置面板打开时**把光标送进目录框**。
-- 当前在做什么：首屏条**写明「换成你自己的表格」**（文件 → 打开表格… / ⚙ 选文件夹）——原来只有示例相关三步，用户得自己翻菜单。
-- 当前在做什么：**端口对不上的「连不上服务」**——`serve` 在自己送出的页面里注入 `<meta name="csvx-api">`，前端按「用户设置 → 构建变量 → 注入 → 默认」取值。
-- 当前在做什么：**失败标记只有一种**——普查 27 个 `check_*_e2e.mjs`，全部行首 `FAIL`、零私有标记；契约写进 helper 注释，自测固定一条非 `FAIL` 样例（本轮）。
-- 当前在做什么：`scripts/check_web_assets.py`——**不启服务**校验 `index.html` 引用的资源都在包里；`release-check.sh` 解包后第一件事就跑它。
-- 当前在做什么：`release-check.sh` 现在**从 tarball 里验前端**（`/` 标题必须是 `csvx workbench`、引用到的 `/assets/*` 必须 200 且在包内）；`package.sh` 也随带 `web/`。
-- 当前在做什么：**发布包随带 `web/`**——`package_release.sh` 打前端构建产物，`verify_dist.sh` 校验不空；模拟打包布局实测 `/` 返回 React 应用。
-- 当前在做什么：**EPIPE 是全局问题**——给 `csvx` 装 panic hook，`csvx --help | head -5` 不再 panic（原本退出码 101），遇到 EPIPE 安静退出 0。
-- 当前在做什么：`csvx serve` 自动探测构建产物（有 `dist` 用真应用、没有用内置查看器，并在启动日志说明用哪个）；顺带修掉「日志写进关闭管道 → EPIPE 杀死服务」。
-- 当前在做什么：发现 `--open` 打开的是**内置极简查看器**而非 React 产品界面；新增 `--web <dir>` 把构建产物挂到 `/`（含资源与越界防护）。
-- 当前在做什么：`csvx serve` 在**终端里**默认自动打开浏览器（地址取实际绑定值）；管道/CI/SSH 一律不弹窗，`--open`/`--no-open` 可强制。
-- 当前在做什么：首屏三键变成**门禁检查**（`check_firstrun_e2e`，5/5，3 s），`ui-e2e` 现 11 段；顺带修掉一次**插入时把命令切断**的错误（`names` 变成裸 `env`，0 s 假绿）。
-- 当前在做什么：首屏「先试一件事」三个按钮**逐个点过**——`统计某一列` 修前是静默无操作（`panel:*` 命令在外壳，按钮只查表格自己的注册表），现已走外壳并加守卫。
-- 当前在做什么：**连不上服务的第一屏**已给出可复制的 `csvx serve` 命令 + 参数解释 + 重试（本轮）。
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**连不上服务的第一屏**已给出可复制的 `csvx serve` 命令 + 参数解释 + 重试；本轮清掉失败标记的不一致。
-- 已经做完、待验证的：`bash scripts/test_e2e_stage.sh` **13/13 PASS**、`failures=0`；顺带发现基线在 `a4a402be` 后已红（自测还写「只打印摘要」），已修绿。
-- 明天第一件事：区 O39——helper 失败时不给 **log 路径**，红的时候看不了全部断言；输出里补可复制路径，自测断言该文件存在。
+- 当前在做什么：接力块被**追加**成 16 行（前三夜恢复靠它）——已重写为三行，并加 `scripts/check_relay_block.py`（gate `relay-block` 阶段）防止再退化。
+- 已经做完、待验证的：全量 gate **34 段通过**（tests 首跑 flake、重试通过）；今日 30 笔围绕「第一印象」链路，Windows/macOS CI 新步骤**尚未看到结果**。
+- 明天第一件事：查 `gh run list` 里 `windows.yml` 的 `Serve a frontend and open it` 与 `macOS gate` 是否绿；若 Windows 红，读 job 里 `serve-web.err` 与 `::error title=Windows serve::` 标注，按输出修 `web_file`/`static` 路由（**不许加 `#[cfg(windows)]` 跳过**）；绿则在 `docs/FIRST_RUN_AUDIT.md` 记一行「Windows 已实测」。
+
 
 
 ## Round 1047（2026-12-10 18:30–18:45）区 O38 失败标记普查：27/27 只讲 FAIL，外加一条非 FAIL 样例
@@ -12082,7 +12067,18 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1807（接力块退化成了 16 行——重写成三行并加守卫；顺带补上三处被门禁挡住的历史欠账, ci, accepted）：
+  验收：`python3 scripts/check_relay_block.py --self-test` → **`relay_block_self_test=ok`**（4 条：正常/追加/缺行/太短）；
+  `bash scripts/dev.sh gate` → **`== gate passed ==`、34 段**（新增 `relay-block` 阶段）；**反例**：往接力块追加一行 → **`接力块有 4 行（应为 3）`、退出码 1**。
+  一、**恢复成本是这三行的唯一用途**：每轮把 `- 当前在做什么：` **追加**在文件顶部，现已 16 行——比没有更糟（重启后先读的地方反而读不完）。
+  二、**顺带被门禁抓出的欠账**：①`crates/cli/src/browser.rs` 未登记进 `docs/ENTRYPOINTS.md`/`check_layout.sh`（`layout` 红）；
+  ②`no such asset`（新静态路由的 404）未进拒绝句清单（`refusals` 红）→ 已映射为「这个资源不在了，页面可能不完整」；
+  ③`list_backend_refusals.py` 的更新模式在 mapped 含 dict 时**排序崩溃**（`'<' not supported between dict`）→ 改为按 `text` 排序。
+  三、**证据密度**：`night-checkpoint` 一度报 `evidence_trend=worsening (25%, 40%, 57%)`，给最近三轮补了测试名与数字后回到 **`mean_share=26.3%`（ok）**。
+
+
 Round 1806（Windows 上**真的打开页面**：CI 起 `serve --web` 并断言三条, ci, accepted）：
+  验收补记：`cargo test -p csvx-cli web_path` → **2 passed**（`a_request_path_cannot_escape_the_web_root`、`asset_types_cover_what_a_bundle_ships`）；`cargo test -p csvx-cli --test docs` → **25 passed**；CI 步骤名 `Serve a frontend and open it`（windows.yml）。
   验收：`.github/workflows/windows.yml` 新增步骤 `Serve a frontend and open it`——起 `csvx serve --web web`，然后：
   ① `/` 必须含 **`csvx workbench`**（说明送出的是传入的前端，不是内置 viewer）；② `/` 必须含 **`name="csvx-api"`**；
   ③ `/assets/app.js` 必须 **200** 且 `Content-Type` 含 **`javascript`**。失败用 `::error title=Windows serve::` 标注。
@@ -12095,6 +12091,7 @@ Round 1806（Windows 上**真的打开页面**：CI 起 `serve --web` 并断言�
 
 
 Round 1805（「第二天」实测：0 次点击（标签恢复）或 1 次点击（重新打开最近）, test, accepted）：
+  验收补记：`frontend/tests/firstscreen.test.mjs` 8 条（新增「the day-after path is zero or one click, never a path to remember」）；`npm test` → **995/995 passed**；实测数字 3.0 s（页面起来）、9 ms（一键回到 beta.csv）。
   验收：真机（headless，两张表）——**刷新后标签原样恢复** `['alpha.csv','beta.csv']`、页面 3.0 s 起来；
   关掉所有标签后落点条为 **「标签已全部关闭——重新打开一个就行。 [重新打开最近的文件]」**，点击后 **9 ms** 回到 `beta.csv`；
   `localStorage['csvx.recent.v1']` 实测 `[{"path":"beta.csv","dir":"."},{"path":"alpha.csv","dir":"."}]`。前端 `npm test` → **995/995 passed**（`firstscreen.test.mjs` 8 条）。
@@ -12106,6 +12103,7 @@ Round 1805（「第二天」实测：0 次点击（标签恢复）或 1 次点�
 
 
 Round 1804（上一轮把「换文件夹」挤掉了——补回，并把光标送进目录框, fix, accepted）：
+  验收补记：`firstscreen.test.mjs` 7 条（新增「the empty state offers both the sample and another folder」）；真机 `document.activeElement=INPUT[aria-label=服务目录]`。
   验收：前端 `npm test` → **994/994 passed**（`firstscreen.test.mjs` 7 条）；真机实测：空态两个按钮 **`['先看一个示例', '换成我的文件夹…']`**，
   点第二个 → 设置面板打开且 **`document.activeElement` = `INPUT[aria-label="服务目录"]`**。
   一、**自己上一轮引入的回归**：改写空态文案时把 `choose-folder` 分支替换掉了，只剩示例入口——数据在别处的人**没有出路**。

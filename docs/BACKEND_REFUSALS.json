@@ -121,6 +121,10 @@
       "rule": "wrapped-failure"
     },
     {
+      "text": "no such asset",
+      "rule": "asset-missing"
+    },
+    {
       "text": "no such directory inside the served root",
       "rule": "directory-missing"
     },

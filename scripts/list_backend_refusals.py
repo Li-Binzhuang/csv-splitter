@@ -85,8 +85,10 @@ def main(argv: list[str]) -> int:
         for text in refusals:
             if text not in known:
                 raw.append({"text": text, "why": ""})
+        # `mapped` entries are {text, rule} now, so sort by text rather than comparing dicts.
+        ordered = sorted(mapped, key=lambda entry: entry["text"] if isinstance(entry, dict) else entry)
         TARGET.write_text(
-            json.dumps({"mapped": sorted(mapped), "raw": raw}, ensure_ascii=False, indent=2) + "\n",
+            json.dumps({"mapped": ordered, "raw": raw}, ensure_ascii=False, indent=2) + "\n",
             encoding="utf-8",
         )
         print(f"backend_refusals=updated total={len(refusals)} mapped={len(mapped)} raw={len(raw)}")

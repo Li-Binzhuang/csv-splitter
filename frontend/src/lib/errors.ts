@@ -60,6 +60,13 @@ const GENERIC_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: s
 
 const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: string }[] = [
   {
+    // A page whose asset is gone: the frontend was rebuilt under it, or the served directory changed. Reachable from the browser,
+    // so it is a reader's sentence rather than a developer's.
+    id: "asset-missing",
+    pattern: /^no such asset$/i,
+    message: "这个资源不在了，页面可能不完整",
+    hint: "刷新一次；还不行就确认 csvx serve 的 --web 目录没变",
+  },  {
     // The core crate phrases the same situation several ways (rename, split, drop, insert-after): the column the
     // caller named is not in the sheet. One sentence covers them all, because the remedy is identical.
     id: "column-missing",

@@ -11,6 +11,7 @@
 |---|---:|---|
 | `crates/cli/src/main.rs` | 13,266 | 所有 CLI 命令、参数、输出、报表 |
 | `crates/cli/src/serve.rs` | 9,651 | HTTP 端点 + MCP 工具注册/执行器 |
+| `crates/cli/src/browser.rs` | 96 | 服务就绪后把地址交给桌面浏览器（无桌面/CI 时只打印地址）|
 | `crates/cli/src/agent.rs` | 1,652 | HTTP Agent API、session、审批、审计、模型循环 |
 
 结果是：改一个 MCP 工具会碰到 HTTP 端点，改一个 CLI 命令会碰到报表和 watch；
@@ -56,7 +57,7 @@ core  →  不允许依赖任何入口
 - 根目录只放项目元数据、`crates/`、`docs/`、`examples/`、`scripts/`、`skills/`；
   不新增根目录 `.rs` 或临时脚本。
 - 源码只在 `crates/<crate>/src`；测试在 `crates/<crate>/tests`。
-- `crates/cli/src` 当前只允许 `main.rs`、`serve.rs`、`cli_support.rs` 和 `commands/`；命令模块逐条
+- `crates/cli/src` 当前只允许 `main.rs`、`serve.rs`、`cli_support.rs`、`browser.rs` 和 `commands/`；命令模块逐条
   登记在 `check_layout.sh`，新增前先更新本文件，不允许随手加一个 `foo.rs`。
 - 入口文件目标 ≤300 行。当前超标文件是迁移对象，只降不升；`main.rs` 不得继续增长。
 - 一个命令一个模块：`commands/split.rs`、`commands/report.rs`、`commands/xlsx.rs`。
