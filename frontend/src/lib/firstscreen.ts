@@ -2,7 +2,12 @@
 // end: it explains the situation and offers nothing to click, so the only way forward is
 // to guess that ⚙ has a directory field in it.
 
-export type LandingAction = "open-first" | "recent" | "choose-folder" | "none";
+export type LandingAction =
+  | "create-sample"
+  | "open-first"
+  | "recent"
+  | "choose-folder"
+  | "none";
 
 export interface LandingPlan {
   /** One sentence, in the order a person reads it: what happened, then what to do. */
@@ -32,10 +37,12 @@ export function landingPlan(input: LandingInput): LandingPlan {
   }
   if (input.fileCount === 0) {
     return {
-      // No button-free dead ends: say where to go, and put the button right here.
-      text: "这个文件夹里没有 csv / tsv 文件。换一个目录，或把表格放进来再刷新。",
-      action: "choose-folder",
-      label: "选择文件夹…",
+      // A first run has no file to open, so the screen offers one: `create-sample` asks the server to write the same
+      // sheet `csvx demo` produces and opens it. Without that the only way forward was to find a CSV on disk first,
+      // which is a dead end for someone who just installed the tool to look at it.
+      text: "这个文件夹里还没有表格。先看一个示例，或换成你自己的文件夹。",
+      action: "create-sample",
+      label: "先看一个示例",
     };
   }
   if (input.landing) {

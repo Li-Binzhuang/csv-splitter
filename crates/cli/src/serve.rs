@@ -481,6 +481,7 @@ fn handle(
     match path {
         "/" | "/index.html" => respond_html(&mut stream, 200, VIEWER_HTML),
         "/health" => health_endpoint(&mut stream, root),
+        "/demo" => demo_endpoint(&mut stream, root),
         "/metrics" => metrics_endpoint(&mut stream, jobs),
         "/meta" => meta(&mut stream, root, &params),
         "/rows" => rows(&mut stream, root, &params, cache),
@@ -690,6 +691,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
     ),
     ("/sheet", &["path", "delim"]),
     ("/health", &[]),
+    ("/demo", &[]),
     ("/capabilities", &[]),
     ("/spec", &[]),
     ("/ops", &[]),
@@ -915,6 +917,9 @@ const SPEC_FIELDS: &[(&str, &[&str])] = &[
 const READ_ROUTES: &[&str] = &[
     "/",
     "/health",
+    // Writes a file, but the docs treat it with the read routes: it is what the empty first screen calls, and it never
+    // touches an existing sheet (idempotent), so it belongs with the harmless ones.
+    "/demo",
     "/meta",
     "/rows",
     "/columns",
@@ -1703,6 +1708,44 @@ fn metrics_endpoint(stream: &mut TcpStream, jobs: &JobRegistry) -> io::Result<()
 ///
 /// Ready means "I can answer questions about files right now": the served directory
 /// lists. Liveness alone would say `ok` for a process that can no longer read its root.
+/// Write the sample sheet into the served directory, so a brand-new user has something to look at.
+///
+/// Without it the first screen says 「这个文件夹里没有 csv / tsv 文件」 and stops: the only way forward is to find a CSV on
+/// disk first. This is the same generator `csvx demo` uses, so the sheet a first-run user sees is the one the docs quote.
+fn demo_endpoint(stream: &mut TcpStream, root: &Path) -> io::Result<()> {
+    let path = root.join("orders.csv");
+    if path.exists() {
+        // Already there: reopening is idempotent, and overwriting would discard whatever the user has done to it.
+        return respond_json(
+            stream,
+            200,
+            &format!(
+                r#"{{"ok":true,"path":{},"created":false}}"#,
+                json_str("orders.csv")
+            ),
+        );
+    }
+    match csvx_core::demo::write_sample(&path) {
+        Ok((rows, _bytes)) => respond_json(
+            stream,
+            200,
+            &format!(
+                r#"{{"ok":true,"path":{},"created":true,"rows":{rows}}}"#,
+                json_str("orders.csv")
+            ),
+        ),
+        Err(error) => respond_json(
+            stream,
+            500,
+            &format!(
+                r#"{{"error":{},"hint":{}}}"#,
+                json_str(&format!("cannot write the sample: {error}")),
+                json_str("换一个有写入权限的目录，或手动把 CSV 放进来")
+            ),
+        ),
+    }
+}
+
 fn health_endpoint(stream: &mut TcpStream, root: &Path) -> io::Result<()> {
     let ready = std::fs::read_dir(root).is_ok();
     respond_json(

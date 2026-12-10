@@ -787,6 +787,17 @@ export function reportUrl(path: string, spec: ReportSpec, lang = "zh"): string {
   return `${apiBase()}/report?${query.toString()}`;
 }
 
+/**
+ * Write the sample sheet into the served folder and return its name.
+ *
+ * The empty first screen needs one thing to click: without this the only way forward was to find a CSV on disk before the
+ * product could show anything. The server uses the same generator as `csvx demo`, so the sheet a first-run user sees is the
+ * one the documentation quotes.
+ */
+export function createSample(): Promise<{ ok: boolean; path: string; created: boolean; rows?: number }> {
+  return request(PATHS.demo, {});
+}
+
 export function listFiles(
   dir: string,
   limit = 200,

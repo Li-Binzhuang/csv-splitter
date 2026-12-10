@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-10 14:03）
+# csvx 夜间检查点（2026-12-10 14:30）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1790**：`ui-e2e` 的 74.9 s 定位到具体脚本：**计时进日志**, ci, accepted
+- **Round 1791**：首次使用：空文件夹从「死路」变成「一次点击看到数据」，实测 1 次点击 / 105 ms, feat, accepted
+  - 证据：首行为 `20 · C042989 · Puebla · 2639.00 · 2026-08-15`；前端 `npm test` **985/985 passed**（`firstscreen.test.mjs` 改为断言 `create-sample`）
   - 证据：**notice 14s · range 8s · names 8s · freeze 8s · focus 8s · pivot 7s · values 7s · exportcolumns 5s · palette 5s · tabs 3s**（合计 ≈73 s）
   - 证据：现在 10 个全部走 `run_checked_e2e`（计时 + 失败时打印 `^FAIL` 行）
-  - 证据：验收：`bash scripts/dev.sh gate` → **`== gate passed ==`**、**33 段**；`python3 scripts/check_gate_times.py` → **`gate_times=ok stages=33 total=282.5s budget=300.0s`**；
-- **Round 1789**：`区 O33` 关门：全量 gate 33 段 **282.5 s / 预算 300 s**——余量只剩 17.5 s, ci, accepted
+- **Round 1790**：`ui-e2e` 的 74.9 s 定位到具体脚本：**计时进日志**, ci, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1788**：`check_freeze_e2e` 2/8 → 8/8 并接线：几何量不再写死, test, accepted
+- **Round 1789**：`区 O33` 关门：全量 gate 33 段 **282.5 s / 预算 300 s**——余量只剩 17.5 s, ci, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -35,6 +35,7 @@
 
 ## 最近提交
 
+- `a4a402be ci(e2e): the stage times each script, and the numbers say the cost is not startup`
 - `78a37524 ci(gate): the full gate fits its budget by 17 seconds, and ui-e2e is why that matters`
 - `8d5df261 test(e2e): the freeze script asks the sheet how many columns it has`
 - `19a425a5 test(e2e): the names script compares the tab path, not the whole label`
@@ -42,7 +43,6 @@
 - `3f946118 docs: note that the values fix is committed locally and waiting on the network`
 - `174b4fa7 test(e2e): the values script defaulted to a fixture the gate does not have`
 - `d7b056bf fix(e2e): the range script reads its bounds from the dialog, not from constants`
-- `7848f0e6 test(e2e): second audit batch — one wires in, two are measured failures`
 
 ## 怎么复核
 

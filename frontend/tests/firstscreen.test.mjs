@@ -12,11 +12,13 @@ test("an unreadable directory still offers a way out", () => {
   assert.match(plan.text, /无法读取目录/);
 });
 
-test("an empty folder is not a dead end", () => {
+test("an empty folder offers a sample before asking where you keep files", () => {
   const plan = landingPlan({ ...base, fileCount: 0 });
-  assert.equal(plan.action, "choose-folder");
-  assert.ok(plan.label.length > 0);
-  assert.match(plan.text, /没有 csv/);
+  // A first run has nothing to open; the button asks the server for the demo sheet and opens it, so the product shows a
+  // table without the reader finding a CSV first.
+  assert.equal(plan.action, "create-sample");
+  assert.match(plan.label, /示例/);
+  assert.match(plan.text, /还没有表格/);
 });
 
 test("all tabs closed: reopen, recent first when there is one", () => {

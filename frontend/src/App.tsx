@@ -48,7 +48,7 @@ import {
   saveTabs,
   type WorkTab,
 } from "./lib/worktabs";
-import { apiBase, book, evaluateFormula, exportUrl, health, listFiles, setApiBase, type BookResponse } from "./lib/api";
+import { apiBase, book, createSample, evaluateFormula, exportUrl, health, listFiles, setApiBase, type BookResponse } from "./lib/api";
 import { cellAddress, parseAddress } from "./lib/grid";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
 import { pickStartFile } from "./lib/startup";
@@ -755,6 +755,18 @@ export function App() {
                       if (plan.action === "choose-folder") {
                         // The directory field lives in the settings panel; open it for them.
                         setSettingsSignal((value) => value + 1);
+                        return;
+                      }
+                      if (plan.action === "create-sample") {
+                        // The server writes the same sheet `csvx demo` produces; the list then has one entry to open.
+                        void createSample()
+                          .then(() => listFiles(dir))
+                          .then((result: { files: { path: string }[] }) => {
+                            const paths = result.files.map((entry: { path: string }) => entry.path);
+                            setFiles(paths);
+                            if (paths.length > 0) openFile(paths[0], dir);
+                          })
+                          .catch((problem: unknown) => setLoadingError(String(problem)));
                         return;
                       }
                       openFile(pickStartFile(files, recent, dir) ?? files[0], dir);

@@ -33,6 +33,7 @@
     "spec": "/spec",
     "stats": "/stats",
     "validate": "/validate",
-    "xlsx": "/xlsx"
+    "xlsx": "/xlsx",
+    "demo": "/demo"
   }
 }

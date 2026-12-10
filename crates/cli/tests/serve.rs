@@ -8040,3 +8040,28 @@ fn xlsx_preview_reads_the_workbook_without_touching_it() {
         .collect();
     assert!(leftovers.is_empty(), "{leftovers:?}");
 }
+
+/// A first run has an empty folder and nothing to click. `/demo` writes the sample sheet into the served root, and calling
+/// it twice must not overwrite whatever the user has done to that sheet since.
+#[test]
+fn demo_endpoint_writes_the_sample_once() {
+    let dir = std::env::temp_dir().join(format!("csvx-demo-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).expect("temp dir");
+
+    let server = start_with_env(&dir, &[]);
+    let (status, first) = get(&server.addr, "/demo");
+    assert_eq!(status, 200, "{first}");
+    assert!(first.contains("\"created\":true"), "{first}");
+    assert!(first.contains("\"rows\":20120"), "{first}");
+    assert!(
+        dir.join("orders.csv").exists(),
+        "the sample sheet must be on disk"
+    );
+
+    // Calling it again must not overwrite: the user may have edited that sheet.
+    let (status, second) = get(&server.addr, "/demo");
+    assert_eq!(status, 200, "{second}");
+    assert!(second.contains("\"created\":false"), "{second}");
+    let _ = std::fs::remove_dir_all(&dir);
+}

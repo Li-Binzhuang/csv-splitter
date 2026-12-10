@@ -52,6 +52,22 @@ jobs:
         run: |
           cargo check -p csvx-cli 2>&1 | Tee-Object -FilePath windows.log
 
+      # Compiling on Windows says the code builds; it does not say the binary runs there. These two commands are the
+      # cheapest honesty check: `demo` writes a fixture and `preview` reads it back through the real reader, so a
+      # Windows-only path bug fails here instead of in a user's first five minutes.
+      - name: Build and actually run it
+        run: |
+          cargo build -p csvx-cli 2>&1 | Tee-Object -FilePath run.log
+          $exe = "target/debug/csvx.exe"
+          if (!(Test-Path $exe)) { Write-Host "::error title=Windows run::csvx.exe was not produced"; exit 1 }
+          & $exe demo --out demo-out 2>&1 | Tee-Object -FilePath run.log -Append
+          $sheet = Get-ChildItem -Path demo-out -Filter *.csv -Recurse | Select-Object -First 1
+          if (!$sheet) { Write-Host "::error title=Windows run::demo wrote no CSV"; exit 1 }
+          $preview = & $exe preview $sheet.FullName 2>&1
+          $preview | Tee-Object -FilePath run.log -Append
+          if ($preview -notmatch "rows") { Write-Host "::error title=Windows run::preview printed no row count"; exit 1 }
+          Write-Host "windows run: demo + preview ok ($($sheet.Name))"
+
       - name: Report failure as annotations
         if: failure()
         shell: pwsh

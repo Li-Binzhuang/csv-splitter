@@ -39,6 +39,7 @@
 | 端点 | 参数 | 说明 |
 |---|---|---|
 | `GET /health` | — | 存活检查 + 根目录 + `duckdb`（本构建是否编入 DuckDB）|
+| `GET /demo` | — | **写示例数据**：在没有表格的目录里生成 `orders.csv`（20,120 行，与 `csvx demo` 同一个生成器），返回 `{ok, path, created, rows}`；**幂等**——已存在就不覆盖，`created:false` |
 | `GET /meta` | `path` | **基文件**的行数 `rows`、字节数 `bytes`、表头 `headers`、`delimiter`、`encoding`；另有 `edited`（journal 里的操作数）：有编辑时行/列数仍按文件计，编辑后的表头看 `/columns`、行看 `/rows` |
 | `GET /rows` | `path` `start` `count` `where` `order` `desc` `sql` `format`（`format=csv` 把该窗口按编辑后的值输出为 CSV，是拿到编辑后文本的唯一途径；**无编辑的文件同样返回 CSV**（此前只对编辑过的表生效，参数被静默忽略））| 分页窗口；`where`/`order` 走 SQL，**套用编辑与公式列**。三条路径（普通/筛选/排序）返回同一组字段：`start` `count` `requested` `limit` `total` `columns` `frozenColumns` `rows` `edited` `operations`（筛选/排序额外有 `hasMore`） |
 | `GET /sheet` | `path` | 列、行数、编辑数、能力清单、列布局、冻结列、是否已建索引（`indexed` / `indexBytes`） |
@@ -313,6 +314,7 @@ written on refusal, and `actual` says what the value is now.
 | 方法 | 路径 | 作用 |
 |---|---|---|
 | GET | `/health` | 存活 |
+| GET | `/demo` | 写示例 `orders.csv`（幂等，首次使用入口）|
 | GET | `/meta` | 行数、字节数、表头、分隔符、编码 |
 | GET | `/rows` | 窗口（`start`/`count`/`where`/`order`/`columns`/`start-col`/`keys`）|
 | GET | `/columns` `/schema` | 列清单（`name=` 查存在性，`kind=`/`limit=` 过滤）|

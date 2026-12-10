@@ -33,6 +33,7 @@ export const ENDPOINTS = {
   stats: "/stats",
   validate: "/validate",
   xlsx: "/xlsx",
+  demo: "/demo",
 } as const;
 
 export type EndpointName = keyof typeof ENDPOINTS;

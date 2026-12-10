@@ -1,3 +1,4 @@
+- 当前在做什么：**首次使用审计**——空态加了「先看一个示例」（`POST /demo`），实测 **1 次点击 / 105 ms** 看到第一行数据（判据 ≤3 次 / ≤2 s / 无需文档）。
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：`ui-e2e` 每段脚本**各自计时**并打进日志（10 段合计约 73 s），下一步按数字减重。
 - 已经做完、待验证的：实测 **notice 14s / range·names·freeze·focus 各 8s / pivot·values 7s / exportcolumns·palette 5s / tabs 3s**；阶段 74.9 s 几乎全在这些脚本里，**不在启动**。
@@ -12040,6 +12041,16 @@ Round 1787（`check_names_e2e` 修好并接线：**标签比对按路径**，第
 Round 1788（`check_freeze_e2e` 2/8 → 8/8 并接线：几何量不再写死, test, accepted）：
 Round 1789（`区 O33` 关门：全量 gate 33 段 **282.5 s / 预算 300 s**——余量只剩 17.5 s, ci, accepted）：
 Round 1790（`ui-e2e` 的 74.9 s 定位到具体脚本：**计时进日志**, ci, accepted）：
+Round 1791（首次使用：空文件夹从「死路」变成「一次点击看到数据」，实测 1 次点击 / 105 ms, feat, accepted）：
+  验收：`docs/FIRST_RUN_AUDIT.md` 落成；真机（headless + 空目录 serve）实测 **空态 118 ms 出现、点击 1 次、点击到首行 105 ms**，
+  首行为 `20 · C042989 · Puebla · 2639.00 · 2026-08-15`；前端 `npm test` **985/985 passed**（`firstscreen.test.mjs` 改为断言 `create-sample`）。
+  一、**修前的错不是文案，是「没有东西可点」**：空态只写「换一个目录，或把表格放进来」，而 `csvx demo` 早就能生成示例——
+  **能力存在、接口没接**。新增 `POST /demo`（用与 `csvx demo` **同一个** `write_sample`），幂等：已存在就不再写。
+  二、**首屏按钮直接给结果**：点一下 → 生成 → 刷新列表 → 打开 → 首行 105 ms，并顺势给出「先试一件事」三件可做的事。
+  三、**顺带补 Windows 的真实性**：`windows.yml` 原来只有 `cargo check`（编译通过 ≠ 能运行），新增 **build + `csvx demo` + `csvx preview`**
+  并断言预览输出里含行数——最便宜的跨平台真跑验证。
+
+
   验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，日志逐段给出耗时：
   **notice 14s · range 8s · names 8s · freeze 8s · focus 8s · pivot 7s · values 7s · exportcolumns 5s · palette 5s · tabs 3s**（合计 ≈73 s）。
   一、**先量再减**：上一轮猜「10 个脚本各起一次 CDP 会话」，实测**阶段 74.9 s ≈ 脚本自身 73 s**——**开销不在启动**，
