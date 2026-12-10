@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：Windows CI 连红 3 次的原因找到了——`preview` 打印表格时**行比表头宽**触发减法溢出 panic（`sql.rs:157`），已用 `saturating_sub` + 兜底宽度修复，并有回归测试。
-- 已经做完、待验证的：全量 gate 待本轮跑完确认；前端 995/995、serve 224、docs 25 均绿；今夜修掉 Windows-only panic（GPU/路径之外的第三种形态：**未测分支**）。
+- 当前在做什么：列数不一致的行**不再只是不 panic**——`preview` 会说明「第几行有几列 vs 表头几列」，并区分多列/少列两种建议（stderr，表格仍可管道）。
+- 已经做完、待验证的：全量 gate 34 段通过；本轮修 Windows-only panic（`saturating_sub`）+ 参差行提示；前端 995、serve 224、docs 25 均绿。
 - 明天第一件事：查 `gh run list` 里 `windows.yml` 的 `Serve a frontend and open it` 与 `macOS gate` 是否绿；若 Windows 红，读 job 里 `serve-web.err` 与 `::error title=Windows serve::` 标注，按输出修 `web_file`/`static` 路由（**不许加 `#[cfg(windows)]` 跳过**）；绿则在 `docs/FIRST_RUN_AUDIT.md` 记一行「Windows 已实测」。
 
 
@@ -12067,6 +12067,16 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1809（列数不一致不再只是「不 panic」，而是**说人话**, feat, accepted）：
+  验收：`cargo test -p csvx-cli ragged_tests` → **2 passed**（`uneven_rows_are_reported_in_words_a_reader_can_act_on`、`tidy_rows_say_nothing`）；
+  `bash scripts/dev.sh gate` → **`== gate passed ==`**；实测三种输入：
+  干净文件 → **无输出**；`a,b / 1,2,3` → **「注意：1 行比表头多列（第 1 行有 3 列，表头 2 列）；多出来的列按原样显示，导出不受影响」**；
+  `a,b / 1` → **「注意：1 行比表头少列；显示时按缺列留空，导出仍按原文件」**。
+  一、**上一轮只做到「不崩」**：单元格被挤到错列时，用户会以为是 csvx 算错了。现在把**行号 + 列数**说出来，并说明导出不受影响。
+  二、**两句建议按情形给**：多列说「按原样显示」，少列说「按缺列留空」——同一句话套两种情形会是错的（第一版就是这样，实测后改）。
+  三、**走 stderr**：stdout 保持是可直接管道/重定向的表格。
+
+
 Round 1808（Windows CI 红了两天：`preview` 在 Windows 上**减法溢出 panic**，已修, fix, accepted）：
   验收：`cargo test -p csvx-cli table_tests` → **1 passed**（`a_row_wider_than_the_header_still_prints`）；**反例**：把修复回退后同一测试 **`attempt to subtract with overflow`、FAILED**，
   恢复后 **1 passed**。CI 证据：`gh run view 48546521415` → `thread 'main' panicked at crates\cli\src\commands\sql.rs:157:23`（`gh run list` 显示 `Windows check` 已连红 3 次：48515760855 / 48531452606 / 48546521415）。

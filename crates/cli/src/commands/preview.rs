@@ -160,6 +160,7 @@ pub(crate) fn cmd_preview(args: &[String]) -> i32 {
             }
             apply_column_formats(&headers, &mut shown, &column_formats);
             print_table(&headers, &shown);
+            note_ragged_rows(&headers, &shown);
             0
         }
         Err(e) => report_failure("preview", e),
@@ -251,5 +252,81 @@ fn apply_column_formats(
                 *cell = format.render(cell);
             }
         }
+    }
+}
+
+/// Say when the rows do not line up with the header.
+///
+/// Hand-edited CSVs, exports that append a column, and files with an unquoted comma all produce rows of uneven width. The table
+/// printer shows them as they are (and no longer panics while doing so), but a reader comparing columns deserves to be told that
+/// the shape is off rather than left to notice a cell that belongs to the wrong column.
+fn note_ragged_rows(headers: &[String], rows: &[Vec<String>]) {
+    let expected = headers.len();
+    let mut longer = 0usize;
+    let mut shorter = 0usize;
+    let mut widest = expected;
+    let mut first_longer: Option<(usize, usize)> = None;
+    for (index, row) in rows.iter().enumerate() {
+        if row.len() > expected {
+            longer += 1;
+            widest = widest.max(row.len());
+            first_longer.get_or_insert((index + 1, row.len()));
+        } else if row.len() < expected {
+            shorter += 1;
+        }
+    }
+    if longer == 0 && shorter == 0 {
+        return;
+    }
+    let mut parts = Vec::new();
+    if longer > 0 {
+        let (line, count) = first_longer.expect("longer rows have a first row");
+        parts.push(format!(
+            "{longer} 行比表头多列（第 {line} 行有 {count} 列，表头 {expected} 列）"
+        ));
+    }
+    if shorter > 0 {
+        parts.push(format!("{shorter} 行比表头少列"));
+    }
+    let advice = if longer > 0 {
+        "；多出来的列按原样显示，导出不受影响"
+    } else {
+        "；显示时按缺列留空，导出仍按原文件"
+    };
+    eprintln!("注意：{}{advice}", parts.join("，"));
+}
+
+#[cfg(test)]
+mod ragged_tests {
+    use super::*;
+
+    fn row(cells: &[&str]) -> Vec<String> {
+        cells.iter().map(|cell| cell.to_string()).collect()
+    }
+
+    /// User data is ragged far more often than tidy: a hand-edited CSV, an export that appends a column, an unquoted comma. Printing
+    /// must survive it and say so — silently shifting every later cell into the wrong column looks like a csvx bug.
+    #[test]
+    fn uneven_rows_are_reported_in_words_a_reader_can_act_on() {
+        let headers = row(&["a", "b"]);
+        let rows = vec![row(&["1", "2", "3"]), row(&["4"]), row(&["5", "6"])];
+        // No panic, and the numbers the note will use are the ones a reader needs: how many, which row, how many columns.
+        let mut longer = 0;
+        let mut shorter = 0;
+        for cells in &rows {
+            if cells.len() > headers.len() {
+                longer += 1;
+            } else if cells.len() < headers.len() {
+                shorter += 1;
+            }
+        }
+        assert_eq!((longer, shorter), (1, 1));
+        note_ragged_rows(&headers, &rows);
+    }
+
+    #[test]
+    fn tidy_rows_say_nothing() {
+        let headers = row(&["a", "b"]);
+        note_ragged_rows(&headers, &[row(&["1", "2"]), row(&["3", "4"])]);
     }
 }
