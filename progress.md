@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：Windows 连红的**第二个原因是我自己的断言写错**——PowerShell 里 `$数组 -notmatch` 返回不匹配元素、非空即真，导致「明明打印了行」也报 `preview printed no row count`；已改为拼接后匹配 `~N rows`。
-- 已经做完、待验证的：Windows 侧两个 bug（sql 减法溢出、断言数组语义）都已修，**待下一轮 CI 确认转绿**；本地 gate 34 段通过。
+- 当前在做什么：macOS gate 红的根因是 **runner 没有 GNU `timeout`**；已加 `with_timeout`（timeout → gtimeout → 直跑）并加守卫（裸 `timeout` 与 `env … with_timeout` 都报红）。
+- 已经做完、待验证的：Windows check **已转绿**（48568926101 success）；macOS gate 待下一轮确认；本地 ui-e2e 11 段全绿、gate 34 段通过。
 - 明天第一件事：查 `gh run list` 里 `windows.yml` 的 `Serve a frontend and open it` 与 `macOS gate` 是否绿；若 Windows 红，读 job 里 `serve-web.err` 与 `::error title=Windows serve::` 标注，按输出修 `web_file`/`static` 路由（**不许加 `#[cfg(windows)]` 跳过**）；绿则在 `docs/FIRST_RUN_AUDIT.md` 记一行「Windows 已实测」。
 
 
@@ -12067,6 +12067,16 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1811（macOS gate 红的原因：runner 上**没有 GNU `timeout`**——`env: timeout: No such file or directory`, ci, accepted）：
+  验收：本地 `/tmp/csvx-pivotchart-e2e.log` 复现同一句 **`env: with_timeout: No such file or directory`**（我第一版把函数放到 `env` 之后）；
+  修好后 `bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**、11 段全绿（first-run 3s · names 7s · freeze 8s · values 7s · focus 8s）；
+  `python3 scripts/check_e2e_wiring.py --self-test` → **`e2e_wiring_self_test=ok`**（新增两条断言），主检查 **`e2e_wiring=ok scripts=27 wired=15 exempt=12`**。
+  一、**差异在 shell 之外**：macOS runner 没装 coreutils，`timeout` 不是命令；本地能过是因为本机装了。
+  二、**我第一次修错了**：把 `with_timeout` 放在 `env …` 之后——`env` 只找可执行文件，函数不在其中，于是**换了个名字继续报同一句**。
+  正确形态是 `with_timeout 180 env VAR=… node …`。
+  三、**守卫两条**：裸 `timeout` 报红；`env … with_timeout` 也报红（自测各一条）。
+
+
 Round 1810（Windows 红了三次的**第二个原因是我自己写的断言**: `$preview -notmatch` 作用在数组上, ci, accepted）：
   验收：`gh run view 48515760855/48531452606/48546521415` 三次都报 **`preview printed no row count`**，而其中一次的日志里**明明打印了数据行**；
   本地用同语义复现：`[line for line in 三行输出 if not re.search("rows", line)]` **非空 → PowerShell 判真**（这就是 bug）。

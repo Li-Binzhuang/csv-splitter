@@ -18,6 +18,19 @@
 # as wide as the scripts it wraps. Anything that dies without a FAIL line (a throw, an exit
 # before the first assertion) goes to the crash branch below instead of disappearing, and
 # the pinned sample for a non-FAIL marker lives in scripts/test_e2e_stage.sh.
+# `timeout` is GNU coreutils: macOS ships without it (`env: timeout: No such file or directory` took the pivotchart stage down on the
+# macOS runner while it passed locally). Prefer the tool, fall back to plain execution rather than to a missing binary.
+with_timeout() {
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$@"
+  elif command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "$@"
+  else
+    shift
+    "$@"
+  fi
+}
+
 run_checked_e2e() {
   local name="$1" log="$2"
   shift 2

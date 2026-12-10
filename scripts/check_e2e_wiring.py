@@ -65,6 +65,26 @@ def problems(names: list[str], inventory: dict) -> list[str]:
     return out
 
 
+def bare_timeouts(path: Path) -> list[int]:
+    """Lines that run `timeout` directly.
+
+    `timeout` is GNU coreutils and macOS runners do not have it: `env: timeout: No such file or directory` killed the pivotchart stage
+    there while it passed on the developer machine. Scripts must go through the helper in scripts/lib/e2e_stage.sh, which prefers
+    timeout/gtimeout and otherwise runs the command.
+    """
+    found = []
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+        stripped = line.strip()
+        if stripped.startswith("#") or "with_timeout" in stripped:
+            continue
+        if re.search(r"(^|[\s(])timeout[ \t]+\d+", line):
+            found.append(number)
+        # `env ... with_timeout` asks env to execute a shell function, which does not exist as a binary.
+        if re.search(r"\benv\b.*\bwith_timeout\b", line):
+            found.append(number)
+    return found
+
+
 def main(argv: list[str]) -> int:
     names = scripts()
     if "--self-test" in argv:
@@ -79,6 +99,16 @@ def main(argv: list[str]) -> int:
         assert problems([silent], {"exempt": [{"script": silent, "why": "太短"}]}), "理由太短要报"
         # A name in the inventory that is not among the scripts on disk.
         assert problems([], {"exempt": [{"script": "gone_e2e.mjs", "why": "文件早删了，清单还留着"}]}), "清单里的僵尸条目要报"
+        # 裸 `timeout` 会让 macOS runner 直接失败（没有 GNU coreutils）：自测用临时文件验证能抓到。
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = pathlib.Path(tmp) / "check_bad_e2e.sh"
+            bad.write_text("timeout 180 node x.mjs\n", encoding="utf-8")
+            assert bare_timeouts(bad), "裸 timeout 要报"
+            good = pathlib.Path(tmp) / "check_good_e2e.sh"
+            good.write_text("with_timeout 180 node x.mjs\n", encoding="utf-8")
+            assert not bare_timeouts(good), "走 helper 不报"
         print("e2e_wiring_self_test=ok")
         return 0
     if "--update" in argv:
@@ -103,6 +133,10 @@ def main(argv: list[str]) -> int:
         print(f"e2e_wiring=failed 读不到 {TARGET}: {error}")
         return 1
     found = problems(names, inventory)
+    runner = ROOT / "scripts" / "check_ui_e2e.sh"
+    if runner.exists():
+        for number in bare_timeouts(runner):
+            found.append(f"scripts/check_ui_e2e.sh:{number} 直接调用了 timeout（macOS runner 没有它，改用 with_timeout）")
     if found:
         print("\n".join(found))
         print("e2e_wiring=dirty")
