@@ -40,7 +40,9 @@ export function landingPlan(input: LandingInput): LandingPlan {
       // A first run has no file to open, so the screen offers one: `create-sample` asks the server to write the same
       // sheet `csvx demo` produces and opens it. Without that the only way forward was to find a CSV on disk first,
       // which is a dead end for someone who just installed the tool to look at it.
-      text: "这个文件夹里还没有表格。先看一个示例，或换成你自己的文件夹。",
+      text:
+        "这个文件夹里还没有表格。先看一个示例（会在当前文件夹里生成 orders.csv，不覆盖已有文件），" +
+        "或换成你自己的文件夹。",
       action: "create-sample",
       label: "先看一个示例",
     };

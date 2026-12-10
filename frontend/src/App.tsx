@@ -3,6 +3,7 @@ import { DataTable, type CellEditRequest } from "./components/DataTable";
 import { exportCapHint, exportHintLabel, type ExportHint } from "./lib/exportpreview";
 import { sheetPathInRoot } from "./lib/sourceencoding";
 import { landingPlan } from "./lib/firstscreen";
+import { serveInvocation, serveStartedHint } from "./lib/servecommand";
 import { closeGuard } from "./lib/closeguard";
 import { escapeClosesDrawer, showsScrim } from "./lib/overlayclose";
 import { focusOnOpen, preferredFocusIndex, restoreOnClose, trapNext } from "./lib/focustrap";
@@ -152,6 +153,8 @@ export function App() {
   const [formulaHistory, setFormulaHistory] = useState<string[]>([]);
   const [evaluatedFormula, setEvaluatedFormula] = useState<string | null>(null);
   const [filesLoaded, setFilesLoaded] = useState(false);
+  // Whether the serve command was copied, so the button can say it did something.
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const [loadingError, setLoadingError] = useState("");
   const [commitCell, setCommitCell] = useState<CellEditRequest | null>(null);
   const nonce = useRef(0);
@@ -744,8 +747,49 @@ export function App() {
             )
           ) : filesLoaded ? (
             <div className="empty-landing">
+              {/* The first screen most people meet: the server is not running. The command is copyable here, because the
+                  reader is looking at this page and not at a terminal. */}
+              {/连不上|refused|network|fetch/i.test(loadingError) ? (
+                <div className="serve-command" role="note">
+                  <p className="hint">服务还没起来。复制这一行到终端跑，然后回来点「重试」：</p>
+                  <div className="serve-command-row">
+                    <code>{serveInvocation(apiBase()).command}</code>
+                    <button
+                      className="button-link"
+                      onClick={() => {
+                        void navigator.clipboard
+                          ?.writeText(serveInvocation(apiBase()).command)
+                          .then(() => setCopyState("copied"))
+                          .catch(() => setCopyState("failed"));
+                      }}
+                    >
+                      {copyState === "copied" ? "已复制" : copyState === "failed" ? "复制失败，请手动选中" : "复制命令"}
+                    </button>
+                    <button
+                      className="button-link"
+                      onClick={() => {
+                        setFilesLoaded(false);
+                        setLoadingError("");
+                        setDir((value) => value);
+                      }}
+                    >
+                      重试
+                    </button>
+                  </div>
+                  {serveInvocation(apiBase()).notes.map((note) => (
+                    <p className="hint" key={note}>
+                      {note}
+                    </p>
+                  ))}
+                  <p className="hint">{serveStartedHint(apiBase())}</p>
+                </div>
+              ) : null}
+              {/连不上|refused|network|fetch/i.test(loadingError) ? null : (
               <p className="hint">{landingPlan({ loadError: loadingError, fileCount: files.length, landing, hasRecent: recent.length > 0 }).text}</p>
+              )}
               {(() => {
+                // The connection block above already says what to do; a second button would be a second decision.
+                if (/连不上|refused|network|fetch/i.test(loadingError)) return null;
                 const plan = landingPlan({ loadError: loadingError, fileCount: files.length, landing, hasRecent: recent.length > 0 });
                 if (plan.action === "none") return null;
                 return (

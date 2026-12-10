@@ -283,7 +283,7 @@ export function describeError(problem: unknown): Failure {
   // The browser's own words for these four failures are English jargon ("Failed to fetch",
   // "Load failed"). They are the most common errors a user meets, so they get sentences.
   if (/fetch|network|refused|load failed|connection/i.test(text)) {
-    return { message: "连不上本地服务", hint: "先运行 csvx serve，再刷新这一页" };
+    return { message: "连不上本地服务", hint: "下面的命令直接复制去终端跑，跑起来点「重试」" };
   }
   if (/abort/i.test(text)) {
     return { message: "已取消", hint: "" };

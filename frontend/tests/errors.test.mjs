@@ -26,7 +26,8 @@ test("status codes map to actionable hints", () => {
 test("a refused connection reads as serve not reachable", () => {
   const failure = describeError(new TypeError("Failed to fetch"));
   assert.match(failure.message, /连不上本地服务/);
-  assert.match(failure.hint, /先运行 csvx serve/);
+  // The hint points at the copyable command on the same screen, instead of a sentence to retype from another window.
+  assert.match(failure.hint, /复制/);
 });
 
 test("unknown errors keep their words and add no hint", () => {
