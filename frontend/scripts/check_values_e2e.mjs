@@ -17,6 +17,13 @@ const SHEET = process.env.CSVX_VALUES_SHEET ?? "big.csv";
 const COLUMN = process.env.CSVX_VALUES_COLUMN ?? "city";
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+// Page.navigate to the URL the page already has does not reload the document; a fresh ?v= does, so the script always
+// starts from the same state instead of inheriting whatever the previous stage left.
+let navigateSeq = 0;
+function freshUrl(url) {
+  navigateSeq += 1;
+  return `${url}${url.includes("?") ? "&" : "?"}v=${Date.now()}-${navigateSeq}`;
+}
 
 async function connect() {
   for (let attempt = 0; attempt < 40; attempt += 1) {
@@ -82,6 +89,8 @@ const check = (name, ok, detail) => {
 };
 
 await send("Page.enable");
+// A background tab receives no focus events; bring it forward before interacting.
+await send("Page.bringToFront");
 await send("Runtime.enable");
 await send("Emulation.setDeviceMetricsOverride", {
   width: 1440,
@@ -89,14 +98,16 @@ await send("Emulation.setDeviceMetricsOverride", {
   deviceScaleFactor: 1,
   mobile: false,
 });
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: freshUrl(FRONTEND) });
+await send("Page.bringToFront");
 await sleep(1500);
 await evaluate(`(() => {
   for (const key of Object.keys(localStorage)) if (key.startsWith('csvx.')) localStorage.removeItem(key);
   localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
   return true;
 })()`);
-await send("Page.navigate", { url: FRONTEND });
+await send("Page.navigate", { url: freshUrl(FRONTEND) });
+await send("Page.bringToFront");
 await sleep(1200);
 await waitFor("Boolean(document.querySelector('.grid-wrap.virtual'))", "grid");
 
@@ -118,7 +129,12 @@ await evaluate(`(() => {
   return true;
 })()`);
 await waitFor(
-  `document.querySelector('.work-tab.active [role="tab"]')?.textContent.trim() === ${JSON.stringify(SHEET)}`,
+  // The tab label can carry the unsaved-edits marker (「orders.csv · 已改 1」), so compare the path, not the whole label.
+  // The label also contains the close glyph and sometimes the edit marker: `t.csv×`, `orders.csv · 已改 1×`.
+  `(() => {
+     const raw = document.querySelector('.work-tab.active [role="tab"]')?.textContent.trim() ?? '';
+     return raw.replace(/[×✕]\\s*$/, '').split(' · ')[0].trim();
+   })() === ${JSON.stringify(SHEET)}`,
   "sheet tab",
 );
 

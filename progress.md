@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：`ui-e2e` 阶段已是 **7 个脚本**（notice / pivotchart / tabs / palette / exportcolumns / range / focus），本机 `ui-e2e: ok`。
-- 已经做完、待验证的：`E2E_WIRING` 豁免 20 → **15**；`check_range_e2e` 已修好并接线（口径来自对话框而非写死 1000/5000）。
-- 明天第一件事：修 `check_values_e2e`（等 `sheet tab` 超时，起始页假设与现在「打开表格」流程不一致）后接线；再抽 3 条豁免实测。
+- 当前在做什么：`ui-e2e` 阶段已是 **8 个脚本**，本机 `ui-e2e: ok`；`E2E_WIRING` 豁免 20 → **14**。
+- 已经做完、待验证的：`check_values_e2e` 已修好并接线（根因：脚本默认 `big.csv`，门禁夹具只有 `t.csv`）。
+- 明天第一件事：再抽 3 条豁免实测（优先 `check_flow_e2e` / `check_names_e2e` / `check_rules_e2e`），能跑的接线、跑不过的写成带症状的事实。
 
 
 ## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
@@ -12034,6 +12034,15 @@ Round 1781（`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什�
 Round 1782（`区 O32` 抽样实测：三条「豁免」全是判断，实测都能跑——已接线，`ui-e2e` 变 5 个脚本, test, accepted）：
 Round 1783（`区 O32` 第二批抽样：1 条接线、2 条实测跑不过并改成事实, test, accepted）：
 Round 1784（`check_range_e2e` 修好并接线：口径来自对话框，不再写死 1000/5000, test, accepted）：
+Round 1785（`check_values_e2e` 修好并接线：根因是「脚本默认的夹具不存在」, test, accepted）：
+  验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，**8 段全过**；`e2e_wiring=ok scripts=26 wired=12 exempt=14`。
+  一、**排错顺序值得记**：先怀疑「标签文案带 `×`」（加归一化，无害）；再看 DOM 发现内层 `[role=tab]` 文本干净；
+  最后才发现根因——**脚本默认 `big.csv`，而门禁夹具只有 `t.csv`**，于是设置里的 select 设了个不存在的值、标签永远等不到。
+  二、**同一个坑第三次出现**：`pivotchart`（sheet 默认 `orders.csv`）、`range`（写死 1000/5000）、`values`（默认 `big.csv`）——
+  **E2E 脚本不能假设夹具**。现在三者都从 `CSVX_E2E_SHEET` 或对话框读取。
+  三、**顺手加固**：`values` 也补了 `Page.bringToFront` 与 `?v=` 导航（与其余脚本一致）。
+
+
   验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，七段 **4/4 · 7/7 · 5/5 · 6/6 · 3/3 · 7/7 · 18/18**；
   `e2e_wiring=ok scripts=26 wired=11 exempt=15`。
   一、**根因不是「脚本坏」而是「假设了夹具」**：`t.csv` 的 amount 只有 10–30，对话框的 min/max 会把输入**夹到 30**，
