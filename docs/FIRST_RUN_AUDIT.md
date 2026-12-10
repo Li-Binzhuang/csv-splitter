@@ -93,6 +93,26 @@ csvx serve --root . --addr 127.0.0.1:8899   [复制命令] [重试]
 实测：`--addr 127.0.0.1:8931 --open` → `opened http://127.0.0.1:8931/ in your browser`；
 管道场景 → 只有 banner、无打开动作；`CI=1` → `(no desktop here — open … yourself)` 且**退出码 0、不卡住**。
 
+## `--open` 打开的是哪一个界面？（本轮发现并修）
+
+`csvx serve --open` 打开的是 `served /` —— 而 `/` 原来返回的是**内置的 13 KB 极简查看器**（`VIEWER_HTML`），
+**不是** React 产品界面：本轮之前修的空态示例、首屏命令、first-run 三键，**全在 React 那一侧**。
+
+也就是说：链路的最后一跳把用户送到**另一个产品**。
+
+修法：新增 `--web <dir>`，把构建好的前端挂在 `/`：
+
+| 命令 | `/` 返回 |
+|---|---|
+| `csvx serve --root .` | 内置极简查看器（**新装机器没有 `dist` 时仍可用**） |
+| `csvx serve --root . --web frontend/dist` | **真正的产品界面**（React 构建产物）|
+
+- 资源 `/assets/*` 从同一目录读，带正确 `Content-Type`；
+- **路径越界被拒**（`/assets/../secret.txt` → 非 200），与「服务目录」同一条规则；
+- 实测：`/` 返回 React 的 `index.html`；`/assets/index-f8g9qaPH.js` → **200 / text/javascript / 595,926 B**；越界 → **404**。
+
+**默认仍是内置查看器**是有意的：新装的二进制旁边通常没有 `dist`，此时它必须还能用。`--web` 是显式选择，下一步可以做「有 dist 就自动用」。
+
 ## 仍缺什么（记录）
 
 - **服务起来了但目录是空的**：现在是「先看一个示例」（1 次点击 / 105 ms 见首行）——已修。

@@ -6,6 +6,9 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
     let mut root: Option<PathBuf> = None;
     let mut addr = "127.0.0.1:8787".to_string();
     let mut check = false;
+    // `--web <dir>` serves a built frontend at `/`. Without it the binary serves its own self-contained page, which is what a
+    // fresh install has: nobody has run `npm run build` yet.
+    let mut web: Option<PathBuf> = None;
     // Default on **only for a person at a terminal**. The point is that a first-time user does not have to know their own port;
     // the constraint is that scripts, tests and supervisors must never have a browser launched at them — their stdout is a pipe,
     // so the terminal check is the honest signal. `--open` / `--no-open` override it either way.
@@ -40,6 +43,13 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
                 }
             },
             "--check" => check = true,
+            "--web" => match p.value("--web") {
+                Ok(value) => web = Some(PathBuf::from(value)),
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
             "--open" => open = true,
             "--no-open" => open = false,
             "-h" | "--help" => {
@@ -65,7 +75,12 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
         // `--check` prints and exits; opening a browser for a validation pass would be a surprise.
         open = false;
     }
-    match serve::run(serve::ServerConfig { addr, root, open }) {
+    match serve::run(serve::ServerConfig {
+        addr,
+        root,
+        open,
+        web,
+    }) {
         Ok(()) => 0,
         Err(e) => {
             eprintln!("error: {e}");

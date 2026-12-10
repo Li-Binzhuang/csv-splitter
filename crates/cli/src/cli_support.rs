@@ -465,6 +465,10 @@ const COMMAND_OPTIONS: &[(&str, &[(&str, &str)])] = &[
                 "Open the viewer in a browser once listening (default; ignored without a desktop)",
             ),
             ("--no-open", "Do not open a browser (scripts, CI, headless boxes)"),
+            (
+                "--web",
+                "Serve a built frontend from this directory at / (default: the built-in viewer)",
+            ),
         ],
     ),
     (

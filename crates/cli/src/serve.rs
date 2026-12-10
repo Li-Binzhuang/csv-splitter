@@ -151,6 +151,9 @@ pub struct ServerConfig {
     pub root: PathBuf,
     /// Open the viewer in a browser once the socket is listening. Failure is reported, never fatal.
     pub open: bool,
+    /// A built frontend to serve at `/` instead of the built-in viewer. `None` keeps the self-contained page, so the binary still
+    /// works when nobody ran `npm run build`.
+    pub web: Option<PathBuf>,
 }
 
 pub fn run(cfg: ServerConfig) -> io::Result<()> {
@@ -163,6 +166,18 @@ pub fn run(cfg: ServerConfig) -> io::Result<()> {
     let local = listener.local_addr()?;
     if !local.ip().is_loopback() {
         eprintln!("warning: listening on {local}, not loopback — anyone who can reach this port can read files under {}", root.display());
+    }
+    if let Some(web) = &cfg.web {
+        let index = web.join("index.html");
+        if index.is_file() {
+            WEB_ROOT.set(web.clone()).ok();
+        } else {
+            println!(
+                "  !     {:<22} {} has no index.html — serving the built-in viewer",
+                "web",
+                web.display()
+            );
+        }
     }
     println!("csvx API on http://{local}  (root: {})", root.display());
     if cfg.open {
@@ -485,7 +500,26 @@ fn handle(
     }
 
     match path {
-        "/" | "/index.html" => respond_html(&mut stream, 200, VIEWER_HTML),
+        "/" | "/index.html" => match web_file("index.html") {
+            // The built frontend when one was pointed at, the self-contained page otherwise. Same route, so the address a
+            // first-run user is told to open is always right.
+            Some(bytes) => respond_bytes(
+                &mut stream,
+                200,
+                "text/html; charset=utf-8",
+                "inline",
+                &bytes,
+            ),
+            None => respond_html(&mut stream, 200, VIEWER_HTML),
+        },
+        _ if path.starts_with("/assets/") => match web_file(&path[1..]) {
+            Some(bytes) => respond_bytes(&mut stream, 200, asset_type(path), "inline", &bytes),
+            None => respond_json(
+                &mut stream,
+                404,
+                r#"{"error":"no such asset","parameter":"path","hint":"the built frontend is not being served; run csvx serve without --web"}"#,
+            ),
+        },
         "/health" => health_endpoint(&mut stream, root),
         "/demo" => demo_endpoint(&mut stream, root),
         "/metrics" => metrics_endpoint(&mut stream, jobs),
@@ -1749,6 +1783,40 @@ fn demo_endpoint(stream: &mut TcpStream, root: &Path) -> io::Result<()> {
                 json_str("换一个有写入权限的目录，或手动把 CSV 放进来")
             ),
         ),
+    }
+}
+
+/// Where the built frontend lives for this process, if one was pointed at.
+static WEB_ROOT: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// A file from the built frontend, if it is being served and the path stays inside it.
+///
+/// The path comes from the request, so it is resolved against the web root and rejected if it escapes — the same rule the served
+/// folder follows, applied to the one other place that reads files by name.
+fn web_file(relative: &str) -> Option<Vec<u8>> {
+    let root = WEB_ROOT.get()?;
+    let cleaned = relative.trim_start_matches('/');
+    if cleaned.contains("..") || cleaned.starts_with('/') {
+        return None;
+    }
+    let path = root.join(cleaned);
+    let canonical = path.canonicalize().ok()?;
+    if !canonical.starts_with(root.canonicalize().ok()?) {
+        return None;
+    }
+    std::fs::read(canonical).ok()
+}
+
+/// A Content-Type for the handful of file kinds a built frontend ships.
+fn asset_type(path: &str) -> &'static str {
+    match path.rsplit('.').next() {
+        Some("js") | Some("mjs") => "text/javascript; charset=utf-8",
+        Some("css") => "text/css; charset=utf-8",
+        Some("svg") => "image/svg+xml",
+        Some("png") => "image/png",
+        Some("woff2") => "font/woff2",
+        Some("json") => "application/json; charset=utf-8",
+        _ => "application/octet-stream",
     }
 }
 

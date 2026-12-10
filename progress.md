@@ -1,3 +1,4 @@
+- 当前在做什么：发现 `--open` 打开的是**内置极简查看器**而非 React 产品界面；新增 `--web <dir>` 把构建产物挂到 `/`（含资源与越界防护）。
 - 当前在做什么：`csvx serve` 在**终端里**默认自动打开浏览器（地址取实际绑定值）；管道/CI/SSH 一律不弹窗，`--open`/`--no-open` 可强制。
 - 当前在做什么：首屏三键变成**门禁检查**（`check_firstrun_e2e`，5/5，3 s），`ui-e2e` 现 11 段；顺带修掉一次**插入时把命令切断**的错误（`names` 变成裸 `env`，0 s 假绿）。
 - 当前在做什么：首屏「先试一件事」三个按钮**逐个点过**——`统计某一列` 修前是静默无操作（`panel:*` 命令在外壳，按钮只查表格自己的注册表），现已走外壳并加守卫。
@@ -12049,6 +12050,16 @@ Round 1792（第一屏修的是**连不上服务**那一屏：命令可复制、
 Round 1793（首屏三个按钮逐个点过：`统计某一列` 原来是**静默无操作**, fix, accepted）：
 Round 1794（首屏三键进 gate：`first-run` 5/5，**顺带抓出一次「插命令把命令切断」**, test, accepted）：
 Round 1795（`csvx serve` 敲完，界面自己出现——但**只在终端里**才弹, feat, accepted）：
+Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 把构建产物挂到 `/`, feat, accepted）：
+  验收：`cargo test -p csvx-cli --test serve web_root` → **1 passed**；`cargo test -p csvx-cli --test docs` → **25 passed**；
+  真机实测：`--web frontend/dist` 时 `/` 返回 React `index.html`、`/assets/index-f8g9qaPH.js` → **200 / text/javascript / 595,926 B**、
+  `/assets/../secret.txt` → **非 200**。
+  一、**链路最后一跳断了**：本条之前，「连不上服务给命令」「空目录给示例」「first-run 三键」**都在 React 侧**，
+  而 `csvx serve --open` 打开的是**内置 13 KB 查看器**——用户被送到另一个产品。
+  二、**默认保持内置查看器是有意的**：新装的二进制旁边通常没有 `dist`，此时它必须还能用；`--web` 是**显式选择**。
+  三、**静态服务也守同一条规则**：路径从请求来，就必须限制在 web 根之内（越界 → 404），与「服务目录」一致。
+
+
   验收：`cargo test -p csvx-cli` 的 browser 模块（`cargo test -p csvx-cli browser`） → **3 passed**；`cargo test -p csvx-cli --test docs` → **25 passed**；
   实测三种场景：**管道**（脚本）只有 banner、不弹；**`--open` 强制** → `opened http://127.0.0.1:8931/ in your browser`；
   **`CI=1`** → `(no desktop here — open http://127.0.0.1:8921/ yourself)`、**退出码 0、不卡住**。

@@ -60,6 +60,30 @@ fn start(root: &PathBuf) -> Server {
 
 /// Start a server with extra environment variables — the timeouts and limits are knobs
 /// a test should be able to tighten without waiting ten seconds.
+fn start_with_args(root: &PathBuf, extra: &[&str]) -> Server {
+    let mut child = Command::new(env!("CARGO_BIN_EXE_csvx"));
+    child
+        .args(["serve", "--root"])
+        .arg(root)
+        .args(["--addr", "127.0.0.1:0", "--no-open"])
+        .args(extra);
+    let mut child = child
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .expect("spawn server");
+    let stdout = child.stdout.take().unwrap();
+    let mut line = String::new();
+    BufReader::new(stdout).read_line(&mut line).unwrap();
+    let addr = line
+        .split("http://")
+        .nth(1)
+        .and_then(|s| s.split_whitespace().next())
+        .expect("address in banner")
+        .to_string();
+    Server { child, addr }
+}
+
 fn start_with_env(root: &PathBuf, env: &[(&str, &str)]) -> Server {
     let mut child = Command::new(env!("CARGO_BIN_EXE_csvx"));
     child
@@ -8063,5 +8087,36 @@ fn demo_endpoint_writes_the_sample_once() {
     let (status, second) = get(&server.addr, "/demo");
     assert_eq!(status, 200, "{second}");
     assert!(second.contains("\"created\":false"), "{second}");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// `--web` serves a built frontend at `/`, and refuses to read outside it. Without the flag the self-contained page is what a
+/// fresh install gets, so the binary keeps working when nobody ran `npm run build`.
+#[test]
+fn web_root_serves_the_app_and_stays_inside() {
+    let dir = std::env::temp_dir().join(format!("csvx-web-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("dist/assets")).expect("temp dir");
+    std::fs::write(
+        dir.join("dist/index.html"),
+        "<!doctype html><title>app</title>",
+    )
+    .expect("index");
+    std::fs::write(dir.join("dist/assets/app.js"), "console.log(1)").expect("asset");
+    std::fs::write(dir.join("secret.txt"), "do not serve me").expect("secret");
+
+    let web = dir.join("dist");
+    let server = start_with_args(&dir, &["--web", web.to_str().unwrap()]);
+    let (status, body) = get(&server.addr, "/");
+    assert_eq!(status, 200);
+    assert!(body.contains("<title>app</title>"), "{body}");
+
+    let (status, body) = get(&server.addr, "/assets/app.js");
+    assert_eq!(status, 200);
+    assert_eq!(body, "console.log(1)");
+
+    // A path that climbs out of the web root is not served, even though the file exists next door.
+    let (status, _) = get(&server.addr, "/assets/../secret.txt");
+    assert_ne!(status, 200);
     let _ = std::fs::remove_dir_all(&dir);
 }
