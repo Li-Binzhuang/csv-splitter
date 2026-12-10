@@ -8111,8 +8111,14 @@ fn web_root_serves_the_app_and_stays_inside() {
     assert_eq!(status, 200);
     assert!(body.contains("<title>app</title>"), "{body}");
     // The page is told which server shipped it: the app's own default port is not this server's port.
-    assert!(body.contains("name=\"csvx-api\""), "no api hint in the served page: {body}");
-    assert!(body.contains(&format!("http://{}", server.addr)), "the hint must name the bound address: {body}");
+    assert!(
+        body.contains("name=\"csvx-api\""),
+        "no api hint in the served page: {body}"
+    );
+    assert!(
+        body.contains(&format!("http://{}", server.addr)),
+        "the hint must name the bound address: {body}"
+    );
 
     let (status, body) = get(&server.addr, "/assets/app.js");
     assert_eq!(status, 200);

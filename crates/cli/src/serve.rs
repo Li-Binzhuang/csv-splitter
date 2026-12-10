@@ -10012,3 +10012,50 @@ mod tests {
         std::fs::remove_dir_all(&root).ok();
     }
 }
+
+#[cfg(test)]
+mod web_path_tests {
+    use super::*;
+
+    /// Path handling has to behave the same on every platform, because the request path always uses `/` while the filesystem does
+    /// not. These assertions are cheap and run everywhere, so a Windows-only regression is caught before it reaches CI.
+    #[test]
+    fn a_request_path_cannot_escape_the_web_root() {
+        let dir = std::env::temp_dir().join(format!("csvx-webpath-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(dir.join("assets")).expect("dir");
+        std::fs::write(dir.join("index.html"), "<html></html>").expect("index");
+        std::fs::write(dir.join("assets/app.js"), "x").expect("asset");
+        std::fs::write(dir.join("secret.txt"), "no").expect("secret");
+        // The static lives for the whole process; a second test using it would see the same root, which is fine because the path
+        // assertions below do not depend on which root is set.
+        WEB_ROOT.set(dir.clone()).ok();
+
+        assert_eq!(
+            web_file("index.html").as_deref(),
+            Some(b"<html></html>".as_slice())
+        );
+        assert_eq!(web_file("/assets/app.js").as_deref(), Some(b"x".as_slice()));
+        // Climbing out, in both spellings: the browser sends `/`, a Windows test or a hand-written path may send `\`.
+        assert!(web_file("assets/../secret.txt").is_none());
+        assert!(web_file("assets\\..\\secret.txt").is_none());
+        assert!(web_file("/etc/passwd").is_none());
+        assert!(web_file("C:\\Windows\\win.ini").is_none());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn asset_types_cover_what_a_bundle_ships() {
+        assert_eq!(
+            asset_type("/assets/index-abc.js"),
+            "text/javascript; charset=utf-8"
+        );
+        assert_eq!(
+            asset_type("/assets/index-abc.css"),
+            "text/css; charset=utf-8"
+        );
+        assert_eq!(asset_type("/assets/logo.svg"), "image/svg+xml");
+        assert_eq!(asset_type("/assets/font.woff2"), "font/woff2");
+        assert_eq!(asset_type("/assets/data.bin"), "application/octet-stream");
+    }
+}

@@ -68,6 +68,35 @@ jobs:
           if ($preview -notmatch "rows") { Write-Host "::error title=Windows run::preview printed no row count"; exit 1 }
           Write-Host "windows run: demo + preview ok ($($sheet.Name))"
 
+      # Windows is the platform nobody here develops on, and the one where a path separator or a canonicalised path can quietly turn
+      # every asset into a 404. So: serve a frontend from a directory of the shape a release ships (web/ beside the binary), then open
+      # the page the way a browser would and check what comes back.
+      - name: Serve a frontend and open it
+        shell: pwsh
+        run: |
+          $exe = "target/debug/csvx.exe"
+          New-Item -ItemType Directory -Force -Path web/assets | Out-Null
+          Set-Content -Path web/index.html -Value '<!doctype html><html><head><title>csvx workbench</title></head><body><script src="/assets/app.js"></script></body></html>'
+          Set-Content -Path web/assets/app.js -Value 'console.log("hi")'
+          New-Item -ItemType Directory -Force -Path served | Out-Null
+          $proc = Start-Process -FilePath $exe -ArgumentList @("serve","--root","served","--addr","127.0.0.1:8811","--web","web","--no-open") -PassThru -RedirectStandardOutput serve-web.log -RedirectStandardError serve-web.err
+          try {
+            $ready = $false
+            foreach ($i in 1..40) {
+              try { $null = Invoke-WebRequest -Uri "http://127.0.0.1:8811/health" -UseBasicParsing -TimeoutSec 2; $ready = $true; break } catch { Start-Sleep -Milliseconds 250 }
+            }
+            if (!$ready) { Get-Content serve-web.err; Write-Host "::error title=Windows serve::the server never answered /health"; exit 1 }
+            $page = (Invoke-WebRequest -Uri "http://127.0.0.1:8811/" -UseBasicParsing).Content
+            if ($page -notmatch "csvx workbench") { Write-Host "::error title=Windows serve::/ is not the frontend that was passed with --web"; exit 1 }
+            if ($page -notmatch 'name="csvx-api"') { Write-Host "::error title=Windows serve::the page was not told which server ships it"; exit 1 }
+            $asset = Invoke-WebRequest -Uri "http://127.0.0.1:8811/assets/app.js" -UseBasicParsing
+            if ($asset.StatusCode -ne 200) { Write-Host "::error title=Windows serve::/assets/app.js answered $($asset.StatusCode)"; exit 1 }
+            if ($asset.Headers['Content-Type'] -notmatch 'javascript') { Write-Host "::error title=Windows serve::the asset came back as $($asset.Headers['Content-Type'])"; exit 1 }
+            Write-Host "windows serve: frontend + asset ok"
+          } finally {
+            if ($proc -and !$proc.HasExited) { $proc.Kill() }
+          }
+
       - name: Report failure as annotations
         if: failure()
         shell: pwsh

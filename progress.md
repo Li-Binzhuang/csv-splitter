@@ -1,3 +1,4 @@
+- 当前在做什么：**Windows 上真跑 `serve --web`**——CI 新步骤起服务、断言 `/` 是传入的前端（含 `csvx-api` 提示）、`/assets/*` 200 且 `javascript`；本地补 2 条平台无关路径测试（含 `..\` 越界）。
 - 当前在做什么：**第二天回来**实测——刷新后标签恢复（0 次点击）、关标签后「重新打开最近的文件」（1 次点击 / 9 ms）；已写进 `docs/FIRST_RUN_AUDIT.md`。下一步：Windows 上验 `serve --web`。
 - 当前在做什么：补回被「先看示例」挤掉的「换成我的文件夹…」，并让设置面板打开时**把光标送进目录框**。
 - 当前在做什么：首屏条**写明「换成你自己的表格」**（文件 → 打开表格… / ⚙ 选文件夹）——原来只有示例相关三步，用户得自己翻菜单。
@@ -12081,6 +12082,18 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1806（Windows 上**真的打开页面**：CI 起 `serve --web` 并断言三条, ci, accepted）：
+  验收：`.github/workflows/windows.yml` 新增步骤 `Serve a frontend and open it`——起 `csvx serve --web web`，然后：
+  ① `/` 必须含 **`csvx workbench`**（说明送出的是传入的前端，不是内置 viewer）；② `/` 必须含 **`name="csvx-api"`**；
+  ③ `/assets/app.js` 必须 **200** 且 `Content-Type` 含 **`javascript`**。失败用 `::error title=Windows serve::` 标注。
+  本地：`cargo test -p csvx-cli web_path`（bin 目标内的测试） → **2 passed**（请求路径不能逃出 web 根：`assets/../secret.txt`、**`assets\\..\\secret.txt`**、
+  `/etc/passwd`、`C:\\Windows\\win.ini` 全部拒绝；`asset_type` 覆盖 js/css/svg/woff2/未知）。
+  一、**为什么必须上 CI**：Windows 是**没人在这里开发**的平台，而路径分隔符与 `canonicalize` 的 `\\\\?\\` 前缀最容易让每个资源变 404。
+  代码审下来两处都安全（`join` 接受 `/`；比较时两边都 canonicalize），但**审过不等于跑过**。
+  二、**用合成前端而不是等 npm build**：这条 CI 验的是**路由/静态服务/注入**，不是 React 打包——3 个文件、2 秒。
+  三、**本地也补了平台无关测试**：CI 只在一个平台跑，把 `..\\` 与盘符路径钉进单测，任何平台都能先发现回归。
+
+
 Round 1805（「第二天」实测：0 次点击（标签恢复）或 1 次点击（重新打开最近）, test, accepted）：
   验收：真机（headless，两张表）——**刷新后标签原样恢复** `['alpha.csv','beta.csv']`、页面 3.0 s 起来；
   关掉所有标签后落点条为 **「标签已全部关闭——重新打开一个就行。 [重新打开最近的文件]」**，点击后 **9 ms** 回到 `beta.csv`；
@@ -12176,7 +12189,7 @@ Round 1800（`release-check.sh` 开始验前端：正例绿、两个反例都红
   三、**静态服务也守同一条规则**：路径从请求来，就必须限制在 web 根之内（越界 → 404），与「服务目录」一致。
 
 
-  验收：`cargo test -p csvx-cli` 的 browser 模块（`cargo test -p csvx-cli browser`） → **3 passed**；`cargo test -p csvx-cli --test docs` → **25 passed**；
+  验收：`cargo test -p csvx-cli` 的 browser 模块 → **3 passed**；`cargo test -p csvx-cli --test docs` → **25 passed**；
   实测三种场景：**管道**（脚本）只有 banner、不弹；**`--open` 强制** → `opened http://127.0.0.1:8931/ in your browser`；
   **`CI=1`** → `(no desktop here — open http://127.0.0.1:8921/ yourself)`、**退出码 0、不卡住**。
   一、**默认值定成「只有终端才开」**：第一次写的是「默认开」，`docs` 测试立刻红（它 spawn 一个 serve 并连端口，被浏览器抢了）——
