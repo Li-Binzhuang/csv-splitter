@@ -131,6 +131,20 @@ csvx API on http://127.0.0.1:8961  (root: /tmp/auto)
 实测：在仓库目录里跑 → `/` 返回 React 的 `<title>csvx workbench</title>`；在 `/tmp` 里跑 → 内置查看器。
 `--no-web` 强制内置（测试与脚本要可预测的页面，所以 `serve` 的测试 harness 全部带它）。
 
+## 发布包里那一半（本轮补）
+
+自动探测只在**旁边真有 `frontend/dist`** 时才生效——而 `package_release.sh` 原来**只打二进制**，
+装了 release 的用户永远看不到 React 界面。现在构建产物随包走 `web/`（`csvx serve` 的第一查找位置）：
+
+```
+release web/: 3 files
+```
+
+- `frontend/dist` 没构建时**跳过并说明**（`release web/: skipped (… run npm run build …)`），二进制仍可用；
+- `verify_dist.sh` 增加 `web` 检查：有 `web/` 就必须有 `index.html` 且含 `<title`——**空目录比没有更糟**，它会被发现、然后静默回落；
+- 实测（模拟打包布局：二进制 + `web/` 同级、从 `/tmp` 启动）：启动日志指向 `<pkg>/web (the built frontend)`，
+  `/` 返回 **`<title>csvx workbench</title>`**，`/assets/index-*.js` → **200 / 595,926 B**。
+
 ## 顺带修掉一个真 bug：日志写进关闭的管道会**杀死服务**
 
 测试里，harness 只读 `csvx serve` 的**第一行**就把管道关掉 → 第二行 `println!` 触发 **EPIPE panic** → 整个服务崩掉，

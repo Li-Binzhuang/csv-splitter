@@ -62,6 +62,14 @@ for required in csvx README.md AGENT_QUICKSTART.md TRY_CSVX.sh docs/RELEASE_CHEC
     exit 1
   fi
 done
+CHECK=web
+# When a frontend rode along, it must be the real app and the binary must be able to serve it: an empty or half-copied `web/`
+# would look installed and then fall back to the built-in page, which is exactly the hop this check exists to keep closed.
+if [[ -d "$ROOT/web" ]]; then
+  test -f "$ROOT/web/index.html" || { echo "web/ has no index.html" >&2; exit 1; }
+  grep -qi '<title' "$ROOT/web/index.html" || { echo "web/index.html has no title" >&2; exit 1; }
+  printf 'web=ok (%s files)\n' "$(find "$ROOT/web" -type f | wc -l | tr -d ' ')"
+fi
 CHECK=version
 "$ROOT/csvx" --version
 CHECK=skill

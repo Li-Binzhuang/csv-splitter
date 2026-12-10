@@ -29,6 +29,16 @@ cp examples/agent/README.md examples/agent/*.sh "$STAGE/examples/agent/"
 cp examples/try_csvx.sh "$STAGE/examples/try_csvx.sh"
 cp examples/try_csvx.sh "$STAGE/TRY_CSVX.sh"
 cp scripts/mcp_sdk/client.mjs scripts/mcp_sdk/package.json "$STAGE/mcp_sdk/"
+# The built frontend rides along as `web/`, which is where `csvx serve` looks first for a viewer. Without it an installed release
+# can only show the built-in page: every first-run improvement lives in the React app, and the last hop of "install it and look at
+# it" would hand the user something else. Skipped, with a note, when nobody built the frontend — the binary still works.
+if [[ -d frontend/dist && -f frontend/dist/index.html ]]; then
+  mkdir -p "$STAGE/web"
+  cp -R frontend/dist/. "$STAGE/web/"
+  echo "release web/: $(find "$STAGE/web" -type f | wc -l | tr -d ' ') files"
+else
+  echo "release web/: skipped (frontend/dist not built — run npm run build in frontend/)" >&2
+fi
 tar -czf "dist/$NAME.tar.gz" -C dist "$NAME"
 shasum -a 256 "dist/$NAME.tar.gz" > "dist/$NAME.tar.gz.sha256"
 TAR_SHA=$(shasum -a 256 "dist/$NAME.tar.gz" | awk '{print $1}')

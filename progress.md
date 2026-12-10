@@ -1,3 +1,4 @@
+- 当前在做什么：**发布包随带 `web/`**——`package_release.sh` 打前端构建产物，`verify_dist.sh` 校验不空；模拟打包布局实测 `/` 返回 React 应用。
 - 当前在做什么：**EPIPE 是全局问题**——给 `csvx` 装 panic hook，`csvx --help | head -5` 不再 panic（原本退出码 101），遇到 EPIPE 安静退出 0。
 - 当前在做什么：`csvx serve` 自动探测构建产物（有 `dist` 用真应用、没有用内置查看器，并在启动日志说明用哪个）；顺带修掉「日志写进关闭管道 → EPIPE 杀死服务」。
 - 当前在做什么：发现 `--open` 打开的是**内置极简查看器**而非 React 产品界面；新增 `--web <dir>` 把构建产物挂到 `/`（含资源与越界防护）。
@@ -12055,6 +12056,16 @@ Round 1795（`csvx serve` 敲完，界面自己出现——但**只在终端里*
 Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 把构建产物挂到 `/`, feat, accepted）：
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
+Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+  验收：`package_release.sh` 打包时 `release web/: 3 files`；`verify_dist.sh` 新增 `web` 检查（有 `web/` 必须有 `index.html` 且含 `<title`）；
+  模拟打包布局（二进制与 `web/` 同级、从 `/tmp` 启动）实测：启动日志 **`<pkg>/web (the built frontend)`**、`/` → **`<title>csvx workbench</title>`**、
+  `/assets/index-*.js` → **200 / 595,926 B**。
+  一、**上一轮的自动探测只解决「旁边有 dist」的人**：`package_release.sh` 原来**只打二进制**，装了 release 的用户永远看不到 React 界面——
+  这轮把「最后一跳」补到发布物上。
+  二、**没构建就跳过并说明**（不给半个包），二进制仍可用；**空 `web/` 比没有更糟**（会被发现然后静默回落），所以 `verify_dist.sh` 要查 `index.html`。
+  三、**验证方式便宜**：不必跑完整 release 编译，用「复制二进制 + 复制 dist」模拟打包布局即可验证探测与静态服务。
+
+
   验收：`cargo test -p csvx-cli --test cli a_reader_that_closes_early` → **1 passed**；`--test cli` **556 passed**；clippy 干净。
   复现（修前）：把 stdout 立刻丢弃跑 `csvx --help` → stderr 出现 **`failed printing to stdout: Broken pipe (os error 32)`** 且 panic。
   修后：`csvx --help | head -1` / `preview … | head -1` **退出码 0、无 panic**。
