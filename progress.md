@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：列数不一致的行**不再只是不 panic**——`preview` 会说明「第几行有几列 vs 表头几列」，并区分多列/少列两种建议（stderr，表格仍可管道）。
-- 已经做完、待验证的：全量 gate 34 段通过；本轮修 Windows-only panic（`saturating_sub`）+ 参差行提示；前端 995、serve 224、docs 25 均绿。
+- 当前在做什么：Windows 连红的**第二个原因是我自己的断言写错**——PowerShell 里 `$数组 -notmatch` 返回不匹配元素、非空即真，导致「明明打印了行」也报 `preview printed no row count`；已改为拼接后匹配 `~N rows`。
+- 已经做完、待验证的：Windows 侧两个 bug（sql 减法溢出、断言数组语义）都已修，**待下一轮 CI 确认转绿**；本地 gate 34 段通过。
 - 明天第一件事：查 `gh run list` 里 `windows.yml` 的 `Serve a frontend and open it` 与 `macOS gate` 是否绿；若 Windows 红，读 job 里 `serve-web.err` 与 `::error title=Windows serve::` 标注，按输出修 `web_file`/`static` 路由（**不许加 `#[cfg(windows)]` 跳过**）；绿则在 `docs/FIRST_RUN_AUDIT.md` 记一行「Windows 已实测」。
 
 
@@ -12067,6 +12067,15 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1810（Windows 红了三次的**第二个原因是我自己写的断言**: `$preview -notmatch` 作用在数组上, ci, accepted）：
+  验收：`gh run view 48515760855/48531452606/48546521415` 三次都报 **`preview printed no row count`**，而其中一次的日志里**明明打印了数据行**；
+  本地用同语义复现：`[line for line in 三行输出 if not re.search("rows", line)]` **非空 → PowerShell 判真**（这就是 bug）。
+  修后断言：`$previewText = ($preview | Out-String)` + `-notmatch '~\d+ rows'`，失败时把实际内容打进 `::error`。
+  一、**PowerShell 语义陷阱**：`$array -notmatch "x"` 返回**不匹配的元素**，非空数组即 truthy——所以只要输出多于一行，断言必然触发。
+  二、**同类隐患顺手修掉**：`$asset.Headers['Content-Type']` 也是数组/字符串两可，同样 `Out-String` 后再比。
+  三、**上一轮的真 bug 掩盖了这一条**：Windows 先 panic（真 bug），修掉 panic 后才看到「其实一直在误报」。
+
+
 Round 1809（列数不一致不再只是「不 panic」，而是**说人话**, feat, accepted）：
   验收：`cargo test -p csvx-cli ragged_tests` → **2 passed**（`uneven_rows_are_reported_in_words_a_reader_can_act_on`、`tidy_rows_say_nothing`）；
   `bash scripts/dev.sh gate` → **`== gate passed ==`**；实测三种输入：

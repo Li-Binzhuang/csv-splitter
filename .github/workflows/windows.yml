@@ -65,7 +65,14 @@ jobs:
           if (!$sheet) { Write-Host "::error title=Windows run::demo wrote no CSV"; exit 1 }
           $preview = & $exe preview $sheet.FullName 2>&1
           $preview | Tee-Object -FilePath run.log -Append
-          if ($preview -notmatch "rows") { Write-Host "::error title=Windows run::preview printed no row count"; exit 1 }
+          # `$x -notmatch` on an ARRAY returns the elements that do not match, and a non-empty array is truthy — so the original
+          # `if ($preview -notmatch "rows")` fired even when the row count was printed. Three Windows runs went red on this line
+          # while preview was working. Join first, then match the shape we actually promise.
+          $previewText = ($preview | Out-String)
+          if ($previewText -notmatch '~\d+ rows') {
+            Write-Host "::error title=Windows run::preview printed no row count (got: $($previewText.Trim()))"
+            exit 1
+          }
           Write-Host "windows run: demo + preview ok ($($sheet.Name))"
 
       # Windows is the platform nobody here develops on, and the one where a path separator or a canonicalised path can quietly turn
@@ -91,7 +98,9 @@ jobs:
             if ($page -notmatch 'name="csvx-api"') { Write-Host "::error title=Windows serve::the page was not told which server ships it"; exit 1 }
             $asset = Invoke-WebRequest -Uri "http://127.0.0.1:8811/assets/app.js" -UseBasicParsing
             if ($asset.StatusCode -ne 200) { Write-Host "::error title=Windows serve::/assets/app.js answered $($asset.StatusCode)"; exit 1 }
-            if ($asset.Headers['Content-Type'] -notmatch 'javascript') { Write-Host "::error title=Windows serve::the asset came back as $($asset.Headers['Content-Type'])"; exit 1 }
+            # Header values can be arrays; join before matching, for the same reason as the preview check above.
+            $contentType = ($asset.Headers['Content-Type'] | Out-String).Trim()
+            if ($contentType -notmatch 'javascript') { Write-Host "::error title=Windows serve::the asset came back as $contentType"; exit 1 }
             Write-Host "windows serve: frontend + asset ok"
           } finally {
             if ($proc -and !$proc.HasExited) { $proc.Kill() }

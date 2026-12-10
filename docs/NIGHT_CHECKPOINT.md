@@ -1,9 +1,11 @@
-# csvx 夜间检查点（2026-12-10 22:28）
+# csvx 夜间检查点（2026-12-10 22:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1810**：Windows 红了三次的**第二个原因是我自己写的断言**: `$preview -notmatch` 作用在数组上, ci, accepted
+  - 证据（待核）：验收：`gh run view 48515760855/48531452606/48546521415` 三次都报 **`preview printed no row count`**，而其中一次的日志里**明明打印了数据行**；
 - **Round 1809**：列数不一致不再只是「不 panic」，而是**说人话**, feat, accepted
   - 证据：验收：`cargo test -p csvx-cli ragged_tests` → **2 passed**（`uneven_rows_are_reported_in_words_a_reader_can_act_on`、`tidy_rows_say_nothing`）；
   - 证据：`bash scripts/dev.sh gate` → **`== gate passed ==`**；实测三种输入
@@ -12,13 +14,9 @@
   - 证据：验收：`cargo test -p csvx-cli table_tests` → **1 passed**（`a_row_wider_than_the_header_still_prints`）；**反例**：把修复回退后同一测试 **`attempt to subtract with overflow`、FAILED**
   - 证据：CI 证据：`gh run view 48546521415` → `thread 'main' panicked at crates\cli\src\commands\sql.rs:157:23`（`gh run list` 显示 `Windows check` 已连红 3 次：48515760855 / 48531452606 / 48546521415）
   - 证据（待核）：恢复后 **1 passed**
-- **Round 1807**：接力块退化成了 16 行——重写成三行并加守卫；顺带补上三处被门禁挡住的历史欠账, ci, accepted
-  - 证据：验收：`python3 scripts/check_relay_block.py --self-test` → **`relay_block_self_test=ok`**（4 条：正常/追加/缺行/太短）；
-  - 证据：`bash scripts/dev.sh gate` → **`== gate passed ==`、34 段**（新增 `relay-block` 阶段）；**反例**：往接力块追加一行 → **`接力块有 4 行（应为 3）`、退出码 1**
-  - 证据：三、**证据密度**：`night-checkpoint` 一度报 `evidence_trend=worsening (25%, 40%, 57%)`，给最近三轮补了测试名与数字后回到 **`mean_share=26.3%`（ok）**
 
-证据计数：可核查 7 条 / 待核 2 条
-证据趋势：当前 22%，上次 22% →，近 30 次最高 40%
+证据计数：可核查 4 条 / 待核 3 条
+证据趋势：当前 43%，上次 22% ↑，近 30 次最高 43%
 跳过（最近 2 天）：ui-visual ×4（最近 2026-12-10 22:28，baseline is from another renderer）
 
 ## 未完成（结构不同的多项）
@@ -39,6 +37,7 @@
 
 ## 最近提交
 
+- `6c58ad9b feat(preview): when rows do not line up with the header, say so in words`
 - `cd0a1aa1 fix(sql): a row wider than the header panicked when printing, and Windows CI said so`
 - `641ede5f ci(progress): the handover block was growing, and three older debts were behind it`
 - `8bd88e6b ci(windows): serve a frontend there and open it, because paths are the thing we cannot test here`
@@ -46,7 +45,6 @@
 - `fc7182ba fix(first-run): the sample displaced the folder choice, and the panel left the caret behind`
 - `1f395a93 feat(first-run): the strip also says how to bring your own table`
 - `9536e1eb fix(frontend): the page calls the port it was served from, not a documented one`
-- `39a21d1d test(e2e): all 27 check scripts speak line-start FAIL, and the self-test says so`
 
 ## 怎么复核
 
