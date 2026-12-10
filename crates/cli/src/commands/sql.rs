@@ -154,7 +154,14 @@ pub(crate) fn print_table(columns: &[String], rows: &[Vec<String>]) {
                 line.push_str(" | ");
             }
             line.push_str(cell);
-            let pad = widths.get(i).copied().unwrap_or(0) - display_width(cell);
+            // A row can be wider than the header (a stray delimiter, a malformed line, a query that appends a column). Its extra
+            // cells have no width entry, and `0 - width` panics in debug builds — which is how this was found: Windows CI printed
+            // "attempt to subtract with overflow" while producing a table nobody would call unusual.
+            let width = widths
+                .get(i)
+                .copied()
+                .unwrap_or_else(|| display_width(cell));
+            let pad = width.saturating_sub(display_width(cell));
             if i + 1 < cells.len() {
                 line.push_str(&" ".repeat(pad));
             }
@@ -230,4 +237,25 @@ pub(crate) fn materialize_compressed(
     let mut writer = std::fs::File::create(&path)?;
     std::io::copy(&mut reader, &mut writer)?;
     Ok(Some(MaterializedInput { path }))
+}
+
+#[cfg(test)]
+mod table_tests {
+    use super::*;
+
+    /// A row wider than the header used to panic when printed: the extra cells have no width entry, and `0 - width` underflows.
+    /// Found on Windows CI ("attempt to subtract with overflow"), which is the platform where nobody looks until the job goes red.
+    #[test]
+    fn a_row_wider_than_the_header_still_prints() {
+        let columns = vec!["id".to_string(), "城市".to_string()];
+        let rows = vec![
+            vec![
+                "1".to_string(),
+                "北京".to_string(),
+                "多出来的一列".to_string(),
+            ],
+            vec!["2".to_string()],
+        ];
+        print_table(&columns, &rows);
+    }
 }

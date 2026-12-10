@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：接力块被**追加**成 16 行（前三夜恢复靠它）——已重写为三行，并加 `scripts/check_relay_block.py`（gate `relay-block` 阶段）防止再退化。
-- 已经做完、待验证的：全量 gate **34 段通过**（tests 首跑 flake、重试通过）；今日 30 笔围绕「第一印象」链路，Windows/macOS CI 新步骤**尚未看到结果**。
+- 当前在做什么：Windows CI 连红 3 次的原因找到了——`preview` 打印表格时**行比表头宽**触发减法溢出 panic（`sql.rs:157`），已用 `saturating_sub` + 兜底宽度修复，并有回归测试。
+- 已经做完、待验证的：全量 gate 待本轮跑完确认；前端 995/995、serve 224、docs 25 均绿；今夜修掉 Windows-only panic（GPU/路径之外的第三种形态：**未测分支**）。
 - 明天第一件事：查 `gh run list` 里 `windows.yml` 的 `Serve a frontend and open it` 与 `macOS gate` 是否绿；若 Windows 红，读 job 里 `serve-web.err` 与 `::error title=Windows serve::` 标注，按输出修 `web_file`/`static` 路由（**不许加 `#[cfg(windows)]` 跳过**）；绿则在 `docs/FIRST_RUN_AUDIT.md` 记一行「Windows 已实测」。
 
 
@@ -12067,6 +12067,15 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1808（Windows CI 红了两天：`preview` 在 Windows 上**减法溢出 panic**，已修, fix, accepted）：
+  验收：`cargo test -p csvx-cli table_tests` → **1 passed**（`a_row_wider_than_the_header_still_prints`）；**反例**：把修复回退后同一测试 **`attempt to subtract with overflow`、FAILED**，
+  恢复后 **1 passed**。CI 证据：`gh run view 48546521415` → `thread 'main' panicked at crates\cli\src\commands\sql.rs:157:23`（`gh run list` 显示 `Windows check` 已连红 3 次：48515760855 / 48531452606 / 48546521415）。
+  一、**行比表头宽时 `widths.get(i)` 返回 None → `0 - display_width(cell)` 在 debug 构建下 panic**——Windows runner 跑的是 debug 二进制，
+  而本地 `preview` 的常规输入碰不到这种行。修法：`unwrap_or_else(|| display_width(cell))` + `saturating_sub`，**任何形状的行都不会再溢出**。
+  二、**这正是「编得过 ≠ 跑得起来」的第三种形态**：不是平台 API 差异，而是**同一份代码在 Windows 的 demo 数据上走到了未测分支**。
+  三、**教训**：门禁只跑本机能跑的形状；**凡是从外部数据决定宽度的减法，都该 `saturating_sub`**——已写进修复注释与测试名。
+
+
 Round 1807（接力块退化成了 16 行——重写成三行并加守卫；顺带补上三处被门禁挡住的历史欠账, ci, accepted）：
   验收：`python3 scripts/check_relay_block.py --self-test` → **`relay_block_self_test=ok`**（4 条：正常/追加/缺行/太短）；
   `bash scripts/dev.sh gate` → **`== gate passed ==`、34 段**（新增 `relay-block` 阶段）；**反例**：往接力块追加一行 → **`接力块有 4 行（应为 3）`、退出码 1**。
