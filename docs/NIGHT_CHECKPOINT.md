@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-10 10:39）
+# csvx 夜间检查点（2026-12-10 11:04）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1783**：`区 O32` 第二批抽样：1 条接线、2 条实测跑不过并改成事实, test, accepted
+  - 证据：验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，六段 **4/4 · 7/7 · 5/5 · 6/6 · 3/3 · 18/18**；`e2e_wiring=ok scripts=26 wired=10 exempt=16`
+  - 证据：一、**`check_exportcolumns_e2e` 3/3 通过 → 接线**（此前理由是「跑一次约 40s，等预算」——**没有测过**）
+  - 证据：二、**两条实测跑不过，理由从判断改成事实**：`check_range_e2e` 设 1000/5000 后对话描述是「amount 不小于 30」；
 - **Round 1782**：`区 O32` 抽样实测：三条「豁免」全是判断，实测都能跑——已接线，`ui-e2e` 变 5 个脚本, test, accepted
-  - 证据：验收：`bash scripts/check_ui_e2e.sh` → **exit=0**、**`ui-e2e: ok`**，五个脚本分别 **4/4 · 7/7 · 9/9 · 6/6 · 18/18**；
-  - 证据：`python3 scripts/check_e2e_wiring.py` → **`e2e_wiring=ok scripts=26 wired=9 exempt=17`**
-  - 证据：验收：`bash scripts/check_ui_e2e.sh` → **`4/4 notice checks passed` + `7/7 checks passed` + `ui-e2e: ok`**（pivotchart 首次进 gate）；
-- **Round 1781**：`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什么进不去, ci, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1780**：`区 NF` 关闭：pivotchart E2E 改用共享菜单助手；**顺带发现它早已坏了两轮**
+- **Round 1781**：`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什么进不去, ci, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -30,11 +30,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**4**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `1aa3bdde test(e2e): three exempt scripts were judgements, not facts — all three run green and are wired`
 - `0eef384b test(e2e): the last two quiet failures are loud now`
 - `c025d43f test(e2e): a failing browser check names the assertion that failed`
 - `6b37f805 perf(gate): the whole gate has a wall-clock budget, and going over it names the stages`
@@ -42,7 +43,6 @@
 - `2d01e262 ci(gate): an E2E script is either wired into a stage or says why it cannot be`
 - `829af672 fix(e2e): the pivot chart script has been broken since the dialog was renamed`
 - `bf86b7c1 test(help): the suggestion threshold survives a holdout it was not tuned on`
-- `6a996ad9 docs: note the network outage and what is waiting to be pushed`
 
 ## 怎么复核
 

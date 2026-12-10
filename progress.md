@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：`ui-e2e` 阶段刚从 2 个脚本扩到 5 个（notice / pivotchart / tabs / palette / focus），本机 `ui-e2e: ok`。
-- 已经做完、待验证的：`docs/E2E_WIRING.json` 里 17 条豁免仍是**判断**，抽了 3 条实测都能跑，已接线；剩 17 条待抽样。
-- 明天第一件事：把 `区 O32` 剩下的豁免再抽 3 条实测（优先 `check_exportcolumns_e2e` / `check_range_e2e` / `check_values_e2e`），能跑的接线。
+- 当前在做什么：`ui-e2e` 阶段已是 **6 个脚本**（notice / pivotchart / tabs / palette / focus / exportcolumns），本机 `ui-e2e: ok`。
+- 已经做完、待验证的：`docs/E2E_WIRING.json` 豁免 20 → **16**；其中 `check_range_e2e`/`check_values_e2e` 已实测**跑不过**（脚本自身问题，理由改成事实）。
+- 明天第一件事：修 `check_range_e2e`（区间描述读到 30 而非 1000/5000）与 `check_values_e2e`（等 `sheet tab` 超时），修好后接线。
 
 
 ## Round 1046（2026-12-10 10:30–10:45）区 O33 gate 有了墙钟预算，超了会点名
@@ -12032,6 +12032,15 @@ Round 1779（`区 O30` 关闭：留出集复测——90% 正确率，阈值不�
 Round 1780（`区 NF` 关闭：pivotchart E2E 改用共享菜单助手；**顺带发现它早已坏了两轮**）：
 Round 1781（`区 O31` 关闭：E2E 脚本要么进门禁、要么写清为什么进不去, ci, accepted）：
 Round 1782（`区 O32` 抽样实测：三条「豁免」全是判断，实测都能跑——已接线，`ui-e2e` 变 5 个脚本, test, accepted）：
+Round 1783（`区 O32` 第二批抽样：1 条接线、2 条实测跑不过并改成事实, test, accepted）：
+  验收：`bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**，六段 **4/4 · 7/7 · 5/5 · 6/6 · 3/3 · 18/18**；`e2e_wiring=ok scripts=26 wired=10 exempt=16`。
+  一、**`check_exportcolumns_e2e` 3/3 通过 → 接线**（此前理由是「跑一次约 40s，等预算」——**没有测过**）。
+  二、**两条实测跑不过，理由从判断改成事实**：`check_range_e2e` 设 1000/5000 后对话描述是「amount 不小于 30」；
+  `check_values_e2e` 等 `sheet tab` 超时（脚本假设的起始页与现在的「打开表格」流程不一致）。两条都是**脚本要修**，不是环境问题。
+  三、**这比接线更重要**：清单里原先写的是「已由纯函数覆盖」这类**没验证过的判断**；现在每条要么是「已接线」，要么是「实测跑不过，原因如下」。
+  四、**接力块更新**：下一件事变成「修这两个脚本再接线」——恢复时不用重新判断。
+
+
   验收：`bash scripts/check_ui_e2e.sh` → **exit=0**、**`ui-e2e: ok`**，五个脚本分别 **4/4 · 7/7 · 9/9 · 6/6 · 18/18**；
   `python3 scripts/check_e2e_wiring.py` → **`e2e_wiring=ok scripts=26 wired=9 exempt=17`**。
   一、**四处「测试自身」的坏点**（不是产品 bug，但会让门禁永远红）：①tab 标签现在带「· 已改 1」，断言用整串相等；②筛选对话框标题已中文化，

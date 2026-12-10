@@ -13,10 +13,6 @@
       "why": "27 条断言里含下载与 ZIP 检查，需要独立下载目录；按轮次手工跑（最近一次 27/27）"
     },
     {
-      "script": "check_exportcolumns_e2e.mjs",
-      "why": "依赖导出对话框的多步状态，跑一次约 40s；手工回归，等 ui-e2e 预算再放宽后接入"
-    },
-    {
       "script": "check_filteredit_e2e.mjs",
       "why": "需要筛选后的编辑序列，ui-e2e 里没有对应夹具"
     },
@@ -46,7 +42,7 @@
     },
     {
       "script": "check_range_e2e.mjs",
-      "why": "区间选择已有 ranges/selectionrange 单测覆盖"
+      "why": "实测跑**不过**：`setBound` 设 1000/5000 后对话里读到「amount 不小于 30」，区间描述与期望不符；脚本需要修，不是环境问题"
     },
     {
       "script": "check_replies_e2e.mjs",
@@ -66,7 +62,7 @@
     },
     {
       "script": "check_values_e2e.mjs",
-      "why": "取值分布已有 columnvalues/typedistribution 单测覆盖"
+      "why": "实测跑**不过**：等待 `sheet tab` 超时——脚本假设的起始页与现在「打开表格」流程不一致；脚本需要修"
     }
   ]
 }
