@@ -58,3 +58,15 @@ test("the first-run strip also says how to bring your own table", async () => {
   assert.match(source, /换成你自己的表格/);
   assert.match(source, /文件 → 打开表格/);
 });
+
+// The sample is an entrance, not a cage: someone whose data lives in another folder must be able to switch without first looking at
+// the example and hunting for the gear. And the panel is opened *for* that field, so the caret belongs in it.
+test("the empty state offers both the sample and another folder", async () => {
+  const { readFileSync } = await import("node:fs");
+  const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
+  assert.match(app, /换成我的文件夹/);
+  assert.match(app, /plan\.action ===\s*"create-sample"/);
+  const menu = readFileSync(new URL("../src/components/SettingsMenu.tsx", import.meta.url), "utf8");
+  assert.match(menu, /folderRef\.current\?\.focus\(\)/, "打开面板时应把光标送到目录框");
+  assert.match(menu, /aria-label="服务目录"/);
+});

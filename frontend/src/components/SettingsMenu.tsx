@@ -46,8 +46,11 @@ export function SettingsMenu({
     if (openSignal && openSignal !== lastSignal.current) {
       lastSignal.current = openSignal;
       setOpen(true);
+      // The panel was opened *for* the folder field — land the caret there instead of leaving the reader to find it.
+      requestAnimationFrame(() => folderRef.current?.focus());
     }
   }, [openSignal]);
+  const folderRef = useRef<HTMLInputElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -93,7 +96,13 @@ export function SettingsMenu({
         return (
           <label className="settings-row" key={row}>
             <span>服务目录</span>
-            <input value={dir} size={10} onChange={(event) => onDir(event.target.value)} />
+            <input
+              ref={folderRef}
+              value={dir}
+              size={10}
+              aria-label="服务目录"
+              onChange={(event) => onDir(event.target.value)}
+            />
           </label>
         );
       case "打开表格":

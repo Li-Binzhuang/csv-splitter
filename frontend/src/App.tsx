@@ -821,6 +821,16 @@ export function App() {
                   </button>
                 );
               })()}
+              {/* 示例是入口，不是牢笼：数据在别的文件夹的人要能直接换过去，而不是先看示例再找 ⚙。 */}
+              {landingPlan({ loadError: loadingError, fileCount: files.length, landing, hasRecent: recent.length > 0 }).action ===
+              "create-sample" ? (
+                <button
+                  className="button-link"
+                  onClick={() => setSettingsSignal((value) => value + 1)}
+                >
+                  换成我的文件夹…
+                </button>
+              ) : null}
             </div>
           ) : (
             <div className="skeleton-grid" aria-label="正在加载表格">
