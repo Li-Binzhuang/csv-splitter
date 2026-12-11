@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：发现 **macOS gate 根本没被触发**——路径过滤只含 `crates/**`，而修 runner 的两次提交只改了 `scripts/**`；已放宽过滤并加 `scripts/check_workflow_paths.py`（gate 新阶段 `workflow-paths`）。
-- 已经做完、待验证的：Windows check 已转绿；**macOS gate 的 timeout 修复尚未在任何 macOS 上跑过**——下一轮推上去应触发一次 run，届时看结果。
+- 当前在做什么：**视觉基线绑死浏览器版本**（Chrome 158 → 本机 159，阶段必红）——改为测量前先比版本，不符就 `skip` 并打印原因；基线已按 159 重采。
+- 已经做完、待验证的：视觉阶段 skip/ok 两态已实测；**全量 gate 有异常：`tests` 跑了 6778 s（约 113 分钟）**，疑为挂起，下一轮要查。
 - 明天第一件事：查 `gh run list` 里 `windows.yml` 的 `Serve a frontend and open it` 与 `macOS gate` 是否绿；若 Windows 红，读 job 里 `serve-web.err` 与 `::error title=Windows serve::` 标注，按输出修 `web_file`/`static` 路由（**不许加 `#[cfg(windows)]` 跳过**）；绿则在 `docs/FIRST_RUN_AUDIT.md` 记一行「Windows 已实测」。
 
 
@@ -12067,6 +12067,17 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1813（视觉基线绑死浏览器版本 ⇒ **Chrome 一升级必红**：改成「版本不符 → skip 并说明」, fix, accepted）：
+  验收：`python3 scripts/lib/visual_stamp.py --self-test` → **`visual_stamp_self_test=ok`**（5 条断言，含 `verdict()` 三态）；
+  **版本变更场景**（把基线 stamp 改回 `Chrome/158.0.8127.108`，本机是 `Chrome/159.0.8154.59`）→
+  **`visual: skipped (baseline was measured on Chrome/158.0.8127.108, this machine runs Chrome/159.0.8154.59)`、退出码 0**；
+  **同版本场景**（基线与本机都是 159）→ **`2/2 visual checks passed` / `visual: ok`**；跳过事件写入 `${TMPDIR}/csvx-gate-skips.json`（实测有两条 `ui-visual` 记录）。
+  一、**设计缺陷而非偶发**：基线绑定 Chrome 版本，而 Chrome 每 6 周自动更新——**每 6 周必红一次，且与产品无关**；红惯了就没人再信。
+  二、**判据前移**：原来要起 Chrome、建静态站、跑 90 秒才由 E2E 用退出码 3 说「另一个渲染器」；现在**在测量之前**就问一次版本，
+  不符直接 `skip` 并打印可读原因（`CSVX_VISUAL_STRICT=1` 可强制测量）。
+  三、**基线已按本机 Chrome 159 重新采集**（`CSVX_VISUAL_UPDATE=1`），`2/2` 通过；下次 Chrome 再升，走的是 skip，不是红。
+
+
 Round 1812（macOS gate **根本没被触发**: 只改 `scripts/**` 的两次提交落在路径过滤之外, ci, accepted）：
   验收：`gh run list` 按 macOS gate 过滤 → 最新一次仍是 `6c58ad9b`，**`3d1d0e5c` 与 `66c0ba1b` 都没有 run**；
   新增 `scripts/check_workflow_paths.py` → **`workflow_paths_self_test=ok`**（3 条）与 **`workflow_paths=ok`**；

@@ -59,6 +59,18 @@ for _ in $(seq 1 50); do
 done
 curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1 || skip "Chrome did not start"
 
+# Ask, before measuring, whether this browser is the one the baseline belongs to. A runner whose Chrome is a different build renders
+# different pixels for identical CSS, and the stage then reports a red that says nothing about the code — which is exactly how the
+# macOS gate went red the first time it was ever triggered. `CSVX_VISUAL_STRICT=1` keeps the old behaviour for whoever wants to see
+# the measurement anyway.
+if [ "${CSVX_VISUAL_STRICT:-0}" != "1" ]; then
+  BROWSER_ID="$(curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" \
+    | python3 -c 'import json,sys; print((json.load(sys.stdin).get("Browser") or "").split(" ")[0])' 2>/dev/null || true)"
+  if ! VISUAL_STAMP="$(python3 "$ROOT_DIR/scripts/lib/visual_stamp.py" --baseline "$FRONTEND/scripts/visual-baselines.json" --browser "$BROWSER_ID" 2>/dev/null)"; then
+    skip "$VISUAL_STAMP"
+  fi
+fi
+
 cd "$FRONTEND"
 if ! node -e '
   const { distFreshness } = await import("./scripts/lib/preflight.mjs");

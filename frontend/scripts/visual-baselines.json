@@ -1,13 +1,13 @@
 {
   "stamp": {
-    "chrome": "Chrome/158.0.8127.108",
+    "chrome": "Chrome/159.0.8154.59",
     "platform": "darwin",
     "flags": "--no-sandbox --disable-gpu"
   },
   "build": {
-    "commit": "74c9f37c",
-    "css": "2ca47e075c6ff0bb",
-    "js": "5765cfa65fe1250b"
+    "commit": "a62e1643c",
+    "css": "93cf3d4dfde18a0d",
+    "js": "cf0fcdb33822973a"
   },
   "fixture": {
     "sheet": "visual-fixture.csv",
