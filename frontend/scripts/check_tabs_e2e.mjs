@@ -158,7 +158,7 @@ await send("Page.enable");
 await send("Page.bringToFront");
 await send("Runtime.enable");
 await send("Page.navigate", { url: freshUrl(FRONTEND) });
-await sleep(1500);
+await waitFor("Boolean(document.querySelector('.settings-button'))", "app shell", 15000);
 await evaluate(`(() => {
   localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
   localStorage.removeItem('csvx.worktabs.v1');
@@ -166,7 +166,6 @@ await evaluate(`(() => {
   return true;
 })()`);
 await send("Page.navigate", { url: freshUrl(FRONTEND) });
-await sleep(1200);
 await waitFor("document.querySelectorAll('[data-work-tab]').length >= 1", "the first tab");
 
 const first = await state();
@@ -179,7 +178,6 @@ for (const [index, path] of toOpen.entries()) {
     `tab ${2 + index}`,
   );
 }
-await sleep(600);
 
 const newest = toOpen.at(-1) ?? first.active;
 const three = await state();
