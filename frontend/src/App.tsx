@@ -215,6 +215,15 @@ export function App() {
     setFormulaHistory(next);
   };
 
+  // 打开某张表之后要套上的筛选子句；等 `file` 真的变成它，再交给表格执行。
+  const [pendingFilter, setPendingFilter] = useState<{ file: string; clause: string } | null>(null);
+  useEffect(() => {
+    if (!pendingFilter || file !== pendingFilter.file) return;
+    const clause = pendingFilter.clause;
+    setPendingFilter(null);
+    commands.current?.["filter-clause"]?.(clause);
+  }, [file, pendingFilter]);
+
   const openFile = (path: string, fromDir: string) => {
     setLanding(false);
     setDir(fromDir);
@@ -954,8 +963,11 @@ export function App() {
           path={file}
           files={files}
           onClose={() => setLookupOpen(false)}
-          onOpenFile={(next) => {
+          onOpenFile={(next, clause) => {
             setLookupOpen(false);
+            // 「只看没匹配的 N 行」：子句要等新表真的成了当前表再套上——当场调用会被紧接着的读表覆盖
+            // （实测：点了按钮、表也开了，但仍是 28 行全表，筛选没生效）。
+            if (clause) setPendingFilter({ file: next, clause });
             openFile(next, dir);
           }}
         />

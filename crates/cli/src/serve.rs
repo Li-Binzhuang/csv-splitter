@@ -1731,14 +1731,25 @@ fn start_lookup(
             .as_ref()
             .map(|m| m.path().to_path_buf())
             .unwrap_or_else(|| input.clone());
+        // The summary already knows how many rows found no partner. It used to be thrown away with `.map(|_| ())`,
+        // which left the client unable to say "5 行没有匹配" — quieter than Excel's #N/A, and the one number a reader needs.
         let result = match planned {
             engine::Engine::Sql => {
-                engine::lookup_sql(&source, delimiter, &out, &options, &tx).map(|_| ())
+                engine::lookup_sql(&source, delimiter, &out, &options, &tx).map(|summary| {
+                    (summary.main_rows, summary.matched, summary.missing)
+                })
             }
-            _ => csvx_core::lookup::lookup(&source, delimiter, &out, &options, &tx).map(|_| ()),
+            _ => csvx_core::lookup::lookup(&source, delimiter, &out, &options, &tx).map(|summary| {
+                (summary.main_rows, summary.matched, summary.missing)
+            }),
         };
         match result {
-            Ok(_) => {
+            Ok((rows, matched, missing)) => {
+                // Said before Finished so the client reads it from the message list rather than recomputing it.
+                tx.send(ProgressEvent::Info(format!(
+                    "matched {matched} of {rows}; missing {missing}"
+                )))
+                .ok();
                 tx.send(ProgressEvent::Finished {
                     output: result_path,
                 })

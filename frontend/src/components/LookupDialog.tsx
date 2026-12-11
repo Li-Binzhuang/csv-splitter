@@ -3,18 +3,19 @@ import { useEffect, useState } from "react";
 import { job, schema, startLookup } from "../lib/api";
 import { lookupHint, lookupOutputName, lookupReady } from "../lib/lookup";
 import { formatError } from "../lib/errors";
+import { lookupStatusText, missingClause, parseLookupCounts } from "../lib/lookupreport";
 
 interface Props {
   path: string;
   files: string[];
   onClose: () => void;
-  onOpenFile: (path: string) => void;
+  onOpenFile: (path: string, clause?: string) => void;
 }
 
-async function waitForJob(id: string, onProgress: (text: string) => void): Promise<string> {
+async function waitForJobMessages(id: string, onProgress: (text: string) => void): Promise<string[]> {
   for (let attempt = 0; attempt < 600; attempt += 1) {
     const state = await job(id);
-    if (state.state === "done") return state.messages?.join(" · ") ?? "完成";
+    if (state.state === "done") return state.messages ?? [];
     if (state.state === "error" || state.error) throw new Error(state.error || "任务失败");
     onProgress(`处理中… ${Math.round((state.fraction ?? 0) * 100)}%`);
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -34,6 +35,9 @@ export function LookupDialog({ path, files, onClose, onOpenFile }: Props) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [missing, setMissing] = useState<number | null>(null);
+  const [outputColumns, setOutputColumns] = useState<string[]>([]);
+  const [done, setDone] = useState(false);
   const out = lookupOutputName(path);
 
   useEffect(() => {
@@ -83,9 +87,15 @@ export function LookupDialog({ path, files, onClose, onOpenFile }: Props) {
     setError("");
     try {
       const started = await startLookup({ path, key, from: source, refKey, get: take, out });
-      const message = await waitForJob(started.job, setStatus);
-      setStatus(`已生成 ${out}：${message}（匹配不到的行显示 #N/A）`);
-      onOpenFile(out);
+      const messages = await waitForJobMessages(started.job, setStatus);
+      // 后端把 summary 的三个数字发过来了：把「几行没配上」写进这句话，而不是让用户自己去数 #N/A。
+      const counts = parseLookupCounts(messages);
+      // 输出表追加了哪些列：源列名 + 可能被改成 `<name>_ref` 的写法。
+      setOutputColumns(take.flatMap((name) => [name, `${name}_ref`]));
+      setStatus(lookupStatusText(out, counts));
+      setMissing(counts?.missing ?? null);
+      // 不自动关：这句话和「只看没匹配的 N 行」都在这个对话框里，关掉就等于白说（实测就是这样丢的）。
+      setDone(true);
     } catch (problem) {
       setError(formatError(problem));
     } finally {
@@ -153,6 +163,22 @@ export function LookupDialog({ path, files, onClose, onOpenFile }: Props) {
           </button>
         </div>
         {status ? <p className="hint">{status}</p> : null}
+        {done ? (
+          <div className="clean-actions">
+            <button onClick={() => onOpenFile(out)}>打开结果表</button>
+            {missing !== null && missing > 0 ? (
+              <button
+                className="primary"
+                onClick={() => {
+                  // 子句要落在**输出表**的列名上：重名时输出列会变成 `<name>_ref`。
+                  onOpenFile(out, missingClause(take, outputColumns) ?? undefined);
+                }}
+              >
+                只看没匹配的 {missing} 行
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         {error ? <div className="error">{error}</div> : null}
       </section>
     </div>
