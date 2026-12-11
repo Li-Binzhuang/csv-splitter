@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-11 12:00）
+# csvx 夜间检查点（2026-12-11 12:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1819**：体检摘要·第一步：把「这张表哪里有问题」算出三句话并显示, feat, accepted
+  - 证据：验收：`frontend/tests/health.test.mjs` **4 passed**（三句各有位置、空值不算重复、干净表不说话、长值截断仍指列）；
+  - 证据：前端套件（`npm test`，在 `frontend/` 下跑） → **999/999 passed**；`check_types.sh` 与 `npm run build` 均通过；
+  - 证据（待核）：二、**「重复」给的是次数最多的值 + 占比**：`ok 出现 60 次（占 60.0%）`——正常分类与异常重复由读者判断，数字给全
 - **Round 1818**：`tabs` 8 s → **4.7 s**, perf, accepted
   - 证据：验收：`frontend/scripts/check_tabs_e2e.mjs` 单独跑 **4.7 s / 9/9 通过**（阶段原为 8 s）；
   - 证据：二、**累计**：notice 15→9.7、freeze 9→4.3、tabs 8→4.7，`ui-e2e` 约省 **13 s**
@@ -11,10 +15,6 @@
 - **Round 1817**：`freeze` 9 s → **4.3 s**：同样把 sleep 换成等条件, perf, accepted
   - 证据：验收：`frontend/scripts/check_freeze_e2e.mjs` 单独跑 **4.3 s / 8/8 通过**（阶段计时原为 **9 s**）；
   - 证据：二、**累计效果**：`ui-e2e` 从 81.6 s 起，两轮已省约 10 s；下一步继续 `tabs`(8 s)/`range`(8 s)/`focus`(8 s)
-- **Round 1816**：`ui-e2e` 里最贵的一段 15 s：把**固定 sleep** 换成等条件, perf, accepted
-  - 证据：验收：`frontend/scripts/check_notice_e2e.mjs` 单独跑 **9.7 s / 4/4 通过**（改造前阶段计时 **15 s**，省约 5 s）；
-  - 证据：一、**门禁预算 315.7 s > 300 s（超 15.7 s）**，`ui-e2e` 81.6 s 是第二大项——减重从最贵的单脚本开始
-  - 证据（待核）：替换点三处：等 `.settings-button` 出现（两次）、等 `.settings-panel` 出现；删掉一处已被 `waitFor` 覆盖的 1.6 s 空等
 
 证据计数：可核查 6 条 / 待核 2 条
 证据趋势：当前 25%，上次 25% →，近 30 次最高 43%
@@ -38,6 +38,7 @@
 
 ## 最近提交
 
+- `f2638268e perf(e2e): tabs waits for the count it already checks`
 - `2615e1242 perf(e2e): freeze waits for the sheet, not for a second`
 - `3a81576ef perf(e2e): wait for the panel, not for the clock`
 - `ff79ea691 fix(gate): one gate at a time, because two of them wait on each other's ports`
@@ -45,7 +46,6 @@
 - `593939737 docs(progress): record that the model endpoint itself is unstable, and what that changes`
 - `403462584 fix(visual): a Chrome upgrade must not read as a regression`
 - `a62e1643c ci(macos): the workflow was never triggered by the commits that fixed it`
-- `66c0ba1bf ci(macos): the runner has no GNU timeout, and env cannot call a shell function`
 
 ## 怎么复核
 

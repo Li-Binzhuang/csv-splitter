@@ -12067,6 +12067,15 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1819（体检摘要·第一步：把「这张表哪里有问题」算出三句话并显示, feat, accepted）：
+  验收：`frontend/tests/health.test.mjs` **4 passed**（三句各有位置、空值不算重复、干净表不说话、长值截断仍指列）；
+  前端套件（`npm test`，在 `frontend/` 下跑） → **999/999 passed**；`check_types.sh` 与 `npm run build` 均通过；
+  实测界面：打开「统计面板」即见 `这张表有 N 处需要看一眼` + 三行，每行可点（把该列名填进「查找列」）。
+  一、**判据分层**：列数不齐会污染后面每个数字 → 排第一；空值影响结论 → 第二；重复只是提示 → 第三。
+  二、**「重复」给的是次数最多的值 + 占比**：`ok 出现 60 次（占 60.0%）`——正常分类与异常重复由读者判断，数字给全。
+  三、**已知缺口**：采样接口（`/stats?sample=N`）不含 `ragged`，所以「列数不齐」只有在完整档案里才准；下一步要在界面上说明或取完整值。
+
+
 Round 1818（`tabs` 8 s → **4.7 s**, perf, accepted）：
   验收：`frontend/scripts/check_tabs_e2e.mjs` 单独跑 **4.7 s / 9/9 通过**（阶段原为 8 s）；
   替换：`sleep(1500)` → 等 `.settings-button`；删 `sleep(1200)`（后面已等首个标签）；删 `sleep(600)`（打开每个表都已 `waitFor` 标签数）。

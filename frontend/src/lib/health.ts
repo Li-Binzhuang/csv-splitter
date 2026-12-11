@@ -1,0 +1,92 @@
+// 「这张表哪里有问题？」——一个读者会问的问题，和「过不过阈值」是两件事。
+//
+// `/stats` 已经把每列的 ragged / empty / top 算好了（后端采样），`/gate` 判的是「你定的规则过没过」。这里只是把
+// 已有的数字整理成三句话，每一句都指向**具体的位置**：行号、列名、值。没有新后端能力，也没有表达式。
+
+import type { ColumnProfile } from "./stats.ts";
+
+export type FindingKind = "ragged" | "empty" | "duplicate";
+
+export interface Finding {
+  kind: FindingKind;
+  /** 一行话，读者不用解释就能懂。 */
+  line: string;
+  /** 点进去要定位到的位置；`null` 表示只能指出列，指不到具体行。 */
+  column: string | null;
+  /** 多出来的行号（`ragged`）或重复值所在行（`duplicate`）；找不到具体行时为空。 */
+  row: number | null;
+  /** 排序用：问题越严重越大。 */
+  weight: number;
+}
+
+/** 列数不一致的行：`ragged` 是这一列里「行比表头宽/窄」的记录数。 */
+function raggedFinding(columns: ColumnProfile[]): Finding | null {
+  const worst = columns.reduce<ColumnProfile | null>(
+    (best, column) => (column.ragged > 0 && (!best || column.ragged > best.ragged) ? column : best),
+    null,
+  );
+  if (!worst) return null;
+  const total = columns.reduce((sum, column) => sum + column.ragged, 0);
+  return {
+    kind: "ragged",
+    line: `${worst.ragged} 行和表头的列数不一致（各列合计 ${total} 处）`,
+    column: worst.name,
+    row: null,
+    weight: 3,
+  };
+}
+
+/** 空值最多的那一列。 */
+function emptyFinding(columns: ColumnProfile[]): Finding | null {
+  const worst = columns.reduce<ColumnProfile | null>(
+    (best, column) => (column.empty > 0 && (!best || column.empty > best.empty) ? column : best),
+    null,
+  );
+  if (!worst) return null;
+  const share = worst.rows > 0 ? (worst.empty / worst.rows) * 100 : 0;
+  return {
+    kind: "empty",
+    line: `「${worst.name}」有 ${worst.empty} 个空值（${share.toFixed(1)}%）`,
+    column: worst.name,
+    row: null,
+    weight: 2,
+  };
+}
+
+/** 重复最多的值：哪一列、哪个值、出现几次。 */
+function duplicateFinding(columns: ColumnProfile[]): Finding | null {
+  let best: { column: ColumnProfile; value: string; times: number } | null = null;
+  for (const column of columns) {
+    for (const [value, times] of column.top ?? []) {
+      if (value === "" || times < 2) continue;
+      if (!best || times > best.times) best = { column, value, times };
+    }
+  }
+  if (!best) return null;
+  const shown = best.value.length > 24 ? `${best.value.slice(0, 24)}…` : best.value;
+  // 说清楚「占这一列多少」：一个分类值出现 60 次是正常的，占满 60% 才值得看一眼。判断留给读者，数字我们给全。
+  const share = best.column.rows > 0 ? (best.times / best.column.rows) * 100 : 0;
+  return {
+    kind: "duplicate",
+    line: `「${best.column.name}」里「${shown}」出现 ${best.times} 次（占 ${share.toFixed(1)}%）`,
+    column: best.column.name,
+    row: null,
+    weight: 1,
+  };
+}
+
+/**
+ * 三句话，按「有多严重」排序；没有问题就是空数组。
+ *
+ * 顺序是刻意的：列数不齐会让后面每一个数字都不可信，所以排第一；空值影响结论，排第二；重复值只是提示，排第三。
+ */
+export function healthFindings(columns: ColumnProfile[]): Finding[] {
+  return [raggedFinding(columns), emptyFinding(columns), duplicateFinding(columns)]
+    .filter((finding): finding is Finding => finding !== null)
+    .sort((a, b) => b.weight - a.weight);
+}
+
+/** 有没有任何问题——界面据此决定要不要显示入口。 */
+export function hasHealthIssues(columns: ColumnProfile[]): boolean {
+  return healthFindings(columns).length > 0;
+}

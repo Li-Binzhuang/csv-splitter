@@ -12,6 +12,7 @@ import {
 import { formatNumber } from "../lib/stats";
 import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
+import { healthFindings } from "../lib/health";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
 import {
   nextSort,
@@ -74,6 +75,7 @@ export function StatsPanel({ path, onAction }: Props) {
   const [totalRows, setTotalRows] = useState(0);
   const [sheetRows, setSheetRows] = useState(0);
   const [exact, setExact] = useState<StatsResponse | null>(null);
+  const [sampled, setSampled] = useState<SampledStatsResponse | null>(null);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -98,6 +100,7 @@ export function StatsPanel({ path, onAction }: Props) {
           exact: false,
           top: column.top,
         }));
+        setSampled(sampled);
         setRows(next);
         setTotalRows(sampled.columns[0]?.sampled ?? 0);
         setSheetRows(sheetMeta.rows);
@@ -139,9 +142,44 @@ export function StatsPanel({ path, onAction }: Props) {
   };
 
   const shown = sortRows(applyOverviewFilter(filterColumns(rows, query), filter), sort);
+  // 「这张表哪里有问题？」是读者真正会问的问题，而「过不过阈值」是另一件事：这里只把已有数字整理成几句人话。
+  const findings = healthFindings(
+    (sampled?.columns ?? []).map((column) => ({
+      name: column.name,
+      rows: column.sampled,
+      ragged: 0, // 采样接口不含 ragged；列数不齐由 /stats 的完整档案给出（点「完整档案」后可见）
+      empty: column.empty,
+      nonEmpty: Math.max(0, column.sampled - column.empty),
+      distinct: column.unique,
+      numeric: null,
+      top: column.top,
+    })),
+  );
 
   return (
     <CollapsibleSection id="stats" title="列概况" className="stats-panel">
+      {findings.length > 0 ? (
+        <div className="health-findings" role="status">
+          <span className="health-head">这张表有 {findings.length} 处需要看一眼</span>
+          <ul>
+            {findings.map((finding) => (
+              <li key={finding.kind} data-health={finding.kind}>
+                <button
+                  className="link-button"
+                  title={finding.column ? `只看「${finding.column}」` : undefined}
+                  onClick={() => {
+                    if (!finding.column) return;
+                    // 点进去就是筛选这一列：不写表达式，也不跳走。
+                    setQuery(finding.column);
+                  }}
+                >
+                  {finding.line}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       <div className="report-controls">
         <input
           value={query}
