@@ -87,3 +87,23 @@ test("clicking a finding narrows the grid, or says it cannot", () => {
   assert.equal(locateClause(ragged), null, "列数不齐目前筛不出来，不许假装能");
   assert.match(locateTitle(ragged), /筛不出来/);
 });
+
+// 工具栏按钮叫「体检」，命令面板里也必须搜得到同一个词——否则用户从按钮记住的名词，
+// 换成键盘找的时候就消失了（实测：搜「体检」曾返回空，搜「统计」才有结果）。
+test("the palette finds the health panel by the name on the button", async () => {
+  const { MENUS } = await import("../src/lib/menus.ts");
+  const { filterCommands } = await import("../src/lib/commandpalette.ts");
+  const commands = MENUS.flatMap((menu) =>
+    menu.items.map((item) => ({
+      id: item.id,
+      label: item.label,
+      menu: menu.label,
+      section: item.section ?? "",
+      keywords: item.keywords ?? [],
+    })),
+  );
+  for (const query of ["体检", "健康", "空值", "重复"]) {
+    const found = filterCommands(commands, query).map((row) => row.id);
+    assert.ok(found.includes("panel:stats"), `搜「${query}」找不到体检：${found.join(",")}`);
+  }
+});

@@ -127,7 +127,14 @@ export const MENUS: MenuGroup[] = [
       { id: "share-view", label: "复制视图链接", kind: "action", section: "分享与打印" },
       { id: "print", label: "打印预览…", kind: "dialog", section: "分享与打印" },
       { id: "page-setup", label: "分页预览…", kind: "dialog", section: "分享与打印" },
-      { id: "panel:stats", label: "统计面板", kind: "dialog", section: "面板（右侧抽屉）" },
+      {
+        id: "panel:stats",
+        label: "统计面板",
+        kind: "dialog",
+        section: "面板（右侧抽屉）",
+        // 工具栏那个按钮叫「体检」；用同一个词也要能搜到，否则从按钮知道的名词在面板里查不到。
+        keywords: ["体检", "健康", "问题", "空值", "重复", "列数不齐"],
+      },
       { id: "panel:insights", label: "洞察面板", kind: "dialog", section: "面板（右侧抽屉）" },
       { id: "panel:preview", label: "工作表预览", kind: "dialog", section: "面板（右侧抽屉）" },
       { id: "panel:report", label: "报表面板", kind: "dialog", section: "面板（右侧抽屉）" },
