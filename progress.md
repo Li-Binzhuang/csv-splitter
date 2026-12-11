@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**视觉基线绑死浏览器版本**（Chrome 158 → 本机 159，阶段必红）——改为测量前先比版本，不符就 `skip` 并打印原因；基线已按 159 重采。
-- 已经做完、待验证的：视觉阶段 skip/ok 两态已实测；**全量 gate 有异常：`tests` 跑了 6778 s（约 113 分钟）**，疑为挂起，下一轮要查。
-- 明天第一件事：查 `gh run list` 里 `windows.yml` 的 `Serve a frontend and open it` 与 `macOS gate` 是否绿；若 Windows 红，读 job 里 `serve-web.err` 与 `::error title=Windows serve::` 标注，按输出修 `web_file`/`static` 路由（**不许加 `#[cfg(windows)]` 跳过**）；绿则在 `docs/FIRST_RUN_AUDIT.md` 记一行「Windows 已实测」。
+- 当前在做什么：**模型端点不稳时按 ≤10 分钟小步推进**（夜间 TIMEOUT 300 s、白天 DNS ENOTFOUND 都发生过）；已完成 Chrome 版本 → skip（403462584）。｜环境事实：模型端点夜间/白天均可能 TIMEOUT（300 s idle）或 DNS ENOTFOUND，故每轮只做 ≤10 分钟一件事并立刻 commit。
+- 已经做完、待验证的：视觉阶段「版本不符 → skip / 同版本真回归 → 红」两态实测；**新发现：`tests` 阶段曾跑 6778 s（挂起），门禁对该阶段没有超时**。
+- 明天第一件事：给 `tests` 阶段加**超时**（挂起变红并打印最后一条用例），再定位是哪条用例在等待——先加护栏，再查根因。
 
 
 

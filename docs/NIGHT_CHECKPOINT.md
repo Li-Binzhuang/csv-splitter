@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `403462584 fix(visual): a Chrome upgrade must not read as a regression`
 - `a62e1643c ci(macos): the workflow was never triggered by the commits that fixed it`
 - `66c0ba1bf ci(macos): the runner has no GNU timeout, and env cannot call a shell function`
 - `3d1d0e5cd ci(windows): the row-count check was wrong, not the row count`
@@ -44,7 +45,6 @@
 - `cd0a1aa1e fix(sql): a row wider than the header panicked when printing, and Windows CI said so`
 - `641ede5f6 ci(progress): the handover block was growing, and three older debts were behind it`
 - `8bd88e6b3 ci(windows): serve a frontend there and open it, because paths are the thing we cannot test here`
-- `f117f2d77 test(first-run): the day-after path is 0 or 1 click, measured in a browser`
 
 ## 怎么复核
 
