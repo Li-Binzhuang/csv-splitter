@@ -548,6 +548,16 @@ export function App() {
             title={status}
             aria-label={`服务状态：${status}`}
           />
+          {/* 一次点击就进体检：三句「这张表哪里有问题」在统计抽屉的顶部，但要穿过菜单才能看到，等于藏起来了。 */}
+          {file ? (
+            <button
+              className="palette-button health-button"
+              title="体检：这张表哪里有问题（列数不齐 / 空值 / 重复）"
+              onClick={() => setDrawer("stats")}
+            >
+              体检
+            </button>
+          ) : null}
           <SettingsMenu
             openSignal={settingsSignal}
             status={status}
