@@ -12067,6 +12067,14 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1817（`freeze` 9 s → **4.3 s**：同样把 sleep 换成等条件, perf, accepted）：
+  验收：`frontend/scripts/check_freeze_e2e.mjs` 单独跑 **4.3 s / 8/8 通过**（阶段计时原为 **9 s**）；
+  替换点：`sleep(1500)` → 等 `.settings-button`；删掉 `sleep(1200)`（后面已等 grid）；`sleep(250)` → 等 `.settings-panel`；
+  `sleep(1000)` → **等标签页出现该表名**（`[...document.querySelectorAll('.work-tab [role=tab]')].some(...)`）；`sleep(500)` → 等面板关闭。
+  一、**`sleep(1000)` 换成等表名**比等时间更有意义：它等的正是「切换完成」这件事本身。
+  二、**累计效果**：`ui-e2e` 从 81.6 s 起，两轮已省约 10 s；下一步继续 `tabs`(8 s)/`range`(8 s)/`focus`(8 s)。
+
+
 Round 1816（`ui-e2e` 里最贵的一段 15 s：把**固定 sleep** 换成等条件, perf, accepted）：
   验收：`frontend/scripts/check_notice_e2e.mjs` 单独跑 **9.7 s / 4/4 通过**（改造前阶段计时 **15 s**，省约 5 s）；
   替换点三处：等 `.settings-button` 出现（两次）、等 `.settings-panel` 出现；删掉一处已被 `waitFor` 覆盖的 1.6 s 空等。

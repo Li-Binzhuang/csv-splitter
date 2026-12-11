@@ -133,7 +133,7 @@ await send("Emulation.setDeviceMetricsOverride", {
 });
 await send("Page.navigate", { url: `${FRONTEND}${FRONTEND.includes("?") ? "&" : "?"}v=${Date.now()}` });
 await send("Page.bringToFront");
-await sleep(1500);
+await waitFor("Boolean(document.querySelector('.settings-button'))", "app shell", 15000);
 await evaluate(`(() => {
   for (const key of Object.keys(localStorage)) if (key.startsWith('csvx.')) localStorage.removeItem(key);
   localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
@@ -141,12 +141,11 @@ await evaluate(`(() => {
 })()`);
 await send("Page.navigate", { url: `${FRONTEND}${FRONTEND.includes("?") ? "&" : "?"}v=${Date.now()}` });
 await send("Page.bringToFront");
-await sleep(1200);
 await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid");
 
 // Open the sheet under test.
 await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
-await sleep(250);
+await waitFor("Boolean(document.querySelector('.settings-panel'))", "settings panel", 5000);
 await evaluate(`(() => {
   const row = [...document.querySelectorAll('.settings-panel .settings-row')]
     .find((node) => node.textContent.includes('打开表格'));
@@ -156,12 +155,17 @@ await evaluate(`(() => {
   select.dispatchEvent(new Event('change', { bubbles: true }));
   return true;
 })()`);
-await sleep(1000);
+// Wait for the sheet itself, not for a second: the tab label carries the name once the switch has happened.
+await waitFor(
+  `[...document.querySelectorAll('.work-tab [role=tab]')].some((t) => t.textContent.includes(${JSON.stringify(SHEET)}))`,
+  "the sheet is open in a tab",
+  15000,
+);
 await evaluate(`(() => {
   if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click();
   return true;
 })()`);
-await sleep(500);
+await waitFor("Boolean(document.querySelector('.settings-panel')) === false", "settings panel closed", 5000);
 
 const before = await frozenState();
 check("a fresh sheet has no frozen pane", before.frozenRows === 0 && before.frozenHeaders === 0, JSON.stringify(before));
