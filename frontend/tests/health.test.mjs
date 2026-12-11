@@ -143,3 +143,17 @@ test("what is not checked is said out loud, next to the findings", async () => {
   );
   assert.match(panel, /health-coverage/, "面板里没有渲染这句");
 });
+
+// 复制和导出都必须有回执。这个面板原来十处动作点了毫无动静，用户不确定到底复制了没有——
+// 与「统计某一列」那种静默无反应同源。守卫：面板里除了 copyWithHint 内部那一处，不许再有裸 writeText。
+test("every copy in the panel reports back", async () => {
+  const source = (await import("node:fs")).readFileSync(
+    new URL("../src/components/StatsPanel.tsx", import.meta.url),
+    "utf8",
+  );
+  // 只允许 helper 里那一处调用；任何别处裸调 writeText 都会让按钮静默无回执。
+  const calls = source.split("\n").filter((line) => line.includes("navigator.clipboard?.writeText"));
+  assert.equal(calls.length, 1, `writeText 应只剩 helper 里一处，实际 ${calls.length} 处`);
+  assert.match(source, /copy-hint/, "没有渲染回执的位置");
+  assert.match(source, /showHint/, "导出没有回执");
+});

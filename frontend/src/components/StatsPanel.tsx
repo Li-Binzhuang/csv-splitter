@@ -91,6 +91,7 @@ export function StatsPanel({ path, onAction }: Props) {
   const [healthProfile, setHealthProfile] = useState<StatsResponse | null>(null);
   const [numberText, setNumberText] = useState<NumberTextColumn[]>([]);
   const [copyHint, setCopyHint] = useState("");
+  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -178,6 +179,21 @@ export function StatsPanel({ path, onAction }: Props) {
     }
   };
 
+  /**
+   * 复制一律走这里。原来这七处只调 `writeText` 就完事——点完毫无动静，用户不确定到底复制了没有，
+   * 和「统计某一列」那种静默无反应是同一类毛病。
+   */
+  const showHint = (hint: string) => {
+    setCopyHint(hint);
+    if (hintTimer.current) clearTimeout(hintTimer.current);
+    hintTimer.current = setTimeout(() => setCopyHint(""), 4000);
+  };
+
+  const copyWithHint = (text: string, hint: string) => {
+    void navigator.clipboard?.writeText(text);
+    showHint(hint);
+  };
+
   const shown = sortRows(applyOverviewFilter(filterColumns(rows, query), filter), sort);
   // 「这张表哪里有问题？」是读者真正会问的问题，而「过不过阈值」是另一件事：这里只把已有数字整理成几句人话。
   // `/analyze` 才带 `ragged`（`/stats` 的采样档案没有这个字段），所以有完整档案时用它，没有时退回采样结果并说明。
@@ -238,16 +254,15 @@ export function StatsPanel({ path, onAction }: Props) {
             className="button-link health-copy"
             onClick={() => {
               // 体检是给自己看的；要跟同事说清楚，就得有一段能直接粘的话。
-              void navigator.clipboard?.writeText(
+              copyWithHint(
                 healthReport({ sheet: path, rows: totalRows, findings, exact: exact !== null }),
+                healthReportCopied(findings.length, path),
               );
-              setCopyHint(healthReportCopied(findings.length, path));
-              setTimeout(() => setCopyHint(""), 4000);
             }}
           >
             复制这段结论
           </button>
-          {copyHint ? <span className="hint health-copied">{copyHint}</span> : null}
+
         </div>
       ) : null}
       {raggedNote ? (
@@ -334,7 +349,7 @@ export function StatsPanel({ path, onAction }: Props) {
         <button
           className="button-link"
           onClick={() => {
-            void navigator.clipboard?.writeText(uniqueRatesText(shown));
+            copyWithHint(uniqueRatesText(shown), `已复制 ${shown.length} 个列的不同值个数与占比`);
           }}
           title="复制每个可见列的不同值个数与占比"
         >
@@ -343,7 +358,7 @@ export function StatsPanel({ path, onAction }: Props) {
         <button
           className="button-link"
           onClick={() => {
-            void navigator.clipboard?.writeText(constantColumnsCopyText(rows));
+            copyWithHint(constantColumnsCopyText(rows), `已复制只有一个取值的列（${rows.length} 列中）`);
           }}
           title="复制样本里只有一个取值的列"
         >
@@ -352,7 +367,7 @@ export function StatsPanel({ path, onAction }: Props) {
         <button
           className="button-link"
           onClick={() => {
-            void navigator.clipboard?.writeText(emptyRatesText(shown));
+            copyWithHint(emptyRatesText(shown), `已复制 ${shown.length} 个列的空值个数与占比`);
           }}
           title="复制每个可见列的空值个数与占比"
         >
@@ -365,9 +380,12 @@ export function StatsPanel({ path, onAction }: Props) {
             const url = URL.createObjectURL(blob);
             const anchor = document.createElement("a");
             anchor.href = url;
-            anchor.download = overviewCsvName(path);
+            const name = overviewCsvName(path);
+            anchor.download = name;
             anchor.click();
             URL.revokeObjectURL(url);
+            // 下载同样是「做完了一件事」，也该有一句回执——否则用户不知道文件到底有没有下来。
+            showHint(`已导出「${name}」`);
           }}
           title="把可见的概况表导出为 csv"
         >
@@ -376,7 +394,7 @@ export function StatsPanel({ path, onAction }: Props) {
         <button
           className="button-link"
           onClick={() => {
-            void navigator.clipboard?.writeText(columnNamesText(shown));
+            copyWithHint(columnNamesText(shown), `已复制 ${shown.length} 个可见列名`);
           }}
           title="按当前顺序复制可见列名"
         >
@@ -385,7 +403,7 @@ export function StatsPanel({ path, onAction }: Props) {
         <button
           className="button-link"
           onClick={() => {
-            void navigator.clipboard?.writeText(uniqueColumnsCopyText(rows));
+            copyWithHint(uniqueColumnsCopyText(rows), "已复制有多个不同取值的列");
           }}
           title="复制有多个不同取值的列"
         >
@@ -394,7 +412,7 @@ export function StatsPanel({ path, onAction }: Props) {
         <button
           className="button-link"
           onClick={() => {
-            void navigator.clipboard?.writeText(emptyColumnsCopyText(rows));
+            copyWithHint(emptyColumnsCopyText(rows), "已复制有空单元格的列");
           }}
           title="复制有空单元格的列"
         >
@@ -403,7 +421,7 @@ export function StatsPanel({ path, onAction }: Props) {
         <button
           className="button-link"
           onClick={() => {
-            void navigator.clipboard?.writeText(nonEmptyCopyText(rows));
+            copyWithHint(nonEmptyCopyText(rows), "已复制没有空值的列");
           }}
           title="复制样本里没有空值的列"
         >
@@ -413,7 +431,7 @@ export function StatsPanel({ path, onAction }: Props) {
           className="button-link"
           onClick={() => {
             const groups = typeDistribution(rows);
-            void navigator.clipboard?.writeText(distributionText(groups));
+            copyWithHint(distributionText(groups), "已复制各类型列的计数");
           }}
           title="复制数值/文本/日期列的计数"
         >
@@ -422,9 +440,7 @@ export function StatsPanel({ path, onAction }: Props) {
         <button
           className="button-link"
           onClick={() => {
-            void navigator.clipboard?.writeText(
-              samplingCopyText(sheetRows, totalRows, exact !== null),
-            );
+            copyWithHint(samplingCopyText(sheetRows, totalRows, exact !== null), "已复制行数与样本大小");
           }}
           title="复制行数/样本大小"
         >
@@ -441,6 +457,7 @@ export function StatsPanel({ path, onAction }: Props) {
           {" · "}
           {samplingText(sheetRows, totalRows, exact !== null)}
         </span>
+        {copyHint ? <span className="hint copy-hint" role="status">{copyHint}</span> : null}
       </div>
       {error ? <div className="error">{error}</div> : null}
 
@@ -527,7 +544,7 @@ export function StatsPanel({ path, onAction }: Props) {
                       <button
                         className="button-link"
                         onClick={() => {
-                          void navigator.clipboard?.writeText(emptyCopyText(row, totalRows));
+                          copyWithHint(emptyCopyText(row, totalRows), `已复制「${row.name}」的空值个数与占比`);
                         }}
                         title="复制空值个数与占比"
                       >
@@ -538,7 +555,7 @@ export function StatsPanel({ path, onAction }: Props) {
                         disabled={row.top.length === 0}
                         onClick={() => {
                           const text = topCopyText(row);
-                          if (text !== "") void navigator.clipboard?.writeText(text);
+                          if (text !== "") copyWithHint(text, `已复制「${row.name}」的常见取值`);
                         }}
                         title="复制抽样得到的常见取值（值<TAB>行数）"
                       >
