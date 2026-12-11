@@ -60,3 +60,13 @@ test("a sampled view says that ragged was not checked", () => {
   // 没有行（空表）时不必说：那时也没有「没查到的差异」这个概念。
   assert.equal(raggedSamplingNote(false, 0), null);
 });
+
+// /analyze 与 /stats 两个接口的列形状不同：前者有 rows/ragged/distinct，后者有 sampled/unique。体检要把两者都认出来，
+// 否则「列数不齐」这一行在只拿到采样档案的界面上会永远消失（实测就是这样丢过一次）。
+test("both profile shapes feed the same findings", async () => {
+  const { readFileSync } = await import("node:fs");
+  const panel = readFileSync(new URL("../src/components/StatsPanel.tsx", import.meta.url), "utf8");
+  assert.match(panel, /anyColumn\.rows \?\? anyColumn\.sampled/, "rows 与 sampled 都要认");
+  assert.match(panel, /anyColumn\.distinct \?\? anyColumn\.unique/, "distinct 与 unique 都要认");
+  assert.match(panel, /anyColumn\.ragged \?\? 0/, "离开 /analyze 就没有 ragged，必须回落到 0 而不是 undefined");
+});
