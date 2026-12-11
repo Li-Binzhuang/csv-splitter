@@ -1731,6 +1731,9 @@ fn start_lookup(
             .as_ref()
             .map(|m| m.path().to_path_buf())
             .unwrap_or_else(|| input.clone());
+        // `/lookup` overwrites its output like the other writers, but it was the one that never said so: re-running the same join
+        // replaced the previous result silently. Say it before writing, the way the other endpoints do.
+        note_overwrite(&tx, &out);
         // The summary already knows how many rows found no partner. It used to be thrown away with `.map(|_| ())`,
         // which left the client unable to say "5 行没有匹配" — quieter than Excel's #N/A, and the one number a reader needs.
         let result = match planned {

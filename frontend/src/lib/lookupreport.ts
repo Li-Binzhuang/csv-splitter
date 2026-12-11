@@ -34,18 +34,39 @@ export function missingClause(columns: readonly string[], written: readonly stri
   return `${writtenName}=#N/A`;
 }
 
+/** 后端在覆盖同名文件时会发一句 `覆盖了同名文件 <name>`；取回来给界面用。 */
+export function parseOverwritten(messages: readonly string[] | undefined): string | null {
+  for (const message of messages ?? []) {
+    const found = /覆盖了同名文件\s+(\S+)/.exec(message);
+    if (found) return found[1];
+  }
+  return null;
+}
+
 /**
  * 一句话说清结果。
  *
  * 「5 行没有匹配」必须点名——Excel 的 `#N/A` 至少在格子里会喊一声，只说「匹配不到的显示 #N/A」
  * 等于把最需要看的那件事交给用户自己去数。
  */
-export function lookupStatusText(out: string, counts: LookupCounts | null): string {
+export function lookupStatusText(
+  out: string,
+  counts: LookupCounts | null,
+  overwritten: string | null = null,
+): string {
+  // 覆盖是「写」这件事的后果：不说，用户会以为上次的结果还在。
+  // 同一个文件名时不要重复一遍名字（`x.csv（覆盖了同名的 x.csv）` 读起来像 bug）。
+  const base = out.split("/").pop() ?? out;
+  const replaced = overwritten
+    ? overwritten === base
+      ? "（覆盖了上一次的同名结果）"
+      : `（覆盖了同名的 ${overwritten}）`
+    : "";
   if (!counts) {
-    return `已生成 ${out}（匹配不到的行显示 #N/A）`;
+    return `已生成 ${out}${replaced}（匹配不到的行显示 #N/A）`;
   }
   if (counts.missing === 0) {
-    return `已生成 ${out}：${counts.rows} 行全部匹配上了`;
+    return `已生成 ${out}${replaced}：${counts.rows} 行全部匹配上了`;
   }
-  return `已生成 ${out}：${counts.matched} / ${counts.rows} 行匹配上，${counts.missing} 行没有匹配（显示 #N/A）`;
+  return `已生成 ${out}${replaced}：${counts.matched} / ${counts.rows} 行匹配上，${counts.missing} 行没有匹配（显示 #N/A）`;
 }

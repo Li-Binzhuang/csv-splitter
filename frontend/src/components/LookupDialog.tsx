@@ -3,7 +3,12 @@ import { useEffect, useState } from "react";
 import { job, schema, startLookup } from "../lib/api";
 import { lookupHint, lookupOutputName, lookupReady } from "../lib/lookup";
 import { formatError } from "../lib/errors";
-import { lookupStatusText, missingClause, parseLookupCounts } from "../lib/lookupreport";
+import {
+  lookupStatusText,
+  missingClause,
+  parseLookupCounts,
+  parseOverwritten,
+} from "../lib/lookupreport";
 
 interface Props {
   path: string;
@@ -90,9 +95,10 @@ export function LookupDialog({ path, files, onClose, onOpenFile }: Props) {
       const messages = await waitForJobMessages(started.job, setStatus);
       // 后端把 summary 的三个数字发过来了：把「几行没配上」写进这句话，而不是让用户自己去数 #N/A。
       const counts = parseLookupCounts(messages);
+      const overwritten = parseOverwritten(messages);
       // 输出表追加了哪些列：源列名 + 可能被改成 `<name>_ref` 的写法。
       setOutputColumns(take.flatMap((name) => [name, `${name}_ref`]));
-      setStatus(lookupStatusText(out, counts));
+      setStatus(lookupStatusText(out, counts, overwritten));
       setMissing(counts?.missing ?? null);
       // 不自动关：这句话和「只看没匹配的 N 行」都在这个对话框里，关掉就等于白说（实测就是这样丢的）。
       setDone(true);

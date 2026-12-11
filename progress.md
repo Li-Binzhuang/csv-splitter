@@ -12080,6 +12080,14 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1830（`/lookup` 是**唯一不吭声的写盘接口**：重跑静默覆盖, fix, accepted）：
+  验收：真机连续跑两次同一次关联——第一次 **`已生成 orders-lookup.csv：25 / 30 行匹配上，5 行没有匹配（显示 #N/A）`**；
+  第二次 **`已生成 orders-lookup.csv（覆盖了上一次的同名结果）：25 / 30 …`**；`lookupreport.test.mjs` **5 passed**；前端套件 **1019/1019**。
+  一、**其他写盘接口都有 `note_overwrite`，`/lookup` 漏了**：重跑会静默替换用户上一次的结果——这正是「写操作要说明覆盖」那条规矩。
+  二、**同名不重复念名字**：第一版给的是 `orders-lookup.csv（覆盖了同名的 orders-lookup.csv）`，读起来像 bug，已改措辞并加断言。
+  三、**顺手把推送欠账清掉**：`03e06044d` 那条「等网络」已不再适用，接力块随之更新。
+
+
 Round 1829（跨表引用：**「5 行没有匹配」有名有姓、并能点过去**——后端 summary 原来被丢掉, feat, accepted）：
   验收：真机（`orders.csv` 30 行 / 3 行错 id / 2 行空键 + `customers.csv` 20 行）5 步 / 4.2 s 生成 `orders-lookup.csv`；
   对话框给出 **`已生成 orders-lookup.csv：25 / 30 行匹配上，5 行没有匹配（显示 #N/A）`** + 两个按钮；
