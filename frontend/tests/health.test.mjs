@@ -184,5 +184,17 @@ test("a value written several ways becomes a finding you can locate", () => {
   const found = findings.find((f) => f.kind === "variant");
   assert.ok(found, "没有给出写法不一致这一句");
   assert.match(found.line, /「city」有 3 种写法其实是同一个值（前后空格 \/ 全角，共 24 行）/);
-  assert.equal(locateClause(found), "city= paris");
+  // 后端比较时会 trim，只差空格的那一组筛不出来——点不了就要承认（实测：两种子句返回同一批行）。
+  assert.equal(locateClause(found), null, "不许假装能点到那一组");
+  assert.match(locateTitle(found), /点不过来/);
+});
+
+// 点不了的发现渲染成文字，而不是一个点了没反应的按钮——「沉默的按钮」比没有按钮更糟。
+test("a finding with no action is not rendered as a button", async () => {
+  const source = (await import("node:fs")).readFileSync(
+    new URL("../src/components/StatsPanel.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(source, /locateClause\(finding\) \? \(/, "按有无动作分两种渲染");
+  assert.match(source, /health-line/, "点不了的用文字");
 });

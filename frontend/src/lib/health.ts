@@ -176,13 +176,11 @@ export function healthCoverageNote(): string | null {
  */
 export function locateClause(finding: Finding): string | null {
   if (finding.kind === "empty" && finding.column) return emptyClause(finding.column);
-  if (
-    (finding.kind === "duplicate" || finding.kind === "text-number" || finding.kind === "variant") &&
-    finding.column &&
-    finding.value !== undefined
-  ) {
-    // 「写法不一致」这一句点的正是那个带空格/全角的值：值必须原样保留，裁掉就会筛到另一组（实测筛错过）。
-    return valueClause(finding.column, finding.value, finding.kind === "variant");
+  // 「写法不一致」这一句**点不了**：后端解析条件时会 trim 值，所以「只差前后空格」的那一组根本筛不出来
+  // （实测：`city= paris` 与 `city=paris` 返回的是同一批 7 行）。假装能点，用户点了会以为看到了那一组。
+  if (finding.kind === "variant") return null;
+  if ((finding.kind === "duplicate" || finding.kind === "text-number") && finding.column && finding.value !== undefined) {
+    return valueClause(finding.column, finding.value);
   }
   return null;
 }
@@ -191,6 +189,9 @@ export function locateClause(finding: Finding): string | null {
 export function locateTitle(finding: Finding): string {
   if (finding.kind === "ragged") {
     return "列数不齐的行目前只能靠导出后逐行修：表格视图里筛不出来";
+  }
+  if (finding.kind === "variant") {
+    return "只差前后空格/全角的写法，筛选条件里会被裁成同一个值，所以点不过来；按列排序后相邻行就是它们";
   }
   return finding.column ? `只看「${finding.column}」的这些行` : "定位";
 }

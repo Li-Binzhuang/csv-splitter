@@ -7,7 +7,8 @@ export function drillClause(column: string, value: string): string | null {
   if (!column.trim() || !value.trim()) return null;
   // `|` separates clauses on the wire; a category containing it cannot be one token.
   if (value.includes("|")) return null;
-  return buildClause(column, "=", value);
+  // 钻取的值来自图表（也就是数据），原样保留空白，理由同 valueClause。
+  return buildClause(column, "=", value, true);
 }
 
 export function drillMessage(column: string, value: string): string {

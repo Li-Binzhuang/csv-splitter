@@ -4842,7 +4842,8 @@ export function DataTable({
             const cellValue = cellText(cellMenu.row, cellMenu.col);
             if (id === "edit-cell") beginEdit(cellMenu.row, cellMenu.col, cellValue);
             if (id === "filter-value") {
-              const clause = buildClause(column, "=", cellValue);
+              // 单元格值来自数据，不是手敲的：`city= paris` 与 `city=paris` 是两组不同的行。
+              const clause = buildClause(column, "=", cellValue, true);
               if (clause) {
                 applyClauses([clause]);
                 setNotice(`已筛选：${describeClause(clause)}`);

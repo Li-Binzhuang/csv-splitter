@@ -236,18 +236,24 @@ export function StatsPanel({ path, onAction }: Props) {
           <ul>
             {findings.map((finding) => (
               <li key={finding.kind} data-health={finding.kind}>
-                <button
-                  className="link-button"
-                  title={locateTitle(finding)}
-                  onClick={() => {
-                    // 点进去 = 在表格里只看这些行：用菜单同款的筛选子句，不写表达式。
-                    const clause = locateClause(finding);
-                    if (clause) onAction?.("filter-clause", clause);
-                    else if (finding.column) setQuery(finding.column);
-                  }}
-                >
-                  {finding.line}
-                </button>
+                {locateClause(finding) ? (
+                  <button
+                    className="link-button"
+                    title={locateTitle(finding)}
+                    onClick={() => {
+                      // 点进去 = 在表格里只看这些行：用菜单同款的筛选子句，不写表达式。
+                      const clause = locateClause(finding);
+                      if (clause) onAction?.("filter-clause", clause);
+                    }}
+                  >
+                    {finding.line}
+                  </button>
+                ) : (
+                  // 点不了的那几句渲染成文字而不是按钮：一个点了没反应的按钮，比没有按钮更糟。
+                  <span className="health-line" title={locateTitle(finding)}>
+                    {finding.line}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
