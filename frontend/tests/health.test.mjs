@@ -126,3 +126,20 @@ test("no sample means no claim about number-like text", () => {
   const findings = healthFindings([column({ name: "amount" })], []);
   assert.equal(findings.some((f) => f.kind === "text-number"), false, "没抽样就不许说");
 });
+
+// 只列查到的东西，会被读成「其余都没问题」。所以「不查什么」必须和发现出现在同一个块里。
+test("what is not checked is said out loud, next to the findings", async () => {
+  const { healthCoverageNote, HEALTH_NOT_CHECKED } = await import("../src/lib/health.ts");
+  const note = healthCoverageNote();
+  assert.ok(note, "有不查的项目就必须给出这句话");
+  assert.match(note, /体检不查/);
+  for (const item of HEALTH_NOT_CHECKED) assert.ok(note.includes(item), `漏了「${item}」`);
+  assert.match(note, /日期写法混杂/);
+  assert.match(note, /全角/);
+  // 面板也要真的渲染它，不能只有文档里写着。
+  const panel = (await import("node:fs")).readFileSync(
+    new URL("../src/components/StatsPanel.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(panel, /health-coverage/, "面板里没有渲染这句");
+});

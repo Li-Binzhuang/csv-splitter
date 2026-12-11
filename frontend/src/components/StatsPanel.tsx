@@ -21,7 +21,7 @@ import {
 import { formatNumber } from "../lib/stats";
 import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
-import { healthFindings, locateClause, locateTitle, raggedSamplingNote } from "../lib/health";
+import { healthCoverageNote, healthFindings, locateClause, locateTitle, raggedSamplingNote } from "../lib/health";
 import { numberTextColumns, type NumberTextColumn } from "../lib/numbertext";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
 import {
@@ -201,6 +201,7 @@ export function StatsPanel({ path, onAction }: Props) {
 
   // 采样视图没查过「列数不齐」，这句话必须出现，否则「没提到」会被读成「没问题」。
   const raggedNote = raggedSamplingNote(exact !== null, totalRows);
+  const coverage = findings.length > 0 ? healthCoverageNote() : null;
 
   return (
     <CollapsibleSection id="stats" title="列概况" className="stats-panel">
@@ -225,6 +226,12 @@ export function StatsPanel({ path, onAction }: Props) {
               </li>
             ))}
           </ul>
+          {coverage ? (
+            // 只列查到的东西会被读成「其余都没问题」；这句必须和发现一起出现。
+            <p className="hint health-coverage" title="这两类要修在读取层，体检层目前做不到">
+              {coverage}
+            </p>
+          ) : null}
         </div>
       ) : null}
       {raggedNote ? (

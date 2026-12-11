@@ -127,6 +127,21 @@ export function raggedSamplingNote(exact: boolean, sampledRows: number): string 
 }
 
 /**
+ * 体检**不查**什么——写在界面上，而不是只写在文档里。
+ *
+ * 一个只列出查到的东西的面板会被读成「其余都没问题」。真实脏数据里最常见的两类（日期写法混杂、前后空格与全角）
+ * 目前确实没有检查，所以这句话必须出现在同一个块里，而且和 findings 一样显眼。
+ */
+export const HEALTH_NOT_CHECKED = ["日期写法混杂（2026-01-01 与 2026/1/1 混在一列）", "前后空格与全角字符（paris 与 ␠paris 分成两个值）"] as const;
+
+/** 一句话把「没查的」说完；没有待办时返回 `null`。 */
+export function healthCoverageNote(): string | null {
+  const missing: readonly string[] = HEALTH_NOT_CHECKED;
+  if (missing.length === 0) return null;
+  return `体检不查：${missing.join("；")}`;
+}
+
+/**
  * 点进去要看的那批行，用菜单同款的筛选子句表达。
  *
  * - 空值 → 「这一列为空」
