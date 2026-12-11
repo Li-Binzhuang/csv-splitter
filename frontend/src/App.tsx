@@ -215,14 +215,9 @@ export function App() {
     setFormulaHistory(next);
   };
 
-  // 打开某张表之后要套上的筛选子句；等 `file` 真的变成它，再交给表格执行。
+  // 打开某张表时就要套上的筛选子句（「只看没匹配的 N 行」）。走 `initialQuery` 而不是事后叫命令：
+  // 表格按 `key={file}` 重新挂载，事后调用会落到旧实例上——实测点完按钮、表也开了，却仍是全表。
   const [pendingFilter, setPendingFilter] = useState<{ file: string; clause: string } | null>(null);
-  useEffect(() => {
-    if (!pendingFilter || file !== pendingFilter.file) return;
-    const clause = pendingFilter.clause;
-    setPendingFilter(null);
-    commands.current?.["filter-clause"]?.(clause);
-  }, [file, pendingFilter]);
 
   const openFile = (path: string, fromDir: string) => {
     setLanding(false);
@@ -730,9 +725,11 @@ export function App() {
                   key={file}
                   path={file}
                   initialQuery={
-                    shared && shared.path === file
-                      ? { where: shared.where, order: shared.order }
-                      : undefined
+                    pendingFilter && pendingFilter.file === file
+                      ? { where: pendingFilter.clause, order: "" }
+                      : shared && shared.path === file
+                        ? { where: shared.where, order: shared.order }
+                        : undefined
                   }
                   onPanel={(panel) => setDrawer(panel as Exclude<Drawer, null>)}
                   onOpenHelp={(query) => {

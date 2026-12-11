@@ -12080,6 +12080,17 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1829（跨表引用：**「5 行没有匹配」有名有姓、并能点过去**——后端 summary 原来被丢掉, feat, accepted）：
+  验收：真机（`orders.csv` 30 行 / 3 行错 id / 2 行空键 + `customers.csv` 20 行）5 步 / 4.2 s 生成 `orders-lookup.csv`；
+  对话框给出 **`已生成 orders-lookup.csv：25 / 30 行匹配上，5 行没有匹配（显示 #N/A）`** + 两个按钮；
+  点「只看没匹配的 5 行」→ 标签 `orders-lookup.csv · 筛选`、行内容为 `O0007 C9007 70 #N/A` 等 **5 行**；
+  `frontend/tests/lookupreport.test.mjs` **3 passed**；前端套件 **1018/1018**；`cargo test -p csvx-cli --test docs` **25 passed**。
+  一、**根因在后端**：`LookupSummary` 一直有 `matched`/`missing`，但 `serve.rs` 用 `.map(|_| ())` 把它丢了；补发 `matched 25 of 30; missing 5`。
+  二、**对话框不能自动关**：修前跑完立刻 `onOpenFile`，结论与按钮用户根本看不见（实测确认）。
+  三、**子句要落在新实例上**：先写的「打开后调 `filter-clause`」实测无效（表格 `key={file}` 重挂载），改用 `initialQuery` 打开即筛。
+  四、**步数由 6 改回 5**：我先前把「选源表」算成一步，是因为起始表选错（那次量的是 customers.csv 当目标）；对话框本就默认另一张表。
+
+
 Round 1828（那 13 个动作**查过都不写盘**；但下载会被误会成写盘，回执要说清去哪了, fix, accepted）：
   验收：真机点「导出概览 CSV」→ `已导出「messy-overview.csv」到浏览器下载目录（没有写进服务目录）`；
   同时查服务目录 → **仍只有 `messy.csv`**（没有多出文件）；`health.test.mjs` **13 passed**（新增守卫：回执必须含「浏览器下载目录」「没有写进服务目录」，
