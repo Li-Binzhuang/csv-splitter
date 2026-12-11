@@ -107,3 +107,22 @@ test("the palette finds the health panel by the name on the button", async () =>
     assert.ok(found.includes("panel:stats"), `搜「${query}」找不到体检：${found.join(",")}`);
   }
 });
+
+// 真实脏数据里最伤人的一类：看着是数字、其实是文本。它不报错，只让合计算不出来（或只加干净的行，得一个看起来合理的小数字）。
+test("numbers that are text become a finding that can be located", () => {
+  const findings = healthFindings(
+    [column({ name: "amount" })],
+    [{ column: "amount", count: 15, value: "¥1,234.00", sampled: 30 }],
+  );
+  const found = findings.find((f) => f.kind === "text-number");
+  assert.ok(found, "没有给出「像数字的文本」这一句");
+  assert.match(found.line, /「amount」有 15 格是「像数字的文本」（抽样 30 行）/);
+  assert.match(found.line, /合计会算不出来/);
+  // 能点：筛出那一列等于这个写法的那批行。
+  assert.equal(locateClause(found), "amount=¥1,234.00");
+});
+
+test("no sample means no claim about number-like text", () => {
+  const findings = healthFindings([column({ name: "amount" })], []);
+  assert.equal(findings.some((f) => f.kind === "text-number"), false, "没抽样就不许说");
+});

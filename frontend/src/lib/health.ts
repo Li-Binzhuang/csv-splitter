@@ -5,8 +5,9 @@
 
 import type { ColumnProfile } from "./stats.ts";
 import { emptyClause, valueClause } from "./columnmenu.ts";
+import type { NumberTextColumn } from "./numbertext.ts";
 
-export type FindingKind = "ragged" | "empty" | "duplicate";
+export type FindingKind = "ragged" | "text-number" | "empty" | "duplicate";
 
 export interface Finding {
   kind: FindingKind;
@@ -56,6 +57,24 @@ function emptyFinding(columns: ColumnProfile[]): Finding | null {
   };
 }
 
+/**
+ * 「像数字的文本」：这一列里有 n 格是格式化的数字（货币符号/千分位/欧式逗号）。
+ *
+ * 排在重复值之前、空值之后：它不会报错，只会让合计**算不出来**，或者只把干净的行加起来得到一个看起来合理的小数字。
+ */
+function textNumberFinding(columns: NumberTextColumn[]): Finding | null {
+  const worst = columns.reduce<NumberTextColumn | null>((best, column) => (!best || column.count > best.count ? column : best), null);
+  if (!worst) return null;
+  return {
+    kind: "text-number",
+    line: `「${worst.column}」有 ${worst.count} 格是「像数字的文本」（抽样 ${worst.sampled} 行）——合计会算不出来`,
+    column: worst.column,
+    row: null,
+    value: worst.value,
+    weight: 2.5,
+  };
+}
+
 /** 重复最多的值：哪一列、哪个值、出现几次。 */
 function duplicateFinding(columns: ColumnProfile[]): Finding | null {
   let best: { column: ColumnProfile; value: string; times: number } | null = null;
@@ -84,8 +103,13 @@ function duplicateFinding(columns: ColumnProfile[]): Finding | null {
  *
  * 顺序是刻意的：列数不齐会让后面每一个数字都不可信，所以排第一；空值影响结论，排第二；重复值只是提示，排第三。
  */
-export function healthFindings(columns: ColumnProfile[]): Finding[] {
-  return [raggedFinding(columns), emptyFinding(columns), duplicateFinding(columns)]
+export function healthFindings(columns: ColumnProfile[], numberText: NumberTextColumn[] = []): Finding[] {
+  return [
+    raggedFinding(columns),
+    emptyFinding(columns),
+    textNumberFinding(numberText),
+    duplicateFinding(columns),
+  ]
     .filter((finding): finding is Finding => finding !== null)
     .sort((a, b) => b.weight - a.weight);
 }
@@ -112,7 +136,7 @@ export function raggedSamplingNote(exact: boolean, sampledRows: number): string 
  */
 export function locateClause(finding: Finding): string | null {
   if (finding.kind === "empty" && finding.column) return emptyClause(finding.column);
-  if (finding.kind === "duplicate" && finding.column && finding.value !== undefined) {
+  if ((finding.kind === "duplicate" || finding.kind === "text-number") && finding.column && finding.value !== undefined) {
     return valueClause(finding.column, finding.value);
   }
   return null;

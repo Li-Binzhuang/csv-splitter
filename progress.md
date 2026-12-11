@@ -12067,6 +12067,16 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1824（真实脏数据：**「像数字的文本」进体检**——1 次点击看清，且能点到那批行, feat, accepted）：
+  验收：真机（`frontend/tests/fixtures/dirty-realistic.csv`，30 行）点「体检」→ 三句，其中
+  **`「amount」有 15 格是「像数字的文本」（抽样 30 行）——合计会算不出来`**；点这句 → 网格 **28 → 7 行**；
+  `frontend/tests/numbertext.test.mjs` **3 passed**、`health.test.mjs` **10 passed**（含「没抽样就不许说」）；前端套件 **1008/1008**。
+  一、**先量漏检**：同一份脏表修前只给 2 句，三类脏法一条都没查——记在 `docs/FIRST_RUN_AUDIT.md`。
+  二、**判据刻意窄**：只有「能确定是格式化过的数」（货币符号/千分位/欧式逗号/空格）才算；`abc123` 不算，否则满屏噪音等于没体检。
+  三、**抽样要说清**：「抽样 30 行」写进句子；没取到样本时**不出这一句**（不假装查过）——沿用 `8c7d81628` 的自觉。
+  四、**顺带修掉一个隐蔽 bug**：组件里状态变量 `rows` 遮住了 API 的 `rows()`，调用时报「不可调用」；采样入口改名 `fetchRows`。
+
+
 Round 1823（体检入口的**可发现性**：按钮叫「体检」，命令面板搜不到, fix, accepted）：
   验收：真机（`messy.csv`）——工具栏「体检」**可见**（`visible: true`，悬停含「列数不齐 / 空值 / 重复」）；
   命令面板搜「体检」**修前 `[]` → 修后返回 `统计面板`**；搜「统计」同样命中；

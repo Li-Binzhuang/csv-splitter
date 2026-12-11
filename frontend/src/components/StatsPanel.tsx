@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { sideScrollHint } from "../lib/scrollcue";
-import { analyze, schema, sheet, stats, type StatsResponse, type SampledStatsResponse } from "../lib/api";
+// `rows` 在本组件里是「列概况的行」，会遮住 API 的同名函数，所以采样入口换个名字。
+import {
+  analyze,
+  rows as fetchRows,
+  schema,
+  sheet,
+  stats,
+  type StatsResponse,
+  type SampledStatsResponse,
+} from "../lib/api";
 import {
   distinctLabel,
   emptyLabel,
@@ -13,6 +22,7 @@ import { formatNumber } from "../lib/stats";
 import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { healthFindings, locateClause, locateTitle, raggedSamplingNote } from "../lib/health";
+import { numberTextColumns, type NumberTextColumn } from "../lib/numbertext";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
 import {
   nextSort,
@@ -78,6 +88,7 @@ export function StatsPanel({ path, onAction }: Props) {
   const [sampled, setSampled] = useState<SampledStatsResponse | null>(null);
   // 体检需要的 `ragged` 只有完整档案（`/analyze`）给。小表顺手取一次，大表不自动全扫——扫描成本与 5M 行不成比例。
   const [healthProfile, setHealthProfile] = useState<StatsResponse | null>(null);
+  const [numberText, setNumberText] = useState<NumberTextColumn[]>([]);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -105,13 +116,23 @@ export function StatsPanel({ path, onAction }: Props) {
         setSampled(sampled);
         setRows(next);
         setHealthProfile(null);
+        setNumberText([]);
         setTotalRows(sampled.columns[0]?.sampled ?? 0);
         // One background pass for the structural question, but only when the sheet is small enough that it is cheap.
         const rowsHint = sheetMeta.rows ?? 0;
         if (rowsHint > 0 && rowsHint <= 200_000) {
           void analyze(path)
-            .then((full) => {
-              if (alive) setHealthProfile(full);
+            .then(async (full) => {
+              if (!alive) return;
+              setHealthProfile(full);
+              // 「像数字的文本」只能看格子，所以取一小段样本（不是全表）：体检要的是「这一列有没有这种写法」，
+              // 不是精确计数——抽样行数会写在句子里，读者能自己判断可信度。
+              try {
+                const sample = await fetchRows({ path, start: 0, count: 200 });
+                if (alive) setNumberText(numberTextColumns(sample.columns, sample.rows));
+              } catch {
+                /* 取不到样本时少一句，不报错 */
+              }
             })
             .catch(() => {
               /* 大文件或读取失败时保持采样结果：体检少一行，界面不报错 */
@@ -175,6 +196,7 @@ export function StatsPanel({ path, onAction }: Props) {
         top: column.top,
       };
     }),
+    numberText,
   );
 
   // 采样视图没查过「列数不齐」，这句话必须出现，否则「没提到」会被读成「没问题」。
