@@ -1,7 +1,7 @@
 // 「这张表哪里有问题？」——三句话必须各自指向具体位置，且顺序说明严重性（列数不齐 > 空值 > 重复）。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { healthFindings, hasHealthIssues, raggedSamplingNote } from "../src/lib/health.ts";
+import { healthFindings, hasHealthIssues, locateClause, locateTitle, raggedSamplingNote } from "../src/lib/health.ts";
 
 const column = (over) => ({
   name: "c",
@@ -69,4 +69,21 @@ test("both profile shapes feed the same findings", async () => {
   assert.match(panel, /anyColumn\.rows \?\? anyColumn\.sampled/, "rows 与 sampled 都要认");
   assert.match(panel, /anyColumn\.distinct \?\? anyColumn\.unique/, "distinct 与 unique 都要认");
   assert.match(panel, /anyColumn\.ragged \?\? 0/, "离开 /analyze 就没有 ragged，必须回落到 0 而不是 undefined");
+});
+
+// 「点进去」必须真的会缩小表格，而不是只把列名填进搜索框：
+//   空值 → 只看这一列为空的行；重复值 → 只看这一列等于那个值的行；列数不齐 → 老实说做不到。
+test("clicking a finding narrows the grid, or says it cannot", () => {
+  const columns = [
+    // Puebla 只出现 5 次：让「重复最多的值」确实是 note 列的 dup（30 次），而不是把正常分类当成重复。
+    column({ name: "city", empty: 40, top: [["", 40], ["Puebla", 5]] }),
+    column({ name: "note", top: [["dup", 30]] }),
+  ];
+  const [empty, duplicate] = healthFindings(columns);
+  // 子句格式与菜单一致（`city empty` / `note=dup`），不是自定义语法。
+  assert.equal(locateClause(empty), "city empty");
+  assert.equal(locateClause(duplicate), "note=dup");
+  const ragged = { kind: "ragged", line: "x", column: "note", row: null, weight: 3 };
+  assert.equal(locateClause(ragged), null, "列数不齐目前筛不出来，不许假装能");
+  assert.match(locateTitle(ragged), /筛不出来/);
 });

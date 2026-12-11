@@ -12,7 +12,7 @@ import {
 import { formatNumber } from "../lib/stats";
 import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
-import { healthFindings, raggedSamplingNote } from "../lib/health";
+import { healthFindings, locateClause, locateTitle, raggedSamplingNote } from "../lib/health";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
 import {
   nextSort,
@@ -190,11 +190,12 @@ export function StatsPanel({ path, onAction }: Props) {
               <li key={finding.kind} data-health={finding.kind}>
                 <button
                   className="link-button"
-                  title={finding.column ? `只看「${finding.column}」` : undefined}
+                  title={locateTitle(finding)}
                   onClick={() => {
-                    if (!finding.column) return;
-                    // 点进去就是筛选这一列：不写表达式，也不跳走。
-                    setQuery(finding.column);
+                    // 点进去 = 在表格里只看这些行：用菜单同款的筛选子句，不写表达式。
+                    const clause = locateClause(finding);
+                    if (clause) onAction?.("filter-clause", clause);
+                    else if (finding.column) setQuery(finding.column);
                   }}
                 >
                   {finding.line}

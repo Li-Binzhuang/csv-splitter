@@ -12067,6 +12067,14 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1821（体检三句**点进去真的会缩小表格**；做不到的那句老实说做不到, feat, accepted）：
+  验收：真机（`messy.csv`）点「`city` 有 20 个空值」→ **网格行数 28 → 22**（视口内），筛选子句是菜单同款 `city empty`；
+  `frontend/tests/health.test.mjs` **7 passed**（新增「点进去会缩小表格，或明说做不到」）；前端套件 **1002/1002**；typecheck 通过。
+  一、**空值 → `city empty`、重复值 → `note=dup`**：复用菜单的 `emptyClause`/`valueClause`，不发明新语法。
+  二、**列数不齐这句返回 `null`**，悬停说明「筛不出来，需要导出后逐行修」——**假装能定位比不给按钮更糟**。
+  三、**两次测试写错夹具**（把正常分类 `Puebla 60 次` 当成重复），正好印证：重复提示必须给占比，否则读者也会误判。
+
+
 Round 1820（体检摘要·第二步：采样视图**明说「列数不齐没查过」**, fix, accepted）：
   验收：`frontend/tests/health.test.mjs` **5 passed**（新增一条：采样 50,000 行 → 固定那句边界说明；精确 → `null`；空表 → `null`）；
   `frontend/scripts/check_types.sh` → **typecheck=ok**。

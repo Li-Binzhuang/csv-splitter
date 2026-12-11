@@ -4,6 +4,7 @@
 // 已有的数字整理成三句话，每一句都指向**具体的位置**：行号、列名、值。没有新后端能力，也没有表达式。
 
 import type { ColumnProfile } from "./stats.ts";
+import { emptyClause, valueClause } from "./columnmenu.ts";
 
 export type FindingKind = "ragged" | "empty" | "duplicate";
 
@@ -15,6 +16,8 @@ export interface Finding {
   column: string | null;
   /** 多出来的行号（`ragged`）或重复值所在行（`duplicate`）；找不到具体行时为空。 */
   row: number | null;
+  /** 重复值本身：点了要筛的就是它。 */
+  value?: string;
   /** 排序用：问题越严重越大。 */
   weight: number;
 }
@@ -71,6 +74,7 @@ function duplicateFinding(columns: ColumnProfile[]): Finding | null {
     line: `「${best.column.name}」里「${shown}」出现 ${best.times} 次（占 ${share.toFixed(1)}%）`,
     column: best.column.name,
     row: null,
+    value: best.value,
     weight: 1,
   };
 }
@@ -96,6 +100,30 @@ export function raggedSamplingNote(exact: boolean, sampledRows: number): string 
   if (exact) return null;
   if (!Number.isFinite(sampledRows) || sampledRows <= 0) return null;
   return `列数不齐只查了前 ${sampledRows.toLocaleString()} 行样本；全表要点「完整档案」`;
+}
+
+/**
+ * 点进去要看的那批行，用菜单同款的筛选子句表达。
+ *
+ * - 空值 → 「这一列为空」
+ * - 重复值 → 「这一列等于那个值」
+ * - 列数不齐 → 目前没有子句能表达（后端不按行号筛 ragged），返回 `null` 让界面退回到「高亮这一列」，
+ *   而不是假装已经定位到行。
+ */
+export function locateClause(finding: Finding): string | null {
+  if (finding.kind === "empty" && finding.column) return emptyClause(finding.column);
+  if (finding.kind === "duplicate" && finding.column && finding.value !== undefined) {
+    return valueClause(finding.column, finding.value);
+  }
+  return null;
+}
+
+/** 按钮的悬停说明：说清点下去会发生什么，包括「做不到」的那一种。 */
+export function locateTitle(finding: Finding): string {
+  if (finding.kind === "ragged") {
+    return "列数不齐的行目前只能靠导出后逐行修：表格视图里筛不出来";
+  }
+  return finding.column ? `只看「${finding.column}」的这些行` : "定位";
 }
 
 /** 有没有任何问题——界面据此决定要不要显示入口。 */
