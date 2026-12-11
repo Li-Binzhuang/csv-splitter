@@ -12067,6 +12067,16 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1820（体检摘要·第二步：采样视图**明说「列数不齐没查过」**, fix, accepted）：
+  验收：`frontend/tests/health.test.mjs` **5 passed**（新增一条：采样 50,000 行 → 固定那句边界说明；精确 → `null`；空表 → `null`）；
+  `frontend/scripts/check_types.sh` → **typecheck=ok**。
+  一、**上一轮自己留下的缺口**：`/stats` 的采样档案没有 `ragged`，所以「没提到列数不齐」被读成「没问题」——**假清白**。
+  二、**改法只是「把边界说出来」**：`raggedSamplingNote(exact, sampledRows)` 在采样时返回
+  `列数不齐只查了前 N 行样本；全表要点「完整档案」`，点完完整档案（`exact`）即消失；没有行时不说。
+  三、**下一步（未做）**：`empty` 与 `top` 在采样视图里同样只是前 N 行的值，占比要不要也加同样的边界，以及
+  `/stats?sample=` 是否该在服务端直接带一个 `ragged` 抽查值（只扫前 N 行也能看见差异行）。
+
+
 Round 1819（体检摘要·第一步：把「这张表哪里有问题」算出三句话并显示, feat, accepted）：
   验收：`frontend/tests/health.test.mjs` **4 passed**（三句各有位置、空值不算重复、干净表不说话、长值截断仍指列）；
   前端套件（`npm test`，在 `frontend/` 下跑） → **999/999 passed**；`check_types.sh` 与 `npm run build` 均通过；

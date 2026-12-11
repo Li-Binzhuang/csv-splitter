@@ -12,7 +12,7 @@ import {
 import { formatNumber } from "../lib/stats";
 import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
-import { healthFindings } from "../lib/health";
+import { healthFindings, raggedSamplingNote } from "../lib/health";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
 import {
   nextSort,
@@ -76,6 +76,8 @@ export function StatsPanel({ path, onAction }: Props) {
   const [sheetRows, setSheetRows] = useState(0);
   const [exact, setExact] = useState<StatsResponse | null>(null);
   const [sampled, setSampled] = useState<SampledStatsResponse | null>(null);
+  // 体检需要的 `ragged` 只有完整档案（`/analyze`）给。小表顺手取一次，大表不自动全扫——扫描成本与 5M 行不成比例。
+  const [healthProfile, setHealthProfile] = useState<StatsResponse | null>(null);
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -102,7 +104,19 @@ export function StatsPanel({ path, onAction }: Props) {
         }));
         setSampled(sampled);
         setRows(next);
+        setHealthProfile(null);
         setTotalRows(sampled.columns[0]?.sampled ?? 0);
+        // One background pass for the structural question, but only when the sheet is small enough that it is cheap.
+        const rowsHint = sheetMeta.rows ?? 0;
+        if (rowsHint > 0 && rowsHint <= 200_000) {
+          void analyze(path)
+            .then((full) => {
+              if (alive) setHealthProfile(full);
+            })
+            .catch(() => {
+              /* 大文件或读取失败时保持采样结果：体检少一行，界面不报错 */
+            });
+        }
         setSheetRows(sheetMeta.rows);
       })
       .catch((problem) => {
@@ -143,18 +157,28 @@ export function StatsPanel({ path, onAction }: Props) {
 
   const shown = sortRows(applyOverviewFilter(filterColumns(rows, query), filter), sort);
   // 「这张表哪里有问题？」是读者真正会问的问题，而「过不过阈值」是另一件事：这里只把已有数字整理成几句人话。
+  // `/analyze` 才带 `ragged`（`/stats` 的采样档案没有这个字段），所以有完整档案时用它，没有时退回采样结果并说明。
   const findings = healthFindings(
-    (sampled?.columns ?? []).map((column) => ({
-      name: column.name,
-      rows: column.sampled,
-      ragged: 0, // 采样接口不含 ragged；列数不齐由 /stats 的完整档案给出（点「完整档案」后可见）
-      empty: column.empty,
-      nonEmpty: Math.max(0, column.sampled - column.empty),
-      distinct: column.unique,
-      numeric: null,
-      top: column.top,
-    })),
+    (exact?.columns ?? healthProfile?.columns ?? sampled?.columns ?? []).map((column) => {
+      // 两个接口形状不同：`/analyze` 有 rows/ragged/distinct，`/stats` 有 sampled/unique。统一成 `ColumnProfile`。
+      const anyColumn = column as unknown as Record<string, unknown>;
+      const rows = Number(anyColumn.rows ?? anyColumn.sampled ?? 0);
+      const distinct = Number(anyColumn.distinct ?? anyColumn.unique ?? 0);
+      return {
+        name: column.name,
+        rows,
+        ragged: Number(anyColumn.ragged ?? 0),
+        empty: column.empty,
+        nonEmpty: Math.max(0, rows - column.empty),
+        distinct,
+        numeric: null,
+        top: column.top,
+      };
+    }),
   );
+
+  // 采样视图没查过「列数不齐」，这句话必须出现，否则「没提到」会被读成「没问题」。
+  const raggedNote = raggedSamplingNote(exact !== null, totalRows);
 
   return (
     <CollapsibleSection id="stats" title="列概况" className="stats-panel">
@@ -179,6 +203,11 @@ export function StatsPanel({ path, onAction }: Props) {
             ))}
           </ul>
         </div>
+      ) : null}
+      {raggedNote ? (
+        <p className="health-note" data-health="ragged-unchecked">
+          {raggedNote}
+        </p>
       ) : null}
       <div className="report-controls">
         <input

@@ -3890,3 +3890,10 @@ button.danger:disabled {
 .grid-shell.density-compact .grid th {
   padding: 2px 8px;
 }
+
+/* 采样视图里「列数不齐没查过」的边界说明：一句话，不占位、不抢眼。 */
+.health-note {
+  margin: 4px 0 8px;
+  color: var(--muted);
+  font-size: 12px;
+}

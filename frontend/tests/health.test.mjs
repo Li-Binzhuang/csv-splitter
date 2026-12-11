@@ -1,7 +1,7 @@
 // 「这张表哪里有问题？」——三句话必须各自指向具体位置，且顺序说明严重性（列数不齐 > 空值 > 重复）。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { healthFindings, hasHealthIssues } from "../src/lib/health.ts";
+import { healthFindings, hasHealthIssues, raggedSamplingNote } from "../src/lib/health.ts";
 
 const column = (over) => ({
   name: "c",
@@ -49,4 +49,14 @@ test("a long value is shortened but still points at its column", () => {
   assert.equal(findings[0].kind, "duplicate");
   assert.ok(findings[0].line.includes("…"), findings[0].line);
   assert.equal(findings[0].column, "raw");
+});
+
+// 采样视图没算过 ragged：不说话会被读成「列数没问题」，所以必须有这句边界说明。
+test("a sampled view says that ragged was not checked", () => {
+  const note = raggedSamplingNote(false, 50_000);
+  assert.equal(note, "列数不齐只查了前 50,000 行样本；全表要点「完整档案」");
+  // 点「完整档案」之后这句话就该消失：那时 ragged 是全表真值。
+  assert.equal(raggedSamplingNote(true, 50_000), null);
+  // 没有行（空表）时不必说：那时也没有「没查到的差异」这个概念。
+  assert.equal(raggedSamplingNote(false, 0), null);
 });

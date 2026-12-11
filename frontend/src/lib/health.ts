@@ -86,6 +86,18 @@ export function healthFindings(columns: ColumnProfile[]): Finding[] {
     .sort((a, b) => b.weight - a.weight);
 }
 
+/**
+ * 采样视图的一句边界说明：`/stats` 的采样档案**根本没有 ragged**，所以「列数不齐」这一项没查过。
+ *
+ * 不说这句话时，界面上「没提到列数不齐」会被读成「列数没问题」——那是假的清白。样本行数一起给出来，
+ * 读者才知道自己看到的是前 N 行，而不是整张表。
+ */
+export function raggedSamplingNote(exact: boolean, sampledRows: number): string | null {
+  if (exact) return null;
+  if (!Number.isFinite(sampledRows) || sampledRows <= 0) return null;
+  return `列数不齐只查了前 ${sampledRows.toLocaleString()} 行样本；全表要点「完整档案」`;
+}
+
 /** 有没有任何问题——界面据此决定要不要显示入口。 */
 export function hasHealthIssues(columns: ColumnProfile[]): boolean {
   return healthFindings(columns).length > 0;
