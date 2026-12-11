@@ -37,6 +37,25 @@ case "${1:-check}" in
     time cargo test --quiet "$@"
     ;;
   gate)
+    # One gate at a time. Two runs in the same workspace collide on the e2e ports (4173/8808/9333) and on the visual stack, and the
+    # symptom is not "port in use": a stage waits for a browser that another run is holding, which is how one run sat for 6778 seconds
+    # with nothing to print. The lock names the owner so the second caller knows what to wait for.
+    GATE_LOCK="${CSVX_GATE_LOCK:-${TMPDIR:-/tmp}/csvx-gate.lock}"
+    if ! mkdir "$GATE_LOCK" 2>/dev/null; then
+      owner="$(cat "$GATE_LOCK/pid" 2>/dev/null || echo unknown)"
+      # A killed run leaves the lock behind; a stale lock must not block every later gate.
+      if [ "$owner" != "unknown" ] && ! kill -0 "$owner" 2>/dev/null; then
+        printf 'stale gate lock from pid %s (not running); taking it over\n' "$owner" >&2
+        rm -rf "$GATE_LOCK"
+        mkdir "$GATE_LOCK" 2>/dev/null || { printf 'could not take over %s\n' "$GATE_LOCK" >&2; exit 2; }
+      else
+        printf 'gate already running (pid %s, lock %s)\n' "$owner" "$GATE_LOCK" >&2
+        printf 'wait for it, or remove the lock if that process is gone\n' >&2
+        exit 2
+      fi
+    fi
+    echo "$$" > "$GATE_LOCK/pid"
+    trap 'rm -rf "$GATE_LOCK"' EXIT INT TERM
     # Every stage names itself when it starts and again when it ends. A gate that only
     # prints "passed" leaves the next person grepping logs to find out which of five
     # commands failed; the failing stage can say so itself.

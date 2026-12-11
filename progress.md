@@ -12067,6 +12067,15 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1815（`tests` 挂了 6778 s 的**机制性原因**：同一工作区可并行跑多个 gate，抢 e2e 端口, fix, accepted）：
+  验收：无竞争时整仓测试 **2m25.7s 通过**（`cargo test --workspace --quiet`，未复现挂起 → 说明是**竞争**而非某条用例死等）；
+  新增 gate 锁实测两态：**活锁** → `gate already running (pid 99999 …)` / 退出码 2；**死锁**（pid 不存在）→
+  `stale gate lock from pid 99999 (not running); taking it over` 后正常开跑（`layout=ok`）。
+  一、**「端口被占用」不是症状**：另一个 gate 占着 4173/8808/9333 时，本 run 只是**等一个永远不来的浏览器**——没有报错、没有输出。
+  二、**锁必须会自愈**：被 kill 的 run 会留下锁，若不自愈则**之后的 gate 全被挡住**（比原问题更糟）；死 pid 检测已加。
+  三、**测试本身没问题**（145 s 通过），所以**不要去改测试**——改的是「让两次 gate 不能同时跑」。
+
+
 Round 1814（`tests` 曾跑 **6778 s** 无结果——给门禁阶段加看门狗, fix, accepted）：
   验收：本地实测 `gate_timeout 5 sleep 10` → **5.0 s 返回、退出码 124**；`gate_timeout 5 true` → **退出码 0**；
   `bash -n scripts/dev.sh` 通过。挂起从此变红且带 124，不再是「一下午没动静」。
