@@ -384,10 +384,11 @@ export function StatsPanel({ path, onAction }: Props) {
             anchor.download = name;
             anchor.click();
             URL.revokeObjectURL(url);
-            // 下载同样是「做完了一件事」，也该有一句回执——否则用户不知道文件到底有没有下来。
-            showHint(`已导出「${name}」`);
+            // 下载同样是「做完了一件事」，也该有一句回执。而且要说清**去哪了**：这个按钮走的是浏览器下载，
+            // 不像 csvx 的其他导出那样写进服务目录——不说清，用户会去文件夹里找一个不存在的文件。
+            showHint(`已导出「${name}」到浏览器下载目录（没有写进服务目录）`);
           }}
-          title="把可见的概况表导出为 csv"
+          title="把可见的概况表交给浏览器下载（写到你的下载目录，不改动服务目录里的任何文件）"
         >
           导出概览 CSV
         </button>

@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-11 15:36）
+# csvx 夜间检查点（2026-12-11 16:01）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1828**：那 13 个动作**查过都不写盘**；但下载会被误会成写盘，回执要说清去哪了, fix, accepted
+  - 证据：同时查服务目录 → **仍只有 `messy.csv`**（没有多出文件）；`health.test.mjs` **13 passed**（新增守卫：回执必须含「浏览器下载目录」「没有写进服务目录」
+  - 证据（待核）：且面板里出现 `PATHS.report/xlsx/export/book/style` 任一路由就报红）；前端套件 **1014/1014**
+  - 证据（待核）：一、**「有没有写盘」是查出来的，不是假设的**：13 个动作只有两种行为（写剪贴板 / 交 Blob 给浏览器），没有一处调写盘接口
 - **Round 1827**：面板里 **13 处动作点了毫无回执**：复制 11 + 导出 1 + 体检 1，全部统一成有回执, fix, accepted
   - 证据：`导出概览 CSV → 已导出「messy-overview.csv」`）；`health.test.mjs` **12 passed**（守卫：`writeText` 全文件只许出现 1 处）；前端套件 **1013/1013**
   - 证据（待核）：验收：真机逐个点击 10 个按钮（含「导出概览 CSV」），回执逐个正确（例：`复制唯一率（5 列） → 已复制 5 个列的不同值个数与占比`
@@ -11,12 +15,9 @@
 - **Round 1826**：体检结论**一键复制成可粘贴的一段话**（含表名/行数/三条/未检查项）, feat, accepted
   - 证据：按钮旁出现 `已复制「messy.csv」的体检结论（3 处问题）`；`frontend/tests/healthreport.test.mjs` **3 passed**；前端套件 **1012/1012**
   - 证据（待核）：（`「messy.csv」30 行，体检发现 3 处问题：` + 三条编号 + `未检查：日期写法混杂…；前后空格与全角字符…`）；
-- **Round 1825**：体检收尾：**「不查什么」写进界面**，不只写进文档, feat, accepted
-  - 证据：点「像数字的文本」那句仍能定位（网格 **28 → 7 行**）；`health.test.mjs` **11 passed**（含「面板必须真的渲染 health-coverage」）；前端套件 **1009/1009**
-  - 证据（待核）：验收：真机（脏表）点「体检」→ 三句之后直接跟着 **`体检不查：日期写法混杂（2026-01-01 与 2026/1/1 混在一列）；前后空格与全角字符（paris 与 ␠paris 分成两个值）`**；
 
-证据计数：可核查 3 条 / 待核 4 条
-证据趋势：当前 57%，上次 43% ↑，近 30 次最高 78%
+证据计数：可核查 3 条 / 待核 5 条
+证据趋势：当前 62%，上次 57% ↑，近 30 次最高 78%
 跳过（最近 2 天）：ui-visual ×7（最近 2026-12-11 10:23，baseline was measured on Chrome/158.0.8127.108, this machine runs Chrome/159.0.8154.59）
 
 ## 未完成（结构不同的多项）
@@ -37,6 +38,7 @@
 
 ## 最近提交
 
+- `0af910345 fix(stats): thirteen actions in this panel did something without saying so`
 - `b6b8b40cd feat(stats): the health findings as a paragraph you can paste to a colleague`
 - `5c9be4dd5 feat(stats): say what the health check does not check, on the panel itself`
 - `bb46d30d6 feat(stats): numbers that are text, the dirty kind that silently breaks totals`
@@ -44,7 +46,6 @@
 - `690d559ea fix(palette): the button says 体检, so the palette has to find it by that word`
 - `2fa133fef feat(stats): one click to the health summary, measured on a broken sheet`
 - `87c3a2c61 feat(stats): clicking a finding narrows the grid, and the one that cannot says so`
-- `331388ce5 fix(stats): the ragged line was missing, because analysis is not the sampled profile`
 
 ## 怎么复核
 

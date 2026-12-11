@@ -157,3 +157,18 @@ test("every copy in the panel reports back", async () => {
   assert.match(source, /copy-hint/, "没有渲染回执的位置");
   assert.match(source, /showHint/, "导出没有回执");
 });
+
+// 这个面板里的动作只有两种：写剪贴板，或把 Blob 交给浏览器下载。后者常被误会成「写进服务目录」（csvx 其他导出确实会写），
+// 所以回执必须说清去哪了——否则用户会去文件夹里找一个不存在的文件。
+test("the export says where the file went", async () => {
+  const source = (await import("node:fs")).readFileSync(
+    new URL("../src/components/StatsPanel.tsx", import.meta.url),
+    "utf8",
+  );
+  assert.match(source, /浏览器下载目录/, "导出回执没说去哪");
+  assert.match(source, /没有写进服务目录/, "导出回执没排除误解");
+  // 面板不许调用会写盘的服务端接口：它的动作只能读、复制或交给浏览器。
+  for (const route of ["PATHS.report", "PATHS.xlsx", "PATHS.export", "PATHS.book", "PATHS.style"]) {
+    assert.equal(source.includes(route), false, `面板调用了写盘接口 ${route}`);
+  }
+});
