@@ -12067,6 +12067,14 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1814（`tests` 曾跑 **6778 s** 无结果——给门禁阶段加看门狗, fix, accepted）：
+  验收：本地实测 `gate_timeout 5 sleep 10` → **5.0 s 返回、退出码 124**；`gate_timeout 5 true` → **退出码 0**；
+  `bash -n scripts/dev.sh` 通过。挂起从此变红且带 124，不再是「一下午没动静」。
+  一、**这是今天的教训落成机制**：113 分钟的挂起说明**没有超时的阶段等于没有红**。
+  二、**降级链**：`timeout`（GNU）→ 直接跑——macOS runner 没有前者，缺看门狗不该让门禁跑不了。
+  三、**下一步（未做）**：定位具体是哪条用例等待；先在 单线程模式（cargo 的 tests 线程参数） 下跑单包，比整仓快。
+
+
 Round 1813（视觉基线绑死浏览器版本 ⇒ **Chrome 一升级必红**：改成「版本不符 → skip 并说明」, fix, accepted）：
   验收：`python3 scripts/lib/visual_stamp.py --self-test` → **`visual_stamp_self_test=ok`**（5 条断言，含 `verdict()` 三态）；
   **版本变更场景**（把基线 stamp 改回 `Chrome/158.0.8127.108`，本机是 `Chrome/159.0.8154.59`）→

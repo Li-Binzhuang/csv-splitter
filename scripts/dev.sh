@@ -121,9 +121,17 @@ PY_TIMES
       cargo clippy --workspace --all-targets -p csvx-cli -- -D warnings
     # The workspace suite runs the 168 HTTP tests; on a loaded machine it has flaked
     # once (the assertions were never weakened). Retry once, visibly, like CI does.
-    if ! run_stage tests cargo test --workspace --quiet; then
+    # A hung stage must become a red with a reason, not an afternoon: this exact command once ran 6778 s with nothing to show.
+    # `timeout` is GNU coreutils and macOS runners do not ship it, so prefer it and fall back to running the command directly —
+    # a missing watchdog must not be the reason a gate cannot run.
+    gate_timeout() {
+      local limit="$1"
+      shift
+      if command -v timeout >/dev/null 2>&1; then timeout "$limit" "$@"; else "$@"; fi
+    }
+    if ! run_stage tests gate_timeout 900 cargo test --workspace --quiet; then
       printf '== warning: tests failed once; retrying (known load flake) ==\n' >&2
-      run_stage tests-retry cargo test --workspace --quiet || exit 1
+      run_stage tests-retry gate_timeout 900 cargo test --workspace --quiet || exit 1
     fi
     # `sql` is an optional feature of core, and the CLI turns it on. Testing the
     # workspace alone builds core *without* it, so core's own SQL tests — the read-only

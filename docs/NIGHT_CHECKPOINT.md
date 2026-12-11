@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-11 10:24）
+# csvx 夜间检查点（2026-12-11 10:25）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1814**：`tests` 曾跑 **6778 s** 无结果——给门禁阶段加看门狗, fix, accepted
+  - 证据：验收：本地实测 `gate_timeout 5 sleep 10` → **5.0 s 返回、退出码 124**；`gate_timeout 5 true` → **退出码 0**；
+  - 证据：三、**下一步（未做）**：定位具体是哪条用例等待；先在 单线程模式（cargo 的 tests 线程参数） 下跑单包，比整仓快
+  - 证据（待核）：一、**这是今天的教训落成机制**：113 分钟的挂起说明**没有超时的阶段等于没有红**
 - **Round 1813**：视觉基线绑死浏览器版本 ⇒ **Chrome 一升级必红**：改成「版本不符 → skip 并说明」, fix, accepted
   - 证据：验收：`python3 scripts/lib/visual_stamp.py --self-test` → **`visual_stamp_self_test=ok`**（5 条断言，含 `verdict()` 三态）；
   - 证据（待核）：**同版本场景**（基线与本机都是 159）→ **`2/2 visual checks passed` / `visual: ok`**；跳过事件写入 `${TMPDIR}/csvx-gate-skips.json`（实测有两条 `ui-visual` 记录）
@@ -11,12 +15,9 @@
 - **Round 1812**：macOS gate **根本没被触发**: 只改 `scripts/**` 的两次提交落在路径过滤之外, ci, accepted
   - 证据：新增 `scripts/check_workflow_paths.py` → **`workflow_paths_self_test=ok`**（3 条）与 **`workflow_paths=ok`**；
   - 证据：二、**过滤条件按「这个 job 实际执行什么」来定**：`macos.yml` 跑 gate（含 e2e 脚本）→ 加 `scripts/**`、`frontend/scripts/**`、`frontend/tests/**`；
-- **Round 1811**：macOS gate 红的原因：runner 上**没有 GNU `timeout`**——`env: timeout: No such file or directory`, ci, accepted
-  - 证据：修好后 `bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**、11 段全绿（first-run 3s · names 7s · freeze 8s · values 7s · focus 8s）；
-  - 证据：`python3 scripts/check_e2e_wiring.py --self-test` → **`e2e_wiring_self_test=ok`**（新增两条断言），主检查 **`e2e_wiring=ok scripts=27 wired=15 exempt=12`**
 
-证据计数：可核查 5 条 / 待核 2 条
-证据趋势：当前 29%，上次 0% ↑，近 30 次最高 43%
+证据计数：可核查 5 条 / 待核 3 条
+证据趋势：当前 38%，上次 29% ↑，近 30 次最高 43%
 跳过（最近 2 天）：ui-visual ×7（最近 2026-12-11 10:23，baseline was measured on Chrome/158.0.8127.108, this machine runs Chrome/159.0.8154.59）
 
 ## 未完成（结构不同的多项）
@@ -37,6 +38,7 @@
 
 ## 最近提交
 
+- `593939737 docs(progress): record that the model endpoint itself is unstable, and what that changes`
 - `403462584 fix(visual): a Chrome upgrade must not read as a regression`
 - `a62e1643c ci(macos): the workflow was never triggered by the commits that fixed it`
 - `66c0ba1bf ci(macos): the runner has no GNU timeout, and env cannot call a shell function`
@@ -44,7 +46,6 @@
 - `6c58ad9b1 feat(preview): when rows do not line up with the header, say so in words`
 - `cd0a1aa1e fix(sql): a row wider than the header panicked when printing, and Windows CI said so`
 - `641ede5f6 ci(progress): the handover block was growing, and three older debts were behind it`
-- `8bd88e6b3 ci(windows): serve a frontend there and open it, because paths are the thing we cannot test here`
 
 ## 怎么复核
 
