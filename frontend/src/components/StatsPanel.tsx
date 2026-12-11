@@ -23,6 +23,7 @@ import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { healthCoverageNote, healthFindings, locateClause, locateTitle, raggedSamplingNote } from "../lib/health";
 import { numberTextColumns, type NumberTextColumn } from "../lib/numbertext";
+import { healthReport, healthReportCopied } from "../lib/healthreport";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
 import {
   nextSort,
@@ -89,6 +90,7 @@ export function StatsPanel({ path, onAction }: Props) {
   // 体检需要的 `ragged` 只有完整档案（`/analyze`）给。小表顺手取一次，大表不自动全扫——扫描成本与 5M 行不成比例。
   const [healthProfile, setHealthProfile] = useState<StatsResponse | null>(null);
   const [numberText, setNumberText] = useState<NumberTextColumn[]>([]);
+  const [copyHint, setCopyHint] = useState("");
   const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -232,6 +234,20 @@ export function StatsPanel({ path, onAction }: Props) {
               {coverage}
             </p>
           ) : null}
+          <button
+            className="button-link health-copy"
+            onClick={() => {
+              // 体检是给自己看的；要跟同事说清楚，就得有一段能直接粘的话。
+              void navigator.clipboard?.writeText(
+                healthReport({ sheet: path, rows: totalRows, findings, exact: exact !== null }),
+              );
+              setCopyHint(healthReportCopied(findings.length, path));
+              setTimeout(() => setCopyHint(""), 4000);
+            }}
+          >
+            复制这段结论
+          </button>
+          {copyHint ? <span className="hint health-copied">{copyHint}</span> : null}
         </div>
       ) : null}
       {raggedNote ? (
