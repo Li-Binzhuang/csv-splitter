@@ -23,6 +23,7 @@ import { formatError } from "../lib/errors";
 import { CollapsibleSection } from "./CollapsibleSection";
 import { healthCoverageNote, healthFindings, locateClause, locateTitle, raggedSamplingNote } from "../lib/health";
 import { numberTextColumns, type NumberTextColumn } from "../lib/numbertext";
+import { variantColumns, type VariantColumn } from "../lib/variants";
 import { healthReport, healthReportCopied } from "../lib/healthreport";
 import { canFilterEmpty, emptyActionLabel, emptyOpFor, sortOpFor } from "../lib/statsactions";
 import {
@@ -90,6 +91,7 @@ export function StatsPanel({ path, onAction }: Props) {
   // 体检需要的 `ragged` 只有完整档案（`/analyze`）给。小表顺手取一次，大表不自动全扫——扫描成本与 5M 行不成比例。
   const [healthProfile, setHealthProfile] = useState<StatsResponse | null>(null);
   const [numberText, setNumberText] = useState<NumberTextColumn[]>([]);
+  const [variants, setVariants] = useState<VariantColumn[]>([]);
   const [copyHint, setCopyHint] = useState("");
   const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [query, setQuery] = useState("");
@@ -120,6 +122,7 @@ export function StatsPanel({ path, onAction }: Props) {
         setRows(next);
         setHealthProfile(null);
         setNumberText([]);
+        setVariants([]);
         setTotalRows(sampled.columns[0]?.sampled ?? 0);
         // One background pass for the structural question, but only when the sheet is small enough that it is cheap.
         const rowsHint = sheetMeta.rows ?? 0;
@@ -132,7 +135,10 @@ export function StatsPanel({ path, onAction }: Props) {
               // 不是精确计数——抽样行数会写在句子里，读者能自己判断可信度。
               try {
                 const sample = await fetchRows({ path, start: 0, count: 200 });
-                if (alive) setNumberText(numberTextColumns(sample.columns, sample.rows));
+                if (!alive) return;
+                setNumberText(numberTextColumns(sample.columns, sample.rows));
+                // 同一批样本还能判「同一件事被写成几种写法」——不需要再取一次。
+                setVariants(variantColumns(sample.columns, sample.rows));
               } catch {
                 /* 取不到样本时少一句，不报错 */
               }
@@ -215,6 +221,7 @@ export function StatsPanel({ path, onAction }: Props) {
       };
     }),
     numberText,
+    variants,
   );
 
   // 采样视图没查过「列数不齐」，这句话必须出现，否则「没提到」会被读成「没问题」。

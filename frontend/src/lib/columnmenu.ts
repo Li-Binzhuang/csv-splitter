@@ -11,9 +11,9 @@ export function notEmptyClause(column: string): string | null {
   return buildClause(column, "notempty", "");
 }
 
-/** `city = Puebla` from the sampled top-values list. */
-export function valueClause(column: string, value: string): string | null {
-  return buildClause(column, "=", value);
+/** `city=Puebla` from the sampled top-values list. */
+export function valueClause(column: string, value: string, keepWhitespace = false): string | null {
+  return buildClause(column, "=", value, keepWhitespace);
 }
 
 export interface QuickValue {

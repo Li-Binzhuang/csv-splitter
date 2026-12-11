@@ -50,14 +50,17 @@ export function buildClause(
   column: string,
   op: string,
   value: string,
+  /** 保留值两侧的空白。默认裁掉（用户手输时更可能是误敲的），但「同一件事的另一种写法」必须原样保留，
+   *  否则 `city= paris` 会被裁成 `city=paris`，筛到的是另一组行——实测过，筛错了。 */
+  keepWhitespace = false,
 ): string | null {
   const name = column.trim();
   if (!name) return null;
   if (op === "empty" || op === "notempty") {
     return `${name} ${op}`;
   }
-  const text = value.trim();
-  if (!text) return null;
+  const text = keepWhitespace ? value : value.trim();
+  if (text.trim() === "") return null;
   // `in` needs a comma list; everything else takes a single token.
   return `${name}${op}${text}`;
 }

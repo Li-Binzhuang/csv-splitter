@@ -135,7 +135,8 @@ test("what is not checked is said out loud, next to the findings", async () => {
   assert.match(note, /体检不查/);
   for (const item of HEALTH_NOT_CHECKED) assert.ok(note.includes(item), `漏了「${item}」`);
   assert.match(note, /日期写法混杂/);
-  assert.match(note, /全角/);
+  // 前后空格/全角已经会查了，就不该再挂在「不查」清单里——清单必须跟着实现走。
+  assert.equal(/全角/.test(note), false, "已经会查的项不该仍列在「不查」里");
   // 面板也要真的渲染它，不能只有文档里写着。
   const panel = (await import("node:fs")).readFileSync(
     new URL("../src/components/StatsPanel.tsx", import.meta.url),
@@ -171,4 +172,17 @@ test("the export says where the file went", async () => {
   for (const route of ["PATHS.report", "PATHS.xlsx", "PATHS.export", "PATHS.book", "PATHS.style"]) {
     assert.equal(source.includes(route), false, `面板调用了写盘接口 ${route}`);
   }
+});
+
+// 同一件事被写成几种写法（前后空格 / 全角）：分组、去重、VLOOKUP 都会把它拆成两件，而用户看不出哪里不同。
+test("a value written several ways becomes a finding you can locate", () => {
+  const findings = healthFindings(
+    [column({ name: "city" })],
+    [],
+    [{ column: "city", spellings: 3, rows: 24, value: " paris" }],
+  );
+  const found = findings.find((f) => f.kind === "variant");
+  assert.ok(found, "没有给出写法不一致这一句");
+  assert.match(found.line, /「city」有 3 种写法其实是同一个值（前后空格 \/ 全角，共 24 行）/);
+  assert.equal(locateClause(found), "city= paris");
 });

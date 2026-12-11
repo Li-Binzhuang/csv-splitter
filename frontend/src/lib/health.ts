@@ -6,8 +6,9 @@
 import type { ColumnProfile } from "./stats.ts";
 import { emptyClause, valueClause } from "./columnmenu.ts";
 import type { NumberTextColumn } from "./numbertext.ts";
+import type { VariantColumn } from "./variants.ts";
 
-export type FindingKind = "ragged" | "text-number" | "empty" | "duplicate";
+export type FindingKind = "ragged" | "text-number" | "variant" | "empty" | "duplicate";
 
 export interface Finding {
   kind: FindingKind;
@@ -75,6 +76,24 @@ function textNumberFinding(columns: NumberTextColumn[]): Finding | null {
   };
 }
 
+/**
+ * 「同一个值，写法不一样」（前后空格 / 全角 / 连续空格）。
+ *
+ * 排在最前的问题之一：它会让分组、去重、VLOOKUP 把一件事拆成两件，而用户看不出哪里不同。
+ */
+function variantFinding(columns: VariantColumn[]): Finding | null {
+  const worst = columns.reduce<VariantColumn | null>((best, column) => (!best || column.rows > best.rows ? column : best), null);
+  if (!worst) return null;
+  return {
+    kind: "variant",
+    line: `「${worst.column}」有 ${worst.spellings} 种写法其实是同一个值（前后空格 / 全角，共 ${worst.rows} 行）`,
+    column: worst.column,
+    row: null,
+    value: worst.value,
+    weight: 2.6,
+  };
+}
+
 /** 重复最多的值：哪一列、哪个值、出现几次。 */
 function duplicateFinding(columns: ColumnProfile[]): Finding | null {
   let best: { column: ColumnProfile; value: string; times: number } | null = null;
@@ -103,11 +122,16 @@ function duplicateFinding(columns: ColumnProfile[]): Finding | null {
  *
  * 顺序是刻意的：列数不齐会让后面每一个数字都不可信，所以排第一；空值影响结论，排第二；重复值只是提示，排第三。
  */
-export function healthFindings(columns: ColumnProfile[], numberText: NumberTextColumn[] = []): Finding[] {
+export function healthFindings(
+  columns: ColumnProfile[],
+  numberText: NumberTextColumn[] = [],
+  variants: VariantColumn[] = [],
+): Finding[] {
   return [
     raggedFinding(columns),
     emptyFinding(columns),
     textNumberFinding(numberText),
+    variantFinding(variants),
     duplicateFinding(columns),
   ]
     .filter((finding): finding is Finding => finding !== null)
@@ -132,7 +156,8 @@ export function raggedSamplingNote(exact: boolean, sampledRows: number): string 
  * 一个只列出查到的东西的面板会被读成「其余都没问题」。真实脏数据里最常见的两类（日期写法混杂、前后空格与全角）
  * 目前确实没有检查，所以这句话必须出现在同一个块里，而且和 findings 一样显眼。
  */
-export const HEALTH_NOT_CHECKED = ["日期写法混杂（2026-01-01 与 2026/1/1 混在一列）", "前后空格与全角字符（paris 与 ␠paris 分成两个值）"] as const;
+// 前后空格与全角现在会查了；剩下的这一项是真的没做，界面照样要写明。
+export const HEALTH_NOT_CHECKED = ["日期写法混杂（2026-01-01 与 2026/1/1 混在一列）"] as const;
 
 /** 一句话把「没查的」说完；没有待办时返回 `null`。 */
 export function healthCoverageNote(): string | null {
@@ -151,8 +176,13 @@ export function healthCoverageNote(): string | null {
  */
 export function locateClause(finding: Finding): string | null {
   if (finding.kind === "empty" && finding.column) return emptyClause(finding.column);
-  if ((finding.kind === "duplicate" || finding.kind === "text-number") && finding.column && finding.value !== undefined) {
-    return valueClause(finding.column, finding.value);
+  if (
+    (finding.kind === "duplicate" || finding.kind === "text-number" || finding.kind === "variant") &&
+    finding.column &&
+    finding.value !== undefined
+  ) {
+    // 「写法不一致」这一句点的正是那个带空格/全角的值：值必须原样保留，裁掉就会筛到另一组（实测筛错过）。
+    return valueClause(finding.column, finding.value, finding.kind === "variant");
   }
   return null;
 }

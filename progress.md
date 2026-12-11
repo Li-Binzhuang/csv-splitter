@@ -12080,6 +12080,16 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1831（体检补上第三类脏：**「同一个值几种写法」，顺手修掉一个会筛错行的 bug**, feat, accepted）：
+  验收：真机（脏表）体检现在 **4 句**，其中 **`「city」有 3 种写法其实是同一个值（前后空格 / 全角，共 23 行）`**；
+  点这句 → 网格 **28 → 9 行**（` paris` 那一组）；`frontend/tests/variants.test.mjs` **4 passed**；`health.test.mjs` **14 passed**；前端套件 **1024/1024**。
+  一、**判定刻意窄**：NFKC + 折叠空白 + 去首尾，**不折叠大小写**（大小写是否同一件事该由读者判断）；
+  组里要有两种以上写法且至少一个被归一化改过才报——单个带空格的值只是脏，不是「写成两种」。
+  二、**修掉一个真 bug**：`buildClause` 把值两侧空白裁掉 ⇒ `city= paris` 变成 `city=paris`，**筛到另一组行**。
+  现在「写法不一致」的子句原样保留值（`keepWhitespace`），并有测试钉住。
+  三、**「不查清单」跟着实现走**：全角/空格已会查，就从 `HEALTH_NOT_CHECKED` 划掉；测试断言它不该再出现。
+
+
 Round 1830（`/lookup` 是**唯一不吭声的写盘接口**：重跑静默覆盖, fix, accepted）：
   验收：真机连续跑两次同一次关联——第一次 **`已生成 orders-lookup.csv：25 / 30 行匹配上，5 行没有匹配（显示 #N/A）`**；
   第二次 **`已生成 orders-lookup.csv（覆盖了上一次的同名结果）：25 / 30 …`**；`lookupreport.test.mjs` **5 passed**；前端套件 **1019/1019**。
