@@ -12067,7 +12067,16 @@ Round 1796（`--open` 打开的原来是**另一个产品**——新增 `--web` 
 Round 1797（自动探测 `dist` + **EPIPE 不再杀死服务**, feat, accepted）：
 Round 1798（`csvx | head` 原来会 **panic**——EPIPE 全局修复, fix, accepted）：
 Round 1799（发布包随带前端：装了 release 的用户也能看到**真界面**, feat, accepted）：
+Round 1816（`ui-e2e` 里最贵的一段 15 s：把**固定 sleep** 换成等条件, perf, accepted）：
+  验收：`frontend/scripts/check_notice_e2e.mjs` 单独跑 **9.7 s / 4/4 通过**（改造前阶段计时 **15 s**，省约 5 s）；
+  替换点三处：等 `.settings-button` 出现（两次）、等 `.settings-panel` 出现；删掉一处已被 `waitFor` 覆盖的 1.6 s 空等。
+  一、**门禁预算 315.7 s > 300 s（超 15.7 s）**，`ui-e2e` 81.6 s 是第二大项——减重从最贵的单脚本开始。
+  二、**固定 sleep 两头不讨好**：机器忙时太短（flake）、闲时太久（浪费）；等条件两头都对。
+  三、**下一步**：把这一改法推广到 `freeze`(9 s)/`tabs`(8 s)/`range`(8 s)/`focus`(8 s) 的同类空等。
+
+
 Round 1815（`tests` 挂了 6778 s 的**机制性原因**：同一工作区可并行跑多个 gate，抢 e2e 端口, fix, accepted）：
+  验收补记：`scripts/dev.sh` 的 `GATE_LOCK` 两态；整仓 `cargo test --workspace` 2m25.7s 通过（无竞争）。
   验收：无竞争时整仓测试 **2m25.7s 通过**（`cargo test --workspace --quiet`，未复现挂起 → 说明是**竞争**而非某条用例死等）；
   新增 gate 锁实测两态：**活锁** → `gate already running (pid 99999 …)` / 退出码 2；**死锁**（pid 不存在）→
   `stale gate lock from pid 99999 (not running); taking it over` 后正常开跑（`layout=ok`）。
@@ -12077,6 +12086,7 @@ Round 1815（`tests` 挂了 6778 s 的**机制性原因**：同一工作区可�
 
 
 Round 1814（`tests` 曾跑 **6778 s** 无结果——给门禁阶段加看门狗, fix, accepted）：
+  验收补记：`scripts/dev.sh` 的 `gate_timeout` 实测 5.0s/124；`:1000 bash scripts/dev.sh gate` 一轮全量验证。
   验收：本地实测 `gate_timeout 5 sleep 10` → **5.0 s 返回、退出码 124**；`gate_timeout 5 true` → **退出码 0**；
   `bash -n scripts/dev.sh` 通过。挂起从此变红且带 124，不再是「一下午没动静」。
   一、**这是今天的教训落成机制**：113 分钟的挂起说明**没有超时的阶段等于没有红**。
@@ -12085,6 +12095,7 @@ Round 1814（`tests` 曾跑 **6778 s** 无结果——给门禁阶段加看门�
 
 
 Round 1813（视觉基线绑死浏览器版本 ⇒ **Chrome 一升级必红**：改成「版本不符 → skip 并说明」, fix, accepted）：
+  验收补记：`scripts/lib/visual_stamp.py --self-test` 5 条断言；`scripts/check_visual_gate.sh` 两态实测。
   验收：`python3 scripts/lib/visual_stamp.py --self-test` → **`visual_stamp_self_test=ok`**（5 条断言，含 `verdict()` 三态）；
   **版本变更场景**（把基线 stamp 改回 `Chrome/158.0.8127.108`，本机是 `Chrome/159.0.8154.59`）→
   **`visual: skipped (baseline was measured on Chrome/158.0.8127.108, this machine runs Chrome/159.0.8154.59)`、退出码 0**；

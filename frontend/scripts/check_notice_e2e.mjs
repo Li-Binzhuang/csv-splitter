@@ -80,16 +80,17 @@ await send("Runtime.enable");
 await send("Network.enable");
 await send("Network.setCacheDisabled", { cacheDisabled: true });
 await send("Page.navigate", { url: FRONTEND });
-await sleep(1500);
+// Wait for the shell rather than for a stopwatch: a fixed sleep is either too short on a loaded machine or three seconds too long here.
+await waitFor("Boolean(document.querySelector('.settings-button'))", "app shell", 15000);
 await evaluate(`(() => {
   localStorage.setItem('csvx.apiBase', ${JSON.stringify(API)});
   localStorage.removeItem('csvx.view.v1');
   return true;
 })()`);
 await send("Page.navigate", { url: FRONTEND });
-await sleep(1600);
+await waitFor("Boolean(document.querySelector('.settings-button'))", "app shell after reload", 15000);
 await evaluate(`(() => { document.querySelector('.settings-button').click(); return true; })()`);
-await sleep(250);
+await waitFor("Boolean(document.querySelector('.settings-panel'))", "settings panel", 5000);
 await evaluate(`(() => {
   const row = [...document.querySelectorAll('.settings-panel .settings-row')]
     .find((node) => node.textContent.includes('打开表格'));
@@ -99,7 +100,6 @@ await evaluate(`(() => {
   select.dispatchEvent(new Event('change', { bubbles: true }));
   return true;
 })()`);
-await sleep(1600);
 await evaluate(`(() => { if (document.querySelector('.settings-panel')) document.querySelector('.settings-button').click(); return true; })()`);
 await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))", "grid");
 
