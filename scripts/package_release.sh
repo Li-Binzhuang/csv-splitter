@@ -33,6 +33,11 @@ cp skills/csvx-data/SKILL.md "$STAGE/skills/csvx-data/"
 cp examples/agent/README.md examples/agent/*.sh "$STAGE/examples/agent/"
 cp examples/try_csvx.sh "$STAGE/examples/try_csvx.sh"
 cp examples/try_csvx.sh "$STAGE/TRY_CSVX.sh"
+# 双击就能起：没有终端的同事不必先学会 ./csvx serve。
+cp examples/start_csvx.command "$STAGE/START_CSVX.command"
+chmod +x "$STAGE/START_CSVX.command"
+mkdir -p "$STAGE/data"
+cp examples/start_csvx_README.txt "$STAGE/data/放这里.txt" 2>/dev/null || true
 cp scripts/mcp_sdk/client.mjs scripts/mcp_sdk/package.json "$STAGE/mcp_sdk/"
 # The built frontend rides along as `web/`, which is where `csvx serve` looks first for a viewer. Without it an installed release
 # can only show the built-in page: every first-run improvement lives in the React app, and the last hop of "install it and look at
