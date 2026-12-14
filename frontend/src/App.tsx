@@ -16,6 +16,7 @@ import { forgetSheet } from "./lib/sheetstate";
 import { InsightsPanel } from "./components/InsightsPanel";
 import { ChartBoard } from "./components/ChartBoard";
 import { MergeSplitDialog } from "./components/MergeSplitDialog";
+import { FolderHealthDialog } from "./components/FolderHealthDialog";
 import { LookupDialog } from "./components/LookupDialog";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { SheetPreviewPanel } from "./components/SheetPreviewPanel";
@@ -127,6 +128,8 @@ export function App() {
   const [recent, setRecent] = useState<RecentEntry[]>([]);
   const [theme, setTheme] = useState<ThemePreference>("system");
   const [helpOpen, setHelpOpen] = useState(false);
+  // 目录级体检：一个目录十几张表，先看哪三张。
+  const [folderHealthOpen, setFolderHealthOpen] = useState(false);
   // Opened from an empty table: start on the help for that situation.
   const [helpQuery, setHelpQuery] = useState("");
   // What each open tab has behind it: a filter, an order, unwritten edits.
@@ -562,6 +565,14 @@ export function App() {
               体检
             </button>
           ) : null}
+          {/* 目录体检：表多的时候，一张一张打开是不现实的。 */}
+          <button
+            className="palette-button folder-health-button"
+            title="目录体检：一次看完这个文件夹里的所有表，按脏的程度排序"
+            onClick={() => setFolderHealthOpen(true)}
+          >
+            目录体检
+          </button>
           <SettingsMenu
             openSignal={settingsSignal}
             status={status}
@@ -1001,6 +1012,16 @@ export function App() {
             </div>
           );
         })()
+      ) : null}
+      {folderHealthOpen ? (
+        <FolderHealthDialog
+          dir={dir}
+          onClose={() => setFolderHealthOpen(false)}
+          onOpenSheet={(next) => {
+            setFolderHealthOpen(false);
+            openFile(next, dir);
+          }}
+        />
       ) : null}
       {helpOpen ? (
         <HelpOverlay
