@@ -45,7 +45,18 @@ export function dangerPrompt(
   return { question: `${text}？`, confirm: entry.confirm, recovery: entry.recovery };
 }
 
-/** True when the action can be undone with the journal's single undo. */
+/**
+ * True when the action can be undone with the journal's single undo.
+ *
+ * 只允许对**真机测过「撤销后数据确实回来」**的动作返回 `true`：确认框里那句「可以用撤销恢复」是给用户的承诺，
+ * 没有证据的 `true` 就是一句假话。证据放在 `docs/ERROR_RECOVERY_AUDIT.md`，`UNDO_EVIDENCE` 指向它，
+ * 并有测试检查「每个 `true` 都有对应的证据段落」。
+ */
 export function dangerUndoable(action: DangerAction): boolean {
   return action === "delete-row";
 }
+
+/** 每个可撤销动作的证据锚点：文档里必须真的出现这句话。 */
+export const UNDO_EVIDENCE: Partial<Record<DangerAction, string>> = {
+  "delete-row": "承诺成立",
+};

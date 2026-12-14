@@ -40,7 +40,23 @@
 `/journal` 归零（`canUndo=false`、`redo=1`，所以还能重做）。
 
 **结论**：`dangerUndoable("delete-row") = true` 这个承诺**有真机证据**，不是空话。
-按判据：`dangerUndoable` 为 `true` 的动作目前只有这一个，**它已通过**。
+
+### 这条判据已经做成检查
+
+`danger.ts` 里每个可撤销动作都要在 `UNDO_EVIDENCE` 里指向一段证据，而
+`frontend/tests/danger.test.mjs` 会读本文件，**要求那段证据真的存在**——锚点改成文档里没有的句子，测试立刻红
+（实测：把 `"承诺成立"` 换成 `"不存在的证据"`，`danger.test.mjs` 报红；改回来 4 passed）。
+
+判据执行情况：
+
+| 动作 | `dangerUndoable` | 证据 |
+|---|---|---|
+| `delete-row` | **true** | 本文件「二、误删了行想找回」 |
+| `clear-rules` | false | 文案已说实话：`只影响显示颜色，数据不动；清掉后要重新添加` |
+| `clear-notes` | false | 文案已说实话：`批注只存在这台浏览器，清掉后找不回来` |
+| `delete-view` | false | 文案已说实话：`只删这份筛选/排序记录，数据不动` |
+
+**没有一个 `true` 是没有证据的。**
 
 ## 三、还没验的（按发生频率排）
 
