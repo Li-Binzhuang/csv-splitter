@@ -3833,6 +3833,7 @@ export function DataTable({
             <button
               type="button"
               className="notice-action"
+              title="从头再做一遍（不是接着上次的位置继续）"
               onClick={() => {
                 const again = noticeRetry;
                 setNoticeRetry(null);
