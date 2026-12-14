@@ -198,3 +198,25 @@ test("a finding with no action is not rendered as a button", async () => {
   assert.match(source, /locateClause\(finding\) \? \(/, "按有无动作分两种渲染");
   assert.match(source, /health-line/, "点不了的用文字");
 });
+
+// 整列同一个值是结构，不是问题：否则一批干净表会全判成「看一眼」。
+test("a column that is the same value everywhere is not a repetition finding", async () => {
+  const { healthFindings } = await import("../src/lib/health.ts");
+  const column = { name: "note", rows: 60, nonEmpty: 60, empty: 0, distinct: 1, ragged: 0, numeric: null, top: [["ok", 60]] };
+  assert.deepEqual(healthFindings([column]), []);
+  // 有一点点变化就不算常量：57/60 是 95%，界内按常量放过；50/60（83%）就要给一句。
+  const at95 = { ...column, top: [["ok", 57], ["diff", 3]] };
+  assert.deepEqual(healthFindings([at95]), [], "95% 及以上按常量处理");
+  const mostly = { ...column, top: [["ok", 50], ["diff", 10]] };
+  assert.equal(healthFindings([mostly]).length, 1, "83% 仍然算重复要提一句");
+});
+
+// 一半以上是空值：这一列做不了结论，应当和列数不齐同级（先处理），而不是「看一眼」。
+test("a column that is half empty is as serious as ragged rows", async () => {
+  const { healthFindings } = await import("../src/lib/health.ts");
+  const half = { name: "city", rows: 60, nonEmpty: 30, empty: 30, distinct: 2, ragged: 0, numeric: null, top: [["Puebla", 30]] };
+  const finding = healthFindings([half]).find((entry) => entry.kind === "empty");
+  assert.equal(finding.weight, 3, "50% 空值给最高档");
+  const light = { ...half, empty: 6 };
+  assert.equal(healthFindings([light]).find((entry) => entry.kind === "empty").weight, 2, "10% 空值仍只是提示");
+});

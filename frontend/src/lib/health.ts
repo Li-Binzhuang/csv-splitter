@@ -54,7 +54,9 @@ function emptyFinding(columns: ColumnProfile[]): Finding | null {
     line: `「${worst.name}」有 ${worst.empty} 个空值（${share.toFixed(1)}%）`,
     column: worst.name,
     row: null,
-    weight: 2,
+    // 一半以上是空的，这一列已经**不能用来做结论**了，和「列数不齐」一样该先处理；
+    // 零星几个空格子只是提示（实测：50% 空的表原来只判「看一眼」，用户会以为不严重）。
+    weight: share >= 50 ? 3 : 2,
   };
 }
 
@@ -107,6 +109,9 @@ function duplicateFinding(columns: ColumnProfile[]): Finding | null {
   const shown = best.value.length > 24 ? `${best.value.slice(0, 24)}…` : best.value;
   // 说清楚「占这一列多少」：一个分类值出现 60 次是正常的，占满 60% 才值得看一眼。判断留给读者，数字我们给全。
   const share = best.column.rows > 0 ? (best.times / best.column.rows) * 100 : 0;
+  // 整列都是同一个值（≥95%）不是问题，是**结构**：状态位、导出标记、单一地区都会这样。
+  // 不跳过的话，一批干净表会全部判成「看一眼」，干净这一档就永远是空的（实测 17 张干净表全中招）。
+  if (share >= 95) return null;
   return {
     kind: "duplicate",
     line: `「${best.column.name}」里「${shown}」出现 ${best.times} 次（占 ${share.toFixed(1)}%）`,
