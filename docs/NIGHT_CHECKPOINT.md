@@ -1,22 +1,24 @@
-# csvx 夜间检查点（2026-12-14 14:26）
+# csvx 夜间检查点（2026-12-14 15:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1834**：**反向夹具复验 + 口径变更第 3 条：分类列的重复不算问题**, fix, accepted
+  - 证据：三、`health.test.mjs` **18 passed**（新增「分类列不报 / 重复主键要报」），前端 **1037/1037**
+  - 证据（待核）：验收：另建一份「反着来」的夹具——17 张干净表叫 `aaa-clean-*`（字母序最前、60–380 行），3 张坏表叫 `zz-*`（字母序最末、仅 40 行）
+  - 证据（待核）：结果：**2 次点击 / 916 ms**，`20 张表，3 张要先处理，17 张没问题；先看：zz-numbertext.csv、zz-empty.csv、zz-ragged.csv`
 - **Round 1833**：**回车暂存现在会吭声**——12-11 记下的缺陷已修, fix, accepted
-  - 证据：⌘+回车后 → **`已写入 1 格：amount → 1234——点「撤销修改」可以恢复刚才改过的单元格`**；`sheetstate.test.mjs` **7 passed**；前端套件 **1028/1028**
-  - 证据：** `frontend/tests/lookupreport.test.mjs` **4 条**：三数字解析（含「别的写法不许半匹配成假数字」）、三种状态句（全中 / 有缺 / 没有数字时回到旧句）、子句落在实际列名（原名 / `_ref` / 空列名跳过 / 什么都没有返回 `null`）
-  - 证据：**验收**：`node --test frontend/tests/lookupreport.test.mjs` → **4/4 pass**；在 `frontend/` 里跑 `npm test` → **1018/1018 pass**（由 1014 + 4）
-- **Round 1832**：目录级体检：**20 张表 864 ms 看完并排好序**, feat, accepted
-  - 证据：`frontend/tests/folderhealth.test.mjs` **5 passed**（排序含同分按行数再按路径）；前端套件 **1034/1034**
-  - 证据（待核）：**864 ms** 出表：`20 张表，12 张要先处理；先看：sheet-00.csv、sheet-12.csv、sheet-04.csv`
-- **Round 1832**：**纠正上一轮的一条错误结论**：后端解析条件时也会 trim，所以「裁空白会筛到另一组」是错的, fix, accepted
-  - 证据：`frontend/tests/folderhealth.test.mjs` **5 passed**（排序含同分按行数再按路径）；前端套件 **1034/1034**
-  - 证据（待核）：**864 ms** 出表：`20 张表，12 张要先处理；先看：sheet-00.csv、sheet-12.csv、sheet-04.csv`
+  - 证据：三、两处都有边界测试（95% 放过、83% 照报；50% 升档、10% 不升），`health.test.mjs` **17 passed**、前端 **1036/1036**
+  - 证据（待核）：**2 次点击 / 914 ms**，排在最前的三张正好是那三张坏表，17 张干净表零误报
+  - 证据（待核）：一、**整列同一个值（≥95%）不再算「重复」**：状态位/导出标记/单一地区都这样；不改则干净桶永远空（实测 17/17 误报）
+- **Round 1833**：**口径变更 ×2：常量列不算重复、半空列升为「先处理」**——批量体检的判定才与事实对齐, fix, accepted
+  - 证据：三、两处都有边界测试（95% 放过、83% 照报；50% 升档、10% 不升），`health.test.mjs` **17 passed**、前端 **1036/1036**
+  - 证据（待核）：**2 次点击 / 914 ms**，排在最前的三张正好是那三张坏表，17 张干净表零误报
+  - 证据（待核）：一、**整列同一个值（≥95%）不再算「重复」**：状态位/导出标记/单一地区都这样；不改则干净桶永远空（实测 17/17 误报）
 
-证据计数：可核查 5 条 / 待核 2 条
-证据趋势：当前 29%，上次 57% ↓，近 30 次最高 78%
+证据计数：可核查 3 条 / 待核 6 条
+证据趋势：当前 67%，上次 29% ↑，近 30 次最高 78%
 
 ## 未完成（结构不同的多项）
 
@@ -38,14 +40,14 @@
 
 ## 最近提交
 
+- `d6cecd63b fix(health): a constant column is structure, and a half-empty column is serious`
+- `1dee10702 feat(health): rows appear while the folder is still being scanned, and the big-file cost is measured`
+- `1177506ce feat(health): batch health for a whole folder, ranked so the first three are obvious`
 - `76d40bbfd docs(recovery): an external change to the cell being edited is refused, not overwritten`
 - `747c3ce77 fix(export): retry was real all along, so say what it actually does`
 - `9f31f55c2 docs(recovery): an export failure explains itself; whether retry re-runs is still open`
 - `7c116a3e2 test(danger): an undoable claim now has to point at evidence`
 - `bf9a62692 docs(recovery): the delete promise holds — 30 rows, 29, back to 30 with the values`
-- `94eecb4b8 docs(recovery): undo and redo round-trip measured; the delete promise is only a promise`
-- `136903693 ci(docs): two writing rules for instructions someone will follow, checked by a script`
-- `238e9edb1 docs(day): follow the document as a stranger would, and fix the two places it lied`
 
 ## 怎么复核
 

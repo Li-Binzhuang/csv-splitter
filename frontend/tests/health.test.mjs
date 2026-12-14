@@ -205,9 +205,10 @@ test("a column that is the same value everywhere is not a repetition finding", a
   const column = { name: "note", rows: 60, nonEmpty: 60, empty: 0, distinct: 1, ragged: 0, numeric: null, top: [["ok", 60]] };
   assert.deepEqual(healthFindings([column]), []);
   // 有一点点变化就不算常量：57/60 是 95%，界内按常量放过；50/60（83%）就要给一句。
-  const at95 = { ...column, top: [["ok", 57], ["diff", 3]] };
+  // 注意 distinct 要给足（这一列大体是唯一的），否则会被「分类列不算重复」那条先放过。
+  const at95 = { ...column, distinct: 60, top: [["ok", 57], ["diff", 3]] };
   assert.deepEqual(healthFindings([at95]), [], "95% 及以上按常量处理");
-  const mostly = { ...column, top: [["ok", 50], ["diff", 10]] };
+  const mostly = { ...column, distinct: 60, top: [["ok", 50], ["diff", 10]] };
   assert.equal(healthFindings([mostly]).length, 1, "83% 仍然算重复要提一句");
 });
 
@@ -219,4 +220,15 @@ test("a column that is half empty is as serious as ragged rows", async () => {
   assert.equal(finding.weight, 3, "50% 空值给最高档");
   const light = { ...half, empty: 6 };
   assert.equal(healthFindings([light]).find((entry) => entry.kind === "empty").weight, 2, "10% 空值仍只是提示");
+});
+
+// 分类列（少量取值铺满很多行）本来就会重复，那不是问题；重复只在「本该唯一」的列里才算。
+test("a categorical column is not a duplicate problem, a repeated key is", async () => {
+  const { healthFindings } = await import("../src/lib/health.ts");
+  const categorical = { name: "city", rows: 300, nonEmpty: 300, empty: 0, distinct: 9, ragged: 0, numeric: null, top: [["Paris", 60]] };
+  assert.deepEqual(healthFindings([categorical]), [], "9 个取值铺满 300 行是正常分类");
+  const key = { name: "order_id", rows: 300, nonEmpty: 300, empty: 0, distinct: 290, ragged: 0, numeric: null, top: [["O1001", 4]] };
+  const finding = healthFindings([key]).find((entry) => entry.kind === "duplicate");
+  assert.ok(finding, "本该唯一的列出现重复，要报");
+  assert.equal(finding.weight, 1);
 });

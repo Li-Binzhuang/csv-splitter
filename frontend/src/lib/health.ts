@@ -112,6 +112,10 @@ function duplicateFinding(columns: ColumnProfile[]): Finding | null {
   // 整列都是同一个值（≥95%）不是问题，是**结构**：状态位、导出标记、单一地区都会这样。
   // 不跳过的话，一批干净表会全部判成「看一眼」，干净这一档就永远是空的（实测 17 张干净表全中招）。
   if (share >= 95) return null;
+  // 分类列本来就该重复（city 9 个值铺满 300 行），那不是问题；**重复只有在「本该唯一的那一列」出现时才是问题**
+  // （订单号、主键重复 = 真的重了）。实测：不加这一条，17 张干净表全被判「看一眼」。
+  const distinctShare = best.column.rows > 0 ? best.column.distinct / best.column.rows : 1;
+  if (distinctShare < 0.5) return null;
   return {
     kind: "duplicate",
     line: `「${best.column.name}」里「${shown}」出现 ${best.times} 次（占 ${share.toFixed(1)}%）`,
