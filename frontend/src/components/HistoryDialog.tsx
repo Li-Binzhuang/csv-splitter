@@ -4,7 +4,8 @@
 // 也说不清「这半小时改了哪几格」）。我们本来就有可回溯的 journal，只是它停在后台。
 
 import { useEffect, useState } from "react";
-import { journal, undoEdit, type JournalResponse } from "../lib/api";
+import { journal, redo, schema, undoEdit, type JournalResponse } from "../lib/api";
+import { addressSentence, affectedAddresses } from "../lib/editlog";
 import { historyNote, historyRows, rewindImpact, rewindSentence } from "../lib/editlog";
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
@@ -21,13 +22,25 @@ export function HistoryDialog({
   const [state, setState] = useState<JournalResponse | null>(null);
   const [busy, setBusy] = useState(false);
   // 影响范围先摆出来再让人点确认：不用系统 confirm（它会挡住界面，也说不出上下文）。
-  const [pending, setPending] = useState<{ keepBefore: number; steps: number; cells: number } | null>(null);
+  const [pending, setPending] = useState<{
+    keepBefore: number;
+    steps: number;
+    cells: number;
+    addresses: string[];
+    more: number;
+  } | null>(null);
+  const [columns, setColumns] = useState<string[]>([]);
+  /** 上一次退回退了几步：用「重做」原样放回来（一步一个 redo）。 */
+  const [lastRewind, setLastRewind] = useState<number>(0);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   const load = async () => {
     try {
       setState(await journal(path));
+      // 列顺序用来把「哪一列」翻成 Excel 的列字母（A2、C6…），没有它就只报格数。
+      const table = await schema(path).catch(() => null);
+      setColumns(table?.columns.map((column) => column.name) ?? []);
     } catch (problem) {
       setError(formatError(problem));
     }
@@ -47,7 +60,8 @@ export function HistoryDialog({
       setNotice(rewindSentence(0, 0));
       return;
     }
-    setPending({ keepBefore, steps: impact.steps, cells: impact.cells });
+    const affected = affectedAddresses(rows, keepBefore, columns);
+    setPending({ keepBefore, steps: impact.steps, cells: impact.cells, addresses: affected.addresses, more: affected.more });
   };
 
   const rewind = async (keepBefore: number) => {
@@ -61,7 +75,8 @@ export function HistoryDialog({
         await undoEdit(path);
         undone += 1;
       }
-      setNotice(`已退回 ${undone} 步（影响 ${impact.cells} 格）；点「重做」可以再回来`);
+      setLastRewind(undone);
+      setNotice(`已退回 ${undone} 步（影响 ${impact.cells} 格）；点「撤销这次退回」可以再回来`);
       await load();
       onChanged();
     } catch (problem) {
@@ -117,6 +132,11 @@ export function HistoryDialog({
         {pending ? (
           <div className="history-confirm" role="alert">
             <p className="hint">{rewindSentence(pending.steps, pending.cells)}。</p>
+            {pending.addresses.length > 0 ? (
+              <p className="hint history-cells">
+                会动到：{addressSentence(pending.addresses, pending.more)}
+              </p>
+            ) : null}
             <button className="danger" disabled={busy} onClick={() => void rewind(pending.keepBefore)}>
               确认退回 {pending.steps} 步
             </button>
@@ -125,7 +145,39 @@ export function HistoryDialog({
             </button>
           </div>
         ) : null}
-        {notice ? <p className="hint" role="status">{notice}</p> : null}
+        {notice ? (
+          <div role="status" className="history-notice">
+            <p className="hint">{notice}</p>
+            {' '}
+            {lastRewind > 0 ? (
+              <button
+                className="link-button"
+                disabled={busy}
+                onClick={async () => {
+                  // 退回本身也是一次可撤销的动作：一步一个 redo，走回原处。
+                  setBusy(true);
+                  try {
+                    let restored = 0;
+                    for (let step = 0; step < lastRewind; step += 1) {
+                      await redo(path);
+                      restored += 1;
+                    }
+                    setNotice(`已把刚才退回的 ${restored} 步放回来`);
+                    setLastRewind(0);
+                    await load();
+                    onChanged();
+                  } catch (problem) {
+                    setError(formatError(problem));
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              >
+                撤销这次退回
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         {error ? <div className="error">{error}</div> : null}
         <div className="dialog-actions">
           <button onClick={() => void load()} disabled={busy}>

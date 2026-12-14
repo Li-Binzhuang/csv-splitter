@@ -61,3 +61,54 @@ export function historyNote(count: number): string {
   if (count > 500) return `共有 ${count} 条改动，只显示最近 200 条（更早的仍可用「撤销」一步步退回）`;
   return `共 ${count} 条改动`;
 }
+
+/** 列名 → 表格列号（A、B、…、AA）。地址用「列字母 + 行号」，和 Excel 的叫法一致。 */
+export function columnLetter(index: number): string {
+  let n = index + 1;
+  let letters = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    letters = String.fromCharCode(65 + rem) + letters;
+    n = Math.floor((n - 1) / 26);
+  }
+  return letters;
+}
+
+/** 从一行描述里读出它动过哪些格子（列 + 行），读不出来就返回空。 */
+function addressesIn(text: string, columns: readonly string[]): string[] {
+  const set = text.match(/set row (\d+) '([^']*)'/i);
+  if (set) {
+    const column = columns.indexOf(set[2]);
+    return [column >= 0 ? `${columnLetter(column)}${set[1]}` : `${set[2]}@${set[1]}行`];
+  }
+  const fill = text.match(/fill (\d+) row(s)? '(.*?)'/i);
+  if (fill) return [`${fill[3]} 共 ${fill[1]} 行`];
+  const insert = text.match(/insert (\d+) row/i);
+  if (insert) return [`插入 ${insert[1]} 行`];
+  const del = text.match(/delete (\d+) row/i);
+  if (del) return [`删除 ${del[1]} 行`];
+  return [];
+}
+
+/**
+ * 回退会动到哪些格子：**先把名字列出来**再让用户确认。
+ * 只给「6 格」不够——他要判断的是「这 6 格是不是我想退的那 6 格」。
+ */
+export function affectedAddresses(
+  rows: readonly HistoryRow[],
+  keepBefore: number,
+  columns: readonly string[],
+  limit = 6,
+): { addresses: string[]; more: number } {
+  // 按时间正序列出：读者是在问「这次会退掉哪几步」，先发生的先退。
+  const queued = rows.filter((row) => row.number >= keepBefore).sort((a, b) => a.number - b.number);
+  const all = queued.flatMap((row) => addressesIn(row.text, columns));
+  return { addresses: all.slice(0, limit), more: Math.max(0, all.length - limit) };
+}
+
+/** 长的地址清单压成一句，超出的用「…共 N 处」收尾。 */
+export function addressSentence(addresses: readonly string[], more: number): string {
+  if (addresses.length === 0) return "";
+  const head = addresses.join("、");
+  return more > 0 ? `${head}…共 ${addresses.length + more} 处` : head;
+}

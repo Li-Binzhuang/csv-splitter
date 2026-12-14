@@ -1025,10 +1025,9 @@ export function App() {
           path={file}
           onClose={() => setHistoryOpen(false)}
           onChanged={() => {
-            // 退回之后表要重读：数字已经变了。
-            const current = file;
-            setHistoryOpen(false);
-            openFile(current, dir);
+            // 退回之后表要重读，但**别关掉对话框**：结果句就写在里面，关了等于把结果藏起来
+            // （12-14 实测：退回成功、对话框却自己消失，用户看不到「已退回 5 步」）。
+            openFile(file, dir);
           }}
         />
       ) : null}
