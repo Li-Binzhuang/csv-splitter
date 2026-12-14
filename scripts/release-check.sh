@@ -60,6 +60,17 @@ case "$VERSION" in
   csvx*) printf '  ok   --version: %s\n' "$VERSION" ;;
   *) echo "FAIL: --version printed $VERSION" >&2; exit 1 ;;
 esac
+# 第二层：打进去的那个二进制要**自证身份**——版本号必须与 Cargo.toml 一致。
+# 只查「能跑 --version」是不够的：旧二进制同样能打印自己的旧版本号，用户拿到的就是上一版的行为，
+# 而我们修过的问题在他那里还在（12-14 干净环境实测就是这个症状：页面报「服务还没起来」）。
+# 注意：这里已经 cd 到临时目录了，Cargo.toml 要用 $OLDPWD 指回仓库。
+CARGO_VERSION="$(awk -F\" '/^version = /{print $2; exit}' "$OLDPWD/Cargo.toml")"
+SHIPPED_VERSION="$(printf '%s' "$VERSION" | awk '{print $2}')"
+if [ "$SHIPPED_VERSION" != "$CARGO_VERSION" ]; then
+  echo "FAIL: shipped $SHIPPED_VERSION, Cargo.toml says $CARGO_VERSION — 打包了旧货" >&2
+  exit 1
+fi
+printf '  ok   version matches Cargo.toml (%s)\n' "$CARGO_VERSION"
 
 ./csvx demo -o demo >/dev/null 2>&1
 [ -s demo/orders.csv ] || { echo "FAIL: demo produced no file" >&2; exit 1; }
@@ -68,6 +79,9 @@ printf '  ok   demo wrote %s bytes\n' "$(wc -c < demo/orders.csv | tr -d ' ')"
 ./csvx serve --check --root demo --addr 127.0.0.1:0 > check.log 2>&1 || {
   cat check.log >&2; echo "FAIL: the artifact's own configuration check failed" >&2; exit 1; }
 printf '  ok   serve --check\n'
+# 干净 HOME：用户机器上没有我们的任何既有配置。这一步曾经暴露过「服务在跑、页面却说服务没起来」。
+mkdir -p "$WORK/home"
+export HOME="$WORK/home"
 ./csvx serve --root demo --port 8790 > serve.log 2>&1 &
 SPID=$!
 for _ in $(seq 1 40); do
