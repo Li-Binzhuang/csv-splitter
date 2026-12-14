@@ -870,6 +870,11 @@ export function previewEdit(path: string, ops: string): Promise<EditPreview> {
   return request(PATHS.edit, { path, action: "transaction", ops, preview: 1 }, post);
 }
 
+/** 撤销一步（一个事务块算一步）。与命令行共用同一份 journal。 */
+export function undoEdit(path: string): Promise<EditResult> {
+  return request(PATHS.edit, { path, action: "undo" }, post);
+}
+
 export function applyTransaction(path: string, ops: string): Promise<EditResult> {
   return request(PATHS.edit, { path, action: "transaction", ops }, post);
 }

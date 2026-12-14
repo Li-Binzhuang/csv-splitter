@@ -89,6 +89,7 @@ export const MENUS: MenuGroup[] = [
     label: "编辑",
     items: [
       { id: "undo", label: "撤销", kind: "action", section: "撤销与重做", hint: "↑ 与 CLI 共享 journal" },
+      { id: "history", label: "编辑历史…", kind: "dialog", section: "撤销与重做", hint: "看改了什么；可退回到某一条之前" },
       { id: "redo", label: "重做", kind: "action", section: "撤销与重做" },
       { id: "edit-cell", label: "编辑选中格…", kind: "dialog", section: "单元格" },
       { id: "inspect-cell", label: "单元格详情…", kind: "dialog", section: "单元格" },

@@ -17,6 +17,7 @@ import { InsightsPanel } from "./components/InsightsPanel";
 import { ChartBoard } from "./components/ChartBoard";
 import { MergeSplitDialog } from "./components/MergeSplitDialog";
 import { FolderHealthDialog } from "./components/FolderHealthDialog";
+import { HistoryDialog } from "./components/HistoryDialog";
 import { LookupDialog } from "./components/LookupDialog";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { SheetPreviewPanel } from "./components/SheetPreviewPanel";
@@ -130,6 +131,8 @@ export function App() {
   const [helpOpen, setHelpOpen] = useState(false);
   // 目录级体检：一个目录十几张表，先看哪三张。
   const [folderHealthOpen, setFolderHealthOpen] = useState(false);
+  // 编辑历史：这半小时我改了哪几格，以及「退回到某一条之前」。
+  const [historyOpen, setHistoryOpen] = useState(false);
   // Opened from an empty table: start on the help for that situation.
   const [helpQuery, setHelpQuery] = useState("");
   // What each open tab has behind it: a filter, an order, unwritten edits.
@@ -415,6 +418,10 @@ export function App() {
     }
     if (id === "help") {
       setHelpOpen(true);
+      return;
+    }
+    if (id === "history") {
+      setHistoryOpen(true);
       return;
     }
     if (id.startsWith("panel:")) {
@@ -1012,6 +1019,18 @@ export function App() {
             </div>
           );
         })()
+      ) : null}
+      {historyOpen && file ? (
+        <HistoryDialog
+          path={file}
+          onClose={() => setHistoryOpen(false)}
+          onChanged={() => {
+            // 退回之后表要重读：数字已经变了。
+            const current = file;
+            setHistoryOpen(false);
+            openFile(current, dir);
+          }}
+        />
       ) : null}
       {folderHealthOpen ? (
         <FolderHealthDialog

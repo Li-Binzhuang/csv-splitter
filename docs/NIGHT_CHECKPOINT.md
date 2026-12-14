@@ -1,20 +1,20 @@
-# csvx 夜间检查点（2026-12-14 20:03）
+# csvx 夜间检查点（2026-12-14 20:28）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1838**：**双击启动的出口：关窗口真的会停服务**, fix, accepted
+- **Round 1839**：**编辑历史：改 10 格 → 看 10 条 → 退回第 6 条之前（先报影响 5 步/5 格）**, feat, accepted
+  - 证据：一、**`frontend/tests/editlog.test.mjs` 4 passed**（新条目在上、规模按格/行读、退回影响、三种历史长度说法），前端套件 **1051/1051**
   - 证据：三、守卫：`crates/cli/tests/serve.rs` 的 `closing_the_terminal_stops_the_server` 断言源码里 SIGINT/SIGTERM/SIGHUP 三处都指向同一个 handler
   - 证据：`cargo test -p csvx-cli --test serve` **224 passed**（含新增 1 条）
-  - 证据：① `cargo fmt --check` **红**（12 处 diff，全在 `serve.rs` 的 `mkdir` 分支）→ `cargo fmt` 后复跑 **绿（2 s）**；
-- **Round 1837**：**统一门禁全绿：fmt / clippy / test / release-check / gate 五项过**, ci, accepted
+- **Round 1838**：**双击启动的出口：关窗口真的会停服务**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1836**：**交给没装 Rust 的人：干净 HOME 里跑通，并修掉「发旧二进制」**, fix, accepted
+- **Round 1837**：**统一门禁全绿：fmt / clippy / test / release-check / gate 五项过**, ci, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
-证据趋势：当前 0%，上次 17% ↓，近 30 次最高 78%
+证据趋势：当前 0%，上次 0% →，近 30 次最高 78%
 跳过（最近 2 天）：workflow ×1（最近 2026-12-14 18:31，Chrome did not start）
 
 ## 未完成（结构不同的多项）
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `c1b8c1005 fix(serve): closing the terminal window now stops the service, and a second launch reuses the running one`
 - `efe2fd88a feat(release): a double-clickable launcher, so starting it is not a terminal lesson`
 - `ca770b41d docs(findability): where today's new abilities live, and the one that lives in the terminal`
 - `14741935a ci(gate): the first unified run of today's twenty-three commits, and what it caught`
@@ -44,7 +45,6 @@
 - `6f02bcb2f ci(release): the shipped binary has to prove its version, and serve now runs in a clean HOME`
 - `1aad30480 fix(release): refuse to package a stale binary, after a clean-home run exposed why it matters`
 - `e19156e04 ci(batch): a script that proves batch conversion leaves the originals alone`
-- `1902a59ff feat(convert): batch a whole folder into utf-8 in two clicks, never touching the originals`
 
 ## 怎么复核
 
