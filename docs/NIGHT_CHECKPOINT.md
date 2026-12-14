@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-14 20:34）
+# csvx 夜间检查点（2026-12-14 21:00）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `3138c7dfb feat(history): name the cells, handle length, and let the rewind itself be undone`
 - `4c40388f4 feat(history): see the ten cells you changed, and rewind to before the sixth`
 - `c1b8c1005 fix(serve): closing the terminal window now stops the service, and a second launch reuses the running one`
 - `efe2fd88a feat(release): a double-clickable launcher, so starting it is not a terminal lesson`
@@ -44,7 +45,6 @@
 - `14741935a ci(gate): the first unified run of today's twenty-three commits, and what it caught`
 - `3ce534095 chore(fmt): land the rustfmt and checkpoint text already on disk, so round start is a clean tree`
 - `6f02bcb2f ci(release): the shipped binary has to prove its version, and serve now runs in a clean HOME`
-- `1aad30480 fix(release): refuse to package a stale binary, after a clean-home run exposed why it matters`
 
 ## 怎么复核
 
