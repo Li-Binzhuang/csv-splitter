@@ -12114,6 +12114,17 @@ Round 1832（**纠正上一轮的一条错误结论**：后端解析条件时也
   三、**教训**：比较两组筛选结果要看**行号**，不要只看条数——条数相同不代表同一批行。
 
 
+Round 1836（**交给没装 Rust 的人：干净 HOME 里跑通，并修掉「发旧二进制」**, fix, accepted）：
+  验收：`dist/csvx-4.2.0-darwin-arm64.tar.gz`（含 `web/` 5 项资产）解包到临时 HOME（`/tmp/cleanhome`，空配置），
+  `HOME=/tmp/cleanhome ./csvx serve --root /tmp/cleanrun/data --addr 127.0.0.1:18081` → 页面 `csvx workbench`、
+  自动打开 `orders.csv`、**首行渲染 `1 O0001 C0002 10 ok`**（28 行视口）、`/assets/*.js|css` 均 200。
+  一、**踩到并修掉一个真事故**：`package_release.sh` 只在二进制**不存在**时才编译，于是 12-10 的老二进制被打进 12-14 的包；
+  老二进制不给 `index.html` 注入 `<meta name="csvx-api">`，页面按默认 `127.0.0.1:8765` 找服务 → 服务在 18081 跑着却显示「服务还没起来」。
+  现在打包前先跑 `check_build_freshness.py`，**旧了就重编**；重打包后页面带上 `content="http://127.0.0.1:18081"`，首行正常。
+  二、`docs/HANDOVER_FIRST_RUN.md` 写了「拿到 tarball → 看见第一行」的五条命令与干净环境实测数字。
+  三、待办：`scripts/check_handover.sh`（解包到临时 HOME、起服务、断言 meta 与首行，失败即红）。
+
+
 Round 1835（**批量转换：20 张混合编码 → 新目录，2 次点击 / 2.0 s，原文件字节未变**, feat, accepted）：
   验收：夹具 `/tmp/mix` = 10 UTF-8 + 6 GBK + 2 UTF-16LE + 2 列数不齐；顶部「目录体检」（打开即扫）→「全部转成 UTF-8（20 张）」，
   **2 次点击 / 2 016 ms**，`20 张全部转好了 · 新目录 utf8-20261214-163422/（原文件不动）`，失败 0；

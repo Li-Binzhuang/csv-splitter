@@ -5,6 +5,11 @@ cd "$(dirname "$0")/.."
 BIN=${BIN:-target/release/csvx}
 if [[ ! -x "$BIN" ]]; then
   cargo build --release -p csvx-cli
+elif ! python3 scripts/check_build_freshness.py "$BIN"; then
+  # 「有就不编」= 发旧货：12-10 的老二进制被重新打进 12-14 的包里，页面于是报「服务还没起来」
+  # （老版本不给 index.html 注入 csvx-api，页面就去默认端口找服务）。旧了就重编，不打包。
+  echo "release binary is older than the sources — rebuilding"
+  cargo build --release -p csvx-cli
 fi
 VERSION=$("$BIN" --version | awk '{print $2}')
 PLATFORM=$(uname -s | tr '[:upper:]' '[:lower:]')-$(uname -m)
