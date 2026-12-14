@@ -1,23 +1,23 @@
-# csvx 夜间检查点（2026-12-14 18:28）
+# csvx 夜间检查点（2026-12-14 18:33）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1837**：**统一门禁全绿：fmt / clippy / test / release-check / gate 五项过**, ci, accepted
+  - 证据：① `cargo fmt --check` **红**（12 处 diff，全在 `serve.rs` 的 `mkdir` 分支）→ `cargo fmt` 后复跑 **绿（2 s）**；
+  - 证据：③ `cargo test -p csvx-cli` **绿 109 s**（10 / 556 / 6 / 25 / 224 / 2 全 ok）、`cargo test -p csvx-core` **绿 10 s**；
+  - 证据：④ `scripts/release-check.sh` **绿 82 s**（含 `version matches Cargo.toml (4.2.0)`、`/rows answered with keys`）；
 - **Round 1836**：**交给没装 Rust 的人：干净 HOME 里跑通，并修掉「发旧二进制」**, fix, accepted
-  - 证据：验收：`dist/csvx-4.2.0-darwin-arm64.tar.gz`（由 `scripts/package_release.sh` 打出，含 `web/` 5 项资产）解包到临时 HOME（`/tmp/cleanhome`，空配置）
-  - 证据：自动打开 `orders.csv`、**首行渲染 `1 O0001 C0002 10 ok`**（28 行视口、`scripts/release-check.sh` 的 6 项均 `ok`）、`/assets/*.js|css` 均 200
+  - 证据：无（本轮正文里没有可核查的数字）
 - **Round 1835**：**批量转换：20 张混合编码 → 新目录，2 次点击 / 2.0 s，原文件字节未变**, feat, accepted
   - 证据：验收：夹具 `/tmp/mix` = 10 UTF-8 + 6 GBK + 2 UTF-16LE + 2 列数不齐（`frontend/tests/batchconvert.test.mjs` 覆盖同一套目标路径规则）；顶部「目录体检」（打开即扫）→「全部转成 UTF-8（20 张）」
   - 证据：三、`batchconvert.test.mjs` **6 passed**（目标/重名/目录名/失败翻译/汇总/看不了的原因），前端 **1044/1044**，`cargo check` 通过
   - 证据（待核）：**2 次点击 / 2 016 ms**，`20 张全部转好了 · 新目录 utf8-20261214-163422/（原文件不动）`，失败 0；
-- **Round 1834**：**反向夹具复验 + 口径变更第 3 条：分类列的重复不算问题**, fix, accepted
-  - 证据：验收：另建一份「反着来」的夹具（`frontend/tests/folderhealth.test.mjs` 的排序规则同样被反向数据验证）——17 张干净表叫 `aaa-clean-*`（字母序最前、60–380 行），3 张坏表叫 `zz-*`（字母序最末、仅 40 行）
-  - 证据：三、`health.test.mjs` **18 passed**（新增「分类列不报 / 重复主键要报」），前端 **1037/1037**
-  - 证据（待核）：结果：**2 次点击 / 916 ms**，`20 张表，3 张要先处理，17 张没问题；先看：zz-numbertext.csv、zz-empty.csv、zz-ragged.csv`
 
-证据计数：可核查 6 条 / 待核 2 条
-证据趋势：当前 25%，上次 67% ↓，近 30 次最高 78%
+证据计数：可核查 5 条 / 待核 1 条
+证据趋势：当前 17%，上次 25% ↓，近 30 次最高 78%
+跳过（最近 2 天）：workflow ×1（最近 2026-12-14 18:31，Chrome did not start）
 
 ## 未完成（结构不同的多项）
 
@@ -34,11 +34,12 @@
 
 ## 仓库状态
 
-- 未推送提交：**0**
+- 未推送提交：**1**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `3ce534095 chore(fmt): land the rustfmt and checkpoint text already on disk, so round start is a clean tree`
 - `6f02bcb2f ci(release): the shipped binary has to prove its version, and serve now runs in a clean HOME`
 - `1aad30480 fix(release): refuse to package a stale binary, after a clean-home run exposed why it matters`
 - `e19156e04 ci(batch): a script that proves batch conversion leaves the originals alone`
@@ -46,7 +47,6 @@
 - `98668e0dc fix(health): the batch result names the directory the files actually went into, and stops showing markdown asterisks`
 - `bf2cf514d feat(health): batch encoding conversion lives inside the folder check, and tables it cannot read stop disappearing`
 - `43316cdc2 docs(health): close the batch-health arc with one evidence block`
-- `b909d3bcc fix(health): repetition belongs to columns that should be unique, and the ranking survives a reversed fixture`
 
 ## 怎么复核
 

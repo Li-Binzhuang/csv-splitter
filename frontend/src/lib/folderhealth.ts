@@ -78,3 +78,34 @@ export function firstThree(ranked: readonly RankedSheet[]): string[] {
     .slice(0, 3)
     .map((sheet) => sheet.path);
 }
+
+/**
+ * 谁该显示在屏幕上。体检读不出来的表**不能**跟着「读出来的表」一起被藏起来：
+ * 一个目录里全是 UTF-16 时读出来的是 0 张，而那张清单原先挂在「读出来的表 > 0」这个分支里，
+ * 于是用户只看见一个「开始看」按钮——既看不到那几张表，也没有批量转成 UTF-8 的入口。
+ * 读不出来的表正是最需要转码的那些，藏起来等于把它们判了「不存在」。
+ */
+export interface HealthLayout {
+  /** 显示「开始看 / 再看一遍」按钮：还没看，或者一张都没读出来。 */
+  start: boolean;
+  /** 显示排序表与「全部转成」：只有真读出来表才有排序可谈。 */
+  table: boolean;
+  /** 显示读不出来的清单：只要有一张读不出来就显示，不管别的表读没读出来。 */
+  unreadable: boolean;
+  /** 零张能读、N 张看不了时的那句话；其他情况为 null（不额外啰嗦）。 */
+  emptyNote: string | null;
+}
+
+export function healthLayout(sheets: readonly SheetHealth[] | null, unreadable: number): HealthLayout {
+  const parsed = sheets?.length ?? 0;
+  const scanned = sheets !== null;
+  const anyUnreadable = unreadable > 0;
+  return {
+    start: !scanned || parsed === 0,
+    table: scanned && parsed > 0,
+    unreadable: anyUnreadable,
+    emptyNote: scanned && parsed === 0 && anyUnreadable
+      ? `这个目录里 ${unreadable} 张表一张都没读出来（不是不存在，只是读不出列信息）；它们可以直接批量转成 UTF-8`
+      : null,
+  };
+}

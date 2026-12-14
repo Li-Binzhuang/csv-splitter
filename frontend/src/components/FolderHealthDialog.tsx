@@ -8,7 +8,7 @@ import { analyze, listFiles, rows } from "../lib/api";
 import { healthFindings } from "../lib/health";
 import { numberTextColumns } from "../lib/numbertext";
 import { variantColumns } from "../lib/variants";
-import { folderSummary, firstThree, rankSheets, verdictLabel, type SheetHealth } from "../lib/folderhealth";
+import { folderSummary, firstThree, healthLayout, rankSheets, verdictLabel, type SheetHealth } from "../lib/folderhealth";
 import { batchRunDir, batchSummary, batchTargets, batchFailureReason, unreadableReason, type BatchResult } from "../lib/batchconvert";
 import { job, startConvert } from "../lib/api";
 import { formatError } from "../lib/errors";
@@ -146,6 +146,8 @@ export function FolderHealthDialog({
 
   const ranked = rankSheets(sheets ?? []);
   const top = firstThree(ranked);
+  // 读不出来的表不能跟着「读出来的表」一起隐藏：整目录 UTF-16 时读出来 0 张，最该转码的几张反而消失。
+  const layout = healthLayout(sheets, unreadable.length);
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -159,12 +161,13 @@ export function FolderHealthDialog({
         <DialogKeys onClose={onClose} />
         <h2 id="folder-health-title">目录体检</h2>
         <p className="hint">把「{dir}」里的表一次看完，按脏的程度排序；点一行进入那张表。</p>
-        {sheets === null || sheets.length === 0 ? (
+        {layout.start ? (
           <button className="primary" disabled={busy} onClick={() => void scan()}>
-            {busy ? status || "正在看…" : "开始看"}
+            {busy ? status || "正在看…" : layout.table || layout.unreadable ? "再看一遍" : "开始看"}
           </button>
         ) : null}
-        {sheets !== null && sheets.length > 0 ? (
+        {layout.emptyNote ? <p className="hint">{layout.emptyNote}</p> : null}
+        {layout.table ? (
           <>
             <p className="hint folder-health-summary">
               {folderSummary(ranked)}
@@ -208,6 +211,35 @@ export function FolderHealthDialog({
               </tbody>
             </table>
             {busy ? <p className="hint">{status}</p> : null}
+          </>
+        ) : null}
+        {layout.unreadable ? (
+          <div className="folder-health-unreadable">
+            <p className="hint">
+              {unreadable.length} 张表体检看不了（不是不存在，只是读不出列信息）：{" "}
+            </p>
+            <ul>
+              {unreadable.map((entry) => (
+                <li key={entry.path}>
+                  {/* 体检看不了 ≠ 不能转：勾上照样进批量转换。 */}
+                  <input
+                    type="checkbox"
+                    aria-label={`转换 ${entry.path}`}
+                    checked={checked.includes(entry.path)}
+                    onChange={(event) =>
+                      setChecked((current) =>
+                        event.target.checked ? [...current, entry.path] : current.filter((path) => path !== entry.path),
+                      )
+                    }
+                  />{" "}
+                  {entry.path} — {entry.reason}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {layout.table || layout.unreadable ? (
+          <>
             <div className="folder-health-batch">
               <label className="hint">
                 源编码
@@ -217,7 +249,10 @@ export function FolderHealthDialog({
                   <option value="utf-16le">UTF-16LE（Windows 记事本另存的那种）</option>
                 </select>
               </label>
-              <button onClick={() => setChecked(ranked.filter((sheet) => sheet.verdict !== "clean").map((sheet) => sheet.path))}>
+              <button
+                disabled={ranked.length === 0}
+                onClick={() => setChecked(ranked.filter((sheet) => sheet.verdict !== "clean").map((sheet) => sheet.path))}
+              >
                 选中要处理的
               </button>
               <button
@@ -244,31 +279,6 @@ export function FolderHealthDialog({
                 <button onClick={() => setStopRequested(true)}>停下来</button>
               ) : null}
             </div>
-            {unreadable.length > 0 ? (
-              <div className="folder-health-unreadable">
-                <p className="hint">
-                  {unreadable.length} 张表体检看不了（不是不存在，只是读不出列信息）：{" "}
-                </p>
-                <ul>
-                  {unreadable.map((entry) => (
-                    <li key={entry.path}>
-                      {/* 体检看不了 ≠ 不能转：勾上照样进批量转换。 */}
-                      <input
-                        type="checkbox"
-                        aria-label={`转换 ${entry.path}`}
-                        checked={checked.includes(entry.path)}
-                        onChange={(event) =>
-                          setChecked((current) =>
-                            event.target.checked ? [...current, entry.path] : current.filter((path) => path !== entry.path),
-                          )
-                        }
-                      />{" "}
-                      {entry.path} — {entry.reason}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
             {results && results.length > 0 ? (
               <>
                 <p className="hint" role="status">

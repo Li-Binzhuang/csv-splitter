@@ -1,7 +1,7 @@
 // 目录里十几张表，先处理哪三张 —— 排序规则必须能解释，否则用户不知道该信谁。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { rankSheets, folderSummary, firstThree, verdictFor, verdictLabel } from "../src/lib/folderhealth.ts";
+import { rankSheets, folderSummary, firstThree, verdictFor, verdictLabel, healthLayout } from "../src/lib/folderhealth.ts";
 
 const f = (kind, weight, line) => ({ kind, line, column: "c", row: null, weight });
 
@@ -46,4 +46,30 @@ test("空目录不吹哨", () => {
   assert.deepEqual(rankSheets([]), []);
   assert.equal(folderSummary([]), "这个目录里没有表");
   assert.deepEqual(firstThree([]), []);
+});
+
+// 整个目录全是 UTF-16 时，读出来的是 0 张：那份「看不了的清单」必须照样显示，
+// 否则用户只看见一个按钮，最该转码的那几张表和批量转换入口一起消失。
+test("零张能读时，看不了的清单和转码入口仍然要显示", () => {
+  const layout = healthLayout([], 3);
+  assert.equal(layout.table, false, "没有读出来的表就没有排序表");
+  assert.equal(layout.unreadable, true, "清单不能跟着一起隐藏");
+  assert.match(layout.emptyNote, /3 张表一张都没读出来/);
+  assert.match(layout.emptyNote, /批量转成 UTF-8/, "要指出下一步还能做什么");
+});
+
+test("有表读出来时，清单照样显示，但不加那句啰嗦话", () => {
+  const layout = healthLayout([{ path: "a.csv", rows: 3, findings: [] }], 2);
+  assert.equal(layout.table, true);
+  assert.equal(layout.start, false, "已经看过了，不再显示「开始看」");
+  assert.equal(layout.unreadable, true);
+  assert.equal(layout.emptyNote, null);
+});
+
+test("还没开始看、以及目录里一张读不出来也没有：不冒那句话，按钮照旧", () => {
+  const before = healthLayout(null, 0);
+  assert.deepEqual([before.start, before.table, before.unreadable, before.emptyNote], [true, false, false, null]);
+  // 空目录：按钮仍是唯一出路，但别编一句「N 张表一张都没读出来」。
+  const empty = healthLayout([], 0);
+  assert.deepEqual([empty.start, empty.table, empty.unreadable, empty.emptyNote], [true, false, false, null]);
 });
