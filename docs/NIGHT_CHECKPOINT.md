@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-11 18:04）
+# csvx 夜间检查点（2026-12-14 09:58）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -17,7 +17,6 @@
 
 证据计数：可核查 3 条 / 待核 4 条
 证据趋势：当前 57%，上次 57% →，近 30 次最高 78%
-跳过（最近 2 天）：ui-visual ×7（最近 2026-12-11 10:23，baseline was measured on Chrome/158.0.8127.108, this machine runs Chrome/159.0.8154.59）
 
 ## 未完成（结构不同的多项）
 
@@ -39,14 +38,14 @@
 
 ## 最近提交
 
+- `9453ec749 docs(day): finish the walkthrough — edit, clear filter, export xlsx, reopen`
+- `aa224a787 docs(day): first five steps of a whole working day, timed in one continuous run`
+- `7866d2ec1 fix(stats): correct yesterday's claim — the backend trims too, so that group cannot be filtered at all`
 - `a233096ff feat(stats): the same value written several ways, and a clause that no longer filters the wrong rows`
 - `224408614 fix(lookup): the one writer that replaced a file without saying so`
 - `03e06044d docs(progress): say that the push is still waiting on the network`
 - `21f01bd2b feat(lookup): name the rows that found no partner, and let one click show only them`
 - `4f289302b feat(lookup): say how many rows found no partner, and offer the filter that shows them`
-- `7392e6a3f docs(lookup): walk the vlookup flow with a fixture that has unmatched keys`
-- `ddae2b195 fix(stats): the export says where the file goes, because it does not go where the others go`
-- `0af910345 fix(stats): thirteen actions in this panel did something without saying so`
 
 ## 怎么复核
 
