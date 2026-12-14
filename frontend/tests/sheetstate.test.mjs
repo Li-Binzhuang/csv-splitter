@@ -61,3 +61,15 @@ test("the preview answers Esc and Ctrl+Enter, and nothing else", async () => {
   assert.equal(previewKeyAction({ key: "Enter" }), null);
   assert.equal(previewKeyAction({ key: "a" }), null);
 });
+
+// 回车只暂存，必须说清「还没写」以及怎么应用——实测按完回车提示栏是空的，用户会以为保存了。
+test("staging an edit says it is staged, not saved", async () => {
+  const { stagedNotice } = await import("../src/lib/sheetstate.ts");
+  const text = stagedNotice("amount", "1234");
+  assert.match(text, /已暂存：amount → "1234"/);
+  assert.match(text, /⌘\/Ctrl\+回车应用/);
+  assert.match(text, /文件还没改/);
+  // 长值截断，别把提示栏撑爆。
+  const long = stagedNotice("note", "x".repeat(60));
+  assert.ok(long.includes("…"), long);
+});

@@ -216,7 +216,7 @@ import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords"
 import { isErrorNotice, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
 import { overflowEdges, overflowHint } from "../lib/scrollcue";
-import { cancelStagedMessage, previewKeyAction } from "../lib/sheetstate";
+import { cancelStagedMessage, previewKeyAction, stagedNotice } from "../lib/sheetstate";
 import {
   canStartExport,
   exportBlockedReason,
@@ -2071,6 +2071,9 @@ export function DataTable({
       const warnings = warningsFor(draft, cellRules, columns[selection.col] ?? "");
       if (warnings.length > 0) {
         setNotice(`校验提示：${warnings.join("；")}（仍可确认写入）`);
+      } else {
+        // 不吭声会被读成「已经保存了」：明说这是暂存，以及怎么应用。
+        setNotice(stagedNotice(columns[selection.col] ?? "", draft ?? ""));
       }
     } catch (problem) {
       setPreview(null);

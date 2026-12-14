@@ -91,3 +91,14 @@ export function previewKeyAction(event: {
   }
   return null;
 }
+
+/**
+ * 暂存之后必须说一句。
+ *
+ * 单元格里按回车只是**暂存**（预览），要 ⌘/Ctrl+回车才写入。实测：按完回车提示栏是空的，
+ * 用户会以为已经保存了——这是「改完不知道改没改」，比报错更糟（`docs/DAY_WORKFLOW_AUDIT.md` 有记录）。
+ */
+export function stagedNotice(column: string, value: string): string {
+  const shown = value.length > 24 ? `${value.slice(0, 24)}…` : value;
+  return `已暂存：${column} → ${JSON.stringify(shown)}；按 ⌘/Ctrl+回车应用，Esc 放弃（文件还没改）`;
+}

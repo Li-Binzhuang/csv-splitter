@@ -1,9 +1,13 @@
-# csvx 夜间检查点（2026-12-14 09:58）
+# csvx 夜间检查点（2026-12-14 10:01）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1833**：**回车暂存现在会吭声**——12-11 记下的缺陷已修, fix, accepted
+  - 证据：⌘+回车后 → **`已写入 1 格：amount → 1234——点「撤销修改」可以恢复刚才改过的单元格`**；`sheetstate.test.mjs` **7 passed**；前端套件 **1028/1028**
+  - 证据：** `frontend/tests/lookupreport.test.mjs` **4 条**：三数字解析（含「别的写法不许半匹配成假数字」）、三种状态句（全中 / 有缺 / 没有数字时回到旧句）、子句落在实际列名（原名 / `_ref` / 空列名跳过 / 什么都没有返回 `null`）
+  - 证据：**验收**：`node --test frontend/tests/lookupreport.test.mjs` → **4/4 pass**；在 `frontend/` 里跑 `npm test` → **1018/1018 pass**（由 1014 + 4）
 - **Round 1832**：**纠正上一轮的一条错误结论**：后端解析条件时也会 trim，所以「裁空白会筛到另一组」是错的, fix, accepted
   - 证据：③点不了的句子**渲染成文字**（`health-line`），不再是点了没反应的按钮；`health.test.mjs` **15 passed**、前端 **1026/1026**
   - 证据（待核）：验收：同一张表上比对了三种子句（实测 `/rows` 返回的行号）：`city= paris` → **ids [3,7,11,15,19,23,27]**（7 行）
@@ -11,12 +15,9 @@
 - **Round 1831**：体检补上第三类脏：**「同一个值几种写法」，顺手修掉一个会筛错行的 bug**, feat, accepted
   - 证据：点这句 → 网格 **28 → 9 行**（` paris` 那一组）；`frontend/tests/variants.test.mjs` **4 passed**；`health.test.mjs` **14 passed**；前端套件 **1024/1024**
   - 证据（待核）：验收：真机（脏表）体检现在 **4 句**，其中 **`「city」有 3 种写法其实是同一个值（前后空格 / 全角，共 23 行）`**；
-- **Round 1830**：`/lookup` 是**唯一不吭声的写盘接口**：重跑静默覆盖, fix, accepted
-  - 证据：第二次 **`已生成 orders-lookup.csv（覆盖了上一次的同名结果）：25 / 30 …`**；`lookupreport.test.mjs` **5 passed**；前端套件 **1019/1019**
-  - 证据（待核）：验收：真机连续跑两次同一次关联——第一次 **`已生成 orders-lookup.csv：25 / 30 行匹配上，5 行没有匹配（显示 #N/A）`**；
 
-证据计数：可核查 3 条 / 待核 4 条
-证据趋势：当前 57%，上次 57% →，近 30 次最高 78%
+证据计数：可核查 5 条 / 待核 3 条
+证据趋势：当前 38%，上次 57% ↓，近 30 次最高 78%
 
 ## 未完成（结构不同的多项）
 
@@ -38,6 +39,7 @@
 
 ## 最近提交
 
+- `39c2ace97 docs(progress): replace the stale handover with what is actually next`
 - `9453ec749 docs(day): finish the walkthrough — edit, clear filter, export xlsx, reopen`
 - `aa224a787 docs(day): first five steps of a whole working day, timed in one continuous run`
 - `7866d2ec1 fix(stats): correct yesterday's claim — the backend trims too, so that group cannot be filtered at all`
@@ -45,7 +47,6 @@
 - `224408614 fix(lookup): the one writer that replaced a file without saying so`
 - `03e06044d docs(progress): say that the push is still waiting on the network`
 - `21f01bd2b feat(lookup): name the rows that found no partner, and let one click show only them`
-- `4f289302b feat(lookup): say how many rows found no partner, and offer the filter that shows them`
 
 ## 怎么复核
 
