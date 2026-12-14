@@ -56,6 +56,8 @@ export function FolderHealthDialog({
             variantColumns(sample.columns, sample.rows),
           );
           collected.push({ path, rows: profile.columns[0]?.rows ?? 0, findings });
+          // 每看完一张就先显示一张：20 张表里有大文件时，等全部算完会像卡住。
+          setSheets([...collected]);
         } catch {
           // 单张表读失败不该毁掉整次扫描：跳过它，其余照旧排。
           continue;
@@ -86,11 +88,12 @@ export function FolderHealthDialog({
         <DialogKeys onClose={onClose} />
         <h2 id="folder-health-title">目录体检</h2>
         <p className="hint">把「{dir}」里的表一次看完，按脏的程度排序；点一行进入那张表。</p>
-        {sheets === null ? (
+        {sheets === null || sheets.length === 0 ? (
           <button className="primary" disabled={busy} onClick={() => void scan()}>
             {busy ? status || "正在看…" : "开始看"}
           </button>
-        ) : (
+        ) : null}
+        {sheets !== null && sheets.length > 0 ? (
           <>
             <p className="hint folder-health-summary">
               {folderSummary(ranked)}
@@ -120,11 +123,12 @@ export function FolderHealthDialog({
                 ))}
               </tbody>
             </table>
+            {busy ? <p className="hint">{status}</p> : null}
             <button onClick={() => void scan()} disabled={busy}>
               重新看一遍
             </button>
           </>
-        )}
+        ) : null}
         {error ? <div className="error">{error}</div> : null}
         <div className="dialog-actions">
           <button onClick={onClose}>关闭</button>
