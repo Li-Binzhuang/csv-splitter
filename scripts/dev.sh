@@ -116,6 +116,7 @@ PY_TIMES
     # A generated checkpoint that nobody regenerated describes a project that no longer
     # exists: this stage compares it with progress.md and fails when it lags behind.
     run_stage relay-block python3 scripts/check_relay_block.py
+    run_stage doc-steps python3 scripts/check_doc_steps.py
     run_stage workflow-paths python3 scripts/check_workflow_paths.py
     run_stage night-checkpoint python3 scripts/check_night_checkpoint.py
     # The trend verdict's thresholds were reasoned, not measured. Replaying the recorded history

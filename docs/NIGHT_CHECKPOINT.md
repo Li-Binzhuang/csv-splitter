@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-14 10:01）
+# csvx 夜间检查点（2026-12-14 11:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -39,14 +39,14 @@
 
 ## 最近提交
 
+- `238e9edb1 docs(day): follow the document as a stranger would, and fix the two places it lied`
+- `9d518faa5 docs(day): one table for the whole day, with the conclusion up front`
+- `78da8abfb docs(day): verify the two last steps the way they were asked for — filtered export and reopen`
+- `5d3ec394d fix(sheet): staging an edit now says so, instead of leaving the notice empty`
 - `39c2ace97 docs(progress): replace the stale handover with what is actually next`
 - `9453ec749 docs(day): finish the walkthrough — edit, clear filter, export xlsx, reopen`
 - `aa224a787 docs(day): first five steps of a whole working day, timed in one continuous run`
 - `7866d2ec1 fix(stats): correct yesterday's claim — the backend trims too, so that group cannot be filtered at all`
-- `a233096ff feat(stats): the same value written several ways, and a clause that no longer filters the wrong rows`
-- `224408614 fix(lookup): the one writer that replaced a file without saying so`
-- `03e06044d docs(progress): say that the push is still waiting on the network`
-- `21f01bd2b feat(lookup): name the rows that found no partner, and let one click show only them`
 
 ## 怎么复核
 
