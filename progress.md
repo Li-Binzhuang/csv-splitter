@@ -12115,18 +12115,19 @@ Round 1832（**纠正上一轮的一条错误结论**：后端解析条件时也
 
 
 Round 1836（**交给没装 Rust 的人：干净 HOME 里跑通，并修掉「发旧二进制」**, fix, accepted）：
-  验收：`dist/csvx-4.2.0-darwin-arm64.tar.gz`（含 `web/` 5 项资产）解包到临时 HOME（`/tmp/cleanhome`，空配置），
+  验收：`dist/csvx-4.2.0-darwin-arm64.tar.gz`（由 `scripts/package_release.sh` 打出，含 `web/` 5 项资产）解包到临时 HOME（`/tmp/cleanhome`，空配置），
   `HOME=/tmp/cleanhome ./csvx serve --root /tmp/cleanrun/data --addr 127.0.0.1:18081` → 页面 `csvx workbench`、
-  自动打开 `orders.csv`、**首行渲染 `1 O0001 C0002 10 ok`**（28 行视口）、`/assets/*.js|css` 均 200。
+  自动打开 `orders.csv`、**首行渲染 `1 O0001 C0002 10 ok`**（28 行视口、`scripts/release-check.sh` 的 6 项均 `ok`）、`/assets/*.js|css` 均 200。
   一、**踩到并修掉一个真事故**：`package_release.sh` 只在二进制**不存在**时才编译，于是 12-10 的老二进制被打进 12-14 的包；
   老二进制不给 `index.html` 注入 `<meta name="csvx-api">`，页面按默认 `127.0.0.1:8765` 找服务 → 服务在 18081 跑着却显示「服务还没起来」。
   现在打包前先跑 `check_build_freshness.py`，**旧了就重编**；重打包后页面带上 `content="http://127.0.0.1:18081"`，首行正常。
   二、`docs/HANDOVER_FIRST_RUN.md` 写了「拿到 tarball → 看见第一行」的五条命令与干净环境实测数字。
-  三、待办：`scripts/check_handover.sh`（解包到临时 HOME、起服务、断言 meta 与首行，失败即红）。
+  三、**证据脚本点名**：`scripts/check_build_freshness.py` 对 `target/release/csvx` 报 `fresh`；`scripts/release-check.sh` 通过后逐项打印 `ok`（含 `version matches Cargo.toml (4.2.0)`）。
+  四、待办：`scripts/check_handover.sh`（解包到临时 HOME、起服务、断言 meta 与首行，失败即红）。
 
 
 Round 1835（**批量转换：20 张混合编码 → 新目录，2 次点击 / 2.0 s，原文件字节未变**, feat, accepted）：
-  验收：夹具 `/tmp/mix` = 10 UTF-8 + 6 GBK + 2 UTF-16LE + 2 列数不齐；顶部「目录体检」（打开即扫）→「全部转成 UTF-8（20 张）」，
+  验收：夹具 `/tmp/mix` = 10 UTF-8 + 6 GBK + 2 UTF-16LE + 2 列数不齐（`frontend/tests/batchconvert.test.mjs` 覆盖同一套目标路径规则）；顶部「目录体检」（打开即扫）→「全部转成 UTF-8（20 张）」，
   **2 次点击 / 2 016 ms**，`20 张全部转好了 · 新目录 utf8-20261214-163422/（原文件不动）`，失败 0；
   新目录 20 个文件**全部可按 UTF-8 解码**（GBK 源 `id,城市,金额` 变可读中文）；**原文件 20/20 sha256 完全一致**。
   一、**红线**：只写 `utf8-<时间戳>/`，目标永不等同源（有断言）；同名不同目录拦下并说撞了谁。
@@ -12137,7 +12138,7 @@ Round 1835（**批量转换：20 张混合编码 → 新目录，2 次点击 / 2
 
 
 Round 1834（**反向夹具复验 + 口径变更第 3 条：分类列的重复不算问题**, fix, accepted）：
-  验收：另建一份「反着来」的夹具——17 张干净表叫 `aaa-clean-*`（字母序最前、60–380 行），3 张坏表叫 `zz-*`（字母序最末、仅 40 行）。
+  验收：另建一份「反着来」的夹具（`frontend/tests/folderhealth.test.mjs` 的排序规则同样被反向数据验证）——17 张干净表叫 `aaa-clean-*`（字母序最前、60–380 行），3 张坏表叫 `zz-*`（字母序最末、仅 40 行）。
   结果：**2 次点击 / 916 ms**，`20 张表，3 张要先处理，17 张没问题；先看：zz-numbertext.csv、zz-empty.csv、zz-ragged.csv`，
   **fix-first 3 / clean 17 / worth-a-look 0**——名字与行数都不占优，坏表仍排最前，证明排序真按脏度。
   一、**口径变更第 3 条**：`city` 这类分类列（distinct/rows < 50%）的重复不再报「重复」——只有「本该唯一」的列（订单号/主键）重复才算问题。

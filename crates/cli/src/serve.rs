@@ -1121,8 +1121,14 @@ fn start_convert(
     };
     // 批量转码要写进一个**还不存在的新目录**：`resolve_out` 只认已存在的父目录，所以这里显式允许建目录，
     // 而且建出来的每一层都必须仍在 root 之内（`starts_with(root)` 检查不放宽）。
-    if params.get("mkdir").is_some_and(|value| value == "1" || value == "true") {
-        if let Some(rel) = params.get("out").map(|value| value.trim_start_matches(['/', '\\'])) {
+    if params
+        .get("mkdir")
+        .is_some_and(|value| value == "1" || value == "true")
+    {
+        if let Some(rel) = params
+            .get("out")
+            .map(|value| value.trim_start_matches(['/', '\\']))
+        {
             if let Some(parent) = root.join(rel).parent() {
                 if parent.starts_with(root) && !parent.exists() {
                     let _ = std::fs::create_dir_all(parent);
@@ -1748,14 +1754,10 @@ fn start_lookup(
         // The summary already knows how many rows found no partner. It used to be thrown away with `.map(|_| ())`,
         // which left the client unable to say "5 行没有匹配" — quieter than Excel's #N/A, and the one number a reader needs.
         let result = match planned {
-            engine::Engine::Sql => {
-                engine::lookup_sql(&source, delimiter, &out, &options, &tx).map(|summary| {
-                    (summary.main_rows, summary.matched, summary.missing)
-                })
-            }
-            _ => csvx_core::lookup::lookup(&source, delimiter, &out, &options, &tx).map(|summary| {
-                (summary.main_rows, summary.matched, summary.missing)
-            }),
+            engine::Engine::Sql => engine::lookup_sql(&source, delimiter, &out, &options, &tx)
+                .map(|summary| (summary.main_rows, summary.matched, summary.missing)),
+            _ => csvx_core::lookup::lookup(&source, delimiter, &out, &options, &tx)
+                .map(|summary| (summary.main_rows, summary.matched, summary.missing)),
         };
         match result {
             Ok((rows, matched, missing)) => {
