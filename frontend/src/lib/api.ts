@@ -544,12 +544,20 @@ export function startConvert(options: {
   from?: string;
   to?: string;
 }): Promise<{ job: string }> {
-  return request("/convert", {
-    path: options.path,
-    out: options.out,
-    from: options.from ?? "auto",
-    to: options.to ?? "utf-8",
-  });
+  // 写盘类接口在路由表里都是 **POST**（GET 只会得到 unknown endpoint）；
+  // 我第一版漏了 method，界面上二十张表全报「unknown endpoint」。
+  return request(
+    "/convert",
+    {
+      path: options.path,
+      out: options.out,
+      from: options.from ?? "auto",
+      to: options.to ?? "utf-8",
+      // 目标目录是一层新目录（批量转码的默认行为），让后端建出来。
+      mkdir: "1",
+    },
+    post,
+  );
 }
 
 export function startLookup(options: {

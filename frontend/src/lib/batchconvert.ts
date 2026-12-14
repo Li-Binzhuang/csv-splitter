@@ -52,6 +52,7 @@ export function batchFailureReason(detail: string): string {
   if (/unknown encoding/i.test(text)) return "不支持这个源编码：换一个（或选「自动识别」）";
   if (/already exists|已存在/i.test(text)) return "新目录里已经有同名文件：换一个目录名再跑";
   if (/No space left|ENOSPC|磁盘/i.test(text)) return "磁盘空间不足：清出空间后重试";
+  if (/out must stay inside root/i.test(text)) return "目标目录在服务目录之外：换个目录名（或先建好这个目录）";
   if (text === "") return "后端没有给出原因（这本身是个缺陷）";
   return text;
 }
@@ -70,4 +71,12 @@ export function unreadableReason(detail: string): string {
   }
   const text = detail.trim();
   return text === "" ? "读这张表时后端没有给原因（这本身是个缺陷）" : text;
+}
+
+/**
+ * 一次批量转换只用一个目录名。界面在结果里写「新目录 utf8-…」，那串必须**就是文件真正落进去的那个**：
+ * 名字在渲染时才现算的话，转换中每刷新一次就会换一串，用户照着一串找不到文件。
+ */
+export function batchRunDir(frozen: string | null, now: Date): string {
+  return frozen !== null && frozen !== "" ? frozen : batchDirName(now);
 }

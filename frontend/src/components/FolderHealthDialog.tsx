@@ -3,13 +3,13 @@
 // 复用单表体检的全部判定（ragged / 空值 / 像数字的文本 / 写法不一致 / 重复），所以两处口径永远一致：
 // 这里只是把每张表的结果排个序，一行一条。
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { analyze, listFiles, rows } from "../lib/api";
 import { healthFindings } from "../lib/health";
 import { numberTextColumns } from "../lib/numbertext";
 import { variantColumns } from "../lib/variants";
 import { folderSummary, firstThree, rankSheets, verdictLabel, type SheetHealth } from "../lib/folderhealth";
-import { batchDirName, batchSummary, batchTargets, batchFailureReason, unreadableReason, type BatchResult } from "../lib/batchconvert";
+import { batchRunDir, batchSummary, batchTargets, batchFailureReason, unreadableReason, type BatchResult } from "../lib/batchconvert";
 import { job, startConvert } from "../lib/api";
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
@@ -35,6 +35,9 @@ export function FolderHealthDialog({
   const [converting, setConverting] = useState(false);
   const [encoding, setEncoding] = useState("auto");
   const [stopRequested, setStopRequested] = useState(false);
+  // 目录名在开跑时定下，之后不再随渲染变：结果里写的那串必须就是文件真正落进去的那个。
+  const [dirName, setDirName] = useState("");
+  const [resultDir, setResultDir] = useState("");
 
   const scan = async () => {
     setBusy(true);
@@ -44,6 +47,7 @@ export function FolderHealthDialog({
       const listing = await listFiles(dir);
       const paths = listing.files.map((file) => file.path).filter((path) => /\.csv$/i.test(path));
       setStatus(`正在看 ${paths.length} 张表…`);
+      setDirName(batchRunDir(null, new Date()));
       const collected: SheetHealth[] = [];
       const skipped: { path: string; reason: string }[] = [];
       setUnreadable([]);
@@ -89,8 +93,10 @@ export function FolderHealthDialog({
 
 
   // 批量转换：一张一张走后端 /convert（一次一张，失败不影响其他），结果逐条留下。
-  const runBatch = async () => {
-    const targets = batchTargets(checked, dirName);
+  const runBatch = async (explicit?: string[]) => {
+    const runDir = batchRunDir(dirName, new Date());
+    setResultDir(runDir);
+    const targets = batchTargets(explicit ?? checked, runDir);
     const collected: BatchResult[] = [];
     setConverting(true);
     setStopRequested(false);
@@ -129,9 +135,17 @@ export function FolderHealthDialog({
     setConverting(false);
   };
 
+  // 打开就开始看：用户点「目录体检」的意思就是「看一遍」，再让他点一次「开始看」是多出来的。
+  const started = useRef(false);
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void scan();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const ranked = rankSheets(sheets ?? []);
   const top = firstThree(ranked);
-  const dirName = batchDirName(new Date());
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -207,6 +221,19 @@ export function FolderHealthDialog({
                 选中要处理的
               </button>
               <button
+                disabled={converting || ranked.length === 0}
+                onClick={() => {
+                  const all = [...ranked.map((sheet) => sheet.path), ...unreadable.map((entry) => entry.path)];
+                  setChecked(all);
+                  // 指定这一批，不依赖 setState 之后的值。
+                  void runBatch(all);
+                }}
+              title="把目录里所有表都转成 UTF-8，写到新目录"
+              className="single-click-all"
+            >
+              全部转成 UTF-8（{ranked.length + unreadable.length} 张）
+            </button>
+              <button
                 className="primary"
                 disabled={converting || checked.length === 0}
                 onClick={() => void runBatch()}
@@ -220,11 +247,22 @@ export function FolderHealthDialog({
             {unreadable.length > 0 ? (
               <div className="folder-health-unreadable">
                 <p className="hint">
-                  {unreadable.length} 张表体检看不了（**不是不存在**，只是读不出列信息）：{" "}
+                  {unreadable.length} 张表体检看不了（不是不存在，只是读不出列信息）：{" "}
                 </p>
                 <ul>
                   {unreadable.map((entry) => (
                     <li key={entry.path}>
+                      {/* 体检看不了 ≠ 不能转：勾上照样进批量转换。 */}
+                      <input
+                        type="checkbox"
+                        aria-label={`转换 ${entry.path}`}
+                        checked={checked.includes(entry.path)}
+                        onChange={(event) =>
+                          setChecked((current) =>
+                            event.target.checked ? [...current, entry.path] : current.filter((path) => path !== entry.path),
+                          )
+                        }
+                      />{" "}
                       {entry.path} — {entry.reason}
                     </li>
                   ))}
@@ -234,7 +272,7 @@ export function FolderHealthDialog({
             {results && results.length > 0 ? (
               <>
                 <p className="hint" role="status">
-                  {batchSummary(results)} · 新目录 <code>{dirName}/</code>（原文件不动）
+                  {batchSummary(results)} · 新目录 <code>{resultDir}/</code>（原文件不动）
                 </p>
                 <ul className="folder-health-results">
                   {results.map((result) => (

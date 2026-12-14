@@ -736,7 +736,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
             "engine",
         ],
     ),
-    ("/convert", &["path", "out", "from", "to"]),
+    ("/convert", &["path", "out", "from", "to", "mkdir"]),
     ("/copy", &["path", "out", "apply-edits", "delim"]),
     ("/meta", &["path", "delim"]),
     ("/cell", &["path", "row", "col", "delim"]),
@@ -1119,6 +1119,17 @@ fn start_convert(
         Some(v) => v,
         None => return bad_path(stream),
     };
+    // 批量转码要写进一个**还不存在的新目录**：`resolve_out` 只认已存在的父目录，所以这里显式允许建目录，
+    // 而且建出来的每一层都必须仍在 root 之内（`starts_with(root)` 检查不放宽）。
+    if params.get("mkdir").is_some_and(|value| value == "1" || value == "true") {
+        if let Some(rel) = params.get("out").map(|value| value.trim_start_matches(['/', '\\'])) {
+            if let Some(parent) = root.join(rel).parent() {
+                if parent.starts_with(root) && !parent.exists() {
+                    let _ = std::fs::create_dir_all(parent);
+                }
+            }
+        }
+    }
     let Some(out) = resolve_out(root, params, "out") else {
         return bad_out(stream);
     };

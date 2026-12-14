@@ -1,7 +1,7 @@
 // 批量 + 不可逆 = 事故：目标路径、重名、失败原因都要说清楚。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { batchTargets, batchDirName, batchFailureReason, batchSummary } from "../src/lib/batchconvert.ts";
+import { batchTargets, batchDirName, batchFailureReason, batchSummary, batchRunDir } from "../src/lib/batchconvert.ts";
 
 test("目标都在新目录里，绝不原地写", () => {
   const tasks = batchTargets(["a.csv", "sub/b.csv"], "utf8-20261214-120000");
@@ -50,4 +50,16 @@ test("UTF-16 的表说出它为什么看不了，并给下一步", () => {
   assert.match(line, /UTF-16/);
   assert.match(line, /批量转成 UTF-8/);
   assert.match(unreadableReason(""), /没有给原因/);
+});
+
+test("开跑时定下的目录名，转换中不再变（否则界面写的那串找不到文件）", () => {
+  const first = new Date("2026-12-14T09:05:07");
+  const frozen = batchRunDir(null, first);
+  assert.match(frozen, /^utf8-20261214-090507$/);
+  // 一秒钟后每刷新一次界面都可能算一次：冻结值必须原样返回。
+  assert.equal(batchRunDir(frozen, new Date("2026-12-14T09:05:08")), frozen);
+  assert.equal(batchRunDir(frozen, new Date("2026-12-14T09:09:59")), frozen);
+  // 下一次体检才算新目录，两次跑不会写进同一个文件夹。
+  const second = batchRunDir(null, new Date("2026-12-14T09:05:08"));
+  assert.notEqual(second, frozen);
 });
