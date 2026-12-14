@@ -1,0 +1,53 @@
+// 批量 + 不可逆 = 事故：目标路径、重名、失败原因都要说清楚。
+import test from "node:test";
+import assert from "node:assert/strict";
+import { batchTargets, batchDirName, batchFailureReason, batchSummary } from "../src/lib/batchconvert.ts";
+
+test("目标都在新目录里，绝不原地写", () => {
+  const tasks = batchTargets(["a.csv", "sub/b.csv"], "utf8-20261214-120000");
+  assert.deepEqual(tasks.map((t) => t.out), [
+    "utf8-20261214-120000/a.csv",
+    "utf8-20261214-120000/b.csv",
+  ]);
+  assert.ok(tasks.every((t) => t.out !== t.path), "目标不能等于源");
+});
+
+test("同名不同目录会被拦下，并说撞了谁", () => {
+  const tasks = batchTargets(["x/a.csv", "y/a.csv"], "out");
+  assert.equal(tasks[0].blocked, undefined);
+  assert.match(tasks[1].blocked, /x\/a\.csv/);
+  assert.match(tasks[1].blocked, /撞/);
+});
+
+test("目录名带时间戳，连跑两次不打架", () => {
+  const a = batchDirName(new Date("2026-12-14T09:05:07"));
+  const b = batchDirName(new Date("2026-12-14T09:05:08"));
+  assert.match(a, /^utf8-20261214-090507$/);
+  assert.notEqual(a, b);
+});
+
+test("失败原因翻成人话", () => {
+  assert.match(batchFailureReason("unknown encoding gb18030"), /不支持这个源编码/);
+  assert.match(batchFailureReason("target already exists"), /同名文件/);
+  assert.match(batchFailureReason("No space left on device"), /磁盘空间不足/);
+  assert.match(batchFailureReason(""), /没有给出原因/);
+  assert.equal(batchFailureReason("permission denied"), "permission denied", "不认识的照原样抛出");
+});
+
+test("汇总说清几张没成", () => {
+  assert.equal(batchSummary([]), "还没有开始");
+  const ok = [{ path: "a", out: "o/a", ok: true, message: "" }];
+  assert.equal(batchSummary(ok), "1 张全部转好了");
+  const mixed = [...ok, { path: "b", out: "o/b", ok: false, message: "x" }];
+  assert.match(batchSummary(mixed), /1 张转好，1 张没转成/);
+});
+
+// 读不出来的表要说出原因，而且要说「表还在」，否则用户会以为它被删了。
+import { unreadableReason } from "../src/lib/batchconvert.ts";
+
+test("UTF-16 的表说出它为什么看不了，并给下一步", () => {
+  const line = unreadableReason("/tmp/x/a.csv is utf-16le; random access needs an ASCII-compatible encoding (utf-8 / gbk)");
+  assert.match(line, /UTF-16/);
+  assert.match(line, /批量转成 UTF-8/);
+  assert.match(unreadableReason(""), /没有给原因/);
+});

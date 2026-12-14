@@ -9,6 +9,8 @@ import { healthFindings } from "../lib/health";
 import { numberTextColumns } from "../lib/numbertext";
 import { variantColumns } from "../lib/variants";
 import { folderSummary, firstThree, rankSheets, verdictLabel, type SheetHealth } from "../lib/folderhealth";
+import { batchDirName, batchSummary, batchTargets, batchFailureReason, unreadableReason, type BatchResult } from "../lib/batchconvert";
+import { job, startConvert } from "../lib/api";
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
 
@@ -25,6 +27,14 @@ export function FolderHealthDialog({
   const [error, setError] = useState("");
   const [sheets, setSheets] = useState<SheetHealth[] | null>(null);
   const [status, setStatus] = useState("");
+  // 批量转换：只看「有问题的那几张」默认勾上，用户可以改。
+  const [checked, setChecked] = useState<string[]>([]);
+  const [results, setResults] = useState<BatchResult[] | null>(null);
+  // 看不了的表也要说出来：悄悄从列表里消失，比报错更糟。
+  const [unreadable, setUnreadable] = useState<{ path: string; reason: string }[]>([]);
+  const [converting, setConverting] = useState(false);
+  const [encoding, setEncoding] = useState("auto");
+  const [stopRequested, setStopRequested] = useState(false);
 
   const scan = async () => {
     setBusy(true);
@@ -35,6 +45,8 @@ export function FolderHealthDialog({
       const paths = listing.files.map((file) => file.path).filter((path) => /\.csv$/i.test(path));
       setStatus(`正在看 ${paths.length} 张表…`);
       const collected: SheetHealth[] = [];
+      const skipped: { path: string; reason: string }[] = [];
+      setUnreadable([]);
       for (const path of paths) {
         try {
           const profile = await analyze(path);
@@ -58,14 +70,16 @@ export function FolderHealthDialog({
           collected.push({ path, rows: profile.columns[0]?.rows ?? 0, findings });
           // 每看完一张就先显示一张：20 张表里有大文件时，等全部算完会像卡住。
           setSheets([...collected]);
-        } catch {
-          // 单张表读失败不该毁掉整次扫描：跳过它，其余照旧排。
-          continue;
+        } catch (problem) {
+          // 单张表读失败不该毁掉整次扫描，但**不能悄悄跳过**：说出来，还允许它参与批量转换。
+          skipped.push({ path, reason: unreadableReason(String((problem as Error)?.message ?? problem)) });
+          setUnreadable([...skipped]);
         }
         setStatus(`已看 ${collected.length} / ${paths.length} 张…`);
       }
       setSheets(collected);
       setStatus("");
+      setChecked((current) => current);
     } catch (problem) {
       setError(formatError(problem));
     } finally {
@@ -73,8 +87,51 @@ export function FolderHealthDialog({
     }
   };
 
+
+  // 批量转换：一张一张走后端 /convert（一次一张，失败不影响其他），结果逐条留下。
+  const runBatch = async () => {
+    const targets = batchTargets(checked, dirName);
+    const collected: BatchResult[] = [];
+    setConverting(true);
+    setStopRequested(false);
+    setResults([]);
+    for (const [index, task] of targets.entries()) {
+      if (stopRequested) break;
+      if (task.blocked) {
+        collected.push({ path: task.path, out: task.out, ok: false, message: task.blocked });
+        setResults([...collected]);
+        continue;
+      }
+      setStatus(`正在转 ${index + 1} / ${targets.length}：${task.path}`);
+      try {
+        const started = await startConvert({ path: task.path, out: task.out, from: encoding, to: "utf-8" });
+        let state = await job(started.job);
+        for (let attempt = 0; attempt < 600 && state.state !== "done"; attempt += 1) {
+          if (state.state === "error" || state.error) break;
+          await new Promise((resolve) => setTimeout(resolve, 300));
+          if (stopRequested) break;
+          state = await job(started.job);
+        }
+        if (state.state === "error" || state.error) {
+          collected.push({ path: task.path, out: task.out, ok: false, message: batchFailureReason(state.error ?? "") });
+        } else if (state.state !== "done") {
+          collected.push({ path: task.path, out: task.out, ok: false, message: "已取消" });
+        } else {
+          collected.push({ path: task.path, out: task.out, ok: true, message: `已写到 ${task.out}` });
+        }
+      } catch (problem) {
+        const detail = String((problem as Error)?.message ?? problem);
+        collected.push({ path: task.path, out: task.out, ok: false, message: batchFailureReason(detail) });
+      }
+      setResults([...collected]);
+    }
+    setStatus("");
+    setConverting(false);
+  };
+
   const ranked = rankSheets(sheets ?? []);
   const top = firstThree(ranked);
+  const dirName = batchDirName(new Date());
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -102,6 +159,7 @@ export function FolderHealthDialog({
             <table className="book-table folder-health-table">
               <thead>
                 <tr>
+                  <th>转</th>
                   <th>表</th>
                   <th>行数</th>
                   <th>判定</th>
@@ -111,6 +169,18 @@ export function FolderHealthDialog({
               <tbody>
                 {ranked.map((sheet) => (
                   <tr key={sheet.path} data-verdict={sheet.verdict}>
+                    <td>
+                      <input
+                        type="checkbox"
+                        aria-label={`转换 ${sheet.path}`}
+                        checked={checked.includes(sheet.path)}
+                        onChange={(event) =>
+                          setChecked((current) =>
+                            event.target.checked ? [...current, sheet.path] : current.filter((path) => path !== sheet.path),
+                          )
+                        }
+                      />
+                    </td>
                     <td>
                       <button className="link-button" onClick={() => onOpenSheet(sheet.path)}>
                         {sheet.path}
@@ -124,6 +194,57 @@ export function FolderHealthDialog({
               </tbody>
             </table>
             {busy ? <p className="hint">{status}</p> : null}
+            <div className="folder-health-batch">
+              <label className="hint">
+                源编码
+                <select value={encoding} onChange={(event) => setEncoding(event.target.value)}>
+                  <option value="auto">自动识别</option>
+                  <option value="gbk">GBK</option>
+                  <option value="utf-16le">UTF-16LE（Windows 记事本另存的那种）</option>
+                </select>
+              </label>
+              <button onClick={() => setChecked(ranked.filter((sheet) => sheet.verdict !== "clean").map((sheet) => sheet.path))}>
+                选中要处理的
+              </button>
+              <button
+                className="primary"
+                disabled={converting || checked.length === 0}
+                onClick={() => void runBatch()}
+              >
+                {converting ? "转换中…" : `批量转成 UTF-8（${checked.length} 张）`}
+              </button>
+              {converting ? (
+                <button onClick={() => setStopRequested(true)}>停下来</button>
+              ) : null}
+            </div>
+            {unreadable.length > 0 ? (
+              <div className="folder-health-unreadable">
+                <p className="hint">
+                  {unreadable.length} 张表体检看不了（**不是不存在**，只是读不出列信息）：{" "}
+                </p>
+                <ul>
+                  {unreadable.map((entry) => (
+                    <li key={entry.path}>
+                      {entry.path} — {entry.reason}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {results && results.length > 0 ? (
+              <>
+                <p className="hint" role="status">
+                  {batchSummary(results)} · 新目录 <code>{dirName}/</code>（原文件不动）
+                </p>
+                <ul className="folder-health-results">
+                  {results.map((result) => (
+                    <li key={result.out} data-ok={result.ok}>
+                      {result.ok ? "✅" : "❌"} {result.path} — {result.message}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
             <button onClick={() => void scan()} disabled={busy}>
               重新看一遍
             </button>

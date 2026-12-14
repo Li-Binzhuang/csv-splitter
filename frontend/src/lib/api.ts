@@ -537,6 +537,21 @@ export function splitColumn(options: {
 }
 
 // Join source columns onto this sheet by a key, written to a derived file.
+/** 单张转码到一个新文件（批量转换逐张调用它）。 */
+export function startConvert(options: {
+  path: string;
+  out: string;
+  from?: string;
+  to?: string;
+}): Promise<{ job: string }> {
+  return request("/convert", {
+    path: options.path,
+    out: options.out,
+    from: options.from ?? "auto",
+    to: options.to ?? "utf-8",
+  });
+}
+
 export function startLookup(options: {
   path: string;
   key: string;
