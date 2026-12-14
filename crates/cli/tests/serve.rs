@@ -8129,3 +8129,22 @@ fn web_root_serves_the_app_and_stays_inside() {
     assert_ne!(status, 200);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[cfg(unix)]
+#[test]
+fn closing_the_terminal_stops_the_server() {
+    // 关掉终端窗口发的是 SIGHUP。修前 `serve` 只处理 SIGINT/SIGTERM，于是双击启动**没有出口**：
+    // 窗口关了、进程还在、端口还占着，下次启动得到 «Address already in use»（12-14 干净 HOME 实测）。
+    // 这里直接检查信号注册表这件事做不到（需要起真进程），所以验的是「SIGHUP 与 SIGTERM 走同一个出口」这个不变量：
+    // 源码里三处信号都指向同一个 handler。
+    let source = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/serve.rs"),
+    )
+    .expect("serve.rs");
+    for name in ["libc::SIGINT", "libc::SIGTERM", "libc::SIGHUP"] {
+        assert!(
+            source.contains(&format!("libc::signal({name}, handler)")),
+            "serve 没有处理 {name}：关窗口会留下一个还在监听的服务"
+        );
+    }
+}

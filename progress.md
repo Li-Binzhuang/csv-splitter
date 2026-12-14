@@ -12138,6 +12138,16 @@ Round 1832（**纠正上一轮的一条错误结论**：后端解析条件时也
 
 Round 1836（**交给没装 Rust 的人：干净 HOME 里跑通，并修掉「发旧二进制」**, fix, accepted）：
 Round 1837（**统一门禁全绿：fmt / clippy / test / release-check / gate 五项过**, ci, accepted）：
+Round 1838（**双击启动的出口：关窗口真的会停服务**, fix, accepted）：
+  验收（干净 HOME，`/tmp/cr2/csvx-4.2.0-darwin-arm64`）：**入口**=三行话 + 服务地址（不是空白窗口），`serve` 自动开浏览器、页面渲染首行；
+  **出口**=修前 `kill -HUP` 后 8787 **仍在监听**（进程活着），修后 **监听行数 0**；重复双击从 `error: Address already in use (os error 48)` 变成
+  `已经有一个在跑：http://127.0.0.1:8787/ （没有重复启动）`、`exit=0`。
+  一、`serve` 的 `install_signal_handlers` 把 **SIGHUP 当 SIGTERM**：关终端窗口 = 停服务（原先只处理 SIGINT/SIGTERM）。
+  二、`START_CSVX.command` 先探 `/health`：已在跑就**不重复启动**，只把浏览器带过去并说明；避免把裸 OS 错误丢给用户。
+  三、守卫：`crates/cli/tests/serve.rs` 的 `closing_the_terminal_stops_the_server` 断言源码里 SIGINT/SIGTERM/SIGHUP 三处都指向同一个 handler，
+  `cargo test -p csvx-cli --test serve` **224 passed**（含新增 1 条）。
+
+
   验收（2026-12-14，23 笔攒后统一跑；命令按顺序，红就修）：
   ① `cargo fmt --check` **红**（12 处 diff，全在 `serve.rs` 的 `mkdir` 分支）→ `cargo fmt` 后复跑 **绿（2 s）**；
   ② `cargo clippy --workspace --all-targets -- -D warnings` **绿（2 s）**；

@@ -11,6 +11,13 @@ if [[ ! -d "$ROOT" ]]; then
   read -r -p "按回车关闭…" || true
   exit 1
 fi
+PORT=${CSVX_PORT:-8787}
+# 已经在跑：不要再起一个（第二个只会得到 Address already in use），把浏览器带到已有的那个。
+if curl -sf -m 1 "http://127.0.0.1:$PORT/health" >/dev/null 2>&1; then
+  echo "已经有一个在跑：http://127.0.0.1:$PORT/ （没有重复启动）"
+  command -v open >/dev/null 2>&1 && open "http://127.0.0.1:$PORT/" >/dev/null 2>&1 || true
+  exit 0
+fi
 echo "数据目录：$ROOT"
-echo "服务起来后浏览器会自动打开；关掉这个窗口就停。"
-exec ./csvx serve --root "$ROOT"
+echo "服务起来后浏览器会自动打开；关掉这个窗口就停（关窗口 = 停服务）。"
+exec ./csvx serve --root "$ROOT" --port "$PORT"

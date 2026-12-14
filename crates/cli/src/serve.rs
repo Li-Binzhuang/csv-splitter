@@ -248,6 +248,9 @@ fn install_signal_handlers() {
         };
         libc::signal(libc::SIGINT, handler);
         libc::signal(libc::SIGTERM, handler);
+        // 关掉终端窗口发的是 SIGHUP。不处理它，双击启动就**没有出口**：窗口关了，服务还在跑、端口还占着，
+        // 下次双击得到的是「Address already in use」（12-14 干净 HOME 实测：SIGHUP 后进程仍在监听 8787）。
+        libc::signal(libc::SIGHUP, handler);
     }
 }
 
