@@ -101,6 +101,31 @@ export function footprintSentence(summary: ReturnType<typeof footprint>): string
   return parts.join("；");
 }
 
+/** 表里那三段：类别 + 这一段的标题 + 段内条目。用户不必逐行读备注才知道哪几行是自己的。 */
+export interface FootprintSection {
+  bucket: FootprintBucket;
+  label: string;
+  items: FootprintItem[];
+}
+
+const BUCKET_LABEL: Record<FootprintBucket, string> = {
+  generated: "csvx 留下的",
+  unknown: "看不出是谁写的",
+  original: "你自己的文件",
+};
+
+export function footprintSections(items: readonly FootprintItem[]): FootprintSection[] {
+  const order: FootprintBucket[] = ["generated", "unknown", "original"];
+  return order
+    .map((bucket) => ({
+      bucket,
+      label: BUCKET_LABEL[bucket],
+      items: items.filter((item) => item.bucket === bucket),
+    }))
+    // 空的那一段整段不画：没有生成物时不该出现一个空标题。
+    .filter((section) => section.items.length > 0);
+}
+
 export function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   const units = ["KB", "MB", "GB"];

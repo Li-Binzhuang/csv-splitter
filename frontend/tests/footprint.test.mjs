@@ -1,7 +1,7 @@
 // 只分类，不删除：原文件绝不能出现在可删那一栏。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classify, footprint, footprintHeadline, footprintSentence, formatBytes } from "../src/lib/footprint.ts";
+import { classify, footprint, footprintHeadline, footprintSections, footprintSentence, formatBytes } from "../src/lib/footprint.ts";
 
 test("原文件、sidecar、产物各归各位", () => {
   assert.equal(classify("orders.csv").bucket, "original");
@@ -68,6 +68,15 @@ test("清单按「类别 → 名字」定死，输入顺序不影响", () => {
   // 三类之间的次序也是定死的：csvx 留下的在前，自己的文件在最后。
   const buckets = footprint(messy).items.map((item) => item.bucket);
   assert.deepEqual(buckets, ["generated", "generated", "unknown", "original", "original"]);
+});
+
+// 表内三段分开摆，空的段不许画成空标题（12-15 补）。
+test("表内按三类分段，空段不出现", () => {
+  const sections = footprintSections(footprint([{ path: "x.csv.idx", bytes: 1 }, { path: "mine.csv", bytes: 1 }]).items);
+  assert.deepEqual(sections.map((section) => section.label), ["csvx 留下的", "你自己的文件"]);
+  assert.deepEqual(sections.map((section) => section.items.length), [1, 1]);
+  const onlyMine = footprintSections(footprint([{ path: "mine.csv", bytes: 1 }]).items);
+  assert.deepEqual(onlyMine.map((section) => section.label), ["你自己的文件"]);
 });
 
 // 读失败时绝不能说自己看到的是空目录（12-15 修：原来失败会和「空的」同时显示，自相矛盾）。

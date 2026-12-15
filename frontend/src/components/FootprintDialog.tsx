@@ -3,9 +3,9 @@
 // 用户用到第三天，目录里会多出一堆他不敢删、也不知道能不能删的文件。这里把三类分开摆：
 // 你自己的文件（绝不进可删那一栏）、csvx 生成（可以删）、看不出是谁写的（先别删）。
 
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { footprint as readFootprint } from "../lib/api";
-import { footprint, footprintHeadline, formatBytes } from "../lib/footprint";
+import { footprint, footprintHeadline, footprintSections, formatBytes } from "../lib/footprint";
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
 
@@ -55,12 +55,22 @@ export function FootprintDialog({ dir, onClose }: { dir: string; onClose: () => 
               </tr>
             </thead>
             <tbody>
-              {summary.items.map((item) => (
-                <tr key={item.path} data-bucket={item.bucket}>
-                  <td>{item.path}</td>
-                  <td>{formatBytes(item.bytes)}</td>
-                  <td className="hint">{item.note}</td>
-                </tr>
+              {/* 三类分开摆：段标题挡住「我自己的文件」和「csvx 留下的」被看混。 */}
+              {footprintSections(summary.items).map((section) => (
+                <Fragment key={section.bucket}>
+                  <tr className="footprint-section" data-bucket={section.bucket}>
+                    <td colSpan={3}>
+                      {section.label}（{section.items.length}）
+                    </td>
+                  </tr>
+                  {section.items.map((item) => (
+                    <tr key={item.path} data-bucket={item.bucket}>
+                      <td>{item.path}</td>
+                      <td>{formatBytes(item.bytes)}</td>
+                      <td className="hint">{item.note}</td>
+                    </tr>
+                  ))}
+                </Fragment>
               ))}
             </tbody>
           </table>
