@@ -13,11 +13,14 @@ export interface FootprintItem {
   /** 它是谁生成的、能不能删——一句话。 */
   note: string;
   bytes: number;
+  /** 改于什么时候（毫秒）；后端没给就留空，界面上不编一个时间出来。 */
+  modified?: number;
 }
 
 export interface FootprintInput {
   path: string;
   bytes: number;
+  modified?: number;
 }
 
 /** 按名字判断它是谁留下的。顺序很重要：先认 sidecar，再认产物目录，最后剩下来的都算原文件。 */
@@ -171,4 +174,24 @@ export function formatBytes(bytes: number): string {
     unit += 1;
   }
   return `${value.toFixed(value >= 100 ? 0 : 1)} ${units[unit]}`;
+}
+
+/**
+ * 「改于什么时候」那一列。远近说法和「目录体检」保持一致：
+ * 同一个目录在两个面板里，时间不该有两种读法（12-15 实测：面板只说合计字节、体检那边目录名带秒）。
+ * 后端没给时间就返回空串——**绝不编造一个时间**。
+ */
+export function footprintWhen(modified: number | undefined, now: number): string {
+  if (!modified || !Number.isFinite(modified) || modified <= 0) return "";
+  const then = new Date(modified);
+  const diffMs = now - modified;
+  if (diffMs < 60_000 && diffMs >= -60_000) return "刚刚";
+  if (diffMs > 0 && diffMs < 3_600_000) return `${Math.floor(diffMs / 60_000)} 分钟前`;
+  const clock = `${String(then.getHours()).padStart(2, "0")}:${String(then.getMinutes()).padStart(2, "0")}`;
+  const today = new Date(now);
+  const dayOf = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  if (dayOf(then) === dayOf(today)) return `今天 ${clock}`;
+  const yesterday = new Date(now - 86_400_000);
+  if (dayOf(then) === dayOf(yesterday)) return `昨天 ${clock}`;
+  return `${then.getMonth() + 1}月${then.getDate()}日 ${clock}`;
 }

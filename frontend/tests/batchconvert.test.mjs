@@ -91,3 +91,14 @@ test("each run gets its own directory name", () => {
   assert.equal(batchDirName(at, 2), "utf8-20261215-113000-r2");
   assert.notEqual(batchDirName(at, 1), batchDirName(at, 2));
 });
+
+test("batch conversion warns that edits are not carried over", async () => {
+  const { editedWarning } = await import("../src/lib/batchconvert.ts");
+  assert.equal(editedWarning(0, 5), null);
+  assert.match(editedWarning(2, 5), /2 张表有未落盘的编辑/);
+  assert.match(editedWarning(2, 5), /编辑会丢/);
+  assert.match(editedWarning(5, 5), /这 5 张表都有未落盘的编辑/);
+  for (const line of [editedWarning(2, 5), editedWarning(5, 5)]) {
+    assert.ok(!line.includes("**"), line);
+  }
+});

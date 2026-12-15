@@ -4,7 +4,7 @@
 // 这里只是把每张表的结果排个序，一行一条。
 
 import { useEffect, useRef, useState } from "react";
-import { analyze, listFiles, rows } from "../lib/api";
+import { analyze, listFiles, rows, sheet } from "../lib/api";
 import { healthFindings } from "../lib/health";
 import { numberTextColumns } from "../lib/numbertext";
 import { variantColumns } from "../lib/variants";
@@ -15,6 +15,7 @@ import {
   batchTargets,
   batchFailureReason,
   batchStopSentence,
+  editedWarning,
   keptNote,
   unreadableReason,
   type BatchResult,
@@ -44,6 +45,8 @@ export function FolderHealthDialog({
   const [converting, setConverting] = useState(false);
   /** 用户在半路按了「停下来」：结果里要说清「已转好的可以保留」（O45）。 */
   const [stoppedAt, setStoppedAt] = useState<{ converted: number; skipped: number } | null>(null);
+  /** 这批里有几张带未落盘的编辑：转换只搬原文件，必须说出来（12-15 实测会静默丢编辑）。 */
+  const [editedCount, setEditedCount] = useState(0);
   const [encoding, setEncoding] = useState("auto");
   // 停止用 ref 而不是 state：`runBatch` 是启动那一刻的闭包，循环里读 `stopRequested` 读到的永远是
   // **启动时的旧值**，于是「停下来」按了也没用（实测：200 张小表全转完才停）。ref 才是「现在」。
@@ -113,6 +116,7 @@ export function FolderHealthDialog({
     setConverting(true);
     stopRef.current = false;
     setStoppedAt(null);
+    setEditedCount(0);
     setResults([]);
     for (const [index, task] of targets.entries()) {
       if (stopRef.current) {
@@ -150,6 +154,20 @@ export function FolderHealthDialog({
       }
       setResults([...collected]);
     }
+    // 转换只搬原文件：先问一遍这批里哪些表还有 journal 里的编辑，好在结果里说清楚。
+    void (async () => {
+      const flags = await Promise.all(
+        targets.map(async (task) => {
+          try {
+            const meta = await sheet(task.path);
+            return meta.edited ? 1 : 0 as number;
+          } catch {
+            return 0;
+          }
+        }),
+      );
+      setEditedCount(flags.reduce<number>((sum, flag) => sum + flag, 0));
+    })();
     setStatus("");
     setConverting(false);
   };
@@ -301,6 +319,11 @@ export function FolderHealthDialog({
             </div>
             {results && results.length > 0 ? (
               <>
+                {editedWarning(editedCount, results.length) ? (
+                  <p className="hint folder-health-edited-warning" role="alert">
+                    {editedWarning(editedCount, results.length)}
+                  </p>
+                ) : null}
                 <p className="hint" role="status">
                   {stoppedAt
                     ? batchStopSentence(stoppedAt.converted, stoppedAt.skipped, resultDir)

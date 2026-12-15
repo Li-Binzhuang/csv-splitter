@@ -5,7 +5,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import { footprint as readFootprint } from "../lib/api";
-import { footprint, footprintHeadline, footprintHiddenNote, footprintSections, footprintWindow, formatBytes } from "../lib/footprint";
+import { footprint, footprintHeadline, footprintHiddenNote, footprintSections, footprintWindow, footprintWhen, formatBytes } from "../lib/footprint";
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
 
@@ -40,6 +40,8 @@ export function FootprintDialog({
     })();
   }, [dir, attempt]);
 
+  // 行里「几分钟前」用同一个「现在」算：一列里出现两种现在会前后矛盾。
+  const [when] = useState(() => Date.now());
   const summary = state?.summary ?? footprint([]);
   // 大目录一次全画会拖慢（后端最多 5000 条），先画前 200 条并说清还剩多少。
   const windowed = footprintWindow(summary.items);
@@ -62,6 +64,7 @@ export function FootprintDialog({
               <tr>
                 <th>文件</th>
                 <th>大小</th>
+                <th>改于</th>
                 <th>这是谁的</th>
               </tr>
             </thead>
@@ -70,7 +73,7 @@ export function FootprintDialog({
               {footprintSections(windowed.shown).map((section) => (
                 <Fragment key={section.bucket}>
                   <tr className="footprint-section" data-bucket={section.bucket}>
-                    <td colSpan={3}>
+                    <td colSpan={4}>
                       {section.label}（{section.items.length}）
                     </td>
                   </tr>
@@ -87,6 +90,8 @@ export function FootprintDialog({
                         )}
                       </td>
                       <td>{formatBytes(item.bytes)}</td>
+                      {/* 后端给了时间就按远近说（和「目录体检」同一套说法），没给就空着不编。 */}
+                      <td className="hint">{footprintWhen(item.modified, when)}</td>
                       <td className="hint">{item.note}</td>
                     </tr>
                   ))}

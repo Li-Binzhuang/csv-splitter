@@ -98,3 +98,17 @@ export function batchStopSentence(converted: number, skipped: number, dir: strin
 export function keptNote(stopped: boolean): string {
   return stopped ? "（已完成，可保留）" : "";
 }
+
+/**
+ * 批量转换**只搬原文件**，不物化 journal 里的编辑——实测（12-15）：`O1,20` 改成 999 后，
+ * 转换产物 `utf8-x/t.csv` 里仍是 `20`，而且交付出去也看不出任何迹象。
+ *
+ * 说清比改行为安全：这句话只提醒，不阻止转换（改行为要白天拍板，见 `docs/NIGHT_QUEUE.md`）。
+ */
+export function editedWarning(edited: number, total: number): string | null {
+  if (edited <= 0) return null;
+  if (edited === total) {
+    return `这 ${total} 张表都有未落盘的编辑：转换只搬原文件，编辑会丢——先导出一次再转换`;
+  }
+  return `这批里 ${edited} 张表有未落盘的编辑：转换只搬原文件，编辑会丢——这几张先导出一次再转换`;
+}

@@ -1,7 +1,7 @@
 // 只分类，不删除：原文件绝不能出现在可删那一栏。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classify, footprint, footprintHeadline, footprintHiddenNote, footprintSections, footprintSentence, footprintWindow, formatBytes } from "../src/lib/footprint.ts";
+import { classify, footprint, footprintHeadline, footprintHiddenNote, footprintSections, footprintSentence, footprintWhen, footprintWindow, formatBytes } from "../src/lib/footprint.ts";
 
 test("原文件、sidecar、产物各归各位", () => {
   assert.equal(classify("orders.csv").bucket, "original");
@@ -161,4 +161,25 @@ const dialogSource = readFileSync(new URL("../src/components/FootprintDialog.tsx
   .join("\n");
 test("the dialog copy carries no markdown asterisks", () => {
   assert.ok(!dialogSource.includes("**"), "对话框文案里出现了 **（会原样显示给用户）");
+});
+
+// 12-15 补：同一个目录在两个面板里，时间不该有两种读法。
+test("改于什么时候：远近说法固定，没给时间就不编", () => {
+  const now = new Date(2026, 11, 15, 18, 30, 0).getTime();
+  const at = (y, m, d, h, min) => new Date(y, m, d, h, min, 0).getTime();
+  assert.equal(footprintWhen(now - 20_000, now), "刚刚");
+  assert.equal(footprintWhen(now - 7 * 60_000, now), "7 分钟前");
+  assert.equal(footprintWhen(now - 125 * 60_000, now), "今天 16:25");
+  assert.equal(footprintWhen(at(2026, 11, 14, 9, 5), now), "昨天 09:05");
+  assert.equal(footprintWhen(at(2026, 11, 10, 9, 5), now), "12月10日 09:05");
+  // 后端没时间（0 / NaN / undefined）→ 空串，界面上不能凭空出现一个时间。
+  assert.equal(footprintWhen(undefined, now), "");
+  assert.equal(footprintWhen(0, now), "");
+  assert.equal(footprintWhen(Number.NaN, now), "");
+});
+
+test("表里有「改于」这一列，且整行都跟着变宽", () => {
+  assert.ok(dialogSource.includes("<th>改于</th>"), "表头缺「改于」");
+  assert.ok(dialogSource.includes("footprintWhen(item.modified, when)"), "行里没按 footprintWhen 显示时间");
+  assert.ok(dialogSource.includes("colSpan={4}"), "段标题还按 3 列跨，加上新列会错位");
 });
