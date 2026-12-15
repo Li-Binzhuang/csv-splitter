@@ -1,7 +1,7 @@
 // 只分类，不删除：原文件绝不能出现在可删那一栏。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classify, footprint, footprintSentence, formatBytes } from "../src/lib/footprint.ts";
+import { classify, footprint, footprintHeadline, footprintSentence, formatBytes } from "../src/lib/footprint.ts";
 
 test("原文件、sidecar、产物各归各位", () => {
   assert.equal(classify("orders.csv").bucket, "original");
@@ -44,6 +44,21 @@ test("字节格式化", () => {
   assert.equal(formatBytes(999), "999 B");
   assert.equal(formatBytes(2048), "2.0 KB");
   assert.equal(formatBytes(5 * 1024 * 1024), "5.0 MB");
+});
+
+// 读失败时绝不能说自己看到的是空目录（12-15 修：原来失败会和「空的」同时显示，自相矛盾）。
+test("读失败时不替用户确认「目录是空的」", () => {
+  const empty = footprint([]);
+  assert.match(footprintHeadline(empty), /还什么都没留下/);
+  const failed = footprintHeadline(empty, "HTTP 404: dir must be a directory inside root");
+  assert.match(failed, /没能读出/);
+  assert.ok(!failed.includes("空的") || failed.includes("不算数"), "失败句不许断言目录为空");
+  assert.ok(!failed.includes("还什么都没留下"));
+});
+
+test("the panel offers a way to look again, and still says it deletes nothing", () => {
+  assert.ok(dialogSource.includes("再看一遍"), "缺「再看一遍」按钮");
+  assert.ok(dialogSource.includes("footprintHeadline"), "结论句未走 footprintHeadline（失败会被当成空目录）");
 });
 
 // 界面文案不许漏出 markdown 星号（12-15 实测漏过一次，与之前那类同一个病）。

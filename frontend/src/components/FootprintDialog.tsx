@@ -5,7 +5,7 @@
 
 import { useEffect, useState } from "react";
 import { footprint as readFootprint } from "../lib/api";
-import { footprint, footprintSentence, formatBytes } from "../lib/footprint";
+import { footprint, footprintHeadline, formatBytes } from "../lib/footprint";
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
 
@@ -13,8 +13,12 @@ export function FootprintDialog({ dir, onClose }: { dir: string; onClose: () => 
   const [state, setState] = useState<{ items: ReturnType<typeof footprint>["items"]; summary: ReturnType<typeof footprint> } | null>(null);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
+  // 「再看一遍」：面板开着时目录可能又多了东西，重开对话框太笨；失败时也靠它重试。
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    setError("");
+    setNote("");
     void (async () => {
       try {
         const listing = await readFootprint(dir);
@@ -25,7 +29,7 @@ export function FootprintDialog({ dir, onClose }: { dir: string; onClose: () => 
         setError(formatError(problem));
       }
     })();
-  }, [dir]);
+  }, [dir, attempt]);
 
   const summary = state?.summary ?? footprint([]);
 
@@ -40,7 +44,7 @@ export function FootprintDialog({ dir, onClose }: { dir: string; onClose: () => 
       >
         <DialogKeys onClose={onClose} />
         <h2 id="footprint-title">这个目录里有什么</h2>
-        <p className="hint">{footprintSentence(summary)}</p>
+        <p className="hint">{footprintHeadline(summary, error)}</p>
         {summary.items.length > 0 ? (
           <table className="book-table footprint-table">
             <thead>
@@ -68,6 +72,7 @@ export function FootprintDialog({ dir, onClose }: { dir: string; onClose: () => 
         </p>
         {error ? <div className="error">{error}</div> : null}
         <div className="dialog-actions">
+          <button onClick={() => setAttempt((n) => n + 1)}>再看一遍</button>
           <button onClick={onClose}>关闭</button>
         </div>
       </section>

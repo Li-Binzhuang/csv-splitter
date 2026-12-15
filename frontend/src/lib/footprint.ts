@@ -72,6 +72,12 @@ export function footprint(items: readonly FootprintInput[]): {
   };
 }
 
+/** 面板顶部那条结论。**读失败时绝不能说「这个目录是空的」**——那等于替用户确认一件我们根本没看到的事。 */
+export function footprintHeadline(summary: ReturnType<typeof footprint>, error = ""): string {
+  if (error) return "没能读出这个目录里有什么；下面那句「空的」不算数，请看错误";
+  return footprintSentence(summary);
+}
+
 /** 界面上那一行结论：空目录、没有生成物、有生成物三种说法。 */
 export function footprintSentence(summary: ReturnType<typeof footprint>): string {
   if (summary.items.length === 0) return "这个目录是空的：csvx 还什么都没留下";
