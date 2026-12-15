@@ -1,11 +1,23 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-15 收工**（16 笔，`ahead 0`，全量 gate 绿）。`scripts/check_deploy_doc.sh` 已进 gate（`deploy_doc=ok`），并且**会读 `docs/DEPLOY.md`**：它跑的那几条命令必须在文档原文里还能 grep 到，文档改了命令而脚本没跟着改就先红（实测把 `preview` 改名 → `FAIL: 文档里已经没有「preview」`）。
+- 当前在做什么：**12-15 目录足迹面板落地**（Round 1836）。新路由 `/footprint` 已进 `READ_ROUTES`（`/capabilities` 会广告它）与 `docs/API.md`；`cargo test -p csvx-cli --test docs` **25/25** 绿（原先 3 条红：`routes not in API.md: ["/footprint"]`）。`scripts/check_deploy_doc.sh` 已进 gate（`deploy_doc=ok`），并且**会读 `docs/DEPLOY.md`**：它跑的那几条命令必须在文档原文里还能 grep 到，文档改了命令而脚本没跟着改就先红（实测把 `preview` 改名 → `FAIL: 文档里已经没有「preview」`）。
 - 已经做完、待验证的：干净 HOME 从 tarball 到首行 **约 0.45 s**；两次陌生人走查的 5 条不一致全修；按钮可信那档全落；门禁数字 serve 225、csvx-core 937、release-check 过、前端 1062。
-- 明天第一件事：**再挑一份新人最常照做的文档也做成脚本** —— 首选 `docs/QUICKSTART_AGENT.md`（100 行、全是命令），做法照 `check_deploy_doc.sh`（含「命令必须在文档原文里」这一条）；并把 `DEPLOY.md` 与 `HANDOVER_FIRST_RUN.md` 里重复的那几段收敛成一处。
+- 明天第一件事：**给足迹面板补「刷新」与「这一页只列了前 N 个」的场景测试**（现在是打开即定格；`truncated` 已有一句提示，但没有测试钉住），并把 `NIGHT_QUEUE.md` 里「要不要给删除按钮」留给白天。其余同下：**再挑一份新人最常照做的文档也做成脚本** —— 首选 `docs/QUICKSTART_AGENT.md`（100 行、全是命令），做法照 `check_deploy_doc.sh`（含「命令必须在文档原文里」这一条）；并把 `DEPLOY.md` 与 `HANDOVER_FIRST_RUN.md` 里重复的那几段收敛成一处。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
-- **线性项**：O45 转换中途点「停下来」后，已转好的那几张要在结果里注明「已完成，可保留」；O47 空目录点完「开始看」什么都不说，补一句「这个目录里没有 .csv」；O48 零张能读时顶部「再看一遍」与底部「重新看一遍」重复，收成一处。
+- **线性项**：O51 足迹面板打开即定格，目录在面板开着时又多了文件就只能关掉重开——补一个「再看一遍」；O45 转换中途点「停下来」后，已转好的那几张要在结果里注明「已完成，可保留」；O47 空目录点完「开始看」什么都不说，补一句「这个目录里没有 .csv」；O48 零张能读时顶部「再看一遍」与底部「重新看一遍」重复，收成一处。
 - **判断项**：O46 批量转换默认目录名带秒，跑第二次会生成第二个目录——要不要提供「同名目录已存在 → 合并/换名」；O49 整目录全是 UTF-16 时要不要**默认勾上**那几张（现在要手动逐张勾），夜间不自作主张改默认勾选语义。
+
+Round 1836（2026-12-15 16:30–16:50）「这个目录里有什么」落地，并且把新路由补进文档与白名单
+
+**下一步第一件事**：给足迹面板补「再看一遍」（现在打开即定格，目录在面板开着时变了看不到），并钉一条测试；删除入口按 `docs/NIGHT_QUEUE.md` 留白天裁决。
+
+**一、落盘（第 1 分钟）。** 开工有未提交改动（`/footprint` 端点 + `footprint.ts` + `FootprintDialog` + 7 条测试 + `NIGHT_QUEUE` 两条待裁决），`node --test frontend/tests/footprint.test.mjs` **7/7 pass**，先提交再推。
+
+**二、提交被自家门禁挡住——这次是好事。** `git commit` 被 `pre-commit` 的 docs flag guard 拦下，跑 `cargo test -p csvx-cli --test docs` 见 **3 条红**：`routes not in API.md: ["/footprint"]`、`served but not in READ_ROUTES: ["/footprint"]`、`routes absent from docs/API.md: ["/footprint"]`。也就是说：**路由已经对外服务，但既没进白名单也没进文档**——`/capabilities` 不会告诉前端有这么个端点，人照 `API.md` 也查不到。补两处：`READ_ROUTES` 加 `/footprint`（挨着 `/files`）、`docs/API.md` 只读表加一行（写明「什么都列、不删不写、上限 5000、走一层子目录」）。
+
+**验收（实测）**：`cargo test -p csvx-cli --test docs` → **25 passed; 0 failed**（5.17 s）；`node --test frontend/tests/footprint.test.mjs` → **7/7 pass**。
+
+**本轮补未完成项**：O51（面板打开即定格，缺「再看一遍」）。
 
 Round 1835（2026-12-14 16:30–16:50）目录体检里能批量转码了；结果里的目录名不再自己乱变
 
