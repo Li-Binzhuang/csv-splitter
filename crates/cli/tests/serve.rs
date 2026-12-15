@@ -8148,3 +8148,38 @@ fn closing_the_terminal_stops_the_server() {
         );
     }
 }
+
+/// 交出去的成品必须带编辑：磁盘上的 `t.csv` 仍是原值，`/export` 与 `/copy` 都必须物化 journal。
+/// 12-15 实测：`O1,20` 改成 999 后，磁盘仍是 20；`/export?format=csv`（不带 apply-edits）与 `/copy` 都给 999。
+#[test]
+fn export_and_copy_carry_the_edits_that_only_live_in_the_journal() {
+    let dir = TempDir::new("handoffedits");
+    std::fs::write(dir.join("t.csv"), "order_id,amount\nO1,20\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=amount&value=999",
+    );
+    assert_eq!(status, 200, "{body}");
+    // 前提：基文件没被改写——这正是 journal 是编辑唯一存放地的实测结论。
+    let on_disk = std::fs::read_to_string(dir.join("t.csv")).unwrap();
+    assert!(on_disk.contains("O1,20"), "基文件不该被改写：{on_disk}");
+
+    let (status, exported) = get(&server.addr, "/export?path=t.csv&format=csv");
+    assert_eq!(status, 200, "{exported}");
+    assert!(exported.contains("999"), "导出的成品丢了编辑：{exported}");
+
+    // /copy 是后台 job（202 + job id），要等它写完再看文件。
+    let (status, body) = post(&server.addr, "/copy?path=t.csv&out=copy-out.csv");
+    assert_eq!(status, 202, "{body}");
+    let job_id: String = body
+        .split(r#""job":""#)
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .expect("job id")
+        .to_string();
+    let _ = wait_for_job(&server.addr, &job_id);
+    let copied = std::fs::read_to_string(dir.join("copy-out.csv")).unwrap();
+    assert!(copied.contains("999"), "另存的成品丢了编辑：{copied}");
+}

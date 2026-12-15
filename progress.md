@@ -12180,6 +12180,16 @@ Round 1850（**收尾确认：`check_deploy_doc.sh` 会不会在「文档改了�
 Round 1851（**「csvx 在我目录里留了什么」：只列清单、标可删、绝不删**, feat, accepted）：
 Round 1852（**代价表：删掉每一种产物会损失什么（逐条实测）**, docs, accepted）：
 Round 1853（**把「journal 是编辑的唯一存放地」写进该被读到的地方**, docs, accepted）：
+Round 1854（**把编辑过的表交出去：六种交法里两种静默丢编辑**, fix, accepted）：
+  实测（`/tmp/hand`，`O1,20` 改成 `999`，磁盘原文仍是 `20`）：**安全**——界面导出 xlsx（xlsx 里只有 999、没有 `>20<`）、
+  `GET /export?format=csv`（**带不带 `apply-edits` 都给 999**）、`POST /copy`（产物 999）。
+  **静默丢编辑**——⑤**只拷 `.csv` 不拷 `.journal`**（对方拿到 `20`）；⑥**批量转换产物 `utf8-x/t.csv`**（也是 `20`）。
+  一、新增 Rust 回归 `export_and_copy_carry_the_edits_that_only_live_in_the_journal`：先断言基文件**没被改写**（仍是 `O1,20`），
+  再断言导出与另存都含 `999`——这条测试把「journal 是唯一存放地」与「成品必须带编辑」钉在一起。`serve` **226 passed**。
+  二、`docs/HANDOFF_EDITS_AUDIT.md` 记六种交法（①②③④安全、⑤⑥丢）与两条产品隐患。
+  三、**批量转换是否自动物化、要不要「带 journal 打包」** 记进 `docs/NIGHT_QUEUE.md`（夜间不改 journal 语义、不做备份实现）。
+
+
   实测（`/tmp/jtest`）：改成 `999` 后磁盘 `t.csv` 仍是 `20`；`/rows` 读到 `999` 是因为读取时叠加 journal；
   **删掉 `t.csv.journal` → 同一格立刻读回 `20`**。所以丢的是**那条编辑本身**，不是撤销历史。
   一、`docs/DATA_LOSS_AUDIT.md` 新增「必须记住的一条」，并列出它决定的四件事：**可释放体积不能算 journal**、
