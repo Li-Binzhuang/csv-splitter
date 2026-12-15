@@ -26,7 +26,8 @@ export function classify(path: string): { bucket: FootprintBucket; note: string 
 
   // ① sidecar：都由 csvx 写，但不是「用户想删的东西」——删掉的后果各不相同。
   if (/\.journal(\.redo)?$/.test(name)) {
-    return { bucket: "generated", note: "编辑记录（journal）。删掉会丢编辑历史，不建议删" };
+    // 实测（12-15）：删掉 journal 后同一格从 999 变回磁盘上的 20——它不是「历史」，是**编辑的唯一存放处**。
+    return { bucket: "generated", note: "编辑记录（journal）。删掉会丢编辑本身，绝不能删" };
   }
   if (/\.journal\.bak-|\.journal\.tmp-|\.part-transcode$/.test(name)) {
     return { bucket: "generated", note: "csvx 的临时/备份文件，可以删" };
