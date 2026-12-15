@@ -1178,6 +1178,12 @@ fn every_documented_flag_exists() {
         "--workspace",
         "--patch",
         "--permission-mode",
+        // Not CSVX flags at all: `git status --porcelain` and CSS custom properties
+        // (`var(--fg)`, `--bg`) show up when a round explains a stylesheet fix.
+        "--porcelain",
+        "--fg",
+        "--bg",
+        "--prefix",
         "--help",
         "--version",
         "--quiet",

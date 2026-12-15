@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-15 18:32）
+# csvx 夜间检查点（2026-12-15 18:33）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `76ad0bb10 fix(footprint): each row says when it changed, in the same words the health panel uses`
 - `ffcb844a9 fix(footprint): the section band uses a real theme variable instead of a guessed one`
 - `c16432898 fix(handoff): export and copy carry the edits; copying a bare csv and batch conversion do not`
 - `e95f9665b docs(loss): the journal is where an edit lives, not a log about it`
@@ -43,7 +44,6 @@
 - `a90073f97 docs(progress): the round's closing evidence, 1077 frontend tests green`
 - `a602643e7 feat(csvx): csv names in the folder listing open that sheet`
 - `795d9bbca feat(csvx): a big folder draws its first 200 rows and says how many are left`
-- `0f32b8aeb feat(csvx): 'how much could I free' excludes edit history, and section rows look like headers`
 
 ## 怎么复核
 
