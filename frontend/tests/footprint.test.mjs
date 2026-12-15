@@ -114,6 +114,20 @@ test("段标题在 styles.css 里真的有样式", () => {
   assert.match(css, /\.footprint-table \.footprint-section td\s*\{/, "缺少 .footprint-section 的样式规则");
 });
 
+// 12-15 实测的那个病：规则里写了 `var(--字段名, #f4f4f4)`，可那个变量根本没人定义——
+// 于是永远走兜底色，深色主题里是一条刺眼的浅灰带。段标题的底色不许再靠猜的变量名。
+test("段标题的底色只用主题里真有的变量", () => {
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  const defined = new Set([...css.matchAll(/--[a-z0-9-]+\s*:/gi)].map((m) => m[0].replace(/\s*:$/, "").trim()));
+  const rule = css.match(/\.footprint-table \.footprint-section td\s*\{[\s\S]*?\n\}/);
+  assert.ok(rule, "找不到段标题规则");
+  const used = [...rule[0].matchAll(/var\(\s*--[a-z0-9-]+/gi)].map((m) => m[0].replace(/var\(\s*/, "").trim());
+  assert.ok(used.length > 0, "段标题底色没引用任何主题变量（等于又把颜色写死了）");
+  for (const name of used) {
+    assert.ok(defined.has(name), `段标题用了未定义的主题变量 ${name}（深色主题会掉进兜底色）`);
+  }
+});
+
 // 表内三段分开摆，空的段不许画成空标题（12-15 补）。
 test("表内按三类分段，空段不出现", () => {
   const sections = footprintSections(footprint([{ path: "x.csv.idx", bytes: 1 }, { path: "mine.csv", bytes: 1 }]).items);

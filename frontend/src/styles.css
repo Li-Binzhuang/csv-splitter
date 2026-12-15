@@ -3898,9 +3898,11 @@ button.danger:disabled {
   font-size: 12px;
 }
 
-/* 目录足迹表的三段标题：一行分隔，别做成一块大色块（表本身已经很密）。 */
+/* 目录足迹表的三段标题：一行分隔，别做成一块大色块（表本身已经很密）。
+   底色必须由主题变量算出来（12-15 实测：原先写的 `var(--field, #f4f4f4)` 里 `--field` 根本不存在，
+   于是永远走 #f4f4f4 兜底——深色主题里那是一条刺眼的浅灰带）。 */
 .footprint-table .footprint-section td {
-  background: var(--field, #f4f4f4);
+  background: color-mix(in srgb, var(--fg) 6%, var(--bg));
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
