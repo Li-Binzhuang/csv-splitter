@@ -222,7 +222,7 @@ journalctl -u csvx -f
 | 文件 | 谁写的 | 删掉的后果 |
 |---|---|---|
 | `<file>.csv`（你的数据） | **没人写**，只读 | — |
-| `<file>.journal` | 编辑操作（append-only） | **删掉会丢编辑**，别删 |
+| `<file>.journal` | 编辑操作（append-only） | **编辑的唯一存放地**（12-15 实测：删掉后同一格从 999 变回 20），删了等于丢改动，别删 |
 | `<file>.idx` | 行索引，自动生成 | 删除只损失一次重建（2.5 GB 约 0.3 s） |
 | `<file>.parquet` | 列式缓存（`POST /parquet` 或 `cache --build`） | 删除只损失构建时间（2.5 GB 约 11 s / 427 MB） |
 
