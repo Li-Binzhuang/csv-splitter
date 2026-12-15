@@ -9,7 +9,16 @@ import { healthFindings } from "../lib/health";
 import { numberTextColumns } from "../lib/numbertext";
 import { variantColumns } from "../lib/variants";
 import { folderSummary, firstThree, healthLayout, rankSheets, verdictLabel, type SheetHealth } from "../lib/folderhealth";
-import { batchRunDir, batchSummary, batchTargets, batchFailureReason, unreadableReason, type BatchResult } from "../lib/batchconvert";
+import {
+  batchRunDir,
+  batchSummary,
+  batchTargets,
+  batchFailureReason,
+  batchStopSentence,
+  keptNote,
+  unreadableReason,
+  type BatchResult,
+} from "../lib/batchconvert";
 import { job, startConvert } from "../lib/api";
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
@@ -33,8 +42,12 @@ export function FolderHealthDialog({
   // 看不了的表也要说出来：悄悄从列表里消失，比报错更糟。
   const [unreadable, setUnreadable] = useState<{ path: string; reason: string }[]>([]);
   const [converting, setConverting] = useState(false);
+  /** 用户在半路按了「停下来」：结果里要说清「已转好的可以保留」（O45）。 */
+  const [stoppedAt, setStoppedAt] = useState<{ converted: number; skipped: number } | null>(null);
   const [encoding, setEncoding] = useState("auto");
-  const [stopRequested, setStopRequested] = useState(false);
+  // 停止用 ref 而不是 state：`runBatch` 是启动那一刻的闭包，循环里读 `stopRequested` 读到的永远是
+  // **启动时的旧值**，于是「停下来」按了也没用（实测：200 张小表全转完才停）。ref 才是「现在」。
+  const stopRef = useRef(false);
   // 目录名在开跑时定下，之后不再随渲染变：结果里写的那串必须就是文件真正落进去的那个。
   const [dirName, setDirName] = useState("");
   const [resultDir, setResultDir] = useState("");
@@ -99,10 +112,17 @@ export function FolderHealthDialog({
     const targets = batchTargets(explicit ?? checked, runDir);
     const collected: BatchResult[] = [];
     setConverting(true);
-    setStopRequested(false);
+    stopRef.current = false;
+    setStoppedAt(null);
     setResults([]);
     for (const [index, task] of targets.entries()) {
-      if (stopRequested) break;
+      if (stopRef.current) {
+        const converted = collected.filter((result) => result.ok).length;
+        // 「没转的」= 总数 − 已成功数：当前这一张已经算在 collected 里（状态是「已取消」），
+        // 用 index 算会少报一张（实测 8 张里 4 成 1 取消，原来只说「剩下 3 张」）。
+        setStoppedAt({ converted, skipped: targets.length - converted });
+        break;
+      }
       if (task.blocked) {
         collected.push({ path: task.path, out: task.out, ok: false, message: task.blocked });
         setResults([...collected]);
@@ -115,7 +135,7 @@ export function FolderHealthDialog({
         for (let attempt = 0; attempt < 600 && state.state !== "done"; attempt += 1) {
           if (state.state === "error" || state.error) break;
           await new Promise((resolve) => setTimeout(resolve, 300));
-          if (stopRequested) break;
+          if (stopRef.current) break;
           state = await job(started.job);
         }
         if (state.state === "error" || state.error) {
@@ -276,18 +296,21 @@ export function FolderHealthDialog({
                 {converting ? "转换中…" : `批量转成 UTF-8（${checked.length} 张）`}
               </button>
               {converting ? (
-                <button onClick={() => setStopRequested(true)}>停下来</button>
+                <button onClick={() => { stopRef.current = true; }}>停下来</button>
               ) : null}
             </div>
             {results && results.length > 0 ? (
               <>
                 <p className="hint" role="status">
-                  {batchSummary(results)} · 新目录 <code>{resultDir}/</code>（原文件不动）
+                  {stoppedAt
+                    ? batchStopSentence(stoppedAt.converted, stoppedAt.skipped, resultDir)
+                    : `${batchSummary(results)} · 新目录 ${resultDir}/（原文件不动）`}
                 </p>
                 <ul className="folder-health-results">
                   {results.map((result) => (
                     <li key={result.out} data-ok={result.ok}>
                       {result.ok ? "✅" : "❌"} {result.path} — {result.message}
+                      {result.ok ? keptNote(stoppedAt !== null) : ""}
                     </li>
                   ))}
                 </ul>

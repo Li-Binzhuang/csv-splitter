@@ -99,6 +99,11 @@ export interface HealthLayout {
   unreadable: boolean;
   /** 零张能读、N 张看不了时的那句话；其他情况为 null（不额外啰嗦）。 */
   emptyNote: string | null;
+  /**
+   * 底部长列表下方的「再看一遍」。**与 `start` 互斥**：零张能读时顶部已经有一个，
+   * 上下各挂一个用户会以为它们做的是两件事（O48）。
+   */
+  rescanAtBottom: boolean;
 }
 
 export function healthLayout(sheets: readonly SheetHealth[] | null, unreadable: number): HealthLayout {
@@ -118,5 +123,6 @@ export function healthLayout(sheets: readonly SheetHealth[] | null, unreadable: 
         ? `这个目录里 ${unreadable} 张表一张都没读出来（不是不存在，只是读不出列信息）；它们可以直接批量转成 UTF-8`
         : "这个目录里没有 .csv 文件——把表格放进来，再点「再看一遍」"
       : null,
+    rescanAtBottom: scanned && parsed > 0,
   };
 }

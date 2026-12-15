@@ -63,3 +63,28 @@ test("开跑时定下的目录名，转换中不再变（否则界面写的那�
   const second = batchRunDir(null, new Date("2026-12-14T09:05:08"));
   assert.notEqual(second, frozen);
 });
+
+// O45：按了停止之后，已转好的必须明说「可以保留」——用户最怕的是不知道产出算不算数。
+import { batchStopSentence, keptNote } from "../src/lib/batchconvert.ts";
+
+test("stop sentence says the finished ones stay", () => {
+  assert.match(batchStopSentence(7, 13, "utf8-20261215-110000"), /转好的 7 张在 utf8-20261215-110000\/ 里/);
+  assert.match(batchStopSentence(7, 13, "d"), /已完成，可保留/);
+  assert.match(batchStopSentence(7, 13, "d"), /剩下 13 张没有转/);
+});
+
+test("stopping before anything finished says the new directory is empty", () => {
+  assert.match(batchStopSentence(0, 20, "utf8-x"), /这张都没转/);
+  assert.match(batchStopSentence(0, 20, "utf8-x"), /utf8-x\/ 里是空的/);
+});
+
+test("success lines only claim 可保留 when the run was stopped", () => {
+  assert.equal(keptNote(true), "（已完成，可保留）");
+  assert.equal(keptNote(false), "");
+});
+
+test("the stop sentence carries no markdown, and counts every unfinished sheet", () => {
+  const sentence = batchStopSentence(4, 4, "utf8-x");
+  assert.ok(!sentence.includes("**"), sentence);
+  assert.match(sentence, /剩下 4 张没有转/);
+});

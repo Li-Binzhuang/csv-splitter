@@ -80,3 +80,21 @@ export function unreadableReason(detail: string): string {
 export function batchRunDir(frozen: string | null, now: Date): string {
   return frozen !== null && frozen !== "" ? frozen : batchDirName(now);
 }
+
+/**
+ * 按了「停下来」之后要说的一句话。
+ *
+ * 用户按下停止时最怕的不是「没转完」，而是**不知道已经转好的算不算数**——所以这句话必须
+ * 先说「已转好的可以保留」，再说「剩下几张没转」。只说「已取消」等于把已经产出的文件悬在半空。
+ */
+export function batchStopSentence(converted: number, skipped: number, dir: string): string {
+  if (converted === 0) return `已经停下来：这张都没转，新目录 ${dir}/ 里是空的`;
+  const tail = skipped > 0 ? `；剩下 ${skipped} 张没有转` : "";
+  // 不要用 ** 加粗：这是**显示给用户的一句话**，星号会原样出现在界面上（和之前那次 markdown 泄漏同一类）。
+  return `已停下来：转好的 ${converted} 张在 ${dir}/ 里，已完成，可保留${tail}`;
+}
+
+/** 停下时每条成功记录的尾巴：让用户逐条确认「这一张已经落盘了」。 */
+export function keptNote(stopped: boolean): string {
+  return stopped ? "（已完成，可保留）" : "";
+}
