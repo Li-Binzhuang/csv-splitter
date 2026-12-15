@@ -21,7 +21,12 @@ FIELDS = ("- 当前在做什么：", "- 已经做完、待验证的：", "- 明�
 def problems(text: str) -> list[str]:
     lines = text.splitlines()
     if HEADING not in lines:
-        return [f"progress.md 顶部缺少「{HEADING}」"]
+        return [f"progress.md 缺少「{HEADING}」"]
+    # 它必须真的在**第 1 行**：12-15 实测——块本身是新的、格式也对，但它漂到了第 48 行，
+    # 前面压着一段 8 小时前的「下一步第一件事：O47（早就做完了）」，于是「读三行」的人读到的全是旧事。
+    first_content = next((line for line in lines if line.strip() != ""), "")
+    if first_content != HEADING:
+        return [f"「{HEADING}」不在第 1 行（现在是「{first_content[:24]}…」）——它漂到下面就等于没人读"]
     start = lines.index(HEADING)
     body = []
     for line in lines[start + 1 :]:

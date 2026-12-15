@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-15 14:01）
+# csvx 夜间检查点（2026-12-15 14:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `8bfb97c23 docs(progress): yesterday's walk becomes tomorrow's check`
 - `e3600a4d0 fix(release): a checksum file that works after the tarball is copied, and the measured path to a first row`
 - `6c6874390 docs(deploy): follow the deploy page as a stranger, and fix what it got wrong`
 - `b5113d725 fix(convert): a half-finished batch tells the truth and leaves nothing behind`
@@ -43,7 +44,6 @@
 - `353a4ae86 feat(first-run): the folder check is now the first thing a new reader sees`
 - `72c9c185b fix(convert): one directory per run, and the two open judgements decided`
 - `c1b850316 fix(convert): stop actually stops, and the sheets already converted say they can be kept`
-- `df5405165 fix(health): exactly one rescan button in the folder dialog`
 
 ## 怎么复核
 
