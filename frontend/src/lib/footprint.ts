@@ -130,6 +130,24 @@ const BUCKET_LABEL: Record<FootprintBucket, string> = {
   original: "你自己的文件",
 };
 
+/** 表格一次最多画多少行：后端最多返回 5000 条，全画出来会把页面拖死（大目录没实测过）。 */
+export const FOOTPRINT_ROWS = 200;
+
+/** 只画前 `limit` 行，外加「还有几条没画」——绝不悄悄截断（数不出来就是数不出来）。 */
+export function footprintWindow(
+  items: readonly FootprintItem[],
+  limit = FOOTPRINT_ROWS,
+): { shown: FootprintItem[]; hidden: number } {
+  const shown = items.slice(0, limit);
+  return { shown, hidden: items.length - shown.length };
+}
+
+/** 截断时那一句；没截断返回空串（不额外啰嗦）。 */
+export function footprintHiddenNote(hidden: number): string {
+  if (hidden <= 0) return "";
+  return `还有 ${hidden} 条没画出来（只画了前 ${FOOTPRINT_ROWS} 条，按上面这个次序）`;
+}
+
 export function footprintSections(items: readonly FootprintItem[]): FootprintSection[] {
   const order: FootprintBucket[] = ["generated", "unknown", "original"];
   return order

@@ -5,7 +5,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import { footprint as readFootprint } from "../lib/api";
-import { footprint, footprintHeadline, footprintSections, formatBytes } from "../lib/footprint";
+import { footprint, footprintHeadline, footprintHiddenNote, footprintSections, footprintWindow, formatBytes } from "../lib/footprint";
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
 
@@ -32,6 +32,8 @@ export function FootprintDialog({ dir, onClose }: { dir: string; onClose: () => 
   }, [dir, attempt]);
 
   const summary = state?.summary ?? footprint([]);
+  // 大目录一次全画会拖慢（后端最多 5000 条），先画前 200 条并说清还剩多少。
+  const windowed = footprintWindow(summary.items);
 
   return (
     <div className="dialog-backdrop" onClick={onClose}>
@@ -56,7 +58,7 @@ export function FootprintDialog({ dir, onClose }: { dir: string; onClose: () => 
             </thead>
             <tbody>
               {/* 三类分开摆：段标题挡住「我自己的文件」和「csvx 留下的」被看混。 */}
-              {footprintSections(summary.items).map((section) => (
+              {footprintSections(windowed.shown).map((section) => (
                 <Fragment key={section.bucket}>
                   <tr className="footprint-section" data-bucket={section.bucket}>
                     <td colSpan={3}>
@@ -74,6 +76,9 @@ export function FootprintDialog({ dir, onClose }: { dir: string; onClose: () => 
               ))}
             </tbody>
           </table>
+        ) : null}
+        {footprintHiddenNote(windowed.hidden) ? (
+          <p className="hint">{footprintHiddenNote(windowed.hidden)}</p>
         ) : null}
         {note ? <p className="hint">{note}</p> : null}
         {/* 删除是用户的决定，不是这个面板的：这里只说明，不做动作。 */}

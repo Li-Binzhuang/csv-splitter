@@ -1,7 +1,7 @@
 // 只分类，不删除：原文件绝不能出现在可删那一栏。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classify, footprint, footprintHeadline, footprintSections, footprintSentence, formatBytes } from "../src/lib/footprint.ts";
+import { classify, footprint, footprintHeadline, footprintHiddenNote, footprintSections, footprintSentence, footprintWindow, formatBytes } from "../src/lib/footprint.ts";
 
 test("原文件、sidecar、产物各归各位", () => {
   assert.equal(classify("orders.csv").bucket, "original");
@@ -87,6 +87,18 @@ test("可删字节不含 journal，只含删了不影响的生成物", () => {
   // 两个数字不一致时，句子里要说清差在哪；只有能删的那些时才不必多一句。
   assert.match(footprintSentence(summary), /其中 940 B 删掉不影响数据/);
   assert.match(footprintSentence(footprint([{ path: "x.csv.idx", bytes: 40 }])), /^1 个由 csvx 生成，共 40 B；/);
+});
+
+// 大目录不许一次全画、也不许悄悄截断（12-15 补）。
+test("超过上限只画前 200 条，并说清还剩多少", () => {
+  const many = Array.from({ length: 5000 }, (_, i) => ({ path: `f${String(i).padStart(4, "0")}.csv`, bytes: 1 }));
+  const windowed = footprintWindow(footprint(many).items);
+  assert.equal(windowed.shown.length, 200);
+  assert.equal(windowed.hidden, 4800);
+  assert.match(footprintHiddenNote(windowed.hidden), /还有 4800 条没画出来/);
+  assert.equal(footprintHiddenNote(0), "");
+  const small = footprintWindow(footprint([{ path: "a.csv", bytes: 1 }]).items);
+  assert.equal(small.hidden, 0);
 });
 
 // 段标题得有样式，否则「csvx 留下的」和普通行长得一样，等于没分段（12-15 补）。
