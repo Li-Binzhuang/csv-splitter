@@ -30,7 +30,8 @@ test("no sheet, or dismissed, means nothing to guide", () => {
 
 test("every step is a command the shell can run", () => {
   const ids = FIRST_RUN_STEPS.map((step) => step.id);
-  assert.deepEqual(ids, ["filter", "panel:stats", "export-sample"]);
+  // 目录体检排第一：只开一张表的人永远撞不到它，所以首屏要说一句（12-15 判据：30 秒内知道这台机器还能干这个）。
+  assert.deepEqual(ids, ["folder-health", "filter", "panel:stats", "export-sample"]);
   for (const step of FIRST_RUN_STEPS) {
     assert.ok(step.label.length > 0 && step.why.length > 0, step.id);
   }

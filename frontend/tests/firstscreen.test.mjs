@@ -42,7 +42,9 @@ test("every first-run step lands somewhere the shell can reach", async () => {
   const { MENUS } = await import("../src/lib/menus.ts");
   const menuIds = new Set(MENUS.flatMap((menu) => menu.items.map((item) => item.id)));
   for (const step of FIRST_RUN_STEPS) {
-    const shellHandled = step.id.startsWith("panel:") || step.id === "export-sample";
+    // 这几步由外壳（App）直接处理，不经过菜单表：抽屉、示例导出、目录体检。
+    const shellHandled =
+      step.id.startsWith("panel:") || step.id === "export-sample" || step.id === "folder-health";
     assert.ok(
       shellHandled || menuIds.has(step.id),
       `${step.label}（${step.id}）既不是 shell 处理的，也不在任何菜单里`,

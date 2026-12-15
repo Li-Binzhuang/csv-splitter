@@ -15,12 +15,18 @@ export interface FirstRunState {
 
 export interface FirstRunStep {
   /** A command id the shell already knows how to run. */
-  id: "filter" | "panel:stats" | "export-sample";
+  id: "filter" | "panel:stats" | "export-sample" | "folder-health";
   label: string;
   why: string;
 }
 
 export const FIRST_RUN_STEPS: readonly FirstRunStep[] = [
+  {
+    // 目录级体检是「表多才用得上」的能力：只开一张表的人**永远撞不到它**，除非有人在这里说一句。
+    id: "folder-health",
+    label: "看看这个文件夹里哪几张表要先处理",
+    why: "一次看完目录里所有表、按脏的程度排序，点一行进入那张表",
+  },
   {
     id: "filter",
     label: "看看某一列有哪些取值",

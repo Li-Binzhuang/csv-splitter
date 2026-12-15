@@ -637,6 +637,8 @@ interface Props {
   onOpenHelp?: (query: string) => void;
   /** Open a right-hand drawer (统计/图表…). The shell owns which one is open. */
   onPanel?: (panel: string) => void;
+  /** 「目录体检」的对话框归外壳所有，这里只把点击交回去（首屏那一步用）。 */
+  onFolderHealth?: () => void;
   /** Reports how many rows the current view would export, so the menu can say so. */
   onRows?: (info: { rows: number; exact: boolean }) => void;
   /** Reports staged-but-unapplied edits, so closing the tab can warn first. */
@@ -654,6 +656,7 @@ export function DataTable({
   onOpenFile,
   onOpenHelp,
   onPanel,
+  onFolderHealth,
   onRows,
   onStaged,
   onHelp,
@@ -3967,6 +3970,12 @@ export function DataTable({
                 // commands.current made 统计某一列 a button that did nothing at all.
                 if (step.id.startsWith("panel:")) {
                   onPanel?.(step.id.slice("panel:".length));
+                  return;
+                }
+                // 目录体检的对话框归外壳所有：这里只把「用户点了」这件事交回去，
+                // 直接走 commands.current 会像之前「统计某一列」那样变成点了没反应的按钮。
+                if (step.id === "folder-health") {
+                  onFolderHealth?.();
                   return;
                 }
                 commands?.current?.[step.id]?.();

@@ -424,6 +424,10 @@ export function App() {
       setHistoryOpen(true);
       return;
     }
+    if (id === "folder-health") {
+      setFolderHealthOpen(true);
+      return;
+    }
     if (id.startsWith("panel:")) {
       const panel = id.slice("panel:".length) as Exclude<Drawer, null>;
       setDrawer((current) => (current === panel ? null : panel));
@@ -750,6 +754,7 @@ export function App() {
                         : undefined
                   }
                   onPanel={(panel) => setDrawer(panel as Exclude<Drawer, null>)}
+                  onFolderHealth={() => setFolderHealthOpen(true)}
                   onOpenHelp={(query) => {
                     setHelpQuery(query);
                     setHelpOpen(true);

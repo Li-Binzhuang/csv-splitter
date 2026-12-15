@@ -40,9 +40,11 @@ export function landingPlan(input: LandingInput): LandingPlan {
       // A first run has no file to open, so the screen offers one: `create-sample` asks the server to write the same
       // sheet `csvx demo` produces and opens it. Without that the only way forward was to find a CSV on disk first,
       // which is a dead end for someone who just installed the tool to look at it.
+      // 空态也说一句这台机器还能干什么：只开一张表的人永远撞不到「目录体检」，
+      // 而它正是「表多的时候」最值钱的能力（12-15 判据：30 秒内知道这台机器还能干这个）。
       text:
         "这个文件夹里还没有表格。先看一个示例（会在当前文件夹里生成 orders.csv，不覆盖已有文件），" +
-        "或换成你自己的文件夹。",
+        "或换成你自己的文件夹；表多起来之后，右上角「目录体检」能一次看完并排好序。",
       action: "create-sample",
       label: "先看一个示例",
     };
