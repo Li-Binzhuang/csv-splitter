@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-15 收工**（15 笔（含本笔），`ahead 0`，全量 gate 绿）。今天把「照文档做一遍」从人肉动作变成脚本：`scripts/check_deploy_doc.sh` **第一版自己就挑错了产物**，被改名规则挡下后修正，现已进 gate（`deploy_doc=ok`）。
-- 已经做完、待验证的：干净 HOME 从 tarball 到首行 **约 0.45 s**；两次陌生人走查的 5 条不一致全修；按钮可信那档（空目录 / 单一重扫 / 停止真停 / 每次运行一个新目录 / 不默认勾选）全落；今日门禁数字：serve 225、csvx-core 937、release-check 过、前端 1062。
-- 明天第一件事：**再挑一份新人最常照做的文档也做成脚本** —— 首选 `docs/QUICKSTART_AGENT.md`（100 行、全是命令）；做法照 `check_deploy_doc.sh`：逐条执行、断言输出、红即文档过时，并把 `DEPLOY.md` 与 `HANDOVER_FIRST_RUN.md` 里重复的那几段收敛成一处。
+- 当前在做什么：**12-15 收工**（16 笔，`ahead 0`，全量 gate 绿）。`scripts/check_deploy_doc.sh` 已进 gate（`deploy_doc=ok`），并且**会读 `docs/DEPLOY.md`**：它跑的那几条命令必须在文档原文里还能 grep 到，文档改了命令而脚本没跟着改就先红（实测把 `preview` 改名 → `FAIL: 文档里已经没有「preview」`）。
+- 已经做完、待验证的：干净 HOME 从 tarball 到首行 **约 0.45 s**；两次陌生人走查的 5 条不一致全修；按钮可信那档全落；门禁数字 serve 225、csvx-core 937、release-check 过、前端 1062。
+- 明天第一件事：**再挑一份新人最常照做的文档也做成脚本** —— 首选 `docs/QUICKSTART_AGENT.md`（100 行、全是命令），做法照 `check_deploy_doc.sh`（含「命令必须在文档原文里」这一条）；并把 `DEPLOY.md` 与 `HANDOVER_FIRST_RUN.md` 里重复的那几段收敛成一处。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：O45 转换中途点「停下来」后，已转好的那几张要在结果里注明「已完成，可保留」；O47 空目录点完「开始看」什么都不说，补一句「这个目录里没有 .csv」；O48 零张能读时顶部「再看一遍」与底部「重新看一遍」重复，收成一处。
@@ -12132,6 +12132,14 @@ Round 1846（**批量写到一半失败：不留半成品、不删成品、逐�
 Round 1847（**从 tarball 到第一行：约 0.45 s；顺带修掉「校验必失败」**, fix, accepted）：
 Round 1848（**接力块的「陈旧」也能被挡住了：日期锚点检查 + gate 全绿**, fix, accepted）：
 Round 1849（**「照部署文档做一遍」变成脚本：`deploy_doc=ok` + 进 gate**, feat, accepted）：
+Round 1850（**收尾确认：`check_deploy_doc.sh` 会不会在「文档改了脚本没改」时红——会了**, fix, accepted）：
+  验收：脚本新增一步「**它跑的命令必须在 `docs/DEPLOY.md` 原文里还在**」（`check_deploy_doc.sh` / `tar.gz` / `START_CSVX.command` / `csvx demo` / `preview` / `serve --check` 六条锚点）。
+  反例实测：把文档里的 `preview` 改名成 `show` → `FAIL: 文档里已经没有「preview」——脚本跑的命令和文档脱节了`、`deploy_doc=fail`；还原后 `deploy_doc=ok`。
+  一、**这是对「怕它变成第二个『看起来在验文档、实际在验自己』」的正面回答**：脚本现在是**半读文档**——
+     命令本身仍由脚本执行，但**命令的存在性由文档原文把关**，两边脱节即红；不是把它说成「完全读文档解析」，接力块里写清了这一点。
+  二、全量 gate 复跑 **`gate passed`**（首跑被我自己的 300 s 超时截断，不是失败——记下来，别误读为红）。
+
+
   验收：`bash scripts/check_deploy_doc.sh` → **`deploy_doc=ok`**，六项逐条打印：产物名与体积、**拷到别处后 `shasum -c` 仍 ok**、
   产物名与 `--version` 一致（4.2.0）、解压内容含 `csvx / web / START_CSVX.command / data`、`demo` + `preview --rows 3`、`serve --check` 给出 `configuration ok`；
   反例实测：把 `.sha256` 改回带 `dist/` 的旧写法 → `FAIL: .sha256 里写了路径，拷到别处 -c 必失败`、`deploy_doc=fail`。

@@ -23,6 +23,15 @@ fi
 NAME=$(basename "$TAR")
 printf '  ok   artifact %s (%.1f MB)\n' "$NAME" "$(echo "$(wc -c < "$TAR") / 1048576" | bc -l 2>/dev/null || echo 0)"
 
+# ⑥ 先确认「脚本跑的命令」在文档里真的写着：不然它只是「验自己抄下来的命令」。
+# 文档改了命令、脚本没跟着改时，这里先红，逼两边一起动（12-15 收尾确认）。
+DOC=docs/DEPLOY.md
+[[ -f "$DOC" ]] || fail "缺 $DOC"
+for needle in 'check_deploy_doc.sh' 'tar.gz' 'START_CSVX.command' 'csvx demo' 'preview' 'serve --check'; do
+  grep -qF "$needle" "$DOC" || fail "文档里已经没有「$needle」——脚本跑的命令和文档脱节了"
+done
+printf '  ok   the commands this script runs are still written down in docs/DEPLOY.md\n'
+
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
