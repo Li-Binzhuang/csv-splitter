@@ -254,7 +254,10 @@ pub fn transcode(
                     std::fs::create_dir_all(parent)?;
                 }
             }
-            let mut out = io::BufWriter::with_capacity(1024 * 1024, File::create(output)?);
+            // 先写临时文件、成功后再改名：写到一半失败（磁盘满、被中断）时，新目录里不会留下
+            // 一个「看起来像成品、其实半截」的文件。批量转换里这种残片最难分辨（12-15 实测要求）。
+            let temp = output.with_extension("part-transcode");
+            let mut out = io::BufWriter::with_capacity(1024 * 1024, File::create(&temp)?);
             if bom {
                 out.write_all(&[0xEF, 0xBB, 0xBF])?;
             }
@@ -269,6 +272,14 @@ pub fn transcode(
                 total += n as u64;
             }
             out.flush()?;
+            drop(out);
+            match std::fs::rename(&temp, output) {
+                Ok(()) => {}
+                Err(error) => {
+                    let _ = std::fs::remove_file(&temp);
+                    return Err(error);
+                }
+            }
             total
         }
         TextEncoding::Gbk | TextEncoding::Latin1 => {
@@ -482,5 +493,42 @@ mod tests {
         let path = dir.join("bom.csv");
         std::fs::write(&path, b"\xEF\xBB\xBFid,name\n1,a\n").unwrap();
         assert_eq!(read_to_string(&path).unwrap(), "id,name\n1,a\n");
+    }
+}
+
+#[cfg(test)]
+mod atomic_write_tests {
+    use super::*;
+
+    fn scratch() -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("csvx-transcode-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        dir
+    }
+
+    #[test]
+    fn a_conversion_leaves_no_part_file_behind() {
+        let dir = scratch();
+        let source = dir.join("in.csv");
+        let target = dir.join("out.csv");
+        std::fs::write(&source, "id,city\n1,城市\n").expect("write");
+        transcode(
+            &source,
+            &target,
+            Some(TextEncoding::Utf8 { bom: false }),
+            TextEncoding::Utf8 { bom: false },
+            64 * 1024,
+        )
+        .expect("transcode");
+        assert!(target.exists(), "成品要在");
+        // 临时文件的名字带 part-transcode，成功之后不能留下。
+        let leftover: Vec<_> = std::fs::read_dir(&dir)
+            .expect("list")
+            .filter_map(|entry| entry.ok())
+            .map(|entry| entry.file_name().to_string_lossy().to_string())
+            .filter(|name| name.contains("part-transcode"))
+            .collect();
+        assert!(leftover.is_empty(), "留下了临时文件：{leftover:?}");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

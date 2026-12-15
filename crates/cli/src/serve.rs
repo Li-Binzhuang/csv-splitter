@@ -1183,7 +1183,13 @@ fn start_convert(
                 .ok();
             }
             Err(e) => {
-                tx.send(ProgressEvent::Error(write_failure(&out, &e))).ok();
+                // 先判「读不出来」再判「写不进去」：两张不同的路，修法也不同。原来一律按写入失败报，
+                // 源文件权限 000 时用户会被告知「目录不允许写入」（12-15 实测）。
+                let message = match std::fs::File::open(&input) {
+                    Err(open_error) => csvx_core::errors::read_failure(&input, &open_error),
+                    Ok(_) => write_failure(&out, &e),
+                };
+                tx.send(ProgressEvent::Error(message)).ok();
             }
         }
     });

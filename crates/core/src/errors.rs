@@ -31,3 +31,59 @@ pub fn write_failure(path: &Path, error: &io::Error) -> String {
         _ => error.to_string(),
     }
 }
+
+/// A source file that cannot be read is **not** a write failure.
+///
+/// `write_failure` says 「{name} 所在的目录不允许写入」, which is what the convert job used to
+/// report when the *source* file had mode 000 — the reader was told to change the wrong
+/// permission. Reading and writing fail with the same errno, but the fix is different.
+pub fn read_failure(path: &Path, error: &io::Error) -> String {
+    let name = path
+        .file_name()
+        .map(|value| value.to_string_lossy().to_string())
+        .unwrap_or_else(|| path.display().to_string());
+    match error.kind() {
+        io::ErrorKind::PermissionDenied => format!(
+            "没有读取权限：{name} 这个文件本身打不开（目录可写也没用）；改它的权限再试，其他表不受影响"
+        ),
+        io::ErrorKind::NotFound => format!("{name} 不在了（可能被移动或删除）"),
+        _ => error.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn denied() -> io::Error {
+        io::Error::from(io::ErrorKind::PermissionDenied)
+    }
+
+    #[test]
+    fn a_write_failure_names_the_folder() {
+        let text = write_failure(Path::new("/tmp/x/a.csv"), &denied());
+        assert!(text.contains("没有写入权限"), "{text}");
+        assert!(text.contains("目录不允许写入"), "{text}");
+    }
+
+    #[test]
+    fn a_read_failure_does_not_blame_the_folder() {
+        // 同一个 errno，不同的修法：源文件读不出来时让用户去改目录权限是错的。
+        let text = read_failure(Path::new("/tmp/x/a.csv"), &denied());
+        assert!(text.contains("没有读取权限"), "{text}");
+        assert!(text.contains("这个文件本身打不开"), "{text}");
+        assert!(
+            !text.contains("目录不允许写入"),
+            "不许把读失败说成写失败：{text}"
+        );
+    }
+
+    #[test]
+    fn a_missing_source_says_it_is_gone() {
+        let text = read_failure(
+            Path::new("/tmp/x/a.csv"),
+            &io::Error::from(io::ErrorKind::NotFound),
+        );
+        assert!(text.contains("不在了"), "{text}");
+    }
+}
