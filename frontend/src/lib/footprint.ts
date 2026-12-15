@@ -62,6 +62,12 @@ export function footprint(items: readonly FootprintInput[]): {
   deletable: number;
   unknown: number;
   bytesGenerated: number;
+  /**
+   * 其中**删掉不丢数据**的那些（`.idx` / `.parquet` / 产物目录 / 结果表）的字节数。
+   * `*.journal` 不算进来：它也是 csvx 生成的，但删了会丢编辑历史——把它的字节算进
+   * 「可以删」等于让用户以为删了没事（这条留待白天判断要不要单独一档，见 progress 的 O56）。
+   */
+  bytesRemovable: number;
 } {
   const classified = items
     .map((item) => ({ ...item, ...classify(item.path) }))
@@ -80,8 +86,14 @@ export function footprint(items: readonly FootprintInput[]): {
     bytesGenerated: classified
       .filter((item) => item.bucket !== "original")
       .reduce((sum, item) => sum + item.bytes, 0),
+    bytesRemovable: classified
+      .filter((item) => item.bucket === "generated" && !LOSES_HISTORY.test(item.path))
+      .reduce((sum, item) => sum + item.bytes, 0),
   };
 }
+
+/** 删了会丢东西的生成物：编辑记录与它的重做链。不能算进「可以删」。 */
+const LOSES_HISTORY = /\.journal(\.redo)?$/;
 
 /** 面板顶部那条结论。**读失败时绝不能说「这个目录是空的」**——那等于替用户确认一件我们根本没看到的事。 */
 export function footprintHeadline(summary: ReturnType<typeof footprint>, error = ""): string {
@@ -96,6 +108,10 @@ export function footprintSentence(summary: ReturnType<typeof footprint>): string
     return `${summary.items.length} 个文件，都是你自己的；csvx 没有在这里留下任何东西`;
   }
   const parts = [`${summary.deletable} 个由 csvx 生成，共 ${formatBytes(summary.bytesGenerated)}`];
+  // 有编辑记录时，生成物的总字节会大于「删了不影响的字节」——这两个数字差在哪里必须说出来。
+  if (summary.bytesRemovable < summary.bytesGenerated) {
+    parts.push(`其中 ${formatBytes(summary.bytesRemovable)} 删掉不影响数据（编辑记录不算在内）`);
+  }
   if (summary.unknown > 0) parts.push(`${summary.unknown} 个看不出是谁写的（先别删）`);
   parts.push(`${summary.original} 个是你自己的文件，不在可删列表里`);
   return parts.join("；");

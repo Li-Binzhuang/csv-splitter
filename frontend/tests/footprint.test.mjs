@@ -70,6 +70,31 @@ test("清单按「类别 → 名字」定死，输入顺序不影响", () => {
   assert.deepEqual(buckets, ["generated", "generated", "unknown", "original", "original"]);
 });
 
+// 「删了能省多少」不能把 journal 算进去：删它丢编辑历史（12-15 补）。
+test("可删字节不含 journal，只含删了不影响的生成物", () => {
+  const summary = footprint([
+    { path: "orders.csv", bytes: 1000 },
+    { path: "orders.csv.idx", bytes: 40 },
+    { path: "orders.csv.journal", bytes: 200 },
+    { path: "utf8-20261215-113227/sheet.csv", bytes: 900 },
+  ]);
+  assert.equal(summary.bytesGenerated, 1140);
+  assert.equal(summary.bytesRemovable, 940);
+  // 只有 journal 时「可以删」是 0，不是「跟生成物一样多」。
+  const onlyJournal = footprint([{ path: "x.csv.journal", bytes: 200 }]);
+  assert.equal(onlyJournal.bytesGenerated, 200);
+  assert.equal(onlyJournal.bytesRemovable, 0);
+  // 两个数字不一致时，句子里要说清差在哪；只有能删的那些时才不必多一句。
+  assert.match(footprintSentence(summary), /其中 940 B 删掉不影响数据/);
+  assert.match(footprintSentence(footprint([{ path: "x.csv.idx", bytes: 40 }])), /^1 个由 csvx 生成，共 40 B；/);
+});
+
+// 段标题得有样式，否则「csvx 留下的」和普通行长得一样，等于没分段（12-15 补）。
+test("段标题在 styles.css 里真的有样式", () => {
+  const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.footprint-table \.footprint-section td\s*\{/, "缺少 .footprint-section 的样式规则");
+});
+
 // 表内三段分开摆，空的段不许画成空标题（12-15 补）。
 test("表内按三类分段，空段不出现", () => {
   const sections = footprintSections(footprint([{ path: "x.csv.idx", bytes: 1 }, { path: "mine.csv", bytes: 1 }]).items);

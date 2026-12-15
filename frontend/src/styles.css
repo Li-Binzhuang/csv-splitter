@@ -3897,3 +3897,12 @@ button.danger:disabled {
   color: var(--muted);
   font-size: 12px;
 }
+
+/* 目录足迹表的三段标题：一行分隔，别做成一块大色块（表本身已经很密）。 */
+.footprint-table .footprint-section td {
+  background: var(--field, #f4f4f4);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding-top: 10px;
+}
