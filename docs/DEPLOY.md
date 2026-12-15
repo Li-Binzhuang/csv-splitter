@@ -20,14 +20,33 @@ scripts/install-check.sh   # 三条路径各跑一遍：源码构建 / cargo ins
 ```
 
 
-发布产物按平台命名：`csvx-linux-x86_64`、`csvx-macos-arm64`、
-`csvx-macos-x86_64`、`csvx-windows-x86_64`（`.zip`），每个都带 `.sha256`。
-
-解压后的最小验证：
+发布产物的名字是 **`csvx-<版本>-<平台>.tar.gz`**（平台用 `uname` 的写法：
+`darwin-arm64` / `linux-x86_64` / ），每个都带 `.sha256`。实测 4.2.0：
 
 ```bash
-./csvx --version
-./csvx demo -o /tmp/x && ./csvx preview /tmp/x/orders.csv --rows 3
+dist/csvx-4.2.0-darwin-arm64.tar.gz        22.1 MB
+dist/csvx-4.2.0-darwin-arm64.tar.gz.sha256
+```
+
+（`scripts/package.sh` 另有一套**按平台**命名的本地检查产物 `csvx-macos-arm64.tar.gz`，
+那是给 `install-check.sh` 用的，不是发布物；发布走 `scripts/package_release.sh`。）
+
+解压后里头是这样：
+
+```
+csvx                 68.4 MB（DuckDB 静态链接）
+web/                 前端产物（serve 会先找它，没有就退到自带 viewer）
+data/                放表格的默认位置
+START_CSVX.command   双击就能起（见下面「起服务」）
+docs/ TRY_CSVX.sh …
+```
+
+最小验证（在干净 HOME 里实测过）：
+
+```bash
+./csvx --version                   # csvx 4.2.0 (DuckDB: compiled in)
+./csvx demo -o /tmp/x
+./csvx preview /tmp/x/orders.csv --rows 3
 ```
 
 
@@ -75,30 +94,43 @@ scripts/release-check.sh                                # 打包后解压，跑�
 `/health`、`/spec`、`/rows` → `SIGTERM` 停机。发布流程调用的是**同一个**
 `scripts/package.sh`，所以本地验过的打包步骤就是 tag 时跑的步骤。
 
-`install-check.sh` 的输出（3.30.0，macOS arm64）：
+`install-check.sh` 的输出（4.2.0，macOS arm64，实测）：
 
 ```
 == source build ==
-  ok   source         csvx 3.30.0
+  ok   source         csvx 4.2.0
   ok   source         demo + serve --check
 == cargo install --path ==
-  ok   cargo-install  csvx 3.30.0
+  ok   cargo-install  csvx 4.2.0
   ok   cargo-install  demo + serve --check
 == release artifact ==
-  ok   checksum matches
-  ...
+    ok   checksum matches
+    ok   version matches Cargo.toml (4.2.0)
+    ok   /serves the built frontend
 == install check passed (3 paths) ==
 ```
 
 本机实测（3.30.0，macOS arm64）：
 
-| 项 | 值 |
+| 项 | 值（4.2.0，macOS arm64）|
 |---|---|
-| 二进制 | 64.1 MB（DuckDB 静态链接）|
-| `tar.gz` | 19.5 MB |
-| 校验和 | `dist/*.tar.gz.sha256` |
+| 二进制 | **68.4 MB**（DuckDB 静态链接）|
+| `tar.gz` | **22.1 MB** |
+| 校验和 | `dist/csvx-4.2.0-darwin-arm64.tar.gz.sha256` |
 
 ## 起服务
+
+**双击就能起（不需要终端）**：包里有 `START_CSVX.command`，双击等于
+
+```bash
+./START_CSVX.command          # 数据放 ./data，起在 8787 并自动开浏览器
+```
+
+- 目录里没有表格时它**会说**「把 CSV 放进 data 再双击」，不会静默退出；
+- **已经在跑**时它不重复启动，只把浏览器带过去（`已经有一个在跑：http://127.0.0.1:8787/`）；
+- **关掉那个终端窗口 = 停服务**：`serve` 把 SIGHUP 当 SIGTERM 处理（12-14 实测：修前关窗口后进程仍在监听 8787）。
+
+命令行起法（systemd / 服务器照这个）：
 
 ```bash
 csvx serve --root /srv/csvx --port 8787
@@ -121,7 +153,7 @@ csvx serve --root /srv/csvx --port 8787
 
 ```bash
 $ csvx serve --check --root /srv/csvx --port 8787
-  ok     version                3.29.0 (linux)
+  ok     version                4.2.0 (linux)
   ok     root                   /srv/csvx
   ok     root readable          the directory lists
   ok     bind                   127.0.0.1:8787
@@ -136,7 +168,7 @@ $ echo $?
 
 ```bash
 $ csvx serve --check --root /nope
-  ok     version                3.33.0 (linux)
+  ok     version                4.2.0 (linux)
   FAIL   root                   /nope is not a readable directory
   FAIL   root readable          permission denied
   ok     bind                   127.0.0.1:8787

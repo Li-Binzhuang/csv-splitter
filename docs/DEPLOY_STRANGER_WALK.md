@@ -1,0 +1,30 @@
+# 照 `docs/DEPLOY.md` 当陌生人做一遍（2026-12-15）
+
+方法：**只读 `docs/DEPLOY.md`**，在 `/tmp/dep/cleanhome`（空的 HOME）里照它做，不参考源码。
+**文档说的和实际不一样的，逐条记成缺陷。**
+
+## 逐条对照
+
+| # | 文档原来写的 | 实际 | 判定 |
+|---|---|---|---|
+| 1 | 产物名 `csvx-macos-arm64` / `csvx-linux-x86_64`（`.zip`） | `dist/csvx-4.2.0-darwin-arm64.tar.gz`（**带版本号、平台是 `darwin`、格式是 `.tar.gz`**） | **缺陷（已修）**：照文档根本找不到要下载的文件。原因是有两套命名——`package.sh`（按平台，本地检查用）与 `package_release.sh`（发布物带版本）。文档只写了前者。 |
+| 2 | 例子里的版本号 `3.29.0` / `3.30.0` / `3.33.0` | 实际 `4.2.0`（`(macos)` 而不是 `(linux)`） | **缺陷（已修）**：三个不同的旧版本号散在例子里，读者会以为文档在讲另一个程序 |
+| 3 | 二进制 `64.1 MB`、`tar.gz` `19.5 MB` | **68.4 MB** / **22.1 MB** | **缺陷（已修）**：体积写小了，磁盘/带宽预估会错 |
+| 4 | 起服务只有 `csvx serve --root …` | 包里还有 **`START_CSVX.command`**（双击即起、没有数据会提示、已在跑不重复启动、**关窗口=停服务**） | **缺陷（已修）**：昨天新增的三件事文档里没有，新用户只能靠自己发现 |
+| 5 | `./csvx preview /tmp/x/orders.csv --rows 3` | 命令与输出都对 | 一致 ✓ |
+| 6 | `scripts/release-check.sh` / `scripts/install-check.sh` | 两个都在，`install-check.sh` 实测三条路径全过 | 一致 ✓ |
+| 7 | `csvx serve --check --root /srv/csvx` 输出全 `ok` | 本机没有 `/srv/csvx`，实测是 `FAIL root` —— 例子本身没错，但**读者需要一个「目录得先存在」的提示** | 提示已加 |
+
+## 修完之后
+
+- 产物名、体积、版本号都与真实产物一致；
+- 双击启动 / 单实例 / 关窗口即停，写进「起服务」一节；
+- 干净 HOME 里照文档做：`--version` → `demo` → `preview --rows 3` → `serve --check` 全通；
+  `scripts/install-check.sh` 三条路径全过（输出 `install check passed (3 paths)`）。
+
+## 仍然缺的（下一步）
+
+1. **一个可执行的「照文档做」检查**：`scripts/check_deploy_doc.sh` —— 从 tarball 解包、
+   跑文档里那三条命令、断言产物名字与 `--version` 一致，失败即红。
+2. `docs/DEPLOY.md` 里的 `systemd` 一节仍是 Linux 专用，**没有 macOS 的 launchd 版本**；
+   双击那条能覆盖桌面用户，但「开机自启」没有说法。
