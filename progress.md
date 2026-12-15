@@ -12198,6 +12198,15 @@ Round 1852（**代价表：删掉每一种产物会损失什么（逐条实测�
 Round 1853（**把「journal 是编辑的唯一存放地」写进该被读到的地方**, docs, accepted）：
 Round 1854（**把编辑过的表交出去：六种交法里两种静默丢编辑**, fix, accepted）：
 Round 1855（**批量转换不再沉默：结果面板说「N 张有未落盘的编辑，转换只搬原文件」**, feat, accepted）：
+Round 1856（**O59 的守卫改成「扫全份 styles.css」：只扫一段挡不住下一个同类问题**, fix, accepted）：
+  确认 PM 的疑问：原来的测试只匹配 `.footprint-table .footprint-section td` **那一条规则**——确实挡不住别处。
+  一、改成**全份扫描**：取 `styles.css` 里全部 `var(--x)`，逐个对照全份定义；未定义即红。
+  二、**全份一扫描出 6 个死变量、33 处引用**：`--chip`(15) `--panel`(8) `--accent-soft`(4) `--surface`(4) `--field`(1) `--surface-2`(1)。
+     它们都带兜底值（界面不崩，但颜色不跟主题走）。测试把它们列成**显式清单 `DEAD_THEME_VARS`**，并额外断言「清单与现状一致」——
+     死变量被真定义或不再被引用时，清单必须跟着删。
+  三、反例实测：往 styles.css 注入 `color: var(--never-defined)` → 测试**红**；还原后 **18 passed**。死变量清理（改主题色还是删引用）记进 `docs/NIGHT_QUEUE.md`。
+
+
   验收（真机，`/tmp/editbatch` 5 张里改过 2 张）：转换结果面板出现
   **`这批里 2 张表有未落盘的编辑：转换只搬原文件，编辑会丢——这几张先导出一次再转换`**；产物 `utf8-*/t-0.csv` 实测仍是 `O1,20`（原值）。
   一、`editedWarning(edited, total)` 三态（0 张不显示 / 部分 / 全部），`batchconvert.test.mjs` **13 passed**，且断言**不带 `**`**。

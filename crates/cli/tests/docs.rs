@@ -1147,12 +1147,41 @@ fn quotes_commit_subject(line: &str) -> bool {
     })
 }
 
+/// 把 `var(--name)` / `var( --name , fallback )` 整段抹成空格：CSS 自定义属性不是 CLI flag。
+fn strip_css_var_calls(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(at) = rest.find("var(") {
+        out.push_str(&rest[..at]);
+        out.push(' ');
+        let mut depth = 0usize;
+        let mut consumed = rest.len();
+        for (offset, ch) in rest[at..].char_indices() {
+            match ch {
+                '(' => depth += 1,
+                ')' => {
+                    depth -= 1;
+                    if depth == 0 {
+                        consumed = at + offset + 1;
+                        break;
+                    }
+                }
+                _ => {}
+            }
+        }
+        rest = &rest[consumed..];
+    }
+    out.push_str(rest);
+    out
+}
+
 /// The reverse of `every_command_documents_the_flags_it_parses`: every flag the docs
 /// tell a reader to type is a flag the tool accepts.
 ///
 /// The forward test cannot catch this — a documented flag that does not exist produces
 /// no warning anywhere, and the reader gets `unknown option`. That is exactly what
 /// happened to `serve --port`, which INTEGRATION.md recommended and nothing implemented.
+
 #[test]
 fn every_documented_flag_exists() {
     let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -1219,17 +1248,44 @@ fn every_documented_flag_exists() {
     }
     assert!(docs.len() >= 8, "{docs:?}");
 
+    // 出现在样式表里的 `--名字` 是 CSS 自定义属性，不是 CLI 开关——文档（和轮次记录）会直呼其名，
+    // 比如「`--chip` 有 15 处引用但没有定义」。不按样式表判一次，每写一个新变量名都要往 foreign 里补一条。
+    let css_props: std::collections::HashSet<String> =
+        std::fs::read_to_string(root.join("frontend/src/styles.css"))
+            .map(|css| {
+                let mut set = std::collections::HashSet::new();
+                let mut rest = css.as_str();
+                while let Some(at) = rest.find("--") {
+                    let tail = &rest[at..];
+                    let end = tail
+                        .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-'))
+                        .unwrap_or(tail.len());
+                    if end > 2 {
+                        set.insert(tail[..end].to_string());
+                    }
+                    rest = &tail[end..];
+                    if rest.is_empty() {
+                        break;
+                    }
+                }
+                set
+            })
+            .unwrap_or_default();
+
     let mut unknown: Vec<String> = Vec::new();
     for doc in docs {
         let text = std::fs::read_to_string(&doc).unwrap();
         // Line-aware, because a line that invokes one of our own scripts has a foreign
         // flag on it: `scripts/release-decision.sh --self-test` is not a CLI option, and
         // growing the allowlist by one word per script would hide real mistakes.
+        // `var(--fg)` 是 CSS 自定义属性，不是命令行开关：整段去掉再扫，否则每出现一个新变量名都要往
+        // foreign 里加一条（12-15 两次撞上同一件事：先 --bg/--fg，再 --chip/--panel/--surface）。
         let cli_lines: String = text
             .lines()
             .filter(|line| !line.contains("scripts/"))
             .filter(|line| !quotes_commit_subject(line))
-            .collect::<Vec<&str>>()
+            .map(strip_css_var_calls)
+            .collect::<Vec<String>>()
             .join("\n");
         for word in cli_lines.split([' ', '\n', '"', '`', '(', ')', ',', '|']) {
             let word = word.trim();
@@ -1244,6 +1300,9 @@ fn every_documented_flag_exists() {
             // `--keep/--drop` is prose listing three flags, not one flag name.
             let name = flag.split('=').next().unwrap().split('/').next().unwrap();
             if foreign.contains(&name) || accepted.iter().any(|a| a.as_str() == name) {
+                continue;
+            }
+            if css_props.contains(name) {
                 continue;
             }
             unknown.push(format!("{}: {name}", doc.display()));

@@ -115,17 +115,30 @@ test("段标题在 styles.css 里真的有样式", () => {
 });
 
 // 12-15 实测的那个病：规则里写了 `var(--字段名, #f4f4f4)`，可那个变量根本没人定义——
-// 于是永远走兜底色，深色主题里是一条刺眼的浅灰带。段标题的底色不许再靠猜的变量名。
-test("段标题的底色只用主题里真有的变量", () => {
+// 于是永远走兜底色，深色主题里是一条刺眼的浅灰带。
+//
+// 这条测试**扫全部 styles.css**，不是只扫出问题的那一段：只盯一段的话，下一个同类问题还会漏过去。
+const DEAD_THEME_VARS = new Set([
+  // 下面这些在当前 styles.css 里**被引用但没有定义**（12-15 全份扫描发现 6 个、共 33 处）。
+  // 它们都带兜底值，所以界面不至于崩，但颜色不跟主题走——属于「死变量待清理」。
+  // 这里显式列出来（而不是让测试放行一切），是为了让**新出现的**未定义变量立刻变红。
+  "--accent-soft",
+  "--chip",
+  "--field",
+  "--panel",
+  "--surface",
+  "--surface-2",
+]);
+
+test("styles.css 里引用的主题变量都真的有定义（死变量只允许已知清单）", () => {
   const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
-  const defined = new Set([...css.matchAll(/--[a-z0-9-]+\s*:/gi)].map((m) => m[0].replace(/\s*:$/, "").trim()));
-  const rule = css.match(/\.footprint-table \.footprint-section td\s*\{[\s\S]*?\n\}/);
-  assert.ok(rule, "找不到段标题规则");
-  const used = [...rule[0].matchAll(/var\(\s*--[a-z0-9-]+/gi)].map((m) => m[0].replace(/var\(\s*/, "").trim());
-  assert.ok(used.length > 0, "段标题底色没引用任何主题变量（等于又把颜色写死了）");
-  for (const name of used) {
-    assert.ok(defined.has(name), `段标题用了未定义的主题变量 ${name}（深色主题会掉进兜底色）`);
-  }
+  const defined = new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/gi)].map((m) => m[1]));
+  const used = new Set([...css.matchAll(/var\(\s*(--[a-z0-9-]+)/gi)].map((m) => m[1]));
+  const unknown = [...used].filter((name) => !defined.has(name) && !DEAD_THEME_VARS.has(name));
+  assert.deepEqual(unknown, [], `styles.css 引用了未定义的主题变量：${unknown.join(", ")}`);
+  // 清单本身也要维护：哪个死变量被真正定义了（或不再被引用），就该从清单里删掉。
+  const stillDead = [...DEAD_THEME_VARS].filter((name) => used.has(name) && !defined.has(name));
+  assert.deepEqual([...DEAD_THEME_VARS].sort(), stillDead.sort(), "死变量清单和现状不符，更新它");
 });
 
 // 表内三段分开摆，空的段不许画成空标题（12-15 补）。

@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-15 18:33）
+# csvx 夜间检查点（2026-12-15 19:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1855**：**批量转换不再沉默：结果面板说「N 张有未落盘的编辑，转换只搬原文件」**, feat, accepted
+- **Round 1856**：**O59 的守卫改成「扫全份 styles.css」：只扫一段挡不住下一个同类问题**, fix, accepted
   - 证据：一、`editedWarning(edited, total)` 三态（0 张不显示 / 部分 / 全部），`batchconvert.test.mjs` **13 passed**，且断言**不带 `**`**
   - 证据：实测（`/tmp/jtest`）：改成 `999` 后磁盘 `t.csv` 仍是 `20`；`/rows` 读到 `999` 是因为读取时叠加 journal；
   - 证据：实测三处（`/tmp/jtest`）：**删 `x.csv.journal` 后同一格从 `999` 变回 `20`**（编辑的唯一存放处，不是"历史"）；
-- **Round 1854**：**把编辑过的表交出去：六种交法里两种静默丢编辑**, fix, accepted
+- **Round 1855**：**批量转换不再沉默：结果面板说「N 张有未落盘的编辑，转换只搬原文件」**, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1853**：**把「journal 是编辑的唯一存放地」写进该被读到的地方**, docs, accepted
+- **Round 1854**：**把编辑过的表交出去：六种交法里两种静默丢编辑**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -31,19 +31,19 @@
 
 ## 仓库状态
 
-- 未推送提交：**1**
+- 未推送提交：**0**
 - 工作区：有未提交改动
 
 ## 最近提交
 
+- `92ee77551 chore(workflow): record the gate's own end-to-end timing run before closing the day`
+- `0706a74b4 feat(batch): the conversion panel says when sheets carry edits it will not carry`
 - `76ad0bb10 fix(footprint): each row says when it changed, in the same words the health panel uses`
 - `ffcb844a9 fix(footprint): the section band uses a real theme variable instead of a guessed one`
 - `c16432898 fix(handoff): export and copy carry the edits; copying a bare csv and batch conversion do not`
 - `e95f9665b docs(loss): the journal is where an edit lives, not a log about it`
 - `61a8826e8 docs(footprint): what deleting each kind of csvx file actually costs, measured one by one`
 - `a90073f97 docs(progress): the round's closing evidence, 1077 frontend tests green`
-- `a602643e7 feat(csvx): csv names in the folder listing open that sheet`
-- `795d9bbca feat(csvx): a big folder draws its first 200 rows and says how many are left`
 
 ## 怎么复核
 
