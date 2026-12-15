@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-15 收工并已裁决**——「一键清理」**不做**（实测：能安全清的只占 0.5%，真正占空间的 44% 是 `utf8-*` 产物，要人工点头）；「这个目录里有什么」保持**只读清单**，见 `docs/NIGHT_QUEUE.md` 的「已决」。
-- 已经做完、待验证的：代价表＋六种交法审计（导出/另存带编辑，**只拷 .csv 与批量转换静默丢编辑**，面板已加警告）；`journal` 是编辑唯一存放地（999→20）；`scripts/check_deploy_doc.sh` 进 gate 且读文档原文；未定义主题变量守卫**扫全表**（6 死变量清单化）；门禁端到端 **7820 ms**（open 1421/filter 1932/edit 220/export 2811/reload 1436）。
-- 明天第一件事：**把 `docs/QUICKSTART_AGENT.md` 做成可重跑脚本**（照 `check_deploy_doc.sh` 的做法，命令必须在文档原文里）；第二件：是否物化批量转换的编辑（`docs/NIGHT_QUEUE.md` 未决）。**不开新功能**。
+- 当前在做什么：**12-15 收工**。最后一件：`docs/QUICKSTART_AGENT.md` 也做成了脚本 `scripts/check_quickstart_doc.sh`（进 gate 阶段 `quickstart-doc`，`quickstart_doc=ok`）——**第一版自己抓到文档写错**：`report … --spec-text 'datecounts,base_time:status' --format xlsx` 跑不通（xlsx 只支持 summary/columns/rows），已拆成两条示例。
+- 已经做完、待验证的：「一键清理」**已否决**（安全可删仅 0.5%，`docs/NIGHT_QUEUE.md`「已决」并写明重开条件）；代价表＋六种交法审计（只拷 `.csv`/批量转换静默丢编辑，面板已加警告）；`journal` 是编辑唯一存放地；未定义主题变量守卫扫全表；门禁端到端 7820 ms。
+- 明天第一件事：**要不要把「未落盘编辑」物化进批量转换**（`docs/NIGHT_QUEUE.md` 未决，涉及行为改变，白天拍板）；其余按队列走。**不开新功能**。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：O52 剩下的半截——「改于」这一列已经有时间了，但**还没有排序/高亮**（要不要按时间排、要不要标「今天新长出来的」是判断项，见下）；O60 「改于」这一列的时间基准是**面板打开那一刻定住的**（同一张表里不会出现两种“现在”，但面板开着过了十分钟也不会自己走），要不要跟「再看一遍」一起刷新它。
@@ -12200,6 +12200,17 @@ Round 1854（**把编辑过的表交出去：六种交法里两种静默丢编�
 Round 1855（**批量转换不再沉默：结果面板说「N 张有未落盘的编辑，转换只搬原文件」**, feat, accepted）：
 Round 1856（**O59 的守卫改成「扫全份 styles.css」：只扫一段挡不住下一个同类问题**, fix, accepted）：
 Round 1857（**裁决：不做「一键清理」——理由是 0.5%，不是「先不做」**, decision, accepted）：
+Round 1858（**「照 Agent quickstart 做一遍」也成了脚本，第一版就抓到文档写错**, fix, accepted）：
+  验收：`scripts/check_quickstart_doc.sh` → **`quickstart_doc=ok`**（六项：stdio `initialize`、建会话+token+`csvx_schema` **rows=2**、
+  `audit` 有 lines、`convert --format xlsx --highlight`、`report → xlsx`、`install_skill.sh` 装到 `$DSH_HOME`）；已进 gate（阶段 `quickstart-doc`，`gate passed`）。
+  一、**判据达标：第一版自己抓到一处不一致**——文档的 `csvx report … --spec-text 'datecounts,base_time:status' --format xlsx` 跑不通；
+      用真实列名复测确认 **`datecounts` 在 md 下正常、加 `--format xlsx` 就报「只支持 summary/columns/rows」**，与夹具无关，是文档写错。
+      修法：拆成两条示例（xlsx 用 `summary,columns,rows`；datecounts 留在 md 并注明适用格式）。
+  二、脚本**读文档**（命令锚点必须还能 grep 到 + 从文档里抠出 `--spec-text` 示例来执行），反例：把示例改成 md → `FAIL: 文档里找不到 report --spec-text 的示例`。
+  三、踩到并修掉的自身问题：锚点写成 `csvx mcp --root`（doc 里其实是 JSON 的 `"args": ["mcp", "--root"`）、BSD `sed` 的 `\1` 不可用（改 python 取字段）、
+      `output` 是转义 JSON 字符串（改解析一层再断言）。`docs/DEPLOY_STRANGER_WALK.md` 记了第三次走查。
+
+
   实测（`/tmp/part`，5 张表 + 一次批量转换）：总计 **43 817 B**，其中**能安全清理的 `.idx`/`.parquet`/临时残留只有 212 B（0.5%）**，
   `utf8-*/` 产物 **19 380 B（44.2%）**，原文件 24 225 B。
   一、**决定：不做。** 「这个目录里有什么」保持**只读清单**，不提供删除按钮——理由写在 `docs/NIGHT_QUEUE.md` 的「已决」段：

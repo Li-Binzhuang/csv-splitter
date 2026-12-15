@@ -45,3 +45,19 @@ dist/csvx-4.2.0-darwin-arm64.tar.gz: FAILED open or read
    跑文档里那三条命令、断言产物名字与 `--version` 一致，失败即红。
 2. `docs/DEPLOY.md` 里的 `systemd` 一节仍是 Linux 专用，**没有 macOS 的 launchd 版本**；
    双击那条能覆盖桌面用户，但「开机自启」没有说法。
+
+## 第三份文档：`docs/QUICKSTART_AGENT.md`（2026-12-15 夜）
+
+脚本 `scripts/check_quickstart_doc.sh`（进 gate 阶段 `quickstart-doc`），照 `check_deploy_doc.sh` 的做法：
+**命令必须在文档原文里还能 grep 到**（文档改了、脚本没跟着改就先红），然后逐条执行、断言输出。
+
+**第一版自己就抓到一处文档错误**：`csvx report data.csv --spec-text 'datecounts,base_time:status' --format xlsx`
+跑不通——`xlsx` 报告只支持 `summary / columns / rows`，`datecounts` 是 markdown/HTML 的段。用真实列名复测确认
+（`datecounts` 在 md 下正常输出、加上 `--format xlsx` 立刻报错），**与夹具无关，是文档写错了**。
+
+修法：把那条示例拆成两条——`xlsx` 用 `summary,columns,rows`，`datecounts` 留在 md（并写明它是 md/HTML 的段）。
+脚本的提取也改成**只取与 `--format xlsx` 同行的示例**，否则会拿 md 的段去验 xlsx，变成假失败。
+
+验收：`quickstart_doc=ok`（六项全过：stdio `initialize`、建会话+token+`csvx_schema rows=2`、`audit`、`convert --highlight`、
+`report → xlsx`、`install_skill.sh` 装到 `$DSH_HOME`）；**反例**：把文档那条 xlsx 示例改成 md → `FAIL: 文档里找不到 report --spec-text 的示例`。
+

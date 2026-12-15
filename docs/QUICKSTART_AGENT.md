@@ -81,8 +81,10 @@ Copies `skills/csvx-data/SKILL.md` to `$DSH_HOME/skills/csvx-data/SKILL.md`.
 ```bash
 csvx convert data.csv --format xlsx -o data.xlsx \
   --highlight "amount>1000:red"
-csvx report data.csv --spec-text 'datecounts,base_time:status' --format xlsx \
-  -o dates.xlsx
+# xlsx reports only carry summary / columns / rows sections:
+csvx report data.csv --spec-text 'summary,columns,rows' --format xlsx -o report.xlsx
+# datecounts is a markdown/HTML section — it names a time column and a group column:
+csvx report data.csv --spec-text 'datecounts,base_time:status' -o dates.md
 ```
 
 ## Five-minute tour
