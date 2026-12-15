@@ -19,10 +19,17 @@ export interface BatchResult {
   message: string;
 }
 
-/** 目标目录名带时间戳：连跑两次不会互相覆盖，也不会覆盖上一次的结果。 */
-export function batchDirName(now: Date): string {
+/**
+ * 目标目录名带时间戳 + 第几次跑（O46）。
+ *
+ * 原来只在扫描时算一次、之后每次转换都复用同一串（`batchRunDir(frozen, now)` 就是这么写的），
+ * 于是**在同一个对话框里连转两次，第二次会和第一次撞名**（实测报「目标名和 sheet-08.csv 撞了」）。
+ * 目录名必须**一次运行一个**：时间戳 + 本次是第几次，撞上了也看得出先后。
+ */
+export function batchDirName(now: Date, run = 1): string {
   const pad = (value: number) => String(value).padStart(2, "0");
-  return `utf8-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const stamp = `utf8-${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  return run <= 1 ? stamp : `${stamp}-r${run}`;
 }
 
 function baseName(path: string): string {
@@ -73,13 +80,6 @@ export function unreadableReason(detail: string): string {
   return text === "" ? "读这张表时后端没有给原因（这本身是个缺陷）" : text;
 }
 
-/**
- * 一次批量转换只用一个目录名。界面在结果里写「新目录 utf8-…」，那串必须**就是文件真正落进去的那个**：
- * 名字在渲染时才现算的话，转换中每刷新一次就会换一串，用户照着一串找不到文件。
- */
-export function batchRunDir(frozen: string | null, now: Date): string {
-  return frozen !== null && frozen !== "" ? frozen : batchDirName(now);
-}
 
 /**
  * 按了「停下来」之后要说的一句话。

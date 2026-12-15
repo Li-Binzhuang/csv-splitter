@@ -1,7 +1,7 @@
 // 批量 + 不可逆 = 事故：目标路径、重名、失败原因都要说清楚。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { batchTargets, batchDirName, batchFailureReason, batchSummary, batchRunDir } from "../src/lib/batchconvert.ts";
+import { batchTargets, batchDirName, batchFailureReason, batchSummary } from "../src/lib/batchconvert.ts";
 
 test("目标都在新目录里，绝不原地写", () => {
   const tasks = batchTargets(["a.csv", "sub/b.csv"], "utf8-20261214-120000");
@@ -52,16 +52,11 @@ test("UTF-16 的表说出它为什么看不了，并给下一步", () => {
   assert.match(unreadableReason(""), /没有给原因/);
 });
 
-test("开跑时定下的目录名，转换中不再变（否则界面写的那串找不到文件）", () => {
-  const first = new Date("2026-12-14T09:05:07");
-  const frozen = batchRunDir(null, first);
-  assert.match(frozen, /^utf8-20261214-090507$/);
-  // 一秒钟后每刷新一次界面都可能算一次：冻结值必须原样返回。
-  assert.equal(batchRunDir(frozen, new Date("2026-12-14T09:05:08")), frozen);
-  assert.equal(batchRunDir(frozen, new Date("2026-12-14T09:09:59")), frozen);
-  // 下一次体检才算新目录，两次跑不会写进同一个文件夹。
-  const second = batchRunDir(null, new Date("2026-12-14T09:05:08"));
-  assert.notEqual(second, frozen);
+test("界面写的那串就是文件落进去的那串，且每次跑都不重复", () => {
+  // 目录名在 runBatch 里现算、并立刻写进 results 的 resultDir；这里验的是**名字本身不重复**。
+  const at = new Date("2026-12-15T11:30:00");
+  assert.match(batchDirName(at, 1), /^utf8-20261215-113000$/);
+  assert.notEqual(batchDirName(at, 1), batchDirName(at, 2), "同一秒里连跑两次也必须不同");
 });
 
 // O45：按了停止之后，已转好的必须明说「可以保留」——用户最怕的是不知道产出算不算数。
@@ -87,4 +82,12 @@ test("the stop sentence carries no markdown, and counts every unfinished sheet",
   const sentence = batchStopSentence(4, 4, "utf8-x");
   assert.ok(!sentence.includes("**"), sentence);
   assert.match(sentence, /剩下 4 张没有转/);
+});
+
+// O46：目录名必须一次运行一个，否则同一个对话框里连跑两次会撞名（实测报「目标名撞了」）。
+test("each run gets its own directory name", () => {
+  const at = new Date("2026-12-15T11:30:00");
+  assert.equal(batchDirName(at, 1), "utf8-20261215-113000");
+  assert.equal(batchDirName(at, 2), "utf8-20261215-113000-r2");
+  assert.notEqual(batchDirName(at, 1), batchDirName(at, 2));
 });

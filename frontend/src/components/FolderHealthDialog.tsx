@@ -10,7 +10,7 @@ import { numberTextColumns } from "../lib/numbertext";
 import { variantColumns } from "../lib/variants";
 import { folderSummary, firstThree, healthLayout, rankSheets, verdictLabel, type SheetHealth } from "../lib/folderhealth";
 import {
-  batchRunDir,
+  batchDirName,
   batchSummary,
   batchTargets,
   batchFailureReason,
@@ -48,8 +48,6 @@ export function FolderHealthDialog({
   // 停止用 ref 而不是 state：`runBatch` 是启动那一刻的闭包，循环里读 `stopRequested` 读到的永远是
   // **启动时的旧值**，于是「停下来」按了也没用（实测：200 张小表全转完才停）。ref 才是「现在」。
   const stopRef = useRef(false);
-  // 目录名在开跑时定下，之后不再随渲染变：结果里写的那串必须就是文件真正落进去的那个。
-  const [dirName, setDirName] = useState("");
   const [resultDir, setResultDir] = useState("");
 
   const scan = async () => {
@@ -60,7 +58,6 @@ export function FolderHealthDialog({
       const listing = await listFiles(dir);
       const paths = listing.files.map((file) => file.path).filter((path) => /\.csv$/i.test(path));
       setStatus(`正在看 ${paths.length} 张表…`);
-      setDirName(batchRunDir(null, new Date()));
       const collected: SheetHealth[] = [];
       const skipped: { path: string; reason: string }[] = [];
       setUnreadable([]);
@@ -107,7 +104,9 @@ export function FolderHealthDialog({
 
   // 批量转换：一张一张走后端 /convert（一次一张，失败不影响其他），结果逐条留下。
   const runBatch = async (explicit?: string[]) => {
-    const runDir = batchRunDir(dirName, new Date());
+    // 每次跑都用一个**新的**目录名：复用扫描时算好的那串会让第二次转换和第一次撞名（O46）。
+    runCount.current += 1;
+    const runDir = batchDirName(new Date(), runCount.current);
     setResultDir(runDir);
     const targets = batchTargets(explicit ?? checked, runDir);
     const collected: BatchResult[] = [];
@@ -156,6 +155,7 @@ export function FolderHealthDialog({
   };
 
   // 打开就开始看：用户点「目录体检」的意思就是「看一遍」，再让他点一次「开始看」是多出来的。
+  const runCount = useRef(0);
   const started = useRef(false);
   useEffect(() => {
     if (started.current) return;
