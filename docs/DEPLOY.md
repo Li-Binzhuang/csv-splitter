@@ -14,6 +14,7 @@
 **三种路径都有可执行的验证**，不是只写在文档里：
 
 ```bash
+scripts/check_deploy_doc.sh    # 「照这份文档做一遍」：发布物名字/校验/产物内容/最小验证，红即文档过时
 scripts/release-check.sh   # release 产物：解压 → 校验和比对 → demo → serve → SIGTERM
 scripts/release-check.sh --target x86_64-apple-darwin   # 同一套检查，换个构建目标
 scripts/install-check.sh   # 三条路径各跑一遍：源码构建 / cargo install / release 产物

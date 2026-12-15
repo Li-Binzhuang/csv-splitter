@@ -1,25 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-15 收口**。今天做的是「陌生人照文档做」——部署页挖出 4 条不一致（产物名/版本号/体积/漏写双击启动），交接页挖出 1 条**必失败**的校验（`.sha256` 写 `dist/` 路径，包一拷走就 `FAILED open or read`）；两处都已修，`release-check`、`install-check` 与相关单测均绿。
-- 已经做完、待验证的：**12-15 全量 gate 已过**（fmt/clippy 干净、serve 225、csvx-core 937、release-check 过、前端 1062，共 31 s）；干净 HOME 里从 tarball 到**第一行数据约 0.45 s**（解压 0.14 s + `/health` 37 ms + 首行 256 ms，首行 `1 O0001 C0001 10 ok`）；按钮可信那一档（空目录 / 单一重扫按钮 / 停止真停 / 每次运行一个新目录 / 不默认勾选）与批量失败的「不留半成品、说清哪几张成了」也都落了。
-- 明天第一件事：**把「陌生人走查」做成可重跑的检查** —— `scripts/check_deploy_doc.sh`：从 tarball 解包、跑文档里那几条命令、断言产物名与 `--version` 一致、校验文件在任何目录都能 `shasum -c`，失败即红（做法同 `check_relay_block.py`）。
-
-Round 1836（2026-12-14 18:30–18:50）整目录都是 UTF-16 时，体检不再只甩给你一个按钮
-
-**下一步第一件事**：区 O47——目录里一张 CSV 都没有时，空目录只显示「开始看」，点完什么都不说；给一句「这个目录里没有 .csv」并保留按钮。
-
-**一、落盘。** 开工工作区有未提交改动（`serve.rs` 的 rustfmt 重排 + 三份文档），先提交 `3ce534095`；开工时无未推送积压，push 放在收尾一次性做。
-
-**二、顶部那行其实是过期的。** 「给体检看不了的表补复选框」在 `bf2cf514d` 已经做完了（`FolderHealthDialog` 里 list 每行都有 `aria-label=转换 …`），照原样再做会白跑一轮。沿着同一处继续找，找到**真的洞**：
-
-**三、洞：`unreadable` 清单和批量转换栏都挂在 `sheets.length > 0` 里面。** 一个目录里的 CSV 全是 UTF-16 时，`scan()` 跑完 `collected` 是空数组 → `setSheets([])` → 那个 `>= 1` 的分支不渲染 → 用户点开「目录体检」只看到一个「开始看」按钮，**最该转码的那几张表和「批量转成 UTF-8」入口一起消失**，正是这个对话框当初要消灭的「悄悄跳过」。
-
-修法：把「谁该显示」抽成纯函数 `healthLayout(sheets, unreadableCount)` → `{start, table, unreadable, emptyNote}`；`unreadable` 只由张数决定，与别的表读没读出来无关。有表读出来时 `emptyNote` 为 `null`（不额外啰嗦）；零张能读时给一句「这个目录里 N 张表一张都没读出来（不是不存在…）；它们可以直接批量转成 UTF-8」。批量转换栏改为 `layout.table || layout.unreadable` 时都渲染，所以 0 张可排序表时「全部转成 UTF-8（N 张）」照样在；「选中要处理的」在没有排序表时禁用，不当摆设。
-
-**四、踩到一个静态检查。** 第一版给那句话挂了 `className="hint folder-health-empty"`，`ui-language.test.mjs` 的「result lines are not English either」把 className 里的 `empty` 当成英文结果文案判红（规则分不清 class 名和界面文字）。改成只用 `hint`，也就不用新增 CSS。
-
-**验收（实测）**：`node --test frontend/tests/folderhealth.test.mjs` → **8/8 pass**（新增 3 条：零张能读时清单必须显示且带「批量转成 UTF-8」指引、有表读出来时清单照样显示但不多话、`null` 与空目录都不冒那句）；在 `frontend/` 里 `npm test` → **1047/1047 pass**（1044 + 3）；在 `frontend/` 里 `npm run build` → **✓ built in 446ms**。
-
-**本轮勾掉**：区 O44（体检看不了的表能勾进批量转换——`bf2cf514d` 已完成，本轮补上「零张能读也看得见」这一半）；补未完成项 O47–O49（下方「未完成」）。
+- 当前在做什么：**12-15 收口**。`scripts/check_deploy_doc.sh` 已落地（照 `docs/DEPLOY.md` 做的可重跑检查）并进了 gate：`deploy_doc=ok`、`gate passed`。
+- 已经做完、待验证的：今天全量 gate 绿（fmt/clippy 干净、serve 225、csvx-core 937、release-check 过、前端 1062）；干净 HOME 从 tarball 到首行约 0.45 s；两次陌生人走查的 5 条不一致都已修。
+- 明天第一件事：**让发布产物本身更经得起问** —— `check_deploy_doc.sh` 目前只覆盖 macOS arm64 产物；下一步给它加一个「换一个平台产物也过」的入口（或用 `--target` 走 `release-check.sh` 的同一套），并把 `docs/DEPLOY.md` 里没有 desktop 开机自启（launchd）这条写清。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：O45 转换中途点「停下来」后，已转好的那几张要在结果里注明「已完成，可保留」；O47 空目录点完「开始看」什么都不说，补一句「这个目录里没有 .csv」；O48 零张能读时顶部「再看一遍」与底部「重新看一遍」重复，收成一处。
@@ -12149,6 +12131,15 @@ Round 1845（**首屏就能撞见「目录体检」：全新用户 3 秒看见�
 Round 1846（**批量写到一半失败：不留半成品、不删成品、逐条说清哪几张成了**, fix, accepted）：
 Round 1847（**从 tarball 到第一行：约 0.45 s；顺带修掉「校验必失败」**, fix, accepted）：
 Round 1848（**接力块的「陈旧」也能被挡住了：日期锚点检查 + gate 全绿**, fix, accepted）：
+Round 1849（**「照部署文档做一遍」变成脚本：`deploy_doc=ok` + 进 gate**, feat, accepted）：
+  验收：`bash scripts/check_deploy_doc.sh` → **`deploy_doc=ok`**，六项逐条打印：产物名与体积、**拷到别处后 `shasum -c` 仍 ok**、
+  产物名与 `--version` 一致（4.2.0）、解压内容含 `csvx / web / START_CSVX.command / data`、`demo` + `preview --rows 3`、`serve --check` 给出 `configuration ok`；
+  反例实测：把 `.sha256` 改回带 `dist/` 的旧写法 → `FAIL: .sha256 里写了路径，拷到别处 -c 必失败`、`deploy_doc=fail`。
+  一、**第一版挑错了产物**：按 mtime 取最新会拿到 `dist/csvx-macos-arm64.tar.gz`（package.sh 的本地检查产物），被「产物名与 Cargo.toml 不一致」挡下；
+  改成**只认 `csvx-<版本>-<平台>.tar.gz`**——这也把「哪个文件才是发布物」写进了检查。
+  二、gate 新阶段 `deploy-doc`：`deploy_doc=ok`、**`gate passed`**。`docs/DEPLOY.md` 的验证清单里也加了这一条。
+
+
   验收：`scripts/check_relay_block.py` 现在同时查①标题在第 1 行 ②三行齐全 ③**块里出现今天的日期**（`2026-12-15` 或 `12-15`）；
   反例实测：把块里的 `12-15` 改成 `12-14` → `接力块里没有今天的日期（2026-12-15 或 12-15）——它很可能还是上一次写的`、`relay_block=dirty`。
   一、**今天十笔第一次全量 gate**：`gate passed`（`tests` 135.6 s、`ui-e2e` 43.4 s；`relay-block` 0.07 s）。

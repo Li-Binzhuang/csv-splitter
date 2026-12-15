@@ -118,6 +118,7 @@ PY_TIMES
     run_stage relay-block python3 scripts/check_relay_block.py
     run_stage doc-steps python3 scripts/check_doc_steps.py
     run_stage batch-originals python3 scripts/check_batch_convert_originals.py
+    run_stage deploy-doc bash scripts/check_deploy_doc.sh
     run_stage workflow-paths python3 scripts/check_workflow_paths.py
     run_stage night-checkpoint python3 scripts/check_night_checkpoint.py
     # The trend verdict's thresholds were reasoned, not measured. Replaying the recorded history
