@@ -45,7 +45,7 @@ Round 1836（2026-12-15 16:30–16:50）「这个目录里有什么」落地，�
 
 **十、第八小步：清单里的 `.csv` 名字可以点开。** 同一个目录有两个面板，「目录体检」里点一行就进那张表，足迹清单里的名字却是死字——用户会以为它坏了。现在 `.csv` 名字做成按钮（点开就进那张表），`.idx` / `.journal` 保持纯文字（点开没有意义）。
 
-**验收（实测）**：`node --test frontend/tests/footprint.test.mjs` → **15 passed / 0 failed**（新增：可点开必须由 `.csv` 判断、必须真用 `link-button`）；`npm run build` → **✓ built in 577ms**。中途两条红都是**测试自己写错**（注释里的 `**` 被 markdown 检查抓到、正则字面量写坏），修测试而不是删断言。
+**验收（实测）**：`node --test frontend/tests/footprint.test.mjs` → **15 passed / 0 failed**（新增：可点开必须由 `.csv` 判断、必须真用 `link-button`）；`npm run build` → **✓ built in 577ms**；**整套前端** `npm test` → **1077/1077 pass（4.1 s）**，没有任何别的测试被这一轮改动碰红。中途两条红都是**测试自己写错**（注释里的 `**` 被 markdown 检查抓到、正则字面量写坏），修测试而不是删断言。
 
 **十一、门禁替我看了一次文档。** 提交时 `pre-commit` 又拦了一次，`cargo test -p csvx-cli --test docs` 红在 `every_documented_flag_exists`：**`progress.md` 也在扫描范围内**，而我写 CSS 变量时用的「两个连字符开头」那串被当成「文档承诺却没人接受的 CLI flag」。教训写在这里：`progress.md` 里不要出现双连字符开头的词；顺手发现上一轮我的批量替换**误改了 Round 1835 的历史清单**（把 O44/O45 换成了新条目），已按原文恢复。
 
