@@ -66,10 +66,29 @@ test("有表读出来时，清单照样显示，但不加那句啰嗦话", () =>
   assert.equal(layout.emptyNote, null);
 });
 
-test("还没开始看、以及目录里一张读不出来也没有：不冒那句话，按钮照旧", () => {
+test("还没开始看：不冒任何结论，按钮照旧", () => {
   const before = healthLayout(null, 0);
   assert.deepEqual([before.start, before.table, before.unreadable, before.emptyNote], [true, false, false, null]);
-  // 空目录：按钮仍是唯一出路，但别编一句「N 张表一张都没读出来」。
+  // 空目录：按钮仍是唯一出路；现在会明说「没有 .csv」，但**不编**那句「N 张表一张都没读出来」（O47）。
   const empty = healthLayout([], 0);
-  assert.deepEqual([empty.start, empty.table, empty.unreadable, empty.emptyNote], [true, false, false, null]);
+  assert.deepEqual([empty.start, empty.table, empty.unreadable], [true, false, false]);
+  assert.ok(!/一张都没读出来/.test(empty.emptyNote ?? ""), "空目录不能说成「读不出来」");
+});
+
+// O47：扫完一张都没有时，必须说一句话，不能界面原样不动像按钮没反应。
+test("an empty folder says there is nothing to look at", () => {
+  const layout = healthLayout([], 0);
+  assert.equal(layout.start, true, "按钮要保留");
+  assert.match(layout.emptyNote ?? "", /没有 \.csv 文件/);
+  assert.match(layout.emptyNote ?? "", /再看一遍/);
+});
+
+test("a folder whose tables cannot be read says that instead", () => {
+  const layout = healthLayout([], 2);
+  assert.match(layout.emptyNote ?? "", /2 张表一张都没读出来/);
+  assert.match(layout.emptyNote ?? "", /批量转成 UTF-8/);
+});
+
+test("before scanning there is no note at all", () => {
+  assert.equal(healthLayout(null, 0).emptyNote, null);
 });

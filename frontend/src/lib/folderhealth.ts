@@ -104,8 +104,12 @@ export function healthLayout(sheets: readonly SheetHealth[] | null, unreadable: 
     start: !scanned || parsed === 0,
     table: scanned && parsed > 0,
     unreadable: anyUnreadable,
-    emptyNote: scanned && parsed === 0 && anyUnreadable
-      ? `这个目录里 ${unreadable} 张表一张都没读出来（不是不存在，只是读不出列信息）；它们可以直接批量转成 UTF-8`
+    // 扫完了一张表都没有读出来时，只有两种情况：**目录里真的没有 CSV**，或**有但一张都读不出**。
+    // 原来只处理后者，前者什么都不显示——点「开始看」之后界面原样不动，像按钮没反应（O47）。
+    emptyNote: scanned && parsed === 0
+      ? anyUnreadable
+        ? `这个目录里 ${unreadable} 张表一张都没读出来（不是不存在，只是读不出列信息）；它们可以直接批量转成 UTF-8`
+        : "这个目录里没有 .csv 文件——把表格放进来，再点「再看一遍」"
       : null,
   };
 }
