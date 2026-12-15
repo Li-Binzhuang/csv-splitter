@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-15 15:06）
+# csvx 夜间检查点（2026-12-15 15:30）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `b3005e956 ci(deploy): following the deploy page is now a script, and it caught its own first version`
 - `584ef40f0 ci(relay): a stale three-line handover is now a failure, and the gate is green again`
 - `50b3a28a6 docs(progress): the relay line now carries the gate numbers, so the next reader does not have to re-run them`
 - `3086517bd fix(progress): the three lines were buried under an eight-hour-old block, and ten commits had never been gated`
@@ -43,7 +44,6 @@
 - `e3600a4d0 fix(release): a checksum file that works after the tarball is copied, and the measured path to a first row`
 - `6c6874390 docs(deploy): follow the deploy page as a stranger, and fix what it got wrong`
 - `b5113d725 fix(convert): a half-finished batch tells the truth and leaves nothing behind`
-- `2f72056a9 docs(findability): whether a new reader learns about folder-wide checking within thirty seconds`
 
 ## 怎么复核
 

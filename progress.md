@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-15 收口**。`scripts/check_deploy_doc.sh` 已落地（照 `docs/DEPLOY.md` 做的可重跑检查）并进了 gate：`deploy_doc=ok`、`gate passed`。
-- 已经做完、待验证的：今天全量 gate 绿（fmt/clippy 干净、serve 225、csvx-core 937、release-check 过、前端 1062）；干净 HOME 从 tarball 到首行约 0.45 s；两次陌生人走查的 5 条不一致都已修。
-- 明天第一件事：**让发布产物本身更经得起问** —— `check_deploy_doc.sh` 目前只覆盖 macOS arm64 产物；下一步给它加一个「换一个平台产物也过」的入口（或用 `--target` 走 `release-check.sh` 的同一套），并把 `docs/DEPLOY.md` 里没有 desktop 开机自启（launchd）这条写清。
+- 当前在做什么：**12-15 收工**（15 笔，`ahead 0`，全量 gate 绿）。今天把「照文档做一遍」从人肉动作变成脚本：`scripts/check_deploy_doc.sh` **第一版自己就挑错了产物**，被改名规则挡下后修正，现已进 gate（`deploy_doc=ok`）。
+- 已经做完、待验证的：干净 HOME 从 tarball 到首行 **约 0.45 s**；两次陌生人走查的 5 条不一致全修；按钮可信那档（空目录 / 单一重扫 / 停止真停 / 每次运行一个新目录 / 不默认勾选）全落；今日门禁数字：serve 225、csvx-core 937、release-check 过、前端 1062。
+- 明天第一件事：**再挑一份新人最常照做的文档也做成脚本** —— 首选 `docs/QUICKSTART_AGENT.md`（100 行、全是命令）；做法照 `check_deploy_doc.sh`：逐条执行、断言输出、红即文档过时，并把 `DEPLOY.md` 与 `HANDOVER_FIRST_RUN.md` 里重复的那几段收敛成一处。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：O45 转换中途点「停下来」后，已转好的那几张要在结果里注明「已完成，可保留」；O47 空目录点完「开始看」什么都不说，补一句「这个目录里没有 .csv」；O48 零张能读时顶部「再看一遍」与底部「重新看一遍」重复，收成一处。
