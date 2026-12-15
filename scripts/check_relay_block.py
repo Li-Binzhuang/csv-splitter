@@ -9,6 +9,7 @@ nothing, because the top of the file is the one place a resumed session actually
     python3 scripts/check_relay_block.py --self-test
 """
 
+import datetime
 import pathlib
 import sys
 
@@ -52,9 +53,41 @@ def problems(text: str) -> list[str]:
     return out
 
 
+def date_anchors(now: datetime.date | None = None) -> tuple[str, str]:
+    """块里必须出现的两个日期写法：`2026-12-15` 与 `12-15`。"""
+    now = now or datetime.date.today()
+    return now.strftime("%Y-%m-%d"), now.strftime("%m-%d")
+
+
+def stale(text: str, now: datetime.date | None = None) -> list[str]:
+    """只查「三行在不在」挡不住陈旧：12-15 实测块是新的、格式也全对，却压着一块八小时前的旧叙述。
+    所以要求**块里带上今天的日期**——换天没更新，这里就红，而不是等人想起来。"""
+    full, short = date_anchors(now)
+    block = []
+    started = False
+    for line in text.splitlines():
+        if line.startswith(HEADING):
+            started = True
+            continue
+        if started:
+            if line.startswith("## "):
+                break
+            if line.startswith("- "):
+                block.append(line)
+    body = "\n".join(block)
+    if full in body or short in body:
+        return []
+    return [f"接力块里没有今天的日期（{full} 或 {short}）——它很可能还是上一次写的"]
+
+
 def self_test() -> int:
-    good = "\n".join([HEADING, *[f"{f}写清楚这件事的下一步" for f in FIELDS], "", "## Round 1"])
+    full, short = date_anchors(datetime.date(2026, 12, 15))
+    good = "\n".join([HEADING, *[f"{f}写清楚这件事的下一步（{short}）" for f in FIELDS], "", "## Round 1"])
     assert problems(good) == [], problems(good)
+    assert stale(good, datetime.date(2026, 12, 15)) == []
+    # 换一天没更新：必须红。
+    assert stale(good, datetime.date(2026, 12, 16)), "旧块没被发现"
+    assert any("没有今天的日期" in reason for reason in stale(good, datetime.date(2026, 12, 16)))
     doubled = "\n".join([HEADING, *[f"{f}一" for f in FIELDS], f"{FIELDS[0]}二", f"{FIELDS[0]}三"])
     assert any("追加" in reason for reason in problems(doubled)), problems(doubled)
     missing = "\n".join([HEADING, FIELDS[0] + "只有一行"])
@@ -68,7 +101,8 @@ def self_test() -> int:
 def main() -> int:
     if "--self-test" in sys.argv:
         return self_test()
-    found = problems(PROGRESS.read_text(encoding="utf-8"))
+    text = PROGRESS.read_text(encoding="utf-8")
+    found = problems(text) + stale(text)
     if found:
         print("\n".join(found))
         print("relay_block=dirty")

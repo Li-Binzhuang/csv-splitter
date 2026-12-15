@@ -93,7 +93,14 @@ await waitFor("Boolean(document.querySelector('.grid-wrap.virtual table.grid'))"
 await waitFor("Boolean(document.querySelector('.first-run'))", "first-run strip", 15000);
 
 const stepLabels = await evaluate(`[...document.querySelectorAll('.first-run-step')].map((b) => b.textContent.trim())`);
-check("the strip offers three steps", stepLabels.length === 3, stepLabels.join(" / "));
+// 原来是「恰好 3 步」；12-15 把「目录体检」加成了第 4 步，这里改成「至少 3 步 + 那一步确实在」，
+// 既不挡住新增，也仍然挡住「首屏只剩 1 步」这种退化。
+check("the strip offers at least three steps", stepLabels.length >= 3, stepLabels.join(" / "));
+check(
+  "the folder check is one of them",
+  stepLabels.some((label) => label.includes("哪几张表")),
+  stepLabels.join(" / "),
+);
 
 const click = (label) =>
   evaluate(`(() => {

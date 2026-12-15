@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-15 14:25）
+# csvx 夜间检查点（2026-12-15 14:43）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
+- **Round 1848**：**接力块的「陈旧」也能被挡住了：日期锚点检查 + gate 全绿**, fix, accepted
+  - 证据：验收：`scripts/check_relay_block.py` 现在同时查①标题在第 1 行 ②三行齐全 ③**块里出现今天的日期**（`2026-12-15` 或 `12-15`）；
+  - 证据：一、**今天十笔第一次全量 gate**：`gate passed`（`tests` 135.6 s、`ui-e2e` 43.4 s；`relay-block` 0.07 s）
+  - 证据：三、单元侧：前端 **1062 passed**；`scripts/check_relay_block.py --self-test` 覆盖「换一天没更新必须红」
 - **Round 1847**：**从 tarball 到第一行：约 0.45 s；顺带修掉「校验必失败」**, fix, accepted
-  - 证据：→ 页面第一行渲染 **256 ms**（首行 `1 O0001 C0001 10 ok`），合计约 **0.45 s**；`scripts/release-check.sh`
-  - 证据：三、`cargo test -p csvx-core --lib` **937 passed**（含 read/write 措辞 3 条 + 无残留 1 条），`cargo test -p csvx-cli --test serve` **225 passed**，fmt/clippy 干净
-  - 证据：三、`frontend/tests/firstrun.test.mjs` / `firstscreen.test.mjs` 两处守卫同步更新（第一步 id 与 shell 可达性），前端 **1062/1062**
-- **Round 1846**：**批量写到一半失败：不留半成品、不删成品、逐条说清哪几张成了**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1845**：**首屏就能撞见「目录体检」：全新用户 3 秒看见入口、4 秒进到排序**, feat, accepted
+- **Round 1846**：**批量写到一半失败：不留半成品、不删成品、逐条说清哪几张成了**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `50b3a28a6 docs(progress): the relay line now carries the gate numbers, so the next reader does not have to re-run them`
 - `3086517bd fix(progress): the three lines were buried under an eight-hour-old block, and ten commits had never been gated`
 - `8bfb97c23 docs(progress): yesterday's walk becomes tomorrow's check`
 - `e3600a4d0 fix(release): a checksum file that works after the tarball is copied, and the measured path to a first row`
@@ -43,7 +44,6 @@
 - `b5113d725 fix(convert): a half-finished batch tells the truth and leaves nothing behind`
 - `2f72056a9 docs(findability): whether a new reader learns about folder-wide checking within thirty seconds`
 - `353a4ae86 feat(first-run): the folder check is now the first thing a new reader sees`
-- `72c9c185b fix(convert): one directory per run, and the two open judgements decided`
 
 ## 怎么复核
 
