@@ -52,6 +52,9 @@ export function classify(path: string): { bucket: FootprintBucket; note: string 
   return { bucket: "original", note: "你自己的文件（csvx 不写它）" };
 }
 
+/** 面板里三类各自的顺序：**先摆 csvx 留下的**（用户开这个面板就是为了看它们），最后一类才是自己的文件。 */
+const BUCKET_ORDER: Record<FootprintBucket, number> = { generated: 0, unknown: 1, original: 2 };
+
 /** 整个目录的分类结果 + 三类合计。原文件**永远**不进可删那一栏。 */
 export function footprint(items: readonly FootprintInput[]): {
   items: FootprintItem[];
@@ -60,7 +63,15 @@ export function footprint(items: readonly FootprintInput[]): {
   unknown: number;
   bytesGenerated: number;
 } {
-  const classified = items.map((item) => ({ ...item, ...classify(item.path) }));
+  const classified = items
+    .map((item) => ({ ...item, ...classify(item.path) }))
+    // 后端按目录顺序返回（`read_dir` 顺序随文件系统变），同一份目录两次打开能排出两种次序；
+    // 这里按「类别 → 名字」定死，用户才能两次对照着看。
+    .sort(
+      (a, b) =>
+        BUCKET_ORDER[a.bucket] - BUCKET_ORDER[b.bucket] ||
+        a.path.localeCompare(b.path, "en"),
+    );
   return {
     items: classified,
     original: classified.filter((item) => item.bucket === "original").length,

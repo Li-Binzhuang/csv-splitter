@@ -46,6 +46,30 @@ test("字节格式化", () => {
   assert.equal(formatBytes(5 * 1024 * 1024), "5.0 MB");
 });
 
+// 后端按文件系统顺序返回，同一目录两次能排出两种次序；分类后必须定死（12-15 补）。
+test("清单按「类别 → 名字」定死，输入顺序不影响", () => {
+  const messy = [
+    { path: "zeta.csv", bytes: 1 },
+    { path: "utf8-20261215-113227/b.csv", bytes: 1 },
+    { path: "alpha.csv", bytes: 1 },
+    { path: "x.csv.idx", bytes: 1 },
+    { path: "weird.tmp", bytes: 1 },
+  ];
+  const once = footprint(messy).items.map((item) => item.path);
+  const twice = footprint([...messy].reverse()).items.map((item) => item.path);
+  assert.deepEqual(once, twice, "两次打开同一目录排出了不同次序");
+  assert.deepEqual(once, [
+    "utf8-20261215-113227/b.csv",
+    "x.csv.idx",
+    "weird.tmp",
+    "alpha.csv",
+    "zeta.csv",
+  ]);
+  // 三类之间的次序也是定死的：csvx 留下的在前，自己的文件在最后。
+  const buckets = footprint(messy).items.map((item) => item.bucket);
+  assert.deepEqual(buckets, ["generated", "generated", "unknown", "original", "original"]);
+});
+
 // 读失败时绝不能说自己看到的是空目录（12-15 修：原来失败会和「空的」同时显示，自相矛盾）。
 test("读失败时不替用户确认「目录是空的」", () => {
   const empty = footprint([]);
