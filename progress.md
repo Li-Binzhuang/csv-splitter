@@ -1,5 +1,5 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-15 收工**（15 笔，`ahead 0`，全量 gate 绿）。今天把「照文档做一遍」从人肉动作变成脚本：`scripts/check_deploy_doc.sh` **第一版自己就挑错了产物**，被改名规则挡下后修正，现已进 gate（`deploy_doc=ok`）。
+- 当前在做什么：**12-15 收工**（15 笔（含本笔），`ahead 0`，全量 gate 绿）。今天把「照文档做一遍」从人肉动作变成脚本：`scripts/check_deploy_doc.sh` **第一版自己就挑错了产物**，被改名规则挡下后修正，现已进 gate（`deploy_doc=ok`）。
 - 已经做完、待验证的：干净 HOME 从 tarball 到首行 **约 0.45 s**；两次陌生人走查的 5 条不一致全修；按钮可信那档（空目录 / 单一重扫 / 停止真停 / 每次运行一个新目录 / 不默认勾选）全落；今日门禁数字：serve 225、csvx-core 937、release-check 过、前端 1062。
 - 明天第一件事：**再挑一份新人最常照做的文档也做成脚本** —— 首选 `docs/QUICKSTART_AGENT.md`（100 行、全是命令）；做法照 `check_deploy_doc.sh`：逐条执行、断言输出、红即文档过时，并把 `DEPLOY.md` 与 `HANDOVER_FIRST_RUN.md` 里重复的那几段收敛成一处。
 
