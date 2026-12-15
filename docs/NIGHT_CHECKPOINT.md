@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-15 12:34）
+# csvx 夜间检查点（2026-12-15 13:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1846**：**批量写到一半失败：不留半成品、不删成品、逐条说清哪几张成了**, fix, accepted
+- **Round 1847**：**从 tarball 到第一行：约 0.45 s；顺带修掉「校验必失败」**, fix, accepted
+  - 证据：→ 页面第一行渲染 **256 ms**（首行 `1 O0001 C0001 10 ok`），合计约 **0.45 s**；`scripts/release-check.sh`
   - 证据：三、`cargo test -p csvx-core --lib` **937 passed**（含 read/write 措辞 3 条 + 无残留 1 条），`cargo test -p csvx-cli --test serve` **225 passed**，fmt/clippy 干净
   - 证据：三、`frontend/tests/firstrun.test.mjs` / `firstscreen.test.mjs` 两处守卫同步更新（第一步 id 与 shell 可达性），前端 **1062/1062**
-  - 证据：一、`batchconvert.test.mjs` **12 passed**（每次运行一个名字、同秒不重复、停止句无 markdown），前端 **1062/1062**
-- **Round 1845**：**首屏就能撞见「目录体检」：全新用户 3 秒看见入口、4 秒进到排序**, feat, accepted
+- **Round 1846**：**批量写到一半失败：不留半成品、不删成品、逐条说清哪几张成了**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1844**：**O46 / O49 两条判断项拍板 + O46 顺带修掉「连跑两次撞名」**, fix, accepted
+- **Round 1845**：**首屏就能撞见「目录体检」：全新用户 3 秒看见入口、4 秒进到排序**, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -36,14 +36,14 @@
 
 ## 最近提交
 
+- `6c6874390 docs(deploy): follow the deploy page as a stranger, and fix what it got wrong`
+- `b5113d725 fix(convert): a half-finished batch tells the truth and leaves nothing behind`
 - `2f72056a9 docs(findability): whether a new reader learns about folder-wide checking within thirty seconds`
 - `353a4ae86 feat(first-run): the folder check is now the first thing a new reader sees`
 - `72c9c185b fix(convert): one directory per run, and the two open judgements decided`
 - `c1b850316 fix(convert): stop actually stops, and the sheets already converted say they can be kept`
 - `df5405165 fix(health): exactly one rescan button in the folder dialog`
 - `054465fa5 fix(health): an empty folder now says it is empty instead of looking like a dead button`
-- `a223c93ec docs(day): one page of what a user gained today, and a handover for tomorrow`
-- `3138c7dfb feat(history): name the cells, handle length, and let the rewind itself be undone`
 
 ## 怎么复核
 

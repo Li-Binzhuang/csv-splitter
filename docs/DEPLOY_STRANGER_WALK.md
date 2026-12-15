@@ -22,6 +22,23 @@
 - 干净 HOME 里照文档做：`--version` → `demo` → `preview --rows 3` → `serve --check` 全通；
   `scripts/install-check.sh` 三条路径全过（输出 `install check passed (3 paths)`）。
 
+## 第二份文档：`docs/HANDOVER_FIRST_RUN.md`（2026-12-15）
+
+同样只读文档、照做。**第 2 条「校验」必失败**：
+
+```bash
+$ shasum -a 256 -c csvx-4.2.0-darwin-arm64.tar.gz.sha256
+dist/csvx-4.2.0-darwin-arm64.tar.gz: FAILED open or read
+```
+
+原因：`.sha256` 里写的是带 `dist/` 的路径，包一旦被拷到下载目录就找不到。**字节是对的，校验却在说错。**
+
+修法：`package_release.sh` 改成在 `dist/` 里生成、写**裸文件名**；`verify_dist.sh` 相应改成
+「切到 tarball 所在目录再 `-c`」。重新打包后实测 `csvx-4.2.0-darwin-arm64.tar.gz: OK`。
+
+修完后整条路径的时间（干净 HOME，从 tarball 在手算）：解压 **0.14 s** → `serve` 到 `/health` 就绪 **37 ms**
+→ 页面第一行渲染 **256 ms**，合计约 **0.45 s**。
+
 ## 仍然缺的（下一步）
 
 1. **一个可执行的「照文档做」检查**：`scripts/check_deploy_doc.sh` —— 从 tarball 解包、

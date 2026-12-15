@@ -50,7 +50,10 @@ else
   echo "release web/: skipped (frontend/dist not built — run npm run build in frontend/)" >&2
 fi
 tar -czf "dist/$NAME.tar.gz" -C dist "$NAME"
-shasum -a 256 "dist/$NAME.tar.gz" > "dist/$NAME.tar.gz.sha256"
+# 校验文件里写**裸文件名**，不写 `dist/`：发布物被拷到别处（下载目录、同事的机器）之后，
+# `shasum -a 256 -c <文件>.sha256` 才能直接对上。写 `dist/…` 时实测报 `FAILED open or read`，
+# 用户明明拿到的是同一份字节（12-15 陌生人走查）。
+( cd dist && shasum -a 256 "$NAME.tar.gz" > "$NAME.tar.gz.sha256" )
 TAR_SHA=$(shasum -a 256 "dist/$NAME.tar.gz" | awk '{print $1}')
 if ! { printf '# date: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"; printf '# sha256: %s\n' "$TAR_SHA"; bash scripts/verify_dist.sh "dist/$NAME.tar.gz"; } 2>&1 | tee "dist/$NAME.verify.log"; then
   echo "package verification failed; removing incomplete artifacts" >&2

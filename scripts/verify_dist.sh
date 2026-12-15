@@ -49,7 +49,8 @@ on_exit() {
 }
 trap on_exit EXIT
 CHECK=checksum
-shasum -a 256 -c "$TAR.sha256"
+# 校验文件里写的是**裸文件名**（发布物被拷到别处也能直接 -c），所以先切到它所在的目录再校验。
+( cd "$(dirname "$TAR")" && shasum -a 256 -c "$(basename "$TAR").sha256" )
 STAGE=$(mktemp -d)
 tar -xzf "$TAR" -C "$STAGE"
 ROOT=$(find "$STAGE" -maxdepth 1 -mindepth 1 -type d | head -1)

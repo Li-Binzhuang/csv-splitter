@@ -12147,6 +12147,18 @@ Round 1843（**O45：停止真的会停，且已转好的注明「已完成，�
 Round 1844（**O46 / O49 两条判断项拍板 + O46 顺带修掉「连跑两次撞名」**, fix, accepted）：
 Round 1845（**首屏就能撞见「目录体检」：全新用户 3 秒看见入口、4 秒进到排序**, feat, accepted）：
 Round 1846（**批量写到一半失败：不留半成品、不删成品、逐条说清哪几张成了**, fix, accepted）：
+Round 1847（**从 tarball 到第一行：约 0.45 s；顺带修掉「校验必失败」**, fix, accepted）：
+  验收（干净 HOME `/tmp/t2row/home`）：解压 **0.14 s** → `./csvx serve --root ./data` 到 `/health` 就绪 **37 ms**
+  → 页面第一行渲染 **256 ms**（首行 `1 O0001 C0001 10 ok`），合计约 **0.45 s**；`scripts/release-check.sh`、
+  `scripts/install-check.sh`（三条路径）都过。
+  一、**陌生人走查第二份文档（`docs/HANDOVER_FIRST_RUN.md`）抓到一个必失败步骤**：`.sha256` 里写的是
+  `dist/csvx-…tar.gz`，包拷到别处后 `shasum -c` 报 `FAILED open or read`——**字节对、校验在说错**。
+  修法：`package_release.sh` 在 `dist/` 内生成校验文件并写**裸文件名**；`verify_dist.sh` 切到所在目录再 `-c`；
+  重新打包后实测 `csvx-4.2.0-darwin-arm64.tar.gz: OK`。
+  二、`docs/DEPLOY_STRANGER_WALK.md` 记了两次走查（部署文档四条 + 交接文档一条）与各自的修法。
+  三、`release-check.sh` 的 `checksum matches` 与 `version matches Cargo.toml (4.2.0)` 仍绿，说明本次改动没破坏发布校验。
+
+
   验收（真机，`/tmp/part` 5 张、第 3 张 `chmod 000`）：汇总 `4 张转好，1 张没转成（下面逐条写了原因）`；
   失败那张在新目录里**不存在**，4 张成品都在且可解码；原文件 5 张一字节未动；`part-transcode` 残留 **0**。
   一、**修掉错误诊断**：原来报 `没有写入权限：… 所在的目录不允许写入`（用户会去改目录权限），实际是**源文件**读不出来；
