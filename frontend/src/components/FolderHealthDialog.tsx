@@ -163,7 +163,7 @@ export function FolderHealthDialog({
         <p className="hint">把「{dir}」里的表一次看完，按脏的程度排序；点一行进入那张表。</p>
         {layout.start ? (
           <button className="primary" disabled={busy} onClick={() => void scan()}>
-            {busy ? status || "正在看…" : layout.table || layout.unreadable ? "再看一遍" : "开始看"}
+            {busy ? status || "正在看…" : layout.startLabel}
           </button>
         ) : null}
         {layout.emptyNote ? <p className="hint">{layout.emptyNote}</p> : null}
@@ -293,6 +293,7 @@ export function FolderHealthDialog({
                 </ul>
               </>
             ) : null}
+            {/* 全对话框的重扫按钮只有这一个：顶部那个在有表时已经收起来了（O48）。 */}
             <button onClick={() => void scan()} disabled={busy}>
               重新看一遍
             </button>

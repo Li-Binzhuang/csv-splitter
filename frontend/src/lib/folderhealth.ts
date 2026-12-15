@@ -86,8 +86,13 @@ export function firstThree(ranked: readonly RankedSheet[]): string[] {
  * 读不出来的表正是最需要转码的那些，藏起来等于把它们判了「不存在」。
  */
 export interface HealthLayout {
-  /** 显示「开始看 / 再看一遍」按钮：还没看，或者一张都没读出来。 */
+  /**
+   * 顶部按钮：还没扫过时是「开始看」；扫过但**一张也没读出来**时是「再看一遍」。
+   * 它和底部那个不共存：有排序表时顶部收起来，重扫交给长列表底部的那个（O48）。
+   */
   start: boolean;
+  /** 顶部按钮的文案：`start` 为真时用。 */
+  startLabel: string;
   /** 显示排序表与「全部转成」：只有真读出来表才有排序可谈。 */
   table: boolean;
   /** 显示读不出来的清单：只要有一张读不出来就显示，不管别的表读没读出来。 */
@@ -101,7 +106,9 @@ export function healthLayout(sheets: readonly SheetHealth[] | null, unreadable: 
   const scanned = sheets !== null;
   const anyUnreadable = unreadable > 0;
   return {
+    // 顶部按钮：没扫过叫「开始看」，扫过但零张能读叫「再看一遍」。有表时它收起来（见 rescanAtBottom）。
     start: !scanned || parsed === 0,
+    startLabel: scanned && parsed === 0 ? "再看一遍" : "开始看",
     table: scanned && parsed > 0,
     unreadable: anyUnreadable,
     // 扫完了一张表都没有读出来时，只有两种情况：**目录里真的没有 CSV**，或**有但一张都读不出**。
