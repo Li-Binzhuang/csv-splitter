@@ -1,0 +1,97 @@
+// 「csvx 在用户的目录里留下了什么」——只分类，不删除。
+//
+// 用户用到第三天，目录里会出现一堆他不敢删、也不知道能不能删的文件：
+// `x.csv.idx`（行索引）、`x.csv.journal`（编辑记录，删了丢编辑）、`utf8-<时间戳>/`（批量转换产物）、
+// `x.deduped.csv`（去重结果）……这份清单要把它们分成三类，并**说清哪些绝不能列进可删**。
+
+export type FootprintBucket = "original" | "generated" | "unknown";
+
+export interface FootprintItem {
+  /** 目录里的相对路径。 */
+  path: string;
+  bucket: FootprintBucket;
+  /** 它是谁生成的、能不能删——一句话。 */
+  note: string;
+  bytes: number;
+}
+
+export interface FootprintInput {
+  path: string;
+  bytes: number;
+}
+
+/** 按名字判断它是谁留下的。顺序很重要：先认 sidecar，再认产物目录，最后剩下来的都算原文件。 */
+export function classify(path: string): { bucket: FootprintBucket; note: string } {
+  const name = path.split("/").pop() ?? path;
+
+  // ① sidecar：都由 csvx 写，但不是「用户想删的东西」——删掉的后果各不相同。
+  if (/\.journal(\.redo)?$/.test(name)) {
+    return { bucket: "generated", note: "编辑记录（journal）。删掉会丢编辑历史，不建议删" };
+  }
+  if (/\.journal\.bak-|\.journal\.tmp-|\.part-transcode$/.test(name)) {
+    return { bucket: "generated", note: "csvx 的临时/备份文件，可以删" };
+  }
+  if (name.endsWith(".idx")) return { bucket: "generated", note: "行索引，删掉只是下次重扫慢一点" };
+  if (name.endsWith(".parquet")) return { bucket: "generated", note: "列式缓存，删掉只是下次要重建" };
+
+  // ② 批量转换写出的新目录（`utf8-<时间戳>/`）
+  if (/^utf8-\d{8}-\d{6}(-r\d+)?\/./.test(path)) {
+    return { bucket: "generated", note: "批量转换的产物（新编码的副本），原文件没动，可以删" };
+  }
+  // ③ 各种「结果表」：名字里带功能后缀
+  if (/\.(deduped|lookup|split|partition)\.csv$/i.test(name) || /-(deduped|lookup)\.csv$/i.test(name)) {
+    return { bucket: "generated", note: "csvx 生成的结果表，可以删（原文件没动）" };
+  }
+  // ④ 我们自己造的示例数据
+  if (path === "demo/orders.csv" || name === "orders.csv" && /demo\//.test(path)) {
+    return { bucket: "generated", note: "csvx 造的示例表（demo），可以删" };
+  }
+  // ⑤ 认不出来 → 不确定：**绝不默认可删**，也绝不默认是原文件。
+  const looksGenerated = /^\..*\.tmp/.test(name) || name.endsWith(".tmp");
+  if (looksGenerated) return { bucket: "unknown", note: "临时文件，但看不出是谁写的——先别删" };
+  return { bucket: "original", note: "你自己的文件（csvx 不写它）" };
+}
+
+/** 整个目录的分类结果 + 三类合计。原文件**永远**不进可删那一栏。 */
+export function footprint(items: readonly FootprintInput[]): {
+  items: FootprintItem[];
+  original: number;
+  deletable: number;
+  unknown: number;
+  bytesGenerated: number;
+} {
+  const classified = items.map((item) => ({ ...item, ...classify(item.path) }));
+  return {
+    items: classified,
+    original: classified.filter((item) => item.bucket === "original").length,
+    deletable: classified.filter((item) => item.bucket === "generated").length,
+    unknown: classified.filter((item) => item.bucket === "unknown").length,
+    bytesGenerated: classified
+      .filter((item) => item.bucket !== "original")
+      .reduce((sum, item) => sum + item.bytes, 0),
+  };
+}
+
+/** 界面上那一行结论：空目录、没有生成物、有生成物三种说法。 */
+export function footprintSentence(summary: ReturnType<typeof footprint>): string {
+  if (summary.items.length === 0) return "这个目录是空的：csvx 还什么都没留下";
+  if (summary.deletable === 0 && summary.unknown === 0) {
+    return `${summary.items.length} 个文件，都是你自己的；csvx 没有在这里留下任何东西`;
+  }
+  const parts = [`${summary.deletable} 个由 csvx 生成，共 ${formatBytes(summary.bytesGenerated)}`];
+  if (summary.unknown > 0) parts.push(`${summary.unknown} 个看不出是谁写的（先别删）`);
+  parts.push(`${summary.original} 个是你自己的文件，不在可删列表里`);
+  return parts.join("；");
+}
+
+export function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  const units = ["KB", "MB", "GB"];
+  let value = bytes / 1024;
+  let unit = 0;
+  while (value >= 1024 && unit < units.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${value.toFixed(value >= 100 ? 0 : 1)} ${units[unit]}`;
+}

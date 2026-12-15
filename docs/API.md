@@ -68,6 +68,7 @@
 | `POST /edit` | `action=set-formula&col=&value=` | 给**已有列**重套公式（一次撤销）；自引用或未知列在写入前就 400 |
 | `GET /validate` | `path` `checks` `delim` `limit` | 数据校验，与 CLI `validate --json` **同一份报告**：`ok` / `violations` / 每规则计数；**只读不写**；套用编辑，`violations[].row` 是编辑后的行号（与 `/rows` 一致）；违规数据仍是 **200**（请求没错，数据错了）。`limit=N` 只校验前 N 行，报告里 `checked` 与 `partial` 明说这是前缀；2.5 GB 全量实测 **34.9 s**，`limit=200` 为 **0.11 s**；不传 `limit` 且超过查询预算时返回 504，提示用 `limit=` |
 | `GET /files` | `dir` `ext` `limit` `root` | 根目录下可读文件清单：响应 `root` `truncated` `total` `files` |
+| `GET /footprint` | `dir` | **只读**盘点目录里留下的东西（**什么都列**，不像 `/files` 只给能打开的表）：响应 `dir` `total`（字节合计）`count` `truncated` `files[]`（`path` `bytes` `modified`）；走一层子目录（批量转换的 `utf8-*/`）就停，上限 5000 条；**不删不写**，也没有删除入口 |
 | `GET /download` | `path` | 原样下载文件；按 1 MB 分块流出，不整份读入内存；支持单段 `Range`（206 + Content-Range，越界 416），可用 curl -C - 断点续传 |
 | `GET /export` | `path` `where` `whereAny` `columns` `format` `order` `desc` `limit` `sql` `apply-edits` `delim` | 执行 SQL 并把结果作为文件返回；`order=col(:asc|desc)` 现在真实排序导出（csv/xlsx/json/ndjson 同序）；`columns=a,b` 只导出所选列（顺序按请求，含未知列 400）；不带 `where`/`sql` 时导出整表（等价 `SELECT * FROM t`）；默认读基文件，`apply-edits=1` 先物化编辑后的表再导出；`format=xlsx` 用工作簿写入器生成 xlsx 附件；`format=json`/`format=ndjson` 输出对象数组/逐行 JSON（列名为键） |
 | `GET /query` | `path` `sql` `limit` | 一次性 SQL 结果（不分页） |
@@ -336,6 +337,7 @@ written on refusal, and `actual` says what the value is now.
 | GET | `/stats` `/analyze` `/filter` `/search` `/validate` | 画像、检索与校验 |
 | GET | `/groupby` `/pivot` `/style` `/chart` `/layout` | 聚合与展示元数据 |
 | GET | `/book` `/files` `/download` | 目录、书、下载（`book?root=` 不存在时 400；`max`/`limit` 截断时带 `total`/`hidden`）|
+| GET | `/footprint` | **只读**列目录里所有东西（含 `.idx`/`.journal`/`utf8-*/` 产物），带 `bytes` 与 `modified`；供界面判断哪些是 csvx 留的。上限 5000 条，超出带 `truncated` |
 | GET | `/job` `/jobs` | 异步任务状态 |
 | POST | `/split` `/merge` `/sort` `/dedupe` `/partition` `/lookup` `/concat` `/columns` `/convert` `/warm` `/index` `/parquet` | 拆分、查找、预热与后台任务（`/parquet` 建列式缓存）|
 

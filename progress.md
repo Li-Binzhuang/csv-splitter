@@ -12133,6 +12133,16 @@ Round 1847（**从 tarball 到第一行：约 0.45 s；顺带修掉「校验必�
 Round 1848（**接力块的「陈旧」也能被挡住了：日期锚点检查 + gate 全绿**, fix, accepted）：
 Round 1849（**「照部署文档做一遍」变成脚本：`deploy_doc=ok` + 进 gate**, feat, accepted）：
 Round 1850（**收尾确认：`check_deploy_doc.sh` 会不会在「文档改了脚本没改」时红——会了**, fix, accepted）：
+Round 1851（**「csvx 在我目录里留了什么」：只列清单、标可删、绝不删**, feat, accepted）：
+  验收（真机，三种状态）：用过几轮的 `/tmp/part` → `8 个由 csvx 生成，共 19.1 KB；5 个是你自己的文件，不在可删列表里`；
+  空目录 → `这个目录是空的：csvx 还什么都没留下`；只有一张表 → `1 个由 csvx 生成，共 53 B；1 个是你自己的文件`。入口 **文件 → 这个目录里有什么…**，打开 **2.1 s**。
+  一、**新端点 `GET /footprint?dir=.`（只读）**：`/files` 按扩展名过滤，看不到 `.idx`/`.journal`/产物目录；这里什么都列，一层 + 一层子目录、上限 5000 条、超出标 `truncated`。
+  二、**分类要诚实**（`footprint.ts` **7 条测试**）：`*.journal` 归生成但写明「删了丢编辑」；`*.idx`/`*.parquet` 说明「删了只是慢/要重建」；
+      `utf8-…/` 说明「原文件没动」；**认不出的 `.tmp` 进 unknown「先别删」**；其余一律 original，**绝不出现在可删那一栏**。
+  三、**界面自己也被守卫抓了一次**：首版文案里有 `**不会删任何东西**`（markdown 星号会漏到屏幕），加测试禁止；删改后前端 **1069 passed**。
+  四、**删除动作与「一键清理」记进 `docs/NIGHT_QUEUE.md`**（未拍板），本轮不提供删除入口——按夜间红线。
+
+
   验收：脚本新增一步「**它跑的命令必须在 `docs/DEPLOY.md` 原文里还在**」（`check_deploy_doc.sh` / `tar.gz` / `START_CSVX.command` / `csvx demo` / `preview` / `serve --check` 六条锚点）。
   反例实测：把文档里的 `preview` 改名成 `show` → `FAIL: 文档里已经没有「preview」——脚本跑的命令和文档脱节了`、`deploy_doc=fail`；还原后 `deploy_doc=ok`。
   一、**这是对「怕它变成第二个『看起来在验文档、实际在验自己』」的正面回答**：脚本现在是**半读文档**——

@@ -18,6 +18,7 @@ import { ChartBoard } from "./components/ChartBoard";
 import { MergeSplitDialog } from "./components/MergeSplitDialog";
 import { FolderHealthDialog } from "./components/FolderHealthDialog";
 import { HistoryDialog } from "./components/HistoryDialog";
+import { FootprintDialog } from "./components/FootprintDialog";
 import { LookupDialog } from "./components/LookupDialog";
 import { XlsxPanel } from "./components/XlsxPanel";
 import { SheetPreviewPanel } from "./components/SheetPreviewPanel";
@@ -133,6 +134,8 @@ export function App() {
   const [folderHealthOpen, setFolderHealthOpen] = useState(false);
   // 编辑历史：这半小时我改了哪几格，以及「退回到某一条之前」。
   const [historyOpen, setHistoryOpen] = useState(false);
+  // 「csvx 在这个目录里留下了什么」：只列清单，不删。
+  const [footprintOpen, setFootprintOpen] = useState(false);
   // Opened from an empty table: start on the help for that situation.
   const [helpQuery, setHelpQuery] = useState("");
   // What each open tab has behind it: a filter, an order, unwritten edits.
@@ -426,6 +429,10 @@ export function App() {
     }
     if (id === "folder-health") {
       setFolderHealthOpen(true);
+      return;
+    }
+    if (id === "footprint") {
+      setFootprintOpen(true);
       return;
     }
     if (id.startsWith("panel:")) {
@@ -1025,6 +1032,7 @@ export function App() {
           );
         })()
       ) : null}
+      {footprintOpen ? <FootprintDialog dir={dir} onClose={() => setFootprintOpen(false)} /> : null}
       {historyOpen && file ? (
         <HistoryDialog
           path={file}

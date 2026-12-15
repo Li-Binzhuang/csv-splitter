@@ -556,6 +556,7 @@ fn handle(
         "/search" => search(&mut stream, root, &params),
         "/validate" => validate_endpoint(&mut stream, root, &params),
         "/files" => files(&mut stream, root, &params),
+        "/footprint" => footprint_endpoint(&mut stream, root, &params),
         "/analyze" => analyze(&mut stream, root, &params),
         "/edit" => edit_state(&mut stream, root, &params),
         "/sheet" => sheet_meta(&mut stream, root, &params),
@@ -839,6 +840,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
     ("/style", &["path", "rules", "start", "count"]),
     ("/layout", &["path", "key", "column", "value"]),
     ("/files", &["dir", "ext", "limit", "root"]),
+    ("/footprint", &["dir"]),
     ("/book", &["max", "root"]),
     ("/query", &["path", "sql", "limit", "delim"]),
     (
@@ -1006,11 +1008,14 @@ const READ_ROUTES: &[&str] = &[
     "/stats",
     "/formula",
     "/analyze",
+    // 只读列目录：给「这个目录里有什么」用，不删不写。
+    "/footprint",
     "/groupby",
     "/filter",
     "/search",
     "/validate",
     "/files",
+    "/footprint",
     "/download",
     "/export",
     "/query",
@@ -8596,6 +8601,111 @@ fn search(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
             &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
         ),
     }
+}
+
+/// `GET /footprint?dir=.` —— **只读**列出这个目录里有什么、各多大，供界面判断「哪些是 csvx 留的」。
+///
+/// 与 `/files` 的区别：`/files` 按扩展名过滤（只给你能打开的表），这里**什么都列**——
+/// `.idx` / `.journal` / `utf8-*/` 产物目录都要看见，否则用户永远不知道盘上多了什么。
+/// 不删、不写，唯一能力就是「说出来」。
+fn footprint_endpoint(
+    stream: &mut TcpStream,
+    root: &Path,
+    params: &HashMap<String, String>,
+) -> io::Result<()> {
+    let dir = match params.get("dir") {
+        None => root.to_path_buf(),
+        Some(rel) => {
+            let rel = rel.trim_start_matches(['/', '\\']);
+            let candidate = if rel.is_empty() {
+                root.to_path_buf()
+            } else {
+                root.join(rel)
+            };
+            match candidate.canonicalize() {
+                Ok(p) if p.starts_with(root) && p.is_dir() => p,
+                _ => {
+                    return respond_json(
+                        stream,
+                        400,
+                        &format!(
+                            r#"{{"error":"dir must be a directory inside root","parameter":"dir","hint":{}}}"#,
+                            json_str("pass a subdirectory relative to the served root")
+                        ),
+                    )
+                }
+            }
+        }
+    };
+    let mut entries = Vec::new();
+    let mut total = 0u64;
+    let cap = 5000usize;
+    let mut truncated = false;
+    // 一层目录 + 两层（批量转换的 `utf8-…/`），足够覆盖 csvx 自己写的东西，也不至于把大目录走穿。
+    let mut stack = vec![(dir.clone(), 0usize)];
+    while let Some((current, depth)) = stack.pop() {
+        let Ok(read) = std::fs::read_dir(&current) else {
+            continue;
+        };
+        for entry in read.flatten() {
+            if entries.len() >= cap {
+                truncated = true;
+                break;
+            }
+            let path = entry.path();
+            let Ok(metadata) = entry.metadata() else {
+                continue;
+            };
+            if metadata.is_dir() {
+                if depth < 1 {
+                    stack.push((path, depth + 1));
+                }
+                continue;
+            }
+            let Ok(relative) = path.strip_prefix(&dir) else {
+                continue;
+            };
+            let bytes = metadata.len();
+            total += bytes;
+            let modified = metadata
+                .modified()
+                .ok()
+                .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            entries.push(format!(
+                r#"{{"path":{},"bytes":{},"modified":{}}}"#,
+                json_str(&relative.to_string_lossy()),
+                bytes,
+                modified
+            ));
+        }
+        if truncated {
+            break;
+        }
+    }
+    respond_json(
+        stream,
+        200,
+        &format!(
+            r#"{{"dir":{},"total":{},"count":{},"truncated":{},"files":[{}]}}"#,
+            json_str(&{
+                let relative = dir
+                    .strip_prefix(root)
+                    .map(|p| p.to_string_lossy().to_string())
+                    .unwrap_or_default();
+                if relative.is_empty() {
+                    ".".to_string()
+                } else {
+                    relative
+                }
+            }),
+            total,
+            entries.len(),
+            truncated,
+            entries.join(",")
+        ),
+    )
 }
 
 fn files(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) -> io::Result<()> {

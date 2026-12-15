@@ -69,6 +69,7 @@ export const MENUS: MenuGroup[] = [
     label: "文件",
     items: [
       { id: "open", label: "打开表格…", kind: "dialog", section: "打开" },
+      { id: "footprint", label: "这个目录里有什么…", kind: "dialog", section: "目录", hint: "csvx 在这里留下了哪些文件、哪些可以删（只列清单，不删）" },
       { id: "export-csv", label: "导出 CSV", kind: "action", section: "导出" },
       { id: "export-xlsx", label: "导出 xlsx", kind: "action", section: "导出" },
       { id: "export-json", label: "导出 JSON", kind: "action", section: "导出" },
@@ -90,6 +91,7 @@ export const MENUS: MenuGroup[] = [
     items: [
       { id: "undo", label: "撤销", kind: "action", section: "撤销与重做", hint: "↑ 与 CLI 共享 journal" },
       { id: "history", label: "编辑历史…", kind: "dialog", section: "撤销与重做", hint: "看改了什么；可退回到某一条之前" },
+
       { id: "redo", label: "重做", kind: "action", section: "撤销与重做" },
       { id: "edit-cell", label: "编辑选中格…", kind: "dialog", section: "单元格" },
       { id: "inspect-cell", label: "单元格详情…", kind: "dialog", section: "单元格" },

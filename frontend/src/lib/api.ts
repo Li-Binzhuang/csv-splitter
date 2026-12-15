@@ -833,6 +833,17 @@ export function createSample(): Promise<{ ok: boolean; path: string; created: bo
   return request(PATHS.demo, {});
 }
 
+/** 目录里都有什么（只读）：含 sidecar 与产物目录，用来判断「哪些是 csvx 留的」。 */
+export function footprint(dir: string): Promise<{
+  dir: string;
+  total: number;
+  count: number;
+  truncated: boolean;
+  files: { path: string; bytes: number; modified: number }[];
+}> {
+  return request("/footprint", { dir });
+}
+
 export function listFiles(
   dir: string,
   limit = 200,
