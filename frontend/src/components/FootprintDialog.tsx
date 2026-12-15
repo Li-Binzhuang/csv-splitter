@@ -9,7 +9,16 @@ import { footprint, footprintHeadline, footprintHiddenNote, footprintSections, f
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
 
-export function FootprintDialog({ dir, onClose }: { dir: string; onClose: () => void }) {
+export function FootprintDialog({
+  dir,
+  onClose,
+  onOpenSheet,
+}: {
+  dir: string;
+  onClose: () => void;
+  // 点到清单里的 `.csv` 就进那张表，和「目录体检」里点一行是同一件事。
+  onOpenSheet: (path: string) => void;
+}) {
   const [state, setState] = useState<{ items: ReturnType<typeof footprint>["items"]; summary: ReturnType<typeof footprint> } | null>(null);
   const [error, setError] = useState("");
   const [note, setNote] = useState("");
@@ -67,7 +76,16 @@ export function FootprintDialog({ dir, onClose }: { dir: string; onClose: () => 
                   </tr>
                   {section.items.map((item) => (
                     <tr key={item.path} data-bucket={item.bucket}>
-                      <td>{item.path}</td>
+                      <td>
+                        {/* 只有能当表打开的名字才做成按钮；`.idx` / `.journal` 点开没有意义。 */}
+                        {/\.csv$/i.test(item.path) ? (
+                          <button className="link-button" onClick={() => onOpenSheet(item.path)}>
+                            {item.path}
+                          </button>
+                        ) : (
+                          item.path
+                        )}
+                      </td>
                       <td>{formatBytes(item.bytes)}</td>
                       <td className="hint">{item.note}</td>
                     </tr>

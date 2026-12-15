@@ -101,6 +101,13 @@ test("超过上限只画前 200 条，并说清还剩多少", () => {
   assert.equal(small.hidden, 0);
 });
 
+// 清单里的 .csv 要能点开（和「目录体检」同一手感）；.idx / .journal 不该做成按钮（12-15 补）。
+test("清单里只有 .csv 名字可点开", () => {
+  assert.ok(dialogSource.includes("onOpenSheet"), "缺 onOpenSheet 回调");
+  assert.ok(dialogSource.includes('.csv$/i.test(item.path)'), "没有按 .csv 判断的可点开逻辑");
+  assert.ok(dialogSource.includes("link-button"), "可点开的名字没做成 link-button");
+});
+
 // 段标题得有样式，否则「csvx 留下的」和普通行长得一样，等于没分段（12-15 补）。
 test("段标题在 styles.css 里真的有样式", () => {
   const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");

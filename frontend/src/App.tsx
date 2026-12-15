@@ -1032,7 +1032,16 @@ export function App() {
           );
         })()
       ) : null}
-      {footprintOpen ? <FootprintDialog dir={dir} onClose={() => setFootprintOpen(false)} /> : null}
+      {footprintOpen ? (
+        <FootprintDialog
+          dir={dir}
+          onClose={() => setFootprintOpen(false)}
+          onOpenSheet={(next) => {
+            setFootprintOpen(false);
+            openFile(next, dir);
+          }}
+        />
+      ) : null}
       {historyOpen && file ? (
         <HistoryDialog
           path={file}
