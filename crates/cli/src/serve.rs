@@ -3430,6 +3430,39 @@ fn edit_apply(
                     );
                 }
             }
+            // 列名必须先在这张表**当前的表头**里存在：否则 Op::SetCell 会「成功」写入一条
+            // 指向不存在列的编辑——视图和导出都不变，用户却收到 success（12-17 实测：
+            // `id,city` 替换掉 `id,amount` 后，set col=amount 回答 `{"overwrote":null}` 却没改任何东西）。
+            // 这里**一个字节都不写**，并把当前可见的列名带回去，用户才知道该改成什么。
+            match csvx_core::sheet::Sheet::open(
+                &path,
+                csvx_core::sheet::ReadOptions {
+                    delimiter: delimiter(params),
+                },
+            )
+            .and_then(|sheet| sheet.columns())
+            {
+                Ok(columns) => {
+                    if !columns.iter().any(|name| name == column) {
+                        return respond_json(
+                            stream,
+                            400,
+                            &format!(
+                                r#"{{"error":{},"parameter":"col","hint":{}}}"#,
+                                json_str(&format!("这张表没有名为 `{column}` 的列")),
+                                json_str(&format!("当前可见的列：{}", columns.join(", ")))
+                            ),
+                        );
+                    }
+                }
+                Err(e) => {
+                    return respond_json(
+                        stream,
+                        422,
+                        &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    )
+                }
+            }
             // 只有「不带 expect」的写才需要点名覆盖：带 expect 的写要么一致、要么 409。
             if !params.contains_key("expect") {
                 if let Ok(Some(previous)) = current_cell(&path, delimiter(params), row, column) {

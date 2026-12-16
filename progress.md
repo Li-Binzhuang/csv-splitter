@@ -12272,6 +12272,16 @@ Round 1890（**把「像数字的字符串」一次摸清：17 类判定表 + �
 Round 1891（**判定表搬到用户文档：README 新增「哪些值会写成数字，哪些保留原样」7 行**, docs, accepted）：
 Round 1892（**回扫「没有机制」的错记：找到 3 处其实早就有机制（并写清查过但不算的）**, docs, accepted）：
 Round 1893（**同名替换实测：编辑会落到错的表上；mtime 一旧连横幅都没有；对已消失的列写是「假成功」**, docs, accepted）：
+Round 1894（**修掉「假成功」：对不存在的列写 → 400 + 列名清单，一个字节不写**, fix, accepted）：
+  一、`serve.rs` 的 `set` 分支在写前用**当前表头**核对列名（`Sheet::open().columns()`，含 journal 里的新增列）；
+     不存在 → **400** `这张表没有名为 \`X\` 的列` + `hint: 当前可见的列：id, city`，**不写 journal、不改文件**。
+  二、实测（`/tmp/ghost/idcity.csv` = `id,city`）：对 `amount` 写 → **400**，磁盘 `diff` 无变化、无 journal；对 `city` 写 → **200** `overwrote: CDMX`，
+     `/export` 显示 `X1,Berlin`（**正常编辑没被拦住**）。
+  三、新增回归 `an_edit_to_a_column_that_is_not_there_is_refused`（断言 400、消息含列名、无 journal、正常列仍成功）；
+     `serve` **230 passed**（原 229 + 1）。
+  四、文档：`BUG_CLASSES` B 行第三形态改「已修」，`NIGHT_QUEUE` 两条最小防线里**②已做**、①仍待白天。**未碰 fingerprint/migration**。
+
+
   一、**同列换内容 + mtime 变新**：`/sheet` 报 `journalStale: true`（界面有横幅），但**旧编辑照样应用**——视图 `X1,999`（999 本写给 `O1`）。
   二、**同列换内容 + mtime 更旧**（`cp -p`/归档还原，`touch -t` 实测）：`journalStale: false`、**无任何提示**；视图 `X1,999`；
      再写 `id=X7` → 响应 `{"overwrote":"X1"}`，**改的是新表**。

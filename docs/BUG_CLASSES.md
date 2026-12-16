@@ -61,9 +61,9 @@
   |---|---|
   | 同列、内容全换、**mtime 变新** | `/sheet` 报 `journalStale: true`（界面会有横幅）；但**旧编辑照样应用**——视图 `X1,999`（999 本是写给 `O1` 的）|
   | 同列、内容全换、**mtime 更旧**（`cp -p` / 归档还原，`touch -t` 实测）| **`journalStale: false`，没有任何提示**；视图 `X1,999`；再写一格 `id=X7` → 响应 `{"overwrote":"X1"}`，**改的是新表** |
-  | 换列名（`id,amount` → `id,city`，mtime 更旧）| `/edit set col=amount` **返回成功**（`{"op":"set"…"overwrote":null}`）；但该列不存在，**这次「成功」什么也没改**（导出仍是 `id,city`）|
+  | 换列名（`id,amount` → `id,city`，mtime 更旧）| ~~`/edit set col=amount` **返回成功**却什么也没改~~ → **已修（12-17 夜）**：现在返回 **400** `这张表没有名为 \`amount\` 的列`，hint 带 `当前可见的列：id, city`，**一个字节都不写**（`serve.rs` 测试 `an_edit_to_a_column_that_is_not_there_is_refused`）|
 
-  **结论**：**同名替换会落到错的表上**，而且 mtime 一旧就连横幅都没有；对已不存在的列写还会「假成功」。
+  **结论**：**同名替换会落到错的表上**，而且 mtime 一旧就连横幅都没有；对已不存在的列写已改成**直接拒绝**（假成功修掉了）。
   **最小防线（不改格式）**：①`journalStale` 时**服务端拒绝写入**（现在只有界面提示，写入照旧）；②编辑引用**当前表头里不存在的列**时直接拒绝；
   ③真正识别「同名新表」需要**基文件指纹** → 要动 journal 格式 + 迁移，见 `docs/NIGHT_QUEUE.md`。
 

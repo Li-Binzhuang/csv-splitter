@@ -8301,3 +8301,36 @@ fn a_blind_write_reports_the_value_it_replaced() {
     );
     assert_eq!(status, 409, "{body}");
 }
+
+/// 对当前表头里不存在的列写：必须失败、一个字节都不写。
+/// 12-17 实测的「假成功」：`id,city` 替换掉 `id,amount` 后，set col=amount 回答 success 却没改任何东西。
+#[test]
+fn an_edit_to_a_column_that_is_not_there_is_refused() {
+    let dir = TempDir::new("nocolumn");
+    std::fs::write(dir.join("t.csv"), "id,city\nX1,CDMX\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=amount&value=1",
+    );
+    assert_eq!(status, 400, "{body}");
+    assert!(body.contains("没有名为 `amount` 的列"), "{body}");
+    assert!(body.contains("id, city"), "要告诉用户当前有哪些列：{body}");
+
+    // 没有 journal 产生，导出仍是两列。
+    let (_, export) = get(&server.addr, "/export?path=t.csv");
+    assert!(!export.contains("amount"), "{export}");
+    assert!(
+        !dir.join("t.csv.journal").exists(),
+        "被拒的写不得留下 journal"
+    );
+
+    // 正常列照旧成功（别把好的也拦掉）。
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=city&value=Berlin",
+    );
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains("Berlin"), "{body}");
+}
