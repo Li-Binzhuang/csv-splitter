@@ -35,7 +35,9 @@
 
 - 实例：`38e0e7a78`（「再看一遍」不拨时钟，年龄列立刻在骗人）；`865d2f91f`（年龄归零 + 格子旧）。
 - 现在挡它：`frontend/tests/freshness.test.mjs`（一分钟内不说旧）；年龄行与 `loadedAt` 只在真正重读后更新。
-- **没有机制**：没有测试断言「年龄重置」与「数据重取」必须同时发生。
+  **回扫更正（12-17 夜）**：这条原本写着「没有机制」，其实**A2 的两条守卫已经在挡它**——
+  `guards.test.mjs` 断言 `reloadSheet` 必须先 `cacheRef.current.clear()` 再 `refreshMeta()`，
+  而两个「再看一遍」都必须走 `reloadSheet`；年龄行只在真正重读后归零。证据：注入 `refreshMeta` 违规时该守卫变红。
 
 ### A4. **过期** —— 显示旧值，且不说旧
 
@@ -50,8 +52,11 @@
 - 症状一句话：**按钮说「1 张」，但那张表已经被删/改名了**；批量动作会瞄准空位。
 - 实例：`f9aa50e0e`（目录体检重扫不收敛勾选，实测删除被勾选的 `t.csv` 后按钮仍是「1 张」）；`b5113d725`（半途失败的批量必须如实说、不留半成品）；`c1b850316`（「停」要真停，已转完的要说清可留）。
 - 现在挡它：重扫后按新列表过滤 `checked`；`batchTargets` 对**同名撞车**标 `blocked`；转换原文件永不被覆盖。
-- **没有机制**：**任何写之前都不校验目标文件仍然存在**——`POST /edit` 对着刚被删掉的文件、`/convert` 对着刚改名的输入，都靠后端报错而不是前端拦。
-  这一类最危险的一格在这里：**同名文件被换掉 = 改错文件**（`docs/RENAME_JOURNAL_AUDIT.md` 的落单 journal 就是它的另一种形态）。
+- **回扫更正（12-17 夜）**：原本写「没有机制」，其实**「目标不存在」这一半已经被挡住**——实测
+  `POST /edit?path=missing.csv` 返回 `no such file inside the served directory`，CLI `edit set` 返回 `os error 2`；
+  不会凭空建文件、也不会静默成功。
+- **真正没挡的只剩一半**：**同名文件被换掉**（内容不同、路径相同）——journal 的编辑会按位置应用到新文件上。
+  这才是「改错文件」的那一格（`docs/RENAME_JOURNAL_AUDIT.md` 的落单 journal 是它的另一种形态）。
 
 ---
 
@@ -78,7 +83,11 @@
 
 - 实例：`eac99265d`（「丢弃编辑记录」是不可逆动作，必须先说清依据再让人点）；`5ce17e6df`（批量转换必须把 journal 里的编辑一起带上，否则产物是旧表）；`7cef9b8ff`（「一键清理」被否决：能安全清的只有 0.5%，真的占空间的都要先问人）。
 - 现在挡它：界面上**没有任何删除按钮**；`/journal-discard` 要显式路径、响应如实说删掉多少条；`convert` 永不改原文件；`docs/FOOTPRINT_COST_TABLE.md` 逐类写「删了会怎样」。
-- **没有机制**：CLI 侧没有「批量写入必须二次确认」的统一入口——`edit.export`/`copy` 覆盖同名输出时靠 `--force` 之类的参数约定，**没有一条测试枚举所有可覆盖路径**。
+- **回扫更正（12-17 夜）**：原本写「没有机制」，其实**覆盖会被说出来**——
+  CLI 实测 `note: overwriting existing /tmp/xl/cover-out.csv`（`crates/cli/tests/cli.rs` 有断言），
+  服务端 `/copy` 同样有 `a_job_that_replaces_an_existing_file_says_so` 覆盖。
+- **仍然没有的**：**覆盖前的二次确认**（说了就覆盖），以及**所有可覆盖入口的枚举**——
+  `convert` / `filter -o` / `export` / `copy` / `edit export` 各走各的路径，没有一条清单证明「每一个都会出声」。
 
 ---
 
@@ -99,6 +108,24 @@
 | C 推断当测量 | 4 组 | 是的——散文断言仍是空白 |
 | D 不可逆 + 批量 | 3（都是「已挡但靠约定」） | 是——CLI 侧覆盖路径没有枚举 |
 | E 验证器验自己 | 3 | 低——机制已补，主要在「字符串检查」那几处 |
+
+## 回扫：文档写着「没有机制」，其实已经有（2026-12-17 夜）
+
+按「已经存在的机制不用维护、而且它已经证明有效」这条，重查了所有「没有机制」的行，**找到 3 处错记**：
+
+| 行 | 原写 | 实际已有 | 证据 |
+|---|---|---|---|
+| A3 响亮但错 | 没有机制 | A2 的两条守卫覆盖：`reloadSheet` 必须先清块缓存再刷 meta，两个按钮都必须走它 | `guards.test.mjs`；注入违规即红 |
+| B 幽灵目标 | 任何写前都不校验目标存在 | **「不存在」已被拒**：`/edit?path=missing.csv` → `no such file inside the served directory`；CLI → `os error 2` | 本轮实测（`missing.csv` / `os error 2`）|
+| D 不可逆+批量 | 覆盖路径靠参数约定、无机制 | **覆盖前会出声**：CLI `note: overwriting existing <path>`；服务端 `/copy` 同样 | `cli.rs` 断言 + `serve.rs` 的 `a_job_that_replaces_an_existing_file_says_so` |
+
+**查过但不算的**：
+- A1「不响」—— 查了 `check_ui_e2e.mjs` 的 7 段（first-run / range / exportcolumns / freeze / values / focus…），
+  它们只覆盖各自路径上的按钮，**不是一条通用规则**，所以不算机制；
+- A4「焦点探针与编辑草稿」—— 查了 e2e 与前端测试，**没有任何一处模拟「正在编辑时切窗」**，不算；
+- C「散文式断言」—— `embed` 到 README 的三句已有 `export_claims`，但 `docs/*.md` 里其它断言仍无守卫，只算**部分**。
+
+**结论**：3 处错记已改成「机制：X（早就存在，见 Y），证据：Z」；剩下的「没有机制」更少了，但也更准了。
 
 ## 为什么 B（幽灵目标）这一轮先不做
 
