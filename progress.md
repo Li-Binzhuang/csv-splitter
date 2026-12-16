@@ -12207,6 +12207,16 @@ Round 1861（**「改名之后编辑还在吗」实测：绑的是路径，不�
 Round 1862（**把两个修法的代价与「迁移失败会怎样」写清，明天可直接开工**, docs, accepted）：
 Round 1863（**横幅带上判断依据：几条编辑、journal 何时改、底稿何时改**, feat, accepted）：
 Round 1864（**「两个人同时改同一张表」实测：不同格子都在，覆盖只发生在不带 expect 的请求**, docs, accepted）：
+Round 1865（**盲写点名覆盖值 + 撞端口说人话（只出声、不改语义）**, feat, accepted）：
+  一、**盲写要说出来**：`/edit?action=set` 不带 `expect` 时，响应新增 **`overwrote`**——被盖掉的旧值；同值或无可比时为 `null`。
+     实测：`20 → 500` 报 **`"overwrote":"20"`**；同值写报 `null`；带 `expect` 不一致仍 **409 且不写**。CLI 同步：
+     `✓ set …` 之后多一行 **`覆盖了原来的 "500"（这次没带 --expect，所以直接写了）`**。**语义未变**（仍允许盲写）。
+  二、**撞端口说人话**：`TcpListener::bind` 的 `AddrInUse` 翻成
+     **`127.0.0.1:18591 已经有一个 csvx 在跑：http://127.0.0.1:18591/（要另起一个就换 --port 或 --addr）`**（原为 `os error 48`），与双击启动一致。
+  三、新增 Rust 回归 `a_blind_write_reports_the_value_it_replaced`（三态：覆盖旧值 / 同值 null / 带 expect 409）；`serve` **229 passed**、clippy 干净、docs 守卫 25。
+  四、`docs/API.md` 记下 `overwrote` 与 `expect` 的差别；`docs/NIGHT_QUEUE.md` 两条从「待裁决」变「已做」，并保留原记录。
+
+
   一、**不同格子 → 两个都在**：A 改 `row1=999`（ops 1）→ B 改 `row2=888`（**ops 2**，journal 追加不覆盖）→ 重读 `[['O1','999'],['O2','888']]`。
   二、**同一格**：A 写 500；B 拿旧值 999 **带 `expect`**（界面每次都带）→ **409**，`actual:500 expected:999`，
      界面文案「这个格子在别处被改过了，这次的修改没有写入」；**去掉 `expect` 才覆盖**（这是 API 既有语义）。

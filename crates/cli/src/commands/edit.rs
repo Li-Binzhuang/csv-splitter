@@ -868,6 +868,8 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
         return 0;
     }
 
+    // 盲写（没带 --expect）盖掉了别处一个不同的值时，**说出来**：语义不变，但用户要知道自己覆盖了什么。
+    let mut overwrote: Option<String> = None;
     let op = match action.as_str() {
         "set" => {
             let (Some(column), Some(value)) = (col, value) else {
@@ -893,6 +895,32 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
                     if let Some(expect) = &expect_value {
                         if let Err(code) = check_expect(&input, delimiter, row, &column, expect) {
                             return code;
+                        }
+                    } else if let Ok(header) = csvx_core::workbook::base_header(&input, delimiter) {
+                        if let Ok(layout) =
+                            csvx_core::workbook::column_layout(journal.ops(), &header)
+                        {
+                            // 读当前值只为「说出盖掉了什么」；读不到就保持沉默，别让提示弄挂写入。
+                            if let Some(slot) = layout.iter().position(|(name, _)| name == &column)
+                            {
+                                if let Ok(window) = csvx_core::workbook::window(
+                                    &input,
+                                    journal.ops(),
+                                    row,
+                                    1,
+                                    delimiter,
+                                ) {
+                                    if let Some(previous) = window
+                                        .rows
+                                        .first()
+                                        .and_then(|cells| cells.get(slot).cloned())
+                                    {
+                                        if previous != value {
+                                            overwrote = Some(previous);
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                     csvx_core::workbook::Op::SetCell { row, column, value }
@@ -1233,10 +1261,14 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
     }
     if json {
         println!(
-            r#"{{"op":"{}","ops":{},"journal":"{}"}}"#,
+            r#"{{"op":"{}","ops":{},"journal":"{}","overwrote":{}}}"#,
             op.tag(),
             journal.len(),
-            sidecar.display()
+            sidecar.display(),
+            match &overwrote {
+                Some(previous) => format!("{:?}", previous),
+                None => "null".to_string(),
+            }
         );
     } else {
         println!(
@@ -1244,6 +1276,9 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
             op.describe(),
             journal.len()
         );
+        if let Some(previous) = &overwrote {
+            println!("  覆盖了原来的 {previous:?}（这次没带 --expect，所以直接写了）");
+        }
         println!("  journal: {}", sidecar.display());
     }
     0

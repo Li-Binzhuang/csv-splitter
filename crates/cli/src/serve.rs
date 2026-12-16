@@ -170,7 +170,20 @@ pub fn run(cfg: ServerConfig) -> io::Result<()> {
     // killed before their Drop ran). Sweep anything older than an hour: bounded
     // junk is acceptable, silent accumulation is not.
     sweep_stale_temp();
-    let listener = TcpListener::bind(&cfg.addr)?;
+    // 撞端口时给一句人话：命令行的用户不该读到 `os error 48`（双击启动那边早就处理成「已有一个在跑」了）。
+    let listener = match TcpListener::bind(&cfg.addr) {
+        Ok(listener) => listener,
+        Err(e) if e.kind() == std::io::ErrorKind::AddrInUse => {
+            return Err(io::Error::new(
+                io::ErrorKind::AddrInUse,
+                format!(
+                    "{} 已经有一个 csvx 在跑：http://{}/（要另起一个就换 --port 或 --addr）",
+                    cfg.addr, cfg.addr
+                ),
+            ))
+        }
+        Err(e) => return Err(e),
+    };
     let local = listener.local_addr()?;
     if !local.ip().is_loopback() {
         eprintln!("warning: listening on {local}, not loopback — anyone who can reach this port can read files under {}", root.display());
@@ -2098,11 +2111,28 @@ fn cell_endpoint(
     )
 }
 
-/// `GET /journal?path=t.csv` — what is pending, and what could be undone.
+/// 某个格子在**当前编辑之后**的值；读不到（列名不存在、行越界）就返回 `None`。
 ///
-/// A front-end shows an undo stack; this is the stack. Each operation carries its
-/// human description (1-based rows, the same text the CLI prints), so a UI can label a
-/// button without re-deriving anything.
+/// 只用于「不带 expect 的写被允许，但要说出它盖掉了什么」——所以失败时保持沉默，
+/// 不因为一个提示把写请求本身弄失败。
+fn current_cell(
+    path: &Path,
+    delimiter: Delimiter,
+    row: u64,
+    column: &str,
+) -> io::Result<Option<String>> {
+    let sheet = csvx_core::sheet::Sheet::open(path, csvx_core::sheet::ReadOptions { delimiter })?;
+    let columns = sheet.columns()?;
+    let Some(slot) = columns.iter().position(|name| name == column) else {
+        return Ok(None);
+    };
+    let window = sheet.window(row, 1)?;
+    Ok(window
+        .rows
+        .first()
+        .and_then(|cells| cells.get(slot).cloned()))
+}
+
 /// `POST /journal-discard?path=…` —— **丢弃**这张表的编辑记录（journal / redo / 分组边界全删）。
 ///
 /// 这是不可逆的破坏性动作，只有当界面确认「这条记录看起来不属于这张表」时才该被点到；
@@ -2143,6 +2173,11 @@ fn journal_discard(
     )
 }
 
+/// `GET /journal?path=t.csv` — what is pending, and what could be undone.
+///
+/// A front-end shows an undo stack; this is the stack. Each operation carries its
+/// human description (1-based rows, the same text the CLI prints), so a UI can label a
+/// button without re-deriving anything.
 fn journal_endpoint(
     stream: &mut TcpStream,
     root: &Path,
@@ -3266,6 +3301,9 @@ fn edit_apply(
             "pass row=1 for the first row",
         );
     }
+    // 不带 `expect` 时是「盲写」——语义允许（compare-and-set 只在带 expect 时生效），
+    // 但**做了事要说出来**：如果它盖掉了别处一个不同的值，响应里点名旧值（12-16 PM 要求）。
+    let mut overwrote: Option<String> = None;
     let op = match action.as_str() {
         "insert-after-key" | "insert-before-key" => {
             let Some(key) = params.get("key").filter(|k| !k.is_empty()) else {
@@ -3390,6 +3428,14 @@ fn edit_apply(
                             json_str(expect)
                         ),
                     );
+                }
+            }
+            // 只有「不带 expect」的写才需要点名覆盖：带 expect 的写要么一致、要么 409。
+            if !params.contains_key("expect") {
+                if let Ok(Some(previous)) = current_cell(&path, delimiter(params), row, column) {
+                    if previous != *value {
+                        overwrote = Some(previous);
+                    }
                 }
             }
             Op::SetCell {
@@ -3820,11 +3866,15 @@ fn edit_apply(
             stream,
             200,
             &format!(
-                r#"{{"op":{},"description":{},"operations":{},"stamp":{}}}"#,
+                r#"{{"op":{},"description":{},"operations":{},"stamp":{},"overwrote":{}}}"#,
                 json_str(op.tag()),
                 json_str(&op.describe()),
                 updated.len(),
-                json_str(&journal_stamp(&path))
+                json_str(&journal_stamp(&path)),
+                overwrote
+                    .as_deref()
+                    .map(json_str)
+                    .unwrap_or_else(|| "null".to_string())
             ),
         ),
         Err(_) if stale_with.is_some() => respond_json(

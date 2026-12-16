@@ -8257,3 +8257,47 @@ fn a_journal_older_than_its_base_is_reported_as_stale() {
     assert!(after.contains("X1"), "{after}");
     assert!(!after.contains("999"), "丢弃后不该再显示旧编辑：{after}");
 }
+
+/// 不带 `expect` 的写会覆盖：响应必须点名被覆盖的旧值（12-16 要求：做了事要说出来）。
+#[test]
+fn a_blind_write_reports_the_value_it_replaced() {
+    let dir = TempDir::new("overwrote");
+    std::fs::write(dir.join("t.csv"), "id,amount\nO1,20\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    let (_, first) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=amount&value=500",
+    );
+    // 第一次盲写：覆盖掉文件里原本的 20，所以要点名它。
+    assert!(
+        first.contains(r#""overwrote":"20""#),
+        "覆盖 20 时要点名：{first}"
+    );
+
+    let (_, second) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=amount&value=700",
+    );
+    assert!(
+        second.contains(r#""overwrote":"500""#),
+        "盖掉 500 时必须点名：{second}"
+    );
+
+    // 同值再写：不要啰嗦。
+    let (_, third) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=amount&value=700",
+    );
+    assert!(
+        third.contains(r#""overwrote":null"#),
+        "同值写不该报覆盖：{third}"
+    );
+
+    // 带 expect 的写仍然走 compare-and-set：不一致就 409。
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=amount&value=1&expect=999",
+    );
+    assert_eq!(status, 409, "{body}");
+}

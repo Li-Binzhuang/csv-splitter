@@ -1,20 +1,20 @@
-# csvx 夜间检查点（2026-12-16 12:31）
+# csvx 夜间检查点（2026-12-16 13:05）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1864**：**「两个人同时改同一张表」实测：不同格子都在，覆盖只发生在不带 expect 的请求**, docs, accepted
+- **Round 1865**：**盲写点名覆盖值 + 撞端口说人话（只出声、不改语义）**, feat, accepted
+  - 证据：三、新增 Rust 回归 `a_blind_write_reports_the_value_it_replaced`（三态：覆盖旧值 / 同值 null / 带 expect 409）；`serve` **229 passed**、clippy 干净、docs 守卫 25
   - 证据：二、新 lib `stalejournal.ts`（**4 条测试**）：句子拼装、未知时间说「时间未知」而不是印 1970、两个选择的说明；**时间带秒**——
   - 证据：三、面板文案从「编辑会丢」改成「**转换会把编辑一起写进产物（原文件不动）**」——说的现在是事实，不是警告；`batchconvert` **13 passed**、前端 **1081**
-  - 证据：四、新增 Rust 回归 `convert_carries_the_edits_that_only_live_in_the_journal`（先断言基文件未改，再断言产物含 999）：`serve` **227 passed**
-- **Round 1863**：**横幅带上判断依据：几条编辑、journal 何时改、底稿何时改**, feat, accepted
+- **Round 1864**：**「两个人同时改同一张表」实测：不同格子都在，覆盖只发生在不带 expect 的请求**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1862**：**把两个修法的代价与「迁移失败会怎样」写清，明天可直接开工**, docs, accepted
+- **Round 1863**：**横幅带上判断依据：几条编辑、journal 何时改、底稿何时改**, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
-证据趋势：当前 0%，上次 0% →，近 30 次最高 67%
+证据趋势：当前 0%，上次 0% →，近 30 次最高 25%
 
 ## 未完成（结构不同的多项）
 
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `71da10883 docs(concurrency): two tabs editing one sheet, measured, including who overwrites whom`
 - `e43fe3cc4 feat(serve): the stale-journal notice now shows the evidence it is built on`
 - `eac99265d feat(serve): a journal older than its base says so, and can be discarded on purpose`
 - `f38f108c0 docs(queue): both ways to bind edits to the file, priced, including what a failed migration costs`
@@ -43,7 +44,6 @@
 - `b4fc5325b docs(queue): the conversion decision names the three options, and why the safe-looking one was rejected`
 - `5ce17e6df feat(convert): batch conversion now carries the edits that live in the journal`
 - `6587e7d7f ci(docs): following the agent quickstart is now a script, and its first run found the page wrong`
-- `7cef9b8ff docs(queue): one-click cleanup is decided against, and the 0.5% is why`
 
 ## 怎么复核
 

@@ -331,6 +331,8 @@ written on refusal, and `actual` says what the value is now.
 | GET | `/health` | 存活 + 就绪（`ready` = 根目录可读），带版本 |
 | GET | `/edit` | **只读**：journal 状态 |
 | POST | `/edit` | 写入（`action=` 见下表，`expect=` 可用）|
+| POST | `/edit?action=set` | 不带 `expect` 是**盲写**：响应带 `overwrote`（被盖掉的旧值，相同或无可比时为 `null`）。带 `expect` 则是 compare-and-set，不一致返回 409 且一个字节都不写 |
+
 | GET | `/export` | 把查询结果当 CSV 直接下载（不写文件）|
 | POST | `/edit?action=export` | 物化到文件（异步 job）|
 | GET | `/query` | SQL（只读，`limit` 上限 1 万并回显，30 秒超时后中断）|
