@@ -134,6 +134,16 @@ curl -X POST "127.0.0.1:8080/edit?path=big.csv&action=set&row=1&col=city&value=C
 「这份清单读于 14:32」说的是**这屏数据**读回来的时刻，不是某个文件的时间；
 面板开着越放越旧时，这句话会自己补上「（12 分钟前）」，不会假装还新鲜。
 
+## 导出的 xlsx 长什么样 / What the exported workbook looks like
+
+`csvx convert data.csv --format xlsx -o data.xlsx` 之后，打开得到的表是这样的**三句话**：
+
+1. **首行固定不动**——滚到第 500 行，表头还在上面（冻结窗格已写好）。
+2. **`00123` 这类编号保持前导零**——不会被当成数字变成 `123`；真数字（`1234.5`、日期）才是数值，日期能直接做运算。
+3. **长文本列宽度封顶在 60 字符**——更长的内容仍会被裁，但**表头有红三角批注**，写着「双击列边（或把行高拉大）可以看全内容」。
+
+这三句话的实测证据（含 10 万 / 100 万行导出耗时、中文列 33 vs 数字列 8）在 `docs/XLSX_OUTPUT_AUDIT.md`。
+
 ## 卡住了 / When something goes wrong
 
 `docs/TROUBLESHOOTING.md` 按「它说了什么 → 为什么 → 怎么办」组织，覆盖列名打错、

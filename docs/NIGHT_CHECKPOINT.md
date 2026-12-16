@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-16 20:02）
+# csvx 夜间检查点（2026-12-16 20:25）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1878**：**列宽的代价实测：常数级，不随行数涨（100k 18.4 ms/千行 → 1M 14.0 ms/千行）**, docs, accepted
+- **Round 1879**：**README 用三行说清「导出的 xlsx 打开是什么样」（唯一剩余空白：结论没被使用文档继承）**, docs, accepted
+  - 证据：三、`docs.rs` 守卫 **25 passed**；`check_doc_steps=ok`
   - 证据：`width_estimation_over_two_hundred_rows_is_microseconds`：**200 行估宽 = 756 µs**，断言 <2 ms
   - 证据：一、**全量 gate 绿**（`tests` 128.8 s、`ui-e2e` 69.4 s、`tests-sql` 16.6 s、`install-offline` 9.3 s），最后一笔改的是 `xlsx` 写入 → 已覆盖；
-  - 证据：三、单测 `a_column_wider_than_sixty_gets_a_header_comment` 钉住；`core lib 941`、xlsx 相关 cli **64 passed**、clippy 干净
-- **Round 1877**：**收工确认：gate 全绿（含 xlsx 写入的最后一笔），工作流计时已提交**, chore, accepted
+- **Round 1878**：**列宽的代价实测：常数级，不随行数涨（100k 18.4 ms/千行 → 1M 14.0 ms/千行）**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1876**：**超 60 的列有了出口：表头批注「双击列边可展开」（不改表头文字）**, feat, accepted
+- **Round 1877**：**收工确认：gate 全绿（含 xlsx 写入的最后一笔），工作流计时已提交**, chore, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `5b849c287 docs(xlsx): the sampling claim is checked, and the cost is constant rather than linear`
 - `08ada76a0 chore(gate): close the day with the full gate green after the last write-path change`
 - `69aac2bdd feat(xlsx): a capped column carries a header note explaining how to see the rest`
 - `7790bef50 feat(xlsx): 列宽按前 200 行 p90 估算，中英文宽度分档`
@@ -44,7 +45,6 @@
 - `cc0e5d0f3 fix(e2e): a waitFor timeout now says what it waited for and what was on screen`
 - `f13bfd757 chore(gate): two failures were bookkeeping and a flake, not code`
 - `51c104743 feat(ui): the read line says how long it has been sitting there`
-- `1a81618d7 docs(xlsx): column widths by quantile rather than by guess, and the two rejected shapes`
 
 ## 怎么复核
 
