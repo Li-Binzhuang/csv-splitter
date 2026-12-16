@@ -12271,6 +12271,15 @@ Round 1889（**C 类「推断当测量」补成机制：README 三句承诺各�
 Round 1890（**把「像数字的字符串」一次摸清：17 类判定表 + 修掉 NaN/INF 写进数值单元格**, fix, accepted）：
 Round 1891（**判定表搬到用户文档：README 新增「哪些值会写成数字，哪些保留原样」7 行**, docs, accepted）：
 Round 1892（**回扫「没有机制」的错记：找到 3 处其实早就有机制（并写清查过但不算的）**, docs, accepted）：
+Round 1893（**同名替换实测：编辑会落到错的表上；mtime 一旧连横幅都没有；对已消失的列写是「假成功」**, docs, accepted）：
+  一、**同列换内容 + mtime 变新**：`/sheet` 报 `journalStale: true`（界面有横幅），但**旧编辑照样应用**——视图 `X1,999`（999 本写给 `O1`）。
+  二、**同列换内容 + mtime 更旧**（`cp -p`/归档还原，`touch -t` 实测）：`journalStale: false`、**无任何提示**；视图 `X1,999`；
+     再写 `id=X7` → 响应 `{"overwrote":"X1"}`，**改的是新表**。
+  三、**换列名**（`id,amount`→`id,city`）：`/edit set col=amount` **返回成功**（`"overwrote":null`），但该列不存在、**这次成功什么也没改**（导出仍 `id,city`）。
+  四、**最小防线（不改格式）写进队列**：①`journalStale` 时服务端**拒绝写入**（现在只有界面提示）；②引用不存在列直接拒绝。
+     根治需**基文件指纹**（格式 + 迁移）→ 队列。`docs/BUG_CLASSES.md` B 行更新为三形态表 + 结论；**只验、未改代码/格式**。
+
+
   一、**A3 响亮但错**：原写「没有机制」，其实 A2 的守卫已覆盖——`reloadSheet` 必须先清块缓存再刷 meta、两个按钮都必须走它（证据：注入违规即红）。
   二、**B 幽灵目标**：原写「任何写前都不校验目标存在」，其实**「不存在」已被拒**——实测 `/edit?path=missing.csv` → `no such file inside the served directory`、
      CLI → `os error 2`；真正没挡的只剩**同名替换**。

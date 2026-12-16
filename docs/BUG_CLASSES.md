@@ -55,8 +55,17 @@
 - **回扫更正（12-17 夜）**：原本写「没有机制」，其实**「目标不存在」这一半已经被挡住**——实测
   `POST /edit?path=missing.csv` 返回 `no such file inside the served directory`，CLI `edit set` 返回 `os error 2`；
   不会凭空建文件、也不会静默成功。
-- **真正没挡的只剩一半**：**同名文件被换掉**（内容不同、路径相同）——journal 的编辑会按位置应用到新文件上。
-  这才是「改错文件」的那一格（`docs/RENAME_JOURNAL_AUDIT.md` 的落单 journal 是它的另一种形态）。
+- **真正没挡的那一半：同名文件被换掉（本轮实测三种形态）**
+
+  | 情形 | 实测结果 |
+  |---|---|
+  | 同列、内容全换、**mtime 变新** | `/sheet` 报 `journalStale: true`（界面会有横幅）；但**旧编辑照样应用**——视图 `X1,999`（999 本是写给 `O1` 的）|
+  | 同列、内容全换、**mtime 更旧**（`cp -p` / 归档还原，`touch -t` 实测）| **`journalStale: false`，没有任何提示**；视图 `X1,999`；再写一格 `id=X7` → 响应 `{"overwrote":"X1"}`，**改的是新表** |
+  | 换列名（`id,amount` → `id,city`，mtime 更旧）| `/edit set col=amount` **返回成功**（`{"op":"set"…"overwrote":null}`）；但该列不存在，**这次「成功」什么也没改**（导出仍是 `id,city`）|
+
+  **结论**：**同名替换会落到错的表上**，而且 mtime 一旧就连横幅都没有；对已不存在的列写还会「假成功」。
+  **最小防线（不改格式）**：①`journalStale` 时**服务端拒绝写入**（现在只有界面提示，写入照旧）；②编辑引用**当前表头里不存在的列**时直接拒绝；
+  ③真正识别「同名新表」需要**基文件指纹** → 要动 journal 格式 + 迁移，见 `docs/NIGHT_QUEUE.md`。
 
 ---
 
