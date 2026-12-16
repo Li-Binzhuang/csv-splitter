@@ -8334,3 +8334,37 @@ fn an_edit_to_a_column_that_is_not_there_is_refused() {
     assert_eq!(status, 200, "{body}");
     assert!(body.contains("Berlin"), "{body}");
 }
+
+/// 陈旧 journal 时拒绝写入：409、一个字节都不写，文案带三个已有出口。
+/// 12-17 实测的静默错位：横幅在，旧编辑照样落到换过内容的同名表上。
+#[test]
+fn a_stale_journal_refuses_the_write_and_names_the_way_out() {
+    let dir = TempDir::new("stale-refuse");
+    std::fs::write(dir.join("t.csv"), "id,amount\nO1,20\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    // 先落一条编辑，journal 因此存在。
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=amount&value=999",
+    );
+    assert_eq!(status, 200, "{body}");
+
+    // 把底稿换成更新的一份（模拟同名替换）：journal 变「陈旧」。
+    std::thread::sleep(std::time::Duration::from_secs(3));
+    std::fs::write(dir.join("t.csv"), "id,amount\nX1,7\n").unwrap();
+    let (_, sheet) = get(&server.addr, "/sheet?path=t.csv");
+    assert!(sheet.contains("\"journalStale\":true"), "{sheet}");
+
+    let before = std::fs::read(dir.join("t.csv.journal")).unwrap().len();
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=amount&value=555",
+    );
+    assert_eq!(status, 409, "{body}");
+    assert!(body.contains("可能不属于这张表"), "{body}");
+    assert!(body.contains("丢弃这条编辑记录"), "文案要指出出口：{body}");
+    assert!(body.contains("\"reason\":\"journal-stale\""), "{body}");
+    let after = std::fs::read(dir.join("t.csv.journal")).unwrap().len();
+    assert_eq!(before, after, "被拒的写不得进 journal");
+}

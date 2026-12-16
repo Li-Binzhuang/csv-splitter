@@ -12274,6 +12274,17 @@ Round 1892（**回扫「没有机制」的错记：找到 3 处其实早就有�
 Round 1893（**同名替换实测：编辑会落到错的表上；mtime 一旧连横幅都没有；对已消失的列写是「假成功」**, docs, accepted）：
 Round 1894（**修掉「假成功」：对不存在的列写 → 400 + 列名清单，一个字节不写**, fix, accepted）：
 Round 1895（**把失败消息的四条写法固定下来，每条挂真实例子（不写「应该怎样」）**, docs, accepted）：
+Round 1896（**陈旧 journal 时拒绝写入：409 + 三个出口，一个字节不写（serve 231）**, fix, accepted）：
+  一、`serve.rs` 抽出共用判定 `journal_is_stale`（`/sheet` 的横幅与 `/edit` 的拒绝必须同一套）；
+     `edit_apply` 在 journal 非空且陈旧时返回 **409**：`error: 这条编辑记录可能不属于这张表，所以这次没有写入`、
+     `reason: journal-stale`、`hint` 指到三个**已经存在**的出口（编辑记录面板 / 横幅「丢弃这条编辑记录」/ 先「导出」存副本）。
+  二、实测（`/tmp/stale`）：底稿换成更新的同名文件 → `/sheet` `journalStale:true` → `POST /edit` **HTTP 409**、
+     **journal 字节数不变（68 → 68）**；正常表编辑仍 **200**。
+  三、新增回归 `a_stale_journal_refuses_the_write_and_names_the_way_out`；`serve` **231 passed**（原 230 + 1）。
+  四、**已知剩下的缺口**（写进 `BUG_CLASSES`）：若底稿 mtime 比 journal **更旧**（`cp -p`/归档还原），连 `journalStale` 都不会亮——
+     那一格仍需基文件指纹（格式 + 迁移），留队列。文档同步：`NIGHT_QUEUE` 该条改「已做」。
+
+
   一、`docs/BUG_CLASSES.md` 新增附节：①说「不存在」要一并说「现在有什么」（例：`当前可见的列：id, city`，`4ff485fa2`）；
      ②说「值不合法」要给 actual + expected（`"actual":"500","expected":"999"`，`serve.rs:3425` + 前端 `stale-write` 译文）；
      ③不把原始错误串抛给用户（端口占用中文句 `75a6957f7`、权限错误翻译 `errors.ts` 的 `permission-denied`）；

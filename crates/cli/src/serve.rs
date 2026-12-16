@@ -2795,6 +2795,45 @@ fn edit_preview_json(preview: &csvx_core::ops::EditPreview) -> String {
     )
 }
 
+fn journal_mtime_seconds(sidecar: &Path) -> u64 {
+    std::fs::metadata(sidecar)
+        .ok()
+        .and_then(|m| m.modified().ok())
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+fn base_mtime_seconds(path: &Path) -> u64 {
+    std::fs::metadata(path)
+        .ok()
+        .and_then(|m| m.modified().ok())
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+/// journal 的 mtime 比底稿早 2 秒以上：这条编辑记录很可能**不属于这张表**（改名/落单/同名替换）。
+///
+/// `/sheet` 用它给横幅，`/edit` 用它**拒绝写入**——两者必须用同一个判定，
+/// 否则会出现「界面说有横幅、写入却照旧」（12-17 实测的静默错位）。
+fn journal_is_stale(path: &Path) -> bool {
+    let sidecar = csvx_core::workbook::Journal::sidecar(path);
+    match (std::fs::metadata(&sidecar), std::fs::metadata(path)) {
+        (Ok(j), Ok(b)) => {
+            let j_at = j.modified().ok();
+            let b_at = b.modified().ok();
+            match (j_at, b_at) {
+                (Some(j_at), Some(b_at)) => {
+                    matches!(j_at.checked_add(std::time::Duration::from_secs(2)), Some(limit) if limit < b_at)
+                }
+                _ => false,
+            }
+        }
+        _ => false,
+    }
+}
+
 fn edit_apply(
     stream: &mut TcpStream,
     root: &Path,
@@ -2832,6 +2871,25 @@ fn edit_apply(
             )
         }
     };
+    // **陈旧 journal 时拒绝写入**（12-17 夜）：此前只有界面横幅，写入照旧——
+    // 实测会把写给 O1 的编辑落到换过内容的同名表上（`X1,999`）。
+    // 拒绝的文案**必须带出口**，而三个出口都已经存在：
+    // 「编辑记录」面板列出最近 8 条 · 横幅的「丢弃这条编辑记录」调 /journal-discard · 「导出」会先物化编辑再存一份。
+    if !journal.is_empty() && journal_is_stale(&path) {
+        return respond_json(
+            stream,
+            409,
+            &format!(
+                r#"{{"error":{},"parameter":"journal","reason":"journal-stale","hint":{},"journalMtime":{},"baseMtime":{}}}"#,
+                json_str("这条编辑记录可能不属于这张表，所以这次没有写入"),
+                json_str(
+                    "① 先看下面的「编辑记录」，确认这些改动是不是你做的；② 如果不要了，点上面的「丢弃这条编辑记录」（会丢掉这些改动）；③ 如果还想保住它们，先点「导出」存一份带编辑的副本，再丢弃。工具不会替你选——丢编辑是不可逆的。"
+                ),
+                journal_mtime_seconds(&sidecar),
+                base_mtime_seconds(&path),
+            ),
+        );
+    }
 
     // `set-many` writes every cell in one journal update: a crash leaves either all of them
     // or none, which per-edit requests cannot promise. Undo still walks one cell at a time,
@@ -6185,22 +6243,7 @@ fn sheet_meta(
             at(std::fs::metadata(&path)),
         )
     };
-    let journal_stale = {
-        let sidecar = csvx_core::workbook::Journal::sidecar(&path);
-        match (std::fs::metadata(&sidecar), std::fs::metadata(&path)) {
-            (Ok(j), Ok(b)) => {
-                let j_at = j.modified().ok();
-                let b_at = b.modified().ok();
-                match (j_at, b_at) {
-                    (Some(j_at), Some(b_at)) => {
-                        matches!(j_at.checked_add(std::time::Duration::from_secs(2)), Some(limit) if limit < b_at)
-                    }
-                    _ => false,
-                }
-            }
-            _ => false,
-        }
-    };
+    let journal_stale = journal_is_stale(&path);
     let index_sidecar = csvx_core::index::SparseIndex::sidecar_path(&path);
     let indexed = index_sidecar.exists();
     let index_bytes = if indexed {
