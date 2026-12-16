@@ -150,3 +150,26 @@ test("the frozen block ends with a line, so its neighbour does not look adjacent
     "冻结行与滚动窗口之间要有更重的分隔线",
   );
 });
+
+// 「刷新」按钮必须真的重读。这一类今晚中招三次（两处「再看一遍」只刷元数据 + 体检勾选不收敛），
+// 所以把规则写成守卫：**onClick 里出现 refreshMeta 就失败**，只允许「出错重试」那一处
+// （出错时块缓存本来就是空的，重试走 refreshMeta 没有半刷问题）。
+test("a refresh button renders rows, so it must not call refreshMeta", () => {
+  const body = readFileSync(new URL("../src/components/DataTable.tsx", import.meta.url), "utf8");
+  const inlineRefresh = [...body.matchAll(/onClick={[^}]*refreshMeta\([^}]*}/g)];
+  assert.equal(
+    inlineRefresh.length,
+    1,
+    `发现 ${inlineRefresh.length} 处 onClick 里直接调 refreshMeta；刷新按钮应走 reloadSheet（清块缓存 + 重读首屏）`,
+  );
+  // 唯一允许的一处必须紧挨着「出错重试」，不能变成新的常态。
+  const retry = /state === "error"[\s\S]{0,600}refreshMeta\(/i.test(body);
+  assert.ok(retry, "唯一允许的 refreshMeta 按钮应仍是出错时的「重试」");
+});
+
+test("the reload path clears the block cache before re-reading", () => {
+  const body = readFileSync(new URL("../src/components/DataTable.tsx", import.meta.url), "utf8");
+  const reload = body.slice(body.indexOf("const reloadSheet"), body.indexOf("const reloadSheet") + 500);
+  assert.ok(reload.includes("cacheRef.current.clear()"), "reloadSheet 必须先清块缓存，否则格子仍来自旧数据");
+  assert.ok(reload.includes("refreshMeta()"), "reloadSheet 还要重读元数据");
+});
