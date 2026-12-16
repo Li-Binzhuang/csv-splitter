@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-16 18:28）
+# csvx 夜间检查点（2026-12-16 19:03）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1874**：**把「偶发红」变成可自证：e2e 超时说清在等什么、屏幕上是什么**, fix, accepted
+- **Round 1876**：**超 60 的列有了出口：表头批注「双击列边可展开」（不改表头文字）**, feat, accepted
+  - 证据：三、单测 `a_column_wider_than_sixty_gets_a_header_comment` 钉住；`core lib 941`、xlsx 相关 cli **64 passed**、clippy 干净
   - 证据：还原后 `6/6 first-run checks passed`、`ui-e2e: ok`
   - 证据：二、第二次红在 **`ui-e2e / first-run`**（`waitFor('.dialog')` 超时、无 FAIL 行）；**单独跑该阶段 `6/6 first-run checks passed`、`ui-e2e: ok`** ——
-  - 证据：判定为**并行阶段下的偶发时序问题**（不是代码回归），第三次全量 **`gate passed`**（`tests` 124.9 s、`ui-e2e` 69.5 s）
-- **Round 1873**：**收工门禁：两次红都不是代码问题（checkpoint 陈旧 / e2e 偶发），补跑后 gate passed**, chore, accepted
+- **Round 1875**：**xlsx 列宽落地「分位数 + 上限」：中文列 33、数字列 8（全部在 [8,60]）**, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1872**：**列宽这件事写成了「分位数 + 上限」，并写清两条被否的做法**, docs, accepted
+- **Round 1874**：**把「偶发红」变成可自证：e2e 超时说清在等什么、屏幕上是什么**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `7790bef50 feat(xlsx): 列宽按前 200 行 p90 估算，中英文宽度分档`
 - `4fdc19005 docs(progress): the handover now matches the day that actually happened`
 - `cc0e5d0f3 fix(e2e): a waitFor timeout now says what it waited for and what was on screen`
 - `f13bfd757 chore(gate): two failures were bookkeeping and a flake, not code`
@@ -44,7 +45,6 @@
 - `1a81618d7 docs(xlsx): column widths by quantile rather than by guess, and the two rejected shapes`
 - `4325c8033 docs(xlsx): what the exported workbook looks like when it opens, read from its own XML`
 - `d30440f03 feat(ui): the age line carries the button it tells you to press`
-- `c479f3b46 docs(day): the new status-bar concept now comes with the action it asks for`
 
 ## 怎么复核
 

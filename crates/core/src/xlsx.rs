@@ -869,6 +869,29 @@ fn csv_to_xlsx_inner(
     write!(zip, "</worksheet>")?;
     zip.finish()
         .map_err(|e| std::io::Error::other(e.to_string()))?;
+
+    // 被封顶到 60 的列：宽度已经给到尽量大，但再长的内容仍会被裁。
+    // **不改表头文字**（表头是数据，改了导出就与原文不一致），而是给表头挂一条批注，
+    // 用户点开表头那个红三角就能看到「双击列边可展开」——这就是「超 60 的出口」。
+    if widths.is_empty() {
+        let estimated = estimated_widths(&headers, &sampled);
+        let capped: Vec<CellComment> = estimated
+            .iter()
+            .enumerate()
+            .filter(|(_, width)| **width >= 60.0)
+            .map(|(index, _)| CellComment {
+                sheet: sheet_name.clone(),
+                cell: format!("{}1", column_name(index)),
+                author: Some("csvx".to_string()),
+                text: "这一列有超过 60 字符的长文本；宽度已封顶。双击列边（或把行高拉大）可以看全内容。"
+                    .to_string(),
+            })
+            .collect();
+        if !capped.is_empty() {
+            xlsx_set_comments(output, &capped)?;
+        }
+    }
+
     tx.send(ProgressEvent::PhaseDone {
         phase: "Writing xlsx".into(),
     })
@@ -38575,5 +38598,51 @@ mod column_width_tests {
             widths[1] > widths[0],
             "中文长列必须比单字符列宽：{widths:?}"
         );
+    }
+}
+
+#[cfg(test)]
+mod capped_column_tests {
+    use super::*;
+
+    #[test]
+    fn a_column_wider_than_sixty_gets_a_header_comment() {
+        let dir = std::env::temp_dir().join(format!("csvx-capped-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let input = dir.join("in.csv");
+        let output = dir.join("out.xlsx");
+        let long = "很长很长的中文备注内容".repeat(10);
+        let mut csv = String::from("编号,备注\n");
+        for index in 0..5 {
+            csv.push_str(&format!("NO{index:04},{long}\n"));
+        }
+        std::fs::write(&input, csv).unwrap();
+
+        let (tx, _rx) = std::sync::mpsc::channel();
+        csv_to_xlsx_inner(
+            &input,
+            &output,
+            Delimiter::Comma,
+            &tx,
+            &[],
+            &[],
+            &[],
+            &[],
+            true,
+            true,
+            false,
+            None,
+            false,
+            false,
+            None,
+        )
+        .expect("export");
+
+        let comments = xlsx_comments(&output, None).expect("comments");
+        assert_eq!(comments.len(), 1, "{comments:?}");
+        assert_eq!(comments[0].cell, "B1");
+        assert!(comments[0].text.contains("双击列边"), "{comments:?}");
+
+        std::fs::remove_dir_all(&dir).ok();
     }
 }
