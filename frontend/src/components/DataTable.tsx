@@ -214,6 +214,7 @@ import {
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { discardJournal } from "../lib/api";
 import { staleJournalChoices, staleJournalSentence, type StaleJournalFacts } from "../lib/stalejournal";
+import { freshness } from "../lib/freshness";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
 import { isErrorNotice, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
@@ -930,6 +931,18 @@ export function DataTable({
   }, [busy]);
 
   useEffect(() => {
+    if (state !== "loading") {
+      setLoadedAt(Date.now());
+    }
+  }, [state]);
+
+  // 30 秒一跳，只为了让「几分钟前」这个字自己往前走；不打服务器（那不是轮询）。
+  useEffect(() => {
+    const timer = setInterval(() => setAgeTick(Date.now()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
     if (state !== "loading") return;
     const started = Date.now();
     setLoadStartedAt(started);
@@ -1111,6 +1124,10 @@ export function DataTable({
   const [firstRunDismissed, setFirstRunDismissed] = useState(() => loadFirstRunDismissed());
   /** 这张表带着一条「比它还旧」的编辑记录：说出来，别让用户以为那是自己的改动。 */
   const [staleJournal, setStaleJournal] = useState<StaleJournalFacts | null>(null);
+  // 「你看到的是什么时候的数据」：只显示年龄，**不轮询、不自动刷新**（12-16 决定）。
+  // 实测另一个标签的写入在这里永远看不到，所以「不知道自己看的是旧的」是最后一类静默。
+  const [loadedAt, setLoadedAt] = useState(() => Date.now());
+  const [ageTick, setAgeTick] = useState(() => Date.now());
 
   const firstRunVisible = showFirstRun({
     hasSheet: path !== "",
@@ -5910,6 +5927,11 @@ export function DataTable({
       ) : null}
 
       <footer className="table-footer" aria-label="状态栏">
+        {freshness(ageTick - loadedAt) ? (
+          <span className="cell-status data-age" title="这张表的数据是何时取回来的；不会自动更新">
+            <span className="cell-status-field">{freshness(ageTick - loadedAt)?.sentence}</span>
+          </span>
+        ) : null}
         {showsPageLines ? (
           <span className="cell-status" title="分页预览">
             <span className="cell-status-field">
