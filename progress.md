@@ -12255,6 +12255,12 @@ Round 1873（**收工门禁：两次红都不是代码问题（checkpoint 陈旧
 Round 1874（**把「偶发红」变成可自证：e2e 超时说清在等什么、屏幕上是什么**, fix, accepted）：
 Round 1875（**xlsx 列宽落地「分位数 + 上限」：中文列 33、数字列 8（全部在 [8,60]）**, feat, accepted）：
 Round 1876（**超 60 的列有了出口：表头批注「双击列边可展开」（不改表头文字）**, feat, accepted）：
+Round 1877（**收工确认：gate 全绿（含 xlsx 写入的最后一笔），工作流计时已提交**, chore, accepted）：
+  一、**全量 gate 绿**（`tests` 128.8 s、`ui-e2e` 69.4 s、`tests-sql` 16.6 s、`install-offline` 9.3 s），最后一笔改的是 `xlsx` 写入 → 已覆盖；
+  二、`relay_block=ok`、`night_checkpoint` 绿；今日 **25 笔**、`ahead 0`。
+  三、`docs/WORKFLOW_HISTORY.json` 是 gate 自己追加的端到端计时（open/filter/edit/export/reload 五步），随本次一并提交——**今天的测量跟今天走**。
+
+
   一、`csv_to_xlsx_inner` 写完 zip 后，对**被封顶 60** 的列调 `xlsx_set_comments`，给表头挂批注
      `这一列有超过 60 字符的长文本；宽度已封顶。双击列边（或把行高拉大）可以看全内容。`——**表头文字不动**（表头是数据）。
   二、实测（20 行、备注约 80 字符）：该列 `width="60"`；工作簿多出 `xl/comments1.xml` + `vmlDrawing1.vml`，

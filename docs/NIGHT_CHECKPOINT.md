@@ -1,21 +1,21 @@
-# csvx 夜间检查点（2026-12-16 19:03）
+# csvx 夜间检查点（2026-12-16 19:36）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1876**：**超 60 的列有了出口：表头批注「双击列边可展开」（不改表头文字）**, feat, accepted
+- **Round 1877**：**收工确认：gate 全绿（含 xlsx 写入的最后一笔），工作流计时已提交**, chore, accepted
+  - 证据：一、**全量 gate 绿**（`tests` 128.8 s、`ui-e2e` 69.4 s、`tests-sql` 16.6 s、`install-offline` 9.3 s），最后一笔改的是 `xlsx` 写入 → 已覆盖；
   - 证据：三、单测 `a_column_wider_than_sixty_gets_a_header_comment` 钉住；`core lib 941`、xlsx 相关 cli **64 passed**、clippy 干净
   - 证据：还原后 `6/6 first-run checks passed`、`ui-e2e: ok`
-  - 证据：二、第二次红在 **`ui-e2e / first-run`**（`waitFor('.dialog')` 超时、无 FAIL 行）；**单独跑该阶段 `6/6 first-run checks passed`、`ui-e2e: ok`** ——
-- **Round 1875**：**xlsx 列宽落地「分位数 + 上限」：中文列 33、数字列 8（全部在 [8,60]）**, feat, accepted
+- **Round 1876**：**超 60 的列有了出口：表头批注「双击列边可展开」（不改表头文字）**, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1874**：**把「偶发红」变成可自证：e2e 超时说清在等什么、屏幕上是什么**, fix, accepted
+- **Round 1875**：**xlsx 列宽落地「分位数 + 上限」：中文列 33、数字列 8（全部在 [8,60]）**, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
 证据趋势：当前 0%，上次 0% →，近 30 次最高 0%
-跳过（最近 2 天）：ui-visual ×2（最近 2026-12-16 17:12，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
+跳过（最近 2 天）：ui-visual ×3（最近 2026-12-16 19:35，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
 
 ## 未完成（结构不同的多项）
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `69aac2bdd feat(xlsx): a capped column carries a header note explaining how to see the rest`
 - `7790bef50 feat(xlsx): 列宽按前 200 行 p90 估算，中英文宽度分档`
 - `4fdc19005 docs(progress): the handover now matches the day that actually happened`
 - `cc0e5d0f3 fix(e2e): a waitFor timeout now says what it waited for and what was on screen`
@@ -44,7 +45,6 @@
 - `51c104743 feat(ui): the read line says how long it has been sitting there`
 - `1a81618d7 docs(xlsx): column widths by quantile rather than by guess, and the two rejected shapes`
 - `4325c8033 docs(xlsx): what the exported workbook looks like when it opens, read from its own XML`
-- `d30440f03 feat(ui): the age line carries the button it tells you to press`
 
 ## 怎么复核
 
