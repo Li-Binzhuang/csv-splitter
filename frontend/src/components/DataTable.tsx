@@ -216,6 +216,7 @@ import { discardJournal } from "../lib/api";
 import { staleJournalChoices, staleJournalSentence, type StaleJournalFacts } from "../lib/stalejournal";
 import { freshness } from "../lib/freshness";
 import { clampRestoredScroll } from "../lib/gridscroll";
+import { selectionClearedByViewChange } from "../lib/viewchange";
 import {
   changedElsewhere as changedElsewhereDetected,
   changedElsewhereSentence,
@@ -1434,6 +1435,16 @@ export function DataTable({
   );
 
   useEffect(() => {
+    // 换了视图（筛选/排序/换表）：行号不再是原来那批记录，**选择必须清掉**再重读。
+    // 12-17 实测：选中第 2 行（berlin,20），按 city 排序后第 2 行变成 paris,10，高亮却跟着号码走了。
+    if (selection !== null || selectedRows.size > 0 || pendingOps !== null || draft !== null) {
+      setSelection(null);
+      setFocus(null);
+      setSelectedRows(new Set());
+      setPendingOps(null);
+      setDraft(null);
+      setNotice(selectionClearedByViewChange());
+    }
     reloadSheet();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, query]);
