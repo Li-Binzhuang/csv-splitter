@@ -53,6 +53,12 @@ export function FootprintDialog({
   // 行里「几分钟前」用同一个「现在」算：一列里出现两种现在会前后矛盾。
   // 但「再看一遍」要把这个「现在」一起往前挪——否则面板开十分钟后重读，时间还是按刚打开那一刻算的。
   const [when, setWhen] = useState(() => Date.now());
+  // 但"现在"自己也得走：面板开着不动时，每行「改于」和上面那句「读于」都不会自己往前走，
+  // 用户开着十分钟也看不出这屏已经放了十分钟。每 30 秒往前挪一格——纯本地计时，不发请求。
+  useEffect(() => {
+    const tick = window.setInterval(() => setWhen(Date.now()), 30_000);
+    return () => window.clearInterval(tick);
+  }, []);
   const summary = state?.summary ?? footprint([]);
   // 大目录一次全画会拖慢（后端最多 5000 条），先画前 200 条并说清还剩多少。
   const windowed = footprintWindow(summary.items);

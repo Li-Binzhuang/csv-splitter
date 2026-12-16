@@ -223,10 +223,26 @@ test("再看一遍在读的时候会说自己正在读", () => {
 test("这份清单读于什么时候：只给时刻，没读过就不编", () => {
   const now = new Date(2026, 11, 16, 14, 32, 0).getTime();
   assert.equal(footprintReadAt(new Date(2026, 11, 16, 14, 32, 0).getTime(), now), "这份清单读于 14:32");
-  assert.equal(footprintReadAt(new Date(2026, 11, 15, 23, 58, 0).getTime(), now), "这份清单读于 12月15日 23:58");
+  assert.equal(footprintReadAt(new Date(2026, 11, 15, 23, 58, 0).getTime(), now), "这份清单读于 12月15日 23:58（14 小时前）");
   assert.equal(footprintReadAt(0, now), "");
   assert.equal(footprintReadAt(Number.NaN, now), "");
   assert.equal(footprintReadAt(undefined, now), "");
+  // 面板开着不点重读：只看"14:32"看不出这屏已经放了半小时——超过一分钟就把这句话的年龄说出来。
+  const readAt = new Date(2026, 11, 16, 14, 32, 0).getTime();
+  assert.equal(footprintReadAt(readAt, readAt + 59_000), "这份清单读于 14:32");
+  assert.equal(footprintReadAt(readAt, readAt + 3 * 60_000), "这份清单读于 14:32（3 分钟前）");
+  assert.equal(footprintReadAt(readAt, readAt + 90 * 60_000), "这份清单读于 14:32（1 小时前）");
+  // 跨天照旧给日期，年龄照样补在括号里（同一套说法，不另起一套）
+  assert.equal(
+    footprintReadAt(new Date(2026, 11, 15, 23, 58, 0).getTime(), new Date(2026, 11, 16, 9, 0, 0).getTime()),
+    "这份清单读于 12月15日 23:58（9 小时前）",
+  );
+});
+
+test("面板放着不动时「现在」自己往前走（纯本地计时，不发请求）", () => {
+  assert.ok(/setInterval/.test(dialogSource), "没有计时器：面板开着十分钟也一直按打开那一刻算");
+  assert.ok(/30_000|30000/.test(dialogSource), "间隔应在半分钟以内，否则年龄会跳着走");
+  assert.ok(/clearInterval/.test(dialogSource), "卸载后计时器还在跑，会往已卸载的组件里 setState");
 });
 
 test("对话框把读回时刻说在清单上方", () => {
