@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-17 04:26）
+# csvx 夜间检查点（2026-12-17 04:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1897**：**被 409 挡住后走一遍三个出口：都通、都 2–3 步、唯一缺口已补**, fix, accepted
+- **Round 1898**：**横幅入口核对：2 个可点、安全→危险；导出是有意引导，/journal 面板是次级入口**, docs, accepted
   - 证据：三、新增回归 `a_stale_journal_refuses_the_write_and_names_the_way_out`；`serve` **231 passed**（原 230 + 1）
   - 证据：二、新增 `crates/cli/tests/export_claims.rs`（**3 passed**）：①「首行固定不动」→ 60 行表断言 `state="frozen"`；
   - 证据：二、**机制（可挡住下一个实例）**：`frontend/tests/guards.test.mjs` 新增两条——①`onClick` 里出现 `refreshMeta` 就失败（只允许出错「重试」一处）；
-- **Round 1896**：**陈旧 journal 时拒绝写入：409 + 三个出口，一个字节不写（serve 231）**, fix, accepted
+- **Round 1897**：**被 409 挡住后走一遍三个出口：都通、都 2–3 步、唯一缺口已补**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1895**：**把失败消息的四条写法固定下来，每条挂真实例子（不写「应该怎样」）**, docs, accepted
+- **Round 1896**：**陈旧 journal 时拒绝写入：409 + 三个出口，一个字节不写（serve 231）**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `ee5162698 fix(ui): the stale banner now says to export first, because discarding cannot be undone`
 - `1140a90cd fix(serve): a stale journal now refuses the write instead of only warning about it`
 - `ad5986efb docs(queue): the refusal that arrives tomorrow already has three exits, and they are all built`
 - `380936329 docs(progress): the handover names the one cheap behaviour change left for tomorrow`
@@ -44,7 +45,6 @@
 - `ee5ca34ee docs(bugs): four rules for failure messages, each with an example that already exists`
 - `4ff485fa2 fix(serve): writing to a column that is not there is refused instead of succeeding silently`
 - `e7fbbb786 docs(bugs): a same-name replacement puts edits on the wrong sheet, measured three ways`
-- `99b09ba29 docs(bugs): three of the 没有机制 rows were wrong, and the guards already existed`
 
 ## 怎么复核
 
