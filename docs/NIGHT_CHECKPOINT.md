@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-16 16:24）
+# csvx 夜间检查点（2026-12-16 16:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `4325c8033 docs(xlsx): what the exported workbook looks like when it opens, read from its own XML`
 - `d30440f03 feat(ui): the age line carries the button it tells you to press`
 - `c479f3b46 docs(day): the new status-bar concept now comes with the action it asks for`
 - `b1da70c20 docs(day): one page of what a user can actually see after today, and the next cue`
@@ -44,7 +45,6 @@
 - `1f2046cdf feat(ui): 再看一遍 says it is reading, and cannot be pressed twice`
 - `38e0e7a78 fix(ui): 再看一遍 now moves the clock the age column is measured against`
 - `e0167a362 feat(ui): the status bar says how old the data on screen is`
-- `778754a17 docs(concurrency): the two open questions now have numbers — never vs 110ms, and 58ms both ways`
 
 ## 怎么复核
 
