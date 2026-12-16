@@ -213,7 +213,13 @@ import {
 } from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
 import { discardJournal } from "../lib/api";
-import { staleJournalChoices, staleJournalSentence, type StaleJournalFacts } from "../lib/stalejournal";
+import {
+  discardArmedTitle,
+  discardLabel,
+  staleJournalChoices,
+  staleJournalSentence,
+  type StaleJournalFacts,
+} from "../lib/stalejournal";
 import { freshness } from "../lib/freshness";
 import { clampRestoredScroll } from "../lib/gridscroll";
 import { selectionClearedByViewChange } from "../lib/viewchange";
@@ -1139,6 +1145,8 @@ export function DataTable({
   const [firstRunDismissed, setFirstRunDismissed] = useState(() => loadFirstRunDismissed());
   /** 这张表带着一条「比它还旧」的编辑记录：说出来，别让用户以为那是自己的改动。 */
   const [staleJournal, setStaleJournal] = useState<StaleJournalFacts | null>(null);
+  // 丢弃不可撤销：第一次点只把按钮变成反问，第二次才真的删（误点在两个并排按钮之间太容易）。
+  const [discardArmed, setDiscardArmed] = useState(false);
   // 「你看到的是什么时候的数据」：只显示年龄，**不轮询、不自动刷新**（12-16 决定）。
   // 实测另一个标签的写入在这里永远看不到，所以「不知道自己看的是旧的」是最后一类静默。
   const [loadedAt, setLoadedAt] = useState(() => Date.now());
@@ -4080,6 +4088,7 @@ export function DataTable({
             className="link-button"
             onClick={() => {
               // 仍然应用：默认就是这样，点一下只是把提示收起来。
+              setDiscardArmed(false);
               setStaleJournal(null);
             }}
             title={staleJournalChoices().keep}
@@ -4087,8 +4096,14 @@ export function DataTable({
             仍然应用
           </button>
           <button
-            className="link-button"
+            className={discardArmed ? "danger link-button" : "link-button danger"}
             onClick={() => {
+              // 不可撤销的动作先反问一次；第一次点不改磁盘。
+              if (!discardArmed) {
+                setDiscardArmed(true);
+                return;
+              }
+              setDiscardArmed(false);
               void (async () => {
                 try {
                   const result = await discardJournal(path);
@@ -4099,9 +4114,9 @@ export function DataTable({
                 }
               })();
             }}
-            title={staleJournalChoices().discard}
+            title={discardArmed ? discardArmedTitle() : staleJournalChoices().discard}
           >
-            丢弃这条编辑记录
+            {discardLabel(discardArmed)}
           </button>
         </div>
       ) : null}

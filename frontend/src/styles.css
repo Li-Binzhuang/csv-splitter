@@ -3739,6 +3739,13 @@ td {
   color: #b23;
 }
 
+/* 横幅里的「丢弃」也是不可撤销的，同样要红；点过第一次后换成实心红（button.danger），
+   让「再点一次」这一步看起来和刚才那一下不是同一件事。 */
+.link-button.danger {
+  color: #b23;
+  font-weight: 600;
+}
+
 /* Destructive confirmations: the question is the loudest thing in the dialog. */
 .danger-dialog {
   max-width: 420px;
