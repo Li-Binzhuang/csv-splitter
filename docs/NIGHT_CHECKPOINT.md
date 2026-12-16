@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-16 23:02）
+# csvx 夜间检查点（2026-12-16 23:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1886**：**刷新体检收口：10 个动作全带实测；1 个曾瞄准不存在的文件、2 个曾只刷元数据（都已修）**, docs, accepted
+- **Round 1887**：**把两周的问题按「形状」归纳成 `docs/BUG_CLASSES.md`（五类、每类一行「没有机制」）**, docs, accepted
   - 证据：二、`DataTable`：只在 `focus` 与 `visibilitychange(visible)` 探一次，**没有定时器**（组件里仍只有既有的 500 ms 相对时间与 30 s 数据年龄两个 `setInterval`）
   - 证据：二、**全量 gate passed**（`tests` 112.1 s、`ui-e2e` 69.4 s、`install-offline` 10.2 s）；今日 **30 笔**、`ahead 0`；
   - 证据：三、`docs.rs` 守卫 **25 passed**；`check_doc_steps=ok`
-- **Round 1885**：**补三处实测：足迹全刷（53→102 B）、体检勾选收敛（1→0 张）、schema 无单独入口**, fix, accepted
+- **Round 1886**：**刷新体检收口：10 个动作全带实测；1 个曾瞄准不存在的文件、2 个曾只刷元数据（都已修）**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1884**：**「刷新只刷一半」逐个体检：9 个动作成表，修最危险的一处（状态栏「再看一遍」）**, fix, accepted
+- **Round 1885**：**补三处实测：足迹全刷（53→102 B）、体检勾选收敛（1→0 张）、schema 无单独入口**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `263a516ba docs(refresh): every refresh action now carries a number, and the table closes with what went wrong`
 - `f9aa50e0e fix(ui): the folder-health rescan now drops sheets that no longer exist from the selection`
 - `865d2f91f fix(ui): the age-line button now reloads instead of only refreshing metadata`
 - `16247ad91 feat(ui): the sheet says when it was changed while you were looking elsewhere`
@@ -44,7 +45,6 @@
 - `0f0bb6346 docs(queue): the stamp-probe decision now has its three numbers`
 - `30f704492 docs(queue): the next decision is named, with the reason it outranks the others`
 - `2fedfac9d docs(readme): three sentences for what the exported workbook looks like when it opens`
-- `5b849c287 docs(xlsx): the sampling claim is checked, and the cost is constant rather than linear`
 
 ## 怎么复核
 
