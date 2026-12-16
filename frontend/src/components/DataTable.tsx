@@ -6013,7 +6013,9 @@ export function DataTable({
           >
             <span className="cell-status-field">{freshness(ageTick - loadedAt)?.sentence}</span>
             {/* 新概念必须配一个能按的东西：句子说「点旁边的『再看一遍』」，这里就是那个按钮。 */}
-            <button className="link-button" onClick={() => void refreshMeta()} disabled={state === "loading"}>
+            {/* 必须走 reloadSheet：只调 refreshMeta 会刷新元数据、格子仍来自缓存，
+                而年龄行又归零——那等于「说数据是新的，其实还是旧的」（README 里那句「看到就按」的另一半）。 */}
+            <button className="link-button" onClick={() => reloadSheet()} disabled={state === "loading"}>
               再看一遍
             </button>
           </span>
