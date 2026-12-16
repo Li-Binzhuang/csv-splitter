@@ -118,6 +118,24 @@
 | D 不可逆 + 批量 | 3（都是「已挡但靠约定」） | 是——CLI 侧覆盖路径没有枚举 |
 | E 验证器验自己 | 3 | 低——机制已补，主要在「字符串检查」那几处 |
 
+
+## 附：失败消息的写法（我们已经这样做的四条）
+
+不是「应该怎样」，而是**从已有的消息里归纳出的规矩**——每条都挂一个真实例子，找不到例子的不写。
+
+| 规矩 | 例子（原文） | 出处 |
+|---|---|---|
+| **1. 说「你要的东西不存在」时，一并说出「现在有什么」** | `这张表没有名为 \`amount\` 的列` + `hint: 当前可见的列：id, city` | `crates/cli/src/serve.rs` 的 `set` 分支（`4ff485fa2`，回归 `an_edit_to_a_column_that_is_not_there_is_refused`）|
+| **2. 说「值不合法」时，给出实际值与期望值** | `{"error":"the value changed; nothing was written","actual":"500","expected":"999"}` | `crates/cli/src/serve.rs:3425`；前端把它翻成「这个格子在别处被改过了，这次的修改没有写入」（`frontend/src/lib/errors.ts`，`stale-write`）|
+| **3. 不把原始错误串/`os error` 抛给用户** | 端口占用：`8787 上已经有一个 csvx 在跑：http://…（要另起就换 --port）`；权限：`没有写入权限，这次修改没有保存` | `crates/cli/src/serve.rs:173`（`75a6957f7`）；`frontend/src/lib/errors.ts`（`permission-denied`，把 `Permission denied (os error 13)` 翻成人话）|
+| **4. 说清「什么都没做」** | `这次的修改没有写入` / `这次修改没有保存` | `frontend/src/lib/errors.ts` 的 `stale-write` 与 `permission-denied`；服务端 409 的原话是 `nothing was written` |
+
+**四条的共同点**：给**下一步**，而不是给**原因**。用户读到那句之后，知道该改什么、该换什么、该刷新还是该找权限。
+
+**还没做到的一条（记队列）**：4xx 的**措辞语言不统一**——服务端仍是英文（`no such file inside the served directory`、
+`the value changed; nothing was written`），靠前端翻译；CLI 直接输出英文。**要统一就得同时改服务端文案与 CLI 输出**，
+影响面比今晚这一档大，留白天。
+
 ## 回扫：文档写着「没有机制」，其实已经有（2026-12-17 夜）
 
 按「已经存在的机制不用维护、而且它已经证明有效」这条，重查了所有「没有机制」的行，**找到 3 处错记**：
