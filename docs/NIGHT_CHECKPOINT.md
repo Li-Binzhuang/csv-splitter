@@ -1,21 +1,21 @@
-# csvx 夜间检查点（2026-12-17 06:01）
+# csvx 夜间检查点（2026-12-17 06:32）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1901**：**夜间收工单写进接力块三行：补了什么 / 用户能感到什么 / 明早做什么 + 白天拍板什么**, docs, accepted
+- **Round 1902**：**18 笔后第一次完整门禁：红在 workflow（夹具不干净，不是代码）→ 清理后 `gate passed` 290 s**, chore, accepted
+  - 证据：二、**完整 gate 复跑 `passed`，耗时 290 s**（`tests` 111 s、`ui-e2e` 69 s、`install-offline` 8.9 s、`workflow` 8.8 s）
   - 证据：三、新增回归 `a_stale_journal_refuses_the_write_and_names_the_way_out`；`serve` **231 passed**（原 230 + 1）
   - 证据：二、新增 `crates/cli/tests/export_claims.rs`（**3 passed**）：①「首行固定不动」→ 60 行表断言 `state="frozen"`；
-  - 证据：二、**机制（可挡住下一个实例）**：`frontend/tests/guards.test.mjs` 新增两条——①`onClick` 里出现 `refreshMeta` 就失败（只允许出错「重试」一处）；
-- **Round 1900**：**排序/筛选后选中项跟随行号实测为真（`berlin,20` → 排序后高亮 `paris,10`），已修成清空+提示**, fix, accepted
+- **Round 1901**：**夜间收工单写进接力块三行：补了什么 / 用户能感到什么 / 明早做什么 + 白天拍板什么**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1899**：**刷新不再挪读者的位置：滚到第 333 行刷新后还在 333（8400→8400）**, fix, accepted
+- **Round 1900**：**排序/筛选后选中项跟随行号实测为真（`berlin,20` → 排序后高亮 `paris,10`），已修成清空+提示**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
 证据趋势：当前 0%，上次 0% →，近 30 次最高 0%
-跳过（最近 2 天）：ui-visual ×5（最近 2026-12-16 21:35，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
+跳过（最近 2 天）：ui-visual ×6（最近 2026-12-17 06:31，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
 
 ## 未完成（结构不同的多项）
 
@@ -37,14 +37,14 @@
 
 ## 最近提交
 
+- `638dee13c fix(ui): discarding a stale journal now says "cannot be undone" and asks twice, because one misclick beside "keep applying" lost the edits`
+- `02e20492a chore(gate): wipe the fixture dir before each run, so a leftover journal cannot fake a stale-table 409`
+- `bff505fb2 docs(progress): the three handover lines become a night shift report`
 - `7da79de41 fix(ui): sorting clears the selection, because row 2 is no longer the record it was`
 - `44efe4d8b fix(ui): a re-read keeps the reader where they were, because a refresh is not a navigation`
 - `4fcdb1c9d fix(ui): a re-read only jumps to the top when the listing really reordered, so an unchanged directory keeps the reading position`
 - `873be9d74 docs(exits): the banner has exactly two buttons, ordered safe before irreversible, and the rest is guidance`
 - `ee5162698 fix(ui): the stale banner now says to export first, because discarding cannot be undone`
-- `1140a90cd fix(serve): a stale journal now refuses the write instead of only warning about it`
-- `ad5986efb docs(queue): the refusal that arrives tomorrow already has three exits, and they are all built`
-- `380936329 docs(progress): the handover names the one cheap behaviour change left for tomorrow`
 
 ## 怎么复核
 
