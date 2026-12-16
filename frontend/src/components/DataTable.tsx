@@ -215,6 +215,7 @@ import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun }
 import { discardJournal } from "../lib/api";
 import { staleJournalChoices, staleJournalSentence, type StaleJournalFacts } from "../lib/stalejournal";
 import { freshness } from "../lib/freshness";
+import { clampRestoredScroll } from "../lib/gridscroll";
 import {
   changedElsewhere as changedElsewhereDetected,
   changedElsewhereSentence,
@@ -939,6 +940,14 @@ export function DataTable({
     if (state !== "loading") {
       setLoadedAt(Date.now());
     }
+    if (state === "ready" && savedScroll.current !== null) {
+      const node = scrollRef.current;
+      if (node) {
+        node.scrollTop = clampRestoredScroll(savedScroll.current, node.scrollHeight - node.clientHeight);
+        setScrollTop(node.scrollTop);
+      }
+      savedScroll.current = null;
+    }
   }, [state]);
 
   // 30 秒一跳，只为了让「几分钟前」这个字自己往前走；不打服务器（那不是轮询）。
@@ -1140,6 +1149,8 @@ export function DataTable({
   const lastProbeAt = useRef(0);
   // 「先不管」要接受的是**这一次**变化，不是每次切窗都再弹一遍。
   const pendingStamp = useRef<string | null>(null);
+  // 「重读后要回到哪里」：null = 回顶部；数字 = 恢复到这个像素位置。
+  const savedScroll = useRef<number | null>(null);
 
   const firstRunVisible = showFirstRun({
     hasSheet: path !== "",
@@ -1408,13 +1419,19 @@ export function DataTable({
   // 「真的重读一遍」：缓存、待取块、行号映射、滚动位置一起复位，然后重新拉 meta 与首屏。
   // 焦点提示的「刷新看最新值」必须走这里——只调 refreshMeta 会刷新元数据、格子仍来自缓存
   // （12-16 实测：`/rows` 已经是 321，界面还显示 888）。
-  const reloadSheet = useCallback(() => {
-    cacheRef.current.clear();
-    pendingRef.current.clear();
-    rowIdsRef.current.clear();
-    setStart(0);
-    void refreshMeta();
-  }, [refreshMeta]);
+  const reloadSheet = useCallback(
+    (keepPosition = false) => {
+      cacheRef.current.clear();
+      pendingRef.current.clear();
+      rowIdsRef.current.clear();
+      // 「重读这张表」不该顺带把读者弹回第一行（12-17 实测：点「再看一遍」是为了确认状态，
+      // 结果视野被刷新了）。这里先记下滚动位置，数据回来后再恢复；表变短时浏览器自己会夹住。
+      savedScroll.current = keepPosition ? (scrollRef.current?.scrollTop ?? null) : null;
+      if (!keepPosition) setStart(0);
+      void refreshMeta();
+    },
+    [refreshMeta],
+  );
 
   useEffect(() => {
     reloadSheet();
@@ -4017,9 +4034,9 @@ export function DataTable({
             className="link-button"
             onClick={() => {
               setChangedElsewhere(false);
-              reloadSheet();
+              reloadSheet(true);
             }}
-            title="重新读一遍这张表（你的滚动位置会回到开头）"
+            title="重新读一遍这张表（会留在你现在看的位置）"
           >
             刷新看最新值
           </button>
@@ -6019,7 +6036,7 @@ export function DataTable({
             {/* 新概念必须配一个能按的东西：句子说「点旁边的『再看一遍』」，这里就是那个按钮。 */}
             {/* 必须走 reloadSheet：只调 refreshMeta 会刷新元数据、格子仍来自缓存，
                 而年龄行又归零——那等于「说数据是新的，其实还是旧的」（README 里那句「看到就按」的另一半）。 */}
-            <button className="link-button" onClick={() => reloadSheet()} disabled={state === "loading"}>
+            <button className="link-button" onClick={() => reloadSheet(true)} disabled={state === "loading"}>
               再看一遍
             </button>
           </span>
