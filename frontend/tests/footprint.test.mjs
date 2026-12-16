@@ -197,6 +197,19 @@ test("表里有「改于」这一列，且整行都跟着变宽", () => {
   assert.ok(dialogSource.includes("colSpan={4}"), "段标题还按 3 列跨，加上新列会错位");
 });
 
+// 12-16：O60——「再看一遍」要把「现在」一起往前挪，否则面板开着十分钟后，
+// 重读到的文件仍按刚打开那一刻算，越看越旧。
+test("再看一遍会刷新「改于」的时间基准", () => {
+  assert.ok(
+    dialogSource.includes("const [when, setWhen] = useState(() => Date.now());"),
+    "「现在」还是定死的，重读后不会走",
+  );
+  const moved = dialogSource.indexOf("setWhen(Date.now());");
+  const applied = dialogSource.indexOf("setState({ items: summary.items, summary })");
+  assert.ok(moved >= 0, "重读成功后没把「现在」往前挪");
+  assert.ok(applied >= 0 && moved < applied, "「现在」必须在写入新清单之前更新，否则这次重读仍按旧时刻算");
+});
+
 // 12-16：落单 journal 会改错表——界面必须说出来，并给「仍然应用 / 丢弃」两条路。
 test("stale journal banner names both choices", () => {
   const table = readFileSync(new URL("../src/components/DataTable.tsx", import.meta.url), "utf8");

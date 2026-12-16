@@ -32,6 +32,7 @@ export function FootprintDialog({
       try {
         const listing = await readFootprint(dir);
         const summary = footprint(listing.files);
+        setWhen(Date.now());
         setState({ items: summary.items, summary });
         if (listing.truncated) setNote(`文件太多，只列了前 ${listing.count} 个（这个目录不止这些）`);
       } catch (problem) {
@@ -41,7 +42,8 @@ export function FootprintDialog({
   }, [dir, attempt]);
 
   // 行里「几分钟前」用同一个「现在」算：一列里出现两种现在会前后矛盾。
-  const [when] = useState(() => Date.now());
+  // 但「再看一遍」要把这个「现在」一起往前挪——否则面板开十分钟后重读，时间还是按刚打开那一刻算的。
+  const [when, setWhen] = useState(() => Date.now());
   const summary = state?.summary ?? footprint([]);
   // 大目录一次全画会拖慢（后端最多 5000 条），先画前 200 条并说清还剩多少。
   const windowed = footprintWindow(summary.items);
