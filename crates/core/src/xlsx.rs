@@ -38646,3 +38646,36 @@ mod capped_column_tests {
         std::fs::remove_dir_all(&dir).ok();
     }
 }
+
+#[cfg(test)]
+mod width_cost_tests {
+    use super::*;
+    use std::time::Instant;
+
+    /// 采样 200 行估宽的代价：**微秒级、与文件总行数无关**（导出只把前 200 行交给这个函数）。
+    #[test]
+    fn width_estimation_over_two_hundred_rows_is_microseconds() {
+        let headers = vec!["编号".to_string(), "金额".to_string(), "备注".to_string()];
+        let rows: Vec<Vec<String>> = (0..200)
+            .map(|i| {
+                vec![
+                    format!("NO{i:06}"),
+                    format!("{}.5", i % 9999),
+                    format!("备注内容第{}行，约十五个字", i % 97),
+                ]
+            })
+            .collect();
+        let started = Instant::now();
+        let widths = estimated_widths(&headers, &rows);
+        let elapsed = started.elapsed();
+        eprintln!(
+            "width estimation over 200 rows: {:?} (widths: {:?})",
+            elapsed, widths
+        );
+        assert!(
+            elapsed < std::time::Duration::from_millis(2),
+            "200 行的估宽必须远低于毫秒级：{elapsed:?}"
+        );
+        assert_eq!(widths.len(), 3);
+    }
+}
