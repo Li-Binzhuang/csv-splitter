@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-16 16:09）
+# csvx 夜间检查点（2026-12-16 16:24）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1870**：**状态栏那行自带「再看一遍」按钮：不看文档也知道下一步按什么**, feat, accepted
+- **Round 1871**：**「导出的 xlsx 打开是什么样」实测：三合格、一缺陷（没有列宽）**, docs, accepted
   - 证据：三、新增 Rust 回归 `a_blind_write_reports_the_value_it_replaced`（三态：覆盖旧值 / 同值 null / 带 expect 409）；`serve` **229 passed**、clippy 干净、docs 守卫 25
   - 证据：二、新 lib `stalejournal.ts`（**4 条测试**）：句子拼装、未知时间说「时间未知」而不是印 1970、两个选择的说明；**时间带秒**——
   - 证据：三、面板文案从「编辑会丢」改成「**转换会把编辑一起写进产物（原文件不动）**」——说的现在是事实，不是警告；`batchconvert` **13 passed**、前端 **1081**
-- **Round 1869**：**收口确认：新概念配一句操作（看到 N 分钟前 → 按「再看一遍」）**, docs, accepted
+- **Round 1870**：**状态栏那行自带「再看一遍」按钮：不看文档也知道下一步按什么**, feat, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1868**：**收口：一页「用户可见变化」+ 接力块**, docs, accepted
+- **Round 1869**：**收口确认：新概念配一句操作（看到 N 分钟前 → 按「再看一遍」）**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `d30440f03 feat(ui): the age line carries the button it tells you to press`
 - `c479f3b46 docs(day): the new status-bar concept now comes with the action it asks for`
 - `b1da70c20 docs(day): one page of what a user can actually see after today, and the next cue`
 - `e83bc6a5d feat(ui): the footprint panel says when this listing was read back`
@@ -44,7 +45,6 @@
 - `38e0e7a78 fix(ui): 再看一遍 now moves the clock the age column is measured against`
 - `e0167a362 feat(ui): the status bar says how old the data on screen is`
 - `778754a17 docs(concurrency): the two open questions now have numbers — never vs 110ms, and 58ms both ways`
-- `a281bfcaf docs(progress): close the day that asked what happens after a user makes a mistake`
 
 ## 怎么复核
 
