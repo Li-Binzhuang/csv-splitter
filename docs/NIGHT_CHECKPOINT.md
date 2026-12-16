@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-17 02:31）
+# csvx 夜间检查点（2026-12-17 03:01）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `ee5ca34ee docs(bugs): four rules for failure messages, each with an example that already exists`
 - `4ff485fa2 fix(serve): writing to a column that is not there is refused instead of succeeding silently`
 - `e7fbbb786 docs(bugs): a same-name replacement puts edits on the wrong sheet, measured three ways`
 - `99b09ba29 docs(bugs): three of the 没有机制 rows were wrong, and the guards already existed`
@@ -44,7 +45,6 @@
 - `e4cd13860 fix(xlsx): NaN and INF can no longer become numeric cells, and the lookalike table is written down`
 - `c7418f402 test(docs): the readme's three promises about the exported workbook are now executable`
 - `627078d4e test(guards): the half-refresh class now has a guard instead of a resolution`
-- `77e80e106 docs(bugs): the two weeks sorted by the shape of the symptom, with one honest gap per class`
 
 ## 怎么复核
 
