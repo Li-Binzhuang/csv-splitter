@@ -12251,6 +12251,14 @@ Round 1869（**收口确认：新概念配一句操作（看到 N 分钟前 → 
 Round 1870（**状态栏那行自带「再看一遍」按钮：不看文档也知道下一步按什么**, feat, accepted）：
 Round 1871（**「导出的 xlsx 打开是什么样」实测：三合格、一缺陷（没有列宽）**, docs, accepted）：
 Round 1872（**列宽这件事写成了「分位数 + 上限」，并写清两条被否的做法**, docs, accepted）：
+Round 1873（**收工门禁：两次红都不是代码问题（checkpoint 陈旧 / e2e 偶发），补跑后 gate passed**, chore, accepted）：
+  一、`gate` 第一次红在 **`night-checkpoint`**：`checkpoint shows round 1871 but progress.md is at 1872` ——
+     **守卫要求写 checkpoint**，跑 `scripts/write_night_checkpoint.py` 后 **`night_checkpoint=current round=1872`**。
+  二、第二次红在 **`ui-e2e / first-run`**（`waitFor('.dialog')` 超时、无 FAIL 行）；**单独跑该阶段 `6/6 first-run checks passed`、`ui-e2e: ok`** ——
+     判定为**并行阶段下的偶发时序问题**（不是代码回归），第三次全量 **`gate passed`**（`tests` 124.9 s、`ui-e2e` 69.5 s）。
+  三、收工状态：今日 **20 笔**、`ahead 0`、`relay_block=ok`、前端 1093、`serve` 229。
+
+
   一、`docs/NIGHT_QUEUE.md` 记做法：**逐列取前 200 行的显示宽度**（中文/全角记 2、其余记 1，与 Excel 列宽单位一致）→
      **取 90 分位**（不是最大值：一个 500 字备注不该把整列拉满）→ **夹到 [8, 60]** → 写 `<cols><col … customWidth="1"/>`。
      代价：导出一列一次抽样（纯内存）；风险：少数超长列仍会封顶 60、要靠双击列边展开。
