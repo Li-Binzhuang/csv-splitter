@@ -1939,8 +1939,11 @@ fn cell_xml(column: usize, row: u64, value: &str, header: bool) -> String {
             return format!("<c r=\"{reference}\" s=\"2\"><v>{serial}</v></c>");
         }
     }
+    // 前导零要保原样（00123 是编号，不是 123）；但 **`0.5` 这样的真小数不能被连坐**——
+    // 12-17 由 README 承诺测试实测发现：`0.5` 曾被写成文本，Excel 里就不能求和了。
+    let leading_zero_text = trimmed.starts_with('0') && !trimmed.starts_with("0.");
     let numeric =
-        !header && !value.is_empty() && !value.starts_with('0') && trimmed.parse::<f64>().is_ok();
+        !header && !value.is_empty() && !leading_zero_text && trimmed.parse::<f64>().is_ok();
     if numeric {
         return format!(
             "<c r=\"{reference}\"{style}><v>{}</v></c>",
@@ -38677,5 +38680,21 @@ mod width_cost_tests {
             "200 行的估宽必须远低于毫秒级：{elapsed:?}"
         );
         assert_eq!(widths.len(), 3);
+    }
+}
+
+#[cfg(test)]
+mod number_text_tests {
+    use super::*;
+
+    /// 前导零保原样，但**小数不能被连坐**：`0.5` 必须是数值，否则 Excel 里不能求和。
+    #[test]
+    fn a_decimal_below_one_is_still_a_number() {
+        let cell = cell_xml(0, 2, "0.5", false);
+        assert!(cell.contains("<v>0.5</v>"), "0.5 应写成数值：{cell}");
+        let cell = cell_xml(0, 2, "-0.25", false);
+        assert!(cell.contains("<v>-0.25</v>"), "-0.25 应写成数值：{cell}");
+        let cell = cell_xml(0, 2, "00123", false);
+        assert!(cell.contains("inlineStr"), "00123 前导零必须保文本：{cell}");
     }
 }
