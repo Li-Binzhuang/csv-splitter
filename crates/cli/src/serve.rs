@@ -6086,6 +6086,22 @@ fn sheet_meta(
     // **这条编辑记录还认这张表吗？** 没有底稿指纹时只有一个便宜的旁证：journal 的 mtime 比底稿还旧，
     // 说明这份 journal 是在**当前这份内容之前**写的——它很可能是别的表的编辑（12-16 实测的 ④：
     // 界面读出 X1,999，而磁盘是 X1,7）。阈值取 2 秒，避免「同一秒内先写底稿再写 journal」的抖动。
+    // 提示里要带上**判断依据**：几条编辑、journal 何时改、底稿何时改。只有「可能不属于它」时，
+    // 用户两个按钮都不敢按；有了具体时间他才敢决定（12-16 PM 要求）。
+    let (journal_mtime, base_mtime) = {
+        let sidecar = csvx_core::workbook::Journal::sidecar(&path);
+        let at = |meta: io::Result<std::fs::Metadata>| -> u64 {
+            meta.ok()
+                .and_then(|m| m.modified().ok())
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map(|d| d.as_secs())
+                .unwrap_or(0)
+        };
+        (
+            at(std::fs::metadata(&sidecar)),
+            at(std::fs::metadata(&path)),
+        )
+    };
     let journal_stale = {
         let sidecar = csvx_core::workbook::Journal::sidecar(&path);
         match (std::fs::metadata(&sidecar), std::fs::metadata(&path)) {
@@ -6115,7 +6131,7 @@ fn sheet_meta(
         stream,
         200,
         &format!(
-            r#"{{"path":{},"stamp":{},"columns":[{}],"frozenColumns":[{}],"rows":{},"encoding":{},"delimiter":{},"edited":{},"operations":{},"lastOperation":{},"capabilities":[{}],"layout":{},"journal":{},"journalStale":{},"indexed":{},"indexBytes":{},"parquet":{{"fresh":{},"bytes":{}}},"cost":{}}}"#,
+            r#"{{"path":{},"stamp":{},"columns":[{}],"frozenColumns":[{}],"rows":{},"encoding":{},"delimiter":{},"edited":{},"operations":{},"lastOperation":{},"capabilities":[{}],"layout":{},"journal":{},"journalStale":{},"journalMtime":{},"baseMtime":{},"indexed":{},"indexBytes":{},"parquet":{{"fresh":{},"bytes":{}}},"cost":{}}}"#,
             json_str(&params.get("path").cloned().unwrap_or_default()),
             json_str(&journal_stamp(&path)),
             cols.join(","),
@@ -6130,6 +6146,8 @@ fn sheet_meta(
             layout_json,
             json_str(&sheet.journal_path().to_string_lossy()),
             journal_stale,
+            journal_mtime,
+            base_mtime,
             indexed,
             index_bytes,
             csvx_core::sql_cache::is_fresh(&path),

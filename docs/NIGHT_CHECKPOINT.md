@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-16 11:31）
+# csvx 夜间检查点（2026-12-16 12:25）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1862**：**把两个修法的代价与「迁移失败会怎样」写清，明天可直接开工**, docs, accepted
+- **Round 1863**：**横幅带上判断依据：几条编辑、journal 何时改、底稿何时改**, feat, accepted
+  - 证据：二、新 lib `stalejournal.ts`（**4 条测试**）：句子拼装、未知时间说「时间未知」而不是印 1970、两个选择的说明；**时间带秒**——
   - 证据：三、面板文案从「编辑会丢」改成「**转换会把编辑一起写进产物（原文件不动）**」——说的现在是事实，不是警告；`batchconvert` **13 passed**、前端 **1081**
   - 证据：四、新增 Rust 回归 `convert_carries_the_edits_that_only_live_in_the_journal`（先断言基文件未改，再断言产物含 999）：`serve` **227 passed**
-  - 证据：`audit` 有 lines、`convert --format xlsx --highlight`、`report → xlsx`、`install_skill.sh` 装到 `$DSH_HOME`）；已进 gate（阶段 `quickstart-doc`，`gate passed`）
-- **Round 1861**：**「改名之后编辑还在吗」实测：绑的是路径，不是文件；还会贴错表**, docs, accepted
+- **Round 1862**：**把两个修法的代价与「迁移失败会怎样」写清，明天可直接开工**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1860**：**把三个方案的取舍写进「已决」：选①、否决②与③**, docs, accepted
+- **Round 1861**：**「改名之后编辑还在吗」实测：绑的是路径，不是文件；还会贴错表**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -36,14 +36,14 @@
 
 ## 最近提交
 
+- `eac99265d feat(serve): a journal older than its base says so, and can be discarded on purpose`
+- `f38f108c0 docs(queue): both ways to bind edits to the file, priced, including what a failed migration costs`
 - `bee07b436 docs(loss): renaming a sheet drops its edits, and a stray journal can edit the wrong table`
 - `b4fc5325b docs(queue): the conversion decision names the three options, and why the safe-looking one was rejected`
 - `5ce17e6df feat(convert): batch conversion now carries the edits that live in the journal`
 - `6587e7d7f ci(docs): following the agent quickstart is now a script, and its first run found the page wrong`
 - `7cef9b8ff docs(queue): one-click cleanup is decided against, and the 0.5% is why`
 - `9f1639c34 test(styles): the undefined-variable guard reads the whole stylesheet, and the docs guard learns what a selector is`
-- `92ee77551 chore(workflow): record the gate's own end-to-end timing run before closing the day`
-- `0706a74b4 feat(batch): the conversion panel says when sheets carry edits it will not carry`
 
 ## 怎么复核
 

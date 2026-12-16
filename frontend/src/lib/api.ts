@@ -190,6 +190,9 @@ export interface SheetMeta {
   operations: number;
   /** journal 比底稿还旧：这条编辑记录很可能不属于这张表（12-16 实测的「落单 journal 改错表」）。 */
   journalStale?: boolean;
+  /** journal 最后修改时间（unix 秒）与底稿的时间：横幅里的判断依据。 */
+  journalMtime?: number;
+  baseMtime?: number;
   indexed: boolean;
   [key: string]: unknown;
 }
