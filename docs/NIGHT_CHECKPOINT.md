@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-16 14:29）
+# csvx 夜间检查点（2026-12-16 15:02）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,14 +37,14 @@
 
 ## 最近提交
 
+- `e83bc6a5d feat(ui): the footprint panel says when this listing was read back`
+- `1f2046cdf feat(ui): 再看一遍 says it is reading, and cannot be pressed twice`
+- `38e0e7a78 fix(ui): 再看一遍 now moves the clock the age column is measured against`
+- `e0167a362 feat(ui): the status bar says how old the data on screen is`
 - `778754a17 docs(concurrency): the two open questions now have numbers — never vs 110ms, and 58ms both ways`
 - `a281bfcaf docs(progress): close the day that asked what happens after a user makes a mistake`
 - `75a6957f7 feat(serve): a blind write names the value it replaced, and a busy port says so in words`
 - `71da10883 docs(concurrency): two tabs editing one sheet, measured, including who overwrites whom`
-- `e43fe3cc4 feat(serve): the stale-journal notice now shows the evidence it is built on`
-- `eac99265d feat(serve): a journal older than its base says so, and can be discarded on purpose`
-- `f38f108c0 docs(queue): both ways to bind edits to the file, priced, including what a failed migration costs`
-- `bee07b436 docs(loss): renaming a sheet drops its edits, and a stray journal can edit the wrong table`
 
 ## 怎么复核
 
