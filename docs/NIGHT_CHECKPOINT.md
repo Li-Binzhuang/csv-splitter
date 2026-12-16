@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-15 21:08）
+# csvx 夜间检查点（2026-12-16 10:27）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1858**：**「照 Agent quickstart 做一遍」也成了脚本，第一版就抓到文档写错**, fix, accepted
+- **Round 1859**：**裁决：批量转换物化编辑——因为「手动补救」这条路实测不解决问题**, fix, accepted
+  - 证据：三、面板文案从「编辑会丢」改成「**转换会把编辑一起写进产物（原文件不动）**」——说的现在是事实，不是警告；`batchconvert` **13 passed**、前端 **1081**
+  - 证据：四、新增 Rust 回归 `convert_carries_the_edits_that_only_live_in_the_journal`（先断言基文件未改，再断言产物含 999）：`serve` **227 passed**
   - 证据：`audit` 有 lines、`convert --format xlsx --highlight`、`report → xlsx`、`install_skill.sh` 装到 `$DSH_HOME`）；已进 gate（阶段 `quickstart-doc`，`gate passed`）
-  - 证据：一、`editedWarning(edited, total)` 三态（0 张不显示 / 部分 / 全部），`batchconvert.test.mjs` **13 passed**，且断言**不带 `**`**
-  - 证据：实测（`/tmp/jtest`）：改成 `999` 后磁盘 `t.csv` 仍是 `20`；`/rows` 读到 `999` 是因为读取时叠加 journal；
-- **Round 1857**：**裁决：不做「一键清理」——理由是 0.5%，不是「先不做」**, decision, accepted
+- **Round 1858**：**「照 Agent quickstart 做一遍」也成了脚本，第一版就抓到文档写错**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1856**：**O59 的守卫改成「扫全份 styles.css」：只扫一段挡不住下一个同类问题**, fix, accepted
+- **Round 1857**：**裁决：不做「一键清理」——理由是 0.5%，不是「先不做」**, decision, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -36,6 +36,7 @@
 
 ## 最近提交
 
+- `6587e7d7f ci(docs): following the agent quickstart is now a script, and its first run found the page wrong`
 - `7cef9b8ff docs(queue): one-click cleanup is decided against, and the 0.5% is why`
 - `9f1639c34 test(styles): the undefined-variable guard reads the whole stylesheet, and the docs guard learns what a selector is`
 - `92ee77551 chore(workflow): record the gate's own end-to-end timing run before closing the day`
@@ -43,7 +44,6 @@
 - `76ad0bb10 fix(footprint): each row says when it changed, in the same words the health panel uses`
 - `ffcb844a9 fix(footprint): the section band uses a real theme variable instead of a guessed one`
 - `c16432898 fix(handoff): export and copy carry the edits; copying a bare csv and batch conversion do not`
-- `e95f9665b docs(loss): the journal is where an edit lives, not a log about it`
 
 ## 怎么复核
 

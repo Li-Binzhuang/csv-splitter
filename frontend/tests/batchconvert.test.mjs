@@ -96,8 +96,12 @@ test("batch conversion warns that edits are not carried over", async () => {
   const { editedWarning } = await import("../src/lib/batchconvert.ts");
   assert.equal(editedWarning(0, 5), null);
   assert.match(editedWarning(2, 5), /2 张表有未落盘的编辑/);
-  assert.match(editedWarning(2, 5), /编辑会丢/);
+  assert.match(editedWarning(2, 5), /会把编辑一起写进产物/);
   assert.match(editedWarning(5, 5), /这 5 张表都有未落盘的编辑/);
+  // 12-16 改了行为：转换会物化编辑，所以文案不许再说「编辑会丢」。
+  for (const line of [editedWarning(2, 5), editedWarning(5, 5)]) {
+    assert.ok(!line.includes("编辑会丢"), line);
+  }
   for (const line of [editedWarning(2, 5), editedWarning(5, 5)]) {
     assert.ok(!line.includes("**"), line);
   }

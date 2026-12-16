@@ -8183,3 +8183,38 @@ fn export_and_copy_carry_the_edits_that_only_live_in_the_journal() {
     let copied = std::fs::read_to_string(dir.join("copy-out.csv")).unwrap();
     assert!(copied.contains("999"), "另存的成品丢了编辑：{copied}");
 }
+
+/// 批量转换必须把**未落盘的编辑**一并物化进产物（12-16 决策）：产物是 999，原文件仍是 20。
+/// 之前转换只搬原文件，于是「先修编码再发出去」那条路径交出去的是没编辑过的表。
+#[test]
+fn convert_carries_the_edits_that_only_live_in_the_journal() {
+    let dir = TempDir::new("convertedits");
+    std::fs::write(dir.join("t.csv"), "id,amount\nO1,20\nO2,20\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=amount&value=999",
+    );
+    assert_eq!(status, 200, "{body}");
+    let on_disk = std::fs::read_to_string(dir.join("t.csv")).unwrap();
+    assert!(on_disk.contains("O1,20"), "基文件不该被改写：{on_disk}");
+
+    let (status, body) = post(&server.addr, "/convert?path=t.csv&out=out/t.csv&mkdir=1");
+    assert_eq!(status, 202, "{body}");
+    let job_id: String = body
+        .split(r#""job":""#)
+        .nth(1)
+        .and_then(|rest| rest.split('"').next())
+        .expect("job id")
+        .to_string();
+    let _ = wait_for_job(&server.addr, &job_id);
+    let converted = std::fs::read_to_string(dir.join("out/t.csv")).unwrap();
+    assert!(
+        converted.contains("O1,999"),
+        "转换产物丢了编辑：{converted}"
+    );
+    // 原文件依旧不动，物化只是中间产物。
+    let after = std::fs::read_to_string(dir.join("t.csv")).unwrap();
+    assert!(after.contains("O1,20"), "转换不该改写原文件：{after}");
+}

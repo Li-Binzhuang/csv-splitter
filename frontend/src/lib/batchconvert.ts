@@ -100,15 +100,15 @@ export function keptNote(stopped: boolean): string {
 }
 
 /**
- * 批量转换**只搬原文件**，不物化 journal 里的编辑——实测（12-15）：`O1,20` 改成 999 后，
- * 转换产物 `utf8-x/t.csv` 里仍是 `20`，而且交付出去也看不出任何迹象。
+ * 批量转换会把**未落盘的编辑**一并物化进产物（12-16 起，实测：`O1,20` 改成 999 后，产物是 999、原文件仍 20）。
  *
- * 说清比改行为安全：这句话只提醒，不阻止转换（改行为要白天拍板，见 `docs/NIGHT_QUEUE.md`）。
+ * 所以这句话不再是警告，而是**告知**：用户不需要在「丢编辑」和「手动先落盘」之间选。
+ * 只在他确实有编辑时说，免得每批都念一遍。
  */
 export function editedWarning(edited: number, total: number): string | null {
   if (edited <= 0) return null;
   if (edited === total) {
-    return `这 ${total} 张表都有未落盘的编辑：转换只搬原文件，编辑会丢——先导出一次再转换`;
+    return `这 ${total} 张表都有未落盘的编辑，转换会把编辑一起写进产物（原文件不动）`;
   }
-  return `这批里 ${edited} 张表有未落盘的编辑：转换只搬原文件，编辑会丢——这几张先导出一次再转换`;
+  return `这批里 ${edited} 张表有未落盘的编辑，转换会把编辑一起写进产物（原文件不动）`;
 }

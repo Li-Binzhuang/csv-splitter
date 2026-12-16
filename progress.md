@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-15 收工**。最后一件：`docs/QUICKSTART_AGENT.md` 也做成了脚本 `scripts/check_quickstart_doc.sh`（进 gate 阶段 `quickstart-doc`，`quickstart_doc=ok`）——**第一版自己抓到文档写错**：`report … --spec-text 'datecounts,base_time:status' --format xlsx` 跑不通（xlsx 只支持 summary/columns/rows），已拆成两条示例。
-- 已经做完、待验证的：「一键清理」**已否决**（安全可删仅 0.5%，`docs/NIGHT_QUEUE.md`「已决」并写明重开条件）；代价表＋六种交法审计（只拷 `.csv`/批量转换静默丢编辑，面板已加警告）；`journal` 是编辑唯一存放地；未定义主题变量守卫扫全表；门禁端到端 7820 ms。
-- 明天第一件事：**要不要把「未落盘编辑」物化进批量转换**（`docs/NIGHT_QUEUE.md` 未决，涉及行为改变，白天拍板）；其余按队列走。**不开新功能**。
+- 当前在做什么：**12-16 已裁决并落地**：批量转换**物化编辑**（`/convert` 有 journal 就先物化再转码；产物含编辑、原文件不动），实测 20 万行未编辑 83 ms / 有编辑 127 ms；面板文案改成「转换会把编辑一起写进产物」。全量 gate 绿（227 serve / 1081 前端 / deploy_doc 与 quickstart_doc 均 ok）。
+- 已经做完、待验证的：手动补救路径实测**走不通**（每张多两步且产物改名，不解决问题）；`docs/NIGHT_QUEUE.md` 该条已从「未决」变「已决」；未定义主题变量守卫扫全表；两份文档脚本仍在 gate 里。
+- 明天第一件事：**把「只拷 `.csv` 会丢编辑」写进界面可见处**（访达拷贝拦不住，但导出/另存的提示里可以说明「备份请用导出」）；其余按队列走。**不开新功能**。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：O52 剩下的半截——「改于」这一列已经有时间了，但**还没有排序/高亮**（要不要按时间排、要不要标「今天新长出来的」是判断项，见下）；O60 「改于」这一列的时间基准是**面板打开那一刻定住的**（同一张表里不会出现两种“现在”，但面板开着过了十分钟也不会自己走），要不要跟「再看一遍」一起刷新它。
@@ -12201,6 +12201,17 @@ Round 1855（**批量转换不再沉默：结果面板说「N 张有未落盘的
 Round 1856（**O59 的守卫改成「扫全份 styles.css」：只扫一段挡不住下一个同类问题**, fix, accepted）：
 Round 1857（**裁决：不做「一键清理」——理由是 0.5%，不是「先不做」**, decision, accepted）：
 Round 1858（**「照 Agent quickstart 做一遍」也成了脚本，第一版就抓到文档写错**, fix, accepted）：
+Round 1859（**裁决：批量转换物化编辑——因为「手动补救」这条路实测不解决问题**, fix, accepted）：
+  先量补救路径（用户看到警告后自己动手）：编辑 1 格 **61 ms** → 导出成新文件 **243 ms** → 再转码那个新文件 **1 061 ms**；
+  **产物含编辑，但文件名变了**（`a-export.csv`）——「把整个目录转成 UTF-8」这件事并没有完成，原表的 UTF-8 副本仍是原值。**所以手动路径每张多两步、且解决的不是用户的问题。**
+  一、**决定：转换时一并物化编辑**。`/convert` 在源文件有 journal 时先 `materialize` 再转码；产物含编辑，原文件不动。
+  二、实测：20 万行两张——未编辑 **83 ms**、有编辑 **127 ms**（+44 ms）；产物是 `999`、磁盘原文仍 `20`；**无临时文件残留**。
+     5 张（2 张有编辑）批量：`t-0.csv` 为 `O1,999`、`t-2.csv` 仍 `20`——只对有编辑的那几张物化。
+  三、面板文案从「编辑会丢」改成「**转换会把编辑一起写进产物（原文件不动）**」——说的现在是事实，不是警告；`batchconvert` **13 passed**、前端 **1081**。
+  四、新增 Rust 回归 `convert_carries_the_edits_that_only_live_in_the_journal`（先断言基文件未改，再断言产物含 999）：`serve` **227 passed**。
+  五、决定与理由写进 `docs/NIGHT_QUEUE.md`「已决」；`docs/HANDOFF_EDITS_AUDIT.md` 的⑥与 `docs/FOOTPRINT_COST_TABLE.md` 同步更新。
+
+
   验收：`scripts/check_quickstart_doc.sh` → **`quickstart_doc=ok`**（六项：stdio `initialize`、建会话+token+`csvx_schema` **rows=2**、
   `audit` 有 lines、`convert --format xlsx --highlight`、`report → xlsx`、`install_skill.sh` 装到 `$DSH_HOME`）；已进 gate（阶段 `quickstart-doc`，`gate passed`）。
   一、**判据达标：第一版自己抓到一处不一致**——文档的 `csvx report … --spec-text 'datecounts,base_time:status' --format xlsx` 跑不通；

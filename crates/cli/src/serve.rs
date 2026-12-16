@@ -1179,8 +1179,32 @@ fn start_convert(
         }
     };
     let result_path = out.clone();
+    let journal_path = csvx_core::workbook::Journal::sidecar(&input);
+    let has_edits = journal_path.exists();
     let id = jobs.submit("convert", move |tx| {
-        match csvx_core::encoding::transcode(&input, &out, from, to, 8 * 1024 * 1024) {
+        // 转换默认搬的是**磁盘上的原文件**，而编辑住在 `.journal` 里（实测：删掉 journal 编辑就没了）。
+        // 于是「转换出来的 UTF-8 副本」曾经是没编辑过的表——批量转换面板只能警告，用户没有好路径。
+        // 现在：有编辑就先物化，再转码这份物化结果；产物因此**含编辑**，原文件仍不动。
+        let materialised = if has_edits {
+            match csvx_core::sheet::materialize(
+                &input,
+                &csvx_core::sheet::ReadOptions::default(),
+                &tx,
+            ) {
+                Ok(m) => Some(m),
+                Err(e) => {
+                    tx.send(ProgressEvent::Error(e.to_string())).ok();
+                    return;
+                }
+            }
+        } else {
+            None
+        };
+        let source = materialised
+            .as_ref()
+            .map(|m| m.path())
+            .unwrap_or(input.as_path());
+        match csvx_core::encoding::transcode(source, &out, from, to, 8 * 1024 * 1024) {
             Ok(_) => {
                 tx.send(ProgressEvent::Finished {
                     output: result_path,
