@@ -196,3 +196,12 @@ test("表里有「改于」这一列，且整行都跟着变宽", () => {
   assert.ok(dialogSource.includes("footprintWhen(item.modified, when)"), "行里没按 footprintWhen 显示时间");
   assert.ok(dialogSource.includes("colSpan={4}"), "段标题还按 3 列跨，加上新列会错位");
 });
+
+// 12-16：落单 journal 会改错表——界面必须说出来，并给「仍然应用 / 丢弃」两条路。
+test("stale journal banner names both choices", () => {
+  const table = readFileSync(new URL("../src/components/DataTable.tsx", import.meta.url), "utf8");
+  assert.ok(table.includes("stale-journal"), "缺少陈旧编辑提示块");
+  assert.ok(table.includes("仍然应用"), "缺少「仍然应用」");
+  assert.ok(table.includes("丢弃这条编辑记录"), "缺少「丢弃」");
+  assert.ok(/比它还旧/.test(table), "提示必须说明它比表还旧");
+});

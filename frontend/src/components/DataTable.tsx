@@ -212,6 +212,7 @@ import {
   type BatchState,
 } from "../lib/exportparts";
 import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun } from "../lib/firstrun";
+import { discardJournal } from "../lib/api";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
 import { isErrorNotice, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
@@ -784,6 +785,8 @@ export function DataTable({
         // where the encoding chip already sits, instead of letting the grid show tofu silently.
         const hint = misdecodedHint((meta.columns ?? []).join("，"), meta.encoding ?? "");
         if (hint) setNotice(hint, true);
+        // 这条编辑记录比这张表还旧：很可能不属于它（12-16 实测：界面读出 X1,999，而磁盘是 X1,7）。
+        setStaleJournal(Boolean(meta.journalStale) && (meta.operations ?? 0) > 0);
       })
       .catch((problem: unknown) => {
         // Not a banner: the empty state below explains it where the rows would have been.
@@ -1097,6 +1100,9 @@ export function DataTable({
   };
   // First-run guidance: dismissed once, never nagging again.
   const [firstRunDismissed, setFirstRunDismissed] = useState(() => loadFirstRunDismissed());
+  /** 这张表带着一条「比它还旧」的编辑记录：说出来，别让用户以为那是自己的改动。 */
+  const [staleJournal, setStaleJournal] = useState(false);
+
   const firstRunVisible = showFirstRun({
     hasSheet: path !== "",
     hasFilter: query.where !== "",
@@ -3925,6 +3931,39 @@ export function DataTable({
             </div>
           );
         })()
+      ) : null}
+
+      {staleJournal ? (
+        <div className="stale-journal" role="alert">
+          <span>
+            这张表有一条<strong>比它还旧</strong>的编辑记录——它可能来自改名前的同一张表，也可能根本属于别的表；你现在看到的值可能不是这张表的。
+          </span>
+          <button
+            className="link-button"
+            onClick={() => {
+              // 仍然应用：默认就是这样，点一下只是把提示收起来。
+              setStaleJournal(false);
+            }}
+          >
+            仍然应用
+          </button>
+          <button
+            className="link-button"
+            onClick={() => {
+              void (async () => {
+                try {
+                  const result = await discardJournal(path);
+                  setStaleJournal(false);
+                  setNotice(`已丢弃这条编辑记录（${result.discarded} 条），这张表现在读的是磁盘原文`);
+                } catch (problem) {
+                  setNotice(`丢弃失败：${formatError(problem)}`, true);
+                }
+              })();
+            }}
+          >
+            丢弃这条编辑记录
+          </button>
+        </div>
       ) : null}
 
       {firstRunVisible ? (

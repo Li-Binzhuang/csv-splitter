@@ -337,6 +337,7 @@ written on refusal, and `actual` says what the value is now.
 | GET | `/stats` `/analyze` `/filter` `/search` `/validate` | 画像、检索与校验 |
 | GET | `/groupby` `/pivot` `/style` `/chart` `/layout` | 聚合与展示元数据 |
 | GET | `/book` `/files` `/download` | 目录、书、下载（`book?root=` 不存在时 400；`max`/`limit` 截断时带 `total`/`hidden`）|
+| POST | `/journal-discard` | **丢弃**这张表的编辑记录（journal / redo / 分组边界），不可逆；响应带 `discarded`（删掉几条）| 
 | GET | `/footprint` | **只读**列目录里所有东西（含 `.idx`/`.journal`/`utf8-*/` 产物），带 `bytes` 与 `modified`；供界面判断哪些是 csvx 留的。上限 5000 条，超出带 `truncated` |
 | GET | `/job` `/jobs` | 异步任务状态 |
 | POST | `/split` `/merge` `/sort` `/dedupe` `/partition` `/lookup` `/concat` `/columns` `/convert` `/warm` `/index` `/parquet` | 拆分、查找、预热与后台任务（`/parquet` 建列式缓存）|

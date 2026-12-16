@@ -8218,3 +8218,42 @@ fn convert_carries_the_edits_that_only_live_in_the_journal() {
     let after = std::fs::read_to_string(dir.join("t.csv")).unwrap();
     assert!(after.contains("O1,20"), "转换不该改写原文件：{after}");
 }
+
+/// 底稿在编辑之后被重写：`/sheet` 必须说 `journalStale`，否则界面会把别的表的编辑当成本表的改动（12-16 实测）。
+#[test]
+fn a_journal_older_than_its_base_is_reported_as_stale() {
+    let dir = TempDir::new("stalejournal");
+    std::fs::write(dir.join("t.csv"), "order_id,amount\nO1,20\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=amount&value=999",
+    );
+    assert_eq!(status, 200, "{body}");
+    let (_, fresh) = get(&server.addr, "/sheet?path=t.csv");
+    assert!(
+        fresh.contains(r#""journalStale":false"#),
+        "刚编辑完不该是陈旧：{fresh}"
+    );
+
+    // 底稿被别的东西重写（例如从备份恢复、或外部工具另存），而 journal 还是旧的。
+    std::thread::sleep(std::time::Duration::from_secs(3));
+    std::fs::write(dir.join("t.csv"), "order_id,amount\nX1,7\n").unwrap();
+    let (_, stale) = get(&server.addr, "/sheet?path=t.csv");
+    assert!(
+        stale.contains(r#""journalStale":true"#),
+        "重写底稿后必须报陈旧：{stale}"
+    );
+    assert!(
+        stale.contains(r#""operations":1"#),
+        "编辑记录仍在（要由用户决定丢不丢）：{stale}"
+    );
+
+    let (status, body) = post(&server.addr, "/journal-discard?path=t.csv");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains(r#""discarded":1"#), "{body}");
+    let (_, after) = get(&server.addr, "/rows?path=t.csv&count=2");
+    assert!(after.contains("X1"), "{after}");
+    assert!(!after.contains("999"), "丢弃后不该再显示旧编辑：{after}");
+}

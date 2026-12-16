@@ -498,6 +498,7 @@ fn handle(
             "/lookup" => start_lookup(&mut stream, root, jobs, &params),
             "/concat" => start_concat(&mut stream, root, jobs, &params),
             "/columns" => start_columns_reshape(&mut stream, root, jobs, &params),
+            "/journal-discard" => journal_discard(&mut stream, root, &params),
             "/convert" => start_convert(&mut stream, root, jobs, &params),
             "/copy" => start_copy(&mut stream, root, jobs, &params),
             "/edit" => edit_apply(&mut stream, root, jobs, &params),
@@ -745,6 +746,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
     ("/meta", &["path", "delim"]),
     ("/cell", &["path", "row", "col", "delim"]),
     ("/journal", &["path", "delim"]),
+    ("/journal-discard", &["path"]),
     (
         "/xlsx",
         &["path", "sheet", "limit", "delim", "action", "value"],
@@ -1074,6 +1076,8 @@ const WRITE_ROUTES: &[&str] = &[
     "POST /copy",
     "POST /warm",
     "POST /edit",
+    // 显式丢弃 journal：只在「这条记录看起来不属于这张表」时才有人点它（12-16 的孤儿/陈旧提示）。
+    "POST /journal-discard",
     "POST /xlsx",
     "POST /replace",
     "POST /index",
@@ -2099,6 +2103,46 @@ fn cell_endpoint(
 /// A front-end shows an undo stack; this is the stack. Each operation carries its
 /// human description (1-based rows, the same text the CLI prints), so a UI can label a
 /// button without re-deriving anything.
+/// `POST /journal-discard?path=…` —— **丢弃**这张表的编辑记录（journal / redo / 分组边界全删）。
+///
+/// 这是不可逆的破坏性动作，只有当界面确认「这条记录看起来不属于这张表」时才该被点到；
+/// 响应里如实说删掉了多少条编辑，让用户知道丢了什么。
+fn journal_discard(
+    stream: &mut TcpStream,
+    root: &Path,
+    params: &HashMap<String, String>,
+) -> io::Result<()> {
+    let (path, rel) = match resolve_reason(root, params) {
+        Ok(v) => v,
+        Err(reason) => return bad_path_reason(stream, reason),
+    };
+    let ops = Journal::load(&Journal::sidecar(&path))
+        .map(|journal| journal.len())
+        .unwrap_or(0);
+    for sidecar in [
+        Journal::sidecar(&path),
+        Journal::redo_sidecar(&path),
+        Journal::blocks_sidecar(&path),
+    ] {
+        match std::fs::remove_file(&sidecar) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => {
+                return respond_json(
+                    stream,
+                    500,
+                    &format!(r#"{{"error":{}}}"#, json_str(&write_failure(&sidecar, &e))),
+                )
+            }
+        }
+    }
+    respond_json(
+        stream,
+        200,
+        &format!(r#"{{"path":{},"discarded":{}}}"#, json_str(&rel), ops),
+    )
+}
+
 fn journal_endpoint(
     stream: &mut TcpStream,
     root: &Path,
@@ -6039,6 +6083,25 @@ fn sheet_meta(
         .collect();
     // Whether random access is already paid for. A client that pages a big file can
     // look here first and pre-warm instead of eating the scan inside a request.
+    // **这条编辑记录还认这张表吗？** 没有底稿指纹时只有一个便宜的旁证：journal 的 mtime 比底稿还旧，
+    // 说明这份 journal 是在**当前这份内容之前**写的——它很可能是别的表的编辑（12-16 实测的 ④：
+    // 界面读出 X1,999，而磁盘是 X1,7）。阈值取 2 秒，避免「同一秒内先写底稿再写 journal」的抖动。
+    let journal_stale = {
+        let sidecar = csvx_core::workbook::Journal::sidecar(&path);
+        match (std::fs::metadata(&sidecar), std::fs::metadata(&path)) {
+            (Ok(j), Ok(b)) => {
+                let j_at = j.modified().ok();
+                let b_at = b.modified().ok();
+                match (j_at, b_at) {
+                    (Some(j_at), Some(b_at)) => {
+                        matches!(j_at.checked_add(std::time::Duration::from_secs(2)), Some(limit) if limit < b_at)
+                    }
+                    _ => false,
+                }
+            }
+            _ => false,
+        }
+    };
     let index_sidecar = csvx_core::index::SparseIndex::sidecar_path(&path);
     let indexed = index_sidecar.exists();
     let index_bytes = if indexed {
@@ -6052,7 +6115,7 @@ fn sheet_meta(
         stream,
         200,
         &format!(
-            r#"{{"path":{},"stamp":{},"columns":[{}],"frozenColumns":[{}],"rows":{},"encoding":{},"delimiter":{},"edited":{},"operations":{},"lastOperation":{},"capabilities":[{}],"layout":{},"journal":{},"indexed":{},"indexBytes":{},"parquet":{{"fresh":{},"bytes":{}}},"cost":{}}}"#,
+            r#"{{"path":{},"stamp":{},"columns":[{}],"frozenColumns":[{}],"rows":{},"encoding":{},"delimiter":{},"edited":{},"operations":{},"lastOperation":{},"capabilities":[{}],"layout":{},"journal":{},"journalStale":{},"indexed":{},"indexBytes":{},"parquet":{{"fresh":{},"bytes":{}}},"cost":{}}}"#,
             json_str(&params.get("path").cloned().unwrap_or_default()),
             json_str(&journal_stamp(&path)),
             cols.join(","),
@@ -6066,6 +6129,7 @@ fn sheet_meta(
             caps.join(","),
             layout_json,
             json_str(&sheet.journal_path().to_string_lossy()),
+            journal_stale,
             indexed,
             index_bytes,
             csvx_core::sql_cache::is_fresh(&path),

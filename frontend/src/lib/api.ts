@@ -188,6 +188,8 @@ export interface SheetMeta {
   rows: number;
   edited: boolean;
   operations: number;
+  /** journal 比底稿还旧：这条编辑记录很可能不属于这张表（12-16 实测的「落单 journal 改错表」）。 */
+  journalStale?: boolean;
   indexed: boolean;
   [key: string]: unknown;
 }
@@ -833,7 +835,11 @@ export function createSample(): Promise<{ ok: boolean; path: string; created: bo
   return request(PATHS.demo, {});
 }
 
-/** 目录里都有什么（只读）：含 sidecar 与产物目录，用来判断「哪些是 csvx 留的」。 */
+/** 丢弃这张表的编辑记录（不可逆）。只在界面确认「这条记录不属于这张表」时才调。 */
+export function discardJournal(path: string): Promise<{ path: string; discarded: number }> {
+  return request("/journal-discard", { path }, post);
+}
+
 export function footprint(dir: string): Promise<{
   dir: string;
   total: number;
