@@ -3909,3 +3909,14 @@ button.danger:disabled {
   padding-top: 10px;
 }
 
+
+/* 「这张表在别处被改过了」：与 notice 同一族——提醒、不挡路、不自动刷新。 */
+.changed-elsewhere {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--warn);
+  margin-bottom: 8px;
+}

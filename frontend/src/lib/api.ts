@@ -193,6 +193,8 @@ export interface SheetMeta {
   /** journal 最后修改时间（unix 秒）与底稿的时间：横幅里的判断依据。 */
   journalMtime?: number;
   baseMtime?: number;
+  /** journal 指纹：焦点探针用它判断「这张表在别处被改过没有」（`docs/NIGHT_QUEUE.md`）。 */
+  stamp?: string;
   indexed: boolean;
   [key: string]: unknown;
 }

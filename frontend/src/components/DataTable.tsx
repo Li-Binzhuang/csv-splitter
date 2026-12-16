@@ -215,6 +215,11 @@ import { FIRST_RUN_STEPS, dismissFirstRun, loadFirstRunDismissed, showFirstRun }
 import { discardJournal } from "../lib/api";
 import { staleJournalChoices, staleJournalSentence, type StaleJournalFacts } from "../lib/stalejournal";
 import { freshness } from "../lib/freshness";
+import {
+  changedElsewhere as changedElsewhereDetected,
+  changedElsewhereSentence,
+  shouldProbe,
+} from "../lib/focusprobe";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
 import { isErrorNotice, nextNoticeSeq, noticeStartsTimer } from "../lib/notice";
 import { nextScrollLeft, opensEditor, ownsKeys, startsSelection } from "../lib/keys";
@@ -1128,6 +1133,13 @@ export function DataTable({
   // 实测另一个标签的写入在这里永远看不到，所以「不知道自己看的是旧的」是最后一类静默。
   const [loadedAt, setLoadedAt] = useState(() => Date.now());
   const [ageTick, setAgeTick] = useState(() => Date.now());
+  // 「这张表在我看别处的时候被改过吗」：只在**窗口重新获得焦点**时探一次 `/sheet` 的 stamp
+  // （实测 6.1 ms、与表大小无关；5 秒节流见 `focusprobe.ts` 的注释）。**不轮询、不自动刷新。**
+  const [changedElsewhere, setChangedElsewhere] = useState(false);
+  const knownStamp = useRef<string | null>(null);
+  const lastProbeAt = useRef(0);
+  // 「先不管」要接受的是**这一次**变化，不是每次切窗都再弹一遍。
+  const pendingStamp = useRef<string | null>(null);
 
   const firstRunVisible = showFirstRun({
     hasSheet: path !== "",
@@ -1347,6 +1359,9 @@ export function DataTable({
       );
       // Frozen rows are a count, kept apart from the column list (and remembered per sheet).
       setFrozenRows(readFrozenRows(path));
+      // 记住这次的 stamp：自己刷新过之后不该再报「别处改过」。
+      knownStamp.current = sheetMeta?.stamp ?? knownStamp.current;
+      setChangedElsewhere(false);
       setJournal(journalResult);
       // A filtered window reports the matched count itself, so a joined
       // `where=a|b` needs no second endpoint (and /filter only takes one clause).
@@ -1390,14 +1405,50 @@ export function DataTable({
     }
   }, [path, query, ensureBlocks]);
 
-  useEffect(() => {
+  // 「真的重读一遍」：缓存、待取块、行号映射、滚动位置一起复位，然后重新拉 meta 与首屏。
+  // 焦点提示的「刷新看最新值」必须走这里——只调 refreshMeta 会刷新元数据、格子仍来自缓存
+  // （12-16 实测：`/rows` 已经是 321，界面还显示 888）。
+  const reloadSheet = useCallback(() => {
     cacheRef.current.clear();
     pendingRef.current.clear();
     rowIdsRef.current.clear();
     setStart(0);
     void refreshMeta();
+  }, [refreshMeta]);
+
+  useEffect(() => {
+    reloadSheet();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, query]);
+
+  useEffect(() => {
+    // 只在「窗口重新获得焦点 / 标签页变回可见」时探一次；**没有定时器**。
+    // 节流 5 秒的依据写在 `focusprobe.ts`：实测可见频率 1.41 s，5 秒把 12 次/分压到 3 次/分。
+    const probe = () => {
+      const now = Date.now();
+      if (!shouldProbe(now, lastProbeAt.current)) return;
+      lastProbeAt.current = now;
+      void fetchSheet(path)
+        .then((meta) => {
+          if (changedElsewhereDetected(knownStamp.current, meta.stamp)) {
+            pendingStamp.current = meta.stamp ?? null;
+            setChangedElsewhere(true);
+          }
+        })
+        .catch(() => {
+          // 探针失败不说话：它只是个提醒，不能影响正在用的界面。
+        });
+    };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") probe();
+    };
+    window.addEventListener("focus", probe);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("focus", probe);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [path]);
 
   // One place computes what the tab should say; the strip only renders it.
   const tabMarkNow = tabMark({
@@ -3957,6 +4008,34 @@ export function DataTable({
             </div>
           );
         })()
+      ) : null}
+
+      {changedElsewhere ? (
+        <div className="changed-elsewhere" role="alert">
+          <span>{changedElsewhereSentence()}</span>
+          <button
+            className="link-button"
+            onClick={() => {
+              setChangedElsewhere(false);
+              reloadSheet();
+            }}
+            title="重新读一遍这张表（你的滚动位置会回到开头）"
+          >
+            刷新看最新值
+          </button>
+          <button
+            className="link-button"
+            onClick={() => {
+              // 先不管：收起提示，并把这次的 stamp 当作已知——只有**新的**变化才再提醒。
+              knownStamp.current = pendingStamp.current ?? knownStamp.current;
+              pendingStamp.current = null;
+              setChangedElsewhere(false);
+            }}
+            title="继续看当前这份数据，不再提示这次变化"
+          >
+            先不管
+          </button>
+        </div>
       ) : null}
 
       {staleJournal ? (
