@@ -12,12 +12,12 @@ test("a minute-old sheet says how old and what to do", () => {
   const line = freshness(3 * 60_000);
   assert.ok(line);
   assert.match(line.sentence, /3 分钟前/);
-  assert.match(line.sentence, /点「刷新」/);
+  assert.match(line.sentence, /点旁边的「再看一遍」/);
   assert.ok(!line.sentence.includes("**"), line.sentence);
 });
 
 test("an hour-old sheet switches to hours without losing the advice", () => {
   const line = freshness(90 * 60_000);
   assert.match(line.sentence, /1 小时 30 分前/);
-  assert.match(line.sentence, /刷新/);
+  assert.match(line.sentence, /再看一遍/);
 });

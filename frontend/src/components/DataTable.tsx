@@ -5928,8 +5928,15 @@ export function DataTable({
 
       <footer className="table-footer" aria-label="状态栏">
         {freshness(ageTick - loadedAt) ? (
-          <span className="cell-status data-age" title="这张表的数据是何时取回来的；不会自动更新">
+          <span
+            className="cell-status data-age"
+            title="这张表的数据是何时取回来的；不会自动更新——看到时间就按「再看一遍」"
+          >
             <span className="cell-status-field">{freshness(ageTick - loadedAt)?.sentence}</span>
+            {/* 新概念必须配一个能按的东西：句子说「点旁边的『再看一遍』」，这里就是那个按钮。 */}
+            <button className="link-button" onClick={() => void refreshMeta()} disabled={state === "loading"}>
+              再看一遍
+            </button>
           </span>
         ) : null}
         {showsPageLines ? (

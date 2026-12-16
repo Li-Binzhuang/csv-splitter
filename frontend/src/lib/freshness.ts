@@ -22,6 +22,6 @@ export function freshness(ageMs: number): Freshness | null {
       : `${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分前`;
   return {
     ageMs,
-    sentence: `显示的是 ${label}的数据——如果别人也改过这张表，你现在看到的可能是旧的；点「刷新」看最新值。`,
+    sentence: `显示的是 ${label}的数据——如果别人也改过这张表，你现在看到的可能是旧的；点旁边的「再看一遍」看最新值。`,
   };
 }

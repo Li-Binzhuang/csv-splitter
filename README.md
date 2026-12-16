@@ -1175,6 +1175,12 @@ csvx/
 **No GUI here.** A front-end talks to `serve`; this repository is the engine, the CLI
 and the API behind it.
 
+
+## 表格底部那行「N 分钟前」是什么意思
+
+数据不是自动推送的：别人改了同一张表，你这边不会自己更新。所以底部会写
+「显示的是 N 分钟前的数据」——**看到它就按旁边那个「再看一遍」**，那是刷新。
+
 ## License
 
 [MIT](LICENSE)
