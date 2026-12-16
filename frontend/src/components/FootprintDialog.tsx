@@ -5,7 +5,7 @@
 
 import { Fragment, useEffect, useState } from "react";
 import { footprint as readFootprint } from "../lib/api";
-import { footprint, footprintHeadline, footprintHiddenNote, footprintSections, footprintWindow, footprintWhen, formatBytes } from "../lib/footprint";
+import { footprint, footprintHeadline, footprintHiddenNote, footprintReadAt, footprintSections, footprintWindow, footprintWhen, formatBytes } from "../lib/footprint";
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
 
@@ -26,6 +26,8 @@ export function FootprintDialog({
   const [attempt, setAttempt] = useState(0);
   // 点了要有反应：慢目录上这条请求可能要一会儿，按钮不能看起来像没按动。
   const [busy, setBusy] = useState(false);
+  // 「这份清单是什么时候读回来的」：和每行的「改于」分开说，用户才知道刚才那一下读到的算不算新。
+  const [readAt, setReadAt] = useState(0);
 
   useEffect(() => {
     setError("");
@@ -35,7 +37,9 @@ export function FootprintDialog({
       try {
         const listing = await readFootprint(dir);
         const summary = footprint(listing.files);
-        setWhen(Date.now());
+        const readBack = Date.now();
+        setWhen(readBack);
+        setReadAt(readBack);
         setState({ items: summary.items, summary });
         if (listing.truncated) setNote(`文件太多，只列了前 ${listing.count} 个（这个目录不止这些）`);
       } catch (problem) {
@@ -65,6 +69,8 @@ export function FootprintDialog({
         <DialogKeys onClose={onClose} />
         <h2 id="footprint-title">这个目录里有什么</h2>
         <p className="hint">{footprintHeadline(summary, error)}</p>
+        {/* 清单读回来的时刻单独说一句：每一行的「改于」说的是文件，不是这一屏。 */}
+        {footprintReadAt(readAt, when) ? <p className="hint footprint-readat">{footprintReadAt(readAt, when)}</p> : null}
         {summary.items.length > 0 ? (
           <table className="book-table footprint-table">
             <thead>

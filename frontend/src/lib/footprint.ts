@@ -181,6 +181,20 @@ export function formatBytes(bytes: number): string {
  * 同一个目录在两个面板里，时间不该有两种读法（12-15 实测：面板只说合计字节、体检那边目录名带秒）。
  * 后端没给时间就返回空串——**绝不编造一个时间**。
  */
+/**
+ * 「这份清单是什么时候读回来的」——和每一行的「改于」不是一回事：
+ * 「改于」说的是文件本身，这里说的是屏幕上这一屏是什么时候拿到的。
+ * 没读过（0 / NaN）就返回空串，不编造。
+ */
+export function footprintReadAt(readAt: number | undefined, now: number): string {
+  if (!readAt || !Number.isFinite(readAt) || readAt <= 0) return "";
+  const then = new Date(readAt);
+  const clock = `${String(then.getHours()).padStart(2, "0")}:${String(then.getMinutes()).padStart(2, "0")}`;
+  const dayOf = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  if (dayOf(then) === dayOf(new Date(now))) return `这份清单读于 ${clock}`;
+  return `这份清单读于 ${then.getMonth() + 1}月${then.getDate()}日 ${clock}`;
+}
+
 export function footprintWhen(modified: number | undefined, now: number): string {
   if (!modified || !Number.isFinite(modified) || modified <= 0) return "";
   const then = new Date(modified);

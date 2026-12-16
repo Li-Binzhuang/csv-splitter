@@ -1,7 +1,7 @@
 // 只分类，不删除：原文件绝不能出现在可删那一栏。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classify, footprint, footprintHeadline, footprintHiddenNote, footprintSections, footprintSentence, footprintWhen, footprintWindow, formatBytes } from "../src/lib/footprint.ts";
+import { classify, footprint, footprintHeadline, footprintHiddenNote, footprintReadAt, footprintSections, footprintSentence, footprintWhen, footprintWindow, formatBytes } from "../src/lib/footprint.ts";
 
 test("原文件、sidecar、产物各归各位", () => {
   assert.equal(classify("orders.csv").bucket, "original");
@@ -204,7 +204,7 @@ test("再看一遍会刷新「改于」的时间基准", () => {
     dialogSource.includes("const [when, setWhen] = useState(() => Date.now());"),
     "「现在」还是定死的，重读后不会走",
   );
-  const moved = dialogSource.indexOf("setWhen(Date.now());");
+  const moved = dialogSource.indexOf("setWhen(readBack);");
   const applied = dialogSource.indexOf("setState({ items: summary.items, summary })");
   assert.ok(moved >= 0, "重读成功后没把「现在」往前挪");
   assert.ok(applied >= 0 && moved < applied, "「现在」必须在写入新清单之前更新，否则这次重读仍按旧时刻算");
@@ -217,6 +217,22 @@ test("再看一遍在读的时候会说自己正在读", () => {
   assert.ok(dialogSource.includes("} finally {"), "失败路径也必须退出读取中，否则按钮永远卡住");
   assert.ok(dialogSource.includes("disabled={busy}"), "读取中按钮还能再点，会叠请求");
   assert.ok(dialogSource.includes('busy ? "正在读…" : "再看一遍"'), "读取中没有可读的反馈");
+});
+
+// 12-16：清单的「读于」和每一行的「改于」不是一回事，界面要把两者分开说。
+test("这份清单读于什么时候：只给时刻，没读过就不编", () => {
+  const now = new Date(2026, 11, 16, 14, 32, 0).getTime();
+  assert.equal(footprintReadAt(new Date(2026, 11, 16, 14, 32, 0).getTime(), now), "这份清单读于 14:32");
+  assert.equal(footprintReadAt(new Date(2026, 11, 15, 23, 58, 0).getTime(), now), "这份清单读于 12月15日 23:58");
+  assert.equal(footprintReadAt(0, now), "");
+  assert.equal(footprintReadAt(Number.NaN, now), "");
+  assert.equal(footprintReadAt(undefined, now), "");
+});
+
+test("对话框把读回时刻说在清单上方", () => {
+  assert.ok(dialogSource.includes("setReadAt(readBack);"), "读回来没记下时刻");
+  assert.ok(dialogSource.includes("footprintReadAt(readAt, when)"), "界面没把这句说出来");
+  assert.ok(dialogSource.indexOf("footprintReadAt(readAt, when)") < dialogSource.indexOf("<table"), "这句必须在清单上方，跑到表尾就没人看见");
 });
 
 // 12-16：落单 journal 会改错表——界面必须说出来，并给「仍然应用 / 丢弃」两条路。
