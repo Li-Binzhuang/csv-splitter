@@ -12260,6 +12260,12 @@ Round 1878（**列宽的代价实测：常数级，不随行数涨（100k 18.4 m
 Round 1879（**README 用三行说清「导出的 xlsx 打开是什么样」（唯一剩余空白：结论没被使用文档继承）**, docs, accepted）：
 Round 1880（**收工：接力块换成「真没做过的」那条，并把优先级写进队列**, chore, accepted）：
 Round 1881（**裁决所需三个数字先拿到：探 stamp 6.1 ms / 切窗口 1.41 s 一次 / 5 秒节流把 12 次压到 3 次**, docs, accepted）：
+Round 1882（**收工确认：文档四守卫 + 全量 gate 全绿；接力块指向那条已有数字的裁决**, chore, accepted）：
+  一、`relay_block=ok`、`doc_steps=ok`、`deploy_doc=ok`、`quickstart_doc=ok`、`night_checkpoint` 绿；
+  二、**全量 gate passed**（`tests` 112.1 s、`ui-e2e` 69.4 s、`install-offline` 10.2 s）；今日 **30 笔**、`ahead 0`；
+  三、接力块明天第一件仍是那条裁决，**三个数字已在 `docs/NIGHT_QUEUE.md`**（探 stamp 6.1 ms / 可见频率 1.41 s / 5 秒节流 12→3 次），明天**不必重测**。
+
+
   一、`/sheet` 探测（本机，每表 12 次取中位）：**3 行表 6.1 ms、100 万行表 6.1 ms**（范围 0.8–23.7），响应约 1 KB——**`/sheet` 不扫数据行**，代价与表大小无关。
      （首测 125 ms 是假的：当时 24 MB 文件正被 `cp` 复制，重测后归位；写进文档时只留干净数字。）
   二、窗口焦点频率（CDP 交替激活两标签、各停 700 ms，共 12 次来回）：**「变回可见」每 1.41 s 一次**（间隔最小 1409 / 中位 1417 / 最大 1424 ms）。
