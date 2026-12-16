@@ -29,6 +29,9 @@ CHROME_BIN="${CSVX_E2E_CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Go
 curl -sf "http://127.0.0.1:${CDP_PORT}/json/version" >/dev/null 2>&1 && skip "port ${CDP_PORT} already serves CDP"
 [ -d "$FRONTEND/node_modules" ] || skip "frontend/node_modules is missing — run npm ci in frontend/"
 
+# 每次从干净目录开始：上一次留下的 `orders.csv.journal` 会让底稿看起来「更新」，
+# 于是「陈旧 journal」判定（12-17 的 409）会把这一步的编辑挡掉——那是夹具没洗干净，不是产品问题。
+rm -rf "$ROOT"
 mkdir -p "$ROOT"
 # The same shape as the audit: 20,120 rows, five cities, one column edited later.
 python3 - "$ROOT/orders.csv" "$ROWS" <<'PY'
