@@ -24,10 +24,13 @@ export function FootprintDialog({
   const [note, setNote] = useState("");
   // 「再看一遍」：面板开着时目录可能又多了东西，重开对话框太笨；失败时也靠它重试。
   const [attempt, setAttempt] = useState(0);
+  // 点了要有反应：慢目录上这条请求可能要一会儿，按钮不能看起来像没按动。
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setError("");
     setNote("");
+    setBusy(true);
     void (async () => {
       try {
         const listing = await readFootprint(dir);
@@ -37,6 +40,8 @@ export function FootprintDialog({
         if (listing.truncated) setNote(`文件太多，只列了前 ${listing.count} 个（这个目录不止这些）`);
       } catch (problem) {
         setError(formatError(problem));
+      } finally {
+        setBusy(false);
       }
     })();
   }, [dir, attempt]);
@@ -112,7 +117,9 @@ export function FootprintDialog({
         </p>
         {error ? <div className="error">{error}</div> : null}
         <div className="dialog-actions">
-          <button onClick={() => setAttempt((n) => n + 1)}>再看一遍</button>
+          <button onClick={() => setAttempt((n) => n + 1)} disabled={busy}>
+            {busy ? "正在读…" : "再看一遍"}
+          </button>
           <button onClick={onClose}>关闭</button>
         </div>
       </section>

@@ -210,6 +210,15 @@ test("再看一遍会刷新「改于」的时间基准", () => {
   assert.ok(applied >= 0 && moved < applied, "「现在」必须在写入新清单之前更新，否则这次重读仍按旧时刻算");
 });
 
+// 12-16：点了要有反应——慢目录上「再看一遍」要等一会儿，别让按钮看起来没按动。
+test("再看一遍在读的时候会说自己正在读", () => {
+  assert.ok(dialogSource.includes("const [busy, setBusy] = useState(false);"), "缺少读取中状态");
+  assert.ok(dialogSource.includes("setBusy(true);"), "开始读时没进入读取中");
+  assert.ok(dialogSource.includes("} finally {"), "失败路径也必须退出读取中，否则按钮永远卡住");
+  assert.ok(dialogSource.includes("disabled={busy}"), "读取中按钮还能再点，会叠请求");
+  assert.ok(dialogSource.includes('busy ? "正在读…" : "再看一遍"'), "读取中没有可读的反馈");
+});
+
 // 12-16：落单 journal 会改错表——界面必须说出来，并给「仍然应用 / 丢弃」两条路。
 test("stale journal banner names both choices", () => {
   const table = readFileSync(new URL("../src/components/DataTable.tsx", import.meta.url), "utf8");
