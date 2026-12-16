@@ -96,7 +96,10 @@ export function FolderHealthDialog({
       }
       setSheets(collected);
       setStatus("");
-      setChecked((current) => current);
+      // 勾选必须跟着新列表走：重扫前勾了、重扫前删掉的文件不该还在「批量转成 UTF-8（N 张）」里
+      // （12-16 实测：`setChecked((current) => current)` 是个空操作，删除后计数还留着它）。
+      const available = new Set(collected.map((sheet) => sheet.path));
+      setChecked((current) => current.filter((path) => available.has(path)));
     } catch (problem) {
       setError(formatError(problem));
     } finally {
