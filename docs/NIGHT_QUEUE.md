@@ -198,6 +198,26 @@ Excel 用默认 **8.43 字符**：长备注被邻格裁掉、六位金额顶边�
 
 估出来的宽度**观感**只有人看才知道（60 行的夹具够不够、中文列是不是过宽）。所以这条留白天：**看一眼再定，夜间不动导出行为。**
 
+## 已做：e2e 超时现在会说「在等什么、现状是什么」（2026-12-16）
+
+12-16 门禁里 `ui-e2e / first-run` 超时**没有 FAIL 行**，只能「单独再跑一遍」才敢判是 flake 还是回归。现在两层都改了：
+
+1. `frontend/scripts/check_firstrun_e2e.mjs` 的 `waitFor`：超时抛出的错误里带 **等了多久、等的是哪个条件、
+   屏幕上现在有哪些 `.dialog`（含 class 与标题）、有没有 first-run 条与表格**，并提示
+   「单独跑能过就怀疑并行 gate 的顺序，不是回归」。
+2. `scripts/lib/e2e_stage.sh` 的 `run_checked_e2e`：没有 FAIL 行时**把抛出的 `Error:` 块本身打到 stderr**
+   （以前只 tail -3，这句话被截掉，等于没写）。
+
+**人为触发验证**（把 `.dialog` 条件改成不存在的选择器）：
+
+```
+Error: timeout waiting for filter dialog (20011ms, condition: Boolean(document.querySelector('.no-such-dialog-on-purpose')))
+  what is on screen now: {"dialogs":[{"cls":"dialog","title":"筛选行"}],"drawers":0,"firstRunStrip":"present","grid":"present"}
+  if this stage passes when run alone, suspect gate ordering rather than a regression
+```
+
+还原后正常跑 `6/6 first-run checks passed`、`ui-e2e: ok`。**行为与超时都未改，只加了失败时的证据。**
+
 ## 已拍板的两条判断项（2026-12-15 白天）
 
 **O46 批量转换的目标目录名 —— 选「每次运行一个名字」，不选「扫描时定一次、整段会话复用」。**

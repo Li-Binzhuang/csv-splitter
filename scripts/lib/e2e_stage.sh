@@ -50,10 +50,17 @@ run_checked_e2e() {
   if [ -n "$fail_lines" ]; then
     printf '%s\n' "$fail_lines" >&2
   else
-    # A script that dies before asserting (unsettled await, bad fixture) has no FAIL line:
-    # its stack trace is the only evidence, and saying so beats printing nothing.
-    echo "  (no FAIL line: the script stopped before its first failed check)" >&2
+    # A script that dies before asserting (unsettled await, bad fixture) has no FAIL line.
+    # Print the thrown Error block itself: a waitFor timeout now says what it awaited and
+    # what was on screen, and burying that in the log is what forced a re-run to judge it.
+    local error_block
+    error_block="$(awk '/^Error: /{flag=1} flag' "$log" | head -8 || true)"
+    if [ -n "$error_block" ]; then
+      printf '%s\n' "$error_block" >&2
+    else
+      echo "  (no FAIL line: the script stopped before its first failed check)" >&2
+    fi
   fi
-  tail -3 "$log" >&2
+  if [ -z "${error_block:-}" ]; then tail -3 "$log" >&2; fi
   return 1
 }

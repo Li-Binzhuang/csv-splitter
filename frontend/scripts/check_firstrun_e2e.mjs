@@ -60,13 +60,35 @@ const evaluate = async (expression) => {
   if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? "evaluate failed");
   return result.result?.value;
 };
+/**
+ * 等到某个 DOM 条件成立。
+ *
+ * 超时时**把现场写进错误里**：等的是什么、等了多久、屏幕上现在有哪些 dialog / 关键容器。
+ * 没有这句话，一次超时只能靠人再单独跑一遍才能判断「是顺序 flake 还是真回归」——
+ * 那是最贵的一种浪费（12-16 gate 里就发生过一次：单独跑 6/6 通过，但红的时候什么都看不到）。
+ */
 async function waitFor(expression, label, timeoutMs = 20000) {
   const started = Date.now();
   while (Date.now() - started < timeoutMs) {
     if (await evaluate(expression)) return true;
     await sleep(120);
   }
-  throw new Error(`timeout waiting for ${label}`);
+  const waited = Date.now() - started;
+  const scene = await evaluate(`(() => {
+    const dialogs = [...document.querySelectorAll('.dialog')].map((d) => ({
+      cls: d.className,
+      title: (d.querySelector('h2')?.textContent || '').trim().slice(0, 40),
+      }));
+    const drawers = document.querySelectorAll('.drawer, aside').length;
+    const strip = document.querySelector('.first-run') ? 'present' : 'absent';
+    const grid = document.querySelector('table.grid') ? 'present' : 'absent';
+    return JSON.stringify({ dialogs, drawers, firstRunStrip: strip, grid });
+  })()`).catch((error) => `<scene unreadable: ${error.message}>`);
+  throw new Error(
+    `timeout waiting for ${label} (${waited}ms, condition: ${expression})\n` +
+    `  what is on screen now: ${scene}\n` +
+    `  if this stage passes when run alone, suspect gate ordering rather than a regression`,
+  );
 }
 
 let navigateSeq = 0;

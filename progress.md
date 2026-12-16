@@ -12252,6 +12252,17 @@ Round 1870（**状态栏那行自带「再看一遍」按钮：不看文档也�
 Round 1871（**「导出的 xlsx 打开是什么样」实测：三合格、一缺陷（没有列宽）**, docs, accepted）：
 Round 1872（**列宽这件事写成了「分位数 + 上限」，并写清两条被否的做法**, docs, accepted）：
 Round 1873（**收工门禁：两次红都不是代码问题（checkpoint 陈旧 / e2e 偶发），补跑后 gate passed**, chore, accepted）：
+Round 1874（**把「偶发红」变成可自证：e2e 超时说清在等什么、屏幕上是什么**, fix, accepted）：
+  一、`check_firstrun_e2e.mjs` 的 `waitFor`：超时错误里带 **等了多久 / 等的条件 / 屏幕现状**（`.dialog` 的 class 与标题、
+      first-run 条与表格是否存在），并写明「单独跑能过就怀疑并行 gate 的顺序」。
+  二、`scripts/lib/e2e_stage.sh`：没有 FAIL 行时**把抛出的 `Error:` 块打到 stderr**（原来只 tail -3，恰好把这句话截掉）。
+  三、**人为触发验证**（把条件改成不存在的选择器）：
+     `Error: timeout waiting for filter dialog (20011ms, condition: Boolean(document.querySelector('.no-such-dialog-on-purpose')))`
+     + `what is on screen now: {"dialogs":[{"cls":"dialog","title":"筛选行"}],"drawers":0,"firstRunStrip":"present","grid":"present"}`
+     ——**不用再单独跑一遍就能判断**。还原后 `6/6 first-run checks passed`、`ui-e2e: ok`。
+  四、**行为与超时未改**，只加失败时的证据（PM 判据）。
+
+
   一、`gate` 第一次红在 **`night-checkpoint`**：`checkpoint shows round 1871 but progress.md is at 1872` ——
      **守卫要求写 checkpoint**，跑 `scripts/write_night_checkpoint.py` 后 **`night_checkpoint=current round=1872`**。
   二、第二次红在 **`ui-e2e / first-run`**（`waitFor('.dialog')` 超时、无 FAIL 行）；**单独跑该阶段 `6/6 first-run checks passed`、`ui-e2e: ok`** ——
