@@ -3,9 +3,9 @@
 // 用户用到第三天，目录里会多出一堆他不敢删、也不知道能不能删的文件。这里把三类分开摆：
 // 你自己的文件（绝不进可删那一栏）、csvx 生成（可以删）、看不出是谁写的（先别删）。
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { footprint as readFootprint } from "../lib/api";
-import { footprint, footprintHeadline, footprintHiddenNote, footprintReadAt, footprintSections, footprintWindow, footprintWhen, formatBytes } from "../lib/footprint";
+import { footprint, footprintHeadline, footprintHiddenNote, footprintListChanged, footprintReadAt, footprintSections, footprintWindow, footprintWhen, formatBytes } from "../lib/footprint";
 import { formatError } from "../lib/errors";
 import { DialogKeys } from "./DialogKeys";
 
@@ -28,6 +28,10 @@ export function FootprintDialog({
   const [busy, setBusy] = useState(false);
   // 「这份清单是什么时候读回来的」：和每行的「改于」分开说，用户才知道刚才那一下读到的算不算新。
   const [readAt, setReadAt] = useState(0);
+  // 重读后要不要把清单滚回顶部：位置是「第几行」的记忆，目录重排后它就不再指向同一行。
+  // 但目录没变（同名同序）时不该打断阅读——所以记着上一次的文件名先后，只比它。
+  const box = useRef<HTMLElement | null>(null);
+  const lastPaths = useRef<string[]>([]);
 
   useEffect(() => {
     setError("");
@@ -40,7 +44,12 @@ export function FootprintDialog({
         const readBack = Date.now();
         setWhen(readBack);
         setReadAt(readBack);
+        const paths = summary.items.map((item) => item.path);
+        const reordered = footprintListChanged(lastPaths.current, paths);
+        lastPaths.current = paths;
         setState({ items: summary.items, summary });
+        // 重排了就回到顶部，并把「这份清单读于…」一并刷新（上面 setWhen/setReadAt 已经做了）。
+        if (reordered && box.current) box.current.scrollTop = 0;
         if (listing.truncated) setNote(`文件太多，只列了前 ${listing.count} 个（这个目录不止这些）`);
       } catch (problem) {
         setError(formatError(problem));
@@ -66,6 +75,7 @@ export function FootprintDialog({
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section
+        ref={box}
         className="dialog footprint-dialog"
         role="dialog"
         aria-modal="true"

@@ -146,6 +146,18 @@ export function footprintWindow(
   return { shown, hidden: items.length - shown.length };
 }
 
+/**
+ * 重读之后「第几行」还是不是同一行——只比文件名的先后，不比大小和时间。
+ *
+ * 清单是按「类别 → 名字」定死排序的（见 `footprint()`），所以同一个目录重读两次必然同名同序：
+ * 那种情况不该动用户的阅读位置。只有目录真的变了（多了、少了、改名、换了类别）次序才会变，
+ * 那时滚回顶部才有意义——旧位置已经不再是同一份清单里的那一行。
+ */
+export function footprintListChanged(before: readonly string[], after: readonly string[]): boolean {
+  if (before.length !== after.length) return true;
+  return before.some((path, index) => path !== after[index]);
+}
+
 /** 截断时那一句；没截断返回空串（不额外啰嗦）。 */
 export function footprintHiddenNote(hidden: number): string {
   if (hidden <= 0) return "";

@@ -1,7 +1,7 @@
 // 只分类，不删除：原文件绝不能出现在可删那一栏。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { classify, footprint, footprintHeadline, footprintHiddenNote, footprintReadAt, footprintSections, footprintSentence, footprintWhen, footprintWindow, formatBytes } from "../src/lib/footprint.ts";
+import { classify, footprint, footprintHeadline, footprintHiddenNote, footprintListChanged, footprintReadAt, footprintSections, footprintSentence, footprintWhen, footprintWindow, formatBytes } from "../src/lib/footprint.ts";
 
 test("原文件、sidecar、产物各归各位", () => {
   assert.equal(classify("orders.csv").bucket, "original");
@@ -258,4 +258,31 @@ test("stale journal banner names both choices", () => {
   assert.ok(table.includes("仍然应用"), "缺少「仍然应用」");
   assert.ok(table.includes("丢弃这条编辑记录"), "缺少「丢弃」");
   assert.ok(/比它还旧/.test(table), "提示必须说明它比表还旧");
+});
+
+// 12-17：重读后滚回顶部——但只在目录真变了时才做，同一份清单不打断阅读。
+test("重读后要不要回到顶部：只看文件名先后，同名同序就不动", () => {
+  assert.equal(footprintListChanged([], []), false, "空清单重读一次也算重排，会无意义地滚回顶部");
+  assert.equal(footprintListChanged([], ["a.csv"]), true, "第一次读到东西，位置从无到有");
+  assert.equal(
+    footprintListChanged(["a.csv", "b.csv.idx"], ["a.csv", "b.csv.idx"]),
+    false,
+    "同一份目录两次读出来的次序是定死的（类别→名字），不该滚回顶部",
+  );
+  assert.equal(footprintListChanged(["a.csv", "b.csv.idx"], ["b.csv.idx", "a.csv"]), true, "次序换了，旧位置不再是同一行");
+  assert.equal(footprintListChanged(["a.csv"], ["a.csv", "a.csv.idx"]), true, "多了文件，行号整体往后挪");
+  assert.equal(footprintListChanged(["a.csv", "b.csv"], ["a.csv"]), true, "少了文件");
+});
+
+test("对话框把清单滚回顶部放在成功路径里，且受「重排了」约束", () => {
+  assert.ok(dialogSource.includes("const box = useRef<HTMLElement | null>(null);"), "缺滚动容器");
+  assert.ok(dialogSource.includes("ref={box}"), "ref 没挂到能滚的 section 上");
+  assert.ok(dialogSource.includes("footprintListChanged(lastPaths.current, paths)"), "回落前没判重排");
+  const reset = dialogSource.indexOf("box.current.scrollTop = 0");
+  const applied = dialogSource.indexOf("setState({ items: summary.items, summary })");
+  const catchAt = dialogSource.indexOf("} catch (problem)");
+  assert.ok(reset >= 0, "没有滚动回落");
+  assert.ok(applied >= 0 && reset > applied, "必须先写入新清单，再滚（否则滚的是旧内容）");
+  assert.ok(catchAt >= 0 && reset < catchAt, "失败路径不能滚：读失败时清单还是旧的那份");
+  assert.ok(/if \(reordered && box\.current\)/.test(dialogSource), "目录没变时也滚回顶部，会打断阅读");
 });
