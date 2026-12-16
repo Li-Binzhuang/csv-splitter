@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-16 13:05）
+# csvx 夜间检查点（2026-12-16 13:35）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -15,6 +15,7 @@
 
 证据计数：可核查 3 条 / 待核 0 条
 证据趋势：当前 0%，上次 0% →，近 30 次最高 25%
+跳过（最近 2 天）：ui-visual ×1（最近 2026-12-16 13:35，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.60）
 
 ## 未完成（结构不同的多项）
 
@@ -36,6 +37,7 @@
 
 ## 最近提交
 
+- `75a6957f7 feat(serve): a blind write names the value it replaced, and a busy port says so in words`
 - `71da10883 docs(concurrency): two tabs editing one sheet, measured, including who overwrites whom`
 - `e43fe3cc4 feat(serve): the stale-journal notice now shows the evidence it is built on`
 - `eac99265d feat(serve): a journal older than its base says so, and can be discarded on purpose`
@@ -43,7 +45,6 @@
 - `bee07b436 docs(loss): renaming a sheet drops its edits, and a stray journal can edit the wrong table`
 - `b4fc5325b docs(queue): the conversion decision names the three options, and why the safe-looking one was rejected`
 - `5ce17e6df feat(convert): batch conversion now carries the edits that live in the journal`
-- `6587e7d7f ci(docs): following the agent quickstart is now a script, and its first run found the page wrong`
 
 ## 怎么复核
 
