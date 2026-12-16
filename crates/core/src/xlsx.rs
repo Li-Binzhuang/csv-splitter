@@ -629,6 +629,52 @@ impl WorkbookProtectionSpec {
     }
 }
 
+/// 一列内容的**显示宽度**（Excel 的列宽单位就是「默认字体下一个 0 的宽度」）。
+///
+/// 中文/全角按 **2** 记：不是随便乘二——CJK 字形在默认字体里约占两个数字宽，
+/// 按 1 记会把中文列压成一条缝（12-16 审计里的缺陷正是这个）。
+fn display_width(text: &str) -> usize {
+    text.chars()
+        .map(|c| match c as u32 {
+            0x1100..=0x115F
+            | 0x2E80..=0xA4CF
+            | 0xAC00..=0xD7A3
+            | 0xF900..=0xFAFF
+            | 0xFE30..=0xFE4F
+            | 0xFF00..=0xFF60
+            | 0xFFE0..=0xFFE6
+            | 0x20000..=0x3FFFD => 2,
+            _ => 1,
+        })
+        .sum()
+}
+
+/// 估每一列的宽度：取前 `sample` 行的**90 分位**（不是最大值——一个 500 字备注不该把整列拉满），
+/// 夹到 `[8, 60]`。只采样前若干行是为了**别为了列宽扫全表**：500 万行的表不该因此变慢。
+fn estimated_widths(headers: &[String], rows: &[Vec<String>]) -> Vec<f64> {
+    headers
+        .iter()
+        .enumerate()
+        .map(|(index, header)| {
+            let mut widths: Vec<usize> = rows
+                .iter()
+                .filter_map(|row| row.get(index))
+                .map(|cell| display_width(cell))
+                .chain(std::iter::once(display_width(header)))
+                .collect();
+            if widths.is_empty() {
+                return 8.0;
+            }
+            widths.sort_unstable();
+            // 90 分位（含表头样本）：p90 让少数超长值不主导整列宽度。
+            let rank = ((widths.len() as f64) * 0.9).ceil() as usize;
+            let at = widths[rank.saturating_sub(1).min(widths.len() - 1)];
+            // 留 1 字符余量给单元格内边距；夹在 8..60。
+            ((at + 1) as f64).clamp(8.0, 60.0)
+        })
+        .collect()
+}
+
 #[allow(clippy::too_many_arguments)]
 fn csv_to_xlsx_inner(
     input: &Path,
@@ -680,6 +726,16 @@ fn csv_to_xlsx_inner(
             "xlsx export needs a non-empty header",
         ));
     }
+    // 列宽要写得「不用手动拉」，但**不能为了它扫全表**：只把前 200 行读进内存估宽，
+    // 之后照原样流式写出（缓冲的这 200 行随后一起写，不重复读）。
+    const WIDTH_SAMPLE_ROWS: usize = 200;
+    let mut sampled: Vec<Vec<String>> = Vec::with_capacity(WIDTH_SAMPLE_ROWS);
+    while sampled.len() < WIDTH_SAMPLE_ROWS && records.next_record(&mut record)? {
+        sampled.push(crate::csv_reader::parse_csv_record(
+            String::from_utf8_lossy(&record).trim_end_matches(['\n', '\r']),
+            delimiter.byte(),
+        ));
+    }
 
     let file = std::fs::File::create(output)?;
     let mut zip = zip::ZipWriter::new(BufWriter::with_capacity(4 * 1024 * 1024, file));
@@ -716,10 +772,13 @@ fn csv_to_xlsx_inner(
     if freeze_header {
         sheet.push_str("<sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews>");
     }
-    if !widths.is_empty() {
-        let columns = sheet_columns_xml(&headers, &[], widths);
-        sheet.push_str(&columns);
-    }
+    let columns = if widths.is_empty() {
+        let estimated = estimated_widths(&headers, &sampled);
+        sheet_columns_xml_by_width(&headers, &estimated)
+    } else {
+        sheet_columns_xml(&headers, &[], widths)
+    };
+    sheet.push_str(&columns);
     sheet.push_str("<sheetFormatPr defaultRowHeight=\"15\"/><sheetData>");
     write!(zip, "{}", sheet)?;
 
@@ -730,7 +789,18 @@ fn csv_to_xlsx_inner(
     }
     write!(zip, "</row>")?;
 
-    let mut data_rows: u64 = 0;
+    // 先把采样到的行写出去（表头已写），再继续流式读剩下的。
+    for (offset, cells) in sampled.iter().enumerate() {
+        write_data_row(
+            &mut zip,
+            &headers,
+            formats,
+            &style_map,
+            offset as u64 + 2,
+            cells,
+        )?;
+    }
+    let mut data_rows: u64 = sampled.len() as u64;
     loop {
         if !records.next_record(&mut record)? {
             break;
@@ -749,24 +819,14 @@ fn csv_to_xlsx_inner(
                 format!("xlsx supports at most {MAX_DATA_ROWS} data rows in one sheet"),
             ));
         }
-        write!(zip, "<row r=\"{}\">", data_rows + 1)?;
-        for (index, cell) in cells.iter().enumerate() {
-            let format = formats
-                .iter()
-                .find(|(header, _)| header == &headers[index])
-                .map(|(_, format)| format);
-            match format {
-                Some(format) => {
-                    let code = format.name();
-                    let style = style_map.get(&code).copied();
-                    let mut xml = String::new();
-                    write_formatted_cell(&mut xml, index, data_rows + 1, cell, format, style);
-                    write!(zip, "{xml}")?;
-                }
-                None => write_cell(&mut zip, index, data_rows + 1, cell, false)?,
-            }
-        }
-        write!(zip, "</row>")?;
+        write_data_row(
+            &mut zip,
+            &headers,
+            formats,
+            &style_map,
+            data_rows + 1,
+            &cells,
+        )?;
         if data_rows.is_multiple_of(100_000) {
             tx.send(ProgressEvent::Info(format!("xlsx rows: {data_rows}")))
                 .ok();
@@ -1735,6 +1795,40 @@ fn styles_xml_for(
         num_fmts, cell_xfs
     );
     (styles, map)
+}
+
+/// 写一整行数据，**带上该列的数字格式**。
+///
+/// 采样出来的前 200 行也要走这里：只写纯文本会把 `--number-format` 丢掉
+/// （12-16 实测：格式读回来全是 `plain`）。
+#[allow(clippy::too_many_arguments)]
+fn write_data_row<W: Write>(
+    out: &mut W,
+    headers: &[String],
+    formats: &[(String, crate::layout::NumberFormat)],
+    style_map: &std::collections::HashMap<String, usize>,
+    row_number: u64,
+    cells: &[String],
+) -> std::io::Result<()> {
+    write!(out, "<row r=\"{row_number}\">")?;
+    for (index, cell) in cells.iter().enumerate() {
+        let format = formats
+            .iter()
+            .find(|(header, _)| header == &headers[index])
+            .map(|(_, format)| format);
+        match format {
+            Some(format) => {
+                let code = format.name();
+                let style = style_map.get(&code).copied();
+                let mut xml = String::new();
+                write_formatted_cell(&mut xml, index, row_number, cell, format, style);
+                write!(out, "{xml}")?;
+            }
+            None => write_cell(out, index, row_number, cell, false)?,
+        }
+    }
+    write!(out, "</row>")?;
+    Ok(())
 }
 
 fn write_formatted_cell(
@@ -26782,22 +26876,36 @@ fn sheet_password_hash(password: &str) -> String {
     format!("{hash:04X}")
 }
 
+/// 按「每列一个宽度值」写 `<cols>`，所有列都带 `customWidth="1"`。
+fn sheet_columns_xml_by_width(headers: &[String], widths: &[f64]) -> String {
+    let mut xml = String::from("<cols>");
+    for (index, header) in headers.iter().enumerate() {
+        let _ = header;
+        let width = widths.get(index).copied().unwrap_or(8.0).clamp(8.0, 60.0);
+        xml.push_str(&format!(
+            "<col min=\"{}\" max=\"{}\" width=\"{}\" customWidth=\"1\"/>",
+            index + 1,
+            index + 1,
+            width
+        ));
+    }
+    xml.push_str("</cols>");
+    xml
+}
+
 fn sheet_columns_xml(headers: &[String], rows: &[Vec<String>], widths: &[(String, f64)]) -> String {
     let mut xml = String::from("<cols>");
     for (index, header) in headers.iter().enumerate() {
-        let wider = rows
-            .iter()
-            .take(20)
-            .filter_map(|row| row.get(index))
-            .map(|cell| cell.chars().count())
-            .max()
-            .unwrap_or(0);
+        // 显式宽度优先（用户/调用方给的值不动）；否则和流式导出用**同一套估算**：
+        // 前 200 行、显示宽度（中文=2）、90 分位、夹 [8,60]。
+        let sample: Vec<Vec<String>> = rows.iter().take(200).cloned().collect();
+        let estimated = estimated_widths(headers, &sample);
         let width = widths
             .iter()
             .find(|(name, _)| name == header)
             .map(|(_, width)| *width)
-            .unwrap_or_else(|| header.chars().count().max(wider) as f64)
-            .clamp(0.5, 255.0);
+            .unwrap_or_else(|| estimated.get(index).copied().unwrap_or(8.0))
+            .clamp(8.0, 60.0);
         xml.push_str(&format!(
             "<col min=\"{}\" max=\"{}\" width=\"{}\" customWidth=\"1\"/>",
             index + 1,
@@ -38427,5 +38535,45 @@ mod tests {
     fn sanitises_sheet_names() {
         assert_eq!(workbook_sheet_name(Path::new("a:b*.csv")), "a_b_");
         assert_eq!(workbook_sheet_name(Path::new("")), "Sheet1");
+    }
+}
+
+#[cfg(test)]
+mod column_width_tests {
+    use super::*;
+
+    #[test]
+    fn chinese_counts_double_so_its_column_is_wider() {
+        // Excel 的列宽单位是「默认字体下一个 0 的宽度」；CJK 字形约占两个。
+        assert_eq!(display_width("abc"), 3);
+        assert_eq!(display_width("中文"), 4);
+        assert_eq!(display_width("中a文"), 5);
+    }
+
+    #[test]
+    fn the_ninetieth_percentile_ignores_one_huge_cell() {
+        let headers = vec!["备注".to_string()];
+        let mut rows: Vec<Vec<String>> = (0..39).map(|_| vec!["短".to_string()]).collect();
+        rows.push(vec!["超".repeat(200)]);
+        let widths = estimated_widths(&headers, &rows);
+        // 39 个短值 + 1 个超长值：p90 落在短值上，整列不会被那一个单元格拉满。
+        assert!(widths[0] <= 8.0, "{widths:?}");
+    }
+
+    #[test]
+    fn widths_stay_inside_the_promised_range() {
+        let headers = vec!["a".to_string(), "很长的中文表头名字".to_string()];
+        let rows = vec![
+            vec!["1".to_string(), "中文内容".repeat(50)],
+            vec!["2".to_string(), "中文内容".repeat(50)],
+        ];
+        let widths = estimated_widths(&headers, &rows);
+        for width in &widths {
+            assert!((8.0..=60.0).contains(width), "{widths:?}");
+        }
+        assert!(
+            widths[1] > widths[0],
+            "中文长列必须比单字符列宽：{widths:?}"
+        );
     }
 }

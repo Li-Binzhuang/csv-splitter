@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-16 18:01）
+# csvx 夜间检查点（2026-12-16 18:28）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `4fdc19005 docs(progress): the handover now matches the day that actually happened`
 - `cc0e5d0f3 fix(e2e): a waitFor timeout now says what it waited for and what was on screen`
 - `f13bfd757 chore(gate): two failures were bookkeeping and a flake, not code`
 - `51c104743 feat(ui): the read line says how long it has been sitting there`
@@ -44,7 +45,6 @@
 - `4325c8033 docs(xlsx): what the exported workbook looks like when it opens, read from its own XML`
 - `d30440f03 feat(ui): the age line carries the button it tells you to press`
 - `c479f3b46 docs(day): the new status-bar concept now comes with the action it asks for`
-- `b1da70c20 docs(day): one page of what a user can actually see after today, and the next cue`
 
 ## 怎么复核
 
