@@ -63,6 +63,8 @@
 
 - 实例：`b3005e956`、`915df388a`（部署页四处在照抄命令，脚本跑一遍就抓出来了）；`6587e7d7f`（quickstart 照做一遍，发现 `--spec-text` 与 `--format xlsx` 不兼容）；`5b849c287`（xlsx 采样「不扫全表」原来只是注释，两种规模 + 直接计时才证实）；`9f1639c34`、`ffcb844a9`（6 个死主题变量被全份样式扫描抓到）。
 - 现在挡它：`scripts/check_deploy_doc.sh`、`scripts/check_quickstart_doc.sh`、`scripts/check_doc_steps.py`、`crates/cli/tests/docs.rs`（路由/参数与代码对齐）。
+  **12-17 又补一层**：`crates/cli/tests/export_claims.rs`（README 三句承诺 → 三条测试，改文案会红）与
+  `numeric_lookalikes` 判定表（17 类「像数字的字符串」，逐项写清理由，含**`NaN`/`INF` 曾写成非法数值**这处真缺陷）。
   **补上的机制（12-17 夜）**：`crates/cli/tests/export_claims.rs` —— README 里三句导出承诺各自对应一条测试：
   ①「首行固定不动」→ 导出一个 60 行的表，断言 `state="frozen"`；②「`00123` 保持前导零」→ 断言 `inlineStr` 且文本是 `00123`；
   ③「封顶 60 字符 + 表头红三角批注」→ 断言 `width="60"` 且存在 `xl/comments1.xml`。**改文案会红**，改行为也会红。

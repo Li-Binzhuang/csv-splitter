@@ -1942,13 +1942,26 @@ fn cell_xml(column: usize, row: u64, value: &str, header: bool) -> String {
     // 前导零要保原样（00123 是编号，不是 123）；但 **`0.5` 这样的真小数不能被连坐**——
     // 12-17 由 README 承诺测试实测发现：`0.5` 曾被写成文本，Excel 里就不能求和了。
     let leading_zero_text = trimmed.starts_with('0') && !trimmed.starts_with("0.");
+    // `NaN` / `INF` / `inf` 都能被 Rust 解析成 f64，但**不是合法的 Excel 数字**：
+    // 写进 <v> 会让 Excel 弹「内容有问题，是否修复」。12-17 实测它们曾被写成数值。
+    let parsed = trimmed.parse::<f64>().ok();
     let numeric =
-        !header && !value.is_empty() && !leading_zero_text && trimmed.parse::<f64>().is_ok();
+        !header && !value.is_empty() && !leading_zero_text && parsed.is_some_and(f64::is_finite);
     if numeric {
-        return format!(
-            "<c r=\"{reference}\"{style}><v>{}</v></c>",
+        // 合法但「不像 Excel 数字」的写法（`+1e5`、`.5`、`1.`）改写成规范形式；
+        // 普通十进制原样保留，避免把 `0.50` 这类可见文本悄悄改掉。
+        let parsed = parsed.unwrap_or(0.0);
+        let needs_canonical = trimmed.contains('e')
+            || trimmed.contains('E')
+            || trimmed.starts_with('+')
+            || trimmed.starts_with('.')
+            || trimmed.ends_with('.');
+        let payload = if needs_canonical {
+            format!("{parsed}")
+        } else {
             xml_text(trimmed)
-        );
+        };
+        return format!("<c r=\"{reference}\"{style}><v>{payload}</v></c>");
     }
     if !header && (trimmed.eq_ignore_ascii_case("true") || trimmed.eq_ignore_ascii_case("false")) {
         return format!(
@@ -38696,5 +38709,72 @@ mod number_text_tests {
         assert!(cell.contains("<v>-0.25</v>"), "-0.25 应写成数值：{cell}");
         let cell = cell_xml(0, 2, "00123", false);
         assert!(cell.contains("inlineStr"), "00123 前导零必须保文本：{cell}");
+    }
+}
+
+#[cfg(test)]
+mod numeric_lookalikes {
+    use super::*;
+
+    fn kind(value: &str) -> String {
+        let cell = cell_xml(0, 2, value, false);
+        if cell.contains("inlineStr") {
+            "text".to_string()
+        } else if cell.contains("s=\"2\"") {
+            "date".to_string()
+        } else {
+            let payload = cell
+                .split("<v>")
+                .nth(1)
+                .and_then(|rest| rest.split("</v>").next())
+                .unwrap_or("");
+            assert!(
+                payload.parse::<f64>().is_ok_and(f64::is_finite),
+                "数值单元格必须是有限数：{value:?} -> {payload:?}"
+            );
+            "number".to_string()
+        }
+    }
+
+    /// 一张「看起来像数字的字符串」判定表：Excel 里该不该能求和、csvx 现在判成什么、为什么。
+    #[test]
+    fn the_lookalike_table_is_what_we_decided() {
+        let rows = [
+            ("0.5", "number", "真小数；此前被前导零规则连坐成文本"),
+            ("-0.25", "number", "负数小数"),
+            (".5", "number", "Excel 认；写作 0.5"),
+            ("+1e5", "number", "科学计数法；写作 100000"),
+            ("1e5", "number", "同上"),
+            ("1.", "number", "Excel 认；写作 1"),
+            ("-0.0", "number", "负零仍是数字"),
+            ("00123", "text", "前导零是编号，不能变 123"),
+            ("0123", "text", "同上"),
+            (
+                "1,234.50",
+                "text",
+                "千分位是原文的一部分，改了就不是同一份数据",
+            ),
+            ("1 234", "text", "空格分隔千分位，含义见仁见智，保留原文"),
+            ("12%", "text", "百分比意图不明（12% 还是 0.12？），保留原文"),
+            ("0x10", "text", "十六进制，Excel 不求和"),
+            (
+                "NaN",
+                "text",
+                "非有限数写进数值单元格会让 Excel 报「内容有问题」",
+            ),
+            ("INF", "text", "同上"),
+            ("¥1234.00", "text", "带货币符号，原文保留"),
+            ("2026-12-16", "date", "真日期（可做日期运算）"),
+        ];
+        let mut mismatched = Vec::new();
+        for (value, expected, why) in rows {
+            let actual = kind(value);
+            if actual != expected {
+                mismatched.push(format!(
+                    "{value:?}: 期望 {expected}，实际 {actual}（{why}）"
+                ));
+            }
+        }
+        assert!(mismatched.is_empty(), "{}", mismatched.join("\n"));
     }
 }

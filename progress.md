@@ -12268,6 +12268,15 @@ Round 1886（**刷新体检收口：10 个动作全带实测；1 个曾瞄准不
 Round 1887（**把两周的问题按「形状」归纳成 `docs/BUG_CLASSES.md`（五类、每类一行「没有机制」）**, docs, accepted）：
 Round 1888（**把 A2「只响一半」从「没有机制」变成有守卫（并写明为什么先不做 B）**, test, accepted）：
 Round 1889（**C 类「推断当测量」补成机制：README 三句承诺各挂一条测试；顺手抓到 `0.5` 被写成文本**, test, accepted）：
+Round 1890（**把「像数字的字符串」一次摸清：17 类判定表 + 修掉 NaN/INF 写进数值单元格**, fix, accepted）：
+  一、`crates/core/src/xlsx.rs` 新增单测 `numeric_lookalikes`：17 类逐项给出「数值/文本/日期」与理由；
+     数值单元格统一断言 `payload` 能解析且有限。
+  二、**修掉最危险一项**：`NaN` / `INF` 曾被写成 `<v>NaN</v>` / `<v>INF</v>`——不是合法 Excel 数字，Excel 会弹「内容有问题」；
+     现在要求 `f64::is_finite()` 才判数值。同时把合法但不规范的写法规范化：`+1e5`→`100000`、`.5`→`0.5`、`1.`→`1`。
+  三、**两条故意保留文本**并写进 `docs/NIGHT_QUEUE.md`：`12%`（含义取决于用户）、`1,234.50`（删千分位就不是原文）。
+  四、`docs/XLSX_OUTPUT_AUDIT.md` 加整张判定表 + 说明；`core lib 944`、`export_claims 3`、clippy 干净。
+
+
   一、**选 C 不选 A1**（理由写进 `docs/BUG_CLASSES.md`）：全前端 **565 个 `onClick`**，静态规则无法判断「该不该先出声」——
      A1 属「不能机械化」，结论保留为人的职责；C 能机械化：README 的三句导出承诺每条都能变成测试。
   二、新增 `crates/cli/tests/export_claims.rs`（**3 passed**）：①「首行固定不动」→ 60 行表断言 `state="frozen"`；
