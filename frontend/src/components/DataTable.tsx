@@ -4043,6 +4043,10 @@ export function DataTable({
           <span>
             <strong>这张表有一条比它还旧的编辑记录。</strong>{" "}
             {staleJournalSentence(staleJournal)}
+            <br />
+            <span className="hint">
+              想保住这些编辑：先用「导出 ▾」存一份（导出会把编辑一起写进去），再丢弃；工具不会替你决定。
+            </span>
           </span>
           <button
             className="link-button"
