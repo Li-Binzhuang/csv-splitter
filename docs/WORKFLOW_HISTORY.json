@@ -586,5 +586,29 @@
       "export": 2811,
       "reload": 1433
     }
+  },
+  {
+    "at": "2026-12-17 23:03",
+    "machine": "darwin-arm64-10",
+    "total_ms": 7615,
+    "steps": {
+      "open": 1427,
+      "filter": 1727,
+      "edit": 218,
+      "export": 2811,
+      "reload": 1432
+    }
+  },
+  {
+    "at": "2026-12-17 23:07",
+    "machine": "darwin-arm64-10",
+    "total_ms": 7708,
+    "steps": {
+      "open": 1425,
+      "filter": 1830,
+      "edit": 211,
+      "export": 2812,
+      "reload": 1430
+    }
   }
 ]

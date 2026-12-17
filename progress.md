@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 夜 22:30 Round 1848**，空栈 409 有测试了；上轮遗留（债务归零 + 删允许清单）已落盘并推上 origin。
-- 已经做完、待验证的：**英文债务归零、允许清单与债务表已删除**；守卫 `message-rules` 现在对**任何**纯英文失败句都红（注入复验过）；`doc-counts` 只剩「规矩条数/剩余开口」两项；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed；**未执行 AOCI 写**。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；夜里不再清债，转 `NIGHT_QUEUE` 里剩下的未决项（AOCI 迁移待批、journal 指纹待白天）。
+- 已经做完、待验证的：**英文债务归零、允许清单已删**，守卫对任何英文句都红；**A4 已有机制**（`draft-focus-e2e` 12/12：编辑中弹横幅但不打断输入）；实测缺口「底稿外部改写横幅不弹」已记队列；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed（含新 e2e）。
+- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；之后按队列：底稿指纹（含 `stamp` 语义）与 AOCI 迁移（待批）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）；`refusalHelp()` 的行数下限（15）与「撤销」查询目前只由 `errors.ts` 那两条 dead mapping 撑着，删之前要先补一条替代行。
@@ -12468,6 +12468,15 @@ Round 1934（**「一个数字只有一个来源」进 gate（`doc-counts`），
 Round 1935（**清掉 4 条具名英文债务：by / insert / copy / drop，清单 16→12**, fix, accepted）：
 Round 1936（**债务第二批：sql/q/find/expr 四条，清单 12→8**, fix, accepted）：
 Round 1937（**先查消费方再清：8 条全改中文，债务归零，删掉允许清单，守卫改成「任何英文都红」**, fix, accepted）：
+Round 1938（**交给前体检：零清单守卫仍绿；A4 有了真机制（`check_draftfocus_e2e.mjs` 12 条），并实测出一个新缺口**, test, accepted）：
+  一、删除允许清单后的复检：`message_rules=ok checked=13`（对任何英文失败句都红，旧代码没有误报）；`doc_counts=ok rules=5`。
+  二、**A4 实测（浏览器，不是推断）**：编辑单元格草稿期间——别处**stage 一条编辑** → 焦点探针弹横幅，**不抢焦点、不清草稿、输入继续**
+     （12/12 断言通过）；**同时发现**：**只改磁盘底稿、不动 journal 时横幅不弹**——`/sheet` 的 `stamp` 是 journal stamp，看不到 Excel 另存；
+     已记 `NIGHT_QUEUE`（改 stamp 语义属单独设计，留白天）。
+  三、`check_draftfocus_e2e.mjs` 接进 `check_ui_e2e.sh`（`e2e_wiring=ok scripts=28 wired=16 exempt=12`）；`BUG_CLASSES` 的 A4 从「没有机制」改为机制＋缺口。
+  四、**完整 gate passed**（含 `draft-focus-e2e=ok 12/12`）。
+
+
   一、**消费方审计（只读）**：`chunks/format/lang/limit/x/y` 只在 `serve.rs` 出现；`restored…` 只在 `edit.rs`；
      `unknown client` 被 **两处测试**（`tests/cli.rs` 与 `mcp_config.rs` 单测）按英文匹配——**改它必须同时改断言**，没有脚本解析它。
      结论：8 条里**没有一条是协议/机器格式**，全部可安全中文化。

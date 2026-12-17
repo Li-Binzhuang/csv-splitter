@@ -118,4 +118,11 @@ run_checked_e2e values "$E2E_LOG_DIR/csvx-values-e2e.log" \
 run_checked_e2e focus "$E2E_LOG_DIR/csvx-focus-e2e.log" \
   with_timeout 180 env CSVX_FOCUS_API="$API" CSVX_FOCUS_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_focus_e2e.mjs
+# A4: the focus probe must not interrupt a live cell draft. The script edits a cell, changes
+# the sheet elsewhere, and reads the input afterwards; it also records that a base-file rewrite
+# alone raises no banner because the stamp is journal-only.
+run_checked_e2e draftfocus "$E2E_LOG_DIR/csvx-draftfocus-e2e.log" \
+  with_timeout 180 env CSVX_DRAFT_API="$API" CSVX_DRAFT_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  CSVX_DRAFT_FILE="${CSVX_E2E_ROOT:-/tmp/csvx-fl}/t.csv" \
+  node scripts/check_draftfocus_e2e.mjs
 echo "ui-e2e: ok"
