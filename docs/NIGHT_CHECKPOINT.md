@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-17 11:40）
+# csvx 夜间检查点（2026-12-17 12:01）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1912**：**第一档：`convert` 同名默认拒绝（措辞一致）；第二档：目录=容器、目录内同名文件才算覆盖（决定成文）**, fix, accepted
+- **Round 1913**：**收尾：第三档六个命令做成决定清单（每条实测 + 明确结论，无空白行）；白天 34 笔交班**, docs, accepted
   - 证据：三、**测试**：新增 `convert_refuses_to_overwrite_like_the_other_writers`（拒绝时断言**没有** note）；19 个既有 xlsx 测试改为显式 `--overwrite`；
   - 证据：三、**测试**：`export_refuses_to_overwrite_an_existing_file`、`export_overwrites_when_told_to` 两条新钉；`cli` **558 passed**；
   - 证据：新增纯函数 `frontend/src/lib/disabledreason.ts`（`busyReason` / `columnsReason`，1 条测试）；前端 **1110 passed**
-- **Round 1911**：**写路径普查：六个 CSV 写出命令统一「同名默认拒绝」；`docs/WRITE_TARGETS.md` 成表**, fix, accepted
+- **Round 1912**：**第一档：`convert` 同名默认拒绝（措辞一致）；第二档：目录=容器、目录内同名文件才算覆盖（决定成文）**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1910**：**CLI 导出同名不再静默覆盖：默认拒绝 + 提示 `--overwrite`；裁决落地**, fix, accepted
+- **Round 1911**：**写路径普查：六个 CSV 写出命令统一「同名默认拒绝」；`docs/WRITE_TARGETS.md` 成表**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `f41215922 fix(cli): convert refuses to overwrite unless told to, and no longer says it is overwriting while refusing`
 - `45694b4af fix(cli): six CSV writers refuse to overwrite by default, with the same wording as export and filter`
 - `b1208ace8 fix(cli): filter -o refuses an existing output unless --overwrite is given`
 - `968525ced fix(cli): exporting to a path that already exists is refused unless --overwrite is given`
@@ -44,7 +45,6 @@
 - `2a7587e36 fix(ui): the reasons on grey buttons are now certain, and readable without hovering`
 - `9ba0fc46b fix(ui): the most-used toolbar buttons now say why they are grey`
 - `6878c5480 fix(serve): rows inserted by the journal are not a conflict, so the check stops blocking legitimate edits`
-- `3e1fd93d7 docs(bugs): refusal must be certain, warning may be uncertain, and a refusal owes the reader a built exit`
 
 ## 怎么复核
 

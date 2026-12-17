@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 白天**：`convert` 已收口（四类写出路径默认拒绝同名、`--overwrite` 才替换、措辞与其余命令一致）；**目录/文件的覆盖判断已决定并成文**（`docs/WRITE_TARGETS.md`：目录是容器不算覆盖，目录内同名文件才算）。
-- 已经做完、待验证的：`cli` **561**、`docs` 25、clippy 干净；拒绝时不再先打 `note: overwriting existing`（提示只在允许覆盖时出现）；**尚未关闭**：`concat`/`merge`/`extract`/`report`/`chart`/`gate`（无存在检查），以及 `partition`/`split` 的文件级实现（决定已下、代码未动）。
-- 明天第一件事：**按已下的决定实现 `partition`/`split` 的文件级拒绝**，再把 `concat`/`merge`/`extract`/`report`/`chart`/`gate` 一并收口，同一句措辞、每条一条测试；仍一次只推一批。
+- 当前在做什么：**12-17 白天到此为止（34 笔）**——写路径收口已完成三批（export/filter、六个 CSV 写出、`convert` 全部分支）；`docs/WRITE_TARGETS.md` 的第三档已变成**决定清单**（六条全实测、全部结论「要关，下一轮做」，无空白行）。
+- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞全一致；`cli` **561**、`docs` 25、`frontend` 1111、clippy 干净；`partition`/`split` 目录/文件判断已下（目录=容器、目录内同名文件算覆盖）；**未实现**：六命令与目录内文件级检查。
+- 明天第一件事：**按清单收口这六个命令**（`concat`/`merge`/`extract`/`report`/`chart`/`gate`）：加 `--overwrite`、接 `refuse_existing_output`、每条一条测试；`extract` 同时实现「目录允许、目录内同名文件拒绝」。之后跑一次完整 gate（预算 ≈5 分钟/290 s）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12341,6 +12341,15 @@ Round 1909（**导出之后「文件在哪」：完成行现在带文件名与�
 Round 1910（**CLI 导出同名不再静默覆盖：默认拒绝 + 提示 `--overwrite`；裁决落地**, fix, accepted）：
 Round 1911（**写路径普查：六个 CSV 写出命令统一「同名默认拒绝」；`docs/WRITE_TARGETS.md` 成表**, fix, accepted）：
 Round 1912（**第一档：`convert` 同名默认拒绝（措辞一致）；第二档：目录=容器、目录内同名文件才算覆盖（决定成文）**, fix, accepted）：
+Round 1913（**收尾：第三档六个命令做成决定清单（每条实测 + 明确结论，无空白行）；白天 34 笔交班**, docs, accepted）：
+  一、**实测**同一个 `-o` 跑第二次：`concat` / `merge` / `extract` / `report` / `chart` / `gate` **全部退出 0、无任何提示** → 静默替换。
+  二、`docs/WRITE_TARGETS.md` 第三档改成**决定清单**：六行每行「命令 / 现在会怎样 / 要不要关 / 结论与理由」，
+     **全部结论 = 要关，下一轮做**（下一轮加 `--overwrite` + `refuse_existing_output`，措辞逐字复用，各一条测试）。
+     并写明**为什么它们不享受 `.idx` 豁免**：豁免只给**我们自己挑名字、放在底稿旁**的衍生物；这六个写的是**用户亲手打的路径**。
+  三、`extract` 采用已下决定：目录允许复用、**目录内同名文件拒绝**。
+  四、只改文档，未动代码；12-17 共 **34 笔**，准备交班。
+
+
   一、`convert` 全部四类写出路径（csv/tsv/ndjson/parquet/xlsx、目录→xlsx、xlsx→csv、编码转码）都接 `--overwrite`；
      **默认拒绝**（码 2，与 export/filter/六个写出命令**同一句**）；`--overwrite` 才替换并打印**一次** `note: overwriting existing`。
   二、**顺手修掉一处自相矛盾**：原来「拒绝」前面还会先打 `note: overwriting existing`（`check_output` 打的）。
