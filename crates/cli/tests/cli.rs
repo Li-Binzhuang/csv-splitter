@@ -24083,3 +24083,49 @@ fn extract_allows_an_existing_directory_but_refuses_same_name_files() {
         "a\n1\n"
     );
 }
+
+/// gate 的 JSON 报告也是用户指定路径：默认拒绝同名覆盖，`--overwrite` 才替换，措辞与其他写出命令一致。
+#[test]
+fn gate_refuses_to_overwrite_like_the_other_writers() {
+    let dir = TempDir::new("gate-overwrite");
+    let input = dir.join("t.csv");
+    std::fs::write(&input, "id,amount\n1,10\n2,20\n").unwrap();
+    let out = dir.join("gate.json");
+    let run = |extra: &[&str]| {
+        Command::new(bin())
+            .args([
+                "gate",
+                input.to_str().unwrap(),
+                "--min-rows",
+                "1",
+                "-o",
+                out.to_str().unwrap(),
+            ])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    let first = run(&[]);
+    assert_eq!(
+        first.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+
+    let second = run(&[]);
+    let stderr = String::from_utf8_lossy(&second.stderr);
+    assert_eq!(second.status.code(), Some(2), "{stderr}");
+    assert!(stderr.contains("already exists"), "{stderr}");
+    assert!(stderr.contains("--overwrite"), "{stderr}");
+    assert!(stderr.contains("choose a different -o path"), "{stderr}");
+    assert!(
+        !stderr.contains("note: overwriting existing"),
+        "拒绝时不该先说正在覆盖：{stderr}"
+    );
+
+    let forced = run(&["--overwrite"]);
+    let stderr = String::from_utf8_lossy(&forced.stderr);
+    assert_eq!(forced.status.code(), Some(0), "{stderr}");
+    assert!(stderr.contains("note: overwriting existing"), "{stderr}");
+}

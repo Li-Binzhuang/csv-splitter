@@ -1,5 +1,5 @@
 use crate::commands::shared::json_escape;
-use crate::{parse_delimiter, print_command_help, report_failure, Parser};
+use crate::{parse_delimiter, print_command_help, refuse_existing_output, report_failure, Parser};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicU64;
 use std::sync::mpsc;
@@ -83,6 +83,9 @@ fn json_number(text: &str, key: &str) -> Option<u64> {
 ///
 /// Files are independent gates: a duplicate id in one file cannot be excused by a
 /// unique one in another. The aggregate report keeps each child report verbatim.
+// 参数多一个是直接传 `overwrite`：目录模式与单文件模式共用同一句拒绝措辞，
+// 把八个参数塞进一个 struct 反而让调用处离「这一行就是拒绝点」更远。
+#[allow(clippy::too_many_arguments)]
 fn gate_directory(
     dir: &Path,
     min_rows: Option<u64>,
@@ -90,6 +93,7 @@ fn gate_directory(
     unique: Option<&str>,
     unique_global: bool,
     out: Option<&Path>,
+    overwrite: bool,
     json: bool,
 ) -> i32 {
     let files = match gate_csv_files(dir, out) {
@@ -231,6 +235,9 @@ fn gate_directory(
         global
     );
     if let Some(path) = out {
+        if let Err(code) = refuse_existing_output(path, overwrite) {
+            return code;
+        }
         if let Err(error) = std::fs::write(path, format!("{aggregate}\n")) {
             eprintln!("error: cannot write {}: {error}", path.display());
             return 2;
@@ -267,6 +274,8 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
     let mut unique: Option<String> = None;
     let mut unique_global = false;
     let mut out: Option<PathBuf> = None;
+    // 用户指定路径的写出：默认拒绝同名覆盖，明确 `--overwrite` 才替换（与其余写出命令同一句措辞）。
+    let mut overwrite = false;
     let mut json = false;
     let mut delim = "auto".to_string();
     while let Some(arg) = p.next() {
@@ -299,6 +308,7 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
                 }
             },
             "--unique-global" => unique_global = true,
+            "--overwrite" => overwrite = true,
             "-o" | "--out" => match p.value("--out") {
                 Ok(v) => out = Some(PathBuf::from(v)),
                 Err(e) => {
@@ -351,6 +361,7 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
             unique.as_deref(),
             unique_global,
             out.as_deref(),
+            overwrite,
             json,
         );
     }
@@ -560,6 +571,9 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
             max_empty,
             unique.as_deref().map(json_escape)
         ));
+        if let Err(code) = refuse_existing_output(path, overwrite) {
+            return code;
+        }
         if let Err(e) = std::fs::write(path, format!("{text}\n")) {
             eprintln!("error: cannot write {}: {e}", path.display());
             return 2;

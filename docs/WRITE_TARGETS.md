@@ -13,7 +13,7 @@
 | `concat -o` / `merge -o` | 是 | 都**默认拒绝**（`78e37aa9f` / `b595fbb30`），`--overwrite` 才替换 | ✅ 已收口 |
 | `extract -o`（目录）| 是 | 目录可存在、目录内同名文件默认拒绝 | ✅ 已收口（本笔）|
 | `report -o`、`chart -o` | 是 | 默认拒绝（`f4b33e44e` / `a414334c2`） | ✅ 已收口 |
-| `gate -o` | 是 | **仍静默替换** | ⏳ **只剩这一个** |
+| `gate -o` | 是 | **默认拒绝**（本轮），`--overwrite` 才替换 | ✅ 已收口 |
 | `partition --out`（目录 / 归档） | 是 | 目录内只在 `expected.exists()` 处检查（不是覆盖判断） | 🧭 **已决定，待实现**（见下）|
 | `split`（写到目录） | 是 | 只检查输入存在，输出目录不挡 | 🧭 **已决定，待实现**（见下）|
 | `index --out`（`.idx`） | 名义上是，但**是衍生物** | 两次都码 0，**无提示**——叙述：**允许静默覆盖，因为它是我们自己的索引产物**，不是用户的表 | ✅ 故意允许（写明） |
@@ -40,7 +40,7 @@ hint: pass --overwrite to replace it, or choose a different -o path
 
 ## 后续（按同一措辞收口）
 
-`convert` → `concat` / `merge` → `extract` / `report` / `chart` → **`gate`（只剩它）** → `partition` / `split`（目录类，已决定待实现）。
+`convert` → `concat` / `merge` → `extract` / `report` / `chart` → `gate`（全部已关）→ **`partition` / `split`（目录类，已决定、待实现）**。
 后两个按**已下的决定**实现：目录允许已存在，目录内同名文件拒绝。
 
 ## 决定：`partition` / `split` 的「已存在目录」算不算覆盖（2026-12-17 白天）
@@ -60,7 +60,7 @@ hint: pass --overwrite to replace it, or choose a different -o path
 
 **因此**：把判断下沉到文件级，比在目录级一刀切更接近「同名冲突要么提示、要么加序号」的原意。
 **未实现**：需要在 `partition` / `split` 的分区写循环前查同名文件，并接同一句措辞。
-文件级命令里，`concat`/`merge`/`extract`/`report`/`chart` 已收口，**只剩 `gate`**。
+文件级命令里，`concat`/`merge`/`extract`/`report`/`chart`/`gate` **全部收口**；仅剩目录类 `partition`/`split`（规则已定、待实现）。
 
 
 ## 将来可能要放宽的一行（2026-12-17 收尾时记下）
@@ -71,10 +71,10 @@ hint: pass --overwrite to replace it, or choose a different -o path
 **若将来确实有用户这么用**，两条可能的放宽：① 只对「本次运行刚写的文件」放行（不可靠，不做）；② 提供
 「输出目录 + 自动加序号」模式（可预测性差，慎做）。**暂未发现有别的命令挡得太严。**
 
-## 第三档清单（2026-12-17 更新）：**只剩 `gate` 一个**
+## 第三档清单（2026-12-17 收口）：**文件级命令全部关闭**
 
 **`concat`（`78e37aa9f`）、`merge`（`b595fbb30`）、`report`（`f4b33e44e`）、`chart`（`a414334c2`）、`extract`（本轮目录规则）已全部收口**，
-模式与更早的命令**完全一致**（同一 `refuse_existing_output`、同一句措辞、各一条测试）。**仍开口的只有 `gate -o`。**
+**`gate` 本轮也收口**（`refuse_existing_output` + `--overwrite` + 同一句措辞 + 表驱动/单条测试）。**至此「用户指定输出路径」全部默认拒绝同名覆盖。**
 
 | 命令 | 现在会怎样（实测） | 要不要关 | 结论与理由 |
 |---|---|---|---|
@@ -83,11 +83,11 @@ hint: pass --overwrite to replace it, or choose a different -o path
 | `extract -o`（目录） | **目录允许已存在；目录内同名文件默认拒绝**（`566` 回归），`--overwrite` 才替换 | ✅ 本轮对齐（与 partition/split 同一决定）|
 | `report -o`（md/html/xlsx） | 默认拒绝（`f4b33e44e`），`--overwrite` 才替换 | ✅ 已收口 |
 | `chart -o`（html/json） | 默认拒绝（`a414334c2`），`--overwrite` 才替换 | ✅ 已收口 |
-| `gate -o`（json） | 仍**静默替换**（无存在检查） | ⏳ **只剩这一个** | 同上；gate 报告常被归档对比，更需要显式 |
+| `gate -o`（json） | 默认拒绝（本轮），`--overwrite` 才替换 | ✅ 已收口 | 同上；gate 报告常被归档对比，更需要显式 |
 
 **为什么这六个不享受 `.idx` 那种豁免**：豁免只给**我们自己挑名字、放在底稿旁边**的衍生物（`.idx`/`.blocks`/journal——
 覆盖是「更新」）。这六个写的是**用户亲手打的路径**，和 CSV 写出命令同一类，所以同一规矩。
 
 **下一轮做法**：每条命令加 `--overwrite`，在写之前接 `refuse_existing_output`，措辞**逐字复用**；
 测试各一条（默认拒绝码 2 + `--overwrite` 码 0）。
-**进度**：`concat`（`78e37aa9f`）/ `merge`（`b595fbb30`）/ `report`（`f4b33e44e`）/ `chart`（`a414334c2`）/ `extract`（本笔）**已关**；**文件级只剩 `gate`**。
+**进度**：`concat`（`78e37aa9f`）/ `merge`（`b595fbb30`）/ `report`（`f4b33e44e`）/ `chart`（`a414334c2`）/ `extract`（目录规则）/ `gate`（本轮）**全部已关**；仅剩目录类 `partition`/`split`（规则已定、待实现）。

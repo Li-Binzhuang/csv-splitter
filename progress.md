@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 收工（50 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
-- 已经做完、待验证的：**今天把「拒绝覆盖」从一条命令的规矩，做成整个产品的一致性**——export/filter、八个 CSV 写出、`convert` 全分支、`concat`/`merge`/`report`/`chart`/`extract` 全部同一 helper、同一措辞，**文件级只剩 `gate`**；**真正需要人拍板的只有那份 AOCI 提案**。`cli` 566、`docs` 25、`frontend` 1111、**完整 gate passed**；未执行任何 AOCI 写。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`，批/不批的理由都在里面）；第二件才是 `gate -o` 与 `partition`/`split` 的文件级检查（模式已定：同一 helper、同一措辞、各一条测试）。
+- 已经做完、待验证的：**今天把「拒绝覆盖」从一条命令的规矩，做成整个产品的一致性**——export/filter、八个 CSV 写出、`convert` 全分支、`concat`/`merge`/`report`/`chart`/`extract`/`gate` **全部同一 helper、同一措辞**；**文件级「用户指定输出路径」已全部关闭**，只剩目录类 `partition`/`split`（规则已定、待实现）。`cli` **567**、`docs` 25、`frontend` 1111、**完整 gate passed**；未执行任何 AOCI 写。**真正需要人拍板的只有那份提案**。
+- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`，批/不批的理由都在里面）；第二件是 `partition`/`split` 的文件级检查（按已下决定：目录可存在、目录内同名文件拒绝），各一条测试。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12390,6 +12390,14 @@ Round 1917（**回滚的数字风险查清：baseline 在 12-04 后被改过 3 �
 Round 1918（**AOCI 迁移提案成文：六步、自带三层撤退、可执行验收；不执行任何写入**, docs, accepted）：
 Round 1919（**提案三行自检并补「分层撤退表」；接力块第一行改成「等你批提案」；43 笔收工**, docs, accepted）：
 Round 1920（**`extract` 对齐目录规则（目录可存在、同名文件拒绝）；清单收窄到「只剩 gate」——不是三个**, fix, accepted）：
+Round 1921（**`gate` 收口：文件级「用户指定输出路径」全部默认拒绝；`WRITE_TARGETS` 只剩目录类**, fix, accepted）：
+  一、`gate` 的单文件与目录模式两个写点都接 `refuse_existing_output`：同名默认拒绝（码 **2**，同一句措辞），`--overwrite` 才替换并 `note: overwriting existing`；
+     **阈值失败的码 1 语义不变**（实测 `--min-rows 99` 仍码 1）。
+  二、**确认 `merge`/`report` 早已收口**（`b595fbb30` / `f4b33e44e`，代码里各有 `refuse_existing_output`）——PM 消息里的「三个未关」是旧状态。
+  三、**测试** `gate_refuses_to_overwrite_like_the_other_writers`（拒绝时无 note、`--overwrite` 有 note）；`cli` **567 passed**；clippy 干净、**完整 gate passed**。
+  四、`WRITE_TARGETS.md` 更新：**文件级全部「已关」**；只剩「故意允许覆盖的衍生物」与「目录类 `partition`/`split`（规则已定、待实现）」。
+
+
   一、`extract` 先解到临时目录、再逐文件判同名冲突：**目录允许已存在**（里面别的不动）、**同名文件默认拒绝**（码 2，同一句措辞）、`--overwrite` 才替换（`note: overwriting existing`）。
      与 `partition`/`split` 的既有决定**同一条**，没有第三套语义。
   二、**回归**：`extract_allows_an_existing_directory_but_refuses_same_name_files`（目录里有 `unrelated.txt` 不动 / 同名拒绝 / `--overwrite` 替换）；`cli` **566 passed**、clippy 干净。
