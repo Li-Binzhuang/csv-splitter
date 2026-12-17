@@ -3665,7 +3665,7 @@ fn edit_apply(
         }
         "insert" => {
             let Some(row) = number("row") else {
-                return bad_request(stream, "insert needs row", "row", "row=<n>&value=a,b,c");
+                return bad_request(stream, "插入需要行号", "row", "row=<n>&value=a,b,c");
             };
             let raw = params.get("value").cloned().unwrap_or_default();
             let cells = if raw.trim().is_empty() {
@@ -3695,7 +3695,7 @@ fn edit_apply(
         }
         "copy" => {
             let (Some(from), Some(to)) = (params.get("from"), params.get("to")) else {
-                return bad_request(stream, "copy needs from and to", "from", "from=A1:B2&to=B3");
+                return bad_request(stream, "复制需要 from 和 to", "from", "from=A1:B2&to=B3");
             };
             let columns = match workbook::column_layout(
                 journal.ops(),
@@ -4009,7 +4009,7 @@ fn edit_apply(
         }
         "drop" => {
             let Some(name) = params.get("name") else {
-                return bad_request(stream, "drop needs name", "name", "name=<column>");
+                return bad_request(stream, "删除列需要 name", "name", "name=<列名>");
             };
             Op::DropColumn { name: name.clone() }
         }
@@ -4628,7 +4628,7 @@ fn group_by(
         Err(reason) => return bad_path_reason(stream, reason),
     };
     let Some(by) = params.get("by").filter(|b| !b.is_empty()) else {
-        return bad_request(stream, "by is required", "by", "pass by=<column name>");
+        return bad_request(stream, "没有给 by 参数", "by", "by 用 <列名>");
     };
     let Some(agg) = params.get("agg").filter(|a| !a.is_empty()) else {
         return respond_json(
@@ -4816,7 +4816,7 @@ fn start_partition(
         return bad_out(stream);
     };
     let Some(by) = params.get("by").filter(|b| !b.is_empty()) else {
-        return bad_request(stream, "by is required", "by", "pass by=<column name>");
+        return bad_request(stream, "没有给 by 参数", "by", "by 用 <列名>");
     };
     let format = match params.get("format").map(String::as_str) {
         Some("zst") | None => CompressFormat::Zstd,
@@ -4901,7 +4901,7 @@ fn start_sort(
         return bad_out(stream);
     };
     let Some(by) = params.get("by").filter(|b| !b.is_empty()) else {
-        return bad_request(stream, "by is required", "by", "pass by=<column name>");
+        return bad_request(stream, "没有给 by 参数", "by", "by 用 <列名>");
     };
     let descending = params
         .get("desc")

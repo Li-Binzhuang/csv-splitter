@@ -11,7 +11,7 @@
 （有测试逐个端点验证：`bad_requests_always_carry_a_reason_and_a_hint`）。
 
 ```json
-{"error":"by is required","parameter":"by","hint":"pass by=<column name>"}
+{"error":"没有给 by 参数","parameter":"by","hint":"by 用 <列名>"}
 ```
 
 `parameter` 指向出问题的参数，`hint` 说明该传什么。用法错误是 400，数据/引擎问题
