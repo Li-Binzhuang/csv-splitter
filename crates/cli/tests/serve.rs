@@ -1054,7 +1054,10 @@ fn split_by_size_splits_a_two_megabyte_sheet_into_two_parts() {
         .to_string();
     let done = wait_for_job(&server.addr, &id);
     assert!(done.contains("\"state\":\"done\""), "{done}");
-    assert!(done.contains("2 chunk(s)"), "1 MB budget over a ~2 MB sheet: {done}");
+    assert!(
+        done.contains("2 chunk(s)"),
+        "1 MB budget over a ~2 MB sheet: {done}"
+    );
 }
 
 #[test]
@@ -1070,7 +1073,10 @@ fn split_rejects_a_size_that_cannot_be_a_byte_budget() {
         );
         assert_eq!(status, 400, "{bad}: {body}");
         assert!(body.contains("\"parameter\":\"size\""), "{bad}: {body}");
-        assert!(body.contains("1 MB"), "the hint must show the byte form: {bad}: {body}");
+        assert!(
+            body.contains("1 MB"),
+            "the hint must show the byte form: {bad}: {body}"
+        );
     }
 }
 

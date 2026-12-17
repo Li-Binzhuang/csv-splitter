@@ -2491,7 +2491,9 @@ fn start_split(
                     400,
                     &format!(
                         r#"{{"error":{},"parameter":"size","hint":{}}}"#,
-                        json_str(&format!("size must be a positive number of bytes, got {raw}")),
+                        json_str(&format!(
+                            "size must be a positive number of bytes, got {raw}"
+                        )),
                         json_str("按大小拆分请给字节数，例如 size=1048576 表示每卷 1 MB"),
                     ),
                 )
