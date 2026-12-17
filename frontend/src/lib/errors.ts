@@ -276,7 +276,11 @@ export function describeError(problem: unknown): Failure {
       case 409:
         return { message: api.message, hint: "刷新一下再看最新值" };
       case 422:
-        return { message: api.message, hint: "现有数据无法满足这个条件" };
+        // 权限被拒不是「条件不满足」：给一句能照着做的出口，而不是同一句通用 hint。
+        return {
+          message: api.message,
+          hint: api.message.includes("没有权限") ? "检查这个文件的权限，或用文件的所有者账号打开" : "现有数据无法满足这个条件",
+        };
       case 504:
         return { message: api.message, hint: "缩小范围，或加上行数上限" };
       default:

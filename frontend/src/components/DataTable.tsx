@@ -4026,7 +4026,9 @@ export function DataTable({
       {state === "error" ? (
         <div className="error">
           <strong>{error.message}</strong>
-          {error.hint ? <span className="hint">{error.hint}</span> : null}
+          {/* 两句必须分开读：`strong` 与 `hint` 都是行内元素，不加分隔会连成
+              「找不到这个文件检查请求里的字段」——12-17 实测。 */}
+          {error.hint ? <span className="hint">{" — "}{error.hint}</span> : null}
           <button className="small" onClick={() => void refreshMeta()} disabled={busy}>
             重试
           </button>

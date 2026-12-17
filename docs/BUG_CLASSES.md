@@ -134,7 +134,7 @@
 | E 验证器验自己 | 3 | 低——机制已补，主要在「字符串检查」那几处 |
 
 
-## 附：失败消息的写法（我们已经这样做的四条）
+## 附：失败消息的写法（我们已经这样做的五条）
 
 不是「应该怎样」，而是**从已有的消息里归纳出的规矩**——每条都挂一个真实例子，找不到例子的不写。
 
@@ -144,8 +144,9 @@
 | **2. 说「值不合法」时，给出实际值与期望值** | `{"error":"the value changed; nothing was written","actual":"500","expected":"999"}` | `crates/cli/src/serve.rs:3425`；前端把它翻成「这个格子在别处被改过了，这次的修改没有写入」（`frontend/src/lib/errors.ts`，`stale-write`）|
 | **3. 不把原始错误串/`os error` 抛给用户** | 端口占用：`8787 上已经有一个 csvx 在跑：http://…（要另起就换 --port）`；权限：`没有写入权限，这次修改没有保存` | `crates/cli/src/serve.rs:173`（`75a6957f7`）；`frontend/src/lib/errors.ts`（`permission-denied`，把 `Permission denied (os error 13)` 翻成人话）|
 | **4. 说清「什么都没做」** | `这次的修改没有写入` / `这次修改没有保存` | `frontend/src/lib/errors.ts` 的 `stale-write` 与 `permission-denied`；服务端 409 的原话是 `nothing was written` |
+| **5. 改语言不能删诊断**（只翻「确定是 OS 错误」的那些，其余保留原文与原因） | 第一版把所有 `io::Error` 都翻成中文，SQL 语法错误与分组上限的真实原因被吞成 **`读写失败（InvalidInput）`**；六个 `serve` 测试当场红（`sql_and_order_errors_are_structured`、`too_many_groups_names_max_groups_and_says_what_to_do`） | `crates/cli/src/serve.rs` 的 `io_error_text`（`e73f920ab`）：**只翻带 `raw_os_error` 的**，其余 `e.to_string()` 原样保留 |
 
-**四条的共同点**：给**下一步**，而不是给**原因**。用户读到那句之后，知道该改什么、该换什么、该刷新还是该找权限。
+**五条的共同点**：给**下一步**，而不是给**原因**；**而第 5 条补的是另一面——不能为了「好读」把诊断删掉。**用户读到那句之后，知道该改什么、该换什么、该刷新还是该找权限。
 
 **部分已做（2026-12-17）**：路径类 4xx 已统一成中文（`找不到这个文件` / `没有权限读取这个文件（错误码 13）`）；**仍不统一的是**其余服务端英文串（
 `the value changed; nothing was written`），靠前端翻译；CLI 直接输出英文。**要统一就得同时改服务端文案与 CLI 输出**，

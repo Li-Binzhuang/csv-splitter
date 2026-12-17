@@ -252,3 +252,14 @@ test("a whole notice sentence still finds its explanation", async () => {
   const reworded = filterRefusalHelp(rows, "文件不在服务目录里了，请重新选一次");
   assert.ok(reworded.length >= 1);
 });
+
+// 422 的通用 hint 是「条件不满足」，但权限被拒不是条件问题：要用能照着做的那一句，
+// 否则界面读起来像「数据有问题」，而不是「这个文件打不开」。
+test("a permission failure gets the permission hint, not the generic 422 one", () => {
+  const denied = describeError(new ApiError("没有权限读取这个文件（错误码 13）", 422, "/sheet"));
+  assert.equal(denied.message, "没有权限读取这个文件（错误码 13）");
+  assert.match(denied.hint, /权限/);
+  assert.doesNotMatch(denied.hint, /现有数据无法满足/);
+  const other = describeError(new ApiError("这一列不能求和", 422, "/stats"));
+  assert.equal(other.hint, "现有数据无法满足这个条件");
+});
