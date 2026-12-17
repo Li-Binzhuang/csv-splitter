@@ -1,13 +1,28 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-18 00:00 夜**，`756 µs` 判为**不稳定**（冷启动 3.09 ms vs 热 83–91 µs），已把计时移到预热后、只保 2 ms 上界。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
-- 已经做完、待验证的：实测值分档已接上 `probe-latency`（`/sheet` 7/22/7 ms）；`756 µs` 判不稳定并写明原因；英文债务归零、A4 有 e2e 机制；`serve` 234、`cli` 571、frontend 1113、docs 25、**gate passed**；**有未推送提交（网络不可达，下轮先 push）**。
+- 当前在做什么：**12-18 00:30 轮**：`gridscroll` 的两条规则合成一条上了活路径（表变短、原来那行不在了 → 回顶部；行还在 → 夹到新末尾）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
+- 已经做完、待验证的：搜索夹具的微秒撞名（并行线程同一微秒取同一个临时目录）已加进程内序号；`gridscroll` 4/4 绿、前端类型检查通过，0 错误；`serve` 234、`cli` 571、frontend 1114、docs 25；本轮 push 一次（收尾时）。
 - 明天第一件事：**先读提案拍板**；之后换面：`NIGHT_QUEUE` 的「6 个死主题变量」这类产品问题，不再连做文档/实测。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
-- **线性项**：浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）；`refusalHelp()` 的行数下限（15）与「撤销」查询目前只由 `errors.ts` 那两条 dead mapping 撑着，删之前要先补一条替代行。
+- **线性项**：浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）——本轮只把「行没了回顶部」写进代码与单测，浏览器里仍要人看一眼（`reloadSheet(true)` 后表变短的观感）。
+- **线性项**：`refusalHelp()` 的行数下限（15）与「撤销」查询目前只由 `errors.ts` 那两条 dead mapping 撑着，删之前要先补一条替代行。
 - **判断项**：`frontend/src/lib/errors.ts` 的 `nothing to undo/redo` 两条映射**现在没有 live 来源**——留作旧服务兜底，还是删掉（删则 errors.test.mjs 那 1 条也要改）。
 - **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）；`concat.rs` 认知条目仍未更新。
 - **判断项（旧账）**：O52「改于」列排序/「今天新长出来的」；O56 `*.journal` 分档；焦点探 stamp 节流风险（`docs/NIGHT_QUEUE.md`）。
+
+Round 1849（2026-12-18 00:30–00:50，20 分钟硬时间盒）「行没了」这条规则终于有活代码
+
+**下一步第一件事**：`gridscroll` 现在只剩一条规则走活路径（`restoredScrollTop`），`clampRestoredScroll`/`refreshStart` 都成了它的内部件；浏览器里补看一次「表变短后按『再看一遍』」的观感，再把 `errors.ts` 两条 dead mapping 的替代行补上（补完才敢删）。
+
+**一、落盘（第 1 分钟）。** 推门时有 **1 个文件的未提交改动**：`crates/core/src/search.rs` 把搜索夹具的后缀从「pid + 纳秒」换成「pid + 纳秒 + 进程内序号」。原因是 12-18 门禁偶发红：macOS 时钟粒度是微秒级，**并行测试线程能在同一微秒取到同一个值**，两份夹具共用一个目录，先结束的那份删掉它，另一份就读不到文件。先跑 `cargo test -p csvx-core --lib search` → **11 passed / 0 failed（0.02s）**，落成 **`22248dce1`**。
+
+**二、小步：一条被测过、却没人执行的规则。** `gridscroll.ts` 写着两条规则：`refreshStart`（原来的行还在就留在原地，行没了才回顶部）和 `clampRestoredScroll`（夹进可滚动范围）。**组件只调了后一条**，于是表变短时位置被夹到新的末尾——读者盯着的那一行不在了，视野却停在中间任意一行，看不出表已经变短。本轮：
+- 新增 `restoredScrollTop(saved, max, savedRow, total)`：先按 `refreshStart` 判「行还在不在」，再用 `clampRestoredScroll` 夹边（不新增第二个夹法）；
+- `DataTable` 的重读恢复改走它，行号按当前行高映射算回来（压缩视图非线性，用 `rowFromScrollTop`）；
+- `tests/gridscroll.test.mjs` 加一条：900 行 → 表只剩 200 行 → **0**；150 行还在 → 夹到 2000；数据没变 → 原地 900。
+
+**验收（实测）**：`node --test tests/gridscroll.test.mjs` → **4 pass / 0 fail（64ms）**；前端类型检查（tsc 工程构建）通过，0 错误。提交 **`4322868c0`**（含 `WORKFLOW_HISTORY.json` 的 00:30 实测记录）。
+
 
 Round 1848（2026-12-17 22:30–22:50，20 分钟硬时间盒）空栈的 409 有人管了
 
@@ -608,7 +623,7 @@ amount（1..1000），**不用 Math.random**，同一行号在任何机器上都
 `182.90` / `182.91` 这对只差一个字节的样本钉住「同样长度也可能是两代数据」。
 
 **实测**：`frontend/npm test` **892 passed / 0 failed**（3.57s，比上轮 891 多这一条）；
-`tsc --noEmit` **exit 0**；`node --check scripts/check_exportcap_e2e.mjs` **syntax=ok**。
+前端类型检查 **exit 0**；`node --check scripts/check_exportcap_e2e.mjs` **syntax=ok**。
 
 **没跑成的（如实记）**：E2E 本身**没有验到新断言**。`e2e_stack.mjs up` 先拒绝启动——
 「`frontend/dist` is older than `frontend/src`」，`npm run build`（525ms）后才起来；

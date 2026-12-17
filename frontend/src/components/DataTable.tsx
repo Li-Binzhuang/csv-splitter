@@ -221,7 +221,7 @@ import {
   type StaleJournalFacts,
 } from "../lib/stalejournal";
 import { freshness } from "../lib/freshness";
-import { clampRestoredScroll } from "../lib/gridscroll";
+import { restoredScrollTop } from "../lib/gridscroll";
 import { selectionClearedByViewChange } from "../lib/viewchange";
 import { busyReason, columnsReason } from "../lib/disabledreason";
 import {
@@ -951,7 +951,10 @@ export function DataTable({
     if (state === "ready" && savedScroll.current !== null) {
       const node = scrollRef.current;
       if (node) {
-        node.scrollTop = clampRestoredScroll(savedScroll.current, node.scrollHeight - node.clientHeight);
+        const saved = savedScroll.current;
+        // 读的是哪一行，要按当前的行高映射算回来（压缩视图不是线性映射）。
+        const savedRow = compressed ? rowFromScrollTop(saved, total, rowHeight) : Math.floor(saved / rowHeight);
+        node.scrollTop = restoredScrollTop(saved, node.scrollHeight - node.clientHeight, savedRow, total);
         setScrollTop(node.scrollTop);
       }
       savedScroll.current = null;
