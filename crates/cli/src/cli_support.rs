@@ -540,6 +540,7 @@ const COMMAND_OPTIONS: &[(&str, &[(&str, &str)])] = &[
             ("--format", "Output format: md | html | xlsx (default md)"),
             ("--json", "Emit a small JSON confirmation"),
             ("--out", "Output path (default: write to stdout)"),
+            ("--overwrite", "Replace the output file if it already exists"),
             ("--spec", "Report spec CSV: summary/columns/rows/quality/groups/chart/compare/datecounts[,date[:group]]"),
             ("--spec-text", "Inline report spec instead of a file"),
             ("--root", "Require compare inputs to stay inside this directory"),

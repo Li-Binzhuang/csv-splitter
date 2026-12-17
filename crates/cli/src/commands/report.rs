@@ -1,5 +1,5 @@
 use crate::commands::shared::json_escape;
-use crate::{parse_delimiter, print_command_help, quality_checks, report_failure, serve, Parser};
+use crate::{parse_delimiter, print_command_help, quality_checks, refuse_existing_output, report_failure, serve, Parser};
 use csvx_core::csv_reader::parse_csv_record;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
@@ -360,6 +360,7 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
     let mut format = "md".to_string();
     let mut format_explicit = false;
     let mut json = false;
+    let mut overwrite = false;
     let mut delim = "auto".to_string();
     while let Some(arg) = p.next() {
         match arg.as_str() {
@@ -416,6 +417,7 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
                 }
             },
             "--json" => json = true,
+            "--overwrite" => overwrite = true,
             "-d" | "--delim" => match p.value("--delim") {
                 Ok(v) => delim = v,
                 Err(e) => {
@@ -462,6 +464,14 @@ pub(crate) fn cmd_report(args: &[String]) -> i32 {
             return 2;
         }
     };
+
+    // `-o` names the report we are about to produce, so an existing one is last run's
+    // output: refuse before the report is computed, same wording as the other writers.
+    if let Some(path) = &out {
+        if let Err(code) = refuse_existing_output(path, overwrite) {
+            return code;
+        }
+    }
 
     if lang == "zh" && title == "CSV report" {
         title = furniture(&lang, "CSV report");
