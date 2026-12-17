@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-17 18:05）
+# csvx 夜间检查点（2026-12-17 18:23）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1925**：**收工：58 笔后完整 gate passed；接力块更新为 58 笔并记下「顺序该改的一点」**, docs, accepted
+- **Round 1926**：**收工：次序句写进表顶；数字纠正——昨天 9833e97d4 已是第 59 笔，接力块却写 58**, docs, accepted
   - 证据：四、**测试** `split_refuses_to_overwrite_like_the_other_writers`、`convert_all_sheets_refuses_same_name_csvs_in_an_existing_directory`；`cli` **570 passed**、docs 25、clippy 干净、**完整 gate passed**
   - 证据：二、**完整 gate 再跑一次 `passed`**（今天第 51 笔后又动过 `gate.rs`；CLI 已到 **567**）
   - 证据：三、**测试** `gate_refuses_to_overwrite_like_the_other_writers`（拒绝时无 note、`--overwrite` 有 note）；`cli` **567 passed**；clippy 干净、**完整 gate passed**
-- **Round 1924**：**最后两处收口：`split` 单文件规则、`convert --all-sheets` 目录规则；类别开口清零**, fix, accepted
+- **Round 1925**：**收工：58 笔后完整 gate passed；接力块更新为 58 笔并记下「顺序该改的一点」**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1923**：**类别复核：`partition`/`split` 实为单文件归档、`convert --all-sheets` 是目录写出；更正记录写进表**, docs, accepted
+- **Round 1924**：**最后两处收口：`split` 单文件规则、`convert --all-sheets` 目录规则；类别开口清零**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `9833e97d4 docs(progress): fifty-eight commits, a green gate, and the one ordering decision that would have saved a loop`
 - `777e982b8 docs(progress): the two closures are committed locally, but the push is waiting on the network`
 - `1ea5e5bf6 fix(cli): split and convert --all-sheets take the rules their output shapes call for`
 - `d5e7de6b9 docs(write-targets): every row now states what it actually writes, and the two misjudgements are recorded`
@@ -44,7 +45,6 @@
 - `b248ea0f4 fix(cli): partition writes one archive, so a rerun now refuses instead of replacing it`
 - `cced8b4a4 docs(write-targets): one sentence at the top so the next reader does not have to count rows`
 - `64f765539 fix(cli): gate is the last file-level writer to refuse a duplicate, so that class is now fully closed`
-- `bc54a1263 docs(progress): the handover counted forty-three while the day was fifty`
 
 ## 怎么复核
 
