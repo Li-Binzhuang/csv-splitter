@@ -81,10 +81,14 @@ def self_test() -> int:
         "swallowed": [(1, "读写失败（InvalidInput）")],
     }
     assert not problems({"f": cases["ok_chinese"]}, allowed)
+    # 旧债必须继续绿：清单的意义是「已承认」，不是「永久红」，否则门禁会被学会忽略。
     assert not problems({"f": cases["ok_allowlisted"]}, allowed)
-    assert problems({"f": cases["bare_os"]}, allowed), "bare os code must fail"
-    assert problems({"f": cases["english"]}, allowed), "unlisted English must fail"
-    assert problems({"f": cases["swallowed"]}, allowed), "generic + enum must fail"
+    bare = problems({"f": cases["bare_os"]}, allowed)
+    assert bare and "裸 OS 码" in bare[0], "bare os code must fail and say why"
+    english = problems({"f": cases["english"]}, allowed)
+    assert english and "纯英文失败句（未在清单里）" in english[0], "unlisted English must fail and say why"
+    swallowed = problems({"f": cases["swallowed"]}, allowed)
+    assert swallowed and "泛化句吞了枚举值" in swallowed[0], "generic + enum must fail and say why"
     print("message_rules_self_test=ok")
     return 0
 
