@@ -9,6 +9,10 @@ This compares the scripts on disk with `docs/E2E_WIRING.json`. A script that is 
 that the gate cannot give it); a script that is wired must not be listed as exempt. Adding a new E2E script therefore forces
 a decision instead of quietly adding a file nobody runs.
 
+The wired scripts are additionally handed to `node --check`. Written-but-unparseable is exactly the "the name is in the stage
+but the script cannot run" case the text search cannot see; the full run still happens later in the ui-e2e stage (about 69 s),
+so this is the cheap early half, not a substitute for executing them.
+
     python3 scripts/check_e2e_wiring.py              # exit 1 when out of sync
     python3 scripts/check_e2e_wiring.py --update     # rewrite the inventory (reasons are kept)
     python3 scripts/check_e2e_wiring.py --self-test
@@ -17,6 +21,7 @@ a decision instead of quietly adding a file nobody runs.
 import json
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -63,6 +68,25 @@ def problems(names: list[str], inventory: dict) -> list[str]:
         out.append("豁免理由太短（要写清缺什么）：")
         out += [f"  - {name}" for name in blank]
     return out
+
+
+def unparseable(names: set[str]) -> list[str]:
+    """`node --check` every wired script: parsed but not run, so a syntax error is caught before the browser stage."""
+    broken = []
+    for name in sorted(names):
+        result = subprocess.run(
+            ["node", "--check", str(SCRIPTS / name)],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if result.returncode != 0:
+            detail = [line.strip() for line in (result.stderr or result.stdout).splitlines() if line.strip()]
+            useful = next((line for line in detail if "SyntaxError" in line or "ReferenceError" in line), None)
+            if useful is None:
+                useful = next((line for line in detail if f"/{name}:" in line or line.startswith(name)), detail[0] if detail else "node --check failed")
+            broken.append(f"{name}: {useful}")
+    return broken
 
 
 def bare_timeouts(path: Path) -> list[int]:
@@ -137,6 +161,12 @@ def main(argv: list[str]) -> int:
     if runner.exists():
         for number in bare_timeouts(runner):
             found.append(f"scripts/check_ui_e2e.sh:{number} 直接调用了 timeout（macOS runner 没有它，改用 with_timeout）")
+    # 文字里出现了名字，不等于那个脚本还能跑：把已接线的脚本交给 `node --check`。
+    # 完整执行仍在 ui-e2e 阶段（约 69 s），这里只做解析器层面的早失败。
+    broken = unparseable(wired(names))
+    if broken:
+        found.append("这些已接线的脚本连解析都过不去（接线对、跑不通）：")
+        found += [f"  - {line}" for line in broken[:12]]
     if found:
         print("\n".join(found))
         print("e2e_wiring=dirty")

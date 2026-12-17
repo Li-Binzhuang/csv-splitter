@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-18 00:30 轮**：`gridscroll` 的两条规则合成一条上了活路径（表变短、原来那行不在了 → 回顶部；行还在 → 夹到新末尾）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
-- 已经做完、待验证的：**偶发红判据入文档**（进程内唯一/重试先怀疑共享临时路径/连跑三遍，实例 `9efe86a2f`）；**表变短实测**：600→20 行仍停在第 15 行；英文债务归零；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed。
+- 已经做完、待验证的：**E 类推一格**——`e2e-wiring` 现在对 16 个已接线脚本真过 `node --check`（注入 SyntaxError 必红），完整执行仍由 ui-e2e 真跑；偶发红判据、表变短实测均入文档；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed。
 - 明天第一件事：**先读提案拍板**；之后换产品面：`NIGHT_QUEUE` 的「6 个死主题变量」。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
@@ -12488,6 +12488,15 @@ Round 1939（**C 类：实测值有了一条命令 + 自动比对；复核还纠
 Round 1940（**`756 µs` 判为「不稳定」：冷启动 3.09 ms vs 预热后 83–91 µs；加预热、只保 2ms 上界**, test, accepted）：
 Round 1941（**门禁偶发红的第二次同形：search 夹具 /tmp 路径 pid+纳秒在并行线程可能撞名；加进程内序号，三遍全绿**, test, accepted）：
 Round 1942（**「偶发红」三条判据入文档 + 表变短实测：600→20 行，读者仍在第 15 行**, docs, accepted）：
+Round 1943（**E 类推一格：接线守卫从「读字符串」升级为「真过解析器」；注入 SyntaxError 必红**, test, accepted）：
+  一、`check_e2e_wiring.py`：对 **16 个已接线脚本**逐个跑 `node --check`；错误详情取 `SyntaxError`/`ReferenceError` 行。
+  二、**注入实测**：给 `check_tabs_e2e.mjs` 开头加 `const broken = ;` → 守卫 **dirty**，逐字报
+     `check_tabs_e2e.mjs: SyntaxError: Unexpected token ';'`；撤销 → `e2e_wiring=ok scripts=28 wired=16 exempt=12`。
+  三、**成本分工写清**：完整执行仍由 `ui-e2e` 真跑（约 69 s），`node --check` 是便宜的早失败；
+     **仍是读字符串的三处**（`tests/docs.rs` 文案/<1s、`check_refusals_sync.py` 源码句、`check_doc_counts.py` 文档数字）及各自原因写进 `BUG_CLASSES` E 行。
+  四、**完整 gate passed**（`e2e_wiring` 阶段在 gate 中）。
+
+
   一、`docs/FLAKY_GATES.md`：夹具/临时目录必须**进程内唯一**（macOS `as_nanos()` 微秒粒度、pid 同进程无效）；
      **「重试就过了」先怀疑共享临时路径**；**判据是连跑三遍**。挂实例 `9efe86a2f`（第一次同形 `02e20492a`）。`BUG_CLASSES` 加了同一段。
   二、**表变短实测**（浏览器 CDP，走的真实 `reloadSheet(true)`：焦点横幅 → 刷新看最新值）：
