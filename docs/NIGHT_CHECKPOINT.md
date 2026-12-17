@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-17 15:03）
+# csvx 夜间检查点（2026-12-17 15:37）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -15,7 +15,7 @@
 
 证据计数：可核查 3 条 / 待核 0 条
 证据趋势：当前 0%，上次 0% →，近 30 次最高 0%
-跳过（最近 2 天）：ui-visual ×8（最近 2026-12-17 12:35，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
+跳过（最近 2 天）：ui-visual ×9（最近 2026-12-17 15:36，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
 
 ## 未完成（结构不同的多项）
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `afa44c920 fix(cli): extract follows the directory rule instead of inventing a third policy`
 - `4b97a039d docs(progress): extract writes into a directory, so it needs its own policy before it can join the file-level writers`
 - `a414334c2 fix(cli): chart -o refuses to overwrite an existing cache file unless --overwrite`
 - `f4b33e44e fix(cli): report -o refuses to overwrite an existing report unless --overwrite`
@@ -44,7 +45,6 @@
 - `2b68fe9e4 docs(aoci): the proposal now answers "which step failed, where does it go back to", and the relay leads with it`
 - `47c267835 docs(aoci): a six-step migration proposal with its own retreat plan and an executable acceptance check`
 - `731af7d51 docs(queue): the rollback path is not low-risk after all, and three baseline commits say why`
-- `49196e277 docs(queue): resume was tried and refused, so the AOCI card now carries the exact error and the two paths that need a decision`
 
 ## 怎么复核
 

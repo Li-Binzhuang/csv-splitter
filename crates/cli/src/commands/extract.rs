@@ -89,7 +89,10 @@ pub(crate) fn cmd_extract(args: &[String]) -> i32 {
         if let Err(e) = std::fs::rename(from, to) {
             // 跨设备时 rename 会失败：退回到「复制 + 删临时」。
             if let Err(e2) = std::fs::copy(from, to) {
-                eprintln!("error: cannot write {}: {e2} (rename said {e})", to.display());
+                eprintln!(
+                    "error: cannot write {}: {e2} (rename said {e})",
+                    to.display()
+                );
                 return 1;
             }
         }
