@@ -137,7 +137,9 @@ test("a refused write says the edit was not saved", async () => {
 });
 
 // Both surfaces can say this: the server's 409 and the CLI's stderr. Saying it in Chinese does
-// not depend on which one answered.
+// not depend on which one answered. The server's *live* body is already Chinese, and its own
+// hint never reaches the notice (ApiError keeps only `error`), so this row is what supplies
+// 「先改一处，再来撤销」 instead of the generic 409 advice 「刷新一下再看最新值」.
 test("nothing to undo / redo reads as a state, not an English phrase", async () => {
   const { describeError } = await import("../src/lib/errors.ts");
   const undo = describeError({ message: "nothing to undo", status: 409 });
@@ -145,6 +147,19 @@ test("nothing to undo / redo reads as a state, not an English phrase", async () 
   assert.match(undo.hint, /先改一处/);
   const redo = describeError({ message: "nothing to redo", status: 409 });
   assert.match(redo.message, /还没有被撤销的改动/);
+});
+
+// The words `csvx serve` actually answers with today (see crates/cli/src/serve.rs, action=undo).
+// Before this, the live 409 fell through to the status-409 fallback and told the reader to
+// refresh — a button with an empty stack has nothing to refresh.
+test("the live Chinese empty-stack 409 keeps its next step", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const undo = describeError({ message: "还没有可撤销的改动", status: 409 });
+  assert.match(undo.hint, /先改一处，再来撤销/);
+  assert.doesNotMatch(undo.hint, /刷新/);
+  const redo = describeError({ message: "还没有被撤销的改动", status: 409 });
+  assert.match(redo.hint, /先撤销一步/);
+  assert.doesNotMatch(redo.hint, /刷新/);
 });
 
 // The chart export throws our own English sentinel; the reader should not see it.

@@ -1,14 +1,33 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-18 00:30 轮**：`gridscroll` 的两条规则合成一条上了活路径（表变短、原来那行不在了 → 回顶部；行还在 → 夹到新末尾）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
-- 已经做完、待验证的：**README Features 已去掉 5 句假承诺**（4 删、Decompress 改命令行口径），其余 CLI 能力补前缀；UI 可达性表 25 行（可点 12/部分 2/无入口 11）；E 类接线守卫升级；docs 25 passed、gate 上一轮 passed。
-- 明天第一件事：**先读提案拍板**；之后按 `UI_REACH.md`：每条「仅 CLI」要么补入口、要么改口径，先挑用户最常撞上的。
+- 当前在做什么：**12-18 02:30 轮**：空栈 409 现在真的有中文句子可答（服务端本来就返回中文，前端只匹配英文 → 落到「刷新一下」）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
+- 已经做完、待验证的：`undo-empty`/`redo-empty` 改成中英双匹配，撤销按钮连按两次给的是「先改一处，再来撤销」；README 5 句假承诺已处理；UI 可达性表 25 行；docs 25 passed。
+- 今天第一件事：**先读提案拍板**；之后按 `UI_REACH.md`：每条「仅 CLI」要么补入口、要么改口径，先挑用户最常撞上的。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
-- **线性项**：浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）——本轮只把「行没了回顶部」写进代码与单测，浏览器里仍要人看一眼（`reloadSheet(true)` 后表变短的观感）。
-- **线性项**：`refusalHelp()` 的行数下限（15）与「撤销」查询目前只由 `errors.ts` 那两条 dead mapping 撑着，删之前要先补一条替代行。
-- **判断项**：`frontend/src/lib/errors.ts` 的 `nothing to undo/redo` 两条映射**现在没有 live 来源**——留作旧服务兜底，还是删掉（删则 errors.test.mjs 那 1 条也要改）。
+- **线性项**：`errors.ts` 里还有几条只在英文旧句下匹配的行（如 `stale-write`）——下一轮逐条比对服务端现在真正返回的句子，缺哪句补哪句。
+- **线性项**：浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）仍要人看一眼。
+- **判断项**：`UI_REACH.md` 里 10 条「仅 CLI」，补界面入口还是改文档口径，按用户最常撞上的先挑一条。
 - **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）；`concat.rs` 认知条目仍未更新。
 - **判断项（旧账）**：O52「改于」列排序/「今天新长出来的」；O56 `*.journal` 分档；焦点探 stamp 节流风险（`docs/NIGHT_QUEUE.md`）。
+
+Round 1850
+
+Round 1850（2026-12-18 02:30–02:50，20 分钟硬时间盒）连按两次「撤销」，提示终于说的是「先改一处」
+
+**下一步第一件事**：`errors.ts` 里另一批行（`stale-write` 等）也只在英文旧句下才匹配，逐条拿服务端现在真正返回的句子对一遍。
+
+**一、落盘（第 1 分钟）。** `git status --porcelain` 空、`origin/main..HEAD` 为 **0**，没有积压，直接进小步（不空转）。
+
+**二、小步：翻译表和服务端说的不是同一句话。** `crates/cli/src/serve.rs` 的 `action=undo` 在栈空时回的 409 体是中文
+`{"error":"还没有可撤销的改动","hint":"先改一处，再来撤销"}`，而 `frontend/src/lib/errors.ts` 的 `undo-empty` 只匹配
+`^nothing to undo$`（那是 CLI 的英文措辞）。`ApiError` 只留 `error` 字段、丢掉 `hint`，于是这条 409 落进 status 兜底，
+读者在中文界面里看到的建议是「刷新一下再看最新值」——**空栈没有任何东西可刷新**，而真正该说的是「先改一处」。
+本轮把两条映射改成中英双匹配（旧服务仍有人兜），注释写明为什么必须留这一行。
+
+**验收（实测）**：`node --test frontend/tests/errors.test.mjs` → **22 pass / 0 fail（69.8ms）**；新增一条
+「the live Chinese empty-stack 409 keeps its next step」断言 hint 命中「先改一处，再来撤销」且 **不含「刷新」**；
+`node --test frontend/tests/helpempty.test.mjs` → **6 pass / 0 fail（72.7ms）**（refusalHelp 行数下限没被这步打破）。
+
 
 Round 1849（2026-12-18 00:30–00:50，20 分钟硬时间盒）「行没了」这条规则终于有活代码
 

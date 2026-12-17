@@ -144,15 +144,19 @@ const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: str
     hint: "换一个浏览器标签页再试，或在图表上右键另存",
   },
   {
-    // The journal has nothing to take back; the CLI's word for it is "nothing to undo".
+    // The journal has nothing to take back. `csvx serve` answers this in Chinese already
+    // (`/edit?action=undo` → 409 {"error":"还没有可撤销的改动","hint":"先改一处，再来撤销"}),
+    // but only the `error` field reaches the notice — the hint is dropped by the ApiError
+    // path, so without this row the reader got the 409 fallback 「刷新一下再看最新值」, which
+    // is the opposite of what to do. The CLI's English words stay matched for older servers.
     id: "undo-empty",
-    pattern: /^nothing to undo$/i,
+    pattern: /^(?:nothing to undo|还没有可撤销的改动)$/i,
     message: "还没有可撤销的改动",
     hint: "先改一处，再来撤销",
   },
   {
     id: "redo-empty",
-    pattern: /^nothing to redo$/i,
+    pattern: /^(?:nothing to redo|还没有被撤销的改动)$/i,
     message: "还没有被撤销的改动",
     hint: "先撤销一步，再来重做",
   },
