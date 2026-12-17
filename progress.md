@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-18 00:30 轮**：`gridscroll` 的两条规则合成一条上了活路径（表变短、原来那行不在了 → 回顶部；行还在 → 夹到新末尾）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
-- 已经做完、待验证的：门禁偶发红已修（search 夹具加进程内序号，三遍 977/977/977 全绿）；实测值分档（`probe-latency`）；英文债务归零；A4 有 e2e 机制；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed。
+- 已经做完、待验证的：**偶发红判据入文档**（进程内唯一/重试先怀疑共享临时路径/连跑三遍，实例 `9efe86a2f`）；**表变短实测**：600→20 行仍停在第 15 行；英文债务归零；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed。
 - 明天第一件事：**先读提案拍板**；之后换产品面：`NIGHT_QUEUE` 的「6 个死主题变量」。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
@@ -12487,6 +12487,15 @@ Round 1938（**交给前体检：零清单守卫仍绿；A4 有了真机制（`c
 Round 1939（**C 类：实测值有了一条命令 + 自动比对；复核还纠正了一处文档断言（「与表大小无关」漏了前提）**, test, accepted）：
 Round 1940（**`756 µs` 判为「不稳定」：冷启动 3.09 ms vs 预热后 83–91 µs；加预热、只保 2ms 上界**, test, accepted）：
 Round 1941（**门禁偶发红的第二次同形：search 夹具 /tmp 路径 pid+纳秒在并行线程可能撞名；加进程内序号，三遍全绿**, test, accepted）：
+Round 1942（**「偶发红」三条判据入文档 + 表变短实测：600→20 行，读者仍在第 15 行**, docs, accepted）：
+  一、`docs/FLAKY_GATES.md`：夹具/临时目录必须**进程内唯一**（macOS `as_nanos()` 微秒粒度、pid 同进程无效）；
+     **「重试就过了」先怀疑共享临时路径**；**判据是连跑三遍**。挂实例 `9efe86a2f`（第一次同形 `02e20492a`）。`BUG_CLASSES` 加了同一段。
+  二、**表变短实测**（浏览器 CDP，走的真实 `reloadSheet(true)`：焦点横幅 → 刷新看最新值）：
+     改前 600 行、`scrollTop=368`、顶部行 **15**；把磁盘改成 20 行后，界面「共 20 行」、`scrollTop` 仍 **368**、顶部行仍 **15**、第 15 行可见（新上限 468）。
+     **结论：回到语义等价位置**，不是顶部；更靠后的行若已不存在则回顶部（`refreshStart`，单测覆盖），因为像素位置失去语义。写入 `docs/REFRESH_AUDIT.md`。
+  三、**完整 gate passed**（`probe_latency`、`draft-focus-e2e 12/12` 等）。只改文档。
+
+
   一、**根因**：`crates/core/src/search.rs` 的夹具目录是 `/tmp/csvs_search_{tag}_{pid}_{now_nanos}`；
      macOS 时钟粒度微秒级，**并行测试线程可能在同一微秒取到同一个值** → 两份夹具共用一个目录，先结束的那份删掉它，另一份 `search(...).unwrap()` 报 NotFound（`search.rs:561`）。
   二、**改法**：加进程内 `AtomicU64` 序号（`fixture_suffix()`），gz 夹具与 `TempDir::new` 共用；路径一定唯一。
