@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 白天**：写路径已三批收口（export/filter、六个 CSV 写出、`convert` 全分支），第三档六个命令已有决定清单；**AOCI 的 blocked 已写成三行卡片**（具体事务对象 + 一条 resume 命令 + 已 30% 漂移的代价）。
-- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞一致（`cli` **561**、`docs` 25、`frontend` 1111、gate passed）；**AOCI 仍被 `scope-0a79f0ab4aa589190dbfa7fc` 拦住**，但已证明「postimage 已落盘、只需 resume」；**未实现**：六个命令（concat/merge/extract/report/chart/gate）与目录内文件级检查。
-- 明天第一件事：**先跑 `aoci scope resume`**（指定事务号时填 `0a79f0ab4aa589190dbfa7fc`）（若被判 Legacy 只读，则记录并走白天迁移裁决）；然后再按清单收口六个命令。AOCI 的 30% 漂移不会自己变小。
+- 当前在做什么：**12-17 白天**：写路径三批收口（export/filter、六个 CSV 写出、`convert` 全分支）+ 第三档六命令决定清单；**AOCI 的 resume 已实测被拒**（`managed_scope_source_guard_snapshot_changed`）——原因是 12-04 以来 382 个文件变过。
+- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞一致（`cli` 561、`docs` 25、`frontend` 1111、gate passed）；resume 尝试前后资产哈希**未变**（无坏写）；**等 libingzhuang 一句话：rollback 回前像 还是 onboarding 迁移**。
+- 明天第一件事：**等你裁决 AOCI 的两条路**（rollback / 迁移）——在此之前不要再跑 resume；决定后先走那一步，再按清单收口 `concat`/`merge`/`extract`/`report`/`chart`/`gate` 六个命令。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12362,6 +12362,14 @@ Round 1912（**第一档：`convert` 同名默认拒绝（措辞一致）；第�
 Round 1913（**收尾：第三档六个命令做成决定清单（每条实测 + 明确结论，无空白行）；白天 34 笔交班**, docs, accepted）：
 Round 1914（**收工确认：完整 gate 再跑一次 passed；接力块更新到 36 笔；「做机制而非逐命令接线」定为明天第一件**, docs, accepted）：
 Round 1915（**挡住 AOCI 的东西写成三行卡片：具体对象 + 一条 resume 命令 + 已 30% 漂移的代价**, docs, accepted）：
+Round 1916（**执行 `aoci scope resume`：被 `managed_scope_source_guard_snapshot_changed` 拒绝；原因就是我们测到的漂移**, docs, accepted）：
+  一、**结果 3（其他错误）**，两次输出原样记录：不带事务号 → 码 1 `command_failed`（机器事实 `transaction`）；
+     带事务号 → 码 2 `managed_scope_invalid` / `managed_scope_internal_verify_failed: managed_scope_source_guard_snapshot_changed`。
+  二、**没有坏字节**：三份资产哈希在命令前后一字未变（`4b2d09a4`/`92f283a6`/`8332221c`），收据仍在；`scope status` 仍 `observed_evidence_review_required`、observe 待复核 **74**。
+  三、**结论**：resume 要求「源守卫快照」一致，而 12-04 以来 **382 个文件变过** ——**漂移反过来把 resume 挡住了**。两条解法（rollback 回前像 / onboarding 迁移）**都需白天拍板**；**不再跑第三次**。
+  四、卡片与接力块同步；本轮**未 maintain / 未 update_entry / 未改索引**。
+
+
   一、**形态查清**：`.aoci/transactions/scope-0a79f0ab4aa589190dbfa7fc.json`（12-04 的 scope 事务，exclude→observe `exportbytes.test.mjs`）；
      staging 三件 postimage 与磁盘 **sha256 逐一相同** → **已完整落盘、只差关闭收据**。
   二、**解法**：`aoci scope resume`（指定事务号时填 `0a79f0ab4aa589190dbfa7fc`；**不需要人裁决**）；

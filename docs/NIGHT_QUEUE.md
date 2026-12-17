@@ -330,20 +330,30 @@
   `aoci.txt 4b2d09a4…`、`.aoci/config.json 92f283a6…`、`.aoci/baseline.json 8332221c…`。
   恢复方向写的也是 `preimage_or_partial_to_complete_postimage_or_exact_rollback` → **postimage 已完整、只差关闭收据**。
 
-### 2. 谁能解：**一条命令，不需要人裁决**（但先要过布局这一关）
+### 2. 谁能解：**resume 已实测，被「源守卫快照变了」拒绝** → 需要 libingzhuang 一句话
+
+**实际执行（2026-12-17 13:31）**，两条都跑了、都原样记录：
 
 ```
-aoci scope resume
+$ aoci --repo . scope resume
+exit=1
+错误: 命令未完成(error_code=command_failed)。请检查当前仓库状态并重试。 保留的机器事实："transaction"
+
+$ aoci --repo . scope resume --transaction 0a79f0ab4aa589190dbfa7fc --json
+exit=2
+{"error_code":"managed_scope_invalid",
+ "message":"Managed Scope失败：managed_scope_internal_verify_failed: managed_scope_source_guard_snapshot_changed"}
 ```
 
-它有一个可选参数用来指定精确事务号；要指定时填 `0a79f0ab4aa589190dbfa7fc`（参数名见 `aoci scope resume` 的帮助）。
-仓库用当前目录（本仓库无需另指）。
+- **这不是脏写**：三份资产哈希在两次命令前后**一字未变**（`4b2d09a4` / `92f283a6` / `8332221c`），收据仍在。
+- **真实原因**：resume 要求**源守卫快照**与事务登记时一致；而 12-04 到现在 **382 个文件变过**——
+  **正是我们测到的那 30% 漂移，把 resume 自己也挡住了**。resume 无法证明「当前源码对应的仍是当年那份 postimage」，因此拒绝。
+- **两条可选解法，都需要白天拍板（本轮不执行）**：
+  1. **`aoci scope rollback`**（把三件资产退回 12-04 前像，再按今天的 Baseline 重新 plan/apply）——会**改写基线**，是判断；
+  2. **`aoci cognition onboard start` 迁移**（Legacy 单文件 → Volumes v1，格式变更 + 老数据兼容 + 迁移回退）——动作更大。
+- **现状不变**：`scope status` 仍是 `observed_evidence_review_required`、策略已对齐 true、observe 待复核 **74**；写控制面仍全部被拒。
 
-- **不需要 libingzhuang 一句话**：resume = 确认「已完整落盘」；rollback 才是「退回前像」，那才需要人。
-- **可能的第二个障碍**：本仓库是 **Legacy 单文件布局**（`aoci.txt/code/meta` 在仓库内，`index-roots.json` 里没有它）。
-  0.2.0 对 Legacy 的**写控制面**可能直接返回 `legacy_read_only_migrate_required`；若如此，解法是 `aoci cognition onboard start` 迁移
-  （**格式变更 + 老数据兼容**，属于白天拍板，不在本轮）。
-- **本轮没执行**：只诊断、不写 AOCI、不改索引（按这一轮的边界）。
+**需要 libingzhuang 一句话：滚回前像（1）还是迁移（2）？** 在此之前不要跑第三次 resume。
 
 ### 3. 不解的代价：已经在误导，而不是「将来会」
 

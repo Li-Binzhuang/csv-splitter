@@ -1283,6 +1283,9 @@ fn every_documented_flag_exists() {
         let cli_lines: String = text
             .lines()
             .filter(|line| !line.contains("scripts/"))
+            // `aoci` 是别的工具：它的 `--repo`/`--transaction` 不是 csvx 的开关，不能用本仓 CLI 判它们。
+            // （12-17 撞上：重启计划的证据行里原样引用了 aoci 的命令。）
+            .filter(|line| !line.contains("aoci "))
             .filter(|line| !quotes_commit_subject(line))
             .map(strip_css_var_calls)
             .collect::<Vec<String>>()

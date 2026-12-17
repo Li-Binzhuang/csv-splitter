@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-17 13:02）
+# csvx 夜间检查点（2026-12-17 13:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1915**：**挡住 AOCI 的东西写成三行卡片：具体对象 + 一条 resume 命令 + 已 30% 漂移的代价**, docs, accepted
+- **Round 1916**：**执行 `aoci scope resume`：被 `managed_scope_source_guard_snapshot_changed` 拒绝；原因就是我们测到的漂移**, docs, accepted
   - 证据：一、**形态查清**：`.aoci/transactions/scope-0a79f0ab4aa589190dbfa7fc.json`（12-04 的 scope 事务，exclude→observe `exportbytes.test.mjs`）；
   - 证据：一、**完整 gate 复跑 `passed`**（收工前最后一次；`tests` 约 122 s、`ui-e2e` 约 69 s、其余各 ~8–10 s）
   - 证据：三、**测试**：新增 `convert_refuses_to_overwrite_like_the_other_writers`（拒绝时断言**没有** note）；19 个既有 xlsx 测试改为显式 `--overwrite`；
-- **Round 1914**：**收工确认：完整 gate 再跑一次 passed；接力块更新到 36 笔；「做机制而非逐命令接线」定为明天第一件**, docs, accepted
+- **Round 1915**：**挡住 AOCI 的东西写成三行卡片：具体对象 + 一条 resume 命令 + 已 30% 漂移的代价**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1913**：**收尾：第三档六个命令做成决定清单（每条实测 + 明确结论，无空白行）；白天 34 笔交班**, docs, accepted
+- **Round 1914**：**收工确认：完整 gate 再跑一次 passed；接力块更新到 36 笔；「做机制而非逐命令接线」定为明天第一件**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `0a9dc8380 docs(queue): the thing blocking AOCI maintenance is now a card with an object, a command and a cost`
 - `8c5737d99 docs(progress): concat is closed, and AOCI maintenance is blocked by an unresolved recovery scope rather than being unnecessary`
 - `78e37aa9f fix(cli): concat no longer replaces an existing output unless told to`
 - `db510e440 docs(progress): the final gate is green and the handover points at one mechanism instead of another patch`
@@ -44,7 +45,6 @@
 - `884c55f9d docs(write-targets): the six unchecked writers now have a decision each, and none of them is blank`
 - `f41215922 fix(cli): convert refuses to overwrite unless told to, and no longer says it is overwriting while refusing`
 - `45694b4af fix(cli): six CSV writers refuse to overwrite by default, with the same wording as export and filter`
-- `b1208ace8 fix(cli): filter -o refuses an existing output unless --overwrite is given`
 
 ## 怎么复核
 
