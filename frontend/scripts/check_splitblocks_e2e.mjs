@@ -77,6 +77,28 @@ const clickText = (text) => `(() => {
   return b ? 1 : 0;
 })()`;
 
+async function waitForEither(successText, replaceText, label) {
+  const started = Date.now();
+  while (Date.now() - started < 30000) {
+    const text = await evaluate("document.querySelector('.merge-dialog')?.innerText ?? ''");
+    if (text.includes(successText)) return "success";
+    if (text.includes(replaceText)) return "conflict";
+    await sleep(150);
+  }
+  throw new Error(`timeout waiting for ${label}`);
+}
+
+async function submitUntilSuccess(submitText, successText, replaceText, label) {
+  await evaluate(`(() => { const b=[...document.querySelectorAll('.merge-dialog .clean-actions button')].find(x=>x.textContent.trim()===${JSON.stringify(submitText)}); b?.click(); return b?1:0; })()`);
+  const first = await waitForEither(successText, replaceText, label);
+  if (first === "conflict") {
+    // The e2e stack's root survives between gate runs; a leftover archive means the very first
+    // submission meets the refusal. Replace once, then the flow continues from a clean artifact.
+    await evaluate(`(() => { const b=[...document.querySelectorAll('.merge-dialog .clean-actions button')].find(x=>x.textContent.trim()===${JSON.stringify(replaceText)}); b?.click(); return b?1:0; })()`);
+    await waitFor(`document.querySelector('.merge-dialog')?.innerText.includes(${JSON.stringify(successText)})`, label, 30000);
+  }
+}
+
 await send("Page.enable");
 await send("Runtime.enable");
 await send("Network.enable");
@@ -108,15 +130,14 @@ check("choosing zstd enables level", (await evaluate("document.querySelector('in
 await evaluate(`(() => { const i=document.querySelector('input[aria-label="拆成几块"]'); const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; setter.call(i,'3'); i.dispatchEvent(new Event('input',{bubbles:true})); return i.value; })()`);
 await evaluate(`(() => { const i=document.querySelector('input[aria-label="压缩级别"]'); const setter=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set; setter.call(i,'5'); i.dispatchEvent(new Event('input',{bubbles:true})); return i.value; })()`);
 check("the block-count field holds what was typed", (await evaluate("document.querySelector('input[aria-label=\"拆成几块\"]').value")) === "3");
-await evaluate(clickText("开始按块数拆分"));
-await waitFor("document.querySelector('.merge-dialog')?.innerText.includes('已按 3 块拆分')", "the split job to finish");
+await submitUntilSuccess("开始按块数拆分", "已按 3 块拆分", "替换已有归档", "the first split");
 check("a real split job completes from the form", true);
 
 const archive = `${SHEET.replace(/\.[^.]+$/, "")}-split.tar`;
 const download = await fetch(`${API}/download?path=${encodeURIComponent(archive)}`, { method: "HEAD" });
 check("the archive is a real downloadable file", download.ok, `${archive} → ${download.status}`);
 
-// Rerun with the same output: the route refuses, and the dialog offers the inline replace.
+// Rerun with the same output: the archive now exists, so the route must refuse.
 await evaluate(clickText("开始按块数拆分"));
 await waitFor("document.querySelector('.merge-dialog')?.innerText.includes('替换已有归档')", "the existing-archive action");
 check("an existing archive is refused instead of silently replaced", true);
@@ -133,8 +154,7 @@ check("the archive just created is in the picker", picked.includes(archive), pic
 const outName = await evaluate("document.querySelector('input[aria-label=\"输出 CSV 路径\"]').value");
 check("the output CSV name is derived", outName.length > 0, outName);
 await waitFor("[...document.querySelectorAll('.merge-dialog .clean-actions button')].some(b => b.textContent.trim()==='从归档拼回' && !b.disabled)", "the merge button to become enabled");
-await evaluate(`(() => { const b=[...document.querySelectorAll('.merge-dialog .clean-actions button')].find(x=>x.textContent.trim()==='从归档拼回'); b?.click(); return b?1:0; })()`);
-await waitFor("document.querySelector('.merge-dialog')?.innerText.includes('已拼回')", "the merge job to finish", 30000);
+await submitUntilSuccess("从归档拼回", "已拼回", "替换已有文件", "the first merge");
 const mergedText = await evaluate("document.querySelector('.merge-dialog')?.innerText ?? ''");
 check("merge reports chunk and record counts", /merged \d+ chunk\(s\), \d+ records/.test(mergedText), mergedText.slice(-160));
 check("merge names the absolute output path", /→ \//.test(mergedText), mergedText.slice(-120));
