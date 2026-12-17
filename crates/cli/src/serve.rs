@@ -886,6 +886,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
             "out",
             "delim",
             "splits",
+            "size",
             "bufMb",
             "threads",
             "columns",
@@ -2478,6 +2479,26 @@ fn start_split(
         );
     }
 
+    // `size=` splits by a byte budget instead of a block count: the CLI's `--size`, and the
+    // one route through which 「每个分卷不超过 X MB」 becomes possible in the interface.
+    let max_bytes: Option<u64> = match params.get("size") {
+        None => None,
+        Some(raw) => match raw.trim().parse::<u64>() {
+            Ok(n) if n > 0 => Some(n),
+            _ => {
+                return respond_json(
+                    stream,
+                    400,
+                    &format!(
+                        r#"{{"error":{},"parameter":"size","hint":{}}}"#,
+                        json_str(&format!("size must be a positive number of bytes, got {raw}")),
+                        json_str("按大小拆分请给字节数，例如 size=1048576 表示每卷 1 MB"),
+                    ),
+                )
+            }
+        },
+    };
+
     let threads: usize = params
         .get("threads")
         .and_then(|v| v.parse().ok())
@@ -2487,7 +2508,7 @@ fn start_split(
         input,
         output: Some(output),
         splits,
-        max_bytes: None,
+        max_bytes,
         compress_format: format,
         compress_level: params
             .get("level")

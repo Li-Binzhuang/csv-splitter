@@ -1032,6 +1032,49 @@ fn split_names_every_format_it_accepts_when_one_is_unknown() {
 }
 
 #[test]
+fn split_by_size_splits_a_two_megabyte_sheet_into_two_parts() {
+    let dir = TempDir::new("jobsplit-by-size");
+    let mut csv = String::from("id,city\n");
+    while csv.len() < 2 * 1024 * 1024 {
+        csv.push_str(&format!("{},C{}\n", csv.len(), csv.len() % 7));
+    }
+    std::fs::write(dir.join("data.csv"), &csv).unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/split?path=data.csv&size=1048576&format=none&out=parts.tar",
+    );
+    assert_eq!(status, 202, "{body}");
+    let id = body
+        .split("\"job\":\"")
+        .nth(1)
+        .and_then(|s| s.split('"').next())
+        .expect("job id")
+        .to_string();
+    let done = wait_for_job(&server.addr, &id);
+    assert!(done.contains("\"state\":\"done\""), "{done}");
+    assert!(done.contains("2 chunk(s)"), "1 MB budget over a ~2 MB sheet: {done}");
+}
+
+#[test]
+fn split_rejects_a_size_that_cannot_be_a_byte_budget() {
+    let dir = TempDir::new("jobsplit-badsize");
+    std::fs::write(dir.join("data.csv"), "id,city\n1,A\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    for bad in ["0", "1MB"] {
+        let (status, body) = post(
+            &server.addr,
+            &format!("/split?path=data.csv&size={bad}&format=none&out=parts.tar"),
+        );
+        assert_eq!(status, 400, "{bad}: {body}");
+        assert!(body.contains("\"parameter\":\"size\""), "{bad}: {body}");
+        assert!(body.contains("1 MB"), "the hint must show the byte form: {bad}: {body}");
+    }
+}
+
+#[test]
 fn merge_refuses_an_existing_output_unless_told_to_replace() {
     let dir = TempDir::new("jobmerge-overwrite");
     std::fs::write(dir.join("data.csv"), "id,city\n1,A\n2,B\n").unwrap();
