@@ -179,7 +179,7 @@ export function ChartBoard({ path, onDrill, onHighlight }: Props) {
     try {
       localStorage.setItem(storageKey(path), serializeCharts(next));
     } catch {
-      setError("图表已保存到本次会话，但浏览器存储不可用");
+      setError("图表已保存到本次会话，但浏览器存储不可用（刷新或重开页面后会丢）——请先导出图表留档");
     }
     setEditing(null);
     setInserting(false);
@@ -470,7 +470,7 @@ function ChartView({
   onPick?: (value: string, shift: boolean) => void;
 }) {
   if (!data || typeof data !== "object" || !("series" in data)) {
-    return <p className="hint">图表数据不可用</p>;
+    return <p className="hint">图表数据不可用：这张表还在读取，或读取失败了——稍等，或用「再看一遍」重读</p>;
   }
   const response = data as ChartDataResponse;
   const series = response.series.slice(0, 3);

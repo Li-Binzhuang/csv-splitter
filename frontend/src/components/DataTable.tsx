@@ -2952,7 +2952,7 @@ export function DataTable({
       setCopyHistory((current) => pushCopy(current, entry));
       setNotice(copySummary(entry, copyCount(copyHistory) + 1));
     } catch {
-      setNotice("当前浏览器环境不支持剪贴板");
+      setNotice("当前浏览器环境不支持剪贴板——请用 Ctrl/Cmd+C，或手动选中再复制");
     }
   };
 
@@ -3549,6 +3549,7 @@ export function DataTable({
           onClick={() => setFilterDialog(columns[0] ?? "")}
           disabled={busy || columns.length === 0}
           title={columnsReason(columns.length, busy)}
+          aria-label={columns.length === 0 ? "＋ filter（这张表还没有可用的列）" : "＋ filter"}
         >
           ＋ filter
         </button>
@@ -3556,6 +3557,7 @@ export function DataTable({
           onClick={() => setSortOpen(true)}
           disabled={busy || columns.length === 0}
           title={columnsReason(columns.length, busy)}
+          aria-label={columns.length === 0 ? "sort（这张表还没有可用的列）" : "sort"}
         >
           sort…
         </button>
@@ -3588,9 +3590,16 @@ export function DataTable({
           onClick={() => setPivotOpen(true)}
           disabled={busy || columns.length === 0}
           title={columnsReason(columns.length, busy)}
+          aria-label={columns.length === 0 ? "透视表（这张表还没有可用的列）" : "透视表"}
         >
           透视表…
         </button>
+        {/* tooltip 在触屏和键盘下看不到：禁用的那段时间把理由**显示在按钮旁边**。 */}
+        {busy || columns.length === 0 ? (
+          <span className="filter-hint hint" role="status">
+            {columnsReason(columns.length, busy)}
+          </span>
+        ) : null}
         <label className="filter-mode" title="这些条件如何组合">
           {modeLabel(filterMode)}
           <select

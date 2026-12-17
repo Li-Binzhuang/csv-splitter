@@ -79,7 +79,7 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
     try {
       localStorage.setItem(REPORT_TEMPLATES_V1, JSON.stringify(next));
     } catch {
-      setError("模板已保存在本次会话，但浏览器存储不可用");
+      setError("模板已保存在本次会话，但浏览器存储不可用（刷新后会丢）——请先导出模板留档");
     }
   };
 
