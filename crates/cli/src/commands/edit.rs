@@ -684,7 +684,8 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
             return match locked {
                 Ok(journal) => {
                     if undone == 0 {
-                        eprintln!("nothing to undo");
+                        eprintln!("还没有可撤销的改动");
+                        eprintln!("hint: 先改一处，再来撤销");
                         return 1;
                     }
                     if undone > 1 {
@@ -720,12 +721,14 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
             return match locked {
                 Ok(journal) => {
                     if redone == 0 {
-                        eprintln!("nothing to redo");
+                        eprintln!("还没有被撤销的改动");
                         if journal.undo_len() > 0 {
                             eprintln!(
-                                "hint: {} operation(s) are in effect; `edit undo` takes one back",
+                                "hint: 现在有 {} 步改动还在生效，用 `edit undo` 退回一步",
                                 journal.undo_len()
                             );
+                        } else {
+                            eprintln!("hint: 先撤销一步，再来重做");
                         }
                         return 1;
                     }

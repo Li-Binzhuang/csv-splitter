@@ -163,14 +163,6 @@
       "why": "流水线由界面按顺序生成，用户无法自己拼出重复步骤"
     },
     {
-      "text": "nothing to redo",
-      "why": "前后端都有中文映射（撤销/重做按钮的禁用态先挡住），这条只在脚本里出现"
-    },
-    {
-      "text": "nothing to undo",
-      "why": "同上：按钮禁用态先挡住，映射也已存在（「还没有可撤销的改动」）"
-    },
-    {
       "text": "this file cannot be read (encoding, header, shape)",
       "why": "聚合型提示，界面用更具体的三条（编码/表头/形状）分别报"
     },

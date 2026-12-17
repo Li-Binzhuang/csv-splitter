@@ -19822,7 +19822,7 @@ fn undo_and_redo_are_symmetric() {
     ]);
     let (code, _, stderr) = run(&["edit", "redo", path]);
     assert_eq!(code, Some(1));
-    assert!(stderr.contains("nothing to redo"), "{stderr}");
+    assert!(stderr.contains("还没有被撤销的改动"), "{stderr}");
 }
 
 /// Rows are 1-based, like A1 references and like a spreadsheet.

@@ -11,8 +11,6 @@
   "insert needs row",
   "lang must be en or zh",
   "limit must be positive",
-  "nothing to redo",
-  "nothing to undo",
   "q is required",
   "restored the pre-compaction base and journal",
   "sql is required",

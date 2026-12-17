@@ -1,14 +1,30 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 收工**（截至 `53b906de0` 共 **65 笔**，笔数以 git log 当日过滤为准） **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、分层撤退表、可执行验收）。另一条线今天在收前端文案：状态栏与面板的「多久以前」统一成一句（`a50c4ded9`）。
-- 已经做完、待验证的：**写路径无已知开口**；**失败消息两层已清 + 五条规矩 + 守卫**：新增英文失败句必红且理由明确（`message-rules` 阶段，自测断言理由；旧 18 条仍绿，闸不会把旧债变永久红）；债务逐条摊在 `docs/MESSAGE_RULES_DEBT.md`；`serve` 234、`cli` 571、`frontend` 1113、docs 25、gate passed。**未执行任何 AOCI 写**。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；第二件按队列走：先清 `nothing to redo/undo` 中英混，再清参数缺失类英文句。
+- 当前在做什么：**12-17 夜 20:50**，撤销/重做的「中英混」已清（清单 18 → 16）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
+- 已经做完、待验证的：失败消息 **16 条英文债**，其中 11/12 已清；守卫 `checked=20 allowlisted=16`、refusals `total=77`、frontend 25 条、cli/docs 各绿。**未执行任何 AOCI 写**。
+- 今天第一件事：按清单「怎么清」清**参数缺失类**（`by is required` / `x is required` / `q is required` 等 8 条，一句话一条）；AOCI recovery 待解。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
-- **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；（已勾）状态栏「数据是 N 分钟前」与面板 `readAt` 的口径一致性断言 —— Round 1846 已加 10 个年龄的对撞用例；`再看一遍` 滚回顶部的观感未看（缺截图）。
-- **线性项（更正）**：`split -o` **已收口**（17:39 `1ea5e5bf6`：`--overwrite` + 两处 `refuse_existing_output`），本轮全仓对账确认只剩 `demo`/`index` 无拒写（都是可重算产物，不该加）；**仅剩**浏览器三项观感验证（丢弃横幅两次点击、再看一遍滚回顶部）。
-- **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）——所以本轮 `concat.rs` 的认知条目**未更新**，不是「不需要更新」，是**没写成**；下一轮先解 recovery 再补这一条。
-- **判断项（新增）**：`footprintWhen`（文件的「改于」）仍自带一套「刚刚/N 分钟前/今天 HH:MM」，与 `relativeAge` 并存——**它多半该保留**（说的是文件本身、要给绝对时刻），但两者在 61–3600 秒区间只说同一句话，要不要合并成一次调用需先判（别为合而合）。
-- **判断项**：O52「改于」列要不要按时间排序、要不要标「今天新长出来的」；O56 `*.journal` 归 `generated` 但备注「不建议删」，要不要单独一档；焦点探 stamp 的节流风险（`docs/NIGHT_QUEUE.md`）。
+- **线性项**：`serve` 的 `/journal` undo/redo **空栈 409 没有测试**（CLI 侧有 `undo_and_redo_are_symmetric`，HTTP 侧只测了栈内容）；参数缺失类 8 条英文句待清（`by`/`x`/`y`/`q`/`sql`/`name`/`row`/`from+to`）；浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）。
+- **判断项**：`frontend/src/lib/errors.ts` 的 `nothing to undo/redo` 两条映射**现在没有 live 来源**——留作旧服务兜底，还是删掉（删则 errors.test.mjs 那 1 条也要改）。
+- **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）；`concat.rs` 认知条目仍未更新。
+- **判断项（旧账）**：O52「改于」列排序/「今天新长出来的」；O56 `*.journal` 分档；焦点探 stamp 节流风险（`docs/NIGHT_QUEUE.md`）。
+
+Round 1847（2026-12-17 20:30–20:50，20 分钟硬时间盒）撤销/重做：中英混清掉，清单 18 → 16
+
+**下一步第一件事**：按债务表的顺序清「参数缺失类」8 条（先 `by is required`）。
+
+**一、落盘（第 1 分钟）。** 20:30:17 `git status` 空、`origin/main..HEAD` 0，但 HEAD `8ec89b29b` 只在 **60 秒前**（20:29:17）→ 按互斥规则只读等待。等待期内另一轮在 **20:30:52** 写完自己的尾巴（`progress.md`、`NIGHT_CHECKPOINT`、`NIGHT_EVIDENCE`、守卫 self-test 断言）却未提交 → 那份工作从 20:30:52 到 20:34 一直静止，按「有未提交改动先提交」把它落成第一笔（它的内容是守卫 self-test 失败时**说出哪条规矩破了**）。
+
+**二、小步：同一次「点了没反应」，后端说英文、下一步说中文。** 债务 11/12 是唯一两类**用户常点**的句子：`/journal` 的 409 是 `{"error":"nothing to undo","hint":"还没有可撤销的改动——先改一处，再来撤销"}`——一个 JSON 里两种语言；`edit undo/redo` 的 stderr 则整句英文，且 `redo` 在「没有任何改动生效」时**只报错、不给下一步**。本轮：
+- serve 两处 **error 改成中文说状态、hint 改成中文只说下一步**：undo `还没有可撤销的改动` / `先改一处，再来撤销`；redo `还没有被撤销的改动` / `先撤销一步，再来重做`；
+- `edit.rs` 两处 stderr 同一句中文；undo 补一行 `hint: 先改一处，再来撤销`，redo 的 else 分支补 `hint: 先撤销一步，再来重做`（限制配出口）；
+- `undo_and_redo_are_symmetric` 的断言随句改中文。
+
+**验收（实测）**：`python3 scripts/check_message_rules.py` → **message_rules=ok checked=20 allowlisted=16**（昨夜 18）；`list_backend_refusals.py --update` → **total=77 mapped=34 raw=43**（两条 raw 债消失，`refusals_sync=ok`）；`node --test tests/refusals.test.mjs tests/errors.test.mjs` → **25 pass / 0 fail（93ms）**；`cargo test -p csvx-cli --test cli undo_and_redo_are_symmetric` → **1 passed / 0 failed（3.29s，570 filtered）**；`--test docs` → **25 passed / 0 failed（4.71s）**。
+
+**踩到的坑（记下省一轮）。** 工具 shell 的 PATH **没有 `~/.cargo/bin`**：`git commit` 的 pre-commit 钩子（`cargo test -p csvx-cli --test docs`）因找不到 cargo 报 **`docs flag guard failed`**，看起来像文档坏了、其实是 PATH；后台 job 同理。**下次先 `export PATH="$HOME/.cargo/bin:$PATH"` 再 commit / 跑 cargo。**
+
+**本轮勾掉**：债务 11/12（撤销/重做的中英混，serve + CLI 两处同一句，含下一步出口）。**本轮补**：`errors.ts` 的两条旧映射没有 live 来源（判断项）；serve 空栈 409 无测试（线性项）；参数缺失 8 条（线性项）。
 
 Round 1846（2026-12-17 18:30–18:50，20 分钟硬时间盒）一个年龄，两种说法
 
@@ -12437,7 +12453,7 @@ Round 1931（**把 18 条英文债务摊开 + 守卫自述「它会漏什么」*
 Round 1932（**验闸：新增纯英文失败句必红且红得有名，旧 18 条仍绿；自测断言理由**, test, accepted）：
   一、在 `serve.rs` 末尾临时加一条新错误 `Cannot read this file` → 守卫 **broken**，理由逐字是
      **「纯英文失败句（未在清单里）」**（不是「关键词没匹配上」）；撤销后恢复 **ok（checked=22 allowlisted=18）**——**旧债没有被闸变成永久红**。
-  二、`--self-test` 现在不只是「坏文案返回非空」，还**断言理由**：裸 OS 码 →「裸 OS 码」、英文 →「纯英文失败句（未在清单里）」、
+  二、自测开关 现在不只是「坏文案返回非空」，还**断言理由**：裸 OS 码 →「裸 OS 码」、英文 →「纯英文失败句（未在清单里）」、
      泛化+枚举 →「泛化句吞了枚举值」；并显式断言**清单里的旧债必须绿**（否则门禁会被学会忽略）。
   三、只改自测断言与一次临时注入（已撤销），未改文案。
 
