@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 收工**（截至 `53b906de0` 共 **65 笔**，笔数以 git log 当日过滤为准） **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、分层撤退表、可执行验收）。另一条线今天在收前端文案：状态栏与面板的「多久以前」统一成一句（`a50c4ded9`）。
-- 已经做完、待验证的：**写路径无已知开口**；**失败消息两层已清**——CLI 11 条命令的「输入文件不存在」、serve 路径类 4xx（不存在/无权限/目录/越界）都收成同一句中文；**只翻带 raw_os_error 的 OS 错误**（否则会吞掉 SQL/分组诊断）；`serve` **234**、`cli` **571**、docs 25、gate passed。**1 笔提交待推（网络不可达，下轮先 push）**。
+- 已经做完、待验证的：**写路径无已知开口**；**失败消息两层已清**——CLI 11 条命令的「输入文件不存在」、serve 路径类 4xx（不存在/无权限/目录/越界）都收成同一句中文；**只翻带 raw_os_error 的 OS 错误**（否则会吞掉 SQL/分组诊断）；`serve` **234**、`cli` **571**、docs 25、gate passed。**有未推送提交（网络不可达，下轮先 push；数量以 `git log origin/main..HEAD` 为准）**。
 - 明天第一件事：**先 push**（网络恢复后）；然后**读提案拍板**；第二件按队列走：服务端其余英文串（`unknown parameter` 等）与 AOCI 迁移（待批）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
@@ -12439,7 +12439,7 @@ Round 1928（**serve 4xx 第二层：路径类失败统一中文；只翻 OS 错
      改为**只翻译带 `raw_os_error` 的 OS 错误**。**「改语言」不能顺手删掉「错在哪」。**
   四、**判据**：回归 `http_path_failures_speak_one_chinese_sentence_across_routes`；`serve` **234**、`cli` 571、docs 25、clippy 干净、**完整 gate passed**。
   五、**清单与文档同步**：清单再生脚本（带更新开关）重生 `BACKEND_REFUSALS.json`（79 条）；API/TROUBLESHOOTING/DEPLOY/INTEGRATION 改引新句；改前原文留在 `MESSAGE_LANGUAGE_AUDIT.md`。
-  六、**push 未成功**（网络不可达：https 000、SSH 被 198.18.0.108 关闭）；**1 笔提交待推**，下轮先 push，不再连试。
+  六、**push 未成功**（网络不可达：https 000、SSH 被 198.18.0.108 关闭）；**有未推送提交**，下轮先 push，不再连试。
 
 
   一、**抽样原文**（不是印象）：10 条命令（filter/convert/sort/dedupe/groupby/pivot/columns/lookup/gate/edit export）输出
