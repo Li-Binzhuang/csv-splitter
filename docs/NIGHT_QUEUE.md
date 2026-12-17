@@ -354,6 +354,7 @@ exit=2
 - **现状不变**：`scope status` 仍是 `observed_evidence_review_required`、策略已对齐 true、observe 待复核 **74**；写控制面仍全部被拒。
 
 **需要 libingzhuang 一句话：滚回前像（1）还是迁移（2）？** 在此之前不要跑第三次 resume。
+**回滚的数字风险见下一节；结论已定为「走迁移」，提案在 `docs/AOCI_MIGRATION_PROPOSAL.md`（三行：做什么 / 失败怎么办 / 怎么验）。
 
 ### 4. 回滚的数字风险：**12-04 之后有人改过 baseline（3 次），所以回滚是减法**
 

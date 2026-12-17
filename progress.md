@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 白天**：写路径三批收口 + 第三档六命令决定清单；**AOCI 的 resume 已被拒**，回滚的风险也已换成数字——**baseline 在 12-04 后被改过 3 次，回滚是不对称减法（条目不在 write_set 里）→ 不能回滚**。
-- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞一致（`cli` 561、`docs` 25、`frontend` 1111、gate passed）；AOCI：resume 前后资产哈希未变（无坏写），**等 libingzhuang 一句话选迁移**（回滚已被数字否掉）。
-- 明天第一件事：**等你拍板 AOCI 迁移**（Legacy → Volumes v1；加法、可重来）；决定后先做那一步，再按清单收口 `concat`/`merge`/`extract`/`report`/`chart`/`gate`。
+- 当前在做什么：**12-17 白天**：写路径三批收口 + 六命令决定清单；**AOCI 迁移提案已成文**（`docs/AOCI_MIGRATION_PROPOSAL.md`，六步、自带三层撤退、可执行验收），**等你一句话批准**；未执行任何 AOCI 写。
+- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 一致（`cli` 561、`docs` 25、`frontend` 1111、gate passed）；AOCI 现状：resume 被 `source_guard_snapshot_changed` 拒绝、回滚被数字否掉、迁移被同一条 recovery 挡住（需先 rollback 解锁）。
+- 明天第一件事：**等你批 `AOCI_MIGRATION_PROPOSAL.md`**（批准 = 允许那 6 步，第 5 步需你在 TTY 点一次）；批了先走第 0 步解锁，再按清单收口 `concat`/`merge`/`extract`/`report`/`chart`/`gate`。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12364,6 +12364,17 @@ Round 1914（**收工确认：完整 gate 再跑一次 passed；接力块更新�
 Round 1915（**挡住 AOCI 的东西写成三行卡片：具体对象 + 一条 resume 命令 + 已 30% 漂移的代价**, docs, accepted）：
 Round 1916（**执行 `aoci scope resume`：被 `managed_scope_source_guard_snapshot_changed` 拒绝；原因就是我们测到的漂移**, docs, accepted）：
 Round 1917（**回滚的数字风险查清：baseline 在 12-04 后被改过 3 次，回滚是不对称减法 → 应走迁移**, docs, accepted）：
+Round 1918（**AOCI 迁移提案成文：六步、自带三层撤退、可执行验收；不执行任何写入**, docs, accepted）：
+  一、`docs/AOCI_MIGRATION_PROPOSAL.md`：**第 0 步先 `scope rollback` 解锁**（并说清它会退回四件、丢掉 3 次 baseline 记录——由迁移重建补偿）；
+     然后 snapshot → mapping template/validate → prepare（不写正式资产）→ **approve（仅人工 TTY）** → apply。
+  二、**会写 `aoci.code.txt`**：条目身份从「文件名」变成 `code:<仓库相对路径>`；不动任何业务源码、不重写语义（只搬家）。
+  三、**失败三层**：apply 前删中间产物（零变化）；未完成用 `migration rollback`（带事务号）恢复精确 Legacy 字节；
+     已完成用 `migration reversal prepare/approve/apply`（要求字节未再改动）；并建议 apply 前先提交一次 git 作为兜底。
+  四、**验收可执行**：`status`（deep 模式）aligned；`overview check_only` 的 `entry_count ≥ 609` 且 `index_sha256` 变化；
+     `aoci_search` 必须返回 **`code:crates/cli/src/serve.rs`**（不是裸 `serve.rs`）。**明确边界**：迁移不修复 30% 陈旧语义，之后仍需 maintain。
+  五、**未执行任何 AOCI 写**；提案等人批。
+
+
   一、**逐文件 `git log`**：`aoci.txt` **0** 次（最后 12-01）、`.aoci/config.json` **0** 次（最后 11-19）、
      `.aoci/baseline.json` **3** 次（`b17215615` 12-04 10:23 / `6cc5bf4b4` 10:27 / `24354fc82` 16:30）。
   二、**为什么否掉回滚**：①回滚会吃掉这 3 次已记录的 baseline；②事务 write_set 只有 4 件（aoci.txt/config/baseline/ledger），
