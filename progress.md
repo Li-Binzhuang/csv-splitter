@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 收工**（截至 `53b906de0` 共 **65 笔**，笔数以 git log 当日过滤为准） **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、分层撤退表、可执行验收）。另一条线今天在收前端文案：状态栏与面板的「多久以前」统一成一句（`a50c4ded9`）。
-- 已经做完、待验证的：**写路径无已知开口**；**失败消息两层已清 + 第五条规矩 + 守卫**：`scripts/check_message_rules.py`（gate 的 `message-rules` 阶段）机械拦裸 `os error`、清单外英文句、「泛化+枚举」吞诊断；注入两处坏文案实测必红，撤销后恢复绿；`serve` 234、`cli` 571、`frontend` 1113、docs 25、gate passed。**未执行任何 AOCI 写**。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；第二件按队列走：服务端其余英文串（`unknown parameter` 等）与 AOCI 迁移（待批）。
+- 已经做完、待验证的：**写路径无已知开口**；**失败消息两层已清 + 五条规矩 + 守卫**（`message-rules` 阶段，注入坏文案必红）；**18 条英文债务已逐条摊开**（`docs/MESSAGE_RULES_DEBT.md`），守卫头部写明「它会漏什么」；`serve` 234、`cli` 571、`frontend` 1113、docs 25、gate passed。**未执行任何 AOCI 写**。
+- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；第二件按队列走：先清 `nothing to redo/undo` 中英混，再清参数缺失类英文句。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；（已勾）状态栏「数据是 N 分钟前」与面板 `readAt` 的口径一致性断言 —— Round 1846 已加 10 个年龄的对撞用例；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12433,6 +12433,14 @@ Round 1927（**失败消息第一层：11 条命令的「输入文件不存在�
 Round 1928（**serve 4xx 第二层：路径类失败统一中文；只翻 OS 错误（第一版吞掉 SQL/分组诊断，被 6 条测试抓到）**, fix, accepted）：
 Round 1929（**第五条失败消息规矩 + 前端显示实测（发现消息与 hint 粘成一句、422 通用 hint 误用于权限）**, docs/frontend, accepted）：
 Round 1930（**失败消息五条规则 → 可执行守卫（gate 新阶段 `message-rules`），注入坏文案必红**, test, accepted）：
+Round 1931（**把 18 条英文债务摊开 + 守卫自述「它会漏什么」**, docs, accepted）：
+  一、`docs/MESSAGE_RULES_DEBT.md`：18 条逐行——原文/位置（文件:行）/用户在哪看到/为什么还没改/改它要动什么；
+     并给下一层顺序（先清 `nothing to redo/undo` 中英混，再清参数缺失），**从清单删一行才算还债**。
+  二、守卫脚本头部加 **「What this guard misses」**：语境识别靠关键词、没有这些词的 match 分支要显式点名
+     （`PathError::NotFound` 就是这么漏的，现已写进 `FAILURE_CONTEXT`）；**新增错误类型必须同步点名**；前端二次加工不在此查。
+  三、`check_message_rules.py` 当前仍 **ok（checked=22 allowlisted=18）**，自测 ok；只改文档与注释，未动文案。
+
+
   一、`scripts/check_message_rules.py` 机械检查三条：裸 `os error N`、清单外纯英文失败句、`读写失败（InvalidInput）` 式「泛化+枚举」；
      自测 自测开关 断言坏文案必红；清单杀到 **18 条**已复核英文句（`docs/MESSAGE_RULES_ALLOWLIST.json`，新增必须签字）；当前 **绿**（checked=22）。
   二、**注入实测**（比「能跑」重要）：把 `io_error_text` 改成 `Permission denied (os error 13)` → **broken**（裸 OS 码 + 英文句）；

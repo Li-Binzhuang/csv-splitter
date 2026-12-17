@@ -11,6 +11,14 @@ Prose is easy to forget; this scans the source for the three mechanically detect
   3. translating must not delete the diagnosis — a generic Chinese sentence followed by a
      Rust enum in brackets (`读写失败（InvalidInput）`) is exactly what the first attempt did.
 
+**What this guard misses**（必须和实现一起读）：
+  - 语境识别靠 `error`/`hint`/`eprintln!`/`bad_request` 这些关键词；**没有这些词的 match 分支要显式点名**
+    （12-17 实测：`PathError::NotFound` 那一支漏掉了，注入 `no such file inside the served directory` 时守卫没红；
+    现在 `Self::NotFound` 等写进 `FAILURE_CONTEXT`）。**新增错误类型时必须同步加进这个正则，否则它就是盲区。**
+  - 只扫 `serve.rs` 与 `commands/*.rs` 的源码字面量；**前端把 API 文案再加工后的问题**（拼接、错误 hint）不在这里查，
+    只能靠浏览器实测或前端单测。
+  - 不判断「句子是否说清了下一步」——那需要人读；守卫只拦能被机械判的三类。
+
     python3 scripts/check_message_rules.py            # exit 1 when a rule breaks
     python3 scripts/check_message_rules.py --self-test
     python3 scripts/check_message_rules.py --update-allowlist   # after a reviewed rename
