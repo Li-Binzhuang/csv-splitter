@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 白天**：导出位置这条线验完并补了一处——完成行现在写 **`已导出 CSV · 2 行 → t.csv（在浏览器的下载文件夹）`**（文件名与真实下载名同值，实测捕获）；CLI 同名静默覆盖与「打开文件夹」记队列。
-- 已经做完、待验证的：journal 冲突只拦「确定错」（`serve` 233）；三条拒绝判据各挂真例子；灰按钮理由复核完（aria-label + 可见一行）；`frontend` **1111 passed**；`docs/EXPORT_LOCATION.md`、`docs/REFUSAL_AUDIT.md` 成文。
-- 明天第一件事：**裁决 CLI 同名覆盖**（不覆盖开关 vs 默认加序号，开关名待定、尚未实现），这是唯一还没满足「要么提示、要么加序号」的一处；白天定完再改，夜间不动。
+- 当前在做什么：**12-17 白天**：CLI 导出同名覆盖收口完——`edit export` **默认拒绝**同名输出（退出码 2 + 提示 `--overwrite`），加开关才替换并留 `note: overwriting existing …`；导出完成行已带 **文件名 + 「在浏览器的下载文件夹」**。
+- 已经做完、待验证的：journal 冲突只拦「确定错」（`serve` 233）；三条拒绝判据各挂例子；灰按钮理由复核；导出位置成文；`cli` **558**、`frontend` **1111**、clippy 干净；**其它带 `-o` 的命令（filter/convert 等）仍会 note 后覆盖**——下一批。
+- 明天第一件事：**把「同名覆盖默认拒绝」推到其余带 `-o` 的命令**（`filter` / `convert` / `split` …），逐个按同一措辞收口，每个一条测试；仍只改这一件事，不顺手改别的。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12320,6 +12320,15 @@ Round 1906（**拒绝路径逐条体检（14 个），只修最危险一处：jo
 Round 1907（**灰按钮也要说理由：136 处 disabled、100+ 无 title；先补最常用的筛选栏 + 预览导出**, fix, accepted）：
 Round 1908（**复核灰按钮理由：暂时态说清「会自己恢复」、三处三无文案改「原因+下一步」、加 aria-label 与可见一行**, fix, accepted）：
 Round 1909（**导出之后「文件在哪」：完成行现在带文件名与「在浏览器的下载文件夹」；CLI 同名静默覆盖记队列**, fix, accepted）：
+Round 1910（**CLI 导出同名不再静默覆盖：默认拒绝 + 提示 `--overwrite`；裁决落地**, fix, accepted）：
+  一、`csvx edit export` 加 `--overwrite`：**默认拒绝**同名输出（退出码 **2**，`error: … already exists; refusing to overwrite it`
+     + `hint: pass --overwrite to replace it, or choose a different -o path`，旧文件字节不变）；加开关才替换并打印 `note: overwriting existing …`。
+  二、**实测**：第一次 0；第二次码 2 且提示两句；带 `--overwrite` 码 0 并覆盖出 `id,amount/A,1`。
+  三、**测试**：`export_refuses_to_overwrite_an_existing_file`、`export_overwrites_when_told_to` 两条新钉；`cli` **558 passed**；
+     顺带修正 `compact_…` 测试里「重复导出同一文件名」的调用（显式 `--overwrite`），并调整顺序让「写回输入」那条先报（更具体的措辞）。
+  四、`docs/EXPORT_LOCATION.md` 与 `NIGHT_QUEUE` 同步：**其它带 `-o` 的命令仍是 note 后覆盖**，列为下一步按命令收口。
+
+
   一、**验了三件事**：①默认名 `{sheet}`（`t.xlsx` 实测 `Content-Disposition: filename="t.xlsx"`），浏览器不静默覆盖（自动 `(1)`）；
      ②完成行原来只有「已导出 CSV · 2 行」，**没有文件名/位置**；③**没有「打开所在文件夹」入口**（浏览器页面做不到）。
   二、**只补一处**：`exportDoneLabel` 增加文件名参数，完成行变成 **`已导出 CSV · 2 行 → t.csv（在浏览器的下载文件夹）`**

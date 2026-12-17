@@ -2171,6 +2171,8 @@ fn compact_preserves_undo_and_redo_across_the_boundary() {
                 base.to_str().unwrap(),
                 "-o",
                 out.to_str().unwrap(),
+                // 这个闭包会重复导出同一个文件名：覆盖必须显式说出来。
+                "--overwrite",
             ])
             .status()
             .unwrap();
@@ -23472,5 +23474,82 @@ fn a_reader_that_closes_early_does_not_panic_the_tool() {
     assert!(
         !stderr.contains("Broken pipe"),
         "the tool reported a broken pipe instead of ending quietly: {stderr}"
+    );
+}
+
+/// 同名导出不能静默覆盖：第二次默认失败并说清怎么覆盖（12-17 白天裁决）。
+#[test]
+fn export_refuses_to_overwrite_an_existing_file() {
+    let dir = TempDir::new("export-overwrite");
+    let input = dir.join("t.csv");
+    std::fs::write(&input, "id,amount\nA,1\nB,2\n").unwrap();
+    let out = dir.join("fixed.csv");
+
+    let first = Command::new(bin())
+        .args([
+            "edit",
+            "export",
+            input.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        first.status.success(),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    let before = std::fs::read(&out).unwrap();
+
+    let second = Command::new(bin())
+        .args([
+            "edit",
+            "export",
+            input.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&second.stderr);
+    assert_eq!(second.status.code(), Some(2), "{stderr}");
+    assert!(
+        stderr.contains("already exists"),
+        "要说清文件已存在：{stderr}"
+    );
+    assert!(stderr.contains("--overwrite"), "要说清怎么覆盖：{stderr}");
+    assert_eq!(std::fs::read(&out).unwrap(), before, "被拒的写不得碰旧文件");
+}
+
+/// 明确说了 --overwrite 才替换；并告诉用户它正在覆盖。
+#[test]
+fn export_overwrites_when_told_to() {
+    let dir = TempDir::new("export-overwrite-flag");
+    let input = dir.join("t.csv");
+    std::fs::write(&input, "id,amount\nA,1\nB,2\n").unwrap();
+    let out = dir.join("fixed.csv");
+    std::fs::write(&out, "stale\n").unwrap();
+
+    let run = Command::new(bin())
+        .args([
+            "edit",
+            "export",
+            input.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+            "--overwrite",
+        ])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&run.stderr);
+    assert_eq!(run.status.code(), Some(0), "{stderr}");
+    assert!(
+        stderr.contains("overwriting existing"),
+        "覆盖要留痕：{stderr}"
+    );
+    assert_eq!(
+        std::fs::read_to_string(&out).unwrap(),
+        "id,amount\nA,1\nB,2\n"
     );
 }

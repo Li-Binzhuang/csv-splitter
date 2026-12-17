@@ -36,6 +36,8 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
     let mut regex = false;
     let mut name: Option<String> = None;
     let mut out: Option<PathBuf> = None;
+    // 覆盖是数据丢失：默认拒绝，只有明确说了才替换（12-17 白天裁决）。
+    let mut overwrite = false;
     let mut where_expr: Option<String> = None;
     let mut formula_expr: Option<String> = None;
     let mut after_col: Option<String> = None;
@@ -281,6 +283,7 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--overwrite" => overwrite = true,
             "-o" | "--out" => match p.value("--out") {
                 Ok(v) => out = Some(PathBuf::from(v)),
                 Err(e) => {
@@ -507,11 +510,21 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
                     .unwrap_or_else(|| "edited".to_string());
                 input.with_file_name(format!("{stem}.edited.csv"))
             });
-            let (tx, rx) = mpsc::channel();
-            let reporter = spawn_reporter("edit", rx, json);
+            // 先挡「写回输入文件」（那条的措辞更具体），再挡同名覆盖。
             if let Err(code) = check_output(Some(&input), &output) {
                 return code;
             }
+            // 同名冲突要么提示、要么加序号，**不能静默覆盖**：默认拒绝并说清怎么覆盖。
+            if output.exists() && !overwrite {
+                eprintln!(
+                    "error: {} already exists; refusing to overwrite it",
+                    output.display()
+                );
+                eprintln!("hint: pass --overwrite to replace it, or choose a different -o path");
+                return 2;
+            }
+            let (tx, rx) = mpsc::channel();
+            let reporter = spawn_reporter("edit", rx, json);
             // Ordering happens on disk, and it may name a column that `--columns` does
             // not keep — "sort by amount, deliver id and city" is a normal request. So
             // when both are given the export keeps every column, the sort does its

@@ -747,7 +747,7 @@ EDIT ACTIONS  (the base file is never modified; edits live in <file>.journal)
   rename   --from A --to B               Rename a column
   undo                                   Remove the last edit
   status                                 Show the pending edits
-  export   [-o FILE]                     Materialise base + edits into a CSV
+  export   [-o FILE] [--overwrite]      Materialise base + edits into a CSV
 
 GROUPBY OPTIONS
       --by <a,b>          Key columns (required)

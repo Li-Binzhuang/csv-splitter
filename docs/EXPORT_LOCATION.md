@@ -7,8 +7,10 @@
 - 模板默认 `{sheet}`（`frontend/src/lib/exportname.ts`），**不带时间戳**；`{date}` `{time}` `{rows}` 可选。
 - 实测：`POST /export?path=t.csv&format=xlsx` 返回 `Content-Disposition: attachment; filename="t.xlsx"`。
 - **同名冲突**：浏览器下载**从不静默覆盖**（第二个同名文件会变成 `t (1).csv`），文件系统那一层由浏览器负责。
-- **但 CLI 会**：`csvx edit export t.csv -o out.csv` 连续两次，第二次**静默覆盖**并成功（18 B）。
-  这是「同名冲突要么提示、要么加序号」目前唯一没做到的一处——记队列，不在本轮改行为。
+- **CLI（已修，12-17 白天裁决）**：`csvx edit export t.csv -o out.csv` 第二次**默认拒绝**：
+  `error: out.csv already exists; refusing to overwrite it` + `hint: pass --overwrite to replace it, or choose a different -o path`（退出码 **2**，旧文件字节不变）；
+  `--overwrite` 才替换，并打印 `note: overwriting existing out.csv`。
+  **理由**：覆盖是数据丢失 → 默认拒绝与「不可逆动作要显式」一致；不做自动编号，因为**同名反而可预测**。
 
 ## 2. 完成时说不说「文件在哪」
 

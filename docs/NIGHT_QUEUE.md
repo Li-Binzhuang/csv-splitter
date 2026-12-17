@@ -306,13 +306,15 @@
   行数变少 → **409**（「引用了第 2 行…」）。
 - **测试**：`a_same_content_rewrite_keeps_editing_allowed`、`a_journal_pointing_at_a_missing_column_is_refused`；`serve` **232**。
 
-## 导出位置的两个欠账（2026-12-17 白天记）
+## 导出位置：两条已收口（2026-12-17 白天）
 
-1. **CLI `csvx edit export -o` 同名静默覆盖**：实测连续两次写同一个 `-o out.csv`，第二次直接覆盖、退出 0。
-   「同名冲突要么提示、要么加序号」这条在浏览器下载上已满足（浏览器自动 `(1)`），**CLI 是唯一例外**。
-   需白天决定：加一个「不覆盖」开关（名字待定、尚未实现）还是默认加序号（会改变脚本行为）。**没夜里改**。
-2. **「打开所在文件夹」没有入口**：浏览器页面不能唤起访达，属平台限制；真正需要它的是桌面壳（未做）。
-   现在两条替代出口：完成行可复制 `curl -o` 命令（可自定路径）、`/export` 直链。
+1. **CLI 同名覆盖**（已做）：`edit export` 第二次**默认拒绝**（退出码 2，提示 `--overwrite` 或换个 `-o`，旧文件不动）；
+   `--overwrite` 才替换并打印 `note: overwriting existing …`。测试 `export_refuses_to_overwrite_an_existing_file`、
+   `export_overwrites_when_told_to`（`cli` **558**）。
+   **仍未做的**：其它带 `-o` 的命令（`filter` / `convert` 等）仍是「note: overwriting existing」后覆盖——
+   同一句规矩，下一步按命令逐个收口（白天排队）。
+2. **「打开所在文件夹」**（不做）：浏览器页面不能唤起访达；完成行已给**文件名 + 「在浏览器的下载文件夹」**（事实级），
+   替代出口是完成行可复制的 `curl -o` 命令。桌面壳才做真入口；记录在案。
 
 ## 已拍板的两条判断项（2026-12-15 白天）
 
