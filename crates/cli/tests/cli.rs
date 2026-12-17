@@ -23064,11 +23064,7 @@ fn partition_refuses_to_overwrite_an_existing_archive() {
         "要说清文件已存在：{stderr}"
     );
     assert!(stderr.contains("--overwrite"), "要说清怎么覆盖：{stderr}");
-    assert_eq!(
-        std::fs::read(&out).unwrap(),
-        before,
-        "被拒的写不得碰旧归档"
-    );
+    assert_eq!(std::fs::read(&out).unwrap(), before, "被拒的写不得碰旧归档");
 
     let replaced = run(&["--overwrite"]);
     let stderr = String::from_utf8_lossy(&replaced.stderr);
@@ -24181,6 +24177,98 @@ fn gate_refuses_to_overwrite_like_the_other_writers() {
         !stderr.contains("note: overwriting existing"),
         "拒绝时不该先说正在覆盖：{stderr}"
     );
+
+    let forced = run(&["--overwrite"]);
+    let stderr = String::from_utf8_lossy(&forced.stderr);
+    assert_eq!(forced.status.code(), Some(0), "{stderr}");
+    assert!(stderr.contains("note: overwriting existing"), "{stderr}");
+}
+
+/// `split` 写的是**一个归档文件**（不是目录）：同名默认拒绝，`--overwrite` 才替换。
+#[test]
+fn split_refuses_to_overwrite_like_the_other_writers() {
+    let dir = TempDir::new("split-overwrite");
+    let input = dir.join("t.csv");
+    std::fs::write(&input, "id,city\n1,A\n2,B\n3,A\n4,C\n").unwrap();
+    let out = dir.join("parts.tar");
+    let run = |extra: &[&str]| {
+        Command::new(bin())
+            .args([
+                "split",
+                input.to_str().unwrap(),
+                "-n",
+                "2",
+                "-o",
+                out.to_str().unwrap(),
+            ])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    let first = run(&[]);
+    assert_eq!(
+        first.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+
+    let second = run(&[]);
+    let stderr = String::from_utf8_lossy(&second.stderr);
+    assert_eq!(second.status.code(), Some(2), "{stderr}");
+    assert!(stderr.contains("already exists"), "{stderr}");
+    assert!(stderr.contains("--overwrite"), "{stderr}");
+    assert!(stderr.contains("choose a different -o path"), "{stderr}");
+
+    let forced = run(&["--overwrite"]);
+    let stderr = String::from_utf8_lossy(&forced.stderr);
+    assert_eq!(forced.status.code(), Some(0), "{stderr}");
+    assert!(stderr.contains("note: overwriting existing"), "{stderr}");
+}
+
+/// `convert --all-sheets` 写的是**目录里的多个 csv**：目录可存在，里面同名 csv 默认拒绝。
+#[test]
+fn convert_all_sheets_refuses_same_name_csvs_in_an_existing_directory() {
+    let dir = TempDir::new("all-sheets-rule");
+    let book = dir.join("book.xlsx");
+    write_hidden_sheet_xlsx(&book);
+    let out = dir.join("csvs");
+    std::fs::create_dir_all(&out).unwrap();
+    std::fs::write(out.join("unrelated.txt"), "keep\n").unwrap();
+
+    let run = |extra: &[&str]| {
+        Command::new(bin())
+            .args([
+                "convert",
+                book.to_str().unwrap(),
+                "--format",
+                "csv",
+                "--all-sheets",
+                "--out",
+                out.to_str().unwrap(),
+            ])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    let first = run(&[]);
+    assert_eq!(
+        first.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    assert_eq!(
+        std::fs::read_to_string(out.join("unrelated.txt")).unwrap(),
+        "keep\n"
+    );
+
+    let second = run(&[]);
+    let stderr = String::from_utf8_lossy(&second.stderr);
+    assert_eq!(second.status.code(), Some(2), "{stderr}");
+    assert!(stderr.contains("already exists"), "{stderr}");
+    assert!(stderr.contains("--overwrite"), "{stderr}");
+    assert!(stderr.contains("choose a different -o path"), "{stderr}");
 
     let forced = run(&["--overwrite"]);
     let stderr = String::from_utf8_lossy(&forced.stderr);

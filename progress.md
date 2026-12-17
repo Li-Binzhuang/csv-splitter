@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 收工（54 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
-- 已经做完、待验证的：**今天把「拒绝覆盖」做成整个产品的一致性**（单文件命令全部同一 helper、同一措辞；`extract` 按目录规则）；**类别复核后修正**：`partition`/`split` 其实是**单文件归档**（`partition` 已收口，`split` 待接），`convert --all-sheets` 才是目录写出（待接）；`cli` 567、`docs` 25、`frontend` 1111、gate passed；**未执行任何 AOCI 写**。真正需要人拍板的只有那份提案。
-- 明天第一件事：**先读提案拍板**；第二件是**只剩两处**的收口——`split -o` 接单文件规则、`convert --all-sheets` 接目录规则（各一条测试）。
+- 已经做完、待验证的：**「用户指定输出路径」这条线已没有已知开口**——单文件命令全部默认拒绝、目录写出（`extract`/`convert --all-sheets`）按目录规则；`split` 与 `convert --all-sheets` 本轮收口（`cli` **570**、docs 25、frontend 1111、gate passed）；只剩**故意允许覆盖的衍生物**。真正需要人拍板的仍然只有那份 AOCI 提案。
+- 明天第一件事：**先读提案拍板**；第二件回到 `NIGHT_QUEUE.md` 里的未决项（AOCI 迁移已提案、指纹待白天）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12409,6 +12409,14 @@ Round 1920（**`extract` 对齐目录规则（目录可存在、同名文件拒�
 Round 1921（**`gate` 收口：文件级「用户指定输出路径」全部默认拒绝；`WRITE_TARGETS` 只剩目录类**, fix, accepted）：
 Round 1922（**收工：`WRITE_TARGETS` 顶部一句话总结；完整 gate 再跑 passed；接力块仍是提案第一**, docs, accepted）：
 Round 1923（**类别复核：`partition`/`split` 实为单文件归档、`convert --all-sheets` 是目录写出；更正记录写进表**, docs, accepted）：
+Round 1924（**最后两处收口：`split` 单文件规则、`convert --all-sheets` 目录规则；类别开口清零**, fix, accepted）：
+  一、`split`：普通分卷与 `--by-column` 两条输出路径都接 `refuse_existing_output`；同名默认拒绝（码 2、同一句措辞），`--overwrite` 才替换。
+  二、`convert --all-sheets`：写每个 `<out>/<sheet>.csv` 前按目录规则逐文件拒绝；目录可存在（无关文件不动）。
+  三、**实测**：split 第二次 **2** / `--overwrite` **0**；by-column 第二次 **2** / `--overwrite` **0**；all-sheets 第二次 **2** / `--overwrite` **0**，`unrelated.txt` 未被碰。
+  四、**测试** `split_refuses_to_overwrite_like_the_other_writers`、`convert_all_sheets_refuses_same_name_csvs_in_an_existing_directory`；`cli` **570 passed**、docs 25、clippy 干净、**完整 gate passed**。
+  五、`WRITE_TARGETS.md` 两行改为「已关」并注明走哪条规则；顶部总结改为**没有已知开口**。
+
+
   一、**逐条按「实际写出几个文件」复核**：`partition`（`b248ea0f4` 已按单文件收口）与 `split`（`splitter.rs` 把 `compressed[0]` rename 到 `output_path`）**都是单文件归档**，原判「目录类」是错的；
      `convert` 是**两种模式**（普通单文件已关；`--all-sheets` 写 `<out>/<sheet>.csv` 多个文件，**同名仍静默覆盖**）；`extract` 是**目录**（判对了）。
   二、`docs/WRITE_TARGETS.md` 每行加**类别（事实）**列；新增**「类别更正记录」**表（原判/实为/代码依据），并写教训「命令名像什么不等于它写什么」。

@@ -1,8 +1,8 @@
 # 会写到「用户指定路径」的命令（12-17 白天普查）
 
-> **一句话总结（2026-12-17 类别复核后）**：**「用户指定输出路径」这一类里——
-> 单文件写出的命令已全部默认拒绝同名覆盖；目录写出里 `extract` 已按目录规则收口。
-> 真正还没接上拒绝的只有两处：`split`（单文件归档，规则已覆盖、代码未接）与 `convert --all-sheets`（目录写出，同名 csv 仍会静默覆盖）。
+> **一句话总结（2026-12-17 最终）**：**「用户指定输出路径」这一类里，已没有已知的开口**——
+> 单文件写出的命令全部默认拒绝同名覆盖；目录写出（`extract`、`convert --all-sheets`）按目录规则：**目录可存在、里面同名文件默认拒绝**。
+> 只剩**故意允许覆盖的衍生物**（`.idx`/`.blocks`/journal）。
 > 注：**这一页的类别判过一次错**（把 `partition` 当成目录、把 `split` 当成目录），更正记录见文末。**
 
 **三个类别，只允许这三种**：① 单文件；② 目录（一次写一堆文件）；③ 我们自己的衍生物（允许覆盖，故意）。
@@ -18,13 +18,13 @@
 | `filter -o` | **单文件** | 同上 | ✅ 已收口 |
 | `sort -o` / `dedupe -o` / `groupby -o` / `pivot -o` / `columns -o` / `lookup -o` | **单文件**（各一个 csv） | 同上（同一句措辞） | ✅ 已收口 |
 | `convert -o`（csv/tsv/ndjson/parquet/xlsx） | **单文件** | 默认拒绝（码 2，同一措辞）；`--overwrite` 才替换并 `note: overwriting existing` | ✅ 已收口 |
-| `convert --all-sheets -o` | **目录**（<out>/<sheet>.csv 多个文件） | **同名 csv 仍静默覆盖**（`read_xlsx_to_csv` 直接写） | ⏳ **未接目录规则** |
+| `convert --all-sheets -o` | **目录**（<out>/<sheet>.csv 多个文件） | 目录可存在，**里面同名 csv 默认拒绝**（写每个 sheet 前查），`--overwrite` 才替换 | ✅ 已收口（**目录规则**）|
 | `concat -o` / `merge -o` | **单文件**（各一个表） | 都**默认拒绝**（`78e37aa9f` / `b595fbb30`），`--overwrite` 才替换 | ✅ 已收口 |
 | `extract -o` | **目录**（一个归档里的多个文件） | 目录可存在、目录内同名文件默认拒绝（先解到临时目录再逐文件判定） | ✅ 已收口 |
 | `report -o`、`chart -o` | **单文件**（md/html/xlsx、html/json 各一个） | 默认拒绝（`f4b33e44e` / `a414334c2`） | ✅ 已收口 |
 | `gate -o` | **单文件**（一个 JSON 报告；目录模式也只写这一个聚合报告） | 默认拒绝（本轮），`--overwrite` 才替换 | ✅ 已收口 |
 | `partition --out` | **单文件**（一个归档 tar/zip/zst；`run_partition` 只写 `output_path`） | **默认拒绝**（`b248ea0f4`），`--overwrite` 才替换 | ✅ 已收口（原判「目录」是错的）|
-| `split -o` | **单文件**（`splitter.rs` 把 `compressed[0]` rename 到 `output_path`，zip/tar 也 pack 到该路径） | **仍静默替换**（未接 `refuse_existing_output`） | ⏳ **单文件规则未接**（原判「目录」是错的）|
+| `split -o` | **单文件**（`splitter.rs` 把 `compressed[0]` rename 到 `output_path`，zip/tar 也 pack 到该路径） | **默认拒绝**（`--overwrite` 才替换），普通分卷与 `--by-column` 两条路径都拦 | ✅ 已收口（**单文件规则**）|
 | `index --out`（`.idx`） | **衍生物**（我们自己的索引，一个文件） | 两次都码 0、无提示——**故意允许覆盖** | ✅ 故意允许（写明） |
 | `.blocks` 分块缓存、`.journal`、`.journal.redo` | 否（我们自己放旁边） | 覆盖正常 | ✅ 故意允许（写明） |
 
@@ -47,12 +47,11 @@ hint: pass --overwrite to replace it, or choose a different -o path
 `.idx` / `.blocks` / journal 系列是**我们自己放在底稿旁边的索引与日志**：它们的正确性由「内容是否最新」定义，
 旧的被新的替换是**更新**而不是**丢失用户数据**。**这条是故意的**，写在这里，免得以后有人把它当漏洞。
 
-## 后续（按同一措辞收口）：**只剩两处**
+## 后续：**这一页上的命令全部收口了**
 
-1. **`split -o`：单文件规则未接** —— 补 `refuse_existing_output` + `--overwrite`，与其余单文件命令同一句。
-2. **`convert --all-sheets`：目录规则未接** —— 目录可存在、目录内同名 csv 默认拒绝。
-
-`partition` 已按**单文件规则**收口（`b248ea0f4`），不在后续里——它原本被误判成目录类。
+`split` 走单文件规则、`convert --all-sheets` 走目录规则，均已实测（第二次码 2、`--overwrite` 码 0）。
+若将来新增写出命令：**先判断它实际写几个文件**（这页的教训：命令名不等于写出形状），再套对应规则；
+`WRITE_TARGETS.md` 与 `REFUSAL_AUDIT.md` 同时更新，才算接入。
 
 ## 决定：**目录写出**的「已存在目录」算不算覆盖（2026-12-17 白天）
 

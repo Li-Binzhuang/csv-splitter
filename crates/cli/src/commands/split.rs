@@ -1,6 +1,6 @@
 use crate::{
-    human_bytes, parse_delimiter, parse_format, parse_size, print_command_help, run_split_and_wait,
-    spawn_reporter, Parser,
+    human_bytes, out_path_or_default, parse_delimiter, parse_format, parse_size,
+    print_command_help, refuse_existing_output, run_split_and_wait, spawn_reporter, Parser,
 };
 use csvx_core::partition::{run_partition, PartitionConfig};
 use csvx_core::types::{CompressFormat, SplitConfig};
@@ -11,6 +11,8 @@ pub(crate) fn cmd_split(args: &[String]) -> i32 {
     let mut p = Parser::new(args);
     let mut input: Option<PathBuf> = None;
     let mut out: Option<PathBuf> = None;
+    // 单文件归档：同名默认拒绝，明确 `--overwrite` 才替换（与其余写出命令同一句措辞）。
+    let mut overwrite = false;
     let mut splits = 10usize;
     let mut by_size: Option<u64> = None;
     let mut by_column: Option<String> = None;
@@ -28,6 +30,7 @@ pub(crate) fn cmd_split(args: &[String]) -> i32 {
     while let Some(arg) = p.next() {
         let res: Result<(), String> = (|| {
             match arg.as_str() {
+                "--overwrite" => overwrite = true,
                 "-o" | "--out" => out = Some(PathBuf::from(p.value("--out")?)),
                 "-n" | "--splits" => {
                     splits = p
@@ -141,6 +144,21 @@ pub(crate) fn cmd_split(args: &[String]) -> i32 {
         if !quiet {
             eprintln!("partitioning {} by column '{}'", input.display(), column);
         }
+        // `--by-column` 走的是 partition 引擎，但这里没经过 `partition` 命令的拒绝点；
+        // 单文件归档的规则在这一层也要成立。
+        let expected = match &out {
+            Some(path) => path.clone(),
+            None => match out_path_or_default(&input, &column, format) {
+                Ok(p) => p,
+                Err(e) => {
+                    eprintln!("error: {e}");
+                    return 2;
+                }
+            },
+        };
+        if let Err(code) = refuse_existing_output(&expected, overwrite) {
+            return code;
+        }
         let config = PartitionConfig {
             input,
             output: out,
@@ -181,6 +199,25 @@ pub(crate) fn cmd_split(args: &[String]) -> i32 {
         }
     }
 
+    // 默认输出名与 core 的规则保持一致：`<stem>_split.<zip|tar>`。
+    let expected = match &out {
+        Some(path) => path.clone(),
+        None => {
+            let stem = input
+                .file_stem()
+                .map(|s| s.to_string_lossy().to_string())
+                .unwrap_or_else(|| "output".to_string());
+            let ext = if format == CompressFormat::Zip {
+                "zip"
+            } else {
+                "tar"
+            };
+            input.with_file_name(format!("{stem}_split.{ext}"))
+        }
+    };
+    if let Err(code) = refuse_existing_output(&expected, overwrite) {
+        return code;
+    }
     let config = SplitConfig {
         input: input.clone(),
         output: out,

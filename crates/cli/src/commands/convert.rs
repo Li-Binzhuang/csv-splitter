@@ -9389,6 +9389,11 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
                     format!("{base}-{count}.csv")
                 };
                 let target = out.join(file_name);
+                // 目录规则（与 `extract` 同一决定）：目录可以已存在，**里面同名 csv 默认拒绝**；
+                // `--overwrite` 才替换（引擎会直接覆盖，所以要在写之前拦）。
+                if let Err(code) = refuse_existing_output(&target, overwrite) {
+                    return code;
+                }
                 if let Err(error) = csvx_core::xlsx::read_xlsx_to_csv(&input, &target, Some(&name))
                 {
                     eprintln!("error: sheet {name:?}: {error}");
