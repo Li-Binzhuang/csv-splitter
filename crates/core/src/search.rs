@@ -432,20 +432,35 @@ fn search_parallel(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    /// Fixture 后缀：pid + 进程内序号。
+    ///
+    /// 12-18 门禁偶发红：`search(...).unwrap()` 报 NotFound，而文件刚写过。原因是这里的路径
+    /// 只用 `pid + SystemTime::now().as_nanos()`；macOS 的时钟粒度是微秒级，**并行测试线程可能
+    /// 在同一微秒取到同一个值**，于是两份夹具共用一个目录，先结束的那份删掉它，另一份就读不到文件。
+    /// 加上进程内原子序号后，路径一定唯一。
+    static FIXTURE_SEQ: AtomicU64 = AtomicU64::new(0);
+
+    fn fixture_suffix() -> String {
+        let seq = FIXTURE_SEQ.fetch_add(1, Ordering::Relaxed);
+        format!(
+            "{}_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos(),
+            seq
+        )
+    }
 
     #[test]
     fn search_reads_compressed_input() {
         use flate2::write::GzEncoder;
         use flate2::Compression;
         use std::io::Write;
-        let dir = std::env::temp_dir().join(format!(
-            "csvs_search_gz_{}_{}",
-            std::process::id(),
-            std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_nanos()
-        ));
+        let dir = std::env::temp_dir().join(format!("csvs_search_gz_{}", fixture_suffix()));
         std::fs::create_dir_all(&dir).unwrap();
         let csv = "id,city\n1,CDMX\n2,Puebla\n3,CDMX\n";
         let gz = dir.join("t.csv.gz");
@@ -523,14 +538,7 @@ mod tests {
     struct TempDir(std::path::PathBuf);
     impl TempDir {
         fn new(tag: &str) -> Self {
-            let dir = std::env::temp_dir().join(format!(
-                "csvs_search_{tag}_{}_{}",
-                std::process::id(),
-                std::time::SystemTime::now()
-                    .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap()
-                    .as_nanos()
-            ));
+            let dir = std::env::temp_dir().join(format!("csvs_search_{tag}_{}", fixture_suffix()));
             std::fs::create_dir_all(&dir).unwrap();
             Self(dir)
         }
