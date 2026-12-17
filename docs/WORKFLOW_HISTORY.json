@@ -1,41 +1,5 @@
 [
   {
-    "at": "2026-12-09 19:00",
-    "machine": "darwin-arm64-10",
-    "total_ms": 7811,
-    "steps": {
-      "open": 1420,
-      "filter": 1833,
-      "edit": 320,
-      "export": 2811,
-      "reload": 1427
-    }
-  },
-  {
-    "at": "2026-12-09 19:06",
-    "machine": "darwin-arm64-10",
-    "total_ms": 7720,
-    "steps": {
-      "open": 1424,
-      "filter": 1832,
-      "edit": 217,
-      "export": 2809,
-      "reload": 1438
-    }
-  },
-  {
-    "at": "2026-12-09 19:12",
-    "machine": "darwin-arm64-10",
-    "total_ms": 7718,
-    "steps": {
-      "open": 1426,
-      "filter": 1836,
-      "edit": 217,
-      "export": 2810,
-      "reload": 1429
-    }
-  },
-  {
     "at": "2026-12-10 13:32",
     "machine": "darwin-arm64-10",
     "total_ms": 7701,
@@ -717,6 +681,42 @@
       "edit": 215,
       "export": 2811,
       "reload": 1426
+    }
+  },
+  {
+    "at": "2026-12-18 05:33",
+    "machine": "darwin-arm64-10",
+    "total_ms": 7709,
+    "steps": {
+      "open": 1428,
+      "filter": 1828,
+      "edit": 212,
+      "export": 2811,
+      "reload": 1430
+    }
+  },
+  {
+    "at": "2026-12-18 06:10",
+    "machine": "darwin-arm64-10",
+    "total_ms": 7720,
+    "steps": {
+      "open": 1425,
+      "filter": 1831,
+      "edit": 214,
+      "export": 2812,
+      "reload": 1438
+    }
+  },
+  {
+    "at": "2026-12-18 06:15",
+    "machine": "darwin-arm64-10",
+    "total_ms": 7712,
+    "steps": {
+      "open": 1424,
+      "filter": 1829,
+      "edit": 215,
+      "export": 2812,
+      "reload": 1432
     }
   }
 ]

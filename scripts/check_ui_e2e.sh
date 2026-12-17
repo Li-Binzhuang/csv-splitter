@@ -136,6 +136,23 @@ run_checked_e2e splitblocks "$E2E_LOG_DIR/csvx-splitblocks-e2e.log" \
   with_timeout 240 env CSVX_SB_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_SB_API="$API" \
   CSVX_SB_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_splitblocks_e2e.mjs
+# A sheet big enough for a real far jump: the sparse index is built by the first page read,
+# and this proves neither a 100-row nor a 15,000-row jump ever asks /index explicitly.
+AUTOINDEX_SHEET="${CSVX_E2E_AUTOINDEX_SHEET:-autoindex.csv}"
+if [ ! -f "${CSVX_E2E_ROOT:-/tmp/csvx-fl}/$AUTOINDEX_SHEET" ]; then
+  python3 - "${CSVX_E2E_ROOT:-/tmp/csvx-fl}/$AUTOINDEX_SHEET" <<'PY'
+import sys
+with open(sys.argv[1], "w") as f:
+    f.write("id,city,amount\n")
+    for i in range(20_000):
+        f.write(f"{i},C{i % 50},{i % 1000}\n")
+PY
+fi
+run_checked_e2e autoindex "$E2E_LOG_DIR/csvx-autoindex-e2e.log" \
+  with_timeout 240 env CSVX_AI_SHEET="$AUTOINDEX_SHEET" CSVX_AI_API="$API" \
+  CSVX_AI_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_autoindex_e2e.mjs
+
 # Opt-in 「导出后校验」: unchecked changes nothing; checked runs the real split→merge→cmp.
 run_checked_e2e exportverify "$E2E_LOG_DIR/csvx-exportverify-e2e.log" \
   with_timeout 240 env CSVX_EV_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_EV_API="$API" \

@@ -1081,6 +1081,30 @@ fn split_rejects_a_size_that_cannot_be_a_byte_budget() {
 }
 
 #[test]
+fn the_first_row_read_builds_the_sparse_index_without_a_request() {
+    let dir = TempDir::new("autoindex");
+    let mut csv = String::from("id,city\n");
+    for i in 0..2_000 {
+        csv.push_str(&format!("{i},C{}\n", i % 7));
+    }
+    std::fs::write(dir.join("data.csv"), csv).unwrap();
+    let sidecar = dir.join("data.csv.idx");
+    assert!(!sidecar.exists(), "the fixture must start unindexed");
+    let server = start(&dir.0.clone());
+
+    // The pager's first read is the trigger: no client asks for /index, and the sidecar
+    // appears because a jump would otherwise have to scan from the top.
+    let (status, _) = get(&server.addr, "/rows?path=data.csv&start=100&count=10");
+    assert_eq!(status, 200);
+    assert!(
+        sidecar.exists(),
+        "reading a page must save the sparse index"
+    );
+    let (_, body) = get(&server.addr, "/sheet?path=data.csv");
+    assert!(body.contains("\"indexed\":true"), "{body}");
+}
+
+#[test]
 fn verify_reports_a_real_byte_identical_round_trip() {
     let dir = TempDir::new("jobverify");
     let mut csv = String::from("id,city\n");
