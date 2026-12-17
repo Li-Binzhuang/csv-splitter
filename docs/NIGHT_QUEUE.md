@@ -237,10 +237,10 @@
 
 **都不改的理由**：这两条都会「改变数据看起来的样子」，而求和需求可以用「文本转数字」这类明示操作解决（若以后要做）。
 
-## 4xx/CLI 失败消息的语言不统一（2026-12-17 夜，**第一层已清**）
+## 4xx/CLI 失败消息的语言不统一（2026-12-17，**两层已清**）
 
 `docs/BUG_CLASSES.md` 附节归纳了四条**已经在做**的失败消息写法（给「现在有什么」/ 给 actual+expected / 不抛原始 os error / 说清「什么都没做」）。
-但**语言是混的**：服务端 4xx 仍是英文（`no such file inside the served directory`、`the value changed; nothing was written`），
+但**语言是混的**：历史上服务端 4xx 是英文（路径类已清，见下；`the value changed; nothing was written` 等仍英文），
 靠 `frontend/src/lib/errors.ts` 翻成中文后显示；CLI 直接输出英文。
 
 **已清的第一层（2026-12-17 白天）**：**CLI 的「输入文件不存在」**这一类——10 条命令原本输出裸 errno
@@ -248,7 +248,12 @@
 `error: 找不到输入文件：<path>` + hint，回归 `a_missing_input_file_is_named_the_same_way_everywhere`。
 抽样与规则见 `docs/MESSAGE_LANGUAGE_AUDIT.md`。
 
-**仍待统一（下一层）**：服务端 4xx 英文串（`no such file inside the served directory`、`the value changed; nothing was written`）
+**已清的第二层（2026-12-17 傍晚）**：`serve` 响应体的**文件不存在 / 没有权限 / 目录 / 越界**四类；
+文件不存在在 6 个 GET 路由 + `POST /edit` 上逐字同一句，权限拒绝在各路由同一句。
+**只在带 `raw_os_error` 的操作系统错误上翻译**——第一版误翻所有 io 错误，把 SQL/分组错误的真实原因吞掉了（测试当场抓到）。
+见 `docs/MESSAGE_LANGUAGE_AUDIT.md`；回归 `http_path_failures_speak_one_chinese_sentence_across_routes`（`serve` 234）。
+
+**仍待统一（下一层）**：`unknown parameter`、`the value changed; nothing was written` 等英文串
 仍靠 `frontend/src/lib/errors.ts` 翻译；CLI 其他失败类（参数缺失、权限、xlsx 损坏）各自说法不同。
 建议顺序不变：先把**用户最常撞到的三类**（文件不存在 / 值被改过 / 权限）做成「中文句 + `code` 字段给前端/脚本判断」，其余慢慢来。
 

@@ -129,10 +129,6 @@
       "rule": "directory-missing"
     },
     {
-      "text": "no such file inside the served directory",
-      "rule": "file-missing"
-    },
-    {
       "text": "the value changed; nothing was written",
       "rule": "stale-write"
     },

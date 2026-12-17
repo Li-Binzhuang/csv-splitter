@@ -1566,7 +1566,7 @@ fn schema_diff_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -1576,7 +1576,7 @@ fn schema_diff_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -1630,7 +1630,7 @@ fn validate_endpoint(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         };
@@ -1676,7 +1676,7 @@ fn validate_endpoint(
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -2051,7 +2051,7 @@ fn cell_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -2061,7 +2061,7 @@ fn cell_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -2079,7 +2079,7 @@ fn cell_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -2197,7 +2197,7 @@ fn journal_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -2550,7 +2550,7 @@ fn analyze(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         }
@@ -2610,7 +2610,7 @@ fn analyze(
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -2713,7 +2713,7 @@ fn edit_state(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -2967,7 +2967,7 @@ fn edit_apply(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -3021,7 +3021,7 @@ fn edit_apply(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         };
@@ -3031,7 +3031,7 @@ fn edit_apply(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         };
@@ -3131,7 +3131,7 @@ fn edit_apply(
             Err(e) => respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             ),
         };
     }
@@ -3157,7 +3157,7 @@ fn edit_apply(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         };
@@ -3168,7 +3168,7 @@ fn edit_apply(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         };
@@ -3201,7 +3201,7 @@ fn edit_apply(
                     return respond_json(
                         stream,
                         422,
-                        &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                        &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                     )
                 }
             };
@@ -3231,7 +3231,7 @@ fn edit_apply(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 );
             }
         };
@@ -3285,7 +3285,7 @@ fn edit_apply(
                                     400,
                                     &format!(
                                         r#"{{"error":{},"parameter":"where"}}"#,
-                                        json_str(&e.to_string())
+                                        json_str(&io_error_text(&e))
                                     ),
                                 )
                             }
@@ -3295,7 +3295,7 @@ fn edit_apply(
                         return respond_json(
                             stream,
                             422,
-                            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                         )
                     }
                 }
@@ -3373,7 +3373,7 @@ fn edit_apply(
                     } else {
                         422
                     },
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         };
@@ -3424,7 +3424,7 @@ fn edit_apply(
                     } else {
                         422
                     },
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         };
@@ -3548,7 +3548,7 @@ fn edit_apply(
                         return respond_json(
                             stream,
                             422,
-                            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                         )
                     }
                 };
@@ -3558,7 +3558,7 @@ fn edit_apply(
                         return respond_json(
                             stream,
                             422,
-                            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                         )
                     }
                 };
@@ -3580,7 +3580,7 @@ fn edit_apply(
                         return respond_json(
                             stream,
                             422,
-                            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                         )
                     }
                 };
@@ -3626,7 +3626,7 @@ fn edit_apply(
                     return respond_json(
                         stream,
                         422,
-                        &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                        &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                     )
                 }
             }
@@ -3706,7 +3706,7 @@ fn edit_apply(
                     return respond_json(
                         stream,
                         422,
-                        &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                        &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                     )
                 }
             };
@@ -3759,7 +3759,7 @@ fn edit_apply(
                     return respond_json(
                         stream,
                         422,
-                        &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                        &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                     )
                 }
             };
@@ -3829,7 +3829,7 @@ fn edit_apply(
                         return respond_json(
                             stream,
                             422,
-                            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                         )
                     }
                 };
@@ -3957,7 +3957,7 @@ fn edit_apply(
                     return respond_json(
                         stream,
                         422,
-                        &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                        &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                     )
                 }
             };
@@ -3993,7 +3993,7 @@ fn edit_apply(
                     return respond_json(
                         stream,
                         422,
-                        &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                        &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                     )
                 }
             };
@@ -4099,7 +4099,7 @@ fn edit_apply(
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -4182,7 +4182,7 @@ fn book_endpoint(
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -4203,7 +4203,7 @@ fn layout_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -4227,7 +4227,7 @@ fn layout_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             );
         }
     }
@@ -4238,7 +4238,7 @@ fn layout_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -4249,7 +4249,7 @@ fn layout_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -4340,7 +4340,7 @@ fn chart_endpoint(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         }
@@ -4365,7 +4365,7 @@ fn chart_endpoint(
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -4411,7 +4411,7 @@ fn style_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -4439,7 +4439,7 @@ fn style_endpoint(
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -4604,7 +4604,7 @@ fn pivot_endpoint(
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -4780,7 +4780,7 @@ fn group_by(
                 400,
                 &format!(
                     r#"{{"error":{},"parameter":"maxGroups","hint":{}}}"#,
-                    json_str(&e.to_string()),
+                    json_str(&io_error_text(&e)),
                     json_str("raise maxGroups, or group by a coarser key")
                 ),
             )
@@ -4790,13 +4790,13 @@ fn group_by(
             400,
             &format!(
                 r#"{{"error":{},"parameter":"request"}}"#,
-                json_str(&e.to_string())
+                json_str(&io_error_text(&e))
             ),
         ),
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -5164,7 +5164,7 @@ fn meta(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) -
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -5333,7 +5333,7 @@ fn respond_sheet_window(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -5344,7 +5344,7 @@ fn respond_sheet_window(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -5354,7 +5354,7 @@ fn respond_sheet_window(
             return respond_json(
                 stream,
                 500,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -5708,7 +5708,7 @@ fn columns_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -5720,7 +5720,7 @@ fn columns_endpoint(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         };
@@ -5761,7 +5761,7 @@ fn columns_endpoint(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         }
@@ -5772,7 +5772,7 @@ fn columns_endpoint(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         }
@@ -6208,7 +6208,7 @@ fn xlsx_endpoint(
         return respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         );
     }
     let view = csvx_core::ops::ViewRequest {
@@ -6251,7 +6251,7 @@ fn xlsx_endpoint(
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -6284,7 +6284,7 @@ fn sheet_meta(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -6294,7 +6294,7 @@ fn sheet_meta(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -6460,7 +6460,7 @@ fn rows_by_keys_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -6470,7 +6470,7 @@ fn rows_by_keys_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -6483,7 +6483,7 @@ fn rows_by_keys_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -6672,7 +6672,7 @@ fn rows(
                         return respond_json(
                             stream,
                             422,
-                            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                         )
                     }
                 }
@@ -6709,7 +6709,7 @@ fn rows(
                         return respond_json(
                             stream,
                             422,
-                            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                         )
                     }
                 },
@@ -6780,7 +6780,7 @@ fn rows(
                         return respond_json(
                             stream,
                             422,
-                            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                         )
                     }
                 },
@@ -6851,7 +6851,7 @@ fn rows(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -7046,13 +7046,13 @@ fn query(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) 
             &format!(
                 r#"{{"error":"the query could not be run","parameter":"sql","hint":{},"detail":{}}}"#,
                 json_str("pass a SELECT statement over the file, e.g. sql=SELECT count(*) FROM t"),
-                json_str(&e.to_string())
+                json_str(&io_error_text(&e))
             ),
         ),
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -7719,7 +7719,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         }
@@ -7756,7 +7756,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                     422,
                     &format!(
                         r#"{{"error":{},"parameter":"request"}}"#,
-                        json_str(&format!("无法解码这个文件的编码：{e}"))
+                        json_str(&io_error_text(&e))
                     ),
                 )
             }
@@ -8021,7 +8021,7 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                     Err(e) => respond_json(
                         stream,
                         422,
-                        &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                        &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                     ),
                 }
             } else if format == "tsv" {
@@ -8067,13 +8067,13 @@ fn export(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
             400,
             &format!(
                 r#"{{"error":{},"parameter":"request"}}"#,
-                json_str(&e.to_string())
+                json_str(&io_error_text(&e))
             ),
         ),
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -8521,7 +8521,7 @@ fn respond_filtered_page(
                     } else {
                         "where=<column=value>, repeat with | for AND"
                     }),
-                    json_str(&e.to_string())
+                    json_str(&io_error_text(&e))
                 ),
             )
         }
@@ -8529,7 +8529,7 @@ fn respond_filtered_page(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -8723,7 +8723,7 @@ fn respond_rows_from_cache(
                                 return respond_json(
                                     stream,
                                     422,
-                                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                                 )
                             }
                         }
@@ -8784,13 +8784,13 @@ fn respond_rows_from_cache(
             400,
             &format!(
                 r#"{{"error":{},"parameter":"request"}}"#,
-                json_str(&e.to_string())
+                json_str(&io_error_text(&e))
             ),
         ),
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -8843,7 +8843,7 @@ fn search(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         }
@@ -8933,13 +8933,13 @@ fn search(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
             400,
             &format!(
                 r#"{{"error":{},"parameter":"request"}}"#,
-                json_str(&e.to_string())
+                json_str(&io_error_text(&e))
             ),
         ),
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -9114,7 +9114,7 @@ fn files(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) 
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -9167,7 +9167,7 @@ fn filter(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         }
@@ -9240,7 +9240,7 @@ fn filter(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -9286,7 +9286,7 @@ fn formula_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -9296,7 +9296,7 @@ fn formula_endpoint(
             return respond_json(
                 stream,
                 422,
-                &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
             )
         }
     };
@@ -9332,7 +9332,7 @@ fn formula_endpoint(
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         };
@@ -9626,7 +9626,7 @@ fn stats(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) 
                 return respond_json(
                     stream,
                     422,
-                    &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+                    &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
                 )
             }
         }
@@ -9675,7 +9675,7 @@ fn stats(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) 
         Err(e) => respond_json(
             stream,
             422,
-            &format!(r#"{{"error":{}}}"#, json_str(&e.to_string())),
+            &format!(r#"{{"error":{}}}"#, json_str(&io_error_text(&e))),
         ),
     }
 }
@@ -9748,6 +9748,23 @@ fn percent_decode(s: &str) -> String {
         }
     }
     String::from_utf8_lossy(&out).into_owned()
+}
+
+/// HTTP 响应里的 io 错误：**中文句 + 括号里的机器码**，不把裸 errno 直接交给前端。
+///
+/// 12-17 实测：`/sheet?path=locked.csv` → `{"error":"Permission denied (os error 13)"}`，
+/// 前端会原样显示。这里按 kind 收成固定句子，让同一原因在不同路由上说出同一句。
+fn io_error_text(e: &std::io::Error) -> String {
+    // **只翻译操作系统错误**（有 raw_os_error 的）：这类给人看的是 `Permission denied (os error 13)`。
+    // 其余 io::Error（SQL 引擎、解析器包出来的）带着真正的诊断原因，原样保留——把它们也换成
+    // 「读写失败」会丢掉「错在哪」，12-17 实测：分组上限和 SQL 语法错误就是这样被吞掉的。
+    match e.raw_os_error() {
+        Some(13) => "没有权限读取这个文件（错误码 13）".to_string(),
+        Some(2) => "找不到这个文件（错误码 2）".to_string(),
+        Some(21) => "这是一个目录，不是文件".to_string(),
+        Some(code) => format!("读写失败（错误码 {code}）"),
+        None => e.to_string(),
+    }
 }
 
 pub(crate) fn json_str(s: &str) -> String {
@@ -9835,10 +9852,10 @@ enum PathError {
 impl PathError {
     fn message(self) -> &'static str {
         match self {
-            Self::Missing => "path is required",
-            Self::NotFound => "no such file inside the served directory",
-            Self::OutsideRoot => "path is outside the served directory",
-            Self::NotAFile => "path is a directory, not a file",
+            Self::Missing => "没有给 path 参数",
+            Self::NotFound => "找不到这个文件",
+            Self::OutsideRoot => "这个路径在服务的目录之外",
+            Self::NotAFile => "这是一个目录，不是文件",
         }
     }
 }
@@ -9870,7 +9887,7 @@ fn bad_path_reason(stream: &mut TcpStream, reason: PathError) -> io::Result<()> 
         stream,
         reason.message(),
         "path",
-        "pass path=<relative path inside the served directory>",
+        "path 用「目录内的相对路径」",
     )
 }
 
@@ -9878,9 +9895,9 @@ fn bad_path_reason(stream: &mut TcpStream, reason: PathError) -> io::Result<()> 
 fn bad_path(stream: &mut TcpStream) -> io::Result<()> {
     bad_request(
         stream,
-        "path missing or outside root",
+        "没有给 path，或者它不在服务的目录里",
         "path",
-        "pass path=<relative path inside the served directory>",
+        "path 用「目录内的相对路径」",
     )
 }
 

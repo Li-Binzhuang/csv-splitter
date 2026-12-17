@@ -51,3 +51,36 @@ hint: 检查路径是否拼错；`csvx files` 可以列出目录里有哪些文�
 
 **未改的**：其余失败类（参数缺失、值被改过、权限、xlsx 损坏…）仍是各自现状；这一轮只清「裸 errno」这一层——
 文案债务一次只清一层，否则会在两百处消息里失去「每一条都验过」的节奏。
+
+## 第二层：`serve` 的 HTTP 响应体（2026-12-17 白天）
+
+**抽样原文（改前，实测）**：
+
+| 路由 | 失败 | 原文 |
+|---|---|---|
+| `/sheet` `/xlsx` `/rows` `/stats` `/report` `/export` | 文件不存在 | `{"error":"no such file inside the served directory","parameter":"path","hint":"pass path=<relative path inside the served directory>"}` |
+| `/sheet` `/stats` `/rows` | 文件不可读 | `{"error":"Permission denied (os error 13)"}` |
+| `POST /edit` | 文件不可读 | 同上 |
+| `/export` | 文件不可读 | `{"error":"无法解码这个文件的编码：Permission denied (os error 13)","parameter":"request"}`（**中英混 + 裸 errno**）|
+
+**改后**：文件不存在在 6 个 GET 路由 + `POST /edit` 上是**逐字相同**的一句：
+
+```
+{"error":"找不到这个文件","parameter":"path","hint":"path 用「目录内的相对路径」"}
+```
+
+文件不可读（`/sheet` `/stats` `/rows` `/export` `/edit`）：
+
+```
+{"error":"没有权限读取这个文件（错误码 13）"}
+```
+
+目录 / 越界也各收成一句：`这是一个目录，不是文件`、`这个路径在服务的目录之外`。
+
+**一个被测试抓到的坑（值得记）**：第一版把**所有** `io::Error` 的 `to_string()` 都换成了中文映射，
+结果 SQL 语法错误和分组上限错误的**真正原因**被吞成 `读写失败（InvalidInput）`（`serve` 6 条测试当场红）。
+现在**只翻译带 `raw_os_error` 的操作系统错误**，其余 io 错误原样保留诊断——**「改语言」不能顺手把「错在哪」删掉**。
+回归：`http_path_failures_speak_one_chinese_sentence_across_routes`（`serve` 234）。
+
+**仍未改（下一层）**：`unknown parameter`、`the file … is not there`、SQL/group 的英文 hint 等——
+它们属于「英文句」而非「裸 errno / 英中混」，按一次一层的节奏留下。

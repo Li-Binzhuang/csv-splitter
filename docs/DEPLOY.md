@@ -210,7 +210,7 @@ journalctl -u csvx -f
 | `FAIL root` | `--root` 指向的目录不存在或不可读 | 修路径或用有权限的用户 |
 | `FAIL bind: Address already in use` | 端口被占 | 换 `--port`，或先 `ss -lntp | grep 8787` |
 | 起来了但 `/health` 的 `ready:false` | 根目录在运行中被删/权限变了 | 修好目录即可，无需重启（探针每次现查）|
-| 前端请求 400 `path is outside the served directory` | 用了绝对路径或 `../` | 传**相对**路径，见 `INTEGRATION.md` |
+| 前端请求 400 `这个路径在服务的目录之外` | 用了绝对路径或 `../` | 传**相对**路径，见 `INTEGRATION.md` |
 | 大文件过滤首屏 1.4 s 左右 | 没建列式缓存（冷档）| `POST /parquet` 或 `cache --build`，见 `/sheet` 的 `cost.tier` |
 | 请求 504 | 查询超过 `CSVX_QUERY_TIMEOUT_MS` | 收窄条件，或调大预算后重启 |
 

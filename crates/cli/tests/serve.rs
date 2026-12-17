@@ -2402,18 +2402,18 @@ fn error_responses_have_one_shape() {
     // A file that does not exist says so, rather than blaming the sandbox.
     let (status, body) = get(&server.addr, "/rows?path=nope.csv");
     assert_eq!(status, 400, "{body}");
-    assert!(body.contains("no such file"), "{body}");
+    assert!(body.contains("找不到这个文件"), "{body}");
 
     // A directory is not a file, and the message says that instead.
     let (_, body) = get(&server.addr, "/rows?path=sub");
-    assert!(body.contains("directory, not a file"), "{body}");
+    assert!(body.contains("这是一个目录，不是文件"), "{body}");
 
     // Escaping the root is its own message. The file has to exist, or the answer is
     // (correctly) "no such file" — so place one just outside the root.
     let outside = dir.0.parent().unwrap().join("csvs_escape_probe.csv");
     std::fs::write(&outside, "a,b\n1,2\n").unwrap();
     let (_, body) = get(&server.addr, "/rows?path=../csvs_escape_probe.csv");
-    assert!(body.contains("outside the served directory"), "{body}");
+    assert!(body.contains("目录之外"), "{body}");
     let _ = std::fs::remove_file(&outside);
 
     // Unknown endpoint and wrong method still carry an `error`.
@@ -3184,11 +3184,11 @@ fn path_errors_stay_distinct_and_roots_are_checked() {
 
     let (code, body) = get(&server.addr, "/download?path=nope.csv");
     assert_eq!(code, 400, "{body}");
-    assert!(body.contains("no such file"), "{body}");
+    assert!(body.contains("找不到这个文件"), "{body}");
 
     let (code, body) = get(&server.addr, "/download?path=sub");
     assert_eq!(code, 400, "{body}");
-    assert!(body.contains("is a directory"), "{body}");
+    assert!(body.contains("这是一个目录"), "{body}");
 
     // A file that exists *outside* the root: the reason is "outside", not "missing".
     let outside = dir.0.parent().unwrap().join(format!(
@@ -3201,7 +3201,7 @@ fn path_errors_stay_distinct_and_roots_are_checked() {
     let (code, body) = get(&server.addr, &format!("/download?path=../{outside_name}"));
     let _ = std::fs::remove_file(&outside);
     assert_eq!(code, 400, "{body}");
-    assert!(body.contains("outside"), "{body}");
+    assert!(body.contains("目录之外"), "{body}");
 
     let (code, body) = get(&server.addr, "/download?path=t.csv");
     assert_eq!(code, 200, "{body}");
@@ -4596,7 +4596,7 @@ fn a_symlink_cannot_escape_the_root() {
     let (code, body) = get(&server.addr, "/rows?path=link.csv");
     assert_eq!(code, 400, "{body}");
     assert!(
-        body.contains("outside"),
+        body.contains("目录之外"),
         "a symlink out of root is outside: {body}"
     );
 
@@ -8428,4 +8428,58 @@ fn rows_inserted_by_the_journal_are_not_a_conflict() {
         "/edit?path=t.csv&action=set&row=3&col=amount&value=44",
     );
     assert_eq!(status, 200, "journal 插入的行应可继续编辑：{body}");
+}
+
+/// 同一个原因（文件不存在 / 没有权限）在不同路由上必须是同一句中文，不能给前端裸 errno 或英文句。
+#[test]
+fn http_path_failures_speak_one_chinese_sentence_across_routes() {
+    let dir = TempDir::new("serve-msg");
+    std::fs::write(dir.join("t.csv"), "id,amount\n1,10\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    let missing = "{\"error\":\"找不到这个文件\",\"parameter\":\"path\",\"hint\":\"path 用「目录内的相对路径」\"}";
+    for route in [
+        "/sheet?path=nope.csv",
+        "/export?path=nope.csv",
+        "/xlsx?path=nope.xlsx",
+        "/rows?path=nope.csv",
+        "/stats?path=nope.csv",
+    ] {
+        let (status, body) = get(&server.addr, route);
+        assert_eq!(status, 400, "{route}: {body}");
+        assert_eq!(body, missing, "{route} 的说法和别的路由不一样：{body}");
+        assert!(
+            !body.contains("No such file") && !body.contains("os error"),
+            "{route}: {body}"
+        );
+    }
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=nope.csv&action=set&row=1&col=amount&value=1",
+    );
+    assert_eq!(status, 400, "{body}");
+    assert_eq!(body, missing, "/edit 的说法和别的路由不一样：{body}");
+
+    // 没有权限时也不把裸 errno 交给前端（同一个原因在各路由同一句）。
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let locked = dir.join("locked.csv");
+        std::fs::write(&locked, "a\n1\n").unwrap();
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o000)).unwrap();
+        for route in [
+            "/sheet?path=locked.csv",
+            "/stats?path=locked.csv",
+            "/rows?path=locked.csv",
+        ] {
+            let (status, body) = get(&server.addr, route);
+            assert_eq!(status, 422, "{route}: {body}");
+            assert!(
+                body.contains("没有权限读取这个文件（错误码 13）"),
+                "{route}: {body}"
+            );
+            assert!(!body.contains("Permission denied"), "{route}: {body}");
+        }
+        std::fs::set_permissions(&locked, std::fs::Permissions::from_mode(0o644)).unwrap();
+    }
 }

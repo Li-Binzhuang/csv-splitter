@@ -10,7 +10,7 @@ csvx serve --root /data --port 8787        # 或 --addr 127.0.0.1:8787
 # 或 --addr 127.0.0.1:8787
 ```
 
-所有路径都是相对 `--root` 的；越界会被拒绝（`"path is outside the served directory"`）。
+所有路径都是相对 `--root` 的；越界会被拒绝（`"这个路径在服务的目录之外"`）。
 
 ## 1. 先问它会什么（可选）
 

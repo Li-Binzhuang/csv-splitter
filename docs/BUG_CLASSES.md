@@ -54,7 +54,7 @@
   `f9aa50e0e`（目录体检重扫不收敛勾选，实测删除被勾选的 `t.csv` 后按钮仍是「1 张」）；`b5113d725`（半途失败的批量必须如实说、不留半成品）；`c1b850316`（「停」要真停，已转完的要说清可留）。
 - 现在挡它：重扫后按新列表过滤 `checked`；`batchTargets` 对**同名撞车**标 `blocked`；转换原文件永不被覆盖。
 - **回扫更正（12-17 夜）**：原本写「没有机制」，其实**「目标不存在」这一半已经被挡住**——实测
-  `POST /edit?path=missing.csv` 返回 `no such file inside the served directory`，CLI `edit set` 返回 `os error 2`；
+  `POST /edit?path=missing.csv` 返回 `找不到这个文件`，CLI `edit set` 返回 `找不到输入文件：<path>`（2026-12-17 两层已清，见 `MESSAGE_LANGUAGE_AUDIT.md`）；
   不会凭空建文件、也不会静默成功。
 - **真正没挡的那一半：同名文件被换掉（本轮实测三种形态）**
 
@@ -147,7 +147,7 @@
 
 **四条的共同点**：给**下一步**，而不是给**原因**。用户读到那句之后，知道该改什么、该换什么、该刷新还是该找权限。
 
-**还没做到的一条（记队列）**：4xx 的**措辞语言不统一**——服务端仍是英文（`no such file inside the served directory`、
+**部分已做（2026-12-17）**：路径类 4xx 已统一成中文（`找不到这个文件` / `没有权限读取这个文件（错误码 13）`）；**仍不统一的是**其余服务端英文串（
 `the value changed; nothing was written`），靠前端翻译；CLI 直接输出英文。**要统一就得同时改服务端文案与 CLI 输出**，
 影响面比今晚这一档大，留白天。
 
@@ -176,7 +176,7 @@
 | 行 | 原写 | 实际已有 | 证据 |
 |---|---|---|---|
 | A3 响亮但错 | 没有机制 | A2 的两条守卫覆盖：`reloadSheet` 必须先清块缓存再刷 meta，两个按钮都必须走它 | `guards.test.mjs`；注入违规即红 |
-| B 幽灵目标 | 任何写前都不校验目标存在 | **「不存在」已被拒**：`/edit?path=missing.csv` → `no such file inside the served directory`；CLI → `os error 2` | 本轮实测（`missing.csv` / `os error 2`）|
+| B 幽灵目标 | 任何写前都不校验目标存在 | **「不存在」已被拒**：`/edit?path=missing.csv` → `找不到这个文件`；CLI → `找不到输入文件：<path>` | 本轮实测（`missing.csv` / `os error 2`）|
 | D 不可逆+批量 | 覆盖路径靠参数约定、无机制 | **覆盖前会出声**：CLI `note: overwriting existing <path>`；服务端 `/copy` 同样 | `cli.rs` 断言 + `serve.rs` 的 `a_job_that_replaces_an_existing_file_says_so` |
 
 **查过但不算的**：

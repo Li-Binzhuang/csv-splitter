@@ -188,10 +188,10 @@ GET  /job?id=job123        →  state: done
 
 | 情况 | 消息 |
 |---|---|
-| 没给 `path` | `path is required` |
-| 文件不存在 | `no such file inside the served directory` |
-| 指向目录 | `path is a directory, not a file` |
-| 逃出 root | `path is outside the served directory` |
+| 没给 `path` | `没有给 path 参数` |
+| 文件不存在 | `找不到这个文件`（`parameter` 仍是 `path`）|
+| 指向目录 | `这是一个目录，不是文件` |
+| 逃出 root | `这个路径在服务的目录之外` |
 
 （早先这四种都报「path missing or outside root」，把「文件名打错」说成「沙箱问题」。）
 ## 性能 / Measured
@@ -305,10 +305,10 @@ written on refusal, and `actual` says what the value is now.
 
 | 消息 | 意思 |
 |---|---|
-| `path is required` | 没传 `path` |
-| `no such file inside the served directory` | 文件不存在 |
-| `path is a directory, not a file` | 传了目录 |
-| `path is outside the served directory` | 越界 |
+| `没有给 path 参数` | 没传 `path` |
+| `找不到这个文件` | 文件不存在 |
+| `这是一个目录，不是文件` | 传了目录 |
+| `这个路径在服务的目录之外` | 越界 |
 
 **四种错分开说**，因为客户端处理方式不同（补参数 / 提示用户 / 换接口 / 拒绝）。
 

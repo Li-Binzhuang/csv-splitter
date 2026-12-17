@@ -35,10 +35,10 @@ hint: ref() takes a file name in the same directory, e.g. ref("customers.csv", "
 
 | 消息 | 意思 |
 |---|---|
-| `path is required` | 没传 path |
-| `no such file inside the served directory` | 文件名不存在 |
-| `path is a directory, not a file` | 传来一个目录 |
-| `path is outside the served directory` | 越界 |
+| `没有给 path 参数` | 没传 path |
+| `找不到这个文件` | 文件名不存在 |
+| `这是一个目录，不是文件` | 传来一个目录 |
+| `这个路径在服务的目录之外` | 越界 |
 
 ## 索引 / index problems
 
