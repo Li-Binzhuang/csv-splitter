@@ -1,13 +1,30 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 收工（60 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
-- 已经做完、待验证的：**「用户指定输出路径」这条线已无已知开口**（单文件命令全部拒绝同名覆盖；目录写出 `extract`/`convert --all-sheets` 按目录规则）；`cli` **570**、docs 25、frontend 1111、gate passed。**次序教训**（写进 `WRITE_TARGETS.md` 顶部）：**先分类、再套规则**——先逐命令修、后补审计，让 `partition`/`split` 被名字骗成目录类、`convert --all-sheets` 漏了半个下午。**笔数以 git log 的时间过滤为准**（本笔后 60）。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；第二件是 `NIGHT_QUEUE.md` 里剩下的未决项（AOCI 迁移待批、指纹待白天）。
+- 当前在做什么：**12-17 18:30 起转回前端**（路线图 283 项全部已验收；`split -o` 旧笔记过时，17:39 的 `1ea5e5bf6` 已修）。本轮把「多久之前」的三套口径收成一处（`relativeAge`），状态栏与「目录体检」面板不再对同一个年龄说两句话。
+- 已经做完、待验证的：`frontend` **1113**（+2 断言，见 Round 1846）、`tsc` 类型检查 exit 0（不产文件）；`cli` 570 / docs 25 不变。**旧笔记「`split -o` 仍是裸写」是错的**——`refuse_existing_output` 与 `--overwrite` 在 `split.rs` 已就位（`-o` 无 `--overwrite` 的两处只剩 `demo`/`index`，都属可重算产物）。
+- 明天第一件事：读 `docs/AOCI_MIGRATION_PROPOSAL.md` 拍板（阻塞 AOCI 那条）；代码侧下一件 = `footprintWhen` 的「刚刚/N 分钟前」是否也并到 `relativeAge`（它与「读于」分工不同，需先判断再动）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
-- **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
-- **线性项（新增）**：`split -o` 是最后一个裸写的单文件写出命令（它的 `-o` 也是一个归档文件，默认路径算法要先查）；浏览器三项观感验证仍缺。
+- **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；（已勾）状态栏「数据是 N 分钟前」与面板 `readAt` 的口径一致性断言 —— Round 1846 已加 10 个年龄的对撞用例；`再看一遍` 滚回顶部的观感未看（缺截图）。
+- **线性项（更正）**：`split -o` **已收口**（17:39 `1ea5e5bf6`：`--overwrite` + 两处 `refuse_existing_output`），本轮全仓对账确认只剩 `demo`/`index` 无拒写（都是可重算产物，不该加）；**仅剩**浏览器三项观感验证（丢弃横幅两次点击、再看一遍滚回顶部）。
 - **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）——所以本轮 `concat.rs` 的认知条目**未更新**，不是「不需要更新」，是**没写成**；下一轮先解 recovery 再补这一条。
+- **判断项（新增）**：`footprintWhen`（文件的「改于」）仍自带一套「刚刚/N 分钟前/今天 HH:MM」，与 `relativeAge` 并存——**它多半该保留**（说的是文件本身、要给绝对时刻），但两者在 61–3600 秒区间只说同一句话，要不要合并成一次调用需先判（别为合而合）。
 - **判断项**：O52「改于」列要不要按时间排序、要不要标「今天新长出来的」；O56 `*.journal` 归 `generated` 但备注「不建议删」，要不要单独一档；焦点探 stamp 的节流风险（`docs/NIGHT_QUEUE.md`）。
+
+Round 1846（2026-12-17 18:30–18:50，20 分钟硬时间盒）一个年龄，两种说法
+
+**下一步第一件事**：`split -o` 的旧笔记是**过时**的（17:39 `1ea5e5bf6` 已修）→ 转「多久之前」的口径统一。
+
+**一、落盘（第 1 分钟）。** `git status --porcelain` **空**、`origin/main..HEAD` **0**；最近提交 `d1330b68a` 在 **18:24:05**（距今 6 分钟）→ 按互斥规则先只读侦察、等到 **18:34:05** 才动笔。侦察期间工作区始终干净、无第二个进程写入。
+
+**二、读到的第一件事：笔记过期。** `progress.md` 写着「`split -o` 是最后一个裸写的单文件写出命令」，但 `crates/cli/src/commands/split.rs` 第 13–15 行已有 `--overwrite`、159/218 两处调用 `refuse_existing_output`。全仓对账：19 个带 `-o` 的命令里 **17** 个已有拒写，剩下的 `demo.rs`/`index.rs` 本就是可重算产物（重跑即重建），**不该**加拒写。→ 「用户指定输出路径」这条线确实收口了，笔记该改（本节即改写）。
+
+**三、小步：同一个年龄，两处界面说两句话。** 90 分钟时状态栏说「1 小时 30 分前」，`FootprintDialog` 的「这份清单读于 14:32（1 小时前）」说「1 小时前」——用户会以为是两份不同时刻。三处实现（`freshness.ts`、`footprintReadAt`、`footprintWhen`）各写一套 floor。本轮把前两处收进 `frontend/src/lib/age.ts` 的 `relativeAge(ms)`（<1 分返回空串由调用方决定开不开口；<60 分「N 分钟前」；<24 小时「N 小时 M 分前」，整点省略「分」；≥24 小时「N 天前」），`footprintWhen` **保留**（它给的是文件本身的绝对时刻「今天 14:32」，分工不同）。
+
+**验收（实测）**：`timeout 300 node --test tests/freshness.test.mjs tests/footprint.test.mjs` → **30 passed / 0 failed**（79ms）。新增 1 条对撞用例 `the status bar and the footprint panel phrase the same age the same way`：10 个年龄（1/3/59/61/90/121/300/874/1440/1500 分钟）逐一取两边的年龄短语断言**字符串相等**；3 条既有 `footprintReadAt` 断言的期望值随口径改成分级精确（14 小时 34 分前 / 1 小时 30 分前 / 9 小时 2 分前）。`./node_modules/.bin/tsc`（类型检查，不产文件）→ **exit 0**。
+
+**踩到的坑。** Node 26 的类型擦除只认 `from "./age.ts"`，写 `from "./age"` 直接 `ERR_MODULE_NOT_FOUND`（仓库内其它 lib 文件早已统一带 `.ts` 后缀）；下一次新建纯函数模块时**从第一行就带后缀**。
+
+**本轮勾掉**（路线图既无「未验收」项，按 DoD 记为用户可见修复）：同一个年龄在两处界面统一一种说法（含跨模块对撞测试）。**本轮补**：`footprintWhen` 与 `relativeAge` 在 61–3600 秒区间重叠（判断项）；AOCI recovery（阻塞项）；浏览器三项观感（线性项）。
 
 Round 1845（2026-12-17 16:30–16:50，20 分钟硬时间盒）`partition -o` 收口：旧笔记的「目录类」判断是错的
 
