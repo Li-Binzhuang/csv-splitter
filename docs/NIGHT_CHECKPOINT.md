@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-18 03:06）
+# csvx 夜间检查点（2026-12-18 03:31）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `44e7dd6ad docs(progress): the handover now states the night's real changes, with the count anchored to a commit`
 - `035091caa feat(grid): rename and drop a column from the header, both undoable through the journal`
 - `1fc9966a7 fix(ui-notice): refusals keep the server's own next step; the status guess is only the fallback`
 - `a15a71649 fix(ui-notice): the empty undo stack now keeps the server's own next step instead of telling the reader to refresh`
@@ -44,7 +45,6 @@
 - `72f3ce5d3 docs(ui-reach): count what the docs promise against what the interface can actually reach`
 - `b75e62a1e test(gate): the wiring guard now parses every wired script, and an injected SyntaxError proves it red`
 - `197ba971a docs: three criteria for a flaky gate, and the measured answer to "where does a shorter sheet land"`
-- `9efe86a2f test(core): the search fixture path was a nanosecond away from colliding, so it now carries a sequence`
 
 ## 怎么复核
 
