@@ -1914,6 +1914,42 @@ fn the_api_can_redo_what_it_undid() {
     assert!(body.contains("\"hint\""), "{body}");
 }
 
+/// An empty stack is the most common way a reader presses undo: the app draws the
+/// button, the stack is still empty. Both refusals must say which state the file is in
+/// and what to do next — a bare 409 leaves the reader guessing whether the click landed.
+#[test]
+fn empty_undo_and_redo_say_the_state_and_the_next_step() {
+    let dir = TempDir::new("apundostack");
+    std::fs::write(dir.join("t.csv"), "id,city\n1,x\n2,y\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    // A file nobody has edited yet: no journal at all, so both stacks are empty.
+    let (status, body) = post(&server.addr, "/edit?path=t.csv&action=undo");
+    assert_eq!(status, 409, "{body}");
+    assert!(body.contains("还没有可撤销的改动"), "{body}");
+    assert!(body.contains("先改一处，再来撤销"), "{body}");
+
+    let (status, body) = post(&server.addr, "/edit?path=t.csv&action=redo");
+    assert_eq!(status, 409, "{body}");
+    assert!(body.contains("还没有被撤销的改动"), "{body}");
+    assert!(body.contains("先撤销一步，再来重做"), "{body}");
+
+    // The stack is drained rather than left half-full: a second undo after the first
+    // reports the same empty state, not a success with nothing undone.
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=1&col=city&value=a",
+    );
+    assert_eq!(status, 200, "{body}");
+    let (status, body) = post(&server.addr, "/edit?path=t.csv&action=undo");
+    assert_eq!(status, 200, "{body}");
+    assert!(body.contains("undone"), "{body}");
+    let (status, body) = post(&server.addr, "/edit?path=t.csv&action=undo");
+    assert_eq!(status, 409, "{body}");
+    assert!(body.contains("还没有可撤销的改动"), "{body}");
+    assert!(body.contains("先改一处，再来撤销"), "{body}");
+}
+
 #[test]
 fn rows_honours_where_any_as_or() {
     let dir = TempDir::new("rowor");
