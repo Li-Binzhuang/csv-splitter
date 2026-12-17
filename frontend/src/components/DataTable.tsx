@@ -1042,18 +1042,20 @@ export function DataTable({
         const href = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = href;
-        anchor.download = exportDownloadName({
+        const name = exportDownloadName({
           disposition: response.headers.get("content-disposition"),
           path,
           format,
           encoding,
           fromDisposition: filenameFromDisposition,
         });
+        anchor.download = name;
         document.body.appendChild(anchor);
         anchor.click();
         document.body.removeChild(anchor);
         setTimeout(() => URL.revokeObjectURL(href), 1000);
-        announceExportDone(exportDoneLabel(label + suffix, total, true), url);
+        // 「文件在哪」：带上真实文件名 + 浏览器的下载文件夹，用户不必回忆刚才叫什么。
+        announceExportDone(exportDoneLabel(label + suffix, total, true, undefined, name), url);
       } catch (problem) {
         // The arguments are already in hand here, so the reader does not have to pick the format
         // and encoding again — the notice offers the same export.

@@ -60,6 +60,21 @@ test("a finished export says how it ended", async () => {
   assert.equal(exportDoneLabel("JSON", 0, true), "已导出 JSON");
 });
 
+test("a finished export names the file it wrote, so nobody has to remember it", async () => {
+  const { exportDoneLabel } = await import("../src/lib/exportpreview.ts");
+  assert.equal(
+    exportDoneLabel("CSV", 200, true, undefined, "data.csv"),
+    "已导出 CSV · 200 行 → data.csv（在浏览器的下载文件夹）",
+  );
+  assert.match(
+    exportDoneLabel("xlsx", 5_000_000, false, undefined, "orders.xlsx"),
+    /→ orders\.xlsx（在浏览器的下载文件夹）/,
+    "capped exports name the file too",
+  );
+  // 没有文件名时保持旧文案（旧服务器/旧路径）。
+  assert.equal(exportDoneLabel("CSV", 200, true), "已导出 CSV · 200 行");
+});
+
 test("a capped export says how much it did not write", async () => {
   const { exportDoneLabel } = await import("../src/lib/exportpreview.ts");
   // 5,000,000 rows, 100,000 written: the old label claimed all of them.

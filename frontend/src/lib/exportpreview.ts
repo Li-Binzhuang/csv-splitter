@@ -87,15 +87,19 @@ export function exportDoneLabel(
   rows: number | null,
   confirmed: boolean,
   limit = EXPORT_LIMIT,
+  name?: string,
 ): string {
   const total = rows && rows > 0 ? rows : 0;
   const verb = confirmed ? "已导出" : "已开始下载";
-  if (total === 0) return `${verb} ${label}`;
+  // 「文件在哪」要说出来：浏览器不会把下载路径给页面，但**文件名**是我们定的，
+  // 加上「在浏览器的下载文件夹」就足够让人找到它（12-17 PM 要求）。
+  const where = name ? ` → ${name}（在浏览器的下载文件夹）` : "";
+  if (total === 0) return `${verb} ${label}${where}`;
   if (total > limit) {
     const rest = total - limit;
-    return `${verb} ${label} · 前 ${limit.toLocaleString()} 行（共 ${total.toLocaleString()} 行，其余 ${rest.toLocaleString()} 行未包含）`;
+    return `${verb} ${label} · 前 ${limit.toLocaleString()} 行（共 ${total.toLocaleString()} 行，其余 ${rest.toLocaleString()} 行未包含）${where}`;
   }
-  return `${verb} ${label} · ${total.toLocaleString()} 行`;
+  return `${verb} ${label} · ${total.toLocaleString()} 行${where}`;
 }
 
 /** The terminal command that repeats an export, for a hand-off or a bug report. */
