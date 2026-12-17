@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 夜 20:37**，撤销/重做的「中英混」已清（清单 18 → 16）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
 - 已经做完、待验证的：**一页纸手册 `docs/MESSAGE_AND_WRITE_RULES.md`**（写路径分类→规则、拒绝覆盖三条、失败消息五条、守卫与盲区）；写路径无已知开口；守卫在 gate（`message-rules`），清单 **16** 条具名债务；`serve` 234、`cli` 571、`frontend` 1113、docs 25、gate passed。**未执行 AOCI 写**。
-- 夜间第一件：**从 16 条具名债务里挑最容易被看到的 2–3 条清掉**（先 `by is required`/`insert needs row`/`copy needs from and to` 这类参数缺失句），每清一条从 `MESSAGE_RULES_ALLOWLIST.json` 删一行；白天第一件仍是读提案拍板。
+- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；夜间这一轮从 16 条具名债务里挑 2–3 条最容易被看到的清掉（每清一条从清单删一行）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：`serve` 的 `/journal` undo/redo **空栈 409 没有测试**（CLI 侧有 `undo_and_redo_are_symmetric`，HTTP 侧只测了栈内容）；参数缺失类 8 条英文句待清（`by`/`x`/`y`/`q`/`sql`/`name`/`row`/`from+to`）；浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）。

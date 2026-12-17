@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `e29534e84 docs(rules): one page that a first-time reader can follow, covering write paths and failure messages`
 - `e8ec91914 docs(progress): the round ran 20:30-20:37, and the ledger now says so`
 - `cd07c2b8d fix(messages): undo and redo say the state in Chinese, and redo with no history says what to do next`
 - `ef7231762 test(message-rules): the guard's self-test now names which rule broke, and the night sheet carries the round`
@@ -44,7 +45,6 @@
 - `8ec89b29b docs(message-rules): eighteen acknowledged debts get names, and the guard says what it cannot see`
 - `f14a2e484 test(scripts): the five failure-message rules now fail the build, and two injected bad sentences prove it`
 - `1c9780352 fix(ui): separate the error message from its hint, and give permission failures their own next step`
-- `9a3b1a50f docs(progress): say that commits are unpushed instead of how many, because the count moves with every note`
 
 ## 怎么复核
 
