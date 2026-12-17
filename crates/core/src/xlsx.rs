@@ -38681,6 +38681,10 @@ mod width_cost_tests {
                 ]
             })
             .collect();
+        // 先不计时地跑一遍：12-18 实测同一份数据三次为 **3.09 ms / 123 µs / 130 µs**，
+        // 第一次包含进程内首次执行的冷启动（分配器、页缓存、格式化路径），若直接计时，
+        // 2 ms 上界本身会偶发误报。预热后再计时，守的是「稳态是否还在亚毫秒」。
+        let _warm = estimated_widths(&headers, &rows);
         let started = Instant::now();
         let widths = estimated_widths(&headers, &rows);
         let elapsed = started.elapsed();

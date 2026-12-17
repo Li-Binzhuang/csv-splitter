@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 夜 22:30 Round 1848**，空栈 409 有测试了；上轮遗留（债务归零 + 删允许清单）已落盘并推上 origin。
-- 已经做完、待验证的：**实测值分档机制**——`probe-latency` 每次 gate 复量 `/sheet` 探测（7/22/7 ms），文档补正「与表大小无关」的前提；A4 有 e2e 机制且缺口入队；英文债务归零；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；之后按队列：底稿指纹/`stamp` 语义、`53→102 B` 的 e2e。
+- 当前在做什么：**12-18 00:00 夜**，`756 µs` 判为**不稳定**（冷启动 3.09 ms vs 热 83–91 µs），已把计时移到预热后、只保 2 ms 上界。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
+- 已经做完、待验证的：实测值分档已接上 `probe-latency`（`/sheet` 7/22/7 ms）；`756 µs` 判不稳定并写明原因；英文债务归零、A4 有 e2e 机制；`serve` 234、`cli` 571、frontend 1113、docs 25、**gate passed**；**有未推送提交（网络不可达，下轮先 push）**。
+- 明天第一件事：**先读提案拍板**；之后换面：`NIGHT_QUEUE` 的「6 个死主题变量」这类产品问题，不再连做文档/实测。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）；`refusalHelp()` 的行数下限（15）与「撤销」查询目前只由 `errors.ts` 那两条 dead mapping 撑着，删之前要先补一条替代行。
@@ -12470,6 +12470,15 @@ Round 1936（**债务第二批：sql/q/find/expr 四条，清单 12→8**, fix, 
 Round 1937（**先查消费方再清：8 条全改中文，债务归零，删掉允许清单，守卫改成「任何英文都红」**, fix, accepted）：
 Round 1938（**交给前体检：零清单守卫仍绿；A4 有了真机制（`check_draftfocus_e2e.mjs` 12 条），并实测出一个新缺口**, test, accepted）：
 Round 1939（**C 类：实测值有了一条命令 + 自动比对；复核还纠正了一处文档断言（「与表大小无关」漏了前提）**, test, accepted）：
+Round 1940（**`756 µs` 判为「不稳定」：冷启动 3.09 ms vs 预热后 83–91 µs；加预热、只保 2ms 上界**, test, accepted）：
+  一、**三次原样实测**（同一份数据，未预热）：**3.09 ms / 123 µs / 130 µs**——差 25 倍，属冷启动；
+     预热后连测五次：**83.5 / 84.2 / 84.4 / 90.8 / 83.8 µs**（一次 198 µs 系统噪声）。
+  二、结论按判据走**「不稳定」这一支**：不建窄基线（跨机 debug 微基准不可比）；**单测 2 ms 上界保留**，
+     并把计时移到**预热之后**——否则上界本身会偶发误报（第一次 3.09 ms 就超 2 ms）。
+  三、`MEASURED_NUMBERS.md` 该行状态改为「不稳定，已写明原因并保留上界」；`XLSX_OUTPUT_AUDIT` 的 756 µs 样本更正；
+     `BUG_CLASSES` C 行同步。`docs` 25 passed、clippy 干净、**完整 gate passed**（`tests-sql` 首跑撞上 `/tmp` 上的一处 flaky search fixture，retry 阶段通过）。
+
+
   一、`docs/MEASURED_NUMBERS.md`：四个实测值分三档——`/sheet` 探测**已接上**、`53→102 B`**可重算未接上**、
      `756 µs`**只保 2ms 上界**、scroll 中位**已接上（同机基线）**；每行写了「怎么算出来的」。
   二、`scripts/check_probe_latency.py`（gate 阶段 `probe-latency`）：自起 serve，量 3 行 / 200k 无索引 / 200k 建 `.idx` 后三档；
