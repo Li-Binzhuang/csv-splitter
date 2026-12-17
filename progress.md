@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 夜 20:37**，撤销/重做的「中英混」已清（清单 18 → 16）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
-- 已经做完、待验证的：**数字来源机制已进 gate**（`doc-counts`，三道注入必红）；**债务清单 16→12**——`by`/`insert`/`copy`/`drop` 四条参数缺失句已中文化，清单/债务表/`BUG_CLASSES`/手册/API 文档五处同步为 12；`message_rules=ok checked=22 allowlisted=12`、`doc_counts=ok debt=12 rules=5`、`serve` 234、`cli` 571、`frontend` 1113、docs 25、gate passed。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；夜间继续清债务（剩 12 条），每清一条删一行清单。
+- 已经做完、待验证的：**债务清单 16→8**（参数缺失类已清：by/insert/copy/drop/sql/q/find/expr）；数字来源机制在 gate（`doc-counts`）；`message_rules=ok checked=18 allowlisted=8`、`doc_counts=ok debt=8 rules=5`、`serve` 234、`cli` 571、`frontend` 1113、docs 25、gate passed。
+- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；夜间继续清剩 8 条，归零时删除允许清单并把逻辑改成「任何英文都红」。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：`serve` 的 `/journal` undo/redo **空栈 409 没有测试**（CLI 侧有 `undo_and_redo_are_symmetric`，HTTP 侧只测了栈内容）；参数缺失类 8 条英文句待清（`by`/`x`/`y`/`q`/`sql`/`name`/`row`/`from+to`）；浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）。
@@ -12454,6 +12454,13 @@ Round 1932（**验闸：新增纯英文失败句必红且红得有名，旧 18 �
 Round 1933（**一页纸操作手册：写路径 + 拒绝覆盖 + 五条失败消息 + 守卫；顺带把 18→16 的数字改对**, docs, accepted）：
 Round 1934（**「一个数字只有一个来源」进 gate（`doc-counts`），三条注入实测必红；4 个数字各自的来源写成表**, test, accepted）：
 Round 1935（**清掉 4 条具名英文债务：by / insert / copy / drop，清单 16→12**, fix, accepted）：
+Round 1936（**债务第二批：sql/q/find/expr 四条，清单 12→8**, fix, accepted）：
+  一、原文→改后：`sql is required`（order/query 两路由）→`没有给 sql 参数`；`q is required`→`没有给搜索词`；
+     `find is required`→`没有给 find 参数`；`expr is empty`→`公式表达式是空的`；hint 一并中文，机器标识保留。
+  二、清单重生 **12→8**，债务表删 4 行并重编号 8；`BUG_CLASSES`/手册同步 8。`message_rules=ok checked=18 allowlisted=8`、`doc_counts=ok debt=8 rules=5`。
+  三、`serve` 234、`cli` 571、docs 25、clippy 干净、**完整 gate passed**。
+
+
   一、`serve.rs` 四处参数缺失错误改中文：`没有给 by 参数`（groupby/sort/partition 三条路由共用）、`插入需要行号`、
      `复制需要 from 和 to`、`删除列需要 name`；对应 hint 一并中文化。
   二、**三处数字同步**：`MESSAGE_RULES_ALLOWLIST.json` 重生（16→**12**）、债务表删 4 行并重编号（标题/正文改 12）、

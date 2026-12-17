@@ -48,7 +48,7 @@
 - **已进 gate**：阶段 `message-rules` 跑 `scripts/check_message_rules.py`，机械拦三条——
   **裸 OS 码**、**清单外的纯英文失败句**、**`读写失败（InvalidInput）` 式「泛化＋枚举」**；
   自测会**点名是哪条规则坏了**，并断言**旧债仍绿**（不是把旧债变永久红）。
-- **允许清单** `docs/MESSAGE_RULES_ALLOWLIST.json`：当前 **12 条**已承认英文债务，逐条在 `docs/MESSAGE_RULES_DEBT.md`
+- **允许清单** `docs/MESSAGE_RULES_ALLOWLIST.json`：当前 **8 条**已承认英文债务，逐条在 `docs/MESSAGE_RULES_DEBT.md`
   （原文 / 位置 / 为什么还没改 / 改它要动什么）。**新增英文必须有人在清单里签字；清掉一条就删一行。**
 - **它漏什么**（脚本头部也写着）：
   - 语境识别靠 `error`/`hint`/`bad_request` 等关键词；**没有这些词的 match 分支要显式点名**

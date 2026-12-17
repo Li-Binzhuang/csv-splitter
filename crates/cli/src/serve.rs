@@ -5088,7 +5088,12 @@ fn start_warm(
         Err(reason) => return bad_path_reason(stream, reason),
     };
     let Some(statement) = params.get("sql") else {
-        return bad_request(stream, "sql is required", "sql", "pass sql=<SELECT ...>");
+        return bad_request(
+            stream,
+            "没有给 sql 参数",
+            "sql",
+            "sql 给一条 SELECT 语句，例如 sql=SELECT count(*) FROM t",
+        );
     };
     // Fail fast on a bad query instead of hiding it inside a job.
     if let Err(e) = sql::validate(statement) {
@@ -5850,7 +5855,12 @@ fn replace_endpoint(
     };
     let find = params.get("find").map(|v| v.as_str()).unwrap_or("");
     if find.is_empty() {
-        return bad_request(stream, "find is required", "find", "find=old&value=new");
+        return bad_request(
+            stream,
+            "没有给 find 参数",
+            "find",
+            "find 用要替换掉的原文，value 用新值",
+        );
     }
     let replacement = params.get("value").cloned().unwrap_or_default();
     let only: Vec<String> = params
@@ -6988,7 +6998,12 @@ fn query(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) 
         Err(reason) => return bad_path_reason(stream, reason),
     };
     let Some(statement) = params.get("sql") else {
-        return bad_request(stream, "sql is required", "sql", "pass sql=<SELECT ...>");
+        return bad_request(
+            stream,
+            "没有给 sql 参数",
+            "sql",
+            "sql 给一条 SELECT 语句，例如 sql=SELECT count(*) FROM t",
+        );
     };
     const QUERY_LIMIT: usize = 10_000;
     let asked: usize = params
@@ -8801,7 +8816,7 @@ fn search(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>)
         Err(reason) => return bad_path_reason(stream, reason),
     };
     let Some(query) = params.get("q").filter(|q| !q.is_empty()) else {
-        return bad_request(stream, "q is required", "q", "pass q=<text to search for>");
+        return bad_request(stream, "没有给搜索词", "q", "q 用要搜索的文字");
     };
     let mut spec = SearchSpec::new(query.clone());
     if let Some(columns) = params.get("columns").filter(|c| !c.is_empty()) {
@@ -9268,7 +9283,12 @@ fn formula_endpoint(
     let expr = raw.trim();
     let expr = expr.strip_prefix('=').unwrap_or(expr).trim();
     if expr.is_empty() {
-        return bad_request(stream, "expr is empty", "expr", "expr==SUM(B2:B10)");
+        return bad_request(
+            stream,
+            "公式表达式是空的",
+            "expr",
+            "expr 用算式，例如 expr==SUM(B2:B10)",
+        );
     }
     let row: u64 = params
         .get("row")
