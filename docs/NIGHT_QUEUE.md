@@ -316,6 +316,44 @@
 2. **「打开所在文件夹」**（不做）：浏览器页面不能唤起访达；完成行已给**文件名 + 「在浏览器的下载文件夹」**（事实级），
    替代出口是完成行可复制的 `curl -o` 命令。桌面壳才做真入口；记录在案。
 
+## 挡住 AOCI 维护的那个东西：一张可处理的卡片（2026-12-17 白天诊断）
+
+### 1. 实际形态：一条**已落盘但未关闭**的 scope 事务收据
+
+- **对象**：`.aoci/transactions/scope-0a79f0ab4aa589190dbfa7fc.json`（`managed-scope-change-recovery/v2`，
+  `transaction_id = 0a79f0ab4aa589190dbfa7fc`，`created_at = 2026-12-04T06:31:13Z`）。
+- **它想做什么**：把 `frontend/tests/exportbytes.test.mjs` 从 `exclude` 改成 `observe`；
+  策略身份 **前后相同**（`e0f548d87f…`），授权模式 `policy_bound_inherit` + `auto`。
+- **当前状态**：`aoci_maintain` → `cognition_snapshot_unavailable`；`aoci status`/`doctor` 也被拒，只剩 `status`/`resume`/`rollback` 控制面。
+  但 `aoci scope status` 可读：stage = **`observed_evidence_review_required`**，**策略已对齐 true**，**observe 待复核 74 条**。
+- **关键证据（决定用 resume 还是 rollback）**：事务 staging 的三件 postimage 与磁盘当前文件 **sha256 逐一相同**——
+  `aoci.txt 4b2d09a4…`、`.aoci/config.json 92f283a6…`、`.aoci/baseline.json 8332221c…`。
+  恢复方向写的也是 `preimage_or_partial_to_complete_postimage_or_exact_rollback` → **postimage 已完整、只差关闭收据**。
+
+### 2. 谁能解：**一条命令，不需要人裁决**（但先要过布局这一关）
+
+```
+aoci scope resume
+```
+
+它有一个可选参数用来指定精确事务号；要指定时填 `0a79f0ab4aa589190dbfa7fc`（参数名见 `aoci scope resume` 的帮助）。
+仓库用当前目录（本仓库无需另指）。
+
+- **不需要 libingzhuang 一句话**：resume = 确认「已完整落盘」；rollback 才是「退回前像」，那才需要人。
+- **可能的第二个障碍**：本仓库是 **Legacy 单文件布局**（`aoci.txt/code/meta` 在仓库内，`index-roots.json` 里没有它）。
+  0.2.0 对 Legacy 的**写控制面**可能直接返回 `legacy_read_only_migrate_required`；若如此，解法是 `aoci cognition onboard start` 迁移
+  （**格式变更 + 老数据兼容**，属于白天拍板，不在本轮）。
+- **本轮没执行**：只诊断、不写 AOCI、不改索引（按这一轮的边界）。
+
+### 3. 不解的代价：已经在误导，而不是「将来会」
+
+- **停了 13 天**：资产最后写于 **12-04 10:27**，今天 **12-17**。
+- **漂移量已实测**：12-04 以来改过 **382 个文件名**，其中 **184 个与索引条目同名**——占 609 条目的 **30%**。
+  也就是说约三成条目对应的代码已经变了，条目里写的职责/契约/约束是 **12-04 之前的事实**。
+- **另有一笔**：observe **待复核 74 条**，本来就该复核，现在连复核入口都被 recovery 挡住。
+- **多久开始误导**：**立刻**。`serve.rs`、`BUG_CLASSES.md`、前端读写路径这些条目都写于 12-04 前，
+  而 12-05～12-17 恰好是它们改动最密集的两周；AOCI 的语义会被当作「为什么这样设计」的权威读——比文档级错误更贵。
+
 ## 已拍板的两条判断项（2026-12-15 白天）
 
 **O46 批量转换的目标目录名 —— 选「每次运行一个名字」，不选「扫描时定一次、整段会话复用」。**

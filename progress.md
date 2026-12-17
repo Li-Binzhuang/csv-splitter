@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**写路径收口第 4 批已开始**——`concat -o` 已关（默认拒绝 + `--overwrite`），六命令决定清单里剩 `merge` / `extract` / `report` / `chart` / `gate` 五条。
-- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞全一致（`concat` 这一条已实测 4/4 通过）；`cli` 561 → **562**（+1 新测试）；完整 gate 上一轮 passed，本轮未重跑。
-- 明天第一件事：**`merge -o` 收口**（同一个 `refuse_existing_output` + 一条测试），然后 `extract` 的「目录允许、目录内同名文件拒绝」。**AOCI 维护被挡**：`aoci_maintain` 返回 `cognition_snapshot_unavailable`（未决恢复 `scope-0a79f0ab4aa589190dbfa7fc.json`），下一轮先解决 recovery 再补 `concat.rs` 那条 Entry。
+- 当前在做什么：**12-17 白天**：写路径已三批收口（export/filter、六个 CSV 写出、`convert` 全分支），第三档六个命令已有决定清单；**AOCI 的 blocked 已写成三行卡片**（具体事务对象 + 一条 resume 命令 + 已 30% 漂移的代价）。
+- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞一致（`cli` **561**、`docs` 25、`frontend` 1111、gate passed）；**AOCI 仍被 `scope-0a79f0ab4aa589190dbfa7fc` 拦住**，但已证明「postimage 已落盘、只需 resume」；**未实现**：六个命令（concat/merge/extract/report/chart/gate）与目录内文件级检查。
+- 明天第一件事：**先跑 `aoci scope resume`**（指定事务号时填 `0a79f0ab4aa589190dbfa7fc`）（若被判 Legacy 只读，则记录并走白天迁移裁决）；然后再按清单收口六个命令。AOCI 的 30% 漂移不会自己变小。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12361,6 +12361,16 @@ Round 1911（**写路径普查：六个 CSV 写出命令统一「同名默认拒
 Round 1912（**第一档：`convert` 同名默认拒绝（措辞一致）；第二档：目录=容器、目录内同名文件才算覆盖（决定成文）**, fix, accepted）：
 Round 1913（**收尾：第三档六个命令做成决定清单（每条实测 + 明确结论，无空白行）；白天 34 笔交班**, docs, accepted）：
 Round 1914（**收工确认：完整 gate 再跑一次 passed；接力块更新到 36 笔；「做机制而非逐命令接线」定为明天第一件**, docs, accepted）：
+Round 1915（**挡住 AOCI 的东西写成三行卡片：具体对象 + 一条 resume 命令 + 已 30% 漂移的代价**, docs, accepted）：
+  一、**形态查清**：`.aoci/transactions/scope-0a79f0ab4aa589190dbfa7fc.json`（12-04 的 scope 事务，exclude→observe `exportbytes.test.mjs`）；
+     staging 三件 postimage 与磁盘 **sha256 逐一相同** → **已完整落盘、只差关闭收据**。
+  二、**解法**：`aoci scope resume`（指定事务号时填 `0a79f0ab4aa589190dbfa7fc`；**不需要人裁决**）；
+     可能的第二障碍：**Legacy 布局**（0.2.0 写控制面或返回 `legacy_read_only_migrate_required`）→ 迁移属白天拍板。
+  三、**代价实测**：资产停 13 天；12-04 以来 **382 个文件名**变过，其中 **184 个与 609 条索引条目同名 = 30%**；另有 observe 待复核 **74** 条。
+     **已经在误导**，不是将来——`serve.rs`、`BUG_CLASSES.md` 等条目正是这两周改动最密的文件。
+  四、本轮**没执行 resume**（不改 AOCI、不碰索引）；卡进 `docs/NIGHT_QUEUE.md`。
+
+
   一、**完整 gate 复跑 `passed`**（收工前最后一次；`tests` 约 122 s、`ui-e2e` 约 69 s、其余各 ~8–10 s）。
   二、接力块三行更新为真实状态：**36 笔**、三批收口、六个决定清单、**「可能过严的一处」已记**（`convert` 在脚本循环重跑）；
      明天第一件改成 **「让规则变成机制」**——把「用户指定路径写出」收成**一个入口**，新命令接入即默认拒绝。
