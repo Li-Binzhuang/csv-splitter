@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 收工（54 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
-- 已经做完、待验证的：**「用户指定输出路径」这条线已没有已知开口**——单文件命令全部默认拒绝、目录写出（`extract`/`convert --all-sheets`）按目录规则；`split` 与 `convert --all-sheets` 本轮收口（`cli` **570**、docs 25、frontend 1111、gate passed）；只剩**故意允许覆盖的衍生物**。真正需要人拍板的仍然只有那份 AOCI 提案。
+- 已经做完、待验证的：**「用户指定输出路径」这条线已没有已知开口**——单文件命令全部默认拒绝、目录写出（`extract`/`convert --all-sheets`）按目录规则；`split` 与 `convert --all-sheets` 本轮收口（`cli` **570**、docs 25、frontend 1111、gate passed）；只剩**故意允许覆盖的衍生物**。真正需要人拍板的仍然只有那份 AOCI 提案；**1 笔提交待推（网络不可达，下轮先 push）**。
 - 明天第一件事：**先读提案拍板**；第二件回到 `NIGHT_QUEUE.md` 里的未决项（AOCI 迁移已提案、指纹待白天）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
@@ -12415,6 +12415,8 @@ Round 1924（**最后两处收口：`split` 单文件规则、`convert --all-she
   三、**实测**：split 第二次 **2** / `--overwrite` **0**；by-column 第二次 **2** / `--overwrite` **0**；all-sheets 第二次 **2** / `--overwrite` **0**，`unrelated.txt` 未被碰。
   四、**测试** `split_refuses_to_overwrite_like_the_other_writers`、`convert_all_sheets_refuses_same_name_csvs_in_an_existing_directory`；`cli` **570 passed**、docs 25、clippy 干净、**完整 gate passed**。
   五、`WRITE_TARGETS.md` 两行改为「已关」并注明走哪条规则；顶部总结改为**没有已知开口**。
+  六、**push 未成功**：网络不可达（`https://github.com` 返回 000，SSH 被 `198.18.0.108` 关闭）。提交已在本地（1 笔待推），
+     下一轮网络恢复后先 `git push origin main` 再继续；**不要再连试**。
 
 
   一、**逐条按「实际写出几个文件」复核**：`partition`（`b248ea0f4` 已按单文件收口）与 `split`（`splitter.rs` 把 `compressed[0]` rename 到 `output_path`）**都是单文件归档**，原判「目录类」是错的；
