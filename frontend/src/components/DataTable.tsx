@@ -4386,6 +4386,12 @@ export function DataTable({
                     }}
                     aria-sort={ariaSortFor(column, query.order)}
                     onClick={() => toggleSort(column)}
+                    onContextMenu={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setConfirmDropColumn(null);
+                      setColumnMenu({ x: event.clientX, y: event.clientY, column });
+                    }}
                     style={{
                       width: widths[columns.indexOf(column)] ?? undefined,
                       left: pinned
@@ -4393,7 +4399,31 @@ export function DataTable({
                         : undefined,
                     }}
                   >
-                    {displayName(aliases, path, column)}
+                    {renamingColumn === column ? (
+                      <input
+                        className="column-rename"
+                        aria-label={`列名「${column}」`}
+                        autoFocus
+                        value={renameDraft}
+                        title="回车改名，Esc 取消"
+                        onClick={(event) => event.stopPropagation()}
+                        onMouseDown={(event) => event.stopPropagation()}
+                        onChange={(event) => setRenameDraft(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            void commitColumnRename();
+                          }
+                          if (event.key === "Escape") {
+                            event.preventDefault();
+                            setRenamingColumn(null);
+                          }
+                        }}
+                        onBlur={() => setRenamingColumn(null)}
+                      />
+                    ) : (
+                      displayName(aliases, path, column)
+                    )}
                     {isWidthLocked(loadWidths(), path, column) ? (
                       <span className="width-lock" title={lockBadgeTitle(column)} aria-label="列宽已锁定">
                         🔒
@@ -5115,6 +5145,44 @@ export function DataTable({
               ))}
           </ul>
         </section>
+      ) : null}
+
+      {columnMenu ? (
+        <ul
+          className="context-menu column-menu"
+          style={{ left: columnMenu.x, top: columnMenu.y }}
+          onMouseDown={(event) => event.stopPropagation()}
+        >
+          {confirmDropColumn === columnMenu.column ? (
+            <>
+              <li className="column-menu-note">
+                删除「{columnMenu.column}」：{query.where ? `当前筛选下的 ${total} 行` : `整张表 ${total} 行`}都会少这一列。
+                可撤销；撤销后列和数据都回来。
+              </li>
+              <li>
+                <button onClick={() => void dropOneColumn(columnMenu.column)}>删除这一列</button>
+                <button onClick={closeColumnMenu}>取消</button>
+              </li>
+            </>
+          ) : (
+            <>
+              <li>
+                <button
+                  onClick={() => {
+                    setRenamingColumn(columnMenu.column);
+                    setRenameDraft(columnMenu.column);
+                    closeColumnMenu();
+                  }}
+                >
+                  重命名这一列…
+                </button>
+              </li>
+              <li>
+                <button onClick={() => setConfirmDropColumn(columnMenu.column)}>删除这一列…</button>
+              </li>
+            </>
+          )}
+        </ul>
       ) : null}
 
       {commands ? (

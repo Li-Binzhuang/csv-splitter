@@ -50,7 +50,7 @@ $ csvx serve --root .  # 本地 JSON API，打开 http://127.0.0.1:8787/ 就能�
 | Feature | Description | 说明 |
 |---------|-------------|------|
 | 🔪 Split & Compress | **CLI** `csvx split` for chunked, compressed output; the interface splits by column value | **命令行**按块切分与压缩（Zstd/Gzip/Bzip2/XZ/Zip）；界面按列拆分 |
-| 📋 Column Filter | Select columns for export in the interface; `csvx columns` for keep/drop/rename on the command line | 界面「文件 → 导出列」选列；命令行 `csvx columns` 改列 |
+| 📋 Column Filter | Column header: rename / drop in place (undoable); 导出列 for a subset; `csvx columns` for batch keep/drop/rename | 列头右键改名 / 删列（可撤销）；「文件 → 导出列」选子集；命令行 `csvx columns` 批量改列 |
 | 🔃 Sort | External merge sort by column with numeric-aware ordering | 按指定列外部归并排序，支持数值智能排序 |
 | 👁 Data Preview | Preview CSV rows with auto-detected delimiter, row/col range & freeze | 预览 CSV 数据，支持行列范围与冻结 |
 | ⚡ Row Index | The interface jumps to any row; building the 8-bytes-per-1000-rows sidecar is **CLI** `csvx index` | 界面可跳转到任意行；稀疏索引由**命令行** `csvx index` 建立 |

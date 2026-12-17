@@ -125,4 +125,9 @@ run_checked_e2e draftfocus "$E2E_LOG_DIR/csvx-draftfocus-e2e.log" \
   with_timeout 180 env CSVX_DRAFT_API="$API" CSVX_DRAFT_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   CSVX_DRAFT_FILE="${CSVX_E2E_ROOT:-/tmp/csvx-fl}/t.csv" \
   node scripts/check_draftfocus_e2e.mjs
+# Column rename / drop live in the header; both write the journal, and undo must bring the
+# column back with its data. UI_REACH item 9 used to say drop/rename had no entry.
+run_checked_e2e columns "$E2E_LOG_DIR/csvx-columns-e2e.log" \
+  with_timeout 180 env CSVX_COL_API="$API" CSVX_COL_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_columns_e2e.mjs
 echo "ui-e2e: ok"
