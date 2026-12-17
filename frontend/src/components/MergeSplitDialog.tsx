@@ -1,6 +1,6 @@
 import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
-import { concatFiles, job, schema, startPartition, startSplit } from "../lib/api";
+import { concatFiles, job, schema, startPartition, startSplit, mergeArchive, listFiles } from "../lib/api";
 import {
   defaultMergeSelection,
   mergeHint,
@@ -30,10 +30,21 @@ async function waitForJob(id: string, onProgress: (text: string) => void): Promi
   throw new Error("任务超时；后台仍在运行");
 }
 
-// Two file-level operations: merge several CSVs into one, or partition the
-// current sheet into one CSV per key value inside a tar archive.
+async function waitForJobState(id: string, onProgress: (text: string) => void) {
+  for (let attempt = 0; attempt < 600; attempt += 1) {
+    const state = await job(id);
+    if (state.state === "done") return state;
+    if (state.state === "error" || state.error) throw new Error(state.error || "任务失败");
+    onProgress(`处理中… ${Math.round((state.fraction ?? 0) * 100)}%`);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+  }
+  throw new Error("任务超时；后台仍在运行");
+}
+
+// Three file-level operations: merge several CSVs into one, partition the sheet by a
+// column, split it into blocks, or reassemble a block archive back into one CSV.
 export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
-  const [tab, setTab] = useState<"merge" | "split" | "chunks">("merge");
+  const [tab, setTab] = useState<"merge" | "split" | "chunks" | "mergearchive">("merge");
   const [selected, setSelected] = useState<string[]>(() => defaultMergeSelection(files));
   const [out] = useState(() => mergedOutputName(selected));
   const [by, setBy] = useState("");
@@ -44,6 +55,11 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
   const [format, setFormat] = useState<"none" | "gz" | "zst">("none");
   const [level, setLevel] = useState(3);
   const [splitConflict, setSplitConflict] = useState(false);
+  // 「从归档拼回」只有两个字段：归档（从目录里的 .tar/.zip 选）与输出 CSV（可改）。
+  const [archives, setArchives] = useState<string[]>([]);
+  const [archive, setArchive] = useState("");
+  const [mergeOut, setMergeOut] = useState("");
+  const [mergeConflict, setMergeConflict] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
@@ -63,6 +79,29 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
       alive = false;
     };
   }, [path]);
+
+  const loadArchives = async (prefer?: string) => {
+    try {
+      const listing = await listFiles(".", 100, "tar,zip,tgz,gz");
+      const names = listing.files.map((entry) => entry.path || entry.name || "").filter(Boolean);
+      setArchives(names);
+      if (prefer && names.includes(prefer)) {
+        setArchive(prefer);
+        setMergeOut(mergedOutputName([prefer]));
+      } else {
+        setArchive((current) => current || names[0] || "");
+        setMergeOut((current) => current || (names[0] ? mergedOutputName([names[0]]) : ""));
+      }
+    } catch {
+      // A directory with no archives is a normal state, not an error worth a red line.
+    }
+  };
+
+  useEffect(() => {
+    void loadArchives();
+    // Loaded once on mount; a split that creates a new archive refreshes it explicitly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const toggle = (name: string) => {
     setSelected((current) =>
@@ -118,11 +157,38 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
       });
       const message = await waitForJob(started.job, setStatus);
       setStatus(`已按 ${Math.max(1, chunks)} 块拆分：${message} · ${archive}`);
+      // The archive did not exist when this dialog opened; the 「从归档拼回」 list must see it.
+      await loadArchives(archive);
     } catch (problem) {
       const text = formatError(problem);
       if (text.includes("already exists")) {
         setSplitConflict(true);
         setError("这个归档名已经存在（上一轮留下的）。删除旧文件或点下面的「替换已有归档」。");
+      } else {
+        setError(text);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const runMergeArchive = async (overwrite = false) => {
+    if (!archive || !mergeOut.trim()) return;
+    setBusy(true);
+    setError("");
+    setMergeConflict(false);
+    try {
+      const started = await mergeArchive({ path: archive, out: mergeOut.trim(), overwrite });
+      const state = await waitForJobState(started.job, setStatus);
+      const absolute = state.output ?? mergeOut;
+      // Keep the dialog open: the requirement is to report the chunk/record counts and the
+      // absolute path here; jumping to another tab would hide the sentence just written.
+      setStatus(`已拼回：${state.messages?.join(" · ") ?? "完成"} → ${absolute}`);
+    } catch (problem) {
+      const text = formatError(problem);
+      if (text.includes("already exists")) {
+        setMergeConflict(true);
+        setError("这个 CSV 已经存在（上一轮留下的）。换个名字，或点下面的「替换已有文件」。");
       } else {
         setError(text);
       }
@@ -145,6 +211,9 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
           </button>
           <button className={tab === "chunks" ? "chip active" : "chip"} onClick={() => setTab("chunks")}>
             按块数拆分
+          </button>
+          <button className={tab === "mergearchive" ? "chip active" : "chip"} onClick={() => setTab("mergearchive")}>
+            从归档拼回
           </button>
         </div>
 
@@ -222,6 +291,48 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
               </button>
             </div>
           </>
+        ) : tab === "mergearchive" ? (
+          <>
+            <label>
+              要拼回的归档
+              <select
+                value={archive}
+                onChange={(event) => {
+                  setArchive(event.target.value);
+                  setMergeOut(mergedOutputName([event.target.value]));
+                  setMergeConflict(false);
+                }}
+                aria-label="要拼回的归档"
+              >
+                {archives.length === 0 ? (
+                  <option value="">这个目录里没有 .tar/.zip 归档</option>
+                ) : (
+                  archives.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
+                    </option>
+                  ))
+                )}
+              </select>
+            </label>
+            <label>
+              输出 CSV
+              <input
+                value={mergeOut}
+                onChange={(event) => setMergeOut(event.target.value)}
+                aria-label="输出 CSV 路径"
+              />
+            </label>
+            <p className="hint">
+              分片按 manifest 顺序拼回；输出已存在会<b>拒绝覆盖</b>，点「替换已有文件」才替换。
+            </p>
+            <div className="clean-actions">
+              <button onClick={onClose}>取消</button>
+              <button className="primary" disabled={busy || !archive || !mergeOut.trim()} onClick={() => void runMergeArchive()}>
+                从归档拼回
+              </button>
+            </div>
+          </>
         ) : (
           <>
             <label>
@@ -248,6 +359,14 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
 
         {status ? <p className="hint">{status}</p> : null}
         {error ? <div className="error">{error}</div> : null}
+        {mergeConflict ? (
+          <div className="clean-actions">
+            <button className="primary" disabled={busy} onClick={() => void runMergeArchive(true)}>
+              替换已有文件
+            </button>
+            <button onClick={onClose}>取消</button>
+          </div>
+        ) : null}
         {splitConflict ? (
           <div className="clean-actions">
             <button className="primary" disabled={busy} onClick={() => void runSplitChunks(true)}>

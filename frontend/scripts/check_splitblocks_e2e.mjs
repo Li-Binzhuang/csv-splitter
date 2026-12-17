@@ -10,7 +10,9 @@
 const FRONTEND = process.env.CSVX_SB_FRONTEND ?? "http://127.0.0.1:4173/";
 const API = process.env.CSVX_SB_API ?? "http://127.0.0.1:8808";
 const CDP = process.env.CSVX_SB_CDP ?? "http://127.0.0.1:9333";
-const SHEET = process.env.CSVX_SB_SHEET ?? "t.csv";
+import { fixtureSheet } from "./lib/fixture.mjs";
+
+const SHEET = fixtureSheet("CSVX_SB");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const assertions = [];
@@ -121,6 +123,30 @@ check("an existing archive is refused instead of silently replaced", true);
 await evaluate(clickText("替换已有归档"));
 await waitFor("document.querySelector('.merge-dialog')?.innerText.includes('已按 3 块拆分')", "the replacing split to finish");
 check("the inline action replaces the archive", true);
+
+// The inverse: the archive just produced must be selectable and merge back into a CSV,
+// with the same existing-output rule and inline replace on this side too.
+await evaluate(clickText("从归档拼回"));
+await waitFor("Boolean(document.querySelector('select[aria-label=\"要拼回的归档\"]'))", "the archive picker");
+const picked = await evaluate(`(() => { const s=document.querySelector('select[aria-label="要拼回的归档"]'); return [...s.options].map(o=>o.value); })()`);
+check("the archive just created is in the picker", picked.includes(archive), picked.join(", "));
+const outName = await evaluate("document.querySelector('input[aria-label=\"输出 CSV 路径\"]').value");
+check("the output CSV name is derived", outName.length > 0, outName);
+await waitFor("[...document.querySelectorAll('.merge-dialog .clean-actions button')].some(b => b.textContent.trim()==='从归档拼回' && !b.disabled)", "the merge button to become enabled");
+await evaluate(`(() => { const b=[...document.querySelectorAll('.merge-dialog .clean-actions button')].find(x=>x.textContent.trim()==='从归档拼回'); b?.click(); return b?1:0; })()`);
+await waitFor("document.querySelector('.merge-dialog')?.innerText.includes('已拼回')", "the merge job to finish", 30000);
+const mergedText = await evaluate("document.querySelector('.merge-dialog')?.innerText ?? ''");
+check("merge reports chunk and record counts", /merged \d+ chunk\(s\), \d+ records/.test(mergedText), mergedText.slice(-160));
+check("merge names the absolute output path", /→ \//.test(mergedText), mergedText.slice(-120));
+
+// Second run: the CSV exists, so the route refuses and the dialog offers its inline replace.
+await waitFor("[...document.querySelectorAll('.merge-dialog .clean-actions button')].some(b => b.textContent.trim()==='从归档拼回' && !b.disabled)", "the merge button before the second run");
+await evaluate(`(() => { const b=[...document.querySelectorAll('.merge-dialog .clean-actions button')].find(x=>x.textContent.trim()==='从归档拼回'); b?.click(); return b?1:0; })()`);
+await waitFor("document.querySelector('.merge-dialog')?.innerText.includes('替换已有文件')", "the existing-CSV action");
+check("an existing CSV is refused instead of silently replaced", true);
+await evaluate(clickText("替换已有文件"));
+await waitFor("document.querySelector('.merge-dialog')?.innerText.includes('已拼回')", "the replacing merge to finish");
+check("the inline action replaces the CSV", true);
 
 ws.close();
 const failed = assertions.filter((entry) => !entry.ok);

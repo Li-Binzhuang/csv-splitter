@@ -1014,6 +1014,45 @@ fn split_refuses_an_existing_archive_unless_told_to_replace() {
 }
 
 #[test]
+fn merge_refuses_an_existing_output_unless_told_to_replace() {
+    let dir = TempDir::new("jobmerge-overwrite");
+    std::fs::write(dir.join("data.csv"), "id,city\n1,A\n2,B\n").unwrap();
+    let server = start(&dir.0.clone());
+    let (_, body) = post(
+        &server.addr,
+        "/split?path=data.csv&splits=2&format=none&out=p.tar",
+    );
+    let id = body
+        .split("\"job\":\"")
+        .nth(1)
+        .and_then(|s| s.split('"').next())
+        .unwrap()
+        .to_string();
+    let done = wait_for_job(&server.addr, &id);
+    assert!(done.contains("\"state\":\"done\""), "{done}");
+    // A leftover CSV at the merge target: the same two lines as the split side, not a replace.
+    std::fs::write(dir.join("out.csv"), b"keep me").unwrap();
+
+    let (status, body) = post(&server.addr, "/merge?path=p.tar&out=out.csv");
+    assert_eq!(status, 400, "{body}");
+    assert!(body.contains("already exists"), "{body}");
+    assert!(body.contains("替换已有文件"), "{body}");
+    assert_eq!(std::fs::read(dir.join("out.csv")).unwrap(), b"keep me");
+
+    let (status, body) = post(&server.addr, "/merge?path=p.tar&out=out.csv&overwrite=1");
+    assert_eq!(status, 202, "{body}");
+    let mid = body
+        .split("\"job\":\"")
+        .nth(1)
+        .and_then(|s| s.split('"').next())
+        .unwrap()
+        .to_string();
+    let done = wait_for_job(&server.addr, &mid);
+    assert!(done.contains("\"state\":\"done\""), "{done}");
+    assert_ne!(std::fs::read(dir.join("out.csv")).unwrap(), b"keep me");
+}
+
+#[test]
 fn merge_job_round_trips_the_file() {
     let dir = TempDir::new("jobmerge");
     let mut csv = String::from("id,city\n");

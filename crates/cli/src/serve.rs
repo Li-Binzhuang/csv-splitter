@@ -893,7 +893,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
             "overwrite",
         ],
     ),
-    ("/merge", &["path", "out", "chunks", "delim"]),
+    ("/merge", &["path", "out", "chunks", "delim", "overwrite"]),
     (
         "/edit",
         &[
@@ -2517,6 +2517,27 @@ fn start_merge(
     let Some(output) = resolve_out(root, params, "out") else {
         return bad_out(stream);
     };
+    // The inverse of `/split` follows the same write rule: an existing CSV is refused unless
+    // the caller sends `overwrite=1` (the interface's inline 「替换已有文件」 action).
+    let overwrite = matches!(
+        params.get("overwrite").map(String::as_str),
+        Some("1") | Some("true")
+    );
+    if output.exists() && !overwrite {
+        return respond_json(
+            stream,
+            400,
+            &format!(
+                r#"{{"error":{},"parameter":"out","hint":{}}}"#,
+                json_str(&format!(
+                    "{} already exists; refusing to overwrite it",
+                    output.display()
+                )),
+                json_str("换一个输出名，或在界面点「替换已有文件」"),
+            ),
+        );
+    }
+
     // `chunks=` refuses an archive that does not hold that many chunks; a gap check already
     // proves the numbering is contiguous, this catches a re-split glued onto an older one.
     let expect_chunks: Option<usize> = match params.get("chunks").and_then(|v| v.parse().ok()) {

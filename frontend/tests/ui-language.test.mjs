@@ -14,6 +14,8 @@ const ALLOWED = new Set([
   "sql", "duckdb", "parquet", "excel", "csvx", "row", "b3", "a42", "lookup", "preview",
   // `/report` 的四个小节名是后端口令，不是英文句子：翻译它们等于把 API 拆掉。
   "summary", "columns", "rows", "quality", "groups", "chart", "compare", "datecounts",
+  // 压缩格式名就是它们自己的名字（界面上写成 `gzip（gz）`），翻译反而认不出来。
+  "gzip", "zstd", "gz", "zst",
 ]);
 
 /** Key combos are names, not words: drop them before judging the text. */
@@ -30,7 +32,7 @@ function isSentence(text) {
   // Mixed text is fine when the Chinese carries it — but "ROWS（拖入）" still shouts at
   // the reader in a second language, so uppercase labels are flagged too.
   if (/[\u4e00-\u9fff]/.test(text)) {
-    return /\b[A-Za-z]{3,}\b/.test(text.replace(/[\u4e00-\u9fff]/g, "")) && /（|）/u.test(text) && !/\b(CSV|TSV|GBK|JSON|NDJSON|XLSX|PNG|ZIP|API|HTTP|SQL|UTF|CTRL|ESC|TAB|ENTER|SHIFT|F[0-9]{1,2})\b/.test(text);
+    return /\b[A-Za-z]{3,}\b/.test(text.replace(/[\u4e00-\u9fff]/g, "")) && /（|）/u.test(text) && !/\b(CSV|TSV|GBK|JSON|NDJSON|XLSX|PNG|ZIP|API|HTTP|SQL|UTF|CTRL|ESC|TAB|ENTER|SHIFT|GZIP|ZSTD|F[0-9]{1,2})\b/.test(text);
   }
   return words.some((word) => !ALLOWED.has(word.toLowerCase()));
 }

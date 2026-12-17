@@ -56,7 +56,7 @@ $ csvx serve --root .  # 本地 JSON API，打开 http://127.0.0.1:8787/ 就能�
 | ⚡ Row Index | The interface jumps to any row; building the 8-bytes-per-1000-rows sidecar is **CLI** `csvx index` | 界面可跳转到任意行；稀疏索引由**命令行** `csvx index` 建立 |
 | 📊 Column Stats | Reservoir sampling analysis (unique/empty/top frequency) | 蓄水池采样分析列数据分布 |
 | 📦 Decompress | **CLI**: `csvx extract` unpacks tar/zip/7z; `search`/`filter`/`analyze` read .zst/.gz/.bz2/.xz input directly | **命令行**：`csvx extract` 解归档；`search`/`filter`/`analyze` 可直接读压缩输入 |
-| 🧩 Merge | **CLI** `csvx merge` re-assembles a split archive; the interface's 合并多份表 is concat of tables | **命令行**把分片归档拼回；界面「合并多份表」是多表拼接 |
+| 🧩 Merge | Interface: 合并多份表 (concat) and **从归档拼回** (split archive → CSV, undo-free by design); **CLI** `csvx merge` for scripts | 界面可拼回分片归档并报 chunk/records 与绝对路径；命令行 `csvx merge` 供脚本 |
 | ✅ Verify | **CLI** `csvx verify` proves split → merge is byte-identical | **命令行** `csvx verify`：拆→合逐字节校验 |
 | 💻 CLI | Full headless interface for cron / CI / servers, no GUI needed | 完整命令行，适合 cron / CI / 服务器 |
 | 🌐 HTTP API | Developer interface behind the buttons: browse, search, filter, aggregate, split | 开发者接口（界面按钮背后就是它）：浏览、搜索、筛选、聚合、切分 |
