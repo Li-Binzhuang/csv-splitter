@@ -24016,3 +24016,49 @@ fn convert_refuses_to_overwrite_like_the_other_writers() {
     assert_eq!(third.status.code(), Some(0), "{stderr}");
     assert!(stderr.contains("note: overwriting existing"), "{stderr}");
 }
+
+/// 目录类写入的规则（与 partition/split 同一决定）：目录允许已存在、**里面同名文件默认拒绝**。
+#[test]
+fn extract_allows_an_existing_directory_but_refuses_same_name_files() {
+    let dir = TempDir::new("extract-dir-rule");
+    let zip_path = dir.join("bundle.zip");
+    std::fs::write(&zip_path, build_zip(&[("data.csv", "a\n1\n")])).unwrap();
+    let out = dir.join("out");
+
+    // 目录里有「别的」文件：允许，且不动它。
+    std::fs::create_dir_all(&out).unwrap();
+    std::fs::write(out.join("unrelated.txt"), "keep me\n").unwrap();
+    let ok = Command::new(bin())
+        .args(["extract", zip_path.to_str().unwrap(), "-o", out.to_str().unwrap()])
+        .output()
+        .unwrap();
+    assert_eq!(ok.status.code(), Some(0), "{}", String::from_utf8_lossy(&ok.stderr));
+    assert_eq!(std::fs::read_to_string(out.join("unrelated.txt")).unwrap(), "keep me\n");
+
+    // 同名文件已存在：默认拒绝，措辞与其他写出命令一致。
+    let again = Command::new(bin())
+        .args(["extract", zip_path.to_str().unwrap(), "-o", out.to_str().unwrap()])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&again.stderr);
+    assert_eq!(again.status.code(), Some(2), "{stderr}");
+    assert!(stderr.contains("already exists"), "{stderr}");
+    assert!(stderr.contains("--overwrite"), "{stderr}");
+    assert!(stderr.contains("choose a different -o path"), "{stderr}");
+
+    // --overwrite 才替换。
+    let forced = Command::new(bin())
+        .args([
+            "extract",
+            zip_path.to_str().unwrap(),
+            "-o",
+            out.to_str().unwrap(),
+            "--overwrite",
+        ])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&forced.stderr);
+    assert_eq!(forced.status.code(), Some(0), "{stderr}");
+    assert!(stderr.contains("note: overwriting existing"), "{stderr}");
+    assert_eq!(std::fs::read_to_string(out.join("data.csv")).unwrap(), "a\n1\n");
+}

@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 收工（43 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
-- 已经做完、待验证的：**今天上午修了两处「可能错却拦住」**（journal 自己插入的行被按底稿行数误判；覆盖判断下沉到文件级、六个 CSV 写出命令统一措辞），**下午把一件「被挡住」的事还原成一份可批的提案**（AOCI：resume 被源守卫快照拒绝、回滚被数字否掉）。写路径三批收口 + 六命令决定清单；`cli` 561、`docs` 25、`frontend` 1111、gate passed。**未执行任何 AOCI 写。**
+- 已经做完、待验证的：**今天修了三处「可能错却拦住」**（journal 自己插入的行被按底稿行数误判；覆盖判断下沉到文件级、六个 CSV 写出命令统一措辞），**下午把一件「被挡住」的事还原成一份可批的提案**（AOCI：resume 被源守卫快照拒绝、回滚被数字否掉）。写路径三批收口 + 六命令决定清单；`cli` 561、`docs` 25、`frontend` 1111、gate passed。**未执行任何 AOCI 写。**；**`extract` 已按目录规则对齐**（目录可存在、里面同名文件拒绝）。
 - 明天第一件事：**先读提案并拍板（批 / 不批）**。批了从第 0 步解锁起走那六步（第 5 步需你在 TTY 点一次）；不批则把理由记进提案，再回到写路径命令 **`extract` / `gate`**（模式已定：`-o` 已存在就拒、`--overwrite` 才覆盖，照做即可，不需要判断）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
@@ -12389,6 +12389,15 @@ Round 1916（**执行 `aoci scope resume`：被 `managed_scope_source_guard_snap
 Round 1917（**回滚的数字风险查清：baseline 在 12-04 后被改过 3 次，回滚是不对称减法 → 应走迁移**, docs, accepted）：
 Round 1918（**AOCI 迁移提案成文：六步、自带三层撤退、可执行验收；不执行任何写入**, docs, accepted）：
 Round 1919（**提案三行自检并补「分层撤退表」；接力块第一行改成「等你批提案」；43 笔收工**, docs, accepted）：
+Round 1920（**`extract` 对齐目录规则（目录可存在、同名文件拒绝）；清单收窄到「只剩 gate」——不是三个**, fix, accepted）：
+  一、`extract` 先解到临时目录、再逐文件判同名冲突：**目录允许已存在**（里面别的不动）、**同名文件默认拒绝**（码 2，同一句措辞）、`--overwrite` 才替换（`note: overwriting existing`）。
+     与 `partition`/`split` 的既有决定**同一条**，没有第三套语义。
+  二、**回归**：`extract_allows_an_existing_directory_but_refuses_same_name_files`（目录里有 `unrelated.txt` 不动 / 同名拒绝 / `--overwrite` 替换）；`cli` **566 passed**、clippy 干净。
+  三、**清单数字纠正**：PM 说的「还剩三个」与仓库实际不符——`merge`（`b595fbb30`）、`report`（`f4b33e44e`）、`chart`（`a414334c2`）已在 14:31 后三笔收口，
+     所以文件级**只剩 `gate` 一个**；目录类 `partition`/`split` 仍是「已决定、待实现」。`WRITE_TARGETS.md` 已按实际收窄。
+  四、接力块第一行仍是**提案待批**；本笔不动 AOCI。
+
+
   一、**自检三项**：①撤退方案——原稿有"三层"，但未逐步骤；已补**分层表**（第 0/1/2–3/4/5/6 步各退到哪、兜底 git checkout）；
      ②验收——`status`（deep 模式）aligned / `overview check_only` 的 `entry_count≥609` 且 `index_sha256` 变化 / `aoci_search` 返回 `code:crates/cli/src/serve.rs`，
      并把 pre-index_sha256 做成文档占位符；③**「迁移会写 `aoci.code.txt`」已在原稿明确写出**（身份从裸文件名变路径）。
