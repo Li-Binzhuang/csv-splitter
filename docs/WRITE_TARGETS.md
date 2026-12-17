@@ -1,27 +1,31 @@
 # 会写到「用户指定路径」的命令（12-17 白天普查）
 
-> **一句话总结（2026-12-17 收口）**：**「用户指定输出路径」这一类已全部关闭**——
-> export/filter、八个 CSV 写出、`convert` 全分支、`concat`/`merge`/`report`/`chart`/`extract`/`gate` 全部默认拒绝同名覆盖（同一 `refuse_existing_output`、同一句措辞）。
-> **剩下只有两类**：**故意允许覆盖的衍生物**（`.idx`/`.blocks`/journal）与**目录类**（`partition`/`split`，规则已定：目录可存在、目录内同名文件拒绝；待实现）。
-> 下面每一行是证据，不必逐行数。
+> **一句话总结（2026-12-17 类别复核后）**：**「用户指定输出路径」这一类里——
+> 单文件写出的命令已全部默认拒绝同名覆盖；目录写出里 `extract` 已按目录规则收口。
+> 真正还没接上拒绝的只有两处：`split`（单文件归档，规则已覆盖、代码未接）与 `convert --all-sheets`（目录写出，同名 csv 仍会静默覆盖）。
+> 注：**这一页的类别判过一次错**（把 `partition` 当成目录、把 `split` 当成目录），更正记录见文末。**
+
+**三个类别，只允许这三种**：① 单文件；② 目录（一次写一堆文件）；③ 我们自己的衍生物（允许覆盖，故意）。
+下面每一行的类别都写「实际写出几个文件到哪」的事实，不按命令名猜。
 
 两问：**同名会不会静默覆盖？现在拒了吗？**
 
 ## 清单
 
-| 命令 | 用户指定路径？ | 现在的行为 | 状态 |
+| 命令 | 类别（实际写出的事实） | 现在的行为 | 状态 |
 |---|---|---|---|
-| `edit export -o` | 是 | 默认**拒绝**（码 2 + `already exists` + `hint: pass --overwrite…`）；加开关才覆盖并 `note: overwriting` | ✅ 已收口 |
-| `filter -o` | 是 | 同上 | ✅ 已收口 |
-| `sort -o` / `dedupe -o` / `groupby -o` / `pivot -o` / `columns -o` / `lookup -o` | 是 | 同上（同一句措辞） | ✅ 本轮收口 |
-| `convert -o`（csv/tsv/ndjson/parquet/xlsx） | 是 | **默认拒绝**（码 2，同一措辞）；`--overwrite` 才替换并 `note: overwriting existing` | ✅ 本轮收口 |
-| `concat -o` / `merge -o` | 是 | 都**默认拒绝**（`78e37aa9f` / `b595fbb30`），`--overwrite` 才替换 | ✅ 已收口 |
-| `extract -o`（目录）| 是 | 目录可存在、目录内同名文件默认拒绝 | ✅ 已收口（本笔）|
-| `report -o`、`chart -o` | 是 | 默认拒绝（`f4b33e44e` / `a414334c2`） | ✅ 已收口 |
-| `gate -o` | 是 | **默认拒绝**（本轮），`--overwrite` 才替换 | ✅ 已收口 |
-| `partition --out`（目录 / 归档） | 是 | 目录内只在 `expected.exists()` 处检查（不是覆盖判断） | 🧭 **已决定，待实现**（见下）|
-| `split`（写到目录） | 是 | 只检查输入存在，输出目录不挡 | 🧭 **已决定，待实现**（见下）|
-| `index --out`（`.idx`） | 名义上是，但**是衍生物** | 两次都码 0，**无提示**——叙述：**允许静默覆盖，因为它是我们自己的索引产物**，不是用户的表 | ✅ 故意允许（写明） |
+| `edit export -o` | **单文件**（一个 csv/tsv/json/ndjson/xlsx 到 `-o`） | 默认**拒绝**（码 2 + `already exists` + `hint: pass --overwrite…`）；加开关才覆盖并 `note: overwriting` | ✅ 已收口 |
+| `filter -o` | **单文件** | 同上 | ✅ 已收口 |
+| `sort -o` / `dedupe -o` / `groupby -o` / `pivot -o` / `columns -o` / `lookup -o` | **单文件**（各一个 csv） | 同上（同一句措辞） | ✅ 已收口 |
+| `convert -o`（csv/tsv/ndjson/parquet/xlsx） | **单文件** | 默认拒绝（码 2，同一措辞）；`--overwrite` 才替换并 `note: overwriting existing` | ✅ 已收口 |
+| `convert --all-sheets -o` | **目录**（<out>/<sheet>.csv 多个文件） | **同名 csv 仍静默覆盖**（`read_xlsx_to_csv` 直接写） | ⏳ **未接目录规则** |
+| `concat -o` / `merge -o` | **单文件**（各一个表） | 都**默认拒绝**（`78e37aa9f` / `b595fbb30`），`--overwrite` 才替换 | ✅ 已收口 |
+| `extract -o` | **目录**（一个归档里的多个文件） | 目录可存在、目录内同名文件默认拒绝（先解到临时目录再逐文件判定） | ✅ 已收口 |
+| `report -o`、`chart -o` | **单文件**（md/html/xlsx、html/json 各一个） | 默认拒绝（`f4b33e44e` / `a414334c2`） | ✅ 已收口 |
+| `gate -o` | **单文件**（一个 JSON 报告；目录模式也只写这一个聚合报告） | 默认拒绝（本轮），`--overwrite` 才替换 | ✅ 已收口 |
+| `partition --out` | **单文件**（一个归档 tar/zip/zst；`run_partition` 只写 `output_path`） | **默认拒绝**（`b248ea0f4`），`--overwrite` 才替换 | ✅ 已收口（原判「目录」是错的）|
+| `split -o` | **单文件**（`splitter.rs` 把 `compressed[0]` rename 到 `output_path`，zip/tar 也 pack 到该路径） | **仍静默替换**（未接 `refuse_existing_output`） | ⏳ **单文件规则未接**（原判「目录」是错的）|
+| `index --out`（`.idx`） | **衍生物**（我们自己的索引，一个文件） | 两次都码 0、无提示——**故意允许覆盖** | ✅ 故意允许（写明） |
 | `.blocks` 分块缓存、`.journal`、`.journal.redo` | 否（我们自己放旁边） | 覆盖正常 | ✅ 故意允许（写明） |
 
 ## 本轮改了什么
@@ -43,12 +47,17 @@ hint: pass --overwrite to replace it, or choose a different -o path
 `.idx` / `.blocks` / journal 系列是**我们自己放在底稿旁边的索引与日志**：它们的正确性由「内容是否最新」定义，
 旧的被新的替换是**更新**而不是**丢失用户数据**。**这条是故意的**，写在这里，免得以后有人把它当漏洞。
 
-## 后续（按同一措辞收口）
+## 后续（按同一措辞收口）：**只剩两处**
 
-`convert` → `concat` / `merge` → `extract` / `report` / `chart` → `gate`（全部已关）→ **`partition` / `split`（目录类，已决定、待实现）**。
-后两个按**已下的决定**实现：目录允许已存在，目录内同名文件拒绝。
+1. **`split -o`：单文件规则未接** —— 补 `refuse_existing_output` + `--overwrite`，与其余单文件命令同一句。
+2. **`convert --all-sheets`：目录规则未接** —— 目录可存在、目录内同名 csv 默认拒绝。
 
-## 决定：`partition` / `split` 的「已存在目录」算不算覆盖（2026-12-17 白天）
+`partition` 已按**单文件规则**收口（`b248ea0f4`），不在后续里——它原本被误判成目录类。
+
+## 决定：**目录写出**的「已存在目录」算不算覆盖（2026-12-17 白天）
+
+> 这条决定原本挂在 `partition`/`split` 名下；类别复核后发现**它们是单文件归档**，不适用。
+> 决定本身没错，**适用对象**变成了 `extract`（已按此实现）与 `convert --all-sheets`（待实现）。
 
 **结论：目录是容器，不算覆盖；目录里的同名文件算。**
 - **允许写进已存在的目录**（不要求目录为空）；
@@ -96,3 +105,16 @@ hint: pass --overwrite to replace it, or choose a different -o path
 **下一轮做法**：每条命令加 `--overwrite`，在写之前接 `refuse_existing_output`，措辞**逐字复用**；
 测试各一条（默认拒绝码 2 + `--overwrite` 码 0）。
 **进度**：`concat`（`78e37aa9f`）/ `merge`（`b595fbb30`）/ `report`（`f4b33e44e`）/ `chart`（`a414334c2`）/ `extract`（目录规则）/ `gate`（本轮）**全部已关**；仅剩目录类 `partition`/`split`（规则已定、待实现）。
+
+## 类别更正记录（这张表判错过，留证）
+
+**这是整页最重要的一段**：类别一错，规则就会被套到错的对象上（`extract` 差点因此发明第三套规则）。
+
+| 命令 | 原判 | 实为 | 依据（代码事实） |
+|---|---|---|---|
+| `partition` | 目录类（待定） | **单文件归档** | `PartitionConfig { output }` 指向一个归档；执行后只 `expected.exists()` 一个文件；`b248ea0f4` 已按单文件规则收口 |
+| `split` | 目录类（待定） | **单文件归档** | `crates/core/src/splitter.rs`：压缩产物 `compressed[0]` 被 `rename` 到 `output_path`；zip/tar 也 `pack_*` 到该路径 |
+| `convert` | 单文件 | **两种模式**：普通模式单文件（已关）；`--all-sheets` 是**目录里的多个 csv**（同名仍静默覆盖） | `convert.rs` 的 `--all-sheets` 分支 `create_dir_all(&out)` 后对每个 sheet 写 `<out>/<sheet>.csv` |
+| `extract` | 目录类 | **目录**（正确） | 一个归档解出多个文件；先解到临时目录，逐文件判同名 |
+
+**教训**：命令名像什么，不等于它写什么。`partition` 的名字像「分目录」，写的是一个归档；`split` 也一样。
