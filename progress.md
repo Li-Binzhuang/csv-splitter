@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-18 00:30 轮**：`gridscroll` 的两条规则合成一条上了活路径（表变短、原来那行不在了 → 回顶部；行还在 → 夹到新末尾）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
-- 已经做完、待验证的：**E 类推一格**——`e2e-wiring` 现在对 16 个已接线脚本真过 `node --check`（注入 SyntaxError 必红），完整执行仍由 ui-e2e 真跑；偶发红判据、表变短实测均入文档；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed。
-- 明天第一件事：**先读提案拍板**；之后换产品面：`NIGHT_QUEUE` 的「6 个死主题变量」。
+- 已经做完、待验证的：**UI 可达性普查完成**（`docs/UI_REACH.md`，25 行：可点 12、部分 2、无入口 11；README 不符 5 条）；E 类接线守卫升级；偶发红判据/表变短实测入文档；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed。
+- 明天第一件事：**先读提案拍板**；之后产品面按 `UI_REACH.md`：每条「仅 CLI」要么补入口、要么把承诺改成命令行。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）——本轮只把「行没了回顶部」写进代码与单测，浏览器里仍要人看一眼（`reloadSheet(true)` 后表变短的观感）。
@@ -12489,6 +12489,15 @@ Round 1940（**`756 µs` 判为「不稳定」：冷启动 3.09 ms vs 预热后 
 Round 1941（**门禁偶发红的第二次同形：search 夹具 /tmp 路径 pid+纳秒在并行线程可能撞名；加进程内序号，三遍全绿**, test, accepted）：
 Round 1942（**「偶发红」三条判据入文档 + 表变短实测：600→20 行，读者仍在第 15 行**, docs, accepted）：
 Round 1943（**E 类推一格：接线守卫从「读字符串」升级为「真过解析器」；注入 SyntaxError 必红**, test, accepted）：
+Round 1944（**产品面第一步：文档承诺 → 界面可达性普查 `docs/UI_REACH.md`，只数不改**, docs, accepted）：
+  一、来源：README Features + `GETTING_STARTED` 完整命令一览；**25 行**，每行给菜单路径或「仅 CLI」。
+  二、清点：**可点 12 / 部分 2（改列只有 keep、行索引只有跳转）/ 无界面入口 11 行（去重后 10 件事）**；
+     **README 与现状不符 5 条**：i18n 一键切换、文件拖放、Flow 可视化、Toggle Pipeline、Decompress。
+  三、典型缺口：`split -n -f`、`merge ARCHIVE`、`verify`、`sql`、`filter --verify`、索引建立——**都只在 CLI/HTTP**；
+     `SQL` 没有界面是**有意的**（零代码铁律），其余属于待补入口或待改文案。
+  四、只新增文档，未改代码/未改既有文档句；docs 25 passed。
+
+
   一、`check_e2e_wiring.py`：对 **16 个已接线脚本**逐个跑 `node --check`；错误详情取 `SyntaxError`/`ReferenceError` 行。
   二、**注入实测**：给 `check_tabs_e2e.mjs` 开头加 `const broken = ;` → 守卫 **dirty**，逐字报
      `check_tabs_e2e.mjs: SyntaxError: Unexpected token ';'`；撤销 → `e2e_wiring=ok scripts=28 wired=16 exempt=12`。
