@@ -969,6 +969,51 @@ fn split_runs_as_a_job() {
 }
 
 #[test]
+fn split_refuses_an_existing_archive_unless_told_to_replace() {
+    let dir = TempDir::new("jobsplit-overwrite");
+    let mut csv = String::from("id,city\n");
+    for i in 0..2_000 {
+        csv.push_str(&format!("{i},C{}\n", i % 7));
+    }
+    std::fs::write(dir.join("data.csv"), csv).unwrap();
+    // A leftover archive from an earlier run: the same path must not be replaced silently.
+    std::fs::write(dir.join("parts.tar"), b"old archive").unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/split?path=data.csv&splits=3&format=none&out=parts.tar",
+    );
+    assert_eq!(status, 400, "{body}");
+    assert!(body.contains("already exists"), "{body}");
+    assert!(body.contains("替换已有归档"), "{body}");
+    assert_eq!(
+        std::fs::read(dir.join("parts.tar")).unwrap(),
+        b"old archive",
+        "a refused split must leave the old archive's bytes alone"
+    );
+
+    let (status, body) = post(
+        &server.addr,
+        "/split?path=data.csv&splits=3&format=none&out=parts.tar&overwrite=1",
+    );
+    assert_eq!(status, 202, "{body}");
+    let id = body
+        .split("\"job\":\"")
+        .nth(1)
+        .and_then(|s| s.split('"').next())
+        .expect("job id")
+        .to_string();
+    let done = wait_for_job(&server.addr, &id);
+    assert!(done.contains("\"state\":\"done\""), "{done}");
+    assert_ne!(
+        std::fs::read(dir.join("parts.tar")).unwrap(),
+        b"old archive",
+        "overwrite=1 must replace the archive"
+    );
+}
+
+#[test]
 fn merge_job_round_trips_the_file() {
     let dir = TempDir::new("jobmerge");
     let mut csv = String::from("id,city\n");

@@ -130,4 +130,20 @@ run_checked_e2e draftfocus "$E2E_LOG_DIR/csvx-draftfocus-e2e.log" \
 run_checked_e2e columns "$E2E_LOG_DIR/csvx-columns-e2e.log" \
   with_timeout 180 env CSVX_COL_API="$API" CSVX_COL_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_columns_e2e.mjs
+# 「按块数拆分」: real /split job from three fields, then the existing-archive refusal and
+# the inline replace. The CLI merge round-trip is asserted by the shell lines below.
+run_checked_e2e splitblocks "$E2E_LOG_DIR/csvx-splitblocks-e2e.log" \
+  with_timeout 240 env CSVX_SB_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_SB_API="$API" \
+  CSVX_SB_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_splitblocks_e2e.mjs
+# The archive the UI produced must come back through the CLI, byte for byte.
+SPLIT_ROOT="${CSVX_E2E_ROOT:-/tmp/csvx-fl}"
+if [ -f "$SPLIT_ROOT/${CSVX_E2E_SHEET:-t.csv}" ]; then
+  STEM="$(basename "${CSVX_E2E_SHEET:-t.csv}" | sed 's/\.[^.]*$//')"
+  if [ -f "$SPLIT_ROOT/${STEM}-split.tar" ]; then
+    "$ROOT_DIR/target/debug/csvx" merge "$SPLIT_ROOT/${STEM}-split.tar" -o "$SPLIT_ROOT/${STEM}-restored.csv" >/dev/null 2>&1
+    cmp "$SPLIT_ROOT/${CSVX_E2E_SHEET:-t.csv}" "$SPLIT_ROOT/${STEM}-restored.csv" >/dev/null 2>&1 \
+      || { echo "ui-e2e: the split archive did not round-trip byte for byte"; exit 1; }
+  fi
+fi
 echo "ui-e2e: ok"

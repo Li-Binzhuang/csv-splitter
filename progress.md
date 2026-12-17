@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-18 凌晨收工**（截至 `035091caa`，今晚 22:00 后 **18 笔**）——**AOCI 提案仍等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`：六步、分层撤退表、可执行验收）。**没有它，今天不该开新的结构改造。**
-- 已经做完、待验证的：**把「承诺 — 界面 — 文案」三件事对上了**：英文失败句清零并删掉允许清单（守卫改成任何英文都红、注入验证过）；README 五句界面做不到的承诺**删四、Decompress 改命令行口径**；**列改名/删列能点了，撤销把列和数据一起带回来**（`columns-e2e 6/6`）；A4 焦点探针有实测（不打断输入；底稿改写仍是缺口）；`/sheet` 实测值由 gate 的 `probe-latency` 每次复量；偶发红修到夹具根因；**完整 gate passed**。**UI_REACH 剩下 12 行已分堆**（甲 4 / 乙 4 / 丙 4，无「待定」）。
-- 明天第一件事：**先拍提案**（批/不批的理由都在里面）；第二件从 `UI_REACH` 甲堆第 1 条开工——`split -n -f` 的「按大小/份数切分」页（也是 README 第一行卖点）。
+- 当前在做什么：**12-18 凌晨**（截至 `355b69adc`，今晚 22:00 后 **20 笔**）——**AOCI 提案仍等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`：六步、分层撤退表、可执行验收）。**没有它，今天不该开新的结构改造。**
+- 已经做完、待验证的：**承诺—界面—文案已对上**：英文失败句清零并删清单（守卫任何英文都红）；README 五句假承诺删四、Decompress 改口径；列改名/删列可点且撤销回数据（`columns-e2e 6/6`）；**甲堆 #12 第一片已做**——「按块数拆分」页 3 块 + zst/5 真跑，CLI 回拼 **201/201 逐字节一致**（`splitblocks-e2e 8/8`），`/split` 同名归档会拒绝并给「替换已有归档」；**完整 gate passed**。
+- 明天第一件事：**先拍提案**；第二件从 `UI_REACH` 甲堆继续：补 #12 剩余（按大小拆分、bz2/xz/zip、输出名可改），或直接做 #13「从归档合并」页（同一个对话框）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：`errors.ts` 里还有几条只在英文旧句下匹配的行（如 `stale-write`）——下一轮逐条比对服务端现在真正返回的句子，缺哪句补哪句。
@@ -12519,6 +12519,16 @@ Round 1942（**「偶发红」三条判据入文档 + 表变短实测：600→20
 Round 1943（**E 类推一格：接线守卫从「读字符串」升级为「真过解析器」；注入 SyntaxError 必红**, test, accepted）：
 Round 1944（**产品面第一步：文档承诺 → 界面可达性普查 `docs/UI_REACH.md`，只数不改**, docs, accepted）：
 Round 1945（**README Features 去掉 5 句假承诺：4 条删除、Decompress 改命令行口径；其余 CLI 能力补前缀**, docs, accepted）：
+Round 1947（**甲堆 #12 第一片：按块数拆分页（块数/格式/级别）；/split 写路径拒绝 + 替换动作；CLI 还原 201/201 字节一致**, feat, accepted）：
+  一、界面：现有「合并 / 拆分文件…」加第三页**「按块数拆分」**（不新开菜单/弹窗）：块数、压缩格式 none/gz/zst、级别；
+     无压缩时级别**灰着并就地说明**「没选压缩格式，这个参数不适用」。提交走已有 `/split` 作业。
+  二、**写路径**：`/split` 以前会静默覆盖同名归档；现在 `out` 已存在则 400 拒绝，界面显示「替换已有归档」行内动作
+     （`overwrite=1`），并断言拒绝时旧归档字节不变（`split_refuses_an_existing_archive_unless_told_to_replace`）。
+  三、**真实跑**：界面 3 块 + zst/5 → 归档 `t-split.tar` 内 `t_0001.csv.zst`、`t_0002.csv.zst`、`t_0003.csv.zst`；
+     CLI `csvx merge` 回拼：**“merged 3 chunk(s), 201 records”**，与原表 **201/201 行、逐字节一致（cmp 通过）**。
+  四、`check_splitblocks_e2e.mjs` 8/8（含冲突与替换），接进 `ui-e2e` 并加 CLI 回拼 `cmp` 断言；完整 gate passed。
+
+
   一、按 `UI_REACH` 的 5 条不符：**删除** Toggle Pipeline、Flow Visualization、Drag & Drop、i18n 一键切换；**Decompress 改命令行口径**
      （`csvx extract`；`search`/`filter`/`analyze` 直接读压缩输入）。
   二、**其余 CLI-only 能力补「命令行 / 界面」前缀**：Split & Compress、Column Filter、Row Index、Merge、Verify；HTTP API 注明「开发者接口」。

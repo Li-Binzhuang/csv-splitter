@@ -607,6 +607,29 @@ export function concatFiles(options: {
 }
 
 // Partition writes a tar archive of one CSV per key value (format=none).
+/** 按块数切分：与 CLI `csvx split` 同一个作业；`overwrite` 是界面「替换已有归档」的动作。 */
+export function startSplit(options: {
+  path: string;
+  out: string;
+  splits: number;
+  format: "none" | "gz" | "zst";
+  level: number;
+  overwrite?: boolean;
+}): Promise<{ job: string }> {
+  return request(
+    "/split",
+    {
+      path: options.path,
+      out: options.out,
+      splits: options.splits,
+      format: options.format,
+      level: options.level,
+      ...(options.overwrite ? { overwrite: 1 } : {}),
+    },
+    post,
+  );
+}
+
 export function startPartition(options: {
   path: string;
   by: string;

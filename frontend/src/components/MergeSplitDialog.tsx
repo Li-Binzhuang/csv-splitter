@@ -1,9 +1,10 @@
 import { DialogKeys } from "./DialogKeys";
 import { useEffect, useState } from "react";
-import { concatFiles, job, schema, startPartition } from "../lib/api";
+import { concatFiles, job, schema, startPartition, startSplit } from "../lib/api";
 import {
   defaultMergeSelection,
   mergeHint,
+  chunkArchiveName,
   mergedOutputName,
   partitionArchiveName,
 } from "../lib/merge";
@@ -32,12 +33,17 @@ async function waitForJob(id: string, onProgress: (text: string) => void): Promi
 // Two file-level operations: merge several CSVs into one, or partition the
 // current sheet into one CSV per key value inside a tar archive.
 export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
-  const [tab, setTab] = useState<"merge" | "split">("merge");
+  const [tab, setTab] = useState<"merge" | "split" | "chunks">("merge");
   const [selected, setSelected] = useState<string[]>(() => defaultMergeSelection(files));
   const [out] = useState(() => mergedOutputName(selected));
   const [by, setBy] = useState("");
   const [columns, setColumns] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  // 「按块数拆分」的三个字段：块数、压缩格式、级别（无压缩时级别灰着）。
+  const [chunks, setChunks] = useState(1000);
+  const [format, setFormat] = useState<"none" | "gz" | "zst">("none");
+  const [level, setLevel] = useState(3);
+  const [splitConflict, setSplitConflict] = useState(false);
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
 
@@ -96,6 +102,35 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
     }
   };
 
+  const runSplitChunks = async (overwrite = false) => {
+    setBusy(true);
+    setError("");
+    setSplitConflict(false);
+    const archive = chunkArchiveName(path);
+    try {
+      const started = await startSplit({
+        path,
+        out: archive,
+        splits: Math.max(1, chunks),
+        format,
+        level: format === "none" ? 0 : level,
+        overwrite,
+      });
+      const message = await waitForJob(started.job, setStatus);
+      setStatus(`已按 ${Math.max(1, chunks)} 块拆分：${message} · ${archive}`);
+    } catch (problem) {
+      const text = formatError(problem);
+      if (text.includes("already exists")) {
+        setSplitConflict(true);
+        setError("这个归档名已经存在（上一轮留下的）。删除旧文件或点下面的「替换已有归档」。");
+      } else {
+        setError(text);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="dialog-backdrop" onClick={onClose}>
       <section className="dialog merge-dialog" role="dialog" aria-modal="true" aria-labelledby="merge-split-dialog-title" onClick={(event) => event.stopPropagation()}>
@@ -107,6 +142,9 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
           </button>
           <button className={tab === "split" ? "chip active" : "chip"} onClick={() => setTab("split")}>
             按列拆分
+          </button>
+          <button className={tab === "chunks" ? "chip active" : "chip"} onClick={() => setTab("chunks")}>
+            按块数拆分
           </button>
         </div>
 
@@ -137,6 +175,53 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
               </button>
             </div>
           </>
+        ) : tab === "chunks" ? (
+          <>
+            <label>
+              拆成几块
+              <input
+                type="number"
+                min={1}
+                value={chunks}
+                onChange={(event) => setChunks(Math.max(1, Number(event.target.value) || 1))}
+                aria-label="拆成几块"
+              />
+            </label>
+            <label>
+              压缩格式
+              <select value={format} onChange={(event) => setFormat(event.target.value as "none" | "gz" | "zst")}>
+                <option value="none">不压缩（none）</option>
+                <option value="gz">gzip（gz）</option>
+                <option value="zst">zstd（zst）</option>
+              </select>
+            </label>
+            <label
+              title={format === "none" ? "没选压缩格式，压缩级别不适用" : "1–9；越大越慢、文件越小"}
+            >
+              压缩级别
+              <input
+                type="number"
+                min={1}
+                max={9}
+                value={level}
+                disabled={format === "none"}
+                onChange={(event) => setLevel(Math.min(9, Math.max(1, Number(event.target.value) || 1)))}
+                aria-label="压缩级别"
+              />
+            </label>
+            <p className="hint">
+              {format === "none"
+                ? "压缩级别灰着：没选压缩格式，这个参数不适用。"
+                : `压缩级别 ${level}：1 最快、9 最小。`}
+            </p>
+            <p className="hint">输出 {chunkArchiveName(path)}（原始文件不变；同名归档会拒绝覆盖）</p>
+            <div className="clean-actions">
+              <button onClick={onClose}>取消</button>
+              <button className="primary" disabled={busy} onClick={() => void runSplitChunks()}>
+                开始按块数拆分
+              </button>
+            </div>
+          </>
         ) : (
           <>
             <label>
@@ -163,6 +248,14 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
 
         {status ? <p className="hint">{status}</p> : null}
         {error ? <div className="error">{error}</div> : null}
+        {splitConflict ? (
+          <div className="clean-actions">
+            <button className="primary" disabled={busy} onClick={() => void runSplitChunks(true)}>
+              替换已有归档
+            </button>
+            <button onClick={onClose}>取消</button>
+          </div>
+        ) : null}
       </section>
     </div>
   );

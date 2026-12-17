@@ -881,7 +881,16 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
     (
         "/split",
         &[
-            "path", "format", "out", "delim", "splits", "bufMb", "threads", "columns", "level",
+            "path",
+            "format",
+            "out",
+            "delim",
+            "splits",
+            "bufMb",
+            "threads",
+            "columns",
+            "level",
+            "overwrite",
         ],
     ),
     ("/merge", &["path", "out", "chunks", "delim"]),
@@ -2447,6 +2456,27 @@ fn start_split(
             )
         }
     };
+
+    // Same write rule as the CLI: an existing archive is refused unless the caller says
+    // `overwrite=1` (the interface's 「替换已有归档」 button). `/split` used to replace it silently.
+    let overwrite = matches!(
+        params.get("overwrite").map(String::as_str),
+        Some("1") | Some("true")
+    );
+    if output.exists() && !overwrite {
+        return respond_json(
+            stream,
+            400,
+            &format!(
+                r#"{{"error":{},"parameter":"out","hint":{}}}"#,
+                json_str(&format!(
+                    "{} already exists; refusing to overwrite it",
+                    output.display()
+                )),
+                json_str("换一个输出名，或在界面点「替换已有归档」"),
+            ),
+        );
+    }
 
     let threads: usize = params
         .get("threads")
