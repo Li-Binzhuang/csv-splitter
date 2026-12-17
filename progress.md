@@ -1,13 +1,25 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 夜 20:37**，撤销/重做的「中英混」已清（清单 18 → 16）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
-- 已经做完、待验证的：**债务清单 16→8**（参数缺失类已清：by/insert/copy/drop/sql/q/find/expr）；数字来源机制在 gate（`doc-counts`）；`message_rules=ok checked=18 allowlisted=8`、`doc_counts=ok debt=8 rules=5`、`serve` 234、`cli` 571、`frontend` 1113、docs 25、gate passed。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；夜间继续清剩 8 条，归零时删除允许清单并把逻辑改成「任何英文都红」。
+- 当前在做什么：**12-17 夜 22:30 Round 1848**，空栈 409 有测试了；上轮遗留（债务归零 + 删允许清单）已落盘并推上 origin。
+- 已经做完、待验证的：`message_rules=ok checked=13`（允许清单已删，任何纯英文失败句都红）；`doc_counts=ok rules=5`；`serve` 新增 1 条（空栈 undo/redo）；`errors.ts` 两条 dead mapping 的删除尝试**会让前端 2 条测试红**（见 Round 1848），已回退。
+- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；然后按 Round 1848 的实测结论决定 `errors.ts` 那两条：真删就必须同时给 `refusalHelp` 补一条替代行（`撤销` 查询与 `>= 15` 行数两条断言绑在它们身上）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
-- **线性项**：`serve` 的 `/journal` undo/redo **空栈 409 没有测试**（CLI 侧有 `undo_and_redo_are_symmetric`，HTTP 侧只测了栈内容）；参数缺失类 8 条英文句待清（`by`/`x`/`y`/`q`/`sql`/`name`/`row`/`from+to`）；浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）。
+- **线性项**：浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）；`refusalHelp()` 的行数下限（15）与「撤销」查询目前只由 `errors.ts` 那两条 dead mapping 撑着，删之前要先补一条替代行。
 - **判断项**：`frontend/src/lib/errors.ts` 的 `nothing to undo/redo` 两条映射**现在没有 live 来源**——留作旧服务兜底，还是删掉（删则 errors.test.mjs 那 1 条也要改）。
 - **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）；`concat.rs` 认知条目仍未更新。
 - **判断项（旧账）**：O52「改于」列排序/「今天新长出来的」；O56 `*.journal` 分档；焦点探 stamp 节流风险（`docs/NIGHT_QUEUE.md`）。
+
+Round 1848（2026-12-17 22:30–22:50，20 分钟硬时间盒）空栈的 409 有人管了
+
+**下一步第一件事**：`/journal` 的空栈 409 只有 CLI 侧测试，HTTP 侧只测了栈内容（本轮补上）；`errors.ts` 两条 dead mapping 的去留**有实测答案了**（见下）。
+
+**一、落盘（第 1 分钟）。** 推门时有 **12 个文件的未提交改动**（上一轮 20:37–22:06 的尾巴：最后 8 条英文句中文化、允许清单与债务表删除）。`message_rules=ok checked=13`、`doc_counts=ok rules=5` 双绿 → 立刻落成 **`e6e5d78bf`** 并 push（`7a311f904..e6e5d78bf`）。**本轮唯一一次 push 用在这里。**
+
+**二、小步：空栈是读者最常按的那一下。** 应用画着撤销按钮时栈还空着，旧测试 `the_api_can_redo_what_it_undid` 只断到 redo 的 409 带 `hint`，undo 的 409 完全无断言。新增 `empty_undo_and_redo_say_the_state_and_the_next_step`：全新文件 undo→409 含「还没有可撤销的改动」+「先改一处，再来撤销」；redo→409 含「还没有被撤销的改动」+「先撤销一步，再来重做」；set→undo→**再** undo 仍是 409（栈排空后不许报「成功了但什么都没撤」）。
+
+**验收（实测）**：`cargo test -p csvx-cli --test serve empty_undo_and_redo_say_the_state` → **1 passed / 0 failed（0.34s，234 filtered）**。提交 **`022af3fa3`**。
+
+**三、试了一件事，然后回退（这一步的价值是挡住了下一轮的错觉）。** 把 `errors.ts` 的 `nothing to undo/redo` 两条映射删掉（服务端与 CLI 都已经说中文，它们没有 live 来源），并把测试改成「中文整句透传」→ `node --test tests/errors.test.mjs` **2 条红**：`refusalHelp()` 的 `rows.length >= 15` 和「撤销」查询都只靠这两行撑着。也就是说这两条 mapping 不是死代码，它们同时是**帮助面板的数据源**。已 `git checkout` 回退，结论写进未完成清单，不猜着删。
 
 Round 1847（2026-12-17 20:30–20:37，20 分钟硬时间盒）撤销/重做：中英混清掉，清单 18 → 16
 
