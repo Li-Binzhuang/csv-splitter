@@ -1,12 +1,12 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-18 凌晨**（截至 `580835182`，今晚 22:00 后 **24 笔**）——**AOCI 提案仍等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`：六步、分层撤退表、可执行验收）。**没有它，今天不该开新的结构改造。**
-- 已经做完、待验证的：**甲堆 #12/#13 的前半都进了界面**：「按块数拆分」页支持**六种压缩格式**（gz/zst/bz2/xz/zip/none，下拉由 `SPLIT_FORMATS` 生成）与**可改的输出归档名**；`/merge` 补上了与 `/split` 同一条写规则——**输出已存在先拒绝**，点「替换已有文件」才覆盖（原来静默覆盖）；「从归档拼回」页真拼回并报 chunk/records + 绝对路径。
-- 明天第一件事：**先拍提案**；第二件补 `UI_REACH` 甲堆 #12 的最后一小项——**按大小拆分**（后端 `/split` 还没有 `size` 口径，要先在 core 加，再上界面）。
+- 当前在做什么：**12-18 凌晨**（截至 `dc787f1cb`，今晚 22:00 后 **28 笔**）——**AOCI 提案仍等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`：六步、分层撤退表、可执行验收）。**没有它，今天不该开新的结构改造。**
+- 已经做完、待验证的：**甲堆 #12 收口**——「按块数拆分」页现在**两种拆法**（按块数 / 按大小 MB，后者走 `/split?size=` → core 的 `max_bytes`）、**六种压缩格式**、**可改输出归档名**；`/merge` 与 `/split` 共用一条写规则（**输出已存在先拒绝**，「替换已有」才覆盖）。
+- 明天第一件事：跑一次真浏览器 `splitblocks-e2e`（本轮改了脚本但没跑）拿到计数，再开 **甲堆 #13 剩下的归档成员清单预览**（只读）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
-- **线性项**：`splitblocks-e2e.mjs` 新增了「从归档拼回」的 6 条断言（含拒绝覆盖→替换），**本轮没跑**（要起 serve+浏览器）——下一轮先跑一次拿到真实数字，再改 `UI_REACH` 的计数。
-- **线性项**：`errors.ts` 里还有几条只在英文旧句下匹配的行（如 `stale-write`）——下一轮逐条比对服务端现在真正返回的句子。
-- **判断项**：甲堆 #12 剩下的「按大小拆分」要动后端（core 的切分逻辑加 `size`），是本轮唯一跨端的一步——先写 core 测试再开界面。
+- **线性项**：`splitblocks-e2e.mjs` 已有 6 条「从归档拼回」断言 + 空闲时幂等重试助手，**本轮没在浏览器里跑过一次**——下一轮先跑拿数字，并把「按大小」补一条。
+- **线性项**：`errors.ts` 里还有几条只在英文旧句下匹配的行（如 `stale-write`）——逐条比对服务端现在真正返回的句子。
+- **判断项**：CLI 的 `split` 还没有「按大小」开关（目前只有 HTTP 路径有）；要跨端对称就加一个，否则在 README 说明「仅界面/HTTP」。
 - **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）；`concat.rs` 认知条目仍未更新。
 - **判断项（旧账）**：O52「改于」列排序/「今天新长出来的」；O56 `*.journal` 分档；焦点探 stamp 节流风险（`docs/NIGHT_QUEUE.md`）。
 
@@ -31,7 +31,12 @@ Round 1851（2026-12-18 04:30–04:50，20 分钟硬时间盒）拼回也能拒�
 `/split` 与 CLI 两条路径的同一句话一起改成 `none, gz, zst, bz2, xz, zip`，并加一条测试：传 `format=lz4` 必须 400 且提示里 **六个名字一个不少**。
 **验收（实测）**：`cargo test ... split_names_every_format` → **1 passed（1.98s）**；相邻两条 `split_refuses_an_existing_archive` / `merge_job_round_trips_the_file` → 各 **1 passed**。提交 **`7f38dea84`**。
 
-**没做的**：甲堆 #12 最后一项「按大小拆分」要动 core 的切分逻辑（后端目前没有任何 `size` 口径），本轮时间盒里做不完，留给下一轮。
+**四、第四步：按大小拆分其实只差一条参数。** `SplitPlan` 一直会按字节预算规划（`max_bytes`），但两个调用方都传 `None`——CLI 没暴露，`/split` 写死。
+本轮给 `/split` 加 `size=<字节>`（非正数/带单位的 `1MB` 一律 400，提示里给出字节写法），并在「按块数拆分」页加**「拆分方式」**：按块数显示「拆成几块」，按大小显示「每卷不超过 X MB」并换算成字节（0/负数回落 1 MB，不给后端 0 预算）。
+**验收（实测）**：`cargo test ... split_by_size_splits_a_two_megabyte_sheet_into_two_parts` → **1 passed（1.44s）**（2 MB 表、1 MB 预算 → 作业回报 `2 chunk(s)`）；
+`split_rejects_a_size_that_cannot_be_a_byte_budget` → **1 passed（1.94s）**（`0` 与 `1MB` 都 400、`parameter=size`、提示含「1 MB」）；
+`node --test splitformats.test.mjs` → **6 pass / 0 fail（80ms）**；`node --test ui-language` → **7 pass**；`npm --prefix frontend run typecheck` → **typecheck=ok**；`npm --prefix frontend run build` → **built in 1.02s**。
+提交 **`bae7565af`**（后端参数）/ **`dc787f1cb`（界面 + 测试）/ **`886890c8b`（progress/UI_REACH 与 e2e 幂等助手）**，push 一次 `87c459a47..886890c8b`。
 
 
 Round 1850
