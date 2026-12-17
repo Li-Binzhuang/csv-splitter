@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 白天**：写路径三批收口（export/filter、六个 CSV 写出、`convert` 全分支）+ 第三档六命令决定清单；**AOCI 的 resume 已实测被拒**（`managed_scope_source_guard_snapshot_changed`）——原因是 12-04 以来 382 个文件变过。
-- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞一致（`cli` 561、`docs` 25、`frontend` 1111、gate passed）；resume 尝试前后资产哈希**未变**（无坏写）；**等 libingzhuang 一句话：rollback 回前像 还是 onboarding 迁移**。
-- 明天第一件事：**等你裁决 AOCI 的两条路**（rollback / 迁移）——在此之前不要再跑 resume；决定后先走那一步，再按清单收口 `concat`/`merge`/`extract`/`report`/`chart`/`gate` 六个命令。
+- 当前在做什么：**12-17 白天**：写路径三批收口 + 第三档六命令决定清单；**AOCI 的 resume 已被拒**，回滚的风险也已换成数字——**baseline 在 12-04 后被改过 3 次，回滚是不对称减法（条目不在 write_set 里）→ 不能回滚**。
+- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞一致（`cli` 561、`docs` 25、`frontend` 1111、gate passed）；AOCI：resume 前后资产哈希未变（无坏写），**等 libingzhuang 一句话选迁移**（回滚已被数字否掉）。
+- 明天第一件事：**等你拍板 AOCI 迁移**（Legacy → Volumes v1；加法、可重来）；决定后先做那一步，再按清单收口 `concat`/`merge`/`extract`/`report`/`chart`/`gate`。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12363,6 +12363,16 @@ Round 1913（**收尾：第三档六个命令做成决定清单（每条实测 +
 Round 1914（**收工确认：完整 gate 再跑一次 passed；接力块更新到 36 笔；「做机制而非逐命令接线」定为明天第一件**, docs, accepted）：
 Round 1915（**挡住 AOCI 的东西写成三行卡片：具体对象 + 一条 resume 命令 + 已 30% 漂移的代价**, docs, accepted）：
 Round 1916（**执行 `aoci scope resume`：被 `managed_scope_source_guard_snapshot_changed` 拒绝；原因就是我们测到的漂移**, docs, accepted）：
+Round 1917（**回滚的数字风险查清：baseline 在 12-04 后被改过 3 次，回滚是不对称减法 → 应走迁移**, docs, accepted）：
+  一、**逐文件 `git log`**：`aoci.txt` **0** 次（最后 12-01）、`.aoci/config.json` **0** 次（最后 11-19）、
+     `.aoci/baseline.json` **3** 次（`b17215615` 12-04 10:23 / `6cc5bf4b4` 10:27 / `24354fc82` 16:30）。
+  二、**为什么否掉回滚**：①回滚会吃掉这 3 次已记录的 baseline；②事务 write_set 只有 4 件（aoci.txt/config/baseline/ledger），
+     **不含 `aoci.code.txt`** → baseline 倒退 13 天而条目停在今天，两者对不上；③重建 baseline 要 `scan`，而写入正被同一条恢复挡住——**回滚后卡死循环**；
+     ④ledger 也会被抹（审计流水丢失）。
+  三、**结论**：回滚不是低风险；**应走迁移（加法、可重来）**，仍需白天拍板。
+  四、数字写进卡片；未执行任何 AOCI 写。
+
+
   一、**结果 3（其他错误）**，两次输出原样记录：不带事务号 → 码 1 `command_failed`（机器事实 `transaction`）；
      带事务号 → 码 2 `managed_scope_invalid` / `managed_scope_internal_verify_failed: managed_scope_source_guard_snapshot_changed`。
   二、**没有坏字节**：三份资产哈希在命令前后一字未变（`4b2d09a4`/`92f283a6`/`8332221c`），收据仍在；`scope status` 仍 `observed_evidence_review_required`、observe 待复核 **74**。
