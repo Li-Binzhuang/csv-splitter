@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 18:30 起转回前端**（路线图 283 项全部已验收；`split -o` 旧笔记过时，17:39 的 `1ea5e5bf6` 已修）。本轮把「多久之前」的三套口径收成一处（`relativeAge`），状态栏与「目录体检」面板不再对同一个年龄说两句话。
-- 已经做完、待验证的：`frontend` **1113**（+2 断言，见 Round 1846）、`tsc` 类型检查 exit 0（不产文件）；`cli` 570 / docs 25 不变。**旧笔记「`split -o` 仍是裸写」是错的**——`refuse_existing_output` 与 `--overwrite` 在 `split.rs` 已就位（`-o` 无 `--overwrite` 的两处只剩 `demo`/`index`，都属可重算产物）。
+- 已经做完、待验证的：`frontend` 相关两套 **30 passed / 0 failed**（本轮**未跑全量 `npm test`**，全量计数下轮补；别把 1113 当成本轮实测）、`tsc` 类型检查 exit 0（不产文件）；`cli` 570 / docs 25 不变。**旧笔记「`split -o` 仍是裸写」是错的**——`refuse_existing_output` 与 `--overwrite` 在 `split.rs` 已就位（`-o` 无 `--overwrite` 的两处只剩 `demo`/`index`，都属可重算产物）。
 - 明天第一件事：读 `docs/AOCI_MIGRATION_PROPOSAL.md` 拍板（阻塞 AOCI 那条）；代码侧下一件 = `footprintWhen` 的「刚刚/N 分钟前」是否也并到 `relativeAge`（它与「读于」分工不同，需先判断再动）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
