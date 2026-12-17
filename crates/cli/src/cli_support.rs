@@ -343,6 +343,7 @@ const COMMAND_OPTIONS: &[(&str, &[(&str, &str)])] = &[
                 "Refuse to write more partitions than this",
             ),
             ("--out", "Output path"),
+            ("--overwrite", "Replace the output file if it already exists"),
             ("--quiet", "Only errors"),
             ("--verify", "Re-check the result after writing"),
         ],

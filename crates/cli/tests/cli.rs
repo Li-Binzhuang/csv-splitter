@@ -23021,6 +23021,64 @@ fn merge_refuses_an_unexpected_chunk_count() {
     assert!(!dir.join("joined.csv").exists(), "no half-written output");
 }
 
+/// `partition -o` writes one archive file, so rerunning the same partition used to replace
+/// last run's archive without a word. Refuse first (before the engine runs) and only replace
+/// with `--overwrite`.
+#[test]
+fn partition_refuses_to_overwrite_an_existing_archive() {
+    let dir = TempDir::new("partitionoverwrite");
+    std::fs::write(dir.join("in.csv"), "city,amount\nCDMX,1\nGDL,2\nCDMX,3\n").unwrap();
+    let out = dir.join("parts.zip");
+
+    let run = |extra: &[&str]| {
+        Command::new(bin())
+            .args([
+                "partition",
+                dir.join("in.csv").to_str().unwrap(),
+                "--by",
+                "city",
+                "--format",
+                "zip",
+                "--out",
+                out.to_str().unwrap(),
+            ])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+
+    let ok = run(&[]);
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    assert!(out.exists(), "the archive must exist after a clean run");
+    let before = std::fs::read(&out).unwrap();
+
+    let refused = run(&[]);
+    let stderr = String::from_utf8_lossy(&refused.stderr);
+    assert_eq!(refused.status.code(), Some(2), "{stderr}");
+    assert!(
+        stderr.contains("already exists"),
+        "要说清文件已存在：{stderr}"
+    );
+    assert!(stderr.contains("--overwrite"), "要说清怎么覆盖：{stderr}");
+    assert_eq!(
+        std::fs::read(&out).unwrap(),
+        before,
+        "被拒的写不得碰旧归档"
+    );
+
+    let replaced = run(&["--overwrite"]);
+    let stderr = String::from_utf8_lossy(&replaced.stderr);
+    assert_eq!(replaced.status.code(), Some(0), "{stderr}");
+    assert!(
+        stderr.contains("overwriting existing"),
+        "显式覆盖要留一句：{stderr}"
+    );
+}
+
 /// `merge -o` writes a joined data file; rerunning the same merge used to replace last
 /// run's result without a word. Refuse instead, and only replace with `--overwrite`.
 #[test]

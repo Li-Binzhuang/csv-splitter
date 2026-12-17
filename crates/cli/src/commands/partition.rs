@@ -1,6 +1,6 @@
 use crate::{
-    human_bytes, out_path_or_default, parse_delimiter, print_command_help, report_failure,
-    spawn_reporter, Parser,
+    human_bytes, out_path_or_default, parse_delimiter, print_command_help, refuse_existing_output,
+    report_failure, spawn_reporter, Parser,
 };
 use csvx_core::types::CompressFormat;
 use std::path::PathBuf;
@@ -18,9 +18,14 @@ pub(crate) fn cmd_partition(args: &[String]) -> i32 {
     let mut verify = false;
     let mut delim = "auto".to_string();
     let mut quiet = false;
+    // `partition` writes one archive file, not a directory tree: re-running the
+    // same command would silently replace the previous result. Same rule as the
+    // other writers — refuse first, `--overwrite` to replace.
+    let mut overwrite = false;
 
     while let Some(arg) = p.next() {
         match arg.as_str() {
+            "--overwrite" => overwrite = true,
             "--by" => match p.value("--by") {
                 Ok(v) => by = Some(v),
                 Err(e) => {
@@ -129,6 +134,12 @@ pub(crate) fn cmd_partition(args: &[String]) -> i32 {
             }
         },
     };
+    // Refuse before the engine starts: a rejected run must leave the previous
+    // archive's bytes untouched (and cost nothing but a stat).
+    if let Err(code) = refuse_existing_output(&expected, overwrite) {
+        return code;
+    }
+
     let config = csvx_core::partition::PartitionConfig {
         input: input.clone(),
         output: out,
