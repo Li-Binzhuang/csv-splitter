@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 夜 20:37**，撤销/重做的「中英混」已清（清单 18 → 16）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
-- 已经做完、待验证的：失败消息 **16 条英文债**，其中 11/12 已清；守卫 `checked=20 allowlisted=16`、refusals `total=77`、frontend 25 条、cli/docs 各绿。**未执行任何 AOCI 写**。
-- 今天第一件事：按清单「怎么清」清**参数缺失类**（`by is required` / `x is required` / `q is required` 等 8 条，一句话一条）；AOCI recovery 待解。
+- 已经做完、待验证的：**一页纸手册 `docs/MESSAGE_AND_WRITE_RULES.md`**（写路径分类→规则、拒绝覆盖三条、失败消息五条、守卫与盲区）；写路径无已知开口；守卫在 gate（`message-rules`），清单 **16** 条具名债务；`serve` 234、`cli` 571、`frontend` 1113、docs 25、gate passed。**未执行 AOCI 写**。
+- 夜间第一件：**从 16 条具名债务里挑最容易被看到的 2–3 条清掉**（先 `by is required`/`insert needs row`/`copy needs from and to` 这类参数缺失句），每清一条从 `MESSAGE_RULES_ALLOWLIST.json` 删一行；白天第一件仍是读提案拍板。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：`serve` 的 `/journal` undo/redo **空栈 409 没有测试**（CLI 侧有 `undo_and_redo_are_symmetric`，HTTP 侧只测了栈内容）；参数缺失类 8 条英文句待清（`by`/`x`/`y`/`q`/`sql`/`name`/`row`/`from+to`）；浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）。
@@ -12451,6 +12451,15 @@ Round 1929（**第五条失败消息规矩 + 前端显示实测（发现消息�
 Round 1930（**失败消息五条规则 → 可执行守卫（gate 新阶段 `message-rules`），注入坏文案必红**, test, accepted）：
 Round 1931（**把 18 条英文债务摊开 + 守卫自述「它会漏什么」**, docs, accepted）：
 Round 1932（**验闸：新增纯英文失败句必红且红得有名，旧 18 条仍绿；自测断言理由**, test, accepted）：
+Round 1933（**一页纸操作手册：写路径 + 拒绝覆盖 + 五条失败消息 + 守卫；顺带把 18→16 的数字改对**, docs, accepted）：
+  一、`docs/MESSAGE_AND_WRITE_RULES.md`：四段，按「明天第一次读的人照着做」写——①先分类再套规则的顺序（含 partition/split/convert --all-sheets 的教训）；
+     ②拒绝覆盖三条（单文件/目录/衍生物，各一行）；③失败消息五条（中文、无裸 errno、给下一步、翻译不删诊断、错误与建议分开/权限专门 hint）；
+     ④守卫（gate 阶段、16 条具名债务、它会漏什么、验闸注入法）。
+  二、**数字纠正**：允许清单已从 18 降到 **16**（`nothing to undo`/`nothing to redo` 已由并发线清掉），
+     `MESSAGE_RULES_DEBT.md` 与 `BUG_CLASSES.md` 里的「18」改成 16。
+  三、docs 25 passed、`message_rules=ok checked=20 allowlisted=16`。只改文档，未动文案。
+
+
   一、在 `serve.rs` 末尾临时加一条新错误 `Cannot read this file` → 守卫 **broken**，理由逐字是
      **「纯英文失败句（未在清单里）」**（不是「关键词没匹配上」）；撤销后恢复 **ok（checked=22 allowlisted=18）**——**旧债没有被闸变成永久红**。
   二、自测开关 现在不只是「坏文案返回非空」，还**断言理由**：裸 OS 码 →「裸 OS 码」、英文 →「纯英文失败句（未在清单里）」、
