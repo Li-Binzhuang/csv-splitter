@@ -162,6 +162,24 @@ test("the live Chinese empty-stack 409 keeps its next step", async () => {
   assert.doesNotMatch(redo.hint, /刷新/);
 });
 
+// Every refusal body pairs its sentence with a next step, and some are far better than a guess
+// keyed on the status: the journal-conflict 409 spells out three steps because discarding edits
+// cannot be undone. `describeError` used to ignore that field entirely.
+test("a refusal keeps the server's own next step, not a guess from the status", async () => {
+  const { describeError } = await import("../src/lib/errors.ts");
+  const steps = "① 先看下面的「编辑记录」，确认这些改动是不是你做的；② 要是不想留就丢弃";
+  const shown = describeError({
+    message: "这条编辑记录引用了这张表里已经没有的内容，所以这次没有写入",
+    status: 409,
+    hint: steps,
+  });
+  assert.equal(shown.hint, steps);
+  assert.doesNotMatch(shown.hint, /刷新/);
+  // No hint from the server: the status fallback is all there is, and it stays.
+  const bare = describeError({ message: "some other 409", status: 409 });
+  assert.match(bare.hint, /刷新/);
+});
+
 // The chart export throws our own English sentinel; the reader should not see it.
 test("a canvas-less browser is described, not named", async () => {
   const { describeError } = await import("../src/lib/errors.ts");

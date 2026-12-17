@@ -17,6 +17,8 @@ interface ApiFailure {
   message: string;
   status: number;
   endpoint?: string;
+  /** The backend's own next step, when the failure carries one. */
+  hint?: string;
 }
 
 function apiFailure(problem: unknown): ApiFailure | null {
@@ -272,6 +274,15 @@ export function describeError(problem: unknown): Failure {
       KNOWN_MESSAGES.find((entry) => entry.pattern.test(api.message)) ??
       GENERIC_MESSAGES.find((entry) => entry.pattern.test(api.message));
     if (known) return { message: known.message, hint: known.hint ?? "" };
+    // The server ships a `hint` with its refusals, and several of them are richer than anything
+    // this file could guess: the journal-conflict 409 spells out three steps (read the edit log,
+    // discard it, or export a copy first) because discarding edits cannot be undone. Until now
+    // that whole sentence was thrown away and every unmatched 409 fell to 「刷新一下再看最新值」,
+    // which is useless advice for a conflict, an empty stack, or a job that cannot be cancelled.
+    // A hint from whoever knows the state beats a guess keyed on the status code.
+    if (typeof api.hint === "string" && api.hint.trim() !== "") {
+      return { message: api.message, hint: api.hint };
+    }
     switch (api.status) {
       case 400:
         return { message: api.message, hint: "检查请求里的字段" };

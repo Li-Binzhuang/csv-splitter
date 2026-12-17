@@ -22,6 +22,8 @@ import {
   UNWRITABLE_VALUE,
   setCellWithExpect,
   undo,
+  renameColumn,
+  dropColumn,
   type CellResponse,
   type EditPreview,
   type JournalResponse,
@@ -892,6 +894,11 @@ export function DataTable({
     };
   }, [path]);
   const [cellMenu, setCellMenu] = useState<{ x: number; y: number; row: number; col: number } | null>(null);
+  // 列头：右键菜单 + 行内改名。两个动作都写 journal，所以撤销走同一条 `undo` 路径。
+  const [columnMenu, setColumnMenu] = useState<{ x: number; y: number; column: string } | null>(null);
+  const [renamingColumn, setRenamingColumn] = useState<string | null>(null);
+  const [renameDraft, setRenameDraft] = useState("");
+  const [confirmDropColumn, setConfirmDropColumn] = useState<string | null>(null);
   const [advanced, setAdvanced] = useState(false);
   const [sampledColumns, setSampledColumns] = useState<SampledColumn[]>([]);
   const [manualWidths, setManualWidths] = useState<{ [column: string]: number }>(() =>
@@ -2214,6 +2221,61 @@ export function DataTable({
 
   // What the last write did, so 撤销 can name it instead of saying "一步".
   const lastWriteRef = useRef<Receipt | null>(null);
+  const closeColumnMenu = () => {
+    setColumnMenu(null);
+    setConfirmDropColumn(null);
+  };
+
+  // 右键菜单只在按下时打开；Esc / 点别处关掉，和单元格右键菜单同一套手感。
+  useEffect(() => {
+    if (!columnMenu) return;
+    const close = () => closeColumnMenu();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+    };
+    document.addEventListener("mousedown", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [columnMenu]);
+
+  const commitColumnRename = async () => {
+    const from = renamingColumn;
+    const to = renameDraft.trim();
+    if (!from) return;
+    if (to === "" || to === from) {
+      setRenamingColumn(null);
+      return;
+    }
+    if (columns.includes(to)) {
+      setNotice(`「${to}」已经是表里另一个列名；换一个名字再改。`);
+      return;
+    }
+    try {
+      await renameColumn(path, from, to);
+      setRenamingColumn(null);
+      setNotice(`已把「${from}」改名为「${to}」——可撤销；撤销后列名恢复。`);
+      await reloadSheet(true);
+    } catch (problem) {
+      setNotice(`改列名失败：${formatError(problem)}`, true);
+    }
+  };
+
+  const dropOneColumn = async (name: string) => {
+    try {
+      await dropColumn(path, name);
+      closeColumnMenu();
+      setNotice(
+        `已从整张表移除「${name}」——可撤销；撤销后列和数据都回来。`,
+      );
+      await reloadSheet(true);
+    } catch (problem) {
+      setNotice(`删列失败：${formatError(problem)}`, true);
+    }
+  };
+
   const afterWrite = async (
     message: string,
     subject: UndoSubject | null = null,

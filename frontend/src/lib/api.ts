@@ -274,11 +274,15 @@ export class ApiError extends Error {
 
   readonly endpoint: string;
 
-  constructor(message: string, status: number, endpoint: string) {
+  /** The server's own next step, when it sent one. `errors.ts` prefers it over a status guess. */
+  readonly hint: string;
+
+  constructor(message: string, status: number, endpoint: string, hint = "") {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.endpoint = endpoint;
+    this.hint = hint;
   }
 }
 
@@ -385,7 +389,13 @@ async function perform<T>(
       parsed && typeof parsed === "object" && "error" in parsed
         ? String((parsed as { error: unknown }).error)
         : `HTTP ${response.status}`;
-    throw new ApiError(message, response.status, endpoint);
+    // The refusal bodies pair the sentence with a next step; dropping it forced `errors.ts` to
+    // guess one from the status code alone.
+    const hint =
+      parsed && typeof parsed === "object" && "hint" in parsed
+        ? String((parsed as { hint: unknown }).hint)
+        : "";
+    throw new ApiError(message, response.status, endpoint, hint);
   }
   return parsed as T;
 }
@@ -890,6 +900,15 @@ export function setCellWithExpect(options: {
 
 export function previewEdit(path: string, ops: string): Promise<EditPreview> {
   return request(PATHS.edit, { path, action: "transaction", ops, preview: 1 }, post);
+}
+
+/** 改列名 / 删列：结构操作写进同一份 journal，所以与单元格编辑共用同一条撤销路径。 */
+export function renameColumn(path: string, from: string, to: string): Promise<EditResult> {
+  return request(PATHS.edit, { path, action: "rename", from, to }, post);
+}
+
+export function dropColumn(path: string, name: string): Promise<EditResult> {
+  return request(PATHS.edit, { path, action: "drop", name }, post);
 }
 
 /** 撤销一步（一个事务块算一步）。与命令行共用同一份 journal。 */

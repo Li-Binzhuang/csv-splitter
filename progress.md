@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-18 02:30 轮**：空栈 409 现在真的有中文句子可答（服务端本来就返回中文，前端只匹配英文 → 落到「刷新一下」）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
-- 已经做完、待验证的：`undo-empty`/`redo-empty` 改成中英双匹配，撤销按钮连按两次给的是「先改一处，再来撤销」；README 5 句假承诺已处理；UI 可达性表 25 行；docs 25 passed。
+- 当前在做什么：**12-18 02:30 轮**：两条都落盘了——空栈 409 有中文句子可答；`ApiError` 开始带服务端 `hint`，冲突类 409 不再拿到「刷新一下」。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
+- 已经做完、待验证的：`undo-empty`/`redo-empty` 中英双匹配；服务端 `hint` 现在会到界面（errors 23、refusal 组 20、typecheck ok）；README 5 句假承诺已处理；UI 可达性表 25 行；docs 25 passed。
 - 今天第一件事：**先读提案拍板**；之后按 `UI_REACH.md`：每条「仅 CLI」要么补入口、要么改口径，先挑用户最常撞上的。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
@@ -27,6 +27,15 @@ Round 1850（2026-12-18 02:30–02:50，20 分钟硬时间盒）连按两次「�
 **验收（实测）**：`node --test frontend/tests/errors.test.mjs` → **22 pass / 0 fail（69.8ms）**；新增一条
 「the live Chinese empty-stack 409 keeps its next step」断言 hint 命中「先改一处，再来撤销」且 **不含「刷新」**；
 `node --test frontend/tests/helpempty.test.mjs` → **6 pass / 0 fail（72.7ms）**（refusalHelp 行数下限没被这步打破）。
+
+
+**三、第二个小步：服务端的下一步一直被丢掉。** 拒稿体里几乎每条都带 `hint`（`cancel` 的 409 说「等它跑完，或停掉服务」，
+`journal-conflict` 的 409 更进一步：**先看编辑记录 → 要留就先导出备份 → 再丢弃**，因为丢编辑不可逆）。`ApiError` 只留
+`error`，`describeError` 只能按状态码现猜，于是这类冲突拿到的是「刷新一下再看最新值」。本轮让 `ApiError` 带上 `hint`，
+`describeError` 在无已知规则命中时**优先用服务端那句**，没有才落状态码兜底。
+
+**验收（实测）**：`node tests/errors.test.mjs` → **23 pass / 0 fail（67.3ms）**（新增一条断言 hint 全等、且不含「刷新」，并另断言无 hint 的 409 仍走兜底）；
+`node --test refusal/refusals/refusal-samples/notice/helpempty` → **20 pass / 0 fail（85.8ms）**；`npm run typecheck` → **typecheck=ok**。
 
 
 Round 1849（2026-12-18 00:30–00:50，20 分钟硬时间盒）「行没了」这条规则终于有活代码
