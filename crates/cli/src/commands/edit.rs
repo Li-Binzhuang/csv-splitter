@@ -3,6 +3,7 @@ use crate::commands::shared::json_escape;
 use crate::commands::sort::parse_sort_columns;
 use crate::{
     check_expect, check_formula, check_output, human_bytes, journal_push, parse_delimiter,
+    refuse_existing_output,
     parse_quotes, print_command_help, report_failure, spawn_reporter, warn_journal_damage, Parser,
     MAX_DELETE_RUNS,
 };
@@ -514,14 +515,9 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
             if let Err(code) = check_output(Some(&input), &output) {
                 return code;
             }
-            // 同名冲突要么提示、要么加序号，**不能静默覆盖**：默认拒绝并说清怎么覆盖。
-            if output.exists() && !overwrite {
-                eprintln!(
-                    "error: {} already exists; refusing to overwrite it",
-                    output.display()
-                );
-                eprintln!("hint: pass --overwrite to replace it, or choose a different -o path");
-                return 2;
+            // 同名冲突**不能静默覆盖**：默认拒绝，并说清怎么覆盖。
+            if let Err(code) = refuse_existing_output(&output, overwrite) {
+                return code;
             }
             let (tx, rx) = mpsc::channel();
             let reporter = spawn_reporter("edit", rx, json);

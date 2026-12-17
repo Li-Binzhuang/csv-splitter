@@ -802,6 +802,7 @@ FILTER OPTIONS
                           notempty, ~re:PATTERN, "col in a,b,c")
       --any               OR the predicates instead of AND
   -o, --out <file>        Write matching rows to a CSV instead of listing row numbers
+      --overwrite         Replace an existing -o file (default: refuse with exit 2)
       --verify            Re-read the output and check it holds exactly the matches
       --limit <n>         Stop after n matches (default: 10000)
       --show <n>          Also print the first n matching rows
@@ -1529,6 +1530,24 @@ pub(crate) fn check_output(input: Option<&Path>, output: &Path) -> Result<(), i3
         eprintln!("note: overwriting existing {}", output.display());
     }
     Ok(())
+}
+
+/// Refuse to replace an existing output unless the user said `--overwrite`.
+///
+/// Overwriting is the one write that destroys something without asking, so the
+/// default is to stop with exit code 2 and print how to proceed. A rerun with the
+/// same `-o` path is the common case, which is exactly when a silent replace
+/// costs the most.
+pub(crate) fn refuse_existing_output(output: &Path, overwrite: bool) -> Result<(), i32> {
+    if overwrite || !output.exists() {
+        return Ok(());
+    }
+    eprintln!(
+        "error: {} already exists; refusing to overwrite it",
+        output.display()
+    );
+    eprintln!("hint: pass --overwrite to replace it, or choose a different -o path");
+    Err(2)
 }
 
 /// Warn when a file looks like it uses a different quote escape than RFC 4180.

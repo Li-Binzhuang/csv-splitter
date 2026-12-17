@@ -1,8 +1,8 @@
 use crate::commands::shared::materialize_compressed;
 use crate::commands::sort::parse_sort_columns;
 use crate::{
-    check_output, parse_delimiter, print_command_help, report_failure, self_check, spawn_reporter,
-    warn_pending_edits, Parser,
+    check_output, parse_delimiter, print_command_help, refuse_existing_output, report_failure,
+    self_check, spawn_reporter, warn_pending_edits, Parser,
 };
 use csvx_core::filter::{self, FilterSpec};
 use std::path::PathBuf;
@@ -22,6 +22,7 @@ pub(crate) fn cmd_filter(args: &[String]) -> i32 {
     let mut json = false;
     let mut materialize = false;
     let mut show = 0usize;
+    let mut overwrite = false;
     let mut delim = "auto".to_string();
 
     while let Some(arg) = p.next() {
@@ -69,6 +70,7 @@ pub(crate) fn cmd_filter(args: &[String]) -> i32 {
                 }
             },
             "--json" => json = true,
+            "--overwrite" => overwrite = true,
             "--show" => match p
                 .value("--show")
                 .and_then(|v| v.parse().map_err(|_| "bad --show".to_string()))
@@ -175,11 +177,20 @@ pub(crate) fn cmd_filter(args: &[String]) -> i32 {
         });
         let target = stage.clone().unwrap_or_else(|| out.clone());
 
-        let (tx, rx) = mpsc::channel();
-        let reporter = spawn_reporter("filter", rx, true);
-        if let Err(code) = check_output(Some(&input), &target) {
+        // 先挡「写回输入文件」（那条的措辞更具体），再挡同名覆盖；`--order` 时匹配行
+        // 先落临时 stage，判据必须落在用户的 `-o` 上，否则正式输出照样被静默覆盖。
+        let same_as_input = input.canonicalize().ok() == out.canonicalize().ok();
+        if !same_as_input {
+            if let Err(code) = refuse_existing_output(&out, overwrite) {
+                return code;
+            }
+        }
+        if let Err(code) = check_output(Some(&input), &out) {
             return code;
         }
+
+        let (tx, rx) = mpsc::channel();
+        let reporter = spawn_reporter("filter", rx, true);
         let result = filter::extract_style(&input, delimiter, &set, &target, quotes, &tx);
         drop(tx);
         let _ = reporter.join();

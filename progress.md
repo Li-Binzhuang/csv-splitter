@@ -1,11 +1,29 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 白天**：CLI 导出同名覆盖收口完——`edit export` **默认拒绝**同名输出（退出码 2 + 提示 `--overwrite`），加开关才替换并留 `note: overwriting existing …`；导出完成行已带 **文件名 + 「在浏览器的下载文件夹」**。
-- 已经做完、待验证的：journal 冲突只拦「确定错」（`serve` 233）；三条拒绝判据各挂例子；灰按钮理由复核；导出位置成文；`cli` **558**、`frontend` **1111**、clippy 干净；**其它带 `-o` 的命令（filter/convert 等）仍会 note 后覆盖**——下一批。
-- 明天第一件事：**把「同名覆盖默认拒绝」推到其余带 `-o` 的命令**（`filter` / `convert` / `split` …），逐个按同一措辞收口，每个一条测试；仍只改这一件事，不顺手改别的。
+- 当前在做什么：**12-17 白天**：同名覆盖的默认拒绝已**从 `edit export` 推到 `filter -o`**（共用 `refuse_existing_output`，退出码 2 + 提示 `--overwrite`；带 `--order` 时判据落在用户 `-o` 上，不再放过临时 stage 的盲区）。
+- 已经做完、待验证的：`edit export` + `filter -o` 两处收口同措辞；`cli` 全量 **558 + 1 新增 = 559**；journal 冲突只拦「确定错」（`serve` 233）；灰按钮理由复核；导出位置成文；clippy 干净。
+- 下一步第一件事：**把同一收口推到下一批带 `-o` 的命令**（先 `sort -o`，再 `convert` / `dedupe` / `groupby` / `pivot` / `lookup` / `columns`），每条一条测试、逐个提交；不顺手改别的。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
+- **线性项（新增）**：带 `-o` 的命令还剩 **7 个**未收口（`sort` / `convert` / `dedupe` / `groupby` / `pivot` / `lookup` / `columns`），每个都要加 `--overwrite` 并把判据放在**用户的 `-o`** 而不是内部 stage。
 - **判断项**：O52「改于」列要不要按时间排序、要不要标「今天新长出来的」；O56 `*.journal` 归 `generated` 但备注「不建议删」，要不要单独一档；焦点探 stamp 的节流风险（`docs/NIGHT_QUEUE.md`）。
+
+Round 1842（2026-12-17 10:30–10:50，20 分钟硬时间盒）同名覆盖默认拒绝：从 export 推到 filter
+
+**下一步第一件事**：`filter -o` 的同名覆盖收口（本轮做完）→ 下一轮先 `sort -o`。
+
+**一、落盘（第 1 分钟）。** `git status --porcelain` **空**、`origin/main..HEAD` **0**（无需 push）；但最近提交 `968525ced` 在 **10:29:54**，距今 **约 1 分钟** → 按互斥规则先只读侦察（定位 13 处 `check_output` 调用、`edit export` 的拒绝措辞与测试），等到 **10:41**（最近提交满 10 分钟、工作区仍干净）才动笔。
+
+**二、小步：`filter -o` 原来会 `note:` 一句就覆盖，重跑同一条过滤等于静默吃掉上次结果。**
+- 新增 `cli_support::refuse_existing_output(output, overwrite)`：已存在且未给 `--overwrite` → `error: <path> already exists; refusing to overwrite it` + `hint: pass --overwrite …`，退出码 **2**；`edit export` 改用同一个函数（措辞只留一处）。
+- `filter` 加 `--overwrite`（帮助里同步一行），判据放在**用户的 `-o`** 上、且在写临时文件之前——`--order` 时匹配行先落 stage，只查 stage 永远「不存在」，覆盖照样静默发生。
+- 测试 `filter_refuses_to_overwrite_an_existing_file`：第一次建出 `big.csv` → 第二次退出码 2、旧字节不变、提示含 `already exists` / `--overwrite` → 第三次带开关成功且留 `overwriting existing`。
+
+**验收（实测）**：`cargo test -p csvx-cli --test cli filter_refuses_to_overwrite_an_existing_file` → **1 passed / 0 failed**（2.13s，`558 filtered out`）；`git log` → `3ea85f70d`。
+
+**三、踩到的坑（写下来省下次一轮）。** 本会话 `cargo` 不在 PATH，`with_retry` 包 `timeout 300 cargo …` 直接 `exit 127`（`timeout: exec(cargo): No such file or directory`）——必须显式 `$HOME/.cargo/bin/cargo`。
+
+**本轮勾掉**：`filter -o` 同名覆盖默认拒绝（线性，含测试）。**本轮补**：其余 7 个带 `-o` 的命令未收口（线性，新增）；两条浏览器观感 + 两处时间口径 + O52/O56/焦点探 stamp（判断项留白天）。
 
 Round 1841（2026-12-17 06:30–06:50，20 分钟硬时间盒）不可撤销的按钮：先说「不可撤销」，再点第二次
 

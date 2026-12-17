@@ -23553,3 +23553,72 @@ fn export_overwrites_when_told_to() {
         "id,amount\nA,1\nB,2\n"
     );
 }
+
+/// 同名覆盖的默认拒绝从 `edit export` 推到 `filter -o`（12-17 白天，逐命令收口）。
+///
+/// 带 `--order` 时匹配行先写临时文件再排序，正式输出只在最后一步被写——所以
+/// 判据必须落在用户的 `-o` 上，否则查临时文件永远不存在，覆盖照样静默发生。
+#[test]
+fn filter_refuses_to_overwrite_an_existing_file() {
+    let dir = TempDir::new("filter-overwrite");
+    let input = dir.join("t.csv");
+    std::fs::write(&input, "id,amount\nA,1\nB,2\n").unwrap();
+    let out = dir.join("big.csv");
+
+    let first = Command::new(bin())
+        .args([
+            "filter",
+            input.to_str().unwrap(),
+            "--where",
+            "amount>0",
+            "-o",
+            out.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        first.status.success(),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+    let before = std::fs::read(&out).unwrap();
+
+    let second = Command::new(bin())
+        .args([
+            "filter",
+            input.to_str().unwrap(),
+            "--where",
+            "amount>0",
+            "-o",
+            out.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&second.stderr);
+    assert_eq!(second.status.code(), Some(2), "{stderr}");
+    assert!(
+        stderr.contains("already exists"),
+        "要说清文件已存在：{stderr}"
+    );
+    assert!(stderr.contains("--overwrite"), "要说清怎么覆盖：{stderr}");
+    assert_eq!(std::fs::read(&out).unwrap(), before, "被拒的写不得碰旧文件");
+
+    let third = Command::new(bin())
+        .args([
+            "filter",
+            input.to_str().unwrap(),
+            "--where",
+            "amount>0",
+            "-o",
+            out.to_str().unwrap(),
+            "--overwrite",
+        ])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&third.stderr);
+    assert_eq!(third.status.code(), Some(0), "{stderr}");
+    assert!(
+        stderr.contains("overwriting existing"),
+        "覆盖要留痕：{stderr}"
+    );
+}
