@@ -65,7 +65,7 @@ def problems(found: dict[str, list[tuple[int, str]]]) -> list[str]:
             if GENERIC_ENUM.search(text):
                 out.append(f"{path}:{line} 泛化句吞了枚举值：{text!r}")
             if not CJK.search(text) and not MACHINE.match(text):
-                out.append(f"{path}:{line} 纯英文失败句（未在清单里）：{text!r}")
+                out.append(f"{path}:{line} 纯英文失败句（中文产品的失败文案里不应出现）：{text!r}")
     return out
 
 
@@ -80,7 +80,7 @@ def self_test() -> int:
     bare = problems({"f": cases["bare_os"]})
     assert bare and "裸 OS 码" in bare[0], "bare os code must fail and say why"
     english = problems({"f": cases["english"]})
-    assert english and "纯英文失败句（未在清单里）" in english[0], "unlisted English must fail and say why"
+    assert english and "纯英文失败句（中文产品的失败文案里不应出现）" in english[0], "unlisted English must fail and say why"
     swallowed = problems({"f": cases["swallowed"]})
     assert swallowed and "泛化句吞了枚举值" in swallowed[0], "generic + enum must fail and say why"
     print("message_rules_self_test=ok")

@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 夜 22:30 Round 1848**，空栈 409 有测试了；上轮遗留（债务归零 + 删允许清单）已落盘并推上 origin。
-- 已经做完、待验证的：`message_rules=ok checked=13`（允许清单已删，任何纯英文失败句都红）；`doc_counts=ok rules=5`；`serve` 新增 1 条（空栈 undo/redo）；`errors.ts` 两条 dead mapping 的删除尝试**会让前端 2 条测试红**（见 Round 1848），已回退。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；然后按 Round 1848 的实测结论决定 `errors.ts` 那两条：真删就必须同时给 `refusalHelp` 补一条替代行（`撤销` 查询与 `>= 15` 行数两条断言绑在它们身上）。
+- 已经做完、待验证的：**英文债务归零、允许清单与债务表已删除**；守卫 `message-rules` 现在对**任何**纯英文失败句都红（注入复验过）；`doc-counts` 只剩「规矩条数/剩余开口」两项；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed；**未执行 AOCI 写**。
+- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；夜里不再清债，转 `NIGHT_QUEUE` 里剩下的未决项（AOCI 迁移待批、journal 指纹待白天）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）；`refusalHelp()` 的行数下限（15）与「撤销」查询目前只由 `errors.ts` 那两条 dead mapping 撑着，删之前要先补一条替代行。
@@ -12467,6 +12467,19 @@ Round 1933（**一页纸操作手册：写路径 + 拒绝覆盖 + 五条失败�
 Round 1934（**「一个数字只有一个来源」进 gate（`doc-counts`），三条注入实测必红；4 个数字各自的来源写成表**, test, accepted）：
 Round 1935（**清掉 4 条具名英文债务：by / insert / copy / drop，清单 16→12**, fix, accepted）：
 Round 1936（**债务第二批：sql/q/find/expr 四条，清单 12→8**, fix, accepted）：
+Round 1937（**先查消费方再清：8 条全改中文，债务归零，删掉允许清单，守卫改成「任何英文都红」**, fix, accepted）：
+  一、**消费方审计（只读）**：`chunks/format/lang/limit/x/y` 只在 `serve.rs` 出现；`restored…` 只在 `edit.rs`；
+     `unknown client` 被 **两处测试**（`tests/cli.rs` 与 `mcp_config.rs` 单测）按英文匹配——**改它必须同时改断言**，没有脚本解析它。
+     结论：8 条里**没有一条是协议/机器格式**，全部可安全中文化。
+  二、原文→改后：`chunks must be positive`→`分卷数必须大于 0`；`format must be md or html`→`format 只能是 md 或 html`；
+     `lang must be en or zh`→`lang 只能是 en 或 zh`；`limit must be positive`→`limit 必须大于 0`；`x/y is required`→`没有给 x/y 参数`；
+     `restored…`→`已恢复压缩前的底稿与日志`；`unknown client`→`不认识的客户端`（两处测试断言同步改）。
+  三、**debt=0**：删除 `docs/MESSAGE_RULES_ALLOWLIST.json` 与 `docs/MESSAGE_RULES_DEBT.md`；守卫删掉 allowlist 逻辑，
+     **任何纯英文失败句都红**（理由改成「中文产品的失败文案里不应出现」）；`doc-counts` 去掉 debt 一项；`COUNT_SOURCES` 删该行。
+  四、**注入复验**：新加 `Cannot read this file` → **broken**（理由点名）；撤销 → `message_rules=ok checked=13`。
+  五、`serve` 234、`cli` 571、docs 25、**完整 gate passed**（`tests` 首跑 flaky，retry ok）。
+
+
   一、原文→改后：`sql is required`（order/query 两路由）→`没有给 sql 参数`；`q is required`→`没有给搜索词`；
      `find is required`→`没有给 find 参数`；`expr is empty`→`公式表达式是空的`；hint 一并中文，机器标识保留。
   二、清单重生 **12→8**，债务表删 4 行并重编号 8；`BUG_CLASSES`/手册同步 8。`message_rules=ok checked=18 allowlisted=8`、`doc_counts=ok debt=8 rules=5`。
