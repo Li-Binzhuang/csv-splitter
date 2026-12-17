@@ -6,8 +6,8 @@ Prose is easy to forget; this scans the source for the three mechanically detect
 
   1. no bare OS code (`os error 13`) in user-facing text — the Chinese sentence says 错误码, so
      an English errno means the mapping was bypassed;
-  2. no pure-English failure sentence unless it is on the reviewed allowlist, so new English
-     debt cannot be added silently (the allowlist is the acknowledged remainder, not a target);
+  2. no pure-English failure sentence at all — the reviewed allowlist was cleared to zero on
+     2026-12-17 and then deleted, because an empty allowlist is an invitation to add to it;
   3. translating must not delete the diagnosis — a generic Chinese sentence followed by a
      Rust enum in brackets (`读写失败（InvalidInput）`) is exactly what the first attempt did.
 
@@ -21,17 +21,15 @@ Prose is easy to forget; this scans the source for the three mechanically detect
 
     python3 scripts/check_message_rules.py            # exit 1 when a rule breaks
     python3 scripts/check_message_rules.py --self-test
-    python3 scripts/check_message_rules.py --update-allowlist   # after a reviewed rename
 """
 
-import json
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TARGETS = [ROOT / "crates/cli/src/serve.rs"] + sorted((ROOT / "crates/cli/src/commands").glob("*.rs"))
-ALLOWLIST = ROOT / "docs/MESSAGE_RULES_ALLOWLIST.json"
+
 CJK = re.compile(r"[\u4e00-\u9fff]")
 STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 OS_ERROR = re.compile(r"os error \d+")
@@ -58,7 +56,7 @@ def literals(path: pathlib.Path) -> list[tuple[int, str]]:
     return out
 
 
-def problems(found: dict[str, list[tuple[int, str]]], allowlist: set[str]) -> list[str]:
+def problems(found: dict[str, list[tuple[int, str]]]) -> list[str]:
     out = []
     for path, items in found.items():
         for line, text in items:
@@ -66,28 +64,24 @@ def problems(found: dict[str, list[tuple[int, str]]], allowlist: set[str]) -> li
                 out.append(f"{path}:{line} 裸 OS 码：{text!r}")
             if GENERIC_ENUM.search(text):
                 out.append(f"{path}:{line} 泛化句吞了枚举值：{text!r}")
-            if not CJK.search(text) and not MACHINE.match(text) and text not in allowlist:
+            if not CJK.search(text) and not MACHINE.match(text):
                 out.append(f"{path}:{line} 纯英文失败句（未在清单里）：{text!r}")
     return out
 
 
 def self_test() -> int:
-    allowed = {"the value changed; nothing was written"}
     cases = {
         "ok_chinese": [(1, "找不到这个文件")],
-        "ok_allowlisted": [(1, "the value changed; nothing was written")],
         "bare_os": [(1, "Permission denied (os error 13)")],
         "english": [(1, "cannot open the sheet")],
         "swallowed": [(1, "读写失败（InvalidInput）")],
     }
-    assert not problems({"f": cases["ok_chinese"]}, allowed)
-    # 旧债必须继续绿：清单的意义是「已承认」，不是「永久红」，否则门禁会被学会忽略。
-    assert not problems({"f": cases["ok_allowlisted"]}, allowed)
-    bare = problems({"f": cases["bare_os"]}, allowed)
+    assert not problems({"f": cases["ok_chinese"]})
+    bare = problems({"f": cases["bare_os"]})
     assert bare and "裸 OS 码" in bare[0], "bare os code must fail and say why"
-    english = problems({"f": cases["english"]}, allowed)
+    english = problems({"f": cases["english"]})
     assert english and "纯英文失败句（未在清单里）" in english[0], "unlisted English must fail and say why"
-    swallowed = problems({"f": cases["swallowed"]}, allowed)
+    swallowed = problems({"f": cases["swallowed"]})
     assert swallowed and "泛化句吞了枚举值" in swallowed[0], "generic + enum must fail and say why"
     print("message_rules_self_test=ok")
     return 0
@@ -97,29 +91,17 @@ def main(argv: list[str]) -> int:
     if "--self-test" in argv:
         return self_test()
     found = {str(path.relative_to(ROOT)): literals(path) for path in TARGETS}
-    if "--update-allowlist" in argv:
-        english = sorted(
-            {text for items in found.values() for _, text in items if not CJK.search(text) and not MACHINE.match(text)}
-        )
-        ALLOWLIST.write_text(
-            json.dumps({"why": "已复核、暂时保留的英文失败句；新增一条必须有人在这里签字", "english": english}, ensure_ascii=False, indent=1)
-            + "\n",
-            encoding="utf-8",
-        )
-        print(f"message_rules_allowlist=updated entries={len(english)}")
-        return 0
-    allowed = set(json.loads(ALLOWLIST.read_text(encoding="utf-8"))["english"]) if ALLOWLIST.exists() else set()
-    broken = problems(found, allowed)
+    broken = problems(found)
     if broken:
         print("message_rules=broken")
         for line in broken[:20]:
             print("  -", line)
         if len(broken) > 20:
             print(f"  … 还有 {len(broken) - 20} 条")
-        print("  修法：把句子写成中文，或（确实要暂时保留）在 docs/MESSAGE_RULES_ALLOWLIST.json 签字")
+        print("  修法：把句子写成中文；没有允许清单可以签字了（2026-12-17 夜清零后已删除）")
         return 1
     total = sum(len(items) for items in found.values())
-    print(f"message_rules=ok checked={total} allowlisted={len(allowed)}")
+    print(f"message_rules=ok checked={total}")
     return 0
 
 

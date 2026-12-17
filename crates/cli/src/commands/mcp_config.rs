@@ -7,7 +7,7 @@ pub(crate) const CLIENTS: &[&str] = &["dsh", "claude", "cursor", "generic"];
 pub(crate) fn render(client: &str, binary: &Path, root: &Path) -> Result<String, String> {
     if !CLIENTS.contains(&client) {
         return Err(format!(
-            "unknown client: {client} (expected {})",
+            "不认识的客户端：{client}（可选：{}）",
             CLIENTS.join(", ")
         ));
     }
@@ -72,7 +72,7 @@ mod tests {
     #[test]
     fn unknown_client_lists_choices() {
         let error = render("nope", Path::new("/bin/csvx"), Path::new("/data")).unwrap_err();
-        assert!(error.contains("unknown client"));
+        assert!(error.contains("不认识的客户端"));
         assert!(error.contains("dsh, claude, cursor, generic"));
     }
 }

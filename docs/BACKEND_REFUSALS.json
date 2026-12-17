@@ -187,10 +187,6 @@
       "why": "动作名由界面固定传，用户不可编辑"
     },
     {
-      "text": "unknown client: {client} (expected {})",
-      "why": "Agent API 的客户端名，前端不调用该接口"
-    },
-    {
       "text": "unknown endpoint",
       "why": "路由不存在属于开发期错误，界面不会拼错端点"
     },

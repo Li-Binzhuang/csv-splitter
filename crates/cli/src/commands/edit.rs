@@ -658,7 +658,7 @@ pub(crate) fn cmd_edit(args: &[String]) -> i32 {
             // Undo may cross a compacted boundary: put the original base and journal
             // back first, then let the normal tail-undo run against the restored stack.
             match csvx_core::workbook::restore_compacted(&input) {
-                Ok(true) => eprintln!("restored the pre-compaction base and journal"),
+                Ok(true) => eprintln!("已恢复压缩前的底稿与日志"),
                 Ok(false) => {}
                 Err(e) => {
                     eprintln!("error: {e}");

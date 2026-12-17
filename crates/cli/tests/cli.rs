@@ -17408,7 +17408,7 @@ fn mcp_config_generates_paste_ready_client_json() {
         .unwrap();
     assert!(!bad.status.success());
     let error = String::from_utf8_lossy(&bad.stderr);
-    assert!(error.contains("unknown client"), "{error}");
+    assert!(error.contains("不认识的客户端"), "{error}");
     assert!(error.contains("dsh, claude, cursor, generic"), "{error}");
 }
 

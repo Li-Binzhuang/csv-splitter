@@ -2491,7 +2491,12 @@ fn start_merge(
     // proves the numbering is contiguous, this catches a re-split glued onto an older one.
     let expect_chunks: Option<usize> = match params.get("chunks").and_then(|v| v.parse().ok()) {
         Some(0) => {
-            return bad_request(stream, "chunks must be positive", "chunks", "chunks=3");
+            return bad_request(
+                stream,
+                "分卷数必须大于 0",
+                "chunks",
+                "chunks 给一个大于 0 的数，例如 chunks=3",
+            );
         }
         other => other,
     };
@@ -4277,10 +4282,15 @@ fn chart_endpoint(
         Err(reason) => return bad_path_reason(stream, reason),
     };
     let Some(x) = params.get("x").filter(|v| !v.is_empty()) else {
-        return bad_request(stream, "x is required", "x", "pass x=<category column>");
+        return bad_request(stream, "没有给 x 参数", "x", "x 用分类列，例如 x=city");
     };
     let Some(y) = params.get("y").filter(|v| !v.is_empty()) else {
-        return bad_request(stream, "y is required", "y", "pass y=<column:op>");
+        return bad_request(
+            stream,
+            "没有给 y 参数",
+            "y",
+            "y 用「列名:聚合」，例如 y=amount:sum",
+        );
     };
     let spec = match csvx_core::aggregate::AggSpec::parse_list(y) {
         Ok(mut v) if !v.is_empty() => v.remove(0),
@@ -5588,7 +5598,12 @@ fn report_endpoint(
         .map(|value| value.trim().to_ascii_lowercase())
         .unwrap_or_else(|| "md".to_string());
     if !matches!(format.as_str(), "md" | "html") {
-        return bad_request(stream, "format must be md or html", "format", "format=md");
+        return bad_request(
+            stream,
+            "format 只能是 md 或 html",
+            "format",
+            "format 用 md 或 html",
+        );
     }
     let binary = match std::env::current_exe() {
         Ok(path) => path,
@@ -5606,7 +5621,7 @@ fn report_endpoint(
     if let Some(lang) = params.get("lang").filter(|value| !value.trim().is_empty()) {
         let lang = lang.trim().to_ascii_lowercase();
         if !matches!(lang.as_str(), "en" | "zh") {
-            return bad_request(stream, "lang must be en or zh", "lang", "lang=zh");
+            return bad_request(stream, "lang 只能是 en 或 zh", "lang", "lang 用 en 或 zh");
         }
         command.args(["--lang", &lang]);
     }
@@ -5752,7 +5767,14 @@ fn columns_endpoint(
         }
     }
     let limit: Option<usize> = match params.get("limit").and_then(|v| v.parse::<usize>().ok()) {
-        Some(0) => return bad_request(stream, "limit must be positive", "limit", "limit=50"),
+        Some(0) => {
+            return bad_request(
+                stream,
+                "limit 必须大于 0",
+                "limit",
+                "limit 给一个大于 0 的数，例如 limit=50",
+            )
+        }
         other => other,
     };
     // A pristine sheet is sampled directly: 782 column shapes must not cost a 2.5 GB
