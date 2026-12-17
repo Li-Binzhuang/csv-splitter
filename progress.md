@@ -1,13 +1,29 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 收工（53 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
-- 已经做完、待验证的：**今天把「拒绝覆盖」从一条命令的规矩，做成整个产品的一致性**——export/filter、八个 CSV 写出、`convert` 全分支、`concat`/`merge`/`report`/`chart`/`extract`/`gate` **全部同一 helper、同一措辞**；**文件级「用户指定输出路径」已全部关闭**，只剩目录类 `partition`/`split`（规则已定、待实现）。`cli` **567**、`docs` 25、`frontend` 1111、**完整 gate passed**；未执行任何 AOCI 写。**真正需要人拍板的只有那份提案**。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`，批/不批的理由都在里面）；第二件是 `partition`/`split` 的文件级检查（按已下决定：目录可存在、目录内同名文件拒绝），各一条测试。
+- 当前在做什么：**12-17 收工（54 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
+- 已经做完、待验证的：**「拒绝覆盖」已覆盖全部单文件写出命令**——export/filter、八个 CSV 写出、`convert` 全分支、`concat`/`merge`/`report`/`chart`/`extract`/`gate`/`partition` **同一 helper、同一措辞（码 2 + `--overwrite`）**。**更正**：`partition` 不是目录类，它写一个 `.zip/.tar`，所以本轮直接套文件级规则就收口了（旧笔记把它和 `split` 归成目录类是错的）。`cli` 570+；`frontend` 1111、`docs` 25；未执行任何 AOCI 写。**真正需要人拍板的只有那份提案**。
+- 下一件事：**先读提案拍板**；第二件是 `split -o`（同样是一个归档文件，不是目录——先确认它的默认输出路径怎么算，再套 `refuse_existing_output`），各一条测试。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
-- **线性项（新增）**：六命令决定清单还剩 **2 条**未收口（`extract` / `gate`）；另 `partition` / `split` 的**目录内同名文件**检查仍未实现。
+- **线性项（新增）**：`split -o` 是最后一个裸写的单文件写出命令（它的 `-o` 也是一个归档文件，默认路径算法要先查）；浏览器三项观感验证仍缺。
 - **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）——所以本轮 `concat.rs` 的认知条目**未更新**，不是「不需要更新」，是**没写成**；下一轮先解 recovery 再补这一条。
 - **判断项**：O52「改于」列要不要按时间排序、要不要标「今天新长出来的」；O56 `*.journal` 归 `generated` 但备注「不建议删」，要不要单独一档；焦点探 stamp 的节流风险（`docs/NIGHT_QUEUE.md`）。
+
+Round 1845（2026-12-17 16:30–16:50，20 分钟硬时间盒）`partition -o` 收口：旧笔记的「目录类」判断是错的
+
+**下一步第一件事**：`split -o`（先读默认输出路径的算法）→ 然后 AOCI recovery。
+
+**一、落盘（第 1 分钟）。** `git status --porcelain` **空**、`origin/main..HEAD` **0**（无积压，无需 push）；但最近提交 `cced8b4a4` 在 **16:28:34**，距今 **99 秒** → 按互斥规则先只读侦察，等到 **16:38:34** 满 10 分钟才动笔（侦察期间工作区始终干净、没有第二个进程在写）。
+
+**二、侦察中发现旧笔记错了。** 待办写的是「只剩目录类 `partition`/`split`」，但 `partition` 的 `expected` 是**一个归档文件**（默认 `out_path_or_default` → `<stem>_by_<col>.zip|tar`，`-o` 也是同一个文件），底下的 `run_partition` 拿它当单文件写。所以它不是「目录里同名文件」那种两层判断，**就是文件级覆盖**——`merge`/`report`/`chart` 的同一套规则可以逐字套上，不需要先定「目录已存在怎么算」。
+
+**二·续、小步。** `partition` 加 `--overwrite`（`cli_support` 帮助表补一行），拒绝点放在 `expected` 算出来之后、`PartitionConfig` 组装与 `spawn_reporter` **之前**——被拒时引擎根本没启动，旧归档字节原样不动，代价只有一次 `stat`。
+
+**验收（实测）**：`cargo test -p csvx-cli --test cli partition` → **3 passed / 0 failed**（2.72s，`565 filtered out`）。新用例 `partition_refuses_to_overwrite_an_existing_archive` 三段全过：`--format zip -o parts.zip` 首次 **0**+归档存在 → 第二次码 **2** + 提示含 `already exists`/`--overwrite` + 旧字节逐字节相同 → 第三次带开关码 **0** + 留 `overwriting existing`。既有 `partition_by_column_and_concat_files`、`sort_and_partition_verify_their_claims` 无回归。
+
+**三、踩到的坑（省下一轮）。** 改完先跑测试会 `E0425: cannot find function refuse_existing_output` —— `partition.rs` 原来没 import 它（`use crate::{...}` 是一行超宽列表，加进去要顺手折行）。下次改新命令文件时**先把 import 补上再跑**，能省一次 2 分钟往返。
+
+**本轮勾掉**：`partition -o` 同名覆盖默认拒绝（线性，含测试）。**本轮补**：`split -o` 仍是裸写（线性，需先查默认路径算法）；浏览器观感三项与 O52/O56/焦点探 stamp（判断项留白天）；AOCI `cognition_snapshot_unavailable` 恢复（阻塞项）。
 
 Round 1844（2026-12-17 14:30–14:50，20 分钟硬时间盒）`merge -o` 收口：重跑同一条合并不再静默替换上一份
 
