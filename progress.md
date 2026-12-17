@@ -1,5 +1,5 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 夜 20:50**，撤销/重做的「中英混」已清（清单 18 → 16）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
+- 当前在做什么：**12-17 夜 20:37**，撤销/重做的「中英混」已清（清单 18 → 16）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
 - 已经做完、待验证的：失败消息 **16 条英文债**，其中 11/12 已清；守卫 `checked=20 allowlisted=16`、refusals `total=77`、frontend 25 条、cli/docs 各绿。**未执行任何 AOCI 写**。
 - 今天第一件事：按清单「怎么清」清**参数缺失类**（`by is required` / `x is required` / `q is required` 等 8 条，一句话一条）；AOCI recovery 待解。
 
@@ -9,7 +9,7 @@
 - **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）；`concat.rs` 认知条目仍未更新。
 - **判断项（旧账）**：O52「改于」列排序/「今天新长出来的」；O56 `*.journal` 分档；焦点探 stamp 节流风险（`docs/NIGHT_QUEUE.md`）。
 
-Round 1847（2026-12-17 20:30–20:50，20 分钟硬时间盒）撤销/重做：中英混清掉，清单 18 → 16
+Round 1847（2026-12-17 20:30–20:37，20 分钟硬时间盒）撤销/重做：中英混清掉，清单 18 → 16
 
 **下一步第一件事**：按债务表的顺序清「参数缺失类」8 条（先 `by is required`）。
 
