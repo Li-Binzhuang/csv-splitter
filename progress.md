@@ -1,5 +1,5 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 收工（50 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
+- 当前在做什么：**12-17 收工（53 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
 - 已经做完、待验证的：**今天把「拒绝覆盖」从一条命令的规矩，做成整个产品的一致性**——export/filter、八个 CSV 写出、`convert` 全分支、`concat`/`merge`/`report`/`chart`/`extract`/`gate` **全部同一 helper、同一措辞**；**文件级「用户指定输出路径」已全部关闭**，只剩目录类 `partition`/`split`（规则已定、待实现）。`cli` **567**、`docs` 25、`frontend` 1111、**完整 gate passed**；未执行任何 AOCI 写。**真正需要人拍板的只有那份提案**。
 - 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`，批/不批的理由都在里面）；第二件是 `partition`/`split` 的文件级检查（按已下决定：目录可存在、目录内同名文件拒绝），各一条测试。
 
@@ -12391,6 +12391,12 @@ Round 1918（**AOCI 迁移提案成文：六步、自带三层撤退、可执行
 Round 1919（**提案三行自检并补「分层撤退表」；接力块第一行改成「等你批提案」；43 笔收工**, docs, accepted）：
 Round 1920（**`extract` 对齐目录规则（目录可存在、同名文件拒绝）；清单收窄到「只剩 gate」——不是三个**, fix, accepted）：
 Round 1921（**`gate` 收口：文件级「用户指定输出路径」全部默认拒绝；`WRITE_TARGETS` 只剩目录类**, fix, accepted）：
+Round 1922（**收工：`WRITE_TARGETS` 顶部一句话总结；完整 gate 再跑 passed；接力块仍是提案第一**, docs, accepted）：
+  一、`docs/WRITE_TARGETS.md` 顶部加**一句话总结**：用户指定输出路径**已全部关闭**；只剩「故意允许覆盖的衍生物」与「目录类（规则已定、待实现）」。下一读者不必逐行数。
+  二、**完整 gate 再跑一次 `passed`**（今天第 51 笔后又动过 `gate.rs`；CLI 已到 **567**）。
+  三、接力块第一行**仍是「等你批那份提案」**，收工笔数更新为 **53**。
+
+
   一、`gate` 的单文件与目录模式两个写点都接 `refuse_existing_output`：同名默认拒绝（码 **2**，同一句措辞），`--overwrite` 才替换并 `note: overwriting existing`；
      **阈值失败的码 1 语义不变**（实测 `--min-rows 99` 仍码 1）。
   二、**确认 `merge`/`report` 早已收口**（`b595fbb30` / `f4b33e44e`，代码里各有 `refuse_existing_output`）——PM 消息里的「三个未关」是旧状态。
