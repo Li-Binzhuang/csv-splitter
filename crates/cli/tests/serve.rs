@@ -1014,6 +1014,24 @@ fn split_refuses_an_existing_archive_unless_told_to_replace() {
 }
 
 #[test]
+fn split_names_every_format_it_accepts_when_one_is_unknown() {
+    // The interface builds its format list from `SPLIT_FORMATS`; this hint is the other place
+    // the list appears, and it used to omit `zst` (the CLI's own default).
+    let dir = TempDir::new("jobsplit-badformat");
+    std::fs::write(dir.join("data.csv"), "id,city\n1,A\n2,B\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/split?path=data.csv&splits=2&format=lz4&out=parts.tar",
+    );
+    assert_eq!(status, 400, "{body}");
+    for name in ["none", "gz", "zst", "bz2", "xz", "zip"] {
+        assert!(body.contains(name), "the hint must name {name}: {body}");
+    }
+}
+
+#[test]
 fn merge_refuses_an_existing_output_unless_told_to_replace() {
     let dir = TempDir::new("jobmerge-overwrite");
     std::fs::write(dir.join("data.csv"), "id,city\n1,A\n2,B\n").unwrap();

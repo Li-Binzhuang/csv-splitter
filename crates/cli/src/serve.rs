@@ -2451,7 +2451,7 @@ fn start_split(
                 &format!(
                     r#"{{"error":{},"parameter":"format","hint":{}}}"#,
                     json_str(&format!("unknown format {other}")),
-                    json_str("formats: gz, bz2, xz, zip, none")
+                    json_str("formats: none, gz, zst, bz2, xz, zip")
                 ),
             )
         }
@@ -4893,7 +4893,7 @@ fn start_partition(
                 &format!(
                     r#"{{"error":{},"parameter":"format","hint":{}}}"#,
                     json_str(&format!("unknown format {other}")),
-                    json_str("formats: gz, bz2, xz, zip, none")
+                    json_str("formats: none, gz, zst, bz2, xz, zip")
                 ),
             )
         }
