@@ -10,16 +10,15 @@ export interface Freshness {
   sentence: string;
 }
 
+import { AGE_QUIET_MS, relativeAge } from "./age.ts";
+
 /** 一分钟内不说（刚刷新过就提「旧」等于噪音）；超过一小时按小时说。 */
-export const FRESHNESS_THRESHOLD_MS = 60_000;
+export const FRESHNESS_THRESHOLD_MS = AGE_QUIET_MS;
 
 export function freshness(ageMs: number): Freshness | null {
   if (!Number.isFinite(ageMs) || ageMs < FRESHNESS_THRESHOLD_MS) return null;
-  const minutes = Math.floor(ageMs / 60_000);
-  const label =
-    minutes < 60
-      ? `${minutes} 分钟前`
-      : `${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分前`;
+  // 口径只有 `relativeAge` 一处（面板的「读于」用的也是它）。
+  const label = relativeAge(ageMs);
   return {
     ageMs,
     sentence: `显示的是 ${label}的数据——如果别人也改过这张表，你现在看到的可能是旧的；点旁边的「再看一遍」看最新值。`,

@@ -223,7 +223,7 @@ test("再看一遍在读的时候会说自己正在读", () => {
 test("这份清单读于什么时候：只给时刻，没读过就不编", () => {
   const now = new Date(2026, 11, 16, 14, 32, 0).getTime();
   assert.equal(footprintReadAt(new Date(2026, 11, 16, 14, 32, 0).getTime(), now), "这份清单读于 14:32");
-  assert.equal(footprintReadAt(new Date(2026, 11, 15, 23, 58, 0).getTime(), now), "这份清单读于 12月15日 23:58（14 小时前）");
+  assert.equal(footprintReadAt(new Date(2026, 11, 15, 23, 58, 0).getTime(), now), "这份清单读于 12月15日 23:58（14 小时 34 分前）");
   assert.equal(footprintReadAt(0, now), "");
   assert.equal(footprintReadAt(Number.NaN, now), "");
   assert.equal(footprintReadAt(undefined, now), "");
@@ -231,11 +231,11 @@ test("这份清单读于什么时候：只给时刻，没读过就不编", () =>
   const readAt = new Date(2026, 11, 16, 14, 32, 0).getTime();
   assert.equal(footprintReadAt(readAt, readAt + 59_000), "这份清单读于 14:32");
   assert.equal(footprintReadAt(readAt, readAt + 3 * 60_000), "这份清单读于 14:32（3 分钟前）");
-  assert.equal(footprintReadAt(readAt, readAt + 90 * 60_000), "这份清单读于 14:32（1 小时前）");
+  assert.equal(footprintReadAt(readAt, readAt + 90 * 60_000), "这份清单读于 14:32（1 小时 30 分前）");
   // 跨天照旧给日期，年龄照样补在括号里（同一套说法，不另起一套）
   assert.equal(
     footprintReadAt(new Date(2026, 11, 15, 23, 58, 0).getTime(), new Date(2026, 11, 16, 9, 0, 0).getTime()),
-    "这份清单读于 12月15日 23:58（9 小时前）",
+    "这份清单读于 12月15日 23:58（9 小时 2 分前）",
   );
 });
 

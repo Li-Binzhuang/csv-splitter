@@ -1,3 +1,4 @@
+import { relativeAge } from "./age.ts";
 // 「csvx 在用户的目录里留下了什么」——只分类，不删除。
 //
 // 用户用到第三天，目录里会出现一堆他不敢删、也不知道能不能删的文件：
@@ -209,11 +210,8 @@ export function footprintReadAt(readAt: number | undefined, now: number): string
       : `这份清单读于 ${then.getMonth() + 1}月${then.getDate()}日 ${clock}`;
   // 面板开着不点重读时，这句话会永远停在同一个时刻——只看"14:32"看不出它已经是半小时前的。
   // 超过一分钟就把这句话自己的年龄也说出来，和每行「改于」用同一套说法（都按同一个"现在"算）。
-  const ago = now - readAt;
-  if (ago < 60_000) return say;
-  if (ago < 3_600_000) return `${say}（${Math.floor(ago / 60_000)} 分钟前）`;
-  if (ago < 86_400_000) return `${say}（${Math.floor(ago / 3_600_000)} 小时前）`;
-  return `${say}（${Math.floor(ago / 86_400_000)} 天前）`;
+  const age = relativeAge(now - readAt);
+  return age ? `${say}（${age}）` : say;
 }
 
 export function footprintWhen(modified: number | undefined, now: number): string {
