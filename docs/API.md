@@ -30,7 +30,7 @@
 `total` 是逻辑行数（编辑后）；`frozenColumns` 是需要固定的前缀列，行里仍然是全部列值。
 
 **写入统一形状**：同步操作用 `POST /edit`（返回 `{"op":…,"operations":n}`），
-长任务用 `POST /split`、`/merge`、`/sort`、`/dedupe`、`/partition`、`/lookup`、`/concat`、`/columns`、`/warm`
+长任务用 `POST /split`、`/merge`、`/verify`、`/sort`、`/dedupe`、`/partition`、`/lookup`、`/concat`、`/columns`、`/warm`
 （返回 `{"job":"job123"}`，再用 `GET /job?id=job123` 轮询：`state` 走到 `done` 即完成，
 期间 `fraction` 是进度）。
 
@@ -81,7 +81,8 @@
 |---|---|---|
 | `POST /edit` | `path` `action` … | action 来自 `serve.rs` 的 `EDIT_ACTIONS`：`set`、`insert`、`delete`、`replace`、`copy`、`formula`、`drop`、`rename`、`undo`、`redo`、`export`。参数错误时响应的 `hint` 就是这份清单 |
 | `POST /split` | `path` `splits` `out` `format` `threads` `bufMb` `level` `columns` `delim` | 切分（`splits` 为片数；`level` 为压缩级别，`columns` 只切列的子集）|
-| `POST /merge` | `path` `out` `chunks` `delim` | 合并 `split` 产出的归档（job）：按名排序、只留一个表头；**缺号/重号、或 `chunks=` 指定的片数不符时失败**并删除半成品；归档内 `_manifest.txt` 的行数也会核对；macOS 的 `._` 资源叉条目会被忽略 |
+| `POST /merge` | `path` `out` `chunks` `delim` `overwrite` | 合并 `split` 产出的归档（job）：按名排序、只留一个表头；**缺号/重号、或 `chunks=` 指定的片数不符时失败**并删除半成品；归档内 `_manifest.txt` 的行数也会核对；macOS 的 `._` 资源叉条目会被忽略；输出已存在时拒绝，`overwrite=1` 才替换 |
+| `POST /verify` | `path` `splits` `delim` | 拆→合→逐字节比对的验收任务（job）：成功消息 `校验通过：…（N 行）`，失败消息 `校验失败：第 K 字节起不同`；临时目录在服务端删除，不写进 `--root` |
 | `POST /sort` | `path` `by` `desc` `out` | 外部排序 |
 | `POST /dedupe` | `path` `by` `out` | 去重 |
 | `POST /partition` | `path` `by` `out` `format` `maxPartitions` | 按列值拆成多个文件 |
@@ -342,7 +343,7 @@ written on refusal, and `actual` says what the value is now.
 | POST | `/journal-discard` | **丢弃**这张表的编辑记录（journal / redo / 分组边界），不可逆；响应带 `discarded`（删掉几条）| 
 | GET | `/footprint` | **只读**列目录里所有东西（含 `.idx`/`.journal`/`utf8-*/` 产物），带 `bytes` 与 `modified`；供界面判断哪些是 csvx 留的。上限 5000 条，超出带 `truncated` |
 | GET | `/job` `/jobs` | 异步任务状态 |
-| POST | `/split` `/merge` `/sort` `/dedupe` `/partition` `/lookup` `/concat` `/columns` `/convert` `/warm` `/index` `/parquet` | 拆分、查找、预热与后台任务（`/parquet` 建列式缓存）|
+| POST | `/split` `/merge` `/verify` `/sort` `/dedupe` `/partition` `/lookup` `/concat` `/columns` `/convert` `/warm` `/index` `/parquet` | 拆分、拼回、校验、查找、预热与后台任务（`/parquet` 建列式缓存）|
 
 ## `GET /capabilities`
 

@@ -57,7 +57,7 @@ $ csvx serve --root .  # 本地 JSON API，打开 http://127.0.0.1:8787/ 就能�
 | 📊 Column Stats | Reservoir sampling analysis (unique/empty/top frequency) | 蓄水池采样分析列数据分布 |
 | 📦 Decompress | **CLI**: `csvx extract` unpacks tar/zip/7z; `search`/`filter`/`analyze` read .zst/.gz/.bz2/.xz input directly | **命令行**：`csvx extract` 解归档；`search`/`filter`/`analyze` 可直接读压缩输入 |
 | 🧩 Merge | Interface: 合并多份表 (concat) and **从归档拼回** (split archive → CSV, undo-free by design); **CLI** `csvx merge` for scripts | 界面可拼回分片归档并报 chunk/records 与绝对路径；命令行 `csvx merge` 供脚本 |
-| ✅ Verify | **CLI** `csvx verify` proves split → merge is byte-identical | **命令行** `csvx verify`：拆→合逐字节校验 |
+| ✅ Verify | Opt-in in the export dialog (split → merge → byte compare); **CLI** `csvx verify` for scripts | 导出列对话框可勾「导出后校验」（拆→合逐字节比对）；命令行 `csvx verify` 供脚本 |
 | 💻 CLI | Full headless interface for cron / CI / servers, no GUI needed | 完整命令行，适合 cron / CI / 服务器 |
 | 🌐 HTTP API | Developer interface behind the buttons: browse, search, filter, aggregate, split | 开发者接口（界面按钮背后就是它）：浏览、搜索、筛选、聚合、切分 |
 | 🔍 Search | Find text anywhere, or in chosen columns; returns row numbers | 跨列搜索，返回行号（可用 `--start-row` 跳过去） |

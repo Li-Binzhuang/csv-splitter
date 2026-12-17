@@ -501,6 +501,7 @@ fn handle(
         return match path {
             "/split" => start_split(&mut stream, root, jobs, &params),
             "/merge" => start_merge(&mut stream, root, jobs, &params),
+            "/verify" => start_verify(&mut stream, root, jobs, &params),
             "/warm" => start_warm(&mut stream, root, jobs, cache, &params),
             "/index" => start_index(&mut stream, root, jobs, &params),
             "/parquet" => start_parquet(&mut stream, root, jobs, &params),
@@ -895,6 +896,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
         ],
     ),
     ("/merge", &["path", "out", "chunks", "delim", "overwrite"]),
+    ("/verify", &["path", "splits", "delim"]),
     (
         "/edit",
         &[
@@ -1089,6 +1091,7 @@ const APPLY_EDIT_ROUTES: &[&str] = &[
 const WRITE_ROUTES: &[&str] = &[
     "POST /split",
     "POST /merge",
+    "POST /verify",
     "POST /sort",
     "POST /dedupe",
     "POST /partition",
@@ -2592,6 +2595,105 @@ fn start_merge(
                 tx.send(ProgressEvent::Error(e.to_string())).ok();
             }
         }
+    });
+    respond_json(stream, 202, &format!(r#"{{"job":{}}}"#, json_str(&id)))
+}
+
+/// Split → merge → byte compare, as a job. The same proof `csvx verify` prints, exposed so
+/// the export dialog's opt-in checkbox can report a real result instead of a forecast.
+fn start_verify(
+    stream: &mut TcpStream,
+    root: &Path,
+    jobs: &JobRegistry,
+    params: &HashMap<String, String>,
+) -> io::Result<()> {
+    let (input, _rel) = match resolve(root, params) {
+        Some(v) => v,
+        None => return bad_path(stream),
+    };
+    let splits: usize = match params.get("splits").and_then(|v| v.parse::<usize>().ok()) {
+        Some(0) => {
+            return bad_request(
+                stream,
+                "分卷数必须大于 0",
+                "splits",
+                "splits 给一个大于 0 的数，例如 splits=5",
+            );
+        }
+        value => value.unwrap_or(5),
+    };
+    let delimiter = delimiter(params);
+
+    let id = jobs.submit("verify", move |tx| {
+        let work = std::env::temp_dir().join(format!(
+            "csvx_verify_{}_{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        if let Err(e) = std::fs::create_dir_all(&work) {
+            // Reuse the already-classified refusal sentence: the failure is the temp dir,
+            // not the verification, and the interface maps this one to a Chinese next step.
+            tx.send(ProgressEvent::Error(format!(
+                "cannot create a temp dir: {e}"
+            )))
+            .ok();
+            return;
+        }
+        let archive = work.join("verify.tar");
+        let merged = work.join("merged.csv");
+        let config = SplitConfig {
+            input: input.clone(),
+            output: Some(archive.clone()),
+            splits,
+            max_bytes: None,
+            compress_format: CompressFormat::Zstd,
+            compress_level: 3,
+            buf_mb: 8,
+            columns_file: None,
+            delimiter,
+            sort_column: None,
+            sort_descending: false,
+        };
+        if let Err(message) = crate::run_split_and_wait(config, 1, true) {
+            std::fs::remove_dir_all(&work).ok();
+            tx.send(ProgressEvent::Error(message)).ok();
+            return;
+        }
+        let report = match csvx_core::merge::merge_archive(&archive, &merged, &tx) {
+            Ok(report) => report,
+            Err(e) => {
+                std::fs::remove_dir_all(&work).ok();
+                tx.send(ProgressEvent::Error(format!("拼回失败：{e}"))).ok();
+                return;
+            }
+        };
+        match crate::commands::dedupe::files_differ(&input, &merged) {
+            Ok(None) => {
+                tx.send(ProgressEvent::Info(format!(
+                    "校验通过：拼回的 CSV 与源文件逐字节相同（{} 行）",
+                    // `records` includes the header; the export line counts data rows.
+                    report.records.saturating_sub(1)
+                )))
+                .ok();
+            }
+            Ok(Some((at, left, right))) => {
+                tx.send(ProgressEvent::Info(format!(
+                    "校验失败：第 {at} 字节起不同（源 {left} 字节，拼回 {right} 字节）"
+                )))
+                .ok();
+            }
+            Err(e) => {
+                std::fs::remove_dir_all(&work).ok();
+                tx.send(ProgressEvent::Error(format!("无法比较文件：{e}")))
+                    .ok();
+                return;
+            }
+        }
+        std::fs::remove_dir_all(&work).ok();
+        tx.send(ProgressEvent::Finished { output: input }).ok();
     });
     respond_json(stream, 202, &format!(r#"{{"job":{}}}"#, json_str(&id)))
 }

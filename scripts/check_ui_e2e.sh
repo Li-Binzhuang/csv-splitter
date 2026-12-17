@@ -136,6 +136,11 @@ run_checked_e2e splitblocks "$E2E_LOG_DIR/csvx-splitblocks-e2e.log" \
   with_timeout 240 env CSVX_SB_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_SB_API="$API" \
   CSVX_SB_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
   node scripts/check_splitblocks_e2e.mjs
+# Opt-in 「导出后校验」: unchecked changes nothing; checked runs the real split→merge→cmp.
+run_checked_e2e exportverify "$E2E_LOG_DIR/csvx-exportverify-e2e.log" \
+  with_timeout 240 env CSVX_EV_SHEET="${CSVX_E2E_SHEET:-t.csv}" CSVX_EV_API="$API" \
+  CSVX_EV_FRONTEND="http://127.0.0.1:${CSVX_E2E_WEB_PORT:-4173}/" \
+  node scripts/check_exportverify_e2e.mjs
 # The archive the UI produced must come back through the CLI, byte for byte.
 SPLIT_ROOT="${CSVX_E2E_ROOT:-/tmp/csvx-fl}"
 if [ -f "$SPLIT_ROOT/${CSVX_E2E_SHEET:-t.csv}" ]; then

@@ -607,6 +607,11 @@ export function concatFiles(options: {
 }
 
 // Partition writes a tar archive of one CSV per key value (format=none).
+/** 拆→合→逐字节比对：与 CLI `csvx verify` 同一套证明，导出对话框的可选后置动作。 */
+export function verifyFile(path: string, splits = 5): Promise<{ job: string }> {
+  return request("/verify", { path, splits }, post);
+}
+
 /** 从归档拼回：与 CLI `csvx merge` 同一个作业；`overwrite` 是界面「替换已有文件」的动作。 */
 export function mergeArchive(options: {
   path: string;

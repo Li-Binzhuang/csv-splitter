@@ -1,22 +1,23 @@
-# csvx 夜间检查点（2026-12-18 04:52）
+# csvx 夜间检查点（2026-12-18 05:22）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1948**：**#13 归档拼回验收：真浏览器 14/14 + CLI cmp 逐字节一致；e2e 修到门禁绿**, test, accepted
+- **Round 1949**：**甲堆 #6：导出可选的「导出后校验」勾选，真跑拆→合→cmp，两行结果**, feat, accepted
+  - 证据：三、`exportverify.test.mjs` **3 pass**（通过/失败/没有结果三种）；`check_exportverify_e2e.mjs` **6/6**（默认关、不勾不变、勾上真实通过）；
+  - 证据：接进 `ui-e2e`；完整 gate **passed**
   - 证据：`splitblocks-e2e 14/14`，接进 ui-e2e 并在 shell 里跑 CLI `merge`+`cmp`
-  - 证据（待核）：四、`UI_REACH` #12/#13 均改 ✅（#12 由并发 `dc787f1cb` 补完按大小/六格式/输出名）；清点 **15 可点 / 1 部分 / 9 无入口**；完整 gate passed
+- **Round 1948**：**#13 归档拼回验收：真浏览器 14/14 + CLI cmp 逐字节一致；e2e 修到门禁绿**, test, accepted
+  - 证据：无（本轮正文里没有可核查的数字）
 - **Round 1947**：**甲堆 #12 第一片：按块数拆分页（块数/格式/级别）；/split 写路径拒绝 + 替换动作；CLI 还原 201/201 字节一致**, feat, accepted
   - 证据：四、`check_splitblocks_e2e.mjs` 8/8（含冲突与替换），接进 `ui-e2e` 并加 CLI 回拼 `cmp` 断言；完整 gate passed
   - 证据：一、按 `UI_REACH` 的 5 条不符：**删除** Toggle Pipeline、Flow Visualization、Drag & Drop、i18n 一键切换；**Decompress 改命令行口径**
   - 证据：一、`check_e2e_wiring.py`：对 **16 个已接线脚本**逐个跑 `node --check`；错误详情取 `SyntaxError`/`ReferenceError` 行
-- **Round 1945**：**README Features 去掉 5 句假承诺：4 条删除、Decompress 改命令行口径；其余 CLI 能力补前缀**, docs, accepted
-  - 证据：无（本轮正文里没有可核查的数字）
 
-证据计数：可核查 4 条 / 待核 1 条
-证据趋势：当前 20%，上次 0% ↑，近 30 次最高 20%
-跳过（最近 2 天）：ui-visual ×33（最近 2026-12-18 04:50，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
+证据计数：可核查 6 条 / 待核 0 条
+证据趋势：当前 0%，上次 20% ↓，近 30 次最高 20%
+跳过（最近 2 天）：ui-visual ×34（最近 2026-12-18 05:22，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
 
 ## 未完成（结构不同的多项）
 
@@ -38,6 +39,7 @@
 
 ## 最近提交
 
+- `15719c128 test(ui-e2e): prove the archive merge round-trips, and close #12/#13 in the reach table`
 - `6249c7046 docs(progress): Round 1851 — #12 closed with size split, measured numbers for all four steps`
 - `dc787f1cb feat(split): 「按大小」 joins 「按块数」 on the page, so a size budget is reachable`
 - `bae7565af feat(split): `/split` takes a byte budget, so 「每卷不超过 X MB」 has a route`
@@ -45,7 +47,6 @@
 - `7f38dea84 fix(split): the unknown-format hint now names all six formats, zst included`
 - `bd5c7777e docs(ui-reach): #12 now lists six formats and a changeable name; #13 carries the shared write rule`
 - `580835182 feat(split): every compression format the backend takes, and an archive name you can change`
-- `5b95da360 feat(merge): the 「从归档拼回」 page, with the existing-output refusal and its inline replace`
 
 ## 怎么复核
 

@@ -1081,6 +1081,38 @@ fn split_rejects_a_size_that_cannot_be_a_byte_budget() {
 }
 
 #[test]
+fn verify_reports_a_real_byte_identical_round_trip() {
+    let dir = TempDir::new("jobverify");
+    let mut csv = String::from("id,city\n");
+    for i in 0..1_000 {
+        csv.push_str(&format!("{i},C{}\n", i % 7));
+    }
+    std::fs::write(dir.join("data.csv"), &csv).unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(&server.addr, "/verify?path=data.csv&splits=4");
+    assert_eq!(status, 202, "{body}");
+    let id = body
+        .split("\"job\":\"")
+        .nth(1)
+        .and_then(|s| s.split('"').next())
+        .unwrap();
+    let done = wait_for_job(&server.addr, id);
+    assert!(done.contains("\"state\":\"done\""), "{done}");
+    assert!(done.contains("校验通过"), "{done}");
+    assert!(done.contains("逐字节相同"), "{done}");
+    // 1,000 data rows + header: the line counts the rows a reader would count.
+    assert!(done.contains("（1000 行）"), "{done}");
+
+    // Zero chunks is refused before a job starts.
+    let (status, body) = post(&server.addr, "/verify?path=data.csv&splits=0");
+    assert_eq!(status, 400, "{body}");
+    assert!(body.contains("分卷数必须大于 0"), "{body}");
+    // The temporary archive never leaks into the served directory.
+    assert!(!dir.join("verify.tar").exists());
+}
+
+#[test]
 fn merge_refuses_an_existing_output_unless_told_to_replace() {
     let dir = TempDir::new("jobmerge-overwrite");
     std::fs::write(dir.join("data.csv"), "id,city\n1,A\n2,B\n").unwrap();
