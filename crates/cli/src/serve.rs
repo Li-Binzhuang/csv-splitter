@@ -2823,9 +2823,20 @@ fn journal_conflict(
     journal: &Journal,
 ) -> io::Result<Option<String>> {
     let base_rows = csvx_core::workbook::logical_rows(path, &[])?;
-    let header = csvx_core::workbook::base_header(path, delimiter)?;
+    let base_header = csvx_core::workbook::base_header(path, delimiter)?;
+    // 行数/列名都以「journal 应用之后」的状态为准：journal 自己插入的行是合法的编辑目标
+    // （12-17 实测的假阳性：底稿 2 行 + journal 插了第 3 行，却被按底稿 2 行判成「第 3 行不存在」）。
+    let (applied_columns, applied_rows) =
+        match csvx_core::sheet::Sheet::open(path, csvx_core::sheet::ReadOptions { delimiter }) {
+            Ok(sheet) => (
+                sheet.columns().unwrap_or_default(),
+                sheet.rows().unwrap_or(base_rows),
+            ),
+            Err(_) => (Vec::new(), base_rows),
+        };
+    let row_limit = base_rows.max(applied_rows);
     // 名字只要在 journal 里出现过（新增/改名/拆分产物）就算「有过」，避免顺序造成的误判。
-    let mut known: Vec<String> = header.clone();
+    let mut known: Vec<String> = base_header;
     let add_known = |name: &str, known: &mut Vec<String>| {
         if !known.iter().any(|existing| existing == name) {
             known.push(name.to_string());
@@ -2852,13 +2863,18 @@ fn journal_conflict(
             }
         }
     }
+    for name in applied_columns {
+        if !known.iter().any(|existing| existing == &name) {
+            known.push(name);
+        }
+    }
     for op in journal.ops() {
         if let Some(top) = op_row_bound(op) {
-            if base_rows == 0 || top >= base_rows {
+            if row_limit == 0 || top >= row_limit {
                 return Ok(Some(format!(
                     "编辑引用了第 {} 行，这张表现在只有 {} 行",
                     top + 1,
-                    base_rows
+                    row_limit
                 )));
             }
         }

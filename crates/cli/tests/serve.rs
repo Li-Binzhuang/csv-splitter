@@ -8398,3 +8398,34 @@ fn a_journal_pointing_at_a_missing_column_is_refused() {
         "被拒的写不得进 journal"
     );
 }
+
+/// journal 自己插入的行是合法编辑目标：底稿 2 行 + journal 插了第 3 行，
+/// 不能在「同内容重存」后被按底稿行数判成「第 3 行不存在」（12-17 实测的假阳性）。
+#[test]
+fn rows_inserted_by_the_journal_are_not_a_conflict() {
+    let dir = TempDir::new("journal-rows");
+    std::fs::write(dir.join("t.csv"), "id,amount\nA,1\nB,2\n").unwrap();
+    let server = start(&dir.0.clone());
+
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=insert&row=3&value=C,3",
+    );
+    assert_eq!(status, 200, "{body}");
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=3&col=amount&value=33",
+    );
+    assert_eq!(status, 200, "{body}");
+
+    // 同内容重存：底稿 2 行、journal 里插了第 3 行。
+    std::thread::sleep(std::time::Duration::from_secs(3));
+    let identical = std::fs::read(dir.join("t.csv")).unwrap();
+    std::fs::write(dir.join("t.csv"), identical).unwrap();
+
+    let (status, body) = post(
+        &server.addr,
+        "/edit?path=t.csv&action=set&row=3&col=amount&value=44",
+    );
+    assert_eq!(status, 200, "journal 插入的行应可继续编辑：{body}");
+}
