@@ -1,6 +1,6 @@
 use crate::{
-    check_output, human_bytes, parse_delimiter, print_command_help, report_failure, spawn_reporter,
-    Parser,
+    check_output, human_bytes, parse_delimiter, print_command_help, refuse_existing_output,
+    report_failure, spawn_reporter, Parser,
 };
 use csvx_core::sort::SortColumn;
 use std::path::PathBuf;
@@ -11,6 +11,8 @@ pub(crate) fn cmd_sort(args: &[String]) -> i32 {
     let mut input: Option<PathBuf> = None;
     let mut by: Option<String> = None;
     let mut out: Option<PathBuf> = None;
+    // 覆盖是数据丢失：默认拒绝，明确说了才替换（与 edit export / filter 同一措辞）。
+    let mut overwrite = false;
     let mut descending = false;
     let mut verify = false;
     let mut buf_mb = 64usize;
@@ -26,6 +28,7 @@ pub(crate) fn cmd_sort(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--overwrite" => overwrite = true,
             "-o" | "--out" => match p.value("--out") {
                 Ok(v) => out = Some(PathBuf::from(v)),
                 Err(e) => {
@@ -111,6 +114,9 @@ pub(crate) fn cmd_sort(args: &[String]) -> i32 {
     };
 
     if let Err(code) = check_output(Some(&input), &out) {
+        return code;
+    }
+    if let Err(code) = refuse_existing_output(&out, overwrite) {
         return code;
     }
     let (tx, rx) = mpsc::channel();

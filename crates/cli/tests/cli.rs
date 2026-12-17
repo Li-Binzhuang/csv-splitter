@@ -20191,7 +20191,7 @@ fn writing_over_the_input_is_refused() {
         "id,city\n1,CDMX\n2,Puebla\n"
     );
 
-    // Writing over a different existing file is allowed, but said out loud.
+    // Writing over a different existing file needs an explicit --overwrite; then it is said out loud.
     let out_path = dir.join("out.csv");
     std::fs::write(&out_path, "old\n").unwrap();
     let out = Command::new(bin())
@@ -20202,6 +20202,23 @@ fn writing_over_the_input_is_refused() {
             "city=CDMX",
             "-o",
             out_path.to_str().unwrap(),
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(2), "12-17 起默认拒绝覆盖已有文件");
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    assert!(stderr.contains("already exists"), "{stderr}");
+    assert!(stderr.contains("--overwrite"), "{stderr}");
+
+    let out = Command::new(bin())
+        .args([
+            "filter",
+            path,
+            "--where",
+            "city=CDMX",
+            "-o",
+            out_path.to_str().unwrap(),
+            "--overwrite",
         ])
         .output()
         .unwrap();
@@ -23621,4 +23638,74 @@ fn filter_refuses_to_overwrite_an_existing_file() {
         stderr.contains("overwriting existing"),
         "覆盖要留痕：{stderr}"
     );
+}
+
+/// 一组同类命令（sort / dedupe / groupby / pivot / columns / lookup）：同名输出默认拒绝，
+/// 措辞与 export/filter 完全一致；`--overwrite` 才替换。
+#[test]
+fn csv_writers_refuse_to_overwrite_with_one_consistent_wording() {
+    let dir = TempDir::new("writer-overwrite");
+    let input = dir.join("in.csv");
+    std::fs::write(&input, "id,city,amount\n1,paris,10\n2,lyon,20\n1,paris,30\n").unwrap();
+    let ref_table = dir.join("ref.csv");
+    std::fs::write(&ref_table, "id,label\n1,one\n2,two\n").unwrap();
+
+    let cases: Vec<(&str, Vec<String>)> = vec![
+        ("sort", vec!["--by".into(), "amount".into()]),
+        ("dedupe", vec![]),
+        ("groupby", vec!["--by".into(), "city".into(), "--agg".into(), "amount:sum".into()]),
+        ("pivot", vec!["--rows".into(), "city".into(), "--values".into(), "amount:sum".into()]),
+        ("columns", vec!["--keep".into(), "id,city".into()]),
+        (
+            "lookup",
+            vec![
+                "--key".into(),
+                "id".into(),
+                "--from".into(),
+                ref_table.to_str().unwrap().into(),
+                "--from-key".into(),
+                "id".into(),
+                "--get".into(),
+                "label".into(),
+            ],
+        ),
+    ];
+
+    for (command, args) in cases {
+        let name = format!("{command}.csv");
+        let out = dir.join(&name);
+        let run = |extra: &[&str]| {
+            Command::new(bin())
+                .arg(command)
+                .arg(&input)
+                .args(&args)
+                .args(["-o", out.to_str().unwrap()])
+                .args(extra)
+                .output()
+                .unwrap()
+        };
+        let first = run(&[]);
+        assert!(
+            first.status.success(),
+            "{command} first run failed: {}",
+            String::from_utf8_lossy(&first.stderr)
+        );
+
+        let second = run(&[]);
+        let stderr = String::from_utf8_lossy(&second.stderr);
+        assert_eq!(second.status.code(), Some(2), "{command}: {stderr}");
+        assert!(stderr.contains("already exists"), "{command}: {stderr}");
+        assert!(stderr.contains("--overwrite"), "{command}: {stderr}");
+        assert!(
+            stderr.contains("choose a different -o path"),
+            "{command}: 措辞要与 export/filter 一致：{stderr}"
+        );
+
+        let third = run(&["--overwrite"]);
+        assert!(
+            third.status.success(),
+            "{command} --overwrite failed: {}",
+            String::from_utf8_lossy(&third.stderr)
+        );
+    }
 }

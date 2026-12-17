@@ -1,6 +1,7 @@
 use crate::commands::shared::print_table;
 use crate::{
-    check_output, human_bytes, parse_delimiter, parse_quotes, print_command_help, report_failure,
+    check_output, human_bytes, parse_delimiter, parse_quotes, print_command_help,
+    refuse_existing_output, report_failure,
     sheet_path, spawn_reporter, warn_pending_edits_unless, Parser,
 };
 use std::path::PathBuf;
@@ -12,6 +13,8 @@ pub(crate) fn cmd_pivot(args: &[String]) -> i32 {
     let mut quotes_text = String::new();
     let mut input: Option<PathBuf> = None;
     let mut out: Option<PathBuf> = None;
+    // 覆盖是数据丢失：默认拒绝，明确说了才替换（与 edit export / filter 同一措辞）。
+    let mut overwrite = false;
     let mut rows: Vec<String> = Vec::new();
     let mut columns: Option<String> = None;
     let mut values = String::new();
@@ -100,6 +103,7 @@ pub(crate) fn cmd_pivot(args: &[String]) -> i32 {
             "--apply-edits" => apply_edits = true,
             "--json" => json = true,
             "--quiet" | "-q" => quiet = true,
+            "--overwrite" => overwrite = true,
             "-o" | "--out" => match p.value("--out") {
                 Ok(v) => out = Some(PathBuf::from(v)),
                 Err(e) => {
@@ -184,6 +188,9 @@ pub(crate) fn cmd_pivot(args: &[String]) -> i32 {
     };
     if let Some(out) = &out_was_given {
         if let Err(code) = check_output(Some(&input), out) {
+            return code;
+        }
+        if let Err(code) = refuse_existing_output(out, overwrite) {
             return code;
         }
     }

@@ -1,5 +1,6 @@
 use crate::{
-    check_output, human_bytes, parse_delimiter, parse_quotes, print_command_help, report_failure,
+    check_output, human_bytes, parse_delimiter, parse_quotes, print_command_help,
+    refuse_existing_output, report_failure,
     self_check, spawn_reporter, Parser,
 };
 use std::path::{Path, PathBuf};
@@ -10,6 +11,8 @@ pub(crate) fn cmd_dedupe(args: &[String]) -> i32 {
     let mut quotes_text = String::new();
     let mut input: Option<PathBuf> = None;
     let mut out: Option<PathBuf> = None;
+    // 覆盖是数据丢失：默认拒绝，明确说了才替换（与 edit export / filter 同一措辞）。
+    let mut overwrite = false;
     let mut keys: Vec<String> = Vec::new();
     let mut max_keys = csvx_core::dedupe::DEFAULT_MAX_KEYS;
     let mut json = false;
@@ -40,6 +43,7 @@ pub(crate) fn cmd_dedupe(args: &[String]) -> i32 {
                 );
                 return 2;
             }
+            "--overwrite" => overwrite = true,
             "-o" | "--out" => match p.value("--out") {
                 Ok(v) => out = Some(PathBuf::from(v)),
                 Err(e) => {
@@ -106,6 +110,9 @@ pub(crate) fn cmd_dedupe(args: &[String]) -> i32 {
         }
     };
     if let Err(code) = check_output(Some(&input), &output) {
+        return code;
+    }
+    if let Err(code) = refuse_existing_output(&output, overwrite) {
         return code;
     }
     let result =

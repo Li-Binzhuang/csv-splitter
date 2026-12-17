@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 白天**：同名覆盖的默认拒绝已**从 `edit export` 推到 `filter -o`**（共用 `refuse_existing_output`，退出码 2 + 提示 `--overwrite`；带 `--order` 时判据落在用户 `-o` 上，不再放过临时 stage 的盲区）。
-- 已经做完、待验证的：`edit export` + `filter -o` 两处收口同措辞；`cli` 全量 **558 + 1 新增 = 559**；journal 冲突只拦「确定错」（`serve` 233）；灰按钮理由复核；导出位置成文；clippy 干净。
-- 下一步第一件事：**把同一收口推到下一批带 `-o` 的命令**（先 `sort -o`，再 `convert` / `dedupe` / `groupby` / `pivot` / `lookup` / `columns`），每条一条测试、逐个提交；不顺手改别的。
+- 当前在做什么：**12-17 白天**：写路径普查成表（`docs/WRITE_TARGETS.md`）——**六个 CSV 写出命令已统一「同名默认拒绝 + `--overwrite` 才替换」**，措辞与 export/filter 完全一致；衍生物（`.idx`/`.blocks`/journal）写明**故意允许覆盖**。
+- 已经做完、待验证的：`sort/dedupe/groupby/pivot/columns/lookup` 各测首次 0 / 二次 2 / `--overwrite` 0；`cli` **560**、clippy 干净；**下一批**：convert（仍 note 后覆盖）、concat/merge/extract/report/chart/gate（无 exists 检查）、partition/split（目录语义待定）。
+- 明天第一件事：**按同一措辞收口下一批**：先 `convert`（已有 note，改成默认拒绝），再 `concat`/`merge`/`extract`/`report`/`chart`/`gate`；`partition`/`split` 先定「目录已有算不算覆盖」（建议：允许写进已有目录，但目录内同名文件拒绝），定完再改。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12339,6 +12339,17 @@ Round 1907（**灰按钮也要说理由：136 处 disabled、100+ 无 title；�
 Round 1908（**复核灰按钮理由：暂时态说清「会自己恢复」、三处三无文案改「原因+下一步」、加 aria-label 与可见一行**, fix, accepted）：
 Round 1909（**导出之后「文件在哪」：完成行现在带文件名与「在浏览器的下载文件夹」；CLI 同名静默覆盖记队列**, fix, accepted）：
 Round 1910（**CLI 导出同名不再静默覆盖：默认拒绝 + 提示 `--overwrite`；裁决落地**, fix, accepted）：
+Round 1911（**写路径普查：六个 CSV 写出命令统一「同名默认拒绝」；`docs/WRITE_TARGETS.md` 成表**, fix, accepted）：
+  一、`docs/WRITE_TARGETS.md` 普查 12 类写点：**已收口**（export/filter + 本轮 sort/dedupe/groupby/pivot/columns/lookup）；
+     **下一批**（convert 仍 note 后覆盖；concat/merge/extract/report/chart/gate **连 exists 检查都没有**；partition/split 目录语义待定）；
+     **衍生物故意允许**（`.idx`/`.blocks`/journal —— 是更新不是用户数据丢失，写明理由）。
+  二、六个命令统一同一句措辞：`error: … already exists; refusing to overwrite it` + `hint: pass --overwrite to replace it, or choose a different -o path`（码 2）；
+     `--overwrite` 才替换并 `note: overwriting existing …`。
+  三、**实测**：六条命令各跑首次 0 / 第二次 **2** / `--overwrite` 0；回归 `csv_writers_refuse_to_overwrite_with_one_consistent_wording`。
+  四、**顺序修正**：先报「写回输入文件」（措辞更具体，码 1），再报同名覆盖（码 2）——`writing_over_the_input_is_refused` 已按新规则更新（旧断言「直接覆盖码 0」改为「默认拒绝 2 + `--overwrite` 0」）。
+     `cli` **560 passed**。
+
+
   一、`csvx edit export` 加 `--overwrite`：**默认拒绝**同名输出（退出码 **2**，`error: … already exists; refusing to overwrite it`
      + `hint: pass --overwrite to replace it, or choose a different -o path`，旧文件字节不变）；加开关才替换并打印 `note: overwriting existing …`。
   二、**实测**：第一次 0；第二次码 2 且提示两句；带 `--overwrite` 码 0 并覆盖出 `id,amount/A,1`。
