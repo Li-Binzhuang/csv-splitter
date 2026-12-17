@@ -67,8 +67,11 @@
   **已补的机制（12-17 夜）**：**对当前表头里不存在的列写 → `400` 拒绝**（`crates/cli/src/serve.rs` 的 `set` 分支先开表读表头，
   含 journal 新增列），消息带「当前可见的列：id, city」，**一个字节不写**；回归
   `an_edit_to_a_column_that_is_not_there_is_refused`（`serve` 230 passed）。**「假成功」这一格已关。**
-  **已补的机制（12-17 夜，第二道）**：**`journalStale` 时 `POST /edit` 直接 `409`**，一个字节不写，文案带三个已有出口
-  （编辑记录面板 / 横幅「丢弃这条编辑记录」/ 先「导出」存副本）。回归 `a_stale_journal_refuses_the_write_and_names_the_way_out`（`serve` 231）。
+  **已补的机制（12-17，第二道，白天收窄）**：**只有当 journal 引用了这张表从来没有过的列/行才 `409`**
+  （`journal-conflict`，一个字节不写，文案带三个出口）；**mtime 先后只作提示**（`/sheet` 的横幅），不再拦截。
+  理由（12-17 白天裁决）：同内容重存也会让 mtime 变新，若据此拒绝，用户唯一的出口是**丢弃正常编辑**——
+  假阳性逼人丢数据比偶尔显示错位更糟。回归 `a_same_content_rewrite_keeps_editing_allowed` 与
+  `a_journal_pointing_at_a_missing_column_is_refused`（`serve` 232）。
   **结论**：**「有横幅却照样写」这一格已关**；同名替换仍会落到错的表上，且 **mtime 一旧连横幅都没有**——
   **这才是 B 剩下的唯一缺口**（需要基文件指纹 = 格式 + 迁移）。
   **最小防线（不改格式）**：①`journalStale` 时**服务端拒绝写入**（现在只有界面提示，写入照旧）；②编辑引用**当前表头里不存在的列**时直接拒绝；

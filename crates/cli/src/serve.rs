@@ -2813,6 +2813,90 @@ fn base_mtime_seconds(path: &Path) -> u64 {
         .unwrap_or(0)
 }
 
+/// journal 里引用了这张表**从来没有过**的列或行——这是「确定错」，可以拦。
+///
+/// 与 `journal_is_stale` 的分工：mtime 先后只是**可能错**（同步工具同内容重存也会变新），
+/// 那种情况只能提示；只有这里判出来的才是真正写入会落错地方。
+fn journal_conflict(
+    path: &Path,
+    delimiter: Delimiter,
+    journal: &Journal,
+) -> io::Result<Option<String>> {
+    let base_rows = csvx_core::workbook::logical_rows(path, &[])?;
+    let header = csvx_core::workbook::base_header(path, delimiter)?;
+    // 名字只要在 journal 里出现过（新增/改名/拆分产物）就算「有过」，避免顺序造成的误判。
+    let mut known: Vec<String> = header.clone();
+    let add_known = |name: &str, known: &mut Vec<String>| {
+        if !known.iter().any(|existing| existing == name) {
+            known.push(name.to_string());
+        }
+    };
+    for op in journal.ops() {
+        match op {
+            Op::AddColumn { name, .. } | Op::AddColumnAt { name, .. } => {
+                add_known(name, &mut known)
+            }
+            Op::RenameColumn { to, .. } => add_known(to, &mut known),
+            Op::SplitColumn { into, .. } => {
+                for piece in into {
+                    add_known(piece, &mut known);
+                }
+            }
+            _ => {}
+        }
+    }
+    for op in journal.ops() {
+        for name in op_column_refs(op) {
+            if !known.iter().any(|existing| existing == &name) {
+                return Ok(Some(format!("编辑引用了列 `{name}`，这张表里没有它")));
+            }
+        }
+    }
+    for op in journal.ops() {
+        if let Some(top) = op_row_bound(op) {
+            if base_rows == 0 || top >= base_rows {
+                return Ok(Some(format!(
+                    "编辑引用了第 {} 行，这张表现在只有 {} 行",
+                    top + 1,
+                    base_rows
+                )));
+            }
+        }
+    }
+    Ok(None)
+}
+
+fn op_column_refs(op: &Op) -> Vec<String> {
+    match op {
+        Op::SetCell { column, .. }
+        | Op::SetWhere { column, .. }
+        | Op::SplitColumn { column, .. }
+        | Op::FillRange { column, .. }
+        | Op::PasteBlock { column, .. }
+        | Op::SetColumnFormula { column, .. } => vec![column.clone()],
+        Op::Substitute { column, .. } | Op::SubstituteRegex { column, .. } => {
+            column.iter().cloned().collect()
+        }
+        Op::FillColumns { columns, .. } => columns.clone(),
+        _ => Vec::new(),
+    }
+}
+
+fn op_row_bound(op: &Op) -> Option<u64> {
+    match op {
+        Op::SetCell { row, .. } => Some(*row),
+        Op::InsertRows { at, rows } => rows.is_empty().then_some(*at),
+        Op::DeleteRows { at, count } => count.checked_sub(1).map(|last| at + last),
+        Op::FillRange { to, .. } | Op::FillColumns { to, .. } => Some(*to),
+        Op::PasteBlock { row, rows, .. } => rows.is_empty().then_some(*row),
+        Op::DeleteRanges { runs } => runs
+            .iter()
+            .map(|(at, count)| at + count.saturating_sub(1))
+            .max(),
+        _ => None,
+    }
+}
+
 /// journal 的 mtime 比底稿早 2 秒以上：这条编辑记录很可能**不属于这张表**（改名/落单/同名替换）。
 ///
 /// `/sheet` 用它给横幅，`/edit` 用它**拒绝写入**——两者必须用同一个判定，
@@ -2875,20 +2959,29 @@ fn edit_apply(
     // 实测会把写给 O1 的编辑落到换过内容的同名表上（`X1,999`）。
     // 拒绝的文案**必须带出口**，而三个出口都已经存在：
     // 「编辑记录」面板列出最近 8 条 · 横幅的「丢弃这条编辑记录」调 /journal-discard · 「导出」会先物化编辑再存一份。
+    // **只在「确定错」时拒绝**（12-17 白天裁决）：journal 引用了这张表**从来没有过**的列 / 行。
+    // mtime 先后只拿来**提示**（`/sheet` 的横幅）：同步工具把同样内容重新保存一遍也会让 mtime 变新，
+    // 那时 journal 是好的，若照旧拒绝，用户唯一的出口是**丢弃自己的编辑**——用假阳性逼人丢数据，比偶尔显示错位更糟。
     if !journal.is_empty() && journal_is_stale(&path) {
-        return respond_json(
-            stream,
-            409,
-            &format!(
-                r#"{{"error":{},"parameter":"journal","reason":"journal-stale","hint":{},"journalMtime":{},"baseMtime":{}}}"#,
-                json_str("这条编辑记录可能不属于这张表，所以这次没有写入"),
-                json_str(
-                    "① 先看下面的「编辑记录」，确认这些改动是不是你做的；② 如果不要了，点上面的「丢弃这条编辑记录」（会丢掉这些改动）；③ 如果还想保住它们，先点「导出」存一份带编辑的副本，再丢弃。工具不会替你选——丢编辑是不可逆的。"
+        // 判不出来就别拦：拒绝的理由必须确定。
+        if let Some(reason) =
+            journal_conflict(&path, delimiter(params), &journal).unwrap_or_default()
+        {
+            return respond_json(
+                stream,
+                409,
+                &format!(
+                    r#"{{"error":{},"parameter":"journal","reason":"journal-conflict","conflict":{},"hint":{},"journalMtime":{},"baseMtime":{}}}"#,
+                    json_str("这条编辑记录引用了这张表里已经没有的内容，所以这次没有写入"),
+                    json_str(&reason),
+                    json_str(
+                        "① 先看下面的「编辑记录」，确认这些改动是不是你做的；② 如果不要了，点上面的「丢弃这条编辑记录」（会丢掉这些改动）；③ 如果还想保住它们，先点「导出」存一份带编辑的副本，再丢弃。工具不会替你选——丢编辑是不可逆的。"
+                    ),
+                    journal_mtime_seconds(&sidecar),
+                    base_mtime_seconds(&path),
                 ),
-                journal_mtime_seconds(&sidecar),
-                base_mtime_seconds(&path),
-            ),
-        );
+            );
+        }
     }
 
     // `set-many` writes every cell in one journal update: a crash leaves either all of them

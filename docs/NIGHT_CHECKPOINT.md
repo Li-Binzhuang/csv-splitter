@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-17 07:01）
+# csvx 夜间检查点（2026-12-17 08:04）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1903**：**夜间收尾：接力块改成明早可开工的三行（含「今晚学到的一条」）, docs, accepted
+- **Round 1904**：**白天第一件：把「陈旧就拒绝」收窄成「确定错才拒绝」——同内容重存不再逼人丢编辑**, fix, accepted
+  - 证据：三、**测试**：`a_same_content_rewrite_keeps_editing_allowed`、`a_journal_pointing_at_a_missing_column_is_refused`；`serve` **232 passed**；
   - 证据：二、**完整 gate 复跑 `passed`，耗时 290 s**（`tests` 111 s、`ui-e2e` 69 s、`install-offline` 8.9 s、`workflow` 8.8 s）
   - 证据：三、新增回归 `a_stale_journal_refuses_the_write_and_names_the_way_out`；`serve` **231 passed**（原 230 + 1）
-  - 证据：二、新增 `crates/cli/tests/export_claims.rs`（**3 passed**）：①「首行固定不动」→ 60 行表断言 `state="frozen"`；
-- **Round 1902**：**18 笔后第一次完整门禁：红在 workflow（夹具不干净，不是代码）→ 清理后 `gate passed` 290 s**, chore, accepted
+- **Round 1903**：**夜间收尾：接力块改成明早可开工的三行（含「今晚学到的一条」）, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1901**：**夜间收工单写进接力块三行：补了什么 / 用户能感到什么 / 明早做什么 + 白天拍板什么**, docs, accepted
+- **Round 1902**：**18 笔后第一次完整门禁：红在 workflow（夹具不干净，不是代码）→ 清理后 `gate passed` 290 s**, chore, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,14 +37,14 @@
 
 ## 最近提交
 
+- `715c9b134 docs(queue): an honest reservation about last night's stale-journal refusal`
+- `7c0be0c00 docs(progress): the three lines a morning reader needs, with tonight's lesson folded in`
 - `15b120609 chore(gate): the workflow fixture starts clean, and the full gate is green again at 290 seconds`
 - `638dee13c fix(ui): discarding a stale journal now says "cannot be undone" and asks twice, because one misclick beside "keep applying" lost the edits`
 - `02e20492a chore(gate): wipe the fixture dir before each run, so a leftover journal cannot fake a stale-table 409`
 - `bff505fb2 docs(progress): the three handover lines become a night shift report`
 - `7da79de41 fix(ui): sorting clears the selection, because row 2 is no longer the record it was`
 - `44efe4d8b fix(ui): a re-read keeps the reader where they were, because a refresh is not a navigation`
-- `4fcdb1c9d fix(ui): a re-read only jumps to the top when the listing really reordered, so an unchanged directory keeps the reading position`
-- `873be9d74 docs(exits): the banner has exactly two buttons, ordered safe before irreversible, and the rest is guidance`
 
 ## 怎么复核
 
