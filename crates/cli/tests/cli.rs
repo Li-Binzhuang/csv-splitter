@@ -24275,3 +24275,70 @@ fn convert_all_sheets_refuses_same_name_csvs_in_an_existing_directory() {
     assert_eq!(forced.status.code(), Some(0), "{stderr}");
     assert!(stderr.contains("note: overwriting existing"), "{stderr}");
 }
+
+/// 同一类失败（输入文件不存在）在十一条命令上必须是**同一句中文**，不允许裸 errno 或英文句。
+#[test]
+fn a_missing_input_file_is_named_the_same_way_everywhere() {
+    let dir = TempDir::new("missing-input");
+    let missing = dir.join("nope.csv");
+    let out = dir.join("out.bin");
+    let path = missing.to_str().unwrap();
+    let out_arg = out.to_str().unwrap();
+    let cases: Vec<(&str, Vec<&str>)> = vec![
+        ("filter", vec!["--where", "x=1"]),
+        ("convert", vec!["--format", "xlsx", "-o", out_arg]),
+        ("sort", vec!["--by", "x"]),
+        ("dedupe", vec![]),
+        ("groupby", vec!["--by", "x", "--agg", "y:sum"]),
+        ("pivot", vec!["--rows", "x", "--values", "y:sum"]),
+        ("columns", vec!["--keep", "x"]),
+        (
+            "lookup",
+            vec![
+                "--key",
+                "x",
+                "--from",
+                path,
+                "--from-key",
+                "x",
+                "--get",
+                "y",
+            ],
+        ),
+        ("split", vec!["-o", out_arg]),
+        ("gate", vec!["--min-rows", "1", "-o", out_arg]),
+    ];
+    for (command, args) in cases {
+        let run = Command::new(bin())
+            .arg(command)
+            .arg(path)
+            .args(&args)
+            .output()
+            .unwrap();
+        let stderr = String::from_utf8_lossy(&run.stderr).to_string();
+        let first = stderr.lines().next().unwrap_or("");
+        assert_eq!(run.status.code(), Some(2), "{command}: {stderr}");
+        assert_eq!(
+            first,
+            format!("error: 找不到输入文件：{path}"),
+            "{command}: {stderr}"
+        );
+        assert!(
+            !stderr.contains("os error") && !stderr.contains("No such file"),
+            "{command} 仍在给用户看裸 errno：{stderr}"
+        );
+    }
+
+    // `edit` 的动作名在输入路径之前，单独跑一条。
+    let edit = Command::new(bin())
+        .args(["edit", "export", path, "-o", out_arg])
+        .output()
+        .unwrap();
+    let stderr = String::from_utf8_lossy(&edit.stderr).to_string();
+    assert_eq!(edit.status.code(), Some(2), "{stderr}");
+    assert_eq!(
+        stderr.lines().next().unwrap_or(""),
+        format!("error: 找不到输入文件：{path}"),
+        "{stderr}"
+    );
+}

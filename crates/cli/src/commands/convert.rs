@@ -1,8 +1,8 @@
 //! Transcoding and workbook extraction. `--all-sheets` writes one CSV per
 //! worksheet; the single-sheet path stays the default.
 use crate::{
-    check_output, parse_delimiter, print_command_help, refuse_existing_output, report_failure,
-    spawn_reporter, Parser,
+    check_input_exists, check_output, parse_delimiter, print_command_help, refuse_existing_output,
+    report_failure, spawn_reporter, Parser,
 };
 use csvx_core::encoding::{parse_name, TextEncoding};
 use csvx_core::*;
@@ -5280,6 +5280,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
         eprintln!("error: convert needs an <input> path");
         return 2;
     };
+    if let Err(code) = check_input_exists(&input) {
+        return code;
+    }
 
     if formats_json
         && !show_formats

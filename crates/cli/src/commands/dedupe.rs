@@ -1,6 +1,6 @@
 use crate::{
-    check_output, human_bytes, parse_delimiter, parse_quotes, print_command_help,
-    refuse_existing_output, report_failure, self_check, spawn_reporter, Parser,
+    check_input_exists, check_output, human_bytes, parse_delimiter, parse_quotes,
+    print_command_help, refuse_existing_output, report_failure, self_check, spawn_reporter, Parser,
 };
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
@@ -84,6 +84,9 @@ pub(crate) fn cmd_dedupe(args: &[String]) -> i32 {
         eprintln!("error: dedupe needs <input>");
         return 2;
     };
+    if let Err(code) = check_input_exists(&input) {
+        return code;
+    }
     let output = out.unwrap_or_else(|| {
         let stem = input
             .file_stem()

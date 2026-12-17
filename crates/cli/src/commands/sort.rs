@@ -1,6 +1,6 @@
 use crate::{
-    check_output, human_bytes, parse_delimiter, print_command_help, refuse_existing_output,
-    report_failure, spawn_reporter, Parser,
+    check_input_exists, check_output, human_bytes, parse_delimiter, print_command_help,
+    refuse_existing_output, report_failure, spawn_reporter, Parser,
 };
 use csvx_core::sort::SortColumn;
 use std::path::PathBuf;
@@ -82,6 +82,9 @@ pub(crate) fn cmd_sort(args: &[String]) -> i32 {
         eprintln!("error: sort needs <input> and --by <column>");
         return 2;
     };
+    if let Err(code) = check_input_exists(&input) {
+        return code;
+    }
     let out = match out {
         Some(o) => o,
         None => {

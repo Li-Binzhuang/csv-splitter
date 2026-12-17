@@ -1,6 +1,7 @@
 use crate::{
-    human_bytes, out_path_or_default, parse_delimiter, parse_format, parse_size,
-    print_command_help, refuse_existing_output, run_split_and_wait, spawn_reporter, Parser,
+    check_input_exists, human_bytes, out_path_or_default, parse_delimiter, parse_format,
+    parse_size, print_command_help, refuse_existing_output, run_split_and_wait, spawn_reporter,
+    Parser,
 };
 use csvx_core::partition::{run_partition, PartitionConfig};
 use csvx_core::types::{CompressFormat, SplitConfig};
@@ -96,9 +97,8 @@ pub(crate) fn cmd_split(args: &[String]) -> i32 {
         eprintln!("error: --by-column and --by-size are mutually exclusive");
         return 2;
     }
-    if !input.exists() {
-        eprintln!("error: input not found: {}", input.display());
-        return 1;
+    if let Err(code) = check_input_exists(&input) {
+        return code;
     }
 
     // Materialise --columns into the temp file the core expects.

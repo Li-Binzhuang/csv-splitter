@@ -1,8 +1,8 @@
 use crate::commands::shared::materialize_compressed;
 use crate::commands::sort::parse_sort_columns;
 use crate::{
-    check_output, parse_delimiter, print_command_help, refuse_existing_output, report_failure,
-    self_check, spawn_reporter, warn_pending_edits, Parser,
+    check_input_exists, check_output, parse_delimiter, print_command_help, refuse_existing_output,
+    report_failure, self_check, spawn_reporter, warn_pending_edits, Parser,
 };
 use csvx_core::filter::{self, FilterSpec};
 use std::path::PathBuf;
@@ -104,6 +104,9 @@ pub(crate) fn cmd_filter(args: &[String]) -> i32 {
         eprintln!("error: filter needs <input>");
         return 2;
     };
+    if let Err(code) = check_input_exists(&input) {
+        return code;
+    }
     warn_pending_edits(&input);
     let _materialized = if materialize {
         match materialize_compressed(&input) {

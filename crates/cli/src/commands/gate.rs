@@ -1,5 +1,8 @@
 use crate::commands::shared::json_escape;
-use crate::{parse_delimiter, print_command_help, refuse_existing_output, report_failure, Parser};
+use crate::{
+    check_input_exists, parse_delimiter, print_command_help, refuse_existing_output,
+    report_failure, Parser,
+};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicU64;
 use std::sync::mpsc;
@@ -339,6 +342,9 @@ pub(crate) fn cmd_gate(args: &[String]) -> i32 {
         eprintln!("error: gate needs <input>");
         return 2;
     };
+    if let Err(code) = check_input_exists(&input) {
+        return code;
+    }
     if min_rows.is_none() && max_empty.is_none() && unique.is_none() {
         eprintln!("error: gate needs at least one of --min-rows, --max-empty, --unique");
         return 2;

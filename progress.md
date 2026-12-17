@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 18:30 起转回前端**（路线图 283 项全部已验收；`split -o` 旧笔记过时，17:39 的 `1ea5e5bf6` 已修）。本轮把「多久之前」的三套口径收成一处（`relativeAge`），状态栏与「目录体检」面板不再对同一个年龄说两句话。
-- 已经做完、待验证的：`frontend` 相关两套 **30 passed / 0 failed**（本轮**未跑全量 `npm test`**，全量计数下轮补；别把 1113 当成本轮实测）、`tsc` 类型检查 exit 0（不产文件）；`cli` 570 / docs 25 不变。**旧笔记「`split -o` 仍是裸写」是错的**——`refuse_existing_output` 与 `--overwrite` 在 `split.rs` 已就位（`-o` 无 `--overwrite` 的两处只剩 `demo`/`index`，都属可重算产物）。
-- 明天第一件事：读 `docs/AOCI_MIGRATION_PROPOSAL.md` 拍板（阻塞 AOCI 那条）；代码侧下一件 = `footprintWhen` 的「刚刚/N 分钟前」是否也并到 `relativeAge`（它与「读于」分工不同，需先判断再动）。
+- 已经做完、待验证的：**写路径无已知开口**（15+ 条命令同一句拒绝覆盖）；**失败消息第一层已清**——11 条命令的「输入文件不存在」统一为 `error: 找不到输入文件：<path>`，裸 errno 不再直接给人看（`docs/MESSAGE_LANGUAGE_AUDIT.md`）；`cli` **571**、docs 25、gate passed。**未改**：服务端 4xx 英文串与其它失败类（记队列）。真正需要人拍板的仍只有那份 AOCI 提案。
+- 明天第一件事：**先读提案拍板**；第二件按队列走：服务端 4xx 文案统一（保留 `code` 给前端判断）或 AOCI 迁移（待批）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；（已勾）状态栏「数据是 N 分钟前」与面板 `readAt` 的口径一致性断言 —— Round 1846 已加 10 个年龄的对撞用例；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12429,6 +12429,16 @@ Round 1923（**类别复核：`partition`/`split` 实为单文件归档、`conve
 Round 1924（**最后两处收口：`split` 单文件规则、`convert --all-sheets` 目录规则；类别开口清零**, fix, accepted）：
 Round 1925（**收工：58 笔后完整 gate passed；接力块更新为 58 笔并记下「顺序该改的一点」**, docs, accepted）：
 Round 1926（**收工：次序句写进表顶；数字纠正——昨天 9833e97d4 已是第 59 笔，接力块却写 58**, docs, accepted）：
+Round 1927（**失败消息第一层：11 条命令的「输入文件不存在」统一成一句中文，裸 errno 不再直接给人看**, fix, accepted）：
+  一、**抽样原文**（不是印象）：10 条命令（filter/convert/sort/dedupe/groupby/pivot/columns/lookup/gate/edit export）输出
+     `error: No such file or directory (os error 2)`；`split` 输出 `error: input not found: <path>`；**这一类此前没有中文说法**。抄录表见 `docs/MESSAGE_LANGUAGE_AUDIT.md`。
+  二、**规则**：面向用户用中文、可带机器标识、**不允许裸 errno**；本轮只清「裸 errno / 英中混」这一层。
+  三、**改法**：`check_input_exists` 共享一句 `error: 找不到输入文件：<path>` + hint，11 条命令逐字相同；
+     回归 `a_missing_input_file_is_named_the_same_way_everywhere`（并断言不再含 `os error` / `No such file`）。
+  四、**实测**：11 条命令第一行逐字相同；`cli` **571 passed**、docs 25、clippy 干净、**完整 gate passed**。
+  五、**未改**：服务端 4xx 英文串、参数缺失/权限/xlsx 等其它失败类——记队列（文案债务一次只清一层）。
+
+
   一、`docs/WRITE_TARGETS.md` 顶部加**可执行次序**：「加新的写路径之前：先说清它写出几个文件、写到哪；再决定它属于哪一类；最后套那一类的规则。」
   二、**数字核对**：用 git log 的时间过滤显示 `9833e97d4` 是**第 59 笔**，而接力块写的是 58——**又犯了一次「说 43 实际 50」那类错**；
      本笔提交后为 **60 笔**，接力块按 60 写。**教训**：笔数应在提交后用 git log 的时间过滤复核，不靠记忆加一。

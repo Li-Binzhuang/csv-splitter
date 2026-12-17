@@ -1,6 +1,7 @@
 use crate::{
-    check_output, human_bytes, parse_delimiter, parse_quotes, print_command_help,
-    refuse_existing_output, report_failure, spawn_reporter, warn_pending_edits, Parser,
+    check_input_exists, check_output, human_bytes, parse_delimiter, parse_quotes,
+    print_command_help, refuse_existing_output, report_failure, spawn_reporter, warn_pending_edits,
+    Parser,
 };
 use std::path::PathBuf;
 use std::sync::mpsc;
@@ -122,6 +123,9 @@ pub(crate) fn cmd_lookup(args: &[String]) -> i32 {
         eprintln!("error: lookup needs an <input> file");
         return 2;
     };
+    if let Err(code) = check_input_exists(&input) {
+        return code;
+    }
     let Some(key) = key else {
         eprintln!("error: lookup needs --key <column>");
         return 2;

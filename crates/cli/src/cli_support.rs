@@ -1536,6 +1536,21 @@ pub(crate) fn check_output(input: Option<&Path>, output: &Path) -> Result<(), i3
     Ok(())
 }
 
+/// 输入文件不存在时的**唯一一句话**。
+///
+/// 12-17 抽样：filter/convert/sort/dedupe/groupby/pivot/columns/lookup/gate 都输出
+/// `error: No such file or directory (os error 2)`（裸 errno 直接给人看），`split` 输出英文句、
+/// `edit export` 同样走 io::Error。同一个产品同一件事有至少三种说法——这里收成一句中文，
+/// 机器需要的信息（路径）仍在句子里。
+pub(crate) fn check_input_exists(input: &std::path::Path) -> Result<(), i32> {
+    if input.exists() {
+        return Ok(());
+    }
+    eprintln!("error: 找不到输入文件：{}", input.display());
+    eprintln!("hint: 检查路径是否拼错；`csvx files` 可以列出目录里有哪些文件");
+    Err(2)
+}
+
 /// Refuse to replace an existing output unless the user said `--overwrite`.
 ///
 /// Overwriting is the one write that destroys something without asking, so the

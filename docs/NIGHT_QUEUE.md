@@ -237,14 +237,20 @@
 
 **都不改的理由**：这两条都会「改变数据看起来的样子」，而求和需求可以用「文本转数字」这类明示操作解决（若以后要做）。
 
-## 4xx/CLI 失败消息的语言不统一（2026-12-17 夜，未改）
+## 4xx/CLI 失败消息的语言不统一（2026-12-17 夜，**第一层已清**）
 
 `docs/BUG_CLASSES.md` 附节归纳了四条**已经在做**的失败消息写法（给「现在有什么」/ 给 actual+expected / 不抛原始 os error / 说清「什么都没做」）。
 但**语言是混的**：服务端 4xx 仍是英文（`no such file inside the served directory`、`the value changed; nothing was written`），
 靠 `frontend/src/lib/errors.ts` 翻成中文后显示；CLI 直接输出英文。
 
-**要统一得同时改服务端文案 + CLI 输出 + 现有测试断言**（`serve.rs` 多处含英文串），影响面比单点大，留白天。
-建议顺序：先把**用户最常撞到的三类**（文件不存在 / 值被改过 / 权限）改成中文并保留一个 `code` 字段给前端/脚本判断，其余慢慢来。
+**已清的第一层（2026-12-17 白天）**：**CLI 的「输入文件不存在」**这一类——10 条命令原本输出裸 errno
+`error: No such file or directory (os error 2)`、`split` 输出英文句；现在 11 条命令共用
+`error: 找不到输入文件：<path>` + hint，回归 `a_missing_input_file_is_named_the_same_way_everywhere`。
+抽样与规则见 `docs/MESSAGE_LANGUAGE_AUDIT.md`。
+
+**仍待统一（下一层）**：服务端 4xx 英文串（`no such file inside the served directory`、`the value changed; nothing was written`）
+仍靠 `frontend/src/lib/errors.ts` 翻译；CLI 其他失败类（参数缺失、权限、xlsx 损坏）各自说法不同。
+建议顺序不变：先把**用户最常撞到的三类**（文件不存在 / 值被改过 / 权限）做成「中文句 + `code` 字段给前端/脚本判断」，其余慢慢来。
 
 ## 已做：409「这条编辑记录可能不属于这张表」（2026-12-17 夜落地）
 
