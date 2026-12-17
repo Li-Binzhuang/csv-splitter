@@ -23021,6 +23021,56 @@ fn merge_refuses_an_unexpected_chunk_count() {
     assert!(!dir.join("joined.csv").exists(), "no half-written output");
 }
 
+/// `merge -o` writes a joined data file; rerunning the same merge used to replace last
+/// run's result without a word. Refuse instead, and only replace with `--overwrite`.
+#[test]
+fn merge_refuses_to_overwrite_an_existing_file() {
+    let dir = TempDir::new("mergeoverwrite");
+    std::fs::create_dir_all(dir.join("parts")).unwrap();
+    std::fs::write(dir.join("parts/t_0001.csv"), "id,v\n1,a\n").unwrap();
+    std::fs::write(dir.join("parts/t_0002.csv"), "id,v\n2,b\n").unwrap();
+    let out = dir.join("joined.csv");
+
+    let run = |extra: &[&str]| {
+        Command::new(bin())
+            .args([
+                "merge",
+                dir.join("parts").to_str().unwrap(),
+                "--out",
+                out.to_str().unwrap(),
+            ])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+
+    let ok = run(&[]);
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    let before = std::fs::read(&out).unwrap();
+
+    let refused = run(&[]);
+    let stderr = String::from_utf8_lossy(&refused.stderr);
+    assert_eq!(refused.status.code(), Some(2), "{stderr}");
+    assert!(
+        stderr.contains("already exists"),
+        "要说清文件已存在：{stderr}"
+    );
+    assert!(stderr.contains("--overwrite"), "要说清怎么覆盖：{stderr}");
+    assert_eq!(std::fs::read(&out).unwrap(), before, "被拒的写不得碰旧文件");
+
+    let replaced = run(&["--overwrite"]);
+    let stderr = String::from_utf8_lossy(&replaced.stderr);
+    assert_eq!(replaced.status.code(), Some(0), "{stderr}");
+    assert!(
+        stderr.contains("overwriting existing"),
+        "显式覆盖要留一句：{stderr}"
+    );
+}
+
 /// A failing sort used to exit 1 with no explanation; it must say why.
 #[test]
 fn a_failing_sort_explains_itself() {

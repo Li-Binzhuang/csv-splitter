@@ -1,4 +1,4 @@
-use crate::{print_command_help, spawn_reporter, Parser};
+use crate::{print_command_help, refuse_existing_output, spawn_reporter, Parser};
 use csvx_core::merge::merge_archive_expecting;
 use std::path::PathBuf;
 use std::sync::mpsc;
@@ -9,6 +9,7 @@ pub(crate) fn cmd_merge(args: &[String]) -> i32 {
     let mut out: Option<PathBuf> = None;
     let mut quiet = false;
     let mut expect_chunks: Option<usize> = None;
+    let mut overwrite = false;
 
     while let Some(arg) = p.next() {
         match arg.as_str() {
@@ -32,6 +33,7 @@ pub(crate) fn cmd_merge(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--overwrite" => overwrite = true,
             "-q" | "--quiet" => quiet = true,
             "-h" | "--help" => {
                 print_command_help("merge");
@@ -49,6 +51,12 @@ pub(crate) fn cmd_merge(args: &[String]) -> i32 {
         eprintln!("error: merge needs <archive|dir> and -o <output.csv>");
         return 2;
     };
+
+    // `-o` names a data file we are about to produce, so an existing one is last run's
+    // result: refuse before anything is written, same wording as the other writers.
+    if let Err(code) = refuse_existing_output(&out, overwrite) {
+        return code;
+    }
 
     let (tx, rx) = mpsc::channel();
     let reporter = spawn_reporter("merge", rx, quiet);

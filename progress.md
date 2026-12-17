@@ -5,9 +5,26 @@
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
-- **线性项（新增）**：六命令决定清单还剩 **5 条**未收口（`merge` / `extract` / `report` / `chart` / `gate`）；另 `partition` / `split` 的**目录内同名文件**检查仍未实现。
+- **线性项（新增）**：六命令决定清单还剩 **4 条**未收口（`extract` / `report` / `chart` / `gate`）；另 `partition` / `split` 的**目录内同名文件**检查仍未实现。
 - **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）——所以本轮 `concat.rs` 的认知条目**未更新**，不是「不需要更新」，是**没写成**；下一轮先解 recovery 再补这一条。
 - **判断项**：O52「改于」列要不要按时间排序、要不要标「今天新长出来的」；O56 `*.journal` 归 `generated` 但备注「不建议删」，要不要单独一档；焦点探 stamp 的节流风险（`docs/NIGHT_QUEUE.md`）。
+
+Round 1844（2026-12-17 14:30–14:50，20 分钟硬时间盒）`merge -o` 收口：重跑同一条合并不再静默替换上一份
+
+**下一步第一件事**：`extract` 的目录/文件两层判断（见上）→ 然后 `report -o` 同名覆盖。
+
+**一、落盘（第 1 分钟）。** `git status --porcelain` **空**、`origin/main..HEAD` **0**（无积压，无需 push）。最近提交 `47c267835` 在 **14:25:21**（距今 5 分钟）→ 按互斥规则先只读侦察：`refuse_existing_output` 已被 12 处调用、`merge.rs` **没有** `--overwrite`，`crates/core/src/merge.rs` 也不检查已存在输出（所以拒绝该落在 CLI 层，与 `concat`/`filter` 同层）。**侦察期间确有另一轮在跑**：它于 **≈14:33** 提交 `2b68fe9e4`（改写本文件顶部三行并已 push），我的 20 秒采样恰好落在它「写完即提交」的间隙里，所以看到的是 `dirty=0`——**记账：互斥靠「最近提交 10 分钟」比靠「工作区干净」可靠**，下次别只看 clean。我等到 **14:35:21**（满 10 分钟）且它已经收工，才动笔。
+
+**二、小步：`merge -o` 产出的是合并后的表，重跑等于静默吃掉上次结果。**
+- `merge` 加 `--overwrite`（`cli_support` 帮助表补一行 `Replace the output file if it already exists`）；
+- 判据放在**用户的 `-o`** 上、在 `spawn_reporter` 与 `merge_archive_expecting` **之前**——拒绝发生在任何写盘动作之前，被拒的旧文件字节原样不动；
+- 措辞**逐字复用** `refuse_existing_output`：`error: <path> already exists; refusing to overwrite it` + `hint: pass --overwrite …`，退出码 **2**。
+
+**验收（实测）**：`cargo test -p csvx-cli --test cli merge` → **8 passed / 0 failed**（3.34s，`555 filtered out`）。新用例 `merge_refuses_to_overwrite_an_existing_file` 三段全过：目录两片 `t_0001/t_0002.csv` 首次合并成功 → 第二次码 **2** + 旧字节不变 + 提示含 `already exists`/`--overwrite` → 第三次带开关码 **0** + 留 `overwriting existing`。既有的 `split_then_merge_is_lossless`（分裂后再合并的往返）仍绿，说明拒绝没有误伤「重跑同一合并目录」的常规路径。
+
+**三、踩到的坑（写下来省下次一轮）。** 本会话 `cargo` 不在 PATH，必须 `$HOME/.cargo/bin/cargo`（`timeout 300 cargo` 会 `exit 127`）；互斥复核要用 `[ "$d" != "0" ]` 时先把 `wc -l` 的空格去掉，否则每轮都「检测到并发写入」白等。
+
+**本轮勾掉**：`merge -o` 同名覆盖默认拒绝（线性，含测试）。**本轮补**：`extract`/`report`/`chart`/`gate` 四条未收口 + `partition`/`split` 目录内文件级检查（线性）；浏览器观感三项与 O52/O56/焦点探 stamp（判断项留白天）。
 
 Round 1843（2026-12-17 12:30–12:50，20 分钟硬时间盒）`concat -o` 收口：第二次跑同一条合并不再静默吃掉上次结果
 

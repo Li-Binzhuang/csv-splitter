@@ -321,6 +321,7 @@ const COMMAND_OPTIONS: &[(&str, &[(&str, &str)])] = &[
         &[
             ("--out", "Output path"),
             ("--chunks", "Refuse an archive that does not hold this many chunks"),
+            ("--overwrite", "Replace the output file if it already exists"),
             ("--quiet", "Only errors"),
         ],
     ),
