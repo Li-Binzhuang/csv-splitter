@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `53b906de0 docs(progress): the handover mixed two sessions' lines, so it now reads as one state`
 - `96274f1d7 fix(cli): a missing input file is now named in one Chinese sentence by all eleven commands`
 - `37a0b1024 docs(progress): replace an unmeasured frontend total with the two suites actually run`
 - `c03d1039e docs(progress): round 1846 — two sentences for one age, and the note that was already stale`
@@ -44,7 +45,6 @@
 - `d1330b68a docs(progress): the ordering that prevents the loop, stated as an instruction rather than a memory`
 - `9833e97d4 docs(progress): fifty-eight commits, a green gate, and the one ordering decision that would have saved a loop`
 - `777e982b8 docs(progress): the two closures are committed locally, but the push is waiting on the network`
-- `1ea5e5bf6 fix(cli): split and convert --all-sheets take the rules their output shapes call for`
 
 ## 怎么复核
 
