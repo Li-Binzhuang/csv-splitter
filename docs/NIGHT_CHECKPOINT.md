@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-18 02:24）
+# csvx 夜间检查点（2026-12-18 03:06）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -15,7 +15,7 @@
 
 证据计数：可核查 3 条 / 待核 0 条
 证据趋势：当前 0%，上次 0% →，近 30 次最高 0%
-跳过（最近 2 天）：ui-visual ×29（最近 2026-12-18 01:36，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
+跳过（最近 2 天）：ui-visual ×31（最近 2026-12-18 03:05，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
 
 ## 未完成（结构不同的多项）
 
@@ -37,14 +37,14 @@
 
 ## 最近提交
 
+- `035091caa feat(grid): rename and drop a column from the header, both undoable through the journal`
+- `1fc9966a7 fix(ui-notice): refusals keep the server's own next step; the status guess is only the fallback`
+- `a15a71649 fix(ui-notice): the empty undo stack now keeps the server's own next step instead of telling the reader to refresh`
+- `91e9408c5 docs(readme): five interface claims leave the feature table; every remaining row is reachable or marked command-line`
 - `72f3ce5d3 docs(ui-reach): count what the docs promise against what the interface can actually reach`
 - `b75e62a1e test(gate): the wiring guard now parses every wired script, and an injected SyntaxError proves it red`
 - `197ba971a docs: three criteria for a flaky gate, and the measured answer to "where does a shorter sheet land"`
 - `9efe86a2f test(core): the search fixture path was a nanosecond away from colliding, so it now carries a sequence`
-- `e2b7a5da1 fix(grid): a re-read only clamped the old pixel position, so a shorter sheet stopped mid-table instead of at the top`
-- `22248dce1 test(search): two parallel test threads could mint the same fixture dir inside one microsecond`
-- `533638b06 test(xlsx): the width-estimation number is unstable, so time it after a warm-up and keep only the upper bound`
-- `659f234f9 test(bench): the /sheet probe latency is re-measured every gate, and the correction it found`
 
 ## 怎么复核
 
