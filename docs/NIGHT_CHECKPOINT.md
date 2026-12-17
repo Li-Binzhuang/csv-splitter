@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-18 06:18）
+# csvx 夜间检查点（2026-12-18 06:29）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -15,7 +15,7 @@
 
 证据计数：可核查 3 条 / 待核 0 条
 证据趋势：当前 0%，上次 0% →，近 30 次最高 20%
-跳过（最近 2 天）：ui-visual ×36（最近 2026-12-18 06:17，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
+跳过（最近 2 天）：ui-visual ×37（最近 2026-12-18 06:29，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
 
 ## 未完成（结构不同的多项）
 
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `a1d29a62e test(index): #23 needed proof, not a button — the sparse index is already built on first page read`
 - `7279e6a93 docs(progress): close the night with one progress line and a handover that says where to start`
 - `33bfefe1d feat(export): an opt-in 「导出后校验」 that runs the real split→merge→byte compare`
 - `15719c128 test(ui-e2e): prove the archive merge round-trips, and close #12/#13 in the reach table`
@@ -44,7 +45,6 @@
 - `dc787f1cb feat(split): 「按大小」 joins 「按块数」 on the page, so a size budget is reachable`
 - `bae7565af feat(split): `/split` takes a byte budget, so 「每卷不超过 X MB」 has a route`
 - `886890c8b docs(progress): Round 1851 records the three landed steps and the size-split remainder`
-- `7f38dea84 fix(split): the unknown-format hint now names all six formats, zst included`
 
 ## 怎么复核
 

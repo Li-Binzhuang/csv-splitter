@@ -1,17 +1,5 @@
 [
   {
-    "at": "2026-12-10 13:32",
-    "machine": "darwin-arm64-10",
-    "total_ms": 7701,
-    "steps": {
-      "open": 1428,
-      "filter": 1823,
-      "edit": 212,
-      "export": 2810,
-      "reload": 1428
-    }
-  },
-  {
     "at": "2026-12-10 21:04",
     "machine": "darwin-arm64-10",
     "total_ms": 7843,
@@ -717,6 +705,18 @@
       "edit": 215,
       "export": 2812,
       "reload": 1432
+    }
+  },
+  {
+    "at": "2026-12-18 06:26",
+    "machine": "darwin-arm64-10",
+    "total_ms": 7705,
+    "steps": {
+      "open": 1426,
+      "filter": 1830,
+      "edit": 213,
+      "export": 2812,
+      "reload": 1424
     }
   }
 ]
