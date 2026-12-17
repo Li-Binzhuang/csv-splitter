@@ -1,4 +1,4 @@
-# csvx 夜间检查点（2026-12-17 12:01）
+# csvx 夜间检查点（2026-12-17 12:30）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
@@ -15,7 +15,7 @@
 
 证据计数：可核查 3 条 / 待核 0 条
 证据趋势：当前 0%，上次 0% →，近 30 次最高 0%
-跳过（最近 2 天）：ui-visual ×6（最近 2026-12-17 06:31，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
+跳过（最近 2 天）：ui-visual ×7（最近 2026-12-17 12:28，baseline was measured on Chrome/159.0.8154.59, this machine runs Chrome/159.0.8154.108）
 
 ## 未完成（结构不同的多项）
 
@@ -37,14 +37,14 @@
 
 ## 最近提交
 
+- `27135dad8 docs(write-targets): the one place the refusal might be too strict, written down while it is still fresh`
+- `884c55f9d docs(write-targets): the six unchecked writers now have a decision each, and none of them is blank`
 - `f41215922 fix(cli): convert refuses to overwrite unless told to, and no longer says it is overwriting while refusing`
 - `45694b4af fix(cli): six CSV writers refuse to overwrite by default, with the same wording as export and filter`
 - `b1208ace8 fix(cli): filter -o refuses an existing output unless --overwrite is given`
 - `968525ced fix(cli): exporting to a path that already exists is refused unless --overwrite is given`
 - `e27b2a1a5 fix(ui): a finished export says which file it wrote and where it went`
 - `2a7587e36 fix(ui): the reasons on grey buttons are now certain, and readable without hovering`
-- `9ba0fc46b fix(ui): the most-used toolbar buttons now say why they are grey`
-- `6878c5480 fix(serve): rows inserted by the journal are not a conflict, so the check stops blocking legitimate edits`
 
 ## 怎么复核
 
