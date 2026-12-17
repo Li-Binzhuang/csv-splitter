@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-17 08:33）
+# csvx 夜间检查点（2026-12-17 09:01）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1906**：**拒绝路径逐条体检（14 个），只修最危险一处：journal 自己插入的行被误判「不存在」**, fix, accepted
+- **Round 1907**：**灰按钮也要说理由：136 处 disabled、100+ 无 title；先补最常用的筛选栏 + 预览导出**, fix, accepted
+  - 证据：新增纯函数 `frontend/src/lib/disabledreason.ts`（`busyReason` / `columnsReason`，1 条测试）；前端 **1110 passed**
   - 证据：三、**测试**：`a_same_content_rewrite_keeps_editing_allowed`、`a_journal_pointing_at_a_missing_column_is_refused`；`serve` **232 passed**；
   - 证据：二、**完整 gate 复跑 `passed`，耗时 290 s**（`tests` 111 s、`ui-e2e` 69 s、`install-offline` 8.9 s、`workflow` 8.8 s）
-  - 证据：三、新增回归 `a_stale_journal_refuses_the_write_and_names_the_way_out`；`serve` **231 passed**（原 230 + 1）
-- **Round 1905**：**把「拒绝要确定」写成三条判据（各挂真例子）；并核对陈旧横幅仍在、仍带依据**, docs, accepted
+- **Round 1906**：**拒绝路径逐条体检（14 个），只修最危险一处：journal 自己插入的行被误判「不存在」**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1904**：**白天第一件：把「陈旧就拒绝」收窄成「确定错才拒绝」——同内容重存不再逼人丢编辑**, fix, accepted
+- **Round 1905**：**把「拒绝要确定」写成三条判据（各挂真例子）；并核对陈旧横幅仍在、仍带依据**, docs, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `6878c5480 fix(serve): rows inserted by the journal are not a conflict, so the check stops blocking legitimate edits`
 - `3e1fd93d7 docs(bugs): refusal must be certain, warning may be uncertain, and a refusal owes the reader a built exit`
 - `716894ad7 docs(progress): the handover keeps the field name the guard requires`
 - `eb7c07d5b fix(serve): a stale journal only blocks writes when its edits point at columns or rows this sheet never had`
@@ -44,7 +45,6 @@
 - `7c0be0c00 docs(progress): the three lines a morning reader needs, with tonight's lesson folded in`
 - `15b120609 chore(gate): the workflow fixture starts clean, and the full gate is green again at 290 seconds`
 - `638dee13c fix(ui): discarding a stale journal now says "cannot be undone" and asks twice, because one misclick beside "keep applying" lost the edits`
-- `02e20492a chore(gate): wipe the fixture dir before each run, so a leftover journal cannot fake a stale-table 409`
 
 ## 怎么复核
 

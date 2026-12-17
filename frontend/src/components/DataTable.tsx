@@ -223,6 +223,7 @@ import {
 import { freshness } from "../lib/freshness";
 import { clampRestoredScroll } from "../lib/gridscroll";
 import { selectionClearedByViewChange } from "../lib/viewchange";
+import { busyReason, columnsReason } from "../lib/disabledreason";
 import {
   changedElsewhere as changedElsewhereDetected,
   changedElsewhereSentence,
@@ -3346,7 +3347,7 @@ export function DataTable({
         >
           查看单元格
         </button>
-        <button onClick={() => void showExportPreview()} disabled={busy}>
+        <button onClick={() => void showExportPreview()} disabled={busy} title={busyReason(busy)}>
           预览导出
         </button>
         <button onClick={toggleDensity} title="切换行高">
@@ -3544,10 +3545,18 @@ export function DataTable({
       ) : null}
 
       <section className="filters visual">
-        <button onClick={() => setFilterDialog(columns[0] ?? "")} disabled={busy}>
+        <button
+          onClick={() => setFilterDialog(columns[0] ?? "")}
+          disabled={busy || columns.length === 0}
+          title={columnsReason(columns.length, busy)}
+        >
           ＋ filter
         </button>
-        <button onClick={() => setSortOpen(true)} disabled={busy}>
+        <button
+          onClick={() => setSortOpen(true)}
+          disabled={busy || columns.length === 0}
+          title={columnsReason(columns.length, busy)}
+        >
           sort…
         </button>
         <label className="view-history" title="最近用过的筛选+排序组合">
@@ -3575,7 +3584,11 @@ export function DataTable({
             ))}
           </select>
         </label>
-        <button onClick={() => setPivotOpen(true)} disabled={busy || columns.length === 0}>
+        <button
+          onClick={() => setPivotOpen(true)}
+          disabled={busy || columns.length === 0}
+          title={columnsReason(columns.length, busy)}
+        >
           透视表…
         </button>
         <label className="filter-mode" title="这些条件如何组合">
