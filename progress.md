@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 收工（54 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
-- 已经做完、待验证的：**「用户指定输出路径」这条线已没有已知开口**——单文件命令全部默认拒绝、目录写出（`extract`/`convert --all-sheets`）按目录规则；`split` 与 `convert --all-sheets` 本轮收口（`cli` **570**、docs 25、frontend 1111、gate passed）；只剩**故意允许覆盖的衍生物**。真正需要人拍板的仍然只有那份 AOCI 提案；**1 笔提交待推（网络不可达，下轮先 push）**。
-- 明天第一件事：**先读提案拍板**；第二件回到 `NIGHT_QUEUE.md` 里的未决项（AOCI 迁移已提案、指纹待白天）。
+- 当前在做什么：**12-17 收工（58 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
+- 已经做完、待验证的：**12-17 共 58 笔 —— 「用户指定输出路径」这条线已无已知开口**：单文件命令全部默认拒绝同名覆盖，目录写出（`extract`/`convert --all-sheets`）按目录规则；只剩**故意允许覆盖的衍生物**。`cli` **570**、docs 25、frontend 1111、**完整 gate passed**。**顺序上该改的一点（诚实记录）**：应该**先按「实际写出形状」给所有命令分类，再按类批量套规则**；我们是先逐命令修、后补审计，于是 `partition`/`split` 被按名字误判成目录类、`convert --all-sheets` 漏在单文件之外——多绕了后半程。真正需要人拍板的仍然只有那份 AOCI 提案。
+- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；第二件是 `NIGHT_QUEUE.md` 里剩下的未决项（AOCI 迁移待批、指纹待白天、CLI 其它 `-o` 命令的同类检查若新增再按形状归类）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12410,6 +12410,13 @@ Round 1921（**`gate` 收口：文件级「用户指定输出路径」全部默�
 Round 1922（**收工：`WRITE_TARGETS` 顶部一句话总结；完整 gate 再跑 passed；接力块仍是提案第一**, docs, accepted）：
 Round 1923（**类别复核：`partition`/`split` 实为单文件归档、`convert --all-sheets` 是目录写出；更正记录写进表**, docs, accepted）：
 Round 1924（**最后两处收口：`split` 单文件规则、`convert --all-sheets` 目录规则；类别开口清零**, fix, accepted）：
+Round 1925（**收工：58 笔后完整 gate passed；接力块更新为 58 笔并记下「顺序该改的一点」**, docs, accepted）：
+  一、**完整 gate 复跑 `passed`**（第 51 笔后又动过 `split`/`convert --all-sheets`/`gate` 三处写入路径）。
+  二、接力块第一行仍是**提案待批**、笔数改为 **58**；第二行补上**顺序判断**：应**先按「实际写出形状」给全部命令分类、再按类批量套规则**，
+     而不是先逐命令修、后补审计（那让 `partition`/`split` 被按名字误判成目录类、`convert --all-sheets` 漏在单文件之外，多绕了后半程）。
+  三、第三行写清明天顺序：提案拍板 → 再回到 `NIGHT_QUEUE` 未决项。
+
+
   一、`split`：普通分卷与 `--by-column` 两条输出路径都接 `refuse_existing_output`；同名默认拒绝（码 2、同一句措辞），`--overwrite` 才替换。
   二、`convert --all-sheets`：写每个 `<out>/<sheet>.csv` 前按目录规则逐文件拒绝；目录可存在（无关文件不动）。
   三、**实测**：split 第二次 **2** / `--overwrite` **0**；by-column 第二次 **2** / `--overwrite` **0**；all-sheets 第二次 **2** / `--overwrite` **0**，`unrelated.txt` 未被碰。
