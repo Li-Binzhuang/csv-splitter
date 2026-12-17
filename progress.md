@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-18 00:30 轮**：`gridscroll` 的两条规则合成一条上了活路径（表变短、原来那行不在了 → 回顶部；行还在 → 夹到新末尾）。**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`）。
-- 已经做完、待验证的：**UI 可达性普查完成**（`docs/UI_REACH.md`，25 行：可点 12、部分 2、无入口 11；README 不符 5 条）；E 类接线守卫升级；偶发红判据/表变短实测入文档；`serve` 234、`cli` 571、frontend 1113、docs 25、gate passed。
-- 明天第一件事：**先读提案拍板**；之后产品面按 `UI_REACH.md`：每条「仅 CLI」要么补入口、要么把承诺改成命令行。
+- 已经做完、待验证的：**README Features 已去掉 5 句假承诺**（4 删、Decompress 改命令行口径），其余 CLI 能力补前缀；UI 可达性表 25 行（可点 12/部分 2/无入口 11）；E 类接线守卫升级；docs 25 passed、gate 上一轮 passed。
+- 明天第一件事：**先读提案拍板**；之后按 `UI_REACH.md`：每条「仅 CLI」要么补入口、要么改口径，先挑用户最常撞上的。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：浏览器三项观感（丢弃横幅两次点击、再看一遍滚回顶部、`footprintWhen` 口径）——本轮只把「行没了回顶部」写进代码与单测，浏览器里仍要人看一眼（`reloadSheet(true)` 后表变短的观感）。
@@ -12490,6 +12490,14 @@ Round 1941（**门禁偶发红的第二次同形：search 夹具 /tmp 路径 pid
 Round 1942（**「偶发红」三条判据入文档 + 表变短实测：600→20 行，读者仍在第 15 行**, docs, accepted）：
 Round 1943（**E 类推一格：接线守卫从「读字符串」升级为「真过解析器」；注入 SyntaxError 必红**, test, accepted）：
 Round 1944（**产品面第一步：文档承诺 → 界面可达性普查 `docs/UI_REACH.md`，只数不改**, docs, accepted）：
+Round 1945（**README Features 去掉 5 句假承诺：4 条删除、Decompress 改命令行口径；其余 CLI 能力补前缀**, docs, accepted）：
+  一、按 `UI_REACH` 的 5 条不符：**删除** Toggle Pipeline、Flow Visualization、Drag & Drop、i18n 一键切换；**Decompress 改命令行口径**
+     （`csvx extract`；`search`/`filter`/`analyze` 直接读压缩输入）。
+  二、**其余 CLI-only 能力补「命令行 / 界面」前缀**：Split & Compress、Column Filter、Row Index、Merge、Verify；HTTP API 注明「开发者接口」。
+  三、**`the_readme_names_every_command` 抓到漏写 `pipeline`**（删除 Feature 行时把唯一的提及也删了）——在命令总览补一行并写明「命令行，界面没有此入口」。
+  四、`UI_REACH.md` 顶部写明这 5 行各是什么结论、其余五行如何补前缀；docs **25 passed**。README 现在每行能点到或写明命令行。
+
+
   一、来源：README Features + `GETTING_STARTED` 完整命令一览；**25 行**，每行给菜单路径或「仅 CLI」。
   二、清点：**可点 12 / 部分 2（改列只有 keep、行索引只有跳转）/ 无界面入口 11 行（去重后 10 件事）**；
      **README 与现状不符 5 条**：i18n 一键切换、文件拖放、Flow 可视化、Toggle Pipeline、Decompress。

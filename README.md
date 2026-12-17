@@ -49,21 +49,17 @@ $ csvx serve --root .  # 本地 JSON API，打开 http://127.0.0.1:8787/ 就能�
 
 | Feature | Description | 说明 |
 |---------|-------------|------|
-| 🔪 Split & Compress | Split large CSV into compressed chunks (Zstd/Gzip/Bzip2/XZ/Zip) | 将大型 CSV 拆分为多个压缩分片 |
-| 🔄 Toggle Pipeline | Independently enable/disable split and compress steps | 可独立开关拆分与压缩步骤 |
-| 📋 Column Filter | Select columns from CSV headers or via filter file | 通过表头选择或过滤文件筛选列 |
+| 🔪 Split & Compress | **CLI** `csvx split` for chunked, compressed output; the interface splits by column value | **命令行**按块切分与压缩（Zstd/Gzip/Bzip2/XZ/Zip）；界面按列拆分 |
+| 📋 Column Filter | Select columns for export in the interface; `csvx columns` for keep/drop/rename on the command line | 界面「文件 → 导出列」选列；命令行 `csvx columns` 改列 |
 | 🔃 Sort | External merge sort by column with numeric-aware ordering | 按指定列外部归并排序，支持数值智能排序 |
 | 👁 Data Preview | Preview CSV rows with auto-detected delimiter, row/col range & freeze | 预览 CSV 数据，支持行列范围与冻结 |
-| ⚡ Row Index | 8 bytes per 1000 rows sidecar, jump to any row without scanning | 稀疏行索引：跳转到任意行，无需从头扫描 |
+| ⚡ Row Index | The interface jumps to any row; building the 8-bytes-per-1000-rows sidecar is **CLI** `csvx index` | 界面可跳转到任意行；稀疏索引由**命令行** `csvx index` 建立 |
 | 📊 Column Stats | Reservoir sampling analysis (unique/empty/top frequency) | 蓄水池采样分析列数据分布 |
-| 📦 Decompress | Supports Zstd, Gzip, Bzip2, XZ, Zip, 7z, Tar and combos | 支持 12 种压缩格式及其组合 |
-| 🌐 i18n | Chinese (default) / English, one-click switch | 默认中文，一键切换英文 |
-| 📁 Drag & Drop | Drop files onto cards, shows file metadata | 拖放文件到卡片区域，显示文件元数据 |
-| 🎞 Flow Visualization | Animated pipeline: Source → Split → Compress → Result | 动画流程图，动态显示活跃步骤 |
-| 🧩 Merge | Re-assemble chunks back into one CSV (inverse of split) | 把分片重新合并回单个 CSV（拆分的逆操作） |
-| ✅ Verify | Split → merge round-trip check that proves a split is lossless | 拆分后合并做字节级校验，证明拆分无损 |
+| 📦 Decompress | **CLI**: `csvx extract` unpacks tar/zip/7z; `search`/`filter`/`analyze` read .zst/.gz/.bz2/.xz input directly | **命令行**：`csvx extract` 解归档；`search`/`filter`/`analyze` 可直接读压缩输入 |
+| 🧩 Merge | **CLI** `csvx merge` re-assembles a split archive; the interface's 合并多份表 is concat of tables | **命令行**把分片归档拼回；界面「合并多份表」是多表拼接 |
+| ✅ Verify | **CLI** `csvx verify` proves split → merge is byte-identical | **命令行** `csvx verify`：拆→合逐字节校验 |
 | 💻 CLI | Full headless interface for cron / CI / servers, no GUI needed | 完整命令行，适合 cron / CI / 服务器 |
-| 🌐 HTTP API | JSON API for a web front-end: browse, search, filter, aggregate, split | 供前端的 JSON 接口：浏览、搜索、筛选、聚合、切分 |
+| 🌐 HTTP API | Developer interface behind the buttons: browse, search, filter, aggregate, split | 开发者接口（界面按钮背后就是它）：浏览、搜索、筛选、聚合、切分 |
 | 🔍 Search | Find text anywhere, or in chosen columns; returns row numbers | 跨列搜索，返回行号（可用 `--start-row` 跳过去） |
 
 ## Roadmap / 路线图
@@ -226,6 +222,7 @@ csvx extract chunks.tar -o ./out
 | 命令 | 做什么 |
 |---|---|
 | `split` | 切成若干份（按片数、按大小、按列值），可压缩 |
+| `pipeline` | 声明式流水线（步骤可独立开关；`--dry-run` 只看会做什么）——**命令行**，界面没有此入口 |
 | `merge` | 把分片合回单文件 |
 | `verify` | 证明 split → merge 逐字节无损 |
 | `ops` | 输出 CLI/HTTP/MCP 共用的操作与错误码目录（`--json`） |
