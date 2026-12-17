@@ -133,6 +133,9 @@ PY_TIMES
     # A renamed route breaks the app in a way that only shows up as a UI timeout; this
     # stage asks a real serve about every path the app and the harnesses use.
     run_stage endpoints python3 scripts/check_endpoints.py
+    # A documented measurement that nobody re-runs becomes folklore: the `/sheet` probe latency
+    # (7 ms indexed, 22 ms unindexed at 200k rows) is re-measured in every gate.
+    run_stage probe-latency python3 scripts/check_probe_latency.py
     run_stage fmt cargo fmt --all -- --check
     # A deliberately failing stage, so the naming can be tested without breaking a build.
     if [ "${GATE_FAIL_TEST:-0}" = "1" ]; then
