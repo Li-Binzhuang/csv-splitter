@@ -7,8 +7,21 @@ import {
   chunkArchiveName,
   mergedOutputName,
   partitionArchiveName,
+  SPLIT_FORMATS,
+  splitArchiveTarget,
+  type SplitFormat,
 } from "../lib/merge";
 import { formatError } from "../lib/errors";
+
+/** 格式名就是它们自己的名字（gzip、zstd…），翻译反而认不出来；括号里是后端口令。 */
+const FORMAT_LABELS: Record<SplitFormat, string> = {
+  none: "不压缩（none）",
+  gz: "gzip（gz）",
+  zst: "zstd（zst）",
+  bz2: "bzip2（bz2）",
+  xz: "xz（xz）",
+  zip: "zip（zip）",
+};
 
 interface Props {
   path: string;
@@ -52,7 +65,9 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
   const [busy, setBusy] = useState(false);
   // 「按块数拆分」的三个字段：块数、压缩格式、级别（无压缩时级别灰着）。
   const [chunks, setChunks] = useState(1000);
-  const [format, setFormat] = useState<"none" | "gz" | "zst">("none");
+  const [format, setFormat] = useState<SplitFormat>("none");
+  // 输出名跟着输入走，但用户能改：批量跑时同一个表要拆好几份（不同块数/格式）。
+  const [archiveName, setArchiveName] = useState(() => chunkArchiveName(path));
   const [level, setLevel] = useState(3);
   const [splitConflict, setSplitConflict] = useState(false);
   // 「从归档拼回」只有两个字段：归档（从目录里的 .tar/.zip 选）与输出 CSV（可改）。
@@ -145,7 +160,7 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
     setBusy(true);
     setError("");
     setSplitConflict(false);
-    const archive = chunkArchiveName(path);
+    const archive = splitArchiveTarget(archiveName, path);
     try {
       const started = await startSplit({
         path,
@@ -258,10 +273,16 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
             </label>
             <label>
               压缩格式
-              <select value={format} onChange={(event) => setFormat(event.target.value as "none" | "gz" | "zst")}>
-                <option value="none">不压缩（none）</option>
-                <option value="gz">gzip（gz）</option>
-                <option value="zst">zstd（zst）</option>
+              <select
+                value={format}
+                onChange={(event) => setFormat(event.target.value as SplitFormat)}
+                aria-label="压缩格式"
+              >
+                {SPLIT_FORMATS.map((name) => (
+                  <option key={name} value={name}>
+                    {FORMAT_LABELS[name]}
+                  </option>
+                ))}
               </select>
             </label>
             <label
@@ -283,7 +304,16 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
                 ? "压缩级别灰着：没选压缩格式，这个参数不适用。"
                 : `压缩级别 ${level}：1 最快、9 最小。`}
             </p>
-            <p className="hint">输出 {chunkArchiveName(path)}（原始文件不变；同名归档会拒绝覆盖）</p>
+            <label>
+              输出归档
+              <input
+                value={archiveName}
+                placeholder={chunkArchiveName(path)}
+                onChange={(event) => setArchiveName(event.target.value)}
+                aria-label="输出归档路径"
+              />
+            </label>
+            <p className="hint">原始文件不变；同名归档会拒绝覆盖，点「替换已有归档」才替换。</p>
             <div className="clean-actions">
               <button onClick={onClose}>取消</button>
               <button className="primary" disabled={busy} onClick={() => void runSplitChunks()}>

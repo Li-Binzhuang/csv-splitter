@@ -26,3 +26,16 @@ export function chunkArchiveName(path: string): string {
   const stem = base.replace(/\.[^.]+$/, "");
   return `${stem}-split.tar`;
 }
+
+/** 后端口令真正接受的压缩格式；界面按这个顺序列出，不多不少。 */
+export const SPLIT_FORMATS = ["none", "gz", "zst", "bz2", "xz", "zip"] as const;
+export type SplitFormat = (typeof SPLIT_FORMATS)[number];
+
+/**
+ * 输出归档名：用户改过就用改过的，留空才回到按输入推导的默认名。
+ * 返回前去掉首尾空白——粘贴进来的空格会让 `/split` 在那个目录写文件。
+ */
+export function splitArchiveTarget(typed: string, path: string): string {
+  const name = typed.trim();
+  return name.length > 0 ? name : chunkArchiveName(path);
+}

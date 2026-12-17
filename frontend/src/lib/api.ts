@@ -625,7 +625,8 @@ export function startSplit(options: {
   path: string;
   out: string;
   splits: number;
-  format: "none" | "gz" | "zst";
+  // 后端口令接受这六种；类型放宽到与 SPLIT_FORMATS 一致，界面新增格式不必再改这里。
+  format: "none" | "gz" | "zst" | "bz2" | "xz" | "zip";
   level: number;
   overwrite?: boolean;
 }): Promise<{ job: string }> {
