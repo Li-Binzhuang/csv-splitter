@@ -1,11 +1,11 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 收工（43 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
 - 已经做完、待验证的：**今天上午修了两处「可能错却拦住」**（journal 自己插入的行被按底稿行数误判；覆盖判断下沉到文件级、六个 CSV 写出命令统一措辞），**下午把一件「被挡住」的事还原成一份可批的提案**（AOCI：resume 被源守卫快照拒绝、回滚被数字否掉）。写路径三批收口 + 六命令决定清单；`cli` 561、`docs` 25、`frontend` 1111、gate passed。**未执行任何 AOCI 写。**
-- 明天第一件事：**先读提案并拍板（批 / 不批）**。批了从第 0 步解锁起走那六步（第 5 步需你在 TTY 点一次）；不批则把理由记进提案，再回到写路径命令 **`extract` / `chart` / `gate`**（模式已定：`-o` 已存在就拒、`--overwrite` 才覆盖，照做即可，不需要判断）。
+- 明天第一件事：**先读提案并拍板（批 / 不批）**。批了从第 0 步解锁起走那六步（第 5 步需你在 TTY 点一次）；不批则把理由记进提案，再回到写路径命令 **`extract` / `gate`**（模式已定：`-o` 已存在就拒、`--overwrite` 才覆盖，照做即可，不需要判断）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
-- **线性项（新增）**：六命令决定清单还剩 **3 条**未收口（`extract` / `chart` / `gate`）；另 `partition` / `split` 的**目录内同名文件**检查仍未实现。
+- **线性项（新增）**：六命令决定清单还剩 **2 条**未收口（`extract` / `gate`）；另 `partition` / `split` 的**目录内同名文件**检查仍未实现。
 - **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）——所以本轮 `concat.rs` 的认知条目**未更新**，不是「不需要更新」，是**没写成**；下一轮先解 recovery 再补这一条。
 - **判断项**：O52「改于」列要不要按时间排序、要不要标「今天新长出来的」；O56 `*.journal` 归 `generated` 但备注「不建议删」，要不要单独一档；焦点探 stamp 的节流风险（`docs/NIGHT_QUEUE.md`）。
 
@@ -25,9 +25,12 @@ Round 1844（2026-12-17 14:30–14:50，20 分钟硬时间盒）`merge -o` 收�
 **二·续（第 2 个小步，同一模式推到 `report -o`）。** 合并绿了再花 3 分钟做 `report`：它原来也是裸 `std::fs::write`，重跑同一条报告静默替换上一份。加 `--overwrite` + 在**算报告之前**（`parse_delimiter`、`--format` 校验之后，标题本地化之前）拒绝，所以被拒时连报告都没开始算、旧文件字节不动。
 **验收（实测）**：`cargo test -p csvx-cli --test cli report` → **80 passed / 0 failed**（12.15s，`484 filtered out`），其中新用例 `report_refuses_to_overwrite_an_existing_file` 三段全过（`-o r.html` 首次 `0` → 二次 `2` + 旧字节不变 → 带开关 `0` + `overwriting existing`），既有 `report_renders_a_csv_spec` 等 79 条无回归。
 
+**二·续二（第 3 个小步，同一模式推到 `chart -o`）。** `chart` 的 `-o` 写的是图表数据缓存 JSON，同样裸写。加 `--overwrite`，拒绝点放在 `ChartKind`/分隔符校验之后、`ChartOptions` 组装与 reporter **之前**——被拒时不建 reporter、不算数。
+**验收（实测）**：`cargo test -p csvx-cli --test cli chart` → **73 passed / 0 failed**（6.46s，`492 filtered out`），新用例 `chart_refuses_to_overwrite_an_existing_file` 三段全过，`convert_*_chart` 等既有图表测试无回归。三步合计：`merge` / `report` / `chart` 三个写出命令现在口径一致（拒绝码 2、提示含 `--overwrite`、旧字节不动）。
+
 **三、踩到的坑（写下来省下次一轮）。** 本会话 `cargo` 不在 PATH，必须 `$HOME/.cargo/bin/cargo`（`timeout 300 cargo` 会 `exit 127`）；互斥复核要用 `[ "$d" != "0" ]` 时先把 `wc -l` 的空格去掉，否则每轮都「检测到并发写入」白等。
 
-**本轮勾掉**：`merge -o` 与 `report -o` 同名覆盖默认拒绝（线性，各含测试，两批提交）。**本轮补**：`extract`/`chart`/`gate` 三条未收口 + `partition`/`split` 目录内文件级检查（线性）；浏览器观感三项与 O52/O56/焦点探 stamp（判断项留白天）。
+**本轮勾掉**：`merge -o`、`report -o`、`chart -o` 同名覆盖默认拒绝（线性，各含测试，三批提交）。**本轮补**：`extract` / `gate` 两条未收口 + `partition`/`split` 目录内文件级检查（线性）；浏览器观感三项与 O52/O56/焦点探 stamp（判断项留白天）。
 
 Round 1843（2026-12-17 12:30–12:50，20 分钟硬时间盒）`concat -o` 收口：第二次跑同一条合并不再静默吃掉上次结果
 

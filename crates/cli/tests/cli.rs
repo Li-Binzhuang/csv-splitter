@@ -23119,6 +23119,59 @@ fn report_refuses_to_overwrite_an_existing_file() {
     );
 }
 
+/// `chart -o` writes a cache file; rerunning the same chart used to replace last run's
+/// data without a word. Refuse instead, and only replace with `--overwrite`.
+#[test]
+fn chart_refuses_to_overwrite_an_existing_file() {
+    let dir = TempDir::new("chartoverwrite");
+    let input = dir.join("s.csv");
+    std::fs::write(&input, "month,amount\nJan,10\nFeb,20\n").unwrap();
+    let out = dir.join("c.json");
+
+    let run = |extra: &[&str]| {
+        Command::new(bin())
+            .args([
+                "chart",
+                input.to_str().unwrap(),
+                "--x",
+                "month",
+                "--y",
+                "amount:sum",
+                "-o",
+                out.to_str().unwrap(),
+            ])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+
+    let ok = run(&[]);
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    let before = std::fs::read(&out).unwrap();
+
+    let refused = run(&[]);
+    let stderr = String::from_utf8_lossy(&refused.stderr);
+    assert_eq!(refused.status.code(), Some(2), "{stderr}");
+    assert!(
+        stderr.contains("already exists"),
+        "要说清文件已存在：{stderr}"
+    );
+    assert!(stderr.contains("--overwrite"), "要说清怎么覆盖：{stderr}");
+    assert_eq!(std::fs::read(&out).unwrap(), before, "被拒的写不得碰旧文件");
+
+    let replaced = run(&["--overwrite"]);
+    let stderr = String::from_utf8_lossy(&replaced.stderr);
+    assert_eq!(replaced.status.code(), Some(0), "{stderr}");
+    assert!(
+        stderr.contains("overwriting existing"),
+        "显式覆盖要留一句：{stderr}"
+    );
+}
+
 /// A failing sort used to exit 1 with no explanation; it must say why.
 #[test]
 fn a_failing_sort_explains_itself() {

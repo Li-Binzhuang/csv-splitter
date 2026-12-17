@@ -81,6 +81,7 @@ const COMMAND_OPTIONS: &[(&str, &[(&str, &str)])] = &[
             ("--json", "Emit JSON"),
             ("--max-points", "Refuse to chart more than this many points"),
             ("--out", "Output path"),
+            ("--overwrite", "Replace the output file if it already exists"),
             ("--quotes", "Quote style: rfc4180 | backslash | none"),
             ("--series", "Chart: one series per value of this column"),
             ("--sort-by-value", "Chart: order categories by value"),

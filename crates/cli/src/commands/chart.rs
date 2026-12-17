@@ -1,6 +1,6 @@
 use crate::{
-    parse_delimiter, parse_quotes, print_chart, print_command_help, report_failure, sheet_path,
-    spawn_reporter, warn_pending_edits_unless, Parser,
+    parse_delimiter, parse_quotes, print_chart, print_command_help, refuse_existing_output,
+    report_failure, sheet_path, spawn_reporter, warn_pending_edits_unless, Parser,
 };
 use std::path::PathBuf;
 use std::sync::mpsc;
@@ -12,6 +12,7 @@ pub(crate) fn cmd_chart(args: &[String]) -> i32 {
     let mut quotes_text = String::new();
     let mut input: Option<PathBuf> = None;
     let mut out: Option<PathBuf> = None;
+    let mut overwrite = false;
     let mut x: Option<String> = None;
     let mut series: Option<String> = None;
     let mut y = String::new();
@@ -93,6 +94,7 @@ pub(crate) fn cmd_chart(args: &[String]) -> i32 {
                     return 2;
                 }
             },
+            "--overwrite" => overwrite = true,
             "-d" | "--delim" => match p.value("--delim") {
                 Ok(v) => delim = v,
                 Err(e) => {
@@ -157,6 +159,14 @@ pub(crate) fn cmd_chart(args: &[String]) -> i32 {
             return 2;
         }
     };
+    // `-o` names the cache file we are about to produce, so an existing one is last run's
+    // data: refuse before the chart is computed, same wording as the other writers.
+    if let Some(path) = &out {
+        if let Err(code) = refuse_existing_output(path, overwrite) {
+            return code;
+        }
+    }
+
     let options = csvx_core::chart::ChartOptions {
         x,
         series,
