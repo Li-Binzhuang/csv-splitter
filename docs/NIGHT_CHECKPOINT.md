@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `25463b13c fix(fmt): the two files the formatter had left behind, and the handover that now numbers correctly`
 - `afa44c920 fix(cli): extract follows the directory rule instead of inventing a third policy`
 - `4b97a039d docs(progress): extract writes into a directory, so it needs its own policy before it can join the file-level writers`
 - `a414334c2 fix(cli): chart -o refuses to overwrite an existing cache file unless --overwrite`
@@ -44,7 +45,6 @@
 - `b595fbb30 fix(cli): merge -o refuses to overwrite an existing joined table unless --overwrite`
 - `2b68fe9e4 docs(aoci): the proposal now answers "which step failed, where does it go back to", and the relay leads with it`
 - `47c267835 docs(aoci): a six-step migration proposal with its own retreat plan and an executable acceptance check`
-- `731af7d51 docs(queue): the rollback path is not low-risk after all, and three baseline commits say why`
 
 ## 怎么复核
 
