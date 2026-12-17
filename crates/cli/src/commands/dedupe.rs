@@ -1,7 +1,6 @@
 use crate::{
     check_output, human_bytes, parse_delimiter, parse_quotes, print_command_help,
-    refuse_existing_output, report_failure,
-    self_check, spawn_reporter, Parser,
+    refuse_existing_output, report_failure, self_check, spawn_reporter, Parser,
 };
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;

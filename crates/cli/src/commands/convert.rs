@@ -1,7 +1,8 @@
 //! Transcoding and workbook extraction. `--all-sheets` writes one CSV per
 //! worksheet; the single-sheet path stays the default.
 use crate::{
-    check_output, parse_delimiter, print_command_help, report_failure, spawn_reporter, Parser,
+    check_output, parse_delimiter, print_command_help, refuse_existing_output, report_failure,
+    spawn_reporter, Parser,
 };
 use csvx_core::encoding::{parse_name, TextEncoding};
 use csvx_core::*;
@@ -567,6 +568,8 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
     let mut p = Parser::new(args);
     let mut input: Option<PathBuf> = None;
     let mut out: Option<PathBuf> = None;
+    // 覆盖是数据丢失：默认拒绝，明确说了才替换（与 export/filter/六个写出命令同一措辞）。
+    let mut overwrite = false;
     let mut from = "auto".to_string();
     let mut to = "utf-8".to_string();
     let mut convert_format: Option<String> = None;
@@ -893,6 +896,7 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
 
     while let Some(arg) = p.next() {
         match arg.as_str() {
+            "--overwrite" => overwrite = true,
             "-o" | "--out" => match p.value("--out") {
                 Ok(v) => out = Some(PathBuf::from(v)),
                 Err(e) => {
@@ -8713,6 +8717,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             if let Err(code) = check_output(Some(&input), &out) {
                 return code;
             }
+            if let Err(code) = refuse_existing_output(&out, overwrite) {
+                return code;
+            }
             let output_abs = out.canonicalize().unwrap_or_else(|_| out.clone());
             let entries = match std::fs::read_dir(&input) {
                 Ok(entries) => entries,
@@ -9401,6 +9408,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             if let Err(code) = check_output(Some(&input), &out) {
                 return code;
             }
+            if let Err(code) = refuse_existing_output(&out, overwrite) {
+                return code;
+            }
             return match csvx_core::xlsx::read_xlsx_to_csv(&input, &out, sheet.as_deref()) {
                 Ok(()) => {
                     if !quiet {
@@ -9443,6 +9453,9 @@ pub(crate) fn cmd_convert(args: &[String]) -> i32 {
             }
         };
         if let Err(code) = check_output(Some(&input), &out) {
+            return code;
+        }
+        if let Err(code) = refuse_existing_output(&out, overwrite) {
             return code;
         }
         let (tx, rx) = mpsc::channel();

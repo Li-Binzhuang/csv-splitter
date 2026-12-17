@@ -1,16 +1,16 @@
-# csvx 夜间检查点（2026-12-17 11:06）
+# csvx 夜间检查点（2026-12-17 11:40）
 
 本文件由 `scripts/write_night_checkpoint.py` 从 progress.md 与 git 生成，不要手改。
 
 ## 最近几轮（progress.md 记录）
 
-- **Round 1911**：**写路径普查：六个 CSV 写出命令统一「同名默认拒绝」；`docs/WRITE_TARGETS.md` 成表**, fix, accepted
+- **Round 1912**：**第一档：`convert` 同名默认拒绝（措辞一致）；第二档：目录=容器、目录内同名文件才算覆盖（决定成文）**, fix, accepted
+  - 证据：三、**测试**：新增 `convert_refuses_to_overwrite_like_the_other_writers`（拒绝时断言**没有** note）；19 个既有 xlsx 测试改为显式 `--overwrite`；
   - 证据：三、**测试**：`export_refuses_to_overwrite_an_existing_file`、`export_overwrites_when_told_to` 两条新钉；`cli` **558 passed**；
   - 证据：新增纯函数 `frontend/src/lib/disabledreason.ts`（`busyReason` / `columnsReason`，1 条测试）；前端 **1110 passed**
-  - 证据：三、**测试**：`a_same_content_rewrite_keeps_editing_allowed`、`a_journal_pointing_at_a_missing_column_is_refused`；`serve` **232 passed**；
-- **Round 1910**：**CLI 导出同名不再静默覆盖：默认拒绝 + 提示 `--overwrite`；裁决落地**, fix, accepted
+- **Round 1911**：**写路径普查：六个 CSV 写出命令统一「同名默认拒绝」；`docs/WRITE_TARGETS.md` 成表**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
-- **Round 1909**：**导出之后「文件在哪」：完成行现在带文件名与「在浏览器的下载文件夹」；CLI 同名静默覆盖记队列**, fix, accepted
+- **Round 1910**：**CLI 导出同名不再静默覆盖：默认拒绝 + 提示 `--overwrite`；裁决落地**, fix, accepted
   - 证据：无（本轮正文里没有可核查的数字）
 
 证据计数：可核查 3 条 / 待核 0 条
@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `45694b4af fix(cli): six CSV writers refuse to overwrite by default, with the same wording as export and filter`
 - `b1208ace8 fix(cli): filter -o refuses an existing output unless --overwrite is given`
 - `968525ced fix(cli): exporting to a path that already exists is refused unless --overwrite is given`
 - `e27b2a1a5 fix(ui): a finished export says which file it wrote and where it went`
@@ -44,7 +45,6 @@
 - `9ba0fc46b fix(ui): the most-used toolbar buttons now say why they are grey`
 - `6878c5480 fix(serve): rows inserted by the journal are not a conflict, so the check stops blocking legitimate edits`
 - `3e1fd93d7 docs(bugs): refusal must be certain, warning may be uncertain, and a refusal owes the reader a built exit`
-- `716894ad7 docs(progress): the handover keeps the field name the guard requires`
 
 ## 怎么复核
 

@@ -4840,6 +4840,7 @@ fn convert_locks_protection_actions() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--protect-sheet",
             "--protect-lock-actions",
             "formatCells,sort",
@@ -4863,6 +4864,7 @@ fn convert_locks_protection_actions() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--protect-sheet",
             "--protect-lock-actions",
             "nope",
@@ -4917,6 +4919,7 @@ fn convert_clears_workbook_protection() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--set-workbook-protection",
             "lockStructure",
             "--clear-workbook-protection",
@@ -4944,6 +4947,7 @@ fn convert_clears_workbook_protection() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--clear-workbook-protection",
         ])
         .status()
@@ -5046,6 +5050,7 @@ fn convert_sets_workbook_protection() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--set-workbook-protection",
             "lockStructure",
         ])
@@ -5072,6 +5077,7 @@ fn convert_sets_workbook_protection() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--set-workbook-protection",
             "nope",
         ])
@@ -5138,6 +5144,7 @@ fn convert_clears_protection_password() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--protect-sheet",
             "--protect-sheet-password",
             "pw",
@@ -5162,6 +5169,7 @@ fn convert_clears_protection_password() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--clear-protection-password",
         ])
         .status()
@@ -5183,6 +5191,7 @@ fn convert_sets_protection_password_hash() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--protect-sheet",
             "--set-protection-hash",
             "ABCD",
@@ -5204,6 +5213,7 @@ fn convert_sets_protection_password_hash() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--protect-sheet",
             "--set-protection-hash",
             "abcd",
@@ -6087,6 +6097,7 @@ fn convert_unmerges_cells() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--merge",
             "A1:B1",
         ])
@@ -6110,6 +6121,7 @@ fn convert_unmerges_cells() {
             "xlsx",
             "--out",
             helper.to_str().unwrap(),
+            "--overwrite",
         ])
         .status()
         .unwrap();
@@ -6122,6 +6134,7 @@ fn convert_unmerges_cells() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--merge",
             "A1:B1",
             "--unmerge",
@@ -6509,6 +6522,7 @@ fn convert_clears_comments() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--comment",
             "A1=note",
             "--clear-comments",
@@ -6531,6 +6545,7 @@ fn convert_clears_comments() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--clear-comments",
         ])
         .status()
@@ -6552,6 +6567,7 @@ fn convert_clears_hyperlinks() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--link",
             "A1=https://example.com",
             "--clear-hyperlinks",
@@ -6570,6 +6586,7 @@ fn convert_clears_hyperlinks() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--clear-hyperlinks",
         ])
         .status()
@@ -6591,6 +6608,7 @@ fn convert_clears_outlines() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--row-outline",
             "3:2",
             "--clear-outlines",
@@ -6609,6 +6627,7 @@ fn convert_clears_outlines() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--clear-outlines",
         ])
         .status()
@@ -7298,6 +7317,7 @@ fn convert_clears_all_tab_colors() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--tab-color",
             "FF0000",
             "--clear-tab-colors",
@@ -7316,6 +7336,7 @@ fn convert_clears_all_tab_colors() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--clear-tab-colors",
         ])
         .status()
@@ -7896,6 +7917,7 @@ fn convert_reports_freeze_for_a_sheet() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--show-freeze",
             "data",
         ])
@@ -7912,6 +7934,7 @@ fn convert_reports_freeze_for_a_sheet() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--show-freeze",
             "nope",
         ])
@@ -11592,6 +11615,7 @@ fn convert_removes_custom_property() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--custom-prop",
             "Dept=R&D",
             "--custom-prop",
@@ -11613,6 +11637,7 @@ fn convert_removes_custom_property() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--remove-custom-prop",
             "Dept",
         ])
@@ -11734,6 +11759,7 @@ fn convert_lists_images_with_media_and_json() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--image",
             &format!("{}=A1", png.display()),
         ])
@@ -11748,6 +11774,7 @@ fn convert_lists_images_with_media_and_json() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--list-images-json",
         ])
         .output()
@@ -11843,6 +11870,7 @@ fn convert_selects_a_cell() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--select-cell",
             "b5",
         ])
@@ -11861,6 +11889,7 @@ fn convert_selects_a_cell() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--select-cell",
             "5B",
         ])
@@ -12105,6 +12134,7 @@ fn convert_clears_sheet_format_defaults() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--default-col-width",
             "12.5",
             "--clear-sheet-format",
@@ -12125,6 +12155,7 @@ fn convert_clears_sheet_format_defaults() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--clear-sheet-format",
         ])
         .status()
@@ -12313,6 +12344,7 @@ fn convert_sets_date_custom_property() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--custom-prop-date",
             "Reviewed=2026-05-06T00:00:00Z",
         ])
@@ -12332,6 +12364,7 @@ fn convert_sets_date_custom_property() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--custom-prop-date",
             "Reviewed=2026/05/06",
         ])
@@ -13315,6 +13348,7 @@ fn convert_shows_gridlines_again() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--hide-gridlines",
         ])
         .status()
@@ -13329,6 +13363,7 @@ fn convert_shows_gridlines_again() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--show-gridlines",
         ])
         .status()
@@ -13343,6 +13378,7 @@ fn convert_shows_gridlines_again() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--show-gridlines",
             "--hide-gridlines",
         ])
@@ -13705,6 +13741,7 @@ fn convert_sets_active_sheet() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--copy-sheet",
             "data=tmp",
             "--active-sheet",
@@ -13723,6 +13760,7 @@ fn convert_sets_active_sheet() {
             "xlsx",
             "--out",
             book.to_str().unwrap(),
+            "--overwrite",
             "--active-sheet",
             "missing",
         ])
@@ -16910,6 +16948,7 @@ fn a_failed_xlsx_conversion_leaves_an_existing_output_untouched() {
             "csv",
             "--out",
             out.to_str().unwrap(),
+            "--overwrite",
         ])
         .output()
         .unwrap();
@@ -23646,15 +23685,35 @@ fn filter_refuses_to_overwrite_an_existing_file() {
 fn csv_writers_refuse_to_overwrite_with_one_consistent_wording() {
     let dir = TempDir::new("writer-overwrite");
     let input = dir.join("in.csv");
-    std::fs::write(&input, "id,city,amount\n1,paris,10\n2,lyon,20\n1,paris,30\n").unwrap();
+    std::fs::write(
+        &input,
+        "id,city,amount\n1,paris,10\n2,lyon,20\n1,paris,30\n",
+    )
+    .unwrap();
     let ref_table = dir.join("ref.csv");
     std::fs::write(&ref_table, "id,label\n1,one\n2,two\n").unwrap();
 
     let cases: Vec<(&str, Vec<String>)> = vec![
         ("sort", vec!["--by".into(), "amount".into()]),
         ("dedupe", vec![]),
-        ("groupby", vec!["--by".into(), "city".into(), "--agg".into(), "amount:sum".into()]),
-        ("pivot", vec!["--rows".into(), "city".into(), "--values".into(), "amount:sum".into()]),
+        (
+            "groupby",
+            vec![
+                "--by".into(),
+                "city".into(),
+                "--agg".into(),
+                "amount:sum".into(),
+            ],
+        ),
+        (
+            "pivot",
+            vec![
+                "--rows".into(),
+                "city".into(),
+                "--values".into(),
+                "amount:sum".into(),
+            ],
+        ),
         ("columns", vec!["--keep".into(), "id,city".into()]),
         (
             "lookup",
@@ -23708,4 +23767,49 @@ fn csv_writers_refuse_to_overwrite_with_one_consistent_wording() {
             String::from_utf8_lossy(&third.stderr)
         );
     }
+}
+
+/// convert 同名覆盖默认拒绝，措辞与其他写出命令一致；--overwrite 才替换。
+#[test]
+fn convert_refuses_to_overwrite_like_the_other_writers() {
+    let dir = TempDir::new("convert-overwrite");
+    let input = dir.join("t.csv");
+    std::fs::write(&input, "id,amount\n1,10\n2,20\n").unwrap();
+    let out = dir.join("t.xlsx");
+    let run = |extra: &[&str]| {
+        Command::new(bin())
+            .args([
+                "convert",
+                input.to_str().unwrap(),
+                "--format",
+                "xlsx",
+                "-o",
+                out.to_str().unwrap(),
+            ])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    let first = run(&[]);
+    assert!(
+        first.status.success(),
+        "{}",
+        String::from_utf8_lossy(&first.stderr)
+    );
+
+    let second = run(&[]);
+    let stderr = String::from_utf8_lossy(&second.stderr);
+    assert_eq!(second.status.code(), Some(2), "{stderr}");
+    assert!(stderr.contains("already exists"), "{stderr}");
+    assert!(stderr.contains("--overwrite"), "{stderr}");
+    assert!(stderr.contains("choose a different -o path"), "{stderr}");
+    assert!(
+        !stderr.contains("note: overwriting existing"),
+        "拒绝时不该先说正在覆盖：{stderr}"
+    );
+
+    let third = run(&["--overwrite"]);
+    let stderr = String::from_utf8_lossy(&third.stderr);
+    assert_eq!(third.status.code(), Some(0), "{stderr}");
+    assert!(stderr.contains("note: overwriting existing"), "{stderr}");
 }

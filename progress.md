@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 白天**：写路径普查成表（`docs/WRITE_TARGETS.md`）——**六个 CSV 写出命令已统一「同名默认拒绝 + `--overwrite` 才替换」**，措辞与 export/filter 完全一致；衍生物（`.idx`/`.blocks`/journal）写明**故意允许覆盖**。
-- 已经做完、待验证的：`sort/dedupe/groupby/pivot/columns/lookup` 各测首次 0 / 二次 2 / `--overwrite` 0；`cli` **560**、clippy 干净；**下一批**：convert（仍 note 后覆盖）、concat/merge/extract/report/chart/gate（无 exists 检查）、partition/split（目录语义待定）。
-- 明天第一件事：**按同一措辞收口下一批**：先 `convert`（已有 note，改成默认拒绝），再 `concat`/`merge`/`extract`/`report`/`chart`/`gate`；`partition`/`split` 先定「目录已有算不算覆盖」（建议：允许写进已有目录，但目录内同名文件拒绝），定完再改。
+- 当前在做什么：**12-17 白天**：`convert` 已收口（四类写出路径默认拒绝同名、`--overwrite` 才替换、措辞与其余命令一致）；**目录/文件的覆盖判断已决定并成文**（`docs/WRITE_TARGETS.md`：目录是容器不算覆盖，目录内同名文件才算）。
+- 已经做完、待验证的：`cli` **561**、`docs` 25、clippy 干净；拒绝时不再先打 `note: overwriting existing`（提示只在允许覆盖时出现）；**尚未关闭**：`concat`/`merge`/`extract`/`report`/`chart`/`gate`（无存在检查），以及 `partition`/`split` 的文件级实现（决定已下、代码未动）。
+- 明天第一件事：**按已下的决定实现 `partition`/`split` 的文件级拒绝**，再把 `concat`/`merge`/`extract`/`report`/`chart`/`gate` 一并收口，同一句措辞、每条一条测试；仍一次只推一批。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12340,6 +12340,18 @@ Round 1908（**复核灰按钮理由：暂时态说清「会自己恢复」、�
 Round 1909（**导出之后「文件在哪」：完成行现在带文件名与「在浏览器的下载文件夹」；CLI 同名静默覆盖记队列**, fix, accepted）：
 Round 1910（**CLI 导出同名不再静默覆盖：默认拒绝 + 提示 `--overwrite`；裁决落地**, fix, accepted）：
 Round 1911（**写路径普查：六个 CSV 写出命令统一「同名默认拒绝」；`docs/WRITE_TARGETS.md` 成表**, fix, accepted）：
+Round 1912（**第一档：`convert` 同名默认拒绝（措辞一致）；第二档：目录=容器、目录内同名文件才算覆盖（决定成文）**, fix, accepted）：
+  一、`convert` 全部四类写出路径（csv/tsv/ndjson/parquet/xlsx、目录→xlsx、xlsx→csv、编码转码）都接 `--overwrite`；
+     **默认拒绝**（码 2，与 export/filter/六个写出命令**同一句**）；`--overwrite` 才替换并打印**一次** `note: overwriting existing`。
+  二、**顺手修掉一处自相矛盾**：原来「拒绝」前面还会先打 `note: overwriting existing`（`check_output` 打的）。
+     现在覆盖提示**只在明确允许覆盖时**由 `refuse_existing_output` 打——拒绝时只有错误两句。
+  三、**测试**：新增 `convert_refuses_to_overwrite_like_the_other_writers`（拒绝时断言**没有** note）；19 个既有 xlsx 测试改为显式 `--overwrite`；
+     `cli` **561 passed**。
+  四、**第二档决定（写进 `docs/WRITE_TARGETS.md`，两面理由都在）**：**目录是容器不算覆盖，目录内同名文件才算**——
+     理由 A：已有目录可能混着上次产物（风险真实，所以**同名文件必须拒绝**）；理由 B：目录无内容语义，要求目录不存在会逼人每次删/改名，
+     反而把「旧分区残留」藏起来。**未实现**，与 `concat`/`merge`/`extract`/`report`/`chart`/`gate`（明确标「本类尚未关闭」）留下一批。
+
+
   一、`docs/WRITE_TARGETS.md` 普查 12 类写点：**已收口**（export/filter + 本轮 sort/dedupe/groupby/pivot/columns/lookup）；
      **下一批**（convert 仍 note 后覆盖；concat/merge/extract/report/chart/gate **连 exists 检查都没有**；partition/split 目录语义待定）；
      **衍生物故意允许**（`.idx`/`.blocks`/journal —— 是更新不是用户数据丢失，写明理由）。

@@ -3,9 +3,8 @@ use crate::commands::shared::json_escape;
 use crate::commands::sort::parse_sort_columns;
 use crate::{
     check_expect, check_formula, check_output, human_bytes, journal_push, parse_delimiter,
-    refuse_existing_output,
-    parse_quotes, print_command_help, report_failure, spawn_reporter, warn_journal_damage, Parser,
-    MAX_DELETE_RUNS,
+    parse_quotes, print_command_help, refuse_existing_output, report_failure, spawn_reporter,
+    warn_journal_damage, Parser, MAX_DELETE_RUNS,
 };
 use std::path::PathBuf;
 use std::sync::mpsc;

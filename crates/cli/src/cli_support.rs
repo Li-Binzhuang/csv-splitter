@@ -1526,9 +1526,8 @@ pub(crate) fn check_output(input: Option<&Path>, output: &Path) -> Result<(), i3
         eprintln!("hint: choose a different -o path; the input is never modified by design");
         return Err(1);
     }
-    if output.exists() {
-        eprintln!("note: overwriting existing {}", output.display());
-    }
+    // 覆盖提示只在**明确允许覆盖**时出现（由 `refuse_existing_output` 打），
+    // 否则这里先说「正在覆盖」、下一句又拒绝，读起来自相矛盾。
     Ok(())
 }
 
@@ -1539,7 +1538,13 @@ pub(crate) fn check_output(input: Option<&Path>, output: &Path) -> Result<(), i3
 /// same `-o` path is the common case, which is exactly when a silent replace
 /// costs the most.
 pub(crate) fn refuse_existing_output(output: &Path, overwrite: bool) -> Result<(), i32> {
-    if overwrite || !output.exists() {
+    if overwrite {
+        if output.exists() {
+            eprintln!("note: overwriting existing {}", output.display());
+        }
+        return Ok(());
+    }
+    if !output.exists() {
         return Ok(());
     }
     eprintln!(
