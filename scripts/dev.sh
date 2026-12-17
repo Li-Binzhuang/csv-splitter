@@ -181,6 +181,9 @@ PY_TIMES
     # The five failure-message rules in docs/BUG_CLASSES.md: bare OS codes, unlisted English
     # sentences, and generic+enum swallowing are mechanical, so they are checked instead of remembered.
     run_stage message-rules python3 scripts/check_message_rules.py
+    # A number that appears in three files is a copy waiting to go stale; each living number names
+    # its one source (docs/COUNT_SOURCES.md) and the copies are compared in the gate.
+    run_stage doc-counts python3 scripts/check_doc_counts.py
     # An E2E script nobody runs rots: check_pivotchart_e2e stayed broken for two rounds after a dialog rename. Every
     # browser script must be wired into a stage or carry a reason it cannot be.
     run_stage e2e-wiring python3 scripts/check_e2e_wiring.py

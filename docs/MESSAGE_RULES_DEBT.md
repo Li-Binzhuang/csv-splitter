@@ -3,6 +3,8 @@
 `scripts/check_message_rules.py` 的清单不是「这些可以永远英文」，而是**已承认、还没清的债**。
 数字没有意义——这 16 条各自是谁、为什么留、改它要动什么，全在这张表里。
 
+**来源**：本页的条数 = `docs/MESSAGE_RULES_ALLOWLIST.json` 的 `english` 数组长度（守卫 `doc-counts` 阶段核对；改清单要同步本页标题与这句）。
+
 | # | 原文 | 位置 | 用户在哪会看到 | 为什么还没改 | 改它要动什么 |
 |---|---|---|---|---|---|
 | 1 | `by is required` | `serve.rs:4631`（groupby）`4819`（sort）`4904`（partition） | 调 API 少传 `by` | 三条路由共用一句；本轮只清「路径/权限」一层 | 改中文 error + `docs/API.md` 对应表 + 三条路由的断言（若前端/测试引用） |
