@@ -1,0 +1,23 @@
+{
+ "why": "已复核、暂时保留的英文失败句；新增一条必须有人在这里签字",
+ "english": [
+  "by is required",
+  "chunks must be positive",
+  "copy needs from and to",
+  "drop needs name",
+  "expr is empty",
+  "find is required",
+  "format must be md or html",
+  "insert needs row",
+  "lang must be en or zh",
+  "limit must be positive",
+  "nothing to redo",
+  "nothing to undo",
+  "q is required",
+  "restored the pre-compaction base and journal",
+  "sql is required",
+  "unknown client",
+  "x is required",
+  "y is required"
+ ]
+}

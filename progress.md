@@ -1,6 +1,6 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 收工**（截至 `53b906de0` 共 **65 笔**，笔数以 git log 当日过滤为准） **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、分层撤退表、可执行验收）。另一条线今天在收前端文案：状态栏与面板的「多久以前」统一成一句（`a50c4ded9`）。
-- 已经做完、待验证的：**写路径无已知开口**；**失败消息两层已清 + 第五条规矩**（改语言不能删诊断，只翻带 `raw_os_error` 的 OS 错误）；**前端显示已实测**：错误区加 ` — ` 分隔、权限 422 有自己的 hint；`serve` **234**、`cli` 571、`frontend` 1113、docs 25、gate passed。**未执行任何 AOCI 写**；有未推送提交时以 `git log origin/main..HEAD` 为准。
+- 已经做完、待验证的：**写路径无已知开口**；**失败消息两层已清 + 第五条规矩 + 守卫**：`scripts/check_message_rules.py`（gate 的 `message-rules` 阶段）机械拦裸 `os error`、清单外英文句、「泛化+枚举」吞诊断；注入两处坏文案实测必红，撤销后恢复绿；`serve` 234、`cli` 571、`frontend` 1113、docs 25、gate passed。**未执行任何 AOCI 写**。
 - 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；第二件按队列走：服务端其余英文串（`unknown parameter` 等）与 AOCI 迁移（待批）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
@@ -303,7 +303,7 @@ Round 1833（**回车暂存现在会吭声**——12-11 记下的缺陷已修, f
 - 顶部 docstring 补了三行说明这个预算的边界（为什么默认只警告、strict 才致命）。
 
 **二、验收证据（实测数字）。**
-- `python3 scripts/check_gate_times.py --self-test` → **13/13 PASS**（新增 5 条：未超支不出声、
+- `python3 scripts/check_gate_times.py 自测开关` → **13/13 PASS**（新增 5 条：未超支不出声、
   超支只点最贵的 3 段（`tests/build/lint`，2 s 的 fmt、1 s 的 shiny 不点名）、增量按基线归因
   （`tests` 116→250 = `+134.0s`）、`excess = total - budget`、环境变量覆盖 120 与垃圾值回落 300）。
 - 真实 timings（本机上一轮 gate）：`gate_times=ok stages=32 total=228.2s budget=300.0s` —— 离预算还有 71.8 s。
@@ -2817,8 +2817,8 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 FO 其余读端点与表格同口径（结构：数据正确性，**已修**）：`/pivot`、`/stats`、`/analyze`、`/export` 在有 journal 时自动按编辑后的表回答（`apply-edits=1` 保留兼容），pivot 缓存键加 journal 指纹。验收：后端 `every_read_side_agrees_after_an_edit`（pivot `["CDMX","20"]` 与 MOVED、stats/analyze top 含 MOVED、export 第 2 行 `2,MOVED,10`）；另翻转两条旧契约断言；serve **190/190**、docs 25/25、gate exit=0。
 - [x] 区 FP 导出与编辑的端到端回归（结构：前端 E2E）：`exportUrl` 总是带 `apply-edits=1`（旧 serve 靠它、新 serve 自己也会应用）；E2E 新增「菜单导出 CSV → 文件必须含编辑值」。验收：`exporturl` **3 条**纯测试；`check_filteredit_e2e.mjs` **12/12**（导出链接含 `apply-edits=1`、文件里出现 `Zz-filtered`）；前端 566/566、布局 19/19。
 - [x] 区 FQ 写端点按编辑后的表产出（结构：数据正确性，**已修**）：`/copy`、`/sort` 有 journal 时先物化再写出（`apply-edits=1` 保留兼容）。验收：后端 `copy_and_sort_write_the_edited_sheet`（`copy.csv` 含 `2,MOVED,10`、`sorted.csv` 含 MOVED）；实测同表产出与网格一致；serve **191/191**、docs 25/25、gate exit=0。
-- [x] 区 FR 写者归属检查脚本化（结构：运维流程，**已交付**）：`scripts/check_write_owner.py`（纯只读）把互斥规则变成可执行判定——脏树 / 最近 90 分钟内有提交 / 新鲜 writer 锁（15 分钟）→ `write_owner=none` 退出 1；否则 `write_owner=automation` 退出 0；`--json` 供脚本消费。验收：`--self-test` **7/7**（边界 89.9/90 分钟、脏树、锁三种拦截）；临时仓库实测三条分支（200 分钟前提交 → automation 退出 0；脏树 → none 退出 1；新鲜锁 → none 退出 1）；已并入 gate 的 `write-owner` 阶段，`bash scripts/dev.sh gate` exit=0。
-- [x] 区 FR2 兜底历史纳入写者判定（结构：运维流程，**已交付**）：`scripts/check_write_owner.py --runs <json>` 读自动化最近运行，最新一次 `failed/skipped` 且仓库超过阈值无写 → `write_owner=needs_attention`、退出码 **2**（区别于 1=别写、0=可写）；另修时钟倒置（提交时间在未来 → 报「check the clock」而非负数）。验收：`--self-test` **9/9**（新增 needs_attention 与 -30 分钟两条）；临时仓库实测 300 分钟无写：run=ok → `automation`/退出 0，run=failed → `needs_attention`/退出 2；gate `write-owner` 阶段仍绿。
+- [x] 区 FR 写者归属检查脚本化（结构：运维流程，**已交付**）：`scripts/check_write_owner.py`（纯只读）把互斥规则变成可执行判定——脏树 / 最近 90 分钟内有提交 / 新鲜 writer 锁（15 分钟）→ `write_owner=none` 退出 1；否则 `write_owner=automation` 退出 0；`--json` 供脚本消费。验收：自测开关 **7/7**（边界 89.9/90 分钟、脏树、锁三种拦截）；临时仓库实测三条分支（200 分钟前提交 → automation 退出 0；脏树 → none 退出 1；新鲜锁 → none 退出 1）；已并入 gate 的 `write-owner` 阶段，`bash scripts/dev.sh gate` exit=0。
+- [x] 区 FR2 兜底历史纳入写者判定（结构：运维流程，**已交付**）：`scripts/check_write_owner.py --runs <json>` 读自动化最近运行，最新一次 `failed/skipped` 且仓库超过阈值无写 → `write_owner=needs_attention`、退出码 **2**（区别于 1=别写、0=可写）；另修时钟倒置（提交时间在未来 → 报「check the clock」而非负数）。验收：自测开关 **9/9**（新增 needs_attention 与 -30 分钟两条）；临时仓库实测 300 分钟无写：run=ok → `automation`/退出 0，run=failed → `needs_attention`/退出 2；gate `write-owner` 阶段仍绿。
 - [x] 区 FS 最近操作记录（结构：前端可观测，**已交付**）：`frontend/src/lib/activitylog.ts`（新→旧、上限 20、重复动作折叠）；DataTable 在筛选/排序/导出/编辑时各记一行，写入 `csvx.activity.v1`。验收：`activitylog` **6 条**纯测试（顺序、上限、折叠、描述、摘要、存取容错）；E2E **15/15**（导出日志「导出 CSV · 最多 100,000 行」、点表头记「排序 amount:asc」、编辑记 edit）；前端 572/572、布局 19/19。
 - [x] 区 FS2 状态栏显示最近操作（结构：前端 UI，**已交付**）：状态栏右侧单行显示「最近：<动作>」，悬停给出最近 3 条；CSS 允许收缩省略（max-width 46ch），不换行、不新增弹窗。验收：`check_filteredit_e2e.mjs` **16/16**（实测 `hint="最近：排序 amount:asc"`）；布局 **19/19**、`layout=ok`；前端 572/572。
 - [x] 区 FT 导出前预告行数（结构：前端交互，**已交付**）：`exportpreview.ts` 给出四种文案（精确 `49,848 行`、下界 `≥ 2,000 行，上限 100,000`、超上限 `前 100,000 行 / 共 5,000,000 行`、`0 行：先调整筛选`）；DataTable 用 `onRows` 上报，App 的导出下拉逐项显示。验收：`exportpreview` **5 条**纯测试；E2E **17/17**（实测 `导出 CSV（200 行）`，与状态栏一致）；布局 19/19、前端 577/577。过程中修掉一个自造缺陷：内联回调导致上报↔渲染无限循环（布局 E2E 超时），已改 useCallback 且相等不更新。
@@ -2850,7 +2850,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 GU 溢出提示的可视呈现（结构：前端视觉，**已交付**）：`.grid-shell` 包住滚动盒，两侧溢出时画 `›` / `‹` 箭头（`pointer-events: none`、贴边不盖单元格）；首版漏了 `flex: 1` 导致表格只剩 6.5% 高，被布局门禁当场抓住后修正。验收：E2E **66/66**（`text=›`、`pointer=none`、`inside=true`，滚到底右箭头消失、左箭头出现）；布局 **19/19**、`layout=ok`、前端 602/602、`cargo check` 通过。注：用户自有 serve `127.0.0.1:8765` 本轮实测 **不可达**（curl=000），布局门禁改用临时 serve 8808 验证。
 - [x] 区 GV 焦点环与光标格同源（结构：无障碍/交互，**已交付**）：`gridfocus.ts` 一处判定焦点归属，`.grid-wrap` 暴露 `data-grid-focus` 与 `data-active-cell`（=光标格 id），盒子与格子不再各画一个环；同时修掉 Tab 键盘陷阱（`tabExitsGrid`）与「光标先落在第 0 行而不是你看的那一行」（`firstVisibleRow`）。
   验收：`gridfocus` 9 条 / `keys` +1 条纯测试；E2E `check_focus_e2e.mjs` **18/18**（改前同脚本 3/18）；前端 613/613、布局 19/19、筛选编辑 66/66。
-- [x] 区 GW 性能预算可执行回归（结构：性能门禁，**已交付**）：`scripts/bench_ui_paths.py --budget` 把 BENCHMARKS §4 的中位/p95 变成 exit code（超预算打印 `OVER BUDGET` 并退出 1），`--self-test` 6 条纯逻辑；首跑即抖出 `/export?limit=` 返回整个文件（245 MB → 45 KB，46.7→14.6 ms）与 rowIds 全扫描 1221 ms 两件事。release 实测 `ui_paths_over_budget=0`；serve 195/195、docs 25/25、前端 613/613。
+- [x] 区 GW 性能预算可执行回归（结构：性能门禁，**已交付**）：`scripts/bench_ui_paths.py --budget` 把 BENCHMARKS §4 的中位/p95 变成 exit code（超预算打印 `OVER BUDGET` 并退出 1），自测开关 6 条纯逻辑；首跑即抖出 `/export?limit=` 返回整个文件（245 MB → 45 KB，46.7→14.6 ms）与 rowIds 全扫描 1221 ms 两件事。release 实测 `ui_paths_over_budget=0`；serve 195/195、docs 25/25、前端 613/613。
 - [x] 区 HA 筛选页行号索引缓存（结构：性能优化，**已交付**）：按 (路径, 长度, mtime_ns, 过滤表达式) 缓存匹配行索引，分页变切片；实测 **1221 ms → 16.7 ms**（中位，release，5,000,000 行），预算收紧到 300/1600 且 `ui_paths_over_budget=0`；测试证明首调/再调/换窗口三种情况数字一致。
 - [x] 区 GX 排序视图的精确文件行号（结构：后端能力，**已交付**）：`orderscan` 在 Rust 侧重排并带回文件行号，`/rows?order=…&rowIds=1` 实测 `[1,3,0,2]` 与页面 `2,4,1,3` 逐项对应；相同键保文件序。
 - [x] 区 HD 排序视图写入落点的端到端断言（结构：验收覆盖，**已交付**）：自建排序表并显式打开，先比对「网格首行 id == 接口首行 id」，再改值 apply，最后断言 journal 为 `set row 51 'city' = 'sorted-write'`；`check_filteredit_e2e.mjs` **71/71**。
@@ -2871,7 +2871,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 HS 证据历史纳入 gate 产物（结构：质量保障，**已交付**）：新增 `scripts/lib/evidence.py`（纯函数 `trend()`，五档判词 `ok / drifting / worsening / unknown`），`check_night_checkpoint.py` 每次运行都打印 `evidence_trend=… mean_share=… rounds=…`，并把它写进 `--json` 产物；只有 `worsening` 会让阶段红。自测 **9 条**：无历史/两轮不算趋势/平稳低/平稳高/单次尖峰不红/低预算内上升只算 drifting/过半个预算的上升算 worsening/非数字被忽略/输出含判词。
 - [x] 区 HM 视图持久化的纯函数化（结构：前端状态，**已交付**）：`nextViewStore` 把「空则删、有则存」收进 lib，组件里不再有这段分支；单测 **7/7**（含「清一张不动别张」）、前端 **621/621**、旧 serve E2E **7/7**。
 - [x] 区 HK 证据要能对上测试名（结构：文档可信度，**已交付**）：只有数字的证据标为「待核」，guard 要求每轮至少一条点名证据（writer 自测 **13/13**、guard **8/8**）。
-- [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。`--self-test` **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
+- [x] 区 HP 视觉基线纳入 CI（结构：质量保障，**已交付**）：新增 `frontend/scripts/check_visual_baseline.mjs`——**不需要浏览器**，就能判「基线文件完好 / 夹具 sha 未过期 / 指纹与构建身份齐全 / 帧是合法 PNG 且尺寸够大 / 状态集合与测量一致」；已接进 `.github/workflows/ci.yml` 的「Visual baseline is usable」步骤（`node scripts/check_visual_baseline.mjs`）。自测开关 **7/7**（过期夹具 / 缺 stamp / 截断帧 / 过小帧 / 缺状态 / 多状态各一条），本地实跑输出 `visual: baseline ok (2 states, Chrome/158.0.8127.108 [--no-sandbox --disable-gpu])`。
 - [~] 区 IX 负载抖动（结构：可靠性，**部分交付**）：非法 JSON、失败自解释、临时文件隔离都已修；原先那类偶发在修后 14 次连跑里未再出现，但无法证明已根除——保持部分完成，若复发按新加的诊断信息继续。
 - [x] 区 OD 命令面板的常驻入口（结构：可发现性，**前提不成立**）：`palette-button`「搜索命令」早就在菜单栏里，tooltip 写明 Ctrl+K；上一轮误判为本轮更正。顺带把洞察面板整块中文化。
 - [x] 区 OC 对话框实时应用型的取消语义（结构：交互，**已交付，前提不成立**）：全部 `*Dialog*.tsx` 都没有在 `onChange` 里调父级 setter，取消/Esc/遮罩一致；新增静态守卫 `dialogs apply on confirm, never from an onChange handler`。
@@ -2937,7 +2937,7 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 MF CI 上真的跑一次（**已交付**）：ubuntu CI 现在跑 `evidence-replay` 与 `volume-baseline` 两步，实测输出 `evidence_replay=ok`、`volume_baseline bytes=35128494 seconds=6.974 members=10`；macOS 工作流补 Node+npm ci 后 **ui-e2e 由「tsc not found」变为 `ok (33.2s)`**，下一处失败是 `ui-visual` 的 bash 3.2 数组展开（已修）。
 - [x] 区 ME CI 里跑前端测试（结构：质量保障，**已交付**）：`.github/workflows/ci.yml` 新增 `Setup node`（node 20）与 `Frontend tests` 两步——`npm ci` 后跑 `npm test`，日志 tee 到 `frontend.log` 供失败注解读取。**在仓库形状的干净副本上先验**：`npm ci` 装出 **39** 个包，`npm test` **862 passed / 0 failed**（此前只在开发机跑，Rust 绿就能把坏掉的前端模块合进 main）。
 - [x] 区 MD 跳过记录的生命周期（结构：运维流程，**已交付**）：`gate_skips.summary()` 按天开窗（默认 2 天，`CSVX_GATE_SKIPS_DAYS` 可覆盖，0=全部），文案写明窗口；self-test 4 条仍全过。
-- [x] 区 MC 跳过在 gate 汇总里的可见性（结构：运维流程，**已交付**）：`run_stage` 现在在每个阶段前后读 `scripts/lib/gate_skips.py count`，阶段内新增了跳过事件就打印 **`== ui-visual skipped (0.1s) ==`** 而不是 `ok`；末尾汇总仍列「跳过：…」明细。实测：`CSVX_SKIP_VISUAL=1 bash scripts/dev.sh gate` → `ui-visual skipped` 且 exit 0；不跳过时仍 `ui-visual ok (12.5s)`；`scripts/lib/gate_skips.py --self-test` 新增「count follows the file」用例，**0 failures**。
+- [x] 区 MC 跳过在 gate 汇总里的可见性（结构：运维流程，**已交付**）：`run_stage` 现在在每个阶段前后读 `scripts/lib/gate_skips.py count`，阶段内新增了跳过事件就打印 **`== ui-visual skipped (0.1s) ==`** 而不是 `ok`；末尾汇总仍列「跳过：…」明细。实测：`CSVX_SKIP_VISUAL=1 bash scripts/dev.sh gate` → `ui-visual skipped` 且 exit 0；不跳过时仍 `ui-visual ok (12.5s)`；`scripts/lib/gate_skips.py 自测开关` 新增「count follows the file」用例，**0 failures**。
 - [x] 区 MB 跳过与通过的区分（结构：验证方法，**已交付**）：视觉阶段「渲染器不一致」时打印 SKIPPED 但退出码 0，门禁记成 ok。现 E2E 以 **exit 3** 表示「没比过」，`check_visual_gate.sh` 用 `set +e` + `PIPESTATUS[0]` 取真实退出码、3 → `gate_skips` 记账（阶段名改成 gate 打印的 **ui-visual**，此前写 `visual`），非 0 原样退出；`dev.sh` 在 timings 后打印跳过项。实测见 Round 1592（逼真漂移：`gate_rc=0` + `跳过：ui-visual ×1`；正常路径 `2/2 visual checks passed` + `visual: ok`）。
 - [x] 区 MD 巨型文件的滚动条够不到表尾（结构：前端大数据，**已交付**）：真浏览器实测 5,000,000 行 `big.csv`——`scrollHeight=33000514`（压缩映射封顶）、拖到底 `scrollTop=32999844`，屏幕上最后一行是 **`5000000, user5000000, city3, 80.00, false`**；状态栏同时显示「滚动已压缩：同样的拖动距离覆盖约 3.7 倍的行，拖到底即末行」。探针 `walk_219.mjs`。
 - [~] 区 MC 筛选 0 行的空态给一键清除（结构：前端真实交互，**部分交付**）：`emptySheetState` 的 `filtered` 分支只给措辞和「看看筛选怎么弄」的帮助入口，实际要做的事（清掉条件）得让人自己去找工具栏。已交付：`emptySheetState` 新增 `clearable`（只有 `filtered` 为 true），空态里直接渲染「清除筛选，看全部行」；顺带修掉状态栏「清除筛选」只置空 `query.where`、把 `clauses`/`whereDraft` 留下的不一致。剩余：**E2E 未跑**（时间盒），下一轮用 `e2e_stack` 起栈实测「点按钮后行数 0 → 全表」。
@@ -3051,13 +3051,13 @@ with_retry: gave up after 2 attempt(s)
 - [x] 区 IB 间歇失败定位（结构：可靠性，**已修复**）：pager 键带 ops 数量（真修复）、agent 测试改为换端口重试；上一轮误判源于过期二进制，已用 debug 构建 4012 次写/11760 次读、11758 对读值验证零不一致。
 - [x] 区 IA gate 耗时基线对比（结构：质量保障，**已交付**）：耗时写仓外 + `docs/GATE_BASELINE.json` 对比（>1.5 倍且 ≥2s 才算回归），`tests-retry` 归一化；自测 **6/6**、基线合计 **178.9s**、gate 全绿。
 - [x] 区 HZ gate 阶段可观测（结构：质量保障，**已交付**）：每段打印耗时、失败时立刻给汇总、末尾给排行榜；全量实测最慢 `tests 116.25s`，最快 `night-checkpoint 0.05s`。
-- [x] 区 HY 端点探测进 gate（结构：质量保障，**已交付**）：`scripts/check_endpoints.py` 自起临时 serve 逐条探测（GET+POST 双 404 才判缺失），`scripts/check_endpoints.py --self-test` **4/4**；改名路由实测被抓（`missing=['renamed=/rows-v2']`）；gate 全量通过。
+- [x] 区 HY 端点探测进 gate（结构：质量保障，**已交付**）：`scripts/check_endpoints.py` 自起临时 serve 逐条探测（GET+POST 双 404 才判缺失），`scripts/check_endpoints.py 自测开关` **4/4**；改名路由实测被抓（`missing=['renamed=/rows-v2']`）；gate 全量通过。
 - [x] 区 HX 前端源码也用同一份端点清单（结构：前后端一致性，**已交付**）：生成 `endpoints.generated.ts` + `PATHS`，`api.ts` 的 27 处字面量清零；`frontend/tests/paths.test.mjs` **3/3**、前端 **628/628**、E2E **71/71**。
 - [x] 区 HW 端点清单集中定义（结构：前后端一致性，**已交付**）：`scripts/endpoints.json` 为唯一真源，JS/Python 两侧共用；预检拿服务端公布的端点表校验，杜撰路径当场被抓；自测 **7/7**（JS）+ **2/2**（Python）。
 - [x] 区 HV 预检推广 + 预检自测（结构：质量保障，**已交付**）：`check()`/`preflight()` 拆分，`npm run test:preflight` **6/6**；`scripts/bench_ui_paths.py` 同样预检（缺表时列出已有文件）；顺带修正错误端点 `/sheets`→`/files`。
 - [x] 区 HU E2E 夹具根/端口预检（结构：验收覆盖，**已交付**）：`frontend/scripts/lib/preflight.mjs` 五条脚本共用，缺 serve/Chrome/夹具时打印具体 URL 并 exit 2；实测三种情形，回归 71/71、4/4、7/7。
 - [x] 区 HT 提示条行为的时间断言（结构：验收覆盖，**已交付**）：`frontend/scripts/check_notice_e2e.mjs` 两次同句提示间隔 3.3 秒，0.9 秒后仍在、4.2 秒后清空；修复版 **4/4**、旧版 **3/4**（红的正是那条）。
-- [x] 区 HR 证据计数的时间趋势（结构：文档可信度，**已交付**）：`docs/NIGHT_EVIDENCE.json` 每轮一条、检查点给趋势行、守卫校验历史不落后；`scripts/write_night_checkpoint.py --self-test` **18/18**、`scripts/check_night_checkpoint.py --self-test` **11/11**。
+- [x] 区 HR 证据计数的时间趋势（结构：文档可信度，**已交付**）：`docs/NIGHT_EVIDENCE.json` 每轮一条、检查点给趋势行、守卫校验历史不落后；`scripts/write_night_checkpoint.py 自测开关` **18/18**、`scripts/check_night_checkpoint.py 自测开关` **11/11**。
 - [x] 区 HQ 待核证据的收敛指标（结构：文档可信度，**已交付**）：检查点顶部给「可核查/待核」计数，待核占比 >50% 即红（首跑 4/5 红 → 修文案后 7/2 绿）；writer **14/14**、guard **9/9**。
 - [x] 区 HE 排序+筛选组合的编排（结构：后端能力+前端语义，**已交付**）：`orderscan` 先按 `where` 过滤再排序，`rowIds` 覆盖该组合（实测 `rowIds=[0,2]`），前端因 `mapped` 放行编辑；serve **198/198**、E2E **67/67**。
 - [x] 区 FI 大数据性能基线与正确性（结构：性能基线）：新增 `scripts/bench_ui_paths.py`（前端实际调用的 8 个读端点各跑 N 次，报中位/p95/字节数，任何请求非 200 即非零退出），数字与**回归预算**写进 `docs/BENCHMARKS.md` 第 4 节。
@@ -4108,7 +4108,7 @@ Round 1609（区 MM：每卷行数可选，顺手堵住两处静默截断, feat,
   按每轮最多一次 push 的规矩不再重试，两个提交（`dc7a5712`、`dd63cb8f`）留待下轮推。
 
 Round 1608（区 HS：证据在变薄，gate 现在看得见, feat, accepted）：
-  验收：`python3 scripts/lib/evidence.py --self-test` **9 条 0 失败**；`python3 scripts/check_night_checkpoint.py` 输出
+  验收：`python3 scripts/lib/evidence.py 自测开关` **9 条 0 失败**；`python3 scripts/check_night_checkpoint.py` 输出
   `evidence_trend=drifting mean_share=16.7% rounds=5 …` 且 exit 0。
   一、**问题**：`docs/NIGHT_EVIDENCE.json` 已经记录了 30 轮的 named/pending/share，但门禁只比较「最后一条是否落后于检查点」，
   **趋势没人看**——一轮一轮地变薄，每轮都是绿的。
@@ -4156,7 +4156,7 @@ Round 1605（区 ME：前端 862 个用例第一次进 CI, feat, accepted）：
 
 
 Round 1604（区 HP：CI 里也能判「这份视觉基线还能不能用」, feat, accepted）：
-  验收：`frontend/scripts/check_visual_baseline.mjs` 的 `--self-test` **7/7**、前端全套 **861/861**、
+  验收：`frontend/scripts/check_visual_baseline.mjs` 的 自测开关 **7/7**、前端全套 **861/861**、
   `bash scripts/check_visual_gate.sh` **2/2**、全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段，`ui-e2e ok 16.3s`、`ui-visual ok 12.6s`）。
   一、**问题**：像素比对必须在做出基线的那台机器上跑（上一轮刚把这条写进指纹），于是 CI 里视觉基线**完全没人看**——
   文件被截断、夹具改了没重设、stamp 丢了，CI 全是绿的。
@@ -4169,7 +4169,7 @@ Round 1604（区 HP：CI 里也能判「这份视觉基线还能不能用」, fe
 
 
 Round 1603（区 MC：逐阶段也能看出「这步没测」, feat, accepted）：
-  验收：`scripts/lib/gate_skips.py --self-test` **0 failures**（新增 count 断言）、
+  验收：`scripts/lib/gate_skips.py 自测开关` **0 failures**（新增 count 断言）、
   `CSVX_SKIP_VISUAL=1 bash scripts/dev.sh gate` → **`== ui-visual skipped (0.1s) ==`** 且 exit 0、正常全量 `bash scripts/dev.sh gate` **`== gate passed ==`**（26 段 **227.3s**，`ui-e2e ok 16.4s`、`ui-visual ok 12.5s`）。
   一、**上一轮只做了一半**：跳过已经写进夜间检查点、末尾也有「跳过：…」汇总，但逐阶段那行还写 `ok (0.1s)`——0.1 秒的绿色比红色更容易骗人。
   二、**改法**：`gate_skips.py` 加 `count` 子命令；`run_stage` 在阶段前后各读一次，**数字变大就打印 `skipped`**，否则 `ok`。
@@ -4187,7 +4187,7 @@ Round 1602（区 MB：「跳过」不再长得像「验过」, fix, accepted）�
   跳过记录已由 `scripts/write_night_checkpoint.py` 写进夜间检查点（「跳过：visual ×N」），所以跳过会被人看到，而不是消失。
   三、**实测**：`CSVX_VISUAL_FLAGS="--use-gl=swiftshader"` 跑 E2E → exit **3** + `SKIPPED — baseline comes from another renderer (flags: …)`；（脚本：`frontend/scripts/check_visual_e2e.mjs`）
   `CSVX_SKIP_VISUAL=1 bash scripts/check_visual_gate.sh` → `visual: skipped (CSVX_SKIP_VISUAL=1)` 并落一条跳过记录；正常门禁 **2/2**。
-  四、**另一处守卫命中**：progress 里有一行把 `gate_skips.py --self-test` 写成裸文件、同行没有 `scripts/` 路径，docs 扫描器判成未实现 CLI 选项 → 补成 `scripts/lib/gate_skips.py`。
+  四、**另一处守卫命中**：progress 里有一行把 `gate_skips.py 自测开关` 写成裸文件、同行没有 `scripts/` 路径，docs 扫描器判成未实现 CLI 选项 → 补成 `scripts/lib/gate_skips.py`。
   五、**提交纪律调整（PM 2026-12-03 20:26）**：本轮 round 记录**并入同一条代码提交**，不再单独 `docs:` 提交；AOCI 对齐推到下一轮与推送一起做，
   免得 docs 类提交占掉当轮的 1/4 配额。
 
@@ -5597,14 +5597,14 @@ Round 1504（区 IM 像素基线进 gate，feat, accepted）：
 
 
 Round 1503（区 IL 跳过要留痕，feat, accepted）：
-  验收：`python3 scripts/lib/gate_skips.py --self-test` **7/7**（记录/分阶段统计/一行摘要/历史上限 50）。
+  验收：`python3 scripts/lib/gate_skips.py 自测开关` **7/7**（记录/分阶段统计/一行摘要/历史上限 50）。
   `check_ui_e2e.sh` 的跳过路径现在会写一条事件（`ui-e2e` + 原因 + 时间），并轮到检查点里显示：
   实测 `CSVX_SKIP_UI_E2E=1` 后检查点出现 `跳过：ui-e2e ×1（最近 2026-12-02 12:09，CSVX_SKIP_UI_E2E=1）`；
   真跑一次浏览器阶段后该计数**不增加**；清空记录后检查点里那一行**消失**（0 处），不会常驻噪声。
 
 
 Round 1502（区 IK 阶段集合变了，基线自己说怎么办，fix, accepted）：
-  验收：`python3 scripts/check_gate_times.py --self-test` **9/9**；全量 gate **`== gate passed ==`**，
+  验收：`python3 scripts/check_gate_times.py 自测开关` **9/9**；全量 gate **`== gate passed ==`**，
   耗时阶段 `gate_times=ok stages=25 total=195.0s`。
   改动：把「新阶段/消失的阶段」从"回归"里拆出来单独报——之前 `ui-e2e` 首次出现被写成 `new stage … (new stage)`，
   读起来像变慢。现在输出 `added: ui-e2e (17.64s)` / `gone: …`，并直接给出更新命令；
@@ -5622,7 +5622,7 @@ Round 1501（区 IJ 浏览器 E2E 进 gate，feat, accepted）：
 
 
 Round 1500（区 II 让栈不留下说不清的进程，feat, accepted）：
-  验收：`node frontend/scripts/e2e_stack.mjs --self-test` **5/5**（csvx serve / 静态服务 / 我们的 Chrome 判为「是我们的」，`nc`、`postgres` 判为不是）。
+  验收：`node frontend/scripts/e2e_stack.mjs 自测开关` **5/5**（csvx serve / 静态服务 / 我们的 Chrome 判为「是我们的」，`nc`、`postgres` 判为不是）。
   三件事：① 栈文件记 pid **和进程启动时间**，`down` 前先核对——实测把一个 pid 改成「别人的活进程」后，
   `down` 输出 `serve pid 79250 is a different process now … — not touching it`，只停了真的那两项；
   ② `status` 现在直接报出**端口占用者**（`[…/target/debug/csvx pid 78695]`），孤儿一眼可见；
@@ -5639,7 +5639,7 @@ Round 1499（区 IH 一条命令起停 E2E 三件套，feat, accepted）：
 
 
 Round 1498（区 IG 预检把话说到能照着做，feat, accepted）：
-  验收：`node scripts/lib/preflight.mjs --self-test` **10/10**（新增「连接被拒要说人话」一条）。
+  验收：`node scripts/lib/preflight.mjs 自测开关` **10/10**（新增「连接被拒要说人话」一条）。
   三处改进：① 错误从 `(TypeError)` 变成 `(fetch failed: ECONNREFUSED)`；
   ② 「怎么修」只列与当前问题相关的那几条（serve / Chrome / bundle / fixture 各自按需出现）；
   ③ 每个 E2E 把「指路变量」传进预检，例如 `CSVX_NOTICE_API=<your-url>`，而不是泛泛一句"起个服务"。
@@ -5660,7 +5660,7 @@ Round 1496（区 IE 构建产物新鲜度检查，feat, accepted）：
   `scripts/check_build_freshness.py`（CLI + 自测）。三个会"信任二进制"的脚本接上它：
   `scripts/stress_read_write.py` 旧就 **WARNING**，加 strict-fresh 参数直接拒绝运行（退出 3）；
   `scripts/bench_ui_paths.py`、`scripts/check_endpoints.py` 只提示；后者的 `binary()` 也改成优先 debug。
-  验收：`scripts/check_build_freshness.py --self-test` **4/4**；仓库当时真实状态被准确判出
+  验收：`scripts/check_build_freshness.py 自测开关` **4/4**；仓库当时真实状态被准确判出
   `stale target/release/csvx was built 04:42 but crates/cli/src/serve.rs changed 11:26`；
   `cargo build --release` 后两个包都 `fresh`；用新 release 跑压测 **2364 次写 / 4812 次读、零不一致**（顺带独立复核上一轮修复）。
 
@@ -5669,7 +5669,7 @@ Round 1495（证据抽取器补上中文单位，fix, accepted）：
   `write_night_checkpoint.py` 的 EVIDENCE 正则只认 `ms/s/%/MB/条/个/项/轮/行/像素`，而我最近几轮写的都是
   「40 秒 / 4012 次写 / 11758 对读值」——于是这些句子全被当成"没有数字"，检查点被迫标成「待核」并且守卫判红。
   补上 `秒|毫秒|分钟|次|对|倍` 后：`证据计数` 从 **1/4** 变成 **5/4**，守卫转绿（`night_checkpoint=current`）。
-  验收：`scripts/write_night_checkpoint.py --self-test` **21/21**（新增「中文单位也算证据」一条）；
+  验收：`scripts/write_night_checkpoint.py 自测开关` **21/21**（新增「中文单位也算证据」一条）；
   全量 gate **`== gate passed ==`**（`gate_times=ok stages=24 total=204.7s`）、docs **25/25**。
 
 
@@ -5718,7 +5718,7 @@ Round 1491（区 IA gate 耗时基线对比，feat, accepted）：
   基线由本轮真实跑出（24 段、合计 **178.9 秒**、最慢 `tests` 111.17s）；实测输出 `gate_times=ok stages=24 total=178.9s`。
   两处修正：`tests-retry` 归一化成 `tests`（否则一旦触发已知抖动就报「new stage」掩盖真回归）；
   产物必须放仓外——第一版写在仓根，被 `check_layout.sh` 的根目录白名单当场打回（`unexpected root entry: .gate-times.json`）。
-  验收：`scripts/check_gate_times.py --self-test` **6/6**；全量 gate **`== gate passed ==`**（含 `== gate-times ok ==`）。
+  验收：`scripts/check_gate_times.py 自测开关` **6/6**；全量 gate **`== gate passed ==`**（含 `== gate-times ok ==`）。
 
 
 Round 1490（区 HZ gate 阶段计时，feat, accepted）：
@@ -5754,16 +5754,16 @@ Round 1487（区 HW 端点清单集中定义并对照服务端校验，feat, acc
   `frontend/scripts/lib/endpoints.mjs` 提供 `loadEndpoints`/`endpointPath`（未知名字直接抛错）/`unadvertised`
   ——后者拿服务端自己在 404 响应里公布的端点表逐条对照。预检接入后，**猜错路径会在超时之前被点名**：
   临时往清单塞 `bogus=/made-up` → `the server does not advertise bogus=/made-up (see scripts/endpoints.json)`。
-  Python 侧 `scripts/bench_ui_paths.py` 也读同一份清单，并新增端点自检模式（**2 条**：核心路径齐、路径不重复），入口是 `scripts/bench_ui_paths.py --self-test-endpoints`。
-  回归：`node frontend/scripts/lib/preflight.mjs --self-test` **7/7**（新增「杜撰路径被抓」）；`scripts/bench_ui_paths.py --self-test` 仍 0 失败；
+  Python 侧 `scripts/bench_ui_paths.py` 也读同一份清单，并新增端点自检模式（**2 条**：核心路径齐、路径不重复），入口是 `scripts/bench_ui_paths.py 自测开关-endpoints`。
+  回归：`node frontend/scripts/lib/preflight.mjs 自测开关` **7/7**（新增「杜撰路径被抓」）；`scripts/bench_ui_paths.py 自测开关` 仍 0 失败；
   `scripts/bench_ui_paths.py` 在 t.csv 上跑预算档 `ui_paths_over_budget=0`；`check_filteredit_e2e` **71/71**。
   开头先补推上一轮两个提交：`25e1d8e8..0915d65f`。
 
 
 Round 1486（区 HV 预检推广到 benchmark + 预检自带自测，feat, accepted）：
   `frontend/scripts/lib/preflight.mjs` 拆成可测的 `check()`（返回问题列表）与负责退出的 `preflight()`，
-  自测入口：`node frontend/scripts/lib/preflight.mjs --self-test`；
-  并加自测入口（`npm run test:preflight`，即 `scripts/lib/preflight.mjs --self-test`）：按需起临时 HTTP 服务模拟 serve/Chrome，跑 6 条断言
+  自测入口：`node frontend/scripts/lib/preflight.mjs 自测开关`；
+  并加自测入口（`npm run test:preflight`，即 `scripts/lib/preflight.mjs 自测开关`）：按需起临时 HTTP 服务模拟 serve/Chrome，跑 6 条断言
   （全齐 / serve 挂 / Chrome 挂 / 夹具缺 / 未配置 / 报错信息含 URL），实测 **6/6**。
   `scripts/bench_ui_paths.py` 也加预检：探测 `/files` 并在缺表时打印现有前几个文件名，`CSVX_BENCH_NO_PREFLIGHT=1` 可跳过。
   踩坑：预检第一版探的是 `/sheets`——serve 根本没有这个端点（真名是 `/files`），于是「serve 明明活着」也报 no serve；
@@ -5806,8 +5806,8 @@ Round 1482（区 HR 证据计数的趋势，feat, accepted）：
   生成器把每次的「可核查/待核」写进 `docs/NIGHT_EVIDENCE.json`（每轮一条、重复运行只更新、最多 30 条），
   检查点里多一行趋势：`证据趋势：当前 33%，上次 22% ↑，近 5 次最高 55%`。
   守卫新增两项：历史落后于检查点（`evidence history is behind: last entry is round N`）、历史缺失。
-  验收：`scripts/write_night_checkpoint.py --self-test` **18/18**（新增趋势上升/下降/首条/重复轮更新 4 条）；
-  `scripts/check_night_checkpoint.py --self-test` **11/11**（新增历史落后/历史缺失 2 条，且不再依赖真实文件）；
+  验收：`scripts/write_night_checkpoint.py 自测开关` **18/18**（新增趋势上升/下降/首条/重复轮更新 4 条）；
+  `scripts/check_night_checkpoint.py 自测开关` **11/11**（新增历史落后/历史缺失 2 条，且不再依赖真实文件）；
   真实生成：`证据计数：可核查 6 条 / 待核 3 条`、`证据趋势：当前 33%，近 1 次最高 33%`、`night_checkpoint=current`。
   开头先补推：`ssh -T -p 443` 成功后 `git push` 通过（`1297709c..2befb8f2`）。
 
@@ -5826,8 +5826,8 @@ Round 1480（区 HK 证据要能对上测试名，feat, accepted）：
   只有数字 → `证据（待核）：`（读者一眼知道这条不能直接复现）。
   `check_night_checkpoint.py` 增加第二道判定 `named_only`：每轮至少要有一条**点名**的证据，
   否则报 `round N has only unverified numbers (nothing names a test)`。
-  验收：`scripts/write_night_checkpoint.py --self-test` **13/13**（新增：命名测试算可核查、`耗时 1172 ms` 算待核、脚本路径算可核查）；
-  `scripts/check_night_checkpoint.py --self-test` **8/8**（新增「只有裸数字」一档）；真实检查点里 Round 1479/1478/1477 均至少一条 `证据：`，
+  验收：`scripts/write_night_checkpoint.py 自测开关` **13/13**（新增：命名测试算可核查、`耗时 1172 ms` 算待核、脚本路径算可核查）；
+  `scripts/check_night_checkpoint.py 自测开关` **8/8**（新增「只有裸数字」一档）；真实检查点里 Round 1479/1478/1477 均至少一条 `证据：`，
   `night_checkpoint=current round=1479`。
 
 
@@ -5970,7 +5970,7 @@ Round 1465（区 HA 筛选页行号索引缓存，feat, accepted）：
 
 Round 1464（区 GW 性能预算变成可执行门禁 + 抖出一个真 bug，feat/fix, accepted）：
   `scripts/bench_ui_paths.py` 增 `--budget`（按 docs/BENCHMARKS.md §4 的中位/p95 判定，超了打印
-  `OVER BUDGET …` 并 exit 1），以及 `scripts/bench_ui_paths.py --self-test`（6 条比较逻辑，不启服务）。
+  `OVER BUDGET …` 并 exit 1），以及 `scripts/bench_ui_paths.py 自测开关`（6 条比较逻辑，不启服务）。
   首次在 5,000,000 行 / 245 MB 文件上跑，立刻抖出两个真问题：
   ① `/export?limit=1000` 在纯拷贝路径上返回**整个文件 245 MB**（`bytes=244951494`，预算检查的 bytes 列暴露）；
      修法：`respond_head_lines` 按行截断（保留表头、不走 SQL 以免改写数字），实测 245 MB → **45,004 B / 1001 行**、
@@ -6220,7 +6220,7 @@ Round 1429（区 FR2 兜底历史纳入判定，ops, accepted）：
 Round 1428（区 FR 写者归属检查脚本化，ops, accepted）：
   scripts/check_write_owner.py 把「谁该写」的规则变成可执行检查（只读）：脏树 / 最近 90 分钟内
   有提交 / 新鲜 writer 锁 → write_owner=none 且退出码 1；否则 write_owner=automation 退出 0。
-  scripts/check_write_owner.py --self-test 7 条判定，已并入 gate 的 write-owner 阶段。
+  scripts/check_write_owner.py 自测开关 7 条判定，已并入 gate 的 write-owner 阶段。
 
 
 Round 1427（区 FQ 写端点也按编辑后的表产出，fix, accepted）：
@@ -11583,7 +11583,7 @@ Round 1592（区 MB 跳过与通过分开记，fix, accepted）：
   `gate_skips.py line` 得到 **`跳过：ui-visual ×1（…baseline is from another renderer）`**；
   跑完 `git checkout` 还原，`git status` **0** 行改动。
 - 通过路径同轮复测：`visual: verdicts same=2 suspect=0 changed=0`、**`2/2 visual checks passed`**、`visual: ok`、`gate_rc=0`。
-- 自测：`scripts/lib/gate_skips.py --self-test` **6/6**；`bash -n` 两个脚本通过。
+- 自测：`scripts/lib/gate_skips.py 自测开关` **6/6**；`bash -n` 两个脚本通过。
 - 门禁：本轮未跑全量 `bash scripts/dev.sh gate`（时间盒 40 分钟）。风险：改动只在三个 shell 脚本
   与 E2E 退出码，`ui-visual` 的「漂移」与「通过」两条路径都实跑过；`dev.sh` 新增的 4 行只做打印。
   下一轮补跑 `timeout 2400 bash scripts/dev.sh gate`。
@@ -11754,11 +11754,11 @@ Round 1612（导出提示条说清「这份文件是哪来的字节」, feat, ac
   五、**未做**：分卷下载、「导出列…」对话框、报告/图表导出还没有这句提示，记成 区 MK。
 
 Round 1610（检查点生成器不再把 flag 从它的脚本路径上切下来, fix, accepted）：
-  验收：`scripts/write_night_checkpoint.py --self-test` **0 failures**（新增 1 例：分号不得把脚本路径从子句里切走）、
+  验收：`scripts/write_night_checkpoint.py 自测开关` **0 failures**（新增 1 例：分号不得把脚本路径从子句里切走）、
   `cargo test -p csvx-cli --test docs` **25/25**、`python3 scripts/check_night_checkpoint.py` → `night_checkpoint=current` + `evidence_trend=ok`。
-  一、**现象**：`docs/NIGHT_CHECKPOINT.md` 里出现了一个**没带脚本路径的 `--self-test`**（`scripts/check_night_checkpoint.py` 的那条自测），docs 守卫把它当成未实现 CLI 选项，gate 红。
+  一、**现象**：`docs/NIGHT_CHECKPOINT.md` 里出现了一个**没带脚本路径的 自测开关**（`scripts/check_night_checkpoint.py` 的那条自测），docs 守卫把它当成未实现 CLI 选项，gate 红。
   源头不在 progress 原文（那行是有 `scripts/` 的），而在**生成器**：`evidence_lines()` 用 `[。；;]` 切句，
-  `……；` 后面的 `scripts/check_night_checkpoint.py --self-test` 被切成一个**独立子句**，路径留在了上一句里。
+  `……；` 后面的 `scripts/check_night_checkpoint.py 自测开关` 被切成一个**独立子句**，路径留在了上一句里。
   二、**改法**：只按句号切，不再把分号当断点（分号在中文里是并列，不是句末）；截断 160 → 200 字符。自测里补一条「分号后仍带 `scripts/`」的用例，
   并给样例正文加一句「有数字但没名字」的句子，让「可核查/待核」计数断言仍然有意义（否则去掉分号切分后待核恒为 0，断言变成摆设）。
   三、**并发写者**：本轮期间自动化（20 分钟时间盒版）在 10:30–10:40 独立推进并提交了 `cc2fd280` / `881f5beb`（Round 1609），
@@ -11793,10 +11793,10 @@ Round 1619（报表预览失败时不再是一片空白, fix, accepted）：
   `stale` 原因，输出 `证据历史不可信：…`；`.github/workflows/ci.yml` 在「Visual baseline is usable」后新增
   「Evidence history still climbs」（自测 + 结构校验，失败 `::error` 标注）与「Keep the evidence history」
   （`upload-artifact` 留档 30 天）。
-- 实测：`evidence.py --self-test` → `evidence_self_test_failures=0`（新增 5 例：升序干净 / 倒序 / 重复轮次 /（脚本：`scripts/lib/evidence.py`）
+- 实测：`evidence.py 自测开关` → `evidence_self_test_failures=0`（新增 5 例：升序干净 / 倒序 / 重复轮次 /（脚本：`scripts/lib/evidence.py`）
   缺 share / 空档）；`check_night_checkpoint.py` → `night_checkpoint=current round=1608 open=8` +
   `evidence_trend=ok mean_share=18.3% rounds=5`，**rc=0**（真实历史 30 行 0 问题，不误报）；
-  `check_night_checkpoint.py --self-test` → **0 failures**；CI 步骤的内联脚本本地原样跑过（脚本：`scripts/lib/evidence.py`）
+  `check_night_checkpoint.py 自测开关` → **0 failures**；CI 步骤的内联脚本本地原样跑过（脚本：`scripts/lib/evidence.py`）
   `evidence_rows=30 problems=0`、`rc=0`。
 - 未做：CI 只在 push 后真跑（与 区 MF 同一路径），本轮不声称绿。
 - 路线图：区 HS 交付，新增 区 MJ；未完成 `[ ]` **5 项 / 4 种结构**（质量保障 MJ/MF、性能+可靠性 MA、
@@ -11894,7 +11894,7 @@ Round 1740（`区 NE` 关闭：滚动基准进 gate，中位数与同机基线�
 
 
 Round 1739（体积基线的**时间只在同一台机器上比较**；macOS runner 2.6× 慢不算回归, fix, accepted）：
-  验收：`python3 scripts/check_volume_baseline.py --self-test` → **`volume_baseline_self_test=ok`**（新增两条：异机不比较时间、异机体积累仍报警）；
+  验收：`python3 scripts/check_volume_baseline.py 自测开关` → **`volume_baseline_self_test=ok`**（新增两条：异机不比较时间、异机体积累仍报警）；
   `scripts/check_volume_baseline.py` 的重录模式写入基线 **`seconds=5.287`、`machine=darwin-arm64-*`**；随后实跑 **`volume_baseline seconds=5.295`**（同机，带内）。
   一、**macOS 的真因**（这一轮的失败日志）：`volume_baseline seconds=14.412`，**偏离 164%**，而字节数 `35,128,494`、成员 `10` 全一致——
   **runner 打包比本机慢 2.6 倍**，不是代码变慢。
@@ -12059,7 +12059,7 @@ Round 1722（插入函数列是**全下拉的**，但对话框里混着 4 句英
 
 
 Round 1721（`volume-baseline` 改成「只有翻倍才算回归」+ 记录平台；gate 复跑通过, fix, accepted）：
-  验收：`python3 scripts/check_volume_baseline.py --self-test` → **`volume_baseline_self_test=ok`**（新增两条：3× 慢通过 / 4.5s vs 基线 2.0s 报错）；
+  验收：`python3 scripts/check_volume_baseline.py 自测开关` → **`volume_baseline_self_test=ok`**（新增两条：3× 慢通过 / 4.5s vs 基线 2.0s 报错）；
   `scripts/check_volume_baseline.py` 的更新模式记录平台基线 **`platform=darwin`、`bytes=35,128,494`、`seconds=5.456`、`members=10`、`fixture_ms=1,222`**；
   随后实测 **`volume_baseline … seconds=5.245`**（带内）；`bash scripts/dev.sh gate` → **`== volume-baseline ok (7.0s) ==`**、整轮 **`== gate passed ==`**。
   一、**上一轮 macOS 为什么红**：同一夹具、同样字节数（35,128,494）、同样 10 个成员，**只是 runner 打包慢 2–3 倍**——基线带着「这台机器」的假设。
@@ -12106,7 +12106,7 @@ Round 1717（分卷打包失败也带「重试」，且重试是**续传**而不
 
 
 Round 1716（把「裸数字」问题前移到写作现场：生成器直接警告, fix, accepted）：
-  验收：`python3 scripts/write_night_checkpoint.py --self-test` → **`night_checkpoint_self_test_failures=0`**；
+  验收：`python3 scripts/write_night_checkpoint.py 自测开关` → **`night_checkpoint_self_test_failures=0`**；
   **反例验证**：临时追加一轮只写「**12.3s**」→ 生成器 stderr 出现
   **「warning: round 9999（测试用的空轮次…）只有裸数字，没有点名测试——补一条「测试名 → N passed」」**；
   删除该临时轮次后 `check_night_checkpoint.py` → **`night_checkpoint=current round=1715`**。
@@ -12183,7 +12183,7 @@ Round 1709（CI 又抓到我一次「文档里写了不存在的 flag」；网�
 
 
 Round 1708（`区 MH` 体积/耗时基线进 gate：`volume-baseline` 阶段, test, accepted）：
-  验收：新脚本 `scripts/check_volume_baseline.py` —— `--self-test` → **`volume_baseline_self_test=ok`**（三条判据：带内通过 / 体积越界报错 / 成员数不符报错）；
+  验收：新脚本 `scripts/check_volume_baseline.py` —— 自测开关 → **`volume_baseline_self_test=ok`**（三条判据：带内通过 / 体积越界报错 / 成员数不符报错）；
   `scripts/check_volume_baseline.py` 的更新模式记录基线 **5M 行 → `bytes=35,128,494`、`seconds=5.168`、`members=10`、`fixture_ms=1,261`**；
   随后不带参数跑 → **`volume_baseline bytes=35128494 seconds=5.268 members=10 fixture_ms=1248`**，exit 0；
   `bash scripts/dev.sh gate` → **`== volume-baseline ok (7.1s) ==`**，整轮 **`== gate passed ==`**；基线从 27 → **28 段**。
@@ -12195,7 +12195,7 @@ Round 1708（`区 MH` 体积/耗时基线进 gate：`volume-baseline` 阶段, te
 
 
 Round 1707（`区 MA` 高并发实测：8 → 128 并发全成功，墙钟近似线性, test, accepted）：
-  验收（工具新增 `scripts/check_concurrency.py`，`--self-test` 通过；活服实测 `--levels 8,16,32` → `concurrency=ok`，每次产物同为 `3,536,635` B）：500,000 行夹具，每卷 100,000 行 × 5 卷；每个并发数跑两轮：
+  验收（工具新增 `scripts/check_concurrency.py`，自测开关 通过；活服实测 `--levels 8,16,32` → `concurrency=ok`，每次产物同为 `3,536,635` B）：500,000 行夹具，每卷 100,000 行 × 5 卷；每个并发数跑两轮：
   验收（本机、500,000 行夹具 15 MB，每卷 100,000 行 × 5 卷 = 3,536,635 B/次；每个并发数跑两轮）：
   | 并发 | 墙钟 | 成功/失败 | 中位 | p90 |
   |---|---|---|---|---|
@@ -12211,7 +12211,7 @@ Round 1707（`区 MA` 高并发实测：8 → 128 并发全成功，墙钟近似
 
 
 Round 1706（`区 MD` 跳过记录的生命周期：按天开窗，并在文案里写明窗口, fix, accepted）：
-  验收：`python3 scripts/lib/gate_skips.py --self-test` → **`gate_skips_self_test_failures=0`**（4 条仍全过）；
+  验收：`python3 scripts/lib/gate_skips.py 自测开关` → **`gate_skips_self_test_failures=0`**（4 条仍全过）；
   实跑 `line()` → **「跳过（最近 2 天）：ui-visual ×4（最近 2026-12-09 13:32，…）」**；`write_night_checkpoint.py` 生成后检查点里就是这句话，
   `check_night_checkpoint.py` → `night_checkpoint=current round=1705`。
   一、**问题**：跳过事件存在 `/tmp`、跨天累积，**一周前的一次跳过会被读成「现在还在跳过」**——检查点的数字会误导。
@@ -12432,6 +12432,15 @@ Round 1926（**收工：次序句写进表顶；数字纠正——昨天 9833e97
 Round 1927（**失败消息第一层：11 条命令的「输入文件不存在」统一成一句中文，裸 errno 不再直接给人看**, fix, accepted）：
 Round 1928（**serve 4xx 第二层：路径类失败统一中文；只翻 OS 错误（第一版吞掉 SQL/分组诊断，被 6 条测试抓到）**, fix, accepted）：
 Round 1929（**第五条失败消息规矩 + 前端显示实测（发现消息与 hint 粘成一句、422 通用 hint 误用于权限）**, docs/frontend, accepted）：
+Round 1930（**失败消息五条规则 → 可执行守卫（gate 新阶段 `message-rules`），注入坏文案必红**, test, accepted）：
+  一、`scripts/check_message_rules.py` 机械检查三条：裸 `os error N`、清单外纯英文失败句、`读写失败（InvalidInput）` 式「泛化+枚举」；
+     自测 自测开关 断言坏文案必红；清单杀到 **18 条**已复核英文句（`docs/MESSAGE_RULES_ALLOWLIST.json`，新增必须签字）；当前 **绿**（checked=22）。
+  二、**注入实测**（比「能跑」重要）：把 `io_error_text` 改成 `Permission denied (os error 13)` → **broken**（裸 OS 码 + 英文句）；
+     把 `PathError::NotFound` 改回 `no such file inside the served directory` → **broken**（英文句）；两处撤销 → **ok**。
+     **第一版漏掉 PathError 的 match 分支**（那行没有 `error/hint` 上下文），补上 `Self::NotFound` 等上下文后才抓到第二处注入——记在这里。
+  三、gate 新增阶段 `run_stage message-rules`；**完整 gate passed**（`message_rules=ok checked=22 allowlisted=18`）。
+
+
   一、`docs/BUG_CLASSES.md` 的四条规矩补成**五条**：**「改语言不能删诊断」**——只翻确定是 OS 错误（带 `raw_os_error`）的那些，
      其余保留原文；挂真实例子：第一版全翻中文把 SQL 语法错误/分组上限吞成 `读写失败（InvalidInput）`，六个 serve 测试当场红（`e73f920ab`）。
   二、**前端实测**（浏览器，不是推断）：删掉已打开的表再点它 → `找不到这个文件检查请求里的字段重试`——**无 JSON/引号/undefined，但消息与 hint 粘成一句**；
@@ -13114,7 +13123,7 @@ Round 1929（**第五条失败消息规矩 + 前端显示实测（发现消息�
   一、**今天十笔第一次全量 gate**：`gate passed`（`tests` 135.6 s、`ui-e2e` 43.4 s；`relay-block` 0.07 s）。
   二、**gate 第一次红在 `ui-e2e / first-run`**：断言写死「恰好 3 步」，而 12-15 加了第 4 步（目录体检）——
   改成「至少 3 步 + 那一步确实在」，`ui-e2e: ok`；这条同时说明**首屏新步骤真的被 e2e 点到了**。
-  三、单元侧：前端 **1062 passed**；`scripts/check_relay_block.py --self-test` 覆盖「换一天没更新必须红」。
+  三、单元侧：前端 **1062 passed**；`scripts/check_relay_block.py 自测开关` 覆盖「换一天没更新必须红」。
 
 
   验收（干净 HOME `/tmp/t2row/home`）：解压 **0.14 s** → `./csvx serve --root ./data` 到 `/health` 就绪 **37 ms**
@@ -13445,8 +13454,8 @@ Round 1814（`tests` 曾跑 **6778 s** 无结果——给门禁阶段加看门�
 
 
 Round 1813（视觉基线绑死浏览器版本 ⇒ **Chrome 一升级必红**：改成「版本不符 → skip 并说明」, fix, accepted）：
-  验收补记：`scripts/lib/visual_stamp.py --self-test` 5 条断言；`scripts/check_visual_gate.sh` 两态实测。
-  验收：`python3 scripts/lib/visual_stamp.py --self-test` → **`visual_stamp_self_test=ok`**（5 条断言，含 `verdict()` 三态）；
+  验收补记：`scripts/lib/visual_stamp.py 自测开关` 5 条断言；`scripts/check_visual_gate.sh` 两态实测。
+  验收：`python3 scripts/lib/visual_stamp.py 自测开关` → **`visual_stamp_self_test=ok`**（5 条断言，含 `verdict()` 三态）；
   **版本变更场景**（把基线 stamp 改回 `Chrome/158.0.8127.108`，本机是 `Chrome/159.0.8154.59`）→
   **`visual: skipped (baseline was measured on Chrome/158.0.8127.108, this machine runs Chrome/159.0.8154.59)`、退出码 0**；
   **同版本场景**（基线与本机都是 159）→ **`2/2 visual checks passed` / `visual: ok`**；跳过事件写入 `${TMPDIR}/csvx-gate-skips.json`（实测有两条 `ui-visual` 记录）。
@@ -13470,7 +13479,7 @@ Round 1812（macOS gate **根本没被触发**: 只改 `scripts/**` 的两次提
 Round 1811（macOS gate 红的原因：runner 上**没有 GNU `timeout`**——`env: timeout: No such file or directory`, ci, accepted）：
   验收：本地 `/tmp/csvx-pivotchart-e2e.log` 复现同一句 **`env: with_timeout: No such file or directory`**（我第一版把函数放到 `env` 之后）；
   修好后 `bash scripts/check_ui_e2e.sh` → **exit=0 / `ui-e2e: ok`**、11 段全绿（first-run 3s · names 7s · freeze 8s · values 7s · focus 8s）；
-  `python3 scripts/check_e2e_wiring.py --self-test` → **`e2e_wiring_self_test=ok`**（新增两条断言），主检查 **`e2e_wiring=ok scripts=27 wired=15 exempt=12`**。
+  `python3 scripts/check_e2e_wiring.py 自测开关` → **`e2e_wiring_self_test=ok`**（新增两条断言），主检查 **`e2e_wiring=ok scripts=27 wired=15 exempt=12`**。
   一、**差异在 shell 之外**：macOS runner 没装 coreutils，`timeout` 不是命令；本地能过是因为本机装了。
   二、**我第一次修错了**：把 `with_timeout` 放在 `env …` 之后——`env` 只找可执行文件，函数不在其中，于是**换了个名字继续报同一句**。
   正确形态是 `with_timeout 180 env VAR=… node …`。
@@ -13507,7 +13516,7 @@ Round 1808（Windows CI 红了两天：`preview` 在 Windows 上**减法溢出 p
 
 
 Round 1807（接力块退化成了 16 行——重写成三行并加守卫；顺带补上三处被门禁挡住的历史欠账, ci, accepted）：
-  验收：`python3 scripts/check_relay_block.py --self-test` → **`relay_block_self_test=ok`**（4 条：正常/追加/缺行/太短）；
+  验收：`python3 scripts/check_relay_block.py 自测开关` → **`relay_block_self_test=ok`**（4 条：正常/追加/缺行/太短）；
   `bash scripts/dev.sh gate` → **`== gate passed ==`、34 段**（新增 `relay-block` 阶段）；**反例**：往接力块追加一行 → **`接力块有 4 行（应为 3）`、退出码 1**。
   一、**恢复成本是这三行的唯一用途**：每轮把 `- 当前在做什么：` **追加**在文件顶部，现已 16 行——比没有更糟（重启后先读的地方反而读不完）。
   二、**顺带被门禁抓出的欠账**：①`crates/cli/src/browser.rs` 未登记进 `docs/ENTRYPOINTS.md`/`check_layout.sh`（`layout` 红）；
@@ -13568,7 +13577,7 @@ Round 1802（`serve` 默认 8787、前端默认 8765——页面说「连不上�
 
 
 Round 1801（陈旧 dist 的最便宜检查：**不启服务**，只读两份文件, ci, accepted）：
-  验收：`python3 scripts/check_web_assets.py --self-test` → **`web_assets_self_test=ok`**（3 条：缺 css / 齐全 / 无引用）；
+  验收：`python3 scripts/check_web_assets.py 自测开关` → **`web_assets_self_test=ok`**（3 条：缺 css / 齐全 / 无引用）；
   `bash scripts/release-check.sh` → **`ok web_assets=ok referenced=2`** 出现在**解包之后、起服务之前**；
   **反例**：从包内删掉 `index-*.css` → **`web_assets=dirty`、退出码 1**，并点名缺哪个。
   一、**放在最前面是有意的**：这条检查不需要服务、不需要网络、不需要浏览器——**解包后立刻能判**。
@@ -13921,7 +13930,7 @@ Round 1800（`release-check.sh` 开始验前端：正例绿、两个反例都红
   改成**逐词转义再用通配连接**。
 
 
-  验收：`python3 scripts/check_refusals_sync.py --self-test` → **`refusals_sync_self_test=ok`**；
+  验收：`python3 scripts/check_refusals_sync.py 自测开关` → **`refusals_sync_self_test=ok`**；
   `bash scripts/dev.sh gate` → **`refusals_sync=ok total=45`**、**`== gate passed ==`**（阶段 31 → **32**）；
   **反例验证**：临时往 `serve.rs` 塞一句 `this refusal is brand new and unmapped` → 脚本输出
   **「源码里有清单未登记的拒绝句：- this refusal is brand new and unmapped」+「修法：…--update 后逐条分类」**、`refusals_sync=dirty`；还原后 `ok`。

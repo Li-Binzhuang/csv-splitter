@@ -146,6 +146,10 @@
 | **4. 说清「什么都没做」** | `这次的修改没有写入` / `这次修改没有保存` | `frontend/src/lib/errors.ts` 的 `stale-write` 与 `permission-denied`；服务端 409 的原话是 `nothing was written` |
 | **5. 改语言不能删诊断**（只翻「确定是 OS 错误」的那些，其余保留原文与原因） | 第一版把所有 `io::Error` 都翻成中文，SQL 语法错误与分组上限的真实原因被吞成 **`读写失败（InvalidInput）`**；六个 `serve` 测试当场红（`sql_and_order_errors_are_structured`、`too_many_groups_names_max_groups_and_says_what_to_do`） | `crates/cli/src/serve.rs` 的 `io_error_text`（`e73f920ab`）：**只翻带 `raw_os_error` 的**，其余 `e.to_string()` 原样保留 |
 
+**守卫**：`scripts/check_message_rules.py`（gate 的 `message-rules` 阶段）机械检查其中三条——裸 `os error`、
+清单外的纯英文失败句、`读写失败（InvalidInput）` 式的「泛化+枚举」；
+自测会断言坏文案必红。**规则不再只靠人记。**
+
 **五条的共同点**：给**下一步**，而不是给**原因**；**而第 5 条补的是另一面——不能为了「好读」把诊断删掉。**用户读到那句之后，知道该改什么、该换什么、该刷新还是该找权限。
 
 **部分已做（2026-12-17）**：路径类 4xx 已统一成中文（`找不到这个文件` / `没有权限读取这个文件（错误码 13）`）；**仍不统一的是**其余服务端英文串（
