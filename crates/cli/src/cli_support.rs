@@ -109,6 +109,7 @@ const COMMAND_OPTIONS: &[(&str, &[(&str, &str)])] = &[
             ("--engine", "auto | native | sql (auto: sql above 8 MB)"),
             ("--ignore-header", "Skip the header check"),
             ("--by-name", "Align columns by name when the order differs (same set only)"),
+            ("--overwrite", "Replace the output file if it already exists"),
 
             ("--json", "Emit JSON"),
             ("--out", "Output path"),

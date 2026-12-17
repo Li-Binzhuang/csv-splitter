@@ -10,7 +10,7 @@
 | `filter -o` | 是 | 同上 | ✅ 已收口 |
 | `sort -o` / `dedupe -o` / `groupby -o` / `pivot -o` / `columns -o` / `lookup -o` | 是 | 同上（同一句措辞） | ✅ 本轮收口 |
 | `convert -o`（csv/tsv/ndjson/parquet/xlsx） | 是 | **默认拒绝**（码 2，同一措辞）；`--overwrite` 才替换并 `note: overwriting existing` | ✅ 本轮收口 |
-| `concat -o` / `merge -o` | 是 | **无存在性检查**（代码里没有 `exists()`，写路径直接写）——**本类尚未关闭** | ⏳ 下一批 |
+| `concat -o` / `merge -o` | 是 | **无存在性检查**（代码里没有 `exists()`，写路径直接写）——`concat` 已关（2026-12-17），`merge` 仍未关 | ⏳ `merge` 下一批 |
 | `extract -o`、`report -o`、`chart -o`、`gate -o` | 是 | **同样无存在性检查**——**本类尚未关闭** | ⏳ 下一批 |
 | `partition --out`（目录 / 归档） | 是 | 目录内只在 `expected.exists()` 处检查（不是覆盖判断） | 🧭 **已决定，待实现**（见下）|
 | `split`（写到目录） | 是 | 只检查输入存在，输出目录不挡 | 🧭 **已决定，待实现**（见下）|
@@ -75,7 +75,7 @@ hint: pass --overwrite to replace it, or choose a different -o path
 
 | 命令 | 现在会怎样（实测） | 要不要关 | 结论与理由 |
 |---|---|---|---|
-| `concat -o` | 第二次**退出 0**、无任何提示 → 静默替换 | **要关** | 产物是**数据文件**（合并后的表），覆盖＝丢数据；下一轮按同一措辞收口 |
+| `concat -o` | 第二次**退出 0**、无任何提示 → 静默替换 | **已关（2026-12-17）** | 产物是**数据文件**（合并后的表），覆盖＝丢数据；已接 `refuse_existing_output`，测试 `concat_refuses_to_overwrite_an_existing_file`（4/4 通过） |
 | `merge -o` | 第二次**退出 0** → 静默替换 | **要关** | 同上：还原出来的表是数据 |
 | `extract -o`（目录） | 第二次**退出 0** → 静默覆盖目录内文件 | **要关** | 按已下决定：**目录允许复用、目录内同名文件拒绝**；实现时在写每个文件前查 |
 | `report -o`（md/html/xlsx） | 第二次**退出 0** → 静默替换 | **要关** | 报告是**用户指定路径的交付物**（不是我们放在底稿旁的 `.idx`）；覆盖会丢上一版报告 |
@@ -87,3 +87,4 @@ hint: pass --overwrite to replace it, or choose a different -o path
 
 **下一轮做法**：每条命令加 `--overwrite`，在写之前接 `refuse_existing_output`，措辞**逐字复用**；
 测试各一条（默认拒绝码 2 + `--overwrite` 码 0）。
+**进度**：`concat` 已关（2026-12-17，`concat_refuses_to_overwrite_an_existing_file`）；剩下 `merge` / `extract` / `report` / `chart` / `gate` 五条。

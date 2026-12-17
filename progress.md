@@ -1,12 +1,29 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 收工（36 笔）**——写路径三批收口（export/filter、六个 CSV 写出、`convert` 全部分支）；第三档六个命令的**决定清单**已成（全实测、全部「要关，下一轮做」）；**「可能过严的一处」已记**（`convert` 在脚本里循环重跑的构建产物场景）。
-- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞全一致；`cli` **561**、`docs` 25、`frontend` 1111、clippy 干净；**完整 gate 已跑：passed**；`partition`/`split` 目录/文件判断已下（目录=容器、目录内同名文件算覆盖）；**未实现**：六命令（concat/merge/extract/report/chart/gate）与目录内文件级检查。
-- 明天第一件事：**先做「让规则变成机制」这一件**——把「用户指定路径写出」收成**一个入口**（统一函数/命令装饰），新命令接入即默认拒绝，不再靠逐命令接线；然后再按清单收口那六个命令（`--overwrite` + 逐字复用措辞 + 各一条测试）。
+- 当前在做什么：**写路径收口第 4 批已开始**——`concat -o` 已关（默认拒绝 + `--overwrite`），六命令决定清单里剩 `merge` / `extract` / `report` / `chart` / `gate` 五条。
+- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞全一致（`concat` 这一条已实测 4/4 通过）；`cli` 561 → **562**（+1 新测试）；完整 gate 上一轮 passed，本轮未重跑。
+- 明天第一件事：**`merge -o` 收口**（同一个 `refuse_existing_output` + 一条测试），然后 `extract` 的「目录允许、目录内同名文件拒绝」。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
-- **线性项（新增）**：带 `-o` 的命令还剩 **7 个**未收口（`sort` / `convert` / `dedupe` / `groupby` / `pivot` / `lookup` / `columns`），每个都要加 `--overwrite` 并把判据放在**用户的 `-o`** 而不是内部 stage。
+- **线性项（新增）**：六命令决定清单还剩 **5 条**未收口（`merge` / `extract` / `report` / `chart` / `gate`）；另 `partition` / `split` 的**目录内同名文件**检查仍未实现。
 - **判断项**：O52「改于」列要不要按时间排序、要不要标「今天新长出来的」；O56 `*.journal` 归 `generated` 但备注「不建议删」，要不要单独一档；焦点探 stamp 的节流风险（`docs/NIGHT_QUEUE.md`）。
+
+Round 1843（2026-12-17 12:30–12:50，20 分钟硬时间盒）`concat -o` 收口：第二次跑同一条合并不再静默吃掉上次结果
+
+**下一步第一件事**：`merge -o` 收口（见上）→ 然后 `extract` 的目录/文件两层判断。
+
+**一、落盘（第 1 分钟）。** `git status --porcelain` **空**、`origin/main..HEAD` **0**（无积压，无需 push）。但最近提交 `27135dad8` 在 **12:28:25**（距今 2 分钟）→ 按互斥规则只读侦察；侦察中途 **12:30:40 与 12:33:18** 出现另一轮写的 `docs/NIGHT_CHECKPOINT.md` / `NIGHT_EVIDENCE.json` / `WORKFLOW_HISTORY.json` / `progress.md`（它刚跑完 gate），**12:35:34** 它自己提交 `db510e440`、工作区回到干净 → 判定该轮已收工，第 **8** 分钟才动笔。
+
+**二、小步：`concat -o` 的产物是数据文件（合并后的表），重跑等于静默替换掉上一份。**
+- `concat` 加 `--overwrite`（`cli_support` 帮助表同步一行 `Replace the output file if it already exists`）；
+- 判据用**用户的 `-o`**（不是默认路径、不是内部临时文件）：在 `--by-name` 对齐与建 reporter **之前** `refuse_existing_output(&output, overwrite)`——拒绝发生在任何写盘动作之前，被拒的旧文件字节原样不动；
+- 措辞**逐字复用**：`error: <path> already exists; refusing to overwrite it` + `hint: pass --overwrite …`，退出码 **2**。
+
+**验收（实测）**：`cargo test -p csvx-cli --test cli concat` → **4 passed / 0 failed**（2.50s，`558 filtered out`），其中新测试 `concat_refuses_to_overwrite_an_existing_file` 三段都过：第一次成功 → 第二次码 **2** + 旧字节不变 + 提示含 `already exists`/`--overwrite` → 第三次带开关码 **0** + 留 `overwriting existing`。既有的 `concat_accepts_a_directory_of_csv_files`（默认产物落在目录**外**）仍绿，说明这条拒绝没有误伤「重跑目录」的常见用法。
+
+**三、踩到的坑（写下来省下次一轮）。** 本会话 `cargo` 不在 PATH，必须显式 `$HOME/.cargo/bin/cargo`（`timeout 300 cargo` 会 `exit 127`）。
+
+**本轮勾掉**：`concat -o` 同名覆盖默认拒绝（线性，含测试）。**本轮补**：`merge`/`extract`/`report`/`chart`/`gate` 五条未收口 + `partition`/`split` 目录内文件级检查（线性）；浏览器观感三项与 O52/O56/焦点探 stamp（判断项留白天）。
 
 Round 1842（2026-12-17 10:30–10:50，20 分钟硬时间盒）同名覆盖默认拒绝：从 export 推到 filter
 

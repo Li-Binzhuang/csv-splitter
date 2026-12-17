@@ -1,5 +1,6 @@
 use crate::{
-    human_bytes, parse_delimiter, print_command_help, report_failure, spawn_reporter, Parser,
+    human_bytes, parse_delimiter, print_command_help, refuse_existing_output, report_failure,
+    spawn_reporter, Parser,
 };
 use std::path::PathBuf;
 use std::sync::mpsc;
@@ -13,6 +14,7 @@ pub(crate) fn cmd_concat(args: &[String]) -> i32 {
     let mut engine = csvx_core::engine::Engine::Auto;
     let mut json = false;
     let mut delim = "auto".to_string();
+    let mut overwrite = false;
 
     while let Some(arg) = p.next() {
         match arg.as_str() {
@@ -37,6 +39,7 @@ pub(crate) fn cmd_concat(args: &[String]) -> i32 {
                 }
             },
             "--ignore-header" => ignore_header = true,
+            "--overwrite" => overwrite = true,
             "--by-name" => by_name = true,
             "--json" => json = true,
             "-d" | "--delim" => match p.value("--delim") {
@@ -123,6 +126,13 @@ pub(crate) fn cmd_concat(args: &[String]) -> i32 {
             return 2;
         }
     };
+
+    // The output is a data file the user asked us to produce, so an existing one means
+    // last run's result: refuse instead of silently replacing it (same wording as the
+    // other writers).
+    if let Err(code) = refuse_existing_output(&output, overwrite) {
+        return code;
+    }
 
     let (tx, rx) = mpsc::channel();
     let reporter = spawn_reporter("concat", rx, json);

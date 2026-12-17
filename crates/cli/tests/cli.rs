@@ -22592,6 +22592,58 @@ fn concat_accepts_a_directory_of_csv_files() {
     );
 }
 
+/// `concat -o` used to replace last run's combined table with no warning at all; a rerun
+/// is now refused unless `--overwrite` says the old result may go.
+#[test]
+fn concat_refuses_to_overwrite_an_existing_file() {
+    let dir = TempDir::new("concat-overwrite");
+    let first = dir.join("a.csv");
+    let second = dir.join("b.csv");
+    std::fs::write(&first, "a,b\n1,x\n").unwrap();
+    std::fs::write(&second, "a,b\n2,y\n").unwrap();
+    let out = dir.join("combined.csv");
+
+    let run = |extra: &[&str]| {
+        Command::new(bin())
+            .args([
+                "concat",
+                first.to_str().unwrap(),
+                second.to_str().unwrap(),
+                "-o",
+                out.to_str().unwrap(),
+            ])
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+
+    let ok = run(&[]);
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    let before = std::fs::read(&out).unwrap();
+
+    let refused = run(&[]);
+    let stderr = String::from_utf8_lossy(&refused.stderr);
+    assert_eq!(refused.status.code(), Some(2), "{stderr}");
+    assert!(
+        stderr.contains("already exists"),
+        "要说清文件已存在：{stderr}"
+    );
+    assert!(stderr.contains("--overwrite"), "要说清怎么覆盖：{stderr}");
+    assert_eq!(std::fs::read(&out).unwrap(), before, "被拒的写不得碰旧文件");
+
+    let replaced = run(&["--overwrite"]);
+    let stderr = String::from_utf8_lossy(&replaced.stderr);
+    assert_eq!(replaced.status.code(), Some(0), "{stderr}");
+    assert!(
+        stderr.contains("overwriting existing"),
+        "显式覆盖要留一句：{stderr}"
+    );
+}
+
 /// A directory gate applies the same thresholds to each file independently and
 /// reports one aggregate JSON object with the per-file reports attached.
 #[test]
