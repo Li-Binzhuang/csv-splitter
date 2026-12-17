@@ -9,6 +9,7 @@ import {
   partitionArchiveName,
   SPLIT_FORMATS,
   splitArchiveTarget,
+  splitSizeBytes,
   type SplitFormat,
 } from "../lib/merge";
 import { formatError } from "../lib/errors";
@@ -68,6 +69,9 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
   const [format, setFormat] = useState<SplitFormat>("none");
   // 输出名跟着输入走，但用户能改：批量跑时同一个表要拆好几份（不同块数/格式）。
   const [archiveName, setArchiveName] = useState(() => chunkArchiveName(path));
+  // 两种拆法二选一：按块数（要几份）或按大小（每份不超过多少 MB）。
+  const [splitMode, setSplitMode] = useState<"blocks" | "size">("blocks");
+  const [sizeMb, setSizeMb] = useState(8);
   const [level, setLevel] = useState(3);
   const [splitConflict, setSplitConflict] = useState(false);
   // 「从归档拼回」只有两个字段：归档（从目录里的 .tar/.zip 选）与输出 CSV（可改）。
@@ -168,10 +172,12 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
         splits: Math.max(1, chunks),
         format,
         level: format === "none" ? 0 : level,
+        ...(splitMode === "size" ? { size: splitSizeBytes(sizeMb) } : {}),
         overwrite,
       });
       const message = await waitForJob(started.job, setStatus);
-      setStatus(`已按 ${Math.max(1, chunks)} 块拆分：${message} · ${archive}`);
+      const how = splitMode === "size" ? `每卷不超过 ${sizeMb} MB` : `按 ${Math.max(1, chunks)} 块`;
+      setStatus(`已${how}拆分：${message} · ${archive}`);
       // The archive did not exist when this dialog opened; the 「从归档拼回」 list must see it.
       await loadArchives(archive);
     } catch (problem) {
@@ -262,15 +268,40 @@ export function MergeSplitDialog({ path, files, onClose, onOpenFile }: Props) {
         ) : tab === "chunks" ? (
           <>
             <label>
-              拆成几块
-              <input
-                type="number"
-                min={1}
-                value={chunks}
-                onChange={(event) => setChunks(Math.max(1, Number(event.target.value) || 1))}
-                aria-label="拆成几块"
-              />
+              拆分方式
+              <select
+                value={splitMode}
+                onChange={(event) => setSplitMode(event.target.value as "blocks" | "size")}
+                aria-label="拆分方式"
+              >
+                <option value="blocks">按块数（平均分成几份）</option>
+                <option value="size">按大小（每卷不超过几 MB）</option>
+              </select>
             </label>
+            {splitMode === "blocks" ? (
+              <label>
+                拆成几块
+                <input
+                  type="number"
+                  min={1}
+                  value={chunks}
+                  onChange={(event) => setChunks(Math.max(1, Number(event.target.value) || 1))}
+                  aria-label="拆成几块"
+                />
+              </label>
+            ) : (
+              <label title="每卷的目标上限；实际会按记录边界切，单卷可能略小于或略大于它">
+                每卷不超过（MB）
+                <input
+                  type="number"
+                  min={0.1}
+                  step={0.1}
+                  value={sizeMb}
+                  onChange={(event) => setSizeMb(Math.max(0.1, Number(event.target.value) || 0.1))}
+                  aria-label="每卷不超过多少 MB"
+                />
+              </label>
+            )}
             <label>
               压缩格式
               <select

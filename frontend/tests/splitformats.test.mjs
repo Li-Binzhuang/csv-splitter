@@ -5,7 +5,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { SPLIT_FORMATS, chunkArchiveName, splitArchiveTarget } from "../src/lib/merge.ts";
+import {
+  SPLIT_FORMATS,
+  chunkArchiveName,
+  splitArchiveTarget,
+  splitSizeBytes,
+} from "../src/lib/merge.ts";
 
 test("the format list is exactly what /split accepts", () => {
   assert.deepEqual([...SPLIT_FORMATS], ["none", "gz", "zst", "bz2", "xz", "zip"]);
@@ -20,6 +25,23 @@ test("an empty name falls back to the name derived from the input", () => {
   assert.equal(splitArchiveTarget("", "data/t.csv"), chunkArchiveName("data/t.csv"));
   assert.equal(splitArchiveTarget("   ", "data/t.csv"), chunkArchiveName("data/t.csv"));
   assert.equal(splitArchiveTarget("", "data/t.csv"), "t-split.tar");
+});
+
+test("a size budget is turned into the byte count the route wants", () => {
+  assert.equal(splitSizeBytes(1), 1048576, "1 MB 是 2^20 字节，不是 10^6");
+  assert.equal(splitSizeBytes(8), 8388608);
+  assert.equal(splitSizeBytes(0.5), 524288);
+  assert.equal(splitSizeBytes(0), 1048576, "0 或负数回落到 1 MB，别给后端一个 0 预算");
+});
+
+test("size mode sends a budget instead of a block count", () => {
+  const dialog = readFileSync(new URL("../src/components/MergeSplitDialog.tsx", import.meta.url), "utf8");
+  assert.match(dialog, /aria-label="拆分方式"/, "两种拆法要能选");
+  assert.match(dialog, /aria-label="每卷不超过多少 MB"/, "按大小要有 MB 字段");
+  assert.ok(
+    dialog.includes('splitMode === "size" ? { size: splitSizeBytes(sizeMb) } : {}'),
+    "选了按大小才发 size",
+  );
 });
 
 test("the dialog offers every format and an editable output name", () => {

@@ -628,6 +628,8 @@ export function startSplit(options: {
   // 后端口令接受这六种；类型放宽到与 SPLIT_FORMATS 一致，界面新增格式不必再改这里。
   format: "none" | "gz" | "zst" | "bz2" | "xz" | "zip";
   level: number;
+  /** 按大小拆分时给字节预算；给了它，块数不再决定分卷数。 */
+  size?: number;
   overwrite?: boolean;
 }): Promise<{ job: string }> {
   return request(
@@ -638,6 +640,7 @@ export function startSplit(options: {
       splits: options.splits,
       format: options.format,
       level: options.level,
+      ...(options.size ? { size: options.size } : {}),
       ...(options.overwrite ? { overwrite: 1 } : {}),
     },
     post,

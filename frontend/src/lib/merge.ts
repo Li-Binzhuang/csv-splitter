@@ -35,6 +35,12 @@ export type SplitFormat = (typeof SPLIT_FORMATS)[number];
  * 输出归档名：用户改过就用改过的，留空才回到按输入推导的默认名。
  * 返回前去掉首尾空白——粘贴进来的空格会让 `/split` 在那个目录写文件。
  */
+/** 「每卷不超过 X MB」换算成后端要的字节数；小数只到 0.1 MB，避免用户看到 6.999… MB。 */
+export function splitSizeBytes(mb: number): number {
+  const safe = Number.isFinite(mb) && mb > 0 ? Math.max(0.1, mb) : 1;
+  return Math.round(safe * 1024 * 1024);
+}
+
 export function splitArchiveTarget(typed: string, path: string): string {
   const name = typed.trim();
   return name.length > 0 ? name : chunkArchiveName(path);
