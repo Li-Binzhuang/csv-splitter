@@ -1,5 +1,5 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-18 凌晨**（截至 `580835182`，今晚 22:00 后 **22 笔**）——**AOCI 提案仍等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`：六步、分层撤退表、可执行验收）。**没有它，今天不该开新的结构改造。**
+- 当前在做什么：**12-18 凌晨**（截至 `580835182`，今晚 22:00 后 **24 笔**）——**AOCI 提案仍等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`：六步、分层撤退表、可执行验收）。**没有它，今天不该开新的结构改造。**
 - 已经做完、待验证的：**甲堆 #12/#13 的前半都进了界面**：「按块数拆分」页支持**六种压缩格式**（gz/zst/bz2/xz/zip/none，下拉由 `SPLIT_FORMATS` 生成）与**可改的输出归档名**；`/merge` 补上了与 `/split` 同一条写规则——**输出已存在先拒绝**，点「替换已有文件」才覆盖（原来静默覆盖）；「从归档拼回」页真拼回并报 chunk/records + 绝对路径。
 - 明天第一件事：**先拍提案**；第二件补 `UI_REACH` 甲堆 #12 的最后一小项——**按大小拆分**（后端 `/split` 还没有 `size` 口径，要先在 core 加，再上界面）。
 
@@ -27,7 +27,11 @@ Round 1851（2026-12-18 04:30–04:50，20 分钟硬时间盒）拼回也能拒�
 **验收（实测）**：`node --test frontend/tests/splitformats.test.mjs frontend/tests/ui-language.test.mjs` → **11 pass / 0 fail（78ms）**（新增 4 条：格式清单全等、改过的名字优先、首尾空白剪掉、空名回落默认；静态断言下拉由 `SPLIT_FORMATS` 生成且输出名可改）；
 `npm --prefix frontend run typecheck` → **typecheck=ok**。提交 **`580835182`**。
 
-**没做的**：甲堆 #12 最后一项「按大小拆分」要动 core 的切分逻辑（后端目前没有任何 `size` 口径），5 分钟内做不完，留给下一轮。
+**三、第三个 2 分钟步：格式清单的第三处副本。** 界面现在列六种格式，可「格式不认识」的 400 提示只写了五种——**漏掉的正是 `zst`**（CLI 自己的默认）。
+`/split` 与 CLI 两条路径的同一句话一起改成 `none, gz, zst, bz2, xz, zip`，并加一条测试：传 `format=lz4` 必须 400 且提示里 **六个名字一个不少**。
+**验收（实测）**：`cargo test ... split_names_every_format` → **1 passed（1.98s）**；相邻两条 `split_refuses_an_existing_archive` / `merge_job_round_trips_the_file` → 各 **1 passed**。提交 **`7f38dea84`**。
+
+**没做的**：甲堆 #12 最后一项「按大小拆分」要动 core 的切分逻辑（后端目前没有任何 `size` 口径），本轮时间盒里做不完，留给下一轮。
 
 
 Round 1850
