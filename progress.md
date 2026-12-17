@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**12-17 收工**（截至 `53b906de0` 共 **65 笔**，笔数以 git log 当日过滤为准） **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、分层撤退表、可执行验收）。另一条线今天在收前端文案：状态栏与面板的「多久以前」统一成一句（`a50c4ded9`）。
-- 已经做完、待验证的：**写路径无已知开口**（15+ 条命令同一句拒绝覆盖）；**失败消息第一层已清**——11 条命令的「输入文件不存在」统一为 `error: 找不到输入文件：<path>`；`cli` **571**、docs 25、gate passed；**未执行任何 AOCI 写**。**次序教训**写在 `WRITE_TARGETS.md` 顶部：先分类、再套规则。
-- 明天第一件事：**先读提案拍板**（`docs/AOCI_MIGRATION_PROPOSAL.md`）；第二件按队列表走：服务端 4xx 文案统一（保留 `code`）、AOCI 迁移（待批）、指纹（待白天）。
+- 已经做完、待验证的：**写路径无已知开口**；**失败消息两层已清**——CLI 11 条命令的「输入文件不存在」、serve 路径类 4xx（不存在/无权限/目录/越界）都收成同一句中文；**只翻带 raw_os_error 的 OS 错误**（否则会吞掉 SQL/分组诊断）；`serve` **234**、`cli` **571**、docs 25、gate passed。**1 笔提交待推（网络不可达，下轮先 push）**。
+- 明天第一件事：**先 push**（网络恢复后）；然后**读提案拍板**；第二件按队列走：服务端其余英文串（`unknown parameter` 等）与 AOCI 迁移（待批）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；（已勾）状态栏「数据是 N 分钟前」与面板 `readAt` 的口径一致性断言 —— Round 1846 已加 10 个年龄的对撞用例；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12430,6 +12430,18 @@ Round 1924（**最后两处收口：`split` 单文件规则、`convert --all-she
 Round 1925（**收工：58 笔后完整 gate passed；接力块更新为 58 笔并记下「顺序该改的一点」**, docs, accepted）：
 Round 1926（**收工：次序句写进表顶；数字纠正——昨天 9833e97d4 已是第 59 笔，接力块却写 58**, docs, accepted）：
 Round 1927（**失败消息第一层：11 条命令的「输入文件不存在」统一成一句中文，裸 errno 不再直接给人看**, fix, accepted）：
+Round 1928（**serve 4xx 第二层：路径类失败统一中文；只翻 OS 错误（第一版吞掉 SQL/分组诊断，被 6 条测试抓到）**, fix, accepted）：
+  一、**抽样原文**：文件不存在 6 路由 `{"error":"no such file inside the served directory"}`；不可读 `/sheet`/`/stats`/`/rows` `/edit`
+     `{"error":"Permission denied (os error 13)"}`；`/export` 中英混 `无法解码这个文件的编码：Permission denied (os error 13)`。
+  二、**改后**：文件不存在在 6 GET + `POST /edit` **逐字同一句** `找不到这个文件`；不可读各路由同一句 `没有权限读取这个文件（错误码 13）`；
+     目录/越界各一句中文；共享 hint 改 `path 用「目录内的相对路径」`。
+  三、**一个坑**：第一版翻译所有 `io::Error`，把 SQL 语法错误与分组上限的真实原因吞成 `读写失败（InvalidInput）`——6 条 serve 测试当场红；
+     改为**只翻译带 `raw_os_error` 的 OS 错误**。**「改语言」不能顺手删掉「错在哪」。**
+  四、**判据**：回归 `http_path_failures_speak_one_chinese_sentence_across_routes`；`serve` **234**、`cli` 571、docs 25、clippy 干净、**完整 gate passed**。
+  五、**清单与文档同步**：清单再生脚本（带更新开关）重生 `BACKEND_REFUSALS.json`（79 条）；API/TROUBLESHOOTING/DEPLOY/INTEGRATION 改引新句；改前原文留在 `MESSAGE_LANGUAGE_AUDIT.md`。
+  六、**push 未成功**（网络不可达：https 000、SSH 被 198.18.0.108 关闭）；**1 笔提交待推**，下轮先 push，不再连试。
+
+
   一、**抽样原文**（不是印象）：10 条命令（filter/convert/sort/dedupe/groupby/pivot/columns/lookup/gate/edit export）输出
      `error: No such file or directory (os error 2)`；`split` 输出 `error: input not found: <path>`；**这一类此前没有中文说法**。抄录表见 `docs/MESSAGE_LANGUAGE_AUDIT.md`。
   二、**规则**：面向用户用中文、可带机器标识、**不允许裸 errno**；本轮只清「裸 errno / 英中混」这一层。
