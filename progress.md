@@ -1,11 +1,12 @@
 ## 夜间接力（每轮开工先读这三行）
 - 当前在做什么：**写路径收口第 4 批已开始**——`concat -o` 已关（默认拒绝 + `--overwrite`），六命令决定清单里剩 `merge` / `extract` / `report` / `chart` / `gate` 五条。
 - 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 措辞全一致（`concat` 这一条已实测 4/4 通过）；`cli` 561 → **562**（+1 新测试）；完整 gate 上一轮 passed，本轮未重跑。
-- 明天第一件事：**`merge -o` 收口**（同一个 `refuse_existing_output` + 一条测试），然后 `extract` 的「目录允许、目录内同名文件拒绝」。
+- 明天第一件事：**`merge -o` 收口**（同一个 `refuse_existing_output` + 一条测试），然后 `extract` 的「目录允许、目录内同名文件拒绝」。**AOCI 维护被挡**：`aoci_maintain` 返回 `cognition_snapshot_unavailable`（未决恢复 `scope-0a79f0ab4aa589190dbfa7fc.json`），下一轮先解决 recovery 再补 `concat.rs` 那条 Entry。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
 - **线性项（新增）**：六命令决定清单还剩 **5 条**未收口（`merge` / `extract` / `report` / `chart` / `gate`）；另 `partition` / `split` 的**目录内同名文件**检查仍未实现。
+- **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）——所以本轮 `concat.rs` 的认知条目**未更新**，不是「不需要更新」，是**没写成**；下一轮先解 recovery 再补这一条。
 - **判断项**：O52「改于」列要不要按时间排序、要不要标「今天新长出来的」；O56 `*.journal` 归 `generated` 但备注「不建议删」，要不要单独一档；焦点探 stamp 的节流风险（`docs/NIGHT_QUEUE.md`）。
 
 Round 1843（2026-12-17 12:30–12:50，20 分钟硬时间盒）`concat -o` 收口：第二次跑同一条合并不再静默吃掉上次结果
