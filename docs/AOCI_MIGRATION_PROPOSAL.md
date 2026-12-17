@@ -33,7 +33,20 @@ aoci --repo . cognition migration apply --envelope-file <envelope.json> --approv
 **重写 `aoci.code.txt`**（条目身份从「文件名」变成 `code:<仓库相对路径>`），并写 `baseline.json` / `ledger.jsonl` / `config.json`。
 **不会**改任何业务源码；**不会**重新润色语义（映射只是搬家）。
 
-## 2. 失败会怎样（撤退方案，三层）
+## 2. 失败会怎样（**哪一步失败、退到哪**）
+
+| 失败发生在哪一步 | 磁盘上发生了什么 | 退到哪 |
+|---|---|---|
+| 第 0 步 `scope rollback` 失败 | 仍是被 recovery 挡住的原样 | 原样停住，把错误原样记下（不试第三次）|
+| 第 1 步 `snapshot` 失败 | 只生成中间 JSON | 删中间 JSON；正式资产零变化 |
+| 第 2–3 步 `mapping template/validate` 失败 | 只生成/校验中间 JSON | 删中间 JSON；正式资产零变化 |
+| 第 4 步 `prepare` 失败 | 冻结写集合失败（不写正式资产）| 删 `<plan/snapshot/mapping/candidate/envelope>.json`；正式资产零变化 |
+| 第 5 步 `approve` 失败 | 未产生 approval artifact | 正式资产零变化；重跑第 5 步即可（需 TTY）|
+| **第 6 步 `apply` 中途失败** | 事务已开始、部分字节落盘 | `aoci --repo . cognition migration rollback --transaction <迁移事务号>` → **精确 Legacy 字节** |
+| **`apply` 已完成但要撤** | Volume 布局已落盘 | `aoci --repo . cognition migration reversal prepare/approve/apply`（要求完成后字节未被再改）|
+| 以上都不可用（兜底）| — | apply 前先 `git commit`；`git checkout -- aoci.txt aoci.meta.txt aoci.code.txt .aoci/` 回到逐字节前像 |
+
+
 
 1. **apply 之前失败**：`prepare` 明确「不写正式资产」；abort = 删掉 snapshot/mapping/candidate/envelope 这批 `<…>.json` 中间产物即可，正式资产零变化。
 2. **中途失败（未完成迁移）**：`aoci --repo . cognition migration rollback --transaction <迁移事务号>`，
@@ -46,7 +59,8 @@ aoci --repo . cognition migration apply --envelope-file <envelope.json> --approv
 
 1. `aoci --repo . status --deep` → `aligned: true`（不是"看起来对"）。
 2. **MCP `aoci_overview`（check_only）** 取 `entry_count` 与 `index_sha256`：
-   - **迁移前**（rollback 后先记一次）：Legacy 条目数 = **609**（本提案用解析 `aoci.code.txt` 得到），记下当时的 `index_sha256`；
+   - **迁移前**（第 0 步 rollback 之后先记一次）：Legacy 条目数 = **609**（本提案用解析 `aoci.code.txt` 得到），
+     把当时的 `index_sha256` 抄进本文件的占位符：`pre_index_sha256 = ______`；
    - **迁移后**：`entry_count ≥ 609`，且 `index_sha256` 与迁移前**不同**（证明布局真的变了），且 `governance_aligned: true`。
 3. **MCP `aoci_search`** 查 `crates/cli/src/serve.rs` → 结果里的对象身份必须是 **`code:crates/cli/src/serve.rs`**
    （Legacy 是 `serve.rs` 裸文件名；见到带路径的身份，才算身份迁移成功）。

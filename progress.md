@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**12-17 白天**：写路径三批收口 + 六命令决定清单；**AOCI 迁移提案已成文**（`docs/AOCI_MIGRATION_PROPOSAL.md`，六步、自带三层撤退、可执行验收），**等你一句话批准**；未执行任何 AOCI 写。
-- 已经做完、待验证的：同名覆盖默认拒绝 + `--overwrite` 一致（`cli` 561、`docs` 25、`frontend` 1111、gate passed）；AOCI 现状：resume 被 `source_guard_snapshot_changed` 拒绝、回滚被数字否掉、迁移被同一条 recovery 挡住（需先 rollback 解锁）。
-- 明天第一件事：**等你批 `AOCI_MIGRATION_PROPOSAL.md`**（批准 = 允许那 6 步，第 5 步需你在 TTY 点一次）；批了先走第 0 步解锁，再按清单收口 `concat`/`merge`/`extract`/`report`/`chart`/`gate`。
+- 当前在做什么：**12-17 收工（43 笔）** **等你批一份提案** —— `docs/AOCI_MIGRATION_PROPOSAL.md`（六步、**分层撤退表**、可执行验收；**会写 `aoci.code.txt`**、条目身份从裸文件名变成 `code:<仓库相对路径>`）。**不批的理由也在里面**（写通路继续关、索引继续漂移）。**在拍板之前不要 resume / rollback / 迁移。**
+- 已经做完、待验证的：**今天上午修了两处「可能错却拦住」**（journal 自己插入的行被按底稿行数误判；覆盖判断下沉到文件级、六个 CSV 写出命令统一措辞），**下午把一件「被挡住」的事还原成一份可批的提案**（AOCI：resume 被源守卫快照拒绝、回滚被数字否掉）。写路径三批收口 + 六命令决定清单；`cli` 561、`docs` 25、`frontend` 1111、gate passed。**未执行任何 AOCI 写。**
+- 明天第一件事：**先读提案并拍板（批 / 不批）**。批了从第 0 步解锁起走那六步（第 5 步需你在 TTY 点一次）；不批则把理由记进提案，再回到五个写路径命令（`concat`/`merge`/`extract`/`report`/`chart`/`gate`——模式已定，照做即可，不需要判断）。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：横幅「丢弃」的两次点击**无浏览器验证**（只有源码/纯函数断言，需点一次看变红、再点一次看消失）；状态栏「数据是 N 分钟前」与面板 `readAt` 两处口径缺一致性断言；`再看一遍` 滚回顶部的观感未看（缺截图）。
@@ -12365,6 +12365,15 @@ Round 1915（**挡住 AOCI 的东西写成三行卡片：具体对象 + 一条 r
 Round 1916（**执行 `aoci scope resume`：被 `managed_scope_source_guard_snapshot_changed` 拒绝；原因就是我们测到的漂移**, docs, accepted）：
 Round 1917（**回滚的数字风险查清：baseline 在 12-04 后被改过 3 次，回滚是不对称减法 → 应走迁移**, docs, accepted）：
 Round 1918（**AOCI 迁移提案成文：六步、自带三层撤退、可执行验收；不执行任何写入**, docs, accepted）：
+Round 1919（**提案三行自检并补「分层撤退表」；接力块第一行改成「等你批提案」；43 笔收工**, docs, accepted）：
+  一、**自检三项**：①撤退方案——原稿有"三层"，但未逐步骤；已补**分层表**（第 0/1/2–3/4/5/6 步各退到哪、兜底 git checkout）；
+     ②验收——`status`（deep 模式）aligned / `overview check_only` 的 `entry_count≥609` 且 `index_sha256` 变化 / `aoci_search` 返回 `code:crates/cli/src/serve.rs`，
+     并把 pre-index_sha256 做成文档占位符；③**「迁移会写 `aoci.code.txt`」已在原稿明确写出**（身份从裸文件名变路径）。
+  二、**接力块第一行改为提案**：明早看到的是"有一份提案等你批"，不是"有一堆代码要改"；第二行按自己的话写今天：**上午修两处「可能错却拦住」、下午把「被挡住」还原成可批提案**；
+     第三行写拍板后路径（批→六步，不批→五个命令照模式做）。
+  三、**未执行任何 AOCI 写**（不 resume / 不 rollback / 不迁移）。12-17 共 43 笔收工。
+
+
   一、`docs/AOCI_MIGRATION_PROPOSAL.md`：**第 0 步先 `scope rollback` 解锁**（并说清它会退回四件、丢掉 3 次 baseline 记录——由迁移重建补偿）；
      然后 snapshot → mapping template/validate → prepare（不写正式资产）→ **approve（仅人工 TTY）** → apply。
   二、**会写 `aoci.code.txt`**：条目身份从「文件名」变成 `code:<仓库相对路径>`；不动任何业务源码、不重写语义（只搬家）。
