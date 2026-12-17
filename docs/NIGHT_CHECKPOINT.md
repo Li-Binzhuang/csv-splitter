@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `eb7c07d5b fix(serve): a stale journal only blocks writes when its edits point at columns or rows this sheet never had`
 - `715c9b134 docs(queue): an honest reservation about last night's stale-journal refusal`
 - `7c0be0c00 docs(progress): the three lines a morning reader needs, with tonight's lesson folded in`
 - `15b120609 chore(gate): the workflow fixture starts clean, and the full gate is green again at 290 seconds`
@@ -44,7 +45,6 @@
 - `02e20492a chore(gate): wipe the fixture dir before each run, so a leftover journal cannot fake a stale-table 409`
 - `bff505fb2 docs(progress): the three handover lines become a night shift report`
 - `7da79de41 fix(ui): sorting clears the selection, because row 2 is no longer the record it was`
-- `44efe4d8b fix(ui): a re-read keeps the reader where they were, because a refresh is not a navigation`
 
 ## 怎么复核
 
