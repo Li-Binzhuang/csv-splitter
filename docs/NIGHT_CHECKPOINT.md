@@ -37,6 +37,7 @@
 
 ## 最近提交
 
+- `508672f8a docs(progress): daylight handover asks for the one decision that still needs a person`
 - `539f64266 docs(aoci): a refused proposal now carries the cost of refusing it`
 - `2681c691b docs(ui-reach): the 17 / 0 / 8 total now sits directly under the title, and the handover points at f0c84b3aa`
 - `f0c84b3aa docs(progress): the handover now says #23 was verified away, and the table top agrees with its rows`
@@ -44,7 +45,6 @@
 - `7279e6a93 docs(progress): close the night with one progress line and a handover that says where to start`
 - `33bfefe1d feat(export): an opt-in 「导出后校验」 that runs the real split→merge→byte compare`
 - `15719c128 test(ui-e2e): prove the archive merge round-trips, and close #12/#13 in the reach table`
-- `6249c7046 docs(progress): Round 1851 — #12 closed with size split, measured numbers for all four steps`
 
 ## 怎么复核
 
