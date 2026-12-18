@@ -847,12 +847,17 @@ export function DataTable({
   // A failed job can be retried with the same arguments; the notice carries that closure so the
   // reader does not have to reopen a dialog and re-enter what they already typed.
   const [noticeRetry, setNoticeRetry] = useState<(() => void) | null>(null);
-  const setNotice = useCallback((text: string, sticky = false, retry: (() => void) | null = null) => {
-    setNoticeText(text);
-    setNoticeSticky(sticky);
-    setNoticeRetry(() => retry);
-    setNoticeSeq((previous) => nextNoticeSeq(previous));
-  }, []);
+  const [noticeRetryLabel, setNoticeRetryLabel] = useState("重试");
+  const setNotice = useCallback(
+    (text: string, sticky = false, retry: (() => void) | null = null, retryLabel = "重试") => {
+      setNoticeText(text);
+      setNoticeSticky(sticky);
+      setNoticeRetry(() => retry);
+      setNoticeRetryLabel(retryLabel);
+      setNoticeSeq((previous) => nextNoticeSeq(previous));
+    },
+    [],
+  );
   const [coordinateFix, setCoordinateFix] = useState<EditCoordinateFix | null>(null);
 
   // Feedback is transient: it must neither pile up nor take table height. A line that
@@ -1023,8 +1028,24 @@ export function DataTable({
   const runExport = (
     format: "csv" | "tsv" | "xlsx" | "json" | "ndjson",
     encoding?: string,
+    limit?: number,
   ) => {
     if (exportBlocked()) return;
+    // The one-file exports stop at EXPORT_LIMIT. When the current result is larger, a file
+    // that opens fine but silently holds only the first slice is the worst kind of surprise:
+    // the reader believes they exported the filter. Refuse, name the full path, and make the
+    // partial file an explicit choice with its own labelled button.
+    const rows = matched ?? total;
+    if (limit === undefined && rows > EXPORT_LIMIT) {
+      setNotice(
+        `当前结果 ${rows.toLocaleString()} 行，超过单个文件上限 ${EXPORT_LIMIT.toLocaleString()} 行。` +
+          `要全部数据，请用「文件 → 分卷导出」；或者只导出前 ${EXPORT_LIMIT.toLocaleString()} 行。`,
+        true,
+        () => runExport(format, encoding, EXPORT_LIMIT),
+        `只导出前 ${EXPORT_LIMIT.toLocaleString()} 行`,
+      );
+      return;
+    }
     const label = format === "csv" ? "CSV" : format === "xlsx" ? "xlsx" : format.toUpperCase();
     const suffix = encoding ? ` · ${encoding.toUpperCase()}` : "";
     const now = Date.now();
@@ -1033,7 +1054,7 @@ export function DataTable({
       return;
     }
     exportStartedAt.current = now;
-    const url = filteredExportUrl(exportScope, format, undefined, undefined, encoding);
+    const url = filteredExportUrl(exportScope, format, undefined, limit, encoding);
     noteActivity("export", `导出 ${label}${suffix} · ${exportCaption(exportScope)}`, url);
     setExporting(exportProgressLabel(label + suffix, total));
     // Always fetch, never `window.open`: a popup can be blocked (silently), a rejected
@@ -1069,7 +1090,7 @@ export function DataTable({
         document.body.removeChild(anchor);
         setTimeout(() => URL.revokeObjectURL(href), 1000);
         // 「文件在哪」：带上真实文件名 + 浏览器的下载文件夹，用户不必回忆刚才叫什么。
-        announceExportDone(exportDoneLabel(label + suffix, total, true, undefined, name), url);
+        announceExportDone(exportDoneLabel(label + suffix, total, true, limit, name), url);
       } catch (problem) {
         // The arguments are already in hand here, so the reader does not have to pick the format
         // and encoding again — the notice offers the same export.
@@ -3956,7 +3977,12 @@ export function DataTable({
         <a
           className="link-button"
           href={filteredExportUrl(exportScope)}
-          onClick={() => {
+          onClick={(event) => {
+            if ((matched ?? total) > EXPORT_LIMIT) {
+              event.preventDefault();
+              runExport("csv");
+              return;
+            }
             const name = exportFileName(path, "csv");
             noteActivity("export", `导出 CSV · ${name}`);
             setNotice(
@@ -4062,7 +4088,7 @@ export function DataTable({
                 again();
               }}
             >
-              重试
+              {noticeRetryLabel}
             </button>
           ) : null}
           {noticeUndo && undoAvailable(noticeUndo) ? (
