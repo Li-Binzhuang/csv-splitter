@@ -1,7 +1,7 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**白天（12-18 08:30）——先把第 1 分钟积压落盘，再做措辞层两小步**（截至 `9df9dd5f9`，本轮 2 笔代码提交）；**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`，建议 **12-31 前**决定，其余工作不依赖它）。
-- 已经做完、待验证的：目录体检重扫不再让旧批量结果冒充新结果（挂「上一次的结果」+ 一句说明）；报表模板按钮从「一键刷新」改成「套用模板」并写明不取数；两条 journal 409（`the journal changed since that stamp` / `another writer holds the journal`）翻成中文，界面上不再出现 `/journal` 与 `retry in a moment`；`UI_REACH` **17 可点 / 0 部分 / 8 无入口**；白天第一件事的完整 gate **passed**。
-- 明天第一件事：`splitblocks-e2e.mjs` 那 6 条「从归档拼回」断言**仍未在浏览器里真跑过**——下一轮开局先跑它拿数字（`scripts/check_ui_e2e.sh` 里有现成入口），再谈别的。
+- 当前在做什么：**12-18 白天（截至 `0fe8e5902`）——AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`，含「不批会怎样」，建议 **12-31 前**决定）；**提案批之前不做新的结构改造。**
+- 已经做完、待验证的：**文案层收口**（技术细节 10 处、`docs/COPY_LEAKS.md` 审计 13 行）；**外人按 `docs/QUICKSTART_AGENT.md` 真走了 HTTP 一节**（补 Bearer 规则；serve 471ms、session 34ms、schema 315.8ms、audit 1.0ms、runbook 0.6ms）；**产品付费判断**写进 `docs/WHY_PAY.md`（结论：此刻没有可卖的东西）。
+- 明天第一件事：**先批提案**；之后乙/丙堆的文档口径 → 从 `NIGHT_QUEUE` 的「已验未改」小项挑一个。**产品凭什么收钱：`docs/WHY_PAY.md`（三行判断，结论是「此刻没有可卖的东西」）。**
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
 - **线性项**：`splitblocks-e2e.mjs` 已有 6 条「从归档拼回」断言 + 空闲时幂等重试助手，**本轮仍未在浏览器里跑过一次**——下一轮先跑拿数字，并把「按大小」补一条。
