@@ -849,12 +849,20 @@ export function DataTable({
   // reader does not have to reopen a dialog and re-enter what they already typed.
   const [noticeRetry, setNoticeRetry] = useState<(() => void) | null>(null);
   const [noticeRetryLabel, setNoticeRetryLabel] = useState("重试");
+  const [noticeExtra, setNoticeExtra] = useState<{ label: string; run: () => void } | null>(null);
   const setNotice = useCallback(
-    (text: string, sticky = false, retry: (() => void) | null = null, retryLabel = "重试") => {
+    (
+      text: string,
+      sticky = false,
+      retry: (() => void) | null = null,
+      retryLabel = "重试",
+      extra: { label: string; run: () => void } | null = null,
+    ) => {
       setNoticeText(text);
       setNoticeSticky(sticky);
       setNoticeRetry(() => retry);
       setNoticeRetryLabel(retryLabel);
+      setNoticeExtra(extra);
       setNoticeSeq((previous) => nextNoticeSeq(previous));
     },
     [],
@@ -1044,6 +1052,7 @@ export function DataTable({
         true,
         () => runExport(format, encoding, EXPORT_LIMIT),
         refusal.actionLabel,
+        { label: refusal.secondaryLabel, run: () => setPartsOpen(true) },
       );
       return;
     }
@@ -4042,6 +4051,20 @@ export function DataTable({
               }}
             >
               {noticeRetryLabel}
+            </button>
+          ) : null}
+          {noticeExtra ? (
+            <button
+              type="button"
+              className="notice-action"
+              onClick={() => {
+                const run = noticeExtra.run;
+                setNoticeExtra(null);
+                setNotice("");
+                run();
+              }}
+            >
+              {noticeExtra.label}
             </button>
           ) : null}
           {noticeUndo && undoAvailable(noticeUndo) ? (

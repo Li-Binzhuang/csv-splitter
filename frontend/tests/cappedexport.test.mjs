@@ -13,6 +13,7 @@ test("a result over the cap gets numbers and an explicit partial action", () => 
   assert.match(refusal.message, /100,000/);
   assert.match(refusal.message, /分卷导出/);
   assert.equal(refusal.actionLabel, "只导出前 100,000 行");
+  assert.equal(refusal.secondaryLabel, "改用分卷导出");
 });
 
 test("exactly at the cap is allowed; below it is allowed", () => {
@@ -35,7 +36,10 @@ test("runExport calls the refusal before it can build a download URL", () => {
   assert.ok(refusalIndex > runIndex, "the cap check is inside runExport");
   assert.ok(urlIndex > refusalIndex, "the refusal precedes the URL/download");
   assert.match(source, /if \(limit === undefined && refusal\)/);
-  assert.match(source, /setNotice\(\s*refusal\.message,\s*true,\s*\(\) => runExport\(format, encoding, EXPORT_LIMIT\),\s*refusal\.actionLabel,\s*\)/);
+  assert.match(
+    source,
+    /setNotice\(\s*refusal\.message,\s*true,\s*\(\) => runExport\(format, encoding, EXPORT_LIMIT\),\s*refusal\.actionLabel,\s*\{\s*label: refusal\.secondaryLabel,\s*run: \(\) => setPartsOpen\(true\)\s*\},/,
+  );
   assert.equal(source.includes("href={filteredExportUrl(exportScope)}"), false, "the footer CSV link cannot bypass the refusal");
   for (const format of ["xlsx", "json", "ndjson"]) {
     assert.equal(
