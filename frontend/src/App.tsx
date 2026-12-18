@@ -52,7 +52,7 @@ import {
   saveTabs,
   type WorkTab,
 } from "./lib/worktabs";
-import { apiBase, book, createSample, evaluateFormula, exportUrl, health, listFiles, setApiBase, type BookResponse } from "./lib/api";
+import { apiBase, appStatus, book, createSample, evaluateFormula, exportUrl, health, listFiles, setApiBase, switchAppFolder, type BookResponse } from "./lib/api";
 import { cellAddress, parseAddress } from "./lib/grid";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
 import { pickStartFile } from "./lib/startup";
@@ -85,6 +85,8 @@ const ROW_COUNTED = new Set(["export-csv", "export-tsv", "export-csv-gbk", "expo
 export function App() {
   const [base, setBase] = useState(apiBase());
   const [status, setStatus] = useState("checking csvx serve…");
+  const [appMode, setAppMode] = useState(false);
+  const [switchingFolder, setSwitchingFolder] = useState(false);
   const [files, setFiles] = useState<string[]>([]);
   // The tab strip is one state object — the open tabs plus the active path — so an
   // open, a switch and a close always update together and cannot disagree.
@@ -285,6 +287,20 @@ export function App() {
       })
       .catch((problem: unknown) => {
         if (alive) setStatus(String(problem));
+      });
+    return () => {
+      alive = false;
+    };
+  }, [base]);
+
+  useEffect(() => {
+    let alive = true;
+    appStatus()
+      .then((result) => {
+        if (alive) setAppMode(Boolean(result.app));
+      })
+      .catch(() => {
+        if (alive) setAppMode(false);
       });
     return () => {
       alive = false;
@@ -591,6 +607,23 @@ export function App() {
           >
             目录体检
           </button>
+          {appMode ? (
+            <button
+              className="palette-button app-switch-button"
+              title="换一个文件夹：重新选择，并在新窗口里打开"
+              disabled={switchingFolder}
+              onClick={() => {
+                setSwitchingFolder(true);
+                switchAppFolder()
+                  .catch((problem: unknown) => {
+                    window.alert(`换文件夹失败：${problem instanceof Error ? problem.message : String(problem)}`);
+                  })
+                  .finally(() => setSwitchingFolder(false));
+              }}
+            >
+              {switchingFolder ? "正在选择…" : "换一个文件夹"}
+            </button>
+          ) : null}
           <SettingsMenu
             openSignal={settingsSignal}
             status={status}

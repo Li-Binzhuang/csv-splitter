@@ -533,6 +533,7 @@ fn handle(
             "/copy" => start_copy(&mut stream, root, jobs, &params),
             "/edit" => edit_apply(&mut stream, root, jobs, &params),
             "/xlsx" => xlsx_mutate(&mut stream, root, &params),
+            "/appswitch" => app_switch(&mut stream),
             "/replace" => replace_endpoint(&mut stream, root, &params),
             _ => respond_json(
                 &mut stream,
@@ -577,6 +578,7 @@ fn handle(
             ),
         },
         "/health" => health_endpoint(&mut stream, root),
+        "/appstatus" => app_status(&mut stream, root),
         "/demo" => demo_endpoint(&mut stream, root),
         "/metrics" => metrics_endpoint(&mut stream, jobs),
         "/meta" => meta(&mut stream, root, &params),
@@ -871,6 +873,8 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
     ),
     ("/style", &["path", "rules", "start", "count"]),
     ("/layout", &["path", "key", "column", "value"]),
+    ("/appstatus", &[]),
+    ("/appswitch", &[]),
     ("/files", &["dir", "ext", "limit", "root"]),
     ("/footprint", &["dir"]),
     ("/book", &["max", "root"]),
@@ -1027,6 +1031,7 @@ const SPEC_FIELDS: &[(&str, &[&str])] = &[
 const READ_ROUTES: &[&str] = &[
     "/",
     "/health",
+    "/appstatus",
     // Writes a file, but the docs treat it with the read routes: it is what the empty first screen calls, and it never
     // touches an existing sheet (idempotent), so it belongs with the harmless ones.
     "/demo",
@@ -1124,6 +1129,7 @@ const WRITE_ROUTES: &[&str] = &[
     "POST /replace",
     "POST /index",
     "POST /parquet",
+    "POST /appswitch",
 ];
 
 /// A cheap fingerprint of the journal: ops + bytes + mtime.
@@ -9276,6 +9282,80 @@ fn footprint_endpoint(
             entries.join(",")
         ),
     )
+}
+
+fn app_status(stream: &mut TcpStream, root: &Path) -> io::Result<()> {
+    if std::env::var("CSVX_APP_MODE").ok().as_deref() != Some("1") {
+        return respond_json(stream, 200, r#"{"app":false}"#);
+    }
+    let folder = root
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("");
+    respond_json(
+        stream,
+        200,
+        &format!(r#"{{"app":true,"folder":{}}}"#, json_str(folder)),
+    )
+}
+
+fn app_switch(stream: &mut TcpStream) -> io::Result<()> {
+    if std::env::var("CSVX_APP_MODE").ok().as_deref() != Some("1") {
+        return respond_json(
+            stream,
+            400,
+            r#"{"error":"这个入口只在双击应用里可用","parameter":"app","hint":"请双击 csvx.app 打开工作台"}"#,
+        );
+    }
+    let folder = match crate::commands::app::choose_folder_for_switch() {
+        Ok(folder) => folder,
+        Err(message) => {
+            return respond_json(
+                stream,
+                400,
+                &format!(
+                    r#"{{"error":{},"parameter":"folder","hint":{}}}"#,
+                    json_str(&message),
+                    json_str("重新点一次「换文件夹」，或继续用当前文件夹")
+                ),
+            )
+        }
+    };
+    let exe = match std::env::current_exe() {
+        Ok(exe) => exe,
+        Err(e) => {
+            return respond_json(
+                stream,
+                500,
+                &format!(
+                    r#"{{"error":{}}}"#,
+                    json_str(&format!("找不到当前程序：{e}"))
+                ),
+            )
+        }
+    };
+    // A second app process opens its own window on the new folder; the old one stays up
+    // so the response can arrive. Closing the old window is the user's choice.
+    match std::process::Command::new(exe)
+        .arg("app")
+        .env("CSVX_APP_DIR", &folder)
+        .spawn()
+    {
+        Ok(_) => respond_json(
+            stream,
+            200,
+            r#"{"ok":true,"message":"已换到新文件夹，正在打开新窗口。"}"#,
+        ),
+        Err(e) => respond_json(
+            stream,
+            500,
+            &format!(
+                r#"{{"error":{},"hint":{}}}"#,
+                json_str(&format!("打不开新窗口：{e}")),
+                json_str("关闭这个窗口后再双击 csvx.app 试试")
+            ),
+        ),
+    }
 }
 
 fn files(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) -> io::Result<()> {

@@ -6,6 +6,8 @@ export const ENDPOINTS = {
   journal: "/journal",
   meta: "/meta",
   health: "/health",
+  appStatus: "/appstatus",
+  appSwitch: "/appswitch",
   analyze: "/analyze",
   book: "/book",
   capabilities: "/capabilities",

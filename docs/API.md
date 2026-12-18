@@ -316,6 +316,8 @@ written on refusal, and `actual` says what the value is now.
 | 方法 | 路径 | 作用 |
 |---|---|---|
 | GET | `/health` | 存活 |
+| GET | `/appstatus` | 双击入口状态：`{"app":true,"folder":"目录名"}`；普通 `serve` 返回 `{"app":false}`，只读 |
+| POST | `/appswitch` | 仅双击入口：重新选文件夹并打开第二个窗口；普通 `serve` 返回 400，不接管旧窗口 |
 | GET | `/demo` | 写示例 `orders.csv`（幂等，首次使用入口）|
 | GET | `/meta` | 行数、字节数、表头、分隔符、编码 |
 | GET | `/rows` | 窗口（`start`/`count`/`where`/`order`/`columns`/`start-col`/`keys`）|

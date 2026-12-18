@@ -7,21 +7,47 @@
 
 use crate::commands::serve::discover_web;
 use crate::serve::{self, ServerConfig};
+use std::io::Write;
 use std::net::TcpListener;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const FOLDER_PROMPT: &str = "选择要打开的数据文件夹";
 
-fn choose_folder() -> Result<PathBuf, String> {
-    // Automation and tests need to get past a native dialog; ordinary users never set this.
-    if let Some(dir) = std::env::var_os("CSVX_APP_DIR") {
-        let path = PathBuf::from(dir);
-        if path.is_dir() {
-            return Ok(path);
-        }
-        return Err("选中的文件夹不存在：重新运行，选一个装着表格的文件夹。".to_string());
+/// Where `csvx app` remembers the last folder. One line, one path: readable and deletable.
+fn config_path() -> Option<PathBuf> {
+    if let Some(explicit) = std::env::var_os("CSVX_APP_CONFIG") {
+        return Some(PathBuf::from(explicit));
     }
+    std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".csvx").join("app-folder"))
+}
+
+fn remembered_folder() -> Option<PathBuf> {
+    let path = config_path()?;
+    let text = std::fs::read_to_string(path).ok()?;
+    let saved = text.lines().next()?.trim();
+    if saved.is_empty() {
+        return None;
+    }
+    let dir = PathBuf::from(saved).canonicalize().ok()?;
+    dir.is_dir().then_some(dir)
+}
+
+pub(crate) fn remember_folder(dir: &Path) -> Result<(), String> {
+    let Some(path) = config_path() else {
+        return Err("没有找到保存位置：这次选择只在本次运行有效。".to_string());
+    };
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent)
+            .map_err(|e| format!("记不住这个文件夹：{e}；这次仍会打开它。"))?;
+    }
+    let mut file = std::fs::File::create(&path)
+        .map_err(|e| format!("记不住这个文件夹：{e}；这次仍会打开它。"))?;
+    writeln!(file, "{}", dir.display())
+        .map_err(|e| format!("记不住这个文件夹：{e}；这次仍会打开它。"))
+}
+
+fn native_folder_prompt() -> Result<PathBuf, String> {
     #[cfg(target_os = "macos")]
     {
         let script = format!("POSIX path of (choose folder with prompt \"{FOLDER_PROMPT}\")");
@@ -75,6 +101,41 @@ fn choose_folder() -> Result<PathBuf, String> {
     Err("这台电脑没有图形文件夹选择器：可以先把表格放进当前文件夹，再运行一次。".to_string())
 }
 
+pub(crate) fn choose_folder() -> Result<PathBuf, String> {
+    // Automation and tests need to get past a native dialog; ordinary users never set this.
+    if let Some(dir) = std::env::var_os("CSVX_APP_DIR") {
+        let path = PathBuf::from(dir);
+        if path.is_dir() {
+            if let Err(message) = remember_folder(&path) {
+                eprintln!("warning: {message}");
+            }
+            return Ok(path);
+        }
+        return Err("选中的文件夹不存在：重新运行，选一个装着表格的文件夹。".to_string());
+    }
+    let chosen = native_folder_prompt()?;
+    if let Err(message) = remember_folder(&chosen) {
+        eprintln!("warning: {message}");
+    }
+    Ok(chosen)
+}
+
+/// The browser's 「换文件夹」 uses this: it must ask again, even when this process
+/// inherited CSVX_APP_DIR from a launcher.
+pub(crate) fn choose_folder_for_switch() -> Result<PathBuf, String> {
+    if let Some(dir) = std::env::var_os("CSVX_APP_SWITCH_DIR") {
+        let path = PathBuf::from(dir);
+        if path.is_dir() {
+            remember_folder(&path)?;
+            return Ok(path);
+        }
+        return Err("选中的文件夹不存在：重新选一个装着表格的文件夹。".to_string());
+    }
+    let chosen = native_folder_prompt()?;
+    remember_folder(&chosen)?;
+    Ok(chosen)
+}
+
 fn canonical_dir(text: &str) -> Result<PathBuf, String> {
     let path = PathBuf::from(text);
     let canonical = path
@@ -104,13 +165,33 @@ pub(crate) fn cmd_app(args: &[String]) -> i32 {
         eprintln!("error: app takes no options, but got {unknown}");
         return 2;
     }
-    let root = match choose_folder() {
-        Ok(root) => root,
-        Err(message) => {
-            eprintln!("error: {message}");
-            return 2;
+    let remembered = remembered_folder();
+    let root = if std::env::var_os("CSVX_APP_DIR").is_some() {
+        match choose_folder() {
+            Ok(root) => root,
+            Err(message) => {
+                eprintln!("error: {message}");
+                return 2;
+            }
+        }
+    } else if let Some(root) = remembered {
+        // No dialog on the second run: the remembered folder is still there.
+        root
+    } else {
+        match choose_folder() {
+            Ok(root) => root,
+            Err(message) => {
+                eprintln!("error: {message}");
+                return 2;
+            }
         }
     };
+    // The HTTP layer uses this to expose 「换文件夹」 only in the app entry, and to spawn
+    // the replacement app with the same remembered-folder file.
+    std::env::set_var("CSVX_APP_MODE", "1");
+    if let Some(config) = config_path() {
+        std::env::set_var("CSVX_APP_CONFIG", config);
+    }
     println!("正在打开浏览器…");
     let web = discover_web();
     for _ in 0..4 {

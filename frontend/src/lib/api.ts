@@ -406,6 +406,16 @@ export function health(): Promise<{ ok: boolean }> {
   return request(PATHS.health);
 }
 
+/** Only present when the page was opened by `csvx app`; a normal serve returns app:false. */
+export function appStatus(): Promise<{ app: boolean; folder?: string }> {
+  return request(PATHS.appStatus);
+}
+
+/** Ask the app server to re-open the folder chooser and launch a second window on the new folder. */
+export function switchAppFolder(): Promise<{ ok?: boolean; message?: string }> {
+  return request(PATHS.appSwitch, {}, post);
+}
+
 export function schema(path: string, delim?: string): Promise<SchemaResponse> {
   return request(PATHS.schema, { path, delim });
 }

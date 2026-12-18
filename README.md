@@ -258,7 +258,7 @@ csvx extract chunks.tar -o ./out
 | `convert` | 转码（GBK → UTF-8 等），流式 |
 | `demo` | 生成一份带脏数据的示例文件 |
 | `serve` | 本地 HTTP API + 内置浏览页面 |
-| `app` | 不用终端：弹出系统文件夹选择器，选完自动打开浏览器里的表格（自动选一个空闲的网络位置）；macOS 可用 `scripts/make_app.sh` 打成双击的 `dist/csvx.app` |
+| `app` | 不用终端：首次弹系统文件夹选择器，之后直接打开上次的文件夹（`~/.csvx/app-folder`，删掉即重新询问）；页面有「换一个文件夹」；macOS 可用 `scripts/make_app.sh` 打成双击的 `dist/csvx.app` |
 | `mcp` | stdio MCP server（只读数据工具，给 agent 用） |
 
 ### 设计上的三个保证 / Three guarantees

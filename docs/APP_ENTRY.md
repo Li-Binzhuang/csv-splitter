@@ -58,6 +58,27 @@ open dist/csvx.app                # Finder 里双击的等价入口（LaunchServ
 生成的 app 含二进制与 `frontend/dist`，当前 debug 版 **199 MB**（release 版会小很多）；启动器与 plist 都是脚本生成的，
 **仓库里没有手工塞入的二进制**。
 
+## 记住上次的文件夹（2026-12-18）
+
+第一次仍弹系统选择器；选完后把目录写进 **`~/.csvx/app-folder`**：**这个文件只有一行，内容是那个目录的绝对地址；删掉它（`rm ~/.csvx/app-folder`），下一次就重新询问。**
+测试时用 `CSVX_APP_CONFIG=/tmp/appui/app-folder` 指向临时文件，避免碰真实 Home。
+
+| 启动 | 怎么开始 | 到浏览器可连 | 到可见首行 | 有没有询问 |
+|---|---|---|---|---|
+| 第一次（目录已知） | `CSVX_APP_DIR=/tmp/appui` 代替选择动作 | **352 ms** | **597 ms** | 无（测试代替） |
+| 第二次（读 `app-folder` 中的 `/tmp/appui`） | `csvx app`，不带任何目录变量 | **355 ms** | **598 ms** | **无**；进程表里没有 `osascript ... choose folder` |
+| 第二次（双击 `.app`，热启动） | 已记住 `/tmp/appui2`，LaunchServices | **673 ms** | **936 ms** | **无**；打开的是 `t2.csv`（`9 / Z / 90`）|
+
+**“第二次不询问”的直接证据**：第二次启动后 `pgrep -fl 'choose folder'` 为空；`/appstatus` 返回 `{"app":true,"folder":"appui"}`。
+**删除后退回询问**：删掉 `app-folder` 再启动，进程表出现
+`osascript -e POSIX path of (choose folder with prompt "选择要打开的数据文件夹")`——**又走回选择器**；但当前控制台锁屏，所以对话框本身仍看不到（与上一节同一个环境限制）。
+
+**冷启动的例外**：重建 `.app` 后第一次双击，到可连用了 **5025 ms**（LaunchServices 首次启动新包），第二次热启动 **673 ms**；上面的「3 秒内」只由热启动和 `csvx app` 满足。**首次冷启动更慢不是记忆造成的。**
+
+**“换一个文件夹”入口**：只在双击入口里显示，按钮文字就是「换一个文件夹」；实测在页面上点它后，
+`app-folder` 从 `/tmp/appui` 变成 `/tmp/appui2`，并起了一个新进程/新窗口（旧进程还在，属于已知的资源占用；新窗口里的表是 `t2.csv`，首行 `9 / Z / 90`）。
+按钮背后的路径是 `POST /appswitch`：重新询问 → 记住 → 用新目录再起一个 app。**它没有把原窗口原地换掉**，这是这一步目前的边界。
+
 ## 三步走到哪：终端 → 双击 → 安装包
 
 | 步 | 状态 | 事实 |
