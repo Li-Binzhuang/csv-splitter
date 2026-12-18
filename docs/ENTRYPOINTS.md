@@ -60,7 +60,7 @@ core  →  不允许依赖任何入口
 - `crates/cli/src` 当前只允许 `main.rs`、`serve.rs`、`cli_support.rs`、`browser.rs` 和 `commands/`；命令模块逐条
   登记在 `check_layout.sh`，新增前先更新本文件，不允许随手加一个 `foo.rs`。
 - 入口文件目标 ≤300 行。当前超标文件是迁移对象，只降不升；`main.rs` 不得继续增长。
-- 一个命令一个模块：`commands/split.rs`、`commands/report.rs`、`commands/xlsx.rs`。
+- 一个命令一个模块：`commands/app.rs`（无终端入口：选文件夹后交给 `serve`）、`commands/split.rs`、`commands/report.rs`。
 - MCP 工具定义与执行器独立；CLI 不得直接调用内部 HTTP 函数。
 
 ## 与 DSH 的分工
@@ -110,7 +110,7 @@ bash scripts/package_release.sh
    `rmcp_server.rs` 500、`jobs.rs` 400、`cache.rs`/`json.rs` 350。
 3. **抽 `crates/agent`（已完成传输替换）**：控制面在 `crates/agent`；HTTP/SSE
    由 axum 承载，session/审批/审计/trace/replay 语义保持不变。
-4. **拆 `main.rs`（已完成）**：`agent`/`analyze`/`book`/`columns`/`dedupe`/`ops`/`schema`/`verify`/`cache`/`chart`/`concat`/`convert`/`demo`/`edit`/`extract`/`files`/`filter`/`format`/`gate`/`groupby`/`index`/`layout`/`lookup`/`mcp`/`merge`/`partition`/`pipeline`/`pivot`/`preview`/`repair`/`report`/`search`/`serve`/`shared`/`sort`/`split`/`sql`/`stats`/`validate`/`view` 已迁到 `commands/`；
+4. **拆 `main.rs`（已完成）**：`agent`/`analyze`/`app`/`book`/`columns`/`dedupe`/`ops`/`schema`/`verify`/`cache`/`chart`/`concat`/`convert`/`demo`/`edit`/`extract`/`files`/`filter`/`format`/`gate`/`groupby`/`index`/`layout`/`lookup`/`mcp`/`merge`/`partition`/`pipeline`/`pivot`/`preview`/`repair`/`report`/`search`/`serve`/`shared`/`sort`/`split`/`sql`/`stats`/`validate`/`view` 已迁到 `commands/`；
    其余命令按组迁移，CLI 只保留 dispatch；最后抽 `serve` 剩余 HTTP。
 
 每一步只做一层，不同时重写 core 行为。

@@ -96,6 +96,7 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
         root,
         open,
         web,
+        quiet: false,
     }) {
         Ok(()) => 0,
         Err(e) => {
@@ -110,7 +111,7 @@ pub(crate) fn cmd_serve(args: &[String]) -> i32 {
 /// Order matters: the binary's own directory first (that is what a release ships), then the current directory (a checkout).
 /// A path is only accepted when it actually contains `index.html` — a directory named `dist` that holds something else is not
 /// a viewer, and silently serving the old one would be worse than saying so.
-fn discover_web() -> Option<PathBuf> {
+pub(crate) fn discover_web() -> Option<PathBuf> {
     let mut candidates: Vec<PathBuf> = Vec::new();
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {

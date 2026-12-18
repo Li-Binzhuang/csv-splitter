@@ -1,5 +1,6 @@
 pub(crate) mod agent;
 pub(crate) mod analyze;
+pub(crate) mod app;
 pub(crate) mod book;
 pub(crate) mod cache;
 pub(crate) mod chart;

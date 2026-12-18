@@ -11,6 +11,7 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 const COMMAND_OPTIONS: &[(&str, &[(&str, &str)])] = &[
+    ("app", &[]),
     (
         "analyze",
         &[
@@ -666,6 +667,7 @@ COMMANDS
   index    <input>              Build a sparse row index for instant paging
   cache    <input>              Columnar cache for fast filtered/ordered pages
   serve    --root <dir>          Local HTTP API (JSON) for a web front-end
+  app                            Pick a folder and open the viewer (no arguments)
   mcp      --root <dir>          MCP stdio server (read-only tools) for agents
   mcp      config --client C     Paste-ready client config (dsh/claude/cursor/generic)
   mcp      audit [--tool T]       Read local MCP audit log

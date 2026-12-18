@@ -15,6 +15,7 @@ pub(crate) use cli_support::*;
 
 use commands::agent::cmd_agent;
 use commands::analyze::cmd_analyze;
+use commands::app::cmd_app;
 use commands::book::cmd_book;
 use commands::cache::cmd_cache;
 use commands::chart::cmd_chart;
@@ -77,6 +78,7 @@ fn main() -> ExitCode {
         Some("index") => cmd_index(&args[1..]),
         Some("cache") => cmd_cache(&args[1..]),
         Some("serve") => cmd_serve(&args[1..]),
+        Some("app") => cmd_app(&args[1..]),
         Some("agent") => cmd_agent(&args[1..]),
         Some("mcp") => cmd_mcp(&args[1..]),
         Some("convert") => cmd_convert(&args[1..]),
