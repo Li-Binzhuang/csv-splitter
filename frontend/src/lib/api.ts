@@ -416,6 +416,16 @@ export function switchAppFolder(): Promise<{ ok?: boolean; message?: string; bas
   return request(PATHS.appSwitch, {}, post);
 }
 
+/** Register this browser page with the app entry, so closing the last tab stops the server. */
+export function appPage(action: "open" | "close", id: string): Promise<{ ok?: boolean }> {
+  return request(PATHS.appPage, { action, id }, post);
+}
+
+/** The beacon URL for `pagehide`: fetch with keepalive is less reliable on a closing tab. */
+export function appPageBeaconUrl(action: "open" | "close", id: string): string {
+  return `${apiBase()}${PATHS.appPage}?${new URLSearchParams({ action, id }).toString()}`;
+}
+
 export function schema(path: string, delim?: string): Promise<SchemaResponse> {
   return request(PATHS.schema, { path, delim });
 }

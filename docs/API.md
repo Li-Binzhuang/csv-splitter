@@ -318,6 +318,7 @@ written on refusal, and `actual` says what the value is now.
 | GET | `/health` | 存活 |
 | GET | `/appstatus` | 双击入口状态：`{"app":true,"folder":"目录名"}`；普通 `serve` 返回 `{"app":false}`，只读 |
 | POST | `/appswitch` | 仅双击入口：重新选文件夹，返回同一页面应导航到的 `base`；新服务就绪后旧进程 3 s 退出；普通 `serve` 返回 400 |
+| POST | `/apppage` | 仅双击入口的页面登记：`action=open\|close` + 页面 id；最后一个页面 close 后约 1.5 s 无新页面则整个 app 退出 |
 | GET | `/demo` | 写示例 `orders.csv`（幂等，首次使用入口）|
 | GET | `/meta` | 行数、字节数、表头、分隔符、编码 |
 | GET | `/rows` | 窗口（`start`/`count`/`where`/`order`/`columns`/`start-col`/`keys`）|

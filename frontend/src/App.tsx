@@ -52,7 +52,7 @@ import {
   saveTabs,
   type WorkTab,
 } from "./lib/worktabs";
-import { apiBase, appStatus, book, createSample, evaluateFormula, exportUrl, health, listFiles, setApiBase, switchAppFolder, type BookResponse } from "./lib/api";
+import { apiBase, appPage, appPageBeaconUrl, appStatus, book, createSample, evaluateFormula, exportUrl, health, listFiles, setApiBase, switchAppFolder, type BookResponse } from "./lib/api";
 import { cellAddress, parseAddress } from "./lib/grid";
 import { loadRecent, pushRecent, saveRecent, type RecentEntry } from "./lib/recent";
 import { pickStartFile } from "./lib/startup";
@@ -293,6 +293,30 @@ export function App() {
       alive = false;
     };
   }, [base]);
+
+  useEffect(() => {
+    if (!appMode) return;
+    const id =
+      typeof globalThis.crypto?.randomUUID === "function"
+        ? globalThis.crypto.randomUUID()
+        : `page-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    void appPage("open", id).catch(() => {
+      // The page may be closing already; the server has no presence to retire.
+    });
+    let sent = false;
+    const onHide = () => {
+      if (sent) return;
+      sent = true;
+      const url = appPageBeaconUrl("close", id);
+      if (navigator.sendBeacon?.(url)) return;
+      void fetch(url, { method: "POST", keepalive: true }).catch(() => {});
+    };
+    globalThis.addEventListener?.("pagehide", onHide);
+    return () => {
+      globalThis.removeEventListener?.("pagehide", onHide);
+      onHide();
+    };
+  }, [appMode, base]);
 
   useEffect(() => {
     let alive = true;

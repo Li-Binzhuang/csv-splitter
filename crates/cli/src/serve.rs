@@ -52,11 +52,11 @@ use csvx_core::sql;
 use csvx_core::viewer::WindowViewer;
 use csvx_core::workbook::{self, ColumnSource, Journal, Op};
 use csvx_core::{CompressFormat, Delimiter, ProgressEvent, SplitConfig};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{self, BufRead, BufReader, Write};
 use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, OnceLock};
 
 const MAX_ROWS_PER_REQUEST: u64 = 2_000;
 const MAX_SAMPLE: usize = 200_000;
@@ -254,6 +254,10 @@ pub fn run(cfg: ServerConfig) -> io::Result<()> {
 ///
 /// Written from a signal handler, so it is a plain atomic store and nothing else.
 static SHUTDOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// Ask the accept loop to end. Used by app-page presence when the last page closes.
+pub(crate) fn request_shutdown() {
+    SHUTDOWN.store(true, std::sync::atomic::Ordering::SeqCst);
+}
 
 #[cfg(unix)]
 extern "C" fn on_signal(_signal: libc::c_int) {
@@ -534,6 +538,7 @@ fn handle(
             "/edit" => edit_apply(&mut stream, root, jobs, &params),
             "/xlsx" => xlsx_mutate(&mut stream, root, &params),
             "/appswitch" => app_switch(&mut stream),
+            "/apppage" => app_page(&mut stream, &params),
             "/replace" => replace_endpoint(&mut stream, root, &params),
             _ => respond_json(
                 &mut stream,
@@ -875,6 +880,7 @@ const SPEC_PARAMS: &[(&str, &[&str])] = &[
     ("/layout", &["path", "key", "column", "value"]),
     ("/appstatus", &[]),
     ("/appswitch", &[]),
+    ("/apppage", &["action", "id"]),
     ("/files", &["dir", "ext", "limit", "root"]),
     ("/footprint", &["dir"]),
     ("/book", &["max", "root"]),
@@ -1130,6 +1136,7 @@ const WRITE_ROUTES: &[&str] = &[
     "POST /index",
     "POST /parquet",
     "POST /appswitch",
+    "POST /apppage",
 ];
 
 /// A cheap fingerprint of the journal: ops + bytes + mtime.
@@ -9297,6 +9304,62 @@ fn app_status(stream: &mut TcpStream, root: &Path) -> io::Result<()> {
         200,
         &format!(r#"{{"app":true,"folder":{}}}"#, json_str(folder)),
     )
+}
+
+fn app_pages() -> &'static Mutex<HashSet<String>> {
+    static PAGES: OnceLock<Mutex<HashSet<String>>> = OnceLock::new();
+    PAGES.get_or_init(|| Mutex::new(HashSet::new()))
+}
+
+static APP_EXIT_PENDING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn app_page(stream: &mut TcpStream, params: &HashMap<String, String>) -> io::Result<()> {
+    if std::env::var("CSVX_APP_MODE").ok().as_deref() != Some("1") {
+        return respond_json(
+            stream,
+            400,
+            r#"{"error":"页面登记只在双击应用里可用","parameter":"action","hint":"请双击 csvx.app 打开工作台"}"#,
+        );
+    }
+    let action = params.get("action").map(String::as_str).unwrap_or("open");
+    let id = match params.get("id").filter(|v| !v.is_empty()) {
+        Some(id) => id.clone(),
+        None => {
+            return respond_json(
+                stream,
+                400,
+                r#"{"error":"缺少页面 id","parameter":"id","hint":"重新加载页面，或重新运行 app"}"#,
+            )
+        }
+    };
+    let mut pages = app_pages().lock().unwrap_or_else(|e| e.into_inner());
+    match action {
+        "open" => {
+            pages.insert(id);
+            APP_EXIT_PENDING.store(false, std::sync::atomic::Ordering::SeqCst);
+            respond_json(stream, 200, r#"{"ok":true}"#)
+        }
+        "close" => {
+            let was_last = pages.remove(&id) && pages.is_empty();
+            drop(pages);
+            if was_last && !APP_EXIT_PENDING.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                // A reload sends pagehide before the new page can register. Hold for a
+                // short grace period; any open page cancels the exit.
+                std::thread::spawn(|| {
+                    std::thread::sleep(std::time::Duration::from_millis(1500));
+                    if APP_EXIT_PENDING.load(std::sync::atomic::Ordering::SeqCst) {
+                        request_shutdown();
+                    }
+                });
+            }
+            respond_json(stream, 200, r#"{"ok":true}"#)
+        }
+        _ => respond_json(
+            stream,
+            400,
+            r#"{"error":"action must be open or close","parameter":"action","hint":"action=open or action=close"}"#,
+        ),
+    }
 }
 
 fn app_switch(stream: &mut TcpStream) -> io::Result<()> {
