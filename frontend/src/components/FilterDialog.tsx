@@ -205,6 +205,7 @@ export function FilterDialog({
           </section>
         ) : null}
         <footer className="dialog-actions">
+          <p className="hint">填完「值」后按 Enter 可以直接筛选，不必再点下面的按钮。</p>
           <button
             onClick={() => {
               if (clause) {
