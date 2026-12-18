@@ -3,6 +3,15 @@
 Three ways to attach an agent; all use the same 23 MCP tools and the same
 `root` boundary.
 
+## Before you start
+
+- **`csvx` on `PATH`**: use the binary shipped in the release tarball (`./csvx`), or build from source with
+  `cargo build --release` and put `target/release/csvx` on `PATH`. Check with `csvx --version`.
+- **A data directory with your CSV files**: every example below assumes `t.csv` exists inside `--root`.
+  The five-minute tour at the bottom can create temporary data if you have none.
+- **`jq`** for the HTTP examples (any JSON parser works): the session response is the only place the
+  one-time token appears.
+
 ## 1. MCP (stdio)
 
 ```json
@@ -23,8 +32,11 @@ returns the manifest with tools, workflow, safety and HTTP endpoint links.
 
 ```bash
 csvx agent serve --root /path/to/data --addr 127.0.0.1:8788
-curl -sS -X POST http://127.0.0.1:8788/agent/v1/sessions \
-  -H 'Content-Type: application/json' -d '{"agent":"demo"}'
+# Save the response: it is the only place the token is returned.
+RESP=$(curl -sS -X POST http://127.0.0.1:8788/agent/v1/sessions \
+  -H 'Content-Type: application/json' -d '{"agent":"demo"}')
+SESSION=$(echo "$RESP" | jq -r .sessionId)
+TOKEN=$(echo "$RESP" | jq -r .token)
 ```
 
 Then use the returned one-time token:
@@ -36,7 +48,8 @@ curl -sS -X POST http://127.0.0.1:8788/agent/v1/sessions/$SESSION/actions \
   -d '{"tool":"csvx_schema","arguments":{"path":"t.csv"}}'
 ```
 
-Explore:
+Explore (every one of these needs `-H "Authorization: Bearer $TOKEN"`; without it the API answers
+`401 {"error":"missing bearer token"}` — that includes the audit and runbook links):
 
 ```text
 GET /sessions/{id}/audit        full JSONL (tool, arguments, status, duration)
@@ -45,6 +58,13 @@ GET /sessions/{id}/replay       clean actions for `csvx agent replay`
 GET /sessions/{id}/curl         copyable curl script with approval hints
 GET /sessions/{id}/runbook.md   one-page runbook
 GET /sessions                multi-session counts (token required, no tokens returned)
+```
+
+Example:
+
+```bash
+curl -sS "http://127.0.0.1:8788/agent/v1/sessions/$SESSION/audit" \
+  -H "Authorization: Bearer $TOKEN"
 ```
 
 Destructive tools need `POST /approvals` first; without it the action returns 428.
