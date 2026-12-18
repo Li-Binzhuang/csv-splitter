@@ -412,7 +412,7 @@ export function appStatus(): Promise<{ app: boolean; folder?: string }> {
 }
 
 /** Ask the app server to re-open the folder chooser and launch a second window on the new folder. */
-export function switchAppFolder(): Promise<{ ok?: boolean; message?: string }> {
+export function switchAppFolder(): Promise<{ ok?: boolean; message?: string; base?: string; folder?: string }> {
   return request(PATHS.appSwitch, {}, post);
 }
 

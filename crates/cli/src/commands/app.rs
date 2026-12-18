@@ -147,7 +147,7 @@ fn canonical_dir(text: &str) -> Result<PathBuf, String> {
     Ok(canonical)
 }
 
-fn free_port() -> Result<u16, String> {
+pub(crate) fn free_port() -> Result<u16, String> {
     TcpListener::bind(("127.0.0.1", 0))
         .and_then(|listener| listener.local_addr().map(|addr| addr.port()))
         .map_err(|_| "没有空闲的本地网络入口：关掉一些程序，或重启电脑后再试。".to_string())
@@ -192,20 +192,34 @@ pub(crate) fn cmd_app(args: &[String]) -> i32 {
     if let Some(config) = config_path() {
         std::env::set_var("CSVX_APP_CONFIG", config);
     }
-    println!("正在打开浏览器…");
+    let fixed_port = std::env::var("CSVX_APP_PORT")
+        .ok()
+        .and_then(|p| p.parse::<u16>().ok());
+    let open = std::env::var("CSVX_APP_NO_OPEN").ok().as_deref() != Some("1");
+    if open {
+        println!("正在打开浏览器…");
+    }
     let web = discover_web();
-    for _ in 0..4 {
-        let port = match free_port() {
-            Ok(port) => port,
-            Err(message) => {
-                eprintln!("error: {message}");
-                return 1;
-            }
+    let mut attempts = 0;
+    loop {
+        attempts += 1;
+        if attempts > 4 {
+            break;
+        }
+        let port = match fixed_port {
+            Some(port) => port,
+            None => match free_port() {
+                Ok(port) => port,
+                Err(message) => {
+                    eprintln!("error: {message}");
+                    return 1;
+                }
+            },
         };
         match serve::run(ServerConfig {
             addr: format!("127.0.0.1:{port}"),
             root: root.clone(),
-            open: true,
+            open,
             web: web.clone(),
             quiet: true,
         }) {

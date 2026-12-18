@@ -9334,28 +9334,74 @@ fn app_switch(stream: &mut TcpStream) -> io::Result<()> {
             )
         }
     };
-    // A second app process opens its own window on the new folder; the old one stays up
-    // so the response can arrive. Closing the old window is the user's choice.
-    match std::process::Command::new(exe)
+    // The replacement app owns the new folder on a *chosen* port and does not open its own
+    // browser: the old page navigates to it after showing a transition message, so there is
+    // one window and one process at the end, not one more of each per switch.
+    let port = match crate::commands::app::free_port() {
+        Ok(port) => port,
+        Err(message) => {
+            return respond_json(
+                stream,
+                500,
+                &format!(r#"{{"error":{}}}"#, json_str(&message)),
+            )
+        }
+    };
+    let spawned = std::process::Command::new(exe)
         .arg("app")
         .env("CSVX_APP_DIR", &folder)
-        .spawn()
-    {
-        Ok(_) => respond_json(
-            stream,
-            200,
-            r#"{"ok":true,"message":"已换到新文件夹，正在打开新窗口。"}"#,
-        ),
-        Err(e) => respond_json(
+        .env("CSVX_APP_PORT", port.to_string())
+        .env("CSVX_APP_NO_OPEN", "1")
+        .spawn();
+    if let Err(e) = spawned {
+        return respond_json(
             stream,
             500,
             &format!(
                 r#"{{"error":{},"hint":{}}}"#,
-                json_str(&format!("打不开新窗口：{e}")),
-                json_str("关闭这个窗口后再双击 csvx.app 试试")
+                json_str(&format!("打不开新工作台：{e}")),
+                json_str("继续用当前文件夹；关闭这个窗口后再双击 csvx.app 试试")
             ),
-        ),
+        );
     }
+    // Ready means the new listener accepts connections. Waiting here is what lets the old
+    // page navigate without a gap in which neither the old nor the new page works.
+    let ready = (0..40).any(|_| {
+        if std::net::TcpStream::connect(("127.0.0.1", port)).is_ok() {
+            true
+        } else {
+            std::thread::sleep(std::time::Duration::from_millis(50));
+            false
+        }
+    });
+    if !ready {
+        return respond_json(
+            stream,
+            500,
+            &format!(
+                r#"{{"error":{},"hint":{}}}"#,
+                json_str("新工作台没有在 2 秒内就绪"),
+                json_str("继续用当前文件夹；关闭这个窗口后再双击 csvx.app 试试")
+            ),
+        );
+    }
+    let base = format!("http://127.0.0.1:{port}/");
+    respond_json(
+        stream,
+        200,
+        &format!(
+            r#"{{"ok":true,"base":{},"message":{},"folder":{}}}"#,
+            json_str(&base),
+            json_str("已换到新文件夹，正在切换窗口。"),
+            json_str(folder.file_name().and_then(|n| n.to_str()).unwrap_or(""))
+        ),
+    )?;
+    // Give the browser time to paint the notice and navigate, then retire this old app.
+    std::thread::spawn(|| {
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        std::process::exit(0);
+    });
+    Ok(())
 }
 
 fn files(stream: &mut TcpStream, root: &Path, params: &HashMap<String, String>) -> io::Result<()> {

@@ -87,6 +87,7 @@ export function App() {
   const [status, setStatus] = useState("checking csvx serve…");
   const [appMode, setAppMode] = useState(false);
   const [switchingFolder, setSwitchingFolder] = useState(false);
+  const [switchNotice, setSwitchNotice] = useState("");
   const [files, setFiles] = useState<string[]>([]);
   // The tab strip is one state object — the open tabs plus the active path — so an
   // open, a switch and a close always update together and cannot disagree.
@@ -607,6 +608,27 @@ export function App() {
           >
             目录体检
           </button>
+          {switchNotice ? (
+            <div
+              className="app-switch-overlay"
+              role="status"
+              aria-live="assertive"
+              style={{
+                position: "fixed",
+                inset: 0,
+                zIndex: 9999,
+                display: "grid",
+                placeItems: "center",
+                background: "rgba(0, 0, 0, 0.55)",
+                color: "#fff",
+                font: "600 20px/1.5 system-ui, sans-serif",
+                textAlign: "center",
+                padding: 24,
+              }}
+            >
+              {switchNotice}
+            </div>
+          ) : null}
           {appMode ? (
             <button
               className="palette-button app-switch-button"
@@ -615,7 +637,16 @@ export function App() {
               onClick={() => {
                 setSwitchingFolder(true);
                 switchAppFolder()
+                  .then((result) => {
+                    const base = result.base;
+                    if (!base) throw new Error("新工作台没有给出地址");
+                    setSwitchNotice(result.message ?? `已换到「${result.folder ?? "新文件夹"}」，正在切换窗口…`);
+                    // One page: show the notice over the old table, then move this window to
+                    // the replacement server. The server retires the old process later.
+                    window.setTimeout(() => window.location.assign(base), 1500);
+                  })
                   .catch((problem: unknown) => {
+                    setSwitchNotice("");
                     window.alert(`换文件夹失败：${problem instanceof Error ? problem.message : String(problem)}`);
                   })
                   .finally(() => setSwitchingFolder(false));
