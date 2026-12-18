@@ -188,7 +188,7 @@ import { shareHash, shareUrl } from "../lib/shareview";
 import { lineFor, statLine } from "../lib/statline";
 import { findAllList, findAllSummary, findRowLabel } from "../lib/findall";
 import { resolveShortcut } from "../lib/shortcuts";
-import { exportCaption, exportFileName, filteredExportUrl, hasFilter, zipExportName, zipExportUrl, zipFailureText, exportDownloadName, normaliseDownloadName, type ExportScope } from "../lib/filteredexport";
+import { exportCaption, filteredExportUrl, hasFilter, zipExportName, zipExportUrl, zipFailureText, exportDownloadName, normaliseDownloadName, type ExportScope } from "../lib/filteredexport";
 import { exportEdge, partCount, partWarning } from "../lib/exportedges";
 import { downloadNote, partFacts } from "../lib/downloadnote";
 import { exportByteNote, exportNotice } from "../lib/exportbytes";
@@ -244,6 +244,7 @@ import {
   exportProgressLabel,
 } from "../lib/exportpreview";
 import { exportRefusalText } from "../lib/api";
+import { cappedExportRefusal } from "../lib/cappedexport";
 import { EXPORT_LIMIT } from "../lib/filteredexport";
 import {
   loadPartLimit,
@@ -1036,13 +1037,13 @@ export function DataTable({
     // the reader believes they exported the filter. Refuse, name the full path, and make the
     // partial file an explicit choice with its own labelled button.
     const rows = matched ?? total;
-    if (limit === undefined && rows > EXPORT_LIMIT) {
+    const refusal = cappedExportRefusal(rows, EXPORT_LIMIT);
+    if (limit === undefined && refusal) {
       setNotice(
-        `当前结果 ${rows.toLocaleString()} 行，超过单个文件上限 ${EXPORT_LIMIT.toLocaleString()} 行。` +
-          `要全部数据，请用「文件 → 分卷导出」；或者只导出前 ${EXPORT_LIMIT.toLocaleString()} 行。`,
+        refusal.message,
         true,
         () => runExport(format, encoding, EXPORT_LIMIT),
-        `只导出前 ${EXPORT_LIMIT.toLocaleString()} 行`,
+        refusal.actionLabel,
       );
       return;
     }
@@ -3974,66 +3975,18 @@ export function DataTable({
           const edge = exportEdge({ matched, hasFilter: hasFilter(exportScope) });
           return edge.warn ? <span className="export-warn">{edge.warn}</span> : null;
         })()}
-        <a
-          className="link-button"
-          href={filteredExportUrl(exportScope)}
-          onClick={(event) => {
-            if ((matched ?? total) > EXPORT_LIMIT) {
-              event.preventDefault();
-              runExport("csv");
-              return;
-            }
-            const name = exportFileName(path, "csv");
-            noteActivity("export", `导出 CSV · ${name}`);
-            setNotice(
-              exportNotice(
-                downloadNote({ name }),
-                exportByteNote({ edits: journal?.count ?? 0, where: exportScope.where, order: exportScope.order }),
-              ),
-            );
-          }}
-        >
+        <button className="link-button" onClick={() => runExport("csv")}>
           CSV
-        </a>
-        <a
-          className="link-button"
-          href={filteredExportUrl(exportScope, "xlsx")}
-          onClick={() => {
-            const name = exportFileName(path, "xlsx");
-            noteActivity("export", `导出 xlsx · ${name}`);
-            setNotice(
-              exportNotice(downloadNote({ name }), exportByteNote({ edits: journal?.count ?? 0, format: "xlsx" })),
-            );
-          }}
-        >
+        </button>
+        <button className="link-button" onClick={() => runExport("xlsx")}>
           xlsx
-        </a>
-        <a
-          className="link-button"
-          href={filteredExportUrl(exportScope, "json")}
-          onClick={() => {
-            const name = exportFileName(path, "json");
-            noteActivity("export", `导出 JSON · ${name}`);
-            setNotice(
-              exportNotice(downloadNote({ name }), exportByteNote({ edits: journal?.count ?? 0, format: "json" })),
-            );
-          }}
-        >
+        </button>
+        <button className="link-button" onClick={() => runExport("json")}>
           JSON
-        </a>
-        <a
-          className="link-button"
-          href={filteredExportUrl(exportScope, "ndjson")}
-          onClick={() => {
-            const name = exportFileName(path, "ndjson");
-            noteActivity("export", `导出 NDJSON · ${name}`);
-            setNotice(
-              exportNotice(downloadNote({ name }), exportByteNote({ edits: journal?.count ?? 0, format: "ndjson" })),
-            );
-          }}
-        >
+        </button>
+        <button className="link-button" onClick={() => runExport("ndjson")}>
           NDJSON
-        </a>
+        </button>
         <button className="button-link" onClick={() => setExportOpen(true)}>
           导出列…
         </button>
