@@ -40,6 +40,10 @@ export function FolderHealthDialog({
   // 批量转换：只看「有问题的那几张」默认勾上，用户可以改。
   const [checked, setChecked] = useState<string[]>([]);
   const [results, setResults] = useState<BatchResult[] | null>(null);
+  // A rescan does not re-run the batch; keeping the old list without saying so reads as
+  // "these are the new results". Label it instead of deleting it: the files it wrote are
+  // still on disk, and the list is the only record of where they went.
+  const [resultsStale, setResultsStale] = useState(false);
   // 看不了的表也要说出来：悄悄从列表里消失，比报错更糟。
   const [unreadable, setUnreadable] = useState<{ path: string; reason: string }[]>([]);
   const [converting, setConverting] = useState(false);
@@ -57,6 +61,7 @@ export function FolderHealthDialog({
     setBusy(true);
     setError("");
     setSheets(null);
+    if (results && results.length > 0) setResultsStale(true);
     try {
       const listing = await listFiles(dir);
       const paths = listing.files.map((file) => file.path).filter((path) => /\.csv$/i.test(path));
@@ -121,6 +126,7 @@ export function FolderHealthDialog({
     setStoppedAt(null);
     setEditedCount(0);
     setResults([]);
+    setResultsStale(false);
     for (const [index, task] of targets.entries()) {
       if (stopRef.current) {
         const converted = collected.filter((result) => result.ok).length;
@@ -328,10 +334,16 @@ export function FolderHealthDialog({
                   </p>
                 ) : null}
                 <p className="hint" role="status">
+                  {resultsStale ? `上一次的结果（目录 ${dir}）：` : ""}
                   {stoppedAt
                     ? batchStopSentence(stoppedAt.converted, stoppedAt.skipped, resultDir)
                     : `${batchSummary(results)} · 新目录 ${resultDir}/（原文件不动）`}
                 </p>
+                {resultsStale ? (
+                  <p className="hint">
+                    这些是上一次批量转换写出的文件，不是这次「重新看一遍」的新结果；要重新转换，请再点上面的转换按钮。
+                  </p>
+                ) : null}
                 <ul className="folder-health-results">
                   {results.map((result) => (
                     <li key={result.out} data-ok={result.ok}>

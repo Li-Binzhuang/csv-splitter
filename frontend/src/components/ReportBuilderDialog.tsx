@@ -222,8 +222,13 @@ export function ReportBuilderDialog({ path, columns, files, onClose }: Props) {
               <div className="report-template-item" key={template.name}>
                 <strong>{template.name}</strong>
                 <span className="hint">{templateSummary(template)}</span>
-                <button className="button-link" onClick={() => applyTemplate(template)} disabled={busy}>
-                  一键刷新
+                <button
+                  className="button-link"
+                  onClick={() => applyTemplate(template)}
+                  disabled={busy}
+                  title="只把模板套回构建器，不会重新取数；要刷新数据请点「刷新」"
+                >
+                  套用模板
                 </button>
                 <button
                   className="button-link"
