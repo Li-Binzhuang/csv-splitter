@@ -296,3 +296,24 @@ test("a permission failure gets the permission hint, not the generic 422 one", (
   const other = describeError(new ApiError("这一列不能求和", 422, "/stats"));
   assert.equal(other.hint, "现有数据无法满足这个条件");
 });
+
+// 撤销/重做带着「看到的是哪一版」的戳；别处又改过之后，服务端回的是两句话：
+// 「the journal changed since that stamp」和「another writer holds the journal」（带英文 hint）。
+// 它们以前原样进提示条 —— 界面上不该出现端点名和 "retry in a moment"。
+test("the two journal 409s say what happened instead of naming /journal", () => {
+  const changed = describeError(new ApiError("the journal changed since that stamp", 409, "/edit"));
+  assert.equal(changed.message, "这个文件在别的地方又被改过了");
+  assert.match(changed.hint, /再点一次撤销或重做/);
+
+  const locked = describeError(new ApiError("another writer holds the journal", 409, "/edit"));
+  assert.equal(locked.message, "另一个窗口正在写这个文件");
+  assert.match(locked.hint, /再点一次/);
+
+  // core 里的措辞带路径（journal.rs）：同一句话、多了文件名，也要认。
+  const core = describeError(new ApiError("another writer holds /tmp/x/journal.jsonl; retry in a moment", 409, "/edit"));
+  assert.equal(core.message, "另一个窗口正在写这个文件");
+
+  for (const failure of [changed, locked, core]) {
+    assert.doesNotMatch(failure.message + failure.hint, /journal|retry|re-read/i);
+  }
+});

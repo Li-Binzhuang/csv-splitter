@@ -1,14 +1,29 @@
 ## 夜间接力（每轮开工先读这三行）
-- 当前在做什么：**现在是白天（12-18 08:00，截至 `539f64266`，昨晚 22:00 后 36 笔）——请批提案**（`docs/AOCI_MIGRATION_PROPOSAL.md`，含「不批会怎样」：三个事实分「量的 / 估的 / 判断」，建议 **12-31 前**决定）；**这一步只有你能做，其余工作不依赖它。**
-- 已经做完、待验证的：**把「我们说过的话」一条条变成能点的东西**——README 五句假承诺删四、Decompress 改命令行；按块/按大小拆分、从归档拼回、导出后可选校验、列头改名/删列可撤销；**#23 已验掉：索引本就在 `/rows` 首次读取时自动建立（无按钮、无 `/index` 请求）**；三条 e2e 进 gate；`UI_REACH` **17 可点 / 0 部分 / 8 无入口**；白天第一件事的完整 gate **passed**。
-- 明天第一件事：**先批提案（白天已开始，但这一步只有你能做）**；之后乙/丙堆的文档口径 → 从 `NIGHT_QUEUE` 的「已验未改」小项挑一个；**提案批之前不做新的结构改造。**
+- 当前在做什么：**白天（12-18 08:30）——先把第 1 分钟积压落盘，再做措辞层两小步**（截至 `9df9dd5f9`，本轮 2 笔代码提交）；**AOCI 提案仍在等你批**（`docs/AOCI_MIGRATION_PROPOSAL.md`，建议 **12-31 前**决定，其余工作不依赖它）。
+- 已经做完、待验证的：目录体检重扫不再让旧批量结果冒充新结果（挂「上一次的结果」+ 一句说明）；报表模板按钮从「一键刷新」改成「套用模板」并写明不取数；两条 journal 409（`the journal changed since that stamp` / `another writer holds the journal`）翻成中文，界面上不再出现 `/journal` 与 `retry in a moment`；`UI_REACH` **17 可点 / 0 部分 / 8 无入口**；白天第一件事的完整 gate **passed**。
+- 明天第一件事：`splitblocks-e2e.mjs` 那 6 条「从归档拼回」断言**仍未在浏览器里真跑过**——下一轮开局先跑它拿数字（`scripts/check_ui_e2e.sh` 里有现成入口），再谈别的。
 
 ## 未完成（本轮结束时仍欠的，≥3 项、两种结构）
-- **线性项**：`splitblocks-e2e.mjs` 已有 6 条「从归档拼回」断言 + 空闲时幂等重试助手，**本轮没在浏览器里跑过一次**——下一轮先跑拿数字，并把「按大小」补一条。
-- **线性项**：`errors.ts` 里还有几条只在英文旧句下匹配的行（如 `stale-write`）——逐条比对服务端现在真正返回的句子。
+- **线性项**：`splitblocks-e2e.mjs` 已有 6 条「从归档拼回」断言 + 空闲时幂等重试助手，**本轮仍未在浏览器里跑过一次**——下一轮先跑拿数字，并把「按大小」补一条。
+- **线性项**：`errors.ts` 仍有纯英文 pattern 的行（`is not valid UTF-8`、`xlsx worksheet has no rows` 等）——本轮只对了 `stale-write` 一族与两条 journal 409，剩下的逐条比对服务端现在真正返回的句子。
+- **判断项**：`journal-changed` 命中后，服务端 hint 里那个**当前 stamp**被丢掉了（换成中文的「再点一次」）——若撤销流程本就重读 journal 则无碍，否则要在界面里把 stamp 带出来。
 - **判断项**：CLI 的 `split` 还没有「按大小」开关（目前只有 HTTP 路径有）；要跨端对称就加一个，否则在 README 说明「仅界面/HTTP」。
 - **阻塞项（需按 AOCI 流程解）**：`aoci_maintain` 拒绝（`cognition_snapshot_unavailable`，未决恢复证据 `scope-0a79f0ab4aa589190dbfa7fc.json`）；`concat.rs` 认知条目仍未更新。
 - **判断项（旧账）**：O52「改于」列排序/「今天新长出来的」；O56 `*.journal` 分档；焦点探 stamp 节流风险（`docs/NIGHT_QUEUE.md`）。
+
+Round 1852
+
+Round 1852（2026-12-18 08:30–08:50，20 分钟硬时间盒）重扫后的旧结果会自己说自己是旧的
+
+**下一步第一件事**：`splitblocks-e2e.mjs` 那 6 条「从归档拼回」断言还没在真浏览器里跑过——下一轮先跑它拿数字。
+
+**一、落盘（第 1 分钟）。** 推门时 **4 个文件未提交**（`REFRESH_AUDIT.md`、`WORKFLOW_HISTORY.json`、`FolderHealthDialog.tsx`、`ReportBuilderDialog.tsx`），`origin/main..HEAD` 为 **0**。这些改动在文档里写着「已改」，**但代码没提交、也没有测试**——补 `frontend/tests/staleresults.test.mjs`（3 条）后一起落成 **`b038cb975`**：`node --test staleresults.test.mjs` → **3 pass / 0 fail（51.5ms）**。
+
+**二、小步：两条 409 把端点名贴到用户脸上。** `serve.rs:4239/4265` 回 `the journal changed since that stamp`（hint 是 `re-read /journal; current stamp is …`）、`:3308/3404/4276` 回 `another writer holds the journal`；`errors.ts` 只认 `the value changed; nothing was written` 一条，于是这两句带着 `/journal`、`retry in a moment` 原样进提示条。加 `journal-changed` / `journal-locked` 两行（后者用 `^another writer holds ` 前缀，兼容 core `journal.rs` 带路径的措辞）。
+
+**验收（实测）**：`node --test frontend/tests/errors.test.mjs` → **24 pass / 0 fail（79.5ms）**（新增 1 条，断言三种原文都翻成中文，且 message+hint 里**不含** `journal` / `retry` / `re-read`）。提交 **`9df9dd5f9`**。
+
+**三、守卫。** `python3 scripts/check_message_rules.py` → **message_rules=ok checked=13**；`npm --prefix frontend run typecheck` → **typecheck=ok**。
 
 Round 1851
 

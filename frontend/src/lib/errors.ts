@@ -130,6 +130,26 @@ const KNOWN_MESSAGES: { id: string; pattern: RegExp; message: string; hint?: str
     hint: "点表头排序，或在排序设置里重新选列",
   },
   {
+    // Undo/redo carry the edit-log stamp they were drawn against. Another window (or the CLI)
+    // appended to that log since, so the server refuses with the live stamp — a developer's
+    // sentence ("re-read /journal; current stamp is 3f2a…") that names an endpoint nobody
+    // outside the codebase has seen. Both 409s below used to reach the reader verbatim.
+    id: "journal-changed",
+    pattern: /^the journal changed since that stamp$/i,
+    message: "这个文件在别的地方又被改过了",
+    hint: "看一眼最新的改动，再点一次撤销或重做",
+  },
+  {
+    // Not a conflict of content but of timing: the write lock is still held by the edit that
+    // just landed. The CLI's wording differs slightly ("another writer holds {path}; retry in a
+    // moment"), and that path is stripped below by the message itself staying English — so match
+    // both shapes and keep the reader's next step in their own words.
+    id: "journal-locked",
+    pattern: /^another writer holds /i,
+    message: "另一个窗口正在写这个文件",
+    hint: "等这一笔落盘（通常一两秒），再点一次",
+  },
+  {
     // A write whose `expect` no longer matches: someone (another window, the CLI) changed the cell first.
     // The HTTP status is 409, the body is English, and it used to reach the reader verbatim.
     id: "stale-write",
