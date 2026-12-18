@@ -36,3 +36,36 @@ csvx app
 - 没有桌面/CI/SSH 时浏览器不会被拉起，`serve` 会打印地址；这时「一条命令后看到表」不成立，
   但服务仍在跑。
 - **本地网络位置全被占用的情形没有在真机上制造过**（只写了失败提示与重试分支）；不要把它当作已验证。
+
+## 双击（macOS）：为什么选 `.app`，以及实测
+
+**选择 `.app`，不选 `.command`**：`.command` 双击会弹一个 Terminal 窗口，且窗口里是一行 shell 命令；
+对一个不会编程的人，那仍像「打开了一个开发工具」。`.app` 由启动器直接执行，**没有 Terminal 窗口、不用输入任何字符**。
+生成成本多不了多少：一个 `Info.plist` + 一个四行启动器，`scripts/make_app.sh` 一次生成。
+
+```bash
+bash scripts/make_app.sh          # 默认找支持 app 的 release，找不到才用 debug
+open dist/csvx.app                # Finder 里双击的等价入口（LaunchServices，不是终端）
+```
+
+**实测**（LaunchServices 打开，不经过终端；自动化里用 `launchctl setenv CSVX_APP_DIR /tmp/appui` 跳过系统文件夹对话框）：
+
+| 节点 | 结果 | 耗时 |
+|---|---|---|
+| 双击等价入口 → 服务可连 | 进程为 `dist/csvx.app/Contents/MacOS/csvx app` | **563 ms** 到浏览器可连 |
+| 浏览器页面 | 标题 `t.csv`，表头 `id / city / amount`，首行 `1 / A / 10`，文案「这张表已经打开」 | **854 ms** 到可见单元格 |
+| 文件列表 | `GET /files` 返回 `t.csv`，root 为 `/private/tmp/appui` | — |
+
+生成的 app 含二进制与 `frontend/dist`，当前 debug 版 **199 MB**（release 版会小很多）；启动器与 plist 都是脚本生成的，
+**仓库里没有手工塞入的二进制**。
+
+## 三步走到哪：终端 → 双击 → 安装包
+
+| 步 | 状态 | 事实 |
+|---|---|---|
+| 1. `csvx app`（要终端） | ✅ 已验证 | 471 ms 到浏览器可连、828 ms 到首行（上一节） |
+| 2. 双击 `.app`（不用终端、不用输入） | ✅ **本机验证**，⚠️ 有两处未验 | 563 ms 到浏览器可连、854 ms 到首行；**系统文件夹对话框仍被 `CSVX_APP_DIR` 绕过**，真实点击未验；未签名 |
+| 3. 安装包（别人的机器也能双击） | ❌ 未做 | 需要 Apple Developer Program（**99 美元/年**）、Developer ID 签名、notarytool 公证与 staple；否则下载后的 app 带 quarantine，Gatekeeper 会拦（可右键「打开」或手动去 quarantine，但不能当作正式交付） |
+
+**第 3 步的真边界**：签名/公证不是代码问题，是账号与年费问题；另外安装包还要处理架构（当前是 arm64 本机构建）、
+首次启动的文件夹权限、更新与卸载。**现在能卖给同机的自己人，不能作为下载后双击即用的商品。**
