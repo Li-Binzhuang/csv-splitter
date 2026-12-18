@@ -75,6 +75,11 @@ aoci --repo . cognition migration apply --envelope-file <envelope.json> --approv
 - **批准** = 允许上面 6 步执行（第 5 步需要你在 TTY 里点一次批准，`approve` 会生成绑定 digest 的 approval artifact）。
 - **否决** = 保持现状：AOCI 写通路继续关闭，索引继续以每天新增改动的速度漂移（今天已是 30%）。
 
+## 如果批了：第 1 天 / 第 1 周能看到什么
+
+- **第 1 天**（六步走完）：`aoci_overview` 的 check_only 返回 **`entry_count >= 609`**（迁移前 609），且 `index_sha256` 与第 0 步后抄下的 `pre_index_sha256` 不同；`aoci_search "serve.rs"` 的结果身份是 **`code:crates/cli/src/serve.rs`**。**对应第 3 步 mapping 的覆盖率校验 + 第 6 步 apply；第 5 步 approve 是前置。**
+- **第 1 周**（在那次 maintain 之后；迁移本身不修 30% 陈旧语义）：只核对一个对象——`aoci_get_entries` 取 **`code:crates/cli/src/serve.rs`**，它的 S 里出现今天新增的 **`/verify`** 路由；若 maintain 还没走到这个对象，这条就是**未达成**，不是「接近达成」。
+
 ## 不批会怎样
 
 1. **索引已经在骗人（量的）**：609 条里 **184 条**与 12-04 后改过的文件同名，占 **30%**；`serve.rs`、`BUG_CLASSES.md` 正是这两周改得最狠的对象，条目里写的仍是 12-04 前的职责与契约——现在按它读设计，会把旧事实当权威。
