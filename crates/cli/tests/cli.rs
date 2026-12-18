@@ -19695,7 +19695,9 @@ fn every_failure_prints_a_reason() {
 fn usage_errors_are_never_silent() {
     // `demo` writes a sample to the current directory, so it is deliberately
     // argument-free; `--help` and `serve` are excluded for the same reason.
-    let exempt = ["demo", "serve"];
+    // `app` is argument-free and opens a folder chooser by design: running it bare is the
+    // feature, not a usage error, so it is exempt like `demo` and `serve`.
+    let exempt = ["demo", "serve", "app"];
     let help = Command::new(bin()).arg("--help").output().unwrap();
     let help_text = String::from_utf8_lossy(&help.stdout);
     let commands: Vec<&str> = help_text
