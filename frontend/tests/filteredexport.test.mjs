@@ -51,5 +51,7 @@ test("a refusal says what the server said, not what the status usually means", a
   // An older server sends no detail: the sentence still has to say something usable.
   assert.match(zipFailureText(422, null), /只有 CSV 分卷可以/);
   assert.match(zipFailureText(400, "  "), /未筛选、未选列/);
-  assert.match(zipFailureText(500, "boom"), /HTTP 500（服务端：boom）/);
+  const serverError = zipFailureText(500, "boom");
+  assert.match(serverError, /服务端说：boom/, "the server's cause stays, without a bare status code");
+  assert.ok(!/HTTP/.test(serverError));
 });

@@ -309,7 +309,9 @@ export function describeError(problem: unknown): Failure {
       case 404:
         return { message: api.message, hint: "文件可能被移动或改名了" };
       case 409:
-        return { message: api.message, hint: "刷新一下再看最新值" };
+        // No server hint means the conflict reason is genuinely unknown: say that, so
+        // "refresh" does not read as a guess dressed up as an explanation.
+        return { message: api.message, hint: "服务端没有说清冲突在哪里；先刷新看最新值，再改一次" };
       case 422:
         // 权限被拒不是「条件不满足」：给一句能照着做的出口，而不是同一句通用 hint。
         return {

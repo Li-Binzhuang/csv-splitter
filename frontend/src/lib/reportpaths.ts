@@ -50,7 +50,10 @@ export function reportFailureText(status: number, body: string): string {
   if (status === 422) {
     return `生成报表失败：这份报告的写法服务端不接受${message ? `（${message}）` : ""}`;
   }
-  return `生成报表失败：HTTP ${status}${message ? `（${message}）` : ""}${hint ? `——${hint}` : ""}`;
+  if (message || hint) {
+    return `生成报表失败${message ? `：${message}` : ""}${hint ? `——${hint}` : ""}`;
+  }
+  return "生成报表失败：服务端没有给出可读原因；先缩小范围（筛选或加行数上限）再试";
 }
 
 /**

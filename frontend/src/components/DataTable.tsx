@@ -1045,7 +1045,11 @@ export function DataTable({
         const response = await fetch(url);
         if (!response.ok) {
           const detail = exportRefusalText(response.status, await response.text());
-          setNotice(detail ?? `导出失败：HTTP ${response.status}`, true, () => runExport(format, encoding));
+          setNotice(
+            detail ?? "导出失败：服务端没有给出可读原因；再导一次，若还失败把这句话发给我们",
+            true,
+            () => runExport(format, encoding),
+          );
           return;
         }
         const blob = await response.blob();
@@ -2570,7 +2574,13 @@ export function DataTable({
       try {
         // One request per volume, so a failure is attributable to that volume.
         const response = await fetch(url);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        if (!response.ok) {
+          // The status number is not the reader's problem: say the server gave no reason,
+          // and keep two exits — retry this volume, or export the whole sheet once.
+          throw new Error(
+            "下载这一卷失败：服务端没有给出可读原因；可以重试这一卷，或改用一次导出整表",
+          );
+        }
         const blob = await response.blob();
         const href = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
@@ -4230,7 +4240,7 @@ export function DataTable({
                   void (async () => {
                     try {
                       const response = await fetch(filteredExportUrl(exportScope, "csv", undefined, 1000));
-                      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                      if (!response.ok) throw new Error("示例导出失败：服务端没有给出可读原因；可以先打开完整表再试");
                       const blob = await response.blob();
                       const href = URL.createObjectURL(blob);
                       const anchor = document.createElement("a");

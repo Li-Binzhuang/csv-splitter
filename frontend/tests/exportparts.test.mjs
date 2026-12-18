@@ -142,7 +142,9 @@ test("a refused pack says why in words, not in a status code", async () => {
   assert.ok(!/^\s*HTTP 400\s*$/.test(bad), "不许把状态码原样递给用户");
   assert.match(zipFailureText(400, "archive=zip only packages a plain copy"), /服务端/);
   assert.match(zipFailureText(422), /只有 CSV 分卷可以/);
-  assert.match(zipFailureText(500), /稍后重试/);
+  const packFailure = zipFailureText(500);
+  assert.match(packFailure, /逐卷下载/, "the exit stays");
+  assert.ok(!/HTTP/.test(packFailure), "no bare status code reaches the reader");
 });
 
 test("the archive is named after the sheet and its volume count", async () => {

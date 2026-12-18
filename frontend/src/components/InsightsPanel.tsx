@@ -169,7 +169,7 @@ export function InsightsPanel({ path }: Props) {
                       <span
                         key={index}
                         className="bar"
-                        title={`${chart.categories[index]}: ${point ?? "null"}`}
+                        title={`${chart.categories[index]}: ${point ?? "—"}`}
                         style={{ height: `${Math.round(((point ?? 0) / maxPoint) * 100)}%` }}
                       />
                     ))}

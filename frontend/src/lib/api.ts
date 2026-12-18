@@ -388,7 +388,7 @@ async function perform<T>(
     const message =
       parsed && typeof parsed === "object" && "error" in parsed
         ? String((parsed as { error: unknown }).error)
-        : `HTTP ${response.status}`;
+        : "服务端拒绝了请求，但没有给出可读原因";
     // The refusal bodies pair the sentence with a next step; dropping it forced `errors.ts` to
     // guess one from the status code alone.
     const hint =

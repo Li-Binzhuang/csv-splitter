@@ -12,7 +12,7 @@ const API = process.env.CSVX_SB_API ?? "http://127.0.0.1:8808";
 const CDP = process.env.CSVX_SB_CDP ?? "http://127.0.0.1:9333";
 import { fixtureSheet } from "./lib/fixture.mjs";
 
-const SHEET = fixtureSheet("CSVX_SB");
+const SHEET = fixtureSheet("SB");
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const assertions = [];

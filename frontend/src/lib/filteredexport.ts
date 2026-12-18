@@ -126,7 +126,13 @@ export function zipFailureText(status: number, serverError?: string | null): str
     const sentence = parts.hint ? `${parts.message}——${parts.hint}` : parts.message;
     // A 4xx body explains what the caller did; a 5xx body does not, so the status label stays to
     // say "this is on the server, not on your filter".
-    return status >= 500 ? `打包失败：HTTP ${status}（服务端：${sentence}）` : `服务端：${sentence}`;
+    // 5xx bodies are usually English/stack-shaped; the status number adds nothing a reader
+    // can act on, and the sentence already says this is on the server, not on the filter.
+    return status >= 500
+      ? `打包失败：服务端自己出错了（不是你的筛选或列的问题${
+          sentence ? `；服务端说：${sentence}` : "，也没有给出可读原因"
+        }）——可以先逐卷下载。`
+      : `服务端：${sentence}`;
   }
   if (status === 400) {
     return "打包只支持未筛选、未选列、UTF-8 编码的 CSV 整表。请清掉筛选/排序，或逐卷下载。";
@@ -134,7 +140,7 @@ export function zipFailureText(status: number, serverError?: string | null): str
   if (status === 422) {
     return "这种格式不能打包下载（只有 CSV 分卷可以），请逐卷下载。";
   }
-  return `打包失败：HTTP ${status}，请稍后重试或逐卷下载。`;
+  return "打包失败：服务端没有给出可读原因——可以先逐卷下载；仍失败就把这句话发给我们。";
 }
 
 /**

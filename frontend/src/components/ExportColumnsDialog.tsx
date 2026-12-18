@@ -60,7 +60,10 @@ export function ExportColumnsDialog({ columns, scope, matched, total, edits, onC
       const response = await fetch(url);
       if (!response.ok) {
         setDone(null);
-        setError(exportRefusalText(response.status, await response.text()) ?? `导出失败：HTTP ${response.status}`);
+        setError(
+          exportRefusalText(response.status, await response.text()) ??
+            "导出失败：服务端没有给出可读原因；再导一次，若还失败把这句话发给我们",
+        );
         return;
       }
       const blob = await response.blob();

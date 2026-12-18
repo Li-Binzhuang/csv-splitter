@@ -47,7 +47,9 @@ test("a failed preview says why instead of showing nothing", async () => {
   assert.equal(reportFailureText(0, "Load failed"), "生成报表失败：连不上后端");
   assert.match(reportFailureText(404, ""), /已经不在原处/);
   assert.match(reportFailureText(422, "unknown report spec"), /服务端不接受.*unknown report spec/);
-  assert.match(reportFailureText(500, "internal error"), /HTTP 500（internal error）/);
+  const serverFailure = reportFailureText(500, "internal error");
+  assert.match(serverFailure, /internal error/, "the server's own words remain as the cause");
+  assert.ok(!/HTTP/.test(serverFailure), "no bare status code reaches the reader");
   // A long body is trimmed to one readable line, not pasted whole.
   const long = "x".repeat(400);
   assert.ok(reportFailureText(500, long).length < 200, reportFailureText(500, long).length);

@@ -15,7 +15,7 @@ const ApiError = class extends Error {
 test("status codes map to actionable hints", () => {
   assert.deepEqual(describeError(new ApiError("cell changed", 409, "/edit")), {
     message: "cell changed",
-    hint: "刷新一下再看最新值",
+    hint: "服务端没有说清冲突在哪里；先刷新看最新值，再改一次",
   });
   assert.match(describeError(new ApiError("bad field", 400, "/rows")).hint, /检查请求里的字段/);
   assert.match(describeError(new ApiError("no such file", 404, "/meta")).hint, /移动或改名/);
@@ -36,7 +36,7 @@ test("unknown errors keep their words and add no hint", () => {
 
 test("formatError joins message and hint only when there is one", () => {
   assert.equal(formatError(new ApiError("cell changed", 409, "/edit")),
-    "cell changed — 刷新一下再看最新值");
+    "cell changed — 服务端没有说清冲突在哪里；先刷新看最新值，再改一次");
   assert.equal(formatError("weird"), "weird");
 });
 
