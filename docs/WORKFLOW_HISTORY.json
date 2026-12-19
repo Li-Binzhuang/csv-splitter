@@ -1,29 +1,5 @@
 [
   {
-    "at": "2026-12-16 17:03",
-    "machine": "darwin-arm64-10",
-    "total_ms": 7820,
-    "steps": {
-      "open": 1424,
-      "filter": 1940,
-      "edit": 218,
-      "export": 2810,
-      "reload": 1428
-    }
-  },
-  {
-    "at": "2026-12-16 17:10",
-    "machine": "darwin-arm64-10",
-    "total_ms": 7821,
-    "steps": {
-      "open": 1429,
-      "filter": 1836,
-      "edit": 319,
-      "export": 2811,
-      "reload": 1426
-    }
-  },
-  {
     "at": "2026-12-16 19:33",
     "machine": "darwin-arm64-10",
     "total_ms": 7715,
@@ -717,6 +693,30 @@
       "edit": 213,
       "export": 2809,
       "reload": 1433
+    }
+  },
+  {
+    "at": "2026-12-19 23:50",
+    "machine": "darwin-arm64-10",
+    "total_ms": 7823,
+    "steps": {
+      "open": 1431,
+      "filter": 1826,
+      "edit": 325,
+      "export": 2808,
+      "reload": 1433
+    }
+  },
+  {
+    "at": "2026-12-19 23:59",
+    "machine": "darwin-arm64-10",
+    "total_ms": 7699,
+    "steps": {
+      "open": 1423,
+      "filter": 1827,
+      "edit": 210,
+      "export": 2808,
+      "reload": 1431
     }
   }
 ]
