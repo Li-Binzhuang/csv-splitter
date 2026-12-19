@@ -1,7 +1,13 @@
 // 焦点探针：节流、变化判定、句子。
 import test from "node:test";
 import assert from "node:assert/strict";
-import { PROBE_THROTTLE_MS, changedElsewhere, changedElsewhereSentence, shouldProbe } from "../src/lib/focusprobe.ts";
+import {
+  PROBE_THROTTLE_MS,
+  changedElsewhere,
+  changedElsewhereSentence,
+  shouldProbe,
+  sourceChangedSentence,
+} from "../src/lib/focusprobe.ts";
 
 test("the first focus always probes, then the throttle holds", () => {
   assert.equal(shouldProbe(1000, 0), true);
@@ -37,4 +43,12 @@ test("the sentence says the screen is stale and offers one action", () => {
 
 test("the throttle constant carries the measured reasoning", () => {
   assert.equal(PROBE_THROTTLE_MS, 5000);
+});
+
+test("the source sentence names the external writer, not a browser edit", () => {
+  const line = sourceChangedSentence();
+  assert.match(line, /底稿/);
+  assert.match(line, /Excel|同步工具/);
+  assert.match(line, /刷新看最新值/);
+  assert.ok(!/自动刷新/.test(line), "不自动刷新");
 });

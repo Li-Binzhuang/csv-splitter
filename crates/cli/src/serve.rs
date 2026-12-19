@@ -6590,6 +6590,11 @@ fn sheet_meta(
         )
     };
     let journal_stale = journal_is_stale(&path);
+    // 底稿的廉价指纹（大小 + mtime）：焦点探针用它看「Excel 另存/同步工具重写」。
+    // 它**不进** journal 的 `stamp`，所以不改变 `/edit` 的 compare-and-set 语义。
+    let source_stamp = std::fs::metadata(&path)
+        .map(|m| format!("{}:{}", m.len(), base_mtime))
+        .unwrap_or_default();
     let index_sidecar = csvx_core::index::SparseIndex::sidecar_path(&path);
     let indexed = index_sidecar.exists();
     let index_bytes = if indexed {
@@ -6603,9 +6608,10 @@ fn sheet_meta(
         stream,
         200,
         &format!(
-            r#"{{"path":{},"stamp":{},"columns":[{}],"frozenColumns":[{}],"rows":{},"encoding":{},"delimiter":{},"edited":{},"operations":{},"lastOperation":{},"capabilities":[{}],"layout":{},"journal":{},"journalStale":{},"journalMtime":{},"baseMtime":{},"indexed":{},"indexBytes":{},"parquet":{{"fresh":{},"bytes":{}}},"cost":{}}}"#,
+            r#"{{"path":{},"stamp":{},"sourceStamp":{},"columns":[{}],"frozenColumns":[{}],"rows":{},"encoding":{},"delimiter":{},"edited":{},"operations":{},"lastOperation":{},"capabilities":[{}],"layout":{},"journal":{},"journalStale":{},"journalMtime":{},"baseMtime":{},"indexed":{},"indexBytes":{},"parquet":{{"fresh":{},"bytes":{}}},"cost":{}}}"#,
             json_str(&params.get("path").cloned().unwrap_or_default()),
             json_str(&journal_stamp(&path)),
+            json_str(&source_stamp),
             cols.join(","),
             frozen_names.join(","),
             rows,

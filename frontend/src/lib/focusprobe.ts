@@ -31,3 +31,7 @@ export function changedElsewhere(known: string | null | undefined, current: stri
 export function changedElsewhereSentence(): string {
   return "这张表在你不在的时候被别处改过了——现在显示的还是旧值。按「刷新看最新值」重新读一遍。";
 }
+
+export function sourceChangedSentence(): string {
+  return "这张表的底稿在别处被写过（可能是 Excel 另存/同步工具重写）——现在显示的还是旧内容。按「刷新看最新值」重新读一遍。";
+}

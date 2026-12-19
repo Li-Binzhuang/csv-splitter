@@ -195,6 +195,8 @@ export interface SheetMeta {
   baseMtime?: number;
   /** journal 指纹：焦点探针用它判断「这张表在别处被改过没有」（`docs/NIGHT_QUEUE.md`）。 */
   stamp?: string;
+  /** 底稿的大小 + mtime 指纹；和 journal stamp 分开，避免改变 /edit 的 CAS 语义。 */
+  sourceStamp?: string;
   indexed: boolean;
   [key: string]: unknown;
 }

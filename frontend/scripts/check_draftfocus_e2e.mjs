@@ -114,7 +114,12 @@ await sleep(5200);
 await evaluate("window.dispatchEvent(new Event('focus'))");
 await sleep(700);
 const baseBanner = await evaluate("Boolean(document.querySelector('.changed-elsewhere'))");
-check("a base-file rewrite alone does not raise the banner (stamp is journal-only — recorded gap)", baseBanner === false, String(baseBanner));
+const baseText = await evaluate("document.querySelector('.changed-elsewhere')?.innerText ?? ''");
+check(
+  "a base-file rewrite raises the source banner",
+  baseBanner === true && /底稿/.test(baseText),
+  JSON.stringify({ baseBanner, baseText }),
+);
 const afterBase = await evaluate(`(() => {
   const input = document.querySelector('.grid-wrap input');
   return input ? { value: input.value, same: document.activeElement === input } : { gone: true };
@@ -123,6 +128,7 @@ check("a probe does not steal the focus (base-file change)", afterBase.same === 
 check("a probe does not reset the draft (base-file change)", afterBase.value === "typing", JSON.stringify(afterBase));
 await send("Input.insertText", { text: "more" });
 check("typing continues after the probe (base-file change)", (await evaluate("document.querySelector('.grid-wrap input')?.value ?? ''")) === "typingmore");
+await evaluate("[...document.querySelectorAll('.changed-elsewhere button')].find((b) => b.innerText === '先不管')?.click()");
 
 // Phase B — another editor stages an edit, which does move the journal stamp: the banner the
 // probe was built for must appear without touching the draft.

@@ -229,6 +229,7 @@ import { busyReason, columnsReason } from "../lib/disabledreason";
 import {
   changedElsewhere as changedElsewhereDetected,
   changedElsewhereSentence,
+  sourceChangedSentence,
   shouldProbe,
 } from "../lib/focusprobe";
 import { editCoordinateAdvice, type EditCoordinateFix } from "../lib/editcoords";
@@ -1202,10 +1203,13 @@ export function DataTable({
   // 「这张表在我看别处的时候被改过吗」：只在**窗口重新获得焦点**时探一次 `/sheet` 的 stamp
   // （实测 6.1 ms、与表大小无关；5 秒节流见 `focusprobe.ts` 的注释）。**不轮询、不自动刷新。**
   const [changedElsewhere, setChangedElsewhere] = useState(false);
+  const [changedSource, setChangedSource] = useState(false);
   const knownStamp = useRef<string | null>(null);
+  const knownSourceStamp = useRef<string | null>(null);
   const lastProbeAt = useRef(0);
   // 「先不管」要接受的是**这一次**变化，不是每次切窗都再弹一遍。
   const pendingStamp = useRef<string | null>(null);
+  const pendingSourceStamp = useRef<string | null>(null);
   // 「重读后要回到哪里」：null = 回顶部；数字 = 恢复到这个像素位置。
   const savedScroll = useRef<number | null>(null);
 
@@ -1429,7 +1433,9 @@ export function DataTable({
       setFrozenRows(readFrozenRows(path));
       // 记住这次的 stamp：自己刷新过之后不该再报「别处改过」。
       knownStamp.current = sheetMeta?.stamp ?? knownStamp.current;
+      knownSourceStamp.current = sheetMeta?.sourceStamp ?? knownSourceStamp.current;
       setChangedElsewhere(false);
+      setChangedSource(false);
       setJournal(journalResult);
       // A filtered window reports the matched count itself, so a joined
       // `where=a|b` needs no second endpoint (and /filter only takes one clause).
@@ -1514,8 +1520,12 @@ export function DataTable({
       lastProbeAt.current = now;
       void fetchSheet(path)
         .then((meta) => {
-          if (changedElsewhereDetected(knownStamp.current, meta.stamp)) {
+          const journalChanged = changedElsewhereDetected(knownStamp.current, meta.stamp);
+          const sourceChanged = changedElsewhereDetected(knownSourceStamp.current, meta.sourceStamp);
+          if (journalChanged || sourceChanged) {
             pendingStamp.current = meta.stamp ?? null;
+            pendingSourceStamp.current = meta.sourceStamp ?? null;
+            setChangedSource(sourceChanged);
             setChangedElsewhere(true);
           }
         })
@@ -4151,7 +4161,7 @@ export function DataTable({
 
       {changedElsewhere ? (
         <div className="changed-elsewhere" role="alert">
-          <span>{changedElsewhereSentence()}</span>
+          <span>{changedSource ? sourceChangedSentence() : changedElsewhereSentence()}</span>
           <button
             className="link-button"
             onClick={() => {
@@ -4167,8 +4177,11 @@ export function DataTable({
             onClick={() => {
               // 先不管：收起提示，并把这次的 stamp 当作已知——只有**新的**变化才再提醒。
               knownStamp.current = pendingStamp.current ?? knownStamp.current;
+              knownSourceStamp.current = pendingSourceStamp.current ?? knownSourceStamp.current;
               pendingStamp.current = null;
+              pendingSourceStamp.current = null;
               setChangedElsewhere(false);
+              setChangedSource(false);
             }}
             title="继续看当前这份数据，不再提示这次变化"
           >
