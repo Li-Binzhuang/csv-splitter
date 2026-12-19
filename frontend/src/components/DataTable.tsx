@@ -228,6 +228,7 @@ import { selectionClearedByViewChange } from "../lib/viewchange";
 import { busyReason, columnsReason } from "../lib/disabledreason";
 import {
   changedElsewhere as changedElsewhereDetected,
+  bothChangedSentence,
   changedElsewhereSentence,
   sourceChangedSentence,
   shouldProbe,
@@ -1203,6 +1204,7 @@ export function DataTable({
   // 「这张表在我看别处的时候被改过吗」：只在**窗口重新获得焦点**时探一次 `/sheet` 的 stamp
   // （实测 6.1 ms、与表大小无关；5 秒节流见 `focusprobe.ts` 的注释）。**不轮询、不自动刷新。**
   const [changedElsewhere, setChangedElsewhere] = useState(false);
+  const [changedJournal, setChangedJournal] = useState(false);
   const [changedSource, setChangedSource] = useState(false);
   const knownStamp = useRef<string | null>(null);
   const knownSourceStamp = useRef<string | null>(null);
@@ -1435,6 +1437,7 @@ export function DataTable({
       knownStamp.current = sheetMeta?.stamp ?? knownStamp.current;
       knownSourceStamp.current = sheetMeta?.sourceStamp ?? knownSourceStamp.current;
       setChangedElsewhere(false);
+      setChangedJournal(false);
       setChangedSource(false);
       setJournal(journalResult);
       // A filtered window reports the matched count itself, so a joined
@@ -1525,6 +1528,7 @@ export function DataTable({
           if (journalChanged || sourceChanged) {
             pendingStamp.current = meta.stamp ?? null;
             pendingSourceStamp.current = meta.sourceStamp ?? null;
+            setChangedJournal(journalChanged);
             setChangedSource(sourceChanged);
             setChangedElsewhere(true);
           }
@@ -4161,7 +4165,13 @@ export function DataTable({
 
       {changedElsewhere ? (
         <div className="changed-elsewhere" role="alert">
-          <span>{changedSource ? sourceChangedSentence() : changedElsewhereSentence()}</span>
+          <span>
+            {changedSource && changedJournal
+              ? bothChangedSentence()
+              : changedSource
+                ? sourceChangedSentence()
+                : changedElsewhereSentence()}
+          </span>
           <button
             className="link-button"
             onClick={() => {
@@ -4181,6 +4191,7 @@ export function DataTable({
               pendingStamp.current = null;
               pendingSourceStamp.current = null;
               setChangedElsewhere(false);
+              setChangedJournal(false);
               setChangedSource(false);
             }}
             title="继续看当前这份数据，不再提示这次变化"

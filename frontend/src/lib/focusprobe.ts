@@ -35,3 +35,7 @@ export function changedElsewhereSentence(): string {
 export function sourceChangedSentence(): string {
   return "这张表的底稿在别处被写过（可能是 Excel 另存/同步工具重写）——现在显示的还是旧内容。按「刷新看最新值」重新读一遍。";
 }
+
+export function bothChangedSentence(): string {
+  return "这张表在你不在的时候有两处变化：底稿被别处写过（可能是 Excel 另存/同步工具重写），编辑记录也变了。现在显示的还是旧内容——刷新前先确认你在浏览器里未保存的改动。";
+}

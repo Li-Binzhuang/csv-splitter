@@ -138,6 +138,8 @@ const secondDraft = await typeIntoDraft("typing");
 check("the editor takes the focus when it opens (journal phase)", secondDraft.same);
 const edit = await fetch(`${API}/edit?path=t.csv&action=set&row=1&col=city&value=EXTERNAL`, { method: "POST" });
 check("the outside edit lands", edit.ok, String(edit.status));
+// Make the base change unambiguous before the focus: this phase is about **both** causes.
+await writeFile(FILE, `${original.trimEnd()}\ncsvx-both,888`, "utf8");
 await sleep(5200);
 await evaluate("window.dispatchEvent(new Event('focus'))");
 let banner = false;
@@ -147,6 +149,14 @@ for (let attempt = 0; attempt < 30; attempt += 1) {
   await sleep(150);
 }
 check("the probe notices a staged edit from elsewhere", banner);
+if (banner) {
+  const bothText = await evaluate("document.querySelector('.changed-elsewhere')?.innerText ?? ''");
+  check(
+    "both causes are named when the base and the journal changed",
+    /底稿/.test(bothText) && /编辑记录/.test(bothText),
+    JSON.stringify(bothText),
+  );
+}
 const afterJournal = await evaluate(`(() => {
   const input = document.querySelector('.grid-wrap input');
   return input ? { value: input.value, same: document.activeElement === input } : { gone: true };

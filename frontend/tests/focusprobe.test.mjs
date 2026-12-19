@@ -7,6 +7,7 @@ import {
   changedElsewhereSentence,
   shouldProbe,
   sourceChangedSentence,
+  bothChangedSentence,
 } from "../src/lib/focusprobe.ts";
 
 test("the first focus always probes, then the throttle holds", () => {
@@ -51,4 +52,11 @@ test("the source sentence names the external writer, not a browser edit", () => 
   assert.match(line, /Excel|同步工具/);
   assert.match(line, /刷新看最新值/);
   assert.ok(!/自动刷新/.test(line), "不自动刷新");
+});
+
+test("both causes are named, not collapsed into one", () => {
+  const line = bothChangedSentence();
+  assert.match(line, /底稿/);
+  assert.match(line, /编辑记录/);
+  assert.match(line, /未保存/);
 });
